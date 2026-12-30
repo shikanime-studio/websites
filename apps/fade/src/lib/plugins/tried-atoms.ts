@@ -28,11 +28,11 @@ const making = Semaphore.makeUnsafe(2);
 
 const noEffect = Effect.succeed<AddedEffect | null>(null);
 
-/** The effect that a plugin is, or nothing for a look. Made once. */
+/** The effect that a plugin is, or nothing for a preset. Made once. */
 export const triedEffectAtom = family((listed: ListedPlugin) =>
   keepAlive(
     engineRuntime.atom(
-      listed._tag === "look"
+      listed._tag === "preset"
         ? noEffect
         : readSource(listed.source).pipe(
             Effect.tap(tryDrawing),

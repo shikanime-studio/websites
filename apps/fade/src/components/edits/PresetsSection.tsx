@@ -1,4 +1,4 @@
-import type { Preset } from "../../lib/edits/presets";
+import type { Preset } from "../../lib/presets/presets";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -6,31 +6,23 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { isMasked } from "../../lib/edits/edit-graph";
 import { lookOf } from "../../lib/edits/edits";
-import {
-  editActionAtom,
-  selectedLayerAtom,
-  stackAtom,
-} from "../../lib/edits/edits-atoms";
-import { builtinPresets, presetsAtom } from "../../lib/edits/presets";
-import { lookOfPhoto, tryingLook } from "../../lib/edits/transactions";
+import { editActionAtom, selectedLayerAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
+import { builtinPresets, presetsAtom } from "../../lib/presets/presets";
 import { rowStyles } from "../../lib/row-styles";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 
-/** Looks for the whole photo, as a step, or for the part of a masked one. */
+/** Presets for the part of the photo that the chosen step has a mask of. */
 export function PresetsSection() {
   const t = useWords();
   const layer = useAtomValue(selectedLayerAtom);
-  const graph = useAtomValue(stackAtom);
   const dispatch = useAtomSet(editActionAtom);
   const [presets, change] = useAtom(presetsAtom);
   const [name, setName] = useState("");
 
   if (!layer) return null;
-  const modules = isMasked(layer) ? lookOf(layer.modules) : lookOfPhoto(graph);
-  const looks = [...builtinPresets, ...presets];
+  const modules = lookOf(layer.modules);
 
   const button = (preset: Preset, name: string) => (
     <Button
@@ -38,15 +30,9 @@ export function PresetsSection() {
       label={name}
       size="sm"
       variant="ghost"
-      onClick={() => {
-        const { name, modules } = preset;
-        const tried = tryingLook(layer, looks);
-        if (tried) {
-          // One look after the other, to see which is best.
-          dispatch({ _tag: "applyModules", layer: layer.id, modules });
-          dispatch({ _tag: "rename", id: layer.id, name });
-        } else dispatch({ _tag: "applyModules", modules, name });
-      }}
+      onClick={() =>
+        dispatch({ _tag: "applyModules", modules: preset.modules })
+      }
     />
   );
 

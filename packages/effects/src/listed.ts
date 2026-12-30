@@ -6,7 +6,7 @@ import { Option, Schema } from "effect";
  * The plugins in the marketplace. Each is a folder in `listed` that somebody
  * sent and that was looked at before it got there. `about.json` says whose it
  * is. Next to it is either `effect.ts`, which is sealed like any other effect,
- * or `look.json`, which only has settings for what Fade comes with.
+ * or `preset.json`, which only has settings for what Fade comes with.
  */
 
 const Line = Schema.String.pipe(
@@ -43,18 +43,18 @@ export interface ListedEffect extends Listed {
 }
 
 /** Settings with a name. There is no code in it. */
-export interface ListedLook extends Listed {
-  readonly _tag: "look";
+export interface ListedPreset extends Listed {
+  readonly _tag: "preset";
   readonly modules: ModuleSettings;
 }
 
-export type ListedPlugin = ListedEffect | ListedLook;
+export type ListedPlugin = ListedEffect | ListedPreset;
 
 /** What the files of the folders say, by their paths. */
 export interface ListedFiles {
   readonly abouts: Readonly<Record<string, unknown>>;
   readonly effects: Readonly<Record<string, unknown>>;
-  readonly looks: Readonly<Record<string, unknown>>;
+  readonly presets: Readonly<Record<string, unknown>>;
 }
 
 const AboutFile = /about\.json$/;
@@ -62,13 +62,13 @@ const Folder = /\/listed\/([^/]+)\//;
 
 const aboutFrom = Schema.decodeUnknownOption(AboutSchema);
 const sourceFrom = Schema.decodeUnknownOption(Schema.String);
-const lookFrom = Schema.decodeUnknownOption(ModuleSettingsSchema);
+const presetFrom = Schema.decodeUnknownOption(ModuleSettingsSchema);
 
 /** Puts the files of each folder together, and leaves out what is no plugin. */
 export function listPlugins({
   abouts,
   effects,
-  looks,
+  presets,
 }: ListedFiles): readonly ListedPlugin[] {
   return Object.entries(abouts)
     .flatMap(([path, value]): readonly ListedPlugin[] => {
@@ -79,9 +79,11 @@ export function listPlugins({
       if (Option.isSome(source)) {
         return [{ _tag: "effect", id, source: source.value, ...about }];
       }
-      const modules = lookFrom(looks[path.replace(AboutFile, "look.json")]);
+      const modules = presetFrom(
+        presets[path.replace(AboutFile, "preset.json")],
+      );
       return Option.isSome(modules)
-        ? [{ _tag: "look", id, modules: modules.value, ...about }]
+        ? [{ _tag: "preset", id, modules: modules.value, ...about }]
         : [];
     })
     .sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -97,7 +99,7 @@ export const listedPlugins = listPlugins({
     import: "default",
     query: "?raw",
   }),
-  looks: import.meta.glob("../listed/*/look.json", {
+  presets: import.meta.glob("../listed/*/preset.json", {
     eager: true,
     import: "default",
   }),

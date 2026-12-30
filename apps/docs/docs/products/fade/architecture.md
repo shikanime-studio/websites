@@ -223,6 +223,21 @@ build.
 The panel **Guide** shows it beside the photo. The address `/guide` has the same
 pages for phones, and for who has no photos yet.
 
+## A preset is a step
+
+The preset of a photo is a step for all of it, right after the global one, which
+says which preset it is. So it can be swapped or taken away without a trace, what
+was moved by hand stays on top, and its strength is the opacity of that step.
+
+- `withPreset` says what a photo would be with a preset. The row under the photo,
+  pointing at a preset and pressing it all go by that, so what is shown is what
+  one gets.
+- The pictures in the row are 400 pixels large. They're drawn one at a time, only
+  once they're on screen, and only when no slider moved for 300 ms, so the photo
+  itself always goes first.
+- What is saved is what was done to the whole photo, added up over its steps.
+  Steps with a mask, the crop, the lens and what was healed stay out.
+
 ## Viewers are an open list too
 
 What shows a file in the middle of the window is a plugin: one for photos, with
@@ -349,8 +364,8 @@ without a connection. It is no less sealed. An effect remembers the text that it
 came with. By that Fade knows an update from a change that someone made, and
 nobody has to count versions.
 
-A listed plugin is an effect, or a look: settings for the modules of Fade, with
-no code. A look that someone adds is a preset that remembers where it is from.
+A listed plugin is an effect, or a preset: settings for the modules of Fade,
+with no code. One that someone adds remembers where it is from.
 Each is shown on the open photo before anyone adds it. An effect is made and
 tried for that as if it were added, and its picture has a graph of its own, so
 the edits are not touched. Without an open photo there is one that Fade draws.

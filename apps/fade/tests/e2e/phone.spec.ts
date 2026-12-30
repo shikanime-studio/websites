@@ -92,16 +92,16 @@ test("a workspace opens under the photo, and a second tap closes it", async ({
   expect(tabs.y + tabs.height).toBeCloseTo(bottom, 0);
   const small = await height();
 
-  await tool(page, "Presets").tap();
+  await tool(page, "Curve").tap();
   await expect(slider(page, "Exposure")).toHaveCount(0);
-  await expect(button(page, "Punchy")).toBeVisible();
+  await expect(slider(page, "Curve midtones")).toBeVisible();
 
   await tab(page, "Color").tap();
   await expect(sheet).toHaveCount(0);
   await expect.poll(height).toBeGreaterThan(small + 50);
   // Back is the way back, and the tool in hand is still there.
   await page.goBack();
-  await expect(button(page, "Punchy")).toBeVisible();
+  await expect(slider(page, "Curve midtones")).toBeVisible();
 });
 
 test("the Frame tab starts cropping, and leaving it ends that", async ({
@@ -234,7 +234,6 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Color mixer": "Red hue",
       "Saturation curves": "Blacks saturation",
       "Color tone": "Midtones hue",
-      Presets: "Punchy",
       Scopes: "H",
     },
     Effects: {

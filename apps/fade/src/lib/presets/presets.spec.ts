@@ -26,6 +26,7 @@ const action = fc.oneof(
     _tag: fc.constant("save"),
     name: fc.constantFrom("Mine", "Punchy", " ", "Mine 2"),
     modules,
+    group: fc.constantFrom("", "Weddings"),
   }),
   fc.record({ _tag: fc.constant("delete"), index: fc.nat(5) }),
 );
@@ -46,6 +47,9 @@ describe("presetsAtom", () => {
           } else {
             page.act(step);
             expected.push(step.modules);
+            // An empty group is none.
+            const { group } = page.all().at(-1)!;
+            expect(group).toBe(step.group || undefined);
           }
           const now = page.all();
           expect(now.map((preset) => preset.modules)).toEqual(expected);
@@ -59,8 +63,8 @@ describe("presetsAtom", () => {
   });
 });
 
-describe("a look of the marketplace", () => {
-  const look = fc.record({
+describe("a preset of the marketplace", () => {
+  const preset = fc.record({
     id: fc.constantFrom("a", "b", "c"),
     name: fc.constantFrom("Mine", "Punchy", "Soft"),
     modules,
@@ -68,15 +72,15 @@ describe("a look of the marketplace", () => {
 
   it("is there once, with the settings that came last", async () => {
     await fc.assert(
-      fc.property(fc.array(look, { maxLength: 8 }), (looks) => {
+      fc.property(fc.array(preset, { maxLength: 8 }), (presets) => {
         localStorage.clear();
         const page = visit();
         page.act({ _tag: "save", name: "Mine", modules: {} });
         const last = new Map<string, unknown>();
-        for (const look of looks) {
+        for (const preset of presets) {
           const before = page.all();
-          page.act({ _tag: "install", look });
-          last.set(look.id, look.modules);
+          page.act({ _tag: "install", preset });
+          last.set(preset.id, preset.modules);
           const now = page.all();
           // An update keeps its place and its name.
           expect(now.map(({ id }) => id).slice(0, before.length)).toEqual(

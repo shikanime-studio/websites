@@ -5,11 +5,10 @@ import type {
 } from "@shikanime-studio/images";
 import type { DraftCommand } from "./edit-commands";
 import type { Graph, Layer } from "./edit-graph";
-import { paramsOf, paramValues } from "@shikanime-studio/images";
-import { Equal } from "effect";
+import { paramsOf } from "@shikanime-studio/images";
 import { findPlugin } from "../plugins/plugins";
-import { isMasked, isSplit, lastWhole } from "./edit-graph";
-import { GlobalLayerId, lookOf } from "./edits";
+import { isMasked, lastWhole } from "./edit-graph";
+import { GlobalLayerId } from "./edits";
 
 /**
  * Which step an edit goes to. Each thing that is done to the whole photo is a
@@ -201,15 +200,6 @@ export function hosting(
   };
 }
 
-/** Whether a step is one of these looks as it is, which another can replace. */
-export const tryingLook = (
-  layer: Layer,
-  looks: ReadonlyArray<{ readonly modules: ModuleSettings }>,
-): boolean =>
-  layer.id !== GlobalLayerId &&
-  !isMasked(layer) &&
-  looks.some(({ modules }) => Equal.equals(modules, layer.modules));
-
 /** The commands that give this look while a step is chosen. */
 export function applying(
   layer: Layer,
@@ -228,36 +218,4 @@ export function applying(
     },
     { _tag: "applyModules", layer: id, modules },
   ];
-}
-
-/**
- * What the steps for the whole photo do together, as settings of one. The same
- * slider in two steps adds up. Of a wheel or a curve, the last one counts.
- */
-export function lookOfPhoto(graph: Graph): ModuleSettings {
-  const look: Record<string, Record<string, number>> = {};
-  for (const step of graph) {
-    if (isSplit(step) || isMasked(step) || !step.visible) continue;
-    for (const [module, params] of Object.entries(lookOf(step.modules))) {
-      const plugin = findPlugin(module);
-      const before = look[module];
-      if (!plugin || !before) {
-        look[module] = { ...before, ...params };
-        continue;
-      }
-      const values = paramValues(plugin, look);
-      for (const [param, value] of Object.entries(params)) {
-        const spec = plugin.params[param];
-        const isAlone = pieceOf(plugin, param).params.length === 1;
-        before[param] =
-          spec && isAlone
-            ? Math.min(
-                spec.max,
-                Math.max(spec.min, values[param]! + value - spec.default),
-              )
-            : value;
-      }
-    }
-  }
-  return look;
 }

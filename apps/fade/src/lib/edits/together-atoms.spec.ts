@@ -5,6 +5,7 @@ import { Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { lookOfPhoto } from "../presets/look-of-photo";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import { createEdits, history, systemStamp } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
@@ -15,7 +16,6 @@ import {
   sharedResultAtom,
   undoAll,
 } from "./together-atoms";
-import { lookOfPhoto } from "./transactions";
 
 const item = (name: string) =>
   ({ name, key: name, isKeyFixed: true, mimeType: "image/jpeg" }) as FileItem;

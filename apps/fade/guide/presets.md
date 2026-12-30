@@ -1,0 +1,51 @@
+---
+position: 13
+label: Use presets
+---
+
+# Use presets
+
+A preset sets many sliders at once. This page is for trying presets on your
+photo, and for saving your own.
+
+![A row of presets, each drawn on the open photo, with their strength beside them.](./images/presets.webp)
+
+## Put a preset on a photo
+
+1. Open a photo.
+2. Under it, press **Presets**, next to **Photos**. Each preset is drawn on your
+   own photo, with everything you did to it so far.
+3. Press one. With a mouse, rest on it first to see it on the large photo.
+4. Move the slider next to the presets to make it weaker.
+
+Press another preset to try that one instead. A photo has one at a time, and the
+sliders you moved yourself stay as they are. **Original** takes the preset away.
+
+A preset is a step of its own, right after **Global**. You can hide or remove it
+[like any other step](./edit-photos.md#edit-a-part-of-the-photo).
+
+To put a preset on only a part of the photo, choose a step with a mask, and open
+**Presets** in the **Color** tools.
+
+## Save your own
+
+1. Edit a photo until you like it.
+2. In **Presets**, press **Save this**.
+3. Give it a name. A group is optional, and helps you find it later.
+4. Clear what you want to leave out, such as **Light**.
+5. Check below what it does to two of your other photos, and press **Save
+   preset**.
+
+The crop, the lens, masks and retouching belong to one photo, so they're never
+part of a preset.
+
+Presets are kept in this browser, and not yet on your other devices.
+
+## Find a preset
+
+Press **All** at the end of the row. There you can show only your own, those of
+Fade or of the marketplace, a group, or your favorites. The heart makes a preset
+a favorite, and favorites come first in the row too. The bin deletes one of
+yours. Photos that have it keep it.
+
+The [marketplace](./plugins.md) has more presets.

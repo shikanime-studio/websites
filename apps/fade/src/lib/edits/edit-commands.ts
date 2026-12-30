@@ -50,6 +50,7 @@ import {
 } from "./edits";
 import { PinSchema, pinVersion, writeNote } from "./marks";
 import { holderOf, partIn, setPart } from "./photo-parts";
+import { givePreset, presetStepOf, takePreset } from "./preset-step";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface
@@ -101,6 +102,19 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * is, and so is the lens unless the overlay is the global one.
    */
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
+  /**
+   * Give the whole photo a preset, as a step under all that was done to it. It
+   * takes the place of the one that is there, as a photo has one at a time.
+   */
+  applyPreset: {
+    preset: Text,
+    name: Text,
+    modules: ModuleSettingsSchema,
+    id: Schema.optionalKey(Text),
+  },
+  /** How much of its preset the photo has, from 0 to 1. */
+  setPresetStrength: { strength: Schema.Finite },
+  removePreset: {},
   /**
    * A mask must be of the same kind. An overlay of the kind "range" is for
    * colors of the whole photo, and any other can have a range too. "skin",
@@ -371,6 +385,9 @@ type CommandOf<T extends Tag> = {
 }[T];
 type Rules = { readonly [T in Tag]: Rule<CommandOf<T>> };
 
+const checkPreset = (draft: Graph): Refusal | null =>
+  refuseIf(!presetStepOf(draft), "The photo has no preset");
+
 const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
 
 /** Every command there is, one entry each. */
@@ -420,6 +437,25 @@ const rules: Rules = {
     refuse: ({ draft }, { layer, modules }) =>
       checkId("overlay", layersIn(draft), layer) ?? checkModules(modules),
     perform: (edits, { layer, modules }) => setModules(edits, layer, modules),
+  },
+  applyPreset: {
+    refuse: (edits, { id, modules }) =>
+      checkModules(modules) ??
+      (presetStepOf(edits.draft) ? null : checkNew(edits, [id])),
+    perform: (edits, { id, preset, name, modules }, stamp) =>
+      givePreset(edits, { id: preset, name, modules }, id ?? stamp.id()),
+  },
+  setPresetStrength: {
+    refuse: ({ draft }, { strength }) =>
+      checkPreset(draft) ?? checkOpacity(strength),
+    perform: (edits, { strength }) => {
+      const step = presetStepOf(edits.draft);
+      return step ? patchLayer(edits, step.id, { opacity: strength }) : edits;
+    },
+  },
+  removePreset: {
+    refuse: ({ draft }) => checkPreset(draft),
+    perform: (edits) => takePreset(edits),
   },
   addLayer: {
     refuse: (edits, { kind, id, mask, range, after }) =>

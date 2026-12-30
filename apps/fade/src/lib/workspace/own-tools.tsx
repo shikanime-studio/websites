@@ -98,7 +98,7 @@ export const ownTools: readonly Tool[] = [
   },
   {
     ...{ id: "presets", label: "presets", workspaces: ["color"], order: 60 },
-    isForLayer: true,
+    isForMask: true,
     render: () => <PresetsSection />,
   },
   {

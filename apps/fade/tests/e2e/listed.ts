@@ -11,7 +11,7 @@ const About = Schema.fromJsonString(Schema.Struct({ name: Schema.String }));
 
 export const listedPlugins = readdirSync(Folders).map((id) => ({
   id,
-  isLook: existsSync(new URL(`${id}/look.json`, Folders)),
+  isPreset: existsSync(new URL(`${id}/preset.json`, Folders)),
   ...Schema.decodeUnknownSync(About)(
     readFileSync(new URL(`${id}/about.json`, Folders), "utf8"),
   ),

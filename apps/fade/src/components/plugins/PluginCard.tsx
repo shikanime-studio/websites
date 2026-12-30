@@ -35,7 +35,11 @@ export function PluginCard({ listed, workspace }: PluginCardProps) {
             {name}
           </h2>
           <span className="studio-label">
-            {t(listed._tag === "look" ? "plugins.isLook" : "plugins.isEffect")}
+            {t(
+              listed._tag === "preset"
+                ? "plugins.isPreset"
+                : "plugins.isEffect",
+            )}
           </span>
         </div>
         <p className="m-0 text-sm">{aboutIn(listed, useLanguage())}</p>

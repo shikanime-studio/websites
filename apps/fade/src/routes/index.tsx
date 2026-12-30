@@ -16,9 +16,9 @@ import { Suspense, use, useEffect } from "react";
 import { AskBar } from "../components/ask/AskBar";
 import { LibraryBar } from "../components/library/LibraryBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
-import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
+import { UnderPhoto } from "../components/presets/UnderPhoto";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
@@ -137,13 +137,7 @@ function PhoneLayout() {
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
       {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
-      {workspace ? (
-        <ToolSheet workspace={workspace} />
-      ) : (
-        <div className="border-border flex h-20 shrink-0 border-t">
-          <Filmstrip />
-        </div>
-      )}
+      {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
     </>
   );
 }

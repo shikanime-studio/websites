@@ -9,8 +9,8 @@ export type Values = Readonly<Record<string, number>>;
 
 type Sliders = AddedEffect["declaration"]["sliders"];
 
-/** How much of a look there is. It has no sliders of its own. */
-export const LookSliders = {
+/** How much of a preset there is. It has no sliders of its own. */
+export const PresetSliders = {
   strength: { label: "Strength", default: 1, min: 0, max: 1, step: 0.01 },
 } as const satisfies Sliders;
 
@@ -19,7 +19,9 @@ export const slidersOf = (
   listed: ListedPlugin,
   effect: AddedEffect | null,
 ): Sliders =>
-  listed._tag === "look" ? LookSliders : (effect?.declaration.sliders ?? {});
+  listed._tag === "preset"
+    ? PresetSliders
+    : (effect?.declaration.sliders ?? {});
 
 /** Where its sliders are at first: where they show what it does. */
 export const shownValues = (listed: ListedPlugin, sliders: Sliders): Values =>
@@ -32,8 +34,8 @@ export const shownValues = (listed: ListedPlugin, sliders: Sliders): Values =>
 
 /** The photo with it, and with nothing else. */
 export function triedGraph(listed: ListedPlugin, values: Values): Graph {
-  if (listed._tag === "look") {
-    const { strength = LookSliders.strength.default } = values;
+  if (listed._tag === "preset") {
+    const { strength = PresetSliders.strength.default } = values;
     return [{ ...globalLayer, modules: listed.modules, opacity: strength }];
   }
   return [{ ...globalLayer, modules: { [listed.id]: values } }];
