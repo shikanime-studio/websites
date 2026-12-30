@@ -13,7 +13,8 @@
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
     "./people": "./src/people.ts",
-    "./scopes": "./src/scopes.ts"
+    "./scopes": "./src/scopes.ts",
+    "./usage": "./src/usage.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

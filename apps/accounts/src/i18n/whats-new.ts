@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "See how much room you have",
+        text: "Your room in every app, on the first page, shows what your links and your drive in Transfert take, and how much is left. If you connected your Google Drive, it is there too.",
+      },
+      fr: {
+        title: "Voyez la place qu'il vous reste",
+        text: "Votre place dans chaque app, sur la première page, montre ce que prennent vos liens et votre drive dans Transfert, et ce qu'il reste. Si vous avez connecté votre Google Drive, il y est aussi.",
+      },
+      ja: {
+        title: "使用量と残りの容量がわかります",
+        text: "最初のページから、Transfert のリンクとドライブの使用量と残りの容量を確認できます。Google ドライブを接続していれば、それも表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Choose your handle",
         text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
       },

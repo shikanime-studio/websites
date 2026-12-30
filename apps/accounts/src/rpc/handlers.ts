@@ -8,7 +8,7 @@ import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
-import { SITE } from "../lib/config";
+import { SITE, TRANSFERT_SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { readEmailNews } from "../lib/email/choice";
 import { mailer } from "../lib/email/mailer";
@@ -18,6 +18,7 @@ import { readFindableSince, setFindable } from "../lib/people/people";
 import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
+import { usageOf } from "../lib/usage/usage";
 import {
   oauthAccessTokens,
   oauthClients,
@@ -225,6 +226,16 @@ export const handlersLayer = AccountsRpcs.toLayer({
         () => new NotAllowed(),
       ),
       Effect.asVoid,
+    ),
+  getUsage: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      usageOf(id, {
+        sites: { transfert: TRANSFERT_SITE },
+        sign: async (payload) => {
+          const signed = await createAuth().api.signJWT({ body: { payload } });
+          return signed.token;
+        },
+      }),
     ),
   findable: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>

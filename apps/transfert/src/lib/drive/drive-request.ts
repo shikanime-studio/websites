@@ -1,4 +1,5 @@
 import type { Known } from "../projects/project-folders";
+import type { Hosting } from "./drive-host";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { makeGoogleContents } from "@shikanime-studio/vfs/google";
@@ -56,15 +57,21 @@ const googleOf = (userId: string) =>
     ),
   });
 
+/** Where people keep their files, and how many. */
+export const hosting = (): Hosting => ({
+  owners: env.DRIVE_OWNERS,
+  quota: (userId) => limitFor(userId, "driveBytes"),
+  mostOfAll: sendingRules.mostOfAll,
+  google: hasGoogle() ? googleOf : undefined,
+});
+
 /** One request to the drive or to a project, with what this app runs on. */
 function answer({ request }: { request: Request }): Promise<Response> {
   return driveHttp(request, {
     db: createD1Database(),
     bucket: env.BUCKET,
-    owners: env.DRIVE_OWNERS,
+    ...hosting(),
     ...sendingRules,
-    quota: (userId) => limitFor(userId, "driveBytes"),
-    google: hasGoogle() ? googleOf : undefined,
     origins: [SITE, FADE_SITE],
     projectOrigins: [SORTIES_SITE],
     // More than `identity` says: a drive needs an address that was checked.

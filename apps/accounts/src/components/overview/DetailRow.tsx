@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 interface DetailRowProps {
   label: string;
   value: string;
-  to: "/settings/profile" | "/settings/security";
+  to: "/settings/profile" | "/settings/security" | "/settings/usage";
   icon?: LucideIcon;
 }
 

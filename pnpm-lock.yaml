@@ -2316,6 +2316,9 @@ importers:
       '@shikanime-studio/email':
         specifier: workspace:*
         version: link:../email
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../flags
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../std

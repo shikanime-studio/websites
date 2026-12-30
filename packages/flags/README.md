@@ -81,6 +81,11 @@ wrangler flagship flags create $APP limit-transfer-bytes \
   --rule "serve=more; when=plan equals studio"
 ```
 
+People see it in the usage page of Accounts. The app says so in `answerUsage` of
+`packages/foundation`, and the words for the limit are in the messages of Accounts,
+`usage.<limit>` and `usage.<limit>Hint`: without them, Accounts doesn't compile.
+An app that is new there also goes in `AppUsage` and in `getUsage`.
+
 ### What everyone uses together
 
 Some limits hold for the whole studio, whatever the plans, so that a service

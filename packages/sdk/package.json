@@ -22,7 +22,9 @@
     "./session": "./src/session.ts",
     "./site": "./src/site.ts",
     "./too-fast": "./src/too-fast.ts",
-    "./transfer": "./src/transfer.ts"
+    "./transfer": "./src/transfer.ts",
+    "./usage": "./src/usage.ts",
+    "./usage-server": "./src/usage-server.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -36,6 +38,7 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/devtools": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
+    "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "better-auth": "catalog:runtime",
     "effect": "catalog:"
