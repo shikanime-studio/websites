@@ -62,6 +62,7 @@ in your local database.
 | `src/rpc/`                    | who is signed in, and the apps with access          |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/people/`             | who can be found by name, and the API for it        |
+| `src/lib/handles/`            | the one handle of a person, and the API for it      |
 | `src/lib/projects/`           | the rules of projects, invitations, and their API   |
 | `src/lib/news.ts`             | what the apps told people, and who muted what       |
 | `src/lib/push/`               | the devices that show news with no app open         |
@@ -77,6 +78,10 @@ in your local database.
 - `/rpc/news` is the one call that pages of other apps make with the cookies of
   Accounts. Only the studio's own origins are let in. In development Vite's own
   CORS is off, as it would answer first and let no cookies through.
+- Handles are Better Auth's `username` plugin, without its sign-in and its open
+  check of what is free. `closedHandlePaths` in `src/lib/handles/` closes both.
+- A new page at the top level of an app that has pages of people needs its name
+  in `reservedHandles`, in `packages/app`.
 - The provider keeps the scopes of a token as text inside JSON. Read them with
   the schema in `src/lib/news.ts`.
 - On `localhost` every port shares its cookies, so in development the apps name

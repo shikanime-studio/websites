@@ -304,7 +304,8 @@ export const photographerProfiles = sqliteTable(
       .notNull()
       .primaryKey()
       .references(() => users.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull(),
+    /** A copy of the one in Accounts. Null until they choose one there. */
+    handle: text("handle"),
     headline: text("headline"),
     bio: text("bio"),
     location: text("location"),
@@ -321,7 +322,7 @@ export const photographerProfiles = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [uniqueIndex("photographer_profile_slug").on(t.slug)],
+  (t) => [uniqueIndex("photographer_profile_handle").on(t.handle)],
 );
 
 export interface Schema extends Record<string, unknown> {

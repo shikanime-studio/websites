@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose your handle",
+        text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
+      },
+      fr: {
+        title: "Choisissez votre identifiant",
+        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil. Votre page publique dans Sorties est à ce nom.",
+      },
+      ja: {
+        title: "ユーザー名を決める",
+        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。Sorties の公開ページのアドレスになります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Errors say what helps",
         text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
       },
