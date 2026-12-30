@@ -11,4 +11,9 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc("fade/Rpc", group, send, Layer.empty);
+export const { Client, call, run } = studioRpc(
+  "fade/Rpc",
+  group,
+  send,
+  Layer.empty,
+);

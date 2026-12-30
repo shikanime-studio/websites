@@ -2,6 +2,7 @@ import type { Caller } from "./caller";
 import { Context, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { NotAuthorized } from "./not-authorized";
+import { ProjectReleaseSchema } from "./project-releases";
 import { GivenRoleSchema } from "./project-roles";
 import {
   NewProjectSchema,
@@ -61,6 +62,12 @@ export class ProjectRpcs extends RpcGroup.make(
   Rpc.make("get", {
     payload: inProject,
     success: ProjectWithPeopleSchema,
+    error: ProjectNotFound,
+  }),
+  /** What was sent of its photos and can still be had, the latest first. */
+  Rpc.make("releases", {
+    payload: inProject,
+    success: Schema.Array(ProjectReleaseSchema),
     error: ProjectNotFound,
   }),
   Rpc.make("make", {

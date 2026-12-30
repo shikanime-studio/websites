@@ -16,6 +16,7 @@ import {
   projectKey,
   removePhotos,
   renameProject,
+  sharedProjectOf,
   sourceOf,
 } from "./projects";
 
@@ -253,6 +254,23 @@ describe("where finished photos go", () => {
             sharedOf(project, source) ?? (all.size === 1 ? only : undefined);
           expect(to.get(id)?.shared).toBe(wanted);
         }
+      }),
+    );
+  });
+
+  it("is one for several photos only when each of them goes there", async () => {
+    await fc.assert(
+      fc.property(made, fc.array(fc.nat()), (project, picks) => {
+        const { photos } = project;
+        const some = photos.filter((_, at) => picks.includes(at));
+        const to = destinationsOf(project);
+        const all = some.map(({ id }) => to.get(id)?.shared);
+        const wanted =
+          all[0] !== undefined && all.every((one) => one === all[0])
+            ? all[0]
+            : null;
+        const ids = some.map(({ id }) => id);
+        expect(sharedProjectOf(project, ids)).toBe(wanted);
       }),
     );
   });

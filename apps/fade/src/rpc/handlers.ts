@@ -10,6 +10,7 @@ import {
   listInvitations,
   listInvited,
 } from "../lib/sharing/invitations";
+import { keepRelease, listReleases } from "../lib/sharing/project-releases";
 import {
   changeRole,
   deleteProject,
@@ -49,6 +50,7 @@ export const handlersLayer = group.toLayer({
       return {
         ...(yield* getProject(db, who, project)),
         invited: yield* listInvited(db, who, project),
+        releases: yield* listReleases(db, who, project),
         you: who.person,
       };
     }),
@@ -60,6 +62,10 @@ export const handlersLayer = group.toLayer({
     ),
   deleteProject: ({ project }) =>
     Effect.flatMap(asking, ({ db, who }) => deleteProject(db, who, project)),
+  keepRelease: ({ project, release }) =>
+    Effect.flatMap(asking, ({ db, who }) =>
+      keepRelease(db, who, project, release),
+    ),
   changeRole: ({ project, person, role }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       changeRole(db, who, project, person, role),

@@ -12,6 +12,7 @@
     "./not-authorized": "./src/not-authorized.ts",
     "./own-token": "./src/own-token.ts",
     "./project-calls": "./src/project-calls.ts",
+    "./project-releases": "./src/project-releases.ts",
     "./project-roles": "./src/project-roles.ts",
     "./projects": "./src/projects.ts",
     "./recipients": "./src/recipients.ts",

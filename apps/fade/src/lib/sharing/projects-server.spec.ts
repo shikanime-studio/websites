@@ -9,6 +9,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { RpcClient as Client, RpcSerialization } from "effect/rpc";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { keepRelease } from "./project-releases";
 import { openDatabase } from "./projects-fixture";
 import { answerProjects } from "./projects-server";
 import { MostPeople } from "./shared-projects";
@@ -333,6 +334,27 @@ describe("projects that people share, as the other apps reach them", () => {
     }
     expect(await put(MostPeople, "viewer")).toEqual(refused("TooMany"));
     expect(await put(1, "editor")).toEqual(done);
+  });
+
+  it("tell what was sent, to who may see the project", async () => {
+    const { id: project } = await makeOne();
+    const owner = await fade.newPerson({ person: idOf(owning.person) });
+    const release = {
+      ...{ id: "0".repeat(20), number: 1, name: null, photos: 1 },
+      expiresAt: (Math.floor(Date.now() / 1000) + 60) * 1000,
+    };
+    await Effect.runPromise(keepRelease(fade.db, owner, project, release));
+    const releases = (asking: Partial<Asking>) =>
+      ask({ ...owning, ...asking }, (calls) => calls.releases({ project }));
+    const sender = { id: owner.person, name: owner.name };
+    for (const asking of [{}, { app: "transfert", can: "read" }] as const) {
+      expect(Result.getOrThrow(await releases(asking))).toMatchObject([
+        { ...release, sender },
+      ]);
+    }
+    const no = refused("ProjectNotFound");
+    expect(await releases({ person: 1 })).toEqual(no);
+    expect(await releases({ app: "transfert" })).toEqual(no);
   });
 
   it("have one owner, also when the database is asked directly", async () => {

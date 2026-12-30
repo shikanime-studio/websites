@@ -1,4 +1,8 @@
 import {
+  ProjectReleaseSchema,
+  SentReleaseSchema,
+} from "@shikanime-studio/sdk/project-releases";
+import {
   GivenRoleSchema,
   ProjectRoleSchema,
 } from "@shikanime-studio/sdk/project-roles";
@@ -46,6 +50,8 @@ const ProjectPageSchema = Schema.Struct({
   ...ProjectWithPeopleSchema.fields,
   role: ProjectRoleSchema,
   invited: Schema.Array(InvitedSchema),
+  /** What was sent of its photos and can still be had, the latest first. */
+  releases: Schema.Array(ProjectReleaseSchema),
   /** Which of its people is asking. */
   you: Schema.String,
 });
@@ -77,6 +83,10 @@ export const group = RpcGroup.make(
   Rpc.make("deleteProject", {
     payload: Schema.Struct(inProject),
     error: ChangeError,
+  }),
+  Rpc.make("keepRelease", {
+    payload: Schema.Struct({ ...inProject, release: SentReleaseSchema }),
+    error: Schema.Union([ChangeError, TooMany]),
   }),
   Rpc.make("changeRole", {
     payload: Schema.Struct({ ...person, role: GivenRoleSchema }),

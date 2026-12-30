@@ -79,6 +79,30 @@ export const projectInvitations = sqliteTable(
   ],
 );
 
+/**
+ * Photos of a project that were sent with a link. The photos are Transfert's,
+ * under the same id, and the row goes once the link has ended.
+ */
+export const projectReleases = sqliteTable(
+  "project_release",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    transferId: text("transfer_id").notNull(),
+    /** What the sender counts and calls it. */
+    number: integer("number").notNull(),
+    name: text("name"),
+    photoCount: integer("photo_count").notNull(),
+    /** Their id in Accounts, and their name while Fade knows no other. */
+    senderId: text("sender_id").notNull(),
+    senderName: text("sender_name").notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.transferId] })],
+);
+
 export interface Schema extends Record<string, unknown> {
   users: typeof users;
   sessions: typeof sessions;
@@ -88,4 +112,5 @@ export interface Schema extends Record<string, unknown> {
   projects: typeof projects;
   projectMembers: typeof projectMembers;
   projectInvitations: typeof projectInvitations;
+  projectReleases: typeof projectReleases;
 }

@@ -253,6 +253,17 @@ export function destinationsOf({
   );
 }
 
+/** The one shared project that all of these photos go to, if there is one. */
+export function sharedProjectOf(
+  project: Pick<Project, "sources" | "photos">,
+  photos: readonly string[],
+): string | null {
+  const to = destinationsOf(project);
+  const all = new Set(photos.map((id) => to.get(id)?.shared));
+  const [only] = all;
+  return all.size === 1 ? (only ?? null) : null;
+}
+
 /** Notes that a photo was sent. A file of another type stays where it is. */
 export const markSent = (
   project: Project,

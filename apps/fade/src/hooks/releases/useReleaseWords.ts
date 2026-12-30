@@ -14,7 +14,7 @@ export function useReleaseWords() {
   const t = useWords();
   const tag = formattingTag[useLanguage()];
   return {
-    title: ({ name, number }: Release): string => {
+    title: ({ name, number }: Pick<Release, "name" | "number">): string => {
       const own = t("release.number", { number: String(number) });
       return name === null ? own : `${own}: ${name}`;
     },

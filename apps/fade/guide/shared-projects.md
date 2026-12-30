@@ -35,6 +35,14 @@ are. A photo that you send again takes the place of the one you sent before, and
 Fade says which have changed since. It never replaces a photo that someone else
 put there.
 
+## Send the photos with a link
+
+[Send them with a link](./export.md#send-photos-with-a-link), or a whole
+[release](./releases.md#send-a-release-with-a-link). When all the photos are from
+one shared project, everyone in it finds the link on the project's page in Fade,
+under **Sent photos**, until it ends. Who can only look at the project can send
+photos too, but the others don't see that link.
+
 ## Know what the others get
 
 - They get the finished photos, not your edits or versions.

@@ -10,6 +10,7 @@ import { EndShared } from "./EndShared";
 import { InviteSomeone } from "./InviteSomeone";
 import { SharedName } from "./SharedName";
 import { SharedPeople } from "./SharedPeople";
+import { SharedReleases } from "./SharedReleases";
 
 /** The people of a project, its files, and what its owner can change. */
 export function SharedProjectParts({ project }: { project: ProjectPage }) {
@@ -43,6 +44,12 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
               label={t("sharing.openFiles")}
               variant="secondary"
             />
+          </div>
+        </Card>
+        <Card padding={5}>
+          <div className="flex flex-col gap-3">
+            <Text weight="semibold">{t("sharing.releases")}</Text>
+            <SharedReleases releases={project.releases} />
           </div>
         </Card>
         <Card padding={5}>
