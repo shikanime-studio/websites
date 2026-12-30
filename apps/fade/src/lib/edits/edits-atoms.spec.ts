@@ -7,9 +7,15 @@ import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  isCroppingAtom,
+  isRawShownAtom,
+  isReshapingAtom,
+  isRetouchingAtom,
   moduleLayerAtom,
   overlaysAtom,
+  pickModeAtom,
   selectedLayerAtom,
+  shownEditsAtom,
   stackAtom,
 } from "./edits-atoms";
 
@@ -224,5 +230,58 @@ describe("moduleLayerAtom", () => {
     act({ _tag: "addLayer", kind: "radial" });
     expect(registry.get(moduleLayerAtom("lens"))?.id).toBe(GlobalLayerId);
     expect(registry.get(moduleLayerAtom("light"))?.id).not.toBe(GlobalLayerId);
+  });
+});
+
+describe("isRawShownAtom", () => {
+  const doing = (registry: ReturnType<typeof open>["registry"]) =>
+    registry.get(shownEditsAtom)!.overlays;
+
+  it("leaves all edits out of the photo, and none of them is lost", async () => {
+    await fc.assert(
+      fc.property(fc.array(action), action, (list, next) => {
+        const { registry, act } = open();
+        const perform = (now: typeof next) => {
+          const { id } = registry.get(stackAtom).at(-1)!;
+          if (now._tag === "remove") act({ _tag: "removeStep", id });
+          else if (now._tag === "select") act({ _tag: "select", id });
+          else act(now);
+        };
+        for (const now of list) perform(now);
+        const edited = doing(registry);
+        const [edits, chosen] = [
+          registry.get(activeEditsAtom),
+          registry.get(selectedLayerAtom),
+        ];
+        registry.set(isRawShownAtom, true);
+        expect(doing(registry)).toEqual([]);
+        expect(registry.get(activeEditsAtom)).toBe(edits);
+        expect(registry.get(selectedLayerAtom)).toBe(chosen);
+        registry.set(isRawShownAtom, false);
+        expect(doing(registry)).toEqual(edited);
+
+        // Whatever is done next is seen.
+        registry.set(isRawShownAtom, true);
+        perform(next);
+        expect(registry.get(isRawShownAtom)).toBe(false);
+        expect(doing(registry)).toHaveLength(registry.get(stackAtom).length);
+      }),
+    );
+  });
+
+  it("gives way to a tool in hand, which works on the edited photo", () => {
+    for (const tool of [isCroppingAtom, isRetouchingAtom, isReshapingAtom]) {
+      const { registry } = open();
+      registry.set(isRawShownAtom, true);
+      registry.set(tool, true);
+      expect(registry.get(isRawShownAtom)).toBe(false);
+      expect(doing(registry)).toHaveLength(1);
+    }
+    const { registry } = open();
+    registry.set(isRawShownAtom, true);
+    registry.set(pickModeAtom, "replace");
+    expect(registry.get(isRawShownAtom)).toBe(false);
+    registry.set(isRawShownAtom, true);
+    expect(registry.get(pickModeAtom)).toBeNull();
   });
 });

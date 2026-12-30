@@ -48,6 +48,8 @@ picture on a step is the photo with that step and all before it.
   sliders show what the chosen step does. Another slider starts another step,
   after the chosen one.
 - **To take a change back**, remove its step, or put its slider back.
+- **To see the photo without edits**, press **Photo**, at the start of the graph.
+  Press it again, or choose a step, to have your edits back. Nothing is lost.
 - **Presets** are steps too, and are in a row under the photo. Try several: each
   takes the place of the one before, and what you change by hand stays in steps
   of its own. See [Use presets](./presets.md).

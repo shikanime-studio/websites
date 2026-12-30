@@ -67,7 +67,7 @@ const steps = (page: Page) =>
           y: item.getBoundingClientRect().y,
           label:
             item.querySelector("[aria-pressed]")?.getAttribute("aria-label") ??
-            "Photo",
+            "",
         }))
         .sort((a, b) => a.x - b.x || a.y - b.y)
         .map(({ label }) => label),
@@ -693,7 +693,13 @@ test("edits split in branches, blend, move, and join again", async ({
   await expect
     .poll(() => steps(page))
     .toEqual([
-      ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Add"],
+      ...[
+        "Photo without edits",
+        "Global",
+        "Radial 1",
+        "Empty branch",
+        "Split 1: Add",
+      ],
     ]);
   // Nothing is chosen that these could change.
   await expect(slider(page, "Exposure")).toHaveCount(0);
@@ -718,24 +724,32 @@ test("edits split in branches, blend, move, and join again", async ({
   await expect
     .poll(() => steps(page))
     .toEqual([
-      ...["Photo", "Global", "Radial 1", "Empty branch", "Split 1: Lighten"],
+      ...[
+        "Photo without edits",
+        "Global",
+        "Radial 1",
+        "Empty branch",
+        "Split 1: Lighten",
+      ],
       "Radial 2",
     ]);
   await button(page, "Empty branch").click();
   await button(page, "Remove branch").click();
   await expect
     .poll(() => steps(page))
-    .toEqual([...["Photo", "Global", "Radial 1", "Radial 2"]]);
+    .toEqual([...["Photo without edits", "Global", "Radial 1", "Radial 2"]]);
 
   await button(page, "Original").click();
   await expect.poll(seen).toEqual(original);
-  await expect.poll(() => steps(page)).toEqual(["Photo", "Global"]);
+  await expect
+    .poll(() => steps(page))
+    .toEqual(["Photo without edits", "Global"]);
 });
 
 test("the graph is dragged by its background, and its steps to other places", async ({
   page,
 }) => {
-  const start = ["Photo", "Global"];
+  const start = ["Photo without edits", "Global"];
   const order = (...names: string[]) =>
     expect.poll(() => steps(page)).toEqual([...start, ...names]);
   const boxOfStep = async (label: string) =>

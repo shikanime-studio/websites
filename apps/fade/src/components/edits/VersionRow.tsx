@@ -11,9 +11,17 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { VersionNote } from "./VersionNote";
+import { VersionPreview } from "./VersionPreview";
 
 const styles = stylex.create({
-  name: { justifyContent: "flex-start", minWidth: 0 },
+  name: {
+    height: "auto",
+    justifyContent: "flex-start",
+    minWidth: 0,
+    paddingBlock: 0,
+    textAlign: "start",
+    whiteSpace: "normal",
+  },
   time: { paddingInline: spacingVars["--spacing-3"] },
 });
 
@@ -49,7 +57,14 @@ export function VersionRow({
         size="sm"
         variant={isShown ? "secondary" : "ghost"}
         onClick={() => dispatch({ _tag: "showVersion", version: id })}
-      />
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <VersionPreview id={id} />
+          <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
+            {label}
+          </span>
+        </span>
+      </Button>
       <div className="flex flex-wrap items-center justify-between">
         <Text type="label" color="secondary" xstyle={styles.time}>
           {time.format(createdAt)}

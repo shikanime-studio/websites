@@ -2,7 +2,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useRef } from "react";
-import { useSeen } from "../../hooks/presets/useSeen";
+import { useSeen } from "../../hooks/useSeen";
 import { presetPictureAtom } from "../../lib/presets/preset-picture-atoms";
 import { PhotoCanvas } from "../photos/PhotoCanvas";
 

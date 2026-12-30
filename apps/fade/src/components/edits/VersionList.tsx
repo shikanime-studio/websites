@@ -93,7 +93,7 @@ function Rows({ name, versions, edits }: RowsProps) {
   return (
     <ol
       aria-label={name}
-      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-0.5 p-0"
+      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-0.5 gap-y-2 p-0"
     >
       {versions.map((version) => (
         <VersionRow
