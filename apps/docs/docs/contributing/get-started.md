@@ -60,6 +60,14 @@ Some need a database or a secret first, which their **Develop** page says:
 site](../products/www/develop.md) and
 [Transfert](../products/transfert/develop.md).
 
+## Look inside a running app
+
+Accounts, Fade, Reiya, Sorties and Transfert have a palm tree at the right of
+the page in development. It opens the devtools of the libraries: the routes, and
+the keyboard shortcuts. The README of
+[`packages/devtools`](https://github.com/shikanime-studio/websites/tree/main/packages/devtools)
+says how to follow the calls of Effect too.
+
 ## What's next
 
 - [Make a change](./index.md)

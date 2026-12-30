@@ -32,6 +32,7 @@ flowchart LR
 | `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
 | `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
+| `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
 | `packages/encoders` | writes photos as JPEG XL and AVIF                             | Fade                              |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |

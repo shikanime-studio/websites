@@ -58,6 +58,7 @@
     "@effect/atom-react": "catalog:",
     "@effect/platform-browser": "catalog:",
     "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/devtools": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",

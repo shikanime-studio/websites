@@ -618,10 +618,12 @@ test("the graph is dragged by its background, and its steps to other places", as
 
   // By its background: all of it goes along, and nothing else is chosen.
   const radial = await boxOfStep("Radial 1");
+  // Away from the left edge: a step that is carried there scrolls the graph,
+  // the further the slower the computer, and what comes next would miss.
   const by = await generated(
     "how far the graph is dragged",
     fc.record({
-      x: fc.integer({ min: -120, max: -30 }),
+      x: fc.integer({ min: 30, max: 120 }),
       y: fc.integer({ min: -20, max: 20 }),
     }),
   );

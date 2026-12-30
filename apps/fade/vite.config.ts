@@ -1,11 +1,10 @@
 import { studioApp } from "@shikanime-studio/config/vite";
 import { sealedEffects } from "@shikanime-studio/effects/vite";
-import { devtools } from "@tanstack/devtools-vite";
 import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [devtools(), studioApp("fade"), typegpu(), sealedEffects()],
+  plugins: [studioApp("fade"), typegpu(), sealedEffects()],
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {
     include: [
