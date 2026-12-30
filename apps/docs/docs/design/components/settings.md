@@ -4,8 +4,11 @@ sidebar_position: 15
 
 # Settings
 
-Every app has the same settings page. It begins with the theme and the language,
-goes on with the groups of the app, and ends with what is legal.
+Every app has the same settings page: a list of sections, and one section open
+beside it. On a phone the list comes first, and a section takes its place.
+
+The list has the same three groups everywhere: **Every app**, with what counts
+in all of them, then the app's own, then **Help**.
 
 ```example
 StudioSetting
@@ -15,8 +18,9 @@ StudioSetting
 
 - `StudioSettings` once, at `/settings`. An app that people sign in to takes
   `AppSettings` of [`packages/app`](../../../../../packages/app/README.md) instead.
-- `StudioSettingsGroup` for the settings of one subject, and `StudioSetting` for
-  each.
+- `StudioSettingsRows` around the settings of a section, and `StudioSetting` for
+  each. `StudioSettingsGroup` gives several of them titles, with `level={3}`.
+- `StudioSettingWay` for a row that leads to another page.
 - `StudioSettingsPanel` in place of the page, in an app with nothing else to set,
   such as Links. It opens from its key in the header.
 
@@ -26,6 +30,18 @@ StudioSetting
 
 ```props
 StudioSettings
+```
+
+### `StudioSettingsRows`
+
+```props
+StudioSettingsRows
+```
+
+### `StudioSettingWay`
+
+```props
+StudioSettingWay
 ```
 
 ### `StudioSettingsGroup`
@@ -51,4 +67,9 @@ StudioSettingsPanel
 - Import them from `@shikanime-studio/design/settings`.
 - The theme and the language count in every app, so never add a second switch
   for them.
+- The name is on the left, with a line that says what it changes. What sets it
+  is on the right, and goes under the name where there is no room.
+- What needs the whole width, such as a warning, goes in `below`.
+- What only developers read does not belong in the settings. It goes in these
+  docs.
 - A setting takes effect at once. There is no button to save.

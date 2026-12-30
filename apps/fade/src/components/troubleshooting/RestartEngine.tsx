@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomRefresh } from "@effect/atom-react";
+import { StudioSetting } from "@shikanime-studio/design/settings";
 import { useWords } from "../../i18n/messages";
 import { engineRuntime } from "../../lib/photos/photo-engine";
 
@@ -13,7 +14,7 @@ export function RestartEngine() {
   const toast = useToast();
   const restart = useAtomRefresh(engineRuntime);
   return (
-    <div className="flex flex-col items-start gap-1">
+    <StudioSetting hint={t("trouble.restartWhy")} name={t("trouble.engine")}>
       <Button
         label={t("trouble.restart")}
         onClick={() => {
@@ -23,7 +24,6 @@ export function RestartEngine() {
         size="sm"
         variant="secondary"
       />
-      <p className="text-xs text-secondary m-0">{t("trouble.restartWhy")}</p>
-    </div>
+    </StudioSetting>
   );
 }

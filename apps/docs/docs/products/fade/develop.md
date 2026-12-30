@@ -139,14 +139,17 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in
   `src/lib/compatibility`, with a check that really tries it, and say in
-  `browsers.spec.ts` which calls it needs. Without another way to do it, it also
+  `browsers.spec.ts` which calls it needs. Add its row to
+  [the table of browsers](./browsers.md). Without another way to do it, it also
   goes in `VitalFeatures`, so that people are warned.
 - **`browsers.spec.ts` fails after an update:** a browser has learned something.
-  Copy what the test expected to `browsers.ts`.
+  Copy what the test expected to [the table of browsers](./browsers.md).
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
-- **A new section in Settings:** write a component, and add it to
-  `own-settings-sections.tsx` with its title and its order.
+- **A new section in Settings:** write a component made of `StudioSettingsRows`,
+  and add it to `own-settings-sections.tsx` with its title, a hint, its icon,
+  its group and its order. Lead to it with `sectionAddress` of
+  `packages/design`.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
   `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,

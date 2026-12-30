@@ -72,23 +72,17 @@ behind the name **Fade**.
 
 ## Supported browsers
 
-Editing needs a browser with WebGPU. Without it, you can still look at a photo.
-The numbers are the first version that works.
+Editing works in Chrome and Edge, and in Safari from version 26. In Firefox it
+works on some computers, and not on Android. Where it doesn't, you can still
+look at your photos, and Fade says what helps.
 
-| Browser                              | Edit photos            | Open and save to folders | Export as WebP |
-| ------------------------------------ | ---------------------- | ------------------------ | -------------- |
-| Chrome and Edge on a computer        | 113                    | 86                       | 79             |
-| Chrome on Android                    | 121                    | 132                      | 69             |
-| Safari, and any browser on an iPhone | 26                     | no                       | no             |
-| Firefox on a computer                | 141, on some computers | no                       | 105            |
-| Firefox on Android                   | no                     | no                       | 105            |
+Only Chrome and Edge open folders. Elsewhere, you
+[choose photos](./projects.md#work-without-folders) one by one or several at
+once, and exports go to your downloads.
 
-Without folders, you [choose photos](./projects.md#work-without-folders)
-one by one or several at once, and exports go to your downloads.
-
-What your browser can't do is greyed out, with the reason next to it. To test
-yours, see
-[Check your browser](./troubleshooting.md#check-your-browser).
+What your browser can't do is greyed out, with the reason next to it. More
+on that is under
+[A button is greyed](./troubleshooting.md#a-button-is-greyed).
 
 ## Your photos and your data
 

@@ -61,7 +61,7 @@ function RunningNow({ name, since }: { name: string; since: number }) {
   const t = useWords();
   const locale = useLocale();
   return (
-    <p className="text-xs text-secondary m-0">
+    <p className="text-secondary m-0">
       {t("trouble.running", {
         name,
         time: new Date(since).toLocaleTimeString(locale),

@@ -15,7 +15,8 @@ the screen on a phone.
 
 Your files are kept in your own Google Drive.
 
-1. Open **Drive**, or **Settings**, and press **Connect Google Drive**.
+1. Open **Drive**, or **Storage** in **Settings**, and press **Connect Google
+   Drive**.
 2. Choose your Google account, and allow Transfert to keep files in it.
 
 Your files are then in a folder named `Transfert` in your Google Drive, with the

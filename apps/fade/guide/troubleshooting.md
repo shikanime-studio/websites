@@ -5,36 +5,26 @@ group: Look things up
 
 # Troubleshoot Fade
 
-Start with a check of your browser. Most problems come from something it can't
-do.
+Most problems come from something that your browser can't do. Fade says so,
+right where it matters.
 
-## Check your browser
+## A button is greyed
 
-Fade tests each thing that it needs, on your own device.
+Press the yellow triangle beside it, **Doesn't work here**. It says what your
+browser can't do there, and what helps, such as another browser.
 
-1. Open **Settings** and go to **Compatibility**. **See what works**, on the
-   page of your projects and next to a photo without its edits, leads there too.
-2. Under **This browser**, what works is green and what doesn't is red. Read
-   what to do about the red ones.
-3. Optional: under **Other browsers**, see what the others can do, and from
-   which version.
-
-When you ask for help, press **Copy report**. It has the list and the version of
-your browser, and nothing about your photos.
-
-A yellow triangle with **Doesn't work here**, beside a greyed button, says what
-your browser can't do there and what helps. Press it to read it.
-
-A warning that you close stays closed, until something else stops working.
+When something that all your photos need is missing, the page of your projects
+says so too. A warning that you close stays closed, until something else stops
+working.
 
 ## See what is slow or went wrong
 
 Fade notes how it is doing while you use it, on your own device and only for
 this tab.
 
-1. Open the search with **Ctrl K** or **⌘ K** and choose **Troubleshooting**, or
-   turn on **Show in the editor** in **Settings**. On a phone, read it in
-   **Settings**, under **Troubleshooting**.
+1. Open **Settings** and go to **Troubleshooting**. On a computer, turn on
+   **Show in the editor** there to have it beside your photo. The search has it
+   too: **Ctrl K** or **⌘ K**.
 2. Do again what is slow, or what fails.
 3. Read the answers:
    - **What went wrong**: errors, the last one first. They are still there after
@@ -50,8 +40,8 @@ called, and shows you the text.
 
 ## Photos stop being drawn
 
-Under **Troubleshooting**, press **Restart the photo engine**. The photo is
-drawn again, and your edits stay as they are.
+In **Settings**, under **Troubleshooting**, press **Restart the photo engine**.
+The photo is drawn again, and your edits stay as they are.
 
 ## A photo opens, but can't be edited
 

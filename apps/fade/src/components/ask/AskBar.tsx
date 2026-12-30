@@ -2,6 +2,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { sectionAddress } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import { X } from "lucide-react";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
@@ -74,7 +75,7 @@ function OrKey() {
   const t = useWords();
   const search = useWorkspaceSearch();
   return (
-    <Link href={`/settings${search}#ask`} type="supporting">
+    <Link href={sectionAddress("/settings", search, "ask")} type="supporting">
       {t("ask.useKey")}
     </Link>
   );

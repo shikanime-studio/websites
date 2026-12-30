@@ -5,6 +5,7 @@ export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { BellIcon } from "./components/icons/BellIcon";
 export { GuideIcon } from "./components/icons/GuideIcon";
 export { ListIcon } from "./components/icons/ListIcon";
+export { NewIcon } from "./components/icons/NewIcon";
 export { StudioExplain } from "./components/icons/StudioExplain";
 export { StudioIconButton } from "./components/icons/StudioIconButton";
 export { StudioMark } from "./components/icons/StudioMark";

@@ -8,10 +8,23 @@ import { testReportedFailure } from "./reported-failure";
 
 const settingsName = /^(?:Settings|Réglages|設定)$/;
 const mismatch = /hydrat/i;
+const inSection = /section=/;
 
 /** The key in the header of every app that leads to its settings. */
 export const settingsKey = (page: Page) =>
   page.getByRole("banner").getByRole("link", { name: settingsName });
+
+/** An entry in the list of the settings, by its id, in any language. */
+export const settingsSection = (page: Page, id: string) =>
+  page
+    .getByRole("navigation", { name: settingsName })
+    .locator(`a[href*="section=${id}"]`);
+
+/** Opens one section, from the list that a phone shows first. */
+export async function openSection(page: Page, id: string) {
+  await settingsSection(page, id).click();
+  await expect(page).toHaveURL(new RegExp(`[?&]section=${id}(?:&|$)`));
+}
 
 /**
  * Chooses something that all apps share, such as a language by its own name, on
@@ -19,13 +32,26 @@ export const settingsKey = (page: Page) =>
  */
 export async function chooseInSettings(page: Page, name: string) {
   const before = page.url();
-  await settingsKey(page).click();
+  // A dev server that just started may load the page again over a press.
+  await expect(async () => {
+    if (page.url() === before) await settingsKey(page).click();
+    await expect(settingsSection(page, "general")).toBeVisible({
+      timeout: 5000,
+    });
+  }).toPass();
+  await openSection(page, "general");
   const choice = page.getByRole("radio", { name, exact: true });
   // A press before the page's scripts run changes nothing.
   await expect(async () => {
     await choice.click();
     await expect(choice).toBeChecked({ timeout: 1000 });
   }).toPass();
+  // Over the list, to where it was.
+  await page.goBack();
+  await expect(page).not.toHaveURL(inSection);
+  await expect(
+    page.getByRole("navigation", { name: settingsName }),
+  ).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(before);
 }
@@ -160,6 +186,7 @@ export function testSharedSettings(
       await page.goto(from);
       await chooseInSettings(page, label);
       await settingsKey(page).click();
+      await openSection(page, "legal");
       for (const name of legalPages) {
         await expect(
           page.locator(`main a[href="${legalAddress(name, code)}"]`),
@@ -171,6 +198,7 @@ export function testSharedSettings(
   test("the settings keep whether visits may be recorded", async ({ page }) => {
     await page.goto(from);
     await settingsKey(page).click();
+    await openSection(page, "legal");
     const answer = (name: string) =>
       page
         .getByRole("radiogroup", { name: "Recording of visits" })
@@ -200,16 +228,79 @@ export function testSharedSettings(
   test("the settings fit the narrowest phone, in any language", async ({
     page,
   }) => {
+    // Every section, once in each language.
+    test.slow();
+    const width = () =>
+      page.evaluate(() => document.documentElement.scrollWidth);
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(from);
     for (const { language } of inLanguages) {
       await chooseInSettings(page, language);
       await settingsKey(page).click();
-      await expect(page.getByRole("radio", { name: language })).toBeChecked();
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(320);
+      const list = page.getByRole("navigation", { name: settingsName });
+      const sections = list.locator('a[href*="section="]');
+      await expect(sections.first()).toBeVisible();
+      expect(await width()).toBe(320);
+      const count = await sections.count();
+      expect(count).toBeGreaterThanOrEqual(3);
+      for (let at = 0; at < count; at++) {
+        const title = await sections
+          .nth(at)
+          .locator(".studio-setting__name")
+          .textContent();
+        await sections.nth(at).click();
+        // It takes the place of the list, and going back brings that back.
+        await expect(
+          page.getByRole("heading", { level: 2, name: title!, exact: true }),
+        ).toBeVisible();
+        await expect(list).toBeHidden();
+        expect(await width()).toBe(320);
+        await page.goBack();
+        await expect(list).toBeVisible();
+      }
       await page.goBack();
+    }
+  });
+
+  test("the list leads to every section, and a refresh keeps it open", async ({
+    page,
+  }) => {
+    await page.goto(from);
+    await settingsKey(page).click();
+    const title = (name: string) =>
+      page.getByRole("heading", { level: 2, name, exact: true });
+    // Beside the list there is room, so the first one is open.
+    await expect(title("General")).toBeVisible();
+    for (const [id, name] of [
+      ["notifications", "Notifications"],
+      ["legal", "Legal and privacy"],
+      ["general", "General"],
+    ] as const) {
+      await openSection(page, id);
+      await expect(title(name)).toBeVisible();
+      await expect(settingsSection(page, id)).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await page.reload();
+      await expect(title(name)).toBeVisible();
+    }
+  });
+
+  test("the settings lead to the guide and to what is new", async ({
+    page,
+  }) => {
+    for (const [name, path] of [
+      ["Guide", "/guide"],
+      ["What's new", "/whats-new"],
+    ] as const) {
+      await page.goto(from);
+      await settingsKey(page).click();
+      await page
+        .getByRole("navigation", { name: settingsName })
+        .getByRole("link", { name, exact: true })
+        .click();
+      await expect(page).toHaveURL((url) => url.pathname === path);
     }
   });
 }

@@ -1,6 +1,7 @@
 import type { ShortcutId } from "../../lib/shortcuts/shortcuts";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { StudioSetting } from "@shikanime-studio/design/settings";
 import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { RotateCcw, X } from "lucide-react";
 import { useShortcut } from "../../hooks/shortcuts/useShortcut";
@@ -18,42 +19,36 @@ export function ShortcutRow({ id }: { id: ShortcutId }) {
   const name = t(ShortcutNames[id]);
   const keys = hotkey === null ? t("shortcut.none") : format(hotkey);
   return (
-    <li className="mt-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="studio-setting__name min-w-0">{name}</span>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <Button
-            label={
-              isRecording
-                ? t("shortcut.press")
-                : t("shortcut.change", { name, keys })
-            }
-            onClick={shortcut.record}
-            size="sm"
-            variant="secondary"
-          >
-            {isRecording ? t("shortcut.press") : <kbd dir="ltr">{keys}</kbd>}
-          </Button>
-          <StudioIconButton
-            icon={<RotateCcw className="h-4 w-4" />}
-            isDisabled={!isChanged}
-            label={t("shortcut.reset", { name })}
-            onClick={shortcut.reset}
-            size="sm"
-            variant="ghost"
-          />
-          <StudioIconButton
-            icon={<X className="h-4 w-4" />}
-            isDisabled={hotkey === null}
-            label={t("shortcut.remove", { name })}
-            onClick={shortcut.remove}
-            size="sm"
-            variant="ghost"
-          />
-        </div>
-      </div>
-      <Answer shortcut={shortcut} />
-    </li>
+    <StudioSetting below={<Answer shortcut={shortcut} />} name={name}>
+      <Button
+        label={
+          isRecording
+            ? t("shortcut.press")
+            : t("shortcut.change", { name, keys })
+        }
+        onClick={shortcut.record}
+        size="sm"
+        variant="secondary"
+      >
+        {isRecording ? t("shortcut.press") : <kbd dir="ltr">{keys}</kbd>}
+      </Button>
+      <StudioIconButton
+        icon={<RotateCcw className="h-4 w-4" />}
+        isDisabled={!isChanged}
+        label={t("shortcut.reset", { name })}
+        onClick={shortcut.reset}
+        size="sm"
+        variant="ghost"
+      />
+      <StudioIconButton
+        icon={<X className="h-4 w-4" />}
+        isDisabled={hotkey === null}
+        label={t("shortcut.remove", { name })}
+        onClick={shortcut.remove}
+        size="sm"
+        variant="ghost"
+      />
+    </StudioSetting>
   );
 }
 
@@ -77,7 +72,7 @@ function Answer({ shortcut }: { shortcut: Shortcut }) {
   };
   return (
     <>
-      <p className="studio-setting__hint" role="status">
+      <p className="studio-setting__hint m-0" role="status">
         {say()}
       </p>
       {trouble._tag === "taken" && (

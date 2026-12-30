@@ -22,7 +22,7 @@ async function start(context: BrowserContext, drive: FakeDrive) {
   const page = await context.newPage();
   await page.goto("/plugins");
   await expect(keeps(page)).toBeDisabled();
-  await page.goto("/settings");
+  await page.goto("/settings?section=drive");
   await button(page, "Connect drive").click();
   await expect(button(page, "Disconnect drive")).toBeVisible();
   await page.goto("/plugins");

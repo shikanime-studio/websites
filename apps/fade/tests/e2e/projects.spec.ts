@@ -356,7 +356,7 @@ test("the navbar is the same on every page, with the places greyed until photos 
   };
   await expectSameKeys();
   await expect(library).not.toHaveAttribute("aria-disabled");
-  for (const path of ["/projects", "/settings", "/plugins", "/compatibility"]) {
+  for (const path of ["/projects", "/settings", "/plugins"]) {
     await page.goto(path);
     await expectSameKeys();
   }

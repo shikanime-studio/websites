@@ -1,3 +1,4 @@
+import type { MessageKey } from "../../i18n/messages";
 import type { Feature, VitalFeature } from "./features";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
@@ -44,4 +45,14 @@ export const warningsAtom = writable(
     const value = [...ctx.get(brokenAtom)];
     ctx.set(settingActionAtom, { _tag: "set", id: "warningsSeen", value });
   },
+);
+
+/** What to say about those: what is broken, and then what helps. */
+export const warningWordsAtom = make((get): readonly MessageKey[] =>
+  get(warningsAtom).flatMap((feature) => {
+    const finding = get(findingAtom(feature));
+    return isSuccess(finding) && !finding.value.isWorking
+      ? [`compat.${feature}.broken` as const, finding.value.advice]
+      : [];
+  }),
 );

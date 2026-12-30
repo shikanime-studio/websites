@@ -22,7 +22,7 @@ test.beforeEach(() => {
 });
 
 async function connect(page: Page) {
-  await openSettings(page);
+  await openSettings(page, "drive");
   await page.getByRole("button", { name: "Connect drive" }).click();
 }
 

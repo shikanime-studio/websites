@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
+import { openSection } from "@shikanime-studio/config/settings-page";
 
 /** What every test does first: make a project of a folder, and look at it. */
 
@@ -273,16 +274,20 @@ export async function toProjects(page: Page) {
     .getByRole("banner")
     .getByRole("link", { name: "Fade", exact: true })
     .click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
 }
 
 /** The key in the header of the pages next to the photos. */
 export const backToPhotos = (page: Page) =>
   page.getByRole("banner").getByRole("link", { name: "Back to photos" });
 
-export async function openSettings(page: Page) {
+/** The list of them, or one of the sections by its id. */
+export async function openSettings(page: Page, section?: string) {
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  if (section !== undefined) await openSection(page, section);
 }
 
 export async function leaveSettings(page: Page) {
@@ -290,14 +295,13 @@ export async function leaveSettings(page: Page) {
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }
 
-/** The settings have a group by the same name. */
 const pluginsTitle = (page: Page) =>
   page.getByRole("heading", { name: "Plugins", level: 1 });
 
 /** From the editor, by way of the settings. */
 export async function openPlugins(page: Page) {
   await openSettings(page);
-  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await page.getByRole("link", { name: "Plugins", exact: true }).click();
   await expect(pluginsTitle(page)).toBeVisible();
 }
 

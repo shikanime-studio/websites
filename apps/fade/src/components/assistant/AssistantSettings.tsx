@@ -5,10 +5,13 @@ import {
   Button,
   SegmentedControl,
   SegmentedControlItem,
-  Text,
   TextInput,
 } from "@astryxdesign/core";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import {
+  StudioSetting,
+  StudioSettingsRows,
+} from "@shikanime-studio/design/settings";
 import { readCode, showCode } from "@shikanime-studio/fade-mcp";
 import { useState } from "react";
 import { isMessageKey, useWords } from "../../i18n/messages";
@@ -37,17 +40,64 @@ function statusOf({ connected, last }: AssistantState, t: Say): string {
 
 /** What the user reads and does before an assistant sees anything. */
 export function AssistantSettings() {
+  const isAllowed = useAtomValue(isAssistantAllowedAtom);
+  const { problem } = useAtomValue(assistantStateAtom);
+  const t = useWords();
+  return (
+    <>
+      <StudioSettingsRows>
+        <MayEdit />
+        {isAllowed ? <Allowed /> : <EnterCode />}
+      </StudioSettingsRows>
+      {problem && <Banner status="warning" title={t(`assistant.${problem}`)} />}
+    </>
+  );
+}
+
+function MayEdit() {
+  const t = useWords();
+  const [canEdit, setCanEdit] = useAtom(isAssistantEditingAtom);
+  return (
+    <StudioSetting name={t("assistant.may")}>
+      <SegmentedControl
+        label={t("assistant.may")}
+        value={canEdit ? "edit" : "look"}
+        onChange={(value) => setCanEdit(value === "edit")}
+      >
+        <SegmentedControlItem label={t("assistant.look")} value="look" />
+        <SegmentedControlItem label={t("assistant.edit")} value="edit" />
+      </SegmentedControl>
+    </StudioSetting>
+  );
+}
+
+function Allowed() {
+  const t = useWords();
+  const setIsAllowed = useAtomSet(isAssistantAllowedAtom);
+  const state = useAtomValue(assistantStateAtom);
+  return (
+    <StudioSetting
+      hint={<span role="status">{statusOf(state, t)}</span>}
+      name={t("assistant")}
+    >
+      <Button
+        label={t("assistant.stop")}
+        onClick={() => setIsAllowed(false)}
+        size="sm"
+        variant="secondary"
+      />
+    </StudioSetting>
+  );
+}
+
+function EnterCode() {
   const t = useWords();
   const [code, setCode] = useAtom(assistantCodeAtom);
-  const [isAllowed, setIsAllowed] = useAtom(isAssistantAllowedAtom);
-  const [canEdit, setCanEdit] = useAtom(isAssistantEditingAtom);
-  const state = useAtomValue(assistantStateAtom);
+  const setIsAllowed = useAtomSet(isAssistantAllowedAtom);
   const [text, setText] = useState(() => code && showCode(code));
   const read = readCode(text);
-
   return (
     <form
-      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (!read) return;
@@ -55,50 +105,21 @@ export function AssistantSettings() {
         setIsAllowed(true);
       }}
     >
-      <p className="text-secondary text-xs opacity-80">{t("assistant.why")}</p>
-      <SegmentedControl
-        label={t("assistant.may")}
-        layout="fill"
-        value={canEdit ? "edit" : "look"}
-        onChange={(value) => setCanEdit(value === "edit")}
-      >
-        <SegmentedControlItem label={t("assistant.look")} value="look" />
-        <SegmentedControlItem label={t("assistant.edit")} value="edit" />
-      </SegmentedControl>
-      {isAllowed ? (
-        <div className="flex items-center justify-between gap-4">
-          <Text role="status">{statusOf(state, t)}</Text>
-          {/* Without keys "Connect" takes over this button while it is being
-              pressed, and the same press connects again. */}
-          <Button
-            key="stop"
-            label={t("assistant.stop")}
-            onClick={() => setIsAllowed(false)}
-            size="sm"
-            variant="secondary"
-          />
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <TextInput
-            description={t("assistant.codeHint")}
-            label={t("assistant.code")}
-            onChange={setText}
-            value={text}
-          />
-          <Button
-            key="connect"
-            isDisabled={!read}
-            label={t("assistant.connect")}
-            size="sm"
-            type="submit"
-            variant="secondary"
-          />
-        </div>
-      )}
-      {state.problem && (
-        <Banner status="warning" title={t(`assistant.${state.problem}`)} />
-      )}
+      <StudioSetting hint={t("assistant.codeHint")} name={t("assistant.code")}>
+        <TextInput
+          isLabelHidden
+          label={t("assistant.code")}
+          onChange={setText}
+          value={text}
+        />
+        <Button
+          isDisabled={!read}
+          label={t("assistant.connect")}
+          size="sm"
+          type="submit"
+          variant="secondary"
+        />
+      </StudioSetting>
     </form>
   );
 }

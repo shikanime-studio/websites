@@ -77,7 +77,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
 
   const page = await mine.newPage();
   await openFolder(page, [camera]);
-  await openSettings(page);
+  await openSettings(page, "drive");
   await page.getByRole("button", { name: "Connect Google Drive" }).click();
   await expect(page.getByText("Google Drive is connected")).toBeVisible();
   await leaveSettings(page);

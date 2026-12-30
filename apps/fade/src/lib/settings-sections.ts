@@ -1,18 +1,27 @@
 import type { OpenList } from "@shikanime-studio/plugins";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../i18n/messages";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
-/** A part of the settings page, below those that all apps have. */
+/** One entry in the list of the settings, below those that all apps have. */
 export interface SettingsSection {
   readonly id: string;
   readonly title: MessageKey;
+  /** What is in it, in a few words, for the list. */
+  readonly hint: MessageKey;
+  /** What there is to know before one sets something, under its title. */
+  readonly lede?: MessageKey;
+  readonly icon: LucideIcon;
+  /** With Fade's own settings, or with the guide. */
+  readonly group: "fade" | "help";
   /** Lower ones are above higher ones. */
   readonly order: number;
-  /** `search` keeps where one was in the address of another page. */
-  readonly render: (search: string) => ReactNode;
+  /** The settings in it, or a page of its own that the list leads to. */
+  readonly opens:
+    { readonly page: string } | { readonly render: () => ReactNode };
 }
 
 /** What plugins add their settings to. */
