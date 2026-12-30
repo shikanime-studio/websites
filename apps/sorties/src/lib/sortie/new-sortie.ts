@@ -7,6 +7,7 @@ import * as schema from "../../schema";
 import { castOf } from "../cast";
 import { NewSortie, take } from "../inputs";
 import { sortieNews, Teller } from "../news/news";
+import { pageOwner } from "../people/handles";
 import { query, shownTo } from "./find";
 import { insertCast } from "./on-set";
 import { createShareToken } from "./sharing";
@@ -19,6 +20,7 @@ interface Person {
 /** Whose page it is, if they take requests. */
 const leadAt = Effect.fnUntraced(function* (userId: string, handle: string) {
   const { photographerProfiles: profiles, users } = schema;
+  const ownerId = yield* pageOwner(handle);
   const [named] = yield* query((db) =>
     db
       .select({
@@ -28,7 +30,7 @@ const leadAt = Effect.fnUntraced(function* (userId: string, handle: string) {
       })
       .from(profiles)
       .innerJoin(users, eq(users.id, profiles.userId))
-      .where(eq(profiles.slug, handle))
+      .where(eq(profiles.userId, ownerId ?? ""))
       .limit(1),
   );
   if (!named) return yield* new NoPhotographer({ asked: "handle" });

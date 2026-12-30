@@ -154,7 +154,7 @@ Browsers see the key, so this is what protects it. Set
   by themselves.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
-- A new page at the top level needs its name in `RESERVED_SLUGS`, or a
+- A new page at the top level needs its name in `reservedHandles`, or a
   photographer can take it as a handle.
 - Nothing reads or writes the table `notification`. Sorties tells people through
   Accounts (`src/lib/news/`).

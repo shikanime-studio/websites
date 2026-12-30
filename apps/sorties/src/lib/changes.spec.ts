@@ -37,7 +37,6 @@ const statusChange = fc.record({
 });
 const saving = fc.record({
   _tag: fc.constant("saveMyProfile" as const),
-  slug: fc.string(),
   headline: fc.string(),
   bio: fc.string(),
   location: fc.string(),
@@ -108,7 +107,11 @@ const world: fc.Arbitrary<World> = fc.record({
     .tuple(status, status)
     .map(([one, other]) => [sortieOf("1", one), sortieOf("2", other)]),
   plans: fc.record({ a: plan, b: plan }),
-  profile: saving.map(({ _tag, ...fields }) => ({ ...fields, name: "P" })),
+  profile: saving.map(({ _tag, ...fields }) => ({
+    ...fields,
+    handle: null,
+    name: "P",
+  })),
 });
 
 /** What the server makes of one change. */

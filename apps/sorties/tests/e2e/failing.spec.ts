@@ -27,19 +27,16 @@ test("a sortie of someone else says that it is", async ({ browser }) => {
   );
 });
 
-test("a handle that can't be one says what can", async ({ browser }) => {
+test("a link that can't be one says what can", async ({ browser }) => {
   const [name] = await generated("Who", people);
   const { page } = await person(browser, name!);
   await page.goto("/profile");
   await whenAlive(page);
-  const wrong = await generated(
-    "Handle",
-    fc.constantFrom("éé", "a b", "x".repeat(49)),
-  );
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(wrong);
+  await page.getByRole("button", { name: "Add link" }).click();
+  await page.getByRole("textbox", { name: "URL" }).fill(name!);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(
-    page.getByText("Use 2 to 48 letters, digits or dashes").first(),
+    page.getByText("each with a full address, such as").first(),
   ).toBeVisible();
 });
 

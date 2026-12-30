@@ -93,6 +93,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | Permission        | Lets an app                               | Used by    |
 | ----------------- | ----------------------------------------- | ---------- |
 | `accounts.notify` | tell people something                     | every app  |
+| `accounts.handles.read` | ask who has a handle               | every app  |
 | `boites.own`      | open the boxes that it made, for anyone   | no app yet |
 
 `ownToken` in `packages/app/src/access/own-token.ts` gets one with the client

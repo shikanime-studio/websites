@@ -342,7 +342,11 @@ const en = {
     "One link for everything: who you are, what is coming up, and the work you have delivered.",
   "profile.signIn": "Sign in to edit your public profile.",
   "profile.handle": "Handle",
-  "profile.handleHint": "Your page lives at /<handle>",
+  "profile.handleHint":
+    "Your page is at this name. It is the same in every app, and kept in Accounts.",
+  "profile.noHandle": "None yet",
+  "profile.chooseHandle": "Choose it in Accounts",
+  "profile.changeHandle": "Change it in Accounts",
   "profile.open": "Open your page",
   "profile.headline": "Headline",
   "profile.headlinePlaceholder": "Cosplay & portrait photographer — Paris",
@@ -365,7 +369,6 @@ const en = {
     "This request was answered already. Reload the page to see how.",
   "failed.fileNotSent":
     "The files did not get through. Check your connection and try again.",
-  "failed.handleTaken": "This handle is taken. Choose another one.",
   "failed.inviteOver":
     "This invitation is no longer valid. Ask for a new link.",
   "failed.nobodyFound":
@@ -749,7 +752,11 @@ const fr: Record<keyof typeof en, string> = {
     "Un seul lien pour tout : qui vous êtes, ce qui arrive, et le travail que vous avez livré.",
   "profile.signIn": "Connectez-vous pour modifier votre profil public.",
   "profile.handle": "Identifiant",
-  "profile.handleHint": "Votre page se trouve à /<identifiant>",
+  "profile.handleHint":
+    "Votre page est à ce nom. Il est le même dans toutes les apps, et gardé par Accounts.",
+  "profile.noHandle": "Aucun pour l'instant",
+  "profile.chooseHandle": "Le choisir dans Accounts",
+  "profile.changeHandle": "Le changer dans Accounts",
   "profile.open": "Ouvrir votre page",
   "profile.headline": "Accroche",
   "profile.headlinePlaceholder": "Photographe cosplay et portrait — Paris",
@@ -773,8 +780,6 @@ const fr: Record<keyof typeof en, string> = {
     "Cette demande a déjà reçu une réponse. Rechargez la page pour la voir.",
   "failed.fileNotSent":
     "Les fichiers ne sont pas passés. Vérifiez la connexion et réessayez.",
-  "failed.handleTaken":
-    "Cet identifiant est déjà pris. Choisissez-en un autre.",
   "failed.inviteOver":
     "Cette invitation n'est plus valable. Demandez un nouveau lien.",
   "failed.nobodyFound":
@@ -1152,7 +1157,11 @@ const ja: Record<keyof typeof en, string> = {
     "自己紹介、これからの予定、納品した作品を、ひとつのリンクにまとめます。",
   "profile.signIn": "公開プロフィールを編集するにはログインしてください。",
   "profile.handle": "ユーザー名",
-  "profile.handleHint": "ページのアドレスは /<ユーザー名> です",
+  "profile.handleHint":
+    "ページのアドレスになる名前です。すべてのアプリで共通で、Accounts で管理します。",
+  "profile.noHandle": "まだありません",
+  "profile.chooseHandle": "Accounts で決める",
+  "profile.changeHandle": "Accounts で変更する",
   "profile.open": "ページを開く",
   "profile.headline": "肩書き",
   "profile.headlinePlaceholder": "コスプレ・ポートレート撮影 — パリ",
@@ -1177,8 +1186,6 @@ const ja: Record<keyof typeof en, string> = {
     "このリクエストにはすでに回答があります。ページを再読み込みしてご確認ください。",
   "failed.fileNotSent":
     "ファイルを送信できませんでした。接続を確認して、もう一度お試しください。",
-  "failed.handleTaken":
-    "このハンドルは使われています。別のものを選んでください。",
   "failed.inviteOver": "この招待は無効です。新しいリンクを依頼してください。",
   "failed.nobodyFound":
     "この人は名前で見つけられなくなりました。メールアドレスを入力してください。",

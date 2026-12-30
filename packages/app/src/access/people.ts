@@ -9,7 +9,7 @@ import { NotAuthorized } from "./not-authorized";
  */
 
 /** Everyone is known by their id in Accounts, the `accountId` of an app. */
-const PersonId = Schema.String.check(
+export const PersonId = Schema.String.check(
   Schema.isMinLength(1),
   Schema.isMaxLength(128),
 );

@@ -1,4 +1,5 @@
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { env } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
@@ -13,6 +14,7 @@ import { createD1Database } from "../lib/db";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
+import { studioHandlesAt } from "../lib/people/handles";
 import { studioPeopleAt } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
 import { telemetry } from "../lib/telemetry";
@@ -33,6 +35,11 @@ export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
   studioPeopleAt({ site: ACCOUNTS_SITE, tokenOf }),
+  studioHandlesAt({
+    accountsSite: ACCOUNTS_SITE,
+    clientId: "sorties",
+    clientSecret: env.ACCOUNTS_CLIENT_SECRET,
+  }),
   Layer.sync(Database, () => createD1Database()),
   reiyaConventions(REIYA_SITE),
   Layer.succeed(Teller, (userIds, news) =>
