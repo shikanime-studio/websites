@@ -2,6 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { StudioPanel, useShareSheet } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { Link } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { CopyButton } from "./CopyButton";
 
@@ -22,7 +23,7 @@ export function CopyLink({
   const share = useShareSheet();
   const variant = isNext ? "primary" : "secondary";
   return (
-    <StudioPanel label={t("sortie.shareTitle")}>
+    <StudioPanel icon={<Link />} label={t("sortie.shareTitle")}>
       <p className="text-secondary text-sm">{t("sortie.shareBody")}</p>
       {share ? (
         <Button

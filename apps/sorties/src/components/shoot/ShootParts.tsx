@@ -1,11 +1,10 @@
 import type { Plan, SortieDetail } from "../../lib/types";
 import { StudioPanel } from "@shikanime-studio/design";
-import { useHasFiles } from "../../hooks/useHasFiles";
+import { UserPlus } from "lucide-react";
 import { useMoment } from "../../hooks/useMoment";
 import { useWords } from "../../i18n/messages";
 import { SITE } from "../../lib/config";
 import { pageOrder, shootParts } from "../../lib/sortie/page-parts";
-import { onPage } from "../../lib/sortie/sortie-part";
 import { InvitePanel } from "../cast/InvitePanel";
 import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
@@ -31,28 +30,22 @@ export function ShootParts({
   const token = sortie.shareToken;
   const { status, isOwner } = sortie;
   const moment = useMoment(sortie);
-  const spots = shootParts({
+  const has = shootParts({
     moment,
-    hasFiles: useHasFiles(token, true),
     status,
     photoCount: sortie.photos.length,
     isOwner,
   });
   return (
     <PageParts
+      has={has}
       order={pageOrder({ moment, isAsked: status === "requested" })}
       parts={{
-        nextStep: {
-          spot: spots.nextStep,
-          label: t("detail.nextStep"),
-          content: <NextStep sortie={sortie} />,
-        },
-        positions: {
-          spot: spots.positions,
-          label: t("live.title"),
-          content: <LiveLocations canShare sortie={sortie} />,
-        },
-        whenWhere: onPage(
+        nextStep: <NextStep sortie={sortie} />,
+        positions: (
+          <LiveLocations canShare isDay={moment === "day"} sortie={sortie} />
+        ),
+        whenWhere: (
           <>
             <WhenWhere
               isOver={moment === "after"}
@@ -62,39 +55,25 @@ export function ShootParts({
             {moment === "day" ? null : (
               <ShootMap query={sortie.locationAddress ?? ""} />
             )}
-          </>,
+          </>
         ),
-        brief: onPage(<Brief text={sortie.description} />),
-        people: onPage(<ShootPeople sortie={sortie} />),
-        ...(sortie.convention
-          ? { convention: onPage(<ConventionPanel slug={sortie.convention} />) }
-          : {}),
-        photos: {
-          spot: spots.photos,
-          label: t("detail.photos"),
-          content: <ShootPhotos sortie={sortie} />,
-        },
-        files: {
-          spot: spots.files,
-          label: t("files.title"),
-          content: <FilesPanel sortieId={sortie.id} token={token} />,
-        },
-        link: onPage(
-          <CopyLink title={sortie.title} url={`${SITE}/s/${token}`} />,
+        brief: <Brief text={sortie.description} />,
+        people: <ShootPeople sortie={sortie} />,
+        convention: sortie.convention ? (
+          <ConventionPanel slug={sortie.convention} />
+        ) : null,
+        photos: <ShootPhotos sortie={sortie} />,
+        files: <FilesPanel sortieId={sortie.id} token={token} />,
+        link: <CopyLink title={sortie.title} url={`${SITE}/s/${token}`} />,
+        invites: (
+          <StudioPanel icon={<UserPlus />} label={t("detail.invites")}>
+            <InvitePanel
+              invites={sortie.invites}
+              shareToken={token}
+              sortieId={sortie.id}
+            />
+          </StudioPanel>
         ),
-        invites: {
-          spot: spots.invites,
-          label: t("detail.invites"),
-          content: (
-            <StudioPanel label={t("detail.invites")}>
-              <InvitePanel
-                invites={sortie.invites}
-                shareToken={token}
-                sortieId={sortie.id}
-              />
-            </StudioPanel>
-          ),
-        },
       }}
     />
   );

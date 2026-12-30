@@ -41,7 +41,6 @@ export function Agenda({
   const chosen = chosenInterval(plan);
   return (
     <section aria-label={t("plan.agenda")} className="flex flex-col gap-3">
-      {canChoose ? <p className="text-sm">{t("plan.press")}</p> : null}
       <WeekBar
         days={days}
         onChange={setWeek}

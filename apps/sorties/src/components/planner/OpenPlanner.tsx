@@ -10,9 +10,8 @@ import { ConnectCalendar } from "./ConnectCalendar";
 import { OwnDate } from "./OwnDate";
 import { PlannerMenu } from "./PlannerMenu";
 import { WindowForm } from "./WindowForm";
-import { WindowLine } from "./WindowLine";
 
-/** The days to choose from, who is free, and the date once there is one. */
+/** The agenda to press a time on, and below it whose calendars it goes by. */
 export function OpenPlanner({
   plan,
   token,
@@ -29,6 +28,9 @@ export function OpenPlanner({
   const onReadAgain = () => {
     void readAgain();
   };
+  const hasCalendars = plan.people.some(
+    ({ calendar }) => calendar !== "unshared",
+  );
   const [asked, setAsked] = useState<"days" | "time" | null>(null);
   const [writeEvent, setWriteEvent] = useState(false);
   const { windowDays, durationMinutes } = plan;
@@ -38,17 +40,19 @@ export function OpenPlanner({
   };
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <WindowLine value={days} />
-        <PlannerMenu
-          isReading={isReading}
-          onAsk={(form) => {
-            setAsked((current) => (current === form ? null : form));
-          }}
-          onReadAgain={onReadAgain}
-          plan={plan}
-        />
-      </div>
+      {isOwner || hasCalendars ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm">{isOwner ? t("plan.press") : null}</p>
+          <PlannerMenu
+            isReading={isReading}
+            onAsk={(form) => {
+              setAsked((current) => (current === form ? null : form));
+            }}
+            onReadAgain={onReadAgain}
+            plan={plan}
+          />
+        </div>
+      ) : null}
       {asked === "days" ? (
         <WindowForm
           initial={days}
@@ -61,13 +65,6 @@ export function OpenPlanner({
       {asked === "time" ? (
         <OwnDate isBusy={isBusy} onChoose={onChoose} timeZone={plan.timezone} />
       ) : null}
-      <CalendarsRead plan={plan} />
-      <ConnectCalendar
-        isReading={isReading}
-        onReadAgain={onReadAgain}
-        plan={plan}
-        trouble={trouble}
-      />
       {isOwner && plan.canWriteEvent ? (
         <CheckboxInput
           label={t("plan.writeEvent")}
@@ -81,6 +78,13 @@ export function OpenPlanner({
         onChoose={onChoose}
         plan={plan}
         windowStartsOn={windowStartsOn}
+      />
+      <CalendarsRead plan={plan} />
+      <ConnectCalendar
+        isReading={isReading}
+        onReadAgain={onReadAgain}
+        plan={plan}
+        trouble={trouble}
       />
     </div>
   );

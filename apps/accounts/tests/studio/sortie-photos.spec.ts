@@ -24,15 +24,6 @@ const files = (page: Page) => page.getByRole("region", { name: "Files" });
 const photo = (page: Page) =>
   page.getByRole("button", { name: `Select ${picture}` });
 
-/** Opens what a sortie keeps aside until its day. */
-async function openFiles(page: Page) {
-  const more = page.getByRole("main").getByRole("button", { name: /^More\b/ });
-  await expect(async () => {
-    if (!(await files(page).isVisible())) await more.click({ timeout: 2000 });
-    await expect(files(page)).toBeVisible({ timeout: 2000 });
-  }).toPass();
-}
-
 /** Presses what needs a yes in Accounts, and says it. */
 async function allow(page: Page, name: string) {
   await pressUntil(files(page).getByRole("button", { name }), () =>
@@ -40,7 +31,7 @@ async function allow(page: Page, name: string) {
   );
   await answer(page, "Allow");
   await page.waitForURL(`${sorties}/**`);
-  await openFiles(page);
+  await expect(files(page)).toBeVisible();
 }
 
 test("photos of a sortie are edited in Fade, and everyone gets the finished ones", async ({
@@ -69,7 +60,7 @@ test("photos of a sortie are edited in Fade, and everyone gets the finished ones
       await page.getByRole("button", { name: "Get the link" }).click();
       await page.waitForURL(/\/s\/[0-9a-f]{24}$/);
       const link = page.url();
-      await openFiles(page);
+      await expect(files(page)).toBeVisible();
       await allow(page, "Allow sending with Transfert");
       await files(page).locator("input[type=file]").setInputFiles(path);
       await expect(files(page).getByText(/^From .+, until /)).toBeVisible();
@@ -80,7 +71,7 @@ test("photos of a sortie are edited in Fade, and everyone gets the finished ones
     const { page } = guest;
     await page.goto(link, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Join" }).click();
-    await openFiles(page);
+    await expect(files(page)).toBeVisible();
     await expect(files(page).getByText(/^From .+, until /)).toBeVisible();
     await expect(files(page).getByText("Edit in Fade")).toHaveCount(0);
   });
@@ -131,7 +122,7 @@ test("photos of a sortie are edited in Fade, and everyone gets the finished ones
   await test.step("both find it on the sortie", async () => {
     for (const { page } of [guest, host]) {
       await page.goto(link, { waitUntil: "networkidle" });
-      await openFiles(page);
+      await expect(files(page)).toBeVisible();
       const finished = files(page)
         .getByRole("listitem")
         .filter({ hasText: "1 finished photo · Release 1" });

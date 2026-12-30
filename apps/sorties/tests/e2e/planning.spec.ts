@@ -14,7 +14,6 @@ import {
   letItPass,
   linkCalendar,
   makeQuickly,
-  openMore,
   openOption,
   person,
   plan,
@@ -307,7 +306,6 @@ test("an outing is over once its day has passed, and nobody says so", async ({
   const link = await plan(host, { kind: "Outing", title });
   await join(guest, link);
   await setOwnDate(host.page, dayFromNow(1), "14:30");
-  await openMore(host.page);
   await expect(
     host.page.getByRole("button", { name: /done|move to/i }),
   ).toHaveCount(0);

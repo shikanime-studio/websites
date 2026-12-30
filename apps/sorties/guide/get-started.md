@@ -65,7 +65,7 @@ All of it is on the page of the outing, in any order:
   name to find someone from an earlier sortie of yours, or the email address of
   anyone else. People with a Shikanime Studio account who agreed to it are found
   by their name too, once you press **Allow finding people**.
-- **Notes**, under **More**: everyone with the link reads them.
+- **Notes**: everyone with the link reads them.
 
 ## What's next
 

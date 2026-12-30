@@ -13,10 +13,13 @@ const said = {
 /** Starts and ends sharing one's own position, and says what went wrong. */
 export function ShareLocation({
   sharing,
+  isNext,
   onStart,
   onStop,
 }: {
   sharing: Sharing;
+  /** Whether it is the one thing to do now. */
+  isNext: boolean;
   onStart: () => void;
   onStop: () => void;
 }) {
@@ -31,7 +34,7 @@ export function ShareLocation({
             label={t(isSharing ? "live.stop" : "live.start")}
             onClick={isSharing ? onStop : onStart}
             size="sm"
-            variant={isSharing ? "secondary" : "primary"}
+            variant={isNext && !isSharing ? "primary" : "secondary"}
           />
         )}
       </Needing>

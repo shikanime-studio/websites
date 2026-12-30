@@ -6,7 +6,6 @@ import * as fc from "fast-check";
 import {
   dayFromNow,
   makeQuickly,
-  openMore,
   openShoot,
   person,
   plan,
@@ -155,7 +154,6 @@ test("an invitation that was taken back lets nobody in", async ({
   const comes = await person(browser, late!);
   await plan(runs, { kind: "Shoot", title });
   await openShoot(runs.page);
-  await openMore(runs.page);
   await runs.page.getByRole("button", { name: "Create link" }).click();
   const invite = await runs.page
     .getByText(/^\/s\/[0-9a-f]+\?invite=/)

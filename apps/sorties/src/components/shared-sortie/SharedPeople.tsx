@@ -1,5 +1,6 @@
 import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioPanel } from "@shikanime-studio/design";
+import { Users } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
 import { InvitePeople } from "../people/InvitePeople";
@@ -29,7 +30,10 @@ export function SharedPeople({
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
   return (
-    <StudioPanel label={isShoot ? t("people.cast") : t("people.title")}>
+    <StudioPanel
+      icon={<Users />}
+      label={isShoot ? t("people.cast") : t("people.title")}
+    >
       {isShoot ? (
         <CallSheet cast={sortie.cast} joined={sortie.attendees} />
       ) : (

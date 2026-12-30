@@ -126,7 +126,6 @@ const en = {
   "plan.look": "See who is free",
   "plan.menu": "Options for the date",
   "plan.start": "Find a date together",
-  "plan.window": "{from} to {to}, for {duration}",
   "plan.changeWindow": "Change the days",
   "plan.saveWindow": "Look in these days",
   "plan.from": "From",
@@ -228,7 +227,6 @@ const en = {
   "guest.connectHint":
     "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. Accounts asks you once.",
 
-  "detail.brief": "Brief",
   "detail.location": "Location",
   "detail.locationTbd": "No place yet",
   "detail.openMaps": "Open in Google Maps",
@@ -237,7 +235,6 @@ const en = {
   "detail.status": "Status",
   "detail.progress": "Progress",
   "detail.nextStep": "Next step",
-  "detail.more": "More",
   "detail.photos": "Photos",
   "detail.photoAlt": "Shoot {id}",
   "detail.signInToView": "Sign in to view this shoot.",
@@ -545,7 +542,6 @@ const fr: Record<keyof typeof en, string> = {
   "plan.look": "Voir qui est libre",
   "plan.menu": "Options pour la date",
   "plan.start": "Trouver une date ensemble",
-  "plan.window": "Du {from} au {to}, pour {duration}",
   "plan.changeWindow": "Changer les jours",
   "plan.saveWindow": "Chercher dans ces jours",
   "plan.from": "À partir du",
@@ -650,7 +646,6 @@ const fr: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Accounts vous le demande une seule fois.",
 
-  "detail.brief": "Brief",
   "detail.location": "Lieu",
   "detail.locationTbd": "Lieu à définir",
   "detail.openMaps": "Ouvrir dans Google Maps",
@@ -659,7 +654,6 @@ const fr: Record<keyof typeof en, string> = {
   "detail.status": "Statut",
   "detail.progress": "Progression",
   "detail.nextStep": "Prochaine étape",
-  "detail.more": "Plus",
   "detail.photos": "Photos",
   "detail.photoAlt": "Shooting {id}",
   "detail.signInToView": "Connectez-vous pour voir ce shooting.",
@@ -971,7 +965,6 @@ const ja: Record<keyof typeof en, string> = {
   "plan.look": "空いている人を見る",
   "plan.menu": "日程のオプション",
   "plan.start": "みんなで日程を探す",
-  "plan.window": "{from}〜{to}、{duration}",
   "plan.changeWindow": "候補の日を変更",
   "plan.saveWindow": "この期間で探す",
   "plan.from": "開始日",
@@ -1072,7 +1065,6 @@ const ja: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Shikanime Studio アカウントを持つほかの人を探していますか？ 同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
 
-  "detail.brief": "概要",
   "detail.location": "場所",
   "detail.locationTbd": "場所未定",
   "detail.openMaps": "Google マップで開く",
@@ -1081,7 +1073,6 @@ const ja: Record<keyof typeof en, string> = {
   "detail.status": "ステータス",
   "detail.progress": "進捗",
   "detail.nextStep": "次のステップ",
-  "detail.more": "その他",
   "detail.photos": "写真",
   "detail.photoAlt": "撮影 {id}",
   "detail.signInToView": "この撮影を見るにはログインしてください。",

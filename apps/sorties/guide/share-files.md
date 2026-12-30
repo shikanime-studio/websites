@@ -8,8 +8,8 @@ position: 14
 [Transfert](https://transfert.shikanime.studio/guide). On an outing, everyone who's on it can
 send. On a shoot, the photographer does.
 
-**Files** shows from the day of the sortie on, or once there are some. Before
-that, open **More** at the end of the page.
+You can send files as soon as the sortie exists. Once its day has passed,
+**Files** comes first on the page.
 
 ## Send files
 

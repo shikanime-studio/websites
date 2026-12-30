@@ -1,12 +1,16 @@
 import { Button } from "@astryxdesign/core/Button";
-import { StudioPanel, StudioStatus } from "@shikanime-studio/design";
+import { BellIcon, StudioPanel, StudioStatus } from "@shikanime-studio/design";
 
 export default function Example() {
   return (
-    <StudioPanel aside={<StudioStatus>Open</StudioStatus>} label="Photos">
-      <p>Everyone with the link can add photos until Sunday.</p>
+    <StudioPanel
+      aside={<StudioStatus>Off</StudioStatus>}
+      icon={<BellIcon />}
+      label="News"
+    >
+      <p>Tell me when someone adds photos.</p>
       <div>
-        <Button label="Add photos" variant="primary" />
+        <Button label="Turn on" variant="primary" />
       </div>
     </StudioPanel>
   );

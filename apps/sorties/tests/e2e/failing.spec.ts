@@ -2,7 +2,7 @@ import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { openMore, openShoot, person, plan, whenAlive } from "./people";
+import { openShoot, person, plan, whenAlive } from "./people";
 
 /** What someone reads when Sorties can't do what they ask. */
 
@@ -48,7 +48,6 @@ test("a link that was not made says why, and can be made again", async ({
   const [name] = await generated("Who", people);
   const { page } = await runsShoot(browser, name!);
   const create = page.getByRole("button", { name: "Create link" });
-  await openMore(page);
   await page.route("**/rpc/", (route) => route.abort());
   await create.click();
   await expect(

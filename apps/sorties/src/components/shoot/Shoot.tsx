@@ -9,7 +9,7 @@ import { SortiePath } from "../navigation/SortiePath";
 import { ShootHeader } from "./ShootHeader";
 import { ShootParts } from "./ShootParts";
 
-/** A shoot: what it is, what is next, and the rest folded away below. */
+/** A shoot: what it is, what is next, and all that belongs to it. */
 export function Shoot({ sortie: read }: { sortie: SortieDetail }) {
   const { plan, isKnown } = usePlan(read.shareToken);
   // Choosing the date in the planner changes the plan before this shoot.
