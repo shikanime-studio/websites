@@ -292,6 +292,7 @@ test("the steps are in the middle of their panel from the start", async ({
 test("one button adds a step, for a part of the photo or as a retouch", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await openFolder(page, [camera]);
   const menu = page.getByRole("menuitem");
   await button(page, "Add step").click();
@@ -299,6 +300,12 @@ test("one button adds a step, for a part of the photo or as a retouch", async ({
     ...["Linear gradient", "Radial gradient", "Brush", "People"],
     ...["Color range", "Retouch people"],
   ]);
+  // All of them are seen at once, or the end of the list would look like the last.
+  await menu.last().click();
+  for (const name of ["Add skin retouch", "Blur the backdrop"]) {
+    await expect(menu.filter({ hasText: name })).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
 

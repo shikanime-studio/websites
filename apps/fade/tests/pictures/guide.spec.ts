@@ -298,10 +298,11 @@ test("retouching people", async ({ page }) => {
   await expect(
     page.getByRole("menuitem", { name: "Whiten teeth" }),
   ).toBeVisible();
-  await rest(page);
+  // Without `rest`, which would close the second menu.
   await page.waitForTimeout(500);
   await shoot(Guide, page, "retouch-people", [
-    page.getByRole("menu"),
+    page.getByRole("menu").first(),
+    page.getByRole("menu").last(),
     panel(page, "Steps"),
   ]);
 });
