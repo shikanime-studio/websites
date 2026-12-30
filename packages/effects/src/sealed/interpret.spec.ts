@@ -1,23 +1,15 @@
-import { transform } from "@babel/standalone";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as fade from "../fade";
 import { interpret } from "./interpret";
+import { programOf } from "./program";
 import { Globals, isClosed, isFunction, readFrom } from "./reach";
 import { Refused } from "./refused";
 
 const Modules = new Map([["fade", { ...fade }]]);
 
-function run(source: string): unknown {
-  const { ast } = transform(source, {
-    filename: "effect.ts",
-    presets: ["typescript"],
-    ast: true,
-    code: false,
-  });
-  if (!ast) throw new Error("no tree");
-  return interpret(ast.program, { modules: Modules }).exported;
-}
+const run = (source: string): unknown =>
+  interpret(programOf(source), { modules: Modules }).exported;
 
 /** What an expression gives, also when nothing else uses it. */
 const valueOf = (expression: string) => run(`export default (${expression});`);
@@ -229,7 +221,7 @@ describe("what an effect reaches", () => {
     "[]",
     "({})",
     '""',
-    "0",
+    "(0)",
     "true",
     "(() => 0)",
     "Math",

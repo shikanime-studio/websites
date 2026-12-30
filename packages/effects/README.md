@@ -83,9 +83,10 @@ they are in saved edits.
 
 ## How it is sealed
 
-1. The code of an effect never becomes code of JavaScript. Babel reads it, and
-   `sealed/interpret.ts` follows it step by step. So it can do what is written
-   there and no more: it knows what `fade` exports, `Math` and a few more
+1. The code of an effect never becomes code of JavaScript. The parser of Babel
+   reads it, `sealed/program.ts` takes the types out, and
+   `sealed/interpret.ts` follows what is left step by step. So it can do what is
+   written there and no more: it knows what `fade` exports, `Math` and a few more
    (`Globals` in `sealed/reach.ts`), and no page, network or storage. The names
    that lead from any value to `Function` are closed. After five million steps
    it is told to be too slow.
@@ -93,9 +94,9 @@ they are in saved edits.
    reach no address and may turn no text into code (`seal.ts`). So a mistake in
    the first part still opens nothing, and nothing holds up the page. It ends
    after 20 seconds.
-3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). With Babel
-   that is a file of its own, about 0.8 MB to download, which the page reads for
-   the first effect. Fade also keeps it for when there is no connection.
+3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). All
+   of this is a file of its own, about 0.2 MB to download, which the page reads
+   for the first effect. Fade also keeps it for when there is no connection.
 4. Page and worker talk in Effect RPC, by the contract in `sealed/contract.ts`.
    The frame only passes on what they say. Anyone could have made up what comes
    out, so the page checks it against that contract, and takes nothing else
@@ -104,7 +105,7 @@ they are in saved edits.
    write the drawing, and that its loops end.
 
 What an effect can't use: classes, `this`, `async`, generators, regular
-expressions and labels. The message says so, with the line.
+expressions, labels and namespaces. The message says so, with the line.
 
 A shader still runs on the graphics card, and nothing can stop a slow one
 halfway. See the README of `packages/images` for what is done about that.
