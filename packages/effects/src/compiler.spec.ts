@@ -5,12 +5,8 @@ import { Effect, Layer, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  askWorker,
-  compileEffect,
-  EffectProblem,
-  MostSource,
-} from "./compiler";
+import { askWorker, compileEffect, EffectProblem } from "./compiler";
+import { MostSource } from "./limits";
 import { anyAnswer } from "./sealed/answer-fixture";
 import { effectIn, serverLayer } from "./sealed/server";
 

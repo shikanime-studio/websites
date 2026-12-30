@@ -59,8 +59,9 @@ flowchart LR
 ```
 
 The studio site, Links and Docs have no database. Fade's knows who is
-signed in, and the projects that people share: photos and edits stay on the
-device or in the drive of Transfert.
+signed in, the projects that people share, and the effects and presets that they
+send to the marketplace. Photos and edits stay on the device or in the drive of
+Transfert.
 
 Projects were in Accounts before, and kept their ids. The old tables are still
 there, and nothing reads or writes them. They go once everything is known to
@@ -75,6 +76,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | ----------------- | --------- | ---------------------------------- | ---------------------------- |
 | People            | Accounts  | `user`                             | `user.id`, and `user.username` in addresses |
 | Projects          | Fade      | `project`, `project_member`        | `project.id`                 |
+| Shared effects and presets | Fade | `shared_module`, `shared_module_version` | nothing             |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
@@ -225,6 +227,9 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | `project_member`     | who is in it, and what they may do                | with `project`            |
 | `project_invitation` | an address that is invited                        | with `project`, or in 14 days |
 | `project_release`    | a link with finished photos that were sent from it | with `project`, or after the link ended |
+| `shared_module`      | an effect or a preset that someone shares, and whether it is still offered | with `user` |
+| `shared_module_version` | it as it was sent once, and what an admin said | with `shared_module`, or `user` |
+| `shared_module_report` | what someone found wrong with it, until an admin looked | with `shared_module`, or `user` |
 
 ### Reiya
 
