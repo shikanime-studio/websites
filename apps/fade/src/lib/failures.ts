@@ -2,11 +2,13 @@ import type {
   DrawFailed,
   EffectTooSlow,
   NoGpu,
+  NotesDamaged,
   NotOpen,
   OutOfGpuMemory,
   StepsDamaged,
   StepsMissing,
   UnreadablePhoto,
+  XmpDamaged,
 } from "@shikanime-studio/images";
 import type { PeopleError } from "@shikanime-studio/people";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
@@ -28,6 +30,7 @@ import type {
   NothingPicked,
   ProjectGone,
 } from "./projects/project-atoms";
+import type { PutBack } from "./ratings/write-files";
 import type { ReleaseEmpty } from "./releases/release-atoms";
 import { Cause, Match, Option } from "effect";
 
@@ -51,6 +54,9 @@ export type Failure =
   | ReleaseEmpty
   | PictureMissing
   | UnreadablePhoto
+  | NotesDamaged
+  | XmpDamaged
+  | PutBack
   | NoGpu
   | OutOfGpuMemory
   | DrawFailed
@@ -84,6 +90,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   NameTaken: () => "failed.changed",
   NoGpu: () => "export.noGpu",
   NoneFound: () => "failed.noneFound",
+  NotesDamaged: () => "rating.damaged",
   NotFound: () => "failed.notFound",
   NothingPicked: () => "project.gone",
   NotOpen: () => "failed.engine",
@@ -92,6 +99,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PictureMissing: () => "backdrop.missing",
   ProjectGone: () => "failed.projectGone",
   ReleaseEmpty: () => "failed.releaseEmpty",
+  PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
   StepsDamaged: () => "version.fromFileDamaged",
@@ -103,6 +111,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   UnreadablePhoto: () => "failed.unreadable",
   WorkerError: () => "failed.engine",
   WrongSize: () => "failed.changed",
+  XmpDamaged: () => "rating.damaged",
 });
 
 /** What to say of what failed. A mistake of ours has no more words than that. */

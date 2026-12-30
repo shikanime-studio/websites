@@ -1,4 +1,5 @@
 import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
+import type { Place } from "../projects/place";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Schema } from "effect";
 import { fileTypeFromBlob } from "file-type";
@@ -14,6 +15,8 @@ export interface FileItem {
   readonly name: string;
   /** In bytes. */
   readonly size: number;
+  /** How large it was before anything was written into it, if known. */
+  readonly addedSize?: number | undefined;
   /** When it was last written. A camera does that when it takes it. */
   readonly modifiedAt: number;
   readonly read: Effect.Effect<File, ReadError>;
@@ -43,6 +46,12 @@ const Media = /^(?:image|video)\//;
 
 export const baseName = (name: string): string => name.replace(Extension, "");
 
+/** Ends the name of a file with what photo apps note about a photo. */
+export const SidecarEnding = ".xmp";
+
+export const isSidecar = ({ name }: Pick<FileItem, "name">): boolean =>
+  name.toLowerCase().endsWith(SidecarEnding);
+
 export const isPhoto = ({ mimeType }: Pick<FileItem, "mimeType">): boolean =>
   mimeType?.startsWith("image/") ?? false;
 
@@ -67,6 +76,9 @@ const rawTypeOf = (name: string): string | undefined => {
   return Object.hasOwn(RawTypes, extension) ? RawTypes[extension] : undefined;
 };
 
+/** What a place knows of its files by itself. */
+type Known = Pick<Place, "keyOf" | "addedSizeOf">;
+
 /**
  * What a file is, by its name: opening each file of a large folder takes long.
  * Only one whose name says nothing is told by its first bytes, unless those
@@ -75,7 +87,7 @@ const rawTypeOf = (name: string): string | undefined => {
 const identify = (
   vfs: typeof Vfs.Service,
   { id, name, size, modifiedAt }: FileEntry,
-  keyOf?: (id: string) => string,
+  { keyOf, addedSizeOf }: Known,
 ): Effect.Effect<FileItem[]> => {
   const read = vfs.file(id);
   const key = keyOf?.(id) ?? photoKey({ name, size, lastModified: modifiedAt });
@@ -92,6 +104,7 @@ const identify = (
     Effect.map((mimeType) => [
       {
         ...{ id, key, isKeyFixed, name, size, modifiedAt },
+        addedSize: addedSizeOf?.(id),
         ...{ read, sidecars: [], mimeType },
       },
     ]),
@@ -112,11 +125,11 @@ export const editsKeyOf = ({
 
 /**
  * The files of a place, grouped by name. A file that is gone is left out.
- * `keyOf` is for a place that says itself where the edits of a photo are.
+ * `known` is what a place says of them that their files don't.
  */
 export const scanPlace = Effect.fnUntraced(function* (
   vfs: typeof Vfs.Service,
-  keyOf?: (id: string) => string,
+  known: Known = {},
 ) {
   const entries = yield* vfs.list(vfs.root);
   const items = yield* Effect.forEach(
@@ -124,7 +137,7 @@ export const scanPlace = Effect.fnUntraced(function* (
       (entry): entry is FileEntry =>
         entry.kind === "file" && !entry.name.endsWith(EditsEnding),
     ),
-    (entry) => identify(vfs, entry, keyOf),
+    (entry) => identify(vfs, entry, known),
     { concurrency: Concurrency },
   );
   return group(items.flat());
