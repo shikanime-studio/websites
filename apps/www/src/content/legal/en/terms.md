@@ -7,17 +7,17 @@ updated: 2026-12-30
 ## What this is about
 
 These terms apply to shikanime.studio and to every Shikanime Studio app: Fade,
-Sorties, Reiya, Transfert, Accounts, Links and Docs. They are run by the person
-named in the [legal notice](./notice.md), called "we" here. By using an app you
-accept these terms. If you don't agree with them, please don't use it.
+Boites, Sorties, Reiya, Transfert, Accounts, Links and Docs. They are run by the
+person named in the [legal notice](./notice.md), called "we" here. By using an
+app you accept these terms. If you don't agree with them, please don't use it.
 
 The apps are free. We don't sell anything in them, and we don't show ads.
 
 ## Your account
 
 You can use Fade, Reiya, Links and Docs without an account. Sending files with
-Transfert and planning in Sorties need one. Sending them to someone who asked you
-with a link does not.
+Transfert, keeping them in Boites and planning in Sorties need one. Sending
+them to someone who asked you with a link does not.
 
 - You sign in with Google. Keep your Google account safe, since it opens ours.
 - An account is for one person. Tell us if someone else uses yours.

@@ -94,26 +94,24 @@ The contract and the client are in `packages/vfs/src/boites`.
 
 ## Deploy
 
-Merging to `main` does **not** deploy it. The first time:
-
-1. Create the D1 database and the R2 bucket, both named `boites`.
-2. Put the id of the database in `wrangler.jsonc`, as `database_id`.
-3. Register `boites` in Accounts, and set `ACCOUNTS_CLIENT_SECRET` and
-   `BETTER_AUTH_SECRET` with `wrangler secret put`.
-4. In the [Google Cloud console](https://console.cloud.google.com), add the
-   redirect `https://boites.shikanime.studio/api/auth/callback/google` to the
-   client that Transfert uses, and set `GOOGLE_CLIENT_SECRET` with
-   `wrangler secret put`. It has to be of the same project at Google, or files
-   that Transfert put there are out of reach.
-5. Add it to `studioApps` in `packages/design`, so that it is in the menu of
-   every app.
-
-Then, and after each merge, in `apps/boites`:
+Merging to `main` does **not** deploy it. After each merge, in `apps/boites`:
 
 ```sh
 pnpm db:migrate:remote         # only when there is a new migration
 pnpm build && pnpm run deploy
 ```
+
+Its database, its bucket, its client in Accounts and its two secrets are there.
+Two things are left:
+
+- **Google Drive** is greyed out. In the
+  [Google Cloud console](https://console.cloud.google.com), add the redirect
+  `https://boites.shikanime.studio/api/auth/callback/google` to the client that
+  Transfert uses, and set `GOOGLE_CLIENT_SECRET` with `wrangler secret put`. It
+  has to be of the same project at Google, or files that Transfert put there are
+  out of reach.
+- **The menu** of the apps doesn't have it. Add it to `studioApps` in
+  `packages/design`.
 
 To change the room for everyone, change `STUDIO_ROOM_BYTES` in `wrangler.jsonc`.
 Keep all buckets of the studio within 10 GB.

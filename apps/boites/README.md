@@ -3,7 +3,7 @@
 Keeps people's folders and files. It has a page for them, and the studio's other
 apps ask it for the people who allowed them.
 
-**Live:** not yet. It will be <https://boites.shikanime.studio>.
+**Live:** <https://boites.shikanime.studio>, but not yet in the menu of the apps.
 
 - A page with folders, a search, previews and a bin, which also works without a
   connection.

@@ -61,6 +61,7 @@ the permission `accounts.notify`, and read [handles](../api.md#handles), with
 
 | App       | Client      | Callback                      |
 | --------- | ----------- | ----------------------------- |
+| Boites    | `boites`    | `/api/auth/callback/accounts` |
 | Fade      | `fade`      | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |

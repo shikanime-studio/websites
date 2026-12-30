@@ -113,6 +113,16 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   gardons leurs noms et l'autorisation que Google nous donne. Voir
   [Google](#google-agenda-et-drive).
 
+### Boites
+
+- Vos dossiers et vos fichiers, avec leurs noms, leurs tailles et la date de leur
+  dernière modification, jusqu'à ce que vous les supprimiez. Vous seul les voyez.
+- Ce que vous supprimez, pendant 30 jours dans la corbeille. Vous pouvez
+  l'effacer plus tôt.
+- Si vous connectez votre Google Drive, les nouveaux fichiers y sont conservés.
+  Nous gardons leurs noms et leurs dossiers, et l'autorisation que Google nous
+  donne. Voir [Google](#google-agenda-et-drive).
+
 ### Fade
 
 Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
@@ -183,6 +193,10 @@ chiffrée, et s'en sert quand vous, Fade en votre nom ou les membres de vos
 projets ouvrent ou modifient ces fichiers. En chemin, les fichiers passent par
 nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
+
+Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
+les fichiers qu'il a créés, et se sert de l'autorisation quand vous les ouvrez ou
+les modifiez, et pour les effacer une fois sortis de la corbeille.
 
 Là où Fade propose lui-même Google Drive, il n'atteint que les fichiers qu'il
 y a créés. La clé reste dans l'onglet de votre navigateur, et nous ne la recevons
@@ -259,7 +273,7 @@ vaut pour toutes.
 
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
-- **Les fichiers** : comme indiqué sous Transfert.
+- **Les fichiers** : comme indiqué sous Transfert et Boites.
 - **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les enregistrements de visites** : 30 jours pour ce qui peut être rejoué, et
   jusqu'à cinq ans pour le reste.

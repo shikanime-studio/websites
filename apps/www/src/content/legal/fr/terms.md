@@ -7,10 +7,10 @@ updated: 2026-12-30
 ## De quoi il s'agit
 
 Ces conditions s'appliquent à shikanime.studio et à toutes les apps de Shikanime
-Studio : Fade, Sorties, Reiya, Transfert, Accounts, Links et Docs. Elles sont
-éditées par la personne nommée dans les [mentions légales](./notice.md), appelée
-« nous » ici. En utilisant une app, vous acceptez ces conditions. Si elles ne
-vous conviennent pas, merci de ne pas l'utiliser.
+Studio : Fade, Boites, Sorties, Reiya, Transfert, Accounts, Links et Docs. Elles
+sont éditées par la personne nommée dans les [mentions légales](./notice.md),
+appelée « nous » ici. En utilisant une app, vous acceptez ces conditions. Si
+elles ne vous conviennent pas, merci de ne pas l'utiliser.
 
 Les apps sont gratuites. Nous n'y vendons rien et n'y affichons pas de
 publicité.
@@ -18,8 +18,8 @@ publicité.
 ## Votre compte
 
 Fade, Reiya, Links et Docs s'utilisent sans compte. Il en faut un pour envoyer
-des fichiers avec Transfert et pour organiser dans Sorties, mais pas pour en
-envoyer à quelqu'un qui vous en demande avec un lien.
+des fichiers avec Transfert, pour en garder dans Boites et pour organiser dans
+Sorties, mais pas pour en envoyer à quelqu'un qui vous en demande avec un lien.
 
 - Vous vous connectez avec Google. Protégez votre compte Google, car il ouvre le
   nôtre.

@@ -7,8 +7,8 @@ updated: 2026-12-30
 ## この規約について
 
 この規約は、shikanime.studio と Shikanime Studio のすべてのアプリ
-（Fade、Sorties、Reiya、Transfert、Accounts、Links、Docs）に適用されます。運営
-者は[運営者情報](./notice.md)に記載の者で、以下「私たち」と呼びます。アプリを利
+（Fade、Boites、Sorties、Reiya、Transfert、Accounts、Links、Docs）に適用されま
+す。運営者は[運営者情報](./notice.md)に記載の者で、以下「私たち」と呼びます。アプリを利
 用すると、この規約に同意したことになります。同意いただけない場合は、利用をお控
 えください。
 
@@ -17,7 +17,8 @@ updated: 2026-12-30
 ## アカウント
 
 Fade、Reiya、Links、Docs はアカウントなしで使えます。Transfert でのファイル送
-信と、Sorties での計画には必要です。リンクで依頼されたファイルを送る場合は不要です。
+信、Boites でのファイル保存、Sorties での計画には必要です。
+リンクで依頼されたファイルを送る場合は不要です。
 
 - ログインには Google を使います。Google アカウントは私たちのアプリの鍵にもな
   るため、安全に管理してください。
