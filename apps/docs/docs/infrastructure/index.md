@@ -20,7 +20,7 @@ flowchart TB
   N["Network: Tailscale"]
   M["Machines: mini PCs, Raspberry Pis, workstations"]
   S --> K --> M
-  S -.reached through.-> N
+  S -.->|reached through| N
   N --- M
 ```
 
