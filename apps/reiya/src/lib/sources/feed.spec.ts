@@ -71,12 +71,17 @@ const noNetwork = Layer.succeed(
   ),
 );
 
+// Made once: the migrations take longer than all that a test does with it.
+const { sqlite, layer, all } = databaseInMemory();
+
+/** Reiya with nothing in it. */
 function reiya() {
-  const { sqlite, layer, all } = databaseInMemory();
+  sqlite.exec(`
+    DELETE FROM character_series; DELETE FROM source_entry;
+    DELETE FROM source_run; DELETE FROM source;
+    DELETE FROM character; DELETE FROM series`);
   const runs = Layer.merge(layer, noNetwork);
   return {
-    sqlite,
-    all,
     read: (source: Source, pageCount = 100) =>
       Effect.runPromiseExit(Effect.provide(feed(source, pageCount), runs)),
     things: () =>
@@ -128,7 +133,7 @@ it("says what the source said last, however its pages are cut and read", async (
       pages,
       fc.integer({ min: 1, max: 3 }),
       async (said, pageCount) => {
-        const { read, things, links, all } = reiya();
+        const { read, things, links } = reiya();
         for (let at = 0; at < said.length; at += pageCount) {
           expect(Exit.isSuccess(await read(saying(said), pageCount))).toBe(
             true,
@@ -149,7 +154,7 @@ it("says what the source said last, however its pages are cut and read", async (
 it("changes nothing when the source says the same again", async () => {
   await fc.assert(
     fc.asyncProperty(page, async (said) => {
-      const { read, things, links, all } = reiya();
+      const { read, things, links } = reiya();
       await read(saying([said]));
       const before = [things(), links()];
       await read(saying([said, said, said]));
@@ -165,7 +170,7 @@ it("changes nothing when the source says the same again", async () => {
 it("goes on from the last page that was kept once the source is back", async () => {
   await fc.assert(
     fc.asyncProperty(pages, fc.nat(4), async (said, away) => {
-      const { read, things, links, all } = reiya();
+      const { read, things, links } = reiya();
       const isAway = (at: number) => at === away % said.length;
       expect(Exit.isFailure(await read(saying(said, isAway)))).toBe(true);
       expect(all("SELECT state, error_message FROM source_run")).toEqual([
@@ -190,7 +195,7 @@ it("keeps what someone corrected, and lets the source change the rest", async ()
       async (first, then, written, column) => {
         const again = { ...then, externalId: first.externalId };
         fc.pre(first._tag === again._tag && rowOf(first)[column] !== written);
-        const { read, things, sqlite } = reiya();
+        const { read, things } = reiya();
         await read(saying([[first]]));
         const table = first._tag === "Series" ? "series" : "character";
         sqlite.prepare(`UPDATE ${table} SET ${column} = ?`).run(written);
@@ -206,7 +211,7 @@ it("keeps what someone corrected, and lets the source change the rest", async ()
 it("does not bring back what someone took out", async () => {
   await fc.assert(
     fc.asyncProperty(page, page, async (said, later) => {
-      const { read, sqlite, things, links } = reiya();
+      const { read, things, links } = reiya();
       await read(saying([said]));
       sqlite.exec("DELETE FROM series; DELETE FROM character");
       await read(saying([said, [...said, ...later]]));
@@ -220,7 +225,7 @@ it("does not bring back what someone took out", async () => {
 });
 
 it("leaves a source alone while it is being read", async () => {
-  const { read, sqlite, all } = reiya();
+  const { read } = reiya();
   const [said] = await fc.sample(page, { numRuns: 1 });
   await read(saying([]));
   sqlite.exec(`UPDATE source_run SET state = 'running'`);

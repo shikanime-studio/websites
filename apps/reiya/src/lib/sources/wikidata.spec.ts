@@ -107,7 +107,7 @@ const some = (minLength: number, maxLength: number) =>
     selector: ({ item }) => item,
   });
 
-it("finds everything that has a name once, series before characters", async () => {
+it("finds everything that has a name once", async () => {
   await fc.assert(
     fc.asyncProperty(some(0, 2.5 * PAGE_SIZE), async (things) => {
       const found = (await readAll(things, Option.none())).flatMap(
@@ -117,8 +117,6 @@ it("finds everything that has a name once, series before characters", async () =
       expect(found.map((one) => one.externalId).sort()).toEqual(
         named.map(({ item }) => item).sort(),
       );
-      const kinds = found.map((one) => one._tag);
-      expect(kinds).toEqual([...kinds].sort().reverse());
       const byItem = new Map(things.map((one) => [one.item, one]));
       for (const one of found) {
         const said = byItem.get(one.externalId);
@@ -128,6 +126,25 @@ it("finds everything that has a name once, series before characters", async () =
           expect(one.series).toEqual([...(said?.works ?? [])].sort());
         }
       }
+    }),
+    { numRuns: 15 },
+  );
+});
+
+it("brings each kind in turn, however many there are of the other", async () => {
+  await fc.assert(
+    fc.asyncProperty(some(0, 5 * PAGE_SIZE), async (things) => {
+      const found = (await readAll(things, Option.none())).map((page) =>
+        page.found.map((one) => one._tag),
+      );
+      const left = things.filter((one) => nameOf(one) !== "");
+      for (const at of found.keys()) {
+        // Two pages one after the other have some of all that is left.
+        const here = found.slice(at, at + 2).flat();
+        const rest = found.slice(at).flat();
+        expect(new Set(here)).toEqual(new Set(rest));
+      }
+      expect(found.flat()).toHaveLength(left.length);
     }),
     { numRuns: 15 },
   );
