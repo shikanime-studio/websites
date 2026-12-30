@@ -1,6 +1,8 @@
+import type { Track } from "../tracks";
 import { d, std } from "typegpu";
-import { hueOf, luma, rotateHue } from "../color-math";
+import { hueOf, hueRgb, luma, rotateHue } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
+import { hueTrack, purityTrack, shadeTrack } from "../tracks";
 
 const Ranges = [
   "red",
@@ -16,16 +18,25 @@ const Ranges = [
 const Centers = [0, 1 / 12, 1 / 6, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 5 / 6] as const;
 const Properties = ["Hue", "Saturation", "Brightness"] as const;
 
+/** What the sliders of a range do to its color. */
+const trackOf: Record<(typeof Properties)[number], (hue: number) => Track> = {
+  // As far as the shader turns it.
+  Hue: (hue) => hueTrack(hue - 1 / 12, hue + 1 / 12),
+  Saturation: purityTrack,
+  Brightness: (hue) => shadeTrack(hueRgb(hue)),
+};
+
 const params = paramTable(
   Properties.flatMap((property) =>
     Ranges.map(
-      (range) =>
+      (range, i) =>
         [
           `${range}${property}`,
           {
             label: `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`,
             group: property,
             ...{ default: 0, min: -1, max: 1, step: 0.01 },
+            track: () => trackOf[property](Centers[i]!),
           },
         ] as const,
     ),

@@ -308,3 +308,26 @@ test("a finger moves the graph, and one that stays moves a step", async ({
   await expect(step("Radial 1")).toHaveAttribute("aria-pressed", "true");
   await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
 });
+
+test("a finger bends the tone curve, and a button takes the point away", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const plot = page.getByRole("group", { name: "Tone curve", exact: true });
+  const points = plot.getByRole("slider");
+  await expect(points).toHaveCount(2);
+  // A finger on it can't scroll, so all of it is there from the start.
+  await expect(plot).toBeInViewport({ ratio: 1 });
+  const box = (await plot.boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await swipe(page, middle, { x: -box.width * 0.1, y: -box.height * 0.2 });
+  await expect(points).toHaveCount(3);
+  await expect(points.nth(1)).toHaveAttribute(
+    "aria-valuetext",
+    /^From 0\.(39|40) to 0\.7[12]$/,
+  );
+  await button(page, "Remove the point").tap();
+  await expect(points).toHaveCount(2);
+});

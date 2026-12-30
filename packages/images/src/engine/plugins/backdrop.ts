@@ -1,9 +1,11 @@
 import type { TgpuBindGroup, TgpuRoot, TgpuTextureView } from "typegpu";
+import type { Rgb } from "../color-math";
 import type { Size } from "../passes/framing";
 import type { ParamValues, Picture, WorkingTexture } from "../plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { hueColor, luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
+import { hueTrack } from "../tracks";
 
 /**
  * Puts another backdrop behind people: a color with light on it, as a roll of
@@ -356,16 +358,30 @@ export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
 });
 
 const Unit = { min: 0, max: 1, step: 0.01 } as const;
+const Shares = Array.from({ length: 9 }, (_, i) => i / 8);
+/** Rounding can leave a white a hair above 1. */
+const toRgb = (color: d.v3f): Rgb => {
+  const { x, y, z } = std.saturate(color);
+  return [x, y, z];
+};
+
 const params = {
   fill: { label: "New backdrop", default: 0, group: "Backdrop", ...Unit },
-  hue: { label: "Backdrop hue", default: 0.6, group: "Backdrop", ...Unit },
+  hue: {
+    ...{ label: "Backdrop hue", default: 0.6, group: "Backdrop", ...Unit },
+    track: () => hueTrack(0, 1),
+  },
   richness: {
     ...{ label: "Backdrop richness", default: 0.2, group: "Backdrop" },
     ...Unit,
+    track: ({ hue = 0, brightness = 0.6 }: Record<string, number>) =>
+      Shares.map((share) => toRgb(paperColor(hue, share, brightness))),
   },
   brightness: {
     ...{ label: "Backdrop brightness", default: 0.6, group: "Backdrop" },
     ...Unit,
+    track: ({ hue = 0, richness = 0.2 }: Record<string, number>) =>
+      Shares.map((share) => toRgb(paperColor(hue, richness, share))),
   },
   glow: { label: "Backdrop light", default: 0, group: "Backdrop", ...Unit },
   slope: {

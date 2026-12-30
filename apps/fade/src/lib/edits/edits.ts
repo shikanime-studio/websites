@@ -15,6 +15,7 @@ import {
   PhotoParts,
   presence,
   skin,
+  slidersOf,
   whiten,
 } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
@@ -218,9 +219,20 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
     if (plugin.kind === "frame") {
       return changed.length > 0 ? [{ kind: "module", module }] : [];
     }
-    return changed.map((param) => ({
-      ...{ kind: "param", module, param, value: now![param]! },
-    }));
+    const slid = new Set(slidersOf(plugin).map(([param]) => param));
+    return [
+      // Nor do the places of points on a curve.
+      ...when(
+        changed.some((param) => !slid.has(param)),
+        { kind: "module", module },
+      ),
+      ...changed
+        .filter((param) => slid.has(param))
+        .map((param) => ({
+          ...({ kind: "param", module, param } as const),
+          value: now![param]!,
+        })),
+    ];
   });
 }
 

@@ -39,3 +39,30 @@ body:has(.work-area) {
   border-radius: 3px;
   opacity: 0.5;
 }
+
+/* =============================================
+   Sliders that show the colors they lead to
+   ============================================= */
+.slider-tinted .astryx-slider-track {
+  height: 10px;
+  background: var(--slider-track);
+  /* White and black have an edge on any panel. */
+  outline: 1px solid var(--color-border-emphasized);
+  outline-offset: -1px;
+}
+
+/* How far it is from the start says nothing here, and would hide the colors. */
+.slider-tinted .astryx-slider-track + [aria-hidden] {
+  display: none;
+}
+
+/* Where it does nothing. It is taller than the track, to be seen on any. */
+.slider-tinted [data-testid="slider-mark"] {
+  height: 18px;
+}
+
+/* A dark line and a light one: one of them stands out from any color. */
+.slider-tinted .astryx-slider-thumb {
+  border: 2px solid white;
+  box-shadow: 0 0 0 1.5px black;
+}
