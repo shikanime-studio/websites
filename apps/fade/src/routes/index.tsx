@@ -9,12 +9,10 @@ import {
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
-import { ExportDialog } from "../components/export/ExportDialog";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
-import { OnePhoto } from "../components/workspace/OnePhoto";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
@@ -25,12 +23,12 @@ import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
+import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
 import { watchEffects } from "../lib/effects/slow-effects";
 import { ownViewers } from "../lib/photos/own-viewers";
 import { ownViewersAtom } from "../lib/photos/viewer-atoms";
-import { placesAtom } from "../lib/plugins/plugin-atoms";
 import {
   choosesFirstAtom,
   isArrivingAtom,
@@ -53,6 +51,7 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   useChoiceKeys();
+  useExportAddress();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
@@ -81,8 +80,7 @@ function GalleryContainer() {
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      <ExportDialog />
-      {isPhone ? <PhoneLayout /> : <WideLayout />}
+      {isPhone ? <PhoneLayout /> : <PanelArea />}
       <WorkspaceTabs />
       <SearchPalette />
     </div>
@@ -123,18 +121,6 @@ function PhoneLayout() {
         </div>
       )}
     </>
-  );
-}
-
-/** What the place has in its middle, among its panels. */
-function WideLayout() {
-  const { place } = useWorkspace();
-  const places = useAtomValue(placesAtom);
-  const { Middle = OnePhoto } = places.find(({ id }) => id === place) ?? {};
-  return (
-    <PanelArea>
-      <Middle />
-    </PanelArea>
   );
 }
 

@@ -14,7 +14,7 @@ import { ToolBarActions } from "./ToolBarActions";
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { setModal } = useModal();
-  const { place } = useWorkspace();
+  const { place, open } = useWorkspace();
   const links = usePlaceLinks(place);
   const settings = useSettingsAddress();
 
@@ -24,7 +24,7 @@ export function ToolBar() {
         actions={
           <ToolBarActions
             onExportClick={() => {
-              setModal("export");
+              open("export");
             }}
             onVersionsClick={() => {
               setModal("versions");

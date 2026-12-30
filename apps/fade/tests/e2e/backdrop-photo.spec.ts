@@ -128,8 +128,6 @@ test("the backdrop is there after a visit, and its absence is told", async ({
   await page.getByRole("button", { name: "Export photo" }).click();
   await expect(missing).toBeVisible();
 
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Export" })).toBeHidden();
   await enter(page, "Effects");
   await page.getByRole("button", { name: "Backdrop 1", exact: true }).click();
   await openPhotoTab(page);

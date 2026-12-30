@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import type { Box, PlacedEdge } from "../../lib/workspace/grid-boxes";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -8,9 +8,13 @@ import { AreaAttribute } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
 import { frontOf, panelsIn } from "../../lib/workspace/grid";
-import { LeastSize, placeIn } from "../../lib/workspace/grid-boxes";
 import {
-  heldPanelAtom,
+  inPageOrder,
+  LeastSize,
+  placeIn,
+} from "../../lib/workspace/grid-boxes";
+import {
+  heldPanelsAtom,
   nameIn,
   placedAtom,
 } from "../../lib/workspace/panel-atoms";
@@ -25,11 +29,11 @@ const styleOf = ({ left, top, width, height }: Box): CSSProperties => ({
 });
 
 /**
- * The photo, and the panels around it. All of them are next to each other in
+ * The preview, and the panels around it. All of them are next to each other in
  * the page, wherever they are on screen, so that none starts again when it or
  * another one moves.
  */
-export function PanelArea({ children }: { children: ReactNode }) {
+export function PanelArea() {
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
   const { panel, shown, isFolded } = usePanels();
@@ -40,6 +44,7 @@ export function PanelArea({ children }: { children: ReactNode }) {
     { panel, isFolded },
   );
   useEffect(() => showPlaced(placed), [showPlaced, placed]);
+  useEffect(() => () => showPlaced(null), [showPlaced]);
 
   return (
     <div
@@ -47,18 +52,15 @@ export function PanelArea({ children }: { children: ReactNode }) {
       {...{ [AreaAttribute]: "" }}
       className="relative min-h-0 flex-1 overflow-hidden"
     >
-      <div className="absolute flex flex-col" style={styleOf(placed.photo)}>
-        {children}
-      </div>
       {width > 0 &&
-        placed.spaces.map(({ space, box, look }) => (
+        inPageOrder(placed.spaces).map(({ space, box, look }) => (
           <div
             key={frontOf(space)}
             className="bg-surface absolute overflow-hidden"
             style={styleOf(box)}
           >
             {look === "open" ? (
-              <PanelFrame space={space} isWide={box.width > box.height} />
+              <PanelFrame space={space} box={box} />
             ) : (
               <FoldedPanels space={space} look={look} />
             )}
@@ -138,9 +140,9 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
   );
 }
 
-/** Where a held panel goes when it is let go. */
+/** Where held panels go when they are let go. */
 function DropMark() {
-  const to = useAtomValue(heldPanelAtom)?.to;
+  const to = useAtomValue(heldPanelsAtom)?.to;
   if (!to) return null;
   return (
     <div

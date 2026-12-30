@@ -31,7 +31,7 @@ export const pluginsSearch = Schema.toStandardSchemaV1(
 export const editorSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     workspace,
-    modal: oneOf(["fullscreen", "versions", "export"]),
+    modal: oneOf(["fullscreen", "versions"]),
   }),
 );
 

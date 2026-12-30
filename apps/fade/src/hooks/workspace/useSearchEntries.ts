@@ -43,7 +43,7 @@ import {
 import { LayerIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import { spaceOf } from "../../lib/workspace/grid";
+import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
 import {
   isChoosingLayoutAtom,
   savedLayoutsAtom,
@@ -64,7 +64,7 @@ import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
-import { useActionsOf } from "./usePanelActions";
+import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useTools } from "./useTools";
 import { useWorkspace } from "./useWorkspace";
@@ -233,7 +233,7 @@ function useEditEntries(): readonly SearchEntry[] {
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { place, panels, isShown, grid, change } = usePanels();
-  const actionsOf = useActionsOf();
+  const actionsOf = usePanelActions();
   const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
@@ -244,6 +244,10 @@ function usePanelEntries(): readonly SearchEntry[] {
       const { title, icon } = nameIn(panel, place);
       const isOpen = isShown(panel);
       const name = { panel: t(title) };
+      const space = spaceOf(grid, id);
+      // Within another panel, it is not there to be hidden by itself, and next
+      // to the preview it can't be.
+      const canSwitch = space && !(isOpen && holdsPreview(space));
       const switches: readonly SearchEntry[] = [
         {
           ...{ id: `panel:${id}`, group, icon },
@@ -257,8 +261,7 @@ function usePanelEntries(): readonly SearchEntry[] {
         },
       ];
       return [
-        // Within another panel, it is not there to be hidden by itself.
-        ...(spaceOf(grid, id) ? switches : []),
+        ...(canSwitch ? switches : []),
         ...actionsOf(panel).map((action) => ({
           ...{ ...action, id: `panel:${action.id}` },
           ...{ group, icon, isSearchedOnly: true },

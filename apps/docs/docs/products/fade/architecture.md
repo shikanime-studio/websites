@@ -126,7 +126,7 @@ them at a time under the photo.
 
 A phone shows the workspaces as tabs. A wide window has only two places, the
 Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
-one panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+one panel, and Export is a tab beside them. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -135,9 +135,9 @@ group open unless it was folded by hand.
 ## Places are an open list too
 
 The Library and Edit are plugins. A place has a name, an icon and what its
-panels are around, which is the chosen photo unless it says something else. It
-gets a link in the header, an entry in the search, panels where people put them
-and saved layouts of its own. A panel says in which places it is, by their ids.
+preview shows, which is the chosen photo unless it says something else. It gets
+a link in the header, an entry in the search, panels where people put them and
+saved layouts of its own. A panel says in which places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.
@@ -148,17 +148,19 @@ and saved layouts of its own. A panel says in which places it is, by their ids.
 
 ## Panels are an open list, in a grid
 
-The parts around the photo are plugins as well. Each says in one place what it
-is called, at which side it starts, how large it is, and what it shows. Fade
-draws the title and the edges, and never asks for a panel by its name to lay it
-out. The ones that Fade has are in `own-panels.tsx`.
+The parts of the window are plugins as well, and the preview is one of them.
+Each says in one place what it is called, at which side it starts, how large it
+is, and what it shows. Fade draws the title and the edges, and never asks for a
+panel by its name to lay it out. The ones that Fade has are in `own-panels.tsx`.
 
 Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
-and at the ends are the photo and spaces with one or more panels as tabs. The
-places have one each. All that is done to it are functions from one
-grid to another, and the tests hold them to this for any grid:
+and at the ends are spaces with one or more panels as tabs. The places have one
+each. All that is done to it are functions from one grid to another, and the
+tests hold them to this for any grid:
 
-- The photo is in it once, and so is every panel. A line has two parts or more.
+- Every panel is in it once. A line has two parts or more.
+- The preview is always there and never folded. It has no size of its own, and
+  takes what the others leave. A grid of an earlier Fade says `photo` there.
 - Moving a panel keeps the others in their order.
 - What is stored is mended, whatever it is, and loses no panel. One that is not
   there now keeps its spot, to be back in it later.
@@ -166,11 +168,14 @@ grid to another, and the tests hold them to this for any grid:
 - One that says that it is `within` another is shown in that one until it is
   moved into the grid. That is how Frame, Color and Effects are pulled out of
   the tools.
+- One that says that it is a `tabOf` another starts behind it, in its space.
+- One that says what it `was` takes the place of that panel in what an earlier
+  Fade stored. The four scopes were one panel, `scopes`.
 
 `grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
-it with no gap and nothing over anything else. All panels and the photo are next
-to each other in the page, and only their boxes change. So a panel that moves
-does not start again, nor does the photo.
+it with no gap and nothing over anything else. All panels are next to each
+other in the page, and only their boxes change. So a panel that moves does not
+start again, nor does a video in the preview.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.
@@ -207,7 +212,7 @@ sequenceDiagram
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
 - The scopes are counted on the graphics card, for each frame, and only those
-  that are shown.
+  that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
