@@ -9,9 +9,6 @@ import { asReadError, patiently, unavailable } from "../requests";
 import { Vfs } from "../vfs";
 import { boxGroup, DriveBox, layerBoxSerialization, RpcPath } from "./contract";
 
-/** Parts of one file on their way at once. */
-const Concurrency = 3;
-
 export interface BoitesOptions {
   readonly url: string;
   /**
@@ -77,7 +74,7 @@ const make = Effect.fnUntraced(function* (options: BoitesOptions) {
               arrived.has(part)
                 ? Effect.void
                 : again(api.fill({ ...target, part, bytes })),
-            { concurrency: Concurrency },
+            { concurrency: begun.together },
           ),
           Stream.runDrain,
         );

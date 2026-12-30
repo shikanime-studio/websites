@@ -8,16 +8,24 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+const storages = ["studio", "google"] as const;
+
 /** People, whom this service knows by their id in Accounts and nothing else. */
 export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
   /** Since when they can keep files in our storage. Null when they can't. */
   storageSince: integer("storage_since", { mode: "timestamp" }),
   /**
-   * What their contents and the uploads on their way take, until erased. It is
+   * What theirs take in our storage, uploads included, until erased. It is
    * counted along, as adding all of them up for each file reads too many rows.
    */
   usedBytes: integer("used_bytes").notNull().default(0),
+  /** Where their new files go. */
+  chosenStorage: text("chosen_storage", { enum: storages })
+    .notNull()
+    .default("studio"),
+  /** The folder in their Google Drive that their files are in. */
+  googleFolderId: text("google_folder_id"),
 });
 
 /** Files that belong together, and count for one person. */
@@ -81,7 +89,7 @@ export const entries = sqliteTable(
 export const contents = sqliteTable(
   "content",
   {
-    /** The revision of a file, and its id in the storage. */
+    /** The revision of a file, and the name of the bytes in our storage. */
     id: text("id").primaryKey(),
     boxId: text("box_id")
       .notNull()
@@ -90,6 +98,10 @@ export const contents = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     /** Since when nothing needs it. It only waits to be erased. */
     unusedSince: integer("unused_since", { mode: "timestamp" }),
+    /** Where it is, also once its owner chose another storage. */
+    storage: text("storage", { enum: storages }).notNull().default("studio"),
+    /** What it is called there, if not by its id. */
+    storageName: text("storage_name"),
   },
   (table) => [
     index("content_box").on(table.boxId),
@@ -121,6 +133,8 @@ export const uploads = sqliteTable(
     finishedAt: integer("finished_at", { mode: "timestamp" }),
     /** Its parts are to be erased, and nothing more is taken. */
     cancelledAt: integer("cancelled_at", { mode: "timestamp" }),
+    /** Where it goes. */
+    storage: text("storage", { enum: storages }).notNull().default("studio"),
   },
   (table) => [
     index("upload_box").on(table.boxId),

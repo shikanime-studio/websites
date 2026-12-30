@@ -28,7 +28,8 @@ const askers = [byToken(asked)];
 
 const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
   db: drizzle<Schema>(DB),
-  storage: r2Storage(BUCKET),
+  // Nobody can bring theirs yet: it takes a page to sign in at Google.
+  storages: { studio: r2Storage(BUCKET), ownOf: () => Effect.succeed(null) },
   quotaOf: (person: string) =>
     limitOf({ binding: FLAGS, person, limit: "boxBytes" }),
   mostOfAll: studioRoom(STUDIO_ROOM_BYTES),

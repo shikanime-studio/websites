@@ -38,7 +38,7 @@ Each one takes `box`, which is `drive` or the id of a box.
 
 | Call           | Takes                     | What it does                        |
 | -------------- | ------------------------- | ----------------------------------- |
-| `box`          |                           | bytes used, and the limit           |
+| `box`          |                           | which storage, bytes used, and the limit, which can be null |
 | `makeBox`      | `owner`                   | makes a box for this app. In its own name, it says whose room it takes |
 | `changes`      | `since`                   | what changed, 500 at a time         |
 | `list`         | `id`                      | what a folder holds. The top is `root` |
@@ -50,7 +50,7 @@ Each one takes `box`, which is `drive` or the id of a box.
 | `bin`          | `before`                  | what was deleted, the last first, 200 at a time |
 | `putBack`      | `id`                      | out of the bin, with what was deleted with it |
 | `erase`        | `id`                      | erases it from the bin, or all of the bin without `id` |
-| `begin`        | `id`, `what`              | starts to send a file, or a new content of one |
+| `begin`        | `id`, `what`              | starts to send a file, or a new content of one, and says how many parts go at once |
 | `fill`         | `id`, `part`, `bytes`     | a part, of at most 8 MiB            |
 | `finish`       | `id`                      | puts the file in its place          |
 | `cancel`       | `id`                      | gives it up                         |

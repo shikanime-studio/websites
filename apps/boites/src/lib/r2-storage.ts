@@ -3,19 +3,19 @@ import { Unavailable } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/drive";
 import { Effect, Stream } from "effect";
 import { attempt } from "./attempt";
+import { MostParts } from "./storage";
 
 /** The studio's own storage: a bucket of R2, which writes each content once. */
 
 const keyOf = (id: string): string => `contents/${id}`;
-
-/** R2 takes no more, which is about 80 GB. */
-const MostParts = 10_000;
 
 /** Only when there is nothing yet: a content never changes. */
 const ifNew = new Headers({ "if-none-match": "*" });
 
 export const r2Storage = (bucket: R2Bucket): Storage => ({
   largest: MostParts * PartSize,
+  together: 3,
+  room: null,
   // What fits in one part goes in one request.
   open: ({ id, size }) =>
     size <= PartSize
@@ -56,6 +56,7 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
             if ((await bucket.head(key))?.size !== size) throw cause;
           });
       }
+      return null;
     }),
   giveUp: ({ id, session }) =>
     session === null
@@ -67,7 +68,7 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
             // It was finished, or R2 forgot it.
             .catch(() => {}),
         ),
-  read: (id, range) =>
+  read: ({ id }, range) =>
     Effect.map(
       attempt(() => bucket.get(keyOf(id), { range })),
       (object) =>
@@ -77,5 +78,6 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
           onError: () => new Unavailable({ message: "The file was cut off." }),
         }),
     ),
-  erase: (ids) => attempt(() => bucket.delete(ids.map(keyOf))),
+  erase: (contents) =>
+    attempt(() => bucket.delete(contents.map(({ id }) => keyOf(id)))),
 });
