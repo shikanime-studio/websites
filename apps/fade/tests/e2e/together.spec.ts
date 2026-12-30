@@ -174,8 +174,17 @@ test.describe("on a phone", () => {
       "aria-valuenow",
       "0",
     );
-    await button(page, "Done").tap();
+    await expect(button(page, "Done")).toHaveCount(0);
+    await button(page, "Unselect all").tap();
     await expect(bar(page)).toHaveCount(0);
+
+    // A tap on the last one that is ticked ends it too.
+    await openOnPhone(page, "Library");
+    await tick(page, names[0]).tap();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await thumbnail(page, names[0]).tap();
+    await expect(bar(page)).not.toContainText("chosen");
+    await expect(tick(page, names[0])).not.toBeChecked();
   });
 
   test("a finger that stays on a photo starts choosing there", async ({
