@@ -9,7 +9,7 @@ import {
   withReactivity,
 } from "effect/reactivity/Atom";
 import { useSession } from "../auth/use-session";
-import { copies, isAway } from "../kept";
+import * as Copies from "../copies";
 import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
 import { studioRpc } from "../rpc-client";
 import { newsGroup, newsPath, NewsSchema } from "./news";
@@ -42,7 +42,7 @@ const newsAt = family((accountsSite: string) => {
     );
   return {
     /** Read again whenever someone comes back to the window. */
-    newsAtom: kept(copies.of(["getNews"], NewsSchema), (client) =>
+    newsAtom: kept(Copies.device.of(["getNews"], NewsSchema), (client) =>
       client("getNews", undefined),
     ).pipe(withReactivity([newsKey]), refreshOnWindowFocus),
     readAtom: Client.mutation("readNews"),
@@ -52,7 +52,7 @@ const newsAt = family((accountsSite: string) => {
         runtime: Client.runtime,
         schema: NewsChangeSchema,
         deliver,
-        refusalOf: (error) => (isAway(error) ? null : String(error)),
+        refusalOf: (error) => (Copies.isAway(error) ? null : String(error)),
         touches: () => [newsKey],
         session,
       }),

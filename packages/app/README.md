@@ -28,9 +28,9 @@ and this package puts the rest around it:
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
-| `./kept`           | `copies`, `deviceFirst`, `isAway`: what was read stays on the device            |
+| `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
-| `./outbox`         | `ChangeRefused`: why a change could not be made                                 |
+| `./outbox`         | `Outbox.ChangeRefused`: why a change could not be made                          |
 | `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
 | `./send-changes`   | `SendChanges`: sends what waits, and says what was refused                      |
 | `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
@@ -84,7 +84,7 @@ export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);
 
 // A copy is read with the schema of the call, never trusted.
 const sortieCopy = (token: string) =>
-  copies.of(["getSortie", token], Sortie);
+  Copies.device.of(["getSortie", token], Sortie);
 
 // An atom: the copy at once, then what the server says.
 const sortieAtom = Atom.family((token: string) =>

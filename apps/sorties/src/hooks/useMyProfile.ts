@@ -1,6 +1,6 @@
 import type { ProfileDraft } from "../lib/draft";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/app/outbox";
 import { Cause } from "effect";
 import { getOrElse, isInitial, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -61,7 +61,7 @@ export function useMyProfile() {
     setSaving({
       state: "failed",
       reason:
-        (error instanceof ChangeRefused && error.reason) ||
+        (error instanceof Outbox.ChangeRefused && error.reason) ||
         t("profile.saveFailed"),
     });
   }

@@ -1,4 +1,3 @@
-import type { Turns } from "./outbox";
 import { Data, Effect, Schema, Semaphore } from "effect";
 import {
   KeyValueStore,
@@ -7,7 +6,7 @@ import {
 } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ChangeRefused, changesOf, outboxIn } from "./outbox";
+import * as Outbox from "./outbox";
 
 class Away extends Data.TaggedError("Away") {}
 class Refused extends Data.TaggedError("Refused")<{ readonly why: string }> {}
@@ -68,7 +67,9 @@ const cellsAfter = (puts: readonly PutValue[]) =>
 /** An outbox in a new memory, and the server it sends to. */
 const withOutbox = <A>(
   use: (
-    open: () => ReturnType<typeof outboxIn<PutValue, PutValue, Away | Refused>>,
+    open: () => ReturnType<
+      typeof Outbox.make<PutValue, PutValue, Away | Refused>
+    >,
     server: Server,
     store: Effect.Effect<KeyValueStore>,
   ) => Effect.Effect<A>,
@@ -77,20 +78,18 @@ const withOutbox = <A>(
     Effect.gen(function* () {
       const store = Effect.succeed(yield* KeyValueStore);
       const turns = yield* Semaphore.make(1);
-      const inTurn: Turns = (step) => Semaphore.withPermit(turns, step);
+      const inTurn: Outbox.Turns = (step) => Semaphore.withPermit(turns, step);
       const server = new Server();
       // Opened again, as when the page is closed in between.
       const open = () =>
-        outboxIn(
+        Outbox.make({
           store,
-          Put,
-          {
-            deliver: server.deliver,
-            refusalOf: (error) => (error._tag === "Refused" ? error.why : null),
-            whoAsks: Effect.sync(() => server.signedIn),
-          },
+          schema: Put,
+          deliver: server.deliver,
+          refusalOf: (error) => (error._tag === "Refused" ? error.why : null),
+          whoAsks: Effect.sync(() => server.signedIn),
           inTurn,
-        );
+        });
       return yield* use(open, server, store);
     }).pipe(Effect.provide(layerMemory)),
   );
@@ -237,7 +236,9 @@ describe("a change that the server refuses", () => {
             const failure = yield* Effect.orDie(
               Effect.flip(open().perform("ann", change)),
             );
-            expect(failure).toEqual(new ChangeRefused({ reason: change.cell }));
+            expect(failure).toEqual(
+              new Outbox.ChangeRefused({ reason: change.cell }),
+            );
             expect(yield* open().list("ann")).toEqual([]);
           }),
         );
@@ -343,7 +344,9 @@ describe("what an app keeps besides a change", () => {
           await Effect.runPromise(
             Effect.gen(function* () {
               const store = Effect.succeed(yield* KeyValueStore);
-              const outbox = outboxIn(store, Put, {
+              const outbox = Outbox.make({
+                store,
+                schema: Put,
                 deliver: server.deliver,
                 refusalOf: (error) =>
                   error._tag === "Refused" ? error.why : null,
@@ -420,7 +423,9 @@ describe("a device that keeps nothing", () => {
         async (store, state, change) => {
           const server = new Server();
           server.connection = state;
-          const outbox = outboxIn(store, Put, {
+          const outbox = Outbox.make({
+            store,
+            schema: Put,
             deliver: server.deliver,
             refusalOf: (error) => (error._tag === "Refused" ? error.why : null),
             whoAsks: Effect.sync(() => server.signedIn),
@@ -450,11 +455,11 @@ describe("signing out", () => {
             }
             const of = (maker: string) =>
               made.filter(([from]) => from === maker).length;
-            const ann = changesOf("ann", store);
+            const ann = Outbox.ownedBy("ann", store);
             expect(yield* ann.count).toBe(of("ann"));
             yield* ann.forget;
             expect(yield* ann.count).toBe(0);
-            expect(yield* changesOf("bob", store).count).toBe(of("bob"));
+            expect(yield* Outbox.ownedBy("bob", store).count).toBe(of("bob"));
           }),
         );
       }),

@@ -1,4 +1,4 @@
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer, Schema } from "effect";
@@ -21,9 +21,9 @@ export const { Client, kept, run, runKept } = studioRpc(
 
 /** What the loaders below read. */
 export const profileCopy = (slug: string) =>
-  copies.of(["getPublicProfile", slug], Schema.NullOr(PublicProfile));
+  Copies.device.of(["getPublicProfile", slug], Schema.NullOr(PublicProfile));
 export const sharedSortieCopy = (token: string) =>
-  copies.of(["getSharedSortie", token], Schema.NullOr(SharedSortie));
+  Copies.device.of(["getSharedSortie", token], Schema.NullOr(SharedSortie));
 
 /** For loaders. */
 export const getPublicProfile = (slug: string) =>

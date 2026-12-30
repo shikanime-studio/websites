@@ -1,4 +1,4 @@
-import { changesOf } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/app/outbox";
 import { Effect, Schema } from "effect";
 
 /**
@@ -95,7 +95,9 @@ const eraseFilesOf = (owner: string): Effect.Effect<void> =>
   );
 
 /** What waits of someone's, for signing out: their files go with it. */
-export function changesWithFiles(owner: string): ReturnType<typeof changesOf> {
-  const { count, forget } = changesOf(owner);
+export function changesWithFiles(
+  owner: string,
+): ReturnType<typeof Outbox.ownedBy> {
+  const { count, forget } = Outbox.ownedBy(owner);
   return { count, forget: Effect.andThen(eraseFilesOf(owner), forget) };
 }

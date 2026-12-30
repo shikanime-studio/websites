@@ -1,6 +1,5 @@
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
-import type { Copy } from "./kept";
 import { Effect, Layer } from "effect";
 import {
   Fetch,
@@ -8,7 +7,7 @@ import {
 } from "effect/http/FetchHttpClient";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
 import { RpcClient, RpcSerialization } from "effect/rpc";
-import { deviceFirst, deviceLast } from "./kept";
+import * as Copies from "./copies";
 
 /** On the server nothing goes over the network, so that address leads nowhere. */
 const ownUrl =
@@ -64,18 +63,19 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
 
   /** An atom that shows the copy on the device, then what the server says. */
   const kept = <A, E>(
-    copy: Copy<A>,
+    copy: Copies.Copy<A>,
     ask: (client: Calls) => Effect.Effect<A, E>,
   ) =>
     Client.runtime.atom(
-      deviceFirst({ copy, ask: Effect.flatMap(Client, ask) }),
+      Copies.deviceFirst({ copy, ask: Effect.flatMap(Client, ask) }),
     );
 
   /** `run` for a loader, with the copy when the server does not answer. */
   const runKept = <A, E>(
-    copy: Copy<A>,
+    copy: Copies.Copy<A>,
     ask: (client: Calls) => Effect.Effect<A, E>,
-  ): Promise<A> => run((client) => deviceLast({ copy, ask: ask(client) }));
+  ): Promise<A> =>
+    run((client) => Copies.deviceLast({ copy, ask: ask(client) }));
 
   return { Client, run, kept, runKept };
 }
