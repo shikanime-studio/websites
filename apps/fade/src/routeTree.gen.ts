@@ -20,6 +20,7 @@ import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
+import { Route as RpcSendRouteImport } from './routes/rpc/send'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
 import { Route as SharedProjectRouteImport } from './routes/shared/$project'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -80,6 +81,11 @@ const RpcProjectsRoute = RpcProjectsRouteImport.update({
   path: '/rpc/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcSendRoute = RpcSendRouteImport.update({
+  id: '/rpc/send',
+  path: '/rpc/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SharedIndexRoute = SharedIndexRouteImport.update({
   id: '/shared/',
   path: '/shared/',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/rpc/': typeof RpcIndexRoute
   '/shared/': typeof SharedIndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/rpc': typeof RpcIndexRoute
   '/shared': typeof SharedIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
   '/rpc/': typeof RpcIndexRoute
   '/shared/': typeof SharedIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/rpc/projects'
+    | '/rpc/send'
     | '/shared/$project'
     | '/rpc/'
     | '/shared/'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/rpc/projects'
+    | '/rpc/send'
     | '/shared/$project'
     | '/rpc'
     | '/shared'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/rpc/projects'
+    | '/rpc/send'
     | '/shared/$project'
     | '/rpc/'
     | '/shared/'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
+  RpcSendRoute: typeof RpcSendRoute
   SharedProjectRoute: typeof SharedProjectRoute
   RpcIndexRoute: typeof RpcIndexRoute
   SharedIndexRoute: typeof SharedIndexRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/send': {
+      id: '/rpc/send'
+      path: '/rpc/send'
+      fullPath: '/rpc/send'
+      preLoaderRoute: typeof RpcSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shared/': {
       id: '/shared/'
       path: '/shared'
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   RpcProjectsRoute: RpcProjectsRoute,
+  RpcSendRoute: RpcSendRoute,
   SharedProjectRoute: SharedProjectRoute,
   RpcIndexRoute: RpcIndexRoute,
   SharedIndexRoute: SharedIndexRoute,
