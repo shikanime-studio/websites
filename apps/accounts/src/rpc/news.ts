@@ -11,6 +11,9 @@ import { Clock, Effect, Layer } from "effect";
 import { identity } from "../lib/auth";
 import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { mailer } from "../lib/email/mailer";
+import { emailNews } from "../lib/email/news-email";
+import { unsubscribing } from "../lib/email/unsubscribing";
 import { appOf, newsOf, readNews, switchNews, tellNews } from "../lib/news";
 import { showOnDevices } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
@@ -61,6 +64,14 @@ const handlers = newsGroup.toLayer({
             site: SITE,
             now: at.getTime(),
           }),
+        ),
+      );
+      const service = mailer();
+      if (!service) return;
+      const links = { site: SITE, unsubscribing: unsubscribing() };
+      waitUntil(
+        Effect.runPromise(
+          emailNews(db, app, arrived, links).pipe(Effect.provide(service)),
         ),
       );
     }),

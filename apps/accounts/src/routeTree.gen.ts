@@ -26,6 +26,7 @@ import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
 import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
+import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiProjectsSplatRouteImport } from './routes/api/projects/$'
 import { Route as SettingsProjectsIndexRouteImport } from './routes/settings/projects/index'
@@ -116,6 +117,11 @@ const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => SettingsRoute,
 } as any)
+const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
+  id: '/unsubscribe/$token',
+  path: '/unsubscribe/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc': typeof RpcIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
     | '/api/auth/$'
@@ -246,6 +256,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc'
     | '/settings'
     | '/api/auth/$'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
     | '/api/auth/$'
@@ -289,6 +301,7 @@ export interface RootRouteChildren {
   NewsIdRoute: typeof NewsIdRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
+  UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiProjectsSplatRoute: typeof ApiProjectsSplatRoute
@@ -415,6 +428,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsSecurityRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/unsubscribe/$token': {
+      id: '/unsubscribe/$token'
+      path: '/unsubscribe/$token'
+      fullPath: '/unsubscribe/$token'
+      preLoaderRoute: typeof UnsubscribeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -482,6 +502,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsIdRoute: NewsIdRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
+  UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiProjectsSplatRoute: ApiProjectsSplatRoute,

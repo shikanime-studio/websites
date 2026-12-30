@@ -23,6 +23,8 @@ export const users = sqliteTable("user", {
   banExpires: integer("ban_expires", { mode: "timestamp" }),
 });
 
+export { sentEmails } from "@shikanime-studio/email/tables";
+
 /** What someone chose for their account. Nothing is here until they do. */
 export const userSettings = sqliteTable("user_settings", {
   userId: text("user_id")
@@ -30,6 +32,10 @@ export const userSettings = sqliteTable("user_settings", {
     .references(() => users.id, { onDelete: "cascade" }),
   /** When they agreed to be found by their name. Empty while they do not. */
   findableSince: integer("findable_since", { mode: "timestamp" }),
+  /** When they asked to get news by email. Empty while they do not. */
+  emailNewsSince: integer("email_news_since", { mode: "timestamp" }),
+  /** The language of those emails, which no page is there to know. */
+  emailNewsLanguage: text("email_news_language", { enum: ["en", "fr", "ja"] }),
 });
 
 export const sessions = sqliteTable("session", {

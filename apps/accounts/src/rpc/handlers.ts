@@ -5,6 +5,8 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
 import { createD1Database } from "../lib/db";
+import { readEmailNews, setEmailNews } from "../lib/email/choice";
+import { mailer } from "../lib/email/mailer";
 import { readFindableSince, setFindable } from "../lib/people/people";
 import {
   answerInvitation,
@@ -327,4 +329,25 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(signIn(headers), (owner) =>
       Effect.promise(() => forgetDevice(createD1Database(), owner, endpoint)),
     ),
+  getEmailNews: () =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const { hasAddress, ...chosen } = yield* Effect.promise(() =>
+        readEmailNews(createD1Database(), id),
+      );
+      const obstacle = !mailer()
+        ? ("no service" as const)
+        : hasAddress
+          ? null
+          : ("no address" as const);
+      return { ...chosen, obstacle };
+    }),
+  setEmailNews: (choice) =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const now = new Date(yield* Clock.currentTimeMillis);
+      yield* Effect.promise(() =>
+        setEmailNews(createD1Database(), id, choice, now),
+      );
+    }),
 });

@@ -25,6 +25,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/config](packages/config)     | How every workspace is built, checked and tested           |
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
+| [@shikanime-studio/email](packages/email)       | Writes an email of the studio and sends it once            |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
 | [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |
