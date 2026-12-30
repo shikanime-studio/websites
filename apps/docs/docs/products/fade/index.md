@@ -27,6 +27,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Change or blur the backdrop                                | [Change the backdrop](./guides/retouch-people.md#change-the-backdrop) |
 | Give several photos the same edits                         | [Edit several photos](./guides/edit-several-photos.md) |
 | Return to an earlier edit, or try another one              | [Go back to a version](./guides/versions.md)           |
+| See or continue from what you exported                     | [Return to an export](./guides/releases.md)            |
 | Save the result as a file                                  | [Export photos](./guides/export.md)                    |
 | Work on two devices                                        | [Sync with a drive](./guides/sync-drive.md)            |
 | Edit photos that others share with you                     | [Work on a shared project](./guides/shared-projects.md) |

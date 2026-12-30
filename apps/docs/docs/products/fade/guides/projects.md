@@ -54,8 +54,8 @@ The new project starts with a copy of their edits.
 
 ## Rename or delete a project
 
-Press the dots on its card. Deleting a project deletes its edits, and never the
-photos.
+Press the dots on its card. Deleting a project deletes its edits and
+[releases](./releases.md), and never the photos.
 
 ## Work without folders
 

@@ -35,6 +35,8 @@ them.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
 - Every edit is a version. Go back to any of them, or fork from it.
+- Every export of a project is kept as a release, with the edits of that moment.
+  Look at it, export it again, or take its edits back.
 - Export one, several or all photos to JPEG, WebP or PNG, at full size or
   smaller.
 - After a refresh the same project and photo are open again. When the browser

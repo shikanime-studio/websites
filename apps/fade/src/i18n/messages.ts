@@ -143,7 +143,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "Delete",
     "project.deleteTitle": "Delete “{name}”?",
     "project.deleteWhy":
-      "Its edits are deleted for good. The photos you chose stay where they are.",
+      "Its edits and releases are deleted for good. The photos you chose stay where they are.",
     "project.deleteFailed": "The project could not be deleted.",
     "project.name": "Name",
     "project.nameHint": "Name of the shoot",
@@ -152,6 +152,30 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.full":
       "This browser has no more room for copies of photos. Choose fewer.",
     "project.failed": "The project could not be made. Try again.",
+    releases: "Releases",
+    "releases.none":
+      "Each export of this project is kept here, with the edits its photos have then.",
+    "releases.noProject":
+      "Exports are kept as releases once the photos are in a project.",
+    "releases.failed": "Fade can't read releases in this browser.",
+    "release.number": "Release {number}",
+    "release.open": "Open {name}",
+    "release.added": "{count} added",
+    "release.leftOut": "{count} left out",
+    "release.edited": "{count} edited again",
+    "release.kept": "Kept as release {number}. You find it in the Library.",
+    "release.photos": "Photos of the release",
+    "release.photoGone": "No longer in the project",
+    "release.drawing": "Drawing",
+    "release.undrawn": "Can't be drawn here",
+    "release.name": "Name",
+    "release.saveName": "Save name",
+    "release.renameFailed": "The name could not be saved.",
+    "release.exportAgain": "Export again",
+    "release.takeBack": "Take its edits back",
+    "release.takenBack":
+      "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
+    "release.takeBackFailed": "The edits could not be taken back.",
     source: "Photos from",
     "source.missing":
       "{count, plural, one {# photo not found. Their edits are safe.} other {# photos not found. Their edits are safe.}}",
@@ -973,7 +997,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "Supprimer",
     "project.deleteTitle": "Supprimer « {name} » ?",
     "project.deleteWhy":
-      "Ses retouches sont supprimées définitivement. Les photos que vous avez choisies restent où elles sont.",
+      "Ses retouches et ses livraisons sont supprimées définitivement. Les photos que vous avez choisies restent où elles sont.",
     "project.deleteFailed": "Le projet n'a pas pu être supprimé.",
     "project.name": "Nom",
     "project.nameHint": "Nom de la séance",
@@ -982,6 +1006,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.full":
       "Ce navigateur n'a plus de place pour des copies de photos. Choisissez-en moins.",
     "project.failed": "Le projet n'a pas pu être créé. Réessayez.",
+    releases: "Livraisons",
+    "releases.none":
+      "Chaque export de ce projet est gardé ici, avec les retouches que ses photos ont à ce moment.",
+    "releases.noProject":
+      "Les exports sont gardés comme livraisons une fois les photos dans un projet.",
+    "releases.failed":
+      "Fade ne peut pas lire les livraisons dans ce navigateur.",
+    "release.number": "Livraison {number}",
+    "release.open": "Ouvrir {name}",
+    "release.added": "{count, plural, one {# ajoutée} other {# ajoutées}}",
+    "release.leftOut": "{count, plural, one {# retirée} other {# retirées}}",
+    "release.edited":
+      "{count, plural, one {# retouchée depuis} other {# retouchées depuis}}",
+    "release.kept":
+      "Gardé comme livraison {number}. Vous la trouvez dans la bibliothèque.",
+    "release.photos": "Photos de la livraison",
+    "release.photoGone": "N'est plus dans le projet",
+    "release.drawing": "Rendu en cours",
+    "release.undrawn": "Ne peut pas être affichée ici",
+    "release.name": "Nom",
+    "release.saveName": "Enregistrer le nom",
+    "release.renameFailed": "Le nom n'a pas pu être enregistré.",
+    "release.exportAgain": "Exporter à nouveau",
+    "release.takeBack": "Reprendre ses retouches",
+    "release.takenBack":
+      "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
+    "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
     source: "Provenance des photos",
     "source.missing":
       "{count, plural, one {# photo introuvable. Ses retouches sont conservées.} other {# photos introuvables. Leurs retouches sont conservées.}}",
@@ -1821,7 +1872,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "削除",
     "project.deleteTitle": "「{name}」を削除しますか？",
     "project.deleteWhy":
-      "編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "編集とリリースは完全に削除されます。選んだ写真は元の場所に残ります。",
     "project.deleteFailed": "プロジェクトを削除できませんでした。",
     "project.name": "名前",
     "project.nameHint": "撮影の名前",
@@ -1831,6 +1882,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このブラウザーには写真をコピーする空きがありません。枚数を減らしてください。",
     "project.failed":
       "プロジェクトを作成できませんでした。もう一度お試しください。",
+    releases: "リリース",
+    "releases.none":
+      "このプロジェクトの書き出しは、そのときの編集とともにここに残ります。",
+    "releases.noProject":
+      "写真をプロジェクトに入れると、書き出しがリリースとして残ります。",
+    "releases.failed": "このブラウザーではリリースを読み込めません。",
+    "release.number": "リリース{number}",
+    "release.open": "{name}を開く",
+    "release.added": "{count}枚追加",
+    "release.leftOut": "{count}枚除外",
+    "release.edited": "{count}枚を再編集",
+    "release.kept":
+      "リリース{number}として保存しました。ライブラリで確認できます。",
+    "release.photos": "リリースの写真",
+    "release.photoGone": "プロジェクトにありません",
+    "release.drawing": "描画中",
+    "release.undrawn": "ここでは表示できません",
+    "release.name": "名前",
+    "release.saveName": "名前を保存",
+    "release.renameFailed": "名前を保存できませんでした。",
+    "release.exportAgain": "もう一度書き出す",
+    "release.takeBack": "編集を元に戻す",
+    "release.takenBack":
+      "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
+    "release.takeBackFailed": "編集を戻せませんでした。",
     source: "写真の場所",
     "source.missing": "写真{count}枚が見つかりません。編集は残っています。",
     "source.drive":
@@ -1847,9 +1923,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.one": "プロジェクトから外す",
     "remove.many": "写真{count}枚をプロジェクトから外す",
     "remove.oneWhy":
-      "このプロジェクトでの編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "このプロジェクトでの編集とリリースは完全に削除されます。選んだ写真は元の場所に残ります。",
     "remove.manyWhy":
-      "このプロジェクトでの編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "このプロジェクトでの編集とリリースは完全に削除されます。選んだ写真は元の場所に残ります。",
     "remove.oneTitle": "{name}を削除しますか？",
     "remove.manyTitle": "写真{count}枚を外しますか？",
     "remove.copy": "このブラウザーから削除",

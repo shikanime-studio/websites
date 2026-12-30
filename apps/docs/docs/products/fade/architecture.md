@@ -216,6 +216,22 @@ sequenceDiagram
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
+## Releases
+
+Every export of a project's photos goes through `releasing`, whether to files,
+to a drive or back to a shared project. It notes the steps that each photo was
+drawn with, and keeps those of the photos that arrived. So a release has what is
+in the files, even when someone edits during the export.
+
+- A release holds steps, not pictures. Its photos are drawn again when someone
+  looks, by the same renderer. When a plugin draws another way later, they look
+  that way too.
+- Two releases are compared by what is drawn. Renaming a step, or adding one
+  that is hidden, is no change.
+- The number is the key of the record. Two tabs that export at once can't take
+  the same one: the second looks again.
+- An export doesn't fail because its release can't be kept. That is only logged.
+
 ## Large folders
 
 The files of a folder are listed at once, by name and without opening them, so a

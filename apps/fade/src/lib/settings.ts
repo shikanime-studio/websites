@@ -53,6 +53,7 @@ export const SettingsSchema = Schema.Struct({
   scopes: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedProject: Flag,
+  sidebarSectionCollapsedReleases: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedReshape: Flag,

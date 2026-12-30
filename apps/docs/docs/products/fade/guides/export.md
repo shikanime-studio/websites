@@ -30,6 +30,12 @@ photo was taken.
 A browser that can't open folders downloads the photos one by one. A photo that
 fails is counted, and the others go on.
 
+## Find an export again
+
+What you export from a project is also kept as a
+[release](./releases.md), with the edits of that moment. You find it in the
+**Library**, under **Releases**.
+
 ## Export to your drive
 
 With a [drive](./sync-drive.md) connected, press **Save to drive**. The photo
