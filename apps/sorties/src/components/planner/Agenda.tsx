@@ -1,7 +1,15 @@
 import type { Plan } from "../../lib/types";
 import { useState } from "react";
+import { useWeekInAddress } from "../../hooks/useWeekInAddress";
 import { useWords } from "../../i18n/messages";
-import { agendaWeek, openingWeek, weeksOf } from "../../lib/planner/agenda";
+import {
+  agendaWeek,
+  firstDayOf,
+  openingWeek,
+  weekOf,
+  weeksOf,
+  weekWithin,
+} from "../../lib/planner/agenda";
 import {
   buildDays,
   chosenInterval,
@@ -30,9 +38,12 @@ export function Agenda({
   const today = wallTime(now, plan.timezone).slice(0, 10);
   const canChoose = plan.viewer === "owner";
   const window = { start: windowStartsOn, days: plan.windowDays };
-  const [week, setWeek] = useState(() =>
-    openingWeek(window, today, plan.startsLocal?.slice(0, 10) ?? null),
-  );
+  const weeks = weeksOf(window, today, canChoose);
+  const { week: asked, showWeek } = useWeekInAddress();
+  const week =
+    asked === null
+      ? openingWeek(window, today, plan.startsLocal?.slice(0, 10) ?? null)
+      : weekWithin(weekOf(asked, windowStartsOn), weeks);
   const people = plan.people.filter((person) => person.calendar === "read");
   if (people.length === 0 && !canChoose) {
     return <p className="text-secondary text-sm">{t("plan.noneRead")}</p>;
@@ -43,9 +54,11 @@ export function Agenda({
     <section aria-label={t("plan.agenda")} className="flex flex-col gap-3">
       <WeekBar
         days={days}
-        onChange={setWeek}
+        onChange={(next) => {
+          showWeek(firstDayOf(next, windowStartsOn));
+        }}
         week={week}
-        weeks={weeksOf(window, today, canChoose)}
+        weeks={weeks}
       />
       <AgendaWeek
         chosen={chosen}

@@ -141,6 +141,49 @@ test("a time on any week is set by pressing it on the agenda", async ({
   ).toHaveAttribute("aria-pressed", "true");
 });
 
+test("a refresh keeps the week and the form, and going back closes it", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, await generated("Who", word), phone());
+  await makeQuickly(page, `Walk ${randomUUID()}`);
+  await whenAlive(page);
+  const link = page.url();
+  const first = page.getByRole("grid", { name: /Agenda/ }).getByRole("button");
+  const after = page.getByRole("button", { name: "The week after" });
+  const dayShown = () => first.first().getAttribute("aria-label");
+  let day = await dayShown();
+  const leaf = async () => {
+    await after.tap();
+    await expect(first.first()).not.toHaveAttribute("aria-label", day!);
+    day = await dayShown();
+  };
+  const weeks = await generated("Weeks on", fc.integer({ min: 1, max: 4 }));
+  for (let week = 0; week < weeks; week++) await leaf();
+
+  await page.getByRole("button", { name: "Invite people" }).tap();
+  const field = page.getByRole("combobox", { name: "Who to invite" });
+  await expect(field).toBeVisible();
+  await page.reload();
+  await whenAlive(page);
+  await expect(field).toBeVisible();
+  await expect(first.first()).toHaveAttribute("aria-label", day!);
+
+  // Closing it leaves the agenda where it was leafed to meanwhile.
+  await leaf();
+  await page.getByRole("button", { name: "Cancel" }).tap();
+  await expect(field).toHaveCount(0);
+  await expect(first.first()).toHaveAttribute("aria-label", day!);
+
+  // The button of the phone closes the form, not the page.
+  await page.getByRole("button", { name: "Add a place" }).tap();
+  const place = page.getByRole("button", { name: "Save the place" });
+  await expect(place).toBeVisible();
+  await page.goBack();
+  await expect(place).toHaveCount(0);
+  await expect(page).toHaveURL((url) => url.href.startsWith(link));
+  await expect(first.first()).toHaveAttribute("aria-label", day!);
+});
+
 test("the agenda is walked through with the arrow keys", async ({
   browser,
 }) => {

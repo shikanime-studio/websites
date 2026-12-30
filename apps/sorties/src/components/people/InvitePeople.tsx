@@ -4,9 +4,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
-import { useHash } from "../../hooks/useHash";
+import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
-import { GUESTS_HASH } from "../../lib/sortie/sharing";
 import { GuestNames } from "../shoot/GuestNames";
 import { GuestField } from "./GuestField";
 
@@ -22,16 +21,14 @@ export function InvitePeople({
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
-  // Back from Accounts, which was asked from inside the field.
-  const isAsked = useHash() === GUESTS_HASH;
-  const [isOpen, setIsOpen] = useState<boolean>();
-  if (isOpen ?? isAsked) {
+  const { form, open } = usePageForm();
+  if (form === "guests") {
     return (
       <GuestEditor
         guests={guests}
         id={id}
         onDone={() => {
-          setIsOpen(false);
+          open(null);
         }}
         token={token}
       />
@@ -44,7 +41,7 @@ export function InvitePeople({
         <Button
           label={t("invitePeople.open")}
           onClick={() => {
-            setIsOpen(true);
+            open("guests");
           }}
           size="sm"
           variant="secondary"

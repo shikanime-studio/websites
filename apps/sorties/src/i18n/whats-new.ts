@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "A refresh keeps your place",
+        text: "Refresh the page of a sortie, and the agenda is still on the same week, with the same form open. The back button of your phone closes a form before it leaves the page.",
+      },
+      fr: {
+        title: "La page reste où vous en étiez",
+        text: "Actualisez la page d'une sortie\u00A0: l'agenda reste sur la même semaine et le même formulaire reste ouvert. Le bouton retour du téléphone ferme d'abord le formulaire, puis quitte la page.",
+      },
+      ja: {
+        title: "再読み込みしても元の画面のまま",
+        text: "予定のページを再読み込みしても、予定表は同じ週のまま、開いていたフォームもそのまま表示されます。スマートフォンの戻るボタンは、まずフォームを閉じます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Edit the photos of a sortie in Fade",
         text: "Press Edit in Fade beside the photos you sent. They go in a project where they stay after the link has ended. Finished photos that you send from there show in Files, for everyone on the sortie.",
       },

@@ -10,9 +10,9 @@ import { FILES_HASH } from "../../lib/sortie/sharing";
 
 /**
  * Asks Accounts to let Sorties do this in someone's name. They come back to
- * `section` of the page they are on.
+ * the page they are on, with `backTo` in its address.
  */
-export function useConnect(access: Access, section: string = FILES_HASH) {
+export function useConnect(access: Access, backTo: string = FILES_HASH) {
   const failure = useFailure();
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);
@@ -23,7 +23,7 @@ export function useConnect(access: Access, section: string = FILES_HASH) {
       askAuth(() =>
         authClient.linkSocial({
           provider: accessProviderOf(access),
-          callbackURL: `${window.location.pathname}${section}`,
+          callbackURL: `${window.location.pathname}${backTo}`,
           errorCallbackURL: window.location.pathname,
         }),
       ),

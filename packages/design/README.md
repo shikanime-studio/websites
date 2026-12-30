@@ -392,7 +392,9 @@ place meanwhile, as long as it stays mounted in the root, outside the `Outlet`.
 
 A window over the page belongs in the address too, so that the back button of a
 phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
-a route whose `validateSearch` lets `open` through.
+a route whose `validateSearch` lets `open` through. What else changes in the
+address while it is open, such as a week that is leafed to, stays when it
+closes.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.

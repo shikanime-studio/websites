@@ -13,7 +13,7 @@ export function WindowForm({
 }: {
   initial: WindowValue;
   token: string;
-  onSaved?: () => void;
+  onSaved: () => void;
 }) {
   const t = useWords();
   const { isBusy, saveWindow } = usePlanCalls(token);
@@ -24,7 +24,7 @@ export function WindowForm({
       onSubmit={(event) => {
         event.preventDefault();
         void saveWindow(value).then((saved) => {
-          if (saved !== null) onSaved?.();
+          if (saved !== null) onSaved();
         });
       }}
     >

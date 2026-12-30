@@ -3,11 +3,13 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   agendaWeek,
+  firstDayOf,
   lookOf,
   openingWeek,
   WEEK,
   weekOf,
   weeksOf,
+  weekWithin,
 } from "./agenda";
 import { FIRST_HOUR, LAST_HOUR, overlaps } from "./planner";
 import { dateRange } from "./zone";
@@ -48,6 +50,37 @@ describe("agendaWeek", () => {
           const people = hasPeople ? [{ id: "a", busy: [] }] : [];
           for (const day of agendaWeek(window, week, timeZone, people)) {
             expect(day.isRead).toBe(hasPeople && read.includes(day.date));
+          }
+        },
+      ),
+    );
+  });
+});
+
+describe("the week in the address", () => {
+  it("comes back from its first day", async () => {
+    await fc.assert(
+      fc.property(dates, fc.integer({ min: -200, max: 200 }), (start, week) => {
+        expect(weekOf(firstDayOf(week, start), start)).toBe(week);
+      }),
+    );
+  });
+
+  it("is one that can be looked at, whatever the address says", async () => {
+    await fc.assert(
+      fc.property(
+        windows,
+        dates,
+        dates,
+        fc.boolean(),
+        (window, today, asked, canChoose) => {
+          const weeks = weeksOf(window, today, canChoose);
+          const week = weekOf(asked, window.start);
+          const shown = weekWithin(week, weeks);
+          expect(shown).toBeGreaterThanOrEqual(weeks.first);
+          expect(shown).toBeLessThanOrEqual(weeks.last);
+          if (week >= weeks.first && week <= weeks.last) {
+            expect(shown).toBe(week);
           }
         },
       ),

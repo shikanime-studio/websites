@@ -1,6 +1,6 @@
 import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
-import { useState } from "react";
+import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
 import { PlaceEditor } from "./PlaceEditor";
 
@@ -14,9 +14,9 @@ export function PlaceButton({
   >;
 }) {
   const t = useWords();
-  const [isPlacing, setIsPlacing] = useState(false);
+  const { form, open } = usePageForm();
   const { locationName, locationLat, locationLng, shareToken } = sortie;
-  return isPlacing ? (
+  return form === "place" ? (
     <div className="w-full">
       <PlaceEditor
         initial={
@@ -25,7 +25,7 @@ export function PlaceButton({
             : null
         }
         onDone={() => {
-          setIsPlacing(false);
+          open(null);
         }}
         token={shareToken}
       />
@@ -34,7 +34,7 @@ export function PlaceButton({
     <Button
       label={t(locationName ? "place.change" : "place.add")}
       onClick={() => {
-        setIsPlacing(true);
+        open("place");
       }}
       size="sm"
       variant="secondary"

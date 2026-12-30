@@ -1,17 +1,17 @@
 import type { SortieDetail } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
-import { useState } from "react";
+import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
 import { ShootEditor } from "../cast/ShootEditor";
 
 /** A button that gives way to the editor until it is done. */
 export function EditShoot({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
-  const [isEditing, setIsEditing] = useState(false);
-  return isEditing ? (
+  const { form, open } = usePageForm();
+  return form === "cast" ? (
     <ShootEditor
       onDone={() => {
-        setIsEditing(false);
+        open(null);
       }}
       sortie={sortie}
     />
@@ -20,7 +20,7 @@ export function EditShoot({ sortie }: { sortie: SortieDetail }) {
       <Button
         label={t("cast.edit")}
         onClick={() => {
-          setIsEditing(true);
+          open("cast");
         }}
         size="sm"
         variant="secondary"

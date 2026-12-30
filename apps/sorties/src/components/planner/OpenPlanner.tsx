@@ -2,6 +2,7 @@ import type { Plan } from "../../lib/types";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { useState } from "react";
 import { useFreshPlan } from "../../hooks/useFreshPlan";
+import { usePageForm } from "../../hooks/usePageForm";
 import { usePlanCalls } from "../../hooks/usePlanCalls";
 import { useWords } from "../../i18n/messages";
 import { Agenda } from "./Agenda";
@@ -31,13 +32,14 @@ export function OpenPlanner({
   const hasCalendars = plan.people.some(
     ({ calendar }) => calendar !== "unshared",
   );
-  const [asked, setAsked] = useState<"days" | "time" | null>(null);
+  const { form, open, leaveWeek } = usePageForm();
+  // Around a date that is set, the planner itself was asked for.
+  const planner = plan.startsLocal === null ? null : "date";
   const [writeEvent, setWriteEvent] = useState(false);
   const { windowDays, durationMinutes } = plan;
   const days = { windowStartsOn, windowDays, durationMinutes };
-  const onChoose = (startsAt: number) => {
-    void choose(startsAt, plan.canWriteEvent && writeEvent);
-  };
+  const onChoose = (startsAt: number) =>
+    choose(startsAt, plan.canWriteEvent && writeEvent);
   return (
     <div className="flex flex-col gap-4">
       {isOwner || hasCalendars ? (
@@ -45,25 +47,33 @@ export function OpenPlanner({
           <p className="text-sm">{isOwner ? t("plan.press") : null}</p>
           <PlannerMenu
             isReading={isReading}
-            onAsk={(form) => {
-              setAsked((current) => (current === form ? null : form));
+            onAsk={(asked) => {
+              open(asked === form ? planner : asked);
             }}
             onReadAgain={onReadAgain}
             plan={plan}
           />
         </div>
       ) : null}
-      {asked === "days" ? (
+      {form === "days" ? (
         <WindowForm
           initial={days}
           onSaved={() => {
-            setAsked(null);
+            leaveWeek(planner);
           }}
           token={token}
         />
       ) : null}
-      {asked === "time" ? (
-        <OwnDate isBusy={isBusy} onChoose={onChoose} timeZone={plan.timezone} />
+      {form === "time" ? (
+        <OwnDate
+          isBusy={isBusy}
+          onChoose={(startsAt) => {
+            void onChoose(startsAt).then((isSet) => {
+              if (isSet) leaveWeek(planner);
+            });
+          }}
+          timeZone={plan.timezone}
+        />
       ) : null}
       {isOwner && plan.canWriteEvent ? (
         <CheckboxInput
@@ -74,8 +84,12 @@ export function OpenPlanner({
       ) : null}
       <Agenda
         isBusy={isBusy}
-        key={windowStartsOn}
-        onChoose={onChoose}
+        onChoose={(startsAt) => {
+          // The weeks are counted from the date from now on.
+          void onChoose(startsAt).then((isSet) => {
+            if (isSet) leaveWeek(form);
+          });
+        }}
         plan={plan}
         windowStartsOn={windowStartsOn}
       />

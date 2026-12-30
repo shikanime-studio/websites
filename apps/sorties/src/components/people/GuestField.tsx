@@ -9,7 +9,8 @@ import { useGuestSource } from "../../hooks/useGuestSource";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { guestItem, guestsOf, withGuests } from "../../lib/people/guests";
-import { GUESTS_HASH, parseGuestInput } from "../../lib/sortie/sharing";
+import { GUESTS_OPEN } from "../../lib/sortie/page-search";
+import { parseGuestInput } from "../../lib/sortie/sharing";
 import { invitePerson } from "../../rpc/client";
 import { Connect } from "../delivery/Connect";
 import { GuestLine } from "./GuestLine";
@@ -146,7 +147,7 @@ export function GuestField({
             access="people"
             hint={t("guest.connectHint")}
             label={t("guest.connect")}
-            section={GUESTS_HASH}
+            backTo={GUESTS_OPEN}
           />
         </div>
       ) : null}

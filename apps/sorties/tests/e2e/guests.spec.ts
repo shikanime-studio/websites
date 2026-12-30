@@ -121,7 +121,7 @@ test("someone of the studio who agreed to it is found by name", async ({
   await field.fill(agreedName!);
   await connect.click();
   await allow(page);
-  await expect(page).toHaveURL(`${link}#guests`);
+  await expect(page).toHaveURL(`${link}?open=guests`);
   await whenAlive(page);
 
   await field.fill(silentName!);

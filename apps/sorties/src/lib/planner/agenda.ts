@@ -31,6 +31,21 @@ export const weekOf = (date: string, start: string): number =>
       WEEK_MS,
   );
 
+/** The day that a week starts on. */
+export const firstDayOf = (week: number, start: string): string =>
+  new Date(Date.parse(`${start}T00:00:00Z`) + week * WEEK_MS)
+    .toISOString()
+    .slice(0, 10);
+
+interface Weeks {
+  readonly first: number;
+  readonly last: number;
+}
+
+/** The nearest week that can be looked at: an address may say any other. */
+export const weekWithin = (week: number, { first, last }: Weeks): number =>
+  Math.max(first, Math.min(week, last));
+
 /**
  * The weeks that can be looked at. Who sets the date can set it on any day from
  * today on. The others only come to see who is free, in the days that are read.
@@ -39,7 +54,7 @@ export function weeksOf(
   { start, days }: Window,
   today: string,
   canChoose: boolean,
-): { readonly first: number; readonly last: number } {
+): Weeks {
   const thisWeek = weekOf(today, start);
   return canChoose
     ? { first: thisWeek, last: thisWeek + FARTHEST_WEEK }
@@ -80,9 +95,7 @@ export function agendaWeek(
   people: readonly PersonBusy[],
 ): AgendaDay[] {
   const read = new Set(people.length > 0 ? dateRange(start, days) : []);
-  const from = new Date(Date.parse(`${start}T00:00:00Z`) + week * WEEK_MS)
-    .toISOString()
-    .slice(0, 10);
+  const from = firstDayOf(week, start);
   return buildDays({ start: from, days: WEEK, timeZone, people }).map(
     ({ date, slots }) => ({
       date,
