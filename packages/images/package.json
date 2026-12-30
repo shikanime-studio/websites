@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@effect/platform-browser": "catalog:",
+    "@shikanime-studio/encoders": "workspace:*",
     "effect": "catalog:",
     "typegpu": "catalog:runtime"
   },
@@ -36,6 +37,7 @@
     "@webgpu/types": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
+    "jxl-oxide-wasm": "catalog:test",
     "typescript": "catalog:types",
     "unplugin-typegpu": "catalog:build",
     "vitest": "catalog:test"

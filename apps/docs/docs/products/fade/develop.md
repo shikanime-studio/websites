@@ -100,9 +100,9 @@ Fade among the JavaScript origins of the client.
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the
   file goes in `media-type.ts` there.
 - **A new export format:** add it to `ExportFormatSchema` in `packages/images`,
-  where `encode.ts` writes the file. The types then ask for its line in
-  `exporters.ts`, which is all that the export, the settings and the assistant go
-  by.
+  and what it can hold to `formats` beside it. `encode.ts` writes the file. The
+  types then ask for its line in `exporters.ts` and for what the panel says of
+  it. The export, the settings and the assistant go by those.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
   as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.

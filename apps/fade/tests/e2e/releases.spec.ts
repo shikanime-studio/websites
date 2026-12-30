@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
+  choose,
   colorsAt,
   enter,
   fixture,
@@ -40,8 +41,8 @@ const exported = (page: Page) =>
 async function exportBoth(page: Page, format: "JPEG" | "PNG" = "JPEG") {
   await enter(page, "Export");
   const tools = page.getByRole("group", { name: "Export tools" });
-  await tools.getByRole("radio", { name: "All 2" }).click();
-  await tools.getByRole("radio", { name: format }).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await choose(page, "Format", format);
   await tools.getByRole("button", { name: "Export 2 photos" }).click();
   await expect(tools.getByRole("status", { name: "Export result" })).toHaveText(
     "Saved 2 photos.",
@@ -49,7 +50,9 @@ async function exportBoth(page: Page, format: "JPEG" | "PNG" = "JPEG") {
   const kept = tools.getByRole("status", { name: "Releases" });
   await expect(kept).toContainText("Kept as release");
   const said = await kept.textContent();
+  // Only the photo on screen is edited after.
   await page.keyboard.press("Escape");
+  await enter(page, "Color");
   await expect(tools).toHaveCount(0);
   return said;
 }
@@ -58,6 +61,10 @@ const releases = (page: Page) =>
   page.getByRole("list", { name: "Releases" }).getByRole("listitem");
 const opened = (page: Page, name = /^Release/) =>
   page.getByRole("dialog", { name });
+
+/** What a note says, which is also there to be read out. */
+const told = (page: Page, text: string | RegExp) =>
+  page.getByRole("region", { name: "Notifications" }).getByText(text);
 
 /** Whether each picture of a release is drawn. */
 const isDrawn = (pictures: Locator) =>
@@ -115,16 +122,14 @@ test("a release is looked at, named, exported and taken back", async ({
 
   const already = await exported(page);
   await opened(page).getByRole("button", { name: "Export again" }).click();
-  await expect(page.getByText("Saved 2 photos.")).toBeVisible();
+  await expect(told(page, "Saved 2 photos.")).toBeVisible();
   expect(await exported(page)).toHaveLength(already.length + 2);
 
   await opened(page)
     .getByRole("button", { name: "Take its edits back" })
     .click();
   // The other photo has the edits that it had.
-  await expect(
-    page.getByText(/has the edits of|have the edits of/),
-  ).toBeVisible();
+  await expect(told(page, /has the edits of|have the edits of/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(opened(page)).toHaveCount(0);
   await expect(releases(page)).toHaveCount(1);
@@ -177,7 +182,7 @@ test.describe("on a phone", () => {
         .getByRole("button", { name });
     await tab("Export").tap();
     const tools = page.getByRole("group", { name: "Export tools" });
-    await tools.getByRole("radio", { name: "All 2" }).tap();
+    await page.keyboard.press("ControlOrMeta+a");
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();
     await expect(tools.getByText(/Kept as release 1/)).toBeVisible();
     await tab("Library").tap();

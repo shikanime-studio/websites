@@ -2,9 +2,11 @@ import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import {
+  choose,
   enter,
   fixture,
   leavePlugins,
+  list,
   openFolder,
   openPlugins,
   photo,
@@ -132,25 +134,24 @@ test("photos are not exported as what is off, until it is on again", async ({
   page,
 }) => {
   await openFolder(page, [camera]);
-  const format = (label: string) =>
-    page
-      .getByRole("group", { name: "Export tools" })
-      .getByRole("radio", { name: label, exact: true });
+  const format = list(page, "Format");
   await enter(page, "Export");
-  await format("PNG").click();
-  await expect(format("PNG")).toBeChecked();
+  await choose(page, "Format", "PNG");
+  await expect(format).toHaveText(/^PNG/);
   await page.keyboard.press("Escape");
 
   await turn(page, "PNG", false);
   await enter(page, "Export");
-  await expect(format("JPEG")).toBeChecked();
-  await expect(format("PNG")).toHaveCount(0);
-  await expect(format("WebP")).toBeVisible();
+  await expect(format).toHaveText(/^JPEG/);
+  await format.click();
+  await expect(page.getByRole("option", { name: /^WebP/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /^PNG/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
   await turn(page, "PNG", true);
   await enter(page, "Export");
-  await expect(format("PNG")).toBeChecked();
+  await expect(format).toHaveText(/^PNG/);
 });
 
 test.describe("on a phone", () => {

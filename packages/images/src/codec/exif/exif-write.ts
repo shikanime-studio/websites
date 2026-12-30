@@ -64,7 +64,8 @@ const big = (size: number, write: (view: DataView) => void) => {
   return bytes;
 };
 
-interface Encoded {
+/** The bytes of a tag, and how many values they are. */
+export interface Encoded {
   readonly bytes: Uint8Array;
   readonly count: number;
 }
@@ -129,9 +130,10 @@ const encoders: ReadonlyMap<ExifType, (value: unknown) => Encoded | null> =
     ],
   ]);
 
-interface Entry extends Encoded {
+export interface Entry extends Encoded {
   readonly tagId: number;
-  readonly type: ExifType;
+  /** An `ExifType`, or another that only the files of TIFF have. */
+  readonly type: number;
 }
 
 function entriesOf(tags: readonly ExifTagEntry[], directory: Directory) {
@@ -147,7 +149,7 @@ function entriesOf(tags: readonly ExifTagEntry[], directory: Directory) {
 const padded = (length: number) => length + (length % 2);
 
 /** A directory and its values, for when it starts at `start`. */
-function layOut(list: readonly Entry[], start: number): Uint8Array {
+export function layOut(list: readonly Entry[], start: number): Uint8Array {
   // Readers expect them in order.
   const entries = [...list].sort((a, b) => a.tagId - b.tagId);
   const fixed = 2 + entries.length * 12 + 4;
@@ -174,14 +176,19 @@ function layOut(list: readonly Entry[], start: number): Uint8Array {
   return result;
 }
 
+/** What goes in the first directory of a file, and what in the one for EXIF. */
+export const splitTags = (tags: readonly ExifTagEntry[]) => ({
+  main: entriesOf(tags, Main),
+  details: entriesOf(tags, Details),
+});
+
 const Header = 8;
 
 /** The tags that are kept, as EXIF; `null` when there are none. */
 export function writeExif(
   tags: readonly ExifTagEntry[],
 ): Uint8Array<ArrayBuffer> | null {
-  const main = entriesOf(tags, Main);
-  const details = entriesOf(tags, Details);
+  const { main, details } = splitTags(tags);
   if (main.length + details.length === 0) return null;
 
   const pointTo = (offset: number): Entry => ({
@@ -201,22 +208,4 @@ export function writeExif(
   result.set(first, Header);
   result.set(second, detailsAt);
   return result;
-}
-
-const StartOfImage = 2;
-const LongestSegment = 0xffff;
-
-/** Put these tags in a JPEG that has none. Its picture is not touched. */
-export function withExif(jpeg: Blob, tags: readonly ExifTagEntry[]): Blob {
-  const exif = writeExif(tags);
-  const length = (exif?.length ?? 0) + 8;
-  if (!exif || length > LongestSegment) return jpeg;
-  const head = new Uint8Array([
-    ...[0xff, 0xe1, length >> 8, length & 0xff],
-    ...new TextEncoder().encode("Exif\0\0"),
-  ]);
-  return new Blob(
-    [jpeg.slice(0, StartOfImage), head, exif, jpeg.slice(StartOfImage)],
-    { type: jpeg.type },
-  );
 }

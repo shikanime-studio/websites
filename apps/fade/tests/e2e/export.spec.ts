@@ -1,11 +1,14 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { readTiff } from "../../../../packages/images/src/output/tiff-fixture";
 import { bitmapFile } from "./chart";
 import {
+  choose,
   colorsAt,
   enter,
   fixture,
+  list,
   openFolder,
   photo,
   press,
@@ -122,11 +125,10 @@ test("a photo is exported in another format and size, which are remembered", asy
   page,
 }) => {
   const tools = await openExport(page);
-  await tools.getByRole("radio", { name: "PNG" }).click();
+  await choose(page, "Format", "PNG");
   await expect(tools.getByRole("slider")).toHaveCount(0);
-  await tools.getByRole("radio", { name: "WebP" }).click();
-  await tools.getByRole("combobox", { name: "Longest side" }).click();
-  await page.getByRole("option", { name: "1080 pixels" }).click();
+  await choose(page, "Format", "WebP");
+  await choose(page, "Longest side", "1080 pixels");
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
@@ -138,7 +140,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   await enter(page, "Color");
   await expect(tools).toHaveCount(0);
   await openExport(page);
-  await expect(tools.getByRole("radio", { name: "WebP" })).toBeChecked();
+  await expect(list(page, "Format")).toHaveText(/^WebP/);
 });
 
 test("a photo is made smaller, and a PNG is what is on screen", async ({
@@ -153,9 +155,8 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   await preparePicker(page);
   const shown = await colorsAt(page, large.name, middle);
   const tools = await openExport(page);
-  await tools.getByRole("radio", { name: "PNG" }).click();
-  await tools.getByRole("combobox", { name: "Longest side" }).click();
-  await page.getByRole("option", { name: "1080 pixels" }).click();
+  await choose(page, "Format", "PNG");
+  await choose(page, "Longest side", "1080 pixels");
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
   await expect(tools.getByText("Saved as _BIG.png")).toBeVisible();
@@ -169,27 +170,113 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   });
 });
 
-test("without a picker it is downloaded, smaller at a lower quality", async ({
-  page,
-}) => {
-  await page.evaluate(() => {
+/** Without a picker, a file is downloaded. */
+const forgetPicker = (page: Page) =>
+  page.evaluate(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
     Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
   });
-  const tools = await openExport(page);
-  const exported = async () => {
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      tools.getByRole("button", { name: "Export photo" }).click(),
-    ]);
-    expect(download.suggestedFilename()).toBe("_DSC0385.jpg");
-    return readFile(await download.path());
-  };
+
+/** Exports the photo on screen, for the bytes of the file. */
+const download = async (page: Page, extension: string) => {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export photo" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe(`_DSC0385.${extension}`);
+  return readFile(await file.path());
+};
+
+test("without a picker it is downloaded, smaller at a lower quality", async ({
+  page,
+}) => {
+  await forgetPicker(page);
+  await openExport(page);
+  const exported = () => download(page, "jpg");
   const good = await exported();
   expect([...good.subarray(0, 2)]).toEqual([0xff, 0xd8]);
   await press(page, "Quality", "Home");
   await expect(slider(page, "Quality")).toHaveAttribute("aria-valuenow", "0.1");
   expect((await exported()).length).toBeLessThan(good.length / 2);
+});
+
+test("a photo is exported in every format, with its camera", async ({
+  page,
+}) => {
+  await forgetPicker(page);
+  await openExport(page);
+  /** What a file of each format has in its first bytes. */
+  const Formats = [
+    ["JPEG", "jpg", "\xFF\xD8\xFF"],
+    ["JPEG XL", "jxl", "JXL \r\n"],
+    ["AVIF", "avif", "ftypavif"],
+    ["TIFF", "tif", "MM\0*"],
+    ["PNG", "png", "PNG\r\n"],
+    ["WebP", "webp", "WEBP"],
+  ] as const;
+  await list(page, "Format").click();
+  await expect(page.getByRole("option")).toHaveCount(Formats.length);
+  await page.keyboard.press("Escape");
+  for (const [format, extension, start] of Formats) {
+    await choose(page, "Format", format);
+    const file = await download(page, extension);
+    expect(file.toString("latin1", 0, 16)).toContain(start);
+    // The browser writes a WebP by itself, without one.
+    const hasCamera = file.includes("ILCE-7CM2\0");
+    expect(hasCamera).toBe(format !== "WebP");
+  }
+});
+
+test("HDR keeps what edits make brighter than white", async ({ page }) => {
+  await press(page, "Exposure", "End");
+  await forgetPicker(page);
+  const tools = await openExport(page);
+  await choose(page, "Format", "TIFF");
+  const brightest = async () => {
+    const file = new Blob([new Uint8Array(await download(page, "tif"))]);
+    const { depth, bytes, width, height } = await readTiff(file);
+    expect([width, height]).toEqual([584, 876]);
+    const view = new DataView(bytes.buffer);
+    let most = 0;
+    for (let at = 0; at < bytes.length; at += depth / 8) {
+      const value =
+        depth === 32 ? view.getFloat32(at) : view.getUint16(at) / 0xffff;
+      most = Math.max(most, value);
+    }
+    return { depth, most };
+  };
+  expect(await brightest()).toEqual({ depth: 16, most: 1 });
+
+  await tools.getByRole("switch", { name: "HDR" }).click();
+  await expect(list(page, "Bit depth")).toHaveText(/^32 bits/);
+  await choose(page, "Room above white", "3 stops");
+  // White is 1, and three stops are eight times as bright.
+  const { depth, most } = await brightest();
+  expect(depth).toBe(32);
+  expect(most).toBeGreaterThan(4);
+  expect(most).toBeLessThanOrEqual(8);
+});
+
+test("what a format can't do is shown, but greyed out", async ({ page }) => {
+  const tools = await openExport(page);
+  const hdr = tools.getByRole("switch", { name: "HDR" });
+  const space = list(page, "Color space");
+  await choose(page, "Format", "JPEG XL");
+  await choose(page, "Color space", "ProPhoto RGB");
+  await tools.getByRole("switch", { name: "Lossless" }).click();
+  await expect(tools.getByRole("slider")).toHaveCount(0);
+
+  await choose(page, "Format", "WebP");
+  await expect(hdr).toBeDisabled();
+  await expect(space).toBeDisabled();
+  await expect(space).toHaveText(/^sRGB/);
+  await expect(tools.getByRole("switch", { name: "Lossless" })).toHaveCount(0);
+
+  // What was chosen is there again with a format that can do it.
+  await choose(page, "Format", "JPEG XL");
+  await expect(hdr).toBeEnabled();
+  await expect(space).toHaveText(/^ProPhoto RGB/);
+  await expect(tools.getByRole("switch", { name: "Lossless" })).toBeChecked();
 });
 
 test("an export that is called off or refused leaves no doubt", async ({
@@ -246,12 +333,19 @@ test.describe("several photos", () => {
     });
   });
 
-  test("all are exported into one folder, asked for once", async ({ page }) => {
+  test("only the one on screen is exported until more are chosen", async ({
+    page,
+  }) => {
+    await preparePicker(page);
     const tools = await openExport(page);
-    const which = tools.getByRole("radiogroup", { name: "Photos to export" });
-    await expect(which.getByRole("radio")).toHaveCount(2);
-    await expect(which.getByRole("radio", { name: "This one" })).toBeChecked();
-    await which.getByRole("radio", { name: "All 3" }).click();
+    await tools.getByRole("button", { name: "Export photo" }).click();
+    await expect(tools.getByText(`Saved as ${all[0]}`)).toBeVisible();
+    expect(await page.evaluate(() => (window as any).asked)).toBe(0);
+  });
+
+  test("all are exported into one folder, asked for once", async ({ page }) => {
+    await page.keyboard.press("Control+a");
+    const tools = await openExport(page);
     await tools.getByRole("button", { name: "Export 3 photos" }).click();
     const result = tools.getByRole("status", { name: "Export result" });
     await expect(result).toHaveText("Saved 3 photos.");
@@ -285,7 +379,6 @@ test.describe("several photos", () => {
     // Without any color, red and blue are the same everywhere.
     await press(page, "Saturation", "Home");
     const tools = await openExport(page);
-    await expect(tools.getByRole("radio", { name: "Chosen, 2" })).toBeChecked();
     await tools.getByRole("button", { name: "Export 2 photos" }).click();
     const result = tools.getByRole("status", { name: "Export result" });
     await expect(result).toHaveText("Saved 2 photos.");
@@ -311,12 +404,12 @@ test.describe("several photos on a phone", () => {
     });
     const downloads: string[] = [];
     page.on("download", (file) => downloads.push(file.suggestedFilename()));
-    await page
-      .getByRole("navigation", { name: "Workspaces" })
-      .getByRole("button", { name: "Export" })
-      .tap();
+    const tabs = page.getByRole("navigation", { name: "Workspaces" });
+    await tabs.getByRole("button", { name: "Library" }).tap();
+    await page.getByRole("button", { name: "Choose several" }).tap();
+    await page.getByRole("button", { name: "Choose all" }).tap();
+    await tabs.getByRole("button", { name: "Export" }).tap();
     const tools = page.getByRole("group", { name: "Export tools" });
-    await tools.getByRole("radio", { name: "All 2" }).tap();
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();
     await expect(
       tools.getByRole("status", { name: "Export result" }),

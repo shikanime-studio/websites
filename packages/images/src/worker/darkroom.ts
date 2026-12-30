@@ -3,7 +3,6 @@ import type { LensProfile } from "../codec/raf/raf-lens";
 import type { ImageSource } from "../codec/source";
 import type {
   AddedEffect,
-  ExportOptions,
   FoundPeople,
   Frame,
   Graph,
@@ -17,17 +16,15 @@ import type {
   EffectRefused,
   NoGpu,
   OutOfGpuMemory,
+  TooManyPixels,
   UnreadablePhoto,
 } from "../errors";
+import type { ExportOptions } from "../output";
 import { Context, Duration, Effect, Exit, Layer, ScopedCache } from "effect";
 import { readExif } from "../codec/exif/exif-read";
-import {
-  encodePhoto,
-  makeRenderEngine,
-  readPhoto,
-  requestRenderDevice,
-} from "../engine";
+import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
 import { NotOpen } from "../errors";
+import { canHaveOpacity, encodeDrawing, settleOptions } from "../output";
 
 export interface LoadedInfo {
   readonly photo: string;
@@ -110,7 +107,7 @@ export class Darkroom extends Context.Service<
       photo: string,
       overlays: Graph,
       options: DrawnExport,
-    ) => Effect.Effect<Blob, DrawError>;
+    ) => Effect.Effect<Blob, DrawError | TooManyPixels>;
     /** What masks of people go by, until told otherwise. */
     readonly setPeople: (
       photo: string,
@@ -185,10 +182,10 @@ export class Darkroom extends Context.Service<
         }
       });
 
-      const render = Effect.fnUntraced(function* (
+      /** An engine, and a photo on it with what it is drawn with. */
+      const prepare = Effect.fnUntraced(function* (
         id: string,
-        overlays: Graph,
-        { pictures: named = {}, ...options }: DrawnOptions,
+        named: WithPictures["pictures"] = {},
       ) {
         const { engine, photos } = yield* bench;
         const photo = yield* ScopedCache.get(photos, id);
@@ -200,8 +197,10 @@ export class Darkroom extends Context.Service<
             ),
           ),
         );
-        const known = { ...photo, people: people.get(id), pictures };
-        return yield* engine.render(known, overlays, options);
+        return {
+          engine,
+          photo: { ...photo, people: people.get(id), pictures },
+        };
       });
 
       return Darkroom.of({
@@ -216,7 +215,11 @@ export class Darkroom extends Context.Service<
           );
           return { photo: id, width, height, lens };
         }),
-        render,
+        render: Effect.fnUntraced(function* (id, graph, options) {
+          const { pictures, ...drawn } = options;
+          const { engine, photo } = yield* prepare(id, pictures);
+          return yield* engine.render(photo, graph, drawn);
+        }),
         setPeople: Effect.fnUntraced(function* (id, found) {
           if (!sources.has(id)) return yield* new NotOpen({ id });
           if (found) people.set(id, found);
@@ -224,17 +227,21 @@ export class Darkroom extends Context.Service<
         }),
         tryEffect: (effect) =>
           Effect.flatMap(bench, ({ engine }) => engine.tryEffect(effect)),
-        export: Effect.fnUntraced(function* (id, overlays, options) {
+        export: Effect.fnUntraced(function* (id, graph, options) {
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { longEdge = Infinity, plugins, added, pictures } = options;
-          const { bitmap } = yield* render(id, overlays, {
-            ...{ longEdge, plugins, added, pictures },
-            once: true,
+          const { plugins, added, pictures } = options;
+          const settled = settleOptions(options);
+          const { engine, photo } = yield* prepare(id, pictures);
+          const drawing = yield* engine.deliver(photo, graph, {
+            ...{ longEdge: settled.longEdge, plugins, added },
           });
-          return yield* encodePhoto(bitmap, options, tags);
-        }),
+          return yield* encodeDrawing(drawing, settled, {
+            tags,
+            hasOpacity: canHaveOpacity(source),
+          });
+        }, Effect.scoped),
       });
     }),
   );

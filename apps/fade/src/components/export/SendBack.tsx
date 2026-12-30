@@ -5,8 +5,8 @@ import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { sendBackAtom, sendingAtom } from "../../lib/drive/shared-atoms";
 import {
-  exportOptionsAtom,
   exportProgressAtom,
+  usedOptionsAtom,
 } from "../../lib/export/export-atoms";
 import { SendStatus } from "./SendStatus";
 
@@ -19,7 +19,7 @@ export function SendBack({
   isReady: boolean;
 }) {
   const t = useWords();
-  const options = useAtomValue(exportOptionsAtom);
+  const options = useAtomValue(usedOptionsAtom);
   const isBusy = useAtomValue(exportProgressAtom) !== null;
   const { items, names, isLookingOnly } = useAtomValue(sendingAtom);
   const [result, send] = useAtom(sendBackAtom);

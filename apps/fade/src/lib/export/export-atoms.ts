@@ -3,10 +3,9 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { ReleaseSource } from "../releases/release-export";
-import type { Chosen } from "../ui-atoms";
 import type { ExportProgress } from "./export-each";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
-import { ExportOptionsSchema } from "@shikanime-studio/images";
+import { ExportOptionsSchema, settleOptions } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
@@ -20,10 +19,9 @@ import { findingAtom } from "../compatibility/compatibility-atoms";
 import { editsRuntime } from "../edits/edit-session";
 import { settleEdits } from "../edits/together-atoms";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
-import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
+import { selectedItemAtom } from "../photos/gallery-atoms";
 import { exportersAtom } from "../plugins/plugin-atoms";
 import { releasing } from "../releases/release-export";
-import { chosenAtom } from "../ui-atoms";
 import { chooseDestination, chooseFolder, exportPhoto } from "./export";
 import { exportEach } from "./export-each";
 import { formatAmong } from "./exporters";
@@ -47,6 +45,14 @@ export const usedOptionsAtom = make((get): ExportOptions => {
   return { ...options, type: formatAmong(get(exportersAtom), options.type) };
 });
 
+/** What a file is made by: what the format can do of what was chosen. */
+export const settledOptionsAtom = writable(
+  (get) => settleOptions(get(usedOptionsAtom)),
+  // The rest stays as it was chosen, for a format that can do more.
+  (ctx, change: Partial<ExportOptions>) =>
+    ctx.set(exportOptionsAtom, { ...ctx.get(usedOptionsAtom), ...change }),
+);
+
 /** Why this browser can't write some of the formats, by format. */
 export const unwritableAtom = make((get) => {
   const why = new Map<ExportFormat, MessageKey>();
@@ -58,58 +64,16 @@ export const unwritableAtom = make((get) => {
   return why;
 });
 
-/** Which photos to export: the one on screen, those chosen, or all. */
-export type ExportScope = "one" | "chosen" | "all";
-
-export type ExportChoices = ReadonlyMap<ExportScope, readonly FileItem[]>;
-
-/** What there is to choose from. Two that would be the same are one. */
-export const choicesOf = (
+/** The photos that were chosen together, or else the one on screen. */
+export const selectedPhotos = (
   shown: FileItem | null,
   chosen: readonly FileItem[],
-  files: readonly FileItem[],
-): ExportChoices => {
-  const all = files.filter(isPhoto);
-  const several = chosen.filter(isPhoto);
-  const choices = new Map<ExportScope, readonly FileItem[]>([
-    ["one", shown && isPhoto(shown) ? [shown] : []],
-  ]);
-  if (several.length > 1 && several.length < all.length) {
-    choices.set("chosen", several);
-  }
-  if (all.length > 1) choices.set("all", all);
-  return choices;
-};
-
-export const exportChoicesAtom = make((get) =>
-  choicesOf(get(selectedItemAtom), get(chosenFilesAtom), get(galleryFilesAtom)),
-);
-
-/** What was asked for, until other photos are chosen. */
-const wantedScopeAtom = keepAlive(
-  make<{ readonly scope: ExportScope; readonly chosen: Chosen } | null>(null),
-);
-
-/** Photos that were chosen together are what someone wants to export. */
-export const exportScopeAtom = writable(
-  (get): ExportScope => {
-    const choices = get(exportChoicesAtom);
-    const wanted = get(wantedScopeAtom);
-    const chosen = get(chosenAtom);
-    if (wanted?.chosen === chosen && choices.has(wanted.scope)) {
-      return wanted.scope;
-    }
-    if (choices.has("chosen")) return "chosen";
-    const areAllChosen = get(chosenFilesAtom).filter(isPhoto).length > 1;
-    return areAllChosen ? "all" : "one";
-  },
-  (ctx, scope: ExportScope) =>
-    ctx.set(wantedScopeAtom, { scope, chosen: ctx.get(chosenAtom) }),
-);
+): readonly FileItem[] =>
+  (chosen.length > 0 ? chosen : shown ? [shown] : []).filter(isPhoto);
 
 /** The photos that an export is of now. */
-export const exportedItemsAtom = make(
-  (get) => get(exportChoicesAtom).get(get(exportScopeAtom)) ?? [],
+export const exportedItemsAtom = make((get) =>
+  selectedPhotos(get(selectedItemAtom), get(chosenFilesAtom)),
 );
 
 /** How far an export of several photos is. */
