@@ -6,10 +6,11 @@ import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSettings, settingsAtom } from "../settings";
-import { complete, frontOf, panelsIn, photoPart, spaceOf } from "./grid";
+import { complete, frontOf, panelsIn, previewPart, spaceOf } from "./grid";
 import { spots } from "./grid.arbitrary";
 import { holderOf, layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
+import { isIn } from "./panels";
 import { edit, library, ownPlacesAtom } from "./places";
 import { frameToolAtom } from "./workspace-atoms";
 
@@ -53,19 +54,18 @@ const elsewhere = (fade: Fade, at: string) =>
 
 const place = fc.constantFrom(...Places);
 const id = fc.constantFrom(...all.map((panel) => panel.id));
+const moved = fc.uniqueArray(id, { minLength: 1 });
 /** Next to the panels that there are. */
 const spot = fc
   .tuple(spots, id)
-  .map(([one, panel]) =>
-    one._tag !== "along" && one.panel !== null ? { ...one, panel } : one,
-  );
+  .map(([one, panel]) => (one._tag !== "along" ? { ...one, panel } : one));
 const action: fc.Arbitrary<LayoutAction> = fc.oneof(
   fc.record({
     ...{ _tag: fc.constant("fold"), place },
     ...{ ids: fc.array(id), isFolded: fc.boolean() },
   }),
   fc.record({ _tag: fc.constant("reveal"), place, id }),
-  fc.record({ _tag: fc.constant("move"), place, id, spot }),
+  fc.record({ _tag: fc.constant("move"), place, ids: moved, spot }),
   fc.record({ _tag: fc.constant("putBack"), place, id }),
   fc.record({ _tag: fc.constant("reset"), place }),
 );
@@ -89,8 +89,8 @@ describe("layoutAtom", () => {
       fc.property(actions, place, (before, at) => {
         const registry = started();
         const start = gridIn(registry, at);
-        const here = all.filter(({ places }) => places.includes(at));
-        expect(start).toEqual(complete(photoPart, here));
+        const here = all.filter((one) => isIn(one, at));
+        expect(start).toEqual(complete(previewPart, here));
         for (const one of before) registry.set(layoutAtom, one);
         const grid = gridIn(registry, at);
         for (const panel of here)
@@ -111,7 +111,7 @@ describe("layoutAtom", () => {
         const registry = started();
         registry.set(settingsAtom, { panels, arrangement });
         const grid = gridIn(registry, at);
-        for (const one of all.filter(({ places }) => places.includes(at))) {
+        for (const one of all.filter((one) => isIn(one, at))) {
           const space = spaceOf(grid, one.id);
           const isShown = panels[one.id];
           if (space && isShown !== undefined)

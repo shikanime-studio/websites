@@ -63,11 +63,12 @@ export const ownPanelsAtom = keepAlive(make<readonly Panel[]>([]));
 /** Where the panels are on screen now. */
 export const placedAtom = make<Placed | null>(null);
 
-export interface HeldPanel {
-  readonly id: string;
-  /** Where it goes when it is let go, or null to stay where it is. */
+export interface HeldPanels {
+  /** One, or all that share a space. */
+  readonly ids: readonly string[];
+  /** Where they go when they are let go, or null to stay where they are. */
   readonly to: Target | null;
 }
 
-/** The panel that is being dragged to another place. */
-export const heldPanelAtom = make<HeldPanel | null>(null);
+/** The panels that are being dragged to another place. */
+export const heldPanelsAtom = make<HeldPanels | null>(null);

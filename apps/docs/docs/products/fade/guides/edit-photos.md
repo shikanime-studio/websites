@@ -131,8 +131,10 @@ Press **Pick** again to drag the photo as before.
 ## Judge colors with scopes
 
 Scopes measure the colors of the photo with its edits, so you don't need to
-trust your eyes or your screen. Open **Scopes**, and switch on as many as you
-like. To choose one, see the [list of scopes](../reference.md#scopes).
+trust your eyes or your screen. Each scope is a panel: press the tab **Levels**,
+**Waveform** or **Parade** beside the photo, with **Vectorscope** under them. To
+see several at once, [drag their tabs apart](./customize.md#arrange-the-panels).
+To choose one, see the [list of scopes](../reference.md#scopes).
 
 Point at the photo with the mouse to read a color in numbers and to see where it
 is on every scope. H is its hue in degrees, S how far it is from gray, and L how
@@ -152,7 +154,8 @@ moment first. The versions are behind the clock at the top.
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
 
-On a phone, **Scopes** is a tool of the Color workspace.
+On a phone, **Scopes** is a tool of the Color workspace, where you switch on as
+many as you like.
 
 ## What's next
 

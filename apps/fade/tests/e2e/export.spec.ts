@@ -135,7 +135,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   expect([width, height]).toEqual([584, 876]);
   expect(String.fromCharCode(...start.slice(8))).toBe("WEBP");
 
-  await page.keyboard.press("Escape");
+  await enter(page, "Color");
   await expect(tools).toHaveCount(0);
   await openExport(page);
   await expect(tools.getByRole("radio", { name: "WebP" })).toBeChecked();

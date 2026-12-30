@@ -120,7 +120,11 @@ export async function enter(page: Page, workspace: Workspace) {
   });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
-  if (!isLibrary) await unfold(page, workspace);
+  if (isLibrary) return;
+  // The export may be in front of the tools.
+  const tools = page.getByRole("tab", { name: "Edit", exact: true });
+  if (await tools.isVisible()) await tools.click();
+  await unfold(page, workspace);
 }
 
 /** The button that folds and unfolds a group of tools in Edit. */
@@ -203,8 +207,7 @@ export async function press(
   key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
   times = 1,
 ) {
-  // The edits of a photo that was just selected may still be loading. The
-  // export lies over the tools that say so.
+  // The edits of a photo that was just selected may still be loading.
   await expect(
     page.getByRole("group", { name: ToolsOfAny }).last(),
   ).toHaveAttribute("aria-busy", "false");

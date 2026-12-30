@@ -3,6 +3,7 @@ import {
   LayerIcons,
   ownToolIds,
   PlaceIcons,
+  ScopeIcons,
   SomeModuleIcon,
   toolIcon,
   WorkspaceIcons,
@@ -20,6 +21,7 @@ describe("icons", () => {
     const all = [
       ...tools.map(toolIcon),
       ...Object.values(WorkspaceIcons),
+      ...Object.values(ScopeIcons),
       PlaceIcons.edit,
       ...Object.values(LayerIcons),
     ];

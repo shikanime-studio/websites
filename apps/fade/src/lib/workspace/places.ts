@@ -15,7 +15,7 @@ export interface Place {
   readonly icon: LucideIcon;
   /** Lower ones come first in the header. */
   readonly order: number;
-  /** What the panels are around. Without it, the chosen photo. */
+  /** What its preview shows. Without it, the chosen photo. */
   readonly Middle?: ComponentType;
 }
 
