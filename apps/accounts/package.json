@@ -31,6 +31,7 @@
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/email": "workspace:*",
     "@stylexjs/stylex": "catalog:",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
