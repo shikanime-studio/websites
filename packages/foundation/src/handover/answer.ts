@@ -1,8 +1,8 @@
-import type { HandingApp } from "@shikanime-studio/sdk/handover";
+import type { HandingApp } from "@shikanime-studio/transfert-sdk/handover";
 import type { Rpc, RpcGroup } from "effect/rpc";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
-import { HandoverRpcs } from "@shikanime-studio/sdk/handover";
 import { siteOf } from "@shikanime-studio/sdk/site";
+import { HandoverRpcs } from "@shikanime-studio/transfert-sdk/handover";
 import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
 

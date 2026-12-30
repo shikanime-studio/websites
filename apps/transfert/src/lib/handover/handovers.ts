@@ -3,14 +3,14 @@ import type {
   Handover,
   NotKept,
   Outcome,
-} from "@shikanime-studio/sdk/handover";
+} from "@shikanime-studio/transfert-sdk/handover";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import {
   HandingAppSchema,
   HandoverSchema,
   OutcomeUnknown,
-} from "@shikanime-studio/sdk/handover";
-import { siteOf } from "@shikanime-studio/sdk/site";
-import { TransferId } from "@shikanime-studio/sdk/transfer";
+} from "@shikanime-studio/transfert-sdk/handover";
+import { TransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Clock, Duration, Effect, Option, Schema, Struct } from "effect";
 import { client } from "../../rpc/client";
 import { deviceStore } from "../device-store";
@@ -18,7 +18,7 @@ import { areFilesKept } from "../waiting/kept-files";
 
 /**
  * What another app of the studio left on this device for someone to send. See
- * `packages/sdk/src/handover.ts`.
+ * `packages/transfert-sdk/src/handover.ts`.
  */
 
 const KeptSchema = Schema.Struct({

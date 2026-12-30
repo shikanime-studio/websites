@@ -1,4 +1,4 @@
-import { MaxFileBytes } from "@shikanime-studio/sdk/transfer";
+import { MaxFileBytes } from "@shikanime-studio/transfert-sdk/transfer";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 import { identity } from "../../../../lib/auth";

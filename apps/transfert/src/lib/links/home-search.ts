@@ -1,5 +1,5 @@
 import * as Address from "@shikanime-studio/foundation/address";
-import { HandoverId } from "@shikanime-studio/sdk/handover";
+import { HandoverId } from "@shikanime-studio/transfert-sdk/handover";
 import { Schema } from "effect";
 
 /**

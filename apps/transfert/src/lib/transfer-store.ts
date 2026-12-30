@@ -1,9 +1,12 @@
-import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
+import type {
+  Details,
+  DetailsChange,
+} from "@shikanime-studio/transfert-sdk/details";
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
-import { usualDetails } from "@shikanime-studio/sdk/details";
+import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
 import {

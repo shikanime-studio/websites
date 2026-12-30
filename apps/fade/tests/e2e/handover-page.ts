@@ -4,7 +4,7 @@ import {
   NotKept,
   OutcomeSchema,
   OutcomeUnknown,
-} from "@shikanime-studio/sdk/handover";
+} from "@shikanime-studio/transfert-sdk/handover";
 import { Effect, Schema } from "effect";
 
 /**

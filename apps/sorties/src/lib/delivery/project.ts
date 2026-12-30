@@ -1,10 +1,10 @@
 import type { SortieRow } from "../database";
 import type { Making, Release } from "../types";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
 import {
   NotAllowed,
   NotConnected,
 } from "@shikanime-studio/sorties-sdk/contract";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { and, eq } from "drizzle-orm";
 import { Clock, Effect, Option, Schema } from "effect";
 import * as schema from "../../schema";

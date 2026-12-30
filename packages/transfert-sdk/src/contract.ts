@@ -1,10 +1,3 @@
-import {
-  DetailsChangeSchema,
-  DetailsSchema,
-  MAX_PASSWORD_LENGTH,
-} from "@shikanime-studio/sdk/details";
-import { EmailLink, Recipient } from "@shikanime-studio/sdk/recipients";
-import { LinkGone } from "@shikanime-studio/sdk/sending";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Schema } from "effect";
@@ -14,6 +7,13 @@ import {
   HttpApiGroup,
   HttpApiSchema,
 } from "effect/http-api";
+import {
+  DetailsChangeSchema,
+  DetailsSchema,
+  MAX_PASSWORD_LENGTH,
+} from "./details";
+import { EmailLink, Recipient } from "./recipients";
+import { LinkGone } from "./sending";
 
 /** What it takes to get the files: the link alone, or a password as well. */
 const AccessSchema = Schema.Literals(["link", "password"]);

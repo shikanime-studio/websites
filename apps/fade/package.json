@@ -45,6 +45,7 @@
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
+    "@shikanime-studio/transfert-sdk": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:runtime",
     "@tanstack/react-hotkeys": "catalog:runtime",

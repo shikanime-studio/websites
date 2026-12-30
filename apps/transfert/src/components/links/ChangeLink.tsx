@@ -1,12 +1,12 @@
 import type { Draft } from "@shikanime-studio/foundation/sending/draft";
-import type { TransferRow } from "../../rpc/contract";
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { isPasswordShort } from "@shikanime-studio/foundation/sending/draft";
 import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
-import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/sdk/details";
+import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { useState } from "react";
 import { useAttempt } from "../../hooks/useAttempt";
 import { useDay } from "../../hooks/useDay";

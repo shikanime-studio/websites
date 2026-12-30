@@ -835,7 +835,8 @@ Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
 storage, into the one project that this browser has for that shared one. A link
 that was taken in before is only opened. The page asks Transfert itself at
-`/rpc/links`, with the calls of `packages/sdk/src/links.ts`, and takes the
+`/rpc/links`, with the calls of
+`packages/transfert-sdk/src/links.ts`, and takes the
 files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
 which it knows who gave the password of a link.
 
@@ -846,7 +847,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
 - `releases` gives what was sent of a project and can still be had. `transferUrl`
-  in `packages/sdk/src/transfer.ts` makes the address of one.
+  in `packages/transfert-sdk/src/transfer.ts` makes the address of one.
 - People are known by their id in Accounts, so someone who never opened Fade can
   be in a project. They have the name that the app gave, until they sign in.
 - A project has one owner, which the database checks. Making it again with the

@@ -1,7 +1,7 @@
 import type { Handed } from "../../lib/handover/handovers";
 import { Button } from "@astryxdesign/core/Button";
-import { handedOverPath, handingApps } from "@shikanime-studio/sdk/handover";
 import { siteOf } from "@shikanime-studio/sdk/site";
+import { handedOverPath, handingApps } from "@shikanime-studio/transfert-sdk/handover";
 import { useWords } from "../../i18n/messages";
 
 /** The way back to the app that the files came from. */

@@ -5,8 +5,12 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { LinkLocked, LinkRpcs, linksPath } from "@shikanime-studio/sdk/links";
-import { LinkGone } from "@shikanime-studio/sdk/sending";
+import {
+  LinkLocked,
+  LinkRpcs,
+  linksPath,
+} from "@shikanime-studio/transfert-sdk/links";
+import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
