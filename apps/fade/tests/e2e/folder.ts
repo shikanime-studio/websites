@@ -178,6 +178,42 @@ export async function enter(page: Page, workspace: Workspace) {
   await openGroup(page, workspace);
 }
 
+/** What is known of the photo and the project, over the photos in Library. */
+export async function openDetails(page: Page) {
+  const button = page.getByRole("button", { name: "Details", exact: true });
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute("aria-expanded")) === "false") {
+    await button.click();
+  }
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+}
+
+export async function enterDetails(page: Page) {
+  await enter(page, "Library");
+  await openDetails(page);
+}
+
+/** Choose a photo, or leave it out again. A press on it would open it. */
+export const tick = (page: Page, name: string) =>
+  page.getByRole("checkbox", { name: `Choose ${name}`, exact: true }).click();
+
+/** What is behind the dots of the bar for the ticked photos. */
+export async function withChosen(page: Page, name: string | RegExp) {
+  await page
+    .getByRole("button", { name: "More for the chosen photos" })
+    .click();
+  await page.getByRole("menuitem", { name }).click();
+}
+
+/** One more folder for the project that is open in Library. */
+export async function addFolder(page: Page) {
+  await page.getByRole("button", { name: "Add photos" }).click();
+  await page
+    .getByRole("dialog", { name: "Add photos" })
+    .getByRole("button", { name: "Choose a folder" })
+    .click();
+}
+
 /** What opens a group of tools in Edit. */
 export const groupTab = (page: Page, name: string) =>
   page.getByRole("tab", { name, exact: true });

@@ -20,8 +20,13 @@ import { rateAtom } from "../ratings/rate-atoms";
 import { Flags, StarCounts } from "../ratings/ratings";
 import { ratingAtom } from "../ratings/ratings-atoms";
 import { openPlaceAtom } from "../ui-atoms";
-import { NoFilter } from "./filter";
-import { filterAtom, orderAtom, shownFilesAtom } from "./shown-atoms";
+import { NoFilter, withView } from "./filter";
+import {
+  filterAtom,
+  orderAtom,
+  shownFilesAtom,
+  viewCountsAtom,
+} from "./shown-atoms";
 
 const Count = 6;
 let places = 0;
@@ -140,6 +145,28 @@ describe("photos behind a filter", () => {
         }
       }),
       { numRuns: 60 },
+    );
+  });
+
+  it("are counted for each view as they are then shown", async () => {
+    const flags = fc.array(fc.constantFrom(...Flags), {
+      minLength: Count,
+      maxLength: Count,
+    });
+    await fc.assert(
+      fc.asyncProperty(flags, wanted, async (flags, filter) => {
+        const { registry, names } = await open();
+        for (const [index, flag] of flags.entries()) {
+          registry.set(pickAtom, { index });
+          registry.set(rateAtom, { flag });
+        }
+        registry.set(filterAtom, { ...NoFilter, ...filter });
+        for (const { view, count } of registry.get(viewCountsAtom)) {
+          registry.set(filterAtom, withView(registry.get(filterAtom), view));
+          expect(names()).toHaveLength(count);
+        }
+      }),
+      { numRuns: 30 },
     );
   });
 

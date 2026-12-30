@@ -11,7 +11,7 @@ import {
   galleryFilesAtom,
   galleryViewAtom,
   indexOfName,
-  removePhotoAtom,
+  removeCopiesAtom,
   selectedItemAtom,
 } from "./gallery-atoms";
 
@@ -117,9 +117,9 @@ describe("a photo that is removed", () => {
       "b.xmp",
     ]);
 
-    registry.mount(removePhotoAtom);
-    registry.set(removePhotoAtom, before.selectedFile!);
-    await Effect.runPromise(AtomRegistry.getResult(registry, removePhotoAtom));
+    registry.mount(removeCopiesAtom);
+    registry.set(removeCopiesAtom, [before.selectedFile!]);
+    await Effect.runPromise(AtomRegistry.getResult(registry, removeCopiesAtom));
     await vi.waitFor(() => {
       expect(registry.get(galleryFilesAtom)).toHaveLength(2);
     });

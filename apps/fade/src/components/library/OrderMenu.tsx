@@ -7,7 +7,6 @@ import {
 } from "@astryxdesign/core/DropdownMenu";
 import { useAtom } from "@effect/atom-react";
 import { ArrowDownUp } from "lucide-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { OrderKeys } from "../../lib/library/order";
 import { orderAtom } from "../../lib/library/shown-atoms";
@@ -15,7 +14,6 @@ import { orderAtom } from "../../lib/library/shown-atoms";
 /** In which order the photos are, and whether that is turned around. */
 export function OrderMenu() {
   const t = useWords();
-  const isPhone = useIsPhone();
   const [order, setOrder] = useAtom(orderAtom);
   return (
     <DropdownMenu
@@ -23,7 +21,7 @@ export function OrderMenu() {
         label: t("order"),
         icon: <ArrowDownUp aria-hidden className="h-4 w-4" />,
         ...{ size: "sm", variant: "ghost" },
-        ...(isPhone && { isIconOnly: true, tooltip: t("order") }),
+        ...{ isIconOnly: true, tooltip: t("order") },
       }}
       hasChevron={false}
       menuWidth={220}

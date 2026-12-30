@@ -1,17 +1,22 @@
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
+import { Info } from "lucide-react";
 import { useEffect } from "react";
+import { useDetails } from "../../hooks/library/useDetails";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { editedKeysAtom } from "../../lib/library/edited-atoms";
 import { hiddenCountAtom, shownFilesAtom } from "../../lib/library/shown-atoms";
 import { editsSavedAtom } from "../../lib/ui-atoms";
-import { ChooseMenu } from "./ChooseMenu";
+import { AddToProject } from "../projects/AddToProject";
 import { FilterMenu } from "./FilterMenu";
 import { OrderMenu } from "./OrderMenu";
+import { ViewTabs } from "./ViewTabs";
 
-/** Over all photos: which are shown, in which order, and which are chosen. */
+/** Over all photos: which are shown, in which order, and adding more. */
 export function LibraryBar() {
   const t = useWords();
+  const isPhone = useIsPhone();
   const count = useAtomValue(shownFilesAtom).length;
   const hidden = useAtomValue(hiddenCountAtom);
   const lookForEdits = useAtomSet(editedKeysAtom);
@@ -27,16 +32,34 @@ export function LibraryBar() {
       aria-label={t("library.bar")}
       className="bg-surface border-border flex shrink-0 items-center gap-1 border-b px-2 py-1"
     >
-      <FilterMenu />
-      <OrderMenu />
-      <ChooseMenu />
-      <div role="status" className="ml-auto min-w-0 truncate pr-1">
-        <Text type="supporting">
-          {hidden > 0
-            ? t("library.countOf", { count, of: count + hidden })
-            : t("photos.count", { count })}
-        </Text>
+      <div className="min-w-0 flex-1">
+        <ViewTabs />
       </div>
+      <FilterMenu />
+      {/* A phone has it in the filter. */}
+      {!isPhone && <OrderMenu />}
+      <DetailsButton />
+      <AddToProject />
+      <span role="status" className="sr-only">
+        {hidden > 0
+          ? t("library.countOf", { count, of: count + hidden })
+          : t("photos.count", { count })}
+      </span>
     </div>
+  );
+}
+
+function DetailsButton() {
+  const t = useWords();
+  const { isOpen, toggle } = useDetails();
+  return (
+    <StudioIconButton
+      aria-expanded={isOpen}
+      icon={<Info aria-hidden className="h-4 w-4" />}
+      label={t("details")}
+      onClick={toggle}
+      size="sm"
+      variant={isOpen ? "secondary" : "ghost"}
+    />
   );
 }
