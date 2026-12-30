@@ -3,6 +3,8 @@
 // Runtime types generated with workerd@1.20261019.1 2026-09-07 nodejs_compat
 interface __BaseEnv_Env {
   DB: D1Database;
+  PEOPLE_PACE: RateLimit;
+  ADDRESS_PACE: RateLimit;
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_Env {}

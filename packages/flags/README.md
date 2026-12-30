@@ -108,6 +108,8 @@ of its places apart, and roughly: use `takeUse` for what a plan allows.
 | `namespace_id` | Pace                                                 |
 | -------------- | ---------------------------------------------------- |
 | `1001`         | Transfert's `SENDING_PACE`: links made by one person |
+| `1002`         | `PEOPLE_PACE` of every app: calls of one person      |
+| `1003`         | `ADDRESS_PACE` of every app: calls from one address  |
 
 ## Wiring an app
 

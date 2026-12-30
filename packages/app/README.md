@@ -333,6 +333,38 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 `./whats-new/faults`, is what the test beside them asks. They are part of the
 build, so a version never tells of what it does not have.
 
+## Limits on the APIs
+
+Nobody can ask an app too often. There are two limits, and an app declares
+neither by itself:
+
+- **Signing in** — Better Auth counts what it answers, below `/api/auth`, by
+  address, in the table `rate_limits`. `signInLimits` in `src/auth/server.ts` has
+  the rules: 100 a minute for each path, and 3 in 10 seconds for signing in
+- **All other APIs** — `limitApi` stands in front of each app, in its
+  `src/server.ts`, and counts every address with `/api` or `/rpc` in it. So a new
+  route has a limit without a line of its own. Someone who is signed in, or an app
+  that asks for them, has 600 calls a minute, and anyone else 200 for each
+  address
+
+```ts
+export default {
+  fetch: (request) => limitApi(limit, request, () => start.fetch(request)),
+} satisfies ExportedHandler<Env>;
+```
+
+`askers` says how an app knows who asks: `bySession` reads the cookie that Better
+Auth signed, without the database, and `byToken` the token of another app. What
+can't be checked counts by address, or making up a cookie would be a way around.
+
+Whoever asks too often gets a 429. `Retry-After` says in how many seconds to try
+again. Cloudflare counts in each of its places apart, and roughly: these limits
+stop bursts. What a plan allows is counted in `packages/flags`.
+
+A new app copies `ratelimits` from the `wrangler.jsonc` of another one, with the
+same `namespace_id`: each app is counted apart all the same. `vite dev` has no
+address, and no limit on signing in, or tests could not make people.
+
 ## One header
 
 ```tsx
