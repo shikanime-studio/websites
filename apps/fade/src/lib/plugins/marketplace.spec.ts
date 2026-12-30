@@ -11,10 +11,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   aboutIn,
-  Kinds,
   listedPresets,
   presetUpdateFor,
-  searchListed,
   updateFor,
 } from "./marketplace";
 import { findPlugin, plugins } from "./plugins";
@@ -22,6 +20,7 @@ import { findPlugin, plugins } from "./plugins";
 const line = fc.string({ minLength: 1, maxLength: 20 });
 const said = {
   ...{ id: line, name: line, author: line },
+  tags: fc.constant([]),
   about: fc.record({ en: line, fr: line, ja: line }, { requiredKeys: ["en"] }),
 };
 const effect: fc.Arbitrary<ListedEffect> = fc.record({
@@ -35,9 +34,6 @@ const preset: fc.Arbitrary<ListedPreset> = fc.record({
 });
 const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, preset);
 const byId = { selector: ({ id }: ListedPlugin) => id };
-const market = fc.uniqueArray(listed, byId);
-const kind = fc.constantFrom(...Kinds);
-const all = (query: string) => ({ query, kind: "all" as const });
 const language = fc.constantFrom("en", "fr", "ja");
 
 describe("the marketplace", () => {
@@ -66,46 +62,6 @@ describe("aboutIn", () => {
       fc.property(listed, language, (one, language) => {
         const own = one.about[language];
         expect(aboutIn(one, language)).toBe(own ?? one.about.en);
-      }),
-    );
-  });
-});
-
-describe("searchListed", () => {
-  it("finds each by any part of what is said about it", async () => {
-    await fc.assert(
-      fc.property(
-        ...[market, language, fc.nat(), fc.nat()],
-        (market, language, from, length) => {
-          expect(searchListed(market, all(""), language)).toEqual(market);
-          for (const one of market) {
-            for (const said of [one.name, one.author, aboutIn(one, language)]) {
-              const start = from % said.length;
-              const part = said.slice(start, start + 1 + length);
-              expect(searchListed(market, all(part), language)).toContain(one);
-            }
-          }
-        },
-      ),
-    );
-  });
-
-  it("finds nothing for a word that nobody said", async () => {
-    await fc.assert(
-      fc.property(market, language, (market, language) => {
-        const nothing = all("x".repeat(200));
-        expect(searchListed(market, nothing, language)).toEqual([]);
-      }),
-    );
-  });
-
-  it("keeps to one kind, and leaves none of it out", async () => {
-    await fc.assert(
-      fc.property(market, kind, language, (market, kind, language) => {
-        const asked = { query: "", kind };
-        expect(searchListed(market, asked, language)).toEqual(
-          market.filter(({ _tag }) => kind === "all" || _tag === kind),
-        );
       }),
     );
   });

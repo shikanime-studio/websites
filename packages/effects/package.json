@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./listed": "./src/listed.ts",
+    "./tags": "./src/tags.ts",
     "./vite": "./src/vite.ts"
   },
   "scripts": {

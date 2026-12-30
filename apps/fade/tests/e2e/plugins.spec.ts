@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
+import { plugins } from "../../src/lib/plugins/plugins";
+import { modulesOf } from "../../src/lib/workspace/workspaces";
 import {
   choose,
   enter,
@@ -170,8 +172,9 @@ test.describe("on a phone", () => {
   test("a workspace shows what is left of its tools", async ({ page }) => {
     await openFolder(page, [camera]);
     await openPlugins(page);
-    const group = page.getByRole("group", { name: "Effects plugins" });
-    for (const one of await group.getByRole("switch").all()) await one.tap();
+    for (const { label } of modulesOf("effects", plugins)) {
+      await plugin(page, label).tap();
+    }
     await plugin(page, "Crop").tap();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

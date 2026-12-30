@@ -17,6 +17,10 @@ export const PresetSchema = Schema.Struct({
 });
 export type Preset = typeof PresetSchema.Type;
 
+/** What the settings call it, next to the rendering modules. */
+export const presetSwitch = ({ id }: Pick<Preset, "id">): string =>
+  `preset.${id}`;
+
 /** What Fade comes with. Its page has their names in every language. */
 export const builtinPresets = [
   {

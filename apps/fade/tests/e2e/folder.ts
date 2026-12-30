@@ -320,12 +320,12 @@ export async function leaveSettings(page: Page) {
 }
 
 const pluginsTitle = (page: Page) =>
-  page.getByRole("heading", { name: "Plugins", level: 1 });
+  page.getByRole("heading", { name: "Modules", level: 1 });
 
 /** From the editor, by way of the settings. */
 export async function openPlugins(page: Page) {
   await openSettings(page);
-  await page.getByRole("link", { name: "Plugins", exact: true }).click();
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
   await expect(pluginsTitle(page)).toBeVisible();
 }
 

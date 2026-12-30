@@ -51,4 +51,4 @@ first.
 
 ## What's next
 
-- [Switch tools off](./plugins.md#switch-tools-off)
+- [Turn modules off](./modules.md#turn-modules-off)

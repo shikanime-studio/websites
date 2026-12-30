@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "One page for all modules",
+        text: "Settings, then Modules, now lists everything Fade is made of and everything you can add. Turn any of it off right there, narrow the list with tags, and press a module to see it on your photo before and after.",
+      },
+      fr: {
+        title: "Tous les modules sur une page",
+        text: "Dans les réglages, Modules liste maintenant tout ce dont Fade est fait et tout ce que vous pouvez ajouter. Désactivez ce que vous voulez sur place, filtrez avec les étiquettes, et appuyez sur un module pour le voir sur votre photo, avant et après.",
+      },
+      ja: {
+        title: "すべてのモジュールを1ページに",
+        text: "設定の「モジュール」に、Fade を作るすべての部品と追加できるものが並びます。その場でオフにでき、タグで絞り込めます。モジュールを押すと、写真で前後を比べられます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Tick the photos you want",
         text: "Every photo in the library has a circle in its corner. Press it to choose the photo, on a computer and on a phone. The button Choose several is gone.",
       },

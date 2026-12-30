@@ -1,0 +1,128 @@
+import type { LucideIcon } from "lucide-react";
+import type { ModuleTag } from "../../lib/plugins/module-tags";
+import type { Module, ModuleWords } from "../../lib/plugins/modules";
+import { useAtomValue } from "@effect/atom-react";
+import { useLanguage } from "@shikanime-studio/design/i18n";
+import { isMessageKey, useWords } from "../../i18n/messages";
+import { useModuleWords } from "../../i18n/module-words";
+import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
+import { isRewritten } from "../../lib/effects/own-effects";
+import { toolIcon } from "../../lib/icons";
+import {
+  aboutIn,
+  presetUpdateFor,
+  updateFor,
+} from "../../lib/plugins/marketplace";
+import { modulesAtom } from "../../lib/plugins/module-atoms";
+import { isLook } from "../../lib/plugins/modules";
+import { pluginsOffAtom } from "../../lib/plugins/plugin-atoms";
+import { useEffectName } from "../effects/useEffectName";
+import { usePresetName } from "../presets/usePresetName";
+
+export interface ShownModule extends ModuleWords {
+  readonly icon: LucideIcon;
+  readonly about: string | undefined;
+  /** Whose it is, where Fade doesn't come with it. */
+  readonly from: string | undefined;
+  readonly isOff: boolean;
+}
+
+const PresetIcon = toolIcon("presets");
+
+/** Every module in the words of the page: first what changes photos, by name. */
+export function useModules(): readonly ShownModule[] {
+  const t = useWords();
+  const words = useModuleWords();
+  const language = useLanguage();
+  const effectName = useEffectName();
+  const presetName = usePresetName();
+  const off = useAtomValue(pluginsOffAtom);
+  const modules = useAtomValue(modulesAtom);
+  const { changes } = useAtomValue(effectsInDriveAtom);
+
+  const nameOf = (module: Module): string => {
+    switch (module._tag) {
+      case "tool":
+        return words.label(module.plugin);
+      case "part":
+        return module.title ? t(module.title) : module.name;
+      case "preset":
+        return presetName(module.preset);
+      case "effect":
+        return effectName(module.effect);
+      case "new":
+        return module.listed.name;
+    }
+  };
+  const aboutOf = (module: Module): string | undefined => {
+    switch (module._tag) {
+      case "tool": {
+        const key = `explain.${module.id}`;
+        return isMessageKey(key) ? t(key) : words.hint(module.plugin);
+      }
+      case "part":
+        return t(module.about, { name: nameOf(module) });
+      default:
+        return module.listed && aboutIn(module.listed, language);
+    }
+  };
+  const fromOf = (module: Module): string | undefined => {
+    if (module._tag === "tool" || module._tag === "part") return undefined;
+    if (module._tag === "effect" && !module.effect.origin) {
+      return t("plugins.yours");
+    }
+    if (!module.listed) {
+      return module.tags.includes("added")
+        ? t("presets.from.marketplace")
+        : undefined;
+    }
+    const isChanged = module._tag === "effect" && isRewritten(module.effect);
+    return t(isChanged ? "plugins.rewritten" : "plugins.by", {
+      author: module.listed.author,
+    });
+  };
+  /** From the marketplace, or from another device. */
+  const hasUpdate = (module: Module): boolean => {
+    if (module._tag !== "effect" && module._tag !== "preset") return false;
+    if (module._tag === "effect") {
+      const { effect, listed } = module;
+      return (
+        changes.has(effect.key) ||
+        updateFor(effect, listed ? [listed] : []) !== undefined
+      );
+    }
+    const { preset, listed } = module;
+    return presetUpdateFor(preset, listed ? [listed] : []) !== undefined;
+  };
+  const iconOf = (module: Module): LucideIcon => {
+    if (module._tag === "part") return module.icon;
+    const isPreset =
+      module._tag === "preset" ||
+      (module._tag === "new" && module.listed._tag === "preset");
+    return isPreset ? PresetIcon : toolIcon(module.id);
+  };
+
+  return modules
+    .map((module): ShownModule => {
+      const [about, from] = [aboutOf(module), fromOf(module)];
+      const isOff =
+        module._tag !== "new" &&
+        module.switchId !== undefined &&
+        off.includes(module.switchId);
+      const tags: readonly ModuleTag[] = [
+        ...(isOff ? (["off"] as const) : []),
+        ...(hasUpdate(module) ? (["update"] as const) : []),
+        ...module.tags,
+      ];
+      return {
+        ...{ module, about, from, isOff, tags },
+        ...{ name: nameOf(module), icon: iconOf(module) },
+        said: [about ?? "", from ?? "", ...tags.map((tag) => t(`tag.${tag}`))],
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(isLook(b.module)) - Number(isLook(a.module)) ||
+        a.name.localeCompare(b.name, language),
+    );
+}

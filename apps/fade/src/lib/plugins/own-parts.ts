@@ -1,0 +1,41 @@
+import type { PartModule } from "./modules";
+import { Bot, FileDown } from "lucide-react";
+import { ownAssistantTools } from "../assistant/assistant";
+import { assistantSwitch } from "../assistant/assistant-tools";
+import { exporterSwitch, ownExporters } from "../export/exporters";
+import { LayerIcons } from "../icons";
+import { PeoplePluginId } from "../people/people";
+import { ownViewers } from "../photos/own-viewers";
+import { switchOf } from "../photos/viewer-atoms";
+
+const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
+  !isAlwaysOn;
+
+/**
+ * What finds people, shows the files that are not photos, writes exports, and
+ * answers an assistant, but for those that Fade is of no use without.
+ */
+export const ownParts: readonly PartModule[] = [
+  {
+    ...{ _tag: "part", id: PeoplePluginId, switchId: PeoplePluginId },
+    ...{ title: "module.people", name: PeoplePluginId, about: "hint.people" },
+    ...{ icon: LayerIcons.people, tags: ["people"] },
+  },
+  ...ownViewers.filter(isOptional).map((viewer): PartModule => ({
+    ...{ _tag: "part", id: switchOf(viewer), switchId: switchOf(viewer) },
+    ...{ title: viewer.title, name: viewer.id, about: "plugins.aboutPreview" },
+    ...{ icon: viewer.icon, tags: ["preview"] },
+  })),
+  ...ownExporters.filter(isOptional).map((exporter): PartModule => ({
+    ...{ _tag: "part", id: `exporter.${exporter.extension}` },
+    ...{ switchId: exporterSwitch(exporter), icon: FileDown },
+    ...{ title: undefined, name: exporter.name, about: "plugins.aboutExport" },
+    tags: ["export"],
+  })),
+  ...ownAssistantTools.filter(isOptional).map((tool): PartModule => ({
+    ...{ _tag: "part", id: assistantSwitch(tool) },
+    ...{ switchId: assistantSwitch(tool), icon: Bot },
+    ...{ title: tool.label, name: tool.id, about: "plugins.aboutAssistant" },
+    tags: ["assistant"],
+  })),
+];

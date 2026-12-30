@@ -332,15 +332,15 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "plugins", group: "Fade", label: t("plugins") },
       icon: Puzzle,
-      run: () => void navigate({ to: "/plugins", search: { workspace } }),
+      run: () => void navigate({ to: "/modules", search: { workspace } }),
     },
     {
-      ...{ id: "marketplace", group: "Fade", label: t("plugins.marketplace") },
+      ...{ id: "marketplace", group: "Fade", label: t("plugins.look") },
       icon: Store,
       run: () =>
         void navigate({
-          to: "/plugins",
-          search: { workspace, show: "marketplace" },
+          to: "/modules",
+          search: { workspace, tags: ["new"] },
         }),
     },
     {

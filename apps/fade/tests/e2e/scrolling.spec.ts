@@ -7,8 +7,8 @@ const pages = [
   "/projects",
   "/settings",
   "/settings?section=shortcuts",
-  "/plugins",
-  "/plugins?show=marketplace",
+  "/modules",
+  "/modules/light",
 ] as const;
 
 /** Turned over the page, as only that tells what a person can reach. */

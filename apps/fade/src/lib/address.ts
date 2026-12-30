@@ -1,5 +1,6 @@
 import { TransferId } from "@shikanime-studio/sdk/transfer";
 import { Effect, Schema } from "effect";
+import { ModuleTags } from "./plugins/module-tags";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
 const oneOf = <const Values extends readonly string[]>(values: Values) =>
@@ -36,13 +37,17 @@ export const settingsSearch = Schema.toStandardSchemaV1(
   }),
 );
 
-/** The plugins that are here, or those that there are to add. */
-export const pluginsSearch = Schema.toStandardSchemaV1(
+/** What the list of modules is narrowed to. A page of one leads back to it. */
+export const modulesSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
-    ...{ workspace, show: oneOf(["marketplace"]) },
-    /** One of the marketplace, to try it. */
-    plugin: Schema.optional(
+    workspace,
+    find: Schema.optional(
       Schema.UndefinedOr(Schema.String).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+    tags: Schema.optional(
+      Schema.UndefinedOr(Schema.Array(Schema.Literals(ModuleTags))).pipe(
         Schema.catchDecoding(() => Effect.succeedSome(undefined)),
       ),
     ),

@@ -7,7 +7,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PresetSliders, shownValues, slidersOf, triedGraph } from "./tried";
 
-const about = { name: "A", author: "B", about: { en: "C" } };
+const about = { name: "A", author: "B", about: { en: "C" }, tags: [] };
 const id = fc.stringMatching(/^[a-z]{1,8}$/).filter((name) => !(name in {}));
 const number = fc.integer({ min: 1, max: 99 });
 const sliders = fc.dictionary(
