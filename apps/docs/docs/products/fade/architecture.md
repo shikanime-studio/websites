@@ -519,8 +519,15 @@ made another since. The page, not the program, keeps the rules: it answers
 editing tools only with **Look and edit** chosen, and asks before each export.
 
 Each thing that an assistant can ask for is a plugin, which adds its answer to a
-list. One that is switched off is still offered, since the program doesn't know
-what is on in the page. The answer then says that the user switched it off.
+list. One that comes with Fade is still offered when it is switched off, since
+the program knows it by itself. The answer then says that the user switched it
+off.
+
+Each rendering module has a tool too, such as `adjust_light`. `module-tools.ts`
+makes it from the sliders that the module declares, so nobody has to write one.
+The page tells the program which there are, again after each switch, and the
+program offers those and no others. It runs the same commands as `edit_photo`,
+and the page checks the range of each slider before anything changes.
 
 ## The server
 
