@@ -165,7 +165,8 @@ client-only editor or a server-rendered app.
   without accounts leaves out the bell and the user. The others never do. The
   logo and Home lead to the app's first page, `brand.href`, and the name opens
   the list of apps. The header adds Home itself: `links` never has the first
-  page.
+  page. An app whose first page has a better name gives `brand` its `label` and
+  `icon`, as Fade does with Projects.
 - **Words in a wide window, icons in a narrow one.** Every link has both, and
   the header turns from one to the other at the same width in every app. A page
   that can't be opened yet is greyed with the reason (`disabledMessage`), so the
@@ -177,7 +178,8 @@ client-only editor or a server-rendered app.
   apps, and the user's. What stands in for the links goes in `menu`.
 - **On a phone it is an app.** An app with more than one page gives
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
-  `home` first and the places people go most, five at most. It replaces the
+  `home` first and the places people go most, five at most, and six only when
+  their names are short in every language: try 320px. It replaces the
   header's links there. `<StudioHead name="…" />` in the document's head lets
   the app fill the screen and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's

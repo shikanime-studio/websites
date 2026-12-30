@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { RenderLink } from "./StudioHeader";
+import type { RenderLink, StudioHome } from "./StudioHeader";
 import { Fragment } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
@@ -9,6 +9,7 @@ interface StudioTabShared {
   /** About 20 pixels wide, and hidden from screen readers. */
   icon: ReactNode;
   active?: boolean;
+  /** Greys it, and keeps it from leading anywhere. */
   isDisabled?: boolean;
 }
 
@@ -24,8 +25,7 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 
 /**
  * What an app does most, under the thumb: a bar at the foot of a phone, above
- * its home bar. It starts with Home, unless the tabs are the tools of an
- * editor. A wider window has the header's links instead.
+ * its home bar. It starts with the app's first page. A wider window has the header's links instead.
  */
 export function StudioTabBar({
   label,
@@ -34,14 +34,14 @@ export function StudioTabBar({
   renderLink = anchor,
 }: {
   label: string;
-  /** The app's first page, and whether it is open. */
-  home?: { href: string; active: boolean };
+  /** The app's first page, which is always the first tab. */
+  home?: StudioHome;
   tabs: readonly StudioTab[];
   renderLink?: RenderLink;
 }) {
   const words = useStudioWords();
   const all: readonly StudioTab[] = home
-    ? [{ ...home, label: words.home, icon: <HomeIcon /> }, ...tabs]
+    ? [{ label: words.home, icon: <HomeIcon />, ...home }, ...tabs]
     : tabs;
   return (
     <nav aria-label={label} className="studio-tabs">
@@ -54,9 +54,11 @@ export function StudioTabBar({
         );
         return (
           <Fragment key={tab.label}>
-            {tab.href === undefined ? (
+            {tab.href === undefined || tab.isDisabled ? (
               <button
-                aria-expanded={tab.active ?? false}
+                aria-expanded={
+                  tab.href === undefined ? (tab.active ?? false) : undefined
+                }
                 className="studio-tab"
                 disabled={tab.isDisabled}
                 onClick={tab.onSelect}

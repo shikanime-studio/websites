@@ -8,6 +8,16 @@ import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioMark } from "../icons/StudioMark";
 import { StudioApps } from "./StudioApps";
 
+/** The first page of an app. It is called Home where the app gives no name. */
+export interface StudioHome {
+  href: string;
+  /** Whether that page is open. */
+  active: boolean;
+  /** What the app's first page is, such as its projects. */
+  label?: string;
+  icon?: ReactNode;
+}
+
 export interface StudioHeaderLink {
   href: string;
   label: string;
@@ -38,13 +48,8 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 );
 
 export interface StudioHeaderProps {
-  brand: {
-    name: string;
-    /** The app's first page, behind the logo and the Home tab. */
-    href: string;
-    /** Whether that page is open. */
-    active: boolean;
-  };
+  /** The app, and its first page behind the logo and the first tab. */
+  brand: StudioHome & { name: string };
   /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
   /** Sits between the links and the actions: search, status, a picker. */
@@ -84,15 +89,17 @@ export function StudioHeader({
 }: StudioHeaderProps) {
   const words = useStudioWords();
   const isNarrow = useMediaQuery(IconsOnly);
+  const { label: homeLabel = words.home, icon: homeIcon = <HomeIcon /> } =
+    brand;
   const tabs: StudioHeaderLink[] = [
-    { ...brand, label: words.home, icon: <HomeIcon /> },
+    { ...brand, label: homeLabel, icon: homeIcon },
     ...links,
   ];
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          <Tooltip content={words.home}>
+          <Tooltip content={homeLabel}>
             {renderLink({
               href: brand.href,
               className: "studio-brand__home",

@@ -12,6 +12,7 @@ import { useWords } from "../../i18n/messages";
 import { isArrivingAtom } from "../../lib/projects/project-atoms";
 import { CompatibilityNotice } from "../compatibility/CompatibilityNotice";
 import { Navbar } from "../navigation/Navbar";
+import { TabBar } from "../navigation/TabBar";
 import { NewProject } from "./NewProject";
 import { OpenShared } from "./OpenShared";
 import { ProjectList } from "./ProjectList";
@@ -33,7 +34,7 @@ export function ProjectsPage() {
   const [made, setMade] = useState<string>();
 
   return (
-    <StudioFrame header={<Navbar isHome />}>
+    <StudioFrame header={<Navbar isHome />} tabs={<TabBar isHome />}>
       <PageShell>
         <StudioPageHeader
           title={t("fade.projects")}

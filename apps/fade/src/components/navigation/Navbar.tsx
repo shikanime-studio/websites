@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@shikanime-studio/app/header";
+import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
 import { signInPage } from "../../lib/studio";
@@ -25,7 +26,7 @@ export function Navbar({
       accountsSite={ACCOUNTS_SITE}
       actions={actions}
       app="fade"
-      home={{ href: "/projects", active: isHome }}
+      home={useProjectsHome(isHome)}
       links={usePlaceLinks(place)}
       settings={`/settings${search}`}
       signInPage={signInPage}

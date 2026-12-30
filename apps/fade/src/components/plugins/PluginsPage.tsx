@@ -11,6 +11,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { Navbar } from "../navigation/Navbar";
+import { TabBar } from "../navigation/TabBar";
 import { InstalledPlugins } from "./InstalledPlugins";
 import { Marketplace } from "./Marketplace";
 
@@ -26,7 +27,7 @@ export function PluginsPage({ show, workspace }: PluginsPageProps) {
   const navigate = useNavigate();
   const search = searchOf(workspace);
   return (
-    <StudioFrame header={<Navbar search={search} />}>
+    <StudioFrame header={<Navbar search={search} />} tabs={<TabBar />}>
       <PageShell>
         <StudioPageHeader
           title={t("plugins")}

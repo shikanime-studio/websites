@@ -1411,16 +1411,18 @@ a.studio-cell:hover {
   color: var(--studio-muted);
   cursor: pointer;
   font-family: var(--studio-font-mono);
-  /* Eight letters still fit a fifth of the narrowest phone, */
+  /* Eight letters still fit a fifth of the narrowest phone. */
   font-size: 0.75rem;
+  text-align: center;
   text-decoration: none;
   text-transform: uppercase;
   user-select: none;
 }
 
-/* and a sixth, where only an admin of the studio has that many. */
-.studio-tabs:has(> :nth-child(6)) > .studio-tab {
-  font-size: min(0.75rem, 3.4vw);
+/* Six share the width by the length of their names, or the long ones would not
+   fit the narrowest phone. */
+.studio-tabs:has(> :nth-child(6)) {
+  grid-auto-columns: auto;
 }
 
 .studio-tab svg {
