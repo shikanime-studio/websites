@@ -28,7 +28,12 @@ function requireUser(headers: Asked): Promise<StudioUser> {
   });
 }
 
-const toInternalServerError = () => new HttpApiError.InternalServerError();
+/** Whoever asks learns no more than that it failed, so the log has the rest. */
+const orServerError = <A, E, R>(answer: Effect.Effect<A, E, R>) =>
+  answer.pipe(
+    Effect.tapError((error) => Effect.logError("Not answered:", error)),
+    Effect.mapError(() => new HttpApiError.InternalServerError()),
+  );
 
 const requestHeaders = Effect.map(
   HttpServerRequest.HttpServerRequest,
@@ -63,7 +68,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
               : { url: `/t/${taken.id}`, arrived: taken.arrived };
           }),
         ).pipe(
-          Effect.mapError(toInternalServerError),
+          orServerError,
           Effect.flatMap((answer) =>
             answer instanceof TransferRefused || answer instanceof TooFast
               ? Effect.fail(answer)
@@ -132,7 +137,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
             }));
             return mapped;
           }),
-        ).pipe(Effect.mapError(toInternalServerError)),
+        ).pipe(orServerError),
       )
       .handle("markSeen", () =>
         Effect.flatMap(requestHeaders, (headers) =>
@@ -144,7 +149,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
               .set({ downloadSeen: sql`${transfers.downloads}` })
               .where(eq(transfers.userId, user.id));
           }),
-        ).pipe(Effect.mapError(toInternalServerError)),
+        ).pipe(orServerError),
       )
       .handle("revokeTransfer", ({ params }) =>
         Effect.flatMap(requestHeaders, (headers) =>
@@ -160,6 +165,6 @@ export const TransfertHandlers = HttpApiBuilder.group(
               await env.BUCKET.delete(row.objectKey);
             }
           }),
-        ).pipe(Effect.mapError(toInternalServerError)),
+        ).pipe(orServerError),
       ),
 );

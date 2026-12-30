@@ -13,7 +13,7 @@ import {
   PartSize,
   ProjectFoldersApi,
 } from "@shikanime-studio/vfs/drive";
-import { Context, Effect, Layer, Stream } from "effect";
+import { Context, Effect, ErrorReporter, Layer, Stream } from "effect";
 import {
   HttpRouter,
   HttpServer,
@@ -43,6 +43,8 @@ export interface DriveServerOptions
   readonly projectOrigins?: readonly string[];
   /** The projects of someone, from Accounts. */
   readonly projectsOf: ProjectsOf;
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
 }
 
 /** One request: what it is about, and whether who asks may reach that. */
@@ -256,6 +258,7 @@ const run = (
       HttpServerRequest.fromWeb(request),
     );
   }).pipe(
+    Effect.tapCause(ErrorReporter.report),
     // A request that makes no sense is answered so, instead of breaking.
     Effect.catchCause((cause) =>
       Effect.map(
@@ -266,7 +269,9 @@ const run = (
     Effect.map((response) => HttpServerResponse.toWeb(response)),
     Effect.scoped,
     Effect.provideService(DriveServer, options),
-    Effect.provide(HttpServer.layerServices),
+    Effect.provide(
+      Layer.merge(HttpServer.layerServices, options.telemetry ?? Layer.empty),
+    ),
     Effect.runPromise,
   );
 
@@ -309,6 +314,8 @@ const sendFile = (id: string, request: Request, options: DriveRequest) =>
       NotFound: () => Effect.succeed(new Response(null, { status: 404 })),
       Unavailable: () => Effect.succeed(new Response(null, { status: 503 })),
     }),
+    Effect.tapCause(ErrorReporter.report),
+    Effect.provide(options.telemetry ?? Layer.empty),
     Effect.runPromise,
   );
 

@@ -6,6 +6,7 @@ import { Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { createD1Database } from "../db";
 import { sendingRules } from "../plan-limits";
+import { telemetry } from "../telemetry";
 import { Profile } from "./person";
 
 const callerOf = callersOf({
@@ -31,5 +32,6 @@ export const sendingOptions = (): SendingOptions => ({
   callerOf,
   profileOf,
   ...sendingRules,
+  telemetry,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
 });

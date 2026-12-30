@@ -17,6 +17,7 @@ import {
 import { createD1Database } from "../db";
 import { limitFor, sendingRules } from "../plan-limits";
 import { projectsFrom } from "../projects/accounts-projects";
+import { telemetry } from "../telemetry";
 import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
 
@@ -78,6 +79,7 @@ function answer({ request }: { request: Request }): Promise<Response> {
       tokenOf: (userId) => tokenOf(accessProviderOf("projects"), userId),
       kept,
     }),
+    telemetry,
   });
 }
 

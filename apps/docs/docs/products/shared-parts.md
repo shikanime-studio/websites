@@ -43,6 +43,7 @@ flowchart LR
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |
+| `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |

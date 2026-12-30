@@ -5,7 +5,18 @@ import type { SortieRow } from "../lib/database";
 import type { SortieStatus } from "../lib/sortie/sortie";
 import type { CreateSortieInputType } from "./contract";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  DrizzleQueryError,
+  eq,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import {
   castOf,
@@ -903,14 +914,27 @@ async function implGetFlags() {
   return Effect.runPromise(resolveFlags({ binding: env.FLAGS, flags: FLAGS }));
 }
 
+/** The database failed. Its words have the question in them, so nobody gets them. */
+const isBroken = (cause: unknown): boolean =>
+  cause instanceof DrizzleQueryError;
+
 const call = <A>(fn: () => Promise<A>) =>
-  Effect.tryPromise({
-    try: fn,
-    catch: (cause) =>
-      new ApiError({
-        message: cause instanceof Error ? cause.message : "Request failed",
-      }),
-  });
+  Effect.tryPromise({ try: fn, catch: (cause) => cause }).pipe(
+    Effect.tapError((cause) =>
+      isBroken(cause)
+        ? Effect.logError("Not answered:", cause)
+        : Effect.logWarning("Refused:", cause),
+    ),
+    Effect.mapError(
+      (cause) =>
+        new ApiError({
+          message:
+            cause instanceof Error && !isBroken(cause)
+              ? cause.message
+              : "Request failed",
+        }),
+    ),
+  );
 
 /** `call`, for what is asked behind `SignedIn`. */
 const asUser = <A>(fn: (user: StudioUser) => Promise<A>) =>

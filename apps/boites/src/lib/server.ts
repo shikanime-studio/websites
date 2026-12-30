@@ -24,6 +24,8 @@ export interface BoitesOptions extends Store {
   ) => Promise<{ readonly app: string; readonly subject: string } | null>;
   /** The sites whose pages may ask. */
   readonly pages: readonly string[];
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
 }
 
 /** The largest call: a part of a file, and what is said about it. */
@@ -118,7 +120,11 @@ export async function boitesHttp(
 
   const answer = await answerRpc(
     boxGroup,
-    Layer.merge(handlersOf(options), accessOf(options)),
+    Layer.mergeAll(
+      handlersOf(options),
+      accessOf(options),
+      options.telemetry ?? Layer.empty,
+    ),
     request,
     layerBoxSerialization,
   );
