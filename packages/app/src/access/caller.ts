@@ -1,7 +1,7 @@
-import type { Access } from "./scopes";
+import type { Access, OwnAccess } from "./scopes";
 import { verifyJwsAccessToken } from "better-auth/oauth2";
 import { Option, Schema } from "effect";
-import { accessScopes } from "./scopes";
+import { accessScopes, ownScopes } from "./scopes";
 
 /** An app that asks for something in someone's name. */
 export interface Caller {
@@ -85,9 +85,23 @@ export function tokensOf({
   };
 }
 
+/** What a token that allows this says, or `null` for any other one. */
+const signedFor = (tokens: Tokens, scope: string) => {
+  const read = tokensOf(tokens);
+  return async (headers: Headers): Promise<Caller | null> => {
+    const shown = await read(headers);
+    if (!shown?.scopes.includes(scope)) return null;
+    const { app, subject, token } = shown;
+    return { app, subject, token };
+  };
+};
+
+/** Accounts gives an app its own token as if the app were the person. */
+const isOwn = ({ app, subject }: Caller) => app === subject;
+
 /**
  * Finds who asks this app for something, from the token that Accounts gave the
- * other app. `null` too for a token that does not allow this.
+ * other app: `null` when nobody allowed it. It throws while Accounts is away.
  */
 export function callersOf({
   access,
@@ -96,11 +110,27 @@ export function callersOf({
   /** What the token has to allow. */
   access: Access;
 }) {
-  const read = tokensOf(tokens);
+  const read = signedFor(tokens, accessScopes[access]);
   return async (headers: Headers): Promise<Caller | null> => {
-    const shown = await read(headers);
-    if (!shown?.scopes.includes(accessScopes[access])) return null;
-    const { app, subject, token } = shown;
-    return { app, subject, token };
+    const caller = await read(headers);
+    return caller && !isOwn(caller) ? caller : null;
+  };
+}
+
+/**
+ * Finds which app asks in its own name, for nobody in particular. A token that
+ * a person gave the app does not do, whatever it allows.
+ */
+export function appsOf({
+  access,
+  ...tokens
+}: Tokens & {
+  /** What the token has to allow. */
+  access: OwnAccess;
+}) {
+  const read = signedFor(tokens, ownScopes[access]);
+  return async (headers: Headers): Promise<string | null> => {
+    const caller = await read(headers);
+    return caller && isOwn(caller) ? caller.app : null;
   };
 }

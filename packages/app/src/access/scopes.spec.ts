@@ -5,6 +5,9 @@ import {
   accessProviderOf,
   accessScopes,
   isAccess,
+  isOwnAccess,
+  ownAccessApps,
+  ownScopes,
   signInScopes,
   studioScopes,
 } from "./scopes";
@@ -21,6 +24,17 @@ describe("what an app can do in another one", () => {
     }
     expect(new Set(studioScopes).size).toBe(studioScopes.length);
     expect(studioScopes).toHaveLength(signInScopes.length + accesses.length);
+  });
+
+  it("is asked of nobody when an app does it in its own name", () => {
+    const own = Object.keys(ownScopes).filter(isOwnAccess);
+    expect(own).toHaveLength(Object.keys(ownScopes).length);
+    for (const access of own) {
+      expect(ownScopes[access].startsWith(`${ownAccessApps[access]}.`)).toBe(
+        true,
+      );
+      expect(studioScopes).not.toContain(ownScopes[access]);
+    }
   });
 
   it("is known by these names only", async () => {

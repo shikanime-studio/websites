@@ -75,7 +75,7 @@ export async function newBox(platform: Platform, room?: Room) {
   return { store, box, person };
 }
 
-const Bearer = /^Bearer ([^/]+)\/([^/]+)$/;
+const Bearer = /^Bearer ([^/]+)\/([^/]*)$/;
 
 /** Who asks is said in the open. What Accounts signs is tested in `app`. */
 export const ask = (
@@ -87,9 +87,9 @@ export const ask = (
     ...storeOf(platform),
     pages: [Fade],
     callerOf: (headers) => {
-      const [, app, subject] =
+      const [, app, person] =
         Bearer.exec(headers.get("authorization") ?? "") ?? [];
-      return Promise.resolve(app && subject ? { app, subject } : null);
+      return Promise.resolve(app ? { app, person: person || null } : null);
     },
     ...options,
   });
@@ -114,7 +114,7 @@ export const tokenOf = (person: string, app = "fade") =>
 /** A client works until its scope closes: here, as long as the tests run. */
 export const lasting = Effect.provideService(Scope.Scope, Scope.makeUnsafe());
 
-/** The service, as an app asks it for someone. */
+/** The service, as an app asks it for someone, or for no one with "". */
 export const apiOf = (person: string, app?: string) =>
   boitesApi({ url: Site, token: tokenOf(person, app) }).pipe(
     Effect.provide(FetchHttpClient.layer),

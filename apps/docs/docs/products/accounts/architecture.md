@@ -58,8 +58,9 @@ discovery document is at `/api/auth/.well-known/openid-configuration`.
 
 ## Using another app for someone
 
-The apps reach each other in the name of a person who allowed it, never on their
-own. A permission is named after the app and what it lets others do.
+The apps reach each other in the name of a person who allowed it. What an app
+does [in its own name](#in-an-apps-own-name) is apart from that. A permission is
+named after the app and what it lets others do.
 
 | Permission       | Lets an app                      | Used by |
 | ---------------- | -------------------------------- | ------- |
@@ -80,6 +81,21 @@ The names are in `packages/app/src/access/scopes.ts`, with what both sides need.
 
 Accounts itself does ask whether the permission still stands, so with projects
 removing the access counts at once.
+
+### In an app's own name
+
+Sometimes nobody is there to ask for, such as when a guest opens a link. An app
+then asks with a token of its own, for a permission that the studio gave it when
+it [was registered](./guides/register-an-app.md#register-it-with-the-script).
+
+| Permission        | Lets an app                               | Used by    |
+| ----------------- | ----------------------------------------- | ---------- |
+| `accounts.notify` | tell people something                     | every app  |
+| `boites.own`      | open the boxes that it made, for anyone   | no app yet |
+
+`ownToken` in `packages/app/src/access/own-token.ts` gets one with the client
+secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app
+never counts as the app's own, nor the other way round.
 
 ## Projects
 

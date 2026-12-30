@@ -1243,12 +1243,12 @@ importers:
       '@shikanime-studio/devtools':
         specifier: workspace:*
         version: link:../devtools
-      '@shikanime-studio/guide':
-        specifier: workspace:*
-        version: link:../guide
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../flags
+      '@shikanime-studio/guide':
+        specifier: workspace:*
+        version: link:../guide
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../offline

@@ -1,5 +1,6 @@
+import type { BoitesOptions } from "./lib/server";
 import type { Schema } from "./schema";
-import { callersOf } from "@shikanime-studio/app/access/caller";
+import { appsOf, callersOf } from "@shikanime-studio/app/access/caller";
 import { limitApi } from "@shikanime-studio/app/limits/api-limit";
 import { byToken } from "@shikanime-studio/app/limits/askers";
 import { limitOf } from "@shikanime-studio/flags/server";
@@ -12,13 +13,18 @@ import { boitesHttp } from "./lib/server";
 import { studioRoom } from "./lib/studio-room";
 import { telemetry } from "./lib/telemetry";
 
-const callerOf = callersOf({
-  accountsSite: ACCOUNTS_SITE,
-  access: "files",
-  site: SITE,
-});
+const asked = { accountsSite: ACCOUNTS_SITE, site: SITE };
+const personOf = callersOf({ ...asked, access: "files" });
+const appOf = appsOf({ ...asked, access: "boxes" });
 
-const askers = [byToken({ accountsSite: ACCOUNTS_SITE, site: SITE })];
+const callerOf: BoitesOptions["callerOf"] = async (headers) => {
+  const caller = await personOf(headers);
+  if (caller) return { app: caller.app, person: caller.subject };
+  const app = await appOf(headers);
+  return app === null ? null : { app, person: null };
+};
+
+const askers = [byToken(asked)];
 
 const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
   db: drizzle<Schema>(DB),

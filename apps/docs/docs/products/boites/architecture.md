@@ -29,6 +29,10 @@ A call names a box:
 | `drive`             | its owner, in every app that they allowed   |
 | one that an app made | its owner, in the app that made it         |
 
+An app can also ask in its own name, with the permission `boites.own`, for when
+nobody is signed in. It then opens the boxes that it made, whoever they are for,
+and no drive. It has to check itself who may see what is in them.
+
 A box of someone else is refused like one that does not exist. A box has one
 owner, whose room its files take. Boites does not know projects.
 
@@ -90,6 +94,25 @@ Contents are in a `Storage`: something that takes a file in parts, gives some of
 its bytes, and erases. It knows no names, people or boxes. The bucket of the
 studio is the only one so far, and people's own storage is to come. The tests in
 `storage.spec.ts` hold for each of them, and for one in memory.
+
+## Keeping a file for another app
+
+A link to a file has to work while its owner goes on changing it, and for guests.
+So the app that has the file keeps its revision, and names who may read it:
+
+```mermaid
+sequenceDiagram
+  participant F as Fade, for a person
+  participant B as Boites
+  participant T as Transfert, in its own name
+  F->>B: keep, with the revisions, reader "transfert"
+  F->>T: the box, the revisions, and the id of what is kept
+  T->>B: readRevision, for each guest
+  T->>B: letGo, when the link ends
+```
+
+The reader can do these two things and nothing else in the box. Nothing is
+copied, and the owner's room is used until it lets go.
 
 ## What changed
 

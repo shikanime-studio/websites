@@ -46,6 +46,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses projects`  | the same for seeing people's projects. Its `--redirect` ends in `accounts-projects`. `--uses` can be repeated |
 | `--uses project-making` | the same for making projects. Its `--redirect` ends in `accounts-project-making` |
 | `--uses people`    | the same for finding people who agreed to it. Its `--redirect` ends in `accounts-people` |
+| `--own boxes`      | lets the app open the boxes that it made in Boites in its own name, with nobody signed in. No person is asked, so give it only to an app that needs it. Without it, the permission is taken away |
 | `--local`          | changes the local database                                           |
 
 Running the script again with `--out` changes the app's secret, and the app
