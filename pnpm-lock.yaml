@@ -450,6 +450,49 @@ importers:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
 
+  apps/boites:
+    dependencies:
+      '@shikanime-studio/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@shikanime-studio/vfs':
+        specifier: workspace:*
+        version: link:../../packages/vfs
+      drizzle-orm:
+        specifier: catalog:runtime
+        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      drizzle-kit:
+        specifier: catalog:script
+        version: 0.31.10
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+      wrangler:
+        specifier: catalog:infra
+        version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
+
   apps/docs:
     dependencies:
       '@astrojs/check':

@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boites",
+  "compatibility_date": "2026-09-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/worker.ts",
+  "routes": [
+    {
+      "pattern": "boites.shikanime.studio",
+      "custom_domain": true,
+      "zone_name": "shikanime.studio",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boites",
+      // Its database_id goes here once `alchemy.run.ts` has made it.
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "boites",
+    },
+  ],
+  // The daily clean-up, at the quietest hour in Europe.
+  "triggers": {
+    "crons": ["17 3 * * *"],
+  },
+  "placement": { "mode": "smart" },
+}

@@ -18,6 +18,8 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)
+  - `boites` — Keeps the files of the other apps, without a page. Not live yet
+    (`https://boites.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in

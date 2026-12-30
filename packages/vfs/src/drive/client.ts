@@ -1,11 +1,11 @@
-import type { ReadError, WriteError } from "../errors";
 import type { Contents, NewContents, NewFile } from "../vfs";
 import type { Upload } from "./contract";
-import { Effect, Exit, Layer, Schedule, Schema, Stream } from "effect";
+import { Effect, Exit, Layer, Schema, Stream } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
-import { ReadErrors, Unavailable, WriteErrors } from "../errors";
+import { ReadErrors } from "../errors";
 import { inParts, ownBytes } from "../parts";
+import { asReadError, asWriteError, patiently, unavailable } from "../requests";
 import { Vfs } from "../vfs";
 import {
   DriveApi,
@@ -16,30 +16,6 @@ import {
   Root,
 } from "./contract";
 
-const isWriteError = Schema.is(Schema.Union(WriteErrors));
-const isReadError = Schema.is(Schema.Union(ReadErrors));
-
-/** What is not an answer of the drive is a drive that did not answer. */
-const unavailable = (cause: unknown) =>
-  new Unavailable({ message: String(cause) });
-const asWriteError = (cause: unknown): WriteError =>
-  isWriteError(cause) ? cause : unavailable(cause);
-const asReadError = (cause: unknown): ReadError =>
-  isReadError(cause) ? cause : unavailable(cause);
-
-/** Again after 0.5, 1, 2 and 4 seconds, for a network that comes and goes. */
-const Patience = Schedule.exponential("500 millis");
-const Retries = 4;
-/** For what does no harm when it is done twice. */
-const patiently = <A, R>(request: Effect.Effect<A, unknown, R>) =>
-  request.pipe(
-    Effect.mapError(asWriteError),
-    Effect.retry({
-      schedule: Patience,
-      times: Retries,
-      while: ({ _tag }) => _tag === "Unavailable",
-    }),
-  );
 /** Parts of one file on their way at once. */
 const Concurrency = 3;
 

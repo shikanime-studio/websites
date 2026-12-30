@@ -1,0 +1,141 @@
+import type { Vfs } from "@shikanime-studio/vfs";
+import type { Schema } from "../schema";
+import type { BoitesOptions } from "./server";
+import type { OpenBox, Store } from "./store";
+import { readdirSync, readFileSync } from "node:fs";
+import { contentsOf } from "@shikanime-studio/vfs";
+import { boitesApi } from "@shikanime-studio/vfs/boites";
+import { drizzle } from "drizzle-orm/d1";
+import { Effect, Scope, Stream } from "effect";
+import { FetchHttpClient } from "effect/http";
+import { getPlatformProxy } from "wrangler";
+import { openBox } from "./boxes";
+import { boitesHttp } from "./server";
+
+/** What the tests share: Cloudflare's own database and bucket, run here. */
+
+type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
+export type Platform = Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
+
+/** They are empty, with every table that the service has. */
+export async function startPlatform(): Promise<Platform> {
+  const platform = await getPlatformProxy<Env>({ persist: false });
+  const folder = new URL("../../migrations/", import.meta.url);
+  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
+  for (const name of files.sort()) {
+    const statements = readFileSync(new URL(name, folder), "utf8")
+      .split("--> statement-breakpoint")
+      .map((statement) => platform.env.DB.prepare(statement));
+    await platform.env.DB.batch(statements);
+  }
+  return platform;
+}
+
+export const Site = "https://boites.test";
+export const Fade = "https://fade.test";
+export const Quota = 32 * 1024 * 1024;
+
+export const storeOf = ({ env }: Platform, quota = Quota): Store => ({
+  db: drizzle<Schema>(env.DB),
+  bucket: env.BUCKET,
+  quotaOf: () => Effect.succeed(quota),
+});
+
+let people = 0;
+
+/** Someone new, with room or without. */
+export async function newPerson(
+  { env: { DB } }: Platform,
+  room: OpenBox["room"] = "some",
+): Promise<string> {
+  const id = `person-${String(people++)}`;
+  await DB.prepare("insert into user (id, storage_since) values (?, ?)")
+    .bind(id, room === "some" ? 1 : null)
+    .run();
+  return id;
+}
+
+/** The drive of someone new, for the code below the server. */
+export async function newBox(platform: Platform, quota?: number) {
+  const store = storeOf(platform, quota);
+  const person = await newPerson(platform);
+  const caller = { app: "fade", person };
+  const box = await Effect.runPromise(openBox(store, caller, "drive"));
+  return { store, box, person };
+}
+
+const Bearer = /^Bearer ([^/]+)\/([^/]+)$/;
+
+/** Who asks is said in the open. What Accounts signs is tested in `app`. */
+export const ask = (
+  platform: Platform,
+  request: Request,
+  options: Partial<BoitesOptions> = {},
+): Promise<Response> =>
+  boitesHttp(request, {
+    ...storeOf(platform),
+    pages: [Fade],
+    callerOf: (headers) => {
+      const [, app, subject] =
+        Bearer.exec(headers.get("authorization") ?? "") ?? [];
+      return Promise.resolve(app && subject ? { app, subject } : null);
+    },
+    ...options,
+  });
+
+/** For what runs a client of the service, without a network. */
+export const provideServer = (
+  platform: Platform,
+  options?: Partial<BoitesOptions>,
+  headers: Record<string, string> = {},
+) =>
+  Effect.provideService(FetchHttpClient.Fetch, (input, init) => {
+    const request = new Request(input, init);
+    for (const [name, value] of Object.entries({ origin: Fade, ...headers })) {
+      request.headers.set(name, value);
+    }
+    return ask(platform, request, options);
+  });
+
+export const tokenOf = (person: string, app = "fade") =>
+  Effect.succeed(`${app}/${person}`);
+
+/** A client works until its scope closes: here, as long as the tests run. */
+export const lasting = Effect.provideService(Scope.Scope, Scope.makeUnsafe());
+
+/** The service, as an app asks it for someone. */
+export const apiOf = (person: string, app?: string) =>
+  boitesApi({ url: Site, token: tokenOf(person, app) }).pipe(
+    Effect.provide(FetchHttpClient.layer),
+    lasting,
+  );
+
+export const textFile = (vfs: typeof Vfs.Service, name: string, text: string) =>
+  vfs.create({ folder: vfs.root, name, ...contentsOf(new Blob([text])) });
+
+export const collect = <E>(stream: Stream.Stream<Uint8Array, E>) =>
+  Effect.map(Stream.runCollect(stream), (chunks) =>
+    chunks.flatMap((chunk) => [...chunk]),
+  );
+
+/** The names of all that is in the bucket. */
+export async function objects({ env: { BUCKET } }: Platform) {
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await BUCKET.list({ ...(cursor && { cursor }) });
+    keys.push(...page.objects.map(({ key }) => key));
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return keys.sort();
+}
+
+/** What has to be in the bucket, and nothing else. */
+export async function needed({ env: { DB } }: Platform) {
+  const { results } = await DB.prepare(
+    `select 'contents/' || id as key from (
+       select content_id as id from entry where content_id is not null
+       union select content_id from retention_content) order by key`,
+  ).all<{ key: string }>();
+  return results.map(({ key }) => key);
+}
