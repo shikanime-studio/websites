@@ -16,7 +16,8 @@ export type LinkedAccounts = SQLiteTable & {
   readonly providerId: SQLiteColumn;
 };
 
-type Db = Pick<
+/** The part of a database that reads them. */
+export type ReadingDb = Pick<
   BaseSQLiteDatabase<"async", unknown, Record<string, unknown>>,
   "select"
 >;
@@ -27,7 +28,7 @@ const readIds = Schema.decodeUnknownSync(
 
 /** The people of an app, as Accounts knows them. Who never came by it is not. */
 export async function accountsIdsOf(
-  db: Db,
+  db: ReadingDb,
   accounts: LinkedAccounts,
   userIds: readonly string[],
 ): Promise<string[]> {
@@ -61,7 +62,7 @@ export function newsTeller({
 }: {
   accounts: AccountsClient;
   /** Called each time, as a Worker has its database only during a request. */
-  connect: () => Db;
+  connect: () => ReadingDb;
   table: LinkedAccounts;
   waitUntil: (work: Promise<unknown>) => void;
   send?: typeof fetch;

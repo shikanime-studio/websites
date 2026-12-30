@@ -1,5 +1,6 @@
 import type { SendOptions } from "./server";
 import { languages } from "@shikanime-studio/design/i18n/languages";
+import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
@@ -13,6 +14,7 @@ import {
   SendingRpcs,
 } from "../access/sending";
 import { CurrentUser, NotSignedIn, SignedIn } from "../auth/session";
+import { accounts } from "../auth/tables";
 import { answerRpc } from "../rpc-server";
 import { sendPath, SendRpcs } from "./contract";
 import { NotConnected, TransfertAway } from "./failures";
@@ -54,6 +56,10 @@ const identity = (isIn: boolean) =>
       : Effect.fail(new NotSignedIn()),
   );
 
+const database = (permission: readonly string[] | null) =>
+  drizzle(() => Promise.resolve({ rows: permission ? [permission] : [] }));
+const permissions = database(["mine"]);
+
 const open = (options: Partial<SendOptions>, isIn = true) =>
   askApp(
     SendRpcs,
@@ -64,10 +70,12 @@ const open = (options: Partial<SendOptions>, isIn = true) =>
       answerSend(new Request(input, init), {
         site: Site,
         identity: identity(isIn),
+        db: () => permissions,
+        accounts,
         auth: () => ({
           api: {
-            getAccessToken: ({ body: { userId, providerId } }) =>
-              Promise.resolve({ accessToken: `${providerId}/${userId}` }),
+            getAccessToken: ({ body: { accountId } }) =>
+              Promise.resolve({ accessToken: accountId }),
           },
         }),
         ...options,
@@ -95,7 +103,7 @@ describe("what a page asks of Transfert through its own server", () => {
     expect(await open(working(false))).toMatchObject(
       Result.succeed({
         site: Site,
-        uploadKey: "Bearer accounts-transfert/me",
+        uploadKey: "Bearer mine",
       }),
     );
   });
@@ -103,6 +111,9 @@ describe("what a page asks of Transfert through its own server", () => {
   it("is refused by the name of what is wrong", async () => {
     expect(await open(working(true))).toEqual(Result.fail(new NoRoom()));
     expect(await open({}, false)).toEqual(Result.fail(new NotSignedIn()));
+    expect(await open({ db: () => database(null) })).toEqual(
+      Result.fail(new NotConnected()),
+    );
     const without = (error: Error) => ({
       auth: () => ({
         api: { getAccessToken: () => Promise.reject(error) },

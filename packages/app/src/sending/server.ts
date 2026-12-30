@@ -1,13 +1,16 @@
+import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Layer as LayerType } from "effect";
 import type { RpcGroup } from "effect/rpc";
 import type { SignedIn } from "../auth/session";
+import type { LinkedAccounts, ReadingDb } from "../news/teller";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
 import {
   defaultLanguage,
   languageOf,
 } from "@shikanime-studio/design/i18n/languages";
 import { parseCookies } from "better-auth/cookies";
-import { Effect, Layer, Predicate } from "effect";
+import { and, eq } from "drizzle-orm";
+import { Effect, Layer, Predicate, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { askApp } from "../access/ask";
 import { accessProviderOf } from "../access/scopes";
@@ -22,7 +25,7 @@ import { sendingWordIn } from "./words";
 interface TokenServer {
   api: {
     getAccessToken: (asked: {
-      body: { providerId: string; userId: string };
+      body: { accountId: string; userId: string };
     }) => Promise<{ accessToken: string }>;
   };
 }
@@ -34,37 +37,78 @@ export interface SendOptions {
   readonly identity: LayerType.Layer<SignedIn>;
   /** The app's Better Auth server, which uses `transfert`. */
   readonly auth: () => TokenServer;
+  /** The app's database, where Better Auth keeps what people allowed. */
+  readonly db: () => ReadingDb;
+  readonly accounts: LinkedAccounts & { readonly id: SQLiteColumn };
   /** How Transfert is reached. */
   readonly send?: typeof fetch;
 }
 
 /** Better Auth's own refusal: there is no permission, or it was taken back. */
+const readRows = Schema.decodeUnknownSync(
+  Schema.Array(Schema.Struct({ id: Schema.NonEmptyString })),
+);
+
 const isRefusal = (error: unknown) =>
   Predicate.hasProperty(error, "statusCode") && error.statusCode === 400;
+
+const away = (cause: unknown) =>
+  Effect.andThen(
+    Effect.logError("Transfert does not answer", cause),
+    new TransfertAway(),
+  );
 
 const handlersOf = ({
   site,
   auth,
+  db,
+  accounts,
   send = (input, init) => fetch(input, init),
 }: SendOptions) => {
-  const token = Effect.flatMap(CurrentUser, ({ id: userId }) =>
+  /** Null for someone who never allowed it. */
+  const findToken = async (userId: string) => {
+    const [permission] = readRows(
+      await db()
+        .select({ id: accounts.id })
+        .from(accounts)
+        .where(
+          and(
+            eq(accounts.providerId, accessProviderOf("transfert")),
+            eq(accounts.userId, userId),
+          ),
+        )
+        .limit(1),
+    );
+    if (!permission) return null;
+    // It renews a token that is old.
+    const { accessToken } = await auth().api.getAccessToken({
+      body: { accountId: permission.id, userId },
+    });
+    return accessToken;
+  };
+  const token = Effect.flatMap(CurrentUser, ({ id }) =>
     Effect.tryPromise({
-      try: () =>
-        auth().api.getAccessToken({
-          body: { providerId: accessProviderOf("transfert"), userId },
-        }),
-      catch: (cause) =>
-        isRefusal(cause) ? new NotConnected() : new TransfertAway({ cause }),
-    }),
+      try: () => findToken(id),
+      catch: (cause) => cause,
+    }).pipe(
+      Effect.catch((cause): Effect.Effect<null, TransfertAway> =>
+        isRefusal(cause) ? Effect.succeed(null) : away(cause),
+      ),
+      Effect.flatMap((found) =>
+        found === null
+          ? Effect.fail(new NotConnected())
+          : Effect.succeed(found),
+      ),
+    ),
   );
   type Calls = RpcGroup.Rpcs<typeof SendingRpcs>;
   const ask = <A, E>(use: Parameters<typeof askApp<Calls, A, E>>[2]) =>
-    Effect.flatMap(token, ({ accessToken }) =>
+    Effect.flatMap(token, (bearer) =>
       askApp(
         SendingRpcs,
         {
           url: `${site}${sendingPath}`,
-          token: accessToken,
+          token: bearer,
           within: "20 seconds",
         },
         use,
@@ -72,8 +116,8 @@ const handlersOf = ({
     );
   const silence = {
     NotAuthorized: () => new NotConnected(),
-    AppAway: (cause: unknown) => new TransfertAway({ cause }),
-    RpcClientError: (cause: unknown) => new TransfertAway({ cause }),
+    AppAway: away,
+    RpcClientError: away,
   };
   return SendRpcs.toLayer({
     check: () => Effect.asVoid(token),

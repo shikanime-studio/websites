@@ -37,6 +37,7 @@
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
     "./send-changes": "./src/components/changes/SendChanges.tsx",
+    "./sending/contract": "./src/sending/contract.ts",
     "./sending/details": "./src/sending/details.ts",
     "./sending/draft": "./src/sending/draft.ts",
     "./sending/email-outcomes": "./src/components/sending/EmailOutcomes.tsx",

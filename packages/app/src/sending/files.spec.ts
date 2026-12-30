@@ -64,7 +64,10 @@ const content = fc.record({
   bytes: fc.uint8Array({ minLength: 1, maxLength: 50 }),
 });
 const contents = fc.array(content, { minLength: 1, maxLength: 8 });
-type Content = typeof content extends fc.Arbitrary<infer A> ? A : never;
+interface Content {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
 
 const { addresses } = addressesIn("aya@example.com tom@example.com");
 
@@ -194,10 +197,10 @@ describe("files of an app that are sent with a link", () => {
         fc.integer({ min: MaxFiles + 1, max: MaxFiles + 9 }),
         async (count) => {
           const { files, reads } = filesOf(
-            Array.from({ length: count }).fill({
-              name: "a",
+            Array.from({ length: count }, (_, at) => ({
+              name: String(at),
               bytes: new Uint8Array(1),
-            }),
+            })),
           );
           expect(await trial(new Held(), files)).toEqual(
             Result.fail(new TooManyFiles({ count })),

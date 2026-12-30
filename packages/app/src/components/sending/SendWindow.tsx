@@ -2,7 +2,7 @@ import type { FileToSend, SentLink } from "../../sending/files";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { StudioI18n } from "@shikanime-studio/design/i18n";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { noDraft } from "../../sending/draft";
 import { useSending } from "../../sending/use-sending";
 import { sendingWords, useSendingWords } from "../../sending/words";
@@ -80,11 +80,12 @@ function SendStages({
   const [draft, setDraft] = useState({ ...noDraft, title });
   const { stage, check, knock, send, stop, emailAgain } = useSending(
     files,
-    (link) => {
-      onWorking(false);
-      onSent(link);
-    },
+    onSent,
   );
+  const isWorking = stage._tag === "Working";
+  const tell = useEffectEvent(onWorking);
+  useEffect(() => tell(isWorking), [isWorking]);
+
   switch (stage._tag) {
     case "Checking":
     case "Outside":
@@ -98,22 +99,12 @@ function SendStages({
           draft={draft}
           failure={stage.failure}
           onDraft={setDraft}
-          onSend={() => {
-            onWorking(true);
-            send(draft);
-          }}
+          onSend={() => send(draft)}
         />
       );
     case "Working":
       return (
-        <SendingFiles
-          count={files.length}
-          onStop={() => {
-            onWorking(false);
-            stop();
-          }}
-          step={stage.step}
-        />
+        <SendingFiles count={files.length} onStop={stop} step={stage.step} />
       );
     case "Sent":
       return (

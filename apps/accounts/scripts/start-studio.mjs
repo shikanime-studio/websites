@@ -21,7 +21,7 @@ const clients = {
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   reiya: { prepare: ["db:seed"] },
-  fade: {},
+  fade: { uses: ["transfert"] },
 };
 const sites = ["www", "links", "docs"];
 

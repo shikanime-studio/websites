@@ -57,7 +57,7 @@ export const {
       "Sending {count, plural, one {# file} other {# files}}…",
     "sending.done": "{done} of {total}",
     "sending.stop": "Stop",
-    "sending.close": "Close",
+    "sending.close": "Done",
     "sending.allow": "Allow it",
     "sending.allowHint":
       "{app} needs your permission to send files with Transfert, once. It is asked in another tab. Then come back here.",
@@ -142,7 +142,7 @@ export const {
       "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
     "sending.done": "{done} sur {total}",
     "sending.stop": "Arrêter",
-    "sending.close": "Fermer",
+    "sending.close": "Terminé",
     "sending.allow": "Autoriser",
     "sending.allowHint":
       "{app} a besoin de votre accord, une seule fois, pour envoyer des fichiers avec Transfert. Il est demandé dans un autre onglet. Revenez ensuite ici.",
@@ -228,7 +228,7 @@ export const {
     "sending.uploading": "{count}件のファイルを送信中…",
     "sending.done": "{done} / {total}",
     "sending.stop": "中止",
-    "sending.close": "閉じる",
+    "sending.close": "完了",
     "sending.allow": "許可する",
     "sending.allowHint":
       "{app} が Transfert でファイルを送るには、一度だけ許可が必要です。別のタブで確認し、終わったらここに戻ってください。",

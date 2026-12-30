@@ -413,6 +413,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
     "export.noGpu":
       "Export is off: this browser has no WebGPU, which draws the edits.",
+    "export.link": "Send with a link",
     "export.drive": "Save to drive",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
@@ -1444,6 +1445,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
     "export.noGpu":
       "L'export est désactivé : ce navigateur n'a pas WebGPU, qui dessine les retouches.",
+    "export.link": "Envoyer avec un lien",
     "export.drive": "Enregistrer dans le drive",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
@@ -2476,6 +2478,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu":
       "書き出しは使えません。編集の描画に必要な WebGPU に、このブラウザーは対応していません。",
+    "export.link": "リンクで送る",
     "export.drive": "ドライブに保存",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
