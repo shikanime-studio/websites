@@ -1,4 +1,4 @@
-/** Small spots on skin, and where they are. */
+/** Small spots on skin or clothes, and where they are. */
 export * as Blemish from "./blemish";
 /** What can go wrong when people are looked for. */
 export * as PeopleError from "./people-error";

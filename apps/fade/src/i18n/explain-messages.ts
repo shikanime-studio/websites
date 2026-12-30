@@ -18,7 +18,7 @@ export const explainMessages = {
     "explain.crop":
       "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.",
     "explain.heal":
-      "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.",
+      "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.\nWhere people show, it can also find blemishes on skin and lint on clothes.",
     "explain.reshape":
       "Pushes a shape in or out, or makes it larger or smaller, like clay.\nMany small pushes with a large ring look more natural than a long one with a small ring.",
     "explain.step":
@@ -102,7 +102,7 @@ export const explainMessages = {
     "explain.crop":
       "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.",
     "explain.heal":
-      "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.",
+      "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.\nS'il y a des personnes, il cherche aussi les imperfections de la peau et les peluches des vêtements.",
     "explain.reshape":
       "Pousse une forme vers l'intérieur ou l'extérieur, l'agrandit ou la réduit, comme de l'argile.\nPlusieurs petites poussées avec un grand cercle sont plus naturelles qu'une longue avec un petit.",
     "explain.step":
@@ -186,7 +186,7 @@ export const explainMessages = {
     "explain.crop":
       "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。",
     "explain.heal":
-      "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。",
+      "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。\n人物がいる写真では、肌の気になる点や服のほこりも探せます。",
     "explain.reshape":
       "粘土のように、形を押したり、大きくしたり、小さくしたりします。\n小さな円で長く動かすより、大きな円で少しずつ何度も押すほうが自然です。",
     "explain.step":
