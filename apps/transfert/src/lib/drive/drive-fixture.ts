@@ -18,6 +18,7 @@ export type Platform = Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
 export const plenty = {
   quota: () => Effect.succeed(1024 ** 3),
   mostFor: () => Effect.succeed(1024 ** 3),
+  mostOfAll: Effect.succeed(1024 ** 4),
   isTooFast: () => Effect.succeed(false),
 } satisfies Pick<Hosting, "quota"> & SendingRules;
 

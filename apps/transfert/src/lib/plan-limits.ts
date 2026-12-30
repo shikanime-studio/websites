@@ -1,7 +1,7 @@
 import type { LimitName } from "@shikanime-studio/flags/plans";
 import type { SendingRules } from "./transfer-store";
 import { isTooFast } from "@shikanime-studio/flags/pace";
-import { limitOf } from "@shikanime-studio/flags/server";
+import { limitOf, studioLimitOf } from "@shikanime-studio/flags/server";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";
@@ -17,6 +17,9 @@ export const limitFor = (userId: string, limit: LimitName) =>
   );
 
 export const sendingRules: SendingRules = {
+  mostOfAll: Effect.suspend(() =>
+    studioLimitOf({ binding: env.FLAGS, limit: "transfertBytes" }),
+  ),
   mostFor: (userId) => limitFor(userId, "transferBytes"),
   isTooFast: (userId) => isTooFast(env.SENDING_PACE, userId),
 };

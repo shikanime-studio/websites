@@ -17,6 +17,7 @@ import {
   isName,
   NameTaken,
   NotFound,
+  StudioFull,
   Unavailable,
   WrongSize,
 } from "@shikanime-studio/vfs";
@@ -29,6 +30,7 @@ import {
 import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
 import { driveEntries, driveParts, driveUploads } from "../../schema";
+import { studioHasRoom } from "../studio-room";
 import { attempt } from "./attempt";
 import { googleFolders } from "./google-folders";
 
@@ -86,6 +88,8 @@ export interface DriveSpace {
   readonly id: string;
   /** What they can keep in R2, asked only when it matters. */
   readonly quota: Effect.Effect<number, Unavailable>;
+  /** What everyone can keep there together, links included. */
+  readonly mostOfAll: Effect.Effect<number>;
   /** Their Google Drive, where new files go for who connected one. */
   readonly google?: GoogleContents;
   /** Without it, this is about the owner's own drive. */
@@ -704,6 +708,12 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       if (google) {
         const { used, limit } = yield* google.room;
         if (limit !== null && used + size > limit) return yield* new Full();
+      } else {
+        const most = yield* owner.mostOfAll;
+        const files = { db, bucket };
+        if (!(yield* attempt(() => studioHasRoom(files, size, most)))) {
+          return yield* new StudioFull();
+        }
       }
       const fits = google
         ? sql`${stagedSql} + ${size} <= ${StagingBytes}`

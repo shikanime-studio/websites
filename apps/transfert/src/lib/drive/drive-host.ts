@@ -15,6 +15,8 @@ export interface Hosting {
   readonly owners: string | undefined;
   /** What they can keep there. */
   readonly quota: (userId: string) => Effect.Effect<number, Unavailable>;
+  /** What everyone can keep there together, links included. */
+  readonly mostOfAll: Effect.Effect<number>;
   /** Someone's Google Drive. Undefined where nobody can connect one. */
   readonly google: ((userId: string) => GoogleContents) | undefined;
 }
@@ -44,13 +46,13 @@ export const hasLinked = (db: DriveFiles["db"], userId: string) =>
 
 /** The drive of someone, or null for who has none. */
 export function hostedBy(
-  { owners, quota, google }: Hosting,
+  { owners, quota, mostOfAll, google }: Hosting,
   user: DriveUser,
   hasGoogle: boolean,
 ): DriveSpace | null {
   const { id } = user;
   if (google && hasGoogle) {
-    return { id, quota: quota(id), google: google(id) };
+    return { id, quota: quota(id), mostOfAll, google: google(id) };
   }
-  return hasDrive(user, owners) ? { id, quota: quota(id) } : null;
+  return hasDrive(user, owners) ? { id, quota: quota(id), mostOfAll } : null;
 }

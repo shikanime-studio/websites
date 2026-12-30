@@ -61,6 +61,16 @@ export class Full extends Schema.TaggedError<Full>()(
   { httpApiStatus: 507 },
 ) {}
 
+/**
+ * Whoever keeps the files takes no more from anyone. To delete some of one's
+ * own may not help, unlike with `Full`.
+ */
+export class StudioFull extends Schema.TaggedError<StudioFull>()(
+  "StudioFull",
+  {},
+  { httpApiStatus: 507 },
+) {}
+
 /** The contents were not as long as announced. Nothing was written. */
 export class WrongSize extends Schema.TaggedError<WrongSize>()(
   "WrongSize",
@@ -92,6 +102,7 @@ export const WriteErrors = [
   Changed,
   Full,
   NameTaken,
+  StudioFull,
   WrongSize,
 ] as const;
 

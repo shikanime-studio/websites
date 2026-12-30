@@ -11,7 +11,12 @@ import {
 } from "@shikanime-studio/foundation/auth/session";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { LifetimesInDays } from "@shikanime-studio/sdk/details";
-import { LinkGone, NoRoom, OtherFiles } from "@shikanime-studio/sdk/sending";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
@@ -230,7 +235,7 @@ describe("a request for files", () => {
             id,
             files: files.map(({ name, size }) => ({ filename: name, size })),
             sentWith: isApp ? "fade" : null,
-            most: 1000,
+            ...{ most: 1000, mostOfAll: 1000 ** 4 },
           });
           const [one, other] = [
             await newRequest(asker),
@@ -312,6 +317,11 @@ describe("a request for files", () => {
         const fast = pageOf(null, { isTooFast: () => Effect.succeed(true) });
         expect(await fast.ask((server) => server.answer(said))).toEqual(
           Result.fail(new TooFast()),
+        );
+        // What others send takes the same room as all else.
+        const full = pageOf(null, { mostOfAll: Effect.succeed(0) });
+        expect(await full.ask((server) => server.answer(said))).toEqual(
+          Result.fail(new StudioFull()),
         );
         const tight = pageOf(null, { mostFor: () => Effect.succeed(most) });
         const answer = await tight.ask((server) => server.answer(said));

@@ -19,6 +19,12 @@ export { NotAuthorized };
 /** The live transfers of this person hold as much as they can. */
 export class NoRoom extends Schema.TaggedError<NoRoom>()("NoRoom", {}) {}
 
+/** The transfers of everyone together do, so removing some may not help. */
+export class StudioFull extends Schema.TaggedError<StudioFull>()(
+  "StudioFull",
+  {},
+) {}
+
 /** The link has other files behind it than those that are asked for now. */
 export class OtherFiles extends Schema.TaggedError<OtherFiles>()(
   "OtherFiles",
@@ -57,7 +63,7 @@ export class SendingRpcs extends RpcGroup.make(
   Rpc.make("open", {
     payload: NewTransfer,
     success: OpenedTransfer,
-    error: Schema.Union([NoRoom, TooFast, OtherFiles]),
+    error: Schema.Union([NoRoom, StudioFull, TooFast, OtherFiles]),
   }),
   /** Emails a link, and says how it went for each address. */
   Rpc.make("email", {

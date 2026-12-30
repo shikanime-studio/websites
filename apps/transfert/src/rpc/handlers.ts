@@ -15,11 +15,11 @@ import { createD1Database } from "../lib/db";
 import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
+import { removeTransfers } from "../lib/remove-transfers";
 import {
   changeTransfer,
   fileId,
   findTransfer,
-  removeTransfers,
   seeDownloads,
   sentTransfers,
   takeTransfer,
@@ -60,11 +60,12 @@ export const TransfertHandlers = HttpApiBuilder.group(
             return yield* new TooFast();
           }
           const most = yield* Effect.orDie(sendingRules.mostFor(user.id));
+          const mostOfAll = yield* sendingRules.mostOfAll;
           const taken = yield* Effect.promise(() =>
             takeTransfer(
               { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
               user.id,
-              { ...parsed.value, most },
+              { ...parsed.value, most, mostOfAll },
             ),
           );
           return typeof taken === "string"

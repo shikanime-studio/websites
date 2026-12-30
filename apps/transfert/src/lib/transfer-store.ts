@@ -1,28 +1,17 @@
 import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
 import type { Unavailable } from "@shikanime-studio/vfs";
-import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
 import { usualDetails } from "@shikanime-studio/sdk/details";
 import { hashPassword } from "better-auth/crypto";
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gt,
-  inArray,
-  isNull,
-  lte,
-  sql,
-  sum,
-} from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
 import {
   receivedTransfers,
   transferFiles,
   transferRecipients,
   transfers,
 } from "../schema";
+import { clearExpired, studioHasRoom } from "./studio-room";
 import { expiryDate, randomTransferId } from "./transfert";
 
 /** The links, their files, and the contents of these in the bucket. */
@@ -48,6 +37,8 @@ export const fileId = (transfer: string, position: number): string =>
 export interface SendingRules {
   /** The bytes that those that still work may hold. */
   readonly mostFor: (userId: string) => Effect.Effect<number, Unavailable>;
+  /** The bytes that everyone may keep here together, in links and drives. */
+  readonly mostOfAll: Effect.Effect<number>;
   /** Whether they made so many just now that the next has to wait. */
   readonly isTooFast: (userId: string) => Effect.Effect<boolean>;
 }
@@ -57,27 +48,14 @@ interface Named {
   readonly size: number;
 }
 
-/** Deletes links with their files and the contents of these. */
-export async function removeTransfers(
-  { db, bucket }: DriveFiles,
-  which: SQL | undefined,
-): Promise<void> {
-  const ids = db.select({ id: transfers.id }).from(transfers).where(which);
-  const files = await db
-    .select({ objectKey: transferFiles.objectKey })
-    .from(transferFiles)
-    .where(inArray(transferFiles.transferId, ids));
-  // The contents go first: a row that is left finds them again next time.
-  const keys = files.map(({ objectKey }) => objectKey);
-  for (let at = 0; at < keys.length; at += 1000) {
-    await bucket.delete(keys.slice(at, at + 1000));
-  }
-  await db.delete(transfers).where(which);
-}
+/** The sender has no room left, or everyone together has none. */
+type Refused = "full" | "studioFull";
 
 export interface NewTransfer {
   /** The bytes that all their live links may hold. */
   readonly most: number;
+  /** The bytes that everyone may keep. */
+  readonly mostOfAll: number;
   readonly id?: string;
   readonly details?: Details | undefined;
   readonly sentWith?: string | null;
@@ -90,7 +68,7 @@ export type Answers = Pick<Received, "fileRequestId" | "senderName">;
 
 /**
  * Makes room for files behind a new link, and answers its id and its end. Their
- * contents come after. `null` when the sender has no room left for them.
+ * contents come after.
  */
 export async function reserveTransfer(
   store: DriveFiles,
@@ -98,23 +76,24 @@ export async function reserveTransfer(
   files: readonly Named[],
   {
     most,
+    mostOfAll,
     id = randomTransferId(),
     details: { title, message, password, days } = usualDetails,
     sentWith = null,
     recipients = [],
     answers,
   }: NewTransfer,
-): Promise<Pick<Transfer, "id" | "expiresAt"> | null> {
+): Promise<Refused | Pick<Transfer, "id" | "expiresAt">> {
   const { db } = store;
-  // Nothing else deletes them, and the bucket would grow forever.
-  await removeTransfers(store, lte(transfers.expiresAt, new Date()));
+  await clearExpired(store);
   const [used] = await db
     .select({ total: sum(transferFiles.sizeBytes).mapWith(Number) })
     .from(transferFiles)
     .innerJoin(transfers, eq(transfers.id, transferFiles.transferId))
     .where(liveOf(userId));
   const requested = files.reduce((total, { size }) => total + size, 0);
-  if ((used?.total ?? 0) + requested > most) return null;
+  if ((used?.total ?? 0) + requested > most) return "full";
+  if (!(await studioHasRoom(store, requested, mostOfAll))) return "studioFull";
   const now = new Date();
   const expiresAt = expiryDate(now, days);
   // As the database has it, so that asking again gives the same answer.
@@ -200,6 +179,7 @@ export async function takeTransfer(
     sentWith = null,
     answers,
     most,
+    mostOfAll,
   }: {
     readonly id?: string | undefined;
     readonly files: readonly Named[];
@@ -209,9 +189,10 @@ export async function takeTransfer(
     readonly sentWith?: string | null;
     readonly answers?: Answers | undefined;
     readonly most: number;
+    readonly mostOfAll: number;
   },
 ): Promise<
-  | "full"
+  | Refused
   | "taken"
   | {
       readonly id: string;
@@ -229,8 +210,9 @@ export async function takeTransfer(
       sentWith,
       answers,
       most,
+      mostOfAll,
     });
-    return made === null ? "full" : { ...made, arrived: [] };
+    return typeof made === "string" ? made : { ...made, arrived: [] };
   }
   const isSame =
     before.transfer.userId === userId &&

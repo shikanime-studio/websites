@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Transfert says when it is full itself",
+        text: "A drive in the studio's storage now holds 1 GB, and everyone's files share 5 GB. Nothing you kept is deleted. For more room, keep your files in your Google Drive.",
+      },
+      fr: {
+        title: "Transfert dit quand il est plein lui-même",
+        text: "Un espace dans le stockage du studio contient maintenant 1 Go, et les fichiers de tout le monde partagent 5 Go. Rien de ce que vous avez gardé n'est supprimé. Pour plus de place, gardez vos fichiers dans votre Google Drive.",
+      },
+      ja: {
+        title: "Transfert 自体がいっぱいのときに知らせます",
+        text: "スタジオの保存場所のドライブは 1 GB まで、全員のファイルは合わせて 5 GB までになりました。保存済みのファイルは削除されません。もっと必要なときは、Google ドライブに保存してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Ask others for files",
         text: "Make a link where anyone can send you files, without an account. Only you can open them, and the bell tells you when they arrive.",
       },

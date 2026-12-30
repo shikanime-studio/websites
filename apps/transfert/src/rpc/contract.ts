@@ -77,10 +77,10 @@ export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
   "TransferRefused",
   {
     /**
-     * They are not files that can be sent, there is no room left for them, or
-     * the link has other files behind it.
+     * They are not files that can be sent, the sender has no room left for
+     * them or everyone together has none, or the link has other files.
      */
-    reason: Schema.Literals(["invalid", "full", "taken"]),
+    reason: Schema.Literals(["invalid", "full", "studioFull", "taken"]),
   },
   { httpApiStatus: 409 },
 ) {}

@@ -394,6 +394,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.NotFound":
       "The folder is no longer in the drive. Turn sync off and on to send it again.",
     "sync.Full": "There is no room left in the drive.",
+    "sync.StudioFull":
+      "The studio's storage is full at the moment. Your photos stay on this device.",
     "sync.BadName": "The drive can't keep a file of this name.",
     "sync.EditsTooNew": "A newer version of Fade edited it. Refresh this page.",
     "sync.EditsUnreadable": "The edits in the drive can't be read.",
@@ -1661,6 +1663,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.NotFound":
       "Le dossier n'est plus dans le drive. Désactivez puis réactivez la synchronisation pour le renvoyer.",
     "sync.Full": "Il n'y a plus de place dans le drive.",
+    "sync.StudioFull":
+      "L'espace du studio est plein pour le moment. Vos photos restent sur cet appareil.",
     "sync.BadName": "Le drive ne peut pas garder un fichier de ce nom.",
     "sync.EditsTooNew":
       "Une version plus récente de Fade l'a modifiée. Rechargez cette page.",
@@ -2936,6 +2940,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.NotFound":
       "フォルダーがドライブにありません。同期をいったんオフにしてからオンにすると、もう一度送信します。",
     "sync.Full": "ドライブに空きがありません。",
+    "sync.StudioFull":
+      "現在、スタジオの保存容量がいっぱいです。写真はこの端末に残っています。",
     "sync.BadName": "この名前のファイルはドライブに保存できません。",
     "sync.EditsTooNew":
       "新しいバージョンの Fade で編集されています。このページを再読み込みしてください。",

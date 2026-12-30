@@ -3,7 +3,8 @@ import { MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Data } from "effect";
 
 /** Why files were not sent. */
-export type Problem = "tooMany" | "empty" | "tooLarge" | "full" | "failed";
+export type Problem =
+  "tooMany" | "empty" | "tooLarge" | "full" | "studioFull" | "failed";
 
 /** What is known of a file before it is sent. */
 type Picked = Pick<File, "name" | "size">;

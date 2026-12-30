@@ -14,14 +14,16 @@ import {
   Sender,
   SendingAccess,
   SendingRpcs,
+  StudioFull,
 } from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { transfers, users } from "../../schema";
 import { emailLink } from "../emails/link-email";
+import { removeTransfers } from "../remove-transfers";
 import { isSigned, sign } from "../signature";
-import { findTransfer, removeTransfers, takeTransfer } from "../transfer-store";
+import { findTransfer, takeTransfer } from "../transfer-store";
 import { personOf } from "./person";
 
 export interface SendingOptions extends DriveFiles, SendingRules {
@@ -81,6 +83,7 @@ const Handlers = SendingRpcs.toLayer({
       const { userId, app } = yield* Sender;
       if (yield* store.isTooFast(userId)) return yield* new TooFast();
       const most = yield* Effect.orDie(store.mostFor(userId));
+      const mostOfAll = yield* store.mostOfAll;
       const taken = yield* Effect.promise(() =>
         takeTransfer(store, userId, {
           id: asked,
@@ -88,9 +91,11 @@ const Handlers = SendingRpcs.toLayer({
           details: { ...usualDetails, ...details, title },
           sentWith: app,
           most,
+          mostOfAll,
         }),
       );
       if (taken === "full") return yield* new NoRoom();
+      if (taken === "studioFull") return yield* new StudioFull();
       if (taken === "taken") return yield* new OtherFiles();
       const { id, arrived, expiresAt } = taken;
       return {

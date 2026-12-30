@@ -4,8 +4,14 @@ import type { LimitName } from "./plans";
 import { Effect, Struct } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { defaultPlan, limits, Plan } from "./plans";
-import { fallbacks, limitOf, planOf, resolveFlags } from "./server";
+import { defaultPlan, limits, Plan, studioLimits } from "./plans";
+import {
+  fallbacks,
+  limitOf,
+  planOf,
+  resolveFlags,
+  studioLimitOf,
+} from "./server";
 
 const run = Effect.runPromise;
 
@@ -126,12 +132,40 @@ describe("the plan of someone", () => {
   });
 });
 
-describe("a limit", () => {
-  const notAmounts = fc.oneof(
-    fc.integer({ max: -1 }),
-    fc.constantFrom(0.5, Number.NaN, Infinity, "9", null, undefined),
-  );
+const notAmounts = fc.oneof(
+  fc.integer({ max: -1 }),
+  fc.constantFrom(0.5, Number.NaN, Infinity, "9", null, undefined),
+);
 
+describe("a limit of the whole studio", () => {
+  const limit = "transfertBytes";
+  const { key, most } = studioLimits[limit];
+
+  it("is what Flagship says without naming anyone, else the table's", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.oneof(
+          fc.record({ value: fc.maxSafeNat(), isAmount: fc.constant(true) }),
+          fc.record({ value: notAmounts, isAmount: fc.constant(false) }),
+        ),
+        async ({ value, isAmount }) => {
+          saidOf = () => value;
+          told = [];
+          expect(await run(studioLimitOf({ binding, limit }))).toBe(
+            isAmount ? value : most,
+          );
+          expect(told).toEqual([[key, {}]]);
+        },
+      ),
+    );
+  });
+
+  it("is the table's where there is no Flagship", async () => {
+    expect(await run(studioLimitOf({ binding: undefined, limit }))).toBe(most);
+  });
+});
+
+describe("a limit", () => {
   it("is what Flagship says for the plan and the person, else the table's", async () => {
     await fc.assert(
       fc.asyncProperty(

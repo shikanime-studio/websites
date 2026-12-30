@@ -8,6 +8,7 @@ const problem = fc.constantFrom(
   "empty",
   "tooLarge",
   "full",
+  "studioFull",
   "failed",
 );
 const access = fc.constantFrom("link", "password");
