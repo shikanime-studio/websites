@@ -26,6 +26,7 @@ export { contentsOf, Vfs } from "./vfs";
 export type {
   Abilities,
   Backend,
+  Change,
   Contents,
   NewContents,
   NewFile,

@@ -11,9 +11,11 @@ import {
   makeMadeCoverAtom,
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
+import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
+import { RatingsNotWritten } from "../attention/RatingsNotWritten";
 import { DeviceDoor } from "../devices/DeviceDoor";
 import { SettleLinks } from "../releases/SettleLinks";
 
@@ -33,11 +35,13 @@ export function Background() {
   useAtomMount(rememberProjectAtom);
   useAtomMount(makeCoverAtom);
   useAtomMount(makeMadeCoverAtom);
+  useAtomMount(resumeWritingAtom);
   return (
     <>
       <AssistantExport />
       <DriveStopped />
       <LeftOutEffects />
+      <RatingsNotWritten />
       <DeviceDoor />
       <SettleLinks />
     </>

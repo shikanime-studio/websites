@@ -76,5 +76,28 @@ export function makeDatabase<const Store extends string>(
       ),
     ).pipe(Effect.scoped);
 
-  return { ask, change };
+  /**
+   * Takes out what is there, but only if that is still what `isIt` looks for.
+   * Tells whether it was.
+   */
+  const drop = (name: Store, key: string, isIt: (kept: unknown) => boolean) =>
+    Effect.flatMap(open, (database) =>
+      attempt(
+        () =>
+          new Promise<boolean>((resolve, reject) => {
+            const transaction = database.transaction(name, "readwrite");
+            const store = transaction.objectStore(name);
+            const reading = store.get(key);
+            let isDropped = false;
+            reading.onsuccess = () => {
+              isDropped = isIt(reading.result);
+              if (isDropped) store.delete(key);
+            };
+            transaction.oncomplete = () => resolve(isDropped);
+            transaction.onabort = () => reject(transaction.error);
+          }),
+      ),
+    ).pipe(Effect.scoped);
+
+  return { ask, change, drop };
 }

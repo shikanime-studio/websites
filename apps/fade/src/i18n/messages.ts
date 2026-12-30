@@ -648,6 +648,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Pick",
     "rating.unreject": "No longer reject",
     "rating.reject": "Reject",
+    "rating.blocked":
+      "{count, plural, one {The rating of # photo is} other {The ratings of # photos are}} only in Fade, because the browser may not change the folder.",
+    "rating.allow": "Allow changes",
+    "rating.notWritten":
+      "Fade kept the ratings of these photos to itself: {names}.",
+    "rating.damaged":
+      "What is noted in the file is damaged, so Fade left the file as it is.",
+    "rating.putBack":
+      "The file was not right after writing, so Fade put the old one back.",
     suggest: "Suggestions",
     "suggest.edit":
       "{count, plural, one {Choose # photo to edit} other {Choose # photos to edit}}",
@@ -2027,6 +2036,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Retenir",
     "rating.unreject": "Ne plus rejeter",
     "rating.reject": "Rejeter",
+    "rating.blocked":
+      "{count, plural, one {La note de # photo n'est} other {Les notes de # photos ne sont}} que dans Fade, car le navigateur ne peut pas modifier le dossier.",
+    "rating.allow": "Autoriser",
+    "rating.notWritten":
+      "Fade a gardé pour lui les notes de ces photos : {names}.",
+    "rating.damaged":
+      "Les informations dans le fichier sont abîmées, alors Fade n'y a pas touché.",
+    "rating.putBack":
+      "Le fichier n'était pas correct après l'écriture, alors Fade a remis l'ancien.",
     suggest: "Suggestions",
     "suggest.edit":
       "{count, plural, one {Choisir # photo à retoucher} other {Choisir # photos à retoucher}}",
@@ -3405,6 +3423,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "採用する",
     "rating.unreject": "不採用を取り消す",
     "rating.reject": "不採用にする",
+    "rating.blocked":
+      "ブラウザーがフォルダーを変更できないため、{count}枚の写真の評価は Fade の中だけにあります。",
+    "rating.allow": "変更を許可",
+    "rating.notWritten": "次の写真の評価は Fade の中だけにあります：{names}",
+    "rating.damaged":
+      "ファイル内の情報が壊れているため、Fade はファイルをそのままにしました。",
+    "rating.putBack":
+      "書き込み後のファイルが正しくなかったため、Fade は元のファイルに戻しました。",
     suggest: "おすすめ",
     "suggest.edit": "編集する写真{count}枚を選択",
     "suggest.stars": "写真{count}枚に星を付ける",

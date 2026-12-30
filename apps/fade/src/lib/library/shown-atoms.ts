@@ -6,6 +6,7 @@ import type { Order } from "./order";
 import type { ReadyFilter } from "./ready-filters";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
+import { foundTimesAtom } from "../ratings/found-atoms";
 import { NotRated } from "../ratings/ratings";
 import { ratingsAtom } from "../ratings/ratings-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
@@ -47,8 +48,11 @@ function valueBy(get: AtomContext, by: Order["by"]) {
   switch (by) {
     case "name":
       return (_: FileItem, index: number) => index;
-    case "date":
-      return ({ modifiedAt }: FileItem) => modifiedAt;
+    case "date": {
+      const times = get(foundTimesAtom);
+      // Writing stars into a photo changes when it was written.
+      return ({ key, modifiedAt }: FileItem) => times.get(key) ?? modifiedAt;
+    }
     case "stars":
       return ({ key }: FileItem) => -(ratings.get(key)?.stars ?? 0) || null;
     case "quality": {
