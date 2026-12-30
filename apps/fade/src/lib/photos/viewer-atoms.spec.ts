@@ -15,7 +15,7 @@ afterEach(() => localStorage.clear());
 const types = ["image/png", "video/webm", "audio/wav", undefined];
 
 const file = (mimeType: string | undefined): FileItem => ({
-  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1 },
+  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1, modifiedAt: 0 },
   ...{ read: Effect.succeed(new File([], "a")), sidecars: [], mimeType },
 });
 

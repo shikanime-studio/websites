@@ -76,6 +76,12 @@ All paths are in
 | `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |
 | `src/lib/shoot/likeness.ts`      | which photos show nearly the same. Pure             |
 | `src/lib/shoot/shoot.ts`         | the kinds that a shoot is sorted into. Pure         |
+| `src/lib/shoot/quality.ts`       | how good a photo is, from what was measured. Pure   |
+| `src/lib/shoot/suggest.ts`       | suggested stars, and what to edit first. Pure       |
+| `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
+| `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
+| `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
+| `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
 | `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
@@ -127,6 +133,8 @@ All paths are in
 | `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
+| `fade-ratings`           | IndexedDB      | stars and marks of each photo, for each project    |
+| `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
@@ -136,7 +144,7 @@ All paths are in
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and which warnings were closed |
+| `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which warnings were closed, and the order of the photos |
 | `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

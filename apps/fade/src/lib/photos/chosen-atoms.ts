@@ -1,16 +1,14 @@
 import type { FileItem } from "./fs";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { NoFilter } from "../library/filter";
+import { filterAtom, shownFilesAtom } from "../library/shown-atoms";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import {
-  galleryActionAtom,
-  galleryFilesAtom,
-  selectedItemAtom,
-} from "./gallery-atoms";
+import { galleryActionAtom, selectedItemAtom } from "./gallery-atoms";
+import { galleryFilesAtom } from "./gallery-files-atom";
 
 /** Choosing several photos, to change them together. */
 
-export const isPhoto = ({ mimeType }: FileItem): boolean =>
-  mimeType?.startsWith("image/") ?? false;
+export { isPhoto } from "./fs";
 
 /** The photos that were chosen together, if more than the one on screen. */
 export const chosenFilesAtom = make((get): readonly FileItem[] => {
@@ -60,7 +58,7 @@ export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>
 export const pickAtom = writable(
   () => null,
   (ctx, { index, more }: PickAction) => {
-    const files = ctx.get(galleryFilesAtom);
+    const files = ctx.get(shownFilesAtom);
     const shown = ctx.get(selectedItemAtom);
     const picked = files[index];
     if (!picked) return;
@@ -97,7 +95,7 @@ export const pickAtom = writable(
   },
 );
 
-/** Choose every photo, or go back to the one on screen. */
+/** Choose every photo that is shown, or go back to the one on screen. */
 export const chooseAtom = writable(
   () => null,
   (ctx, which: "all" | "none") => {
@@ -108,23 +106,45 @@ export const chooseAtom = writable(
     }
     const shown = ctx.get(selectedItemAtom);
     if (!shown) return;
-    const files = ctx.get(galleryFilesAtom);
+    const files = ctx.get(shownFilesAtom);
     ctx.set(chosenAtom, new Map(files.map((file) => [file.name, file])));
     ctx.set(selectedNameAtom, shown.name);
   },
 );
 
-/** Choose these photos, or go to the one there is. */
+/**
+ * Choose these photos, or go to the one there is. A filter that hides some of
+ * them ends.
+ */
 export const chooseFilesAtom = writable(
   () => null,
   (ctx, files: readonly FileItem[]) => {
     const [first] = files;
     if (!first) return;
+    const visible = new Set(ctx.get(shownFilesAtom).map(({ name }) => name));
+    if (!files.every(({ name }) => visible.has(name))) {
+      ctx.set(filterAtom, NoFilter);
+    }
     const shown = ctx.get(selectedItemAtom);
     // It stays on screen when it is one of them.
     const next = files.find(({ name }) => name === shown?.name) ?? first;
     const several = files.length > 1 ? files : [];
     ctx.set(chosenAtom, new Map(several.map((file) => [file.name, file])));
     ctx.set(selectedNameAtom, next.name);
+  },
+);
+
+/** Choose the photos that are shown and were not chosen, instead of those. */
+export const chooseOthersAtom = writable(
+  () => null,
+  (ctx, _: void) => {
+    const shown = ctx.get(selectedItemAtom);
+    const chosen = ctx.get(chosenAtom);
+    ctx.set(
+      chooseFilesAtom,
+      ctx
+        .get(shownFilesAtom)
+        .filter(({ name }) => !chosen.has(name) && name !== shown?.name),
+    );
   },
 );

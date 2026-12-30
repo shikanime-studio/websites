@@ -452,7 +452,7 @@ is at. It knows nothing of the screen.
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in
-it, because developing a RAW file takes much longer. It measures three things:
+it, because developing a RAW file takes much longer. It measures:
 
 - **Sharpness:** how much of an edge lies within one pixel, among the steepest
   edges. Light and contrast don't change it. Where there are faces, only they
@@ -461,10 +461,24 @@ it, because developing a RAW file takes much longer. It measures three things:
   people gives. The wider eye of each person counts.
 - **Look:** 16 by 16 colors. Two photos are similar when their light and dark
   match, also with the camera moved a little.
+- **Light:** how much is plain black or white, and how wide the range between is.
+- **Digest:** a hash of the file, which only an exact copy shares.
 
 The numbers are kept in IndexedDB for each photo. What they mean, such as from
 where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
-shown, so a better limit needs no second look.
+shown, so a better limit needs no second look. So are the quality of a photo in
+`quality.ts`, and the stars that Fade suggests in `suggest.ts`.
+
+## Rating and filtering
+
+Ratings are kept by the same key as the edits of a photo, but not in them: a star
+is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+and the order apply. The grid, the row of photos, the arrow keys and choosing all
+use the files it shows, so nothing goes to a photo that nobody sees. When a
+rating or a new filter hides the photo on screen, the next one takes its place.
+
+Which photos have edits is read when the filter changes or the Library opens. If
+it followed each edit, a photo would leave the filter during its first one.
 
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the

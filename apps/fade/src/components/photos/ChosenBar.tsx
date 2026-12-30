@@ -15,6 +15,7 @@ import {
 } from "../../lib/edits/together-atoms";
 import { chooseAtom, isChoosingAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom, isEditingTogetherAtom } from "../../lib/ui-atoms";
+import { RateControls } from "../ratings/RateControls";
 
 /**
  * How many photos are chosen, and whether edits go to all of them. Among all
@@ -39,16 +40,15 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
         <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />
       ) : (
         <>
-          <Text type="supporting">
-            {t("photos.count", { count: files.length })}
-          </Text>
+          <RateControls />
           <div className="ml-auto">
-            <Button
-              icon={<CircleCheck aria-hidden className="h-4 w-4" />}
+            <IconButton
+              icon={<CircleCheck aria-hidden className="h-4.5 w-4.5" />}
               isDisabled={files.length < 2}
               label={t("chosen.start")}
               onClick={() => setIsChoosing(true)}
               size="sm"
+              tooltip={t("chosen.start")}
               variant="secondary"
             />
           </div>
@@ -113,6 +113,7 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           variant="secondary"
         />
       </div>
+      <RateControls />
       <Switch
         label={t("chosen.together")}
         isDisabled={!hasSeveral}
