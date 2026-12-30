@@ -8,6 +8,7 @@ import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
+import { NewsLanguage } from "../components/preferences/NewsLanguage";
 import { catalogs, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 import { SITE } from "../lib/config";
@@ -45,6 +46,7 @@ function RootComponent() {
   }
   return (
     <StudioRoot catalogs={catalogs} session={session}>
+      <NewsLanguage />
       <StudioFrame header={<Navbar />} tabs={<TabBar />}>
         <Outlet />
       </StudioFrame>

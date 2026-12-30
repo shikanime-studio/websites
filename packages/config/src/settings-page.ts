@@ -22,8 +22,13 @@ export const settingsSection = (page: Page, id: string) =>
 
 /** Opens one section, from the list that a phone shows first. */
 export async function openSection(page: Page, id: string) {
-  await settingsSection(page, id).click();
-  await expect(page).toHaveURL(new RegExp(`[?&]section=${id}(?:&|$)`));
+  const isOpen = new RegExp(`[?&]section=${id}(?:&|$)`);
+  // A press while one page still turns into the next one goes nowhere.
+  await expect(async () => {
+    if (!isOpen.test(page.url()))
+      await settingsSection(page, id).click({ timeout: 2000 });
+    await expect(page).toHaveURL(isOpen, { timeout: 2000 });
+  }).toPass();
 }
 
 /**
