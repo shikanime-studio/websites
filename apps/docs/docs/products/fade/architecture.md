@@ -283,6 +283,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
 - `withPreset` says what a photo would be with a preset. The row under the photo,
   pointing at a preset and pressing it all go by that, so what is shown is what
   one gets.
+- While a preset is pointed at, `moduleLayerAtom` has two sets of values: the
+  `settings` of the chosen step, and those `shown` on its sliders, which add the
+  preset. Nothing is saved, and a step with a mask keeps its own. A key on a
+  slider first brings its own value back (`useOwnKeys`), so that the preset never
+  gets into the step.
 - The pictures in the row are 400 pixels large. They're drawn one at a time, only
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.

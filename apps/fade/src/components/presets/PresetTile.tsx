@@ -26,7 +26,7 @@ export function PresetTile({
   isNamed = true,
   onGive,
 }: PresetTileProps) {
-  const { leave, handlers } = usePointing(look);
+  const { given, handlers } = usePointing(isGiven ? "given" : look);
   return (
     <button
       type="button"
@@ -37,9 +37,9 @@ export function PresetTile({
         // Once more would only undo how strong it was made.
         if (!isGiven) onGive();
         // After that, or the photo would be without it for a moment.
-        leave();
+        given();
       }}
-      {...(!isGiven && handlers)}
+      {...handlers}
     >
       <span
         className={`block min-h-0 w-full flex-1 overflow-hidden border-2 ${

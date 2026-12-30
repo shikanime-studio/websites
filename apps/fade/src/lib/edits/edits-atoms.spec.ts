@@ -1,3 +1,4 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
 import type { EditAction } from "./edits-atoms";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
@@ -15,6 +16,8 @@ import {
   overlaysAtom,
   PhotoNodeId,
   pickModeAtom,
+  pointedPresetAtom,
+  presetStepAtom,
   selectedLayerAtom,
   shownEditsAtom,
   shownUpToAtom,
@@ -219,7 +222,8 @@ describe("moduleLayerAtom", () => {
     expect(told.splice(0)).toEqual(["color"]);
     const { id, picture } = registry.get(selectedLayerAtom)!;
     expect(registry.get(moduleLayerAtom("light"))).toEqual({
-      ...{ id, picture, maskedName: "Radial 1", settings: { exposure: 1 } },
+      ...{ id, picture, maskedName: "Radial 1" },
+      ...{ settings: { exposure: 1 }, shown: { exposure: 1 } },
     });
     // Another step has settings of its own.
     act({ _tag: "select", id: GlobalLayerId });
@@ -232,6 +236,88 @@ describe("moduleLayerAtom", () => {
     act({ _tag: "addLayer", kind: "radial" });
     expect(registry.get(moduleLayerAtom("lens"))?.id).toBe(GlobalLayerId);
     expect(registry.get(moduleLayerAtom("light"))?.id).not.toBe(GlobalLayerId);
+  });
+});
+
+describe("pointing at a preset", () => {
+  const amount = fc.integer({ min: -10, max: 10 }).map((value) => value / 10);
+  const look = fc.record({
+    light: fc.record({ exposure: amount, contrast: amount }),
+  });
+  const given = (modules: ModuleSettings): EditAction => ({
+    ...{ _tag: "applyPreset", preset: "a", name: "A", modules },
+  });
+  const lightOf = ({ registry }: ReturnType<typeof open>) =>
+    registry.get(moduleLayerAtom("light"))!;
+
+  it("moves the sliders by what it does, and changes nothing", async () => {
+    await fc.assert(
+      fc.property(fc.array(action), look, look, (list, before, pointed) => {
+        const photo = open();
+        const { registry, act } = photo;
+        act(given(before));
+        for (const now of list) {
+          if (now._tag === "adjust" || now._tag === "addLayer") act(now);
+        }
+        const saved = registry.get(activeEditsAtom);
+        const { settings, shown, maskedName } = lightOf(photo);
+        expect(shown).toEqual(settings);
+
+        registry.set(pointedPresetAtom, { modules: pointed });
+        const { exposure: own = 0 } = settings;
+        const { exposure, contrast } = pointed.light;
+        const { shown: moved, settings: kept } = lightOf(photo);
+        expect(kept).toEqual(settings);
+        if (maskedName === null) {
+          const { exposure: light = 0, contrast: strong = 0 } = moved;
+          expect(light).toBeCloseTo(own + exposure);
+          expect(strong).toBeCloseTo(contrast);
+        } else {
+          expect(moved).toEqual(settings);
+        }
+        expect(registry.get(activeEditsAtom)).toBe(saved);
+
+        registry.set(pointedPresetAtom, "none");
+        expect(lightOf(photo).shown).toEqual(settings);
+        registry.set(pointedPresetAtom, null);
+        expect(lightOf(photo).shown).toEqual(settings);
+      }),
+    );
+  });
+
+  it("leaves the sliders there once it is given, until it is left", async () => {
+    await fc.assert(
+      fc.property(look, look, (before, pointed) => {
+        const photo = open();
+        const { registry, act } = photo;
+        act(given(before));
+        registry.set(pointedPresetAtom, { modules: pointed });
+        const { shown } = lightOf(photo);
+        act(given(pointed));
+        registry.set(pointedPresetAtom, "given");
+        expect(lightOf(photo).shown).toEqual(shown);
+        act({ _tag: "removePreset" });
+        expect(lightOf(photo).shown).toEqual({});
+      }),
+    );
+  });
+
+  it("shows another preset in place of the chosen one", async () => {
+    await fc.assert(
+      fc.property(look, look, (before, pointed) => {
+        const photo = open();
+        const { registry, act } = photo;
+        registry.set(pointedPresetAtom, { modules: pointed });
+        const { shown } = lightOf(photo);
+        registry.set(pointedPresetAtom, null);
+        act(given(before));
+        act({ _tag: "select", id: registry.get(presetStepAtom)!.id });
+        registry.set(pointedPresetAtom, { modules: pointed });
+        expect(lightOf(photo).shown).toEqual(shown);
+        registry.set(pointedPresetAtom, "none");
+        expect(lightOf(photo).shown).toEqual({});
+      }),
+    );
   });
 });
 

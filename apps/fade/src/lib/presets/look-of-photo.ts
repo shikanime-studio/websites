@@ -3,8 +3,9 @@ import type {
   ParamSpec,
   RenderPlugin,
 } from "@shikanime-studio/images";
-import type { Graph } from "../edits/edit-graph";
+import type { Graph, Layer } from "../edits/edit-graph";
 import { isMasked, isSplit } from "../edits/edit-graph";
+import { globalLayer } from "../edits/edits";
 import { presetLookOf } from "../edits/preset-step";
 import { pieceOf } from "../edits/transactions";
 import { findPlugin } from "../plugins/plugins";
@@ -73,4 +74,18 @@ export function lookOfPhoto(graph: Graph): ModuleSettings {
     }
   }
   return withoutUsual(look);
+}
+
+/**
+ * What the sliders of a module say of a step and a preset together. Where the
+ * preset does nothing with the module, they stay as they are.
+ */
+export function lookWith(
+  module: string,
+  own: ModuleSettings[string],
+  preset: Layer,
+): ModuleSettings[string] {
+  if (!preset.visible || !(module in presetLookOf(preset.modules))) return own;
+  const step = { ...globalLayer, modules: { [module]: own } };
+  return lookOfPhoto([step, preset])[module] ?? {};
 }
