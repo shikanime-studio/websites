@@ -1,3 +1,4 @@
+import { HandleSchema } from "@shikanime-studio/app/access/handle";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { Effect, Schema, SchemaTransformation } from "effect";
 import { CreateSortieInput, ProfileLink, Role, Status } from "../rpc/contract";
@@ -50,12 +51,6 @@ export const ShareToken = Schema.String.check(
   isPattern(SHARE_TOKEN, { message: "Expected the end of a sortie's link" }),
 );
 
-export const Handle = lowered.check(
-  isPattern(/^[a-z0-9-]{2,48}$/, {
-    message: "Expected 2 to 48 letters, digits or dashes",
-  }),
-);
-
 /** What to know about a sortie. */
 export const Notes = line(2000);
 
@@ -69,7 +64,7 @@ export const NewSortie = Schema.Struct({
   title: line(120).check(isMinLength(1)),
   description: Notes,
   photographerEmail: Schema.optional(Email),
-  photographerHandle: Schema.optional(Handle),
+  photographerHandle: Schema.optional(HandleSchema),
   startsLocal: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
@@ -102,7 +97,6 @@ export const LinkUrl = line(300).check(
 );
 
 export const Profile = Schema.Struct({
-  slug: Handle,
   headline: line(120),
   bio: line(400),
   location: line(120),
@@ -120,9 +114,6 @@ export const Profile = Schema.Struct({
 /** The links kept with a profile. One that cannot be read is left out. */
 export const parseLinks: (kept: unknown) => (typeof ProfileLink.Type)[] =
   readEach(ProfileLink);
-
-/** A handle someone typed in the address bar. */
-export const HandleText = line(48).check(isMinLength(2));
 
 /** Part of the name of a character. */
 export const CharacterQuery = line(80);

@@ -23,7 +23,7 @@ test("the display name can be changed and persists", async ({ page }) => {
   await expect(field).toHaveValue(NAME);
   const next = `Playwright ${Date.now()}`;
   await field.fill(next);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
 
   await page.reload();
@@ -49,7 +49,7 @@ test("a name being typed survives another page and a refresh", async ({
 
   // Saved, the header has it too.
   await field.fill("A whole name");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
   await expect(field).toHaveValue("A whole name");
   await expect(

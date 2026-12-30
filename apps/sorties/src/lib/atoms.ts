@@ -2,6 +2,7 @@ import * as Copies from "@shikanime-studio/app/copies";
 import { flow, Schema } from "effect";
 import {
   family,
+  refreshOnWindowFocus,
   setIdleTTL,
   swr,
   withReactivity,
@@ -52,7 +53,12 @@ export const sortieAtom = family((id: string) =>
 export const myProfileAtom = kept(
   Copies.device.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
-).pipe(withReactivity(["myProfile"]), withServerValueInitial);
+).pipe(
+  withReactivity(["myProfile"]),
+  // They come back from Accounts, where they chose their handle.
+  refreshOnWindowFocus,
+  withServerValueInitial,
+);
 
 export const knownPeopleAtom = kept(
   Copies.device.of(["listKnownPeople"], Schema.Array(KnownPerson)),

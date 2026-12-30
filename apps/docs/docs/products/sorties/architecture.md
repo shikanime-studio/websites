@@ -117,6 +117,14 @@ sequenceDiagram
 - Without an answer in three seconds, or without a connection, the people from
   earlier sorties are offered alone.
 
+## A photographer's page
+
+The page is at the handle that its photographer has in Accounts. Sorties asks
+Accounts whose handle it is, in its own name, and shows the profile of that
+person. `photographer_profile` keeps a copy of the handle: it counts while
+Accounts doesn't answer, and for someone who has no handle there yet. The rule
+is in `src/lib/people/handles.ts`.
+
 ## Files
 
 The files are in Transfert, and `sortie_delivery` only keeps which transfers

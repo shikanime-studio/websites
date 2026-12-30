@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
+import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
 import {
   accessApps,
   accessProviderOf,
@@ -71,7 +72,7 @@ const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
 const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
 /** What an app does in its own name, with nobody signed in. */
-const ownScopes = [newsScope];
+const ownScopes = [newsScope, handlesScope];
 const grants = ["authorization_code", "refresh_token", "client_credentials"];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 

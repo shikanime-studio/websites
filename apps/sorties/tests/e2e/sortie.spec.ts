@@ -426,16 +426,8 @@ test("a request shows on the photographer's page once it is accepted", async ({
   const photographer = await person(browser, "Mika");
   const client = await person(browser, "Sora");
   const visitor = await (await ownBrowser(browser)).newPage();
-  const handle = `mika-${randomUUID().slice(0, 8)}`;
+  const handle = await publish(photographer);
   const title = `Request ${randomUUID()}`;
-  await photographer.page.goto("/profile");
-  await whenAlive(photographer.page);
-  await photographer.page
-    .getByRole("textbox", { name: /^Handle/ })
-    .fill(handle);
-  await photographer.page.getByLabel("Headline").fill("Portraits");
-  await photographer.page.getByRole("button", { name: "Save profile" }).click();
-  await expect(photographer.page.getByText("Saved.")).toBeVisible();
 
   await plan(client, { kind: "Shoot", title, asks: handle });
   await visitor.goto(`/${handle}`);
@@ -491,29 +483,6 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
     await expect(sheet.getByText("Mika")).toBeVisible();
     await expect(sheet.getByText("Sora")).toBeVisible();
   }
-});
-
-test("a handle cannot be taken from someone else", async ({ browser }) => {
-  const first = await person(browser, "Yui");
-  const second = await person(browser, "Kai");
-  const handle = `yui-${String(Date.now())}`;
-  for (const [someone, headline] of [
-    [first, "Portraits in Paris"],
-    [second, "Not Yui"],
-  ] as const) {
-    await someone.page.goto("/profile");
-    await whenAlive(someone.page);
-    await someone.page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
-    await someone.page.getByLabel("Headline").fill(headline);
-    await someone.page.getByRole("button", { name: "Save profile" }).click();
-    await expect(
-      someone.page.getByText(
-        someone === first ? "Saved." : "This handle is taken",
-      ),
-    ).toBeVisible();
-  }
-  await first.page.goto(`/${handle}`);
-  await expect(first.page.getByText("Portraits in Paris")).toBeVisible();
 });
 
 for (const scheme of ["light", "dark"] as const) {

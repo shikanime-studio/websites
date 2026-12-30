@@ -1,7 +1,7 @@
 import type { SortieKind, SortieStatus } from "./sortie";
+import { HandleSchema } from "@shikanime-studio/app/access/handle";
 import { Option, Schema } from "effect";
 import { readSlug } from "../convention/convention";
-import { Handle } from "../inputs";
 import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
 /** As many as can be looked over without a search. */
@@ -30,7 +30,7 @@ interface Listed {
   readonly status: SortieStatus;
 }
 
-const readHandle = Schema.decodeUnknownOption(Handle);
+const readHandle = Schema.decodeUnknownOption(HandleSchema);
 
 export const readRequest = (search: {
   kind?: unknown;

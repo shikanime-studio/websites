@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
 import { FindableCard } from "../people/FindableCard";
 import { EmailCard } from "./EmailCard";
+import { HandleCard } from "./HandleCard";
 import { NameCard } from "./NameCard";
 import { PictureCard } from "./PictureCard";
 
@@ -20,6 +21,7 @@ export function ProfilePage() {
         <Suspense fallback={<StudioContentLoading />}>
           <PictureCard />
           <NameCard />
+          <HandleCard />
           <EmailCard />
           <FindableCard />
         </Suspense>
