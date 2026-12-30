@@ -3,7 +3,7 @@ import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { Findings, Kind, Sorted } from "./shoot";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { ModelUnavailable } from "@shikanime-studio/people";
+import { PeopleError } from "@shikanime-studio/people";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { chooseFilesAtom, isPhoto } from "../photos/chosen-atoms";
@@ -89,7 +89,7 @@ const checkPhoto = Effect.fnUntraced(function* (
     ? yield* finder.find(bitmap).pipe(
         Effect.map((people) => ({ people, lacksModel: false })),
         Effect.catch((error) => {
-          const lacksModel = error instanceof ModelUnavailable;
+          const lacksModel = error instanceof PeopleError.ModelUnavailable;
           // Trying the same photo again would only fail again.
           const people = lacksModel ? null : { outlines: [] };
           return Effect.as(Effect.logWarning("Could not find people:", error), {

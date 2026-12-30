@@ -5,8 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./model": "./src/model/models.ts",
-    "./worker": "./src/worker/entry.ts"
+    "./model": "./src/model.ts",
+    "./worker": "./src/people-worker.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

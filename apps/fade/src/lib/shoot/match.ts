@@ -1,5 +1,5 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import type { Graph } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
 import { color, light, paramValues } from "@shikanime-studio/images";
@@ -48,7 +48,7 @@ export const withPlaces = (graph: Graph, places: Places): Graph =>
  */
 export type Light = readonly number[];
 
-export function lightOf({ data }: Pick<Picture, "data">): Light {
+export function lightOf({ data }: Pick<Blemish.Picture, "data">): Light {
   const count = data.length / 4;
   let [sum, squares, reds, blues, strength] = [0, 0, 0, 0, 0];
   for (let at = 0; at < data.length; at += 4) {

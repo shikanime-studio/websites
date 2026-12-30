@@ -155,6 +155,11 @@ const restricted = (
 const effectStyle: TypedFlatConfigItem[] = [
   nameOf(["src/**/*.{ts,tsx}"], { kebabCase: true }),
   {
+    // A schema and its type share a name. The compiler refuses the rest.
+    files: ["src/**/*.ts"],
+    rules: { "ts/no-redeclare": "off" },
+  },
+  {
     files: ["src/**/*.ts"],
     ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
     rules: restricted({

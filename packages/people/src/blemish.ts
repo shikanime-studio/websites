@@ -1,12 +1,6 @@
 import type { FoundPeople } from "@shikanime-studio/images/people";
-import type { Size } from "./part-map";
+import type { Size } from "./internal/find/part-map";
 import { coverOfPeople, PhotoParts } from "@shikanime-studio/images/people";
-
-/**
- * Finds small spots on skin that are darker or redder than all that is around
- * them. There is no model in it: whether a spot is a blemish, a freckle or a
- * mole is for whoever looks at it to say.
- */
 
 /** A photo in bytes: red, green, blue and one more for each pixel. */
 export interface Picture extends Size {
@@ -18,6 +12,13 @@ export interface Blemish {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+}
+
+export interface FindOptions {
+  /** Who is in the picture, and what of them is where. */
+  readonly people: FoundPeople;
+  /** From 0, only what stands out, to 1. */
+  readonly sensitivity: number;
 }
 
 /** The largest radius, as part of the height of a face. */
@@ -78,13 +79,13 @@ interface Found {
 }
 
 /**
- * Blemishes on the skin of everyone, the clearest first. `sensitivity` goes
- * from 0, only what stands out, to 1.
+ * Blemishes on the skin of everyone, the clearest first. There is no model in
+ * it: whether a spot is a blemish, a freckle or a mole is for whoever looks at
+ * it to say.
  */
-export function findBlemishes(
+export function find(
   picture: Picture,
-  people: FoundPeople,
-  sensitivity: number,
+  { people, sensitivity }: FindOptions,
 ): readonly Blemish[] {
   const { width, height } = picture;
   const cover = coverOfPeople(people, {

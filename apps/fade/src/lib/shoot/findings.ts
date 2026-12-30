@@ -1,5 +1,5 @@
 import type { FoundPeople } from "@shikanime-studio/images";
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import type { Findings } from "./shoot";
 import { faceAreasOf, openEyesOf } from "./eyes";
 import { lookOf } from "./likeness";
@@ -11,7 +11,7 @@ import { sharpnessOf } from "./sharpness";
  * back. `people` is nothing when no one looked for them.
  */
 export function findingsOf(
-  picture: Picture,
+  picture: Blemish.Picture,
   people: Pick<FoundPeople, "outlines"> | null,
 ): Findings {
   const { width, height } = picture;
