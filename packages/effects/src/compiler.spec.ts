@@ -1,51 +1,93 @@
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
-import { Effect, Exit } from "effect";
+import type { Answer } from "./sealed/answer";
+import { BrowserWorker, BrowserWorkerRunner } from "@effect/platform-browser";
+import { connectPorts } from "@shikanime-studio/images/port-fixture";
+import { Effect, Layer, Schema } from "effect";
+import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  askWorker,
   compileEffect,
   EffectProblem,
   MostSource,
-  readAnswer,
 } from "./compiler";
-import { ProblemKinds } from "./sealed/answer";
+import { anyAnswer } from "./sealed/answer-fixture";
+import { effectIn, serverLayer } from "./sealed/server";
 
-const problemOf = (answer: unknown) =>
-  Effect.runSync(Effect.flip(readAnswer(answer)));
+const protocolOver = (port: MessagePort) =>
+  RpcClient.layerProtocolWorker({ size: 1 }).pipe(
+    Layer.provide(BrowserWorker.layer(() => port)),
+  );
 
-describe("readAnswer", () => {
-  it("takes every effect as it is", async () => {
+/** Asks a worker that compiles like this. */
+const askOne = (source: string, compiled: (source: string) => Answer) => {
+  const { page, worker } = connectPorts();
+  const runner = BrowserWorkerRunner.layerMessagePort(worker);
+  return Effect.gen(function* () {
+    yield* Effect.forkScoped(Layer.launch(serverLayer(runner, compiled)));
+    return yield* Effect.result(askWorker(source, protocolOver(page)));
+  }).pipe(Effect.scoped, Effect.runPromise);
+};
+
+const readRequest = Schema.decodeUnknownOption(
+  Schema.Tuple([
+    Schema.Literal(0),
+    Schema.Struct({ _tag: Schema.Literal("Request"), id: Schema.Unknown }),
+  ]),
+);
+
+/** Asks a worker that says this, whatever it is asked. */
+const askLiar = (reply: (requestId: unknown) => unknown) => {
+  const { page, worker } = connectPorts();
+  worker.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+    const request = readRequest(data);
+    if (request._tag === "None") return;
+    const message = [1, reply(request.value[1].id)];
+    // As late as between a page and a worker, and not in the same moment.
+    setTimeout(() => worker.postMessage(message), 0);
+  });
+  // It is there as soon as somebody listens.
+  page.start = () => worker.postMessage([0]);
+  return askWorker("", protocolOver(page)).pipe(Effect.flip, Effect.runPromise);
+};
+
+describe("askWorker", () => {
+  it("brings the text there, and what came of it back unchanged", async () => {
     await fc.assert(
-      fc.property(anyAddedEffect, (effect) => {
-        const { declaration, code } = effect;
-        const read = Effect.runSync(readAnswer({ declaration, code }));
-        expect(read).toEqual(effect);
+      fc.asyncProperty(fc.string(), anyAnswer, async (source, answer) => {
+        const asked: string[] = [];
+        const result = await askOne(source, (text) => {
+          asked.push(text);
+          return answer;
+        });
+        expect(asked).toEqual([source]);
+        expect(result).toEqual(Effect.runSync(Effect.result(effectIn(answer))));
       }),
     );
   });
 
-  it("takes nothing else, whatever the worker sends", async () => {
+  it("takes nothing that is not in the contract, whatever the worker sends", async () => {
     await fc.assert(
-      fc.property(fc.anything(), (answer) => {
-        const exit = Effect.runSyncExit(readAnswer(answer));
-        expect(Exit.isFailure(exit)).toBe(true);
-        expect(problemOf(answer)).toBeInstanceOf(EffectProblem);
-      }),
+      fc.asyncProperty(
+        fc.constantFrom("Success", "Failure"),
+        fc.anything(),
+        async (_tag, value) => {
+          const exit =
+            _tag === "Success" ? { _tag, value } : { _tag, cause: value };
+          const problem = await askLiar((requestId) => ({
+            ...{ _tag: "Exit", requestId, exit },
+          }));
+          expect(problem).toBeInstanceOf(EffectProblem);
+        },
+      ),
     );
   });
 
-  it("passes on a problem, but for one that a wrong slider made", async () => {
-    const problem = fc.record({
-      kind: fc.constantFrom(...ProblemKinds),
-      ...{ message: fc.string(), line: fc.nat(), column: fc.nat() },
-    });
+  it("says so when the worker stops with an error", async () => {
     await fc.assert(
-      fc.property(problem, anyAddedEffect, (problem, { declaration }) => {
-        expect(problemOf({ declaration, problem })).toMatchObject(problem);
-        const wrong = { ...declaration, params: {} };
-        expect(problemOf({ declaration: wrong, problem }).kind).toBe(
-          problem.kind === "shader" ? "shape" : problem.kind,
-        );
+      fc.asyncProperty(fc.string({ minLength: 1 }), async (defect) => {
+        const problem = await askLiar(() => ({ _tag: "Defect", defect }));
+        expect(problem).toMatchObject({ kind: "failed", message: defect });
       }),
     );
   });

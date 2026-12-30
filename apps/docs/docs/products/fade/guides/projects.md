@@ -27,7 +27,8 @@ starts with the edits it had.
 
 To switch projects, press Fade's logo, or **Home** in the header of a wide
 window. A project opens on the photo you left it on. To return to the open one
-from there, press **Back to photos**, the arrow in the header.
+from there, press **Back to photos**, the arrow in the header. **Library** and
+**Edit** are greyed there until a project is open.
 
 ## Add photos
 
@@ -54,8 +55,8 @@ The new project starts with a copy of their edits.
 
 ## Rename or delete a project
 
-Press the dots on its card. Deleting a project deletes its edits, and never the
-photos.
+Press the dots on its card. Deleting a project deletes its edits and
+[releases](./releases.md), and never the photos.
 
 ## Work without folders
 

@@ -1,7 +1,9 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
 import { ColorWheel } from "./ColorWheel";
 import { CurvePlot } from "./CurvePlot";
+import { ToneCurve } from "./ToneCurve";
 
 const CurveColors: Readonly<Record<string, string>> = {
   Red: "#ff5c5c",
@@ -32,9 +34,10 @@ export function ModuleControl({
     (control): control is Extract<Control, { kind: "wheel" }> =>
       control.kind === "wheel",
   );
-  const curves = controls.filter(
-    (control) => control.kind === "curve" && (control.group ?? group) === group,
+  const shown = controls.filter(
+    (control) => (control.group ?? group) === group,
   );
+  const color = CurveColors[group] ?? "white";
   return (
     <>
       {wheels.length > 0 && (
@@ -63,20 +66,30 @@ export function ModuleControl({
           })}
         </div>
       )}
-      {curves.map(
-        (control) =>
-          control.kind === "curve" && (
-            <CurvePlot
-              key={control.label}
+      {shown.map((control) => {
+        const { kind, label } = control;
+        if (kind === "points") {
+          return (
+            <ToneCurve
+              // Which point is chosen is of one curve.
+              key={`${label} ${group}`}
               label={words.control(control)}
-              control={control}
-              values={control.points.map(({ param }) => values[param]!)}
-              limit={plugin.params[control.points[0]!.param]!.max}
-              color={CurveColors[group] ?? "white"}
-              onChange={onChange}
+              defaults={valuesOf(plugin.params)}
+              {...{ control, values, color, onChange }}
             />
-          ),
-      )}
+          );
+        }
+        if (kind !== "curve") return null;
+        return (
+          <CurvePlot
+            key={label}
+            label={words.control(control)}
+            values={control.points.map(({ param }) => values[param]!)}
+            limit={plugin.params[control.points[0]!.param]!.max}
+            {...{ control, color, onChange }}
+          />
+        );
+      })}
     </>
   );
 }

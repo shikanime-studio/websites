@@ -6,6 +6,7 @@ import { Suspense, useId } from "react";
 import { useHold } from "../../hooks/photos/useHold";
 import { useWords } from "../../i18n/messages";
 import { howToPick } from "../../lib/photos/chosen-atoms";
+import { RatingMarks } from "../ratings/RatingMarks";
 import { FaultMarks } from "../shoot/FaultMarks";
 import { ChosenMark } from "./ChosenMark";
 import { Thumbnail } from "./Thumbnail";
@@ -37,6 +38,7 @@ export function FilmstripPhoto({
   const { name } = fileItem;
   const hold = useHold(() => onPick("hold"));
   const faults = useId();
+  const rating = useId();
 
   return (
     <button
@@ -47,7 +49,7 @@ export function FilmstripPhoto({
       aria-label={t("photos.select", { name })}
       aria-current={isSelected ? "true" : "false"}
       aria-pressed={isChosen}
-      aria-describedby={faults}
+      aria-describedby={`${rating} ${faults}`}
     >
       <Suspense fallback={<StudioLoading />}>
         <Thumbnail fileItem={fileItem} />
@@ -57,6 +59,7 @@ export function FilmstripPhoto({
           }`}
         />
       </Suspense>
+      <RatingMarks fileItem={fileItem} id={rating} />
       <FaultMarks fileItem={fileItem} id={faults} />
       <ChosenMark isSelected={isSelected} isChosen={isChosen} />
     </button>

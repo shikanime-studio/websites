@@ -167,8 +167,8 @@ test("all photos are exported to the drive at once", async ({
   const drive = shoot();
   await drive.serve(context);
   await openShoot(page);
+  await page.keyboard.press("Control+a");
   await page.getByRole("button", { name: "Export", exact: true }).click();
-  await page.getByRole("radio", { name: "All 2" }).click();
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
   await save.click();

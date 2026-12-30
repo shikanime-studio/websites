@@ -1,11 +1,9 @@
-import type { AnyService, Plugin } from "./plugin";
-import type { PluginState, Runner } from "./runner";
 import { Cause, Context, Effect, Exit, Latch, Option, Scope } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { makeOpenList } from "./open-list";
-import { CurrentPlugin, definePlugin } from "./plugin";
-import { makeRunner, NotProvided } from "./runner";
+import * as OpenList from "./open-list";
+import * as Plugin from "./plugin";
+import * as Runner from "./runner";
 
 /** A service that says which run of which plugin it comes from. */
 interface Source {
@@ -146,14 +144,14 @@ function expected(on: ReadonlyArray<Spec>) {
     const by = free.find(
       (spec) =>
         spec.entries.includes(id) &&
-        (states.get(spec.id) as PluginState)._tag === "Running",
+        (states.get(spec.id) as Runner.State)._tag === "Running",
     );
     return by ? [{ id, by: by.id }] : [];
   });
   return { states, entries };
 }
 
-function withoutCause(states: ReadonlyMap<string, PluginState>) {
+function withoutCause(states: ReadonlyMap<string, Runner.State>) {
   return new Map(
     Array.from(states, ([id, state]) => [
       id,
@@ -164,7 +162,7 @@ function withoutCause(states: ReadonlyMap<string, PluginState>) {
 
 /** Plugins that check, whenever they start or stop, that they may. */
 const makeWorld = Effect.fnUntraced(function* (all: ReadonlyArray<Spec>) {
-  const list = yield* makeOpenList<{
+  const list = yield* OpenList.make<{
     readonly id: string;
     readonly by: string;
   }>();
@@ -174,7 +172,7 @@ const makeWorld = Effect.fnUntraced(function* (all: ReadonlyArray<Spec>) {
   }>();
   const broken: Array<string> = [];
 
-  function build(spec: Spec): Plugin {
+  function build(spec: Spec): Plugin.Plugin {
     return {
       id: spec.id,
       needs: spec.needs.map((name) => services.get(name)!),
@@ -237,8 +235,8 @@ const makeWorld = Effect.fnUntraced(function* (all: ReadonlyArray<Spec>) {
 });
 
 const follow = Effect.fnUntraced(function* (
-  runner: Runner,
-  plugins: ReadonlyMap<string, Plugin>,
+  runner: Runner.Runner,
+  plugins: ReadonlyMap<string, Plugin.Plugin>,
   commands: ReadonlyArray<Command>,
 ) {
   const on = new Set<string>();
@@ -278,7 +276,7 @@ describe("the runner's laws", () => {
             Effect.gen(function* () {
               const world = yield* makeWorld(all);
               const scope = yield* Scope.make();
-              const runner = yield* makeRunner(world.core).pipe(
+              const runner = yield* Runner.make(world.core).pipe(
                 Scope.provide(scope),
               );
               const on = yield* follow(runner, world.plugins, commands);
@@ -292,7 +290,7 @@ describe("the runner's laws", () => {
               expect(Array.from(world.live, (run) => run.id).sort()).toEqual(
                 [...states]
                   .filter(
-                    ([, state]) => (state as PluginState)._tag === "Running",
+                    ([, state]) => (state as Runner.State)._tag === "Running",
                   )
                   .map(([id]) => id)
                   .sort(),
@@ -323,7 +321,7 @@ describe("the runner's laws", () => {
           Effect.scoped(
             Effect.gen(function* () {
               const world = yield* makeWorld(all);
-              const runner = yield* makeRunner(world.core);
+              const runner = yield* Runner.make(world.core);
               yield* runner.set(world.plugins.values());
               const before = yield* runner.settled;
               const others = [...world.live].filter((run) => run.id !== id);
@@ -346,7 +344,7 @@ class Drive extends Context.Service<Drive, { readonly name: string }>()(
 ) {}
 
 function drive(id: string, name = id) {
-  return definePlugin({
+  return Plugin.make({
     id,
     provides: [Drive],
     start: Effect.succeed(Context.make(Drive, { name })),
@@ -354,9 +352,9 @@ function drive(id: string, name = id) {
 }
 
 function run<A>(
-  test: (runner: Runner) => Effect.Effect<A, unknown, Scope.Scope>,
+  test: (runner: Runner.Runner) => Effect.Effect<A, unknown, Scope.Scope>,
 ) {
-  return Effect.runPromise(Effect.scoped(Effect.flatMap(makeRunner(), test)));
+  return Effect.runPromise(Effect.scoped(Effect.flatMap(Runner.make(), test)));
 }
 
 describe("a runner", () => {
@@ -364,7 +362,7 @@ describe("a runner", () => {
     run((runner) =>
       Effect.gen(function* () {
         const seen: Array<string> = [];
-        const sync = definePlugin({
+        const sync = Plugin.make({
           id: "sync",
           needs: [Drive],
           start: Effect.map(Drive, ({ name }) => seen.push(name)),
@@ -388,7 +386,7 @@ describe("a runner", () => {
     run((runner) =>
       Effect.gen(function* () {
         let isStopped = false;
-        const stuck = definePlugin({
+        const stuck = Plugin.make({
           id: "stuck",
           start: Effect.onInterrupt(Effect.never, () =>
             Effect.sync(() => {
@@ -399,7 +397,7 @@ describe("a runner", () => {
         const isReady = yield* Latch.make();
         yield* runner.switchOn(
           stuck,
-          definePlugin({ id: "quick", start: isReady.open }),
+          Plugin.make({ id: "quick", start: isReady.open }),
         );
         yield* isReady.await;
         yield* yields(5);
@@ -418,7 +416,7 @@ describe("a runner", () => {
     run((runner) =>
       Effect.gen(function* () {
         let tries = 0;
-        const flaky = definePlugin({
+        const flaky = Plugin.make({
           id: "flaky",
           start: Effect.suspend(() =>
             ++tries === 1 ? Effect.fail("offline") : Effect.void,
@@ -439,7 +437,7 @@ describe("a runner", () => {
   it("names the services that a plugin promised and did not give", () =>
     run((runner) =>
       Effect.gen(function* () {
-        const provides: ReadonlyArray<AnyService> = [Drive];
+        const provides: ReadonlyArray<Plugin.AnyService> = [Drive];
         yield* runner.switchOn({
           id: "empty",
           needs: [],
@@ -451,7 +449,7 @@ describe("a runner", () => {
           state?._tag === "Failed" &&
             Option.getOrNull(Cause.findErrorOption(state.cause)),
         ).toEqual(
-          new NotProvided({ plugin: "empty", services: ["test/Drive"] }),
+          new Runner.NotProvided({ plugin: "empty", services: ["test/Drive"] }),
         );
       }),
     ));
@@ -461,7 +459,7 @@ describe("a runner", () => {
       Effect.gen(function* () {
         let isTidied = false;
         yield* runner.switchOn(
-          definePlugin({
+          Plugin.make({
             id: "messy",
             start: Effect.gen(function* () {
               yield* Effect.addFinalizer(() =>
@@ -488,9 +486,9 @@ describe("a runner", () => {
       Effect.gen(function* () {
         let id = "";
         yield* runner.switchOn(
-          definePlugin({
+          Plugin.make({
             id: "me",
-            start: Effect.map(CurrentPlugin, (current) => {
+            start: Effect.map(Plugin.CurrentPlugin, (current) => {
               id = current.id;
             }),
           }),

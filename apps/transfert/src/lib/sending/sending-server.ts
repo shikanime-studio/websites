@@ -1,5 +1,6 @@
 import type { Caller } from "@shikanime-studio/app/access/caller";
 import type { DriveFiles } from "../drive/drive-store";
+import type { SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
 import {
   NoRoom,
@@ -8,6 +9,7 @@ import {
   SendingAccess,
   SendingRpcs,
 } from "@shikanime-studio/app/access/sending";
+import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { and, eq, gt } from "drizzle-orm";
@@ -18,7 +20,7 @@ import { fileId, reserveTransfer } from "../transfer-store";
 import { expiryDate } from "../transfert";
 import { personOf } from "./person";
 
-export interface SendingOptions extends DriveFiles {
+export interface SendingOptions extends DriveFiles, SendingRules {
   /** Which app asks and for whom, from the headers of a request. */
   readonly callerOf: (headers: Headers) => Promise<Caller | null>;
   /** What Accounts says of that person. */
@@ -54,13 +56,15 @@ const Handlers = SendingRpcs.toLayer({
     Effect.gen(function* () {
       const store = yield* SendingServer;
       const { userId, app } = yield* Sender;
+      if (yield* store.isTooFast(userId)) return yield* new TooFast();
+      const most = yield* Effect.orDie(store.mostFor(userId));
       const now = new Date();
       const id = yield* Effect.promise(() =>
         reserveTransfer(
           store,
           userId,
           files.map(({ name, size }) => ({ filename: name, size })),
-          { title: title || null, sentWith: app },
+          { title: title || null, sentWith: app, most },
         ),
       );
       if (id === null) return yield* new NoRoom();

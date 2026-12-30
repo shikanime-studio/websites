@@ -205,8 +205,11 @@ export const tools = {
         Schema.isMaxLength(MostPhotos),
       ),
       format: Schema.optionalKey(
-        Schema.Literals(["jpeg", "webp", "png"]).annotate({
-          description: "jpeg when left out",
+        Schema.Literals([
+          ...(["jpeg", "jxl", "avif", "tiff", "png", "webp"] as const),
+        ]).annotate({
+          description:
+            "jpeg when left out. tiff and png lose nothing, jxl and avif are small",
         }),
       ),
       longEdge: Schema.optionalKey(

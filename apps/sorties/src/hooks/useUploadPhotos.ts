@@ -4,6 +4,7 @@ import { Cause, Effect, Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
 import { sortieAtom, sortiesAtom } from "../lib/atoms";
+import { NoRoomForPhoto } from "../lib/sortie/photo-room";
 import { uploadSortiePhoto } from "../rpc/client";
 import { ApiError } from "../rpc/contract";
 
@@ -33,6 +34,10 @@ export function useUploadPhotos(sortieId: string) {
       return;
     }
     const error = Cause.squash(exit.cause);
+    if (error instanceof NoRoomForPhoto) {
+      toast({ body: t(`detail.noRoom.${error.room}`), type: "error" });
+      return;
+    }
     const reason = error instanceof ApiError ? error.message : "";
     toast({ body: reason || t("detail.uploadFailed"), type: "error" });
   }

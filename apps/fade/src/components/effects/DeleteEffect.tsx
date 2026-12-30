@@ -1,7 +1,7 @@
 import type { OwnEffect } from "../../lib/effects/own-effects";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
@@ -16,7 +16,7 @@ export function DeleteEffect({ effect }: { effect: OwnEffect }) {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
-      <IconButton
+      <StudioIconButton
         icon={<Trash2 className="h-4 w-4" />}
         label={t("effects.delete", { name })}
         size="sm"

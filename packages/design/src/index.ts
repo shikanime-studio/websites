@@ -1,5 +1,7 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
 export { BellIcon } from "./components/icons/BellIcon";
+export { StudioExplain } from "./components/icons/StudioExplain";
+export { StudioIconButton } from "./components/icons/StudioIconButton";
 export { StudioMark } from "./components/icons/StudioMark";
 export { StudioApps } from "./components/navigation/StudioApps";
 export {
@@ -34,3 +36,5 @@ export {
 export { StudioPageHeader } from "./components/page/StudioPageHeader";
 export { StudioThemeColor } from "./components/page/StudioThemeColor";
 export { useIsOnline } from "./useIsOnline";
+export { useShareSheet } from "./useShareSheet";
+export { type SignIn, wayIn } from "./way-in";

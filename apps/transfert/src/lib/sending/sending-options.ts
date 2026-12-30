@@ -5,6 +5,7 @@ import { env } from "cloudflare:workers";
 import { Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { createD1Database } from "../db";
+import { sendingRules } from "../plan-limits";
 import { Profile } from "./person";
 
 const callerOf = callersOf({
@@ -29,5 +30,6 @@ export const sendingOptions = (): SendingOptions => ({
   bucket: env.BUCKET,
   callerOf,
   profileOf,
+  ...sendingRules,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
 });

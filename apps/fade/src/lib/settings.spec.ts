@@ -2,13 +2,7 @@ import type { Settings } from "./settings";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  DEFAULT_KEYMAP,
-  readKeymaps,
-  readSettings,
-  settingActionAtom,
-  takeOldTheme,
-} from "./settings";
+import { readSettings, settingActionAtom, takeOldTheme } from "./settings";
 import { grids } from "./workspace/grid.arbitrary";
 
 afterEach(() => localStorage.clear());
@@ -36,10 +30,6 @@ const settings: fc.Arbitrary<Settings> = fc.record(
       fc.array(fc.record({ name: fc.string(), grid: grids }), { maxLength: 3 }),
     ),
   },
-  { requiredKeys: [] },
-);
-const keymap = fc.record(
-  { navigateNext: fc.string(), selectLast: fc.string() },
   { requiredKeys: [] },
 );
 
@@ -70,11 +60,9 @@ describe("what is remembered between visits", () => {
 
   it("is still read from how earlier builds stored it", async () => {
     await fc.assert(
-      fc.property(settings, keymap, (chosen, keys) => {
+      fc.property(settings, (chosen) => {
         localStorage.setItem("fade-settings", wrap(chosen, "id", "value"));
-        localStorage.setItem("fade-keymaps", wrap(keys, "command", "key"));
         expect(readSettings()).toEqual(chosen);
-        expect(readKeymaps()).toEqual({ ...DEFAULT_KEYMAP, ...keys });
       }),
     );
   });
@@ -130,9 +118,7 @@ describe("what is remembered between visits", () => {
     await fc.assert(
       fc.property(text, (stored) => {
         localStorage.setItem("fade-settings", stored);
-        localStorage.setItem("fade-keymaps", stored);
         expect(readSettings()).toEqual({});
-        expect(readKeymaps()).toEqual(DEFAULT_KEYMAP);
       }),
     );
   });

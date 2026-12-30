@@ -117,7 +117,12 @@ import { studioTheme } from "@shikanime-studio/design/theme";
     href: "/",
   }}
   links={[
-    { href: "/explore", label: "Explore", active: pathname === "/explore" },
+    {
+      href: "/explore",
+      label: "Explore",
+      icon: <Compass />,
+      active: pathname === "/explore",
+    },
   ]}
   news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
   settings="/settings"
@@ -129,6 +134,9 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   )}
 />
 ```
+
+An app that people sign in to takes `AppHeader` of `packages/app` instead, which
+brings the bell, the settings and the user by itself.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -152,9 +160,14 @@ client-only editor or a server-rendered app.
 - **The header** has one order in every app: the logo, the app's name, **Home**,
   the app's other pages (`links`), what the app itself needs (`actions`), the
   bell (`news`), the key to its `settings`, and the `user` in the corner. An app
-  without accounts leaves their places out. The logo and Home lead to the app's
-  first page, `brand.href`, and the name opens the list of apps. The header adds
-  Home itself: `links` never has the first page.
+  without accounts leaves out the bell and the user. The others never do. The
+  logo and Home lead to the app's first page, `brand.href`, and the name opens
+  the list of apps. The header adds Home itself: `links` never has the first
+  page.
+- **Words in a wide window, icons in a narrow one.** Every link has both, and
+  the header turns from one to the other at the same width in every app. A page
+  that can't be opened yet is greyed with the reason (`disabledMessage`), so the
+  links stay where they are.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -166,8 +179,18 @@ client-only editor or a server-rendered app.
   header's links there. `<StudioHead name="…" />` in the document's head lets
   the app fill the screen and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
-  icons. Astryx's keys grow for a finger by themselves (`styles.css`). What
-  sticks to an edge adds `env(safe-area-inset-*)`.
+  icons. What sticks to an edge adds `env(safe-area-inset-*)`.
+- **A finger and an eye need room.** Under 768px the type scale is a step
+  larger: 12, 14, 16 and 18px for `xs` to `lg`, and no text is smaller than
+  12px. For a finger, Astryx's keys are 40, 44 and 48px high. `styles.css` does
+  both, so write `text-xs` and `size="sm"`, never sizes in pixels. A link that
+  stands alone gets `min-h-10`. What only shows under a mouse, such as arrows
+  over a row, stays away on a phone (`pointer-fine:`).
+- **A phone sends links its own way.** `useShareSheet()` gives a function that
+  opens the phone's share sheet, or `null` where there is none or a mouse is in
+  use. Sharing is then the first key, and copying the link the second.
+- **`testOnPhones` of `packages/config`** holds every app to this, from 320px
+  up.
 - **A line leads back** from every page below those that the header leads to. The
   page puts a `StudioPath` before its `PageShell`: the pages above it, each a
   link, then its own name. It stays under the header while the page moves, and a
@@ -394,6 +417,41 @@ which the root route links to.
 
 The site, links and docs are Astro pages. None of them uses Astryx's components,
 so none has StyleX. They take `tokens.css` and `parts.css`.
+
+## Keys without words
+
+Every icon that stands alone says in a bubble what it does, under a mouse and
+with the keyboard. `StudioIconButton` does it by itself, with its label. A key
+that has its words only where there is room gives `isIconOnly`:
+
+```tsx
+<>
+  <StudioIconButton icon={<Trash2 />} label={t("delete")} onClick={remove} />
+  <StudioIconButton icon={<Bot />} isIconOnly={isSmall} label={t("assistant")} />
+</>;
+```
+
+- The linter refuses an `IconButton`, or a button with `isIconOnly`, that has no
+  `tooltip`.
+- An icon that is not a key, such as a mark on a photo, goes in Astryx's
+  `Tooltip`. One beside its own words is `aria-hidden` and needs none.
+- On a site without Astryx, `data-bubble="Settings"` on the key does the same.
+  `StudioSettings.astro` brings the script.
+- A tap does what the key does, and shows no bubble. What a phone needs to know
+  is in words on the page, or behind a `StudioExplain`.
+
+## What a name does not explain
+
+`StudioExplain` is a question mark that opens a few sentences, with a tap, a
+click or the keyboard. It goes beside the title of what it explains:
+
+```tsx
+<StudioExplain label={t("explain", { name })} text={t("explain.curve")} />
+```
+
+Say first what the thing does, then how to go about it, each as a line of the
+text. Leave it out where the name says enough. A reason why something can't be
+used now is not for it: that stands beside the key.
 
 ## Rules
 

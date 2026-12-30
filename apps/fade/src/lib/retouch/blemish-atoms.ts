@@ -1,5 +1,5 @@
 import type { FnContext } from "effect/reactivity/Atom";
-import { findBlemishes } from "@shikanime-studio/people";
+import { Blemish } from "@shikanime-studio/people";
 import { Effect } from "effect";
 import { fn, keepAlive, make } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
@@ -38,7 +38,7 @@ export const coverBlemishesAtom = fn(
     if (get(selectedItemAtom) !== item) return null;
     const spots = get(spotsAtom);
     const found = spotsFor(
-      findBlemishes(picture, people, sensitivity),
+      Blemish.find(picture, { people, sensitivity }),
       ...([spots, photo, colorsOf(picture)] as const),
     );
     if (found.length > 0) {

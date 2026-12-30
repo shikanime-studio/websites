@@ -26,6 +26,7 @@ const en = {
   connectionLost: "No connection. You see what this device kept.",
   account: "Your account",
   language: "Language",
+  share: "Share",
   home: "Home",
   settings: "Settings",
   general: "General",
@@ -57,6 +58,7 @@ const en = {
   newsEarlier: "Earlier",
   newsUnread: "unread",
   newsEmpty: "Nothing new. You will find news from every app here.",
+  newsSignedOut: "Sign in to see the news of every app here.",
   newsFailed: "Your notifications can't be read. Try to sign in again.",
   newsNotSaved: "Could not save. Try again.",
   newsEverywhere: "These count in every app.",
@@ -112,6 +114,7 @@ export const studioWords = {
     connectionLost: "Pas de connexion. Vous voyez ce que cet appareil a gardé.",
     account: "Votre compte",
     language: "Langue",
+    share: "Partager",
     home: "Accueil",
     settings: "Réglages",
     general: "Général",
@@ -145,6 +148,8 @@ export const studioWords = {
     newsUnread: "non lue",
     newsEmpty:
       "Rien de nouveau. Les nouvelles de toutes les apps arrivent ici.",
+    newsSignedOut:
+      "Connectez-vous pour voir ici les notifications de toutes les apps.",
     newsFailed:
       "Impossible de lire vos notifications. Essayez de vous reconnecter.",
     newsNotSaved: "L'enregistrement a échoué. Réessayez.",
@@ -196,6 +201,7 @@ export const studioWords = {
       "接続がありません。この端末に残っている内容を表示しています。",
     account: "アカウント",
     language: "言語",
+    share: "共有",
     home: "ホーム",
     settings: "設定",
     general: "全般",
@@ -227,6 +233,7 @@ export const studioWords = {
     newsEarlier: "以前",
     newsUnread: "未読",
     newsEmpty: "新しい通知はありません。すべてのアプリの通知がここに届きます。",
+    newsSignedOut: "ログインすると、すべてのアプリの通知がここに表示されます。",
     newsFailed: "通知を読み込めません。もう一度ログインしてください。",
     newsNotSaved: "保存できませんでした。もう一度お試しください。",
     newsEverywhere: "この設定はすべてのアプリに反映されます。",

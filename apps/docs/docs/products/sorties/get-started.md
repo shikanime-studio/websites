@@ -32,8 +32,9 @@ clears it.
 
 ## Send the link
 
-On the page that opens, press **Copy link**, and send it to the others. They
-press **Join** to say that they're coming.
+On the page that opens, press **Copy link**, and send it to the others. On a
+phone, press **Share** and choose the app to send it with. They press
+**Join** to say that they're coming.
 
 ## Choose a date
 

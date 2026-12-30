@@ -27,22 +27,29 @@ them.
 - Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
-- A shoot is sorted on your own device: blur, closed eyes and photos that are
-  nearly the same are found, and the best are chosen. Photos can take the light
-  and colors of one of them.
+- A shoot is sorted on your own device: blur, closed eyes, copies and photos that
+  are nearly the same are found, each photo gets a quality, and the best are
+  suggested to edit first. Photos can take the light and colors of one of them.
+- Photos get stars and marks with one key or tap. The library is filtered,
+  ordered and chosen from by those, by name, by edits and by what was found.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
-- Every edit is a version. Go back to any of them, or fork from it.
-- Export one, several or all photos to JPEG, WebP or PNG, at full size or
-  smaller.
+- Every edit is a version. Go back to any of them, or fork from it. Pin those
+  that matter, and write notes on them.
+- Every export of a project is kept as a release, with the edits of that moment.
+  Look at it, export it again, or take its edits back.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
+- Troubleshooting, as a panel or in the settings: what went wrong, how smooth a
+  drag is, how long drawing takes, a restart of the photo engine, and a report
+  to copy that names no photo.
+- Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.

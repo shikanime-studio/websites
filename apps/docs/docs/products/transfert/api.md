@@ -27,7 +27,8 @@ of the first is
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
 
-`POST /api/transfers` answers 409 with a reason for what can't be sent.
+`POST /api/transfers` answers 409 with a reason for what can't be sent, and 429
+when the same person made 30 links in the last minute.
 
 ## Send for another studio app
 
@@ -45,6 +46,9 @@ The calls are Effect RPC at `/rpc/sending`:
 The content of file `n` goes to `PUT /api/sending/transfers/:id/:n`, as a plain
 stream: a call is read whole before it is answered, and a file may not fit in
 memory.
+
+`open` fails with `NoRoom` when the person has no room left, and with `TooFast`
+when 30 were made for them in the last minute.
 
 An app reaches only the transfers that it opened, for the person who allowed it.
 Any other one is answered like one that does not exist.

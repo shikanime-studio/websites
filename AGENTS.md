@@ -18,6 +18,8 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)
+  - `boites` — Keeps the files of the other apps, without a page. Not live yet
+    (`https://boites.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in
@@ -34,6 +36,9 @@ workspace monorepo.
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
+- Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
+  with another: a contract of schemas (`RpcGroup`) that both sides take their
+  types from, never a `postMessage` of its own
 
 ### Inside an app
 
@@ -77,6 +82,59 @@ one. The same goes for `packages/*/src`.
 
 The linter refuses a component outside of a folder, a second exported one, a file
 of more than 150 lines, and a function with more than 12 ways through it.
+
+### What comes in
+
+Data from outside is parsed once, where it comes in, into a type that says all
+that was learned. From there on nobody checks it again. See
+[Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).
+
+- **Outside** — A network, a store, a file, a worker, an address, a form, the
+  environment. Also our own servers and other apps
+- **Schema** — `Schema.decodeUnknownEffect` reads it, and the type is taken from
+  the schema (`typeof Photo.Type`), not written a second time
+- **Precise** — The type leaves out what cannot be. A text with a meaning is a
+  brand (`DriveId`), a list that is never empty is a `Schema.NonEmptyArray`, and
+  states that exclude each other are a union with a `_tag`
+- **No checks on the way** — A function takes the precise type. It does not take
+  a `string` and look whether it is right, and there is no `isValid` that returns
+  a boolean and forgets what it saw
+- **No way around** — No `as`, no `any`, no `!` on what came in
+
+### Packages
+
+A package is written like the packages of Effect, so that whoever knows one
+knows all. `packages/plugins` is the example.
+
+- **Modules** — A module is one concept. `index.ts` exports each under its name,
+  `export * as OpenList from "./open-list"`, and nothing else. It is used as
+  `OpenList.make`, and its type is `OpenList.OpenList`
+- **Names** — A name does not repeat its module: `Runner.State`, not
+  `RunnerState`. The usual ones are `make`, `layer` or `layerMemory` for one of
+  several, `isRunner`, and `fromX` and `toX`
+- **Private** — A module that others may use has nothing else in it. The rest of
+  the package is in `src/internal`, in a folder per subject
+- **Services** — `class Vfs extends Context.Service<Vfs, {…}>()(id)`, with the
+  path as its id: `@shikanime-studio/vfs/Vfs`. `make` and `layer` stand beside the
+  class, not on it. What a service needs is in its layer, not in arguments that
+  are passed along
+- **Functions** — What waits, fails or changes something returns an `Effect`,
+  from `Effect.fn("Vfs.read")`, or `Effect.fnUntraced` where it runs often. What
+  only computes is a plain function. More than two arguments are one object
+- **Errors** — `Schema.TaggedError`, one for each thing that a caller can do
+  something about. They are in the type of the function
+- **Missing** — What a search may not find is an `Option`. `null` is only in what
+  is stored or sent
+- **Resources** — `Effect.acquireRelease` and a scope, not a `close` that someone
+  has to remember. Values over time are a `Stream`
+- **Promises** — They come in through `Effect.tryPromise`, and `Effect.run…` is
+  for apps. Only what another tool calls gives it what it wants: a Vite plugin,
+  a service worker, a React component
+- **Comments** — Each export says in a sentence what it is for
+
+`packageLint` checks what it can of this. Packages of components (`design`,
+`icons`, `preview`) and `config` keep the rules above for what is not a
+component or a tool.
 
 ### Databases
 

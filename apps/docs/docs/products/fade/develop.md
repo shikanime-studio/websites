@@ -85,7 +85,8 @@ Fade among the JavaScript origins of the client.
   `workspace: "color"` it is in Color, and with `controls` it has wheels or
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
-  without them it shows its own, and a test fails.
+  without them it shows its own, and a test fails. What it is for goes in
+  `src/i18n/explain-messages.ts`, for the **?** beside its name.
 - **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
   the README there says. Its folder is its id for good.
 - **More for effects that people write:** add it to `Tools` in
@@ -100,9 +101,9 @@ Fade among the JavaScript origins of the client.
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the
   file goes in `media-type.ts` there.
 - **A new export format:** add it to `ExportFormatSchema` in `packages/images`,
-  where `encode.ts` writes the file. The types then ask for its line in
-  `exporters.ts`, which is all that the export, the settings and the assistant go
-  by.
+  and what it can hold to `formats` beside it. `encode.ts` writes the file. The
+  types then ask for its line in `exporters.ts` and for what the panel says of
+  it. The export, the settings and the assistant go by those.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
   as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
@@ -110,7 +111,9 @@ Fade among the JavaScript origins of the client.
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
-  search. Its icon goes in `icons.ts`, under its id.
+  search. Its icon goes in `icons.ts`, under its id. Unless its name says it all,
+  explain it in `src/i18n/explain-messages.ts`, under the same id. A panel is
+  explained there too.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in
@@ -126,7 +129,9 @@ Fade among the JavaScript origins of the client.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
   `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
-  named by `assistant.tool.…` in `src/i18n/messages.ts`.
+  named by `assistant.tool.…` in `src/i18n/messages.ts`. One that only a plugin
+  has says what it is in `told`, and needs nothing in `packages/fade-mcp`. The
+  sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
 - **Another model:** add it to `models.ts` in `packages/people`, with an address

@@ -7,9 +7,6 @@ export const TRANSFER_TTL_DAYS = 7;
 /** Hard cap per upload (bytes), for this site as for the other apps. */
 export const MAX_UPLOAD_SIZE = MaxFileBytes;
 
-/** Per-user quota: sum of sizes of live transfers. */
-export const USER_QUOTA_BYTES = 512 * 1024 * 1024;
-
 export const TRANSFER_ID_LENGTH = 20;
 
 /** Transfer id: URL-safe base36, crypto-random. */

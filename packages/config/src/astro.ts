@@ -29,6 +29,9 @@ export function studioSite(name: AppName, site: string): AstroUserConfig {
       imageService: "compile",
       inspectorPort: false,
     }),
+    // No page keeps a session. Without this, each upload asks for a KV store that
+    // Wrangler makes again, and fails, once a version was uploaded without one.
+    session: false,
     site,
     server: { port: developmentPorts[name] },
     vite: {

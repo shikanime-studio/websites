@@ -51,7 +51,11 @@ export function SharedSortiePage({
   const isUnsent = sortie.attendees.length === 0;
   const link =
     standing === "owner" ? (
-      <CopyLink isNext={isUnsent} url={`${SITE}/s/${token}`} />
+      <CopyLink
+        isNext={isUnsent}
+        title={sortie.title}
+        url={`${SITE}/s/${token}`}
+      />
     ) : null;
   const planner = {
     spot: spots.planner,

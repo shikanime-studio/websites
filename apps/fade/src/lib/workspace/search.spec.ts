@@ -1,17 +1,18 @@
 import type { SearchEntry } from "./search";
+import { slidersOf } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
 import { amountIn, search } from "./search";
 
 const run = () => undefined;
-const sliders: readonly SearchEntry[] = plugins.flatMap(
-  ({ id, label: detail, params }) =>
-    Object.entries(params).map(([param, { label, min, max }]) => ({
-      ...{ id: `${id}.${param}`, label, detail, group: "Sliders", run },
-      range: { min, max },
-    })),
-);
+const sliders: readonly SearchEntry[] = plugins.flatMap((plugin) => {
+  const { id, label: detail } = plugin;
+  return slidersOf(plugin).map(([param, { label, min, max }]) => ({
+    ...{ id: `${id}.${param}`, label, detail, group: "Sliders", run },
+    range: { min, max },
+  }));
+});
 const photos: readonly SearchEntry[] = ["_DSC0385.JPG", "beach 2.jpg"].map(
   (label) => ({ id: label, label, group: "Photos", isSearchedOnly: true, run }),
 );

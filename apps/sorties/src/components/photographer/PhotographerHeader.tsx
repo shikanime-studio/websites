@@ -20,9 +20,7 @@ export function PhotographerHeader({
       <div>
         <h1 className="studio-title">{profile.name}</h1>
         {profile.headline ? (
-          <p className="text-secondary mt-1 text-[13.5px]">
-            {profile.headline}
-          </p>
+          <p className="text-secondary mt-1 text-base">{profile.headline}</p>
         ) : null}
         {profile.location ? (
           <p className="text-secondary mt-1.5 flex items-center justify-center gap-1.5 text-xs">

@@ -1,10 +1,10 @@
 import type { MouseEvent, PointerEvent } from "react";
-import type { Point } from "../../lib/workspace/grid-boxes";
+import type { Point, Target } from "../../lib/workspace/grid-boxes";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRef } from "react";
-import { targetAt } from "../../lib/workspace/grid-boxes";
-import { heldPanelAtom, placedAtom } from "../../lib/workspace/panel-atoms";
-import { useKeydown } from "../useKeydown";
+import { targetAt, targetAtTab } from "../../lib/workspace/grid-boxes";
+import { heldPanelsAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { usePanels } from "./usePanels";
 
 /** The look of what can be dragged. */
@@ -16,6 +16,9 @@ const DragDistance = 6;
 
 /** Marks what a held panel is put among, to find where that is. */
 export const AreaAttribute = "data-panel-area";
+
+/** Marks a tab with the panel that it is of. */
+export const TabAttribute = "data-panel-tab";
 
 /** What is dragged here, or null for what has a use of its own. */
 type GripOf = (event: PointerEvent<HTMLElement>) => Element | null;
@@ -36,20 +39,38 @@ export const byFold: GripOf = ({ target, currentTarget, pointerType }) => {
   return isOn ? fold : null;
 };
 
-/** What moves a panel when it is dragged. A button can still be clicked. */
-export function usePanelDrag(id: string, gripOf: GripOf = anywhere) {
-  const { place, change } = usePanels();
+/** The tab under a pointer, in a box from the corner of the area. */
+function tabUnder(x: number, y: number, area: DOMRect) {
+  const tab = document.elementFromPoint(x, y)?.closest(`[${TabAttribute}]`);
+  const panel = tab?.getAttribute(TabAttribute);
+  if (!tab || !panel) return null;
+  const { left, top, width, height } = tab.getBoundingClientRect();
+  const box = { left: left - area.left, top: top - area.top, width, height };
+  return { panel, box };
+}
+
+/**
+ * What moves panels when it is dragged: one, or all that share a space. A
+ * button can still be clicked.
+ */
+export function usePanelDrag(
+  ids: readonly string[],
+  gripOf: GripOf = anywhere,
+) {
+  const { place, panel, change } = usePanels();
   const placed = useAtomValue(placedAtom);
-  const [held, hold] = useAtom(heldPanelAtom);
-  const isHeld = held?.id === id;
+  const [held, hold] = useAtom(heldPanelsAtom);
+  const isHeld = held !== null && String(held.ids) === String(ids);
+  const [only, ...others] = ids;
+  const host = others.length === 0 ? panel(only ?? "")?.within : undefined;
   const startRef = useRef<Point | null>(null);
   const wasDraggedRef = useRef(false);
 
-  useKeydown(({ key }) => {
-    if (!isHeld || key !== "Escape") return;
+  const giveUp = () => {
     startRef.current = null;
     hold(null);
-  });
+  };
+  useHotkey("Escape", giveUp, { enabled: isHeld, conflictBehavior: "allow" });
 
   const start = (event: PointerEvent<HTMLElement>) => {
     wasDraggedRef.current = false;
@@ -72,14 +93,18 @@ export function usePanelDrag(id: string, gripOf: GripOf = anywhere) {
     const { left, top, width, height } = area;
     const within = { left: 0, top: 0, width, height };
     const point = { x: x - left, y: y - top };
-    hold({ id, to: targetAt(point, within, placed) });
+    const target = targetAt(point, within, placed, host);
+    const tab = target?.spot._tag === "with" ? tabUnder(x, y, area) : null;
+    hold({ ids, to: tab ? targetAtTab(point, tab.panel, tab.box) : target });
+  };
+  const letGo = ({ spot }: Target) => {
+    if (spot._tag !== "within") change({ _tag: "move", place, ids, spot });
+    else if (only !== undefined) change({ _tag: "putBack", place, id: only });
   };
   const end = (event: PointerEvent<HTMLElement>) => {
     startRef.current = null;
     if (!isHeld) return;
-    if (event.type === "pointerup" && held.to) {
-      change({ _tag: "move", place, id, spot: held.to.spot });
-    }
+    if (event.type === "pointerup" && held.to) letGo(held.to);
     hold(null);
   };
   /** The browser takes the end of a drag for a click as well. */

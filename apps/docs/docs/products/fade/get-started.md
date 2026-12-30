@@ -33,6 +33,8 @@ The project opens in the **Library**, with your photos in a row.
 The photo changes while you drag. When you stop, Fade saves the edit as a
 version. To undo it, choose an earlier one in **Versions**.
 
+When you don't know what a tool is for, press the **?** beside its name.
+
 ## Export the result
 
 1. At the top of the window, press **Export**.

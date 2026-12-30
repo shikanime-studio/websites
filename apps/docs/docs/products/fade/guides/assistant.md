@@ -41,6 +41,10 @@ To rule out a single thing, such as saving files, open **Settings**, press
 switched it off. Seeing which photos there are and their edits has no switch,
 because nothing else works without them.
 
+Each tool and effect of Fade is also something the assistant can ask for, such as
+**Light**. Switch one off under **Comes with Fade**, and the assistant no longer
+has it.
+
 ## Disconnect it
 
 Press **Stop**, or close the tab.

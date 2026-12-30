@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+export { TooManyPixels } from "@shikanime-studio/encoders/errors";
+
 /**
  * Everything that can go wrong with a photo, as values. They are schemas, so
  * that a failure in the worker reaches the page as the same class.

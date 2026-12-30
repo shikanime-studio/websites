@@ -1,4 +1,5 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
+import type { SendingRules } from "../transfer-store";
 import type { DriveFiles, DriveStore } from "./drive-store";
 import { NotFound, ReadErrors, Unavailable } from "@shikanime-studio/vfs";
 import {
@@ -61,7 +62,7 @@ const attempt = <A>(run: () => Promise<A>) =>
 
 /** Copies files of the drive behind a new link, or makes none at all. */
 export const makeLink = Effect.fnUntraced(function* (
-  store: DriveFiles,
+  store: DriveFiles & SendingRules,
   drive: DriveStore,
   userId: string,
   ids: readonly string[],
@@ -81,11 +82,16 @@ export const makeLink = Effect.fnUntraced(function* (
     return yield* new LinkTooLarge({ limit: MAX_UPLOAD_SIZE });
   }
   const { bucket, db } = store;
+  if (yield* store.isTooFast(userId)) {
+    return yield* new Unavailable({ message: "Too many links at once." });
+  }
+  const most = yield* store.mostFor(userId);
   const transfer = yield* attempt(() =>
     reserveTransfer(
       store,
       userId,
       files.map(({ name, size }) => ({ filename: name, size })),
+      { most },
     ),
   );
   if (transfer === null) return yield* new LinksFull();

@@ -1,9 +1,11 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { placesAtom } from "../../lib/plugins/plugin-atoms";
+import { layoutAtom } from "../../lib/workspace/layout-atoms";
 import {
   addressOf,
+  isOwnPlace,
   isWorkspace,
   placeAt,
   searchOf,
@@ -20,31 +22,37 @@ export function useWorkspace() {
   const navigate = useNavigate();
   const isPhone = useIsPhone();
 
-  const go = (
-    change:
-      | { readonly modal: "export" }
-      | { readonly workspace: string | undefined },
-  ) => {
+  const changeLayout = useAtomSet(layoutAtom);
+  const place = placeAt(address, places);
+
+  const go = (workspace: string | undefined) => {
     void navigate({
       to: "/",
-      search: (prev: Record<string, unknown>) => ({ ...prev, ...change }),
+      search: (prev: Record<string, unknown>) => ({ ...prev, workspace }),
     });
   };
-  // Where there is a button for it, the photo stays as it is behind it.
-  const open = (next: Workspace | undefined) =>
-    go(next === "export" && !isPhone ? { modal: next } : { workspace: next });
-  const openPlace = (next: string) => go({ workspace: addressOf(next) });
+  const openPlace = (next: string) => go(addressOf(next));
+  /** A place of a plugin need not have the tab of the export. */
+  const openExport = () => {
+    const at = isOwnPlace(place) ? place : "edit";
+    changeLayout({ _tag: "reveal", place: at, id: "export" });
+    if (at !== place) openPlace(at);
+  };
+  const open = (next: Workspace | undefined) => {
+    if (next === "export" && !isPhone) openExport();
+    else go(next);
+  };
 
   return {
     workspace: isWorkspace(address) ? address : undefined,
-    place: placeAt(address, places),
+    place,
     open,
     openPlace,
   };
 }
 
-/** The settings, which lead back to this workspace. */
-export function useSettingsAddress(): string {
+/** The end of a link to a page that leads back to this workspace. */
+export function useWorkspaceSearch(): string {
   const { workspace } = useSearch({ from: "/" });
-  return `/settings${searchOf(workspace)}`;
+  return searchOf(workspace);
 }

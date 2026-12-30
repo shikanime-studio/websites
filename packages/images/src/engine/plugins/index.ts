@@ -52,6 +52,7 @@ export {
   CurveChannels,
   CurveKnots,
   curveThrough,
+  toneCurveAt,
 } from "./curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */

@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "./folder";
 import { expect, test } from "@playwright/test";
-import { pictureControlOf } from "@shikanime-studio/images";
+import { pictureControlOf, slidersOf } from "@shikanime-studio/images";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
 import { colorChart, grayRamp, turnedChart } from "./chart";
@@ -72,7 +72,7 @@ const noted = (label: string) => new RegExp(`${label}|\\d+ changes`);
 
 async function moves(page: Page, file: string, plugin: RenderPlugin) {
   const tools = page.getByRole("group", { name: ToolsOfAny });
-  const specs = Object.values(plugin.params);
+  const specs = slidersOf(plugin).map(([, spec]) => spec);
   const groups = new Set(specs.map(({ group }) => group));
   /** How the photo looks with only one slider moved, by its name. */
   const looks = new Map<string, string>();
@@ -149,7 +149,7 @@ for (const workspace of Workspaces) {
     test(`${plugin.label}: each slider changes the photo, and goes back`, async ({
       page,
     }) => {
-      const count = Object.keys(plugin.params).length;
+      const count = slidersOf(plugin).length;
       test.setTimeout(180_000 + count * 10_000);
       // Only a RAF says what its lens does, and only a face has a shape.
       const file =

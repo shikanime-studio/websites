@@ -1,6 +1,7 @@
 import { Context, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { NotAuthorized } from "./not-authorized";
+import { TooFast } from "./too-fast";
 import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
 
 /**
@@ -36,7 +37,7 @@ export class SendingRpcs extends RpcGroup.make(
   Rpc.make("open", {
     payload: NewTransfer,
     success: OpenedTransfer,
-    error: NoRoom,
+    error: Schema.Union([NoRoom, TooFast]),
   }),
   /** Nothing happens when it is gone already. */
   Rpc.make("revoke", { payload: { id: TransferId } }),

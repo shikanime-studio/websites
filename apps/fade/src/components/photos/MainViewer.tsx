@@ -1,5 +1,4 @@
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioIconButton, StudioLoading } from "@shikanime-studio/design";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -23,7 +22,7 @@ export function MainViewer() {
   return (
     <div className="bg-body relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
       <div className="absolute left-2 z-10 max-md:portrait:hidden">
-        <IconButton
+        <StudioIconButton
           variant="ghost"
           label={t("photos.previous")}
           icon={<ChevronLeft className="h-8 w-8" />}
@@ -39,7 +38,7 @@ export function MainViewer() {
       </div>
 
       <div className="absolute right-2 z-10 max-md:portrait:hidden">
-        <IconButton
+        <StudioIconButton
           variant="ghost"
           label={t("photos.next")}
           icon={<ChevronRight className="h-8 w-8" />}

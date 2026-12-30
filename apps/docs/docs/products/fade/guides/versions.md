@@ -24,7 +24,20 @@ versions stay.
    line of edits from it.
 2. Switch between the lines with the **Fork** list.
 
+## Keep the versions that matter in view
+
+1. In **Versions**, choose the pin of a version. It's then listed first, under
+   **Pinned versions**, whichever fork you are on.
+2. Choose the note beside the pin to write why it matters. What you type is
+   saved as you go, and shows under the version.
+
+Choose the pin again to take it off the list. The version and its note stay. A
+version can have a note without being pinned. To remove a note, empty it.
+
+Pins and notes go with your edits to a [synced folder](./sync-drive.md).
+
 ## What's next
 
 - [How versions and forks work](../architecture.md#edits-are-data)
 - [Export photos](./export.md)
+- [Return to what you exported](./releases.md)

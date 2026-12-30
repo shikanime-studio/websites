@@ -1,9 +1,13 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useShareSheet } from "@shikanime-studio/design";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useCopy } from "../../hooks/useCopy";
 import { useWords } from "../../i18n/messages";
 
-/** A new link, to copy. */
+const APP_NAME = "Transfert";
+
+/** A new link, to share from a phone or to copy. */
 export function LinkReady({
   url,
   again,
@@ -16,17 +20,27 @@ export function LinkReady({
   onAgain: () => void;
 }) {
   const t = useWords();
+  const { share: shareWord } = useStudioWords();
   const { copied, copy, full } = useCopy(url);
+  const share = useShareSheet();
   return (
     <div className="flex flex-col gap-3">
       <h2 className="studio-heading text-xl">{t("link.ready")}</h2>
       <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
         {full}
       </code>
+      {share ? (
+        <Button
+          clickAction={() => share({ title: APP_NAME, url: full })}
+          label={shareWord}
+          variant="primary"
+          width="100%"
+        />
+      ) : null}
       <Button
         clickAction={copy}
         label={t(copied ? "link.copied" : "link.copy")}
-        variant="primary"
+        variant={share ? "secondary" : "primary"}
         width="100%"
       />
       <Button

@@ -11,6 +11,7 @@ import {
   sendingPath,
   SendingRpcs,
 } from "@shikanime-studio/app/access/sending";
+import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { fileUrl, MaxFileBytes } from "@shikanime-studio/app/access/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Result } from "effect";
@@ -18,6 +19,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import { plenty } from "../drive/drive-fixture";
 import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -69,6 +71,7 @@ const tokenOf = ({ app, person }: Asking) => `${app}/${person}`;
 const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   db: drizzle<Schema>(platform.env.DB),
   bucket: platform.env.BUCKET,
+  ...plenty,
   callerOf,
   profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
   sized: async (body, size) => {
@@ -262,14 +265,47 @@ describe("files that an app sends for someone", () => {
     );
   });
 
-  it("have to fit with the others of this person", async () => {
-    const who = { app: "sorties", person: crypto.randomUUID() };
-    const files = Array.from<NewFile>({ length: 5 }).fill({
-      name: "a.raf",
-      size: MaxFileBytes,
+  it("have to fit with the others in the plan of this person", async () => {
+    const sizes = fc.array(fc.integer({ min: 1, max: 100 }), {
+      minLength: 1,
+      maxLength: 6,
     });
-    expect(Result.isSuccess(await reserve(who, files))).toBe(true);
-    expect(await reserve(who, files)).toEqual(Result.fail(new NoRoom()));
+    await fc.assert(
+      fc.asyncProperty(asking, sizes, fc.nat(300), async (who, sizes, most) => {
+        let used = 0;
+        for (const size of sizes) {
+          const answer = await reserve(who, [{ name: "a.raf", size }], "", {
+            mostFor: () => Effect.succeed(most),
+          });
+          if (used + size <= most) {
+            expect(Result.isSuccess(answer)).toBe(true);
+            used += size;
+          } else {
+            expect(answer).toEqual(Result.fail(new NoRoom()));
+          }
+        }
+      }),
+      few,
+    );
+  });
+
+  it("wait when this person sent too many just now, and nothing is kept", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, file, async (who, { name }) => {
+        const answer = await reserve(who, [{ name, size: 1 }], "", {
+          isTooFast: () => Effect.succeed(true),
+        });
+        expect(answer).toEqual(Result.fail(new TooFast()));
+        const sent = await platform.env.DB.prepare(
+          `select count(*) as count from transfer where user_id in
+             (select user_id from account where account_id = ?)`,
+        )
+          .bind(who.person)
+          .first("count");
+        expect(sent).toBe(0);
+      }),
+      few,
+    );
   });
 });
 

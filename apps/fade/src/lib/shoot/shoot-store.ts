@@ -10,7 +10,7 @@ const { ask } = makeDatabase("fade-shoot", ["findings"]);
 const isKept = typeof indexedDB !== "undefined";
 
 /** Goes up when photos are looked at in another way. */
-const Version = 1;
+const Version = 2;
 
 const KeptSchema = Schema.Struct({
   version: Schema.Literal(Version),

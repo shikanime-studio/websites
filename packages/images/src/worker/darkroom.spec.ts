@@ -13,6 +13,7 @@ import { readExif } from "../codec/exif/exif-read";
 import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { anyPeople } from "../engine/graph/people-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
+import { drawingOf } from "../output/drawing-fixture";
 import { Darkroom, Gpu } from "./darkroom";
 
 const source = {
@@ -92,6 +93,11 @@ function fakeGpu() {
             ...{ people: photo.people, pictures: photo.pictures },
           });
           return frame;
+        }),
+      deliver: (photo) =>
+        Effect.sync(() => {
+          expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
+          return drawingOf(photo.width, photo.height, () => [0, 0, 0, 1]);
         }),
     };
     return { engine, lost: Deferred.await(lost) };
@@ -260,9 +266,15 @@ describe("darkroom", () => {
 
   it("exports a loaded photo with how it was taken, and no other", async () => {
     vi.stubGlobal(
+      "ImageData",
+      class {
+        height = 1;
+      },
+    );
+    vi.stubGlobal(
       "OffscreenCanvas",
       class {
-        getContext = () => ({ transferFromImageBitmap: () => {} });
+        getContext = () => ({ putImageData: () => {} });
         convertToBlob = async ({ type }: { type: string }) =>
           new Blob([Uint8Array.of(0xff, 0xd8, 0xff, 0xd9)], { type });
       },

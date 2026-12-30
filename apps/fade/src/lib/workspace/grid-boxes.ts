@@ -1,6 +1,7 @@
 import type { Axis, Line, Part, Side, Space, Spot } from "./grid";
 import type { PanelSpot } from "./panels";
-import { axisOf, frontOf, holdsPhoto, panelsIn, spacesIn } from "./grid";
+import { axisOf, frontOf, holdsPreview, panelsIn, spacesIn } from "./grid";
+import { PreviewId } from "./panels";
 
 /** From a grid to what is where on screen, and from there back to a spot. */
 
@@ -51,7 +52,6 @@ export interface PlacedEdge {
 }
 
 export interface Placed {
-  readonly photo: Box;
   readonly spaces: readonly PlacedSpace[];
   readonly edges: readonly PlacedEdge[];
 }
@@ -61,9 +61,9 @@ export interface Measures {
   readonly isFolded: (space: Space) => boolean;
 }
 
-/** Whether nothing of a part is open. */
+/** Whether nothing of a part is open. The preview always is. */
 const isShut = (part: Part, { isFolded }: Measures): boolean =>
-  !holdsPhoto(part) && spacesIn(part).every(isFolded);
+  !holdsPreview(part) && spacesIn(part).every(isFolded);
 
 const largest = (
   part: Part,
@@ -73,8 +73,8 @@ const largest = (
 
 /** The part of a line that takes the room that the others leave. */
 function restOf(parts: readonly Part[], measures: Measures): Part | undefined {
-  const withPhoto = parts.find(holdsPhoto);
-  if (withPhoto) return withPhoto;
+  const withPreview = parts.find(holdsPreview);
+  if (withPreview) return withPreview;
   const open = parts.filter((part) => !isShut(part, measures));
   const [first, ...others] = open;
   if (!first) return undefined;
@@ -95,7 +95,7 @@ function lengthsOf(
 ): readonly number[] {
   const rest = restOf(parts, measures);
   const wanted = parts.map((part) => {
-    if (part === rest || part._tag === "photo") return 0;
+    if (part === rest) return 0;
     if (isShut(part, measures)) return axis === "row" ? StripWidth : BarHeight;
     const usual = largest(part, measures, axis === "row" ? "width" : "height");
     return Math.max(LeastSize[axis], part.size ?? usual);
@@ -110,10 +110,7 @@ function lengthsOf(
   return lengths.map((one, i) => (parts[i] === rest ? left : one));
 }
 
-const none: Placed = {
-  photo: { left: 0, top: 0, width: 0, height: 0 },
-  ...{ spaces: [], edges: [] },
-};
+const none: Placed = { spaces: [], edges: [] };
 
 /** Where everything of a grid is in a box. Nothing overlaps, and no gaps. */
 export function placeIn(
@@ -122,9 +119,8 @@ export function placeIn(
   measures: Measures,
   look: Look = "open",
 ): Placed {
-  if (part._tag === "photo") return { ...none, photo: box };
   if (part._tag === "space") {
-    const own = measures.isFolded(part) ? look : "open";
+    const own = isShut(part, measures) ? look : "open";
     return { ...none, spaces: [{ space: part, box, look: own }] };
   }
   const { axis, parts } = part;
@@ -167,7 +163,6 @@ export function placeIn(
           ];
     if (!isFolded) at += Edge;
     return {
-      photo: holdsPhoto(one) ? inner.photo : all.photo,
       spaces: [...all.spaces, ...inner.spaces],
       edges: [...all.edges, ...inner.edges, ...edge],
     };
@@ -214,16 +209,34 @@ export const halfOf = (box: Box, side: Side, part = 0.5): Box => {
 };
 
 export interface Target {
-  readonly spot: Spot;
+  /** Or back into the panel that the held one is a part of. */
+  readonly spot: Spot | { readonly _tag: "within" };
   /** Where to show that it goes there. */
   readonly mark: Box;
 }
 
-/** Where a panel goes that is let go at a point, or null for nowhere. */
+/** How wide the mark between two tabs is. */
+const TabMark = 4;
+
+/** A tab among others: before or after the one that the point is on. */
+export function targetAtTab({ x }: Point, panel: string, tab: Box): Target {
+  const at = x < tab.left + tab.width / 2 ? "before" : "after";
+  const left = at === "before" ? tab.left : tab.left + tab.width - TabMark;
+  return {
+    spot: { _tag: "with", panel, at },
+    mark: { ...tab, left, width: TabMark },
+  };
+}
+
+/**
+ * Where panels go that are let go at a point, or null for nowhere. One that is
+ * a part of another, its host, goes back in there from the middle of it.
+ */
 export function targetAt(
   point: Point,
   area: Box,
-  { photo, spaces }: Placed,
+  { spaces }: Placed,
+  host?: string,
 ): Target | null {
   if (!inside(point, area)) return null;
   const sides = {
@@ -236,19 +249,39 @@ export function targetAt(
       return { spot: { _tag: "along", side }, mark: halfOf(area, side, 0.2) };
     }
   }
-  if (inside(point, photo)) {
-    const [side, distance] = nearest(point, photo);
-    if (distance > BesideWithin) return null;
-    const spot = { _tag: "beside", panel: null, side } as const;
-    return { spot, mark: halfOf(photo, side, 0.3) };
-  }
   const found = spaces.find(({ box }) => inside(point, box));
   const panel = found && frontOf(found.space);
   if (!found || panel === undefined) return null;
   const { box, look } = found;
   const [side, distance] = nearest(point, box);
   const isOnTitle = point.y < box.top + BarHeight;
-  return look !== "open" || isOnTitle || distance > BesideWithin
+  if (look !== "open" || isOnTitle) {
+    return { spot: { _tag: "with", panel }, mark: box };
+  }
+  if (panel === PreviewId) {
+    // From its middle nothing moves, as a drag often ends there by accident.
+    if (distance > BesideWithin) return null;
+    const spot = { _tag: "beside", panel, side } as const;
+    return { spot, mark: halfOf(box, side, 0.3) };
+  }
+  if (distance > BesideWithin && panel === host) {
+    return { spot: { _tag: "within" }, mark: box };
+  }
+  return distance > BesideWithin
     ? { spot: { _tag: "with", panel }, mark: box }
     : { spot: { _tag: "beside", panel, side }, mark: halfOf(box, side) };
 }
+
+/**
+ * The spaces as they are in the page, with the preview first wherever it is on
+ * screen: a video stops when it is put elsewhere in the page.
+ */
+export const inPageOrder = (
+  spaces: readonly PlacedSpace[],
+): readonly PlacedSpace[] => {
+  const isPreview = ({ space }: PlacedSpace) => frontOf(space) === PreviewId;
+  return [
+    ...spaces.filter(isPreview),
+    ...spaces.filter((one) => !isPreview(one)),
+  ];
+};

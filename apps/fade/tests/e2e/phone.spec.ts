@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import {
+  expectFitForPhone,
+  testOnPhones,
+} from "@shikanime-studio/config/phone-page";
 import { fixture, openFolder, photo, slider } from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -12,6 +16,8 @@ test.use({
   hasTouch: true,
   isMobile: true,
 });
+
+testOnPhones(["/projects", "/settings", "/plugins", "/compatibility"]);
 
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
 async function swipe(
@@ -199,6 +205,8 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Info: "584 × 876",
       Camera: "f/4",
       Project: "shoot",
+      Releases:
+        "Each export of this project is kept here, with the edits its photos have then.",
       Sort: "Check 1 photo",
       "Match colors": "Match the others",
       "Copy edits": "Paste the crop",
@@ -237,7 +245,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Grain: "Grain roughness",
       "Your effects": "Add effect",
     },
-    Export: { "": "Longest side" },
+    Export: { "": "Size" },
   };
   for (const [workspace, tools] of Object.entries(Tools)) {
     await tab(page, workspace).tap();
@@ -307,4 +315,38 @@ test("a finger moves the graph, and one that stays moves a step", async ({
   await expect.poll(() => isFirst("Linear 1", "Radial 1")).toBe(true);
   await expect(step("Radial 1")).toHaveAttribute("aria-pressed", "true");
   await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
+});
+
+test("a finger bends the tone curve, and a button takes the point away", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const plot = page.getByRole("group", { name: "Tone curve", exact: true });
+  const points = plot.getByRole("slider");
+  await expect(points).toHaveCount(2);
+  // A finger on it can't scroll, so all of it is there from the start.
+  await expect(plot).toBeInViewport({ ratio: 1 });
+  const box = (await plot.boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await swipe(page, middle, { x: -box.width * 0.1, y: -box.height * 0.2 });
+  await expect(points).toHaveCount(3);
+  await expect(points.nth(1)).toHaveAttribute(
+    "aria-valuetext",
+    /^From 0\.(39|40) to 0\.7[12]$/,
+  );
+  await button(page, "Remove the point").tap();
+  await expect(points).toHaveCount(2);
+});
+
+test("the tools fit the narrowest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openFolder(page, [camera]);
+  await expectFitForPhone(page);
+  for (const workspace of ["Library", "Frame", "Color", "Effects", "Export"]) {
+    await tab(page, workspace).tap();
+    await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
+    await expectFitForPhone(page);
+  }
 });

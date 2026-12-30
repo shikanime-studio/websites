@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { CheckCheck, CircleCheck, Undo2 } from "lucide-react";
 import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -15,6 +15,7 @@ import {
 } from "../../lib/edits/together-atoms";
 import { chooseAtom, isChoosingAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom, isEditingTogetherAtom } from "../../lib/ui-atoms";
+import { RateControls } from "../ratings/RateControls";
 
 /**
  * How many photos are chosen, and whether edits go to all of them. Among all
@@ -39,12 +40,10 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
         <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />
       ) : (
         <>
-          <Text type="supporting">
-            {t("photos.count", { count: files.length })}
-          </Text>
+          <RateControls />
           <div className="ml-auto">
-            <Button
-              icon={<CircleCheck aria-hidden className="h-4 w-4" />}
+            <StudioIconButton
+              icon={<CircleCheck aria-hidden className="h-4.5 w-4.5" />}
               isDisabled={files.length < 2}
               label={t("chosen.start")}
               onClick={() => setIsChoosing(true)}
@@ -89,19 +88,17 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
         </div>
       </div>
       <div className="ml-auto flex items-center gap-1">
-        <IconButton
+        <StudioIconButton
           icon={<CheckCheck className="h-4.5 w-4.5" />}
           label={t("chosen.all")}
-          tooltip={t("chosen.all")}
           onClick={() => choose("all")}
           size="sm"
           variant="ghost"
         />
-        <IconButton
+        <StudioIconButton
           icon={<Undo2 className="h-4.5 w-4.5" />}
           isDisabled={!canUndo || isChanging}
           label={t("chosen.undoAll")}
-          tooltip={t("chosen.undoAll")}
           onClick={() => undo()}
           size="sm"
           variant="ghost"
@@ -113,6 +110,7 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           variant="secondary"
         />
       </div>
+      <RateControls />
       <Switch
         label={t("chosen.together")}
         isDisabled={!hasSeveral}

@@ -9,6 +9,7 @@ import type { Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
+import type { Track } from "./tracks";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
@@ -29,6 +30,11 @@ export interface ParamSpec {
   readonly step: number;
   /** Parameters of one group are shown together, one group at a time. */
   readonly group?: string;
+  /**
+   * The colors that it leads to, from its lowest value to its highest, for the
+   * slider to show. It is given how all parameters are set.
+   */
+  readonly track?: (values: Readonly<Record<string, number>>) => Track;
 }
 
 export type Params = Readonly<Record<string, ParamSpec>>;
@@ -94,7 +100,8 @@ export type Control =
       /** Put back for a new picture, which then looks as it is. */
       readonly cleared?: readonly string[];
     }
-  | CurveControl;
+  | CurveControl
+  | PointsControl;
 
 export interface CurveControl {
   readonly kind: "curve";
@@ -116,11 +123,30 @@ export interface CurveControl {
   }>;
 }
 
+/**
+ * A curve over the tones through points that go anywhere, which are added and
+ * taken away. These parameters have no sliders: see `slidersOf`.
+ */
+export interface PointsControl {
+  readonly kind: "points";
+  readonly label: string;
+  readonly group: string;
+  /**
+   * Where each point is from left to right, and from the bottom up. One whose
+   * `x` is below 0 is not there. One that is there by default always is.
+   */
+  readonly points: ReadonlyArray<{ readonly x: string; readonly y: string }>;
+  /** What sliders do to the same tones, which is added to it. */
+  readonly over: CurveControl;
+}
+
 /** The parameters that a control sets. */
 export function paramsOf(control: Control): readonly string[] {
   switch (control.kind) {
     case "curve":
       return control.points.map(({ param }) => param);
+    case "points":
+      return control.points.flatMap(({ x, y }) => [x, y]);
     case "picture":
       return [control.amount, ...(control.cleared ?? [])];
     case "wheel":
@@ -129,6 +155,19 @@ export function paramsOf(control: Control): readonly string[] {
         ...(control.level ? [control.level] : []),
       ];
   }
+}
+
+/** The parameters that have a slider: all but the places of points. */
+export function slidersOf({
+  params,
+  controls = [],
+}: PluginBase<Params>): ReadonlyArray<readonly [string, ParamSpec]> {
+  const placed = new Set(
+    controls.flatMap((control) =>
+      control.kind === "points" ? paramsOf(control) : [],
+    ),
+  );
+  return Object.entries(params).filter(([param]) => !placed.has(param));
 }
 
 /** What a module draws a picture with, if it can. */
@@ -159,9 +198,20 @@ interface PluginBase<P extends Params> {
  * one pass, so adding one costs no texture. Colors are sRGB encoded and may go
  * above 1; the engine clamps them when it draws the result.
  */
-export interface ColorPlugin<P extends Params = Params> extends PluginBase<P> {
+export interface ColorPlugin<
+  P extends Params = Params,
+  V = ParamValues<P>,
+> extends PluginBase<P> {
   readonly kind: "color";
-  readonly apply: (color: d.v3f, params: ParamValues<P>, at: Point) => d.v3f;
+  /**
+   * What to work out once for all pixels. The shader is then given this in
+   * place of the parameters.
+   */
+  readonly prepared?: {
+    readonly schema: d.WgslStruct;
+    readonly from: (params: ParamValues<P>) => V;
+  };
+  readonly apply: (color: d.v3f, params: V, at: Point) => d.v3f;
 }
 
 /** The texture every pass reads and writes. */
@@ -288,8 +338,8 @@ export const compareStages = (
  * plugin at all once it is among others: `paramValues` gives it those names.
  */
 
-export function defineColorPlugin<const P extends Params>(
-  plugin: Omit<ColorPlugin<P>, "kind">,
+export function defineColorPlugin<const P extends Params, V = ParamValues<P>>(
+  plugin: Omit<ColorPlugin<P, V>, "kind">,
 ): ColorPlugin;
 export function defineColorPlugin(
   plugin: Omit<ColorPlugin, "kind">,
@@ -358,6 +408,15 @@ export const paramValues = (
   settings: ModuleSettings,
 ): Record<string, number> => valuesOf(params, settings[id]);
 
+/** What the shader of a color plugin is given. */
+export const shaderValues = (
+  plugin: ColorPlugin,
+  settings: ModuleSettings,
+): Record<string, number> => {
+  const values = paramValues(plugin, settings);
+  return plugin.prepared?.from(values) ?? values;
+};
+
 export function isActive(
   plugin: RenderPlugin,
   settings: ModuleSettings,
@@ -394,11 +453,15 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (!ParamName.test(name)) throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
-      const unknown = paramsOf(control).find((name) => !names.includes(name));
+      const own = control.kind === "points" ? paramsOf(control.over) : [];
+      const unknown = [...paramsOf(control), ...own].find(
+        (name) => !names.includes(name),
+      );
       if (unknown !== undefined) {
         throw new Error(`${id} has a control for ${unknown}, which it has not`);
       }
       if (control.kind === "curve") checkCurve(id, control);
+      if (control.kind === "points") checkCurve(id, control.over);
     }
   }
 }

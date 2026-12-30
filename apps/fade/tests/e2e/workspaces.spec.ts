@@ -11,6 +11,7 @@ import {
   photo,
   press,
   search,
+  settled,
   slider,
   versions,
 } from "./folder";
@@ -25,6 +26,35 @@ const middle = [
 
 const button = (page: Page, label: string) =>
   page.getByRole("button", { name: label, exact: true });
+/** Drag something to a point, without letting go. */
+async function drag(page: Page, what: Locator, to: { x: number; y: number }) {
+  const { x, y, width, height } = (await what.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+}
+const panel = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true }).first();
+const tab = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
+const edge = (page: Page, name: string) =>
+  page.getByRole("separator", { name, exact: true });
+
+/** Where a panel is, or is folded to. */
+const boxOf = async (page: Page, name: string) => {
+  const box = await panel(page, name).boundingBox();
+  return box ?? { x: -1, y: -1, width: 0, height: 0 };
+};
+/** Drag a panel by its tab to a point, and let go. */
+async function dragPanel(
+  page: Page,
+  name: string,
+  to: { x: number; y: number },
+) {
+  await drag(page, tab(page, name), to);
+  await page.mouse.up();
+}
+
 /** The steps from left to right, as they are called. */
 const steps = (page: Page) =>
   page
@@ -104,13 +134,36 @@ test("addresses of the five workspaces lead to the same tools", async ({
   await expect(slider(page, "Dehaze")).toBeVisible();
   await at("frame");
   await expect(button(page, "Crop photo")).toBeVisible();
-  // The folder opens by itself, and the export lies over it.
+  // The folder opens by itself, with the tab of the export in front.
   await page.goto("/?workspace=export");
-  const dialog = page.getByRole("dialog", { name: "Export" });
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
+  await expect(panel(page, "Export")).toBeVisible();
   await expect(page).not.toHaveURL(/export/);
+});
+
+test("the export is a tab beside the tools, in both places", async ({
+  page,
+}) => {
+  await expect(tab(page, "Export")).toHaveAttribute("aria-selected", "false");
+  await tab(page, "Export").click();
+  await expect(button(page, "Export photo")).toBeEnabled();
+  await expect(photo(page, name)).toBeVisible();
+  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await tab(page, "Edit").click();
+  await expect(slider(page, "Exposure")).toBeVisible();
+
+  // The button in the header leads there, also when it is out of sight.
+  await enter(page, "Library");
+  await button(page, "Hide Library").click();
+  await expect(tab(page, "Export")).toHaveCount(0);
+  await enter(page, "Export");
+  await expect(panel(page, "Export")).toBeVisible();
+  await expect(button(page, "Export photo")).toBeEnabled();
+
+  // It can stand by itself, with the tools beside it.
+  await enter(page, "Color");
+  await dragPanel(page, "Export", { x: 5, y: 300 });
+  await expect.poll(async () => (await boxOf(page, "Export")).x).toBe(0);
+  await expect(slider(page, "Exposure")).toBeVisible();
 });
 
 test("folding Frame ends the crop, and so does leaving", async ({ page }) => {
@@ -128,33 +181,6 @@ test("folding Frame ends the crop, and so does leaving", async ({ page }) => {
   await expect(photo(page, name)).toBeVisible();
   await expect(frame).toHaveCount(0);
 });
-
-/** Drag something to a point, without letting go. */
-async function drag(page: Page, what: Locator, to: { x: number; y: number }) {
-  const { x, y, width, height } = (await what.boundingBox())!;
-  await page.mouse.move(x + width / 2, y + height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x, to.y, { steps: 5 });
-}
-const panel = (page: Page, name: string) =>
-  page.getByRole("region", { name, exact: true }).first();
-const edge = (page: Page, name: string) =>
-  page.getByRole("separator", { name, exact: true });
-
-/** Where a panel is, or is folded to. */
-const boxOf = async (page: Page, name: string) => {
-  const box = await panel(page, name).boundingBox();
-  return box ?? { x: -1, y: -1, width: 0, height: 0 };
-};
-/** Drag a panel by its title to a point, and let go. */
-async function dragPanel(
-  page: Page,
-  name: string,
-  to: { x: number; y: number },
-) {
-  await drag(page, panel(page, name).getByRole("heading").first(), to);
-  await page.mouse.up();
-}
 
 test("an edge makes panels larger, folds them, and brings them back", async ({
   page,
@@ -207,7 +233,7 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await expect.poll(widthOf).toBeCloseTo(wide, 0);
 });
 
-test("a panel is dragged by its title to anywhere around the photo", async ({
+test("a panel is dragged by its tab to anywhere around the photo", async ({
   page,
 }) => {
   const { width, height } = page.viewportSize()!;
@@ -216,7 +242,7 @@ test("a panel is dragged by its title to anywhere around the photo", async ({
   const photoBox = async () => (await photo(page, name).boundingBox())!;
 
   // Escape leaves it where it was, and so does the middle of the photo.
-  const title = panel(page, "Versions").getByRole("heading").first();
+  const title = tab(page, "Versions");
   await drag(page, title, { x: width - 5, y: 100 });
   await page.keyboard.press("Escape");
   await page.mouse.up();
@@ -230,47 +256,94 @@ test("a panel is dragged by its title to anywhere around the photo", async ({
   await dragPanel(page, "Versions", { x: width - 5, y: 300 });
   await expect
     .poll(async () => (await boxOf(page, "Versions")).x)
-    .toBeGreaterThan((await boxOf(page, "Scopes")).x);
+    .toBeGreaterThan((await boxOf(page, "Vectorscope")).x);
   await dragPanel(page, "Photos", { x: x + size.width / 2, y: y + 10 });
   await expect
     .poll(async () => (await boxOf(page, "Photos")).y)
     .toBeLessThan((await photoBox()).y);
   const steps = await boxOf(page, "Steps");
-  await dragPanel(page, "Scopes", {
+  await dragPanel(page, "Vectorscope", {
     x: steps.x + steps.width - 30,
     y: steps.y + steps.height / 2,
   });
   await expect
-    .poll(async () => (await boxOf(page, "Scopes")).y)
+    .poll(async () => (await boxOf(page, "Vectorscope")).y)
     .toBeGreaterThan(height / 2);
   await expect(button(page, `Select ${name}`)).toBeVisible();
   // The photo was never taken away and put back.
   await expect(stage).toHaveAttribute("data-kept", "yes");
 
   const where = () =>
-    Promise.all(["Versions", "Photos", "Scopes"].map((of) => boxOf(page, of)));
+    Promise.all(
+      ["Versions", "Photos", "Vectorscope"].map((of) => boxOf(page, of)),
+    );
   const before = await where();
   await openFolder(page, [{ name, bytes }]);
   await expect.poll(where).toEqual(before);
 });
 
+test("the preview is a panel that is dragged like the others", async ({
+  page,
+}) => {
+  const { width, height } = page.viewportSize()!;
+  const stage = page.getByRole("group", { name: /^Photo/ });
+  await stage.evaluate((element) => element.setAttribute("data-kept", "yes"));
+  const xOf = async (of: string) => (await boxOf(page, of)).x;
+
+  // To the left of the steps, and along the whole right side.
+  const versionsBox = await boxOf(page, "Versions");
+  await dragPanel(page, "Preview", {
+    x: versionsBox.x + 10,
+    y: versionsBox.y + versionsBox.height / 2,
+  });
+  await expect.poll(() => xOf("Preview")).toBe(0);
+  expect(await xOf("Versions")).toBeGreaterThan(0);
+  await dragPanel(page, "Preview", { x: width - 3, y: height / 2 });
+  await expect
+    .poll(() => xOf("Preview"))
+    .toBeGreaterThan(await xOf("Vectorscope"));
+  // It still shows the photo, which was never taken away and put back.
+  await expect(photo(page, name)).toBeVisible();
+  await expect(stage).toHaveAttribute("data-kept", "yes");
+  // It can't be put away: there would be nothing to see of an edit.
+  await expect(button(page, "Hide Preview")).toHaveCount(0);
+
+  // Others share its space, and it is a tab like them.
+  const bar = (await tab(page, "Preview").boundingBox())!;
+  await dragPanel(page, "Versions", { x: bar.x + 5, y: bar.y + 10 });
+  await expect(tab(page, "Versions")).toHaveAttribute("aria-selected", "true");
+  await expect(panel(page, "Preview")).toHaveCount(0);
+  await tab(page, "Preview").click();
+  await expect(photo(page, name)).toBeVisible();
+
+  const before = await boxOf(page, "Preview");
+  await openFolder(page, [{ name, bytes }]);
+  await expect.poll(() => boxOf(page, "Preview")).toEqual(before);
+
+  // The search does the same without a mouse.
+  await search(page, "Move Preview to the left");
+  await expect.poll(() => xOf("Preview")).toBe(0);
+});
+
 test("panels share a space as tabs, and fold to a title or icons", async ({
   page,
 }) => {
-  const scopes = await boxOf(page, "Scopes");
-  await dragPanel(page, "Versions", { x: scopes.x + 100, y: scopes.y + 10 });
-  const tab = (of: string) => page.getByRole("tab", { name: of, exact: true });
-  await expect(tab("Versions")).toHaveAttribute("aria-selected", "true");
-  await expect(panel(page, "Scopes")).toHaveCount(0);
-  await tab("Scopes").click();
-  await expect(panel(page, "Scopes")).toBeVisible();
+  const scope = await boxOf(page, "Vectorscope");
+  await dragPanel(page, "Versions", { x: scope.x + 200, y: scope.y + 10 });
+  await expect(tab(page, "Versions")).toHaveAttribute("aria-selected", "true");
+  await expect(panel(page, "Vectorscope")).toHaveCount(0);
+  await tab(page, "Vectorscope").click();
+  await expect(panel(page, "Vectorscope")).toBeVisible();
   await expect(versions(page)).toHaveCount(0);
+  // The keyboard goes on from the tab that it chose.
+  await expect(tab(page, "Vectorscope")).toBeFocused();
 
   // Beside others they fold to a title, and the whole side to icons.
-  await button(page, "Hide Scopes").click();
-  const icon = button(page, "Show Scopes");
-  await expect(panel(page, "Scopes")).toHaveCount(0);
+  await tab(page, "Vectorscope").dblclick();
+  const icon = button(page, "Show Vectorscope");
+  await expect(panel(page, "Vectorscope")).toHaveCount(0);
   expect((await icon.boundingBox())!.width).toBeGreaterThan(60);
+  await button(page, "Hide Levels").click();
   await button(page, "Hide Edit").click();
   await expect
     .poll(async () => (await icon.boundingBox())!.width)
@@ -278,17 +351,52 @@ test("panels share a space as tabs, and fold to a title or icons", async ({
   await button(page, "Show Versions").click();
   await expect(versions(page)).toHaveCount(1);
 
-  // A tab is dragged out, and the menu does the same without a mouse.
-  await drag(page, tab("Scopes"), { x: 5, y: 300 });
-  await page.mouse.up();
-  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
-  await button(page, "More for Scopes").press("Enter");
-  await page
-    .getByRole("menuitem", { name: "Move Scopes to the right" })
-    .press("Enter");
+  // A tab is dragged out, and the search does the same without a mouse.
+  await dragPanel(page, "Vectorscope", { x: 5, y: 300 });
+  await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
+  await expect(page.getByRole("button", { name: /^More for/ })).toHaveCount(0);
+  await search(page, "Move Vectorscope to the right");
   await expect
-    .poll(async () => (await boxOf(page, "Scopes")).x)
-    .toBeGreaterThan(scopes.x - 1);
+    .poll(async () => (await boxOf(page, "Vectorscope")).x)
+    .toBeGreaterThan(scope.x - 1);
+});
+
+test("tabs are put in another order, and move together by their bar", async ({
+  page,
+}) => {
+  const names = (of: string) =>
+    panel(page, of)
+      .getByRole("tablist")
+      .first()
+      .getByRole("tab")
+      .evaluateAll((tabs) => tabs.map((one) => one.getAttribute("aria-label")));
+  expect(await names("Levels")).toEqual(["Levels", "Waveform", "Parade"]);
+
+  // Before the tab that it is let go on, and after it.
+  const levels = (await tab(page, "Levels").boundingBox())!;
+  await dragPanel(page, "Parade", { x: levels.x + 20, y: levels.y + 10 });
+  await expect
+    .poll(() => names("Parade"))
+    .toEqual(["Parade", "Levels", "Waveform"]);
+  const last = (await tab(page, "Waveform").boundingBox())!;
+  await dragPanel(page, "Parade", {
+    x: last.x + last.width - 5,
+    y: last.y + 10,
+  });
+  await expect
+    .poll(() => names("Parade"))
+    .toEqual(["Levels", "Waveform", "Parade"]);
+
+  await drag(page, panel(page, "Parade").locator("[data-panel-grip]"), {
+    ...{ x: 5, y: 300 },
+  });
+  await page.mouse.up();
+  await expect.poll(async () => (await boxOf(page, "Parade")).x).toBe(0);
+  expect(await names("Parade")).toEqual(["Levels", "Waveform", "Parade"]);
+
+  await openFolder(page, [{ name, bytes }]);
+  await expect.poll(async () => (await boxOf(page, "Parade")).x).toBe(0);
+  expect(await names("Parade")).toEqual(["Levels", "Waveform", "Parade"]);
 });
 
 test("panels stay where an earlier Fade had them, for each place", async ({
@@ -306,7 +414,12 @@ test("panels stay where an earlier Fade had them, for each place", async ({
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   });
   await openFolder(page, [{ name, bytes }]);
-  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
+  // What was one panel then are tabs in its place.
+  await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
+  for (const of of ["Waveform", "Parade", "Vectorscope"])
+    await expect(
+      panel(page, "Levels").getByRole("tab", { name: of }),
+    ).toBeVisible();
   await expect(button(page, "Show Versions")).toBeVisible();
   const [photos, steps] = [
     await boxOf(page, "Photos"),
@@ -320,7 +433,7 @@ test("panels stay where an earlier Fade had them, for each place", async ({
   const stored = await page.evaluate(() =>
     localStorage.getItem("fade-settings"),
   );
-  expect(stored).toMatch(/"future".*"scopes".*"versions".*"photos"/);
+  expect(stored).toMatch(/"future".*"histogram".*"versions".*"photos"/);
 
   // The Library has a grid of its own.
   await enter(page, "Library");
@@ -338,9 +451,9 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
     list.getByRole("button", { name: of, exact: true });
   const isUsed = (of: string, is: boolean) =>
     expect(layout(of)).toHaveAttribute("aria-pressed", String(is));
-  const start = await boxOf(page, "Scopes");
-  await dragPanel(page, "Scopes", { x: 5, y: 300 });
-  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
+  const start = await boxOf(page, "Vectorscope");
+  await dragPanel(page, "Vectorscope", { x: 5, y: 300 });
+  await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
 
   await button(page, "Layouts").click();
   await isUsed("Fade's own", false);
@@ -353,12 +466,12 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await isUsed("Fade's own", true);
   await page.keyboard.press("Escape");
   await expect(list).toHaveCount(0);
-  await expect.poll(() => boxOf(page, "Scopes")).toEqual(start);
+  await expect.poll(() => boxOf(page, "Vectorscope")).toEqual(start);
 
   // It is there on the next visit, and the search knows it by its name.
   await openFolder(page, [{ name, bytes }]);
   await search(page, "color work");
-  await expect.poll(async () => (await boxOf(page, "Scopes")).x).toBe(0);
+  await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
 
   // The Library has layouts of its own.
   await enter(page, "Library");
@@ -372,7 +485,7 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await layout("Delete the layout Color work").click();
   await expect(layout("Color work")).toHaveCount(0);
   // The panels stay where they are.
-  expect((await boxOf(page, "Scopes")).x).toBe(0);
+  expect((await boxOf(page, "Vectorscope")).x).toBe(0);
 });
 
 test("a group of tools is pulled out, and put back", async ({ page }) => {
@@ -421,8 +534,11 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   await search(page, "heal");
   await expect(frame).toBeVisible();
 
-  await button(page, "More for Color").click();
-  await page.getByRole("menuitem", { name: "Put Color back in Edit" }).click();
+  // Let go in the middle of the tools, it is a part of them again.
+  const tools = await boxOf(page, "Edit");
+  await dragPanel(page, "Color", {
+    ...{ x: tools.x + tools.width / 2, y: tools.y + tools.height / 2 },
+  });
   await isIn("Edit", "Exposure");
   await search(page, "put the panels back");
   await expect(frame).toHaveCount(0);
@@ -436,7 +552,13 @@ test("edits split in branches, blend, move, and join again", async ({
   const original = await seen();
   await button(page, "Add radial").click();
   await press(page, "Exposure", "ArrowRight", 10);
-  await expect.poll(seen).not.toEqual(original);
+  // A veil of red shows until the step does something, which takes green away.
+  const green = original.map(([, value]) => value);
+  await expect
+    .poll(async () => (await seen()).every(([, g], i) => g > green[i]!))
+    .toBe(true);
+  // Until the last of the presses is drawn, it is not as light as it gets.
+  await settled(page, name);
   const alone = await seen();
 
   await button(page, "Split").click();

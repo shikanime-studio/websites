@@ -85,8 +85,10 @@ text. Keep its id and the names of its sliders: they are in saved edits.
 3. In there TypeGPU turns the function into WGSL (`sealed/shader.ts`). With Babel
    that is a file of its own, about 0.8 MB to download, which the page reads for
    the first effect. Fade also keeps it for when there is no connection.
-4. The answer is text that anyone could have made up, so the page checks it
-   against a schema (`readAnswer`) and lets nothing else through.
+4. Page and worker talk in Effect RPC, by the contract in `sealed/contract.ts`.
+   The frame only passes on what they say. Anyone could have made up what comes
+   out, so the page checks it against that contract, and takes nothing else
+   (`askWorker`).
 5. `packages/images` makes sure that the shader can only read the photo and
    write the drawing, and that its loops end.
 

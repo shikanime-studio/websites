@@ -3,18 +3,19 @@ import type { Found } from "../../lib/workspace/search";
 import {
   CommandPalette,
   CommandPaletteFooter,
-  CommandPaletteInput,
   useCommandPaletteContext,
 } from "@astryxdesign/core/CommandPalette";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useRef } from "react";
-import { useKeydown } from "../../hooks/useKeydown";
 import { useSearchEntries } from "../../hooks/workspace/useSearchEntries";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
+import { shortcuts } from "../../lib/shortcuts/shortcuts";
 import { search } from "../../lib/workspace/search";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
+import { SearchInput } from "./SearchInput";
 
 type Item = SearchableItem<Found & { readonly group: string }>;
 
@@ -22,17 +23,11 @@ const toItem = (found: Found): Item => ({
   ...{ id: found.id, label: found.label, auxiliaryData: found },
 });
 
-/** Finds and does anything by its name. Opens with Control K, or Command K. */
+/** Finds and does anything by its name. */
 export function SearchPalette() {
   const [isOpen, setOpen] = useAtom(isSearchingAtom);
 
-  useKeydown((event) => {
-    const isCommand = event.ctrlKey || event.metaKey;
-    if (!isCommand || event.shiftKey || event.altKey || event.repeat) return;
-    if (event.key.toLowerCase() !== "k") return;
-    event.preventDefault();
-    setOpen(!isOpen);
-  });
+  useHotkey(shortcuts.search, () => setOpen(!isOpen), { requireReset: true });
 
   return isOpen ? <OpenPalette onClose={() => setOpen(false)} /> : null;
 }
@@ -53,7 +48,7 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
       isOpen
       label={t("fade.search")}
       searchSource={{ search: find, bootstrap: () => find("") }}
-      input={<CommandPaletteInput placeholder={t("search.hint")} />}
+      input={<SearchInput />}
       footer={
         <>
           <FirstIsNext />

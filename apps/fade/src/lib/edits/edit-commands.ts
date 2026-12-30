@@ -49,6 +49,7 @@ import {
   splitOf,
   switchFork,
 } from "./edits";
+import { PinSchema, pinVersion, writeNote } from "./marks";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface
@@ -161,12 +162,16 @@ export const DraftCommandSchema = Schema.TaggedUnion({
 });
 export type DraftCommand = typeof DraftCommandSchema.Type;
 
-/** The commands that make or change versions, one at a time. */
+/** The commands that make versions or say something of them, one at a time. */
 export const HistoryCommandSchema = Schema.TaggedUnion({
   showVersion: { version: Schema.String },
   fork: { version: Schema.String },
   switchFork: { fork: Schema.String },
   commit: {},
+  /** Keep a version in view, or no longer. */
+  pin: { version: Schema.String, state: PinSchema.fields.state },
+  /** Write on a version, in place of what was there. */
+  note: { version: Schema.String, text: Schema.String },
 });
 export type HistoryCommand = typeof HistoryCommandSchema.Type;
 
@@ -474,6 +479,18 @@ const rules: Rules = {
   commit: {
     refuse: nothingAgainst,
     perform: (edits, _, stamp) => commit(edits, stamp),
+  },
+  pin: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version, state }, stamp) =>
+      pinVersion(edits, version, state, stamp),
+  },
+  note: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version, text }, stamp) =>
+      writeNote(edits, version, text, stamp),
   },
 };
 

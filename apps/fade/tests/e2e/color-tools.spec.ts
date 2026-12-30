@@ -152,6 +152,6 @@ test("the color under the pointer is marked on the curves", async ({
   await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
   await expect(mark).toHaveCount(0);
   await expect(
-    page.getByRole("img", { name: "Tone curve" }).locator("[data-mark]"),
+    page.getByRole("group", { name: "Tone curve" }).locator("[data-mark]"),
   ).toHaveAttribute("d", /^M47\.0/);
 });

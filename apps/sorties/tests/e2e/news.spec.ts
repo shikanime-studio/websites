@@ -100,12 +100,14 @@ async function send(page: Page, isFirst: boolean) {
 }
 
 /** Signs in to Transfert with the account that is already there. */
-async function openTransfert(page: Page) {
+async function openTransfert(page: Page, name: string) {
   await page.goto(transfert);
   await whenAlive(page);
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await allow(page);
-  await expect(bell(page)).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByRole("button", { name }),
+  ).toBeVisible();
 }
 
 test("news of one app rings in the others, until it is read", async ({
@@ -125,7 +127,7 @@ test("news of one app rings in the others, until it is read", async ({
   await rings(friend, 0);
 
   // The same in Transfert, which leads back to the sortie.
-  await openTransfert(host);
+  await openTransfert(host, hostName);
   await rings(host, 1);
   await whenAlive(host);
   await bell(host).click();
@@ -210,7 +212,10 @@ test("the switches are greyed for who is not signed in, and say why", async ({
         page.getByRole("tooltip").getByText("Sign in to choose this."),
       ).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
-    await expect(bell(page)).toHaveCount(0);
+    await bell(page).click();
+    await expect(list(page)).toContainText(
+      "Sign in to see the news of every app",
+    );
   }
 });
 

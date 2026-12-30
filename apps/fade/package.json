@@ -36,6 +36,7 @@
     "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:",
+    "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
     "@tanstack/react-virtual": "catalog:runtime",

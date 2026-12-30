@@ -3,13 +3,15 @@ import type { SearchEntry } from "../../lib/workspace/search";
 import type { Sought } from "../../lib/workspace/sought-atoms";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { crop } from "@shikanime-studio/images";
+import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  Bug,
   CheckCheck,
   ClipboardPaste,
   History,
   Image,
+  Keyboard,
   LayoutDashboard,
   Plus,
   Puzzle,
@@ -36,6 +38,7 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
+import { noteOn, pinnedVersions } from "../../lib/edits/marks";
 import {
   lastSharedChangeAtom,
   undoAllAtom,
@@ -43,7 +46,7 @@ import {
 import { LayerIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import { spaceOf } from "../../lib/workspace/grid";
+import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
 import {
   isChoosingLayoutAtom,
   savedLayoutsAtom,
@@ -64,9 +67,10 @@ import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
-import { useActionsOf } from "./usePanelActions";
+import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useTools } from "./useTools";
+import { useTroubleshoot } from "./useTroubleshoot";
 import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
@@ -140,7 +144,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const sliders = Workspaces.flatMap((workspace) =>
     modulesOf(workspace, plugins),
   ).flatMap((plugin) =>
-    Object.entries(plugin.params)
+    slidersOf(plugin)
       // The sides of a crop are dragged, and turns have buttons.
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
       .map(([param, { group, min, max }]) => ({
@@ -199,6 +203,11 @@ function useEditEntries(): readonly SearchEntry[] {
       ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }]
       : [];
   const { id: shown } = shownVersion(active.edits);
+  // Those of this fork, and what is pinned in the others.
+  const versions = new Set([
+    ...history(active.edits),
+    ...pinnedVersions(active.edits),
+  ]);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
       does(label, icon, run, !isDisabled),
@@ -217,13 +226,15 @@ function useEditEntries(): readonly SearchEntry[] {
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
-    ...history(active.edits).map((version) => ({
+    ...Array.from(versions, (version) => ({
       id: `version:${version.id}`,
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
       icon: History,
       detail:
-        version.id === shown ? t("version.shownNow") : version.author?.name,
+        version.id === shown
+          ? t("version.shownNow")
+          : noteOn(active.edits, version.id) || version.author?.name,
       run: () => dispatch({ _tag: "showVersion", version: version.id }),
     })),
   ];
@@ -233,7 +244,7 @@ function useEditEntries(): readonly SearchEntry[] {
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { place, panels, isShown, grid, change } = usePanels();
-  const actionsOf = useActionsOf();
+  const actionsOf = usePanelActions();
   const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
@@ -244,6 +255,10 @@ function usePanelEntries(): readonly SearchEntry[] {
       const { title, icon } = nameIn(panel, place);
       const isOpen = isShown(panel);
       const name = { panel: t(title) };
+      const space = spaceOf(grid, id);
+      // Within another panel, it is not there to be hidden by itself, and next
+      // to the preview it can't be.
+      const canSwitch = space && !(isOpen && holdsPreview(space));
       const switches: readonly SearchEntry[] = [
         {
           ...{ id: `panel:${id}`, group, icon },
@@ -257,8 +272,7 @@ function usePanelEntries(): readonly SearchEntry[] {
         },
       ];
       return [
-        // Within another panel, it is not there to be hidden by itself.
-        ...(spaceOf(grid, id) ? switches : []),
+        ...(canSwitch ? switches : []),
         ...actionsOf(panel).map((action) => ({
           ...{ ...action, id: `panel:${action.id}` },
           ...{ group, icon, isSearchedOnly: true },
@@ -289,6 +303,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
+  const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
     ...useEditEntries(),
@@ -326,7 +341,27 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "compatibility", group: "Fade", label: t("compat") },
       icon: Stethoscope,
-      run: () => void navigate({ to: "/compatibility" }),
+      run: () =>
+        void navigate({
+          to: "/settings",
+          search: { workspace },
+          hash: "compatibility",
+        }),
+    },
+    {
+      ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
+      icon: Bug,
+      run: troubleshoot,
+    },
+    {
+      ...{ id: "shortcuts", group: "Fade", label: t("shortcuts") },
+      icon: Keyboard,
+      run: () =>
+        void navigate({
+          to: "/settings",
+          search: { workspace },
+          hash: "shortcuts",
+        }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },

@@ -77,7 +77,7 @@ export function CharacterPicker({
           >
             {results.map((row) => (
               <button
-                className="hover:bg-surface text-primary block w-full px-3 py-2.5 text-left text-[12.5px]"
+                className="hover:bg-surface text-primary block w-full px-3 py-2.5 text-left text-sm"
                 key={String(row.id)}
                 onClick={() => {
                   add({ name: row.name, series: row.series ?? "" });
@@ -94,16 +94,13 @@ export function CharacterPicker({
             ))}
             {isInitial(found) ? <StudioLoading size="sm" /> : null}
             {!isInitial(found) && results.length === 0 && typed ? (
-              <p
-                className="text-secondary px-3 py-2 text-[11.5px]"
-                role="status"
-              >
+              <p className="text-secondary px-3 py-2 text-sm" role="status">
                 {t("character.unknown")}
               </p>
             ) : null}
             {typed ? (
               <button
-                className="border-border text-primary hover:bg-surface block w-full border-t px-3 py-2.5 text-left text-[12.5px]"
+                className="border-border text-primary hover:bg-surface block w-full border-t px-3 py-2.5 text-left text-sm"
                 onClick={() => {
                   add({ name: typed.name, series: typed.series });
                 }}
@@ -124,7 +121,7 @@ export function CharacterPicker({
           {value.map((entry) => (
             <li key={`${entry.series}-${entry.name}`}>
               <button
-                className="border-border text-secondary hover:border-border hover:text-primary inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11.5px] transition-colors"
+                className="border-border text-secondary hover:border-border hover:text-primary inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm transition-colors"
                 onClick={() => {
                   onChange(value.filter((item) => item !== entry));
                 }}

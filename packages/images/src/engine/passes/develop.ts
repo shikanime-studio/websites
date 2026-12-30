@@ -16,7 +16,7 @@ import {
   MaskKind,
   toCoverage,
 } from "../graph/overlay";
-import { paramValues, WorkingFormat } from "../plugin";
+import { shaderValues, WorkingFormat } from "../plugin";
 import { createBrushStage } from "./brush";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createPeopleStage } from "./people";
@@ -37,9 +37,9 @@ const mapValues = <A, B>(
 
 function overlaySchema(plugins: readonly ColorPlugin[]) {
   const modules = Object.fromEntries(
-    plugins.map(({ id, params }) => [
+    plugins.map(({ id, params, prepared }) => [
       id,
-      d.struct(mapValues(params, () => d.f32)),
+      prepared?.schema ?? d.struct(mapValues(params, () => d.f32)),
     ]),
   );
   return d.struct({ coverage: CoverageSchema, ...modules });
@@ -268,7 +268,7 @@ export function createDevelopStage(
         ...Object.fromEntries(
           shaders.colorPlugins.map((plugin) => [
             plugin.id,
-            paramValues(plugin, overlay.modules),
+            shaderValues(plugin, overlay.modules),
           ]),
         ),
       }));

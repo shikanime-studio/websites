@@ -20,6 +20,7 @@ import { moduleWords } from "./module-words";
  */
 
 const NumberedFork = /^Fork (\d+)$/;
+const NumberedRelease = /^Release (\d+)$/;
 const NumberedStep =
   /^(Linear|Radial|Brush|People|Skin|Eyes|Teeth|Undereyes|Lips|Blush|Eyeshadow|Backdrop|Blur|Range|Split) (\d+)$/;
 const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
@@ -116,12 +117,14 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
 function versionName(
   t: Say,
   amount: (value: number) => string,
-  { versions }: PhotoEdits,
+  { versions }: Pick<PhotoEdits, "versions">,
   { label, parent, stack }: Version,
 ): string {
   if (parent === null && label === "Original") return t("version.original");
   const before = versions.find(({ id }) => id === parent)?.stack;
   if (!before || label !== describeChange(before, stack)) {
+    const [, number] = NumberedRelease.exec(label) ?? [];
+    if (number) return t("release.number", { number });
     const name = NamedOnPurpose.get(label);
     return name ? t(name) : label;
   }
@@ -148,7 +151,7 @@ export function useEditWords() {
   return {
     step: (name: string) => stepName(t, name),
     fork: (name: string) => forkName(t, name),
-    version: (edits: PhotoEdits, version: Version) =>
+    version: (edits: Pick<PhotoEdits, "versions">, version: Version) =>
       versionName(t, amount, edits, version),
   };
 }

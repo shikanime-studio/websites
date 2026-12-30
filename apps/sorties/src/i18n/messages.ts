@@ -249,6 +249,10 @@ const en = {
     "It may have been removed, or the link may belong to another account.",
   "detail.statusChangeFailed": "Status change failed",
   "detail.uploadFailed": "Upload failed",
+  "detail.noRoom.person":
+    "Your photos in Sorties take up all of your 1 GB. Send the others with a link from Transfert.",
+  "detail.noRoom.everyone":
+    "Sorties has no room for more photos at the moment. Send them with a link from Transfert.",
   "detail.errorTitle": "This sortie did not load",
   "detail.statusUpdated": "Status updated",
   "detail.uploaded": "Photos uploaded",
@@ -660,6 +664,10 @@ const fr: Record<keyof typeof en, string> = {
     "Elle a peut-être été supprimée, ou le lien appartient à un autre compte.",
   "detail.statusChangeFailed": "Échec du changement de statut",
   "detail.uploadFailed": "Échec de l'envoi",
+  "detail.noRoom.person":
+    "Vos photos dans Sorties occupent tout votre espace de 1 Go. Envoyez les autres avec un lien Transfert.",
+  "detail.noRoom.everyone":
+    "Sorties n'a plus de place pour d'autres photos en ce moment. Envoyez-les avec un lien Transfert.",
   "detail.errorTitle": "Cette sortie n'a pas chargé",
   "detail.statusUpdated": "Statut mis à jour",
   "detail.uploaded": "Photos envoyées",
@@ -1066,6 +1074,10 @@ const ja: Record<keyof typeof en, string> = {
   "detail.notFoundBody": "削除されたか、別のアカウントのリンクかもしれません。",
   "detail.statusChangeFailed": "ステータス変更に失敗しました",
   "detail.uploadFailed": "アップロードに失敗しました",
+  "detail.noRoom.person":
+    "Sorties に保存した写真が上限の 1GB に達しました。残りは Transfert のリンクで送ってください。",
+  "detail.noRoom.everyone":
+    "現在、Sorties に写真を保存する空きがありません。Transfert のリンクで送ってください。",
   "detail.errorTitle": "この依頼を読み込めませんでした",
   "detail.statusUpdated": "ステータスを更新しました",
   "detail.uploaded": "写真をアップロードしました",

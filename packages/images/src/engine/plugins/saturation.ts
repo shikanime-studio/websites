@@ -1,6 +1,7 @@
 import { d, std } from "typegpu";
 import { luma } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
+import { toneTrack, vividTrack } from "../tracks";
 import { curveAt, CurveKnots } from "./curve";
 
 /** The points of a curve over how strong a color is, from gray to pure. */
@@ -40,6 +41,8 @@ const params = paramTable(
           {
             ...{ label: `${knot} ${changes}`, group },
             ...{ default: 0, min: -1, max: 1, step: 0.01 },
+            track: () =>
+              changes === "saturation" ? vividTrack() : toneTrack(0, 1),
           },
         ] as const,
     ),

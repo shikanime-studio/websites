@@ -68,6 +68,11 @@ named line of versions. Versions are never rewritten:
 
 So nothing that was saved can be lost by going back.
 
+Pins and notes are **marks** beside the versions, each with the id of its
+version and the time it was made. The latest mark of a version counts, on every
+device. Unpinning and emptying a note leave a mark too, so that a device which
+has not heard of it does not bring the old one back.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -126,7 +131,7 @@ them at a time under the photo.
 
 A phone shows the workspaces as tabs. A wide window has only two places, the
 Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
-one panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+one panel, and Export is a tab beside them. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -135,9 +140,9 @@ group open unless it was folded by hand.
 ## Places are an open list too
 
 The Library and Edit are plugins. A place has a name, an icon and what its
-panels are around, which is the chosen photo unless it says something else. It
-gets a link in the header, an entry in the search, panels where people put them
-and saved layouts of its own. A panel says in which places it is, by their ids.
+preview shows, which is the chosen photo unless it says something else. It gets
+a link in the header, an entry in the search, panels where people put them and
+saved layouts of its own. A panel says in which places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.
@@ -148,17 +153,19 @@ and saved layouts of its own. A panel says in which places it is, by their ids.
 
 ## Panels are an open list, in a grid
 
-The parts around the photo are plugins as well. Each says in one place what it
-is called, at which side it starts, how large it is, and what it shows. Fade
-draws the title and the edges, and never asks for a panel by its name to lay it
-out. The ones that Fade has are in `own-panels.tsx`.
+The parts of the window are plugins as well, and the preview is one of them.
+Each says in one place what it is called, at which side it starts, how large it
+is, and what it shows. Fade draws the title and the edges, and never asks for a
+panel by its name to lay it out. The ones that Fade has are in `own-panels.tsx`.
 
 Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
-and at the ends are the photo and spaces with one or more panels as tabs. The
-places have one each. All that is done to it are functions from one
-grid to another, and the tests hold them to this for any grid:
+and at the ends are spaces with one or more panels as tabs. The places have one
+each. All that is done to it are functions from one grid to another, and the
+tests hold them to this for any grid:
 
-- The photo is in it once, and so is every panel. A line has two parts or more.
+- Every panel is in it once. A line has two parts or more.
+- The preview is always there and never folded. It has no size of its own, and
+  takes what the others leave. A grid of an earlier Fade says `photo` there.
 - Moving a panel keeps the others in their order.
 - What is stored is mended, whatever it is, and loses no panel. One that is not
   there now keeps its spot, to be back in it later.
@@ -166,11 +173,14 @@ grid to another, and the tests hold them to this for any grid:
 - One that says that it is `within` another is shown in that one until it is
   moved into the grid. That is how Frame, Color and Effects are pulled out of
   the tools.
+- One that says that it is a `tabOf` another starts behind it, in its space.
+- One that says what it `was` takes the place of that panel in what an earlier
+  Fade stored. The four scopes were one panel, `scopes`.
 
 `grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
-it with no gap and nothing over anything else. All panels and the photo are next
-to each other in the page, and only their boxes change. So a panel that moves
-does not start again, nor does the photo.
+it with no gap and nothing over anything else. All panels are next to each
+other in the page, and only their boxes change. So a panel that moves does not
+start again, nor does a video in the preview.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.
@@ -207,9 +217,25 @@ sequenceDiagram
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
 - The scopes are counted on the graphics card, for each frame, and only those
-  that are shown.
+  that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
+
+## Releases
+
+Every export of a project's photos goes through `releasing`, whether to files,
+to a drive or back to a shared project. It notes the steps that each photo was
+drawn with, and keeps those of the photos that arrived. So a release has what is
+in the files, even when someone edits during the export.
+
+- A release holds steps, not pictures. Its photos are drawn again when someone
+  looks, by the same renderer. When a plugin draws another way later, they look
+  that way too.
+- Two releases are compared by what is drawn. Renaming a step, or adding one
+  that is hidden, is no change.
+- The number is the key of the record. Two tabs that export at once can't take
+  the same one: the second looks again.
+- An export doesn't fail because its release can't be kept. That is only logged.
 
 ## Large folders
 
@@ -260,7 +286,7 @@ sequenceDiagram
   P->>S: the TypeScript
   Note over S: no network, page or storage
   S-->>P: sliders and a shader, as text
-  Note over P: checked against a schema
+  Note over P: checked against the contract
   P->>I: try it on a small picture
   I-->>P: it draws, or why not
   P->>I: draw the photo with it
@@ -269,6 +295,8 @@ sequenceDiagram
 - The code of an effect is never run as JavaScript. The worker reads it and
   follows it step by step, and knows no page, network or storage. Its frame
   allows none either, nor text that becomes code.
+- Page and worker talk in Effect RPC, as with the other workers. The frame between
+  them only passes it on.
 - Only data leaves the sealed worker. The code of an effect is not needed again
   when a photo is drawn.
 - The shader gets the photo, its sliders and a drawing to write to, and nothing
@@ -409,10 +437,27 @@ them too.
 - What is saved is only where the sliders are. The same step on another photo
   goes by the faces there.
 
+## Shapes on the photo
+
+A linear or radial mask can be pulled at over the photo.
+`apps/fade/src/lib/masks/shapes.ts` works out the next mask from the last one,
+the part that is held, and the places of the photo that the pointer came from and
+is at. It knows nothing of the screen.
+
+- Every move starts again from the mask as it was when it was taken, so nothing
+  is lost when the pointer goes beyond a limit and comes back.
+- What is drawn goes through the same framing as the photo. So a shape stays on
+  what it covers in a photo that is cut, turned, bent or zoomed, and its lines
+  bend with the lens.
+- A radial mask is a circle until it is stretched or turned. Only then do the
+  edits have a newer format, which an older Fade leaves alone.
+- The veil over what a step covers is drawn by the engine, with the coverage that
+  the step itself has (`maskOf`).
+
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in
-it, because developing a RAW file takes much longer. It measures three things:
+it, because developing a RAW file takes much longer. It measures:
 
 - **Sharpness:** how much of an edge lies within one pixel, among the steepest
   edges. Light and contrast don't change it. Where there are faces, only they
@@ -421,10 +466,24 @@ it, because developing a RAW file takes much longer. It measures three things:
   people gives. The wider eye of each person counts.
 - **Look:** 16 by 16 colors. Two photos are similar when their light and dark
   match, also with the camera moved a little.
+- **Light:** how much is plain black or white, and how wide the range between is.
+- **Digest:** a hash of the file, which only an exact copy shares.
 
 The numbers are kept in IndexedDB for each photo. What they mean, such as from
 where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
-shown, so a better limit needs no second look.
+shown, so a better limit needs no second look. So are the quality of a photo in
+`quality.ts`, and the stars that Fade suggests in `suggest.ts`.
+
+## Rating and filtering
+
+Ratings are kept by the same key as the edits of a photo, but not in them: a star
+is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+and the order apply. The grid, the row of photos, the arrow keys and choosing all
+use the files it shows, so nothing goes to a photo that nobody sees. When a
+rating or a new filter hides the photo on screen, the next one takes its place.
+
+Which photos have edits is read when the filter changes or the Library opens. If
+it followed each edit, a photo would leave the filter during its first one.
 
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
@@ -460,8 +519,15 @@ made another since. The page, not the program, keeps the rules: it answers
 editing tools only with **Look and edit** chosen, and asks before each export.
 
 Each thing that an assistant can ask for is a plugin, which adds its answer to a
-list. One that is switched off is still offered, since the program doesn't know
-what is on in the page. The answer then says that the user switched it off.
+list. One that comes with Fade is still offered when it is switched off, since
+the program knows it by itself. The answer then says that the user switched it
+off.
+
+Each rendering module has a tool too, such as `adjust_light`. `module-tools.ts`
+makes it from the sliders that the module declares, so nobody has to write one.
+The page tells the program which there are, again after each switch, and the
+program offers those and no others. It runs the same commands as `edit_photo`,
+and the page checks the range of each slider before anything changes.
 
 ## The server
 
@@ -487,7 +553,8 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all.
+  Versions never change, so merging keeps them all. Of pins and notes, which do
+  change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a folder is synced, so there is little
   to upload, pay for or leak. The other exception is an assistant that the user
@@ -500,6 +567,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   a browser must be able to do. JPEG can't be switched off, so that there is
   always one to fall back to. A format that was chosen and then switched off is
   still remembered.
+- **An export has more than the screen shows.** The GPU gives its numbers with
+  up to 32 bits, in the colors of the file, and not through a canvas, which has
+  8 bits and stops at white. What was chosen for one format stays as it was, and
+  each format takes of it what it can do.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

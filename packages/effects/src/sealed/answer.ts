@@ -1,6 +1,6 @@
 /**
- * What comes out of the sealed worker. Types only: whoever wrote the effect can
- * send anything from there, so the page checks each answer.
+ * What comes of compiling an effect, before anyone has checked what it says of
+ * itself. What leaves the sealed worker is in `contract.ts`.
  */
 
 export const ProblemKinds = [

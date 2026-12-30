@@ -1,5 +1,5 @@
 import type { Size, Spot } from "@shikanime-studio/images";
-import type { Blemish, Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import type { Point } from "../photos/zoom";
 import { outlineOf, spotPieces } from "@shikanime-studio/images";
 import { isFarther, round } from "../masks/brush";
@@ -29,7 +29,7 @@ export type ColorReader = (at: Point) => Rgb | null;
 
 /** Reads a whole picture by place. */
 export const colorsOf =
-  ({ width, height, data }: Picture): ColorReader =>
+  ({ width, height, data }: Blemish.Picture): ColorReader =>
   ({ x, y }) => {
     if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
     const first = (Math.floor(y * height) * width + Math.floor(x * width)) * 4;
@@ -267,7 +267,7 @@ export const patchSpot = (
  * blemish next to another is not covered with it.
  */
 export function spotsFor(
-  blemishes: readonly Blemish[],
+  blemishes: readonly Blemish.Blemish[],
   spots: readonly Spot[],
   photo: Size,
   colorAt: ColorReader,

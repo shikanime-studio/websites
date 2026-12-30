@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { bitmapFile } from "./chart";
 import {
+  choose,
   colorsAt,
   enter,
   openFolder,
@@ -116,7 +117,7 @@ test("what is painted over is gone, and the light and the floor go on", async ({
 
   // It is a step like any other: one can go back to before it, and return.
   const step = (name: string) =>
-    versions(page).filter({ hasText: name }).first();
+    versions(page).getByRole("button", { name, exact: true }).first();
   await expect(step("Heal")).toBeVisible();
   await step("Original").click();
   await expect.poll(() => settled(page, name)).toBe(plain);
@@ -140,7 +141,7 @@ test("a removed object is not in the export either, nor after a visit", async ({
   await enter(page, "Export");
   const tools = page.getByRole("group", { name: "Export tools" });
   await expect(tools.getByText(`${Width} × ${Height} pixels`)).toBeVisible();
-  await tools.getByRole("radio", { name: "PNG" }).click();
+  await choose(page, "Format", "PNG");
   const download = page.waitForEvent("download");
   await tools.getByRole("button", { name: "Export photo" }).click();
   const file = await readFile(await (await download).path());

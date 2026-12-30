@@ -3,7 +3,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
+import { useShareSheet } from "@shikanime-studio/design";
+import {
+  formattingTag,
+  useLanguage,
+  useStudioWords,
+} from "@shikanime-studio/design/i18n";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -31,7 +36,10 @@ export function InviteRow({
     mode: "promiseExit",
   });
   const [isCopied, setIsCopied] = useState(false);
+  const { share: shareWord } = useStudioWords();
+  const share = useShareSheet();
   const url = inviteUrl(shareToken, invite.token);
+  const title = invite.label || t(`role.${invite.role}`);
 
   async function copy() {
     await navigator.clipboard.writeText(`${window.location.origin}${url}`);
@@ -57,7 +65,7 @@ export function InviteRow({
       <span className="text-primary min-w-0 flex-1 truncate text-xs">
         {invite.label || url}
       </span>
-      <span className="text-secondary text-[10.5px]">
+      <span className="text-secondary text-sm">
         {invite.expiresAt
           ? t("invite.until", {
               date: new Date(invite.expiresAt).toLocaleDateString(
@@ -66,6 +74,16 @@ export function InviteRow({
             })
           : t("invite.never")}
       </span>
+      {share ? (
+        <Button
+          clickAction={() =>
+            share({ title, url: `${window.location.origin}${url}` })
+          }
+          label={shareWord}
+          size="sm"
+          variant="secondary"
+        />
+      ) : null}
       <Button
         icon={isCopied ? <Check size={20} /> : undefined}
         label={t(isCopied ? "sortie.copied" : "sortie.copyLink")}

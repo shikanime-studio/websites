@@ -4,6 +4,8 @@
 interface __BaseEnv_Env {
   BUCKET: R2Bucket;
   DB: D1Database;
+  FLAGS: Flagship;
+  SENDING_PACE: RateLimit;
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_Env {}

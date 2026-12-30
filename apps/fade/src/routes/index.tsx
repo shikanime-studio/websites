@@ -7,14 +7,14 @@ import {
   useAtomValue,
 } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
-import { ExportDialog } from "../components/export/ExportDialog";
+import { LibraryBar } from "../components/library/LibraryBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
-import { OnePhoto } from "../components/workspace/OnePhoto";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
@@ -23,18 +23,19 @@ import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/edits/useCopyKeys";
 import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
+import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
-import { useKeymap } from "../hooks/useKeymap";
+import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { editorSearch } from "../lib/address";
 import { watchEffects } from "../lib/effects/slow-effects";
 import { ownViewers } from "../lib/photos/own-viewers";
 import { ownViewersAtom } from "../lib/photos/viewer-atoms";
-import { placesAtom } from "../lib/plugins/plugin-atoms";
 import {
   choosesFirstAtom,
   isArrivingAtom,
 } from "../lib/projects/project-atoms";
+import { shortcuts } from "../lib/shortcuts/shortcuts";
 import { openPlaceAtom, waitingFolderAtom } from "../lib/ui-atoms";
 import { ownPanels } from "../lib/workspace/own-panels";
 import { ownPlaces } from "../lib/workspace/own-places";
@@ -53,6 +54,8 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   useChoiceKeys();
+  useExportAddress();
+  useRatingKeys();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
@@ -60,19 +63,19 @@ function GalleryContainer() {
   useEffect(() => enter(current), [enter, current]);
   const isLeaving = useGoesToProjects();
 
-  useKeymap("navigateNext", () => {
+  useHotkey(shortcuts.navigateNext, () => {
     if (gallery.files.length === 0) return;
     gallery.navigateNext();
   });
-  useKeymap("navigatePrevious", () => {
+  useHotkey(shortcuts.navigatePrevious, () => {
     if (gallery.files.length === 0) return;
     gallery.navigatePrevious();
   });
-  useKeymap("selectFirst", () => {
+  useHotkey(shortcuts.selectFirst, () => {
     if (gallery.files.length === 0) return;
     gallery.selectFile(0);
   });
-  useKeymap("selectLast", () => {
+  useHotkey(shortcuts.selectLast, () => {
     if (gallery.files.length === 0) return;
     gallery.selectFile(gallery.files.length - 1);
   });
@@ -81,8 +84,7 @@ function GalleryContainer() {
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      <ExportDialog />
-      {isPhone ? <PhoneLayout /> : <WideLayout />}
+      {isPhone ? <PhoneLayout /> : <PanelArea />}
       <WorkspaceTabs />
       <SearchPalette />
     </div>
@@ -113,6 +115,7 @@ function PhoneLayout() {
   const isBrowsing = workspace === "library" && files.length > 0;
   return (
     <>
+      {workspace === "library" && <LibraryBar />}
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? (
@@ -123,18 +126,6 @@ function PhoneLayout() {
         </div>
       )}
     </>
-  );
-}
-
-/** What the place has in its middle, among its panels. */
-function WideLayout() {
-  const { place } = useWorkspace();
-  const places = useAtomValue(placesAtom);
-  const { Middle = OnePhoto } = places.find(({ id }) => id === place) ?? {};
-  return (
-    <PanelArea>
-      <Middle />
-    </PanelArea>
   );
 }
 

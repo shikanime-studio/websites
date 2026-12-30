@@ -18,7 +18,7 @@ export function PhotographerLinks({
           rel="noopener noreferrer"
           target="_blank"
         >
-          <span className="text-primary text-[13.5px] font-semibold">
+          <span className="text-primary text-base font-semibold">
             {link.label}
           </span>
           <span className="text-secondary text-xs">

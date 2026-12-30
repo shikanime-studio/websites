@@ -19,7 +19,13 @@ its own.
 
 - **What comes in** is checked with Effect Schema before it's used: what a
   network, a store, a file, a worker or an address holds, also from another app
-  of the studio. The linter refuses type casts (`as`) outside of tests.
+  of the studio. It's checked once, where it comes in, and gets a type that says
+  what was found, so nothing checks it again
+  ([Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)).
+  The linter refuses type casts (`as`) outside of tests.
+- **Packages** of `websites` look like those of [Effect](https://effect.website):
+  one module for each concept, used as `OpenList.make`, with typed errors and no
+  promises. "Packages" in its `AGENTS.md` has the details.
 - **Secrets** are never written in clear. See
   [Identity and secrets](../infrastructure/identity-secrets.md#secrets).
 

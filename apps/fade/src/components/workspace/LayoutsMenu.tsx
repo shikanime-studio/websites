@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Popover } from "@astryxdesign/core/Popover";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Check, LayoutDashboard, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { usePanels } from "../../hooks/workspace/usePanels";
@@ -26,7 +26,7 @@ export function LayoutsMenu() {
       onOpenChange={setIsOpen}
       width={280}
     >
-      <IconButton
+      <StudioIconButton
         icon={<LayoutDashboard className="h-4.5 w-4.5" />}
         label={t("layouts")}
         size="sm"
@@ -63,7 +63,7 @@ function Layouts() {
               isUsed={isUsed}
               onClick={() => change({ _tag: "use", place, name })}
             />
-            <IconButton
+            <StudioIconButton
               icon={<Trash2 className="h-4 w-4" />}
               label={t("layout.delete", { name })}
               size="sm"
@@ -124,7 +124,7 @@ function SaveLayout({ onSave }: { onSave: (name: string) => void }) {
         value={name}
         onChange={setName}
       />
-      <IconButton
+      <StudioIconButton
         icon={<Plus className="h-4 w-4" />}
         isDisabled={!wanted}
         label={t("layout.save")}

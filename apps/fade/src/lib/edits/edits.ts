@@ -15,6 +15,7 @@ import {
   PhotoParts,
   presence,
   skin,
+  slidersOf,
   whiten,
 } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
@@ -29,6 +30,7 @@ import {
   mapSteps,
   stepsIn,
 } from "./edit-graph";
+import { hasMarks, NoteSchema, PinSchema } from "./marks";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
@@ -70,17 +72,24 @@ export const PhotoEditsSchema = Schema.Struct({
   /** The version the draft is of, when that is not the fork's newest. */
   shown: Schema.optionalKey(Schema.String),
   draft: GraphSchema,
+  /** Which versions are pinned, or were. */
+  pins: Schema.optionalKey(Schema.Array(PinSchema)),
+  /** What is written on versions, or was. */
+  notes: Schema.optionalKey(Schema.Array(NoteSchema)),
 }).check(
-  Schema.makeFilter(({ versions, forks, fork, shown }) => {
-    const ids = new Set(versions.map(({ id }) => id));
-    return (
-      (forks.some(({ id }) => id === fork) &&
-        forks.every(({ head }) => ids.has(head)) &&
-        (shown === undefined || ids.has(shown)) &&
-        versions.every(({ parent }) => parent === null || ids.has(parent))) ||
-      "The history refers to something it does not contain"
-    );
-  }),
+  Schema.makeFilter(
+    ({ versions, forks, fork, shown, pins = [], notes = [] }) => {
+      const ids = new Set(versions.map(({ id }) => id));
+      return (
+        (forks.some(({ id }) => id === fork) &&
+          forks.every(({ head }) => ids.has(head)) &&
+          (shown === undefined || ids.has(shown)) &&
+          [...pins, ...notes].every(({ version }) => ids.has(version)) &&
+          versions.every(({ parent }) => parent === null || ids.has(parent))) ||
+        "The history refers to something it does not contain"
+      );
+    },
+  ),
 );
 
 export type Version = typeof VersionSchema.Type;
@@ -143,14 +152,18 @@ const find = <A extends { id: string }>(items: readonly A[], id: string): A => {
   return item;
 };
 
-export const currentFork = (edits: PhotoEdits) => find(edits.forks, edits.fork);
+export const currentFork = (edits: Pick<PhotoEdits, "fork" | "forks">) =>
+  find(edits.forks, edits.fork);
 
 /** The version that is on screen, and that the next one comes from. */
-export const shownVersion = (edits: PhotoEdits): Version =>
+export const shownVersion = (edits: Omit<PhotoEdits, "draft">): Version =>
   find(edits.versions, edits.shown ?? currentFork(edits).head);
 
 /** A fork's versions, newest first. The current one unless it says. */
-export function history(edits: PhotoEdits, fork = edits.fork): Version[] {
+export function history(
+  edits: Omit<PhotoEdits, "draft">,
+  fork = edits.fork,
+): Version[] {
   const byId = new Map(edits.versions.map((version) => [version.id, version]));
   const result: Version[] = [];
   let version = byId.get(find(edits.forks, fork).head);
@@ -218,9 +231,20 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
     if (plugin.kind === "frame") {
       return changed.length > 0 ? [{ kind: "module", module }] : [];
     }
-    return changed.map((param) => ({
-      ...{ kind: "param", module, param, value: now![param]! },
-    }));
+    const slid = new Set(slidersOf(plugin).map(([param]) => param));
+    return [
+      // Nor do the places of points on a curve.
+      ...when(
+        changed.some((param) => !slid.has(param)),
+        { kind: "module", module },
+      ),
+      ...changed
+        .filter((param) => slid.has(param))
+        .map((param) => ({
+          ...({ kind: "param", module, param } as const),
+          value: now![param]!,
+        })),
+    ];
   });
 }
 
@@ -845,18 +869,24 @@ export function moveStep(
 export const globalLayerOf = (graph: Graph): Layer =>
   layersIn(graph).find(({ id }) => id === GlobalLayerId) ?? globalLayer;
 
+/** Whether a mask has more to it than a circle. */
+const isEllipse = (mask: Mask) =>
+  mask.kind === "radial" &&
+  (mask.stretch !== undefined || mask.angle !== undefined);
+
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
  * those that know of pictures, 5 for those that know of removed objects, 6 for
- * those that can bend a photo. Others must leave them alone.
+ * those that can bend a photo, 7 for those that know of ellipses, 8 for those
+ * that know of pins and notes. Others must leave them alone.
  */
-export function formatOf({
-  versions,
-  draft,
-}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 {
+export function formatOf(edits: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
+  if (hasMarks(edits)) return 8;
+  const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ mask }) => isEllipse(mask))) return 7;
   if (layers.some(({ reshape }) => reshape)) return 6;
   if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;
   if (layers.some(({ picture }) => picture !== undefined)) return 4;

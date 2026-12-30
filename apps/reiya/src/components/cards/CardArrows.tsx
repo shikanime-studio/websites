@@ -1,10 +1,11 @@
 import type { MouseEvent } from "react";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
+/** Only for a pointer: a finger swipes, and would press what it can't see. */
 const side =
-  "absolute top-1/2 z-20 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100";
+  "absolute top-1/2 z-20 hidden -translate-y-1/2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:block";
 
 /** Goes to the picture before and after, and leaves the card closed. */
 export function CardArrows({ onStep }: { onStep: (step: 1 | -1) => void }) {
@@ -17,7 +18,7 @@ export function CardArrows({ onStep }: { onStep: (step: 1 | -1) => void }) {
   return (
     <>
       <div className={`${side} right-2`}>
-        <IconButton
+        <StudioIconButton
           variant="secondary"
           label={t("card.next")}
           icon={<ChevronRight className="h-4 w-4" />}
@@ -25,7 +26,7 @@ export function CardArrows({ onStep }: { onStep: (step: 1 | -1) => void }) {
         />
       </div>
       <div className={`${side} left-2`}>
-        <IconButton
+        <StudioIconButton
           variant="secondary"
           label={t("card.previous")}
           icon={<ChevronLeft className="h-4 w-4" />}

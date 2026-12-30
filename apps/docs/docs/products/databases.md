@@ -5,10 +5,10 @@ sidebar_label: Databases
 
 # Databases
 
-No two apps share a database. Accounts, Reiya, Sorties and Transfert each have
-one, a D1 database that only their own Worker can open. What apps share is a few
-ids: one app owns the row, and the others keep its id and ask the owner for the
-rest.
+No two apps share a database. Accounts, Boites, Reiya, Sorties and Transfert
+each have one, a D1 database that only their own Worker can open. What apps
+share is a few ids: one app owns the row, and the others keep its id and ask the
+owner for the rest.
 
 ```mermaid
 flowchart LR
@@ -32,6 +32,12 @@ flowchart LR
     RA[account]
     RE[event]
   end
+  subgraph B["boites"]
+    BU[user]
+    BB[box]
+  end
+  BU -->|id| AU
+  BB -->|made_with| AC
   SA -->|account_id| AU
   TA -->|account_id| AU
   RA -->|account_id| AU
@@ -73,6 +79,8 @@ which may be gone, so the code that reads it handles that.
 | Column                                     | Points at                      | When the other row is gone |
 | ------------------------------------------ | ------------------------------ | -------------------------- |
 | `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
+| `user.id` in Boites                        | `user.id` of Accounts          | the row and the files stay |
+| `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
 | `sortie_folder.project_id` in Sorties     | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
 | `sortie_folder.seats` in Sorties          | `user.id` of Accounts, in JSON | that person is skipped |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
@@ -89,10 +97,11 @@ How each is asked for:
   Accounts. See [Accounts
   architecture](./accounts/architecture.md#using-another-app-for-someone).
 
-## One person in four databases
+## One person in several databases
 
-Each app has its own `user` row for a person, with an id of its own. That id
-means nothing in another app. The way from one to the other is `account`:
+Each app that signs people in has its own `user` row for a person, with an id of
+its own. That id means nothing in another app. The way from one to the other is
+`account`:
 
 ```mermaid
 erDiagram
@@ -129,8 +138,9 @@ erDiagram
 
 ## The tables that every app has
 
-The four databases all have these, since the four apps sign people in with
-Better Auth, which chose their names and columns.
+All but Boites have these, since these apps sign people in with Better Auth,
+which chose their names and columns. Boites signs nobody in: its `user` has the
+id of Accounts itself, and nothing else that says who it is.
 
 | Table          | Holds                                     | Points at      |
 | -------------- | ----------------------------------------- | -------------- |
@@ -171,6 +181,23 @@ does.
 
 When a session ends, its tokens stay, and their `session_id` becomes empty. See
 [Accounts architecture](./accounts/architecture.md#the-data).
+
+### Boites
+
+| Table          | Holds                                 | Points at                        |
+| -------------- | ------------------------------------- | -------------------------------- |
+| `user`         | a person, and since when they have room |                                |
+| `box`          | files that belong together            | `user`                           |
+| `entry`        | a file or a folder                    | `box`                            |
+| `content`      | bytes in R2                           | `box`                            |
+| `upload`       | a file on its way                     | `box`                            |
+| `upload_part`  | a part of it that has arrived         | goes with `upload`               |
+| `retention` | versions that an app wants kept       | `box`                            |
+| `retention_content` | which ones                            | goes with `retention`; `content`      |
+
+`folder_id`, `entry_id` and `replaced_content_id` hold ids without a foreign key,
+and so does `content_id` of `entry`: what they name may be `root`, on its way or
+gone. See [Boites architecture](./boites/architecture.md#the-data).
 
 ### Reiya
 

@@ -302,6 +302,42 @@ test("Home leads to the projects, and the places back to the photos", async ({
   await expect(listed(page)).toHaveCount(1);
 });
 
+test("the navbar is the same on every page, with the places greyed until photos are open", async ({
+  page,
+}) => {
+  const header = page.getByRole("banner");
+  const library = header.getByRole("link", { name: "Library", exact: true });
+  await openFolder(page, [first]);
+  const expectSameKeys = async () => {
+    for (const name of ["Home", "Library", "Edit", "Settings", "Sign in"]) {
+      await expect(
+        header.getByRole("link", { name, exact: true }),
+      ).toBeVisible();
+    }
+    await expect(
+      header.getByRole("button", { name: "Notifications" }),
+    ).toBeVisible();
+  };
+  await expectSameKeys();
+  await expect(library).not.toHaveAttribute("aria-disabled");
+  for (const path of ["/projects", "/settings", "/plugins", "/compatibility"]) {
+    await page.goto(path);
+    await expectSameKeys();
+  }
+
+  const visit = await page.context().browser()!.newPage();
+  await visit.goto(new URL("/projects", page.url()).href);
+  const place = visit
+    .getByRole("banner")
+    .getByRole("link", { name: "Library", exact: true });
+  await expect(place).toHaveAttribute("aria-disabled", "true");
+  await expect(place).toHaveAccessibleDescription(
+    "Library: Open a project first",
+  );
+  await expect(place).not.toHaveAttribute("href");
+  await visit.context().close();
+});
+
 test("every page of a small phone leads back, without a line for it", async ({
   page,
 }) => {

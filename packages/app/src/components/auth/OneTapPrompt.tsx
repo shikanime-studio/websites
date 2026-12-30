@@ -1,5 +1,4 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { CSSProperties } from "react";
 import type { SiteName } from "../../site";
 import { RegistryContext } from "@effect/atom-react";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
@@ -12,18 +11,6 @@ import { openQuietly } from "../../quiet-page";
 
 /** Set once someone was signed in, for as long as the tab is open. */
 const wasInKey = "studio-was-signed-in";
-
-/** Under the header, where Google and the browsers show theirs. */
-const place: CSSProperties = {
-  position: "fixed",
-  insetBlockStart: 72,
-  insetInlineEnd: 16,
-  zIndex: 1000,
-  inlineSize: "min(400px, calc(100vw - 32px))",
-  border: 0,
-  // It lies over the page, which has the same colors.
-  boxShadow: "0 8px 32px rgb(0 0 0 / 0.2)",
-};
 
 export interface OneTap {
   accountsSite: string;
@@ -110,8 +97,9 @@ export function OneTapPrompt({ accountsSite, app, onSignedIn }: OneTap) {
       ref={frameRef}
       allow="identity-credentials-get"
       aria-hidden={height === 0}
+      className="studio-one-tap"
       src={oneTapPage(accountsSite, app)}
-      style={{ ...place, blockSize: height }}
+      style={{ blockSize: height }}
       title={words.signIn}
     />
   );

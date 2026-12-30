@@ -1,8 +1,18 @@
 # @shikanime-studio/flags
 
-Feature flags for the studio apps: [OpenFeature](https://openfeature.dev) on
-Cloudflare Flagship. Non-React, no build step — the workspace consumes the
-TypeScript source directly.
+Feature flags, usage plans and limits for the studio apps:
+[OpenFeature](https://openfeature.dev) on Cloudflare Flagship. Non-React, no
+build step — the workspace consumes the TypeScript source directly.
+
+| Entry      | Gives                                                             |
+| ---------- | ----------------------------------------------------------------- |
+| `.`        | the types of a registry of flags                                  |
+| `./plans`  | `limits`: what each plan allows. For pages too                    |
+| `./server` | `resolveFlags`, `planOf`, `limitOf`: what holds for someone       |
+| `./usage`  | `takeUse`, `usedToday`, `usages`: counting a limit by day, in D1  |
+| `./pace`   | `isTooFast`: against bursts, with Cloudflare's rate limiting      |
+
+All of it is Effects. Reading a flag or a limit never fails.
 
 ## Usage
 
@@ -12,6 +22,7 @@ one server call:
 ```ts
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import { createServerFn } from "@tanstack/react-start";
+import { Effect } from "effect";
 
 const FLAGS = {
   placePin: { key: "place-pin", fallback: true },
@@ -22,7 +33,9 @@ export const getFlagsFn = createServerFn().handler(async () => {
     import("@shikanime-studio/flags/server"),
     import("cloudflare:workers"),
   ]);
-  return resolveFlags({ binding: env.FLAGS, flags: FLAGS });
+  return Effect.runPromise(
+    resolveFlags({ binding: env.FLAGS, flags: FLAGS }),
+  );
 });
 ```
 
@@ -31,21 +44,94 @@ Both imports are dynamic on purpose: `@cloudflare/flagship/server` and
 which belong in a client bundle. Inside a server-function handler they never
 are.
 
+With `person`, a flag can be on for some people or for a plan. It is their id in
+Accounts, the same in every app: `accountId` of their row in `account`, or the
+`subject` that `callersOf` gives. Never send an address or a name.
+
+## Plans and limits
+
+A plan is a name and a number for each limit. It has no price. Everyone is on
+`standard`, unless the flag `plan` says `studio` for them.
+
+```ts
+const most = yield* limitOf({
+  binding: env.FLAGS,
+  person,
+  limit: "transferBytes",
+});
+```
+
+`limitOf` reads the flag of the limit, whose rules can look at `plan` and at
+`targetingKey`, the person. Without that flag, or an answer, it is the number of
+the table in `src/plans.ts`. So a limit needs no flag, until it has to change
+without a deployment.
+
+To add a limit, add a line to that table. To change who has what, from the root
+of an app:
+
+```sh
+APP=022a4cc6-d6d3-4e4a-b8e6-0271836f3c64
+# Someone on the plan studio.
+wrangler flagship flags create $APP plan \
+  -V standard=standard -V studio=studio --default standard \
+  --rule "serve=studio; when=targetingKey in [<ID_IN_ACCOUNTS>]"
+# 20 GiB behind links for that plan.
+wrangler flagship flags create $APP limit-transfer-bytes \
+  -V usual=536870912 -V more=21474836480 --default usual \
+  --rule "serve=more; when=plan equals studio"
+```
+
+### Count by day
+
+A limit of so many a day is counted in the database of the app, which exports
+`usages` from its `src/schema.ts`:
+
+```ts
+// Fails with `UsedUp` when `most` were there today.
+yield* takeUse(db, { person, limit, most });
+```
+
+It is one statement, so requests at the same time don't get past it together. A
+day starts at midnight UTC. The first use of a day erases that person's counts
+of the days before.
+
+### Hold up bursts
+
+```ts
+if (yield* isTooFast(env.SENDING_PACE, userId)) return yield* new TooFast();
+```
+
+The pace is in `ratelimits` of `wrangler.jsonc`, over 10 or 60 seconds, with a
+`namespace_id` that no other pace of the studio has. Cloudflare counts it in each
+of its places apart, and roughly: use `takeUse` for what a plan allows.
+
+| `namespace_id` | Pace                                                 |
+| -------------- | ---------------------------------------------------- |
+| `1001`         | Transfert's `SENDING_PACE`: links made by one person |
+
 ## Wiring an app
 
-1. `wrangler.jsonc`: declare the binding with the app's Flagship id.
+1. `wrangler.jsonc`: declare the binding with the studio's Flagship id. All apps
+   have the same one, so that a plan holds in each of them.
 
    ```json
    {
      "flagship": [
-       { "binding": "FLAGS", "app_id": "<APP_ID>", "remote": true }
+       {
+         "binding": "FLAGS",
+         "app_id": "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64",
+         "remote": false
+       }
      ]
    }
    ```
 
-   `remote: true` is required: Flagship's local simulator cannot evaluate and
-   answers `Binding FLAGS needs to be run remotely`. Local dev therefore reads
-   the real app and needs a Cloudflare login.
+   `vite dev` has no flags of its own. With `remoteBindings: false` in
+   `studioApp`, as in Transfert, each flag has its fallback there. With
+   `"remote": true`, as in Sorties, it reads the live flags and needs a
+   Cloudflare login. Wrangler itself has a local store with rules, which
+   `wrangler flagship flags create --local` fills: see `plan-limits.spec.ts` of
+   Transfert for a test with it.
 
 2. Create the flag in that app (`wrangler flagship flags create`), keeping the
    key in sync with the registry.
@@ -55,6 +141,8 @@ are.
 ## Rules
 
 - The fallback is the outage behaviour: pick the safe value, not the new one.
+- In an outage everyone has the limits of `standard`. Only refuse what is new
+  then, and never delete what is over a limit.
 - One provider per isolate is assumed; a Worker binding to one Flagship app is
   the supported shape.
 - Do not evaluate flags in the browser. Resolve them server-side and pass the

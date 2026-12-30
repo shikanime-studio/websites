@@ -1,7 +1,14 @@
 import * as fc from "fast-check";
 import { d, std } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { encodeSrgb, hueColor, hueOf, luma, rotateHue } from "./color-math";
+import {
+  decodeSrgb,
+  encodeSrgb,
+  hueColor,
+  hueOf,
+  luma,
+  rotateHue,
+} from "./color-math";
 
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 const color = fc.tuple(level, level, level).map((rgb) => d.vec3f(...rgb));
@@ -88,6 +95,7 @@ describe("encodeSrgb", () => {
   /** The other direction, from the sRGB standard. */
   const decode = (v: number) =>
     v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const light = fc.double({ min: -4, max: 4, noNaN: true });
 
   it("is undone by the decoding the standard gives", async () => {
     await fc.assert(
@@ -100,14 +108,22 @@ describe("encodeSrgb", () => {
     );
   });
 
-  it("never turns a brighter light darker, and has no negative ones", async () => {
-    const light = fc.double({ min: -1, max: 4, noNaN: true });
+  it("never turns a brighter light darker, and mirrors those below 0", async () => {
     await fc.assert(
       fc.property(light, light, (a, b) => {
         const [low, high] = [Math.min(a, b), Math.max(a, b)];
-        const encoded = encodeSrgb(d.vec3f(low, high, -1));
+        const encoded = encodeSrgb(d.vec3f(low, high, -high));
         expect(encoded.x).toBeLessThanOrEqual(encoded.y);
-        expect(encoded.z).toBe(0);
+        expect(encoded.z).toBeCloseTo(-encoded.y, 6);
+      }),
+    );
+  });
+
+  it("is undone by decodeSrgb, also beyond what a screen shows", async () => {
+    await fc.assert(
+      fc.property(fc.tuple(light, light, light), (rgb) => {
+        const linear = d.vec3f(...rgb);
+        expectClose(decodeSrgb(encodeSrgb(linear)), linear, 3);
       }),
     );
   });
