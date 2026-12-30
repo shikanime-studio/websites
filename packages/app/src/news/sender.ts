@@ -1,18 +1,11 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { AccountsClient } from "../auth/server";
 import type { NewsWords, ToldNews } from "./news";
-import { Array, Clock, Effect, Layer, Schema } from "effect";
+import { Array, Effect, Layer } from "effect";
+import { ownToken } from "../access/own-token";
 import { studioRpc } from "../rpc-client";
 import { longest, mostPeople, newsGroup, newsPath } from "./news";
 import { newsScope } from "./scope";
-
-const Token = Schema.Struct({
-  access_token: Schema.NonEmptyString,
-  expires_in: Schema.Number,
-});
-
-/** A token is not used for its last minute, as a call takes a moment. */
-const margin = 60_000;
 
 const clip = (words: string, most: number) =>
   words.length > most ? `${words.slice(0, most - 1)}…` : words;
@@ -45,43 +38,16 @@ export type TellNews = (
  * What was done stays done when they can't be told, so it never fails.
  */
 export function newsSender(
-  { accountsSite, clientId, clientSecret }: AccountsClient,
+  app: AccountsClient,
   send: typeof fetch = (input, init) => fetch(input, init),
 ): TellNews {
-  // Only the value is kept from one request to the next: a Worker can't wait
-  // for what another request asked.
-  let kept: { token: string; until: number } | null = null;
-
-  const askToken = Effect.gen(function* () {
-    const answer = yield* Effect.tryPromise((signal) =>
-      send(`${accountsSite}/api/auth/oauth2/token`, {
-        method: "POST",
-        body: new URLSearchParams({
-          grant_type: "client_credentials",
-          client_id: clientId,
-          client_secret: clientSecret,
-          scope: newsScope,
-        }),
-        signal,
-      }).then((response): Promise<unknown> => response.json()),
-    );
-    const { access_token: token, expires_in: seconds } =
-      yield* Schema.decodeUnknownEffect(Token)(answer);
-    const now = yield* Clock.currentTimeMillis;
-    kept = { token, until: now + seconds * 1000 - margin };
-    return token;
-  });
-
-  const token = Effect.flatMap(Clock.currentTimeMillis, (now) =>
-    kept && kept.until > now ? Effect.succeed(kept.token) : askToken,
-  );
-
+  const { token, forget } = ownToken(app, newsScope, send);
   const { run } = studioRpc(
-    `${clientId}/News`,
+    `${app.clientId}/News`,
     newsGroup,
     () => send,
     Layer.empty,
-    `${accountsSite}${newsPath}`,
+    `${app.accountsSite}${newsPath}`,
   );
 
   return (to, news) =>
@@ -101,11 +67,7 @@ export function newsSender(
             ),
           ),
           // The token may be one that Accounts no longer takes.
-          Effect.tapError(() =>
-            Effect.sync(() => {
-              kept = null;
-            }),
-          ),
+          Effect.tapError(() => forget),
           Effect.timeout("10 seconds"),
           Effect.retry({ times: 2 }),
         ),

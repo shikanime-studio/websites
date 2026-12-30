@@ -4,6 +4,7 @@ import type { CastEntry, CharacterEntry } from "../lib/cast";
 import type { SortieRow } from "../lib/database";
 import type { SortieStatus } from "../lib/sortie/sortie";
 import type { CreateSortieInputType } from "./contract";
+import { HandleSchema } from "@shikanime-studio/app/access/handle";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import {
   and,
@@ -42,7 +43,6 @@ import {
 } from "../lib/delivery/delivery";
 import {
   CharacterQuery,
-  HandleText,
   NewInvite,
   NewSortie,
   NewStatus,
@@ -57,6 +57,7 @@ import {
 } from "../lib/inputs";
 import { sortieNews } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
+import { handleOfUser, pageOwner } from "../lib/people/handles";
 import { knownPeople } from "../lib/people/known-people";
 import { findPeople, invitePerson } from "../lib/people/studio-people";
 import {
@@ -311,11 +312,11 @@ async function leadOf(
   db: Database,
   user: StudioUser,
   {
-    handle,
+    page,
     email,
-  }: { handle?: string | undefined; email?: string | undefined },
+  }: { page?: string | null | undefined; email?: string | undefined },
 ): Promise<{ id: string; name: string | null }> {
-  if (handle) return leadAt(db, user, handle);
+  if (page !== undefined) return leadAt(db, user, page);
   if (!email) return user;
   const [named] = await db
     .select({ id: schema.users.id, name: schema.users.name })
@@ -327,7 +328,7 @@ async function leadOf(
 }
 
 /** Whose page it is, if they take requests. */
-async function leadAt(db: Database, user: StudioUser, handle: string) {
+async function leadAt(db: Database, user: StudioUser, ownerId: string | null) {
   const { photographerProfiles: profiles, users } = schema;
   const [named] = await db
     .select({
@@ -337,7 +338,7 @@ async function leadAt(db: Database, user: StudioUser, handle: string) {
     })
     .from(profiles)
     .innerJoin(users, eq(users.id, profiles.userId))
-    .where(eq(profiles.slug, handle))
+    .where(eq(profiles.userId, ownerId ?? ""))
     .limit(1);
   if (!named) throw new Error("No photographer has this page any more");
   if (named.requests === "closed" && named.id !== user.id) {
@@ -381,10 +382,12 @@ async function createdBefore(
 async function implCreateSortie(
   user: StudioUser,
   rawInput: CreateSortieInputType,
+  /** Whose page `photographerHandle` is, if it was given. */
+  page: string | null | undefined,
 ) {
   const {
     photographerEmail,
-    photographerHandle,
+    photographerHandle: _handle,
     window,
     guests,
     shareToken = createShareToken(),
@@ -395,7 +398,7 @@ async function implCreateSortie(
   const lead = await leadOf(
     db,
     user,
-    isShoot ? { handle: photographerHandle, email: photographerEmail } : {},
+    isShoot ? { page, email: photographerEmail } : {},
   );
   // There is nobody to ask when you run it yourself.
   const isOwn = lead.id === user.id;
@@ -480,7 +483,6 @@ async function implSetShoot(user: StudioUser, rawInput: unknown) {
  * The token is the capability; no session is involved.
  */
 const isShareToken = Schema.is(ShareToken);
-const handleIn = Schema.decodeUnknownOption(HandleText);
 
 async function implGetSharedSortie(tokenRaw: string) {
   // One that was cut off while copying belongs to nothing.
@@ -547,10 +549,8 @@ async function implGetSharedSortie(tokenRaw: string) {
   };
 }
 
-/** Public linktree-style profile for a photographer slug. */
-async function implGetPublicProfile(slugRaw: string) {
-  const slug = Option.getOrNull(handleIn(slugRaw));
-  if (slug === null) return null;
+/** The page of someone, at their handle. */
+async function implGetPublicProfile(handle: string, ownerId: string) {
   const db = createD1Database();
   const rows = await db
     .select({
@@ -569,7 +569,7 @@ async function implGetPublicProfile(slugRaw: string) {
       schema.users,
       eq(schema.users.id, schema.photographerProfiles.userId),
     )
-    .where(eq(schema.photographerProfiles.slug, slug))
+    .where(eq(schema.photographerProfiles.userId, ownerId))
     .limit(1);
   const profile = rows[0];
   if (!profile) {
@@ -610,7 +610,7 @@ async function implGetPublicProfile(slugRaw: string) {
   return {
     name: profile.name,
     image: profile.image,
-    slug,
+    handle,
     headline: profile.headline,
     bio: profile.bio,
     location: profile.location,
@@ -622,34 +622,10 @@ async function implGetPublicProfile(slugRaw: string) {
   };
 }
 
-/** The pages of the app itself, which a handle would hide behind. */
-const RESERVED_SLUGS = new Set([
-  "api",
-  "guide",
-  "new",
-  "profile",
-  "rpc",
-  "sign-in-failed",
-  "sorties",
-  "whats-new",
-]);
-
 async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
   const data = read(Profile, rawInput);
-  if (RESERVED_SLUGS.has(data.slug)) {
-    throw new Error("This handle is taken");
-  }
   const db = createD1Database();
-  const [holder] = await db
-    .select({ userId: schema.photographerProfiles.userId })
-    .from(schema.photographerProfiles)
-    .where(eq(schema.photographerProfiles.slug, data.slug))
-    .limit(1);
-  if (holder && holder.userId !== user.id) {
-    throw new Error("This handle is taken");
-  }
   const profile = {
-    slug: data.slug,
     headline: data.headline || null,
     bio: data.bio || null,
     location: data.location || null,
@@ -667,10 +643,9 @@ async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
       target: schema.photographerProfiles.userId,
       set: profile,
     });
-  return { slug: data.slug };
 }
 
-async function implGetMyProfile(user: StudioUser) {
+async function implGetMyProfile(user: StudioUser, handle: string | null) {
   const db = createD1Database();
   const rows = await db
     .select()
@@ -680,7 +655,7 @@ async function implGetMyProfile(user: StudioUser) {
   // Who never saved one starts from an empty one.
   const profile = rows[0];
   return {
-    slug: profile?.slug ?? "",
+    handle,
     headline: profile?.headline ?? "",
     bio: profile?.bio ?? "",
     location: profile?.location ?? "",
@@ -934,20 +909,46 @@ const call = <A>(fn: () => Promise<A>) =>
 const asUser = <A>(fn: (user: StudioUser) => Promise<A>) =>
   Effect.flatMap(CurrentUser, (user) => call(() => fn(user)));
 
+const readHandle = Schema.decodeUnknownOption(HandleSchema);
+
+/** The handle that someone typed or followed, and whose page is there. */
+const pageAt = Effect.fnUntraced(function* (typed: string) {
+  const handle = Option.getOrNull(readHandle(typed));
+  const ownerId = handle === null ? null : yield* pageOwner(handle);
+  return { handle, ownerId };
+});
+
 export const handlersLayer = group.toLayer({
   listSorties: () => asUser(implListSorties),
   getSortie: ({ id }) => asUser((user) => implGetSortie(user, id)),
-  createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
+  createSortie: (payload) =>
+    Effect.gen(function* () {
+      const { photographerHandle: handle } = payload;
+      const page = handle === undefined ? undefined : yield* pageAt(handle);
+      return yield* asUser((user) =>
+        implCreateSortie(user, payload, page?.ownerId),
+      );
+    }),
   setShoot: (payload) => asUser((user) => implSetShoot(user, payload)),
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
   getConvention: ({ slug }) =>
     Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
       Effect.mapError(() => new ApiError({ message: "Reiya did not answer" })),
     ),
-  getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
+  getPublicProfile: ({ handle: typed }) =>
+    Effect.flatMap(pageAt(typed), ({ handle, ownerId }) =>
+      handle === null || ownerId === null
+        ? Effect.succeed(null)
+        : call(() => implGetPublicProfile(handle, ownerId)),
+    ),
   saveMyProfile: (payload) =>
     asUser((user) => implSaveMyProfile(user, payload)),
-  getMyProfile: () => asUser(implGetMyProfile),
+  getMyProfile: () =>
+    Effect.gen(function* () {
+      const user = yield* CurrentUser;
+      const handle = yield* handleOfUser(user.id);
+      return yield* call(() => implGetMyProfile(user, handle));
+    }),
   joinSharedSortie: ({ token }) =>
     asUser((user) => implJoinSharedSortie(user, token)),
   getPlan: ({ token }) =>

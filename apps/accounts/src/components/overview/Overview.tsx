@@ -5,11 +5,40 @@ import {
   ShieldCheck,
   SquareArrowOutUpRight,
 } from "lucide-react";
+import { Fragment } from "react";
 import { useWords } from "../../i18n/messages";
 import { session as studio } from "../../lib/auth-client";
 import { DetailRow } from "./DetailRow";
 import { OverviewSection } from "./OverviewSection";
 import { ProfileRows } from "./ProfileRows";
+
+/** What the apps say of someone, and what is still missing. */
+function Details({
+  name,
+  handle,
+  email,
+}: {
+  name: string;
+  handle: string | null | undefined;
+  email: string;
+}) {
+  const t = useWords();
+  const rows = [
+    [t("overview.contact"), email || t("overview.addEmail")],
+    [t("overview.name"), name],
+    [t("profile.handle"), handle ?? t("overview.chooseHandle")],
+  ] as const;
+  return (
+    <OverviewSection title={t("details")}>
+      {rows.map(([label, value], at) => (
+        <Fragment key={label}>
+          {at > 0 && <Divider />}
+          <DetailRow label={label} value={value} to="/settings/profile" />
+        </Fragment>
+      ))}
+    </OverviewSection>
+  );
+}
 
 /** The account at a glance, each line leading to its page. */
 export function Overview() {
@@ -28,19 +57,7 @@ export function Overview() {
         />
       </OverviewSection>
 
-      <OverviewSection title={t("details")}>
-        <DetailRow
-          label={t("overview.contact")}
-          value={email || t("overview.addEmail")}
-          to="/settings/profile"
-        />
-        <Divider />
-        <DetailRow
-          label={t("overview.name")}
-          value={name}
-          to="/settings/profile"
-        />
-      </OverviewSection>
+      <Details email={email} handle={session?.user?.username} name={name} />
 
       <OverviewSection title={t("security")}>
         <DetailRow

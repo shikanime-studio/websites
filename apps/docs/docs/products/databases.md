@@ -58,7 +58,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 
 | Shared            | Owner     | Table                              | Known elsewhere by           |
 | ----------------- | --------- | ---------------------------------- | ---------------------------- |
-| People            | Accounts  | `user`                             | `user.id`                    |
+| People            | Accounts  | `user`                             | `user.id`, and `user.username` in addresses |
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`  | nothing, as apps only send them |
@@ -86,6 +86,7 @@ which may be gone, so the code that reads it handles that.
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
+| `photographer_profile.handle` in Sorties  | `user.username` of Accounts, as a copy | Accounts decides: the copy counts while it doesn't answer, or for someone with no handle there |
 | `sortie.convention_slug` in Sorties       | `event.slug` of Reiya         | the sortie opens without the convention |
 
 How each is asked for:
@@ -149,7 +150,8 @@ id of Accounts itself, and nothing else that says who it is.
 | `rate_limits`  | how often sign-in was asked               |                |
 
 In Accounts, `user` and `session` have more columns, for roles and for people
-who are banned.
+who are banned. `user.username` there is the handle of a person, the same in
+every app.
 
 ## The tables of each app
 

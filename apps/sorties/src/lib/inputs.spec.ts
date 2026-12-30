@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   CharacterQuery,
   CoordinatesText,
-  Handle,
   NewInvite,
   NewSortie,
   parseLinks,
@@ -30,7 +29,6 @@ const sortie = {
   guests: [],
 };
 const profile = {
-  slug: "mika",
   headline: "",
   bio: "",
   location: "",
@@ -60,7 +58,10 @@ describe("text from outside", () => {
           read(NewSortie, { ...sortie, photographerEmail }).photographerEmail,
         ).toBe(email);
         const handle = `${name}-1`;
-        expect(read(Handle, `${before}${handle.toUpperCase()}`)).toBe(handle);
+        const photographerHandle = `${before}${handle.toUpperCase()}`;
+        expect(
+          read(NewSortie, { ...sortie, photographerHandle }).photographerHandle,
+        ).toBe(handle);
       }),
     );
   });
@@ -115,7 +116,11 @@ describe("what is wrong", () => {
     [NewSortie, { ...sortie, timezone: "Mars/Olympus" }, "Unknown timezone"],
     [NewSortie, { ...sortie, startsLocal: "soon" }, "YYYY-MM-DD"],
     [NewSortie, { ...sortie, photographerEmail: "mika" }, "an email address"],
-    [Profile, { ...profile, slug: "é" }, "letters, digits or dashes"],
+    [
+      NewSortie,
+      { ...sortie, photographerHandle: "é" },
+      "letters, digits or dashes",
+    ],
     [
       Profile,
       { ...profile, links: [{ label: "", url: "mika" }] },
