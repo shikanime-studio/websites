@@ -28,3 +28,4 @@ versions stay.
 
 - [How versions and forks work](../architecture.md#edits-are-data)
 - [Export photos](./export.md)
+- [Return to what you exported](./releases.md)

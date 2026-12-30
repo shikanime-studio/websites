@@ -18,6 +18,7 @@ import {
   shownVersion,
 } from "../lib/edits/edits";
 import { knowPlugins, plugins } from "../lib/plugins/plugins";
+import { versionLabel } from "../lib/releases/releases";
 import { useEditWords } from "./edit-words";
 import { hookIn } from "./testing";
 
@@ -131,6 +132,23 @@ describe("useEditWords", () => {
       "Principale",
       "Variante 1",
     ]);
+  });
+
+  it("says which release edits were taken back from", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 1e6 }), (number) => {
+        const edits = replaceDraft(
+          createEdits(stamp),
+          ...([[], versionLabel({ number }), stamp] as const),
+        );
+        const names = [en, fr, ja].map((words) =>
+          words!.version(edits, shownVersion(edits)),
+        );
+        expect(names).toEqual([
+          ...[`Release ${number}`, `Livraison ${number}`, `リリース${number}`],
+        ]);
+      }),
+    );
   });
 
   it("leaves alone what a person or an assistant wrote", () => {

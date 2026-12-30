@@ -51,6 +51,10 @@ All paths are in
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
+| `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
+| `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
+| `src/lib/releases/release-export.ts` | noting what an export drew, and keeping it as a release |
+| `src/lib/releases/release-atoms.ts` | the list of releases, their pictures, exporting again and taking edits back |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
@@ -119,6 +123,7 @@ All paths are in
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
 | `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
+| `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |

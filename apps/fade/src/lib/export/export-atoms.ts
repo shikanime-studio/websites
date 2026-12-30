@@ -2,6 +2,7 @@ import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
+import type { ReleaseSource } from "../releases/release-export";
 import type { Chosen } from "../ui-atoms";
 import type { ExportProgress } from "./export-each";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -21,8 +22,8 @@ import { settleEdits } from "../edits/together-atoms";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
 import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { exportersAtom } from "../plugins/plugin-atoms";
+import { releasing } from "../releases/release-export";
 import { chosenAtom } from "../ui-atoms";
-import { drawPhoto } from "./draw-photo";
 import { chooseDestination, chooseFolder, exportPhoto } from "./export";
 import { exportEach } from "./export-each";
 import { formatAmong } from "./exporters";
@@ -126,32 +127,37 @@ export const showingProgress = <A, E, R>(
 /**
  * Saves photos with their edits where the user says, which is asked once. Run
  * it in the click, since it opens a picker first. Answers with `null` when the
- * user closed the picker.
+ * user closed the picker. In a project they are kept as a release.
  */
 export const saveItems = (
   registry: AtomRegistry,
   items: readonly FileItem[],
   options: ExportOptions,
+  source?: ReleaseSource,
 ) =>
   Effect.gen(function* () {
     const choose = items.length > 1 ? yield* chooseFolder : chooseDestination;
-    return yield* showingProgress(registry, (onProgress) =>
-      exportEach(
-        items,
-        (item) =>
-          exportPhoto(
-            item.name,
-            options,
-            (wanted) =>
-              Effect.andThen(
-                // Edits may still be on their way to the chosen photos.
-                settleEdits(registry),
-                drawPhoto(registry, item, wanted),
+    return yield* releasing(
+      registry,
+      (exportOne) =>
+        showingProgress(registry, (onProgress) =>
+          exportEach(
+            items,
+            (item) =>
+              exportOne(item, (draw) =>
+                exportPhoto(
+                  item.name,
+                  options,
+                  (wanted) =>
+                    // Edits may still be on their way to the chosen photos.
+                    Effect.andThen(settleEdits(registry), draw(wanted)),
+                  choose,
+                ),
               ),
-            choose,
+            { onProgress, stops: ({ _tag }) => _tag === "PickCancelled" },
           ),
-        { onProgress, stops: ({ _tag }) => _tag === "PickCancelled" },
-      ),
+        ),
+      source,
     );
   }).pipe(Effect.catchTag("PickCancelled", () => Effect.succeed(null)));
 
