@@ -2,18 +2,39 @@ import { String } from "effect";
 import { d, std } from "typegpu";
 import { tintOf } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
+import { hueTrack, purityTrack, toneTrack } from "../tracks";
 
 /** What each wheel moves, from what Resolve and film labs call it. */
 export const Wheels = ["lift", "gamma", "gain", "offset"] as const;
+
+type Values = Readonly<Record<string, number>>;
 
 const params = paramTable(
   Wheels.flatMap((wheel) => {
     const group = String.capitalize(wheel);
     const share = { group, default: 0, max: 1, step: 0.01 };
     return [
-      [`${wheel}Hue`, { label: `${group} hue`, min: 0, ...share }],
-      [`${wheel}Amount`, { label: `${group} amount`, min: 0, ...share }],
-      [`${wheel}Level`, { label: `${group} brightness`, min: -1, ...share }],
+      [
+        `${wheel}Hue`,
+        {
+          ...{ label: `${group} hue`, min: 0, ...share },
+          track: () => hueTrack(0, 1),
+        },
+      ],
+      [
+        `${wheel}Amount`,
+        {
+          ...{ label: `${group} amount`, min: 0, ...share },
+          track: (values: Values) => purityTrack(values[`${wheel}Hue`] ?? 0),
+        },
+      ],
+      [
+        `${wheel}Level`,
+        {
+          ...{ label: `${group} brightness`, min: -1, ...share },
+          track: () => toneTrack(0, 1),
+        },
+      ],
     ] as const;
   }),
 );

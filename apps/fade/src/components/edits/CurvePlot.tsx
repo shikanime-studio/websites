@@ -1,9 +1,8 @@
 import type { CurveControl } from "@shikanime-studio/images";
 import type { PointerEvent } from "react";
-import { useAtomValue } from "@effect/atom-react";
-import { controlCurveAt, measureColor } from "@shikanime-studio/images";
+import { controlCurveAt } from "@shikanime-studio/images";
 import { useRef } from "react";
-import { pointedColorAtom } from "../../lib/scopes/scope-atoms";
+import { PlotFrame } from "./PlotFrame";
 
 interface CurvePlotProps {
   label: string;
@@ -19,13 +18,6 @@ interface CurvePlotProps {
 const Samples = Array.from({ length: 97 }, (_, i) => i / 96);
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
-
-/** What the places from left to right stand for, as colors under the plot. */
-const Grounds: Readonly<Record<CurveControl["axis"], string>> = {
-  tone: "linear-gradient(to right, black, white)",
-  saturation: "linear-gradient(to right, #808080, #ff4d00)",
-  hue: "linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)",
-};
 
 /** A curve whose points can be dragged. The sliders below do the same. */
 export function CurvePlot({
@@ -60,68 +52,29 @@ export function CurvePlot({
     };
 
   return (
-    <div className="border-border border bg-black">
-      <svg
-        ref={ref}
-        viewBox={`-4 -4 108 ${height + 8}`}
-        role="img"
-        aria-label={label}
-        className="block w-full touch-none overflow-visible"
-      >
-        <path
-          d={`M25,0V${height}M50,0V${height}M75,0V${height}M0,${height / 4}H100M0,${height / 2}H100M0,${height * 0.75}H100${isLevel ? "" : `M0,${height}L100,0`}`}
-          className="stroke-white/15"
-          strokeWidth={0.5}
-          fill="none"
+    <PlotFrame
+      ref={ref}
+      role="img"
+      aria-label={label}
+      {...{ axis, from, height }}
+    >
+      <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
+      {points.map(({ param, at }, i) => (
+        <circle
+          key={param}
+          data-knot={param}
+          cx={at * 100}
+          cy={toY(isLevel ? values[i]! : at + values[i]!)}
+          r={3.5}
+          fill={color}
+          className="cursor-ns-resize"
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={drag(param, at)}
+          onDoubleClick={() => onChange(param, 0)}
         />
-        <PointedLine axis={axis} height={height} />
-        <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
-        {points.map(({ param, at }, i) => (
-          <circle
-            key={param}
-            data-knot={param}
-            cx={at * 100}
-            cy={toY(isLevel ? values[i]! : at + values[i]!)}
-            r={3.5}
-            fill={color}
-            className="cursor-ns-resize"
-            onPointerDown={(event) => {
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={drag(param, at)}
-            onDoubleClick={() => onChange(param, 0)}
-          />
-        ))}
-      </svg>
-      <div
-        className="mx-[3.7%] mb-1 h-1"
-        style={{ background: Grounds[axis] }}
-      />
-    </div>
-  );
-}
-
-/** Where the color under the pointer is on the curve. */
-function PointedLine({
-  axis,
-  height,
-}: {
-  axis: CurveControl["axis"];
-  height: number;
-}) {
-  const pointed = useAtomValue(pointedColorAtom);
-  if (!pointed) return null;
-  const { hue, chroma, brightness } = measureColor(pointed.color);
-  // A gray has no hue.
-  if (axis === "hue" && chroma < 0.02) return null;
-  const x = { hue, saturation: chroma, tone: brightness }[axis] * 100;
-  return (
-    <path
-      data-mark
-      d={`M${x},0V${height}`}
-      className="stroke-white/70"
-      strokeWidth={0.75}
-      strokeDasharray="2 2"
-    />
+      ))}
+    </PlotFrame>
   );
 }

@@ -1,6 +1,7 @@
 import { d, std } from "typegpu";
-import { hueColor, luma } from "../color-math";
+import { hueColor, hueRgb, luma } from "../color-math";
 import { defineColorPlugin } from "../plugin";
+import { hueTrack, purityTrack, shadeTrack } from "../tracks";
 
 /**
  * Lays a color over skin or lips, as lipstick, blush and eye shadow do. What is
@@ -40,9 +41,19 @@ export const makeup = defineColorPlugin({
   ],
   params: {
     amount: { label: "Makeup", default: 0, min: 0, max: 1, step: 0.01 },
-    hue: { label: "Makeup hue", default: 0.97, min: 0, max: 1, step: 0.01 },
-    richness: { label: "Richness", default: 0.6, min: 0, max: 1, step: 0.01 },
-    depth: { label: "Depth", default: 0.3, min: 0, max: 1, step: 0.01 },
+    hue: {
+      ...{ label: "Makeup hue", default: 0.97, min: 0, max: 1, step: 0.01 },
+      track: () => hueTrack(0, 1),
+    },
+    richness: {
+      ...{ label: "Richness", default: 0.6, min: 0, max: 1, step: 0.01 },
+      track: ({ hue = 0 }) => purityTrack(hue),
+    },
+    depth: {
+      ...{ label: "Depth", default: 0.3, min: 0, max: 1, step: 0.01 },
+      // The more of it, the darker.
+      track: ({ hue = 0 }) => [...shadeTrack(hueRgb(hue))].reverse(),
+    },
   },
   apply: (color, params) => {
     "use gpu";

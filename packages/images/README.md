@@ -86,7 +86,7 @@ const overlay = {
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
 | `wheels` | lift, gamma, gain and offset, each with a hue and a brightness |
 | `channels` | red, green and blue as mixes of all three |
-| `curve` | tone curve through five points, for all channels or one |
+| `curve` | tone curve through points put anywhere, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
 | `saturation` | curves by brightness and by saturation |
@@ -156,9 +156,16 @@ image alone, and a module this build does not know is skipped, not an error.
 
 `workspace` says whether it is among the tools for color or, by default, the
 effects. `controls` gives it something to drag, as data that names its
-parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
-control only sets those parameters, so sliders, search and assistants know
-nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
+parameters: a `wheel` for a hue and an amount, a `curve` through points at fixed
+places, or `points` that go anywhere. A control only sets those parameters, so
+sliders, search and assistants know nothing of it. `controlCurveAt` and
+`toneCurveAt` are what a curve does at a place, to plot it. The places of
+`points` make no sense as sliders, and `slidersOf` leaves them out.
+
+A parameter can have a `track`: the colors that it leads to, from its lowest
+value to its highest, for its slider to show. A color plugin that would work out
+the same for every pixel does it once in `prepared`, and its shader is given
+that in place of the parameters.
 
 `stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
 `effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
