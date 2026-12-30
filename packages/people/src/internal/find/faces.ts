@@ -46,7 +46,7 @@ const Room = 1.5;
 /** A face that is less sure is none, such as the back of a head. */
 const Sure = 0.5;
 /** Upright first, then lying on either side, then upside down. */
-const Turns = [0, Math.PI / 2, -Math.PI / 2, Math.PI];
+export const Turns = [0, Math.PI / 2, -Math.PI / 2, Math.PI];
 
 /** The outer corners of the eyes, as they are in the photo from left to right. */
 const EyeCorners = { left: 33, right: 263 };

@@ -30,6 +30,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Whiten                                | Effects | [whiter eyes and teeth](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
 | Makeup                                | Effects | [a color on lips, cheeks or eyelids](./guides/retouch-people.md#change-eyes-teeth-and-makeup)                                    |
 | Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./guides/retouch-people.md#change-the-shape-of-faces)               |
+| Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./guides/retouch-people.md#change-the-shape-of-bodies)                      |
 | Backdrop                              | Effects | [a color, a photo or a blur](./guides/retouch-people.md#change-the-backdrop) behind people                                       |
 | Vignette, Grain                       | Effects | effects of a lens and of film                                                                                                    |
 | Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |

@@ -4,8 +4,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyFace } from "../graph/people-fixture";
 import { builtinPlugins } from "../plugins";
-import { movesOfFaces } from "./face-moves";
 import { frameUvOf, framingOf, photoUvOf } from "./framing";
+import { movesOfShapes } from "./shape-moves";
 
 const photo = { width: 300, height: 200 };
 const aspect = photo.width / photo.height;
@@ -19,22 +19,25 @@ const overlayOf = (
   modules: { face: { chin } },
   ...{ mask, opacity },
 });
-const knownWith = (faces: readonly Face[]) => ({ ...photo, people: { faces } });
+const knownWith = (faces: readonly Face[]) => ({
+  ...photo,
+  people: { faces, bodies: [] },
+});
 const movesIn = (faces: readonly Face[], overlay: Overlay) =>
-  movesOfFaces([overlay], builtinPlugins, knownWith(faces));
+  movesOfShapes([overlay], builtinPlugins, knownWith(faces));
 const twoFaces = fc.tuple(
   anyFace(aspect, fc.constant(0)),
   anyFace(aspect, fc.constant(1)),
 );
 
-describe("movesOfFaces", () => {
+describe("movesOfShapes", () => {
   it("bends nothing until faces are found, and none that is not asked for", async () => {
     await fc.assert(
       fc.property(twoFaces, values, (faces, chin) => {
         const known = knownWith(faces);
         const asked = [overlayOf(chin)];
-        expect(movesOfFaces(asked, builtinPlugins, photo)).toEqual([]);
-        expect(movesOfFaces(asked, [], known)).toEqual([]);
+        expect(movesOfShapes(asked, builtinPlugins, photo)).toEqual([]);
+        expect(movesOfShapes(asked, [], known)).toEqual([]);
         expect(movesIn(faces, overlayOf(0))).toEqual([]);
         expect(movesIn(faces, overlayOf(chin, everywhere, 0))).toEqual([]);
       }),

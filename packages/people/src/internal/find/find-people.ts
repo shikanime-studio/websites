@@ -210,5 +210,5 @@ export const findPeople = Effect.fnUntraced(function* <E, R>(
   }
   const known = tellApart(map);
   const faces = yield* findFaces(map, known.people, lookAtFace);
-  return { width, height, ...known, parts: toBytes(map), ...faces };
+  return { width, height, ...known, parts: toBytes(map), ...faces, bodies: [] };
 });

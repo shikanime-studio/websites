@@ -7,9 +7,9 @@ import type { Bends } from "./reshape";
 import { d, std } from "typegpu";
 import { overlaysOf } from "../graph/graph";
 import { isActive, paramValues, PointSchema } from "../plugin";
-import { movesOfFaces } from "./face-moves";
 import { bend, bendIn, lensOf, LensSchema, toShaderLens, unbend } from "./lens";
 import { movesOf, shownPlaceOf, takenPlaceOf } from "./reshape";
+import { movesOfShapes } from "./shape-moves";
 
 export interface Size {
   readonly width: number;
@@ -38,8 +38,8 @@ export interface Framing {
 /** What there is to know of a photo to frame it. */
 export interface FramedPhoto extends Size {
   readonly lens?: LensProfile | undefined;
-  /** Who is in it, once that is found. No face is bent before. */
-  readonly people?: Pick<FoundPeople, "faces"> | null | undefined;
+  /** Who is in it, once that is found. Nobody is bent before. */
+  readonly people?: Pick<FoundPeople, "faces" | "bodies"> | null | undefined;
 }
 
 /** The whole photo, as it is. */
@@ -62,11 +62,11 @@ export function framingOf(
   const overlays = overlaysOf(graph);
   const lens = lensOf(overlays, plugins, photo);
   const strokes = overlays.flatMap(({ reshape = [] }) => reshape);
-  // Strokes are painted on faces that are already bent.
-  const faces = movesOfFaces(overlays, plugins, photo);
+  // Strokes are painted on people who are already bent.
+  const shapes = movesOfShapes(overlays, plugins, photo);
   const bent = {
-    moves: [...faces, ...movesOf(strokes, photo)],
-    settled: faces.length + movesOf(strokes.slice(0, -1), photo).length,
+    moves: [...shapes, ...movesOf(strokes, photo)],
+    settled: shapes.length + movesOf(strokes.slice(0, -1), photo).length,
     aspect: photo.width / photo.height,
   };
   const corrected = (framing: Framing): Framing => ({

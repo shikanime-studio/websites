@@ -22,8 +22,7 @@ import { moduleWords } from "./module-words";
 
 const NumberedFork = /^Fork (\d+)$/;
 const NumberedRelease = /^Release (\d+)$/;
-const NumberedStep =
-  /^(Whole|Linear|Radial|Brush|People|Skin|Eyes|Teeth|Undereyes|Lips|Blush|Eyeshadow|Faceshape|Backdrop|Blur|Range|Split) (\d+)$/;
+const NumberedStep = /^([A-Z][a-z]+) (\d+)$/;
 const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Linear", "step.linear"],
   ["Radial", "step.radial"],
@@ -37,6 +36,7 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Blush", "step.blush"],
   ["Eyeshadow", "step.eyeshadow"],
   ["Faceshape", "step.faceshape"],
+  ["Bodyshape", "step.bodyshape"],
   ["Backdrop", "step.backdrop"],
   ["Blur", "step.blur"],
   ["Range", "step.range"],

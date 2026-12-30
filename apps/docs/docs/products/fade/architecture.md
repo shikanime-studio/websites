@@ -445,11 +445,11 @@ bent photo is taken from.
 - While a stroke is made, only that one is worked out again.
 - Edits with a bend have a newer format, which an older Fade leaves alone.
 
-### Faces
+### Faces and bodies
 
-The sliders for faces are a plugin of the kind `shape`. It is given where the
-features of a face are, and answers with moves, so all of the above holds for
-them too.
+The sliders for faces and for bodies are plugins of the kind `shape`. They are
+given where the features of a face are, or both sides of a body at some places of
+it, and answer with moves. So all of the above holds for them too.
 
 - Whoever finds the people also says where the eyes, nose, mouth and jaw of each
   face are. Until then the sliders do nothing, and an export waits.
@@ -459,6 +459,8 @@ them too.
   keeps its place when a slider changes later.
 - What is saved is only where the sliders are. The same step on another photo
   goes by the faces there.
+- Bodies take one more model, which is only downloaded once a slider for them has
+  been moved. Masks and faces don't wait for it, and work without it.
 
 ## Shapes on the photo
 

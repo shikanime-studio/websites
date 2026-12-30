@@ -90,6 +90,34 @@ export const FaceSchema = Schema.Struct({
 });
 export type Face = typeof FaceSchema.Type;
 
+/** What of a body has sides to push. */
+export const BodyParts = [
+  "shoulders",
+  "waist",
+  "hips",
+  "arms",
+  "legs",
+] as const;
+export type BodyPart = (typeof BodyParts)[number];
+
+/** The most places of one body that are measured. */
+export const MostSections = 40;
+
+/** How wide someone's body is at some places of it, as fractions of the photo. */
+export const BodySchema = Schema.Struct({
+  /** Whose it is, by number. */
+  person: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
+  sections: Schema.Array(
+    Schema.Struct({
+      part: Schema.Literals(BodyParts),
+      /** Both sides of it. The first is on the left when it is upright. */
+      sides: PairSchema,
+    }),
+  ).check(Schema.isMaxLength(MostSections)),
+});
+export type Body = typeof BodySchema.Type;
+export type Section = Body["sections"][number];
+
 const Side = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 8192 }));
 
 /** Maps over the whole photo, the right way up and without its crop. */
@@ -106,6 +134,8 @@ export const FoundPeopleSchema = Schema.Struct({
   outlines: Schema.Array(OutlineSchema),
   /** The same faces, by their features. */
   faces: Schema.Array(FaceSchema),
+  /** Their bodies, once those were looked for as well. */
+  bodies: Schema.Array(BodySchema),
 }).check(
   Schema.makeFilter(
     ({ width, height, people, parts }) =>

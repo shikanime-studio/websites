@@ -694,6 +694,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blush": "Blush {number}",
     "step.eyeshadow": "Eye shadow {number}",
     "step.faceshape": "Face shape {number}",
+    "step.bodyshape": "Body shape {number}",
     "step.backdrop": "Backdrop {number}",
     "step.blur": "Blur {number}",
     "step.range": "Range {number}",
@@ -761,6 +762,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.blush": "Add blush",
     "graph.eyeshadow": "Add eye shadow",
     "graph.faceshape": "Change the shape of faces",
+    "graph.bodyshape": "Change the shape of bodies",
     "graph.backdrop": "Change the backdrop",
     "graph.blur": "Blur the backdrop",
     "graph.range": "Add color range",
@@ -793,6 +795,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Looking for people. The first time downloads about 32 MB, and your photo stays on this device.",
     "people.none": "No people were found in this photo.",
     "people.noFace": "No face shows well enough to change its shape.",
+    "people.findingBodies":
+      "Looking for bodies. The first time downloads about 10 MB more, and your photo stays on this device.",
+    "people.noBody":
+      "No body shows well enough to change its shape. Shoulders and hips have to be visible.",
     "people.gone": "This photo has no person {number}.",
     "people.noModel":
       "What finds people could not be downloaded. Check your connection.",
@@ -1745,6 +1751,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blush": "Fard à joues {number}",
     "step.eyeshadow": "Fard à paupières {number}",
     "step.faceshape": "Forme du visage {number}",
+    "step.bodyshape": "Forme du corps {number}",
     "step.backdrop": "Arrière-plan {number}",
     "step.blur": "Flou {number}",
     "step.range": "Plage {number}",
@@ -1813,6 +1820,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.blush": "Ajouter un fard à joues",
     "graph.eyeshadow": "Ajouter un fard à paupières",
     "graph.faceshape": "Changer la forme des visages",
+    "graph.bodyshape": "Changer la forme des corps",
     "graph.backdrop": "Changer l'arrière-plan",
     "graph.blur": "Flouter l'arrière-plan",
     "graph.range": "Ajouter une plage de couleurs",
@@ -1846,6 +1854,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.none": "Personne n'a été trouvé sur cette photo.",
     "people.noFace":
       "Aucun visage n'est assez visible pour en changer la forme.",
+    "people.findingBodies":
+      "Recherche des corps. La première fois, environ 10 Mo de plus sont téléchargés. Votre photo reste sur cet appareil.",
+    "people.noBody":
+      "Aucun corps n'est assez visible pour en changer la forme. Les épaules et les hanches doivent se voir.",
     "people.gone": "Il n'y a pas de personne {number} sur cette photo.",
     "people.noModel":
       "Ce qui trouve les personnes n'a pas pu être téléchargé. Vérifiez votre connexion.",
@@ -2768,6 +2780,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blush": "チーク {number}",
     "step.eyeshadow": "アイシャドウ {number}",
     "step.faceshape": "顔の形 {number}",
+    "step.bodyshape": "体の形 {number}",
     "step.backdrop": "背景 {number}",
     "step.blur": "ぼかし {number}",
     "step.range": "範囲 {number}",
@@ -2836,6 +2849,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.blush": "チークを追加",
     "graph.eyeshadow": "アイシャドウを追加",
     "graph.faceshape": "顔の形を変える",
+    "graph.bodyshape": "体の形を変える",
     "graph.backdrop": "背景を変える",
     "graph.blur": "背景をぼかす",
     "graph.range": "色の範囲を追加",
@@ -2868,6 +2882,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "人物を探しています。初回のみ約 32MB をダウンロードします。写真はこの端末の外に出ません。",
     "people.none": "この写真に人物は見つかりませんでした。",
     "people.noFace": "形を変えられるほどはっきり写っている顔がありません。",
+    "people.findingBodies":
+      "体を探しています。初回のみさらに約 10MB をダウンロードします。写真はこの端末の外に出ません。",
+    "people.noBody":
+      "形を変えられるほどはっきり写っている体がありません。肩と腰が見えている必要があります。",
     "people.gone": "この写真に{number}人目はいません。",
     "people.noModel":
       "人物を見つけるためのデータをダウンロードできませんでした。接続を確認してください。",

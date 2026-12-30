@@ -1,5 +1,6 @@
 import type { RenderPlugin } from "../plugin";
 import { backdrop } from "./backdrop";
+import { body } from "./body";
 import { channels } from "./channels";
 import { color } from "./color";
 import { colorTone } from "./color-tone";
@@ -23,6 +24,7 @@ import { whiten } from "./whiten";
 
 export {
   backdrop,
+  body,
   channels,
   color,
   colorTone,
@@ -61,6 +63,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   crop,
   lens,
   face,
+  body,
   light,
   wheels,
   channels,

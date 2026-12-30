@@ -36,8 +36,20 @@ export const facePoints: Model = {
   within: { start: 229_860, length: 2_553_590 },
 };
 
+/**
+ * MediaPipe's pose landmarks (Apache 2.0): where the joints of a body are, in a
+ * picture of it of 256 pixels a side. It comes in an archive, uncompressed.
+ */
+export const bodyPoints: Model = {
+  id: "body-points-1",
+  source:
+    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  sha256: "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+  within: { start: 2_959_160, length: 6_438_874 },
+};
+
 /** Every one that there is. */
-export const all: readonly Model[] = [parts, facePoints];
+export const all: readonly Model[] = [parts, facePoints, bodyPoints];
 
 /** The model with an id, if it is one of them. */
 export const find = (id: string): Option.Option<Model> =>

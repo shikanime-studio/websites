@@ -14,7 +14,7 @@ import {
 } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
 import { arrangeAtom, shownFilesAtom } from "../library/shown-atoms";
-import { knownPeopleAtom } from "../people/people-atoms";
+import { knownBodiesAtom, knownPeopleAtom } from "../people/people-atoms";
 import { isSamePlace } from "../projects/place";
 import {
   chosenAtom,
@@ -95,15 +95,18 @@ export const selectedItemAtom = make((get): FileItem | null => {
   return isSuccess(view) ? view.value.selectedFile : null;
 });
 
-/** Who is in the selected photo. Asking for it is what makes Fade look. */
-export const selectedPeopleAtom = make(
-  (get): Type<ReturnType<typeof knownPeopleAtom>> => {
+/** Something about the people in the selected photo, if that is a picture. */
+const ofSelected = (known: typeof knownPeopleAtom) =>
+  make((get): Type<ReturnType<typeof knownPeopleAtom>> => {
     const item = get(selectedItemAtom);
-    return item?.mimeType?.startsWith("image/")
-      ? get(knownPeopleAtom(item))
-      : initial();
-  },
-);
+    return item?.mimeType?.startsWith("image/") ? get(known(item)) : initial();
+  });
+
+/** Who is in the selected photo. Asking for it is what makes Fade look. */
+export const selectedPeopleAtom = ofSelected(knownPeopleAtom);
+
+/** The same with their bodies, which are looked for once this is asked. */
+export const selectedBodiesAtom = ofSelected(knownBodiesAtom);
 
 /** The drawing of the selected photo, once there is one. */
 export const selectedDrawingAtom = make((get): Drawing | null => {

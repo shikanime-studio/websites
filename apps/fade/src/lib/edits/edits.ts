@@ -625,6 +625,7 @@ export const RetouchKinds = [
   "blush",
   "eyeshadow",
   "faceshape",
+  "bodyshape",
   "backdrop",
   "blur",
 ] as const;
@@ -676,6 +677,7 @@ const newMasks = {
   blush: everyones("cheeks"),
   eyeshadow: everyones("lids"),
   faceshape: everyones("face"),
+  bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
   blur: everyones("backdrop"),
   range: { kind: "all" },
