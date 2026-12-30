@@ -36,7 +36,7 @@ test("a photo is sent from Fade with a link, which stays with it", async ({
 
   await test.step("they open a photo", async () => {
     await expect(async () => {
-      await page.goto(`${developmentSite("fade")}/projects?new=true`);
+      await page.goto(`${developmentSite("fade")}/?new=true`);
       const [chooser] = await Promise.all([
         page.waitForEvent("filechooser", { timeout: 30_000 }),
         page.getByRole("button", { name: "Choose photos" }).click(),

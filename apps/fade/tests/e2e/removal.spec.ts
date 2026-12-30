@@ -103,7 +103,7 @@ const circled = (page: Page, label: string) =>
 test("what is painted over is gone, and the light and the floor go on", async ({
   page,
 }) => {
-  await openFolder(page, [studio], "/?workspace=frame");
+  await openFolder(page, [studio], "frame");
   const plain = await settled(page, name);
   const others = await colorsAt(page, name, Elsewhere.map(inPhoto));
   expect(await standLeft(page)).toBeGreaterThan(50);
@@ -133,7 +133,7 @@ test("a removed object is not in the export either, nor after a visit", async ({
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
   });
-  await openFolder(page, [studio], "/?workspace=frame");
+  await openFolder(page, [studio], "frame");
   await takeRemover(page);
   await paint(page, Stroke);
   await expect.poll(() => standLeft(page)).toBeLessThan(16);
@@ -167,7 +167,7 @@ test("a removed object is not in the export either, nor after a visit", async ({
 test("an object that fills the photo stays, and it is said why", async ({
   page,
 }) => {
-  await openFolder(page, [studio], "/?workspace=frame");
+  await openFolder(page, [studio], "frame");
   const plain = await settled(page, name);
   await takeRemover(page);
   await press(page, "Spot size", "End");
@@ -188,7 +188,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("a finger removes an object", async ({ page }) => {
-    await openFolder(page, [studio], "/?workspace=frame");
+    await openFolder(page, [studio], "frame");
     await expect(photo(page, name)).toBeVisible();
     await page
       .getByRole("tablist", { name: "Tools" })
