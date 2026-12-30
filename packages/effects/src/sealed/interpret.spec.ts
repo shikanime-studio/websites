@@ -244,12 +244,12 @@ describe("what an effect reaches", () => {
     "d.vec3f(1)",
     "std",
     "std.mix",
-    "defineEffect",
+    "PhotoEffect",
   ];
   const withFade = (body: string) =>
-    `import { d, defineEffect, std } from "fade";
+    `import { d, PhotoEffect, std } from "fade";
      export default ${body};
-     export const used = [d, defineEffect, std];`;
+     export const used = [d, PhotoEffect, std];`;
 
   it("has no names of its browser", async () => {
     const own = new Set([...Globals.keys()]);

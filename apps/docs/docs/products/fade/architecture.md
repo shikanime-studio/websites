@@ -338,6 +338,12 @@ without a connection. It is no less sealed. An effect remembers the text that it
 came with. By that Fade knows an update from a change that someone made, and
 nobody has to count versions.
 
+A listed plugin is an effect, or a look: settings for the modules of Fade, with
+no code. A look that someone adds is a preset that remembers where it is from.
+Each is shown on the open photo before anyone adds it. An effect is made and
+tried for that as if it were added, and its picture has a graph of its own, so
+the edits are not touched. Without an open photo there is one that Fade draws.
+
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 
@@ -566,7 +572,7 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
-| `/plugins`             | the plugins; `?show=marketplace` has those to add |
+| `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
 | `/api/studio/login`    | goes to Accounts, with PKCE                    |
 | `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |

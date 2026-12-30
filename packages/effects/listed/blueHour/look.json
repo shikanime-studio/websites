@@ -1,0 +1,6 @@
+{
+  "color": { "saturation": -0.1, "temperature": -0.35 },
+  "colorTone": { "shadowsAmount": 0.3, "shadowsHue": 0.65 },
+  "light": { "exposure": -0.35, "highlights": -0.3 },
+  "vignette": { "amount": -0.25 }
+}

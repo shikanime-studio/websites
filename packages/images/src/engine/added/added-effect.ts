@@ -77,13 +77,13 @@ export const EffectDeclarationSchema = Schema.Struct({
   hint: Schema.optionalKey(Words(300)),
   workspace: Schema.optionalKey(Schema.Literals(["color", "effects"])),
   stage: Schema.optionalKey(Schema.Literals(Stages)),
-  params: SlidersSchema,
+  sliders: SlidersSchema,
   reach: Schema.optionalKey(ReachSchema),
 }).check(
   Schema.makeFilter(
-    ({ params, reach }) =>
+    ({ sliders, reach }) =>
       typeof reach !== "string" ||
-      Object.hasOwn(params, reach) ||
+      Object.hasOwn(sliders, reach) ||
       "reach must be a number, or the name of a slider",
   ),
 );
@@ -113,7 +113,7 @@ const createPass =
   ({ declaration, code }: AddedEffect) =>
   (root: TgpuRoot) => {
     const { device } = root;
-    const names = Object.keys(declaration.params);
+    const names = Object.keys(declaration.sliders);
     const layout = effectLayoutOf(names);
     // With places of our own, a shader that asks for others does not start.
     const pipeline = device.createComputePipeline({
@@ -161,9 +161,10 @@ const createPass =
 
 /** An added effect as the engine knows all others. */
 export function toRenderPlugin(effect: AddedEffect): PassPlugin {
-  const { reach, ...declaration } = effect.declaration;
+  const { reach, sliders, ...declaration } = effect.declaration;
   return {
     ...declaration,
+    params: sliders,
     kind: "pass",
     // Without it, all of the photo.
     ...(reach !== undefined && {
@@ -202,7 +203,7 @@ export const trialsOf = ({
   });
   const all = (side: "min" | "max") =>
     Object.fromEntries(
-      Object.entries(declaration.params).map(([name, spec]) => [
+      Object.entries(declaration.sliders).map(([name, spec]) => [
         name,
         spec[side],
       ]),

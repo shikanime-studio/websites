@@ -24,4 +24,4 @@ Each guide covers one task. If you're new to Fade,
 | [Connect an assistant](./assistant.md)          | let an AI assistant look at photos or edit them    |
 | [Customize Fade](./customize.md)                | move panels, change shortcuts, language and theme  |
 | [Add your own effects](./add-effects.md)        | write an effect, or add one that someone gave you  |
-| [Add and manage plugins](./plugins.md)          | add effects from the marketplace, switch tools off |
+| [Add and manage plugins](./plugins.md)           | try and add looks and effects, switch tools off   |

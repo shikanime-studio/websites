@@ -3,8 +3,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DriveEffect } from "../drive/drive-effects";
 import type { OwnEffect, Trouble } from "./own-effects";
-import { compileEffect, MostSource } from "@shikanime-studio/effects";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { MostSource } from "@shikanime-studio/effects";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { engineRuntime } from "../photos/photo-engine";
@@ -19,6 +18,7 @@ import {
 import { idIn, sourceForUpdate, withFreeId } from "./own-effects";
 import { forgetOwnEffect, saveOwnEffect } from "./own-effects-store";
 import { slowEffectsAtom } from "./slow-effects";
+import { readSource, tryDrawing } from "./try-effect";
 
 /** Adding effects, and writing them while the photo follows. */
 
@@ -61,21 +61,13 @@ const update = (
     return Effect.catch(saveOwnEffect(now), logFailure);
   });
 
-/** As long as the first drawing of a slow GPU may take. */
-const TrialPatience = "20 seconds";
-
 /** Makes an effect of a source, and draws a small picture with it. */
 const makeEffect = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   key: string,
   source: string,
 ) {
-  const effect = yield* Effect.mapError(
-    compileEffect(source),
-    ({ kind, message, line, column }): Trouble => ({
-      ...{ kind, message, line, column },
-    }),
-  );
+  const effect = yield* readSource(source);
   const { id } = effect.declaration;
   const others = registry.get(ownEffectsAtom).filter((own) => own.key !== key);
   if (
@@ -84,25 +76,7 @@ const makeEffect = Effect.fnUntraced(function* (
   ) {
     return yield* Effect.fail<Trouble>({ kind: "taken", message: id });
   }
-  const slow: Trouble = { kind: "slow", message: "" };
-  const engine = yield* PhotoEngine;
-  yield* engine.tryEffect(effect).pipe(
-    Effect.timeoutOrElse({
-      duration: TrialPatience,
-      orElse: () => Effect.fail(slow),
-    }),
-    Effect.catchTags({
-      EffectRefused: ({ message }) =>
-        Effect.fail<Trouble>({ kind: "refused", message }),
-      // Photos show without their edits here. The effect is as good as any.
-      NoGpu: () => Effect.void,
-      // The browser stops a GPU that does not answer.
-      DrawFailed: () => Effect.fail(slow),
-    }),
-    Effect.mapError((error): Trouble =>
-      "_tag" in error ? { kind: "refused", message: error.message } : error,
-    ),
-  );
+  yield* tryDrawing(effect);
   return effect;
 });
 

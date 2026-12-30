@@ -4,28 +4,35 @@ Turns an effect that someone wrote in TypeScript into a shader, without letting
 its code near anything. Fade draws photos with what comes out.
 
 ```ts
-import { d, defineEffect, std } from "fade";
+import { d, PhotoEffect, Slider, std } from "fade";
 
-export default defineEffect({
+export default PhotoEffect.make({
   id: "sepia",
   label: "Sepia",
-  params: {
-    amount: { label: "Amount", default: 0, min: 0, max: 1, step: 0.01 },
+  sliders: {
+    amount: Slider.make({
+      label: "Amount",
+      default: 0,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    }),
   },
   reach: 0,
   pixel:
-    ({ params, read, brightness }) =>
+    ({ sliders, read, brightness }) =>
     (at) => {
       "use gpu";
       const color = read(at);
       const toned = d.vec3f(1.1, 0.95, 0.75).mul(brightness(color));
-      return std.mix(color, toned, params.amount);
+      return std.mix(color, toned, sliders.amount);
     },
 });
 ```
 
 All that an effect can import is `fade`, which is [`src/fade.ts`](src/fade.ts).
-It says what each part is for. There are whole effects in
+It says what each part is for, and is written like a package of Effect: a module
+for each thing, with a `make`. There are whole effects in
 [`examples`](examples).
 
 - At the defaults of its sliders, an effect leaves the photo as it is.
@@ -54,19 +61,23 @@ and so can a program that writes effects.
 ## The marketplace
 
 What Fade offers to add are the folders in [`listed`](listed), each named after
-the id of its effect:
+the id of its plugin. In each is `about.json`: its `name`, its `author`, and what
+it does in one line. English is needed, French and Japanese are welcome. Next to
+it is one of these:
 
-- `effect.ts`: the effect, as above.
-- `about.json`: its `name`, its `author`, and what it does in one line. English
-  is needed, French and Japanese are welcome.
+- `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
+  sliders are in the picture that Fade shows of it.
+- `look.json`: a look, which is settings for the tools that Fade comes with, by
+  the id of the tool and then of its slider. There is no code in it.
 
-To send one in, open a pull request with such a folder. The tests draw it, and
-check that it changes nothing at the defaults of its sliders. A person then reads
-it before it is listed. By sending it you agree to the license of this
-repository.
+To send one in, open a pull request with such a folder. The tests draw it, check
+that an effect changes nothing at the defaults of its sliders, and that a look
+only moves sliders there are. A person then reads it before it is listed. By
+sending it you agree to the license of this repository.
 
-To update one, change its `effect.ts`. People who added it are offered the new
-text. Keep its id and the names of its sliders: they are in saved edits.
+To update one, change its `effect.ts` or its `look.json`. People who added it are
+offered the new version. Keep the id of an effect and the names of its sliders:
+they are in saved edits.
 
 `@shikanime-studio/effects/listed` has all of them, for the page that shows them.
 

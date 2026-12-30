@@ -25,7 +25,15 @@ export const workspaceSearch = Schema.toStandardSchemaV1(
 
 /** The plugins that are here, or those that there are to add. */
 export const pluginsSearch = Schema.toStandardSchemaV1(
-  Schema.Struct({ workspace, show: oneOf(["marketplace"]) }),
+  Schema.Struct({
+    ...{ workspace, show: oneOf(["marketplace"]) },
+    /** One of the marketplace, to try it. */
+    plugin: Schema.optional(
+      Schema.UndefinedOr(Schema.String).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+  }),
 );
 
 export const editorSearch = Schema.toStandardSchemaV1(

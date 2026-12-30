@@ -33,7 +33,7 @@ describe("effectIn", () => {
     await fc.assert(
       fc.property(anyProblem, anyAddedEffect, (problem, { declaration }) => {
         expect(problemOf({ declaration, problem })).toMatchObject(problem);
-        const wrong = { ...declaration, params: {} };
+        const wrong = { ...declaration, sliders: {} };
         expect(problemOf({ declaration: wrong, problem }).kind).toBe(
           problem.kind === "shader" ? "shape" : problem.kind,
         );

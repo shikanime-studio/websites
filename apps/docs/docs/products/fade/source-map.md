@@ -41,7 +41,11 @@ All paths are in
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
-| `src/lib/effects/write-effects.ts` | adding, writing, trying and deleting effects |
+| `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
+| `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/plugins/marketplace.ts` | searching the marketplace, and what has an update. Pure |
+| `src/lib/plugins/tried.ts` | a photo with a plugin that nobody added yet. Pure |
+| `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |

@@ -8,6 +8,12 @@ export const Route = createFileRoute("/plugins")({
 });
 
 function Plugins() {
-  const { workspace, show } = Route.useSearch();
-  return <PluginsPage show={show ?? "installed"} workspace={workspace} />;
+  const { workspace, show, plugin } = Route.useSearch();
+  return (
+    <PluginsPage
+      plugin={plugin}
+      show={show ?? "installed"}
+      workspace={workspace}
+    />
+  );
 }

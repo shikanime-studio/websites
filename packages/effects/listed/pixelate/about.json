@@ -5,5 +5,6 @@
     "en": "Large square pixels, as on an old screen.",
     "fr": "De gros pixels carrés, comme sur un vieil écran.",
     "ja": "古い画面のような、大きな四角いピクセルにします。"
-  }
+  },
+  "shown": { "size": 24 }
 }

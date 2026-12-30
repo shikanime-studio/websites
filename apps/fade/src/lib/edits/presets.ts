@@ -1,3 +1,4 @@
+import type { ListedLook } from "@shikanime-studio/effects/listed";
 import type { ModuleSettings } from "@shikanime-studio/images";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
@@ -9,6 +10,8 @@ export const PresetSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   modules: ModuleSettingsSchema,
+  /** Which look of the marketplace it is. */
+  origin: Schema.optionalKey(Schema.String),
 });
 export type Preset = typeof PresetSchema.Type;
 
@@ -64,7 +67,12 @@ export type PresetAction =
       readonly name: string;
       readonly modules: ModuleSettings;
     }
-  | { readonly _tag: "delete"; readonly id: string };
+  | { readonly _tag: "delete"; readonly id: string }
+  /** Adds a look of the marketplace, or its next version in place of it. */
+  | { readonly _tag: "install"; readonly look: Look };
+
+/** A look of the marketplace. */
+type Look = Pick<ListedLook, "id" | "modules" | "name">;
 
 /**
  * Kept for as long as the page: when `kvs` is let go and read again soon after,
@@ -89,8 +97,23 @@ export const presetsAtom = writable(
       ctx.set(storedPresetsAtom, others);
       return;
     }
-    const name = freeName(action.name, [...builtinPresets, ...presets]);
-    const preset = { id: crypto.randomUUID(), name, modules: action.modules };
+    const install = action._tag === "install";
+    const { name: wanted, modules } = install ? action.look : action;
+    const origin = install ? action.look.id : undefined;
+    const old = presets.find((one) => install && one.origin === origin);
+    if (old) {
+      const now = { ...old, modules };
+      ctx.set(
+        storedPresetsAtom,
+        presets.map((one) => (one === old ? now : one)),
+      );
+      return;
+    }
+    const name = freeName(wanted, [...builtinPresets, ...presets]);
+    const preset = {
+      ...{ id: crypto.randomUUID(), name, modules },
+      ...(origin !== undefined && { origin }),
+    };
     ctx.set(storedPresetsAtom, [...presets, preset]);
   },
 );
