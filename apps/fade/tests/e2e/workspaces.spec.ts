@@ -8,6 +8,7 @@ import {
   colorsAt,
   enter,
   fixture,
+  goToPlace,
   groupButton,
   openFolder,
   photo,
@@ -131,13 +132,13 @@ test("addresses of the five workspaces lead to the same tools", async ({
   page,
 }) => {
   const at = (workspace: string) =>
-    openFolder(page, [{ name, bytes }], `/?workspace=${workspace}`);
+    openFolder(page, [{ name, bytes }], workspace);
   await at("effects");
   await expect(slider(page, "Dehaze")).toBeVisible();
   await at("frame");
   await expect(button(page, "Crop photo")).toBeVisible();
   // The folder opens by itself.
-  await page.goto("/?workspace=export");
+  await goToPlace(page, "export");
   await expect(panel(page, "Export")).toBeVisible();
 });
 

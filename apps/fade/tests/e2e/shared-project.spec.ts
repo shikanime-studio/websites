@@ -34,7 +34,7 @@ function shared() {
 async function open(page: Page) {
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
-    await page.goto(`/projects?shared=${outing.id}`);
+    await page.goto(`/?shared=${outing.id}`);
     await expect(
       photo(page, first).or(page.getByRole("group", { name: "All photos" })),
     ).toBeVisible({ timeout: 30_000 });
@@ -86,7 +86,7 @@ test("photos of a shared project open, and go back when they are done", async ({
   await open(page);
   await pageTab(page, "Export").click();
   await expect(result(page)).toContainText("Sent");
-  await page.goto("/projects");
+  await page.goto("/");
   await expect(page.getByRole("article")).toHaveCount(1);
 });
 
@@ -133,7 +133,7 @@ test("a shared project is chosen from a list, and some only to look at", async (
     name: "Choose from a shared project",
   });
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await page
       .getByRole("button", { name: "Choose from a shared project" })
       .click({ timeout: 20_000 });
@@ -166,7 +166,7 @@ test("someone who left a shared project is told so", async ({
   page,
 }) => {
   await serveProjects(context, () => []);
-  await page.goto(`/projects?shared=${outing.id}`);
+  await page.goto(`/?shared=${outing.id}`);
   await expect(page.getByText("You are not in this project")).toBeVisible({
     timeout: 60_000,
   });

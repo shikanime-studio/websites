@@ -46,4 +46,4 @@ test("a page of the guide is found by its name in the search", async ({
   await expect(title(page, "Finish a shoot")).toBeVisible();
 });
 
-testGuide("/projects", new URL("../../guide/", import.meta.url));
+testGuide("/", new URL("../../guide/", import.meta.url));

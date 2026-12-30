@@ -44,7 +44,7 @@ async function signIn(page: Page, name: string) {
   const key = banner.getByRole("button", { name: "Sign in" });
   const own = banner.getByRole("button", { name });
   await expect(async () => {
-    await page.goto("/projects");
+    await page.goto("/");
     await expect(key.or(own)).toBeVisible({ timeout: 20_000 });
     if (await key.isVisible()) await key.click();
     await expect(own).toBeVisible({ timeout: 20_000 });
@@ -74,7 +74,7 @@ async function device(
 /** Has a folder with a photo in a project, and lets the others in. */
 async function computer(browser: Browser, person: Person) {
   const page = await device(browser, person);
-  await page.goto("/projects?new=true");
+  await page.goto("/?new=true");
   await answerFolder(page, "Harbor", [camera]);
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await createProject(page);
@@ -87,7 +87,7 @@ async function computer(browser: Browser, person: Person) {
 
 /** The question for another device, in a new project. */
 async function ask(page: Page) {
-  await page.goto("/projects?new=true");
+  await page.goto("/?new=true");
   await page
     .getByRole("button", { name: "Choose from another device" })
     .click();

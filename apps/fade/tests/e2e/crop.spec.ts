@@ -75,7 +75,7 @@ async function pull(frame: Locator, handle: string, dx: number, dy: number) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openFolder(page, [{ name, bytes }], "/?workspace=frame");
+  await openFolder(page, [{ name, bytes }], "frame");
   await dimensions(page, width, height);
 });
 

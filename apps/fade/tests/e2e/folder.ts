@@ -54,6 +54,21 @@ const openAny = /^Open /;
 export const unopened = (page: Page) =>
   page.getByRole("button", { name: openAny, description: "New" });
 
+/** What the address says of the project that is open, whichever that is. */
+export const expectPlace = (page: Page, workspace?: string) =>
+  expect
+    .poll(() => {
+      const { pathname, searchParams } = new URL(page.url());
+      return [pathname.split("/")[1], searchParams.get("workspace")];
+    })
+    .toEqual(["project", workspace ?? null]);
+
+/** The project that is open, at another of its places. */
+export async function goToPlace(page: Page, workspace: string) {
+  const { pathname } = new URL(page.url());
+  await page.goto(`${pathname}?workspace=${workspace}`);
+}
+
 /** Open the project that was just made, which shows all its photos. */
 export async function openMade(page: Page) {
   await unopened(page).first().click();
@@ -100,16 +115,16 @@ export async function startProject(page: Page, name?: string) {
 export async function openFolder(
   page: Page,
   files: readonly FolderFile[],
-  address = "/",
+  workspace?: string,
 ) {
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await answerFolder(page, "shoot", files);
     await page
       .getByRole("button", { name: "Choose a folder" })
       .click({ timeout: 20000 });
     await startProject(page);
-    if (address !== "/") await page.goto(address);
+    if (workspace !== undefined) await goToPlace(page, workspace);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
   }).toPass({ timeout: 120000 });
 }

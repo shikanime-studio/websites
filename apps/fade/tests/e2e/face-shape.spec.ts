@@ -50,7 +50,7 @@ const status = (page: Page) =>
 
 async function openDrawn(page: Page) {
   const file = await drawnPeople(page);
-  await openFolder(page, [file], "/?workspace=effects");
+  await openFolder(page, [file], "effects");
   await settled(page, file.name);
   return file.name;
 }
@@ -104,7 +104,7 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
     return [...new Uint8Array(await blob.arrayBuffer())];
   });
   const wall = { name: "wall.png", bytes: Uint8Array.from(bytes) };
-  await openFolder(page, [wall], "/?workspace=effects");
+  await openFolder(page, [wall], "effects");
   await settled(page, wall.name);
   await press(page, "Face width", "Home");
   await expect(status(page).filter({ hasText: "No people" })).toBeVisible();

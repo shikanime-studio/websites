@@ -6,6 +6,7 @@ import {
   backToPhotos,
   createProject,
   enter,
+  expectPlace,
   fixture,
   openFolder,
   openPlugins,
@@ -47,7 +48,7 @@ async function openInLibrary(page: Page, name: string, on = first.name) {
 }
 
 async function expectInLibrary(page: Page, on: string) {
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   const marked = page
     .getByRole("group", { name: "All photos" })
     .getByRole("button", { name: `Select ${on}` });
@@ -58,7 +59,7 @@ async function expectInLibrary(page: Page, on: string) {
 /** And goes on to that photo, in Edit. */
 async function openCard(page: Page, name: string, on = first.name) {
   await (await openInLibrary(page, name, on)).dblclick();
-  await expect(page).toHaveURL("/");
+  await expectPlace(page);
   await expect(photo(page, on)).toBeVisible();
 }
 
@@ -88,14 +89,14 @@ test("a new project waits on the page of projects, one press away", async ({
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await createProject(page, "Portfolio");
 
-  await expect(page).toHaveURL("/projects");
+  await expect(page).toHaveURL("/");
   const made = page.getByRole("article").first();
   await expect(made).toHaveAccessibleName("Portfolio");
   await expect(made.locator("img")).toHaveCount(2);
   await expect(unopened(page)).toHaveCount(1);
   await expect(unopened(page)).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   await expect(listed(page)).toHaveCount(2);
 
   await toProjects(page);
@@ -111,14 +112,14 @@ test("a project leads from the projects to the Library, Edit and the export", as
   await toProjects(page);
   await openInLibrary(page, "shoot");
   await page.getByRole("button", { name: `Select ${second.name}` }).dblclick();
-  await expect(page).toHaveURL("/");
+  await expectPlace(page);
   await expect(photo(page, second.name)).toBeVisible();
 
   // The way back is the same.
   await page.goBack();
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   await page.goBack();
-  await expect(page).toHaveURL("/projects");
+  await expect(page).toHaveURL("/");
   await page.goForward();
   await page.goForward();
   await expect(photo(page, second.name)).toBeVisible();
@@ -325,7 +326,7 @@ test("a folder that moved is found again, and the edits with it", async ({
 test("a folder from before projects opens, and becomes one with its edits", async ({
   page,
 }) => {
-  await page.goto("/projects");
+  await page.goto("/");
   await expect(page.getByText("No projects yet")).toBeVisible({
     timeout: 45_000,
   });
@@ -346,6 +347,7 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
     request.result.close();
   });
   await page.goto("/");
+  await enter(page, "Color");
   await expect(photo(page, first.name)).toBeVisible();
   const value = await brighten(page, 7);
 
@@ -372,7 +374,7 @@ test("Projects comes first in the header, and the places back to the photos", as
   const header = page.getByRole("banner");
   const home = header.getByRole("link", { name: "Projects", exact: true });
   await home.click();
-  await expect(page).toHaveURL("/projects");
+  await expect(page).toHaveURL("/");
   await expect(home).toHaveAttribute("aria-current", "page");
   await enter(page, "Library");
   await expect(listed(page)).toHaveCount(1);
@@ -386,7 +388,7 @@ test("the navbar is the same on every page, with the places greyed until photos 
   await openFolder(page, [first]);
   await expect(library).not.toHaveAttribute("aria-disabled");
   const places = ["Library", "Export", "Guide", "Projects", "Edit"];
-  const others = ["/projects", "/settings", "/modules", "/whats-new"];
+  const others = ["/", "/settings", "/modules", "/whats-new"];
   await expectSameNavbar(page, [
     async () => undefined,
     ...places.map((name) => async () => {
@@ -398,7 +400,7 @@ test("the navbar is the same on every page, with the places greyed until photos 
   ]);
 
   const visit = await page.context().browser()!.newPage();
-  await visit.goto(new URL("/projects", page.url()).href);
+  await visit.goto(new URL("/", page.url()).href);
   const place = visit
     .getByRole("banner")
     .getByRole("link", { name: "Library", exact: true });

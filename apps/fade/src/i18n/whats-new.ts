@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Fade starts with your projects",
+        text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
+      },
+      fr: {
+        title: "Fade commence par vos projets",
+        text: "La première page de Fade est toujours celle de vos projets, et chacun a sa propre adresse. Après une actualisation, vous retrouvez le même projet, la même photo et le même filtre, et deux onglets peuvent avoir chacun un autre projet.",
+      },
+      ja: {
+        title: "Fade はプロジェクトから始まります",
+        text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Choose the AI model from one list",
         text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
       },

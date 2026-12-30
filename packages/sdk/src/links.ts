@@ -62,7 +62,7 @@ export const takeLinkUrl = (
   transfer: string,
   project: string | null,
 ): string =>
-  `${fade}/projects?${new URLSearchParams({
+  `${fade}/?${new URLSearchParams({
     link: transfer,
     ...(project === null ? {} : { shared: project }),
   }).toString()}`;
