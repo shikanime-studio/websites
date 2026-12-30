@@ -1,13 +1,13 @@
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useRouterState } from "@tanstack/react-router";
-import { FolderClosed, Trash2 } from "lucide-react";
+import { FolderClosed, LayoutGrid, Trash2 } from "lucide-react";
 import { useWords } from "../i18n/messages";
 
 const FilePages = /^\/(?:$|folders(?:\/|$))/;
 
 /**
- * The folders, which are the first page, and the bin. They are the same on
+ * The folders, which are the first page, the apps and the bin. They are the same on
  * every page, and greyed for who has to sign in first.
  */
 export function usePages() {
@@ -25,6 +25,13 @@ export function usePages() {
       active: FilePages.test(pathname),
     },
     pages: [
+      {
+        href: "/apps",
+        label: t("nav.apps"),
+        icon: <LayoutGrid aria-hidden />,
+        active: pathname === "/apps",
+        disabledMessage: user ? undefined : words.signInFirst,
+      },
       {
         href: "/bin",
         label: t("nav.bin"),

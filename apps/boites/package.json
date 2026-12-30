@@ -26,6 +26,7 @@
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
+    "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",

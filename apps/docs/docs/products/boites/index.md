@@ -15,8 +15,8 @@ allowed. To use it, read its
 
 ## What it does
 
-- **A page for your files.** Folders, previews of any file, and a bin. It opens
-  without a connection, and sends what you added later.
+- **A page for your files.** Folders, a search, previews of any file, and a bin.
+  It opens without a connection, and sends what you added later.
 - **One drive in every app.** The files of your drive are the same in each app
   that you allow.
 - **Boxes of an app.** An app can keep files that only it opens, for you.

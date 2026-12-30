@@ -87,6 +87,12 @@ export const BinSchema = Schema.Struct({
 });
 export type Bin = typeof BinSchema.Type;
 
+/** The room that the boxes of each app take of someone's. */
+export const AppsSchema = Schema.Array(
+  Schema.Struct({ app: App, used: Count }),
+);
+export type Apps = typeof AppsSchema.Type;
+
 /** What happened in a box since someone last asked. */
 export const ChangesSchema = Schema.Union([
   Schema.Struct({
@@ -155,6 +161,11 @@ export const boxGroup = RpcGroup.make(
     success: BoxSchema,
     error: ReadError,
   }),
+  /**
+   * The apps that keep files for this person, and never what those are. Only
+   * for the page of Boites.
+   */
+  QuietRpc.make("apps", { success: AppsSchema, error: ReadError }),
   QuietRpc.make("changes", {
     payload: { ...inBox, since: Schema.optional(Schema.String) },
     success: ChangesSchema,

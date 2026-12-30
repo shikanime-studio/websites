@@ -5,7 +5,8 @@ apps ask it for the people who allowed them.
 
 **Live:** not yet. It will be <https://boites.shikanime.studio>.
 
-- A page with folders, previews and a bin, which also works without a connection.
+- A page with folders, a search, previews and a bin, which also works without a
+  connection.
 - A box for the drive of each person, and boxes that an app makes for itself.
 - Files as large as the room that is left, sent in parts that can be sent again.
 - What changed since a device last asked.

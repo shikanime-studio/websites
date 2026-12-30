@@ -302,7 +302,7 @@ describe("makeOutbox", () => {
       const { vfs, send, waiting } = makeOutbox(far, near);
       const made = yield* add(vfs, vfs.root, "a.jpg", "one");
       expect(yield* vfs.list(vfs.root)).toEqual([made]);
-      expect(yield* waiting).toEqual([made]);
+      expect(yield* waiting).toEqual([{ ...made, folder: vfs.root }]);
       expect(yield* there.list(there.root)).toEqual([]);
       network.isThere = false;
       expect(yield* Effect.flip(send)).toBe(no);

@@ -70,4 +70,5 @@ export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
+export { useTypedText } from "./useTypedText";
 export { type SignIn, wayIn } from "./way-in";

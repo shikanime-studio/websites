@@ -8,12 +8,23 @@ import { useMemo } from "react";
 import { useWords } from "../../i18n/messages";
 import { previewOf } from "../../lib/files/addresses";
 import { heldAtom } from "../../lib/files/files-atoms";
+import { viewAtom } from "../../lib/files/view";
+import { FileLine } from "./FileLine";
 import { FileTile } from "./FileTile";
+
+/** What shows one file, and how they are set out. */
+const views = {
+  pictures: {
+    File: FileTile,
+    className: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4",
+  },
+  list: { File: FileLine, className: "flex flex-col" },
+} as const;
 
 const nothing: ReadonlyMap<string, File> = new Map();
 
 /** The files of a folder, to look at. */
-export function FileGrid({
+export function FolderFiles({
   address,
   files,
   onDo,
@@ -25,6 +36,7 @@ export function FileGrid({
 }) {
   const t = useWords();
   const held = getOrElse(useAtomValue(heldAtom(address)), () => nothing);
+  const { File: Shown, className } = views[useAtomValue(viewAtom)];
   const [opened, open] = useWindowInAddress("open");
   const shown = useMemo(
     () =>
@@ -35,16 +47,18 @@ export function FileGrid({
     [files, held],
   );
   const previews = useMemo(() => shown.map(({ preview }) => preview), [shown]);
-  const index = files.findIndex(({ id }) => id === opened);
+  const index = files.findIndex(
+    ({ id, there }) => opened !== null && (id === opened || there === opened),
+  );
   if (files.length === 0) return null;
   return (
     <>
       <ul
         aria-label={t("files.files")}
-        className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4"
+        className={`m-0 list-none p-0 ${className}`}
       >
         {shown.map(({ file, here, preview }) => (
-          <FileTile
+          <Shown
             file={file}
             held={here}
             key={file.id}

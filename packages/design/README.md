@@ -218,6 +218,8 @@ client-only editor or a server-rendered app.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
   `packages/foundation` brings it, and the header stays as it is. What can't be
   done then is greyed with the reason. `useIsOnline()` tells a component.
+- `useTypedText(kept, keep)` is for a field whose text is in the address, such as
+  a search. The field never waits for it.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
 - **The grid stays in the margins.** Every `.studio-frame` draws it, and the

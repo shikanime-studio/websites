@@ -7,7 +7,7 @@ import { useWords } from "../../i18n/messages";
 import { folderAddress } from "../../lib/files/addresses";
 import { AddingProgress } from "./AddingProgress";
 import { EntryWindows } from "./EntryWindows";
-import { FileGrid } from "./FileGrid";
+import { FolderFiles } from "./FolderFiles";
 import { FolderHeader } from "./FolderHeader";
 import { FolderRow } from "./FolderRow";
 import { RoomUsed } from "./RoomUsed";
@@ -59,7 +59,7 @@ export function FolderView({
           ))}
         </ul>
       ) : null}
-      <FileGrid
+      <FolderFiles
         address={address}
         files={entries.filter((entry) => entry.kind === "file")}
         onDo={setDoing}

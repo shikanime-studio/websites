@@ -36,6 +36,7 @@ The line at the bottom shows how much of your room is used.
 
 ## What's next
 
+- [Find a file](./find-files.md)
 - [Sort your files](./sort-files.md)
 - [Work without a connection](./offline.md)
 - [Use the bin](./bin.md)

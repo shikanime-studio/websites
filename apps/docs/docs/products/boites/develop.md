@@ -46,6 +46,8 @@ local database, so Accounts doesn't have to run.
 | `src/routes`              | the pages, and files for the browser itself    |
 | `src/components`          | what the pages are made of, by subject         |
 | `src/lib/files/`          | what this browser has of someone's files, and what waits |
+| `src/lib/search/`         | the names that this browser keeps, and finding in them |
+| `src/lib/apps/`           | the apps that keep files for someone           |
 | `src/lib/bin/`            | what the page of the bin shows                 |
 | `src/lib/callers.ts`      | who asks: an app by its token, or the page by its cookie |
 | `src/lib/file-answer.ts`  | a file as the browser saves or shows it        |

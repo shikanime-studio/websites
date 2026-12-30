@@ -11,7 +11,7 @@ import {
 import { PartSize } from "@shikanime-studio/vfs/drive";
 import { Effect, Layer, Stream } from "effect";
 import { erase, listBin, putBack } from "./bin";
-import { describeBox, makeBox, openBox, openKept } from "./boxes";
+import { describeBox, listApps, makeBox, openBox, openKept } from "./boxes";
 import { changesSince } from "./changes";
 import { readRevision } from "./contents";
 import { list, makeFolder, move, read, remove, stat } from "./entries";
@@ -62,6 +62,7 @@ const handlersOf = (store: Store) => {
         const made = yield* makeBox(store, caller, box, owner);
         return yield* describeBox(store, made);
       }),
+    apps: () => Effect.flatMap(BoxCaller, (caller) => listApps(store, caller)),
     changes: ({ box, since }) =>
       inBox(box, (open) => changesSince(store, open, since)),
     list: ({ box, id }) => inBox(box, (open) => list(store, open, id)),
