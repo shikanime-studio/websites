@@ -117,7 +117,12 @@ import { studioTheme } from "@shikanime-studio/design/theme";
     href: "/",
   }}
   links={[
-    { href: "/explore", label: "Explore", active: pathname === "/explore" },
+    {
+      href: "/explore",
+      label: "Explore",
+      icon: <Compass />,
+      active: pathname === "/explore",
+    },
   ]}
   news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
   settings="/settings"
@@ -129,6 +134,9 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   )}
 />
 ```
+
+An app that people sign in to takes `AppHeader` of `packages/app` instead, which
+brings the bell, the settings and the user by itself.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -152,9 +160,14 @@ client-only editor or a server-rendered app.
 - **The header** has one order in every app: the logo, the app's name, **Home**,
   the app's other pages (`links`), what the app itself needs (`actions`), the
   bell (`news`), the key to its `settings`, and the `user` in the corner. An app
-  without accounts leaves their places out. The logo and Home lead to the app's
-  first page, `brand.href`, and the name opens the list of apps. The header adds
-  Home itself: `links` never has the first page.
+  without accounts leaves out the bell and the user. The others never do. The
+  logo and Home lead to the app's first page, `brand.href`, and the name opens
+  the list of apps. The header adds Home itself: `links` never has the first
+  page.
+- **Words in a wide window, icons in a narrow one.** Every link has both, and
+  the header turns from one to the other at the same width in every app. A page
+  that can't be opened yet is greyed with the reason (`disabledMessage`), so the
+  links stay where they are.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,

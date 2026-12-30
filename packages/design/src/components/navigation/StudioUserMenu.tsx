@@ -1,8 +1,10 @@
 import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
+import type { SignIn } from "../../way-in";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
 import { useStudioWords } from "../../i18n/words";
+import { wayIn } from "../../way-in";
 import { Icon } from "../icons/Icon";
 import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioByWidth } from "./StudioByWidth";
@@ -20,8 +22,7 @@ export interface StudioUserMenuProps {
       }
     | null
     | undefined;
-  /** The page where they sign in, or what takes them there. */
-  signIn: string | (() => void | Promise<void>);
+  signIn: SignIn;
   onSignOut: () => void | Promise<void>;
   /** Opens their account. By default, the one in Accounts. */
   onAccount?: () => void;
@@ -59,9 +60,7 @@ export function StudioUserMenu({
       <StudioByWidth>
         {(isIconOnly) => (
           <StudioIconButton
-            {...(typeof signIn === "string"
-              ? { href: signIn }
-              : { clickAction: signIn })}
+            {...wayIn(signIn)}
             icon={
               <Icon>
                 <circle cx="8" cy="5" r="3" />

@@ -6,8 +6,8 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import {
-  useSettingsAddress,
   useWorkspace,
+  useWorkspaceSearch,
 } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
@@ -25,7 +25,7 @@ export function ToolBarActions({
   onVersionsClick: () => void;
 }) {
   const t = useWords();
-  const settings = useSettingsAddress();
+  const search = useWorkspaceSearch();
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
@@ -56,7 +56,7 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && <LayoutsMenu />}
-      <AssistantButton href={settings} />
+      <AssistantButton href={`/settings${search}`} />
       {(isPhone || place === "library" || !hasVersions) && (
         <StudioIconButton
           icon={<History className="h-4.5 w-4.5" />}

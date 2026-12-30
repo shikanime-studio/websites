@@ -51,8 +51,8 @@ export function useWorkspace() {
   };
 }
 
-/** The settings, which lead back to this workspace. */
-export function useSettingsAddress(): string {
+/** The end of a link to a page that leads back to this workspace. */
+export function useWorkspaceSearch(): string {
   const { workspace } = useSearch({ from: "/" });
-  return `/settings${searchOf(workspace)}`;
+  return searchOf(workspace);
 }

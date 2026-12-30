@@ -37,3 +37,4 @@ export { StudioPageHeader } from "./components/page/StudioPageHeader";
 export { StudioThemeColor } from "./components/page/StudioThemeColor";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
+export { type SignIn, wayIn } from "./way-in";
