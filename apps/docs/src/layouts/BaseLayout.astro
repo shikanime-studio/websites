@@ -1,4 +1,6 @@
 ---
+import type { LinkedData } from '@shikanime-studio/design/search/linked-data'
+import StudioSearchHead from '@shikanime-studio/design/astro/StudioSearchHead.astro'
 import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import SectionTabs from '../components/navigation/SectionTabs.astro'
 import SiteHeader from '../components/navigation/SiteHeader.astro'
@@ -9,9 +11,10 @@ interface Props {
   description?: string | undefined
   /** The path of the section on show. */
   section?: string
+  data?: readonly LinkedData[]
 }
 
-const { title, description = 'The products of Shikanime Studio and what they run on', section } = Astro.props
+const { title, description = 'The products of Shikanime Studio and what they run on', section, data = [] } = Astro.props
 const name = 'Shikanime Studio Docs'
 const fullTitle = title ? `${title} | ${name}` : name
 ---
@@ -23,11 +26,16 @@ const fullTitle = title ? `${title} | ${name}` : name
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    {section && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    <!-- Only the page that says there is none belongs to no section. -->
+    <StudioSearchHead
+      name={name}
+      title={fullTitle}
+      description={description}
+      language="en"
+      isTranslated={false}
+      isHidden={!section}
+      data={data}
+    />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <StudioThemeHead />
   </head>

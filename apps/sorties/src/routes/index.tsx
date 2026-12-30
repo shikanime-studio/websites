@@ -1,5 +1,7 @@
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { publicHome } from "@shikanime-studio/app/public-page";
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { FromReiya } from "../components/board/FromReiya";
@@ -7,9 +9,13 @@ import { FromRequest } from "../components/board/FromRequest";
 import { YourSorties } from "../components/board/YourSorties";
 import { LandingPage } from "../components/landing/LandingPage";
 import { NewSortie } from "../components/start/NewSortie";
+import { wordIn } from "../i18n/messages";
+import { SITE } from "../lib/config";
 import { isSignedIn } from "../lib/signed-in";
 import { readBoardSearch, readRequest } from "../lib/sortie/board";
 import { getPublicProfile } from "../rpc/client";
+
+const APP_NAME = "Sorties";
 
 export const Route = createFileRoute("/")({
   validateSearch: readBoardSearch,
@@ -24,6 +30,18 @@ export const Route = createFileRoute("/")({
   },
   // A filter does not change who is asking.
   shouldReload: ({ cause }) => cause !== "stay",
+  head: ({ match }) => {
+    // Who is asked for a shoot is not for a search engine.
+    if (match.loaderDeps.handle !== undefined) return {};
+    const language = currentLanguage();
+    return publicHome({
+      site: SITE,
+      name: APP_NAME,
+      title: wordIn(language, "app.title"),
+      description: wordIn(language, "app.description"),
+      language,
+    });
+  },
   component: HomePage,
 });
 

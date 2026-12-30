@@ -6,6 +6,7 @@ import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
 import { StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
@@ -28,6 +29,7 @@ export const Route = createRootRoute({
       title,
       description,
       meta: [
+        hiddenPage,
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },

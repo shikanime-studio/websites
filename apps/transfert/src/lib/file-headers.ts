@@ -1,3 +1,4 @@
+import { hiddenFile } from "@shikanime-studio/design/search/page-tags";
 import { kindOf, mediaTypeOf } from "@shikanime-studio/preview/media-type";
 
 const Unknown = "application/octet-stream";
@@ -19,8 +20,12 @@ function attachment(filename: string): string {
   return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
 }
 
-/** For a file, or a zip of them, that is saved to disk. */
+/**
+ * For a file, or a zip of them, that is saved to disk. Its link is the key to
+ * it, so no search engine may hand it out.
+ */
 export const downloadHeaders = (filename: string): Record<string, string> => ({
+  ...hiddenFile,
   "content-type": mediaTypeOf(filename) ?? Unknown,
   "content-disposition": attachment(filename),
   "x-content-type-options": "nosniff",
@@ -36,6 +41,7 @@ export function previewHeaders(filename: string): Record<string, string> {
   const kind = kindOf(type);
   if (kind === "other") return downloadHeaders(filename);
   return {
+    ...hiddenFile,
     "content-type":
       kind === "text" ? "text/plain; charset=utf-8" : (type ?? Unknown),
     "content-disposition": "inline",

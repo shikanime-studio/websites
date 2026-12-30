@@ -268,6 +268,8 @@ export function Files({ count }: { count: number }) {
   `StudioLanguageHead.astro` leads a reader from `/` to theirs. For an app whose
   pages are written when it is built, the `pages` of `studioApp` in
   `packages/config` and `StudioWrittenHead` do the same.
+- `StudioSearchHead.astro` gives a page its title, its description, its one
+  address and what shared links show of it.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
 

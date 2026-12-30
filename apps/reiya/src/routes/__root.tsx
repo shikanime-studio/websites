@@ -3,6 +3,7 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { StudioFrame } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
@@ -20,6 +21,7 @@ export const Route = createRootRoute({
       css: appCss,
       title: APP_NAME,
       description: wordIn(currentLanguage(), "app.description"),
+      meta: [hiddenPage],
     }),
   component: RootComponent,
   notFoundComponent: NotFound,

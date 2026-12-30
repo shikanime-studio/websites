@@ -6,7 +6,9 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
+import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -27,7 +29,9 @@ import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
+import { wordIn } from "../i18n/messages";
 import { editorSearch } from "../lib/address";
+import { SITE } from "../lib/config";
 import { watchEffects } from "../lib/effects/slow-effects";
 import { ownViewers } from "../lib/photos/own-viewers";
 import { ownViewersAtom } from "../lib/photos/viewer-atoms";
@@ -45,9 +49,21 @@ import { ownPlacesAtom } from "../lib/workspace/places";
 import { ownToolsAtom } from "../lib/workspace/tools";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
 
+const APP_NAME = "Fade";
+
 export const Route = createFileRoute("/")({
   component: App,
   validateSearch: editorSearch,
+  head: () => {
+    const language = currentLanguage();
+    return publicHome({
+      site: SITE,
+      name: APP_NAME,
+      title: APP_NAME,
+      description: wordIn(language, "app.description"),
+      language,
+    });
+  },
 });
 
 function GalleryContainer() {
