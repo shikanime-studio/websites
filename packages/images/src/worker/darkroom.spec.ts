@@ -1,9 +1,12 @@
 import type {
   FoundPeople,
   LoadedPhoto,
+  Overlay,
   PhotoSource,
   RenderEngine,
 } from "../engine";
+import type { Size } from "../engine/passes/framing";
+import type { Resize } from "../output/resize";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +17,10 @@ import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { anyPeople } from "../engine/graph/people-fixture";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { drawingOf } from "../output/drawing-fixture";
+import { LayersSchema } from "../output/formats";
+import { readLayers } from "../output/photoshop-fixture";
+import { longEdgeOf } from "../output/resize";
+import { readTiff } from "../output/tiff-fixture";
 import { Darkroom, Gpu } from "./darkroom";
 
 const source = {
@@ -42,6 +49,13 @@ beforeEach(() => {
   vi.stubGlobal("createImageBitmap", async (blob: Blob) => blob);
 });
 afterEach(() => void vi.unstubAllGlobals());
+
+/** A black drawing of a photo, as large as was asked for. */
+function blackOf({ width, height }: Size, resize: Resize) {
+  const scale = longEdgeOf({ width, height }, resize) / Math.max(width, height);
+  const sideOf = (side: number) => Math.max(1, Math.round(side * scale));
+  return drawingOf(sideOf(width), sideOf(height), () => [0, 0, 0, 1]);
+}
 
 /** GPUs that can be lost, and that know which photos they hold. */
 function fakeGpu() {
@@ -94,11 +108,19 @@ function fakeGpu() {
           });
           return frame;
         }),
-      deliver: (photo) =>
+      deliver: (photo, _, how) =>
         Effect.sync(() => {
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
-          return drawingOf(photo.width, photo.height, () => [0, 0, 0, 1]);
+          return blackOf(photo, how.resize);
         }),
+      layers: (_, graph) =>
+        Array.from({ length: graph.length + 1 }, (_, upTo) => ({
+          ...{ upTo, kind: upTo === 0 ? "whole" : "part", opacity: 1 },
+        })),
+      deliverLayer: (photo, _, __, how) => {
+        const picture = blackOf(photo, how.resize);
+        return Effect.succeed({ picture, mask: picture });
+      },
     };
     return { engine, lost: Deferred.await(lost) };
   });
@@ -297,6 +319,49 @@ describe("darkroom", () => {
       const error = yield* Effect.flip(darkroom.export(photo, [], jpeg));
       expect(error._tag).toBe("NotOpen");
     }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+  });
+
+  it("puts each step in a TIFF by its name, and only when asked", async () => {
+    const step: Overlay = { modules: {}, mask: { kind: "all" }, opacity: 1 };
+    const name = fc.string({ minLength: 1, maxLength: 9 });
+    await fc.assert(
+      fc.property(
+        fc.array(name, { maxLength: 3 }),
+        name,
+        fc.constantFrom(...LayersSchema.literals),
+        async (names, original, layers) => {
+          const steps = JSON.stringify(names);
+          const file = await Effect.gen(function* () {
+            const darkroom = yield* Darkroom;
+            const { photo } = yield* darkroom.load(source);
+            return yield* darkroom.export(
+              photo,
+              names.map(() => step),
+              {
+                ...{ type: "image/tiff", quality: 1, layers },
+                // Each pixel takes long without a GPU.
+                resize: { by: "long", to: 3 },
+                named: { original, names, steps },
+              },
+            );
+          }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
+          const tiff = await readTiff(file);
+          const isLayered = layers === "steps";
+          expect([tiff.has(37724), tiff.has(700)]).toEqual([
+            ...[isLayered, isLayered],
+          ]);
+          if (!isLayered) return;
+          const read = await readLayers(tiff.bytesOf(37724));
+          for (const { width, height } of read.layers) {
+            expect([width, height]).toEqual([tiff.width, tiff.height]);
+          }
+          expect(read.layers.map(({ name }) => name)).toEqual([
+            ...[original, ...names],
+          ]);
+        },
+      ),
+      { numRuns: 20 },
+    );
   });
 
   it("says how large a photo can be, on the GPU that then draws", async () => {

@@ -8,6 +8,7 @@ import { drawnGraph } from "../edits/edit-graph";
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { EditsStore } from "../edits/edits-store";
 import { openPhotoAtom } from "../photos/photo-atoms";
+import { namedSteps } from "./layered-file";
 
 /** The edits of a photo, whether it is on screen or not; `null` without any. */
 export const editsOfPhoto = Effect.fnUntraced(function* (
@@ -31,5 +32,7 @@ export const drawPhoto = Effect.fnUntraced(function* (
   // It leaves the graphics card with the last who holds it.
   yield* mount(registry, opened);
   const { photo } = yield* getResult(registry, opened);
-  return yield* photo.export(drawnGraph(graph), options);
+  const named =
+    options.layers === "steps" ? namedSteps(item.name, graph) : undefined;
+  return yield* photo.export(drawnGraph(graph), { ...options, named });
 }, Effect.scoped);

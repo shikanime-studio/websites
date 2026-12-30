@@ -151,6 +151,8 @@ export interface Entry extends Encoded {
   readonly tagId: number;
   /** An `ExifType`, or another that only the files of TIFF have. */
   readonly type: number;
+  /** Where its bytes are, for ones that are in the file already. */
+  readonly at?: number;
 }
 
 function entriesOf(tags: readonly ExifTagEntry[], directory: Directory) {
@@ -177,11 +179,15 @@ export function layOut(list: readonly Entry[], start: number): Uint8Array {
   const view = new DataView(result.buffer);
   view.setUint16(0, entries.length);
   let next = fixed;
-  entries.forEach(({ tagId, type, bytes, count }, i) => {
+  entries.forEach(({ tagId, type, bytes, count, at: place }, i) => {
     const at = 2 + i * 12;
     view.setUint16(at, tagId);
     view.setUint16(at + 2, type);
     view.setUint32(at + 4, count);
+    if (place !== undefined) {
+      view.setUint32(at + 8, place);
+      return;
+    }
     if (bytes.length <= 4) {
       result.set(bytes, at + 8);
       return;
