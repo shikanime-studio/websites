@@ -35,7 +35,6 @@ test("a profile leads to its links", async ({ page }) => {
 test("the face smiles when it is asked to", async ({ page }) => {
   await page.goto("/shikanime");
   const smile = page.getByRole("checkbox", { name: "Smile" });
-  // Astro's toolbar has labels of its own on the development server.
   const face = page.locator("label").filter({ has: smile });
   const happy = face.locator("img").last();
   await expect(happy).toHaveCSS("opacity", "0");
@@ -51,4 +50,15 @@ test("a page that does not exist offers the profiles", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "@shikanime" }).click();
   await expect(page).toHaveTitle("Shikanime");
+});
+
+test("every link has an icon before its name", async ({ page }) => {
+  for (const address of ["/shikanime", "/william.phetsinorath", "/nowhere"]) {
+    await page.goto(address);
+    const links = page.getByRole("main").getByRole("listitem");
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) {
+      await expect(link.locator("svg, img")).toBeVisible();
+    }
+  }
 });

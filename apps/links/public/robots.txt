@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /~partytown/
+Disallow: /~partytown/*
+Disallow: /ig/
+Disallow: /mal/
+Disallow: /x/
+Disallow: /li/
+Disallow: /ds/
+Sitemap: https://links.shikanime.studio/sitemap-index.xml
