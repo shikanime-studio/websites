@@ -170,6 +170,9 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 
 ## Known pitfalls
 
+- The first deployment with `DeviceRoom` has to be `wrangler deploy`:
+  `wrangler versions upload` can't make a new Durable Object. Going back to a
+  version from before it isn't possible either.
 - Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the models
   that find people.
 - Steps, forks and versions are saved with English names, and `edit-words.ts`

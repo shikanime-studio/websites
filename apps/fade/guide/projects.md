@@ -22,6 +22,8 @@ starts with the edits it had.
    - **Choose photos**, in any browser
    - **Choose from drive**, once you
      [connected a drive](./sync-drive.md)
+   - **Choose from another device**, for a folder
+     [on your computer](./other-devices.md)
    - **Choose from a shared project**, when others
      [share one with you](./shared-projects.md)
 4. Press **Create project**.
@@ -77,6 +79,9 @@ Safari, Firefox and all browsers on the iPhone can't open a folder. Use **Choose
 photos** there. Fade copies the photos into the storage that your browser has
 for it, so they're still there on your next visit. They aren't sent anywhere,
 unless you sync them. In Chrome and Edge, **Choose photos** does the same.
+
+A folder on a computer with Chrome or Edge can also be opened in those browsers,
+[from the other device](./other-devices.md).
 
 > **Caution:** These are copies, so keep the originals. Clearing the site's data
 > deletes them, and Safari may do so by itself after seven days in which you

@@ -14,10 +14,12 @@ import {
 import { AssistantExport } from "../assistant/AssistantExport";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
+import { DeviceDoor } from "../devices/DeviceDoor";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the
- * drive, and an assistant with what it asks. It tells the warning sign as well.
+ * drive, an assistant with what it asks, and the other devices of the person. It
+ * tells the warning sign as well.
  */
 export function Background() {
   useAtomInitialValues([[ownAssistantToolsAtom, ownAssistantTools]]);
@@ -35,6 +37,7 @@ export function Background() {
       <AssistantExport />
       <DriveStopped />
       <LeftOutEffects />
+      <DeviceDoor />
     </>
   );
 }

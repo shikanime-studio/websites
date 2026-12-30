@@ -2,8 +2,8 @@
 
 Develops photos in the browser. It gathers photos in projects, draws JPEG
 and Fujifilm RAW files on your graphics card, and exports the result. The photos
-stay on your computer, unless you sync a project or let an assistant see
-them.
+stay on your computer, unless you sync a project, open them on another device
+of yours, or let an assistant see them.
 
 **Live:** <https://fade.shikanime.studio>
 
@@ -53,6 +53,9 @@ them.
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
+- A folder of a computer can be opened on another device of the same person, such
+  as a phone, while Fade is open on both. The photos go straight from one to the
+  other.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
 - Troubleshooting, as a panel or in the settings: what went wrong, how smooth a

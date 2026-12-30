@@ -32,6 +32,9 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 `Rpc.make` of Effect, for a call that tells the other side that something broke
 on the server, and never what: that is in the log.
 
+`@shikanime-studio/std/web-socket` has `refusalOfSocket`, for a Worker that opens
+a socket to pages of its own site only.
+
 ## What goes in
 
 A helper goes in once two workspaces need it, and not before. Look in Effect

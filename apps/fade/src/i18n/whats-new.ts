@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Open the photos of your computer on your phone",
+        text: "While Fade is open on both, a new project can use a folder of another device of yours. Turn on “Let my other devices in” in the settings of the one that has the photos. They go straight from one to the other.",
+      },
+      fr: {
+        title: "Ouvrez les photos de votre ordinateur sur votre téléphone",
+        text: "Tant que Fade est ouvert sur les deux, un nouveau projet peut utiliser un dossier d'un autre de vos appareils. Activez « Laisser entrer mes autres appareils » dans les réglages de celui qui a les photos. Elles vont directement de l'un à l'autre.",
+      },
+      ja: {
+        title: "パソコンの写真をスマートフォンで開く",
+        text: "両方の端末で Fade を開いている間、新しいプロジェクトで別の端末のフォルダーを使えます。写真がある端末の設定で「自分の別の端末に許可する」をオンにしてください。写真は端末から端末へ直接送られます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Send photos with a link",
         text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
       },

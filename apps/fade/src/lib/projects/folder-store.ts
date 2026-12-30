@@ -46,7 +46,7 @@ const Key = "last";
 const isKeptPlace = Schema.is(KeptPlaceSchema);
 
 /** Without a way to ask, a folder that was kept can simply be read. */
-const permissionOf = (
+export const permissionOf = (
   handle: FileSystemDirectoryHandle,
   how: keyof WithPermission,
 ): Effect.Effect<boolean> =>

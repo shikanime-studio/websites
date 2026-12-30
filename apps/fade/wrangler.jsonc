@@ -41,5 +41,10 @@
       "database_id": "23ec5b9e-2d3c-4017-86d8-cf1f1ff49b65",
     },
   ],
+  "durable_objects": {
+    "bindings": [{ "name": "DEVICE_ROOMS", "class_name": "DeviceRoom" }],
+  },
+  // They store nothing, but this is the kind that every plan has.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DeviceRoom"] }],
   "placement": { "mode": "smart" },
 }

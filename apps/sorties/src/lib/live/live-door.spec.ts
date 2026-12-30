@@ -2,7 +2,7 @@
 import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { livePath, liveTokenOf, refusalOfSocket } from "./live-door";
+import { livePath, liveTokenOf } from "./live-door";
 
 const token = fc.stringMatching(/^[a-f0-9]{24}$/);
 
@@ -25,31 +25,6 @@ describe("the address of a room", () => {
         fc.pre(!/^[a-f0-9]{24}$/.test(text));
         expect(liveTokenOf(livePath(text))).toEqual(Option.none());
       }),
-    );
-  });
-});
-
-describe("who may open a socket", () => {
-  it("is only a page of this site", async () => {
-    const site = fc.constantFrom("sorties", "evil", "transfert");
-    await fc.assert(
-      fc.property(
-        site,
-        fc.option(site),
-        fc.constantFrom("websocket", "WebSocket", "h2c", null),
-        (here, from, upgrade) => {
-          const headers = new Headers();
-          if (from) headers.set("origin", `https://${from}.example`);
-          if (upgrade) headers.set("upgrade", upgrade);
-          const refusal = refusalOfSocket(
-            new Request(`https://${here}.example/api`, { headers }),
-          );
-          const isSocket = upgrade?.toLowerCase() === "websocket";
-          expect(refusal?.status).toBe(
-            isSocket ? (from === here ? undefined : 403) : 426,
-          );
-        },
-      ),
     );
   });
 });
