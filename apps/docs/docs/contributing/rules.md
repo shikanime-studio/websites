@@ -46,6 +46,24 @@ These are the rules of `websites`:
   Playwright. Names, files and dates are drawn anew in each run, with
   `generated` of `packages/config`, and are shown when a test fails.
 
+While you work, run them with pnpm. To run them as GitHub does, with the same
+tools and browsers and without a network, build them with Nix:
+
+```sh
+pnpm test                       # in the folder of an app or a package
+pnpm test:e2e                   # in the folder of an app
+nix build -L .#tests.unit             # the unit tests of all of them
+nix build -L .#tests.browser.sorties  # the browser tests of an app
+```
+
+They are in `pkgs/tests`. The browser tests use `testers.playwright` of
+[`devlib`](https://github.com/shikanime-labs/devlib), which brings the browsers,
+so there is nothing to install. The dependencies come from `pnpm-lock.yaml`, and
+a new one needs no change in Nix. Tests that passed aren't run again until
+something that they use changes.
+
+A test must not need the internet, as there is none in Nix.
+
 ## Documentation
 
 - **Docs** change in the same pull request as what they describe. See

@@ -62,7 +62,7 @@
         git-hooks.flakeModule
         treefmt-nix.flakeModule
       ];
-      perSystem = { pkgs, ... }: {
+      perSystem = { inputs', pkgs, ... }: {
         devenv.shells.default = {
           imports = [
             devlib.devenvModules.git
@@ -140,6 +140,9 @@
               ];
             };
           };
+        };
+        legacyPackages.tests = pkgs.callPackage ./pkgs/tests {
+          inherit (inputs'.devlib.legacyPackages) testers;
         };
       };
       systems = [

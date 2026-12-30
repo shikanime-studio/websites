@@ -6,33 +6,42 @@ jobs:
     if: ${{ github.event_name != 'pull_request' }}
     name: Fade (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@v7
-    - run: corepack enable pnpm
+    - uses: shikanime-labs/actions/nix/setup@v9
+    - name: Let builds make a network card
+      # Ubuntu keeps programs from having a network of their own. Without one, a
+      # page thinks that it is offline.
+      run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       shell: bash
-    - uses: actions/setup-node@v7
-      with:
-        cache: pnpm
-        node-version: 24
-    - run: pnpm install --frozen-lockfile
+    - name: Fetch the dependencies
+      # There are nearly a thousand. One that hangs is stopped, and asked again.
+      run: |
+        for attempt in 1 2 3; do
+          nix build --accept-flake-config --keep-going --max-silent-time 60 \
+            --no-link .#tests.dependencies && break
+        done
       shell: bash
-    - run: pnpm exec playwright install --with-deps chromium firefox webkit
+    - run: |
+        nix build --accept-flake-config --print-build-logs --keep-failed \
+          .#tests.browser.fade-${{ matrix.shard }}
       shell: bash
-      working-directory: apps/fade
-    - run: pnpm test:e2e --shard=${{ matrix.shard }}/6
+    - if: ${{ !cancelled() }}
+      name: Bring the report out of the build
+      run: |
+        if [ -e result ]; then
+          cp --recursive --dereference result playwright-report
+        else
+          sudo cp --recursive /nix/var/nix/builds/*/build/source/apps/fade/playwright-report .
+        fi
+        sudo chown --recursive "$USER" playwright-report
       shell: bash
-      working-directory: apps/fade
-    - if: ${{ failure() }}
-      name: Show the pages of failed tests
-      run: tail -n +1 test-results/*/*.md
-      shell: bash
-      working-directory: apps/fade
-    - if: ${{ always() }}
+    - if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v7
       with:
         name: fade-browser-tests-${{ matrix.shard }}
-        path: apps/fade/playwright-report
+        path: playwright-report
         retention-days: 7
     strategy:
       fail-fast: false
@@ -72,7 +81,7 @@ jobs:
       name: See whether Fade, or a package in it, changes
       run: |
         projects=$(pnpm --filter '...[HEAD^1]' list --depth -1 --parseable)
-        shared=$(git diff --name-only HEAD^1 -- pnpm-lock.yaml pnpm-workspace.yaml package.json .github/workflows/browser.yaml)
+        shared=$(git diff --name-only HEAD^1 -- pnpm-lock.yaml pnpm-workspace.yaml package.json flake.lock pkgs/tests .github/workflows/browser.yaml)
         if [ -n "$shared" ] || grep -q '/apps/fade$' <<< "$projects"; then
           echo "fade=yes" >> "$GITHUB_OUTPUT"
         else
@@ -80,31 +89,42 @@ jobs:
         fi
       shell: bash
     - if: ${{ steps.touched.outputs.fade == 'yes' }}
-      uses: actions/setup-node@v7
-      with:
-        cache: pnpm
-        node-version: 24
+      uses: shikanime-labs/actions/nix/setup@v9
     - if: ${{ steps.touched.outputs.fade == 'yes' }}
-      run: pnpm install --frozen-lockfile
+      name: Let builds make a network card
+      # Ubuntu keeps programs from having a network of their own. Without one, a
+      # page thinks that it is offline.
+      run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
       shell: bash
     - if: ${{ steps.touched.outputs.fade == 'yes' }}
-      run: pnpm exec playwright install --with-deps chromium firefox
+      name: Fetch the dependencies
+      # There are nearly a thousand. One that hangs is stopped, and asked again.
+      run: |
+        for attempt in 1 2 3; do
+          nix build --accept-flake-config --keep-going --max-silent-time 60 \
+            --no-link .#tests.dependencies && break
+        done
       shell: bash
-      working-directory: apps/fade
     - if: ${{ steps.touched.outputs.fade == 'yes' }}
-      run: pnpm test:e2e -c playwright.short.config.ts
+      run: |
+        nix build --accept-flake-config --print-build-logs --keep-failed \
+          .#tests.browser.fade-short
       shell: bash
-      working-directory: apps/fade
-    - if: ${{ failure() && steps.touched.outputs.fade == 'yes' }}
-      name: Show the pages of failed tests
-      run: tail -n +1 test-results/*/*.md
+    - if: ${{ !cancelled() && steps.touched.outputs.fade == 'yes' }}
+      name: Bring the report out of the build
+      run: |
+        if [ -e result ]; then
+          cp --recursive --dereference result playwright-report
+        else
+          sudo cp --recursive /nix/var/nix/builds/*/build/source/apps/fade/playwright-report .
+        fi
+        sudo chown --recursive "$USER" playwright-report
       shell: bash
-      working-directory: apps/fade
     - if: ${{ !cancelled() && steps.touched.outputs.fade == 'yes' }}
       uses: actions/upload-artifact@v7
       with:
         name: fade-browser-tests
-        path: apps/fade/playwright-report
+        path: playwright-report
         retention-days: 7
 name: Browser
 'on':

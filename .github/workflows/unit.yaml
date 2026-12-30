@@ -4,20 +4,19 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
     - uses: actions/checkout@v7
-    - run: corepack enable pnpm
+    - uses: shikanime-labs/actions/nix/setup@v9
+    - name: Fetch the dependencies
+      # There are nearly a thousand. One that hangs is stopped, and asked again.
+      run: |
+        for attempt in 1 2 3; do
+          nix build --accept-flake-config --keep-going --max-silent-time 60 \
+            --no-link .#tests.dependencies && break
+        done
       shell: bash
-    - uses: actions/setup-node@v7
-      with:
-        cache: pnpm
-        node-version: 24
-    - run: pnpm install --frozen-lockfile
-      shell: bash
-    # Several projects share the machine, so a test can take five times as long
-    # here as alone. Vitest's own limit is 5 seconds.
-    - run: pnpm -r --if-present --no-bail test --testTimeout=30000
+    - run: nix build --accept-flake-config --print-build-logs .#tests.unit
       shell: bash
 name: Unit
 'on':

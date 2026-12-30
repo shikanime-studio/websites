@@ -35,7 +35,8 @@ The Playwright tests run in Chromium. What Fade does without WebGPU and without
 folders, `tests/e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the
 engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
 all three once with `pnpm exec playwright install`, or run
-`pnpm test:e2e --project=chromium`.
+`pnpm test:e2e --project=chromium`. `nix build -L .#tests.browser.fade` brings
+them along, and runs the tests as GitHub does.
 
 On a pull request, GitHub runs only the main stories, in Chromium and in Firefox
 at the size of a phone. They are listed in `playwright.short.config.ts`. Run the
