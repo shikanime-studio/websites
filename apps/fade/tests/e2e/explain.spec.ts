@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder } from "./folder";
+import { enter, enterDetails, fixture, openFolder } from "./folder";
 
 /** Finding out what a tool is for, by mouse, keyboard and finger. */
 
@@ -41,7 +41,7 @@ test("every tool and panel that needs it can be asked what it is for", async ({
 }) => {
   await openFolder(page, [{ name, bytes }]);
   for (const place of ["Library", "Frame", "Effects", "Color"] as const) {
-    await enter(page, place);
+    await (place === "Library" ? enterDetails(page) : enter(page, place));
     await expect(async () => {
       const tools = await toolsIn(page);
       const wrong = tools.filter(

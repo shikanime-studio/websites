@@ -19,7 +19,7 @@ back to everyone.
 
 ## Open the photos
 
-1. Create a project, or open one and go to **Project** in the **Library**.
+1. Create a project, or open one and press **Add photos** in the **Library**.
 2. Press **Choose from a shared project**.
 3. Choose the project, and the folder in it.
 

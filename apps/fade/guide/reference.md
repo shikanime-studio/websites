@@ -42,7 +42,8 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-These tools in the **Library** are for many photos at once:
+These tools are for many photos at once. They are in the **Library**, under
+**Details**:
 
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and
@@ -50,8 +51,8 @@ These tools in the **Library** are for many photos at once:
 - **Sort** finds [blur, closed eyes, copies and similar
   photos](./sort-a-shoot.md), and suggests which to edit first.
 
-Over the photos of the Library are **Filter**, **Order** and **Choose**, and under
-them [stars and marks](./choose-photos.md).
+Over the photos of the Library is [what is shown of them](./choose-photos.md),
+and **Add photos**. Once you choose some, a bar has stars, marks and the rest.
 
 ## Scopes
 
@@ -94,7 +95,7 @@ but `Escape`.
 | Where                        | Double click         | Right click                                  |
 | ---------------------------- | -------------------- | -------------------------------------------- |
 | Photo in Edit                | see it alone         |                                              |
-| Photo in a list              | edit it, in the Library | pick, reject, give stars, copy and paste edits |
+| Photo in a list              |                      | pick, reject, give stars, copy and paste edits |
 | Name of a project            | rename it            | open, rename, delete                         |
 | Step                         | rename it            | rename, move, split, remove                  |
 | Version                      | change its note      | show, pin, write a note, fork                |

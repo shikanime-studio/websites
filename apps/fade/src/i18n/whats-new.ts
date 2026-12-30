@@ -19,6 +19,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "See nothing but your photos in the Library",
+        text: "Press a photo to edit it, or tick the circle in its corner to choose it: stars, marks and the rest come up in one bar. All, Picked, Rejected and Edited show just those. Press Details for the rest.",
+      },
+      fr: {
+        title: "Rien que vos photos dans la Galerie",
+        text: "Appuyez sur une photo pour la retoucher, ou cochez le rond dans son coin pour la choisir : étoiles, marques et le reste apparaissent dans une seule barre. Toutes, Retenues, Rejetées et Retouchées n'affichent que celles-là. Le reste est dans Détails.",
+      },
+      ja: {
+        title: "ライブラリに写真だけを表示",
+        text: "写真を押すと編集、角の丸にチェックを付けると選択です。選ぶと、星や採用などの操作が1つのバーに出ます。「すべて」「採用」「不採用」「編集済み」で表示を切り替え、そのほかは「詳細」から開けます。",
+      },
+    },
+    picture: {
+      src: library,
+      alt: {
+        en: "The Library, filled with photos, and over them the tabs and Add photos",
+        fr: "La Galerie remplie de photos, avec au-dessus les onglets et Ajouter des photos",
+        ja: "写真が並ぶライブラリ。上にタブと「写真を追加」",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade starts with your projects",
         text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
       },
@@ -222,15 +247,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Edits reach every chosen photo",
-        text: "With several photos chosen, each edit goes to all of them. There is no switch to look for any more. Press Done to edit one photo again.",
+        text: "With several photos chosen, each edit goes to all of them. There is no switch to look for any more. Press the cross to edit one photo again.",
       },
       fr: {
         title: "Vos retouches touchent toutes les photos choisies",
-        text: "Quand vous choisissez plusieurs photos, chaque retouche s'applique à toutes. Il n'y a plus d'interrupteur à chercher. Appuyez sur Terminé pour revenir à une seule photo.",
+        text: "Quand vous choisissez plusieurs photos, chaque retouche s'applique à toutes. Il n'y a plus d'interrupteur à chercher. Appuyez sur la croix pour revenir à une seule photo.",
       },
       ja: {
         title: "選んだすべての写真に編集が反映",
-        text: "複数の写真を選ぶと、編集は常にすべてに反映されます。切り替えスイッチはなくなりました。1枚だけの編集に戻るには「完了」を押します。",
+        text: "複数の写真を選ぶと、編集は常にすべてに反映されます。切り替えスイッチはなくなりました。1枚だけの編集に戻るには×を押します。",
       },
     },
   },
@@ -307,15 +332,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Projects open in the Library",
-        text: "A project opens with all its photos, and the last one you worked on is marked. Double-click a photo to edit it. On a phone, tap the marked one.",
+        text: "A project opens with all its photos, with the last one you worked on in view. Press a photo to edit it.",
       },
       fr: {
         title: "Les projets s'ouvrent dans la Galerie",
-        text: "Un projet s'ouvre avec toutes ses photos, et la dernière sur laquelle vous avez travaillé est marquée. Double-cliquez sur une photo pour la retoucher. Sur téléphone, touchez celle qui est marquée.",
+        text: "Un projet s'ouvre avec toutes ses photos, à l'endroit de la dernière sur laquelle vous avez travaillé. Appuyez sur une photo pour la retoucher.",
       },
       ja: {
         title: "プロジェクトはライブラリで開きます",
-        text: "プロジェクトを開くとすべての写真が並び、最後に作業した写真に印が付きます。写真をダブルクリックすると編集できます。スマートフォンでは、印の付いた写真をタップしてください。",
+        text: "プロジェクトを開くとすべての写真が並び、最後に作業した写真の位置が表示されます。写真を押すと編集できます。",
       },
     },
     picture: {

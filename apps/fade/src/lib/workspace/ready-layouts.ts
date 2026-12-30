@@ -2,7 +2,7 @@ import type { MessageKey } from "../../i18n/messages";
 import type { Line, Part, Space } from "./grid";
 import type { Panel } from "./panel-atoms";
 import { previewPart } from "./grid";
-import { edit, library } from "./places";
+import { edit } from "./places";
 
 /** A layout that Fade comes with, for one kind of work. */
 export interface ReadyLayout {
@@ -112,18 +112,8 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   },
 ];
 
-const browsing: readonly Omit<ReadyLayout, "place">[] = [
-  {
-    id: "photos",
-    title: "layout.photos",
-    hint: "layout.photosHint",
-    startsIn: "any",
-    grid: line("row", [previewPart, folded(["tools"])]),
-  },
-];
-
 /** What Fade offers besides the way that it starts. */
-export const readyLayouts: readonly ReadyLayout[] = [
-  ...editing.map((one) => ({ ...one, place: edit.id })),
-  ...browsing.map((one) => ({ ...one, place: library.id })),
-];
+export const readyLayouts: readonly ReadyLayout[] = editing.map((one) => ({
+  ...one,
+  place: edit.id,
+}));

@@ -137,7 +137,6 @@ test("the report leaves out the names of photos that the filter hides", async ({
   const thumbnail = page.getByRole("button", {
     ...{ name: `Select ${name}`, exact: true },
   });
-  await thumbnail.click();
   await page.keyboard.press("p");
   await expect(thumbnail).toHaveCount(0);
 

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
 import {
   enter,
+  enterDetails,
   fixture,
   leaveSettings,
   openFolder,
@@ -32,7 +33,7 @@ async function connectAndSync(page: Page) {
     page.getByRole("button", { name: "Disconnect drive" }),
   ).toBeVisible();
   await leaveSettings(page);
-  await enter(page, "Library");
+  await enterDetails(page);
   await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   await enter(page, "Color");
@@ -102,20 +103,23 @@ test("nothing is uploaded before a folder is turned on", async ({
     if (request.url().includes("/api/drive/")) asked++;
   });
   await openFolder(page, [camera]);
-  await enter(page, "Library");
+  await enterDetails(page);
   const sync = page.getByRole("switch", { name: "Sync this project" });
   await expect(sync).toHaveCount(0);
   expect(asked).toBe(0);
 
   await connect(page);
   await leaveSettings(page);
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(sync).not.toBeChecked();
+  await page.getByRole("button", { name: "Add photos" }).click();
   await page.getByRole("button", { name: "Choose from drive" }).click();
   const drives = page.getByRole("dialog", { name: "Choose from drive" });
   await expect(drives).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(drives).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
   await expect(versions(page)).toHaveCount(2);
@@ -137,7 +141,7 @@ test("someone without a drive is told, and led to Transfert", async ({
     page.getByRole("link", { name: "Open Transfert to sign in" }),
   ).toHaveAttribute("href", "http://localhost:5173/drive");
   await leaveSettings(page);
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(
     page.getByRole("switch", { name: "Sync this project" }),
   ).toHaveCount(0);

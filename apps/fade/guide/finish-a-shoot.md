@@ -20,13 +20,13 @@ or in Safari and Firefox, press **Choose photos** instead.
 
 ## Keep only the good ones
 
-![The Library, with all photos of a project and what is known of the chosen one.](./images/library.webp)
+![The Library, with all photos of a project, and over them which are shown.](./images/library.webp)
 
-1. In the **Library**, under **Sort**, press **Check photos**. Fade finds what is
-   blurry, has closed eyes or is there twice.
+1. In the **Library**, press **Details**, and under **Sort** press **Check
+   photos**. Fade finds what is blurry, has closed eyes or is there twice.
 2. Go through the rest with the arrow keys. Press `P` to pick a photo, `X` to
    reject it, or `1` to `5` to give it stars.
-3. Press **Filter**, and choose **Picked**.
+3. Over the photos, press **Picked**.
 
 Nothing is deleted. More about it is in [Sort a shoot](./sort-a-shoot.md).
 
@@ -46,9 +46,10 @@ best photo.
 
 ## Give the best ones more time
 
-Open each of your favorites by itself: [crop it](./fix-a-photo.md#it-isnt-straight-or-theres-too-much-around-it),
-[remove what disturbs](./fix-a-photo.md#something-is-in-the-way), or
-[retouch the people](./retouch-people.md) in it.
+Open each of your favorites by itself: [crop
+it](./fix-a-photo.md#it-isnt-straight-or-theres-too-much-around-it), [remove
+what disturbs](./fix-a-photo.md#something-is-in-the-way), or [retouch the
+people](./retouch-people.md) in it.
 
 ## Send them
 

@@ -2,10 +2,12 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectSameNavbar } from "@shikanime-studio/config/phone-page";
 import {
+  addFolder,
   answerFolder,
   backToPhotos,
   createProject,
   enter,
+  enterDetails,
   expectPlace,
   fixture,
   openFolder,
@@ -16,9 +18,11 @@ import {
   select,
   slider,
   startProject,
+  tick,
   toProjects,
   unopened,
   versions,
+  withChosen,
 } from "./folder";
 
 /** Photos and their edits, kept together under a name. */
@@ -58,7 +62,7 @@ async function expectInLibrary(page: Page, on: string) {
 
 /** And goes on to that photo, in Edit. */
 async function openCard(page: Page, name: string, on = first.name) {
-  await (await openInLibrary(page, name, on)).dblclick();
+  await (await openInLibrary(page, name, on)).click();
   await expectPlace(page);
   await expect(photo(page, on)).toBeVisible();
 }
@@ -111,7 +115,7 @@ test("a project leads from the projects to the Library, Edit and the export", as
   await openFolder(page, [first, second]);
   await toProjects(page);
   await openInLibrary(page, "shoot");
-  await page.getByRole("button", { name: `Select ${second.name}` }).dblclick();
+  await page.getByRole("button", { name: `Select ${second.name}` }).click();
   await expectPlace(page);
   await expect(photo(page, second.name)).toBeVisible();
 
@@ -158,18 +162,18 @@ test("a project gathers folders, and tells photos of one name apart", async ({
   await answerFolder(page, "second camera", [
     { name: first.name, bytes: third.bytes },
   ]);
-  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await addFolder(page);
   await expect(listed(page)).toHaveCount(3);
   await enter(page, "Color");
   await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible();
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(sources(page)).toHaveText([
     /^shoot\s*2$/,
     /^second camera\s*1$/,
   ]);
 
   // Again, which adds nothing.
-  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await addFolder(page);
   await expect(sources(page)).toHaveCount(2);
   await expect(listed(page)).toHaveCount(3);
 });
@@ -229,11 +233,12 @@ test("photos leave a project with their edits, and stay in the folder", async ({
 }) => {
   await openFolder(page, [first, second]);
   await enter(page, "Library");
-  await page.getByRole("button", { name: "Remove from project" }).click();
+  await tick(page, first.name);
+  await withChosen(page, /^Remove/);
   const question = page.getByRole("alertdialog");
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(listed(page)).toHaveCount(2);
-  await page.getByRole("button", { name: "Remove from project" }).click();
+  await withChosen(page, /^Remove/);
   await question.getByRole("button", { name: "Remove" }).click();
   await expect(listed(page)).toHaveCount(1);
   await enter(page, "Color");
@@ -241,7 +246,7 @@ test("photos leave a project with their edits, and stay in the folder", async ({
 
   // It is still where it was.
   await enter(page, "Library");
-  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await addFolder(page);
   await expect(listed(page)).toHaveCount(2);
 });
 
@@ -254,7 +259,7 @@ test("some photos become a project of their own, with their edits", async ({
     .getByRole("button", { name: `Select ${second.name}` })
     .click({ modifiers: ["ControlOrMeta"] });
   await enter(page, "Library");
-  await page.getByRole("button", { name: "New project of 2 photos" }).click();
+  await withChosen(page, "New project of 2 photos");
   await createProject(page, "Best");
   // The question is gone, and all photos are still there, with a way over.
   await expect(listed(page)).toHaveCount(3);
@@ -351,7 +356,7 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await expect(photo(page, first.name)).toBeVisible();
   const value = await brighten(page, 7);
 
-  await enter(page, "Library");
+  await enterDetails(page);
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
   // It took the place of the same photos, and is open.
