@@ -7,8 +7,11 @@ export function StudioSettingsGroup({
   hint,
   children,
 }: {
+  /** The subject of the settings in it. */
   title: string;
+  /** A sentence under the title. */
   hint?: string;
+  /** One `StudioSetting` for each. */
   children: ReactNode;
 }) {
   const id = useId();

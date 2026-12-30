@@ -29,3 +29,15 @@ const tabs: readonly Section[] = sections
     ))
   }
 </nav>
+
+<style>
+  /* Six words of twelve pixels fit the narrowest phone when each takes the room
+     that it needs, and not a sixth. */
+  .studio-tabs {
+    grid-auto-columns: auto;
+  }
+
+  .studio-tabs > .studio-tab {
+    font-size: 0.75rem;
+  }
+</style>

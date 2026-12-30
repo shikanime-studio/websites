@@ -81,6 +81,10 @@ one. The same goes for `packages/*/src`.
 - **Named states** — In components and hooks, states that exclude each other are
   one value with names (`idle`, `saving`, `saved`, `failed`), not several
   booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Shared** — What a second app needs goes to `packages/design`, and gets an
+  example and a page in the design system of the docs
+  (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of
+  what is there
 - **Few branches** — A choice among more than two is a table or a `switch`, not
   conditions inside each other
 

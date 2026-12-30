@@ -15,6 +15,7 @@ import {
   sourcesAtom,
 } from "../../lib/projects/project-atoms";
 import { countPhotos, photosOf } from "../../lib/projects/projects";
+import { Lacking } from "../compatibility/Lacking";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
 
@@ -111,9 +112,7 @@ function FindFolder({ source, name }: { source: string; name: string }) {
         variant="secondary"
       />
       {!hasFolders && (
-        <p id={noFolders} className="text-secondary m-0 text-xs">
-          {t("add.noFolders")}
-        </p>
+        <Lacking feature="folders" id={noFolders} what={t("add.noFolders")} />
       )}
     </>
   );

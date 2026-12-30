@@ -4,10 +4,6 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     "app.description": "One account for all of Shikanime Studio",
-    backHome: "Go home",
-    "notFound.title": "This page doesn't exist",
-    "notFound.body":
-      "The page you're looking for may have moved or never existed.",
     "login.title": "Welcome back",
     "login.body": "Sign in to your Shikanime Studio account.",
     "login.google": "Continue with Google",
@@ -222,10 +218,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     "app.description": "Un seul compte pour tout Shikanime Studio",
-    backHome: "Retour à l'accueil",
-    "notFound.title": "Cette page n'existe pas",
-    "notFound.body":
-      "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
     "login.title": "Bon retour",
     "login.body": "Connectez-vous à votre compte Shikanime Studio.",
     "login.google": "Continuer avec Google",
@@ -446,10 +438,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
-    backHome: "ホームへ戻る",
-    "notFound.title": "このページは存在しません",
-    "notFound.body":
-      "お探しのページは移動したか、もともと存在しない可能性があります。",
     "login.title": "おかえりなさい",
     "login.body": "Shikanime Studio のアカウントにログインしてください。",
     "login.google": "Google で続ける",

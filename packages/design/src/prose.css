@@ -127,6 +127,36 @@
   vertical-align: top;
 }
 
+/* What is read from the code has long names. On a phone each row is a block, so
+   that what a thing does has the whole width. */
+@media (max-width: 639.98px) {
+  .prose .reference-table :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .prose .reference-table thead {
+    display: none;
+  }
+
+  .prose .reference-table tr {
+    padding-block: 0.5rem;
+    border: 1px solid var(--studio-hairline);
+  }
+
+  .prose .reference-table tr + tr {
+    border-top: 0;
+  }
+
+  .prose .reference-table td {
+    padding-block: 0.25rem;
+    border: 0;
+  }
+
+  .prose .reference-table td:empty {
+    display: none;
+  }
+}
+
 /* A finger has the height of the cell, and the text stays where it is. */
 .prose :is(td, li) > a:only-child {
   display: inline-block;

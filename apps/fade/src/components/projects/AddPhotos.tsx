@@ -7,6 +7,7 @@ import { usePhotoPicker } from "../../hooks/projects/usePhotoPicker";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { canOpenFolders } from "../../lib/photos/fs";
+import { Lacking } from "../compatibility/Lacking";
 import { DriveBrowser } from "../drive/DriveBrowser";
 import { SharedBrowser } from "../drive/SharedBrowser";
 
@@ -39,6 +40,9 @@ export function AddPhotos({
         size="sm"
         variant="secondary"
       />
+      {!hasFolders && (
+        <Lacking feature="folders" id={noFolders} what={t("add.noFolders")} />
+      )}
       <Button
         icon={<ImagePlus className="h-4 w-4" />}
         isDisabled={isDisabled}
@@ -56,11 +60,6 @@ export function AddPhotos({
           size="sm"
           variant="secondary"
         />
-      )}
-      {!hasFolders && (
-        <p id={noFolders} className="text-secondary m-0 w-full text-xs">
-          {t("add.noFolders")}
-        </p>
       )}
       <Button
         icon={<Users className="h-4 w-4" />}

@@ -1,0 +1,26 @@
+---
+import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
+import { ExampleStage } from '../../components/reference/ExampleStage'
+import { exampleSources } from '../../lib/example-sources'
+import '../../assets/example.css'
+
+export const getStaticPaths = () => Array.from(exampleSources.keys(), (name) => ({ params: { name } }))
+
+const { name } = Astro.params
+---
+
+<!-- A page of its own, so that an example has the look of an app and not that of the docs. -->
+<html lang="en" data-astryx-theme="studio">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>{name}</title>
+    <StudioThemeHead />
+  </head>
+  <body>
+    <div class="stage" data-stage>
+      <ExampleStage name={name} client:load />
+    </div>
+  </body>
+</html>

@@ -1,11 +1,11 @@
 import type { ComponentType } from "react";
 import type { CardList } from "../../rpc/contract";
 import type { OpenableCardProps } from "./ItemCard";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
 import { isConventionAddress } from "../../lib/conventions";
 import { CardModal } from "../card-modal/CardModal";
-import { EmptyState } from "../pages/EmptyState";
 import { GalleryItem } from "./GalleryColumns";
 import { ItemCard } from "./ItemCard";
 

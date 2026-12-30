@@ -22,20 +22,27 @@
   "dependencies": {
     "@astrojs/check": "catalog:types",
     "@astrojs/markdown-satteri": "catalog:build",
+    "@astrojs/react": "catalog:build",
+    "@astryxdesign/core": "catalog:",
     "@shikanime-studio/design": "workspace:*",
     "astro": "catalog:build",
+    "effect": "catalog:",
     "lightningcss": "catalog:build",
     "mermaid": "catalog:runtime",
+    "react": "catalog:runtime",
+    "react-dom": "catalog:runtime",
     "sharp": "catalog:build",
-    "tailwindcss": "catalog:runtime"
+    "tailwindcss": "catalog:runtime",
+    "typescript": "catalog:types"
   },
   "devDependencies": {
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "prettier-plugin-astro": "catalog:format",
-    "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test",
     "wrangler": "catalog:infra"

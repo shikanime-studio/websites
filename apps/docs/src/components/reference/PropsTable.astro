@@ -1,0 +1,49 @@
+---
+import { propsOf } from '../../lib/reference/reference'
+import Prose from './Prose.astro'
+
+interface Props {
+  /** The component whose options these are. */
+  name: string
+}
+
+const props = propsOf(Astro.props.name)
+---
+
+<table class="reference-table">
+  <thead>
+    <tr><th>Option</th><th>Type</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    {
+      props.map(({ name, type, isRequired, start, summary }) => (
+        <tr>
+          <td>
+            <code>{name}</code>
+            {isRequired && <span class="needed">required</span>}
+          </td>
+          <td>
+            <code>{type}</code>
+          </td>
+          <td>
+            <Prose text={summary} />
+            {start && (
+              <span class="start">
+                Without it: <code>{start}</code>
+              </span>
+            )}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  .needed,
+  .start {
+    display: block;
+    color: var(--studio-muted);
+    font-size: 0.8125rem;
+  }
+</style>

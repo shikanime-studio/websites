@@ -1542,3 +1542,138 @@ a.studio-cell:hover {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Parts that every app had written for itself
+ * ------------------------------------------------------------------------- */
+
+/* A part of a page: its label, with its state across from it, and the rest. */
+.studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .studio-panel {
+    padding: 1.5rem;
+  }
+}
+
+.studio-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* A light, and the word for it. */
+.studio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* What this browser or device can't do. The triangle is yellow everywhere. */
+.studio-warning-icon {
+  display: inline-flex;
+  color: var(--color-icon-yellow);
+}
+
+.studio-warning-icon path:first-child {
+  fill: var(--color-background-yellow);
+}
+
+.studio-unsupported {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.studio-unsupported__help {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* On a line of its own, high enough for a finger. */
+.studio-unsupported__help > a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+/* The steps from a start to an end: in pairs on a phone, then in one line. */
+.studio-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.studio-steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.studio-steps > [data-state="upcoming"] {
+  color: var(--studio-muted);
+}
+
+@media (min-width: 640px) {
+  .studio-steps {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+/* Cells are a list for who listens to the page. */
+:is(ol, ul).studio-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-cell__title {
+  font-size: 1.25rem;
+}
+
+.studio-cell__body {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+}
+
+/* A name among facts keeps its own letters, and gives way to what is known. */
+.studio-readout .studio-readout__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  text-transform: none;
+}
+
+.studio-readout__name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-tab-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* The ways on from a page that has nothing to show. */
+.studio-page__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

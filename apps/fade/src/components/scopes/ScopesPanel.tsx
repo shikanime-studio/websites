@@ -6,6 +6,7 @@ import { ScopeIcons } from "../../lib/icons";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { chosenScopesAtom } from "../../lib/scopes/scope-atoms";
 import { ScopeIds } from "../../lib/scopes/scopes";
+import { Lacking } from "../compatibility/Lacking";
 import { Readout } from "./Readout";
 import { ScopeView } from "./ScopeView";
 
@@ -43,9 +44,9 @@ export function ScopesPanel() {
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-px">
         {hasNoGpu && (
-          <p id={noGpu} className="text-secondary m-0 p-3 text-xs">
-            {t("scope.noGpu")}
-          </p>
+          <div className="p-2">
+            <Lacking feature="edits" id={noGpu} what={t("scope.noGpu")} />
+          </div>
         )}
         {(hasNoGpu ? [] : shown).map((id) => (
           <ScopeView key={id} id={id} />

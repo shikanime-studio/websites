@@ -247,6 +247,28 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   ).toBeVisible();
 });
 
+test("a browser that knows no position says so beside the key", async ({
+  browser,
+}) => {
+  const host = await person(browser, "Aiko");
+  const link = await plan(host, { kind: "Outing", title: "Harbour walk" });
+  await host.page.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, "geolocation");
+  });
+  await host.page.goto(link);
+  await whenAlive(host.page);
+  await openMore(host.page);
+  const share = host.page.getByRole("button", { name: "Share where I am" });
+  await expect(share).toBeDisabled();
+  await expect(share).toHaveAccessibleDescription(/cannot tell where you are/);
+  await host.page.getByRole("button", { name: "Doesn't work here" }).click();
+  await expect(
+    host.page
+      .getByRole("dialog", { name: "This browser cannot tell where you are." })
+      .getByText(/Open this page in another browser/),
+  ).toBeVisible();
+});
+
 test("a position goes when its owner leaves the page", async ({ browser }) => {
   const host = await person(browser, "Aiko");
   const link = await plan(host, { kind: "Outing", title: "Lantern walk" });

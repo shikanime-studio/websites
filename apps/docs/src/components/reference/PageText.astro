@@ -1,0 +1,34 @@
+---
+import type { DocsPage } from '../../lib/pages'
+import { render } from 'astro:content'
+import { blocksOf } from '../../lib/reference/blocks'
+import Example from './Example.astro'
+import PropsTable from './PropsTable.astro'
+
+interface Props {
+  page: DocsPage
+}
+
+const { entry } = Astro.props.page
+const { Content } = await render(entry)
+const blocks = blocksOf(entry.rendered?.html ?? '')
+// A page that is text alone is shown the way that Astro does.
+const isPlain = blocks.every(({ kind }) => kind === 'text')
+---
+
+{
+  isPlain ? (
+    <Content />
+  ) : (
+    blocks.map((block) => {
+      switch (block.kind) {
+        case 'example':
+          return <Example name={block.name} frame={block.frame} />
+        case 'props':
+          return <PropsTable name={block.name} />
+        case 'text':
+          return <Fragment set:html={block.html} />
+      }
+    })
+  )
+}

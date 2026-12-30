@@ -47,8 +47,8 @@ flowchart LR
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
-Each package has a README in
-[`packages`](https://github.com/shikanime-studio/websites/tree/main/packages).
+Each has a page in [Libraries](./libraries/index.md), and the
+[design system](../design/index.md) shows every component.
 
 ## Conventions
 

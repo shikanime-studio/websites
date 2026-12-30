@@ -248,6 +248,8 @@ test("a link that was cut off says that there is nothing, not an error", async (
   for (const address of [`/s/${cut}`, `/${cut.slice(0, 1)}`]) {
     const answer = await page.goto(address);
     expect(answer?.status(), address).toBe(404);
-    await expect(page.getByText("This page does not exist.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "This page doesn't exist" }),
+    ).toBeVisible();
   }
 });

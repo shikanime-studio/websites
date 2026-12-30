@@ -3,6 +3,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useFailure } from "@shikanime-studio/app/use-failure";
+import { StudioUnsupported } from "@shikanime-studio/design";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { Effect, Exit, Fiber } from "effect";
@@ -46,11 +47,12 @@ export function DeviceNews() {
     });
   };
 
+  const isMissing = Boolean(user) && state === "missing";
   const reason =
     user === null
       ? words.newsSignIn
-      : state === "missing"
-        ? words.newsDeviceMissing
+      : isMissing
+        ? `${words.newsDeviceMissing} ${words.newsDeviceMissingHelp}`
         : state === "blocked"
           ? words.newsDeviceBlocked
           : undefined;
@@ -58,6 +60,12 @@ export function DeviceNews() {
 
   return (
     <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
+      {isMissing ? (
+        <StudioUnsupported
+          help={words.newsDeviceMissingHelp}
+          what={words.newsDeviceMissing}
+        />
+      ) : null}
       <Switch
         changeAction={choose}
         {...(reason === undefined ? {} : { disabledMessage: reason })}

@@ -19,7 +19,9 @@ export function StudioSettings({
   above,
   children,
 }: {
+  /** The pages that lead here, after the first page. */
   above?: readonly StudioPathLevel[];
+  /** The groups of the app's own settings. */
   children?: ReactNode;
 }) {
   const words = useStudioWords();

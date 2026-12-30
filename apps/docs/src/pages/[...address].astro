@@ -4,6 +4,8 @@ import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
 import { siteData, trailData } from '@shikanime-studio/design/search/linked-data'
 import { render } from 'astro:content'
 import PageList from '../components/navigation/PageList.astro'
+import LibraryReference from '../components/reference/LibraryReference.astro'
+import PageText from '../components/reference/PageText.astro'
 import { sections } from '../data/sections'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { addressOf } from '../lib/addresses'
@@ -21,7 +23,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { page, pages } = Astro.props
-const { Content, headings, remarkPluginFrontmatter } = await render(page.entry)
+const { headings, remarkPluginFrontmatter } = await render(page.entry)
 const { summary } = remarkPluginFrontmatter
 const steps = trailOf(pages, page.path)
 const [section = page] = steps
@@ -41,8 +43,11 @@ const data = isHome
       ),
     ]
 const { previous, next } = neighborsOf(pages, page.path)
-const parts = headings.filter(({ depth }) => depth === 2 || depth === 3)
-const source = `https://github.com/shikanime-studio/websites/edit/main/apps/docs/docs/${page.entry.id}.md`
+const parts = [
+  ...headings.filter(({ depth }) => depth === 2 || depth === 3),
+  ...(page.library ? [{ depth: 2, slug: 'reference', text: 'Reference' }] : []),
+]
+const source = `https://github.com/shikanime-studio/websites/edit/main/${page.file}`
 ---
 
 <BaseLayout title={page.title} description={description} section={section.path} data={data}>
@@ -82,7 +87,8 @@ const source = `https://github.com/shikanime-studio/websites/edit/main/apps/docs
     </nav>
     <main class="docs__page">
       <article class="prose">
-        <Content />
+        <PageText page={page} />
+        {page.library && <LibraryReference library={page.library} />}
       </article>
       <footer class="docs__foot">
         <a class="docs__edit" href={source}>Edit this page</a>
@@ -128,6 +134,7 @@ const source = `https://github.com/shikanime-studio/websites/edit/main/apps/docs
 <script>
   import '../scripts/code'
   import '../scripts/diagrams'
+  import '../scripts/examples'
   import '../scripts/parts'
 </script>
 

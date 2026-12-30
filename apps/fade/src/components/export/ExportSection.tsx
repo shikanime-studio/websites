@@ -11,6 +11,7 @@ import {
   settledOptionsAtom,
 } from "../../lib/export/export-atoms";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
+import { Lacking } from "../compatibility/Lacking";
 import { OffNotice } from "../workspace/OffNotice";
 import { ColorChoice } from "./ColorChoice";
 import { DriveStatus } from "./DriveStatus";
@@ -59,9 +60,7 @@ export function ExportSection() {
       <SaveHere {...save} variant={hasDestination ? "secondary" : "primary"} />
       {isDriveConnected && <SaveToDrive {...save} />}
       {hasNoGpu && (
-        <p id={noGpu} className="text-secondary m-0 text-xs">
-          {t("export.noGpu")}
-        </p>
+        <Lacking feature="edits" id={noGpu} what={t("export.noGpu")} />
       )}
       <div role="status" aria-label={t("releases")}>
         <KeptRelease />

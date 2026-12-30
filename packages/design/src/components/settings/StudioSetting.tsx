@@ -6,8 +6,11 @@ export function StudioSetting({
   hint,
   children,
 }: {
+  /** What is set. */
   name: string;
+  /** What it changes. */
   hint?: string;
+  /** The field, with its own label hidden. */
   children: ReactNode;
 }) {
   return (

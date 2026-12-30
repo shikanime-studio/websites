@@ -23,6 +23,10 @@ const en = {
   failedTooFast: "That was too much at once. Wait a minute, then try again.",
   failedUnknown: "Something went wrong on our side. It is not your doing.",
   tryAgain: "Try again",
+  notFound: "This page doesn't exist",
+  notFoundBody: "The link may be wrong, or what it led to is gone.",
+  notFoundCode: "404 · Not found",
+  notFoundHome: "Go home",
   changesWaiting: "Waiting to be sent",
   changeKept: "Kept on this device. It is sent as soon as it can be.",
   changeRefused: "The server refused this change.",
@@ -80,8 +84,10 @@ const en = {
   newsDevice: "On this device",
   newsDeviceHint: "Also while no app is open",
   newsDeviceElsewhere: "Choose in Accounts",
-  newsDeviceMissing:
-    "This browser can't show them. On an iPhone, add the app to the Home Screen first.",
+  unsupported: "Doesn't work here",
+  newsDeviceMissing: "This browser can't show notifications.",
+  newsDeviceMissingHelp:
+    "On an iPhone, add the app to the Home Screen first. Elsewhere, try another browser.",
   newsDeviceBlocked:
     "You refused notifications for this site. Allow them in the settings of your browser.",
   "news.sorties": "Requests, dates and photos",
@@ -129,6 +135,11 @@ export const studioWords = {
     failedUnknown:
       "Une erreur est survenue de notre côté. Vous n'y êtes pour rien.",
     tryAgain: "Réessayer",
+    notFound: "Cette page n'existe pas",
+    notFoundBody:
+      "Le lien est peut-être faux, ou ce qu'il montrait n'existe plus.",
+    notFoundCode: "404 · Page introuvable",
+    notFoundHome: "Retour à l'accueil",
     changesWaiting: "En attente d'envoi",
     changeKept: "Gardé sur cet appareil. L'envoi se fera dès que possible.",
     changeRefused: "Le serveur a refusé cette modification.",
@@ -190,8 +201,10 @@ export const studioWords = {
     newsDevice: "Sur cet appareil",
     newsDeviceHint: "Même sans app ouverte",
     newsDeviceElsewhere: "Choisir dans Accounts",
-    newsDeviceMissing:
-      "Ce navigateur ne peut pas les afficher. Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil.",
+    unsupported: "Ne marche pas ici",
+    newsDeviceMissing: "Ce navigateur ne peut pas afficher de notifications.",
+    newsDeviceMissingHelp:
+      "Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil. Ailleurs, essayez un autre navigateur.",
     newsDeviceBlocked:
       "Vous avez refusé les notifications de ce site. Autorisez-les dans les réglages du navigateur.",
     "news.sorties": "Demandes, dates et photos",
@@ -232,6 +245,10 @@ export const studioWords = {
       "操作が多すぎます。1分ほど待ってからもう一度お試しください。",
     failedUnknown: "こちら側で問題が起きました。あなたのせいではありません。",
     tryAgain: "もう一度試す",
+    notFound: "このページは存在しません",
+    notFoundBody: "リンクが間違っているか、内容がなくなっています。",
+    notFoundCode: "404 · 見つかりません",
+    notFoundHome: "ホームへ戻る",
     changesWaiting: "送信待ち",
     changeKept: "この端末に保存しました。接続が戻りしだい送信します。",
     changeRefused: "サーバーがこの変更を受け付けませんでした。",
@@ -290,8 +307,10 @@ export const studioWords = {
     newsDevice: "この端末",
     newsDeviceHint: "アプリを閉じていても表示します",
     newsDeviceElsewhere: "Accounts で設定",
-    newsDeviceMissing:
-      "このブラウザーでは表示できません。iPhone では、先にアプリをホーム画面に追加してください。",
+    unsupported: "ここでは使えません",
+    newsDeviceMissing: "このブラウザーでは通知を表示できません。",
+    newsDeviceMissingHelp:
+      "iPhone では、先にアプリをホーム画面に追加してください。ほかの端末では、別のブラウザーを試してください。",
     newsDeviceBlocked:
       "このサイトの通知は拒否されています。ブラウザーの設定で許可してください。",
     "news.sorties": "依頼、日程、写真",

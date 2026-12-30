@@ -1,5 +1,6 @@
 import type { Plan, SortieDetail } from "../../lib/types";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useHasFiles } from "../../hooks/useHasFiles";
 import { useMoment } from "../../hooks/useMoment";
 import { useWords } from "../../i18n/messages";
@@ -9,7 +10,6 @@ import { onPage } from "../../lib/sortie/sortie-part";
 import { InvitePanel } from "../cast/InvitePanel";
 import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
-import { Panel } from "../pages/Panel";
 import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
@@ -90,13 +90,13 @@ export function ShootParts({
           spot: spots.invites,
           label: t("detail.invites"),
           content: (
-            <Panel label={t("detail.invites")}>
+            <StudioPanel label={t("detail.invites")}>
               <InvitePanel
                 invites={sortie.invites}
                 shareToken={token}
                 sortieId={sortie.id}
               />
-            </Panel>
+            </StudioPanel>
           ),
         },
       }}

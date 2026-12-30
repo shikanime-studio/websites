@@ -1,4 +1,5 @@
 import type { ShownFile } from "../../lib/drive/drive-atoms";
+import { StudioLight } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { isOnlyHere } from "../../lib/drive/addresses";
@@ -17,10 +18,7 @@ export function FileState({
   if (!isWaiting && !isHeld) return null;
   return (
     <span className="text-secondary flex items-center gap-1.5 px-2 pb-2 text-xs">
-      <span
-        aria-hidden
-        className={isWaiting ? "studio-led studio-led--off" : "studio-led"}
-      />
+      <StudioLight state={isWaiting ? "off" : "on"} />
       {isWaiting ? words.changesWaiting : t("drive.kept")}
     </span>
   );

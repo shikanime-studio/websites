@@ -1,7 +1,7 @@
 import type { SortieDetail } from "../../lib/types";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
-import { Panel } from "../pages/Panel";
 import { EditShoot } from "./EditShoot";
 import { GuestNames } from "./GuestNames";
 
@@ -9,10 +9,10 @@ import { GuestNames } from "./GuestNames";
 export function ShootPeople({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   return (
-    <Panel label={t("people.cast")}>
+    <StudioPanel label={t("people.cast")}>
       <CallSheet cast={sortie.cast} joined={sortie.attendees} />
       {sortie.isOwner ? <EditShoot sortie={sortie} /> : null}
       <GuestNames guests={sortie.guests} />
-    </Panel>
+    </StudioPanel>
   );
 }

@@ -3,19 +3,15 @@ import { resolveLink } from "./addresses";
 
 type Plugin = NonNullable<SatteriProcessorOptions["mdastPlugins"]>[number];
 
-const file = /\/docs\/docs\/(.+)\.md$/;
+const file = /\/(?:apps\/docs\/docs|packages)\/.+\.md$/;
 const blanks = /\s+/g;
-
-/** The id of the page in a file of `docs/`. */
-const idOf = (url: URL | undefined): string | undefined =>
-  file.exec(url?.pathname ?? "")?.[1];
 
 /** Turns the links between pages into addresses. */
 export const docsLinks: Plugin = {
   name: "docs-links",
   link(node, context) {
-    const id = idOf(context.fileURL);
-    if (id) context.setField(node, "url", resolveLink(id, node.url));
+    const from = file.exec(context.fileURL?.pathname ?? "")?.[0];
+    if (from) context.setField(node, "url", resolveLink(from, node.url));
   },
 };
 

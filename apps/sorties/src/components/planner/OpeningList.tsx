@@ -3,6 +3,7 @@ import type { Plan } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { StudioStatus } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { formatInterval, formatTime } from "../../lib/format";
 import { chosenInterval } from "../../lib/planner/planner";
@@ -37,10 +38,7 @@ export function OpeningList({
         >
           <OpeningTime opening={opening} timeZone={plan.timezone} />
           {opening.startsAt === chosenAt ? (
-            <span className="studio-label flex items-center gap-2">
-              <span className="studio-led" />
-              {t("plan.chosen")}
-            </span>
+            <StudioStatus>{t("plan.chosen")}</StudioStatus>
           ) : plan.viewer === "owner" ? (
             <Button
               isDisabled={isBusy}

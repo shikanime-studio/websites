@@ -1,6 +1,6 @@
+import { StudioLight, StudioPanel } from "@shikanime-studio/design";
 import { useLiveLocations } from "../../hooks/useLiveLocations";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 import { LocationList } from "./LocationList";
 import { ShareLocation } from "./ShareLocation";
 
@@ -20,10 +20,8 @@ export function LiveLocations({
     myName,
   );
   return (
-    <Panel
-      aside={
-        isSharing ? <span className="studio-led studio-led--pulse" /> : null
-      }
+    <StudioPanel
+      aside={isSharing ? <StudioLight state="running" /> : null}
       label={t("live.title")}
     >
       <LocationList locations={locations} />
@@ -35,6 +33,6 @@ export function LiveLocations({
           onStop={stop}
         />
       ) : null}
-    </Panel>
+    </StudioPanel>
   );
 }

@@ -2,6 +2,7 @@ import type { ScopeId } from "../../lib/scopes/scopes";
 import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
+import { Lacking } from "../compatibility/Lacking";
 import { Readout } from "./Readout";
 import { ScopeView } from "./ScopeView";
 
@@ -9,7 +10,11 @@ import { ScopeView } from "./ScopeView";
 export function ScopePanel({ id }: { id: ScopeId }) {
   const t = useWords();
   if (useAtomValue(hasNoGpuAtom)) {
-    return <p className="text-secondary m-0 p-3 text-xs">{t("scope.noGpu")}</p>;
+    return (
+      <div className="p-2">
+        <Lacking feature="edits" what={t("scope.noGpu")} />
+      </div>
+    );
   }
   return (
     <div className="flex h-full min-h-0 flex-col">

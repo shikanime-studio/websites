@@ -1,10 +1,9 @@
 import type { ProjectFolder } from "@shikanime-studio/vfs/drive";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioLoading, StudioPanel } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { folderAtoms } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../pages/Panel";
 import { AddToFolder } from "./AddToFolder";
 import { FileList } from "./FileList";
 import { FinishedPhotos } from "./FinishedPhotos";
@@ -29,9 +28,9 @@ export function FolderFiles({
     return AsyncResult.isFailure(result) ? (
       <FolderSilent onAgain={again} />
     ) : (
-      <Panel label={t("files.title")}>
+      <StudioPanel label={t("files.title")}>
         <StudioLoading />
-      </Panel>
+      </StudioPanel>
     );
   }
   const { files, finished } = found;
@@ -40,7 +39,7 @@ export function FolderFiles({
       {finished.length > 0 ? (
         <FinishedPhotos files={finished} project={folder.id} />
       ) : null}
-      <Panel
+      <StudioPanel
         aside={<span className="studio-label">{files.length}</span>}
         label={t("files.title")}
       >
@@ -52,7 +51,7 @@ export function FolderFiles({
         <FolderLinks project={folder.id} />
         <p className="text-secondary text-xs">{t("files.who")}</p>
         <AddToFolder canAdd={folder.canAdd} project={folder.id} token={token} />
-      </Panel>
+      </StudioPanel>
     </>
   );
 }
