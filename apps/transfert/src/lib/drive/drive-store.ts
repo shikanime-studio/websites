@@ -84,8 +84,8 @@ export interface ProjectGuest {
 export interface DriveSpace {
   /** Whose files they are. */
   readonly id: string;
-  /** What they can keep in R2. */
-  readonly quota: number;
+  /** What they can keep in R2, asked only when it matters. */
+  readonly quota: Effect.Effect<number, Unavailable>;
   /** Their Google Drive, where new files go for who connected one. */
   readonly google?: GoogleContents;
   /** Without it, this is about the owner's own drive. */
@@ -551,13 +551,10 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       ({ used, inside }) =>
         google
           ? googleUsage(google, inside)
-          : Effect.succeed(
+          : Effect.map(owner.quota, (quota) =>
               project
-                ? {
-                    used: inside,
-                    quota: inside + Math.max(0, owner.quota - used),
-                  }
-                : { used, quota: owner.quota },
+                ? { used: inside, quota: inside + Math.max(0, quota - used) }
+                : { used, quota },
             ),
     ),
 
@@ -703,7 +700,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       }
       const fits = google
         ? sql`${stagedSql} + ${size} <= ${StagingBytes}`
-        : sql`${usedSql} + ${size} <= ${owner.quota}`;
+        : sql`${usedSql} + ${size} <= ${yield* owner.quota}`;
       const { meta } = yield* attempt(() =>
         db.run(sql`insert into ${driveUploads}
           (id, user_id, entry, over, folder, name, size, created_at,

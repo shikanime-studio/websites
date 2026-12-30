@@ -35,7 +35,8 @@ one file, or all of them as a zip.
 | Size of a file sent [with Sorties](../sorties/guides/share-files.md) | 100 MiB each                |
 | Files in a transfer                                                  | 50                          |
 | Lifetime of a link                                                   | 7 days                      |
-| All your live files                                                  | 512 MiB                     |
+| All your live files                                                  | 512 MiB, or more with your plan |
+| Links made in a minute                                               | 30                          |
 
 > **Caution:** Anyone who has the link can download the files. Send it only to
 > the people they're for.

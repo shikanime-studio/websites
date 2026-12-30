@@ -42,10 +42,14 @@ database, and answer for the API when they send some.
 | `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
 | `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties, which may use the folders of projects |
 
-The limits of a transfer are constants in `packages/app/src/access/transfer.ts`,
-and that of the drive in R2 is in `src/lib/drive/drive-server.ts`. Without both
-settings of Google, **Connect Google Drive** is greyed out, and only the people
-in `DRIVE_OWNERS` have a drive.
+The limits of one transfer are constants in
+`packages/app/src/access/transfer.ts`. What a person may keep, behind links and
+in the drive in R2, comes from their plan: see
+[`packages/flags`](https://github.com/shikanime-studio/websites/tree/main/packages/flags).
+On your computer everyone has the plan `standard`. How many links someone makes
+in a minute is `SENDING_PACE` in `wrangler.jsonc`. Without both settings of
+Google, **Connect Google Drive** is greyed out, and only the people in
+`DRIVE_OWNERS` have a drive.
 
 ### Set up Google Drive
 
@@ -71,6 +75,7 @@ of the studio:
 | API       | Effect `HttpApi`, and plain routes for file contents          |
 | Data      | D1 through Drizzle, R2 for the files                          |
 | Sign-in   | better-auth, with the Accounts Center                         |
+| Limits    | Cloudflare Flagship and rate limiting, through `@shikanime-studio/flags` |
 
 ## Source map
 
@@ -94,6 +99,7 @@ of the studio:
 | `src/lib/drive/near-drive.ts`   | what this browser has of a drive                  |
 | `src/lib/drive/drive-outbox.ts` | what waits for a drive, and sending it            |
 | `src/lib/projects/`       | who may open the folder of a project              |
+| `src/lib/plan-limits.ts`  | what the plan of someone allows                   |
 | `src/lib/transfer-store.ts` | room for the files of a new link                |
 | `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
 | `src/lib/sending/`        | what the studio's other apps may ask              |

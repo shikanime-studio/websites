@@ -15,6 +15,7 @@ import {
   SORTIES_SITE,
 } from "../config";
 import { createD1Database } from "../db";
+import { limitFor, sendingRules } from "../plan-limits";
 import { projectsFrom } from "../projects/accounts-projects";
 import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
@@ -64,6 +65,8 @@ function answer({ request }: { request: Request }): Promise<Response> {
     db: createD1Database(),
     bucket: env.BUCKET,
     owners: env.DRIVE_OWNERS,
+    ...sendingRules,
+    quota: (userId) => limitFor(userId, "driveBytes"),
     google: hasGoogle() ? googleOf : undefined,
     origins: [SITE, FADE_SITE],
     projectOrigins: [SORTIES_SITE],

@@ -24,7 +24,12 @@ import {
   it,
   vi,
 } from "vitest";
-import { emailOf, newPerson as somebody, startPlatform } from "./drive-fixture";
+import {
+  emailOf,
+  plenty,
+  newPerson as somebody,
+  startPlatform,
+} from "./drive-fixture";
 import { TransfertDriveApi } from "./drive-link";
 import { driveHttp } from "./drive-server";
 
@@ -67,6 +72,7 @@ function ask(
     owners: user?.email,
     origins: [Site, Fade],
     projectsOf: () => Effect.fail(new NotConnected()),
+    ...plenty,
     ...options,
   });
 }
@@ -327,13 +333,18 @@ describe("whose drive it is", () => {
 });
 
 describe("links to files", () => {
-  const link = (person: string, files: readonly string[]) =>
+  const link = (
+    person: string,
+    files: readonly string[],
+    options?: Partial<DriveServerOptions>,
+  ) =>
     ask(
       new Request(`${Site}/api/drive/links`, {
         method: "POST",
         body: JSON.stringify({ files }),
         headers: { "x-person": person, "content-type": "application/json" },
       }),
+      options,
     );
   const add = (person: string, contents: readonly BlobPart[]) =>
     Effect.runPromise(
@@ -407,6 +418,27 @@ describe("links to files", () => {
     expect(await rowsOf(theirs)).toBe(0);
   });
 
+  it("is made when the plan has room, and not too many at once", async () => {
+    const person = await newPerson();
+    const [file] = await add(person, ["1234"]);
+    const refused = fc.record({ most: fc.nat(8), isFast: fc.boolean() });
+    await fc.assert(
+      fc.asyncProperty(refused, async ({ most, isFast }) => {
+        await platform.env.DB.prepare("delete from transfer where user_id = ?")
+          .bind(person)
+          .run();
+        const { status } = await link(person, [file!.id], {
+          mostFor: () => Effect.succeed(most),
+          isTooFast: () => Effect.succeed(isFast),
+        });
+        const isMade = !isFast && most >= 4;
+        expect(status === 200).toBe(isMade);
+        expect(await rowsOf(person)).toBe(isMade ? 1 : 0);
+      }),
+      { numRuns: 20 },
+    );
+  });
+
   it("leaves nothing behind when a copy fails", async () => {
     const person = await newPerson();
     const [kept, lost] = await add(person, ["a", "b"]);
@@ -445,7 +477,8 @@ describe("what it keeps", () => {
     const person = await newPerson();
     const added = await Effect.runPromise(
       Effect.gen(function* () {
-        const vfs = yield* driveOf(person, { quota: 100 });
+        const quota = (id: string) => Effect.succeed(id === person ? 100 : 0);
+        const vfs = yield* driveOf(person, { quota });
         return yield* Effect.forEach(
           [0, 1, 2, 3, 4, 5],
           (index) =>
