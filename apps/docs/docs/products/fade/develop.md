@@ -105,7 +105,9 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails. What it is for goes in
-  `src/i18n/explain-messages.ts`, for the **?** beside its name.
+  `src/i18n/explain-messages.ts`, for the **?** beside its name and for its page
+  under Modules. Its tags, and the sliders that show what it does there, go in
+  `src/lib/plugins/tool-looks.ts`; a test fails without them.
 - **A new preset or effect in the marketplace:** a folder in
   `packages/effects/listed`, as the README there says. Its folder is its id for
   good.

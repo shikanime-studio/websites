@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
@@ -18,6 +17,8 @@ import { Route as SignedInRouteImport } from './routes/signed-in'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as ModulesIndexRouteImport } from './routes/modules/index'
+import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as RpcSendRouteImport } from './routes/rpc/send'
@@ -29,11 +30,6 @@ import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PluginsRoute = PluginsRouteImport.update({
-  id: '/plugins',
-  path: '/plugins',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -69,6 +65,16 @@ const ApiFailuresRoute = ApiFailuresRouteImport.update({
 const GuideSplatRoute = GuideSplatRouteImport.update({
   id: '/guide/$',
   path: '/guide/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesIndexRoute = ModulesIndexRouteImport.update({
+  id: '/modules/',
+  path: '/modules/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesModuleRoute = ModulesModuleRouteImport.update({
+  id: '/modules/$module',
+  path: '/modules/$module',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
@@ -109,7 +115,6 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -117,9 +122,11 @@ export interface FileRoutesByFullPath {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
+  '/modules/': typeof ModulesIndexRoute
   '/rpc/': typeof RpcIndexRoute
   '/shared/': typeof SharedIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -127,7 +134,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -135,9 +141,11 @@ export interface FileRoutesByTo {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
+  '/modules': typeof ModulesIndexRoute
   '/rpc': typeof RpcIndexRoute
   '/shared': typeof SharedIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -146,7 +154,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -154,9 +161,11 @@ export interface FileRoutesById {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/rpc/send': typeof RpcSendRoute
   '/shared/$project': typeof SharedProjectRoute
+  '/modules/': typeof ModulesIndexRoute
   '/rpc/': typeof RpcIndexRoute
   '/shared/': typeof SharedIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -166,7 +175,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -174,9 +182,11 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/modules/$module'
     | '/rpc/projects'
     | '/rpc/send'
     | '/shared/$project'
+    | '/modules/'
     | '/rpc/'
     | '/shared/'
     | '/api/auth/$'
@@ -184,7 +194,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -192,9 +201,11 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/modules/$module'
     | '/rpc/projects'
     | '/rpc/send'
     | '/shared/$project'
+    | '/modules'
     | '/rpc'
     | '/shared'
     | '/api/auth/$'
@@ -202,7 +213,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -210,9 +220,11 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/modules/$module'
     | '/rpc/projects'
     | '/rpc/send'
     | '/shared/$project'
+    | '/modules/'
     | '/rpc/'
     | '/shared/'
     | '/api/auth/$'
@@ -221,7 +233,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PluginsRoute: typeof PluginsRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
@@ -229,9 +240,11 @@ export interface RootRouteChildren {
   WhatsNewRoute: typeof WhatsNewRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  ModulesModuleRoute: typeof ModulesModuleRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
   RpcSendRoute: typeof RpcSendRoute
   SharedProjectRoute: typeof SharedProjectRoute
+  ModulesIndexRoute: typeof ModulesIndexRoute
   RpcIndexRoute: typeof RpcIndexRoute
   SharedIndexRoute: typeof SharedIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -245,13 +258,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plugins': {
-      id: '/plugins'
-      path: '/plugins'
-      fullPath: '/plugins'
-      preLoaderRoute: typeof PluginsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -301,6 +307,20 @@ declare module '@tanstack/react-router' {
       path: '/guide/$'
       fullPath: '/guide/$'
       preLoaderRoute: typeof GuideSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/': {
+      id: '/modules/'
+      path: '/modules'
+      fullPath: '/modules/'
+      preLoaderRoute: typeof ModulesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/$module': {
+      id: '/modules/$module'
+      path: '/modules/$module'
+      fullPath: '/modules/$module'
+      preLoaderRoute: typeof ModulesModuleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/': {
@@ -357,7 +377,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PluginsRoute: PluginsRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
@@ -365,9 +384,11 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
+  ModulesModuleRoute: ModulesModuleRoute,
   RpcProjectsRoute: RpcProjectsRoute,
   RpcSendRoute: RpcSendRoute,
   SharedProjectRoute: SharedProjectRoute,
+  ModulesIndexRoute: ModulesIndexRoute,
   RpcIndexRoute: RpcIndexRoute,
   SharedIndexRoute: SharedIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

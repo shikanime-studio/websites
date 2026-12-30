@@ -1,6 +1,7 @@
 {
   "name": "Posterize",
   "author": "Shikanime Studio",
+  "tags": ["color", "glitch"],
   "about": {
     "en": "Few flat colors instead of many, as on a screen print.",
     "fr": "Quelques aplats de couleur, comme sur une sérigraphie.",

@@ -31,8 +31,8 @@ export function AddEffect() {
             label: t("plugins.look"),
             onClick: () =>
               void navigate({
-                to: "/plugins",
-                search: { workspace: "effects", show: "marketplace" },
+                to: "/modules",
+                search: { workspace: "effects", tags: ["new"] },
               }),
           },
           {

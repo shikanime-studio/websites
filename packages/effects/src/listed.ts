@@ -1,6 +1,7 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
 import { Option, Schema } from "effect";
+import { LookTags } from "./tags";
 
 /**
  * The plugins in the marketplace. Each is a folder in `listed` that somebody
@@ -21,6 +22,10 @@ export const AboutSchema = Schema.Struct({
   /** What an effect calls itself. */
   name: Name,
   author: Name,
+  /** What it changes, to find it by. */
+  tags: Schema.Array(Schema.Literals(LookTags)).pipe(
+    Schema.check(Schema.isMinLength(1), Schema.isUnique()),
+  ),
   /** What it does, in one line for each language. */
   about: Schema.Struct({
     en: Line,

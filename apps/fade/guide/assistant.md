@@ -38,7 +38,7 @@ the history.
 ## Switch off what it can ask for
 
 To rule out a single thing, such as saving files, open **Settings**, go to
-**Plugins**, and look under **Assistant**. The assistant is told that you
+**Modules**, and press the tag **Assistant**. The assistant is told that you
 switched it off. Seeing which photos there are and their edits has no switch,
 because nothing else works without them.
 

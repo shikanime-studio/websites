@@ -54,7 +54,7 @@ export function LeftOutEffects() {
           id: "effects-unknown",
           what: t("plugins.unknown", { names: list.format(unknown) }),
           link: {
-            href: "/plugins?show=marketplace",
+            href: `/modules?tags=${encodeURIComponent(JSON.stringify(["new"]))}`,
             label: t("plugins.look"),
           },
         },

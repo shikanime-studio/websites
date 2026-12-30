@@ -14,8 +14,8 @@ Choose photos in the **Library** or in the row of photos:
 
 - **With ticks:** press the circle in the corner of each photo. Press it again to
   take the photo out. In the row of photos it shows when you point at a photo.
-- **By touch:** you can also hold a finger on a photo, and tap the others. Hold a
-  finger on another one to take all between them.
+- **By touch:** you can also hold a finger on a photo, and tap the others. Hold
+  a finger on another one to take all between them.
 - **With keys:** click with `Ctrl` (`Cmd` on a Mac) held for one more or less, or
   with `Shift` held for all between. `Ctrl`+`A` chooses all.
 

@@ -68,7 +68,7 @@ behind the name **Fade**.
 ### Make Fade yours
 
 - [Customize Fade](./customize.md): the panels, the language and the theme
-- [Add and manage plugins](./plugins.md): more effects, and tools you
+- [Add and turn off modules](./modules.md): more effects, and tools you
   don't need
 - [Add your own effects](./add-effects.md)
 

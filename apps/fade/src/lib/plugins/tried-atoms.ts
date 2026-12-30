@@ -1,8 +1,7 @@
-import type { ListedPlugin } from "@shikanime-studio/effects/listed";
 import type { AddedEffect } from "@shikanime-studio/images";
 import type { AtomContext } from "effect/reactivity/Atom";
 import type { FileItem } from "../photos/fs";
-import type { Values } from "./tried";
+import type { Tried, Values } from "./tried";
 import { Effect, Semaphore, Stream } from "effect";
 import { getOrElse, isInitial, isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -13,7 +12,7 @@ import { engineRuntime } from "../photos/photo-engine";
 import { samplePhoto } from "./sample-photo";
 import { shownValues, slidersOf, triedGraph, untriedGraph } from "./tried";
 
-/** What plugins of the marketplace look like, on the photo that is open. */
+/** What each module does to the photo that is open. */
 
 /** The photo to show them on, once it is known whether one is open. */
 export const triedOnAtom = make((get): FileItem | null => {
@@ -26,43 +25,45 @@ export const triedOnAtom = make((get): FileItem | null => {
 /** Each is made in a page of its own, which takes memory. */
 const making = Semaphore.makeUnsafe(2);
 
-const noEffect = Effect.succeed<AddedEffect | null>(null);
+const makeTried = Effect.fnUntraced(function* (tried: Tried) {
+  switch (tried._tag) {
+    case "effect":
+      return yield* readSource(tried.source).pipe(
+        Effect.tap(tryDrawing),
+        making.withPermits(1),
+      );
+    case "own":
+      return tried.effect;
+    case "preset":
+    case "tool":
+      return null;
+  }
+});
 
-/** The effect that a plugin is, or nothing for a preset. Made once. */
-export const triedEffectAtom = family((listed: ListedPlugin) =>
-  keepAlive(
-    engineRuntime.atom(
-      listed._tag === "preset"
-        ? noEffect
-        : readSource(listed.source).pipe(
-            Effect.tap(tryDrawing),
-            making.withPermits(1),
-          ),
-    ),
-  ),
+/** The effect that a module is, or nothing for all others. Made once. */
+export const triedEffectAtom = family((tried: Tried) =>
+  keepAlive(engineRuntime.atom(makeTried(tried))),
 );
 
-const movedAtom = family((_: ListedPlugin) => make<Values>({}));
+const movedAtom = family((_: Tried) => make<Values>({}));
 
 /** Where its sliders are. Nothing keeps that once it is not looked at. */
-export const triedValuesAtom = family((listed: ListedPlugin) =>
+export const triedValuesAtom = family((tried: Tried) =>
   writable(
     (get): Values => {
-      const effect = getOrElse(get(triedEffectAtom(listed)), () => null);
-      const start = shownValues(listed, slidersOf(listed, effect));
-      return { ...start, ...get(movedAtom(listed)) };
+      const effect = getOrElse(get(triedEffectAtom(tried)), () => null);
+      const start = shownValues(tried, slidersOf(tried, effect));
+      return { ...start, ...get(movedAtom(tried)) };
     },
     (ctx, moved: Values) =>
-      ctx.set(movedAtom(listed), { ...ctx.get(movedAtom(listed)), ...moved }),
+      ctx.set(movedAtom(tried), { ...ctx.get(movedAtom(tried)), ...moved }),
   ),
 );
 
-/** As wide as a card or a phone, on dense screens too. */
-export const CardEdge = 640;
-export const PageEdge = 1600;
-type Edge = typeof CardEdge | typeof PageEdge;
+/** As wide as the page has room for, on dense screens too. */
+const LongEdge = 1600;
 
-/** The photo, and which effects of the marketplace it is drawn with. */
+/** The photo, and what it is drawn with. */
 const shownOn = Effect.fnUntraced(function* (get: AtomContext) {
   const item = get(triedOnAtom);
   if (!item) return yield* Effect.never;
@@ -72,40 +73,24 @@ const drawnWith = (effect: AddedEffect | null) =>
   effect ? { added: [effect] } : {};
 
 /** The photo as it is without any plugin. */
-export const untriedAtom = family((longEdge: Edge) =>
-  engineRuntime.atom((get) =>
-    Effect.gen(function* () {
-      const photo = yield* shownOn(get);
-      const options = { longEdge };
-      return yield* photo.render({ overlays: untriedGraph, options });
-    }).pipe(Effect.map(({ bitmap }) => bitmap)),
-  ),
+export const untriedAtom = engineRuntime.atom((get) =>
+  Effect.gen(function* () {
+    const photo = yield* shownOn(get);
+    const options = { longEdge: LongEdge };
+    return yield* photo.render({ overlays: untriedGraph, options });
+  }).pipe(Effect.map(({ bitmap }) => bitmap)),
 );
 
-/** The photo with a plugin where its sliders are at first, for its card. */
-export const cardAtom = family((listed: ListedPlugin) =>
+/** The photo with a module, and again whenever its sliders are moved. */
+export const triedAtom = family((tried: Tried) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const photo = yield* shownOn(get);
-      const effect = yield* get.result(triedEffectAtom(listed));
-      const values = shownValues(listed, slidersOf(listed, effect));
-      const options = { longEdge: CardEdge, ...drawnWith(effect) };
-      const overlays = triedGraph(listed, values);
-      return (yield* photo.render({ overlays, options })).bitmap;
-    }),
-  ),
-);
-
-/** The same, larger, and again whenever its sliders are moved. */
-export const triedAtom = family((listed: ListedPlugin) =>
-  engineRuntime.atom((get) =>
-    Effect.gen(function* () {
-      const photo = yield* shownOn(get);
-      const effect = yield* get.result(triedEffectAtom(listed));
-      const options = { longEdge: PageEdge, ...drawnWith(effect) };
-      return get.stream(triedValuesAtom(listed)).pipe(
+      const effect = yield* get.result(triedEffectAtom(tried));
+      const options = { longEdge: LongEdge, ...drawnWith(effect) };
+      return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
-          overlays: triedGraph(listed, values),
+          overlays: triedGraph(tried, values),
           options,
         })),
         photo.frames,

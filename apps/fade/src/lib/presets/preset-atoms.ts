@@ -3,13 +3,17 @@ import { make, writable } from "effect/reactivity/Atom";
 import { editActionAtom, presetStepAtom } from "../edits/edits-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { listPresets } from "./preset-list";
-import { presetsAtom } from "./presets";
+import { presetsAtom, presetSwitch } from "./presets";
 
 /** The presets there are, and the one that the photo has. */
 
-export const presetListAtom = make((get) =>
-  listPresets(get(presetsAtom), get(settingsAtom).favoritePresets ?? []),
-);
+/** Without those that are switched off. */
+export const presetListAtom = make((get) => {
+  const { favoritePresets = [], pluginsOff = [] } = get(settingsAtom);
+  return listPresets(get(presetsAtom), favoritePresets).filter(
+    (preset) => !pluginsOff.includes(presetSwitch(preset)),
+  );
+});
 
 /** Which preset the photo has, and how much of it. */
 export const givenPresetAtom = make((get) => {

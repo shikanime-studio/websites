@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { MostSource } from "./compiler";
 import { listedPlugins, listPlugins } from "./listed";
 import { compile } from "./sealed/compile";
+import { LookTags } from "./tags";
 
 const files = import.meta.glob("../listed/*/*");
 const listedEffects = listedPlugins.filter(
@@ -48,13 +49,14 @@ describe("listPlugins", () => {
   const about: fc.Arbitrary<About> = fc.record(
     {
       ...{ name: line, author: line },
+      tags: fc.shuffledSubarray([...LookTags], { minLength: 1 }),
       about: fc.record(
         { en: line, fr: line, ja: line },
         { requiredKeys: ["en"] },
       ),
       shown: fc.dictionary(id, number),
     },
-    { requiredKeys: ["name", "author", "about"] },
+    { requiredKeys: ["name", "author", "tags", "about"] },
   );
   const does = fc.oneof(
     fc.record({ _tag: fc.constant("effect" as const), source: fc.string() }),

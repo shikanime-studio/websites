@@ -61,9 +61,10 @@ and so can a program that writes effects.
 ## The marketplace
 
 What Fade offers to add are the folders in [`listed`](listed), each named after
-the id of its plugin. In each is `about.json`: its `name`, its `author`, and what
-it does in one line. English is needed, French and Japanese are welcome. Next to
-it is one of these:
+the id of its plugin. In each is `about.json`: its `name`, its `author`, one or
+more `tags` to find it by (`LookTags` in `src/tags.ts`), and what it does in
+one line. English is needed, French and Japanese are welcome. Next to it is one
+of these:
 
 - `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
   sliders are in the picture that Fade shows of it.
