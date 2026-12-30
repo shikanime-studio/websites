@@ -1,5 +1,6 @@
+import * as QuietRpc from "@shikanime-studio/std/rpc";
 import { Schema } from "effect";
-import { Rpc, RpcGroup } from "effect/rpc";
+import { RpcGroup } from "effect/rpc";
 import { NotAllowed } from "../../rpc/contract";
 import { Latitude, Longitude } from "../inputs";
 
@@ -29,16 +30,16 @@ export type LivePerson = (typeof LivePersonSchema)["Type"];
 /** What a page and the room of a sortie say to each other, over one socket. */
 export const liveCalls = RpcGroup.make(
   /** Everyone who shares, now and each time that something changes. */
-  Rpc.make("watchPeople", {
+  QuietRpc.make("watchPeople", {
     success: Schema.Array(LivePersonSchema),
     error: NotAllowed,
     stream: true,
   }),
   /** Closing the socket takes the position away again. */
-  Rpc.make("sharePosition", {
+  QuietRpc.make("sharePosition", {
     payload: LivePositionSchema,
     error: NotAllowed,
   }),
   /** For who stopped while their connection was lost. */
-  Rpc.make("forgetMe", { error: NotAllowed }),
+  QuietRpc.make("forgetMe", { error: NotAllowed }),
 );

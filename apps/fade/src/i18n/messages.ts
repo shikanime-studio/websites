@@ -386,7 +386,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Open in Transfert",
     "sharing.failed": "That did not work. Try again.",
     "sharing.title": "Shared projects",
-    "sharing.lead": "A project that you share has a name, its people, and who may add photos.",
+    "sharing.lead":
+      "A project that you share has a name, its people, and who may add photos.",
     "sharing.openPhotos": "Open its photos",
     "sharing.signIn": "Sign in to share projects and answer invitations.",
     "shared.none": "Nobody shares a project with files with you yet.",
@@ -1672,9 +1673,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Ouvrir dans Transfert",
     "sharing.failed": "Cela n'a pas marché. Réessayez.",
     "sharing.title": "Projets partagés",
-    "sharing.lead": "Un projet partagé a un nom, des membres, et des personnes qui peuvent y ajouter des photos.",
+    "sharing.lead":
+      "Un projet partagé a un nom, des membres, et des personnes qui peuvent y ajouter des photos.",
     "sharing.openPhotos": "Ouvrir ses photos",
-    "sharing.signIn": "Connectez-vous pour partager des projets et répondre aux invitations.",
+    "sharing.signIn":
+      "Connectez-vous pour partager des projets et répondre aux invitations.",
     "shared.none":
       "Aucun projet avec des fichiers n'est partagé avec vous pour l'instant.",
     "shared.mine": "À vous",
@@ -2969,9 +2972,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Transfertで開く",
     "sharing.failed": "うまくいきませんでした。もう一度お試しください。",
     "sharing.title": "共有プロジェクト",
-    "sharing.lead": "共有プロジェクトでは、名前とメンバー、そして写真を追加できる人を決めます。",
+    "sharing.lead":
+      "共有プロジェクトでは、名前とメンバー、そして写真を追加できる人を決めます。",
     "sharing.openPhotos": "写真を開く",
-    "sharing.signIn": "ログインすると、プロジェクトを共有したり、招待に答えたりできます。",
+    "sharing.signIn":
+      "ログインすると、プロジェクトを共有したり、招待に答えたりできます。",
     "shared.none": "ファイルのある共有プロジェクトはまだありません。",
     "shared.mine": "自分のプロジェクト",
     "shared.of": "{owner}さんのプロジェクト",

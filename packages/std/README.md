@@ -28,6 +28,10 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 | `BrowserLock` | one page of the site at a time, of all that are open |
 | `Download`    | saves a file where downloads are kept                |
 
+`@shikanime-studio/std/rpc` has a `make` for the contract of a service. It is
+`Rpc.make` of Effect, for a call that tells the other side that something broke
+on the server, and never what: that is in the log.
+
 ## What goes in
 
 A helper goes in once two workspaces need it, and not before. Look in Effect

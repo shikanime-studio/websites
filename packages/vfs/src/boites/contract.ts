@@ -1,5 +1,6 @@
+import * as QuietRpc from "@shikanime-studio/std/rpc";
 import { Context, Schema } from "effect";
-import { Rpc, RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
+import { RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
 import { PartSize, UploadSchema } from "../drive/contract";
 import { EntrySchema, FileSchema, FolderSchema } from "../entry";
 import {
@@ -132,41 +133,49 @@ const some = {
 };
 
 export const boxGroup = RpcGroup.make(
-  Rpc.make("box", { payload: inBox, success: BoxSchema, error: ReadError }),
+  QuietRpc.make("box", {
+    payload: inBox,
+    success: BoxSchema,
+    error: ReadError,
+  }),
   /**
    * A box that only the app that made it opens, for this person or in its own
    * name. In its own name it says whose room the files take.
    */
-  Rpc.make("makeBox", {
+  QuietRpc.make("makeBox", {
     payload: { box: NewId, owner: Schema.optional(Person) },
     success: BoxSchema,
     error: ReadError,
   }),
-  Rpc.make("changes", {
+  QuietRpc.make("changes", {
     payload: { ...inBox, since: Schema.optional(Schema.String) },
     success: ChangesSchema,
     error: ReadError,
   }),
-  Rpc.make("list", {
+  QuietRpc.make("list", {
     payload: byId,
     success: Schema.Array(EntrySchema),
     error: ReadError,
   }),
-  Rpc.make("makeFolder", {
+  QuietRpc.make("makeFolder", {
     payload: { ...byNewId, folder: Schema.String, name: Schema.String },
     success: FolderSchema,
     error: WriteError,
   }),
-  Rpc.make("stat", { payload: byId, success: EntrySchema, error: ReadError }),
+  QuietRpc.make("stat", {
+    payload: byId,
+    success: EntrySchema,
+    error: ReadError,
+  }),
   /** Into the bin, with all it holds. */
-  Rpc.make("remove", { payload: byId, error: ReadError }),
+  QuietRpc.make("remove", { payload: byId, error: ReadError }),
   /** Another name, another folder, or both. A folder goes with all it holds. */
-  Rpc.make("move", {
+  QuietRpc.make("move", {
     payload: { ...byId, folder: Schema.String, name: Schema.String },
     success: EntrySchema,
     error: Schema.Union([...ReadErrors, BadName, InsideItself, NameTaken]),
   }),
-  Rpc.make("bin", {
+  QuietRpc.make("bin", {
     payload: { ...inBox, before: Schema.optional(Count) },
     success: BinSchema,
     error: ReadError,
@@ -175,7 +184,7 @@ export const boxGroup = RpcGroup.make(
    * Out of the bin, with all that was deleted with it. It gets another name if
    * its own is taken, and goes to the top if its folder is gone.
    */
-  Rpc.make("putBack", {
+  QuietRpc.make("putBack", {
     payload: byId,
     success: PlacedSchema,
     error: ReadError,
@@ -184,38 +193,38 @@ export const boxGroup = RpcGroup.make(
    * Erases something in the bin for good, or all of it when nothing is said.
    * What an app keeps stays until it lets go.
    */
-  Rpc.make("erase", {
+  QuietRpc.make("erase", {
     payload: { ...inBox, id: Schema.optional(Schema.String) },
     error: ReadError,
   }),
-  Rpc.make("read", {
+  QuietRpc.make("read", {
     payload: { ...byId, ...some },
     success: Schema.Uint8Array,
     error: ReadError,
     stream: true,
   }),
   /** `Changed` when this id is of something else already. */
-  Rpc.make("begin", {
+  QuietRpc.make("begin", {
     payload: { ...byNewId, what: UploadSchema },
     success: BegunSchema,
     error: WriteError,
   }),
-  Rpc.make("fill", {
+  QuietRpc.make("fill", {
     payload: { ...byNewId, part: Count, bytes: PartSchema },
     error: WriteError,
   }),
-  Rpc.make("finish", {
+  QuietRpc.make("finish", {
     payload: byNewId,
     success: FileSchema,
     error: WriteError,
   }),
-  Rpc.make("cancel", { payload: byNewId, error: ReadError }),
+  QuietRpc.make("cancel", { payload: byNewId, error: ReadError }),
   /**
    * Keeps these revisions of files, even once the files have another one or
    * are gone, until `letGo`. All of them, or none and `NotFound`. The app that
    * is the `reader` can then `readRevision` them and `letGo`, in its own name.
    */
-  Rpc.make("keep", {
+  QuietRpc.make("keep", {
     payload: {
       ...byNewId,
       revisions: Schema.Array(Schema.String).check(
@@ -226,12 +235,12 @@ export const boxGroup = RpcGroup.make(
     },
     error: Schema.Union([...ReadErrors, Changed]),
   }),
-  Rpc.make("letGo", { payload: byNewId, error: ReadError }),
+  QuietRpc.make("letGo", { payload: byNewId, error: ReadError }),
   /**
    * The bytes of a revision that a file has, or that is kept. A file that was
    * deleted has its last one for as long as it can be had back.
    */
-  Rpc.make("readRevision", {
+  QuietRpc.make("readRevision", {
     payload: { ...byId, ...some },
     success: Schema.Uint8Array,
     error: ReadError,
