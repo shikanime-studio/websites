@@ -7,6 +7,7 @@ import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
+import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
@@ -123,6 +124,31 @@ export const changes: readonly Change[] = [
         en: "The Export panel, with the button Send with a link",
         fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
         ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See what a preset does to your sliders",
+        text: "Rest the mouse on a preset under the photo. The sliders, wheels and curves move to what it does, together with the photo, and go back when you leave. Nothing changes until you press it.",
+      },
+      fr: {
+        title: "Voyez ce qu'un préréglage fait à vos curseurs",
+        text: "Laissez la souris sur un préréglage sous la photo. Les curseurs, les roues et les courbes bougent en même temps que la photo, puis reviennent quand vous le quittez. Rien ne change tant que vous n'appuyez pas.",
+      },
+      ja: {
+        title: "プリセットでスライダーがどう動くかを見る",
+        text: "写真の下のプリセットにマウスを重ねると、写真と一緒にスライダー、ホイール、カーブも動きます。離すと元に戻り、押すまでは何も変わりません。",
+      },
+    },
+    picture: {
+      src: presetSliders,
+      alt: {
+        en: "The mouse rests on a preset. The photo and the sliders beside it show what it does.",
+        fr: "La souris est sur un préréglage. La photo et les curseurs à côté montrent ce qu'il fait.",
+        ja: "プリセットにマウスを重ねたところ。写真と横のスライダーに効果が表れている。",
       },
     },
   },

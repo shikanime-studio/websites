@@ -89,6 +89,48 @@ test("a preset is tried by pointing at it, and gone without a click", async ({
   await expect.poll(() => picture(page, name)).toBe(plain);
 });
 
+test("the sliders go to a preset that is pointed at, and back", async ({
+  page,
+}) => {
+  await openFolder(page, [colorChart]);
+  await openPresets(page);
+  await expect(preset(page, "Golden hour").locator("canvas")).toBeVisible();
+  const steps = await generated(
+    "how far a slider was moved by hand",
+    fc.integer({ min: 1, max: 9 }),
+  );
+  await press(page, "Contrast", "ArrowRight", steps);
+  const at = async (label: string) =>
+    Number(await slider(page, label).getAttribute("aria-valuenow"));
+  const own = await at("Contrast");
+  const moved = async (contrast: number, saturation: number) => {
+    await expect.poll(() => at("Contrast")).toBeCloseTo(contrast);
+    await expect.poll(() => at("Saturation")).toBeCloseTo(saturation);
+  };
+
+  await preset(page, "Black and white").hover();
+  await moved(own + 0.2, -1);
+  // The slider still has the keyboard: a key does not take the preset over.
+  await page.keyboard.press("ArrowRight");
+  await moved(own, 0);
+
+  // Pressed, the preset stays on the sliders until the mouse leaves it.
+  await preset(page, "Punchy").hover();
+  await moved(own + 0.15, 0);
+  await preset(page, "Punchy").click();
+  await moved(own + 0.15, 0);
+  await page.getByRole("banner").hover();
+  await moved(own, 0);
+
+  // The keyboard shows it too.
+  await preset(page, "Punchy").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(preset(page, "Black and white")).toBeFocused();
+  await moved(own + 0.2, -1);
+  await expect(slider(page, "Strength")).toHaveAttribute("aria-valuenow", "1");
+});
+
 test("what was moved by hand outlasts presets of any strength", async ({
   page,
 }) => {
@@ -117,6 +159,8 @@ test("what was moved by hand outlasts presets of any strength", async ({
     "aria-valuenow",
     String((100 - less) / 100),
   );
+  // The sliders say what the preset does while the mouse is on it.
+  await page.getByRole("banner").hover();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     moved!,
