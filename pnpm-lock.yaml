@@ -1170,9 +1170,6 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
-      '@shikanime-studio/reiya-sdk':
-        specifier: workspace:*
-        version: link:../../packages/reiya-sdk
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -2478,9 +2475,6 @@ importers:
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
         version: link:../accounts-sdk
-      '@shikanime-studio/reiya-sdk':
-        specifier: workspace:*
-        version: link:../reiya-sdk
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk

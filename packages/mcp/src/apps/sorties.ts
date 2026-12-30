@@ -33,7 +33,7 @@ export const tools = {
     edits: false,
     title: "Get a sortie",
     description:
-      "One sortie with its notes, characters, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
+      "One sortie with its notes, characters, what it is about in another app, such as reiya:<id of a convention>, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
     input: Schema.Struct({ sortie: SortieId }),
   },
   create_sortie: {

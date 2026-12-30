@@ -59,6 +59,10 @@ looks through the names of all characters and of their series, in Japanese too.
 `getConvention` takes the name that a convention has in its address, and answers
 with its days, place, booths and merch, or with nothing.
 
+Other apps ask for the card of a convention at `/rpc/subjects`, in the language
+of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
+[what a sortie is about](../sorties/architecture.md#what-a-sortie-is-about).
+
 ## Source map
 
 | Path                               | What it holds                                             |
@@ -73,6 +77,8 @@ with its days, place, booths and merch, or with nothing.
 | `src/lib/sources/wikidata.ts`      | series and characters from Wikidata                       |
 | `src/lib/sources/feed.ts`          | puts what a source found in the database                  |
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
+| `src/lib/subject-card.ts` | the card that other apps show of a convention |
+| `src/rpc/subjects.ts` | answers the other apps |
 | `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |
 | `src/components/gallery/OpenableCards.tsx` | cards, and the window that opens, in `?open=` |

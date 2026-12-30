@@ -60,7 +60,7 @@ export const apps: Readonly<Record<ToolApp, App>> = {
     title: "Reiya",
     settings: "/settings",
     instructions:
-      "Reiya lists anime conventions, the artists there and their merch. It is public and an assistant can only look. The id of a convention also names it in Sorties.",
+      "Reiya lists anime conventions, the artists there and their merch. It is public and an assistant can only look. The id of a convention also names it in Sorties, after reiya:.",
     tools: reiya,
   },
   accounts: {

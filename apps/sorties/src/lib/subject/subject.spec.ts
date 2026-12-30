@@ -1,4 +1,5 @@
-import type { Convention } from "@shikanime-studio/reiya-sdk/conventions";
+import type { Subject, SubjectCard } from "@shikanime-studio/sdk/subjects";
+import { MostFacts, MostPictures } from "@shikanime-studio/sdk/subjects";
 import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
@@ -7,11 +8,12 @@ import { EMPTY_SORTIE, SortieDraftSchema } from "../draft";
 import { NewSortie, read } from "../inputs";
 import { dateRange } from "../planner/zone";
 import { readDraft } from "../sortie/request";
-import { daysLeft, draftFor, isOver } from "./convention";
+import { daysLeft, draftFor, isOver } from "./subject";
 
-const slug = fc
-  .array(fc.stringMatching(/^[a-z0-9]{1,8}$/), { minLength: 1, maxLength: 5 })
-  .map((words) => words.join("-"));
+const subject: fc.Arbitrary<Subject> = fc.record({
+  app: fc.constant("reiya"),
+  key: fc.uuid(),
+});
 
 const day = fc
   .date({
@@ -28,9 +30,10 @@ const days = fc
     to: dateRange(from, count).at(-1) ?? from,
   }));
 
-const convention: fc.Arbitrary<Convention> = fc.record({
-  slug,
-  name: fc.stringMatching(/^[A-Z][a-z ]{0,150}[a-z]$/),
+const card: fc.Arbitrary<SubjectCard> = fc.record({
+  kind: fc.string(),
+  title: fc.stringMatching(/^[A-Z][a-z ]{0,150}[a-z]$/),
+  path: fc.uuid().map((key) => `/events/${key}`),
   days: fc.option(days),
   place: fc.option(fc.stringMatching(/^[A-Z][a-z]{1,40}$/)),
   timezone: fc.option(fc.constantFrom("Asia/Tokyo", "America/Los_Angeles")),
@@ -40,20 +43,23 @@ const convention: fc.Arbitrary<Convention> = fc.record({
       lng: fc.integer({ min: -180, max: 180 }),
     }),
   ),
-  booths: fc.array(
-    fc.record({ id: fc.uuid(), name: fc.string(), itemCount: fc.nat() }),
-  ),
-  merch: fc.array(
+  notes: fc.array(fc.string()),
+  facts: fc.array(fc.record({ label: fc.string(), value: fc.string() }), {
+    maxLength: MostFacts,
+  }),
+  pictures: fc.option(
     fc.record({
-      id: fc.uuid(),
-      title: fc.string(),
-      images: fc.array(fc.record({ src: fc.webUrl() })),
+      label: fc.string(),
+      items: fc.array(
+        fc.record({ title: fc.string(), image: fc.option(fc.webUrl()) }),
+        { maxLength: MostPictures },
+      ),
     }),
   ),
 });
 
 describe("daysLeft", () => {
-  it("only asks for days when the convention is open and to come", async () => {
+  it("only asks for days that are open and to come", async () => {
     await fc.assert(
       fc.property(days, day, (open, today) => {
         const left = daysLeft({ days: open }, today);
@@ -81,8 +87,8 @@ describe("draftFor", () => {
 
   it("makes a sortie that can be sent as it is", async () => {
     await fc.assert(
-      fc.property(convention, day, (known, today) => {
-        const draft = { ...EMPTY_SORTIE, ...draftFor(known, today) };
+      fc.property(subject, card, day, (about, known, today) => {
+        const draft = { ...EMPTY_SORTIE, ...draftFor(about, known, today) };
         expect(Schema.is(SortieDraftSchema)(draft)).toBe(true);
         const asked = readDraft(draft, draft.days ?? fallback, "Europe/Paris");
         const taken = read(
@@ -91,7 +97,7 @@ describe("draftFor", () => {
         );
         expect(taken).toMatchObject({
           kind: "outing",
-          convention: known.slug,
+          subjects: [about],
           locationName: known.place ?? "",
           timezone: known.timezone ?? "Europe/Paris",
         });
@@ -99,19 +105,25 @@ describe("draftFor", () => {
     );
   });
 
-  it("leaves alone what a convention knows nothing of", async () => {
+  it("leaves alone what a card knows nothing of", async () => {
     await fc.assert(
-      fc.property(convention, day, fc.string(), (known, today, typed) => {
-        const before = { ...EMPTY_SORTIE, guests: typed, description: typed };
-        const { guests, description } = {
-          ...before,
-          ...draftFor(known, today),
-        };
-        expect({ guests, description }).toEqual({
-          guests: typed,
-          description: typed,
-        });
-      }),
+      fc.property(
+        subject,
+        card,
+        day,
+        fc.string(),
+        (about, known, today, typed) => {
+          const before = { ...EMPTY_SORTIE, guests: typed, description: typed };
+          const { guests, description } = {
+            ...before,
+            ...draftFor(about, known, today),
+          };
+          expect({ guests, description }).toEqual({
+            guests: typed,
+            description: typed,
+          });
+        },
+      ),
     );
   });
 });

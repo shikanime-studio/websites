@@ -58,7 +58,7 @@ test("a convention found in Reiya is where friends go with Sorties", async ({
   await test.step("a friend with the link sees it, and the way back", async () => {
     const friend = await (await ownBrowser(browser)).newPage();
     await friend.goto(page.url());
-    const panel = friend.getByRole("region", { name: "Convention" });
+    const panel = friend.getByRole("region", { name: "What it's about" });
     await expect(panel).toContainText(name);
     if (booths[0]) await expect(panel).toContainText(booths[0]);
     const back = panel.getByRole("link", { name: "See it in Reiya" });
