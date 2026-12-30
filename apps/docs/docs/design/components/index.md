@@ -1,0 +1,36 @@
+---
+sidebar_position: 3
+---
+
+# Components
+
+These are the parts that the studio adds to Astryx. Each page shows one live,
+with its code, its options, and when to use it. Import them from
+`@shikanime-studio/design`, unless the example says otherwise.
+
+| Component | What it is |
+| --------- | ---------- |
+| [Page](./page.md) | the frame, the column and the title of a page |
+| [Header](./header.md) | the bar on top of every app |
+| [Path](./path.md) | the line that leads back |
+| [Tab bar](./tab-bar.md) | the pages of an app, at the foot of a phone |
+| [User menu](./user-menu.md) | who is signed in, or the way to do it |
+| [Tabs](./tabs.md) | several lists in one place, one at a time |
+| [Hero](./hero.md) | the opening of a front page |
+| [Panel](./panel.md) | one part of a page, with its label |
+| [Facts](./facts.md) | what is known of a thing, line by line |
+| [Cells](./cells.md) | a title and a few words each, side by side |
+| [Status](./status.md) | a light, and the word for it |
+| [Steps](./steps.md) | how far something is |
+| [Loading](./loading.md) | what shows until the rest is there |
+| [Not found](./not-found.md) | an address that has no page |
+| [Icon button](./icon-button.md) | a key without a word, and its bubble |
+| [Explain](./explain.md) | a question mark that opens a few sentences |
+| [Doesn't work here](./unsupported.md) | the warning for what a browser or device can't do |
+| [Settings](./settings.md) | the settings page of every app |
+
+For buttons, fields, dialogs and everything else, see [Choose an Astryx
+component](../astryx.md).
+
+The options come from the code each time this site is built, and the examples
+are the real components.

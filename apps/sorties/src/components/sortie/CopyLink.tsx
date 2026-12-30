@@ -1,10 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useShareSheet } from "@shikanime-studio/design";
+import { StudioPanel, useShareSheet } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 
 /** The one link of a sortie, to send around. */
 export function CopyLink({
@@ -24,7 +23,7 @@ export function CopyLink({
   const variant = isNext ? "primary" : "secondary";
   const [isCopied, setIsCopied] = useState(false);
   return (
-    <Panel label={t("sortie.shareTitle")}>
+    <StudioPanel label={t("sortie.shareTitle")}>
       <p className="text-secondary text-sm">{t("sortie.shareBody")}</p>
       {share ? (
         <Button
@@ -54,6 +53,6 @@ export function CopyLink({
           variant={share ? "secondary" : variant}
         />
       </div>
-    </Panel>
+    </StudioPanel>
   );
 }

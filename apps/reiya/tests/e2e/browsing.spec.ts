@@ -213,7 +213,7 @@ test("a page that does not exist leads home and to Explore", async ({
     fc.stringMatching(/^[a-z]{12,20}$/),
   );
   for (const [label, to] of [
-    ["Take Me Home", "/"],
+    ["Go home", "/"],
     ["Explore Merch", "/explore"],
   ] as const) {
     const response = await page.goto(`/${name}`);

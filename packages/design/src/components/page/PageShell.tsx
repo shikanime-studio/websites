@@ -8,7 +8,9 @@ export function PageShell({
   children,
   className = "",
 }: {
+  /** The page, one part under the other. */
   children: ReactNode;
+  /** More classes, for its column. */
   className?: string;
 }) {
   return (

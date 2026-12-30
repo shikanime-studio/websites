@@ -49,6 +49,8 @@ now, you play it from the code.
 | To learn                                   | Read                                                      |
 | ------------------------------------------ | --------------------------------------------------------- |
 | what the apps share, and how they're made  | [How the apps are built](./shared-parts.md)               |
+| what a component looks like, and when to use it | [Design system](../design/index.md)                  |
+| what a shared package gives                | [Libraries](./libraries/index.md)                         |
 | how one account works in every app         | [Sign-in](./identity-mesh.md)                             |
 | what each app stores, and what links them  | [Databases](./databases.md)                               |
 | where they run, and how a merge gets there | [Hosting on Cloudflare](./cloudflare.md)                  |

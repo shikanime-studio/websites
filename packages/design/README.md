@@ -19,11 +19,14 @@ the apps.
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
-| React    | `src/components/`      | `navigation`, `page` and `icons`: header, path, hero, logo  |
+| React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
+
+The [design system](../../apps/docs/docs/design/index.md) in the docs shows each
+component live, with its options, and says when to use it.
 
 ## The look
 
@@ -50,6 +53,8 @@ the apps.
   these, so nobody has to try what can be pressed.
 - **Few keys.** A view shows what can be done now. What is for later, or rare,
   waits in a menu or in a part that opens.
+- **A dialog gives the page back.** It closes, the focus returns, and what was
+  made shows up there with a way to open it. It never leads to another page.
 - **Titles are tight.** Weight 600, spacing −0.03em or less, one display line a
   page.
 - **Progress is a track.** A step that is done is ink, the one under way is
@@ -465,6 +470,27 @@ click or the keyboard. It goes beside the title of what it explains:
 Say first what the thing does, then how to go about it, each as a line of the
 text. Leave it out where the name says enough. A reason why something can't be
 used now is not for it: that stands beside the key.
+
+## What a browser can't do
+
+`StudioUnsupported` is the warning beside a greyed key that this browser or
+device can't do: a yellow triangle and "Doesn't work here". It opens what
+doesn't work, why, and what helps. The same words describe the key:
+
+```tsx
+<>
+  <Button aria-describedby={reason} isDisabled label={t("add.folder")} />
+  <StudioUnsupported
+    id={reason}
+    what={t("noFolders")}
+    help={t("noFolders.help")}
+  />
+</>
+```
+
+`StudioUnsupportedNotice` shows all its words at once, on top of a page or under
+what shows less than it should. Use it once in a view. Test
+for the feature before the press, never for the name of the browser.
 
 ## Rules
 

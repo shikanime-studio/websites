@@ -56,6 +56,10 @@ An app is a folder in `docs/products`:
 
 A change to an app changes its pages, in both places, in the same pull request.
 
+A package has its `README.md`, which is also its page in
+[Libraries](../products/libraries/index.md). The reference below it comes from the
+code: each export needs a comment that says what it's for.
+
 ## Shape of a page
 
 ### Overview
@@ -175,7 +179,10 @@ and what to do.
 
 4. Draw with a `mermaid` code block.
 
-5. Look at it with `pnpm dev`, then run `pnpm build`, which fails on a broken
+5. Show a component live with an `example` block, and its options with a `props`
+   block. See [Add a component](../design/contribute.md).
+
+6. Look at it with `pnpm dev`, then run `pnpm build`, which fails on a broken
    link.
 
 When a page moves, add its old address to `apps/docs/public/_redirects`, with

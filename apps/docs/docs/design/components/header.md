@@ -1,0 +1,36 @@
+---
+sidebar_position: 2
+---
+
+# Header
+
+The bar on top of every app has one order: the logo, the name of the app, its
+pages, its own keys, the bell, the settings, and who is signed in.
+
+```example
+StudioHeader
+```
+
+## When to use it
+
+- Once in every app, in its root.
+- An app that people sign in to takes `AppHeader` of
+  [`packages/app`](../../../../../packages/app/README.md), which brings the bell,
+  the settings and the user by itself.
+
+## Options
+
+```props
+StudioHeader
+```
+
+## Good to know
+
+- In a narrower window the links are icons, so each has both an icon and a word.
+- A page that can't be opened yet stays, greyed, with the reason in its
+  `disabledMessage`.
+- It adds **Home** itself, so `links` never has the first page.
+- The name of the app opens the list of all apps, from
+  `packages/design/src/apps.ts`.
+- `renderLink` lets your router open the pages, without loading the app again.
+- On a phone the links go away. Give them to [the tab bar](./tab-bar.md).

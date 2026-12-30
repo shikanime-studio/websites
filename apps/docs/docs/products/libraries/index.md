@@ -1,0 +1,51 @@
+---
+sidebar_position: 7
+sidebar_label: Libraries
+---
+
+# Libraries
+
+The apps share these packages. Each has a page with what it's for, how to use
+it, its limits, and a reference of everything that it gives. They're part of the
+[`websites`](https://github.com/shikanime-studio/websites) repository and aren't
+published: an app in it lists one as `workspace:*`.
+
+## Build an app
+
+| Library                | Use it to                                                 |
+| ---------------------- | --------------------------------------------------------- |
+| [config](../../../../../packages/config/README.md)    | build, check and test a workspace like the others         |
+| [app](../../../../../packages/app/README.md)          | sign people in, call the server, keep data on the device  |
+| [design](../../../../../packages/design/README.md)    | give it the studio's look, words and settings             |
+| [offline](../../../../../packages/offline/README.md)  | open it without a connection                              |
+| [flags](../../../../../packages/flags/README.md)      | turn a feature on without a new deployment                |
+| [icons](../../../../../packages/icons/README.md)      | draw its icons from its mark                              |
+| [plugins](../../../../../packages/plugins/README.md)  | make it of parts that start and stop while it runs        |
+| [std](../../../../../packages/std/README.md) | write a file's size, sort names, take a digest |
+| [devtools](../../../../../packages/devtools/README.md) | look inside it while you develop |
+| [guide](../../../../../packages/guide/README.md) | give it a guide that opens without a connection |
+
+The [design system](../../design/index.md) shows every component of `design`.
+
+## Work with files and photos
+
+| Library                   | Use it to                                              |
+| ------------------------- | ------------------------------------------------------ |
+| [vfs](../../../../../packages/vfs/README.md)             | read and write files, wherever they are                |
+| [preview](../../../../../packages/preview/README.md)     | show a file of any kind                                |
+| [images](../../../../../packages/images/README.md)       | read, edit and draw photos                             |
+| [encoders](../../../../../packages/encoders/README.md) | write a photo as JPEG XL or AVIF                    |
+| [people](../../../../../packages/people/README.md)       | find the people in a photo                             |
+| [effects](../../../../../packages/effects/README.md)     | turn an effect that someone wrote into a shader        |
+| [fade-mcp](../../../../../packages/fade-mcp/README.md)   | let an assistant look at and edit photos in Fade       |
+
+## How these pages are made
+
+Each page is the `README.md` of its package. Its reference comes from the code
+and the comments in it, each time this site is built. To correct a page, change
+the README or the comment.
+
+## Learn more
+
+- [How the apps are built](../shared-parts.md)
+- [Write documentation](../../contributing/documentation.md)

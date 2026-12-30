@@ -105,7 +105,7 @@ test(
   async ({ page }) => {
     await isDrawn(page, first);
     await expect(
-      page.getByText("Edits are not shown and zoom is off"),
+      page.getByText("Edits can't be shown, and zoom is off."),
     ).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
@@ -114,6 +114,22 @@ test(
     await isDrawn(page, second);
   },
 );
+
+/** The one warning sign says more with a press: what, why and what helps. */
+async function opensSign(page: Page, what: string, help: RegExp) {
+  await page
+    .getByRole("button", { name: "Doesn't work here" })
+    .and(page.getByRole("button", { description: what }))
+    .click();
+  const words = page.getByRole("dialog", { name: what });
+  await expect(words.getByText(what)).toBeVisible();
+  await expect(words.getByText(help)).toBeVisible();
+  await expect(
+    words.getByRole("link", { name: "See what works" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(words).toBeHidden();
+}
 
 test("what this browser can't do is there, but off, with the reason", async ({
   page,
@@ -137,12 +153,13 @@ test("what this browser can't do is there, but off, with the reason", async ({
   const save = page.getByRole("button", { name: "Export photo" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);
+  await opensSign(page, "Photos can't be exported.", /use Chrome/);
 
   await page.goto("/projects?new=true");
   const folder = page.getByRole("button", { name: "Choose a folder" });
   await expect(folder).toBeDisabled();
-  await expect(folder).toHaveAccessibleDescription(/can't open folders/);
-  await expect(page.getByText("This browser can't open folders")).toBeVisible();
+  await expect(folder).toHaveAccessibleDescription(/can't be opened/);
+  await opensSign(page, "Folders can't be opened.", /use “Choose photos”/);
 });
 
 test("what won't work is said at the start, with what to do", async ({
@@ -188,7 +205,10 @@ test("what won't work is said at the start, with what to do", async ({
   // Next to the photo the way there is still open.
   await page.goto("/");
   await isDrawn(page, first);
-  await page.getByRole("link", { name: "See what works" }).click();
+  await page
+    .getByRole("figure")
+    .getByRole("link", { name: "See what works" })
+    .click();
   await expect(section).toBeInViewport();
   await expect(edits).toBeVisible();
 });

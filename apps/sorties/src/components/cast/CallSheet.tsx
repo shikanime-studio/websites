@@ -1,4 +1,5 @@
 import type { CastMember } from "../../lib/types";
+import { StudioFact, StudioFacts } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { SORTIE_ROLES } from "../../lib/cast";
 
@@ -15,26 +16,21 @@ export function CallSheet({
   // Accepting an invitation puts someone on both lists.
   const others = joined.filter((name) => !names.has(name));
   return (
-    <dl className="studio-readout">
+    <StudioFacts>
       {SORTIE_ROLES.flatMap((role) =>
         cast
           .filter((member) => member.role === role)
           .map((member) => (
-            <Row key={member.id} name={member.name} what={t(`role.${role}`)} />
+            <StudioFact key={member.id} label={t(`role.${role}`)}>
+              {member.name}
+            </StudioFact>
           )),
       )}
       {others.map((name) => (
-        <Row key={name} name={name} what={t("people.joined")} />
+        <StudioFact key={name} label={t("people.joined")}>
+          {name}
+        </StudioFact>
       ))}
-    </dl>
-  );
-}
-
-function Row({ name, what }: { name: string; what: string }) {
-  return (
-    <div>
-      <dt>{what}</dt>
-      <dd>{name}</dd>
-    </div>
+    </StudioFacts>
   );
 }

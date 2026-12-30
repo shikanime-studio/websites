@@ -1,4 +1,5 @@
 import type { FollowingTab } from "../../lib/following";
+import { StudioTabs } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { FOLLOWING_TABS } from "../../lib/following";
 import {
@@ -8,7 +9,6 @@ import {
   merchsAtom,
 } from "../../rpc/client";
 import { Gallery } from "../gallery/Gallery";
-import { Tabs } from "../navigation/Tabs";
 
 const ATOMS = {
   merchs: merchsAtom,
@@ -26,7 +26,7 @@ export function Following({
 }) {
   const t = useWords();
   return (
-    <Tabs
+    <StudioTabs
       defaultTab="merchs"
       onSelect={onTab}
       selected={tab}

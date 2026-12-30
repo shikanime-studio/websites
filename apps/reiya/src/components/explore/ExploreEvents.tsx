@@ -1,11 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import * as stylex from "@stylexjs/stylex";
 import { useWords } from "../../i18n/messages";
 import { eventsAtom } from "../../rpc/client";
 import { CardRowLoading } from "../cards/CardsLoading";
 import { CardsOf } from "../cards/CardsOf";
-import { EmptyState } from "../pages/EmptyState";
 import { EventCard } from "./EventCard";
 import { ExploreSection } from "./ExploreSection";
 

@@ -68,10 +68,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.noneSelected": "No image selected",
     "photos.noneIn": "There are no photos in “{name}”",
     "photos.unreadable": "The photos of “{name}” can't be read now",
-    "noEdits.gpu":
-      "Edits are not shown and zoom is off: this browser has no WebGPU.",
-    "noEdits.refused":
-      "Edits are not shown and zoom is off: this browser can't use WebGPU on this graphics card.",
+    "noEdits.gpu": "Edits can't be shown, and zoom is off.",
     "noEdits.memory":
       "Edits are not shown: the photo needs more graphics memory than there is.",
     "noEdits.said":
@@ -101,7 +98,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.folders": "Open a folder",
     "compat.folders.for": "Photos stay where they are, and are not copied.",
     "compat.folders.lacking":
-      "Use “Choose photos” instead. Fade then keeps copies in this browser.",
+      "Only Chrome and Edge on a computer can. Here, use “Choose photos”. Fade then keeps copies in this browser.",
     "compat.copies": "Add single photos",
     "compat.copies.for": "Fade keeps copies of them in this browser.",
     "compat.copies.broken": "Single photos can't be added.",
@@ -178,8 +175,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "zoom.fit": "Fit",
     "zoom.full": "Full size",
     "add.folder": "Choose a folder",
-    "add.noFolders":
-      "This browser can't open folders. Chrome and Edge on a computer can.",
+    "add.noFolders": "Folders can't be opened.",
     "add.photos": "Choose photos",
     "add.drive": "Choose from drive",
     "add.copies":
@@ -419,8 +415,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo in the drive, under Exports.} other {Saved # photos in the drive, under Exports.}}",
     "export.notSaved":
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
-    "export.noGpu":
-      "Export is off: this browser has no WebGPU, which draws the edits.",
+    "export.noGpu": "Photos can't be exported.",
     "export.drive": "Save to drive",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
@@ -556,7 +551,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Moves exposure, contrast, temperature, tint and saturation of the others until they look like the photo on screen. It works best when they show much the same.",
     "match.chooseMore":
       "Choose several photos. The others then take the light and colors of the one on screen.",
-    "match.noGpu": "Colors can't be matched: this browser has no WebGPU.",
+    "match.noGpu": "Colors can't be matched.",
     "match.result": "Match result",
     "match.failed": "The colors could not be matched.",
     "match.done":
@@ -679,8 +674,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.vectorscope": "Vectorscope",
     "scope.vectorscope.hint": "Vectorscope: hues, further out the stronger",
     "scope.loading": "Loading scope",
-    "scope.noGpu":
-      "Scopes are off: this browser has no WebGPU, which measures the colors.",
+    "scope.noGpu": "Scopes can't measure the colors.",
     "scope.pointed": "Color under the pointer",
     "scope.closer": "Closer to gray",
     "scope.closerHint": "Closer to gray, where most photos are",
@@ -809,7 +803,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.failed": "Looking for people did not work on this device.",
     "people.again": "Try again",
     "people.off": "Finding people is switched off in Settings.",
-    "people.noGpu": "People can't be found: this browser has no WebGPU.",
+    "people.noGpu": "People can't be found.",
     "version.fork": "Fork",
     "version.main": "Main",
     "version.forkNumber": "Fork {number}",
@@ -1136,9 +1130,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.unreadable":
       "Les photos de « {name} » ne sont pas lisibles pour le moment",
     "noEdits.gpu":
-      "Les retouches ne sont pas affichées et le zoom est désactivé : ce navigateur n'a pas WebGPU.",
-    "noEdits.refused":
-      "Les retouches ne sont pas affichées et le zoom est désactivé : ce navigateur ne peut pas utiliser WebGPU avec cette carte graphique.",
+      "Les retouches ne peuvent pas être affichées, et le zoom est désactivé.",
     "noEdits.memory":
       "Les retouches ne sont pas affichées : la photo demande plus de mémoire graphique qu'il n'y en a.",
     "noEdits.said":
@@ -1170,7 +1162,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.folders.for":
       "Les photos restent où elles sont, sans être copiées.",
     "compat.folders.lacking":
-      "Utilisez plutôt « Choisir des photos ». Fade en garde alors des copies dans ce navigateur.",
+      "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, utilisez « Choisir des photos ». Fade en garde alors des copies dans ce navigateur.",
     "compat.copies": "Ajouter des photos une à une",
     "compat.copies.for": "Fade en garde des copies dans ce navigateur.",
     "compat.copies.broken":
@@ -1251,8 +1243,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "zoom.fit": "Ajuster",
     "zoom.full": "Taille réelle",
     "add.folder": "Choisir un dossier",
-    "add.noFolders":
-      "Ce navigateur ne peut pas ouvrir de dossiers. Chrome et Edge le peuvent, sur un ordinateur.",
+    "add.noFolders": "Les dossiers ne peuvent pas être ouverts.",
     "add.photos": "Choisir des photos",
     "add.drive": "Choisir dans le drive",
     "add.copies":
@@ -1504,8 +1495,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée dans le drive, dans Exports.} other {# photos enregistrées dans le drive, dans Exports.}}",
     "export.notSaved":
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
-    "export.noGpu":
-      "L'export est désactivé : ce navigateur n'a pas WebGPU, qui dessine les retouches.",
+    "export.noGpu": "Les photos ne peuvent pas être exportées.",
     "export.drive": "Enregistrer dans le drive",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
@@ -1643,8 +1633,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Règle l'exposition, le contraste, la température, la teinte et la saturation des autres jusqu'à ce qu'elles ressemblent à la photo affichée. C'est plus juste quand elles montrent à peu près la même chose.",
     "match.chooseMore":
       "Choisissez plusieurs photos. Les autres prendront alors la lumière et les couleurs de celle qui est affichée.",
-    "match.noGpu":
-      "Les couleurs ne peuvent pas être harmonisées : ce navigateur n'a pas WebGPU.",
+    "match.noGpu": "Les couleurs ne peuvent pas être harmonisées.",
     "match.result": "Résultat de l'harmonisation",
     "match.failed": "Les couleurs n'ont pas pu être harmonisées.",
     "match.done":
@@ -1774,8 +1763,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.vectorscope.hint":
       "Vecteurscope : teintes, plus fortes vers le bord",
     "scope.loading": "Chargement du scope",
-    "scope.noGpu":
-      "Les scopes sont désactivés : ce navigateur n'a pas WebGPU, qui mesure les couleurs.",
+    "scope.noGpu": "Les scopes ne peuvent pas mesurer les couleurs.",
     "scope.pointed": "Couleur sous le pointeur",
     "scope.closer": "Plus près du gris",
     "scope.closerHint": "Plus près du gris, où sont la plupart des photos",
@@ -1907,8 +1895,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "La recherche de personnes n'a pas fonctionné sur cet appareil.",
     "people.again": "Réessayer",
     "people.off": "La recherche de personnes est désactivée dans les Réglages.",
-    "people.noGpu":
-      "Impossible de trouver les personnes : ce navigateur n'a pas WebGPU.",
+    "people.noGpu": "Les personnes ne peuvent pas être trouvées.",
     "version.fork": "Variante",
     "version.main": "Principale",
     "version.forkNumber": "Variante {number}",
@@ -2237,10 +2224,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.noneSelected": "画像が選択されていません",
     "photos.noneIn": "「{name}」に写真がありません",
     "photos.unreadable": "「{name}」の写真を今は読み込めません",
-    "noEdits.gpu":
-      "編集の表示とズームは使えません。このブラウザーは WebGPU に対応していません。",
-    "noEdits.refused":
-      "編集の表示とズームは使えません。このブラウザーは、このグラフィックカードで WebGPU を使えません。",
+    "noEdits.gpu": "編集の表示とズームは使えません。",
     "noEdits.memory":
       "編集は表示されません。グラフィックメモリーが足りません。",
     "noEdits.said":
@@ -2270,7 +2254,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.folders": "フォルダーを開く",
     "compat.folders.for": "写真は元の場所に残り、コピーされません。",
     "compat.folders.lacking":
-      "代わりに「写真を選択」を使ってください。コピーがこのブラウザーに保存されます。",
+      "フォルダーを開けるのは、パソコンの Chrome と Edge だけです。ここでは「写真を選択」を使ってください。コピーがこのブラウザーに保存されます。",
     "compat.copies": "写真を個別に追加",
     "compat.copies.for": "コピーがこのブラウザーに保存されます。",
     "compat.copies.broken": "写真を個別に追加できません。",
@@ -2349,8 +2333,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "zoom.fit": "全体を表示",
     "zoom.full": "等倍",
     "add.folder": "フォルダーを選択",
-    "add.noFolders":
-      "このブラウザーではフォルダーを開けません。パソコンの Chrome と Edge なら開けます。",
+    "add.noFolders": "フォルダーを開けません。",
     "add.photos": "写真を選択",
     "add.drive": "ドライブから選択",
     "add.copies":
@@ -2590,8 +2573,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.savedDriveMany":
       "ドライブの Exports に写真{count}枚を保存しました。",
     "export.notSaved": "{count}枚は書き出せませんでした。",
-    "export.noGpu":
-      "書き出しは使えません。編集の描画に必要な WebGPU に、このブラウザーは対応していません。",
+    "export.noGpu": "写真を書き出せません。",
     "export.drive": "ドライブに保存",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
@@ -2717,8 +2699,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ほかの写真の露出、コントラスト、色温度、色かぶり、彩度を、表示中の写真に近づくように動かします。写っているものが似ているほど、うまく合います。",
     "match.chooseMore":
       "写真を複数選択してください。ほかの写真が、表示中の写真の明るさと色に合わせられます。",
-    "match.noGpu":
-      "このブラウザーには WebGPU がないため、色を合わせられません。",
+    "match.noGpu": "色を合わせられません。",
     "match.result": "色合わせの結果",
     "match.failed": "色を合わせられませんでした。",
     "match.done": "写真{count}枚の色を合わせました",
@@ -2841,8 +2822,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.vectorscope": "ベクトルスコープ",
     "scope.vectorscope.hint": "ベクトルスコープ: 色相。外側ほど鮮やか",
     "scope.loading": "スコープを読み込み中",
-    "scope.noGpu":
-      "スコープは使えません。色の測定に必要な WebGPU に、このブラウザーは対応していません。",
+    "scope.noGpu": "スコープで色を測定できません。",
     "scope.pointed": "ポインターの下の色",
     "scope.closer": "グレー付近を拡大",
     "scope.closerHint": "多くの写真の色があるグレー付近を拡大します",
@@ -2972,8 +2952,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.failed": "この端末では人物を探せませんでした。",
     "people.again": "もう一度試す",
     "people.off": "人物の検出は設定でオフになっています。",
-    "people.noGpu":
-      "人物を探せません。このブラウザーは WebGPU に対応していません。",
+    "people.noGpu": "人物を探せません。",
     "version.fork": "バリエーション",
     "version.main": "メイン",
     "version.forkNumber": "バリエーション {number}",

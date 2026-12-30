@@ -4,10 +4,13 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { NoPreview } from "@shikanime-studio/preview";
 import { useId } from "react";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
+import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
+import { Lacking } from "../compatibility/Lacking";
 import { ZoomControls } from "./ZoomControls";
 
 interface PlainPhotoProps {
@@ -23,6 +26,9 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const search = useWorkspaceSearch();
   const reason = useId();
+  // On a phone with a tool open, the photo needs the room more.
+  const hasTool = useAtomValue(workspaceAtom) !== undefined;
+  const isSmall = useIsPhone() && hasTool;
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
   return (
@@ -33,13 +39,17 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         className="min-h-0 max-w-full object-contain"
       />
       {hasNoGpu && <ZoomControls offBecause={reason} />}
-      <figcaption className="text-center">
-        <span id={reason}>
-          <Text type="label">{why}</Text>
-        </span>{" "}
-        <Link href={`/settings${search}#compatibility`} type="label">
-          {t("compat.see")}
-        </Link>
+      <figcaption className="max-w-md">
+        {hasNoGpu ? (
+          <Lacking feature="edits" id={reason} isNotice={!isSmall} what={why} />
+        ) : (
+          <div className="text-center">
+            <Text type="label">{why}</Text>{" "}
+            <Link href={`/settings${search}#compatibility`} type="label">
+              {t("compat.see")}
+            </Link>
+          </div>
+        )}
       </figcaption>
     </figure>
   );

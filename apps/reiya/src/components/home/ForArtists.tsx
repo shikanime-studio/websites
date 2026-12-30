@@ -1,6 +1,5 @@
-import { StudioKicker } from "@shikanime-studio/design";
+import { StudioCells, StudioKicker } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { Cells } from "./Cells";
 
 /** Why an artist or a circle would be in Reiya. */
 export function ForArtists() {
@@ -12,7 +11,7 @@ export function ForArtists() {
       <p className="text-secondary max-w-xl text-base">
         {t("home.circlesLead")}
       </p>
-      <Cells
+      <StudioCells
         cells={[
           {
             title: t("home.friendly"),

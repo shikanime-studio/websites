@@ -21,6 +21,9 @@ Fade tests each thing that it needs, on your own device.
 When you ask for help, press **Copy report**. It has the list and the version of
 your browser, and nothing about your photos.
 
+A yellow triangle with **Doesn't work here**, beside a greyed button, says what
+your browser can't do there and what helps. Press it to read it.
+
 A warning that you close stays closed, until something else stops working.
 
 ## See what is slow or went wrong

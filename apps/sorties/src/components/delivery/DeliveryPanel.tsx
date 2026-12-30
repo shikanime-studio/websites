@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioPanel } from "@shikanime-studio/design";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { deliveriesAtom } from "../../lib/atoms";
-import { Panel } from "../pages/Panel";
 import { Connect } from "./Connect";
 import { DeliveryRow } from "./DeliveryRow";
 import { SendFiles } from "./SendFiles";
@@ -34,7 +34,7 @@ export function DeliveryPanel({
   const { canSend, isConnected, deliveries } = found;
 
   return (
-    <Panel
+    <StudioPanel
       aside={<span className="studio-label">{deliveries.length}</span>}
       label={t(isOver ? "folder.before" : "files.title")}
     >
@@ -71,6 +71,6 @@ export function DeliveryPanel({
         />
       )}
       {children}
-    </Panel>
+    </StudioPanel>
   );
 }

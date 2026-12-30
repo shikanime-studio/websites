@@ -13,6 +13,7 @@ Docs is this site, at [docs.shikanime.studio](https://docs.shikanime.studio).
 | -------------- | ---------------------------------------------------------- |
 | Home           | the whole system, the repositories, the words              |
 | Products       | the apps and the game: how they are built, and run         |
+| Design         | the design system: colors, components, patterns, all live  |
 | Infrastructure | machines, clusters, network, storage, how changes arrive   |
 | Services       | what runs on the clusters: AI, agents, files, messages     |
 | Contributing   | how to change something, and how to write docs             |
@@ -28,6 +29,9 @@ Each page does one job, and its place in the sidebar says which:
 | Reference       | what exactly are the values and names?           |
 | Architecture    | how is it built, and why?                        |
 | Develop         | how do I run and change the code?                |
+
+A page of a component also has live examples, and a library has a reference made
+from its code.
 
 ## Find your way
 

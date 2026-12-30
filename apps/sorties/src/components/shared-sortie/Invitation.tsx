@@ -1,7 +1,6 @@
 import type { Plan, SharedSortie } from "../../lib/types";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioLoading, StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 import { JoinControls } from "../sortie/JoinControls";
 
 /** Who invites a guest, and the one thing asked of them: to say yes. */
@@ -22,7 +21,7 @@ export function Invitation({
   const t = useWords();
   if (!isKnown) return <StudioLoading />;
   return (
-    <Panel
+    <StudioPanel
       label={
         // The link of a shoot may come from its client as well.
         sortie.kind === "outing"
@@ -37,6 +36,6 @@ export function Invitation({
         sortie={sortie}
         standing={standing}
       />
-    </Panel>
+    </StudioPanel>
   );
 }

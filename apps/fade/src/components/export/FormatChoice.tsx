@@ -1,5 +1,6 @@
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { WarningIcon } from "@shikanime-studio/design";
 import { ExportFormatSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import { useWords } from "../../i18n/messages";
@@ -26,6 +27,7 @@ export function FormatChoice() {
           ...{ value: id, label: name },
           description: t(whyNot ?? `export.about.${id}`),
           disabled: whyNot !== undefined,
+          ...(whyNot === undefined ? {} : { icon: <WarningIcon /> }),
         };
       })}
       value={type}
