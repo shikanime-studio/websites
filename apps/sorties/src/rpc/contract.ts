@@ -1,5 +1,9 @@
 import { SignedIn, Visited } from "@shikanime-studio/foundation/auth/session";
 import {
+  Convention,
+  ConventionSlug,
+} from "@shikanime-studio/reiya-sdk/conventions";
+import {
   FoundPersonSchema,
   NameSearch,
   NobodyFound,
@@ -8,7 +12,6 @@ import { ProjectId } from "@shikanime-studio/sdk/projects";
 import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { Convention, ConventionSlug } from "../lib/convention/convention";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 

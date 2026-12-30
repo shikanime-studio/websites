@@ -1,7 +1,7 @@
 import type { Duration } from "effect";
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, identity, Layer, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 
@@ -14,10 +14,11 @@ export interface AskedApp {
   /** Where the app answers this group of calls. */
   readonly url: string;
   /**
-   * What Accounts gave for it, which says who asks and what they allowed. A
-   * page has none for its own server, which knows it by its cookies.
+   * What Accounts gave for it, which says who asks and what they allowed. What
+   * is public needs none, and neither does a page for its own server, which
+   * knows it by its cookies.
    */
-  readonly token?: string;
+  readonly token?: string | undefined;
   readonly within: Duration.Input;
 }
 
@@ -38,13 +39,9 @@ export const askApp = <Rpcs extends Rpc.Any, A, E>(
     Effect.provide(
       RpcClient.layerProtocolHttp({
         url,
-        ...(token === undefined
-          ? {}
-          : {
-              transformClient: HttpClient.mapRequest(
-                HttpClientRequest.bearerToken(token),
-              ),
-            }),
+        transformClient: HttpClient.mapRequest(
+          token === undefined ? identity : HttpClientRequest.bearerToken(token),
+        ),
       }).pipe(
         Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
       ),

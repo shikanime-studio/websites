@@ -1,5 +1,5 @@
+import type { Card as CardData } from "@shikanime-studio/reiya-sdk/contract";
 import type { MouseEvent } from "react";
-import type { Card as CardData } from "../../rpc/contract";
 import { isOffered } from "../../lib/card";
 import { Card } from "../cards/Card";
 import { CardBookmark } from "../cards/CardBookmark";

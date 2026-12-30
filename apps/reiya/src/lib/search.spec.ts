@@ -1,4 +1,4 @@
-import type { Card } from "../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { searchCards } from "./search";

@@ -1,4 +1,4 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Image } from "@unpic/react";
 import { useArtistName } from "../../hooks/useArtistName";
 import { VerifiedMark } from "../cards/VerifiedMark";

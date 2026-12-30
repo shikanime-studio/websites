@@ -1,4 +1,4 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { Image } from "@unpic/react";

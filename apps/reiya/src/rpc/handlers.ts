@@ -1,4 +1,8 @@
-import type { CardData, ConventionType } from "./contract";
+import type {
+  CardData,
+  ConventionType,
+} from "@shikanime-studio/reiya-sdk/contract";
+import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { Effect } from "effect";
 import {
   conventionAddress,
@@ -23,7 +27,6 @@ import {
 } from "../lib/items";
 import { readPrice } from "../lib/price";
 import { categories } from "../schema";
-import { group } from "./contract";
 
 type Card = (typeof CardData)["Type"];
 type ItemWithMaker = Awaited<ReturnType<typeof getItemsWithMakers>>[number];
@@ -225,7 +228,7 @@ export const findCharacterCards = async (words: string) =>
 export const getShowcaseCards = async () =>
   (await getRecentItems(createD1Database(), 20)).map(showcaseCard);
 
-export const handlersLayer = group.toLayer({
+export const handlersLayer = ReiyaRpcs.toLayer({
   getCategories: () => Effect.promise(getCategoriesRows),
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),

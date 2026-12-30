@@ -1,3 +1,4 @@
+import { Convention } from "@shikanime-studio/reiya-sdk/conventions";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { flow, Schema } from "effect";
 import {
@@ -18,7 +19,6 @@ import {
   Sortie,
   SortieDetail,
 } from "../rpc/contract";
-import { Convention } from "./convention/convention";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while

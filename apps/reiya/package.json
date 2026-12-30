@@ -30,6 +30,7 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/reiya-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@stylexjs/stylex": "catalog:",

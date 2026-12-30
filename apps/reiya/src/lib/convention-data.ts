@@ -1,5 +1,5 @@
 import type { LinkedData } from "@shikanime-studio/design/search/linked-data";
-import type { ConventionType } from "../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { canonicalAddress } from "@shikanime-studio/design/search/page-tags";
 import { conventionAddress, daysText } from "./conventions";
 

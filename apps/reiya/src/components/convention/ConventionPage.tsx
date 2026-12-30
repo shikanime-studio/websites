@@ -1,4 +1,4 @@
-import type { ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import {
   PageShell,
   StudioPageHeader,

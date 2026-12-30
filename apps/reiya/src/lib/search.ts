@@ -1,4 +1,4 @@
-import type { Card, CardList } from "../rpc/contract";
+import type { Card, CardList } from "@shikanime-studio/reiya-sdk/contract";
 
 /**
  * The cards whose title or artist holds what is searched for, in any case.

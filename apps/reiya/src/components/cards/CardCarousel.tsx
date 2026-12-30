@@ -1,6 +1,6 @@
 import type { CarouselHandle } from "@astryxdesign/core/Carousel";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import type { MouseEvent, ReactNode, UIEvent } from "react";
-import type { Card } from "../../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { RouterLink } from "@shikanime-studio/design/router";
 import * as stylex from "@stylexjs/stylex";

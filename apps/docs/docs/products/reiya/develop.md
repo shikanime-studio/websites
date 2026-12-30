@@ -63,7 +63,7 @@ with its days, place, booths and merch, or with nothing.
 
 | Path                               | What it holds                                             |
 | ---------------------------------- | --------------------------------------------------------- |
-| `src/rpc/contract.ts`              | the requests and `CardData`, as schemas                   |
+| `packages/reiya-sdk`              | the requests and `CardData`, as schemas                   |
 | `src/rpc/handlers.ts`              | turns rows into cards                                     |
 | `src/rpc/client.ts`                | one atom per request                                      |
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
