@@ -229,6 +229,12 @@ sortie still opens when the other app does not answer, or has the thing no more.
 An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
 from the card. Nothing is made until someone presses the button.
 
+The other way, an app shows someone's sorties beside the thing they are about.
+Reiya does so on a convention. It asks `SortiesRpcs` at `/rpc/sorties` of
+Sorties, with the permission `sorties.about.read` that the person gives once.
+Sorties answers only with those that the person is on, and only about things of
+the app that asks. `src/lib/subject/sorties-server.ts` has it.
+
 To let another app join:
 
 1. Add its id in Accounts to `SubjectAppSchema`, and its name to `subjectApps`,
