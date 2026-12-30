@@ -147,6 +147,10 @@ test("what won't work is said at the start, with what to do", async ({
   page,
 }) => {
   const notice = page.getByText("Fade does not fully work in this browser");
+  const section = page.getByRole("heading", {
+    name: "Compatibility",
+    level: 2,
+  });
   await page.goto("/projects");
   await expect(notice).toBeVisible();
   await expect(
@@ -154,6 +158,7 @@ test("what won't work is said at the start, with what to do", async ({
   ).toBeVisible();
 
   await page.getByRole("link", { name: "See what works" }).click();
+  await expect(section).toBeInViewport();
   const here = page.getByRole("list", { name: "This browser" });
   const edits = here.getByRole("listitem", { name: "See and export edits" });
   await expect(edits.getByText("Doesn't work")).toBeVisible();
@@ -172,7 +177,7 @@ test("what won't work is said at the start, with what to do", async ({
   await expect(notice).toBeHidden();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
-  await page.goto("/compatibility");
+  await page.goto("/settings");
   await expect(edits.getByText("Doesn't work")).toBeVisible();
   await toProjects(page);
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
@@ -182,6 +187,7 @@ test("what won't work is said at the start, with what to do", async ({
   await page.goto("/");
   await isDrawn(page, first);
   await page.getByRole("link", { name: "See what works" }).click();
+  await expect(section).toBeInViewport();
   await expect(edits).toBeVisible();
 });
 

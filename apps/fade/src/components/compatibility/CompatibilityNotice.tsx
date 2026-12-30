@@ -17,7 +17,12 @@ export function CompatibilityNotice() {
         description={
           <>
             {warnings.map((feature) => t(`compat.${feature}.broken`)).join(" ")}{" "}
-            <Link color="inherit" size="sm" hasUnderline href="/compatibility">
+            <Link
+              color="inherit"
+              size="sm"
+              hasUnderline
+              href="/settings#compatibility"
+            >
               {t("compat.see")}
             </Link>
           </>
