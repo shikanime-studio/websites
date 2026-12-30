@@ -18,6 +18,7 @@
     "./phone-page": "./src/phone-page.ts",
     "./pictures": "./src/pictures.ts",
     "./playwright": "./src/playwright.ts",
+    "./search-page": "./src/search-page.ts",
     "./settings-page": "./src/settings-page.ts",
     "./share-sheet": "./src/share-sheet.ts",
     "./tables": "./src/tables.ts",

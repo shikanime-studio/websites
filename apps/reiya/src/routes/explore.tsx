@@ -1,5 +1,7 @@
+import { publicPage } from "@shikanime-studio/app/public-page";
 import { useKeep } from "@shikanime-studio/app/use-keep";
 import { PageShell } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { CardRow } from "../components/explore/CardRow";
 import { Categories } from "../components/explore/Categories";
@@ -9,7 +11,8 @@ import { ExploreShowcase } from "../components/explore/ExploreShowcase";
 import { Hero } from "../components/explore/Hero";
 import { SearchField } from "../components/search/SearchField";
 import { SearchResults } from "../components/search/SearchResults";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
+import { SITE } from "../lib/config";
 import {
   artistsAtom,
   charactersAtom,
@@ -36,6 +39,19 @@ export const Route = createFileRoute("/explore")({
   // The categories are the same whatever is searched or opened.
   shouldReload: ({ cause }) => cause !== "stay",
   loader: getCategories,
+  // The results of a search are no page of their own for a search engine.
+  head: ({ match }) => {
+    if (match.search.q) return {};
+    const language = currentLanguage();
+    return publicPage({
+      site: SITE,
+      path: "/explore",
+      name: "Reiya",
+      language,
+      title: `${wordIn(language, "nav.explore")} — Reiya`,
+      description: wordIn(language, "hero.title"),
+    });
+  },
   component: ExplorePage,
 });
 

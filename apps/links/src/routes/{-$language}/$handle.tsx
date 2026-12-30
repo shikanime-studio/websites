@@ -1,7 +1,12 @@
+import { publicPage } from "@shikanime-studio/app/public-page";
+import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ProfileCard } from "../../components/profile/ProfileCard";
 import { messages } from "../../i18n/messages";
-import { pageAt } from "../../lib/addresses";
+import { pageAt, site } from "../../lib/addresses";
+import { pageOf } from "../../lib/profiles";
+
+const APP_NAME = "Links";
 
 export const Route = createFileRoute("/{-$language}/$handle")({
   loader: ({ location }) => {
@@ -11,18 +16,17 @@ export const Route = createFileRoute("/{-$language}/$handle")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { profile, language } = loaderData;
-    return {
-      meta: [
-        { title: profile.name },
-        {
-          name: "description",
-          content: profile.job
-            ? messages[language][profile.job]
-            : profile.motto.join(""),
-        },
-      ],
-    };
+    const { handle, profile, language } = loaderData;
+    return publicPage({
+      site,
+      path: pathIn(language, pageOf(handle)),
+      name: APP_NAME,
+      title: profile.name,
+      description: profile.job
+        ? messages[language][profile.job]
+        : profile.motto.join(""),
+      language,
+    });
   },
   component: ProfileRoute,
 });

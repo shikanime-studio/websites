@@ -17,6 +17,7 @@ describe("downloadHeaders", () => {
         expect(decodeURIComponent(encoded!)).toBe(
           name.replace(/\p{Surrogate}/gu, "\uFFFD"),
         );
+        expect(headers.get("x-robots-tag")).toMatch(/noindex/);
         // One quoted name, that cannot end early.
         expect(disposition.split('"')).toHaveLength(3);
         expect(disposition.startsWith("attachment; ")).toBe(true);
@@ -34,6 +35,7 @@ describe("previewHeaders", () => {
       fc.property(filename, extension, (name, end) => {
         const headers = new Headers(previewHeaders(`${name}.${end}`));
         expect(headers.get("x-content-type-options")).toBe("nosniff");
+        expect(headers.get("x-robots-tag")).toMatch(/noindex/);
         expect(headers.get("content-type")).not.toMatch(/html|javascript/);
         const isSaved = headers.get("content-disposition") !== "inline";
         const policy = headers.get("content-security-policy") ?? "";

@@ -10,6 +10,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     guide: "Guide",
     "guide.back": "Back to the page before",
     "guide.apart": "Open in a tab of its own",
+    "app.description": "A photo editor that keeps your photos on your device",
     "project.gone": "The photos are no longer there.",
     "fade.projects": "Projects",
     "fade.settings": "Settings",
@@ -1073,6 +1074,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     guide: "Guide",
     "guide.back": "Revenir à la page précédente",
     "guide.apart": "Ouvrir dans un onglet à part",
+    "app.description":
+      "Un éditeur de photos qui garde vos photos sur votre appareil",
     "project.gone": "Les photos ne sont plus là.",
     "fade.projects": "Projets",
     "fade.settings": "Réglages",
@@ -2175,6 +2178,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     guide: "ガイド",
     "guide.back": "前のページに戻る",
     "guide.apart": "別のタブで開く",
+    "app.description":
+      "写真をお使いの端末に残したまま編集できる、写真エディター",
     "project.gone": "写真が見つかりません。",
     "fade.projects": "プロジェクト",
     "fade.settings": "設定",

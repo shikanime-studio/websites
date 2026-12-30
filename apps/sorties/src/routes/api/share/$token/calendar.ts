@@ -1,3 +1,4 @@
+import { hiddenFile } from "@shikanime-studio/design/search/page-tags";
 import { createFileRoute } from "@tanstack/react-router";
 import { eq } from "drizzle-orm";
 import { identity } from "../../../../lib/auth";
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
         );
         return new Response(ics, {
           headers: {
+            ...hiddenFile,
             "content-type": "text/calendar; charset=utf-8",
             "content-disposition": `attachment; filename="sortie-${sortie.shareToken}.ics"`,
             "cache-control": "private, max-age=60",

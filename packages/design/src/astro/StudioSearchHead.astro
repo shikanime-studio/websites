@@ -1,0 +1,32 @@
+---
+import type { Language } from '../i18n/languages'
+import type { LinkedData } from '../search/linked-data'
+import { linkedDataText } from '../search/linked-data'
+import { canonicalAddress, foundPage, hiddenPage, pageTags } from '../search/page-tags'
+
+// For the head of any page: what search engines and shared links show of it.
+interface Props {
+  /** The name of the site. */
+  name: string
+  title: string
+  description: string
+  language: Language
+  /** Whether the page is written in the other languages too. */
+  isTranslated?: boolean
+  /** For a page that nobody looks for, such as one that says there is none. */
+  isHidden?: boolean
+  data?: readonly LinkedData[]
+}
+
+const { name, title, description, language, isTranslated = true, isHidden = false, data = [] } = Astro.props
+const site = Astro.site?.href ?? Astro.url.origin
+const page = { site, path: Astro.url.pathname, name, title, description, language }
+const tags = isHidden
+  ? [hiddenPage, { name: 'description', content: description }]
+  : [foundPage, ...pageTags(page, isTranslated)]
+---
+
+<title>{title}</title>
+{tags.map((tag) => <meta {...tag} />)}
+{!isHidden && <link rel="canonical" href={canonicalAddress(site, page.path)} />}
+{data.map((each) => <script is:inline type="application/ld+json" set:html={linkedDataText(each)} />)}

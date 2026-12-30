@@ -3,7 +3,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { GuideOffer } from "@shikanime-studio/app/guide/offer";
+import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
@@ -12,7 +14,8 @@ import { TransferRowItem } from "../components/sending/TransferRowItem";
 import { TransfertForm } from "../components/sending/TransfertForm";
 import { WaitingFiles } from "../components/sending/WaitingFiles";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
+import { SITE } from "../lib/config";
 import { transfersAtom } from "../lib/transfers-atoms";
 import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
 import { client } from "../rpc/client";
@@ -20,6 +23,16 @@ import { client } from "../rpc/client";
 const APP_NAME = "Transfert";
 
 export const Route = createFileRoute("/")({
+  head: () => {
+    const language = currentLanguage();
+    return publicHome({
+      site: SITE,
+      name: APP_NAME,
+      title: APP_NAME,
+      description: wordIn(language, "app.description"),
+      language,
+    });
+  },
   component: HomePage,
 });
 

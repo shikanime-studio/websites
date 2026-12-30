@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro'
 import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
+import { siteData, trailData } from '@shikanime-studio/design/search/linked-data'
 import { render } from 'astro:content'
 import PageList from '../components/navigation/PageList.astro'
 import { sections } from '../data/sections'
@@ -27,12 +28,24 @@ const [section = page] = steps
 // The first step is the section, by its name in the navigation bar.
 const named = sections.find(({ path }) => path === section.path)
 const trail = steps.map(({ path, label }) => ({ path, label: path === named?.path ? named.label : label }))
+const site = Astro.site?.href ?? Astro.url.origin
+const isHome = addressOf(page.path) === '/'
+const name = 'Shikanime Studio Docs'
+const description = typeof summary === 'string' ? summary : undefined
+const data = isHome
+  ? [siteData({ site, name, description: description ?? name, language: 'en' })]
+  : [
+      trailData(
+        site,
+        trail.map(({ path, label }) => ({ path: addressOf(path), label })),
+      ),
+    ]
 const { previous, next } = neighborsOf(pages, page.path)
 const parts = headings.filter(({ depth }) => depth === 2 || depth === 3)
 const source = `https://github.com/shikanime-studio/websites/edit/main/apps/docs/docs/${page.entry.id}.md`
 ---
 
-<BaseLayout title={page.title} description={typeof summary === 'string' ? summary : undefined} section={section.path}>
+<BaseLayout title={page.title} description={description} section={section.path} data={data}>
   <!-- The same as StudioPath.tsx of the design package, with keys for the lists that have no room. -->
   <div class="studio-path path">
     <nav class="path__way" aria-label={studioWords.en.path}>

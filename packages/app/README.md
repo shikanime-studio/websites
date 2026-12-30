@@ -29,6 +29,8 @@ and this package puts the rest around it:
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
+| `./public-page`  | `publicPage`, `publicHome`: the head of a page that search engines may show     |
+| `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
@@ -72,6 +74,44 @@ An app whose state is read outside of its pages too, such as Fade, takes
 Both also hold the place where `useToast` shows its messages: at the foot of the
 window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## Found by search engines
+
+Every page is hidden until its route says otherwise. The root of an app puts
+`hiddenPage` of `design/search/page-tags` in its `meta`, so a page behind a
+sign-in, a link that is the key to something, or a page that nobody thought
+about stays out of search results. A page that people may find says so:
+
+```tsx
+export const Route = createFileRoute("/events/$slug")({
+  loader: ({ params }) => getConvention(params.slug),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const language = currentLanguage();
+    return publicPage({
+      site: SITE,
+      path: `/events/${loaderData.slug}`,
+      name: "Reiya",
+      title: `${loaderData.name} — Reiya`,
+      description: loaderData.description,
+      language,
+    });
+  },
+});
+```
+
+- The front page of an app uses `publicHome`, which also names the app.
+- `path` is the one address of the page. A filter or an open window in the
+  address makes no other page of it.
+- `data` says what the page is about, in the words of schema.org. It holds what
+  the page shows, and nothing that is made up.
+- A file that is not for everyone is sent with `hiddenFile` in its headers.
+- A hidden page is not in `robots.txt`: what may not be read can't say that it
+  is hidden.
+- `testSearch` of `config/search-page` checks all of this in the browser tests.
+
+An app has one address for all languages, so search engines read it in English.
+The Astro sites have an address for each, with `StudioSearchHead.astro`.
 
 ## The device first
 

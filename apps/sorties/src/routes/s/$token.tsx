@@ -20,13 +20,7 @@ export const Route = createFileRoute("/s/$token")({
     return sortie;
   },
   head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.title} — Sorties` },
-          // The link is the key. A search engine must not hand it out.
-          { name: "robots", content: "noindex" },
-        ]
-      : [],
+    meta: loaderData ? [{ title: `${loaderData.title} — Sorties` }] : [],
   }),
   component: RouteSharedSortie,
 });

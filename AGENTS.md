@@ -33,6 +33,9 @@ workspace monorepo.
 - Every app is local first: it installs, opens without a connection, and shows
   what is on the device before it asks the server (`packages/offline`, and "The
   device first" in `packages/app/README.md`)
+- A page is hidden from search engines unless its route uses `publicPage`. Keep
+  what belongs to someone, or opens with a link, that way ("Found by search
+  engines" in `packages/app/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
