@@ -1,35 +1,34 @@
-import type { Carried } from "../../hooks/edits/useGraphDrag";
-import type { Metrics, PlacedNode, Slot } from "../../lib/edits/graph-layout";
+import type { Metrics, Slot } from "../../lib/edits/graph-layout";
 import { useAtomValue } from "@effect/atom-react";
 import { useMemo } from "react";
-import { NodeAttribute, useGraphDrag } from "../../hooks/edits/useGraphDrag";
+import { useGraphDrag } from "../../hooks/edits/useGraphDrag";
 import { useGraphView } from "../../hooks/edits/useGraphView";
 import { useRenameKey } from "../../hooks/edits/useRenameKey";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { placesOf } from "../../lib/edits/edit-graph";
 import {
-  isRawShownAtom,
+  PhotoNodeId,
   selectedNodeAtom,
+  shownUpToAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
 import { layoutGraph } from "../../lib/edits/graph-layout";
-import { PhotoNodeId } from "../../lib/photos/step-preview-atoms";
 import { GraphActions } from "./GraphActions";
-import { GraphNode } from "./GraphNode";
+import { GraphNodes } from "./GraphNodes";
 import { GraphWires } from "./GraphWires";
 import { StepMenu } from "./StepMenu";
 
 /** Two branches fit in the panel as it starts. */
 const Wide: Metrics = {
-  node: { width: 184, height: 44 },
+  node: { width: 208, height: 44 },
   joint: { width: 152, height: 44 },
   gap: { x: 32, y: 6 },
 };
 
 /** Every button in it is as large as a finger. */
 const Small: Metrics = {
-  node: { width: 168, height: 44 },
+  node: { width: 184, height: 44 },
   joint: { width: 144, height: 44 },
   gap: { x: 24, y: 8 },
 };
@@ -62,7 +61,8 @@ export function StepGraph({ shape }: { shape?: Shape }) {
   const metrics = useIsSmall() ? Small : Wide;
   const graph = useAtomValue(stackAtom);
   const { id: chosen } = useAtomValue(selectedNodeAtom);
-  const selected = useAtomValue(isRawShownAtom) ? PhotoNodeId : chosen;
+  const selected =
+    useAtomValue(shownUpToAtom) === PhotoNodeId ? PhotoNodeId : chosen;
   const layout = useMemo(() => layoutGraph(graph, metrics), [graph, metrics]);
   const { width, height, nodes, wires } = layout;
   const view = useGraphView(
@@ -105,44 +105,6 @@ export function StepGraph({ shape }: { shape?: Shape }) {
       </StepMenu>
       <GraphActions shape={shape} />
     </section>
-  );
-}
-
-function GraphNodes({
-  nodes,
-  label,
-  selected,
-  carried,
-  moving,
-}: {
-  nodes: readonly PlacedNode[];
-  label: string;
-  selected: string;
-  carried: Carried | null;
-  /** What is dragged, with all that is in it. */
-  moving: readonly string[];
-}) {
-  return (
-    <ol aria-label={label} className="relative m-0 list-none p-0">
-      {nodes.map((node) => {
-        const { id, x, y, width, height } = node;
-        const by = moving.includes(id) ? carried?.by : undefined;
-        return (
-          <li
-            key={id}
-            {...{ [NodeAttribute]: id }}
-            data-graph-carried={by ? true : undefined}
-            className={`absolute ${by ? "z-10 opacity-80 shadow-lg" : ""}`}
-            style={{
-              ...{ left: x, top: y, width, height },
-              transform: by && `translate(${by.x}px, ${by.y}px)`,
-            }}
-          >
-            <GraphNode node={node} isSelected={id === selected} />
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

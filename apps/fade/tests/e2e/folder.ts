@@ -268,6 +268,27 @@ export const versions = (page: Page) =>
     .getByRole("list", { name: "Versions", exact: true })
     .getByRole("listitem");
 
+const Parts = [
+  ...["Linear gradient", "Radial gradient", "Brush", "People", "Color range"],
+];
+
+/** A step for a part of the photo, or a retouch, which is one press further. */
+export async function addStep(page: Page, name: string) {
+  const item = (label: string) =>
+    page.getByRole("menuitem", { name: label, exact: true });
+  await page.getByRole("button", { name: "Add step", exact: true }).click();
+  if (!Parts.includes(name)) {
+    await item("Retouch people").click();
+  }
+  await item(name).click();
+}
+
+/** What the menu on the chosen step does with it. */
+export async function changeStep(page: Page, name: string) {
+  await page.getByRole("button", { name: "Change steps", exact: true }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
 /** The logo, which leads there on every page and in every window. */
 export async function toProjects(page: Page) {
   await page

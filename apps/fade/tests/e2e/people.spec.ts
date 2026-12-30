@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { troubleWith } from "@shikanime-studio/config/attention";
 import { Record } from "effect";
 import {
+  addStep,
   colorsAt,
   enter,
   fixture,
@@ -52,8 +53,6 @@ async function lightness(page: Page): Promise<Lightness> {
 
 const people = (page: Page) =>
   page.getByRole("group", { name: "People", exact: true });
-const add = (page: Page) =>
-  page.getByRole("button", { name: "Add people", exact: true });
 
 const Parts = [
   "Face",
@@ -95,7 +94,7 @@ test("a step changes only the parts of the person it is for", async ({
   await settled(page, name);
   const before = await lightness(page);
 
-  await add(page).click();
+  await addStep(page, "People");
   await found(page);
   await choosePerson(page, "Person 2, from the left");
   await choose(page, ["Hair"]);
@@ -142,7 +141,7 @@ test("an export has the mask, and says so when it can't have it", async ({
   await openFolder(page, [two]);
   await enter(page, "Color");
   await page.route("**/api/models/*", (route) => route.abort());
-  await add(page).click();
+  await addStep(page, "People");
   await expect(said(page)).toContainText("could not be downloaded");
   await choose(page, ["Backdrop"]);
   await press(page, "Exposure", "Home");
@@ -191,7 +190,7 @@ test("it can be switched off, and says so where it is missed", async ({
   await openFolder(page, [two]);
   await enter(page, "Color");
   const original = await settled(page, name);
-  await add(page).click();
+  await addStep(page, "People");
   await found(page);
   await press(page, "Exposure", "Home");
   await expect.poll(() => picture(page, name)).not.toBe(original);
@@ -225,8 +224,7 @@ test.describe("on a phone", () => {
       .getByRole("button", { name: "Color" })
       .tap();
     await expect(slider(page, "Exposure")).toBeVisible();
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page.getByRole("menuitem", { name: "Add people" }).tap();
+    await addStep(page, "People");
     await found(page);
     await people(page).getByRole("checkbox", { name: "Hair" }).tap();
     await expect(

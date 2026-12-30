@@ -12,7 +12,9 @@ import {
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 import {
+  addStep,
   answerFolder,
+  changeStep,
   createProject,
   fixture,
   openFolder,
@@ -79,12 +81,6 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const tool = (page: Page, name: string) =>
   page.getByRole("tab", { name, exact: true });
-
-/** From the menu beside the graph. */
-async function change(page: Page, name: string) {
-  await button(page, "Change steps").tap();
-  await page.getByRole("menuitem", { name }).tap();
-}
 
 test("a workspace opens under the photo, and a second tap closes it", async ({
   page,
@@ -177,7 +173,7 @@ test("the Frame tab starts cropping, and leaving it ends that", async ({
 
   await tool(page, "Crop").tap();
   await expect(frame).toBeVisible();
-  await button(page, "Done").tap();
+  await button(page, "Crop photo").tap();
   await expect(frame).toHaveCount(0);
 });
 
@@ -186,15 +182,15 @@ test("edits branch with a thumb, and go back in the versions", async ({
 }) => {
   await openFolder(page, [camera]);
   await tab(page, "Color").tap();
-  await change(page, "Add radial");
+  await addStep(page, "Radial gradient");
   // Where it goes comes first.
   await expect(slider(page, "Center X")).toBeVisible();
-  await change(page, "Split");
+  await changeStep(page, "Split");
   await expect(button(page, "Empty branch")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await change(page, "Add linear");
+  await addStep(page, "Linear gradient");
   await expect(button(page, "Linear 1")).toBeInViewport();
   await button(page, "Split 1: Add").tap();
   await expect(page.getByRole("combobox", { name: "Blend" })).toBeVisible();
@@ -380,8 +376,8 @@ test("a finger moves the graph, and one that stays moves a step", async ({
 }) => {
   await openFolder(page, [camera]);
   await tab(page, "Color").tap();
-  await change(page, "Add radial");
-  await change(page, "Add linear");
+  await addStep(page, "Radial gradient");
+  await addStep(page, "Linear gradient");
   const step = (name: string) => button(page, name);
   const boxOf = async (name: string) => (await step(name).boundingBox())!;
   const middle = async (name: string) => {

@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  addStep,
+  changeStep,
   colorsAt,
   enter,
   fixture,
@@ -82,7 +84,7 @@ test("every tool is beside one photo, in groups that fold", async ({
 }) => {
   const stage = page.getByRole("group", { name: /^Photo/ });
   await stage.evaluate((element) => element.setAttribute("data-kept", "yes"));
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await page.keyboard.press("z");
   await expect(button(page, "Fit")).toBeVisible();
 
@@ -638,7 +640,7 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   await press(page, "Exposure", "ArrowRight", 2);
 
   // The step is still with the tools, once.
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await expect(slider(page, "Center X")).toHaveCount(1);
 
   // The keyboard does the same with Frame. Hiding it ends the crop.
@@ -675,7 +677,7 @@ test("edits split in branches, blend, move, and join again", async ({
 }) => {
   const seen = () => colorsAt(page, name, middle);
   const original = await seen();
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Exposure", "ArrowRight", 10);
   // A veil of red shows until the step does something, which takes green away.
   const green = original.map(([, value]) => value);
@@ -686,7 +688,7 @@ test("edits split in branches, blend, move, and join again", async ({
   await settled(page, name);
   const alone = await seen();
 
-  await button(page, "Split").click();
+  await changeStep(page, "Split");
   await expect
     .poll(() => steps(page))
     .toEqual([
@@ -700,7 +702,7 @@ test("edits split in branches, blend, move, and join again", async ({
     ]);
   // Nothing is chosen that these could change.
   await expect(slider(page, "Exposure")).toHaveCount(0);
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Exposure", "ArrowRight", 10);
   await expect.poll(seen).not.toEqual(alone);
 
@@ -717,7 +719,7 @@ test("edits split in branches, blend, move, and join again", async ({
 
   // Out of its branch, which can then be removed.
   await button(page, "Radial 2").click();
-  await button(page, "Move later").click();
+  await changeStep(page, "Move later");
   await expect
     .poll(() => steps(page))
     .toEqual([
@@ -731,7 +733,7 @@ test("edits split in branches, blend, move, and join again", async ({
       "Radial 2",
     ]);
   await button(page, "Empty branch").click();
-  await button(page, "Remove branch").click();
+  await changeStep(page, "Remove branch");
   await expect
     .poll(() => steps(page))
     .toEqual([...["Photo without edits", "Global", "Radial 1", "Radial 2"]]);
@@ -751,8 +753,8 @@ test("the graph is dragged by its background, and its steps to other places", as
     expect.poll(() => steps(page)).toEqual([...start, ...names]);
   const boxOfStep = async (label: string) =>
     (await button(page, label).boundingBox())!;
-  await button(page, "Add radial").click();
-  await button(page, "Add linear").click();
+  await addStep(page, "Radial gradient");
+  await addStep(page, "Linear gradient");
   await order("Radial 1", "Linear 1");
 
   // By its background: all of it goes along, and nothing else is chosen.
@@ -802,7 +804,7 @@ test("the graph is dragged by its background, and its steps to other places", as
 
   // Into a branch, and with its split.
   await button(page, "Radial 1").click();
-  await button(page, "Split").click();
+  await changeStep(page, "Split");
   await order("Linear 1", "Radial 1", "Empty branch", "Split 1: Add");
   const empty = await boxOfStep("Empty branch");
   await drag(page, button(page, "Linear 1"), {

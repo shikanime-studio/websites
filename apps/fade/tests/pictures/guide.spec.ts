@@ -6,6 +6,8 @@ import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
 import {
+  addStep,
+  changeStep,
   enter,
   fixture,
   groupButton,
@@ -210,7 +212,7 @@ test("a part of the photo", async ({ page }) => {
   await openFolder(page, [singer]);
   await settled(page, singer.name);
   const before = await drawn(page, singer.name);
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await rest(page);
   await page.waitForTimeout(1000);
   await shoot(Guide, page, "gradient", [
@@ -230,10 +232,10 @@ test("steps and versions", async ({ page }) => {
   await press(page, "Exposure", "ArrowRight", 6);
   // Changes that follow at once would become one version.
   await expect(button(page, "Pin Exposure 0.30")).toBeVisible();
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Contrast", "ArrowRight", 10);
   await settled(page, dancer.name);
-  await button(page, "Split").click();
+  await changeStep(page, "Split");
   // Higher, so that both branches have room.
   const { x, y, width } = (await panel(page, "Steps").boundingBox())!;
   await page.mouse.move(x + width / 2, y);
@@ -291,8 +293,11 @@ test("an object that goes", async ({ page }) => {
 test("retouching people", async ({ page }) => {
   await openFolder(page, [dancer]);
   await settled(page, dancer.name);
-  await button(page, "Retouch people").click();
-  await expect(page.getByRole("menu")).toBeVisible();
+  await button(page, "Add step").click();
+  await page.getByRole("menuitem", { name: "Retouch people" }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Whiten teeth" }),
+  ).toBeVisible();
   await rest(page);
   await page.waitForTimeout(500);
   await shoot(Guide, page, "retouch-people", [

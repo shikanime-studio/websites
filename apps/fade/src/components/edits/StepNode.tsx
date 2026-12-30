@@ -3,8 +3,10 @@ import type { useScopeHint } from "../../hooks/masks/useScopeHint";
 import { useAtom } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { Eye, EyeOff } from "lucide-react";
+import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { renamedStepAtom } from "../../lib/edits/step-atoms";
+import { StepMore } from "./StepMore";
 import { StepNameField } from "./StepNameField";
 import { StepPreview } from "./StepPreview";
 
@@ -44,6 +46,7 @@ export function StepNode({
   children: ReactNode;
 }) {
   const t = useWords();
+  const isSmall = useIsSmall();
   const [renamed, rename] = useAtom(renamedStepAtom);
   const EyeIcon = visible ? Eye : EyeOff;
   return (
@@ -72,13 +75,16 @@ export function StepNode({
           {children}
         </button>
       )}
-      <StudioIconButton
-        icon={<EyeIcon className="h-4 w-4" />}
-        label={t(visible ? "step.hide" : "step.show", { name })}
-        size="sm"
-        variant="ghost"
-        onClick={() => onShow(!visible)}
-      />
+      {!(isSmall && isSelected) && (
+        <StudioIconButton
+          icon={<EyeIcon className="h-4 w-4" />}
+          label={t(visible ? "step.hide" : "step.show", { name })}
+          size="sm"
+          variant="ghost"
+          onClick={() => onShow(!visible)}
+        />
+      )}
+      {isSelected && <StepMore name={name} visible={visible} onShow={onShow} />}
     </div>
   );
 }

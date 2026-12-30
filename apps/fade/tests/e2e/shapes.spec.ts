@@ -4,6 +4,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
 import {
+  addStep,
   colorsAt,
   enter,
   openFolder,
@@ -76,7 +77,7 @@ test.beforeEach(({ page }) => openFolder(page, [gray]));
 test("a radial mask is moved, stretched, enlarged and turned on the photo", async ({
   page,
 }) => {
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 20);
   await isLit(page, Middle, true);
@@ -134,7 +135,7 @@ test("a radial mask is moved, stretched, enlarged and turned on the photo", asyn
 test("a linear mask is moved, softened and turned on the photo", async ({
   page,
 }) => {
-  await button(page, "Add linear").click();
+  await addStep(page, "Linear gradient");
   await press(page, "Exposure", "ArrowRight", 20);
 
   // Its lines are across the photo: any place of them will do.
@@ -166,7 +167,7 @@ test("a linear mask is moved, softened and turned on the photo", async ({
 test("the photo shows what a step covers", async ({ page }) => {
   const Corner: Place = [0.03, 0.03];
   // Until it changes something, there is nothing else to see of it.
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await isVeiled(page, Middle, true);
   await isVeiled(page, Corner, false);
   await press(page, "Exposure", "ArrowRight", 10);
@@ -210,7 +211,7 @@ test("a shape stays under the pointer in a turned, zoomed photo", async ({
       return height > width;
     })
     .toBe(true);
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await button(page, "Zoom in").click();
   const from = await placeOf(page, "center");
   const by = await generated("way", fc.integer({ min: 30, max: 60 }));
@@ -227,7 +228,7 @@ test("a shape stays under the pointer in a turned, zoomed photo", async ({
 });
 
 test("a finger moves a shape, and not the photo", async ({ page }) => {
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   const [x, y] = await placeOf(page, "center");
   const devtools = await page.context().newCDPSession(page);
   const touch = (type: "End" | "Move" | "Start", at?: Place) =>

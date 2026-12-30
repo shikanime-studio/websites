@@ -47,6 +47,8 @@ picture on a step is the photo with that step and all before it.
 - **To go on with a change**, choose its step, and move the same slider. The
   sliders show what the chosen step does. Another slider starts another step,
   after the chosen one.
+- **To check a step**, rest your mouse on its small picture: the large photo shows
+  what it looked like by then.
 - **To take a change back**, remove its step, or put its slider back.
 - **To see the photo without edits**, press **Photo**, at the start of the graph.
   Press it again, or choose a step, to have your edits back. Nothing is lost.
@@ -95,10 +97,9 @@ whichever step you chose. Hide or remove it like any other.
 A step can be for a part of the photo. It keeps all that you do to that part, so
 that there is one mask to change.
 
-1. With the buttons beside the graph, add a step: a linear or radial gradient, a
-   mask that you paint by hand, the
-   [people](./retouch-people.md) in the photo, or a
-   [color range](#edit-only-some-colors).
+1. With **Add step** beside the graph, add a step: a linear or radial gradient,
+   a mask that you paint by hand, the [people](./retouch-people.md) in the
+   photo, or a [color range](#edit-only-some-colors).
 2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
    step changes something, a red veil shows what it covers.
 3. Use any tool. It changes that part, and nothing else.
@@ -132,12 +133,14 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 
 ### Arrange steps
 
-- To give a step another name, double-click it, or press `F2` or **Rename**.
-- Right-click a step to rename, move, split or remove it.
-  Enter keeps the name, and `Escape` leaves the old one.
+- To rename, move, split or remove a step, right-click it, or press the three
+  dots on the chosen one.
+- To give a step another name, you can also double-click it, or press `F2`. Enter
+  keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
-  where it goes. Let go away from the graph, or press `Escape`, and it
-  stays where it was. The arrows do the same, one place at a time.
+  where it goes. Let go away from the graph, or press `Escape`, and it stays
+  where it was. **Move earlier** and **Move later** do the same, one place at a
+  time.
 - Drag the background to move the graph itself.
 - The eye hides a step, or a whole split, without losing it.
 - **Split** gives the chosen step a second branch beside it. Both start from the
@@ -190,8 +193,8 @@ but a door frame or tiles behind someone get a dent: look at them up close.
 
 A step can be for some colors only, such as the blue of a sky.
 
-1. Press **Add color range** beside the graph, or turn on **Only a color range**
-   in the settings of a step that has a mask.
+1. Press **Add step** beside the graph, then **Color range**, or turn on **Only
+   a color range** in the settings of a step that has a mask.
 2. Click the color in the photo, or drag over several. Until the step changes
    something, the photo shows what's in the range in color and the rest in gray.
    To see that again later, press **Show mask**.
@@ -224,9 +227,10 @@ opens under the photo, and shows one tool at a time. A second tap on it leaves
 only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
-In Color and Effects, **+** beside the graph adds, splits, moves, renames and
-removes steps. Swipe the graph to move it. To drag a step, keep a finger on it
-for a moment first. The versions are behind the clock at the top.
+In Color and Effects, **+** beside the graph adds a step. The three dots on the
+chosen step split, move, rename, hide or remove it, and show the photo up to
+there. Swipe the graph to move it. To drag a step, keep a finger on it for a
+moment first. The versions are behind the clock at the top.
 
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.

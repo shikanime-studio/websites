@@ -6,7 +6,7 @@ import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { editsSavedAtom } from "../ui-atoms";
 import { commit, createEdits, systemStamp } from "./edits";
-import { activeEditsAtom, isRawShownAtom } from "./edits-atoms";
+import { activeEditsAtom, shownUpToAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
@@ -61,7 +61,7 @@ export const editPhoto = Effect.fnUntraced(function* (
           startImmediately: true,
         });
         if (activeHere()) registry.set(activeEditsAtom, null);
-        registry.set(isRawShownAtom, false);
+        registry.set(shownUpToAtom, null);
         yield* Fiber.join(saving);
       }),
   );

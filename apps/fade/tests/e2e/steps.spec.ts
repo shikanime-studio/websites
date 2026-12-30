@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  addStep,
+  changeStep,
   enter,
   fixture,
   openFolder,
@@ -123,7 +125,7 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await hasSteps(page, "Exposure", "Crop");
   await expect.poll(isTall).toBe(true);
   await step(page, "Crop").click();
-  await button(page, "Remove Crop").click();
+  await changeStep(page, "Remove Crop");
   await hasSteps(page, "Exposure");
 });
 
@@ -150,7 +152,7 @@ test("a step is given another name by mouse and by keys", async ({ page }) => {
   await nameField(page).fill(second!);
   await page.keyboard.press("Escape");
   await hasSteps(page, first!);
-  await button(page, "Rename").click();
+  await changeStep(page, "Rename");
   await nameField(page).fill(third!);
   // Going elsewhere keeps what was typed.
   await slider(page, "Contrast").focus();
@@ -287,6 +289,71 @@ test("the steps are in the middle of their panel from the start", async ({
   await expect.poll(aside).toBeLessThan(2);
 });
 
+test("one button adds a step, for a part of the photo or as a retouch", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const menu = page.getByRole("menuitem");
+  await button(page, "Add step").click();
+  await expect(menu).toHaveText([
+    ...["Linear gradient", "Radial gradient", "Brush", "People"],
+    ...["Color range", "Retouch people"],
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+
+  const [part, label] = await generated(
+    "a part of the photo",
+    fc.constantFrom(
+      ["Linear gradient", "Linear 1"] as const,
+      ["Radial gradient", "Radial 1"] as const,
+      ["Brush", "Brush 1"] as const,
+    ),
+  );
+  await addStep(page, part);
+  await hasSteps(page, label);
+  await addStep(page, "Whiten teeth");
+  await expect.poll(async () => (await added(page)).length).toBe(2);
+  await expect(step(page, label)).toHaveAttribute("aria-pressed", "false");
+  await changeStep(page, "Move earlier");
+  await expect.poll(async () => (await added(page)).at(-1)).toBe(label);
+});
+
+test("a mouse that rests on a small picture shows it on the photo", async ({
+  page,
+}) => {
+  const lit = await generated("a light", fc.integer({ min: 12, max: 24 }));
+  await openFolder(page, [camera]);
+  const raw = await settled(page, camera.name);
+  // The photo can take a while to follow a slider.
+  const changed = async (before: string) => {
+    await expect.poll(() => picture(page, camera.name)).not.toBe(before);
+    return settled(page, camera.name);
+  };
+  await press(page, "Exposure", "ArrowRight", lit);
+  await expect(versions(page)).toHaveCount(2);
+  const bright = await changed(raw);
+  await press(page, "Contrast", "ArrowRight", lit);
+  await expect(versions(page)).toHaveCount(3);
+  const edited = await changed(bright);
+  const shows = (what: string) =>
+    expect.poll(() => picture(page, camera.name)).toBe(what);
+
+  await step(page, "Exposure").locator("[data-step-preview]").hover();
+  await shows(bright);
+  await step(page, "Photo without edits").locator("canvas").hover();
+  await shows(raw);
+  await versions(page).last().locator("canvas").hover();
+  await shows(raw);
+  await versions(page).nth(1).locator("canvas").hover();
+  await shows(bright);
+  // Looking changed nothing.
+  await photo(page, camera.name).hover();
+  await shows(edited);
+  await hasSteps(page, "Exposure", "Contrast");
+  await expect(versions(page)).toHaveCount(3);
+});
+
 test("each version shows the photo as it was in it", async ({ page }) => {
   const lit = await generated("light", fc.integer({ min: 12, max: 24 }));
   await openFolder(page, [camera]);
@@ -330,8 +397,7 @@ test.describe("on a phone", () => {
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
     await tabs.getByRole("button", { name: "Color" }).tap();
     await press(page, "Exposure", "ArrowRight", 4);
-    await button(page, "Change steps").tap();
-    await page.getByRole("menuitem", { name: "Rename" }).tap();
+    await changeStep(page, "Rename");
     await expect(nameField(page)).toBeFocused();
     // Smaller, the phone would zoom in on it.
     await expect(nameField(page)).toHaveCSS("font-size", "16px");
@@ -361,6 +427,35 @@ test.describe("on a phone", () => {
     await expect(button(page, "Show edits")).toBeInViewport({ ratio: 1 });
     await button(page, "Show edits").tap();
     await expect.poll(isTall).toBe(false);
+  });
+
+  test("the photo is shown up to a step, and with all of them again", async ({
+    page,
+  }) => {
+    const lit = await generated("a light", fc.integer({ min: 12, max: 24 }));
+    await openFolder(page, [camera]);
+    const changed = async (before: string) => {
+      await expect.poll(() => picture(page, camera.name)).not.toBe(before);
+      return settled(page, camera.name);
+    };
+    const raw = await settled(page, camera.name);
+    const tabs = page.getByRole("navigation", { name: "Workspaces" });
+    await tabs.getByRole("button", { name: "Color" }).tap();
+    await press(page, "Exposure", "ArrowRight", lit);
+    const bright = await changed(raw);
+    await press(page, "Contrast", "ArrowRight", lit);
+    const edited = await changed(bright);
+
+    await step(page, "Exposure").tap();
+    await changeStep(page, "See the photo up to here");
+    await expect(page.getByText("Photo up to Exposure")).toBeVisible();
+    await expect.poll(() => picture(page, camera.name)).toBe(bright);
+    await button(page, "Show edits").tap();
+    await expect.poll(() => picture(page, camera.name)).toBe(edited);
+    // Its eye is in the menu here, where a finger has room for it.
+    await changeStep(page, "Hide Exposure");
+    await expect.poll(() => picture(page, camera.name)).not.toBe(edited);
+    await hasSteps(page, "Exposure", "Contrast");
   });
 
   test("the crop is seen among the steps as it is made", async ({ page }) => {

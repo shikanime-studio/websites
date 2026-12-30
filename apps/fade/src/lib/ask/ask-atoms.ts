@@ -11,7 +11,7 @@ import { commit, shownVersion, systemStamp } from "../edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
-  isRawShownAtom,
+  shownUpToAtom,
 } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
@@ -97,7 +97,7 @@ export const askAtom = editsRuntime.fn(
       registry.set(activeEditsAtom, { ...active, edits });
     const { id: before } = shownVersion(edits);
     // What it does is to be seen.
-    registry.set(isRawShownAtom, false);
+    registry.set(shownUpToAtom, null);
 
     const photo = idOf(selectedFile);
     registry.set(workAtom, { photo, base: before, who: "assistant" });

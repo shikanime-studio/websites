@@ -41,13 +41,14 @@ interface VersionRowProps {
 
 /** One version: shows it, pins it, forks from it, and has a note. */
 export function VersionRow({
-  version: { id, createdAt },
+  version,
   label,
   note,
   exported,
   isShown,
   isPinned,
 }: VersionRowProps) {
+  const { id, createdAt } = version;
   const t = useWords();
   const [noteState, setNoteState] = useState<"closed" | "open">("closed");
   const dispatch = useAtomSet(editActionAtom);
@@ -82,7 +83,7 @@ export function VersionRow({
             onClick={show}
           >
             <span className="flex min-w-0 items-center gap-2">
-              <VersionPreview id={id} />
+              <VersionPreview version={version} />
               <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
                 {label}
               </span>

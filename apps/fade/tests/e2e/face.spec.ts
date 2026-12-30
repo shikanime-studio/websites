@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { Record } from "effect";
 import {
+  addStep,
   colorsAt,
   fixture,
   openFolder,
@@ -51,8 +52,7 @@ const moved = (was: Colors, now: Colors) =>
   );
 
 async function add(page: Page, retouch: string) {
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page.getByRole("menuitem", { name: retouch }).click();
+  await addStep(page, retouch);
 }
 
 const Retouches = [
@@ -121,8 +121,7 @@ test.describe("on a phone", () => {
   test("a face can be retouched with a thumb", async ({ page }) => {
     await openFolder(page, [two], "/?workspace=effects");
     const plain = await settled(page, name);
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page.getByRole("menuitem", { name: "Add lip color" }).tap();
+    await addStep(page, "Add lip color");
     await expect(slider(page, "Makeup")).toBeVisible();
     await expect.poll(() => picture(page, name)).not.toBe(plain);
     const width = await page.evaluate(

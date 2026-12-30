@@ -50,16 +50,16 @@ should be about the same.
 
 ![A figure in front of a gray wall, and the same photo with the wall darker around the figure.](./images/one-part.webp)
 
-1. Beside the steps, press **Add radial** for a round part, or **Add linear** for
-   a side, such as a sky.
+1. Beside the steps, press **Add step**. Choose **Radial gradient** for a round
+   part, or **Linear gradient** for a side, such as a sky.
 2. Drag its shape on the photo to where you want it.
 3. Change the light. Only that part follows.
 4. To change everything around it instead, turn on **Invert mask**.
 
 ![A round mask on the photo, with its shape and a red veil over what it covers.](./images/gradient.webp)
 
-For any other shape, press **Add brush** and paint it, or
-[edit only some colors](./edit-photos.md#edit-only-some-colors).
+For any other shape, add a **Brush** step and paint it, or [edit only some
+colors](./edit-photos.md#edit-only-some-colors).
 
 ## It isn't straight, or there's too much around it
 
@@ -68,9 +68,13 @@ For any other shape, press **Add brush** and paint it, or
 1. In **Frame**, press **Crop photo**.
 2. Drag the edges, or choose a **Shape** such as 1:1.
 3. Drag **Straighten** until the horizon or a wall is level.
-4. Press **Done**.
 
-What you cut off isn't lost. Press **Crop photo** again to bring it back.
+There is nothing to confirm: the photo is cropped at once. The frame goes away
+when you edit something else, choose another step, or press **Escape** or **Crop
+photo** again.
+
+What you cut off isn't lost. Press the **Crop** step to change it, or remove
+that step.
 
 ## Something is in the way
 

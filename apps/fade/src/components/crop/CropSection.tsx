@@ -11,11 +11,7 @@ import {
   cropAtom,
   editedSizeAtom,
 } from "../../lib/crop/crop-atoms";
-import {
-  activeEditsAtom,
-  editActionAtom,
-  isCroppingAtom,
-} from "../../lib/edits/edits-atoms";
+import { activeEditsAtom, editActionAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { Slider } from "../controls/Slider";
@@ -29,7 +25,6 @@ export function CropSection() {
   const modules = useModuleWords();
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
-  const isCropping = useAtomValue(isCroppingAtom);
   const setAspect = useAtomSet(aspectAtom);
   const crop = useAtomValue(cropAtom);
   const size = useAtomValue(editedSizeAtom);
@@ -52,7 +47,7 @@ export function CropSection() {
             {`${size.width} × ${size.height}`}
           </Text>
         )}
-        {isCropping && <CropShape />}
+        <CropShape />
         <Slider
           label={modules.param(plugin, "angle")}
           tool="crop"
@@ -64,21 +59,17 @@ export function CropSection() {
           onChange={(value) => change({ angle: value })}
           onDoubleClick={() => change({ angle: 0 })}
         />
-        {isCropping && (
-          <>
-            <CropSides crop={crop} onChange={change} />
-            <Button
-              label={t("crop.reset")}
-              size="sm"
-              variant="ghost"
-              isDisabled={!isCropped(crop)}
-              onClick={() => {
-                setAspect("Free");
-                change(uncropped);
-              }}
-            />
-          </>
-        )}
+        <CropSides crop={crop} onChange={change} />
+        <Button
+          label={t("crop.reset")}
+          size="sm"
+          variant="ghost"
+          isDisabled={!isCropped(crop)}
+          onClick={() => {
+            setAspect("Free");
+            change(uncropped);
+          }}
+        />
       </div>
     </CollapsibleSection>
   );

@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  addStep,
+  changeStep,
   colorsAt,
   enter,
   fixture,
@@ -310,7 +312,7 @@ test("the color mixer takes out one color and leaves the others", async ({
 test("a preset is used on a step with a mask, and saved from one", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   await press(page, "Softness", "Home");
   const presets = page.getByRole("list", { name: "Presets" });
   const apply = (label: string) =>
@@ -369,7 +371,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   // Another overlay has no lens of its own, and leaves this one be. What it covers
   // is red until it changes something.
   await enter(page, "Color");
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   // Its name says it is not of the step, as that of the others does.
   await expect(
     page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
@@ -424,7 +426,7 @@ test("pixel sort orders the colors of each line", async ({ page }) => {
 test("a linear mask edits one half, and inverted the other", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 20);
   const [top, bottom] = [original.filter(isTop), original.filter(isBottom)];
@@ -446,7 +448,7 @@ test("a linear mask edits one half, and inverted the other", async ({
 test("an overlay hidden, transparent or removed leaves no trace", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await press(page, "Size", "End");
   await press(page, "Exposure", "ArrowRight", 20);
   const isEdited = (now: Color[]) => brightness(now) > brightness(original) + 5;
@@ -463,6 +465,6 @@ test("an overlay hidden, transparent or removed leaves no trace", async ({
   await press(page, "Opacity", "End");
   await shows(page, isEdited);
 
-  await page.getByRole("button", { name: "Remove Radial 1" }).click();
+  await changeStep(page, "Remove Radial 1");
   await shows(page, isOriginal);
 });

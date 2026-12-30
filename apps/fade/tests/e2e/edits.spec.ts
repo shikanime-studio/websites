@@ -1,7 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { fixture, openFolder, press, select, slider, versions } from "./folder";
+import {
+  addStep,
+  fixture,
+  openFolder,
+  press,
+  select,
+  slider,
+  versions,
+} from "./folder";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const photos = names.map(fixture);
@@ -19,7 +27,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await expect(versions(page).first()).toContainText("Exposure 0.20");
 
   // A masked overlay has settings of its own.
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await expect(exposure).toHaveAttribute("aria-valuenow", "0");
   await press(page, "Exposure", "ArrowLeft", 2);
   await expect(versions(page).first()).toContainText("Radial 1");

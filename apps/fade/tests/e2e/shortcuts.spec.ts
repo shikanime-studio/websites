@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  addStep,
   fixture,
   leaveSettings,
   openFolder,
@@ -135,7 +136,7 @@ test("a photo is rated with the keys that were chosen", async ({ page }) => {
   await page.keyboard.press(mark!);
   await isRated(/Rejected.*4 stars/);
 
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   // The key is the photo's, so it waits for that.
   await expect(photo(page, names[0])).toBeVisible();
   const shown = page.getByRole("switch", { name: "Show mask" });

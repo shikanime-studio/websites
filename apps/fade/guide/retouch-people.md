@@ -18,7 +18,7 @@ backdrop behind them. The photo doesn't leave your device for this.
 
 ## Change one person or a part of them
 
-1. Press **Add people** beside the graph.
+1. Press **Add step** beside the graph, then **People**.
 2. Under **Who**, choose everyone, or one person, counted from the left.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
    or the backdrop. **Of the face, more finely** has eyes, irises,
@@ -34,9 +34,9 @@ another photo looks for the people there, so you can
 
 ## Smooth skin
 
-1. Press **Retouch people** beside the graph, then **Add skin retouch**. It adds
-   a step for the face and body skin of everyone, which smooths a little and
-   evens out the tone.
+1. Press **Add step** beside the graph, then **Retouch people** and **Add skin
+   retouch**. It adds a step for the face and body skin of everyone, which
+   smooths a little and evens out the tone.
 2. Optional: choose one person in the step, to treat each differently.
 3. Under **Skin** in **Effects**, adjust the sliders.
 
@@ -60,7 +60,8 @@ or a dotted pattern from lint. You can undo all spots in one step.
 
 ## Change eyes, teeth and makeup
 
-1. Press **Retouch people** beside the graph, and choose what to add:
+1. Press **Add step** beside the graph, then **Retouch people**, and choose what
+   to add:
 
    | Press                 | What it does                                              |
    | --------------------- | --------------------------------------------------------- |
@@ -88,8 +89,8 @@ a face that's far away, eyes are only a few pixels, so look up close.
 
 ## Change the color of hair and clothes
 
-1. Press **Retouch people** beside the graph, then **Change hair color** or
-   **Change the color of clothes**.
+1. Press **Add step** beside the graph, then **Retouch people** and **Change
+   hair color** or **Change the color of clothes**.
 
 2. Optional: choose one person in the step.
 
@@ -106,13 +107,14 @@ step to [a range of colors](./edit-photos.md#edit-only-some-colors). For gray ha
 hair, choose the color of the dark hair.
 
 Wigs, long hair and figurines are the hardest to find, and sometimes only a part
-of the hair changes. Then paint over it instead: press **Add brush** beside the
-graph, and use **Recolor** there.
+of the hair changes. Then paint over it instead: press **Add step** beside the
+graph, then **Brush**, and use **Recolor** there.
 
 ## Change the shape of faces
 
-1. Press **Retouch people** beside the graph, then **Change the shape of faces**.
-   It adds a step for the faces of everyone, which changes nothing yet.
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   shape of faces**. It adds a step for the faces of everyone, which changes
+   nothing yet.
 
 2. Optional: choose one person in the step.
 
@@ -139,8 +141,8 @@ a mask for one, and says so.
 
 ## Change the shape of bodies
 
-1. Press **Retouch people** beside the graph, then **Change the shape of
-   bodies**. It adds a step for everyone, which changes nothing yet.
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   shape of bodies**. It adds a step for everyone, which changes nothing yet.
 
 2. Optional: choose one person in the step.
 
@@ -160,8 +162,8 @@ hand](./edit-photos.md#change-a-shape-by-hand).
 
 ## Change the backdrop
 
-1. Press **Retouch people** beside the graph, then **Change the backdrop**. It
-   puts a plain backdrop behind everyone, with a light on it.
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   backdrop**. It puts a plain backdrop behind everyone, with a light on it.
 
 2. Under **Backdrop** in **Effects**, choose its color with the wheel, and adjust
    the sliders:

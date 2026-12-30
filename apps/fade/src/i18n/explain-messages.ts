@@ -71,15 +71,15 @@ export const explainMessages = {
     "explain.lens":
       "Undoes what the lens did: bent lines, dark corners, and red or blue fringes along edges.\nThe camera's correction does most of it for RAW photos. The rest is by eye.",
     "explain.skin":
-      "Evens out skin and keeps its pores.\nPress Retouch people beside the steps, then Add skin retouch, so that it changes only skin.",
+      "Evens out skin and keeps its pores.\nPress Add step, Retouch people, then Add skin retouch, so that it changes only skin.",
     "explain.whiten":
-      "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Retouch people beside the steps, so that it changes nothing else.",
+      "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.makeup":
-      "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Retouch people beside the steps, then choose the color on the wheel.",
+      "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Add step, Retouch people, then choose the color on the wheel.",
     "explain.recolor":
-      "Gives hair, clothes or eyes another color, and keeps their light and shade.\nAdd it with Retouch people beside the steps. A light color shows on dark hair only once you bleach it, as in real life.",
+      "Gives hair, clothes or eyes another color, and keeps their light and shade.\nAdd it with Add step, Retouch people. A light color shows on dark hair only once you bleach it, as in real life.",
     "explain.backdrop":
-      "Puts a color or a photo behind people, or blurs what is there.\nAdd it with Retouch people beside the steps, and look at the hair up close.",
+      "Puts a color or a photo behind people, or blurs what is there.\nAdd it with Add step, Retouch people, and look at the hair up close.",
     "explain.face":
       "Changes the shape of a face: its width, jaw, chin, eyes, nose and mouth.\nSmall changes look natural. What is right beside the face bends a little too.",
     "explain.body":
@@ -153,15 +153,15 @@ export const explainMessages = {
     "explain.lens":
       "Annule ce que l'objectif a fait : lignes courbées, coins sombres, franges rouges ou bleues le long des contours.\nLa correction de l'appareil fait l'essentiel pour les photos RAW. Le reste se règle à l'œil.",
     "explain.skin":
-      "Unifie la peau et garde ses pores.\nAppuyez sur Retoucher les personnes, à côté des étapes, puis sur Ajouter une retouche de la peau, pour ne changer que la peau.",
+      "Unifie la peau et garde ses pores.\nAppuyez sur Ajouter une étape, Retoucher les personnes, puis sur Ajouter une retouche de la peau, pour ne changer que la peau.",
     "explain.whiten":
-      "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, pour ne rien changer d'autre.",
+      "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.makeup":
-      "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, puis choisissez la couleur sur la roue.",
+      "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, puis choisissez la couleur sur la roue.",
     "explain.recolor":
-      "Donne une autre couleur aux cheveux, aux vêtements ou aux yeux, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Retoucher les personnes, à côté des étapes. Sur des cheveux foncés, une couleur claire ne se voit qu'après les avoir décolorés, comme en vrai.",
+      "Donne une autre couleur aux cheveux, aux vêtements ou aux yeux, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes. Sur des cheveux foncés, une couleur claire ne se voit qu'après les avoir décolorés, comme en vrai.",
     "explain.backdrop":
-      "Met une couleur ou une photo derrière les personnes, ou rend flou ce qui s'y trouve.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, et regardez les cheveux de près.",
+      "Met une couleur ou une photo derrière les personnes, ou rend flou ce qui s'y trouve.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, et regardez les cheveux de près.",
     "explain.face":
       "Change la forme d'un visage : sa largeur, la mâchoire, le menton, les yeux, le nez et la bouche.\nDe petits changements restent naturels. Ce qui touche le visage se courbe un peu aussi.",
     "explain.body":
@@ -235,15 +235,15 @@ export const explainMessages = {
     "explain.lens":
       "曲がった線、暗い四隅、輪郭の赤や青のにじみなど、レンズの影響を取り除きます。\nRAW写真では、カメラの補正でほとんど直ります。残りは目で見て調整してください。",
     "explain.skin":
-      "毛穴を残したまま、肌を整えます。\nステップの横にある「人物をレタッチ」から「肌補正を追加」を選ぶと、肌だけが変わります。",
+      "毛穴を残したまま、肌を整えます。\n「ステップを追加」の「人物をレタッチ」から「肌補正を追加」を選ぶと、肌だけが変わります。",
     "explain.whiten":
-      "歯の黄ばみや目の赤みを取ります。\nステップの横にある「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
+      "歯の黄ばみや目の赤みを取ります。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.makeup":
-      "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\nステップの横にある「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+      "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\n「ステップを追加」の「人物をレタッチ」から追加し、ホイールで色を選んでください。",
     "explain.recolor":
-      "光と影を残したまま、髪、服、目の色を変えます。\nステップの横にある「人物をレタッチ」から追加してください。暗い髪に明るい色をのせるには、本物の髪と同じように、先に脱色が必要です。",
+      "光と影を残したまま、髪、服、目の色を変えます。\n「ステップを追加」の「人物をレタッチ」から追加してください。暗い髪に明るい色をのせるには、本物の髪と同じように、先に脱色が必要です。",
     "explain.backdrop":
-      "人物の後ろに色や写真を置いたり、背景をぼかしたりします。\nステップの横にある「人物をレタッチ」から追加し、髪の周りを近くで確認してください。",
+      "人物の後ろに色や写真を置いたり、背景をぼかしたりします。\n「ステップを追加」の「人物をレタッチ」から追加し、髪の周りを近くで確認してください。",
     "explain.face":
       "顔の幅、あご、目、鼻、口など、顔の形を変えます。\n少しだけ変えると自然です。顔のすぐ隣にあるものも少し曲がります。",
     "explain.body":

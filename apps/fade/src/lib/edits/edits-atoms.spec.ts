@@ -8,14 +8,16 @@ import {
   activeEditsAtom,
   editActionAtom,
   isCroppingAtom,
-  isRawShownAtom,
   isReshapingAtom,
   isRetouchingAtom,
+  lookAtom,
   moduleLayerAtom,
   overlaysAtom,
+  PhotoNodeId,
   pickModeAtom,
   selectedLayerAtom,
   shownEditsAtom,
+  shownUpToAtom,
   stackAtom,
 } from "./edits-atoms";
 
@@ -233,7 +235,7 @@ describe("moduleLayerAtom", () => {
   });
 });
 
-describe("isRawShownAtom", () => {
+describe("shownUpToAtom", () => {
   const doing = (registry: ReturnType<typeof open>["registry"]) =>
     registry.get(shownEditsAtom)!.overlays;
 
@@ -253,17 +255,17 @@ describe("isRawShownAtom", () => {
           registry.get(activeEditsAtom),
           registry.get(selectedLayerAtom),
         ];
-        registry.set(isRawShownAtom, true);
+        registry.set(shownUpToAtom, PhotoNodeId);
         expect(doing(registry)).toEqual([]);
         expect(registry.get(activeEditsAtom)).toBe(edits);
         expect(registry.get(selectedLayerAtom)).toBe(chosen);
-        registry.set(isRawShownAtom, false);
+        registry.set(shownUpToAtom, null);
         expect(doing(registry)).toEqual(edited);
 
         // Whatever is done next is seen.
-        registry.set(isRawShownAtom, true);
+        registry.set(shownUpToAtom, PhotoNodeId);
         perform(next);
-        expect(registry.get(isRawShownAtom)).toBe(false);
+        expect(registry.get(shownUpToAtom)).toBeNull();
         expect(doing(registry)).toHaveLength(registry.get(stackAtom).length);
       }),
     );
@@ -272,16 +274,73 @@ describe("isRawShownAtom", () => {
   it("gives way to a tool in hand, which works on the edited photo", () => {
     for (const tool of [isCroppingAtom, isRetouchingAtom, isReshapingAtom]) {
       const { registry } = open();
-      registry.set(isRawShownAtom, true);
+      registry.set(shownUpToAtom, PhotoNodeId);
       registry.set(tool, true);
-      expect(registry.get(isRawShownAtom)).toBe(false);
+      expect(registry.get(shownUpToAtom)).toBeNull();
       expect(doing(registry)).toHaveLength(1);
     }
     const { registry } = open();
-    registry.set(isRawShownAtom, true);
+    registry.set(shownUpToAtom, PhotoNodeId);
     registry.set(pickModeAtom, "replace");
-    expect(registry.get(isRawShownAtom)).toBe(false);
-    registry.set(isRawShownAtom, true);
+    expect(registry.get(shownUpToAtom)).toBeNull();
+    registry.set(shownUpToAtom, PhotoNodeId);
     expect(registry.get(pickModeAtom)).toBeNull();
+  });
+});
+
+describe("isCroppingAtom", () => {
+  it("lasts while the crop is what changes, and ends with any other edit", async () => {
+    const cut = fc.integer({ min: 1, max: 40 }).map((value) => value / 100);
+    await fc.assert(
+      fc.property(fc.array(cut, { minLength: 1 }), action, (cuts, next) => {
+        const { registry, act } = open();
+        const chosen = () => registry.get(selectedLayerAtom)!.id;
+        registry.set(isCroppingAtom, true);
+        for (const left of cuts) act({ _tag: "crop", patch: { left } });
+        const cropStep = chosen();
+        act({ _tag: "select", id: cropStep });
+        expect(registry.get(isCroppingAtom)).toBe(true);
+
+        if (next._tag === "remove") act({ _tag: "removeStep", id: cropStep });
+        else if (next._tag !== "select") act(next);
+        else act({ _tag: "select", id: GlobalLayerId });
+        expect(registry.get(isCroppingAtom)).toBe(false);
+      }),
+    );
+  });
+});
+
+describe("lookAtom", () => {
+  it("shows a step or a version for as long as it is looked at", async () => {
+    await fc.assert(
+      fc.property(fc.array(exposure, { minLength: 1 }), (values) => {
+        const { registry, act } = open();
+        for (const value of values) {
+          act({ _tag: "addLayer", kind: "radial" });
+          const module = "light";
+          act({ _tag: "adjust", module, param: "exposure", value });
+        }
+        const shown = () => registry.get(shownEditsAtom)!;
+        const before = shown();
+        const stack = registry.get(stackAtom);
+        for (const [index, { id }] of stack.entries()) {
+          registry.set(lookAtom, { step: id });
+          expect(shown().overlays).toEqual(before.overlays.slice(0, index + 1));
+          expect(shown().maskOf).toBeUndefined();
+          registry.set(lookAtom, { graph: stack.slice(0, index + 1) });
+          expect(shown().overlays).toEqual(before.overlays.slice(0, index + 1));
+          // Without a mouse, the same lasts until something is done.
+          registry.set(lookAtom, null);
+          registry.set(shownUpToAtom, id);
+          expect(shown().overlays).toEqual(before.overlays.slice(0, index + 1));
+          registry.set(shownUpToAtom, null);
+        }
+        registry.set(lookAtom, { step: "photo" });
+        expect(shown().overlays).toEqual([]);
+        registry.set(lookAtom, null);
+        expect(shown()).toEqual(before);
+        expect(registry.get(stackAtom)).toBe(stack);
+      }),
+    );
   });
 });

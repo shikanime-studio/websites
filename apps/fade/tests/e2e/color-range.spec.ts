@@ -2,7 +2,15 @@ import type { Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import { bitmapFile } from "./chart";
-import { colorsAt, openFolder, photo, press, slider, versions } from "./folder";
+import {
+  addStep,
+  colorsAt,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
 
 /** Edits for some colors of a photo only, which are picked from it. */
 
@@ -19,9 +27,6 @@ const bands = bitmapFile(
   160,
   (x) => Bands[Math.floor(x / 60)]!,
 );
-
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 
 const seen = (page: Page, y = 0.5) =>
   colorsAt(
@@ -49,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 test("a step is for the colors that are picked, and no others", async ({
   page,
 }) => {
-  await button(page, "Add color range").click();
+  await addStep(page, "Color range");
   await pick(page, 1);
   // Until the step does something, what it is for is shown.
   await expect
@@ -82,7 +87,7 @@ test("a step is for the colors that are picked, and no others", async ({
 });
 
 test("colors are picked as they were before the step", async ({ page }) => {
-  await button(page, "Add color range").click();
+  await addStep(page, "Color range");
   await pick(page, 1);
   await expect(slider(page, "Range hue")).toHaveAttribute(
     "aria-valuenow",
@@ -102,7 +107,7 @@ test("colors are picked as they were before the step", async ({ page }) => {
 });
 
 test("a mask with a range is for those colors within it", async ({ page }) => {
-  await button(page, "Add linear").click();
+  await addStep(page, "Linear gradient");
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 30);
   await expect

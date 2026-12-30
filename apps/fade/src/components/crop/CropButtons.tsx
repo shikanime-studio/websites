@@ -29,7 +29,10 @@ const Turns = [
   ],
 ] as const;
 
-/** Opens the crop, and turns the photo with or without it. */
+/**
+ * Puts the frame on the photo and takes it off, and turns the photo. The crop is
+ * an edit like any other: it is on the photo at once, with nothing to confirm.
+ */
 export function CropButtons() {
   const t = useWords();
   const isCropping = useAtomValue(isCroppingAtom);
@@ -39,7 +42,8 @@ export function CropButtons() {
     <div className="flex flex-wrap gap-1">
       <Button
         xstyle={styles.toggle}
-        label={t(isCropping ? "fade.done" : "crop.photo")}
+        label={t("crop.photo")}
+        aria-pressed={isCropping}
         size="sm"
         variant={isCropping ? "primary" : "secondary"}
         onClick={() => holdFrameTool(isCropping ? null : "crop")}

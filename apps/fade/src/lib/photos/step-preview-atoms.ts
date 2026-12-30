@@ -4,7 +4,7 @@ import { Effect, Equal, Semaphore } from "effect";
 import { family, make, withEquality } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { drawnGraph, graphUpTo } from "../edits/edit-graph";
-import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
+import { activeEditsAtom, PhotoNodeId, stackAtom } from "../edits/edits-atoms";
 import { usesPeople } from "../people/people";
 import { knownPeopleAtom } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
@@ -12,9 +12,6 @@ import { openPhotoAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 
 /** What the photo looks like at each step of its graph, and in each version. */
-
-/** The node that the graph starts from, which is no step of the edits. */
-export const PhotoNodeId = "photo";
 
 /** Sharp on dense screens, and small enough to be drawn in between frames. */
 const LongEdge = 160;
