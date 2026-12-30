@@ -1,0 +1,30 @@
+{
+  "name": "@shikanime-studio/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tables": "./src/tables.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/design": "workspace:*",
+    "drizzle-orm": "catalog:runtime",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
+  }
+}

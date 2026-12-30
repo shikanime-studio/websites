@@ -4,6 +4,8 @@ declare namespace Cloudflare {
   interface Env {
     BETTER_AUTH_SECRET: string;
     GOOGLE_CLIENT_SECRET: string;
+    /** Not in `wrangler.jsonc` while the studio has no service for email. */
+    EMAIL?: SendEmail;
   }
 }
 

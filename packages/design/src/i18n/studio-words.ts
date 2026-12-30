@@ -68,6 +68,10 @@ const en = {
     "This browser can't show them. On an iPhone, add the app to the Home Screen first.",
   newsDeviceBlocked:
     "You refused notifications for this site. Allow them in the settings of your browser.",
+  newsEmail: "By email",
+  newsEmailHint: "To the address of your account",
+  newsEmailMissing: "Shikanime Studio can't send emails yet.",
+  newsEmailUnverified: "Your address has to be verified first.",
   "news.sorties": "Requests, dates and photos",
   "news.transfert": "When your files are downloaded",
   "purpose.Shikanime Studio": "The studio",
@@ -157,6 +161,10 @@ export const studioWords = {
       "Ce navigateur ne peut pas les afficher. Sur iPhone, ajoutez d'abord l'app à l'écran d'accueil.",
     newsDeviceBlocked:
       "Vous avez refusé les notifications de ce site. Autorisez-les dans les réglages du navigateur.",
+    newsEmail: "Par e-mail",
+    newsEmailHint: "À l'adresse de votre compte",
+    newsEmailMissing: "Shikanime Studio ne peut pas encore envoyer d'e-mails.",
+    newsEmailUnverified: "Votre adresse doit d'abord être vérifiée.",
     "news.sorties": "Demandes, dates et photos",
     "news.transfert": "Quand vos fichiers sont téléchargés",
     "purpose.Shikanime Studio": "Le studio",
@@ -238,6 +246,10 @@ export const studioWords = {
       "このブラウザーでは表示できません。iPhone では、先にアプリをホーム画面に追加してください。",
     newsDeviceBlocked:
       "このサイトの通知は拒否されています。ブラウザーの設定で許可してください。",
+    newsEmail: "メール",
+    newsEmailHint: "アカウントのアドレスに届きます",
+    newsEmailMissing: "Shikanime Studio はまだメールを送信できません。",
+    newsEmailUnverified: "先にアドレスの確認が必要です。",
     "news.sorties": "依頼、日程、写真",
     "news.transfert": "ファイルがダウンロードされたとき",
     "purpose.Shikanime Studio": "スタジオ",

@@ -17,11 +17,11 @@ import { oneTapApps } from "../../one-tap";
 /** Which apps may tell something, for whoever is signed in to Accounts. */
 export function NewsSettings({
   accountsSite,
-  device,
+  own,
 }: {
   accountsSite: string;
-  /** What turns them on for this device, in the app that shows them there. */
-  device?: ReactNode;
+  /** What says where else they come, in the app that brings them there. */
+  own?: ReactNode;
 }) {
   const words = useStudioWords();
   const user = useStudioUser();
@@ -32,18 +32,27 @@ export function NewsSettings({
       ) : (
         <Switches reason={user === null ? words.newsSignIn : undefined} />
       )}
-      {device ?? (
-        <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
-          <Button
-            href={`${accountsSite}/preferences`}
-            label={words.newsDeviceElsewhere}
-            size="sm"
-            variant="secondary"
-          />
-        </StudioSetting>
-      )}
+      {own ?? <Elsewhere accountsSite={accountsSite} />}
     </StudioSettingsGroup>
   );
+}
+
+/** Only Accounts brings news to a device or an address, for every app. */
+function Elsewhere({ accountsSite }: { accountsSite: string }) {
+  const words = useStudioWords();
+  return [
+    { name: words.newsDevice, hint: words.newsDeviceHint },
+    { name: words.newsEmail, hint: words.newsEmailHint },
+  ].map(({ name, hint }) => (
+    <StudioSetting hint={hint} key={name} name={name}>
+      <Button
+        href={`${accountsSite}/preferences`}
+        label={words.newsDeviceElsewhere}
+        size="sm"
+        variant="secondary"
+      />
+    </StudioSetting>
+  ));
 }
 
 function Choices({ accountsSite }: { accountsSite: string }) {
