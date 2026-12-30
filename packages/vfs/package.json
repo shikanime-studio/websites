@@ -19,6 +19,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

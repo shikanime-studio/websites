@@ -1,4 +1,6 @@
-import { Effect, Semaphore } from "effect";
+import type { Effect } from "effect";
+import { BrowserLock } from "@shikanime-studio/std/browser";
+import { Semaphore } from "effect";
 
 /** Runs one thing at a time, and lets the others wait. */
 export type Turn = <A, E, R>(
@@ -21,36 +23,8 @@ export const turnsByName = () => {
   };
 };
 
-/** Waits for the lock, and answers with what lets go of it. */
-const hold = (locks: LockManager, name: string) =>
-  Effect.callback<() => void>((resume) => {
-    const waiting = new AbortController();
-    let letGo = () => {};
-    const held = () =>
-      new Promise<void>((resolve) => {
-        letGo = resolve;
-        resume(Effect.succeed(resolve));
-      });
-    locks
-      .request(name, { signal: waiting.signal }, held)
-      // Nobody waits for it any more.
-      .catch(() => {});
-    return Effect.sync(() => {
-      waiting.abort();
-      letGo();
-    });
-  });
-
 /** Across all pages of this site in this browser. */
 export const browserTurn = (
   name: string,
   locks: LockManager | undefined = globalThis.navigator?.locks,
-): Turn => {
-  if (!locks) return pageTurn();
-  return (effect) =>
-    Effect.uninterruptibleMask((restore) =>
-      Effect.flatMap(restore(hold(locks, name)), (letGo) =>
-        Effect.ensuring(restore(effect), Effect.sync(letGo)),
-      ),
-    );
-};
+): Turn => (locks ? BrowserLock.withLock(locks, name) : pageTurn());
