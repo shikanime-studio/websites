@@ -70,16 +70,20 @@ const checkCopies = Effect.acquireUseRelease(
       return (await file.getFile()).size === 1;
     }),
   ({ root, name }) =>
-    Effect.ignore(Effect.tryPromise(() => root.removeEntry(name))),
+    Effect.ignore(
+      Effect.tryPromise(() => root.removeEntry(name)),
+      { log: true },
+    ),
 ).pipe(
   Effect.orElseSucceed(() => false),
   Effect.map((isKept) => (isKept ? works : lacks("compat.copies.lacking"))),
 );
 
-const checkProjects = Effect.match(listProjects, {
-  onSuccess: () => works,
-  onFailure: () => lacks("compat.projects.lacking"),
-});
+const checkProjects = listProjects.pipe(
+  Effect.as(works),
+  Effect.tapError((error) => Effect.logWarning("No projects here", error)),
+  Effect.orElseSucceed(() => lacks("compat.projects.lacking")),
+);
 
 /** A browser that can't write a format makes a PNG instead. */
 const checkWebp = Effect.tryPromise(async () => {

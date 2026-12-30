@@ -5,12 +5,14 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { renameReleaseAtom } from "../../lib/releases/release-atoms";
 
 /** A release can have a name beside its number. */
 export function ReleaseName({ release }: { release: Release }) {
   const t = useWords();
+  const why = useWhy();
   const before = release.name ?? "";
   const [name, setName] = useState(before);
   const [renaming, rename] = useAtom(renameReleaseAtom, {
@@ -24,7 +26,10 @@ export function ReleaseName({ release }: { release: Release }) {
         event.preventDefault();
         const exit = await rename({ release, name });
         if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-          toast({ body: t("release.renameFailed"), type: "error" });
+          toast({
+            body: why(exit.cause, t("release.renameFailed")),
+            type: "error",
+          });
         }
       }}
     >

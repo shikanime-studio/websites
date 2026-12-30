@@ -395,3 +395,22 @@ test("every page of a small phone leads back, without a line for it", async ({
     await expect(photo(page, first.name)).toBeVisible();
   }
 });
+
+test("a project that can't be kept says why, and what helps", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await answerFolder(page, "shoot", [first]);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("No room", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "New project" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: "Choose a folder" }).click();
+  await form.getByRole("button", { name: "Create" }).click();
+  await expect(form.getByText("The project could not be made.")).toContainText(
+    "This browser could not read or save it. It may be full",
+  );
+});

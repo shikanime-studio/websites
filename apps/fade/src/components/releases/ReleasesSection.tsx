@@ -2,6 +2,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
@@ -27,9 +28,11 @@ export function ReleasesSection() {
 
 function ReleaseList() {
   const t = useWords();
+  const why = useWhy();
   const result = useAtomValue(releasesAtom);
   const [opened, setOpened] = useState<number | null>(null);
-  if (AsyncResult.isFailure(result)) return <Text>{t("releases.failed")}</Text>;
+  if (AsyncResult.isFailure(result))
+    return <Text>{why(result.cause, t("releases.failed"))}</Text>;
   const releases = AsyncResult.getOrElse(result, () => null);
   if (!releases) return null;
   if (releases.length === 0) return <Text>{t("releases.none")}</Text>;

@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Fade says why something failed",
+        text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
+      },
+      fr: {
+        title: "Fade dit pourquoi ça n'a pas marché",
+        text: "Quand une photo ne peut pas être ouverte, enregistrée ou exportée, Fade vous en donne la raison et ce que vous pouvez faire.",
+      },
+      ja: {
+        title: "うまくいかない理由を表示",
+        text: "写真を開く、保存する、書き出すことができないとき、その理由とできることを Fade がお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },

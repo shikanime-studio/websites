@@ -1,5 +1,7 @@
+import type { Why } from "../../hooks/useWhy";
 import type { Say } from "../../i18n/messages";
 import type { ExportRequest } from "../../lib/assistant/assistant-export-atoms";
+import type { Failure } from "../../lib/failures";
 import {
   Button,
   Dialog,
@@ -13,6 +15,7 @@ import { useAtom } from "@effect/atom-react";
 import { ClientOnly } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
   allowExportAtom,
@@ -28,10 +31,14 @@ const titleOf = ({ by, items }: ExportRequest, t: Say) =>
 
 type Outcome = { readonly saved: number; readonly failed: number } | null;
 
-const outcomeOf = (result: AsyncResult.AsyncResult<Outcome, unknown>, t: Say) =>
+const outcomeOf = (
+  result: AsyncResult.AsyncResult<Outcome, Failure>,
+  t: Say,
+  why: Why,
+) =>
   AsyncResult.match(result, {
     onInitial: () => null,
-    onFailure: () => t("allow.failed"),
+    onFailure: ({ cause }) => why(cause, t("allow.failed")),
     // The user closed the picker, and may still choose.
     onSuccess: ({ value }) =>
       value &&
@@ -66,11 +73,13 @@ interface AskToExportProps {
 
 function AskToExport({ request, onClose }: AskToExportProps) {
   const t = useWords();
+  const why = useWhy();
   const { items, options } = request;
   const [result, allow] = useAtom(allowExportAtom);
   // The atom still holds how the last request ended.
   const [isStarted, setIsStarted] = useState(false);
-  const outcome = isStarted && !result.waiting ? outcomeOf(result, t) : null;
+  const outcome =
+    isStarted && !result.waiting ? outcomeOf(result, t, why) : null;
   const names = items.slice(0, MostNames).map(({ name }) => name);
   const more = items.length - names.length;
   const format = exporterOf(options.type).name;

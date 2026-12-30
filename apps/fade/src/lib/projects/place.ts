@@ -184,4 +184,5 @@ export const addFiles = Effect.fnUntraced(function* (
 /** Ask the browser not to empty its storage by itself. It may say no. */
 export const keepStorage: Effect.Effect<void> = Effect.ignore(
   Effect.tryPromise(() => navigator.storage.persist()),
+  { log: true },
 );
