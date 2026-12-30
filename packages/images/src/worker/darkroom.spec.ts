@@ -5,6 +5,8 @@ import type {
   PhotoSource,
   RenderEngine,
 } from "../engine";
+import type { Size } from "../engine/passes/framing";
+import type { Resize } from "../output/resize";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +19,7 @@ import { NoGpu, OutOfGpuMemory } from "../errors";
 import { drawingOf } from "../output/drawing-fixture";
 import { LayersSchema } from "../output/formats";
 import { readLayers } from "../output/photoshop-fixture";
+import { longEdgeOf } from "../output/resize";
 import { readTiff } from "../output/tiff-fixture";
 import { Darkroom, Gpu } from "./darkroom";
 
@@ -46,6 +49,13 @@ beforeEach(() => {
   vi.stubGlobal("createImageBitmap", async (blob: Blob) => blob);
 });
 afterEach(() => void vi.unstubAllGlobals());
+
+/** A black drawing of a photo, as large as was asked for. */
+function blackOf({ width, height }: Size, resize: Resize) {
+  const scale = longEdgeOf({ width, height }, resize) / Math.max(width, height);
+  const sideOf = (side: number) => Math.max(1, Math.round(side * scale));
+  return drawingOf(sideOf(width), sideOf(height), () => [0, 0, 0, 1]);
+}
 
 /** GPUs that can be lost, and that know which photos they hold. */
 function fakeGpu() {
@@ -98,17 +108,17 @@ function fakeGpu() {
           });
           return frame;
         }),
-      deliver: (photo) =>
+      deliver: (photo, _, how) =>
         Effect.sync(() => {
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
-          return drawingOf(photo.width, photo.height, () => [0, 0, 0, 1]);
+          return blackOf(photo, how.resize);
         }),
       layers: (_, graph) =>
         Array.from({ length: graph.length + 1 }, (_, upTo) => ({
           ...{ upTo, kind: upTo === 0 ? "whole" : "part", opacity: 1 },
         })),
-      deliverLayer: ({ width, height }) => {
-        const picture = drawingOf(width, height, () => [0, 0, 0, 1]);
+      deliverLayer: (photo, _, __, how) => {
+        const picture = blackOf(photo, how.resize);
         return Effect.succeed({ picture, mask: picture });
       },
     };
@@ -329,6 +339,8 @@ describe("darkroom", () => {
               names.map(() => step),
               {
                 ...{ type: "image/tiff", quality: 1, layers },
+                // Each pixel takes long without a GPU.
+                resize: { by: "long", to: 3 },
                 named: { original, names, steps },
               },
             );
@@ -340,6 +352,9 @@ describe("darkroom", () => {
           ]);
           if (!isLayered) return;
           const read = await readLayers(tiff.bytesOf(37724));
+          for (const { width, height } of read.layers) {
+            expect([width, height]).toEqual([tiff.width, tiff.height]);
+          }
           expect(read.layers.map(({ name }) => name)).toEqual([
             ...[original, ...names],
           ]);
