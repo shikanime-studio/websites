@@ -11,12 +11,15 @@ const APP_NAME = "Transfert";
 export function LinkReady({
   url,
   hasPassword = false,
+  hint,
   again,
   onAgain,
 }: {
   /** The whole address. */
   url: string;
   hasPassword?: boolean;
+  /** What the link does, when it is not one to download from. */
+  hint?: string;
   /** What the other button says. */
   again: string;
   onAgain: () => void;
@@ -52,7 +55,7 @@ export function LinkReady({
         width="100%"
       />
       <Text color="secondary" size="sm">
-        {t(hasPassword ? "link.hintPassword" : "link.hint")}
+        {hint ?? t(hasPassword ? "link.hintPassword" : "link.hint")}
       </Text>
     </div>
   );

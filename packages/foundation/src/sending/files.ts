@@ -82,26 +82,29 @@ const readAll = Effect.fnUntraced(function* (
 /** The network, or Transfert, which may well be back a second later. */
 const mayPass = ({ status }: FileNotStored) => status === null || status >= 500;
 
+/** What it takes to put files behind a link. */
+type OpenLink = Parameters<SendServer["store"]>[0] & {
+  readonly arrived: readonly number[];
+};
+
 /**
- * Reads files, opens a link for them, puts them behind it, and emails it. The
- * emails come last, so that nobody gets a link that is not whole, and one that
- * does not go out is told in the result: the link is there all the same.
+ * Reads files, asks for a link that has room for them, and puts them behind it.
+ * Those that are there already don't go again.
  */
-export const sendFiles = (
-  server: SendServer,
-  { id, files, details, addresses, language }: SendRequest,
+export const putFiles = <Link extends OpenLink, E>(
+  { store }: Pick<SendServer, "store">,
+  open: (
+    files: readonly { readonly name: string; readonly size: number }[],
+  ) => Effect.Effect<Link, E>,
+  files: readonly FileToSend[],
   read: ReadFiles,
   report: (step: SendStep) => void,
-): Effect.Effect<SentLink, SendFailure> =>
+) =>
   Effect.gen(function* () {
     const ready = yield* readAll(files, read, report);
-    const { title, ...others } = details;
-    const link = yield* server.open({
-      id,
-      title,
-      files: ready.map(({ name, blob }) => ({ name, size: blob.size })),
-      details: others,
-    });
+    const link = yield* open(
+      ready.map(({ name, blob }) => ({ name, size: blob.size })),
+    );
     const arrived = new Set(link.arrived);
     const total = ready.reduce((sum, { blob }) => sum + blob.size, 0);
     let before = 0;
@@ -115,7 +118,7 @@ export const sendFiles = (
         );
       tell(0);
       if (!arrived.has(position)) {
-        yield* server.store(link, position, { name, blob }, tell).pipe(
+        yield* store(link, position, { name, blob }, tell).pipe(
           Effect.retry({
             schedule: Schedule.exponential("500 millis"),
             times: 3,
@@ -125,6 +128,29 @@ export const sendFiles = (
       }
       before += blob.size;
     }
+    return link;
+  });
+
+/**
+ * Reads files, opens a link for them, puts them behind it, and emails it. The
+ * emails come last, so that nobody gets a link that is not whole, and one that
+ * does not go out is told in the result: the link is there all the same.
+ */
+export const sendFiles = (
+  server: SendServer,
+  { id, files, details, addresses, language }: SendRequest,
+  read: ReadFiles,
+  report: (step: SendStep) => void,
+): Effect.Effect<SentLink, SendFailure> =>
+  Effect.gen(function* () {
+    const { title, ...others } = details;
+    const link = yield* putFiles(
+      server,
+      (files) => server.open({ id, title, files, details: others }),
+      files,
+      read,
+      report,
+    );
     const recipients =
       addresses.length === 0
         ? []
@@ -140,7 +166,7 @@ export const sendFiles = (
       id: link.id,
       url: transferUrl(link.site, link.id),
       expiresAt: link.expiresAt,
-      count: ready.length,
+      count: files.length,
       recipients,
     };
   });

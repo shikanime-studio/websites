@@ -72,7 +72,7 @@ const isTheirs = (
 ) => transfer.userId === userId && transfer.sentWith === app;
 
 /** What the key to put files behind a link says. */
-const keyTo = (link: string) => ["upload-key", link] as const;
+export const keyTo = (link: string) => ["upload-key", link] as const;
 
 const Handlers = SendingRpcs.toLayer({
   open: ({ id: asked, title, files, details }) =>
@@ -182,7 +182,9 @@ async function fillable(
   const sender = hasKey ? null : await senderOf(headers, options);
   if (!hasKey && !sender) return 401;
   const found = await findTransfer(db, id);
-  return found && (!sender || isTheirs(found, sender)) ? found : 404;
+  // What was handed over stays as it was.
+  if (!found || found.received?.arrivedAt) return 404;
+  return !sender || isTheirs(found, sender) ? found : 404;
 }
 
 /** Puts one file in its place. It goes to the bucket as it comes in. */

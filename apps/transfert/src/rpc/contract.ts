@@ -58,6 +58,8 @@ export const TransferMetaSchema = Schema.Union([
   OpenTransferSchema,
   /** It says nothing of the files until the password is given. */
   Schema.TaggedStruct("locked", {}),
+  /** It came by a request, and who looks is not who asked. */
+  Schema.TaggedStruct("private", {}),
   /** It was revoked, its time is over, or it never was. */
   Schema.TaggedStruct("gone", {}),
 ]);

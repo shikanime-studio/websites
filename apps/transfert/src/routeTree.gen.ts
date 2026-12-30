@@ -21,6 +21,8 @@ import { Route as DriveSplatRouteImport } from './routes/drive/$'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
+import { Route as RIdRouteImport } from './routes/r/$id'
+import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
 import { Route as TIdRouteImport } from './routes/t/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -91,6 +93,16 @@ const ProjectsSplatRoute = ProjectsSplatRouteImport.update({
   path: '/projects/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RIdRoute = RIdRouteImport.update({
+  id: '/r/$id',
+  path: '/r/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcRequestsRoute = RpcRequestsRouteImport.update({
+  id: '/rpc/requests',
+  path: '/rpc/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcSendingRoute = RpcSendingRouteImport.update({
   id: '/rpc/sending',
   path: '/rpc/sending',
@@ -150,6 +162,8 @@ export interface FileRoutesByFullPath {
   '/drive/$': typeof DriveSplatRoute
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
+  '/r/$id': typeof RIdRoute
+  '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -173,6 +187,8 @@ export interface FileRoutesByTo {
   '/drive/$': typeof DriveSplatRoute
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
+  '/r/$id': typeof RIdRoute
+  '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
   '/projects': typeof ProjectsIndexRoute
@@ -197,6 +213,8 @@ export interface FileRoutesById {
   '/drive/$': typeof DriveSplatRoute
   '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
+  '/r/$id': typeof RIdRoute
+  '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -222,6 +240,8 @@ export interface FileRouteTypes {
     | '/drive/$'
     | '/guide/$'
     | '/projects/$'
+    | '/r/$id'
+    | '/rpc/requests'
     | '/rpc/sending'
     | '/t/$id'
     | '/projects/'
@@ -245,6 +265,8 @@ export interface FileRouteTypes {
     | '/drive/$'
     | '/guide/$'
     | '/projects/$'
+    | '/r/$id'
+    | '/rpc/requests'
     | '/rpc/sending'
     | '/t/$id'
     | '/projects'
@@ -268,6 +290,8 @@ export interface FileRouteTypes {
     | '/drive/$'
     | '/guide/$'
     | '/projects/$'
+    | '/r/$id'
+    | '/rpc/requests'
     | '/rpc/sending'
     | '/t/$id'
     | '/projects/'
@@ -292,6 +316,8 @@ export interface RootRouteChildren {
   DriveSplatRoute: typeof DriveSplatRoute
   GuideSplatRoute: typeof GuideSplatRoute
   ProjectsSplatRoute: typeof ProjectsSplatRoute
+  RIdRoute: typeof RIdRoute
+  RpcRequestsRoute: typeof RpcRequestsRoute
   RpcSendingRoute: typeof RpcSendingRoute
   TIdRoute: typeof TIdRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
@@ -390,6 +416,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$id': {
+      id: '/r/$id'
+      path: '/r/$id'
+      fullPath: '/r/$id'
+      preLoaderRoute: typeof RIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/requests': {
+      id: '/rpc/requests'
+      path: '/rpc/requests'
+      fullPath: '/rpc/requests'
+      preLoaderRoute: typeof RpcRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/sending': {
       id: '/rpc/sending'
       path: '/rpc/sending'
@@ -468,6 +508,8 @@ const rootRouteChildren: RootRouteChildren = {
   DriveSplatRoute: DriveSplatRoute,
   GuideSplatRoute: GuideSplatRoute,
   ProjectsSplatRoute: ProjectsSplatRoute,
+  RIdRoute: RIdRoute,
+  RpcRequestsRoute: RpcRequestsRoute,
   RpcSendingRoute: RpcSendingRoute,
   TIdRoute: TIdRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,

@@ -104,6 +104,7 @@ of the studio:
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
 | `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
 | `src/lib/drive/drive-atoms.ts`    | what the drive page shows, through the `Vfs`         |
+| `src/lib/requests/`               | asking others for files, and answering               |
 | `src/lib/sending/`                | what the studio's other apps may ask                 |
 | `src/lib/news.ts`                 | what the sender is told of a first download          |
 | `src/lib/zip.ts`                  | the zip of a transfer, made while it is sent         |
