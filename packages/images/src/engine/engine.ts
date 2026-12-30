@@ -1,6 +1,6 @@
 import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
-import type { LensProfile } from "../codec/raf/raf-lens";
+import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { Drawing } from "../output/drawing";
 import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
@@ -12,7 +12,7 @@ import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
 import type { Look, Reader } from "./passes/deliver";
 import type { Framing, Size } from "./passes/framing";
-import type { PhotoSource } from "./photo-source";
+import type { PhotoSource, Shortfall } from "./photo-source";
 import type {
   PassPlugin,
   Picture,
@@ -117,6 +117,8 @@ export interface LoadedPhoto {
   readonly quarterTurns: number;
   /** What the lens did to it, if the camera says. */
   readonly lens?: LensProfile | undefined;
+  /** Why it is shown with less than its file holds, if it is. */
+  readonly shortfall?: Shortfall | undefined;
   /** Who is in it, once that is found. Masks of people wait for it. */
   readonly people?: FoundPeople | undefined;
   /** The pictures that overlays name. One that is not here is left out. */
@@ -371,6 +373,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   const largestSide = device.limits.maxTextureDimension2D;
 
   function upload(source: PhotoSource): HeldPhoto {
+    const { shortfall } = source;
     if (source.kind === "bitmap") {
       const { bitmap } = source;
       const { width, height } = bitmap;
@@ -388,7 +391,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       bitmap.close();
       texture.generateMipmaps();
       return {
-        ...{ width, height, quarterTurns: 0 },
+        ...{ width, height, quarterTurns: 0, shortfall },
         view: texture.createView(d.texture2d(d.f32)),
         destroy: () => texture.destroy(),
       };
@@ -416,7 +419,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     return {
       width: isSideways ? height : width,
       height: isSideways ? width : height,
-      ...{ quarterTurns, lens },
+      ...{ quarterTurns, lens, shortfall },
       view: texture.createView(d.texture2d(d.f32)),
       destroy: () => texture.destroy(),
     };

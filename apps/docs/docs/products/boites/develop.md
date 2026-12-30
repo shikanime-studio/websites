@@ -104,12 +104,13 @@ pnpm build && pnpm run deploy
 Its database, its bucket, its client in Accounts and its two secrets are there.
 Two things are left:
 
-- **Google Drive** is greyed out. In the
-  [Google Cloud console](https://console.cloud.google.com), add the redirect
-  `https://boites.shikanime.studio/api/auth/callback/google` to the client that
-  Transfert uses, and set `GOOGLE_CLIENT_SECRET` with `wrangler secret put`. It
-  has to be of the same project at Google, or files that Transfert put there are
-  out of reach.
+- **Google Drive** is greyed out until `GOOGLE_CLIENT_SECRET` is set, with
+  `pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET --name boites`. It is the
+  secret of Boites' own client in the
+  [Google Cloud console](https://console.cloud.google.com/apis/credentials), the
+  one of `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. That client has to stay in the
+  same project at Google as Transfert's, or files that Transfert put there are
+  out of reach. A new secret there touches no other app.
 - **The menu** of the apps doesn't have it. Add it to `studioApps` in
   `packages/design`.
 

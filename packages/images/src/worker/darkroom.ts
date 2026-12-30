@@ -1,5 +1,5 @@
 import type { Scope } from "effect";
-import type { LensProfile } from "../codec/raf/raf-lens";
+import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
 import type {
   AddedEffect,
@@ -11,6 +11,7 @@ import type {
   RenderEngine,
   RenderOptions,
   RenderPlugin,
+  Shortfall,
 } from "../engine";
 import type {
   DrawFailed,
@@ -32,6 +33,7 @@ export interface LoadedInfo {
   readonly width: number;
   readonly height: number;
   readonly lens?: LensProfile | undefined;
+  readonly shortfall?: Shortfall | undefined;
 }
 
 export interface GpuInfo {
@@ -226,11 +228,11 @@ export class Darkroom extends Context.Service<
         load: Effect.fnUntraced(function* (source) {
           const id = String(nextId++);
           sources.set(id, source);
-          const { width, height, lens } = yield* bench.pipe(
+          const { width, height, lens, shortfall } = yield* bench.pipe(
             Effect.flatMap(({ photos }) => ScopedCache.get(photos, id)),
             Effect.onError(() => unload(id)),
           );
-          return { photo: id, width, height, lens };
+          return { photo: id, width, height, lens, shortfall };
         }),
         render: Effect.fnUntraced(function* (id, graph, options) {
           const { pictures, ...drawn } = options;

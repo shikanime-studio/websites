@@ -2,9 +2,9 @@ import type {
   ReadRange,
   UnreadablePhoto,
 } from "@shikanime-studio/images/preview";
-import { readRafPreview } from "@shikanime-studio/images/preview";
+import { readRawPreview } from "@shikanime-studio/images/preview";
 import { Effect, Schema } from "effect";
-import { kindOf } from "./media-type";
+import { essenceOf, kindOf } from "./media-type";
 
 /** A file on this device, or the address of one on a server. */
 export type FileSource = Blob | string;
@@ -54,7 +54,9 @@ export const readShown = (
   source: FileSource,
   type: string | undefined,
 ): Effect.Effect<FileSource, FileUnreadable | UnreadablePhoto> => {
-  if (kindOf(type) === "raw") return readRafPreview(rangeReader(source));
+  if (kindOf(type) === "raw") {
+    return readRawPreview(essenceOf(type), rangeReader(source));
+  }
   if (typeof source === "string" || !type || source.type === type) {
     return Effect.succeed(source);
   }

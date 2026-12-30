@@ -43,6 +43,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "RAW photos of Sony cameras, and more of Fujifilm",
+        text: "Fade now develops Sony RAW files (.ARW), and the compressed ones of Fujifilm. Each camera gets its own colors, and the lens correction in the file straightens lines, brightens corners and takes off color fringes. If a file is damaged, Fade tells you.",
+      },
+      fr: {
+        title: "Les RAW de Sony, et plus de ceux de Fujifilm",
+        text: "Fade développe maintenant les fichiers RAW de Sony (.ARW), et ceux de Fujifilm qui sont compressés. Chaque appareil a ses propres couleurs, et la correction d'objectif du fichier redresse les lignes, éclaircit les coins et enlève les franges de couleur. Si un fichier est abîmé, Fade vous le dit.",
+      },
+      ja: {
+        title: "ソニーのRAWと、富士フイルムの圧縮RAWに対応",
+        text: "ソニーのRAWファイル（.ARW）と、富士フイルムの圧縮RAWを現像できるようになりました。カメラごとの色を使い、ファイル内のレンズ補正で歪み、周辺の暗さ、色のにじみを直します。ファイルが壊れているときはお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Choose the AI model from one list",
         text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
       },

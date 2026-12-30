@@ -1,52 +1,82 @@
-import type { RafDataView } from "../codec/raf/raf";
-import type { SensorImage } from "../codec/raf/raf-sensor";
+import type { ImageDataView } from "../codec/img";
+import type { SensorImage, SensorProblem } from "../codec/sensor/sensor";
 import type { ImageSource } from "../codec/source";
 import { Effect, Result } from "effect";
+import { OrientationTagId } from "../codec/exif/exif";
 import { readPreview } from "../codec/preview";
-import { readSensor } from "../codec/raf/raf-sensor";
-import { createRawImageDataView } from "../codec/raw";
+import { openRawImage } from "../codec/raw";
 import { messageOf, UnreadablePhoto } from "../errors";
+
+/**
+ * Why a RAW photo is shown with less than its file holds. `lens`: only what the
+ * camera says of the lens makes no sense. In all other cases, the JPEG that the
+ * camera made stands in for the sensor data: these are damaged, in a form that
+ * is not known here, or too large for the GPU.
+ */
+export const Shortfalls = ["damaged", "lens", "large", "unknown"] as const;
+export type Shortfall = (typeof Shortfalls)[number];
+
+interface MaybeLess {
+  readonly shortfall?: Shortfall | undefined;
+}
 
 /** What the engine can draw: the only place where formats differ. */
 export type PhotoSource =
-  | { readonly kind: "bitmap"; readonly bitmap: ImageBitmap }
-  | {
+  | (MaybeLess & { readonly kind: "bitmap"; readonly bitmap: ImageBitmap })
+  | (MaybeLess & {
       readonly kind: "sensor";
       readonly sensor: SensorImage;
       /** How far to turn it clockwise, in quarters of a turn. */
       readonly quarterTurns: number;
-    };
+    });
 
-const OrientationTag = 0x0112;
 /** EXIF orientations a camera writes; the others are mirrored. */
 const QuarterTurns: Readonly<Record<number, number>> = { 3: 2, 6: 1, 8: 3 };
 
-function quarterTurns(view: RafDataView<ArrayBuffer>): number {
-  const tags = view.getJpegImage()?.getExif()?.getTagEntries() ?? [];
-  const tag = tags.find(({ tagId }) => tagId === OrientationTag);
+function quarterTurns(view: ImageDataView): number {
+  const tags = view.getExif()?.getTagEntries() ?? [];
+  const tag = tags.find(({ tagId }) => tagId === OrientationTagId);
   return QuarterTurns[Number(tag?.value)] ?? 0;
 }
 
-const decode = (file: Blob): Effect.Effect<PhotoSource, UnreadablePhoto> =>
+const decode = (
+  file: Blob,
+  shortfall?: Shortfall,
+): Effect.Effect<PhotoSource, UnreadablePhoto> =>
   Effect.tryPromise({
     try: () => createImageBitmap(file),
     catch: (cause) => new UnreadablePhoto({ message: messageOf(cause) }),
-  }).pipe(Effect.map((bitmap) => ({ kind: "bitmap", bitmap })));
+  }).pipe(Effect.map((bitmap) => ({ kind: "bitmap", bitmap, shortfall })));
+
+const shortfallOf: Readonly<Record<SensorProblem, Shortfall>> = {
+  malformed: "damaged",
+  ...{ compressed: "unknown", diagonal: "unknown" },
+};
 
 /**
- * Decode a photo. A RAF whose sensor data cannot be used, because it is
- * compressed or wider than `largestSide`, falls back to the JPEG the camera put
- * in it.
+ * Decode a photo. A RAW file whose sensor data cannot be used, because they are
+ * damaged, compressed in an unknown way or wider than `largestSide`, falls back
+ * to the JPEG the camera put in it, and the source says so.
  */
 export const readPhoto = Effect.fnUntraced(function* (
   source: ImageSource,
   largestSide = Infinity,
 ): Effect.fn.Return<PhotoSource, UnreadablePhoto> {
-  const view = yield* createRawImageDataView(source);
-  if (!view) return yield* decode(source.file);
-  const sensor = Result.getOrNull(readSensor(view));
-  if (sensor && Math.max(sensor.width, sensor.height) <= largestSide) {
-    return { kind: "sensor", sensor, quarterTurns: quarterTurns(view) };
+  const raw = yield* openRawImage(source);
+  if (!raw) return yield* decode(source.file);
+  const read = raw.readSensor();
+  if (Result.isSuccess(read)) {
+    const sensor = read.success;
+    if (Math.max(sensor.width, sensor.height) <= largestSide) {
+      return {
+        ...{ kind: "sensor", sensor, quarterTurns: quarterTurns(raw.view) },
+        shortfall: sensor.isLensDamaged ? "lens" : undefined,
+      };
+    }
   }
-  return yield* Effect.flatMap(readPreview(source), decode);
+  const shortfall = Result.isSuccess(read)
+    ? "large"
+    : shortfallOf[read.failure];
+  const jpeg = yield* readPreview(source);
+  return yield* decode(jpeg, shortfall);
 });
