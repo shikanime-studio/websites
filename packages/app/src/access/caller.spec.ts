@@ -179,6 +179,19 @@ describe("who asks an app for something", () => {
     );
   });
 
+  it("is nobody with something that only looks like a token", async () => {
+    const part = fc.stringMatching(/^[\w-]{0,12}$/);
+    const header = fc.oneof(part, fc.jsonValue().map(encoded));
+    const token = fc.tuple(header, part, part).map((parts) => parts.join("."));
+    await fc.assert(
+      fc.asyncProperty(request, token, async (asked, token) => {
+        // Nobody has to be asked to see that.
+        const away = { ...asked, accountsSite: "https://unreachable.test" };
+        expect(await callersOf(away)(bearing(token))).toBeNull();
+      }),
+    );
+  });
+
   it("is not known while Accounts does not answer", async () => {
     await fc.assert(
       fc.asyncProperty(request, async (asked) => {

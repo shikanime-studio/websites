@@ -24,6 +24,16 @@ const readClaims = Schema.decodeUnknownOption(
   }),
 );
 
+/**
+ * How a signed token starts. Better Auth breaks on one that starts otherwise,
+ * with an error that looks like one of our own.
+ */
+const readHeader = Schema.decodeUnknownOption(
+  Schema.StringFromBase64Url.pipe(
+    Schema.decodeTo(Schema.fromJsonString(Schema.Struct({ alg: Text }))),
+  ),
+);
+
 const Bearer = /^Bearer ([\w.~+/-]+=*)$/i;
 
 /** What is wrong with the token itself, and not with asking for the keys. */
@@ -71,8 +81,10 @@ export function tokensOf({
     headers: Headers,
   ): Promise<(Caller & { readonly scopes: readonly string[] }) | null> => {
     const [, token] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
+    const [header, ...rest] = token?.split(".") ?? [];
     // A token that is not signed has not even the form of one that is.
-    if (token?.split(".").length !== 3) return null;
+    if (!token || rest.length !== 2) return null;
+    if (Option.isNone(readHeader(header))) return null;
     try {
       const claims = readClaims(await verifyJwsAccessToken(token, options));
       if (Option.isNone(claims)) return null;
