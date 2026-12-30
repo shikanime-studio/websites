@@ -15,7 +15,7 @@ export function DragPace({ drags }: { drags: readonly Drag[] }) {
       empty={!pace && t("trouble.paceNone")}
     >
       {pace && (
-        <p className="text-xs m-0 tabular-nums">
+        <p className="m-0 tabular-nums">
           {t("trouble.frames", { count: Math.round(pace.framesPerSecond) })},{" "}
           {t("trouble.longest", { time: duration(pace.longest) })}
         </p>

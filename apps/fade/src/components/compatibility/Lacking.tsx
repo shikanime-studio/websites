@@ -4,16 +4,13 @@ import {
   StudioUnsupported,
   StudioUnsupportedNotice,
 } from "@shikanime-studio/design";
-import { useSearch } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { findingAtom } from "../../lib/compatibility/compatibility-atoms";
-import { searchOf } from "../../lib/workspace/workspaces";
 
 /**
- * What can't be done because this browser lacks a feature, with what helps as
- * the compatibility settings say it. Beside a greyed key it is a sign, and in
- * place of something larger a notice.
+ * What can't be done because this browser lacks a feature, with what helps.
+ * Beside a greyed key it is a sign, and in place of something larger a notice.
  */
 export function Lacking({
   feature,
@@ -28,7 +25,6 @@ export function Lacking({
   what: string;
 }) {
   const t = useWords();
-  const { workspace } = useSearch({ strict: false });
   const finding = AsyncResult.getOrElse(
     useAtomValue(findingAtom(feature)),
     () => null,
@@ -36,15 +32,5 @@ export function Lacking({
   const advice =
     finding && !finding.isWorking ? finding.advice : "compat.checking";
   const Sign = isNotice ? StudioUnsupportedNotice : StudioUnsupported;
-  return (
-    <Sign
-      help={t(advice)}
-      id={id}
-      link={{
-        href: `/settings${searchOf(workspace)}#compatibility`,
-        label: t("compat.see"),
-      }}
-      what={what}
-    />
-  );
+  return <Sign help={t(advice)} id={id} what={what} />;
 }

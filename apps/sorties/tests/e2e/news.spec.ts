@@ -163,14 +163,14 @@ test("an app that is turned off in one place is quiet in all", async ({
   const other = await studioPerson(browser, otherName, phone);
   await join(other.page, host.url());
   const choice = (page: Page) => page.getByRole("switch", { name: "Sorties" });
-  await host.goto("/settings");
+  await host.goto("/settings?section=notifications");
   await whenAlive(host);
   await expect(choice(host)).toBeChecked();
   await choice(host).click();
   await expect(choice(host)).not.toBeChecked();
   await fits(host);
 
-  await host.goto(`${accounts}/preferences`);
+  await host.goto(`${accounts}/preferences?section=notifications`);
   await expect(choice(host)).not.toBeChecked();
   await expect(choice(host)).toBeEnabled();
   await send(friend, true);
@@ -189,9 +189,9 @@ test("the switches are greyed for who is not signed in, and say why", async ({
   page,
 }) => {
   for (const settings of [
-    `${sorties}/settings`,
-    `${transfert}/settings`,
-    `${accounts}/preferences`,
+    `${sorties}/settings?section=notifications`,
+    `${transfert}/settings?section=notifications`,
+    `${accounts}/preferences?section=notifications`,
   ]) {
     await page.goto(settings);
     await whenAlive(page);
@@ -248,7 +248,7 @@ test("what is read without a connection is read everywhere later", async ({
   // Accounts shows only what it knows itself.
   await expect(async () => {
     const other = await host.context().newPage();
-    await other.goto(`${accounts}/preferences`);
+    await other.goto(`${accounts}/preferences?section=notifications`);
     await expect(bell(other)).toHaveAccessibleName("Notifications", {
       timeout: 5000,
     });

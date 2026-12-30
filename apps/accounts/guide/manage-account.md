@@ -73,8 +73,9 @@ read is sent when there's a connection.
 
 Notifications can also come from the device itself, while no app is open.
 
-1. Open [Settings in Accounts](https://accounts.shikanime.studio/preferences) in
-   the browser that should show them, and sign in.
+1. Open
+   [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications)
+   in the browser that should show them, and sign in.
 2. Under **Notifications**, turn on **On this device**, and allow it when the
    browser asks.
 
@@ -94,7 +95,8 @@ closed.
 
 ### Get them by email
 
-1. Open [Settings in Accounts](https://accounts.shikanime.studio/preferences),
+1. Open
+   [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications),
    and sign in.
 2. Under **Notifications**, turn on **By email**. A first email says that it is
    on.

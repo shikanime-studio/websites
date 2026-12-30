@@ -1,0 +1,49 @@
+import type { ReactNode } from "react";
+import { useId } from "react";
+import { RouterLink } from "../../router/RouterLink";
+import { Icon } from "../icons/Icon";
+
+/** A row that leads somewhere: a section, a page, or another site. */
+export function StudioSettingWay({
+  href,
+  name,
+  hint,
+  icon,
+  isHere = false,
+}: {
+  href: string;
+  /** Where it leads. */
+  name: string;
+  /** What is there. */
+  hint?: string;
+  /** Before the name, a line drawing of 16 by 16. */
+  icon?: ReactNode;
+  /** Whether what it leads to is on screen. */
+  isHere?: boolean;
+}) {
+  const id = useId();
+  return (
+    <RouterLink
+      aria-current={isHere ? "page" : undefined}
+      aria-labelledby={`${id}name`}
+      className="studio-setting-way"
+      href={href}
+      {...(hint ? { "aria-describedby": `${id}hint` } : {})}
+    >
+      {icon ? <span className="studio-setting-way__icon">{icon}</span> : null}
+      <span className="studio-setting-way__words">
+        <span className="studio-setting__name" id={`${id}name`}>
+          {name}
+        </span>
+        {hint ? (
+          <span className="studio-setting__hint" id={`${id}hint`}>
+            {hint}
+          </span>
+        ) : null}
+      </span>
+      <Icon>
+        <path d="M6 3l5 5-5 5" />
+      </Icon>
+    </RouterLink>
+  );
+}

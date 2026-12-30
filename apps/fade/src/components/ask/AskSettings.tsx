@@ -1,5 +1,6 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioSettingsRows } from "@shikanime-studio/design/settings";
 import { useWords } from "../../i18n/messages";
 import { keptAtom } from "../../lib/ask/own-key";
 import { AddKey } from "./AddKey";
@@ -10,18 +11,20 @@ import { SignIn } from "./SignIn";
 export function AskSettings() {
   const t = useWords();
   const kept = useAtomValue(keptAtom);
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="text-secondary text-xs opacity-80">{t("ask.why")}</p>
-      {kept ? (
+  if (kept) {
+    return (
+      <StudioSettingsRows>
         <KeptKey kept={kept} />
-      ) : (
-        <>
-          <SignIn />
-          <Text type="label">{t("ask.orKey")}</Text>
-          <AddKey />
-        </>
-      )}
+      </StudioSettingsRows>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      <StudioSettingsRows>
+        <SignIn />
+      </StudioSettingsRows>
+      <Text type="label">{t("ask.orKey")}</Text>
+      <AddKey />
     </div>
   );
 }

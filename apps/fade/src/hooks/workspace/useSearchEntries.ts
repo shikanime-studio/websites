@@ -22,7 +22,6 @@ import {
   RotateCcw,
   Settings,
   Split,
-  Stethoscope,
   Store,
   Undo2,
   WandSparkles,
@@ -331,7 +330,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () => void navigate({ to: "/projects", search: { new: true } }),
     },
     {
-      ...{ id: "plugins", group: "Fade", label: t("plugins.manage") },
+      ...{ id: "plugins", group: "Fade", label: t("plugins") },
       icon: Puzzle,
       run: () => void navigate({ to: "/plugins", search: { workspace } }),
     },
@@ -345,16 +344,6 @@ export function useSearchEntries(): readonly SearchEntry[] {
         }),
     },
     {
-      ...{ id: "compatibility", group: "Fade", label: t("compat") },
-      icon: Stethoscope,
-      run: () =>
-        void navigate({
-          to: "/settings",
-          search: { workspace },
-          hash: "compatibility",
-        }),
-    },
-    {
       ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
       icon: Bug,
       run: troubleshoot,
@@ -365,8 +354,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () =>
         void navigate({
           to: "/settings",
-          search: { workspace },
-          hash: "shortcuts",
+          search: { workspace, section: "shortcuts" },
         }),
     },
     {

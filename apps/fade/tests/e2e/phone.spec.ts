@@ -12,12 +12,15 @@ import {
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 import {
+  answerFolder,
+  createProject,
   fixture,
   openFolder,
   openOnPhone,
   pageTab,
   photo,
   slider,
+  unopened,
 } from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -34,9 +37,9 @@ test.use({
 testOnPhones([
   "/projects",
   "/settings",
+  "/settings?section=shortcuts",
   "/plugins",
   "/whats-new",
-  "/compatibility",
 ]);
 
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
@@ -547,4 +550,25 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
     "aria-current",
     "page",
   );
+});
+
+test.describe("before the question about visits is answered", () => {
+  // A small phone, where the question covers the first project.
+  test.use({
+    viewport: { width: 320, height: 640 },
+    storageState: { cookies: [], origins: [] },
+  });
+
+  test("the first project can be opened", async ({ page }) => {
+    await page.goto("/projects?new=true");
+    await answerFolder(page, "shoot", [camera]);
+    await button(page, "Choose a folder").tap();
+    await createProject(page);
+    await expect(
+      page.getByRole("region", { name: /May we record your visit/ }),
+    ).toBeVisible();
+    // Once only: a second project would make the page long enough to scroll.
+    await unopened(page).tap({ timeout: 15_000 });
+    await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  });
 });

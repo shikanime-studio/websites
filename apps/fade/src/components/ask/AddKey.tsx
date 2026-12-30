@@ -7,6 +7,10 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom } from "@effect/atom-react";
+import {
+  StudioSetting,
+  StudioSettingsRows,
+} from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -39,49 +43,56 @@ export function AddKey() {
         if (!adding.waiting) add({ provider, model, key: key.trim() });
       }}
     >
-      <SegmentedControl
-        label={t("ask.provider")}
-        layout="fill"
-        onChange={(value) => {
-          if (isProvider(value)) setProvider(value);
-        }}
-        value={provider}
-      >
-        {typed.map((id) => (
-          <SegmentedControlItem
-            key={id}
-            label={OwnKey.providers[id].name}
-            value={id}
-          />
-        ))}
-      </SegmentedControl>
-      <ModelChoice model={model} onChange={setChosen} provider={provider} />
-      <TextInput
-        description={t("ask.keyHint")}
-        label={t("ask.key")}
-        onChange={setKey}
-        type="password"
-        value={key}
-        width="100%"
-      />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link
-          className="inline-flex min-h-10 items-center"
-          href={keysAt}
-          isExternalLink
-          type="supporting"
+      <StudioSettingsRows>
+        <StudioSetting name={t("ask.provider")}>
+          <SegmentedControl
+            label={t("ask.provider")}
+            onChange={(value) => {
+              if (isProvider(value)) setProvider(value);
+            }}
+            value={provider}
+          >
+            {typed.map((id) => (
+              <SegmentedControlItem
+                key={id}
+                label={OwnKey.providers[id].name}
+                value={id}
+              />
+            ))}
+          </SegmentedControl>
+        </StudioSetting>
+        <ModelChoice model={model} onChange={setChosen} provider={provider} />
+        <StudioSetting
+          below={
+            <Link
+              className="inline-flex min-h-10 items-center"
+              href={keysAt}
+              isExternalLink
+              type="supporting"
+            >
+              {t("ask.getKey", { provider: name })}
+            </Link>
+          }
+          hint={t("ask.keyHint")}
+          name={t("ask.key")}
         >
-          {t("ask.getKey", { provider: name })}
-        </Link>
-        <Button
-          isDisabled={key.trim() === ""}
-          isLoading={adding.waiting}
-          label={t("ask.addKey")}
-          size="sm"
-          type="submit"
-          variant="secondary"
-        />
-      </div>
+          <TextInput
+            isLabelHidden
+            label={t("ask.key")}
+            onChange={setKey}
+            type="password"
+            value={key}
+          />
+          <Button
+            isDisabled={key.trim() === ""}
+            isLoading={adding.waiting}
+            label={t("ask.addKey")}
+            size="sm"
+            type="submit"
+            variant="secondary"
+          />
+        </StudioSetting>
+      </StudioSettingsRows>
       {!adding.waiting && AsyncResult.isFailure(adding) && (
         <Banner status="error" title={t(problemOf(adding.cause))} />
       )}

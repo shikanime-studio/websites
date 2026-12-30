@@ -15,6 +15,7 @@ const pagesIn = (folder: URL) =>
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
+const [toGuide, toChanges] = [/^Guide/, /^What's new/];
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
 const [nextPage, previousPage] = [/^Next/, /^Previous/];
@@ -183,12 +184,15 @@ export function testGuide(from: string, folder: URL) {
       await page.setViewportSize({ width, height: 760 });
       await page.goto(from);
       for (const [name, address] of [
-        ["Open the guide", guide],
-        ["See what's new", changesPage],
+        [toGuide, guide],
+        [toChanges, changesPage],
       ] as const) {
         await expect(async () => {
           await settingsKey(page).tap();
-          await page.getByRole("link", { name }).tap({ timeout: 2000 });
+          await page
+            .getByRole("main")
+            .getByRole("link", { name })
+            .tap({ timeout: 2000 });
           await expect(page).toHaveURL(address, { timeout: 2000 });
         }).toPass();
         await expect(

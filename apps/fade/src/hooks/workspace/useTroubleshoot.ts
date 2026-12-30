@@ -14,7 +14,10 @@ export function useTroubleshoot(): () => void {
   const show = useAtomSet(isTroubleshootingAtom);
   return () => {
     if (isPhone) {
-      void navigate({ to: "/settings", search: { workspace } });
+      void navigate({
+        to: "/settings",
+        search: { workspace, section: "troubleshooting" },
+      });
       return;
     }
     show(true);

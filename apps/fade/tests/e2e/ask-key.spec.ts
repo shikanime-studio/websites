@@ -91,7 +91,7 @@ test("a key that its provider refuses is not kept, and Fade says so", async ({
 }) => {
   const [key, other] = await generated("Keys", fc.tuple(keys, keys));
   await playProviders(page, { key, answers: [] });
-  await page.goto("/settings#ask");
+  await page.goto("/settings?section=ask");
   await addKey(page, "Claude", other);
   await expect(alert(page)).toContainText("not a key of this provider");
   await addKey(page, "Claude", `sk-ant-api03-${other}`);
@@ -103,7 +103,7 @@ test("a key that its provider refuses is not kept, and Fade says so", async ({
 test("a key can be removed, and is gone after that", async ({ page }) => {
   const key = `sk-ant-api03-${await generated("Key", keys)}`;
   await playProviders(page, { key, answers: [] });
-  await page.goto("/settings#ask");
+  await page.goto("/settings?section=ask");
   await addKey(page, "Claude", key);
   await page.getByRole("button", { name: "Forget my key" }).click();
   await expect(page.getByRole("button", { name: "Add the key" })).toBeVisible();

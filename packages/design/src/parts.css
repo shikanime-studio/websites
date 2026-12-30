@@ -1283,8 +1283,36 @@ a.studio-cell:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0.75rem 1.5rem;
+}
+
+/* Takes what the field leaves, and has a line of its own when that is little. */
+.studio-setting__words {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* A name alone is short, so a small field stays beside it on a phone. */
+.studio-setting__words:not(:has(> .studio-setting__hint)) {
+  flex-basis: 8rem;
+}
+
+.studio-setting__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.5rem;
+}
+
+.studio-setting__below {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+/* It waits there for what it has to say, and takes no room until then. */
+.studio-setting__below:has(> :empty:only-child) {
+  position: absolute;
 }
 
 .studio-setting__name {
@@ -1297,22 +1325,165 @@ a.studio-cell:hover {
   font-size: 0.8125rem;
 }
 
-.studio-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 1rem 0 0;
+/* A frame around settings, with the ground of the page behind the words. */
+.studio-settings-rows {
+  margin: 0;
   padding: 0;
+  border: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
   list-style: none;
 }
 
-.studio-legal a {
-  display: inline-block;
-  padding-block: 0.625rem;
+.studio-settings-rows > * + * {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-settings-rows .studio-setting,
+.studio-settings-rows > section {
+  padding: 0.875rem 1rem;
+}
+
+/* A row that leads somewhere, all of it for the finger. */
+.studio-setting-way {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
   color: var(--studio-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--studio-outline);
-  text-underline-offset: 0.25em;
+  text-decoration: none;
+}
+
+.studio-setting-way:hover {
+  background: var(--studio-surface);
+}
+
+.studio-setting-way:focus-visible {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-setting-way > svg {
+  flex-shrink: 0;
+  color: var(--studio-muted);
+}
+
+.studio-setting-way__icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.studio-setting-way__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The list of sections, and the one that is open: side by side where there is
+   room, and one in the place of the other on a phone. */
+.studio-settings-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.studio-settings-page > * {
+  min-width: 0;
+}
+
+.studio-settings-list,
+.studio-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.studio-settings-list__title {
+  margin: 0 0 0.5rem;
+}
+
+.studio-settings-section__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.studio-settings-section__lede {
+  max-width: 40rem;
+  margin: 0.5rem 0 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* The frame below draws the line. */
+.studio-settings-section .studio-settings__title {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.studio-settings-page__back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-block: -1rem -0.75rem;
+  color: var(--studio-muted);
+  text-decoration: none;
+}
+
+.studio-settings-page__back:hover {
+  color: var(--studio-ink);
+}
+
+@media (min-width: 900px) {
+  .studio-settings-page {
+    grid-template-columns: 18rem minmax(0, 44rem);
+    align-items: start;
+    column-gap: 3rem;
+    row-gap: 2rem;
+  }
+
+  .studio-settings-page > .studio-page__header {
+    grid-column: 1 / -1;
+  }
+
+  .studio-settings-page__back,
+  .studio-settings-list .studio-setting__hint {
+    display: none;
+  }
+
+  .studio-settings-list .studio-setting-way {
+    min-height: 2.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .studio-settings-list .studio-setting-way[aria-current] {
+    background: var(--studio-surface);
+    box-shadow: inset 3px 0 var(--studio-signal);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .studio-settings-page[data-shows="list"] > .studio-settings-section,
+  .studio-settings-page[data-shows="list"] > .studio-settings-page__back,
+  .studio-settings-page[data-shows="section"] > .studio-settings-list {
+    display: none;
+  }
+
+  /* The section has its own title. This one is still read out. */
+  .studio-settings-page[data-shows="section"] > .studio-page__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1394,6 +1565,12 @@ a.studio-cell:hover {
 @media (max-width: 767px) {
   .studio-measuring--app {
     bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+
+  /* Room under the page, so that its end can be scrolled clear of the question
+     and pressed before anyone answers. */
+  :root:has(.studio-measuring--app) .studio-frame__page {
+    padding-bottom: 20rem;
   }
 }
 

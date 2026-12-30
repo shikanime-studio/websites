@@ -18,7 +18,8 @@ open.
 
 ## Connect your drive
 
-In Fade, open **Settings** and press **Connect drive**. This uploads nothing.
+In Fade, open **Settings**, go to **Drive**, and press **Connect drive**. This
+uploads nothing.
 
 ## Sync a project
 

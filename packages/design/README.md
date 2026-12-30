@@ -288,32 +288,54 @@ export function Files({ count }: { count: number }) {
 
 ## One settings page
 
-Every app has the same page behind the key in its header, at `/settings`. It
-begins with what all apps share, the theme and the language, and goes on with
-the app's own groups:
+Every app has the same page behind the key in its header, at `/settings`,
+with the app's own sections after those that all apps share:
 
 ```tsx
 import {
   StudioSetting,
   StudioSettings,
-  StudioSettingsGroup,
+  StudioSettingsRows,
 } from "@shikanime-studio/design/settings";
 
-<StudioSettings above={[{ href: "/", label: words.home }]}>
-  <StudioSettingsGroup title={t("drive")}>
-    <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
-      <DriveSwitch />
-    </StudioSetting>
-  </StudioSettingsGroup>
-</StudioSettings>;
+<StudioSettings
+  above={[{ href: "/", label: words.home }]}
+  lists={[
+    {
+      title: "Fade",
+      entries: [
+        {
+          id: "drive",
+          title: t("drive"),
+          hint: t("drive.hint"),
+          icon: <Cloud size={16} />,
+          content: (
+            <StudioSettingsRows>
+              <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
+                <DriveSwitch />
+              </StudioSetting>
+            </StudioSettingsRows>
+          ),
+        },
+      ],
+    },
+  ]}
+/>;
 ```
 
-- It ends with what people agree to: whether visits may be recorded, and links
-  to the terms, the privacy page and the legal notice (`legalAddress`). They
-  are on the studio's site, once for all apps, in `apps/www/src/content/legal`.
-- An app with nothing of its own gives `StudioSettings` only what is `above`.
+- It is a list of sections in groups, and one section at a time: beside the
+  list, or on a phone in its place. The first group, "Every app", has the theme
+  and the language, and what people agree to: whether visits may be recorded,
+  and links to the terms, the privacy page and the legal notice
+  (`legalAddress`). They are on the studio's site, once for all apps, in
+  `apps/www/src/content/legal`.
+- The open section is in the address, as `?section=drive`. A route that checks
+  its search has to let `section` through. `sectionAddress` writes a link to
+  one.
+- An entry with an `href` in place of `content` leads straight to a page.
 - An app that people sign in to takes `AppSettings` of `packages/app` instead. It
-  has a switch for the notifications of each app too.
+  has the notifications of each app too, and leads to the guide and to what is
+  new.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
@@ -453,8 +475,12 @@ that has its words only where there is room gives `isIconOnly`:
 ```tsx
 <>
   <StudioIconButton icon={<Trash2 />} label={t("delete")} onClick={remove} />
-  <StudioIconButton icon={<Bot />} isIconOnly={isSmall} label={t("assistant")} />
-</>;
+  <StudioIconButton
+    icon={<Bot />}
+    isIconOnly={isSmall}
+    label={t("assistant")}
+  />
+</>
 ```
 
 - The linter refuses an `IconButton`, or a button with `isIconOnly`, that has no

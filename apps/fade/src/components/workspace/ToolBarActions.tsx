@@ -1,5 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { sectionAddress } from "@shikanime-studio/design/settings";
 import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
@@ -52,7 +53,9 @@ export function ToolBarActions({
       )}
       {!isPhone && <LayoutsButton />}
       <AskButton />
-      <AssistantButton href={`/settings${search}`} />
+      <AssistantButton
+        href={sectionAddress("/settings", search, "assistant")}
+      />
       {(isPhone || place === "library" || !hasVersions) && (
         <StudioIconButton
           icon={<History className="h-4.5 w-4.5" />}

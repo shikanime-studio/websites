@@ -390,7 +390,8 @@ its own.
 ## Telling people something
 
 One bell shows the news of every app. Accounts keeps it. `AppHeader` has the
-bell, and `<AppSettings accountsSite={ACCOUNTS_SITE} />` a switch for each app.
+bell, and `<AppSettings app="fade" accountsSite={ACCOUNTS_SITE} />` a switch for
+each app.
 
 An app that has something to tell adds itself to `newsApps` in
 `src/news/news.ts`, which gives it a switch in the settings of every app. Its

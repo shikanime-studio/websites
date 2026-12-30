@@ -36,7 +36,10 @@ const notesOf = (
   unsubscribe: string,
 ): Letter.Note[] => [
   { text: say("newsEmail.why") },
-  { text: say("newsEmail.choose"), url: `${site}/preferences` },
+  {
+    text: say("newsEmail.choose"),
+    url: `${site}/preferences?section=notifications`,
+  },
   { text: say("newsEmail.stop"), url: unsubscribe },
 ];
 
@@ -172,7 +175,7 @@ const welcome = Effect.fnUntraced(function* (
         paragraphs: [say("newsEmail.onBody")],
         action: {
           label: say("newsEmail.onOpen"),
-          url: `${links.site}/preferences`,
+          url: `${links.site}/preferences?section=notifications`,
         },
         notes: notesOf(say, links.site, unsubscribe),
       }),

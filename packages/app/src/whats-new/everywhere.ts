@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Settings you can find your way in",
+        text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen. The guide and what's new are in the list too.",
+      },
+      fr: {
+        title: "Des réglages où l'on se retrouve",
+        text: "Les réglages sont maintenant une liste de rubriques, la même dans toutes les apps. Ouvrez-en une, et elle seule s'affiche. Le guide et les nouveautés y sont aussi.",
+      },
+      ja: {
+        title: "見つけやすくなった設定",
+        text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。ガイドと新着情報も一覧から開けます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Errors reach us by themselves",
         text: "When a page breaks, we learn what kind of error it was, where in our code, and in which browser. Not what you were doing, and not who you are. The privacy page says more.",
       },

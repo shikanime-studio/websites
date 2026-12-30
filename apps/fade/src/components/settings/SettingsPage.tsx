@@ -1,22 +1,33 @@
+import type { StudioSettingsEntry } from "@shikanime-studio/design/settings";
+import type { Say } from "../../i18n/messages";
+import type { SettingsSection } from "../../lib/settings-sections";
 import { useAtomValue } from "@effect/atom-react";
 import { AppSettings } from "@shikanime-studio/app/settings";
 import { StudioFrame } from "@shikanime-studio/design";
-import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
 import { useWords } from "../../i18n/messages";
 import { ACCOUNTS_SITE } from "../../lib/config";
 import { settingsSectionsAtom } from "../../lib/plugins/plugin-atoms";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
 
-/**
- * An address can lead to one section, as `#compatibility`. Plugins add them
- * after the page is there, so the browser has looked for it too early.
- */
-const showIfAsked = (section: HTMLElement | null) => {
-  if (section && window.location.hash === `#${section.id}`) {
-    section.scrollIntoView();
-  }
-};
+/** As the list has it, in the language of the page. */
+function entryOf(
+  { id, title, hint, lede, icon: Icon, opens }: SettingsSection,
+  search: string,
+  t: Say,
+): StudioSettingsEntry {
+  const shown = {
+    ...{ id, title: t(title), hint: t(hint) },
+    icon: <Icon size={16} strokeWidth={1.5} />,
+  };
+  return "page" in opens
+    ? { ...shown, href: `${opens.page}${search}` }
+    : {
+        ...shown,
+        ...(lede ? { lede: t(lede) } : {}),
+        content: opens.render(),
+      };
+}
 
 /** What holds for all photos. The open ones stay open behind this page. */
 export function SettingsPage({
@@ -27,22 +38,19 @@ export function SettingsPage({
 }) {
   const t = useWords();
   const sections = useAtomValue(settingsSectionsAtom);
+  const entriesOf = (group: SettingsSection["group"]) =>
+    sections
+      .filter((section) => section.group === group)
+      .map((section) => entryOf(section, search, t));
   return (
     <StudioFrame header={<Navbar search={search} />} tabs={<TabBar />}>
-      <AppSettings accountsSite={ACCOUNTS_SITE}>
-        {sections.map(({ id, title, render }) => (
-          <div
-            key={id}
-            ref={showIfAsked}
-            id={id}
-            className="scroll-mt-[calc(env(safe-area-inset-top)+var(--studio-header-height)+1rem)]"
-          >
-            <StudioSettingsGroup title={t(title)}>
-              {render(search)}
-            </StudioSettingsGroup>
-          </div>
-        ))}
-      </AppSettings>
+      <AppSettings
+        accountsSite={ACCOUNTS_SITE}
+        app="fade"
+        help={entriesOf("help")}
+        search={search}
+        sections={entriesOf("fade")}
+      />
     </StudioFrame>
   );
 }

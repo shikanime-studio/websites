@@ -74,3 +74,38 @@ export const ShortcutNames: Readonly<Record<ShortcutId, MessageKey>> = {
 
 export const ShortcutIds: readonly ShortcutId[] =
   Object.keys(ShortcutNames).filter(isShortcutId);
+
+/** What someone is at when they press them, in the order of the settings. */
+export const ShortcutKinds = ["move", "rate", "edit"] as const;
+export type ShortcutKind = (typeof ShortcutKinds)[number];
+
+const kinds: Readonly<Record<ShortcutId, ShortcutKind>> = {
+  navigateNext: "move",
+  navigatePrevious: "move",
+  selectFirst: "move",
+  selectLast: "move",
+  zoomIn: "move",
+  zoomOut: "move",
+  toggleZoom: "move",
+  toggleHand: "move",
+  holdHand: "move",
+  search: "move",
+  stars1: "rate",
+  stars2: "rate",
+  stars3: "rate",
+  stars4: "rate",
+  stars5: "rate",
+  stars0: "rate",
+  pick: "rate",
+  reject: "rate",
+  unmark: "rate",
+  chooseAll: "rate",
+  toggleMask: "edit",
+  renameStep: "edit",
+  copyEdits: "edit",
+  pasteEdits: "edit",
+};
+
+/** Those of one kind, in their order. */
+export const shortcutsOf = (kind: ShortcutKind): readonly ShortcutId[] =>
+  ShortcutIds.filter((id) => kinds[id] === kind);

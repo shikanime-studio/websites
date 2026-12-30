@@ -6,7 +6,7 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import {
   StudioSetting,
-  StudioSettingsGroup,
+  StudioSettingsRows,
 } from "@shikanime-studio/design/settings";
 import { Exit, Struct } from "effect";
 import { useStudioUser } from "../../auth/use-session";
@@ -26,14 +26,14 @@ export function NewsSettings({
   const words = useStudioWords();
   const user = useStudioUser();
   return (
-    <StudioSettingsGroup hint={words.newsEverywhere} title={words.news}>
+    <StudioSettingsRows>
       {user ? (
         <Choices accountsSite={accountsSite} />
       ) : (
         <Switches reason={user === null ? words.newsSignIn : undefined} />
       )}
       {own ?? <Elsewhere accountsSite={accountsSite} />}
-    </StudioSettingsGroup>
+    </StudioSettingsRows>
   );
 }
 
@@ -46,7 +46,7 @@ function Elsewhere({ accountsSite }: { accountsSite: string }) {
   ].map(({ name, hint }) => (
     <StudioSetting hint={hint} key={name} name={name}>
       <Button
-        href={`${accountsSite}/preferences`}
+        href={`${accountsSite}/preferences?section=notifications`}
         label={words.newsDeviceElsewhere}
         size="sm"
         variant="secondary"

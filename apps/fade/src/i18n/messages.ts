@@ -42,6 +42,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "Search",
     "fade.searchKeys": "Search ({keys})",
     shortcuts: "Keyboard shortcuts",
+    "shortcuts.hint": "The keys of every command",
+    "shortcuts.move": "Look around",
+    "shortcuts.rate": "Rate and choose",
+    "shortcuts.edit": "Edit",
     "shortcuts.why":
       "Press the keys of a shortcut to change them. They are kept in this browser.",
     "shortcuts.reset": "Reset all shortcuts",
@@ -102,19 +106,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.said":
       "Edits are not shown: the photo could not be drawn ({said}).",
     "noEdits.draw": "Edits are not shown: the photo could not be drawn.",
-    compat: "Compatibility",
-    "compat.why":
-      "What Fade can do in this browser, on this device. It was tried just now.",
-    "compat.here": "This browser",
-    "compat.see": "See what works",
     "compat.notice": "Fade does not fully work in this browser",
     "compat.checking": "Checking",
-    "compat.works": "Works",
-    "compat.lacking": "Doesn't work",
-    "compat.edits": "See and export edits",
-    "compat.edits.for":
-      "Every editing tool, zoom, scopes, RAW files and export. Needs WebGPU.",
-    "compat.edits.size": "Photos keep up to {size} pixels a side.",
     "compat.edits.broken":
       "Photos open, but their edits can't be shown or exported.",
     "compat.edits.missing":
@@ -123,48 +116,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This browser has WebGPU, but not for this graphics card. Update the browser and the graphics driver, or try another browser.",
     "compat.edits.failed":
       "WebGPU is there, but did not start. Close other tabs and reload, or try another browser.",
-    "compat.folders": "Open a folder",
-    "compat.folders.for": "Photos stay where they are, and are not copied.",
     "compat.folders.lacking":
       "Only Chrome and Edge on a computer can. Here, use “Choose photos”. Fade then keeps copies in this browser.",
-    "compat.copies": "Add single photos",
-    "compat.copies.for": "Fade keeps copies of them in this browser.",
     "compat.copies.broken": "Single photos can't be added.",
     "compat.copies.lacking":
       "The browser lets Fade keep no files. This is so in some private windows, when it is full, and in Safari before version 26.",
-    "compat.projects": "Keep projects and edits",
-    "compat.projects.for": "They are there on your next visit.",
     "compat.projects.broken": "Projects and edits can't be saved.",
     "compat.projects.lacking":
       "The browser lets Fade save nothing. Leave the private window, or allow this site to store data.",
-    "compat.saving": "Choose where an export goes",
-    "compat.saving.for": "The browser asks for a place and a name.",
     "compat.saving.lacking": "Exports go to your downloads instead.",
-    "compat.webp": "Export as WebP",
-    "compat.webp.for": "Smaller files than JPEG.",
     "compat.webp.lacking":
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
-    "compat.others": "Other browsers",
-    "compat.othersWhy": "The number is the first version that can.",
-    "compat.othersSome":
-      "In Firefox, WebGPU is only there on Windows and on Macs with Apple silicon. Any browser can refuse a graphics card that it does not know.",
-    "compat.feature": "Feature",
-    "compat.yes": "Yes",
-    "compat.some": "Partly",
-    "compat.no": "No",
-    "compat.on.chrome": "Chrome, Edge",
-    "compat.on.chromeAndroid": "Chrome on Android",
-    "compat.on.firefox": "Firefox",
-    "compat.on.firefoxAndroid": "Firefox on Android",
-    "compat.on.safari": "Safari on Mac",
-    "compat.on.safariIos": "iPhone, iPad",
-    "compat.report": "Copy report",
-    "compat.reportWhy":
-      "For when you ask for help. It has this list and the version of your browser, and nothing about your photos.",
-    "compat.copied": "Copied",
-    "compat.notCopied": "The report could not be copied",
     trouble: "Troubleshooting",
+    "trouble.hint": "When something is slow or goes wrong",
+    "trouble.engine": "Photo engine",
+    "trouble.reportName": "Report",
     "trouble.panel": "Show in the editor",
     "trouble.panelWhy":
       "A panel next to the photo, to watch how Fade is doing while you edit.",
@@ -300,6 +267,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This is Fade's copy. The photo you chose it from stays where it is.",
     "remove.failed": "The photo could not be removed.",
     drive: "Drive",
+    "drive.hint": "Go on with your photos on another device",
     "drive.noAnswer": "The drive did not answer. Try again.",
     "drive.signedOut.studio":
       "You are signed out of Transfert, or have no drive.",
@@ -1044,14 +1012,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "Edit",
     "search.inGroup": "{module}, {group}",
     plugins: "Plugins",
+    "plugins.hint": "Switch tools off, and add new ones",
     "plugins.why":
       "Fade is made of these. One that is off is left out of the tools and of every photo. Your edits keep its settings for when it is on again.",
     "plugins.installed": "Installed",
     "plugins.marketplace": "Marketplace",
     "plugins.show": "Which plugins to show",
-    "plugins.manage": "Manage plugins",
-    "plugins.manageWhy":
-      "Switch off what you don't use, and add what others made.",
     "plugins.added": "Added by you",
     "plugins.builtIn": "Comes with Fade",
     "plugins.addedNone":
@@ -1169,6 +1135,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Text",
     "viewer.off": "{viewer}: switched off in Settings.",
     assistant: "Assistant",
+    "assistant.hint": "Let Claude or another one see and edit",
     ask: "Ask for an edit",
     "ask.example": "For example: warmer, with softer shadows",
     "ask.send": "Ask",
@@ -1193,6 +1160,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "{model} answers, through your account. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
     "ask.useKey": "Use another model",
+    "ask.hint": "Which AI answers, and a key of your own",
     "ask.why":
       "Where the browser has an AI model, that one answers, and nothing is sent. Elsewhere you can sign in with OpenRouter, or use Claude or Gemini with a key of your own. They may charge you for it.",
     "ask.signIn": "Sign in with {provider}",
@@ -1239,8 +1207,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "That was too much for the model. Ask for less at once.",
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
     "ask.ended.broken": "The model gave no answer. Try again.",
-    "compat.asking": "Ask for an edit in words",
-    "compat.asking.for": "An AI model that the browser runs on this device.",
     "compat.asking.lacking":
       "This browser has no AI model of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
     "assistant.connected": "Assistant connected",
@@ -1328,6 +1294,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "Rechercher",
     "fade.searchKeys": "Rechercher ({keys})",
     shortcuts: "Raccourcis clavier",
+    "shortcuts.hint": "Les touches de chaque commande",
+    "shortcuts.move": "Parcourir",
+    "shortcuts.rate": "Noter et choisir",
+    "shortcuts.edit": "Retoucher",
     "shortcuts.why":
       "Appuyez sur les touches d’un raccourci pour les changer. Elles sont conservées dans ce navigateur.",
     "shortcuts.reset": "Tout réinitialiser",
@@ -1392,19 +1362,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée ({said}).",
     "noEdits.draw":
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée.",
-    compat: "Compatibilité",
-    "compat.why":
-      "Ce que Fade peut faire dans ce navigateur, sur cet appareil. L'essai vient d'être fait.",
-    "compat.here": "Ce navigateur",
-    "compat.see": "Voir ce qui fonctionne",
     "compat.notice": "Fade ne fonctionne pas entièrement dans ce navigateur",
     "compat.checking": "Vérification",
-    "compat.works": "Fonctionne",
-    "compat.lacking": "Ne fonctionne pas",
-    "compat.edits": "Voir et exporter les retouches",
-    "compat.edits.for":
-      "Tous les outils de retouche, le zoom, les scopes, les fichiers RAW et l'export. Demande WebGPU.",
-    "compat.edits.size": "Les photos gardent jusqu'à {size} pixels de côté.",
     "compat.edits.broken":
       "Les photos s'ouvrent, mais leurs retouches ne peuvent être ni affichées ni exportées.",
     "compat.edits.missing":
@@ -1413,51 +1372,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ce navigateur a WebGPU, mais pas pour cette carte graphique. Mettez à jour le navigateur et le pilote graphique, ou essayez un autre navigateur.",
     "compat.edits.failed":
       "WebGPU est là, mais n'a pas démarré. Fermez d'autres onglets et rechargez la page, ou essayez un autre navigateur.",
-    "compat.folders": "Ouvrir un dossier",
-    "compat.folders.for":
-      "Les photos restent où elles sont, sans être copiées.",
     "compat.folders.lacking":
       "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, utilisez « Choisir des photos ». Fade en garde alors des copies dans ce navigateur.",
-    "compat.copies": "Ajouter des photos une à une",
-    "compat.copies.for": "Fade en garde des copies dans ce navigateur.",
     "compat.copies.broken":
       "Les photos ne peuvent pas être ajoutées une à une.",
     "compat.copies.lacking":
       "Le navigateur ne laisse Fade garder aucun fichier. C'est le cas dans certaines fenêtres privées, quand il est plein, et dans Safari avant la version 26.",
-    "compat.projects": "Garder les projets et les retouches",
-    "compat.projects.for": "Vous les retrouvez à votre prochaine visite.",
     "compat.projects.broken":
       "Les projets et les retouches ne peuvent pas être enregistrés.",
     "compat.projects.lacking":
       "Le navigateur ne laisse Fade rien enregistrer. Quittez la fenêtre privée, ou autorisez ce site à stocker des données.",
-    "compat.saving": "Choisir où va un export",
-    "compat.saving.for": "Le navigateur demande un emplacement et un nom.",
     "compat.saving.lacking": "Les exports vont dans vos téléchargements.",
-    "compat.webp": "Exporter en WebP",
-    "compat.webp.for": "Des fichiers plus petits qu'en JPEG.",
     "compat.webp.lacking":
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
-    "compat.others": "Autres navigateurs",
-    "compat.othersWhy": "Le nombre est la première version qui le peut.",
-    "compat.othersSome":
-      "Dans Firefox, WebGPU n'existe que sur Windows et sur les Mac avec une puce Apple. Tout navigateur peut refuser une carte graphique qu'il ne connaît pas.",
-    "compat.feature": "Fonction",
-    "compat.yes": "Oui",
-    "compat.some": "En partie",
-    "compat.no": "Non",
-    "compat.on.chrome": "Chrome, Edge",
-    "compat.on.chromeAndroid": "Chrome sur Android",
-    "compat.on.firefox": "Firefox",
-    "compat.on.firefoxAndroid": "Firefox sur Android",
-    "compat.on.safari": "Safari sur Mac",
-    "compat.on.safariIos": "iPhone, iPad",
-    "compat.report": "Copier le rapport",
-    "compat.reportWhy":
-      "Pour demander de l'aide. Il contient cette liste et la version de votre navigateur, et rien sur vos photos.",
-    "compat.copied": "Copié",
-    "compat.notCopied": "Le rapport n'a pas pu être copié",
     trouble: "Dépannage",
+    "trouble.hint": "Si quelque chose est lent ou échoue",
+    "trouble.engine": "Moteur photo",
+    "trouble.reportName": "Rapport",
     "trouble.panel": "Afficher dans l'éditeur",
     "trouble.panelWhy":
       "Un panneau à côté de la photo, pour suivre l'état de Fade pendant vos retouches.",
@@ -1601,6 +1533,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est la copie de Fade. La photo d'origine reste où elle est.",
     "remove.failed": "La photo n'a pas pu être retirée.",
     drive: "Drive",
+    "drive.hint": "Continuer vos photos sur un autre appareil",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
     "drive.signedOut.studio":
       "Vous êtes déconnecté(e) de Transfert, ou n'avez pas de drive.",
@@ -2365,14 +2298,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "Modifier",
     "search.inGroup": "{module}, {group}",
     plugins: "Modules",
+    "plugins.hint": "Désactiver des outils, en ajouter",
     "plugins.why":
       "Fade est composé de ces modules. Un module désactivé disparaît des outils et de toutes les photos. Vos modifications gardent ses réglages pour quand il sera réactivé.",
     "plugins.installed": "Installés",
     "plugins.marketplace": "Catalogue",
     "plugins.show": "Modules à afficher",
-    "plugins.manage": "Gérer les modules",
-    "plugins.manageWhy":
-      "Désactivez ce que vous n'utilisez pas, et ajoutez ce que d'autres ont créé.",
     "plugins.added": "Ajoutés par vous",
     "plugins.builtIn": "Fournis avec Fade",
     "plugins.addedNone":
@@ -2493,6 +2424,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Texte",
     "viewer.off": "{viewer} : désactivé dans les Réglages.",
     assistant: "Assistant",
+    "assistant.hint": "Laisser Claude ou un autre voir et retoucher",
     ask: "Demander une retouche",
     "ask.example": "Par exemple : plus chaud, avec des ombres plus douces",
     "ask.send": "Demander",
@@ -2517,6 +2449,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "{model} répond, avec votre compte. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
     "ask.useKey": "Utiliser un autre modèle",
+    "ask.hint": "Quelle IA répond, et votre propre clé",
     "ask.why":
       "Si le navigateur a un modèle d'IA, c'est lui qui répond, et rien n'est envoyé. Sinon, vous pouvez vous connecter avec OpenRouter, ou utiliser Claude ou Gemini avec votre propre clé. Ils peuvent vous le facturer.",
     "ask.signIn": "Se connecter avec {provider}",
@@ -2566,9 +2499,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable":
       "La réponse du modèle n'avait pas de sens. Réessayez.",
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
-    "compat.asking": "Demander une retouche avec des mots",
-    "compat.asking.for":
-      "Un modèle d'IA que le navigateur fait tourner sur cet appareil.",
     "compat.asking.lacking":
       "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
     "assistant.connected": "Assistant connecté",
@@ -2660,6 +2590,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "検索",
     "fade.searchKeys": "検索({keys})",
     shortcuts: "キーボードショートカット",
+    "shortcuts.hint": "各操作に使うキー",
+    "shortcuts.move": "表示と移動",
+    "shortcuts.rate": "評価と選択",
+    "shortcuts.edit": "編集",
     "shortcuts.why":
       "キーの部分を押すと変更できます。設定はこのブラウザに保存されます。",
     "shortcuts.reset": "すべてのショートカットをリセット",
@@ -2720,19 +2654,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.said":
       "編集は表示されません。写真を描画できませんでした({said})。",
     "noEdits.draw": "編集は表示されません。写真を描画できませんでした。",
-    compat: "対応状況",
-    "compat.why":
-      "この端末のこのブラウザーで Fade ができることです。いま実際に試した結果です。",
-    "compat.here": "このブラウザー",
-    "compat.see": "使える機能を見る",
     "compat.notice": "このブラウザーでは Fade の一部が動きません",
     "compat.checking": "確認中",
-    "compat.works": "使えます",
-    "compat.lacking": "使えません",
-    "compat.edits": "編集の表示と書き出し",
-    "compat.edits.for":
-      "すべての編集ツール、ズーム、スコープ、RAW ファイル、書き出し。WebGPU が必要です。",
-    "compat.edits.size": "写真は一辺 {size} ピクセルまで保たれます。",
     "compat.edits.broken":
       "写真は開けますが、編集の表示と書き出しはできません。",
     "compat.edits.missing":
@@ -2741,49 +2664,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "WebGPU はありますが、このグラフィックカードでは使えません。ブラウザーとグラフィックドライバーを更新するか、別のブラウザーを試してください。",
     "compat.edits.failed":
       "WebGPU はありますが、起動しませんでした。ほかのタブを閉じて再読み込みするか、別のブラウザーを試してください。",
-    "compat.folders": "フォルダーを開く",
-    "compat.folders.for": "写真は元の場所に残り、コピーされません。",
     "compat.folders.lacking":
       "フォルダーを開けるのは、パソコンの Chrome と Edge だけです。ここでは「写真を選択」を使ってください。コピーがこのブラウザーに保存されます。",
-    "compat.copies": "写真を個別に追加",
-    "compat.copies.for": "コピーがこのブラウザーに保存されます。",
     "compat.copies.broken": "写真を個別に追加できません。",
     "compat.copies.lacking":
       "ブラウザーがファイルの保存を許可していません。一部のプライベートウィンドウ、空き容量がないとき、バージョン 26 より前の Safari で起こります。",
-    "compat.projects": "プロジェクトと編集の保存",
-    "compat.projects.for": "次に開いたときも残っています。",
     "compat.projects.broken": "プロジェクトと編集を保存できません。",
     "compat.projects.lacking":
       "ブラウザーが保存を許可していません。プライベートウィンドウを閉じるか、このサイトのデータ保存を許可してください。",
-    "compat.saving": "書き出し先の選択",
-    "compat.saving.for": "ブラウザーが場所と名前をたずねます。",
     "compat.saving.lacking": "書き出したファイルはダウンロードに入ります。",
-    "compat.webp": "WebP で書き出す",
-    "compat.webp.for": "JPEG より小さいファイルになります。",
     "compat.webp.lacking":
       "このブラウザーは WebP ファイルを作れません。JPEG か PNG を使ってください。",
     "compat.noAnswer":
       "応答がありませんでした。ページを再読み込みしてください。",
-    "compat.others": "ほかのブラウザー",
-    "compat.othersWhy": "数字は、対応した最初のバージョンです。",
-    "compat.othersSome":
-      "Firefox の WebGPU は、Windows と Apple シリコンの Mac だけで使えます。どのブラウザーも、未対応のグラフィックカードでは使えないことがあります。",
-    "compat.feature": "機能",
-    "compat.yes": "はい",
-    "compat.some": "一部",
-    "compat.no": "いいえ",
-    "compat.on.chrome": "Chrome, Edge",
-    "compat.on.chromeAndroid": "Android の Chrome",
-    "compat.on.firefox": "Firefox",
-    "compat.on.firefoxAndroid": "Android の Firefox",
-    "compat.on.safari": "Mac の Safari",
-    "compat.on.safariIos": "iPhone, iPad",
-    "compat.report": "レポートをコピー",
-    "compat.reportWhy":
-      "問い合わせのときに使えます。この一覧とブラウザーのバージョンだけで、写真の情報は含みません。",
-    "compat.copied": "コピーしました",
-    "compat.notCopied": "レポートをコピーできませんでした",
     trouble: "トラブルシューティング",
+    "trouble.hint": "遅いときや問題が起きたとき",
+    "trouble.engine": "写真エンジン",
+    "trouble.reportName": "レポート",
     "trouble.panel": "エディターに表示",
     "trouble.panelWhy":
       "写真の横のパネルで、編集中の Fade の状態を確認できます。",
@@ -2919,6 +2816,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.copyWhy": "これは Fade のコピーです。元の写真はそのまま残ります。",
     "remove.failed": "写真を削除できませんでした。",
     drive: "ドライブ",
+    "drive.hint": "別の端末で写真の続きをする",
     "drive.noAnswer": "ドライブが応答しませんでした。もう一度お試しください。",
     "drive.signedOut.studio":
       "Transfert からログアウトしているか、ドライブがありません。",
@@ -3655,14 +3553,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "編集",
     "search.inGroup": "{module}、{group}",
     plugins: "プラグイン",
+    "plugins.hint": "ツールのオフと追加",
     "plugins.why":
       "Fadeはこれらでできています。オフにすると、ツールとすべての写真から外れます。編集内容には設定が残り、オンに戻すとまた使われます。",
     "plugins.installed": "追加済み",
     "plugins.marketplace": "マーケットプレイス",
     "plugins.show": "表示するプラグイン",
-    "plugins.manage": "プラグインを管理",
-    "plugins.manageWhy":
-      "使わないものをオフにしたり、ほかの人が作ったものを追加したりできます。",
     "plugins.added": "自分で追加したもの",
     "plugins.builtIn": "Fade に付属",
     "plugins.addedNone":
@@ -3781,6 +3677,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "テキスト",
     "viewer.off": "「{viewer}」は設定でオフになっています。",
     assistant: "アシスタント",
+    "assistant.hint": "Claude などに写真を見せて編集を任せる",
     ask: "言葉で編集",
     "ask.example": "例：暖かく、影をやわらかく",
     "ask.send": "頼む",
@@ -3805,6 +3702,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "あなたのアカウントで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
     "ask.useKey": "別のモデルを使う",
+    "ask.hint": "答えるAIと、自分のキー",
     "ask.why":
       "ブラウザーにAIモデルがあれば、それが答え、何も送信されません。ない場合は、OpenRouterにログインするか、自分のキーでClaudeかGeminiを使えます。提供元から料金を請求されることがあります。",
     "ask.signIn": "{provider}でログイン",
@@ -3854,8 +3752,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "モデルの答えを読み取れませんでした。もう一度お試しください。",
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
-    "compat.asking": "言葉で編集を頼む",
-    "compat.asking.for": "ブラウザーがこの端末で動かすAIモデルです。",
     "compat.asking.lacking":
       "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
     "assistant.connected": "アシスタント接続中",

@@ -23,6 +23,18 @@ export const workspaceSearch = Schema.toStandardSchemaV1(
   Schema.Struct({ workspace }),
 );
 
+/** The settings, with one of their sections open. */
+export const settingsSearch = Schema.toStandardSchemaV1(
+  Schema.Struct({
+    workspace,
+    section: Schema.optional(
+      Schema.UndefinedOr(Schema.String).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+  }),
+);
+
 /** The plugins that are here, or those that there are to add. */
 export const pluginsSearch = Schema.toStandardSchemaV1(
   Schema.Struct({

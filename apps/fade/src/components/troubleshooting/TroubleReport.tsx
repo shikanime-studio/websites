@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { RegistryContext, useAtomMount } from "@effect/atom-react";
+import { StudioSetting } from "@shikanime-studio/design/settings";
 import { Copy } from "lucide-react";
 import { use, useState } from "react";
 import { useCopyText } from "../../hooks/useCopyText";
@@ -27,7 +28,21 @@ export function TroubleReport() {
     copyText(text);
   };
   return (
-    <div className="flex flex-col items-start gap-1">
+    <StudioSetting
+      below={
+        report ? (
+          <textarea
+            aria-label={t("trouble.reportText")}
+            className="border-border bg-body w-full resize-y border p-2 font-mono text-[10px]"
+            readOnly
+            rows={12}
+            value={report}
+          />
+        ) : null
+      }
+      hint={t("trouble.reportWhy")}
+      name={t("trouble.reportName")}
+    >
       <Button
         icon={<Copy className="h-4 w-4" />}
         label={t("trouble.report")}
@@ -35,16 +50,6 @@ export function TroubleReport() {
         size="sm"
         variant="secondary"
       />
-      <p className="text-xs text-secondary m-0">{t("trouble.reportWhy")}</p>
-      {report && (
-        <textarea
-          aria-label={t("trouble.reportText")}
-          className="border-border bg-body mt-1 w-full resize-y border p-2 font-mono text-[10px]"
-          readOnly
-          rows={12}
-          value={report}
-        />
-      )}
-    </div>
+    </StudioSetting>
   );
 }

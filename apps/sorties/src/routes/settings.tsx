@@ -13,6 +13,7 @@ function SettingsPage() {
     <AppSettings
       above={[{ href: "/", label: words.home }]}
       accountsSite={ACCOUNTS_SITE}
+      app="sorties"
     />
   );
 }

@@ -99,7 +99,7 @@ and what to do.
 - **Talk to the reader**: "you", in the present, with short sentences.
 
 - **Number the steps**, one action in each. Say where first, then what: "In
-  **Settings**, press **Connect drive**."
+  **Settings**, under **Drive**, press **Connect drive**."
 
 - **Write what's on the screen** in bold, exactly as it's there. Write code,
   paths and keys as `code`.

@@ -21,3 +21,4 @@ beside the photo.
 | how a photo is drawn, and how edits are kept  | [Fade architecture](./architecture.md) |
 | how to run it, change it and deploy it        | [Develop Fade](./develop.md)           |
 | which file holds what                         | [Fade source map](./source-map.md)     |
+| which browsers can do what                   | [Browsers](./browsers.md)              |
