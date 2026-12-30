@@ -10,6 +10,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Photos from Fade arrive ready to send",
+        text: "Press Send with a link in Fade, and Transfert opens with the photos and their name in place. Once you have the link, one button takes you back.",
+      },
+      fr: {
+        title: "Les photos de Fade arrivent prêtes à partir",
+        text: "Appuyez sur Envoyer avec un lien dans Fade : Transfert s'ouvre avec les photos et leur nom déjà en place. Une fois le lien prêt, un bouton vous ramène.",
+      },
+      ja: {
+        title: "Fade の写真がそのまま送れます",
+        text: "Fade で「リンクで送る」を押すと、写真と名前が入った状態で Transfert が開きます。リンクができたら、ボタンひとつで戻れます。",
+      },
+    },
+    picture: {
+      src: sayMore,
+      alt: {
+        en: "Three photos to send, with a name and a message",
+        fr: "Trois photos à envoyer, avec un nom et un message",
+        ja: "名前とメッセージをつけて送る 3 枚の写真",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "See Sony RAW photos on the page",
         text: "Sony RAW files (.ARW) now show their picture before you download them, as Fujifilm ones do.",
       },

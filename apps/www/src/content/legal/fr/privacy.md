@@ -94,6 +94,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   envoi, par vous ou par quelqu'un d'autre.
 - Le nom et le message que vous donnez à un lien, jusque-là. Toute personne qui
   peut ouvrir le lien les voit.
+- Les photos que vous apportez de Fade pour les envoyer, dans votre navigateur
+  seulement, jusqu'à l'envoi ou pendant un jour. Elles sont ensuite effacées quand
+  vous ouvrez de nouveau Transfert.
 - Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
   lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
   du lien, et rien sur les autres. Vous seul voyez la liste.
