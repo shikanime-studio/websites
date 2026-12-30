@@ -72,14 +72,57 @@ sequenceDiagram
 The person is found by their account at Accounts. Who never opened Transfert
 gets an account there, the same as if they had signed in.
 
+Fade sends with the window that every app can show, `SendWindow` of
+[`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#sending-files-with-a-link).
+The files are in the browser there, so they don't pass by Fade's server:
+
+```mermaid
+sequenceDiagram
+  participant B as Fade in the browser
+  participant F as Fade's server
+  participant T as Transfert
+  B->>B: draw each photo
+  B->>F: open, with an id of its own
+  F->>T: open, with the person's token
+  T-->>B: id, end, upload key
+  loop each file that is not there
+    B->>T: content, with the upload key
+  end
+  B->>F: email, if there are addresses
+  F->>T: email
+```
+
+The upload key is signed with the server's secret for one link, and opens
+nothing else: it reads no file and makes no link.
+
 ## The data
 
-| Table           | Holds                                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `transfer`      | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
-| `transfer_file` | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
+| Table                | Holds                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `transfer`           | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
+| `transfer_file`      | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
+| `transfer_recipient` | who a link was emailed to, and how that went                                                                                                                       |
+| `sent_email`         | which emails went out in the last 30 days, without an address: see `packages/email`                                                                                |
 
 The other tables belong to better-auth and to the drive.
+
+## Emailing a link
+
+The emails go after the files, so nobody opens a link that is not whole. Each
+person gets one of their own, through `@shikanime-studio/email`. What happened to
+each address is kept, and one that fails holds up neither the others nor the
+link:
+
+| Outcome       | Why                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `waiting`     | nobody tried, or the answer got lost                                                                                |
+| `sent`        | the service took it, which doesn't say that it arrived                                                              |
+| `refused`     | the address takes nothing from us                                                                                   |
+| `tooMany`     | the sender had 50 in 24 hours                                                                                       |
+| `unreachable` | the service is on its free plan, which only reaches addresses that are confirmed in the studio's Cloudflare account |
+| `unavailable` | the service did not answer                                                                                          |
+
+An email never has the password of the link, and says who had it sent.
 
 ## The link is the key
 

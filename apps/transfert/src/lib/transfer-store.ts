@@ -1,12 +1,13 @@
+import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
-import type { Details, DetailsChange } from "./transfert";
+import { usualDetails } from "@shikanime-studio/sdk/details";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, lte, sql, sum } from "drizzle-orm";
-import { transferFiles, transfers } from "../schema";
-import { expiryDate, randomTransferId, usualDetails } from "./transfert";
+import { transferFiles, transferRecipients, transfers } from "../schema";
+import { expiryDate, randomTransferId } from "./transfert";
 
 /** The links, their files, and the contents of these in the bucket. */
 
@@ -62,11 +63,12 @@ export interface NewTransfer {
   readonly id?: string;
   readonly details?: Details | undefined;
   readonly sentWith?: string | null;
+  readonly recipients?: readonly string[] | undefined;
 }
 
 /**
- * Makes room for files behind a new link, and answers its id. Their contents
- * come after. `null` when the sender has no room left for them.
+ * Makes room for files behind a new link, and answers its id and its end. Their
+ * contents come after. `null` when the sender has no room left for them.
  */
 export async function reserveTransfer(
   store: DriveFiles,
@@ -77,8 +79,9 @@ export async function reserveTransfer(
     id = randomTransferId(),
     details: { title, message, password, days } = usualDetails,
     sentWith = null,
+    recipients = [],
   }: NewTransfer,
-): Promise<string | null> {
+): Promise<Pick<Transfer, "id" | "expiresAt"> | null> {
   const { db } = store;
   // Nothing else deletes them, and the bucket would grow forever.
   await removeTransfers(store, lte(transfers.expiresAt, new Date()));
@@ -90,6 +93,9 @@ export async function reserveTransfer(
   const requested = files.reduce((total, { size }) => total + size, 0);
   if ((used?.total ?? 0) + requested > most) return null;
   const now = new Date();
+  const expiresAt = expiryDate(now, days);
+  // As the database has it, so that asking again gives the same answer.
+  expiresAt.setMilliseconds(0);
   const rows = files.map(({ filename, size }, position) => ({
     transferId: id,
     position,
@@ -106,14 +112,20 @@ export async function reserveTransfer(
       passwordHash: password === null ? null : await hashPassword(password),
       sentWith,
       createdAt: now,
-      expiresAt: expiryDate(now, days),
+      expiresAt,
     }),
     // D1 takes 100 values in a statement, and a row has five.
     ...Array.from({ length: Math.ceil(rows.length / 20) }, (_, at) =>
       db.insert(transferFiles).values(rows.slice(at * 20, at * 20 + 20)),
     ),
+    ...recipients.map((email) =>
+      db
+        .insert(transferRecipients)
+        .values({ transferId: id, email })
+        .onConflictDoNothing(),
+    ),
   ]);
-  return id;
+  return { id, expiresAt };
 }
 
 export interface OpenedTransfer {
@@ -152,15 +164,26 @@ export async function takeTransfer(
     id = randomTransferId(),
     files,
     details,
+    recipients,
+    sentWith = null,
     most,
   }: {
     readonly id?: string | undefined;
     readonly files: readonly Named[];
     readonly details?: Details | undefined;
+    readonly recipients?: readonly string[] | undefined;
+    /** The app that sends them, or null for this site. */
+    readonly sentWith?: string | null;
     readonly most: number;
   },
 ): Promise<
-  "full" | "taken" | { readonly id: string; readonly arrived: number[] }
+  | "full"
+  | "taken"
+  | {
+      readonly id: string;
+      readonly arrived: number[];
+      readonly expiresAt: Date;
+    }
 > {
   const { bucket, db } = store;
   const before = await findTransfer(db, id);
@@ -168,12 +191,15 @@ export async function takeTransfer(
     const made = await reserveTransfer(store, userId, files, {
       id,
       details,
+      recipients,
+      sentWith,
       most,
     });
-    return made === null ? "full" : { id, arrived: [] };
+    return made === null ? "full" : { ...made, arrived: [] };
   }
   const isSame =
     before.transfer.userId === userId &&
+    before.transfer.sentWith === sentWith &&
     before.files.length === files.length &&
     before.files.every(
       ({ filename, sizeBytes }, at) =>
@@ -184,6 +210,7 @@ export async function takeTransfer(
   const there = new Set(objects.map(({ key }) => key));
   return {
     id,
+    expiresAt: before.transfer.expiresAt,
     arrived: before.files.flatMap(({ objectKey, position }) =>
       there.has(objectKey) ? [position] : [],
     ),
@@ -192,6 +219,15 @@ export async function takeTransfer(
 
 /** The live links of someone, the newest first. */
 export async function sentTransfers(db: Db, userId: string) {
+  const mine = db
+    .select({ id: transfers.id })
+    .from(transfers)
+    .where(liveOf(userId));
+  const recipients = await db
+    .select()
+    .from(transferRecipients)
+    .where(inArray(transferRecipients.transferId, mine))
+    .orderBy(asc(transferRecipients.email));
   const rows = await db
     .select({
       transfer: transfers,
@@ -206,7 +242,12 @@ export async function sentTransfers(db: Db, userId: string) {
     .where(liveOf(userId))
     .groupBy(transfers.id)
     .orderBy(desc(transfers.createdAt), asc(transfers.id));
-  return rows;
+  return rows.map((row) => ({
+    ...row,
+    recipients: recipients.filter(
+      ({ transferId }) => transferId === row.transfer.id,
+    ),
+  }));
 }
 
 /** Changes what is said of a link, and answers whether it was there. */

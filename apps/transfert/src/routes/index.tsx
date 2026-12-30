@@ -1,21 +1,26 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
-import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import {
   SignInButton,
   useStudioUser,
 } from "@shikanime-studio/foundation/auth/client";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import { publicHome } from "@shikanime-studio/foundation/public-page";
+import { failureWords } from "@shikanime-studio/foundation/sending/failures";
+import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
 import { createFileRoute } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { Effect } from "effect";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { Panel } from "../components/pages/Panel";
 import { TransferRowItem } from "../components/sending/TransferRowItem";
 import { TransfertForm } from "../components/sending/TransfertForm";
 import { WaitingFiles } from "../components/sending/WaitingFiles";
+import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
@@ -63,8 +68,23 @@ function HomePage() {
   );
 }
 
+/** Says why the list is not there, which would look empty otherwise. */
+function NotRead() {
+  const t = useSendingWords();
+  const language = useLanguage();
+  const links = useAtomValue(transfersAtom);
+  const cause = isFailure(links) ? links.cause : null;
+  return cause ? (
+    <FailureText
+      cause={cause}
+      own={(error) => failureWords(error, t, language)}
+    />
+  ) : null;
+}
+
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
+  const attempt = useAttempt();
   const read = useAtomValue(transfersAtom);
   const transfers = isInitial(read) ? null : getOrElse(read, () => []);
   const refresh = useAtomRefresh(transfersAtom);
@@ -72,7 +92,7 @@ function SignedInArea({ email }: { email: string }) {
   const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
     if (unseen) {
-      client.markSeen().catch(() => {});
+      Effect.runFork(Effect.ignore(client.markSeen, { log: true }));
     }
   }, [unseen]);
 
@@ -83,7 +103,7 @@ function SignedInArea({ email }: { email: string }) {
   );
 
   async function revoke(linkId: string) {
-    await client.revokeTransfer(linkId);
+    await attempt(client.revokeTransfer(linkId));
     refresh();
   }
 
@@ -93,6 +113,7 @@ function SignedInArea({ email }: { email: string }) {
       <WaitingFiles transfers={waiting} />
       {transfers === null ? <StudioLoading /> : null}
       {transfers?.length === 0 && waiting.length === 0 ? <GuideOffer /> : null}
+      <NotRead />
       {linkRows.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
           <h2 className="studio-label">{t("home.transfers")}</h2>

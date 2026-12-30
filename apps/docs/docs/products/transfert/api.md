@@ -19,6 +19,7 @@ of the first is
 | `GET /api/transfers`             | signed in | your live links                                                 |
 | `GET /api/transfers/:id/meta`    | the link  | `open` with its files, `locked` or `gone`                       |
 | `POST /api/transfers/:id/unlock` | the link  | takes the password, answers a cookie                            |
+| `POST /api/transfers/:id/emails` | its owner | emails the link to 20 addresses at most, answers how each went  |
 | `PATCH /api/transfers/:id`       | its owner | changes the name, message, password or end                      |
 | `POST /api/transfers/mark-seen`  | signed in | clears the "new" marks                                          |
 | `DELETE /api/transfers/:id`      | its owner | deletes the files                                               |
@@ -50,15 +51,21 @@ The calls are Effect RPC at `/rpc/sending`:
 
 | Call     | What it does                                                                  |
 | -------- | ----------------------------------------------------------------------------- |
-| `open`   | takes a title and the files' names and sizes, answers the id and when it ends |
+| `open`   | takes the files' names and sizes, the name of the link and what else is said of it. Answers its id, when it ends, a key to upload with, and which files are there |
+| `email`  | takes the id and addresses, answers how it went for each                      |
 | `revoke` | deletes the files                                                             |
+
+`open` takes an id that the app made too. Asking again with the same one goes on
+with the same link, and fails with `OtherFiles` if the files are not the same.
 
 The content of file `n` goes to `PUT /api/sending/transfers/:id/:n`, as a plain
 stream: a call is read whole before it is answered, and a file may not fit in
-memory.
+memory. The bearer token is that of the app, or the key from `open`. The key only
+puts files behind that link, so a browser can hold it, on any site.
 
 `open` fails with `NoRoom` when the person has no room left, and with `TooFast`
-when 30 were made for them in the last minute.
+when 30 were made for them in the last minute. `email` fails with `LinkGone` when
+the link was revoked or is over.
 
 An app reaches only the transfers that it opened, for the person who allowed it.
 Any other one is answered like one that does not exist.

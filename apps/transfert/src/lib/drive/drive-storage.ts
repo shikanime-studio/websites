@@ -17,9 +17,10 @@ export const driveName = (owner: string, project: string | null): string =>
 const projectIn = (place: string): string | null => {
   try {
     return decodeURIComponent(place.slice(OfProject.length));
-  } catch {
+  } catch (error) {
     // Not something that was encoded.
-    return null;
+    if (error instanceof URIError) return null;
+    throw error;
   }
 };
 

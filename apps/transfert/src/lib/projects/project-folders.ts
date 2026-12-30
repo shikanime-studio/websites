@@ -85,6 +85,7 @@ export const foldersOf = Effect.fnUntraced(function* (
       mine.map(({ id }) => id),
       askedAt,
     ),
+    { log: true },
   );
   const hosts = yield* hostsOf(store, projects);
   return projects

@@ -1,6 +1,7 @@
 import { Context, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { NotAuthorized } from "./not-authorized";
+import { EmailLink, Recipient } from "./recipients";
 import { TooFast } from "./too-fast";
 import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
 
@@ -18,11 +19,30 @@ export { NotAuthorized };
 /** The live transfers of this person hold as much as they can. */
 export class NoRoom extends Schema.TaggedError<NoRoom>()("NoRoom", {}) {}
 
+/** The link has other files behind it than those that are asked for now. */
+export class OtherFiles extends Schema.TaggedError<OtherFiles>()(
+  "OtherFiles",
+  {},
+) {}
+
+/** The link was revoked, its time is over, or this app never made it. */
+export class LinkGone extends Schema.TaggedError<LinkGone>()(
+  "LinkGone",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
 /** The person that the app sends for, and the app. */
 export class Sender extends Context.Service<
   Sender,
-  { readonly userId: string; readonly app: string }
->()("@shikanime-studio/sdk/Sender") {}
+  {
+    /** By their id in Transfert. */
+    readonly userId: string;
+    /** By their id in Accounts. */
+    readonly subject: string;
+    readonly app: string;
+  }
+>()("@shikanime-studio/foundation/Sender") {}
 
 /** Refuses an app that nobody allowed to send. */
 export class SendingAccess extends RpcMiddleware.Service<
@@ -37,7 +57,13 @@ export class SendingRpcs extends RpcGroup.make(
   Rpc.make("open", {
     payload: NewTransfer,
     success: OpenedTransfer,
-    error: Schema.Union([NoRoom, TooFast]),
+    error: Schema.Union([NoRoom, TooFast, OtherFiles]),
+  }),
+  /** Emails a link, and says how it went for each address. */
+  Rpc.make("email", {
+    payload: { id: TransferId, ...EmailLink.fields },
+    success: Schema.Array(Recipient),
+    error: LinkGone,
   }),
   /** Nothing happens when it is gone already. */
   Rpc.make("revoke", { payload: { id: TransferId } }),

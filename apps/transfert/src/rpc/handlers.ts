@@ -1,14 +1,18 @@
-import type { StudioUser } from "@shikanime-studio/foundation/auth/session";
 import type { TransferRow } from "./contract";
+import { Mailer } from "@shikanime-studio/email";
+import { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
+import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
+import { LinkGone } from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import { HttpApiBuilder, HttpApiError } from "effect/http-api";
+import { HttpApiBuilder } from "effect/http-api";
 import { identity } from "../lib/auth";
 import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
 import {
@@ -21,39 +25,24 @@ import {
   takeTransfer,
 } from "../lib/transfer-store";
 import { UploadIntentSchema } from "../lib/transfert";
-import { transfers } from "../schema";
-import {
-  NoTransfer,
-  TransferRefused,
-  TransfertApi,
-  WrongPassword,
-} from "./contract";
+import { accounts, transfers } from "../schema";
+import { TransferRefused, TransfertApi, WrongPassword } from "./contract";
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
 /** The headers of a request, as Effect keeps them. */
 type Asked = Readonly<Record<string, string>>;
 
-function requireUser(headers: Asked): Promise<StudioUser> {
-  return identity.userOf(new Headers(Object.entries(headers))).then((user) => {
-    if (!user) {
-      throw new Error("Sign in to send files.");
-    }
-    return user;
-  });
-}
-
-/** Whoever asks learns no more than that it failed, so the log has the rest. */
-const orServerError = <A, E, R>(answer: Effect.Effect<A, E, R>) =>
-  answer.pipe(
-    Effect.tapError((error) => Effect.logError("Not answered:", error)),
-    Effect.mapError(() => new HttpApiError.InternalServerError()),
-  );
-
 const requestHeaders = Effect.map(
   HttpServerRequest.HttpServerRequest,
   (request): Asked => request.headers,
 );
+
+const asker = Effect.gen(function* () {
+  const headers = new Headers(Object.entries(yield* requestHeaders));
+  const user = yield* Effect.promise(() => identity.userOf(headers));
+  return user ?? (yield* new NotSignedIn());
+});
 
 export const TransfertHandlers = HttpApiBuilder.group(
   TransfertApi,
@@ -61,35 +50,27 @@ export const TransfertHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("createTransfer", ({ payload }) =>
-        Effect.flatMap(requestHeaders, (headers) =>
-          Effect.tryPromise(async () => {
-            const user = await requireUser(headers);
-            const parsed = readIntent(payload);
-            if (Option.isNone(parsed)) {
-              return new TransferRefused({ reason: "invalid" });
-            }
-            if (await Effect.runPromise(sendingRules.isTooFast(user.id)))
-              return new TooFast();
-            const taken = await takeTransfer(
+        Effect.gen(function* () {
+          const user = yield* asker;
+          const parsed = readIntent(payload);
+          if (Option.isNone(parsed)) {
+            return yield* new TransferRefused({ reason: "invalid" });
+          }
+          if (yield* Effect.orDie(sendingRules.isTooFast(user.id))) {
+            return yield* new TooFast();
+          }
+          const most = yield* Effect.orDie(sendingRules.mostFor(user.id));
+          const taken = yield* Effect.promise(() =>
+            takeTransfer(
               { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
               user.id,
-              {
-                ...parsed.value,
-                most: await Effect.runPromise(sendingRules.mostFor(user.id)),
-              },
-            );
-            return typeof taken === "string"
-              ? new TransferRefused({ reason: taken })
-              : { url: `/t/${taken.id}`, arrived: taken.arrived };
-          }),
-        ).pipe(
-          orServerError,
-          Effect.flatMap((answer) =>
-            answer instanceof TransferRefused || answer instanceof TooFast
-              ? Effect.fail(answer)
-              : Effect.succeed(answer),
-          ),
-        ),
+              { ...parsed.value, most },
+            ),
+          );
+          return typeof taken === "string"
+            ? yield* new TransferRefused({ reason: taken })
+            : { url: `/t/${taken.id}`, arrived: taken.arrived };
+        }),
       )
       .handle("getTransferMeta", ({ params }) =>
         Effect.flatMap(requestHeaders, (headers) =>
@@ -127,7 +108,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
           const found = yield* Effect.promise(() =>
             findTransfer(createD1Database(), id),
           );
-          if (!found) return yield* new NoTransfer();
+          if (!found) return yield* new LinkGone();
           const pass = yield* Effect.promise(() =>
             passFor(cloudflareEnv.BETTER_AUTH_SECRET, found.transfer, password),
           );
@@ -154,54 +135,82 @@ export const TransfertHandlers = HttpApiBuilder.group(
       )
       .handle("changeTransfer", ({ params, payload }) =>
         Effect.gen(function* () {
-          const headers = yield* requestHeaders;
-          const isThere = yield* Effect.tryPromise(async () => {
-            const { id } = await requireUser(headers);
-            return changeTransfer(createD1Database(), id, params.id, payload);
-          }).pipe(orServerError);
-          if (!isThere) return yield* new NoTransfer();
+          const { id } = yield* asker;
+          const isThere = yield* Effect.promise(() =>
+            changeTransfer(createD1Database(), id, params.id, payload),
+          );
+          if (!isThere) return yield* new LinkGone();
+        }),
+      )
+      .handle("emailTransfer", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const db = createD1Database();
+          const user = yield* asker;
+          const link = yield* Effect.promise(() => findTransfer(db, params.id));
+          if (link?.transfer.userId !== user.id) return yield* new LinkGone();
+          const [person = user.id] = yield* Effect.promise(() =>
+            accountsIdsOf(db, accounts, [user.id]),
+          );
+          const { language, addresses } = payload;
+          const { name, email } = user;
+          const sender = { person, name, email };
+          return yield* emailLink(
+            db,
+            { site: SITE, sender, link, language },
+            addresses,
+          ).pipe(Effect.provide(Mailer.layerCloudflare(cloudflareEnv.EMAIL)));
         }),
       )
       .handle("listMyTransfers", () =>
-        Effect.flatMap(requestHeaders, (headers) =>
-          Effect.tryPromise(async () => {
-            const user = await requireUser(headers);
-            const rows = await sentTransfers(createD1Database(), user.id);
-            return rows.map(
-              ({ transfer, filename, fileCount, sizeBytes }): TransferRow => ({
-                id: transfer.id,
-                filename,
-                fileCount,
-                title: transfer.title ?? "",
-                message: transfer.message ?? "",
-                access: transfer.passwordHash === null ? "link" : "password",
-                sentWith: transfer.sentWith,
-                size: sizeBytes,
-                downloads: transfer.downloadCount,
-                unseen: transfer.downloadCount - transfer.downloadSeenCount,
-                expiresAt: transfer.expiresAt.toISOString(),
-              }),
-            );
-          }),
-        ).pipe(orServerError),
+        Effect.gen(function* () {
+          const user = yield* asker;
+          const rows = yield* Effect.promise(() =>
+            sentTransfers(createD1Database(), user.id),
+          );
+          return rows.map(
+            ({
+              transfer,
+              filename,
+              fileCount,
+              sizeBytes,
+              recipients,
+            }): TransferRow => ({
+              id: transfer.id,
+              filename,
+              fileCount,
+              title: transfer.title ?? "",
+              message: transfer.message ?? "",
+              access: transfer.passwordHash === null ? "link" : "password",
+              sentWith: transfer.sentWith,
+              size: sizeBytes,
+              downloads: transfer.downloadCount,
+              unseen: transfer.downloadCount - transfer.downloadSeenCount,
+              expiresAt: transfer.expiresAt.toISOString(),
+              recipients: recipients.map(({ email, outcome }) => ({
+                email,
+                outcome,
+              })),
+            }),
+          );
+        }),
       )
       .handle("markSeen", () =>
-        Effect.flatMap(requestHeaders, (headers) =>
-          Effect.tryPromise(async () => {
-            const user = await requireUser(headers);
-            await seeDownloads(createD1Database(), user.id);
-          }),
-        ).pipe(orServerError),
+        Effect.gen(function* () {
+          const user = yield* asker;
+          yield* Effect.promise(() =>
+            seeDownloads(createD1Database(), user.id),
+          );
+        }),
       )
       .handle("revokeTransfer", ({ params }) =>
-        Effect.flatMap(requestHeaders, (headers) =>
-          Effect.tryPromise(async () => {
-            const user = await requireUser(headers);
-            await removeTransfers(
+        Effect.gen(function* () {
+          const user = yield* asker;
+          yield* Effect.promise(() =>
+            removeTransfers(
               { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
               and(eq(transfers.userId, user.id), eq(transfers.id, params.id)),
-            );
-          }),
-        ).pipe(orServerError),
+            ),
+          );
+        }),
       ),
 );

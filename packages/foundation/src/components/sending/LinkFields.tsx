@@ -1,21 +1,26 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Lifetime } from "@shikanime-studio/sdk/details";
+import type { Draft } from "../../sending/draft";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useWords } from "../../i18n/messages";
-import { isPasswordShort } from "../../lib/links/link-draft";
 import {
   LifetimesInDays,
   MAX_MESSAGE_LENGTH,
   MAX_TITLE_LENGTH,
   MIN_PASSWORD_LENGTH,
-} from "../../lib/transfert";
+} from "@shikanime-studio/sdk/details";
+import { isPasswordShort } from "../../sending/draft";
+import { useSendingWords } from "../../sending/words";
 
 interface LinkFieldsProps {
   draft: Draft;
   onChange: (draft: Draft) => void;
   /** How the end is asked for, and what leaves it where it is. */
-  end: { readonly label: string; readonly keep?: string };
+  end: {
+    readonly label: string;
+    readonly keep?: string;
+    readonly inDays: (days: Lifetime) => string;
+  };
   password: { readonly label: string; readonly hint: string };
 }
 
@@ -28,7 +33,7 @@ export function LinkFields({
   end,
   password,
 }: LinkFieldsProps) {
-  const t = useWords();
+  const t = useSendingWords();
   return (
     <div className="flex w-full flex-col gap-4">
       <TextInput
@@ -60,7 +65,7 @@ export function LinkFields({
           ...(end.keep ? [{ value: kept, label: end.keep }] : []),
           ...LifetimesInDays.map((days) => ({
             value: String(days),
-            label: t(end.keep ? "change.fromToday" : "details.days", { days }),
+            label: end.inDays(days),
           })),
         ]}
         value={draft.days === null ? kept : String(draft.days)}

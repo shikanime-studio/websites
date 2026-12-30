@@ -91,6 +91,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   envoi, par vous ou par quelqu'un d'autre.
 - Le nom et le message que vous donnez à un lien, jusque-là. Toute personne qui
   peut ouvrir le lien les voit.
+- Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
+  lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
+  du lien, et rien sur les autres. Vous seul voyez la liste.
 - Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
   compris.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste

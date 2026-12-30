@@ -6,15 +6,18 @@ import type { SendingOptions } from "./sending-server";
 import { readdirSync, readFileSync } from "node:fs";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { addressesIn } from "@shikanime-studio/sdk/recipients";
 import {
+  LinkGone,
   NoRoom,
+  OtherFiles,
   sendingPath,
   SendingRpcs,
 } from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl, MaxFileBytes } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect, Result } from "effect";
+import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -72,6 +75,9 @@ const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   db: drizzle<Schema>(platform.env.DB),
   bucket: platform.env.BUCKET,
   ...plenty,
+  site: Site,
+  secret: "secret",
+  mailer: Layer.empty,
   callerOf,
   profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
   sized: async (body, size) => {
@@ -302,6 +308,94 @@ describe("files that an app sends for someone", () => {
           .bind(who.person)
           .first("count");
         expect(sent).toBe(0);
+      }),
+      few,
+    );
+  });
+});
+
+describe("a link that an app opens with an id of its own", () => {
+  const linkId = fc.stringMatching(/^[a-z0-9]{20}$/);
+
+  it("goes on from where the first time stopped, for the same files", async () => {
+    const known = new Set<string>();
+    await fc.assert(
+      fc.asyncProperty(
+        ...[asking, linkId, fc.array(file, { minLength: 1, maxLength: 5 })],
+        fc.array(fc.nat(4)),
+        async (who, id, files, sent) => {
+          fc.pre(!known.has(id));
+          known.add(id);
+          const named = files.map(({ name, bytes }) => ({
+            name,
+            size: bytes.length,
+          }));
+          const again = (files: readonly NewFile[], asker: Asking = who) =>
+            ask(asker, (transfert) => transfert.open({ id, title: "", files }));
+          const first = Result.getOrThrow(await again(named));
+          expect(first).toMatchObject({ id, arrived: [] });
+          const there = [...new Set(sent)].filter((at) => at < files.length);
+          for (const at of there) await put(who, id, at, files[at]!.bytes);
+          expect(await again(named)).toEqual(
+            Result.succeed({ ...first, arrived: there.sort() }),
+          );
+          const taken = Result.fail(new OtherFiles());
+          const elsewhere = { app: "another", person: who.person };
+          expect(await again([...named, { name: "a", size: 1 }])).toEqual(
+            taken,
+          );
+          expect(await again(named, elsewhere)).toEqual(taken);
+        },
+      ),
+      few,
+    );
+  });
+
+  it("is filled by a browser with its key, which opens no other", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, asking, file, async (who, other, sent) => {
+        const mine = await open(who, [sent]);
+        const theirs = await open(other, [sent]);
+        const send = (id: string, key: string) =>
+          receiveFile(
+            new Request(fileUrl(Site, id, 0), {
+              method: "PUT",
+              headers: { authorization: `Bearer ${key}` },
+              body: new Uint8Array(sent.bytes),
+            }),
+            optionsWith({}),
+          );
+        expect((await send(theirs.id, mine.uploadKey)).status).toBe(401);
+        const answer = await send(mine.id, mine.uploadKey);
+        expect(answer.status).toBe(204);
+        expect(answer.headers.get("access-control-allow-origin")).toBe("*");
+        expect(await contentsOf(mine.id, 0)).toEqual(
+          new Uint8Array(sent.bytes),
+        );
+        expect(await contentsOf(theirs.id, 0)).toBeNull();
+        await revoke(who, mine.id);
+        expect((await send(mine.id, mine.uploadKey)).status).toBe(404);
+      }),
+      few,
+    );
+  });
+
+  it("is emailed by this app only, and says how it went", async () => {
+    await fc.assert(
+      fc.asyncProperty(asking, asking, file, async (who, other, sent) => {
+        fc.pre(who.app !== other.app || who.person !== other.person);
+        const { id } = await open(who, [sent]);
+        const { addresses } = addressesIn("aya@example.com, tom@example.com");
+        const email = (asker: Asking) =>
+          ask(asker, (transfert) =>
+            transfert.email({ id, addresses, language: "ja" }),
+          );
+        expect(await email(who)).toEqual(
+          Result.succeed(
+            addresses.map((email) => ({ email, outcome: "unreachable" })),
+          ),
+        );
+        expect(await email(other)).toEqual(Result.fail(new LinkGone()));
       }),
       few,
     );

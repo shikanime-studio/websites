@@ -1,17 +1,19 @@
+import { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
+import {
+  DetailsChangeSchema,
+  DetailsSchema,
+  MAX_PASSWORD_LENGTH,
+} from "@shikanime-studio/sdk/details";
+import { EmailLink, Recipient } from "@shikanime-studio/sdk/recipients";
+import { LinkGone } from "@shikanime-studio/sdk/sending";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Schema } from "effect";
 import {
   HttpApi,
   HttpApiEndpoint,
-  HttpApiError,
   HttpApiGroup,
   HttpApiSchema,
 } from "effect/http-api";
-import {
-  DetailsChangeSchema,
-  DetailsSchema,
-  MAX_PASSWORD_LENGTH,
-} from "../lib/transfert";
 
 /** What it takes to get the files: the link alone, or a password as well. */
 const AccessSchema = Schema.Literals(["link", "password"]);
@@ -33,6 +35,8 @@ export const TransferRowSchema = Schema.Struct({
   downloads: Schema.Number,
   unseen: Schema.Number,
   expiresAt: Schema.String,
+  /** Who it was emailed to. */
+  recipients: Schema.Array(Recipient),
 });
 export type TransferRow = (typeof TransferRowSchema)["Type"];
 
@@ -66,13 +70,6 @@ export class WrongPassword extends Schema.TaggedError<WrongPassword>()(
   { httpApiStatus: 403 },
 ) {}
 
-/** There is no such link, or none of who asks. */
-export class NoTransfer extends Schema.TaggedError<NoTransfer>()(
-  "NoTransfer",
-  {},
-  { httpApiStatus: 404 },
-) {}
-
 /** The files can't go behind a link, however often it is asked. */
 export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
   "TransferRefused",
@@ -85,6 +82,15 @@ export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
   },
   { httpApiStatus: 409 },
 ) {}
+
+/** What the server refuses, each with a type of its own. */
+export const Refused = Schema.Union([
+  LinkGone,
+  NotSignedIn,
+  TooFast,
+  TransferRefused,
+  WrongPassword,
+]);
 
 export class CreateTransfer extends HttpApiEndpoint.post(
   "createTransfer",
@@ -99,13 +105,14 @@ export class CreateTransfer extends HttpApiEndpoint.post(
         }),
       ),
       details: Schema.optional(DetailsSchema),
+      recipients: Schema.optional(Schema.Array(Schema.String)),
     }),
     success: Schema.Struct({
       url: Schema.String,
       /** The positions of the files whose contents are there already. */
       arrived: Schema.Array(Schema.Number),
     }),
-    error: [HttpApiError.InternalServerError, TransferRefused, TooFast],
+    error: [NotSignedIn, TransferRefused, TooFast],
   },
 ) {}
 
@@ -128,7 +135,7 @@ export class UnlockTransfer extends HttpApiEndpoint.post(
       password: Schema.String.check(Schema.isMaxLength(MAX_PASSWORD_LENGTH)),
     }),
     success: HttpApiSchema.NoContent,
-    error: [WrongPassword, NoTransfer, TooFast],
+    error: [WrongPassword, LinkGone, TooFast],
   },
 ) {}
 
@@ -139,7 +146,19 @@ export class ChangeTransfer extends HttpApiEndpoint.patch(
     params: Schema.Struct({ id: Schema.String }),
     payload: DetailsChangeSchema,
     success: Schema.Void,
-    error: [HttpApiError.InternalServerError, NoTransfer],
+    error: [NotSignedIn, LinkGone],
+  },
+) {}
+
+/** Emails a link, and says how it went for each address. */
+export class EmailTransfer extends HttpApiEndpoint.post(
+  "emailTransfer",
+  "/transfers/:id/emails",
+  {
+    params: Schema.Struct({ id: Schema.String }),
+    payload: EmailLink,
+    success: Schema.Array(Recipient),
+    error: [NotSignedIn, LinkGone],
   },
 ) {}
 
@@ -147,7 +166,7 @@ export class ListMyTransfers extends HttpApiEndpoint.get(
   "listMyTransfers",
   "/transfers",
   {
-    error: HttpApiError.InternalServerError,
+    error: NotSignedIn,
     success: Schema.Array(TransferRowSchema),
   },
 ) {}
@@ -155,7 +174,7 @@ export class ListMyTransfers extends HttpApiEndpoint.get(
 export class MarkSeen extends HttpApiEndpoint.post(
   "markSeen",
   "/transfers/mark-seen",
-  { error: HttpApiError.InternalServerError },
+  { error: NotSignedIn },
 ) {}
 
 export class RevokeTransfer extends HttpApiEndpoint.delete(
@@ -163,7 +182,7 @@ export class RevokeTransfer extends HttpApiEndpoint.delete(
   "/transfers/:id",
   {
     params: Schema.Struct({ id: Schema.String }),
-    error: HttpApiError.InternalServerError,
+    error: NotSignedIn,
     success: Schema.Void,
   },
 ) {}
@@ -173,6 +192,7 @@ export class TransfertGroup extends HttpApiGroup.make("transfert", {
 }).add(
   CreateTransfer,
   ChangeTransfer,
+  EmailTransfer,
   GetTransferMeta,
   UnlockTransfer,
   ListMyTransfers,
