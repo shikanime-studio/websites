@@ -831,6 +831,15 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
+It keeps **what people share on the marketplace** too, in `src/lib/market`. No page
+asks for it yet. A module keeps its id, and each time it is sent is a new
+version. An admin accepts one version, the one that they saw, and it never
+changes after that. A version that nobody looks at any more loses its code.
+Whether someone is an admin is asked of Accounts each time, and nothing happens
+while Accounts is away. The server reads the settings of a preset, but never
+runs an effect: that is made in the seal, on the device of who sends, reviews or
+adds it. Only the number of times that a module was added is counted.
+
 Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
 storage, into the one project that this browser has for that shared one. A link
