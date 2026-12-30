@@ -1,0 +1,90 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+const someWords = /\S/;
+const Mark = "data-without-words";
+
+/** Marks every key on screen that shows an icon and no words, and counts them. */
+const findIcons = (page: Page) =>
+  page.evaluate((mark) => {
+    const hasWords = (key: Element) => {
+      const texts = document.createTreeWalker(key, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      while (texts.nextNode()) {
+        const { currentNode } = texts;
+        if (!currentNode.textContent?.trim()) continue;
+        range.selectNodeContents(currentNode);
+        const { width } = range.getBoundingClientRect();
+        // What is only read out is cut to a pixel, and closed is without size.
+        const box = currentNode.parentElement?.getBoundingClientRect();
+        if (width > 1 && (box?.width ?? 0) > 1) return true;
+      }
+      return false;
+    };
+    for (const old of Array.from(document.querySelectorAll(`[${mark}]`)))
+      old.removeAttribute(mark);
+    const keys = Array.from(
+      document.querySelectorAll("a[href], button, [role='button']"),
+    ).filter(
+      (key) =>
+        key.querySelector("svg") &&
+        // A picture says what it is by itself.
+        !key.querySelector("img, canvas") &&
+        key.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        }) &&
+        !hasWords(key),
+    );
+    keys.forEach((key, index) => key.setAttribute(mark, String(index)));
+    return keys.length;
+  }, Mark);
+
+/** Every icon without words says in a bubble what it does, under a mouse. */
+export async function expectTooltips(page: Page) {
+  const bubble = page.getByRole("tooltip").filter({ visible: true });
+  // Pages arrive in parts, and a bubble needs the page's scripts.
+  await expect(async () => {
+    const count = await findIcons(page);
+    expect(count).toBeGreaterThan(0);
+    for (let index = 0; index < count; index++) {
+      const key = page.locator(`[${Mark}="${String(index)}"]`);
+      await page.mouse.move(0, 0);
+      // Or the bubble of the key before would do for this one.
+      await expect(bubble).toHaveCount(0, { timeout: 2000 });
+      await key.hover({ force: true, timeout: 2000 });
+      await expect(
+        bubble,
+        await key.evaluate((element) => element.outerHTML.slice(0, 300)),
+      ).toHaveText(someWords, { timeout: 2000 });
+    }
+  }).toPass({ timeout: 60_000 });
+}
+
+/** What the icons of every app have to do, on each of these pages. */
+export function testIconTooltips(...addresses: readonly string[]) {
+  for (const address of addresses) {
+    test(`every icon says what it does: ${address}`, async ({ page }) => {
+      await page.goto(address);
+      await expectTooltips(page);
+    });
+  }
+
+  test("the keyboard shows it too, and Escape puts it away", async ({
+    page,
+  }) => {
+    await page.goto(addresses[0] ?? "/");
+    const bubble = page.getByRole("tooltip").filter({ visible: true });
+    // The logo is the first thing in the header of every app.
+    const logo = page.getByRole("banner").getByRole("link").first();
+    await expect(async () => {
+      await logo.blur();
+      await page.keyboard.press("Tab");
+      await logo.focus();
+      await expect(bubble).toHaveText(someWords, { timeout: 1000 });
+    }).toPass();
+    await page.keyboard.press("Escape");
+    await expect(bubble).toHaveCount(0);
+    await expect(logo).toBeFocused();
+  });
+}

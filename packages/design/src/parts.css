@@ -1449,6 +1449,26 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * What a key without words does
+ * ------------------------------------------------------------------------- */
+
+/* As the tooltips of Astryx, for a site made without it. */
+.studio-bubble {
+  position: fixed;
+  inset: auto;
+  max-width: 18.75rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--studio-radius);
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: break-word;
+}
+
+/* ---------------------------------------------------------------------------
  * From one page to the next
  * ------------------------------------------------------------------------- */
 

@@ -1,10 +1,10 @@
 import type { Version } from "../../lib/edits/edits";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
 import { GitFork, Undo2 } from "lucide-react";
@@ -95,7 +95,7 @@ export function VersionList() {
                 {time.format(version.createdAt)}
               </Text>
             </div>
-            <IconButton
+            <StudioIconButton
               icon={<GitFork className="h-4 w-4" />}
               label={t("version.forkFrom", { version: labelOf(version) })}
               size="sm"

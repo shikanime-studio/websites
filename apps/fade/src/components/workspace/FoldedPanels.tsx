@@ -1,7 +1,7 @@
 import type { Space } from "../../lib/workspace/grid";
 import type { Look } from "../../lib/workspace/grid-boxes";
 import type { Panel } from "../../lib/workspace/panel-atoms";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { gripClass, usePanelDrag } from "../../hooks/workspace/usePanelDrag";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
@@ -46,10 +46,9 @@ function FoldedPanel({
   if (look === "strip") {
     return (
       <div {...handlers}>
-        <IconButton
+        <StudioIconButton
           icon={<Icon className="h-4 w-4" />}
           label={label}
-          tooltip={label}
           variant="ghost"
           onClick={open}
         />

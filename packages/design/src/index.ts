@@ -1,5 +1,6 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
 export { BellIcon } from "./components/icons/BellIcon";
+export { StudioIconButton } from "./components/icons/StudioIconButton";
 export { StudioMark } from "./components/icons/StudioMark";
 export { StudioApps } from "./components/navigation/StudioApps";
 export {

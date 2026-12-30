@@ -405,6 +405,28 @@ which the root route links to.
 The site, links and docs are Astro pages. None of them uses Astryx's components,
 so none has StyleX. They take `tokens.css` and `parts.css`.
 
+## Keys without words
+
+Every icon that stands alone says in a bubble what it does, under a mouse and
+with the keyboard. `StudioIconButton` does it by itself, with its label. A key
+that has its words only where there is room gives `isIconOnly`:
+
+```tsx
+<>
+  <StudioIconButton icon={<Trash2 />} label={t("delete")} onClick={remove} />
+  <StudioIconButton icon={<Bot />} isIconOnly={isSmall} label={t("assistant")} />
+</>;
+```
+
+- The linter refuses an `IconButton`, or a button with `isIconOnly`, that has no
+  `tooltip`.
+- An icon that is not a key, such as a mark on a photo, goes in Astryx's
+  `Tooltip`. One beside its own words is `aria-hidden` and needs none.
+- On a site without Astryx, `data-bubble="Settings"` on the key does the same.
+  `StudioSettings.astro` brings the script.
+- A tap does what the key does, and shows no bubble. What a phone needs to know
+  is in words on the page.
+
 ## Rules
 
 - Astryx's design system stays whole. The look goes in through `defineTheme`,

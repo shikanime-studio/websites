@@ -1,6 +1,6 @@
 import type { Space } from "../../lib/workspace/grid";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Minus } from "lucide-react";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { usePanelsOf } from "../../hooks/workspace/usePanelsOf";
@@ -46,7 +46,7 @@ export function PanelFrame({
           </div>
         )}
         <PanelMenu panel={front} title={title} />
-        <IconButton
+        <StudioIconButton
           icon={<Minus className="h-3.5 w-3.5" />}
           label={t("panel.hide", { panel: title })}
           size="sm"

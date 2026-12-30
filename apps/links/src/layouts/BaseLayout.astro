@@ -34,7 +34,12 @@ const { language, title, description } = Astro.props
     <header class="studio-header">
       <div class="studio-shell studio-header__bar">
         <div class="studio-brand">
-          <a class="studio-brand__home" href="https://shikanime.studio" aria-label="Shikanime Studio">
+          <a
+            class="studio-brand__home"
+            href="https://shikanime.studio"
+            aria-label="Shikanime Studio"
+            data-bubble="Shikanime Studio"
+          >
             <StudioMark />
           </a>
           <StudioApps current="Links" language={language}>
