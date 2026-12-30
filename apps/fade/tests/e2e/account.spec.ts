@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { answerForAccounts } from "./accounts";
-import { fixture, openFolder, photo } from "./folder";
+import { enter, fixture, openFolder, photo } from "./folder";
 
 /** Signing in with a studio account. The test answers as Accounts. */
 
@@ -31,7 +31,10 @@ test("someone signs in, is named, and signs out", async ({ page }) => {
     await expect(page.getByRole("menu").getByText(person!.email)).toBeVisible();
 
     await page.getByRole("menuitem", { name: "Sign out" }).click();
+    // As in every app, that leads to the first page. The photos are all there.
+    await expect(page).toHaveURL("/");
     await expect(signInKey(page)).toBeVisible();
+    await enter(page, "Color");
     await expect(photo(page, camera.name)).toBeVisible();
 
     // What Accounts answered works once.

@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import brush from "@fontsource/yuji-boku/files/yuji-boku-latin-400-normal.woff2?url";
+import title from "@fontsource/zen-antique/files/zen-antique-latin-400-normal.woff2?url";
 import { StudioWrittenHead } from "@shikanime-studio/design";
 import { followBubbles } from "@shikanime-studio/design/bubbles";
+import { preloadFont } from "@shikanime-studio/design/fonts";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
@@ -23,7 +26,10 @@ export const Route = createRootRoute({
     studioHead({
       css: appCss,
       meta: [hiddenPage],
-      links: [{ rel: "sitemap", href: "/sitemap-index.xml" }],
+      links: [
+        ...[brush, title].map(preloadFont),
+        { rel: "sitemap", href: "/sitemap-index.xml" },
+      ],
     }),
   component: RootComponent,
   notFoundComponent: NotFound,

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { expectSteady } from "@shikanime-studio/config/steady-page";
 import * as fc from "fast-check";
 import { person, plan } from "./people";
 
@@ -76,4 +77,21 @@ test("the page of a sortie is drawn once, with the copy on the device", async ({
     ).toBeVisible();
   }
   expect(faults).toEqual([]);
+});
+
+test("the pages of who is signed in stay where they are while they load", async ({
+  browser,
+}) => {
+  const host = await person(browser, await generated("host", word));
+  const link = await plan(host, {
+    kind: "Outing",
+    title: await generated("title", word),
+  });
+  await expectSteady(host.page, [
+    "/",
+    "/new",
+    "/profile",
+    "/settings",
+    new URL(link, host.page.url()).pathname,
+  ]);
 });

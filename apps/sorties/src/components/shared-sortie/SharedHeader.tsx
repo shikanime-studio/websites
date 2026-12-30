@@ -27,6 +27,8 @@ export function SharedHeader({
         <h1 className="studio-title">{sortie.title}</h1>
         {isShoot ? <p className="text-secondary">{t(key, names)}</p> : null}
       </div>
+      {isShoot ? <SharedProgress sortie={sortie} /> : null}
+      {/* Last, as it is known later than the rest. */}
       {isShoot && isOnIt ? (
         <div>
           <Button
@@ -37,7 +39,6 @@ export function SharedHeader({
           />
         </div>
       ) : null}
-      {isShoot ? <SharedProgress sortie={sortie} /> : null}
     </header>
   );
 }

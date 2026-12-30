@@ -122,6 +122,7 @@ function SignedInArea({
   const read = useAtomValue(transfersAtom);
   const transfers = isInitial(read) ? null : getOrElse(read, () => []);
   const refresh = useAtomRefresh(transfersAtom);
+  const hasRequests = !isInitial(useAtomValue(requestsAtom));
 
   const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
@@ -150,26 +151,34 @@ function SignedInArea({
       )}
       <WaitingFiles transfers={waiting} />
       <AskForFiles />
-      <RequestLists />
-      {transfers === null ? <StudioLoading /> : null}
-      {transfers?.length === 0 && waiting.length === 0 ? <GuideOffer /> : null}
-      <NotRead />
-      {linkRows.length > 0 ? (
-        <div className="flex w-full flex-col gap-2">
-          <h2 className="studio-label">{t("home.transfers")}</h2>
-          {linkRows.map((row) => (
-            <TransferRowItem
-              key={row.id}
-              onChanged={refresh}
-              onRevoke={() => revoke(row.id)}
-              row={row}
-            />
-          ))}
-        </div>
-      ) : null}
-      <Text color="secondary" size="sm">
-        {email}
-      </Text>
+      {/* All at once, or each list would push down those before it. */}
+      {transfers === null || !hasRequests ? (
+        <StudioLoading />
+      ) : (
+        <>
+          <RequestLists />
+          {transfers.length === 0 && waiting.length === 0 ? (
+            <GuideOffer />
+          ) : null}
+          <NotRead />
+          {linkRows.length > 0 ? (
+            <div className="flex w-full flex-col gap-2">
+              <h2 className="studio-label">{t("home.transfers")}</h2>
+              {linkRows.map((row) => (
+                <TransferRowItem
+                  key={row.id}
+                  onChanged={refresh}
+                  onRevoke={() => revoke(row.id)}
+                  row={row}
+                />
+              ))}
+            </div>
+          ) : null}
+          <Text color="secondary" size="sm">
+            {email}
+          </Text>
+        </>
+      )}
     </div>
   );
 }

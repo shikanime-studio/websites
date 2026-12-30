@@ -1,3 +1,5 @@
+import { fontLinks } from "@shikanime-studio/design/fonts";
+
 type Tags = Record<string, string>[];
 
 /** What the root route of an app puts in the head of every page. */
@@ -29,6 +31,7 @@ export function studioHead(
       ...meta,
     ],
     links: [
+      ...fontLinks,
       { rel: "stylesheet", href: css },
       // In development, StyleX serves its rules from here and not from `css`.
       ...(isDevelopment

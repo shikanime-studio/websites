@@ -230,6 +230,28 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
+## What is open is in the address
+
+`/` is always the projects. An open one is at `/project/<id>`, with the
+workspace, the photo on screen and the filter of the Library behind it. So a
+refresh, the back button and a second tab each keep to their own.
+
+```mermaid
+flowchart LR
+  A[Address] -- "refresh, back, a typed address" --> S[Screen]
+  S -- "another photo or filter" --> A
+```
+
+- Opening a project or a place is a step to go back. Another photo or filter
+  replaces the address, as nobody wants to go back through each photo.
+- `src/lib/following.ts` decides which of the two changed last. It is pure, and
+  tested with changes on both sides in any order.
+- A photo is its id, and a name that is looked for stays out. A refresh sends
+  the address to the server, which has no business knowing names of files.
+- The order of the photos is a setting, the same in every project.
+- `/project` without an id is a folder that was open before Fade had projects.
+- A project that is not in this browser says so, and leads to the projects.
+
 ## Places are an open list too
 
 The Library, Edit and Export are plugins. A place has a name, an icon and what its
@@ -302,6 +324,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
 - `withPreset` says what a photo would be with a preset. The row under the photo,
   pointing at a preset and pressing it all go by that, so what is shown is what
   one gets.
+- While a preset is pointed at, `moduleLayerAtom` has two sets of values: the
+  `settings` of the chosen step, and those `shown` on its sliders, which add the
+  preset. Nothing is saved, and a step with a mask keeps its own. A key on a
+  slider first brings its own value back (`useOwnKeys`), so that the preset never
+  gets into the step.
 - The pictures in the row are 400 pixels large. They're drawn one at a time, only
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
@@ -804,7 +831,7 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
-Another app leads here with `/projects?link=<transfer>`, and `&shared=<project>`
+Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
 storage, into the one project that this browser has for that shared one. A link
 that was taken in before is only opened. The page asks Transfert itself at
@@ -827,8 +854,9 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
-| `/`                    | the editor, with `?workspace=` and `?modal=`   |
-| `/projects`            | the projects; `?new=true` starts one           |
+| `/`                    | the projects; `?new=true` starts one           |
+| `/project/<id>`        | one of them, with `?workspace=`, `&photo=`, `&only=` and `&modal=` |
+| `/projects`            | leads to `/`, for links from before            |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
 | `/modules/<id>`        | what one does to the open photo, and its switch |
@@ -882,7 +910,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   and `src/lib/drive/drives.ts` puts them together.
 - **A shared project is another folder in Transfert.** Fade knows its id and
   nothing of the app that made it, so any app can lead here with
-  `/projects?shared=<id>`. It is a kind of source of its own: a Fade that does
+  `/?shared=<id>`. It is a kind of source of its own: a Fade that does
   not know it must not look for the photos in the person's own drive.
 - **Edits are not synced with a shared project.** Two people would work in each
   other's versions. What was sent, and the edits it was drawn with, is kept in

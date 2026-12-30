@@ -4,6 +4,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { intoView } from "@shikanime-studio/foundation/into-view";
 import { failureWords } from "@shikanime-studio/foundation/sending/failures";
 import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
@@ -59,7 +60,6 @@ export function AnswerFields({
         value={message}
         width="100%"
       />
-      <AnswerNote failure={failure} name={name} />
       <Button
         isDisabled={from.trim() === ""}
         label={t("answer.send", { name })}
@@ -68,6 +68,7 @@ export function AnswerFields({
         variant="primary"
         width="100%"
       />
+      <AnswerNote failure={failure} name={name} />
     </>
   );
 }
@@ -83,7 +84,11 @@ function AnswerNote({
   const shared = useSendingWords();
   const language = useLanguage();
   return failure ? (
-    <p className="text-primary m-0 text-sm" role="alert">
+    <p
+      className="text-primary m-0 scroll-mb-20 text-sm"
+      ref={intoView}
+      role="alert"
+    >
       {answerFailureWords(
         failure,
         ({ _tag }) => t(`requestFailure.${_tag}`, { name }),

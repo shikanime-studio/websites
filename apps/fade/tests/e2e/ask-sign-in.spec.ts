@@ -187,7 +187,7 @@ test("one can sign out, and the browser forgets the key", async ({
 
 test("a key that Fade once kept is erased by any page", async ({ page }) => {
   const key = await generated("Old key", keysOf("OpenRouter"));
-  await page.goto("/projects");
+  await page.goto("/");
   await page.evaluate(
     (text) => {
       localStorage.setItem("fade-own-key", text);
@@ -239,7 +239,7 @@ test("a window that can't close says what happened, and leads on", async ({
   expect(page.url()).not.toContain(code);
   await expect(model(page)).toHaveText("Free Models Router");
   await page.getByRole("link", { name: "Go on here" }).click();
-  await expect(page).toHaveURL(/\/projects/);
+  await expect(page).toHaveURL("/");
 });
 
 test("calling it off closes the window, and nobody is signed in", async ({

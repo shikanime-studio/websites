@@ -51,7 +51,8 @@ of yours, or let an assistant see them.
   that matter, and write notes on them.
 - Every export of a project is kept as a release, with the edits of that moment.
   Look at it, export it again, or take its edits back.
-- After a refresh the same project and photo are open again. When the browser
+- Fade starts with your projects. After a refresh the same project, photo and
+  filter are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.

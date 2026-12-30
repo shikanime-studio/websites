@@ -150,7 +150,7 @@ Photos that are to last go in a project of Fade. `sortie_project` says which one
 - Whoever sent files can make it, from those files. Sorties notes the project
   first, then asks Fade to `make` it with that id, in their name. When Fade
   doesn't, the note is taken back, and it can be tried again.
-- The page then leads to Fade, to `/projects?link=…&shared=…`, and Fade copies
+- The page then leads to Fade, to `/?link=…&shared=…`, and Fade copies
   the photos from Transfert itself. Fade knows nothing of sorties.
 - Nobody else on the sortie is put in the project. Sorties asks Fade for its
   `releases` in the name of its owner, and shows their links to everyone on the

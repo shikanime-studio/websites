@@ -14,9 +14,15 @@ photo, and for saving your own.
 ## Put a preset on a photo
 
 1. Open a photo.
+
 2. Under it, press **Presets**, next to **Photos**. Each preset is drawn on your
    own photo, with everything you did to it so far.
-3. Press one. With a mouse, rest on it first to see it on the large photo.
+
+3. Press one. With a mouse, rest on it first to see it on the large photo. The
+   sliders, wheels and curves move to what it does, and go back when you leave.
+
+   ![The mouse rests on a preset. The photo and the sliders beside it show what it does.](./images/preset-sliders.webp)
+
 4. Move the slider next to the presets to make it weaker.
 
 Press another preset to try that one instead. A photo has one at a time, and the

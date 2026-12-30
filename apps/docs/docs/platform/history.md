@@ -60,6 +60,9 @@ Read more in
 
 ## 2024: from one machine to a cluster
 
+In August 2024 Shikanime Studio became a company that gave advice on technology,
+with AI and data as its strengths. Meanwhile, its machines were growing too.
+
 ### Backups in layers
 
 It began with a loss: an old disk was wiped, with memories still on it. In the
@@ -108,9 +111,8 @@ Read more in
 
 ## 2025: people first
 
-By March 2025, Shikanime Studio was a company that gave advice on technology,
-with AI and data as its strengths. What led there was a change of question: from
-how to build something, to what to build, to who it is for.
+By March 2025 the studio asked another question than at its start: no longer how
+to build something, nor what to build, but who it is for.
 
 ```drawing
 PeopleFirst
