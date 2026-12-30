@@ -41,7 +41,6 @@
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "jsdom": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test"

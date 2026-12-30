@@ -42,12 +42,18 @@ These are the rules of `websites`:
 - **Unit tests** are next to the file they test, as `<module>.spec.ts`. They
   state what always holds, and check it over generated values, with fast-check.
   What has few enough states is checked in all of them.
+- **Tests of components** are unit tests too, named `<module>.spec.tsx`. They
+  run in Chromium, with `render` of `vitest-browser-react`, so that focus,
+  layout and clicks are real. All others run in Node. One that needs a page all
+  the same, such as for `localStorage`, is listed under `pages` in
+  `vitest.config.ts`.
 - **User stories**, what a person does in an app, are tested in a browser, with
   Playwright. Names, files and dates are drawn anew in each run, with
   `generated` of `packages/config`, and are shown when a test fails.
 
 While you work, run them with pnpm. To run them as GitHub does, with the same
-tools and browsers and without a network, build them with Nix:
+tools and browsers and without a network, build them with Nix. With pnpm, get
+the browsers once with `pnpm exec playwright install`, in the folder of an app:
 
 ```sh
 pnpm test                       # in the folder of an app or a package

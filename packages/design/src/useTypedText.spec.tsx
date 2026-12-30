@@ -1,7 +1,6 @@
-// @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { useTypedText } from "./useTypedText";
 
 beforeEach(() => {
@@ -14,28 +13,28 @@ afterEach(() => {
 describe("a text typed in a field and kept elsewhere", async () => {
   it("is handed over whole once typing pauses, and never undone", async () => {
     await fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.array(fc.tuple(fc.string(), fc.integer({ min: 0, max: 400 })), {
           minLength: 1,
           maxLength: 8,
         }),
-        (steps) => {
+        async (steps) => {
           let kept = "";
-          const field = renderHook(() =>
+          const field = await renderHook(() =>
             useTypedText(kept, (text) => {
               kept = text;
             }),
           );
           for (const [text, wait] of steps) {
-            act(() => field.result.current[1](text));
-            act(() => vi.advanceTimersByTime(wait));
-            field.rerender();
+            await field.act(() => field.result.current[1](text));
+            await field.act(() => vi.advanceTimersByTime(wait));
+            await field.rerender();
             expect(field.result.current[0]).toBe(text);
           }
-          act(() => vi.advanceTimersByTime(1000));
-          field.rerender();
+          await field.act(() => vi.advanceTimersByTime(1000));
+          await field.rerender();
           expect(kept).toBe(steps.at(-1)?.[0]);
-          field.unmount();
+          await field.unmount();
         },
       ),
       { numRuns: 50 },
@@ -44,19 +43,19 @@ describe("a text typed in a field and kept elsewhere", async () => {
 
   it("gives way to a change from outside, and hands over nothing after leaving", async () => {
     await fc.assert(
-      fc.property(
+      fc.asyncProperty(
         fc.string({ minLength: 1 }),
         fc.string(),
-        (typed, outside) => {
+        async (typed, outside) => {
           const keep = vi.fn();
-          const field = renderHook(({ kept }) => useTypedText(kept, keep), {
-            initialProps: { kept: `${outside}!` },
-          });
-          act(() => field.result.current[1](typed));
-          field.rerender({ kept: outside });
+          let kept = `${outside}!`;
+          const field = await renderHook(() => useTypedText(kept, keep));
+          await field.act(() => field.result.current[1](typed));
+          kept = outside;
+          await field.rerender();
           expect(field.result.current[0]).toBe(outside);
-          act(() => field.result.current[1](`${outside}${typed}`));
-          field.unmount();
+          await field.act(() => field.result.current[1](`${outside}${typed}`));
+          await field.unmount();
           vi.advanceTimersByTime(1000);
           expect(keep).not.toHaveBeenCalled();
         },

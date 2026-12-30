@@ -1,31 +1,32 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
 import { FilterButton } from "./FilterBar";
 
 describe("filter button", () => {
   it("reports the click", async () => {
     const onClick = vi.fn();
-    render(<FilterButton label="Characters" onClick={onClick} />);
+    const { getByRole } = await render(
+      <FilterButton label="Characters" onClick={onClick} />,
+    );
 
-    await userEvent.click(screen.getByRole("button", { name: "Characters" }));
+    await getByRole("button", { name: "Characters" }).click();
 
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("only shows the chevron when the filter has options", () => {
-    const { container, rerender } = render(<FilterButton label="All" />);
+  it("only shows the chevron when the filter has options", async () => {
+    const { container, rerender } = await render(<FilterButton label="All" />);
     expect(container.querySelector("svg")).toBeNull();
 
-    rerender(<FilterButton label="All" hasDropdown />);
+    await rerender(<FilterButton label="All" hasDropdown />);
     expect(container.querySelector("svg")).not.toBeNull();
   });
 
-  it("says which filter is on", () => {
-    render(<FilterButton label="All" active />);
+  it("says which filter is on", async () => {
+    const { getByRole } = await render(<FilterButton label="All" active />);
 
-    expect(
-      screen.getByRole("button", { name: "All", pressed: true }),
-    ).toBeDefined();
+    await expect
+      .element(getByRole("button", { name: "All", pressed: true }))
+      .toBeVisible();
   });
 });

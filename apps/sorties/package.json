@@ -50,18 +50,18 @@
   "devDependencies": {
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
-    "@testing-library/react": "catalog:test",
     "@types/google.maps": "catalog:types",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "@vitest/browser-playwright": "catalog:test",
     "drizzle-kit": "catalog:script",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "jsdom": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test",
+    "vitest-browser-react": "catalog:test",
     "wrangler": "catalog:infra"
   },
   "engines": {

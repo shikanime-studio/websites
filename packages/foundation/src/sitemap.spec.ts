@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { canonicalAddress } from "@shikanime-studio/design/search/page-tags";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
