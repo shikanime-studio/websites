@@ -52,7 +52,7 @@ for (const { path, label } of sections) {
     await page.setViewportSize({ width: 320, height: 640 });
     for (const { path: at } of pagesIn(path)) {
       await page.goto(addressOf(at));
-      await expect(page.locator("pre:has(> .language-mermaid)")).toHaveCount(0);
+      await expect(page.locator(".language-mermaid")).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         at,
@@ -149,8 +149,6 @@ test("without scripts, a page is all there to read", async ({ browser }) => {
   await expect(pagesOf(page)).toBeVisible();
 
   await page.goto("/platform/system-map/");
-  await expect(page.locator(".language-mermaid").first()).toContainText(
-    /flowchart|graph|sequenceDiagram/,
-  );
+  await expect(page.locator(".diagram svg .node").first()).toBeVisible();
   await context.close();
 });

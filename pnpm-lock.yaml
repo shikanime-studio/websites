@@ -24,6 +24,9 @@ catalogs:
     '@vitejs/plugin-react':
       specifier: ^5.2.0
       version: 5.2.0
+    beautiful-mermaid:
+      specifier: ^1.1.3
+      version: 1.1.3
     github-slugger:
       specifier: ^2.0.0
       version: 2.0.0
@@ -201,9 +204,6 @@ catalogs:
     lucide-react:
       specifier: ^0.577.0
       version: 0.577.0
-    mermaid:
-      specifier: ^12.2.0
-      version: 12.2.0
     mixpanel-browser:
       specifier: ^2.82.1
       version: 2.82.1
@@ -275,6 +275,9 @@ catalogs:
     jxl-oxide-wasm:
       specifier: ^0.12.6
       version: 0.12.6
+    mermaid:
+      specifier: ^12.2.0
+      version: 12.2.0
     vitest:
       specifier: ^4.1.12
       version: 4.1.12
@@ -643,9 +646,6 @@ importers:
       effect:
         specifier: catalog:runtime
         version: 4.1.2
-      mermaid:
-        specifier: catalog:runtime
-        version: 12.2.0
       react:
         specifier: catalog:runtime
         version: 19.2.8
@@ -674,12 +674,21 @@ importers:
       '@types/react-dom':
         specifier: catalog:types
         version: 19.2.5(@types/react@19.2.18)
+      beautiful-mermaid:
+        specifier: catalog:build
+        version: 1.1.3
       eslint:
         specifier: catalog:lint
         version: 9.39.5(jiti@2.7.0)
       fast-check:
         specifier: catalog:test
         version: 5.0.1
+      jsdom:
+        specifier: catalog:test
+        version: 30.1.3(@noble/hashes@2.4.0)
+      mermaid:
+        specifier: catalog:test
+        version: 12.2.0
       satteri:
         specifier: catalog:build
         version: 0.11.7
@@ -7078,6 +7087,9 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  beautiful-mermaid@1.1.3:
+    resolution: {integrity: sha512-TItrtrAyHp1vwFfFVYauWGrquouk/6SS21Aq3RsxindSYZODcN4xYrPZD6BiZRU+o5mKJzDPz9MUSMvELdylyg==}
+
   better-auth@1.7.16:
     resolution: {integrity: sha512-ur6xj8jeUC9lcH8ni9LrwB4FiFMPDTWFJmb89yZ2SHsFSUobYgGMFsMq6aOorlVtqRr9ckTemRunCR6vzsO65Q==}
     peerDependencies:
@@ -7755,6 +7767,9 @@ packages:
 
   electron-to-chromium@1.5.453:
     resolution: {integrity: sha512-9r/nz9akllr3SZsHUhfK10ktUH6j0Dbo3cKdh91khw0FvR6HhXGnATmOq5X8ena2aq4GXLQ1koh3nvKaQJaNmQ==}
+
+  elkjs@0.11.1:
+    resolution: {integrity: sha512-zxxR9k+rx5ktMwT/FwyLdPCrq7xN6e4VGGHH8hA01vVYKjTFik7nHOxBnAYtrgYUB1RpAiLvA1/U2YraWxyKKg==}
 
   elkjs@0.9.3:
     resolution: {integrity: sha512-f/ZeWvW/BCXbhGEf1Ujp29EASo/lk1FDnETgNKwJrsVvGZhUWCZyg3xLJjAsxfOmt8KjswHmI5EwCQcPMpOYhQ==}
@@ -15371,6 +15386,11 @@ snapshots:
 
   baseline-browser-mapping@2.11.28: {}
 
+  beautiful-mermaid@1.1.3:
+    dependencies:
+      elkjs: 0.11.1
+      entities: 7.0.1
+
   better-auth@1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)(sharp@0.35.5(@types/node@22.20.1))))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12):
     dependencies:
       '@better-auth/core': 1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3)
@@ -15964,6 +15984,8 @@ snapshots:
   effect@4.1.2: {}
 
   electron-to-chromium@1.5.453: {}
+
+  elkjs@0.11.1: {}
 
   elkjs@0.9.3: {}
 
