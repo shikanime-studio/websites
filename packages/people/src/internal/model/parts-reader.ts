@@ -1,4 +1,4 @@
-import type { FindError } from "../errors";
+import type { PeopleError } from "../../people-error";
 import type { FaceLook } from "../find/faces";
 import type { Look } from "../find/part-map";
 import { Context } from "effect";
@@ -7,7 +7,7 @@ import { Context } from "effect";
 export class PartsReader extends Context.Service<
   PartsReader,
   {
-    readonly look: (photo: ImageBitmap) => Look<FindError, never>;
-    readonly lookAtFace: (photo: ImageBitmap) => FaceLook<FindError, never>;
+    readonly look: (photo: ImageBitmap) => Look<PeopleError, never>;
+    readonly lookAtFace: (photo: ImageBitmap) => FaceLook<PeopleError, never>;
   }
->()("@shikanime-studio/people/model/PartsReader") {}
+>()("@shikanime-studio/people/PartsReader") {}

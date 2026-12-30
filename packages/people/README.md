@@ -6,7 +6,8 @@ and the photo stays there. In Fade it is behind the masks of people.
 
 ```ts
 // people.worker.ts: where the app has its models
-servePeopleWorker((id) => `/api/models/${id}`);
+const worker = PeopleWorker.layer({ modelUrl: (id) => `/api/models/${id}` });
+Effect.runFork(Layer.launch(worker));
 
 // the page
 const finder = yield* PeopleFinder.make(
@@ -37,16 +38,17 @@ worker starts with the first photo, and goes when it has been idle for a minute.
    is turned, and once more with that undone. A face that is not upright enough
    for the first look is tried on its sides and upside down.
 
-`find-people.ts` does this with anything that can tell the parts of an area
-(`Look`) and the points of a face (`FaceLook`). Tests give it drawn figures, of
-which it is known who is where.
+`internal/find/find-people.ts` does this with anything that can tell the parts
+of an area (`Look`) and the points of a face (`FaceLook`). Tests give it drawn
+figures, of which it is known who is where.
 
 ## Blemishes
 
-`findBlemishes(picture, found, sensitivity)` finds small spots on skin that are
-darker or redder than the skin on every side of them. There is no model in it. A
-line, an edge or a shadow goes on in some direction, so it is none. It can't tell
-a freckle from a blemish: show what it found, and let people take spots away.
+`Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
+are darker or redder than the skin on every side of them. There is no model in
+it. A line, an edge or a shadow goes on in some direction, so it is none. It
+can't tell a freckle from a blemish: show what it found, and let people take
+spots away.
 
 ## What holds everywhere
 

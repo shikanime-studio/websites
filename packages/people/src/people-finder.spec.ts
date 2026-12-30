@@ -1,18 +1,18 @@
 import type { FoundPeople } from "@shikanime-studio/images/people";
-import type { FindError } from "../errors";
-import type { Look } from "../find/part-map";
+import type { Look } from "./internal/find/part-map";
+import type { PeopleError } from "./people-error";
 import { createHash } from "node:crypto";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import { connectPorts } from "@shikanime-studio/images/port-fixture";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { FindFailed, ModelUnavailable } from "../errors";
-import { findPeople } from "../find/find-people";
-import { lookAt, lookAtFace, scene } from "../find/scene-fixture";
-import { PartsReader } from "../model/parts-reader";
-import { PeopleFinder } from "./people-finder";
-import { serverLayer } from "./server";
+import { findPeople } from "./internal/find/find-people";
+import { lookAt, lookAtFace, scene } from "./internal/find/scene-fixture";
+import { PartsReader } from "./internal/model/parts-reader";
+import * as PeopleServer from "./internal/worker/people-server";
+import { FindFailed, ModelUnavailable } from "./people-error";
+import * as PeopleFinder from "./people-finder";
 
 /** A photo that can be closed once, and is then of no use. */
 const bitmapOf = (size: { width: number; height: number }) => {
@@ -34,7 +34,7 @@ const digestOf = ({ people, parts, ...sizes }: FoundPeople) => ({
   ),
 });
 
-const reasons: fc.Arbitrary<FindError> = fc.oneof(
+const reasons: fc.Arbitrary<PeopleError> = fc.oneof(
   fc
     .constantFrom("offline" as const, "missing" as const, "damaged" as const)
     .map((reason) => new ModelUnavailable({ reason })),
@@ -55,7 +55,7 @@ describe("peopleFinder", () => {
           ...bitmapOf(one.scene.photo),
         }));
         const reader = Layer.succeed(PartsReader, {
-          look: (bitmap): Look<FindError, never> => {
+          look: (bitmap): Look<PeopleError, never> => {
             const one = photos.find((photo) => photo.bitmap === bitmap)!;
             const { photo, figures } = one.scene;
             return one.failure
@@ -67,9 +67,9 @@ describe("peopleFinder", () => {
             return lookAtFace(one.scene.figures);
           },
         });
-        const server = serverLayer(
-          reader,
-          BrowserWorkerRunner.layerMessagePort(worker),
+        const server = PeopleServer.layer.pipe(
+          Layer.provide(reader),
+          Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
         );
         // As with a real one, there is no worker before it is asked for.
         const workers: Array<Fiber.Fiber<never, unknown>> = [];
@@ -78,7 +78,7 @@ describe("peopleFinder", () => {
           return page;
         };
         await Effect.gen(function* () {
-          const finder = yield* PeopleFinder;
+          const finder = yield* PeopleFinder.PeopleFinder;
           for (const { bitmap, state, failure, scene } of photos) {
             const answer = yield* Effect.result(finder.find(bitmap));
             const { photo, figures } = scene;

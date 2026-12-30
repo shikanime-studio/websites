@@ -1,11 +1,10 @@
-import type { WorkerRunner } from "effect/workers";
 import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
 import { findPeople } from "../find/find-people";
 import { PartsReader } from "../model/parts-reader";
-import { PeopleRpcs } from "./contract";
+import { PeopleRpcs } from "./people-rpcs";
 
-const handlersLayer = PeopleRpcs.toLayer(
+const layerHandlers = PeopleRpcs.toLayer(
   Effect.gen(function* () {
     const reader = yield* PartsReader;
     return PeopleRpcs.of({
@@ -18,13 +17,7 @@ const handlersLayer = PeopleRpcs.toLayer(
 );
 
 /** Answers requests, with something that tells the parts of a photo. */
-export const serverLayer = (
-  reader: Layer.Layer<PartsReader>,
-  runner: Layer.Layer<WorkerRunner.WorkerRunnerPlatform>,
-) =>
-  RpcServer.layer(PeopleRpcs).pipe(
-    Layer.provide(handlersLayer),
-    Layer.provide(reader),
-    Layer.provide(RpcServer.layerProtocolWorkerRunner),
-    Layer.provide(runner),
-  );
+export const layer = RpcServer.layer(PeopleRpcs).pipe(
+  Layer.provide(layerHandlers),
+  Layer.provide(RpcServer.layerProtocolWorkerRunner),
+);
