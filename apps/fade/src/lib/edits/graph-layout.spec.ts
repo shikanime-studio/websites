@@ -8,6 +8,7 @@ import { layoutGraph } from "./graph-layout";
 const metrics = {
   node: { width: 120, height: 44 },
   joint: { width: 60, height: 28 },
+  next: { width: 80, height: 36 },
   gap: { x: 32, y: 12 },
 };
 
@@ -21,10 +22,13 @@ describe("layoutGraph", () => {
   it("shows each step and empty branch once, apart and within bounds", async () => {
     await fc.assert(
       fc.property(anyGraph, (graph) => {
-        const { nodes, width, height } = layoutGraph(graph, metrics);
+        const layout = layoutGraph(graph, metrics);
+        const { width, height } = layout;
+        // The place for the next step is as good as one.
+        const nodes = [...layout.nodes, { ...layout.next, id: "next" }];
         const wanted = placesIn(graph).filter((id) => nodeOf(graph, id));
         expect(nodes.map(({ id }) => id).sort()).toEqual(
-          ["photo", ...wanted].sort(),
+          ["photo", "next", ...wanted].sort(),
         );
         for (const [index, node] of nodes.entries()) {
           expect(Math.min(node.x, node.y)).toBeGreaterThanOrEqual(0);
@@ -41,9 +45,11 @@ describe("layoutGraph", () => {
   it("leads every wire on, from one node to another", async () => {
     await fc.assert(
       fc.property(anyGraph, (graph) => {
-        const { nodes, wires } = layoutGraph(graph, metrics);
+        const { nodes, wires, next } = layoutGraph(graph, metrics);
+        // Which nothing comes after.
+        expect(next.x).toBeGreaterThan(Math.max(...nodes.map(({ x }) => x)));
         const at = (x: number, y: number, side: 0 | 1) =>
-          nodes.filter(
+          [...nodes, next].filter(
             (node) =>
               node.x + side * node.width === x &&
               node.y + node.height / 2 === y,

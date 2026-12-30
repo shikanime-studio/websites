@@ -1,9 +1,15 @@
 import * as Address from "@shikanime-studio/foundation/address";
+import { HandoverId } from "@shikanime-studio/sdk/handover";
 import { Schema } from "effect";
 
-/** What is open over the first page. Links are told by their id. */
+/**
+ * What the first page is about, and what is open over it. Links are told by
+ * their id.
+ */
 export const homeSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
+    /** What another app of the studio left on this device to be sent. */
+    handover: Address.orNothing(HandoverId),
     /** What is about to be made. */
     new: Address.orNothing(Schema.Literal("request")),
     /** The link whose name, message or end is about to change. */

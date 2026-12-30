@@ -6,9 +6,9 @@ label: Overview
 # Fade
 
 Fade is a photo editor in your browser. Make a single photo look right, or take
-a whole shoot from the memory card to the photos you send. It opens JPEG and
-Fujifilm RAW files. Your photos stay on your device, unless you choose to share
-them.
+a whole shoot from the memory card to the photos you send. It opens JPEG
+files, and the RAW files of Sony and Fujifilm cameras. Your photos stay on your
+device, unless you choose to share them.
 
 Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio). This guide is
 always there: press **Guide** at the top of the window. On a phone, it is

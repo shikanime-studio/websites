@@ -1,8 +1,9 @@
 import type { Scope } from "effect";
-import type { LensProfile } from "../codec/raf/raf-lens";
+import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
 import type {
   AddedEffect,
+  DrawnLayer,
   FoundPeople,
   Frame,
   Graph,
@@ -10,6 +11,7 @@ import type {
   RenderEngine,
   RenderOptions,
   RenderPlugin,
+  Shortfall,
 } from "../engine";
 import type {
   DrawFailed,
@@ -31,6 +33,7 @@ export interface LoadedInfo {
   readonly width: number;
   readonly height: number;
   readonly lens?: LensProfile | undefined;
+  readonly shortfall?: Shortfall | undefined;
 }
 
 export interface GpuInfo {
@@ -56,7 +59,23 @@ export type DrawnOptions = RenderOptions & WithPictures;
 /** The file to make, and what to draw it with. */
 export type DrawnExport = ExportOptions &
   Pick<RenderOptions, "added" | "plugins"> &
-  WithPictures;
+  WithPictures & {
+    readonly named?: NamedSteps | undefined;
+  };
+
+/** What a file with layers says of them. */
+export interface NamedSteps {
+  /** What the photo is called, without any step. */
+  readonly original: string;
+  /** The name of each step of the graph. */
+  readonly names: readonly string[];
+  /** The steps themselves, as JSON. */
+  readonly steps: string;
+}
+
+/** A layer goes by its last step. */
+const nameOf = ({ original, names }: NamedSteps, { upTo }: DrawnLayer) =>
+  upTo === 0 ? original : (names[upTo - 1] ?? String(upTo));
 
 /** A way to start an engine, with a signal for when its GPU is gone. */
 export class Gpu extends Context.Service<
@@ -209,11 +228,11 @@ export class Darkroom extends Context.Service<
         load: Effect.fnUntraced(function* (source) {
           const id = String(nextId++);
           sources.set(id, source);
-          const { width, height, lens } = yield* bench.pipe(
+          const { width, height, lens, shortfall } = yield* bench.pipe(
             Effect.flatMap(({ photos }) => ScopedCache.get(photos, id)),
             Effect.onError(() => unload(id)),
           );
-          return { photo: id, width, height, lens };
+          return { photo: id, width, height, lens, shortfall };
         }),
         render: Effect.fnUntraced(function* (id, graph, options) {
           const { pictures, ...drawn } = options;
@@ -231,14 +250,21 @@ export class Darkroom extends Context.Service<
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { plugins, added, pictures } = options;
+          const { plugins, added, pictures, named } = options;
           const settled = settleOptions(options);
           const { engine, photo } = yield* prepare(id, pictures);
-          const drawing = yield* engine.deliver(photo, graph, {
-            ...{ resize: settled.resize, plugins, added },
-          });
+          const how = { resize: settled.resize, plugins, added };
+          const drawing = yield* engine.deliver(photo, graph, how);
+          const layers =
+            settled.layers === "steps" && named
+              ? engine.layers(photo, graph, how).map((layer) => ({
+                  name: nameOf(named, layer),
+                  opacity: layer.opacity,
+                  draw: engine.deliverLayer(photo, graph, layer, how),
+                }))
+              : undefined;
           return yield* encodeDrawing(drawing, settled, {
-            tags,
+            ...{ tags, layers, steps: named?.steps },
             hasOpacity: canHaveOpacity(source),
           });
         }, Effect.scoped),

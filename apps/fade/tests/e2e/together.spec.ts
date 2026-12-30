@@ -107,6 +107,7 @@ test.describe("with a mouse and keys", () => {
     await select(page, names[1]);
     await expect(button(page, "Hide Linear 1")).toBeVisible();
     await button(page, "Linear 1").click();
+    await enter(page, "Color");
     await expect(slider(page, "Contrast")).toHaveAttribute(
       "aria-valuenow",
       "1",

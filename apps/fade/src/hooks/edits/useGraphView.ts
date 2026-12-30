@@ -26,7 +26,7 @@ const isWithin = (a: Place, b: Place): boolean =>
  */
 export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   const { width, height } = layout;
-  /** With the buttons beside the graph. */
+  /** With what a small window has beside the graph. */
   const panelRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<HTMLDivElement>(null);

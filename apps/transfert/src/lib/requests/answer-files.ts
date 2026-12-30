@@ -3,7 +3,7 @@ import type {
   FileToSend,
   SendStep,
 } from "@shikanime-studio/foundation/sending/files";
-import type { SendServer } from "@shikanime-studio/foundation/sending/send-server";
+import type { StoreFile } from "@shikanime-studio/foundation/sending/store-file";
 import type { Answer, RequestGone } from "../../rpc/requests";
 import type { requestsClient } from "./requests-client";
 import { putFiles } from "@shikanime-studio/foundation/sending/files";
@@ -15,8 +15,7 @@ export type AnswerFailure =
   | Exclude<
       SendFailure,
       {
-        readonly _tag:
-          "NotConnected" | "NotSignedIn" | "NoTab" | "TransfertAway";
+        readonly _tag: "NotKept" | "NotSignedIn" | "TransfertAway";
       }
     >;
 type OwnFailure = Extract<
@@ -60,8 +59,9 @@ export const answerFiles = (
     answer,
     finish,
     store,
-  }: Pick<typeof requestsClient, "answer" | "finish"> &
-    Pick<SendServer, "store">,
+  }: Pick<typeof requestsClient, "answer" | "finish"> & {
+    readonly store: StoreFile;
+  },
   { files, ...said }: Answering,
   report: (step: SendStep) => void,
 ): Effect.Effect<void, AnswerFailure> =>

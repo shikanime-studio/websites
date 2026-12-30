@@ -15,11 +15,12 @@ import { AssistantExport } from "../assistant/AssistantExport";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { DeviceDoor } from "../devices/DeviceDoor";
+import { SettleLinks } from "../releases/SettleLinks";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the
- * drive, an assistant with what it asks, and the other devices of the person. It
- * tells the warning sign as well.
+ * drive, an assistant with what it asks, the other devices of the person, and the
+ * links that were made in Transfert. It tells the warning sign as well.
  */
 export function Background() {
   useAtomInitialValues([[ownAssistantToolsAtom, ownAssistantTools]]);
@@ -38,6 +39,7 @@ export function Background() {
       <DriveStopped />
       <LeftOutEffects />
       <DeviceDoor />
+      <SettleLinks />
     </>
   );
 }

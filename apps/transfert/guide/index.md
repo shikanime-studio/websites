@@ -27,8 +27,8 @@ Open Transfert at
 
 Open the link. If the sender protected it with a password, the page asks for it
 once on each device. The page shows every file it can: images, video, sound, PDF
-and text, and Fujifilm RAW by the JPEG inside it. Other files show an icon.
-Download one file, or all of them as a zip.
+and text, and the RAW files of Sony and Fujifilm cameras by the JPEG inside them.
+Other files show an icon. Download one file, or all of them as a zip.
 
 ## Limits
 

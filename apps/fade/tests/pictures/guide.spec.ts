@@ -10,7 +10,7 @@ import {
   changeStep,
   enter,
   fixture,
-  groupButton,
+  groupTab,
   openFolder,
   photo,
   picture,
@@ -83,7 +83,7 @@ test("the window", async ({ page }) => {
     page.getByRole("group", { name: /^Photo/ }).first(),
     panel(page, "Photos"),
     panel(page, "Steps"),
-    page.getByRole("tab", { name: "Edit", exact: true }),
+    panel(page, "Edit"),
     page.getByRole("banner").getByRole("link", { name: "Guide" }),
     button(page, "Search"),
   ];
@@ -350,8 +350,21 @@ test("the search", async ({ page }) => {
 test("a photo in Edit", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
-  await expect(groupButton(page, "Color")).toBeVisible();
+  await expect(groupTab(page, "Color")).toBeVisible();
   await rest(page);
   await page.waitForTimeout(800);
   await save(Guide, "editing", await page.screenshot());
+});
+
+test("a group of one's own", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await settled(page, dancer.name);
+  await button(page, "New group of tools").click();
+  const dialog = page.getByRole("dialog", { name: "New group of tools" });
+  await dialog.getByRole("textbox").fill("Portraits");
+  for (const tool of ["Light", "Skin", "Makeup"])
+    await dialog.getByRole("checkbox", { name: tool, exact: true }).click();
+  await rest(page);
+  await page.waitForTimeout(400);
+  await shoot(Guide, page, "group", [dialog]);
 });

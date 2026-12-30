@@ -46,8 +46,11 @@ format and size used last.
 ## Send a release with a link
 
 Choose it, and press **Send with a link**. The photos go as they were, in the
-format and size used last. The release shows each link until it ends, so you can
-copy it again. The list says how long the newest one works.
+format and size used last. Transfert opens to make the link, and the release has
+it when you're back. It shows each link until it ends, so you can copy it again.
+The list says how long the newest one works, or that no link works.
+
+If you left Transfert without sending, the release is still here. Send it later.
 
 Deleting a link in Transfert doesn't take it off the release.
 

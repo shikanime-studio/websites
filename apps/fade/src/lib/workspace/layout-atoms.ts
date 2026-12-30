@@ -5,7 +5,7 @@ import type { ReadyLayout } from "./ready-layouts";
 import type { EditGroup } from "./workspaces";
 import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
-import { panelsAtom, placesAtom } from "../plugins/plugin-atoms";
+import { placesAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import {
   complete,
@@ -22,6 +22,7 @@ import {
   succeed,
   take,
 } from "./grid";
+import { allPanelsAtom } from "./group-atoms";
 import { heirsOf, isIn } from "./panels";
 import { readyLayouts } from "./ready-layouts";
 import { frameToolAtom } from "./workspace-atoms";
@@ -95,7 +96,7 @@ const byPlace = <A>(
 
 const layoutsAtom = make((get) => {
   const settings = get(settingsAtom);
-  const panels = get(panelsAtom);
+  const panels = get(allPanelsAtom);
   return byPlace(get(placesAtom), (place) => gridOf(settings, panels, place));
 });
 
@@ -157,7 +158,7 @@ export const layoutAtom = writable(
   (get) => get(layoutsAtom),
   (ctx, action: LayoutAction) => {
     const { place } = action;
-    const panels = ctx.get(panelsAtom);
+    const panels = ctx.get(allPanelsAtom);
     const before = gridOf(ctx.get(settingsAtom), panels, place);
     const saved = ctx.get(settingsAtom).savedLayouts?.[place] ?? [];
     const after = change(before, action, panels, saved);
@@ -235,7 +236,7 @@ function changeSaved(
 export const savedLayoutsAtom = writable(
   (get): Readonly<Record<string, LayoutChoices>> => {
     const settings = get(settingsAtom);
-    const panels = get(panelsAtom);
+    const panels = get(allPanelsAtom);
     return byPlace(get(placesAtom), (place) => {
       const now = gridOf(settings, panels, place);
       const here = inPlace(panels, place);
@@ -262,7 +263,7 @@ export const savedLayoutsAtom = writable(
     const { place } = action;
     const settings = ctx.get(settingsAtom);
     const { savedLayouts } = settings;
-    const grid = gridOf(settings, ctx.get(panelsAtom), place);
+    const grid = gridOf(settings, ctx.get(allPanelsAtom), place);
     ctx.set(settingActionAtom, {
       ...{ _tag: "set", id: "savedLayouts" },
       value: {

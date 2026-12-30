@@ -4,7 +4,8 @@ import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { answer, enterApp, person } from "./people";
+import { sendFromFade } from "./hand-over";
+import { enterApp, person } from "./people";
 
 /**
  * A photo goes from Fade to someone without an account, with a link of
@@ -17,7 +18,7 @@ const path = new URL(
   import.meta.url,
 ).pathname;
 
-test("a photo is sent from Fade with a link, once that is allowed", async ({
+test("a photo is sent from Fade with a link, which stays with it", async ({
   browser,
 }) => {
   test.setTimeout(600_000);
@@ -61,43 +62,28 @@ test("a photo is sent from Fade with a link, once that is allowed", async ({
     }).toPass({ timeout: 240_000 });
   });
 
-  const sending = page.getByRole("dialog", { name: "Send with Transfert" });
-  await test.step("they allow it in another tab, which closes", async () => {
+  const link = await test.step("they send it in Transfert", () =>
+    sendFromFade(sender, title));
+
+  await test.step("they go back, and the release has the link", async () => {
+    await page.getByRole("link", { name: "Back to Fade" }).click();
+    await page.waitForURL(`${developmentSite("fade")}/**`);
     await page
       .getByRole("banner")
-      .getByRole("link", { name: "Export" })
-      .click();
-    await page.getByRole("button", { name: "Send with a link" }).click();
-    const opened = page.context().waitForEvent("page");
-    await sending.getByRole("button", { name: "Allow it" }).click();
-    const tab = await opened;
-    const closed = tab.waitForEvent("close");
-    await answer(tab, "Allow").catch((error: unknown) => {
-      if (!tab.isClosed()) throw error;
-    });
-    await closed;
-    const goOn = sending.getByRole("button", { name: "I'm back, go on" });
-    await expect(async () => {
-      if (await goOn.isVisible()) await goOn.click({ timeout: 2000 });
-      await expect(sending.getByLabel("Name", { exact: true })).toHaveValue(
-        title,
-        { timeout: 5000 },
-      );
-    }).toPass();
-  });
-
-  const link = await test.step("they get a link", async () => {
-    await sending.getByRole("button", { name: "Get a link" }).click();
-    await expect(sending.getByText("Link ready")).toBeVisible({
-      timeout: 180_000,
-    });
-    return sending.locator("code").textContent();
+      .getByRole("link", { name: "Library", exact: true })
+      .click({ timeout: 60_000 });
+    await page.getByRole("button", { name: "Open Release 1" }).click();
+    await expect(
+      page
+        .getByRole("list", { name: "Links of the release" })
+        .getByRole("link", { name: link.replace(/^https?:\/\//, "") }),
+    ).toHaveAttribute("href", link);
   });
 
   await test.step("whoever has it gets the photo", async () => {
     const context = await ownBrowser(browser);
     const other = await context.newPage();
-    await other.goto(link ?? "", { waitUntil: "networkidle" });
+    await other.goto(link, { waitUntil: "networkidle" });
     await expect(other.getByRole("heading", { name: title })).toBeVisible();
     const saving = other.waitForEvent("download");
     await other

@@ -22,6 +22,8 @@ export interface PanelSpot {
   readonly places?: readonly string[];
   /** The panel that it is a part of until it is moved out. */
   readonly within?: string;
+  /** The one tool that it is for. It is explained by that. */
+  readonly only?: string | undefined;
   /** The panel that it starts as a tab of, behind it. */
   readonly tabOf?: string;
   /** The panel of an earlier Fade that it was a part of. */

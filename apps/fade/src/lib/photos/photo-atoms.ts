@@ -71,6 +71,7 @@ export interface Drawing {
   readonly width: number;
   readonly height: number;
   readonly lens: OpenPhoto["lens"];
+  readonly shortfall: OpenPhoto["shortfall"];
   readonly export: ShownPhoto["export"];
   readonly bitmap: ImageBitmap;
   readonly histogram: Histogram | null;
@@ -136,7 +137,7 @@ const drawnAtom = family((item: FileItem) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const { photo, key } = yield* get.result(openPhotoAtom(item));
-      const { width, height, lens, frames } = photo;
+      const { width, height, lens, shortfall, frames } = photo;
       const wanted = make((read) => {
         const shown = read(shownEditsAtom);
         // The edits of this photo, once they have loaded.
@@ -173,7 +174,7 @@ const drawnAtom = family((item: FileItem) =>
         ),
         Stream.map(
           Result.map((frame): Drawing => ({
-            ...{ width, height, lens, ...frame },
+            ...{ width, height, lens, shortfall, ...frame },
             export: photo.export,
           })),
         ),

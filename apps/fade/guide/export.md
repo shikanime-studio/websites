@@ -50,8 +50,8 @@ colors of new screens and phones. **Adobe RGB** is what many printers ask for.
 **Rec. 2020** and **ProPhoto RGB** have the most room, for more editing: take 16
 bits with them, or skies get steps.
 
-The strongest colors are only there when the photo has them. A Fujifilm RAW file
-does, and a JPEG doesn't.
+The strongest colors are only there when the photo has them. A RAW file does,
+and a JPEG doesn't.
 
 ## Export in HDR
 
@@ -68,6 +68,25 @@ preview stops at white, so look at the file on an HDR screen.
 
 A JPEG in HDR is a usual photo with a second one inside, which says how bright
 each place is. A program that doesn't know of it shows the usual photo.
+
+## Go on in another editor with layers
+
+A TIFF can have each of your steps as a layer, with its name and its mask.
+
+1. Press **Export**, and choose the format **TIFF**.
+2. Turn on **Layers**, and export.
+3. Open the file in an editor that reads Photoshop's layers. GIMP 3 does. Many
+   others show the finished photo, which is in the file too.
+
+The layers are pictures: another editor can hide a step, or change its mask and
+how strong it is, but not its sliders. A crop is no layer, as all of them are
+cropped. Where a step makes a masked place brighter than white, the layers
+together can look a little different from the finished photo.
+
+Before you send such a file, know that whoever gets it sees the photo as it was
+before your retouching. It is also several times larger: a photo of 26 megapixels
+with five steps can take 800 MB. If a phone or an older computer can't do it,
+choose a smaller size. A TIFF in HDR has no layers.
 
 ## More options
 
@@ -100,15 +119,17 @@ fails is counted, and the others go on.
 
 1. Choose the photos, or leave it at the one on screen.
 2. Press **Export**, then **Send with a link**.
-3. The first time, sign in or press **Allow it**. That opens another tab, and
-   Fade keeps your photos open.
-4. Give the link a name, a message, a password or an end if you want to.
-5. Write addresses to email it to, or leave them out and copy the link.
+   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos in place.
+3. Sign in there if you have to. Your photos wait.
+4. Change the name, or add a message, a password or an end if you want to.
+5. Write addresses to email it to, or press **Get a link** and copy it.
+6. Press **Back to Fade** to go on where you were.
 
-Anyone with the link can download the photos until it ends. It's a link of
-Transfert, where you can [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
+Anyone with the link can download the photos until it ends. In Transfert you can
+[change or delete it](https://transfert.shikanime.studio/guide/manage-links).
 All the files of one link can be 100 MB together, and at most 50. Photos of a
-project that you send are also kept as a [release](./releases.md), with the link.
+project are also kept as a [release](./releases.md), which gets the link once you
+made it. Photos that you don't send are gone from Transfert after a day.
 
 ## Find an export again
 

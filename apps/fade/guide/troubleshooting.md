@@ -30,13 +30,18 @@ this tab.
    **Show in the editor** there to have it beside your photo. The search has it
    too: **Ctrl K** or **⌘ K**.
 2. Do again what is slow, or what fails.
-3. Read the answers:
-   - **What went wrong**: errors, the last one first. They are still there after
-     a reload, and so is a note when Fade ended in the middle of its work.
-   - **While you drag**: how often the screen changed. From 50 frames a second
-     it looks smooth.
-   - **How long things take**: each kind of work, such as `render`, which draws
-     a photo.
+3. Look at the top. **Nothing is wrong**, or it lists what needs attention, when
+   it happened and what helps. Once you did that, or pressed **Dismiss**, it's
+   off the list.
+
+For the numbers and the errors behind it, open **Technical details**:
+
+- **Errors**: as Fade noted them, the last one first. They are still there after
+  a reload, and so is a note when Fade ended in the middle of its work.
+- **While you drag**: how often the screen changed. From 50 frames a second it
+  looks smooth.
+- **How long things take**: each kind of work, such as `render`, which draws a
+  photo.
 
 When you ask for help, press **Copy report** there. It has all of this and what
 your browser can do. It leaves out what your photos show and what they are
@@ -45,7 +50,8 @@ called, and shows you the text.
 ## Photos stop being drawn
 
 In **Settings**, under **Troubleshooting**, press **Restart the photo engine**.
-The photo is drawn again, and your edits stay as they are.
+The button is orange when Fade noticed it too. The photo is drawn again, and
+your edits stay as they are.
 
 ## A photo opens, but can't be edited
 
@@ -80,5 +86,15 @@ bell and then **Switch on**.
 
 ## A RAW file looks like the camera's JPEG
 
-Fade shows some RAW files by the JPEG inside them. See
-[Files and limits](./reference.md#files-and-limits).
+Fade shows some RAW files by the JPEG inside them. The yellow triangle beside the
+bell says so, and why. You can edit such a photo, but dark and bright parts have
+less to bring back.
+
+- **The sensor data is damaged**: copy the file from the memory card again.
+- **Fade can't read how the data is stored yet**: see
+  [Files and limits](./reference.md#files-and-limits). On a Sony camera, choose
+  **Lossless Comp (L)**, **Compressed** or **Uncompressed** for the next photos.
+- **The photo is too large**: open it on a computer with a stronger graphics card.
+
+When only the lens correction in the file is damaged, Fade shows the photo
+without it. Correct the lens by eye with the sliders of **Lens**.

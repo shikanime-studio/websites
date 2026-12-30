@@ -70,6 +70,7 @@ export {
 } from "./components/state/StudioOff";
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
+export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
 export { useTypedText } from "./useTypedText";

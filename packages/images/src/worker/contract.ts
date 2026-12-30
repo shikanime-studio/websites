@@ -1,13 +1,15 @@
+import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { LensProfileSchema } from "../codec/raf/raf-lens";
+import { LensProfileSchema } from "../codec/sensor/lens-profile";
 import {
   AddedEffectSchema,
   FoundPeopleSchema,
   GraphSchema,
   PictureIdSchema,
   ScopeKindSchema,
+  Shortfalls,
   ViewSchema,
 } from "../engine";
 import {
@@ -25,7 +27,6 @@ import {
   UnreadablePhoto,
 } from "../errors";
 import { ExportOptionsSchema } from "../output";
-import { cloned, isObjectWith } from "./cloned";
 
 /** Everything the image worker can be asked, and what it answers with. */
 
@@ -62,6 +63,13 @@ const drawnWith = {
   /** Loaded photos, by the picture that overlays name. */
   pictures: Schema.optional(Schema.Record(PictureIdSchema, Schema.String)),
 };
+
+/** The steps of a graph, for a file that has each as a layer. */
+const NamedStepsSchema = Schema.Struct({
+  original: Schema.String,
+  names: Schema.Array(Schema.String),
+  steps: Schema.String,
+});
 
 const sides = { width: Schema.Finite, height: Schema.Finite };
 
@@ -101,6 +109,7 @@ export class ImageRpcs extends RpcGroup.make(
       width: Schema.Finite,
       height: Schema.Finite,
       lens: Schema.optional(LensProfileSchema),
+      shortfall: Schema.optional(Schema.Literals(Shortfalls)),
     }),
     error: DrawError,
   }),
@@ -137,7 +146,11 @@ export class ImageRpcs extends RpcGroup.make(
     payload: {
       photo: Schema.String,
       overlays: GraphSchema,
-      options: Schema.Struct({ ...ExportOptionsSchema.fields, ...drawnWith }),
+      options: Schema.Struct({
+        ...ExportOptionsSchema.fields,
+        ...drawnWith,
+        named: Schema.optional(NamedStepsSchema),
+      }),
     },
     success: BlobSchema,
     error: Schema.Union([DrawError, TooManyPixels]),

@@ -5,6 +5,7 @@ export * from "./color-math";
 export * from "./engine";
 export { fillOf, marksFor, viewFor } from "./fill/fill-job";
 export * from "./graph/graph";
+export * from "./graph/layers";
 export * from "./graph/overlay";
 export * from "./graph/people";
 export * from "./graph/plan";
