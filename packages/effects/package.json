@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./limits": "./src/limits.ts",
     "./listed": "./src/listed.ts",
     "./tags": "./src/tags.ts",
     "./vite": "./src/vite.ts"

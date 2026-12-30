@@ -103,6 +103,91 @@ export const projectReleases = sqliteTable(
   (table) => [primaryKey({ columns: [table.projectId, table.transferId] })],
 );
 
+/**
+ * What someone shares on the marketplace: an effect or a preset. What it is now
+ * is in its versions. The row stays when they take it away, for who has it.
+ */
+export const sharedModules = sqliteTable(
+  "shared_module",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["effect", "preset"] }).notNull(),
+    /** How many times it was added, and not by whom. */
+    addedCount: integer("added_count").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    /** Since when its author offers it to nobody. */
+    leftAt: integer("left_at", { mode: "timestamp" }),
+    /** Since when it is off on every device, by which admin, and why. */
+    stoppedAt: integer("stopped_at", { mode: "timestamp" }),
+    stoppedBy: text("stopped_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    stopReason: text("stop_reason"),
+  },
+  (table) => [index("shared_module_sent").on(table.userId)],
+);
+
+/**
+ * A module as it was sent once. An accepted version never changes. Only those
+ * that wait, that were sent back last or that were accepted keep what is in
+ * them.
+ */
+export const sharedModuleVersions = sqliteTable(
+  "shared_module_version",
+  {
+    moduleId: text("module_id")
+      .notNull()
+      .references(() => sharedModules.id, { onDelete: "cascade" }),
+    /** From 1, and never given twice. */
+    number: integer("number").notNull(),
+    name: text("name").notNull(),
+    /** What its author wants to be called. */
+    authorName: text("author_name").notNull(),
+    about: text("about").notNull(),
+    tags: text("tags", { mode: "json" }).notNull(),
+    /** The TypeScript of an effect, or null for a preset. */
+    source: text("source"),
+    /** What a preset sets, or null for an effect. */
+    settings: text("settings", { mode: "json" }),
+    state: text("state", {
+      enum: ["waiting", "accepted", "returned", "replaced"],
+    }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
+    reviewedBy: text("reviewed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    /** What its author reads when it is sent back. */
+    note: text("note"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.moduleId, table.number] }),
+    uniqueIndex("shared_module_version_waiting")
+      .on(table.moduleId)
+      .where(sql`${table.state} = 'waiting'`),
+    index("shared_module_version_state").on(table.state, table.sentAt),
+  ],
+);
+
+/** What someone finds wrong with a module, until an admin looked at it. */
+export const sharedModuleReports = sqliteTable(
+  "shared_module_report",
+  {
+    moduleId: text("module_id")
+      .notNull()
+      .references(() => sharedModules.id, { onDelete: "cascade" }),
+    reportedBy: text("reported_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    reportedAt: integer("reported_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.moduleId, table.reportedBy] })],
+);
+
 export interface Schema extends Record<string, unknown> {
   users: typeof users;
   sessions: typeof sessions;
@@ -113,4 +198,7 @@ export interface Schema extends Record<string, unknown> {
   projectMembers: typeof projectMembers;
   projectInvitations: typeof projectInvitations;
   projectReleases: typeof projectReleases;
+  sharedModules: typeof sharedModules;
+  sharedModuleVersions: typeof sharedModuleVersions;
+  sharedModuleReports: typeof sharedModuleReports;
 }

@@ -6,8 +6,8 @@ label: API
 # Accounts API
 
 Another app of the studio finds people with these requests, in the name of
-someone who allowed it. It reads handles in its own name. Each request takes an
-access token of Accounts, meant for Accounts itself.
+someone who allowed it. It reads handles and roles in its own name. Each request
+takes an access token of Accounts, meant for Accounts itself.
 
 ## People
 
@@ -17,10 +17,10 @@ The contract is `@shikanime-studio/accounts-sdk/people`, whose service
 
 The calls are Effect RPC at `/rpc/people`:
 
-| Call     | What it does                                                   |
-| -------- | -------------------------------------------------------------- |
+| Call     | What it does                                                     |
+| -------- | ---------------------------------------------------------------- |
 | `find`   | takes a `name`, finds up to 8 people: their id, name and picture |
-| `invite` | takes a `person`, gives the name and email address of one      |
+| `invite` | takes a `person`, gives the name and email address of one        |
 
 Only people who agreed in their profile are in an answer. A banned person, or
 one whose address isn't verified, never is. Anyone else is answered like someone
@@ -43,6 +43,22 @@ The calls are Effect RPC at `/rpc/handles`:
 A banned person is answered like someone who doesn't exist. What a handle may
 look like, and which ones nobody can take, is in
 `@shikanime-studio/accounts-sdk/handle`.
+
+## Roles
+
+What someone is in the studio: `user`, `developer` or `admin`. An app asks before
+it opens a page that only admins may see. The contract is
+`@shikanime-studio/accounts-sdk/roles`, and the scope is `accounts.roles.read`.
+An app asks in its own name, and only one that was registered with `--own roles`
+may.
+
+The call is Effect RPC at `/rpc/roles`:
+
+| Call     | What it does                                 |
+| -------- | -------------------------------------------- |
+| `roleOf` | takes the id of a `person`, gives their role |
+
+A banned person, or one who doesn't exist, is a `user`.
 
 ## Permissions
 

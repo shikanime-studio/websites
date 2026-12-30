@@ -710,6 +710,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: catalog:runtime
         version: 5.3.0
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../../packages/accounts-sdk
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
@@ -1931,6 +1934,12 @@ importers:
 
   packages/fade-sdk:
     dependencies:
+      '@shikanime-studio/effects':
+        specifier: workspace:*
+        version: link:../effects
+      '@shikanime-studio/images':
+        specifier: workspace:*
+        version: link:../images
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk

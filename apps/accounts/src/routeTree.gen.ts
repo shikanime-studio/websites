@@ -26,6 +26,7 @@ import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
 import { Route as RpcPeopleRouteImport } from './routes/rpc/people'
+import { Route as RpcRolesRouteImport } from './routes/rpc/roles'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
 import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
@@ -121,6 +122,11 @@ const RpcPeopleRoute = RpcPeopleRouteImport.update({
   path: '/rpc/people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcRolesRoute = RpcRolesRouteImport.update({
+  id: '/rpc/roles',
+  path: '/rpc/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
+  '/rpc/roles': typeof RpcRolesRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
+  '/rpc/roles': typeof RpcRolesRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
+  '/rpc/roles': typeof RpcRolesRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
+    | '/rpc/roles'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
+    | '/rpc/roles'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
+    | '/rpc/roles'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
@@ -354,6 +366,7 @@ export interface RootRouteChildren {
   RpcHandlesRoute: typeof RpcHandlesRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
+  RpcRolesRoute: typeof RpcRolesRoute
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -480,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/roles': {
+      id: '/rpc/roles'
+      path: '/rpc/roles'
+      fullPath: '/rpc/roles'
+      preLoaderRoute: typeof RpcRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/': {
       id: '/settings/'
       path: '/'
@@ -587,6 +607,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
+  RpcRolesRoute: RpcRolesRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
