@@ -1,6 +1,6 @@
 import { useAtomInitialValues, useAtomMount } from "@effect/atom-react";
 import { ownAssistantTools } from "../../lib/assistant/assistant";
-import { assistantLinkAtom } from "../../lib/assistant/assistant-atoms";
+import { assistantLinkAtom } from "../../lib/assistant/assistant-link";
 import { ownAssistantToolsAtom } from "../../lib/assistant/assistant-tools";
 import { sendWaitingAtom, syncAtom } from "../../lib/drive/drive-atoms";
 import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";

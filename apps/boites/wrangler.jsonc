@@ -24,7 +24,7 @@
     {
       "binding": "DB",
       "database_name": "boites",
-      // Its database_id goes here once `alchemy.run.ts` has made it.
+      "database_id": "c85998b7-66d9-4686-ae9a-2b48a3db24f0",
     },
   ],
   "r2_buckets": [

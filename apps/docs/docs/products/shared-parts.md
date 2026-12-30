@@ -51,7 +51,7 @@ flowchart LR
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/harness` | lets an AI model use the tools of an app, over ACP | Fade |
-| `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
+| `packages/mcp` | lets an assistant use the apps that are open | Accounts, Fade, Reiya, Sorties, Transfert |
 
 Each has a page in [Libraries](./libraries/index.md), and the
 [design system](../design/index.md) shows every component.
@@ -64,6 +64,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **The header** is `AppHeader` of `packages/foundation` in every app that
   people sign in to: the bell, the settings and the sign-in are in the same
   corner on every page, signed in or not.
+- **Assistants** such as Claude reach every app in the same way: through one
+  program on the computer of the user, which asks the open tab. See
+  [mcp](../../../../packages/mcp/README.md#add-a-tool).
 - **Sending files to anyone** is one window, `SendWindow` of
   `packages/foundation`. It makes a link of Transfert, and the page stays where
   it is.

@@ -4,23 +4,6 @@ import { plansEverywhere } from "@shikanime-studio/foundation/whats-new/plan-eve
 /** What is coming to Fade, in the words of who uses it. */
 export const plans: readonly Plan[] = [
   {
-    stage: "now",
-    words: {
-      en: {
-        title: "Ask for an edit more simply",
-        text: "Say what you want in your own words. Signing in and choosing what answers will be one short step, right from the photo.",
-      },
-      fr: {
-        title: "Demandez une retouche plus simplement",
-        text: "Dites ce que vous voulez avec vos mots. Se connecter et choisir qui répond ne sera qu'une courte étape, depuis la photo.",
-      },
-      ja: {
-        title: "もっと簡単に、言葉で編集",
-        text: "してほしいことを自分の言葉で伝えられます。ログインとモデル選びは、写真の画面からすぐに済むようになります。",
-      },
-    },
-  },
-  {
     stage: "next",
     words: {
       en: {

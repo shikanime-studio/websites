@@ -101,6 +101,15 @@ that after 30 days, the next time that it sends one.
   names and the permission that Google gives us. See
   [Google](#google-calendar-and-drive).
 
+### Boites
+
+- Your folders and files, with their names, sizes and the time of their last
+  change, until you delete them. Only you see them.
+- What you delete, for 30 days in the bin. You can erase it earlier.
+- If you connect your Google Drive, new files are kept there. We keep their names
+  and folders, and the permission that Google gives us. See
+  [Google](#google-calendar-and-drive).
+
 ### Fade
 
 Fade works without an account. If you sign in, it keeps the copy of your name,
@@ -133,6 +142,16 @@ sent from it after the link has ended.
 
 Reiya keeps your account. The others keep nothing about you, apart from the
 recording of visits that you can allow, and the reports below.
+
+### Assistants
+
+You can connect an assistant such as Claude to an app, on your own computer. It
+then asks the tab that is open, and nothing of it passes through us. What it
+reads goes to the company that runs it, under that company's terms: photos in
+Fade as described above, your sorties and the names of who takes part, the
+links that you sent with Transfert, your notifications, and which apps use your
+account. It gets no passwords and no email addresses. Nothing is connected until
+you enter its code in the settings of an app, and you can stop it there.
 
 ### When something breaks
 
@@ -167,6 +186,10 @@ nothing else in your Google Drive. It keeps the permission, encrypted, and uses
 it when you, Fade in your name, or the people of your projects open or change
 those files. On their way, the files pass through our servers. When you
 disconnect it, we erase the permission, and the files stay with you.
+
+Boites does the same with a Google Drive that you connect there: it only reaches
+the files that it made, and uses the permission when you open or change them, and
+to erase them once they are out of the bin.
 
 Where Fade itself offers Google Drive, it only reaches the files that it made
 there. The key stays in your browser tab, and we never get it.
@@ -232,7 +255,7 @@ answer in the settings of any app, and it holds for all of them.
 ## How long we keep it
 
 - **Your account and plans**: until you ask us to delete them.
-- **Files**: as said under Transfert.
+- **Files**: as said under Transfert and Boites.
 - **Technical logs and reports of errors**: up to seven days.
 - **Recordings of visits**: 30 days for what can be played back, and up to five
   years for the rest.

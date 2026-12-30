@@ -25,7 +25,7 @@ flowchart LR
 | [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
 | [Accounts](./accounts/index.md)   | TanStack Start | `accounts`  | none        | deployed             |
-| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | by hand, not live yet |
+| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | by hand              |
 | [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
 | [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
 | [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |

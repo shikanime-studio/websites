@@ -31,6 +31,7 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/reiya-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
