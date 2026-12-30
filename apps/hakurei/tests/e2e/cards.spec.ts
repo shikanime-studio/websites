@@ -29,6 +29,6 @@ test.describe("without scripts", () => {
   }) => {
     await page.goto("/");
     await expect(page.getByText("Master Spark")).toBeVisible();
-    await expect(page.getByRole("button")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
   });
 });

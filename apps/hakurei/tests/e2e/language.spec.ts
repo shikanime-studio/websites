@@ -30,10 +30,18 @@ test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
   await page.goto("/");
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Settings" })
+    .click();
   await page.getByRole("link", { name: "Français" }).click();
   await expect(page).toHaveURL("/fr/");
   await page.goto("/");
   await expect(page).toHaveURL("/fr/");
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Réglages" })
+    .click();
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/");
 });

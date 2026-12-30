@@ -53,6 +53,19 @@ describe("what the worker does with a request", () => {
     );
   });
 
+  it("keeps the pictures and typefaces that a build did not name", () => {
+    for (const destination of ["image", "font"]) {
+      const request = {
+        method: "GET",
+        url: `${origin}/_astro/seen`,
+        mode: "cors",
+        destination,
+        isPartial: false,
+      };
+      expect(planFor(request, { origin, files: new Set() })).toBe("picture");
+    }
+  });
+
   it("answers a page that is opened, and not one inside of another", async () => {
     await fc.assert(
       fc.property(

@@ -8,6 +8,7 @@ sidebar_label: Develop the site
 Run the site of the game on your computer, change it, and deploy it. The code is
 in
 [`apps/hakurei`](https://github.com/shikanime-studio/websites/tree/main/apps/hakurei).
+It's an Astro site with Tailwind, like the [studio site](../www/develop.md).
 The game has a [repository](https://github.com/shikanime-studio/hakurei) of its
 own.
 
@@ -27,12 +28,8 @@ pnpm build
 
 ## Change the words
 
-1. Change `src/i18n/messages.ts`, in all three languages.
-2. Run `scripts/cut-fonts.sh`. The fonts only hold the letters that the site
-   uses, so a new character is missing until then. It needs `pyftsubset`, from
-   Python's `fonttools` with `brotli`.
-
-The names that are written with the brush are listed in `src/i18n/names.ts`.
+They are in `src/i18n/messages.ts`, in all three languages. The class `written`
+gives a name the font of the brush.
 
 ## Change a picture
 
@@ -59,7 +56,6 @@ page.
 | `src/components/closing/`  | the state of the game, and the notices        |
 | `src/lib/danmaku.ts`       | the shapes and the paths of the bullets       |
 | `src/lib/duel.ts`          | the rules of the turn                         |
-| `scripts/draw-icons.ts`    | draws the icons in `public`                   |
 
 ## Deploy
 

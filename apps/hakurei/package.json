@@ -22,10 +22,13 @@
   "dependencies": {
     "@astrojs/check": "catalog:types",
     "@astrojs/cloudflare": "catalog:build",
+    "@fontsource/yuji-boku": "catalog:runtime",
+    "@fontsource/zen-antique": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "astro": "catalog:build",
     "lightningcss": "catalog:build",
-    "sharp": "catalog:build"
+    "sharp": "catalog:build",
+    "tailwindcss": "catalog:runtime"
   },
   "devDependencies": {
     "@playwright/test": "catalog:test",

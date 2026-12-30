@@ -17,9 +17,6 @@ pnpm test:e2e            # Playwright
 pnpm test:offline        # Playwright, without a connection
 ```
 
-After a change to the words, run `scripts/cut-fonts.sh`: the fonts only hold the
-letters that the site uses.
-
 Hakurei is an unofficial fan work. Touhou Project is by ZUN and Team Shanghai
 Alice.
 

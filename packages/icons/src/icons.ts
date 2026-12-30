@@ -8,6 +8,7 @@ export const withIcons = [
   "accounts",
   "docs",
   "fade",
+  "hakurei",
   "links",
   "reiya",
   "sorties",

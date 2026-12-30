@@ -5,7 +5,6 @@ const en = {
   description:
     "The names of the spell cards are going missing. Walk one shared Gensokyo and duel with danmaku, turn by turn. An unofficial Touhou fan game in the making.",
   sections: "Sections",
-  language: "Language",
   "nav.cards": "Cards",
   "nav.duel": "Duel",
   "nav.land": "Gensokyo",
@@ -165,7 +164,6 @@ export const messages: Catalogs<Word> = {
     description:
       "Les noms des cartes de sort disparaissent. Parcourez un Gensokyo partagé par tous et livrez des duels de danmaku au tour par tour. Un jeu de fans de Touhou, non officiel, en cours de création.",
     sections: "Sections",
-    language: "Langue",
     "nav.cards": "Cartes",
     "nav.duel": "Duel",
     "nav.land": "Gensokyo",
@@ -326,7 +324,6 @@ export const messages: Catalogs<Word> = {
     description:
       "スペルカードの名前が消えていく。みんなで一つの幻想郷を歩き、ターン制の弾幕で決闘する、制作中の東方Project二次創作ゲームです。",
     sections: "セクション",
-    language: "言語",
     "nav.cards": "カード",
     "nav.duel": "決闘",
     "nav.land": "幻想郷",

@@ -14,23 +14,23 @@ flowchart LR
   GAME[hakurei-app] -->|pictures, by hand| ART[src/assets]
   WORDS[src/i18n/messages.ts] --> PAGE["pages/…language/index.astro"]
   ART --> PAGE
-  FONTS[scripts/cut-fonts.sh] --> PAGE
-  WORDS --> FONTS
+  SHARED["packages/design, offline, config"] --> PAGE
   PAGE -->|build| HTML[HTML]
   HTML --> W[Cloudflare Worker and assets]
 ```
 
 ## A look of its own
 
-The page doesn't look like the other apps, as it belongs to the game. It takes
-the languages, the addresses and the worker for reading without a connection
-from the shared packages, and no colours, fonts or components.
+The page doesn't look like the other apps, as it belongs to the game. All else
+is as in the [studio site](../www/architecture.md): Astro, Tailwind, the shared
+settings, languages, text font and icons, and the worker for reading without a
+connection.
 
 - **The gate.** The page opens under a torii of the shrine, and scrolling walks
   through it. The land behind it is the game itself.
 - **Names are written with a brush.** In the story, a card without its name does
   nothing. So the font of the brush is only for names: of cards, places and
-  chapters. Everything else is in the two printed fonts.
+  chapters. Headings are in Zen Antique, and the rest is in the shared font.
 - **Lacquer, paper and night** are the three grounds. Gold is for what counts.
 
 ## The duel
@@ -41,6 +41,12 @@ of a few rules, not the game's code. When one of them changes in the game,
 change it here too.
 
 The rules are pure functions, and `src/scripts/duel.ts` draws what they return.
+
+## The fonts
+
+Yuji Boku and Zen Antique come from Fontsource, in about a hundred slices each,
+as they hold thousands of characters. A browser only gets the slices that a page
+needs, and the worker keeps those when it first sees them.
 
 ## What it keeps
 

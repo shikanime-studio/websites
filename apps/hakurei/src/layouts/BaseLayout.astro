@@ -1,6 +1,7 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import { messages } from '../i18n/messages'
 import '../assets/global.css'
 
@@ -33,6 +34,7 @@ const picture = new URL('/share.jpg', Astro.site).href
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {Astro.isPrerendered && <StudioLanguageHead />}
+    <StudioThemeHead />
   </head>
   <body>
     <slot />
