@@ -37,7 +37,10 @@ test("nothing is said where everything works, and the settings show it", async (
     page.getByText(/^Photos keep up to [\d,]+ pixels/),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Copy report" }).click();
+  await page
+    .getByRole("region", { name: "Compatibility" })
+    .getByRole("button", { name: "Copy report" })
+    .click();
   await expect(
     page.getByRole("region", { name: "Notifications" }).getByText("Copied"),
   ).toBeVisible();

@@ -2,6 +2,7 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
+  Bug,
   CodeXml,
   GalleryHorizontal,
   History,
@@ -16,11 +17,13 @@ import { ExportPanel } from "../../components/export/ExportPanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
+import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
 import { GroupPanel } from "../../components/workspace/GroupPanel";
 import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
 import { PlaceIcons, ScopeIcons, WorkspaceIcons } from "../icons";
+import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
 import { PreviewId } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
@@ -87,6 +90,24 @@ export const ownPanels: readonly Panel[] = [
     startsIn: "any",
     isNeeded: isWritingAtom,
     Show: () => <EffectCode />,
+  },
+  {
+    id: "troubleshooting",
+    title: "trouble",
+    icon: Bug,
+    side: "left",
+    places: ["library", "edit"],
+    order: 8,
+    stretch: 50,
+    width: 300,
+    height: 320,
+    startsIn: "any",
+    isNeeded: isTroubleshootingAtom,
+    Show: () => (
+      <div className="p-3">
+        <Troubleshooting />
+      </div>
+    ),
   },
   {
     id: "versions",

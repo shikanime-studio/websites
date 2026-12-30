@@ -11,8 +11,14 @@ import { catalogs } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
 import { session } from "../lib/studio";
+import { recorder } from "../lib/troubleshooting/recorder";
+import { watchServices } from "../lib/troubleshooting/watch";
+import { watchPage } from "../lib/troubleshooting/watch-page";
 
 const AppName = "Fade";
+
+// Before the first atom starts a service.
+watchServices();
 
 export const Route = createRootRoute({
   head: () =>
@@ -34,6 +40,7 @@ function RootComponent() {
 
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
+  useEffect(() => watchPage(recorder()), []);
   useEffect(() => {
     const old = takeOldTheme();
     if (old && !themeInCookie(document.cookie)) chooseTheme(old);
