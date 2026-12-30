@@ -147,7 +147,7 @@ describe("the devices that show news", () => {
           expect(asked.sort()).toEqual(meant.sort());
           // A browser that is no longer there is not asked again.
           const left = await db
-            .select({ endpoint: pushDevices.endpoint })
+            .select({ endpoint: pushDevices.endpointUrl })
             .from(pushDevices);
           expect(left.map(({ endpoint }) => endpoint).sort()).toEqual(
             [...kept.keys()]
