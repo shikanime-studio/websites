@@ -11,12 +11,7 @@ const time = fc.integer({ min: 0, max: 1e12 });
 const at = (now: number) => ({ now, loaded: 0, restarted: 0 });
 /** Of the pages: what a server logs is not on the device. */
 const sources = import.meta.glob<string>(
-  [
-    "../**/*.ts",
-    "!../**/*.spec.ts",
-    "!../**/*-fixture.ts",
-    "!../**/server.ts",
-  ],
+  ["../**/*.ts", "!../**/*.spec.ts", "!../**/*-fixture.ts", "!../**/server.ts"],
   { query: "?raw", import: "default", eager: true },
 );
 const Logged = /logError\(\s*"([^"]+?):?"/g;
