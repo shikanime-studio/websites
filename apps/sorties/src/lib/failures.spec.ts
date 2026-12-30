@@ -7,7 +7,6 @@ import {
   AccountsAway,
   AlreadyAnswered,
   Field,
-  HandleTaken,
   InviteOver,
   NoPhotographer,
   NotAllowed,
@@ -28,7 +27,6 @@ const failures = fc.oneof(
   fc.constantFrom(
     new AccountsAway({ cause: "down" }),
     new AlreadyAnswered(),
-    new HandleTaken(),
     new InviteOver(),
     new NobodyFound(),
     new NotAllowed(),

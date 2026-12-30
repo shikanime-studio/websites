@@ -64,6 +64,13 @@
       "when": 1798616808311,
       "tag": "0009_email_news",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798641856920,
+      "tag": "0010_username",
+      "breakpoints": true
     }
   ]
 }

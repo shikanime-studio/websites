@@ -18,6 +18,7 @@ import {
   openOption,
   person,
   plan,
+  publish,
   setOwnDate,
   whenAlive,
 } from "./people";
@@ -284,14 +285,8 @@ test("a list that got long can be searched by title and by status", async ({
 
 test("an outing is never on the page of who runs it", async ({ browser }) => {
   const host = await person(browser, await generated("Who", word));
-  const { page } = host;
   const [title, name] = [`Outing ${randomUUID()}`, `Shoot ${randomUUID()}`];
-  const handle = randomUUID().slice(0, 13);
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  const handle = await publish(host);
   await plan(host, { kind: "Outing", title });
   // One they shoot themselves has nobody to accept it.
   await plan(host, { kind: "Shoot", title: name });

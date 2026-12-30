@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 import * as schema from "../schema";
+import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 
 /**
  * Accounts on a database that is Cloudflare's own, run here, made by
@@ -43,6 +44,8 @@ export async function openAccounts() {
     }),
     emailAndPassword: { enabled: true },
     rateLimit: { enabled: false },
+    disabledPaths: [...closedHandlePaths],
+    plugins: [handlePlugin()],
   });
 
   return {

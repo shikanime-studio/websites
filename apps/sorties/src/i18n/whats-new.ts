@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Your page uses your studio handle",
+        text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
+      },
+      fr: {
+        title: "Votre page utilise votre identifiant du studio",
+        text: "L'identifiant de votre page est maintenant celui de votre compte, le même dans toutes les apps. Votre page reste à la même adresse tant que vous ne le changez pas dans Accounts.",
+      },
+      ja: {
+        title: "ページのアドレスがアカウントのユーザー名に",
+        text: "ページのユーザー名は、すべてのアプリ共通のアカウントのユーザー名になりました。Accounts で変更するまで、ページのアドレスは変わりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Press a time on the agenda",
         text: "The agenda is there as soon as you make a sortie. Go to any week, and press a time: that sets the date. To type one instead, open the menu with three dots.",
       },

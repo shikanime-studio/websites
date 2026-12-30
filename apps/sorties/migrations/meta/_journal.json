@@ -29,6 +29,13 @@
       "when": 1798610100000,
       "tag": "0016_positions_in_memory",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798608215396,
+      "tag": "0017_handle_from_accounts",
+      "breakpoints": true
     }
   ]
 }

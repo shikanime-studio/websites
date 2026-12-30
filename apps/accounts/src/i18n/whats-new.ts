@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose your handle",
+        text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
+      },
+      fr: {
+        title: "Choisissez votre identifiant",
+        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil. Votre page publique dans Sorties est à ce nom.",
+      },
+      ja: {
+        title: "ユーザー名を決める",
+        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。Sorties の公開ページのアドレスになります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Shared projects are in Fade now",
         text: "Your projects, their people and your invitations moved to Fade, where the photos are. Old addresses here take you there.",
       },
