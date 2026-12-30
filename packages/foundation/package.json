@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./access/begin": "./src/access/begin.ts",
+    "./access/token": "./src/access/access-token.ts",
     "./address": "./src/address.ts",
     "./assistant": "./src/assistant/assistant-atoms.ts",
     "./assistant/link": "./src/components/assistant/AssistantLink.tsx",
@@ -54,8 +56,8 @@
     "./sending/link-fields": "./src/components/sending/LinkFields.tsx",
     "./sending/link-ready": "./src/components/sending/LinkReady.tsx",
     "./sending/recipients-field": "./src/components/sending/RecipientsField.tsx",
-    "./sending/store-file": "./src/sending/store-file.ts",
     "./sending/sending-files": "./src/components/sending/SendingFiles.tsx",
+    "./sending/store-file": "./src/sending/store-file.ts",
     "./sending/upload": "./src/sending/upload.ts",
     "./sending/words": "./src/sending/words.ts",
     "./settings": "./src/components/settings/AppSettings.tsx",

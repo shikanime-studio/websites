@@ -52,7 +52,7 @@ test("photos of a shared project open, and go back when they are done", async ({
   page,
 }) => {
   const drive = shared();
-  await drive.serve(context, outing.id);
+  await drive.serveInTransfert(context, outing.id);
   await serveProjects(context, () => [outing]);
   // Someone else has finished the same photo.
   drive.put(finished, Buffer.from("theirs"));
@@ -94,7 +94,7 @@ test("a link to its photos is told to everyone in the project", async ({
   context,
   page,
 }) => {
-  await shared().serve(context, outing.id);
+  await shared().serveInTransfert(context, outing.id);
   await serveProjects(context, () => [outing]);
   const transfert = await serveTransfert(page);
   const told: string[] = [];
@@ -124,7 +124,7 @@ test("a shared project is chosen from a list, and some only to look at", async (
   page,
 }) => {
   const drive = shared();
-  await drive.serve(context, outing.id);
+  await drive.serveInTransfert(context, outing.id);
   let answer: Parameters<typeof serveProjects>[1] = () => "NotConnected";
   await serveProjects(context, () => answer());
   const dialog = page.getByRole("dialog", {

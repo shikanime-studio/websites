@@ -55,28 +55,37 @@ export function syncNotices(
 
 /** What waits for the drive, and why, where that is not a lack of network. */
 export function waitingNotice(
-  { count, stopped }: WaitingState,
-  drive: Drive,
+  { count, stopped, by }: WaitingState,
   t: Say,
 ): string | null {
   if (count === 0) return null;
-  const isAway = !stopped || stopped._tag === "Unavailable";
+  const isAway = !stopped || !by || stopped._tag === "Unavailable";
   return [
     t("sync.waiting", { count }),
-    ...(isAway ? [] : [t(driveProblem(stopped, drive))]),
+    ...(isAway ? [] : [t(driveProblem(stopped, by))]),
   ].join(" ");
 }
 
 /**
- * What keeps edits or exports from the drive. A lack of network is not of the
- * drive, and goes by itself.
+ * What keeps edits or exports from which drive. A lack of network is not of
+ * the drive, and goes by itself.
  */
 export function stoppedBy(
   { photos, edits }: SyncState,
+  drive: Drive | null,
   waiting: WaitingState,
-): DriveProblem | null {
-  const all = [photos.stopped, edits.stopped, waiting.stopped];
-  return all.find((one) => one && one._tag !== "Unavailable") ?? null;
+): { readonly problem: DriveProblem; readonly drive: Drive } | null {
+  const all = [
+    [photos.stopped, drive],
+    [edits.stopped, drive],
+    [waiting.stopped, waiting.by],
+  ] as const;
+  for (const [problem, drive] of all) {
+    if (problem && drive && problem._tag !== "Unavailable") {
+      return { problem, drive };
+    }
+  }
+  return null;
 }
 
 /** Whether connecting again would help. */

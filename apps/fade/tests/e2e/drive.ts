@@ -1,25 +1,36 @@
 import type { BrowserContext, Route } from "@playwright/test";
+import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
+import type { Upload as What } from "@shikanime-studio/vfs/drive";
 import { Buffer } from "node:buffer";
+import { developmentSite } from "@shikanime-studio/design/ports";
+import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
+import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
+import {
+  BoxAccess,
+  BoxCaller,
+  boxGroup,
+  layerBoxSerialization,
+  RpcPath,
+} from "@shikanime-studio/vfs/boites";
+import { Effect, Layer, Stream } from "effect";
+import { BoitesAccessRpcs, NotAllowed } from "../../src/lib/boites/contract";
+import { answerCall } from "./calls";
 
 /**
- * Transfert's drive, as far as Fade asks for it, kept by the test. The real one
- * is held to the same contract by the tests of Transfert.
+ * The files that someone has in Boites, as far as Fade asks for them, kept by
+ * the test. The same files can be in Transfert, where the folders of shared
+ * projects are, and where Fade kept files before. The real ones are held to the
+ * same contract by their own tests.
  */
 
-const Site = "http://localhost:5173";
+const Site = developmentSite("transfert");
+const BoitesSite = developmentSite("boites");
 
 interface Node {
   readonly folder: string;
   readonly name: string;
   readonly bytes?: Buffer;
   readonly revision: string;
-}
-interface Upload {
-  readonly kind: "create" | "replace";
-  readonly folder: string;
-  readonly name: string;
-  readonly id: string;
-  readonly over?: string;
 }
 
 /** What comes before the question itself in an address. */
@@ -30,9 +41,37 @@ const allowing = async (route: Route) => ({
   "access-control-allow-origin":
     (await route.request().headerValue("origin")) ?? "*",
   "access-control-allow-credentials": "true",
-  "access-control-allow-headers": "content-type",
+  "access-control-allow-headers": "content-type, authorization",
   "access-control-allow-methods": "GET, POST, PUT, DELETE",
 });
+
+/** What a page asks of the server of Fade about Boites. */
+export const accessCalls = /\/rpc\/boites\/?$/;
+
+const unasked = () => Effect.die("Fade does not ask for this");
+
+/** Bytes as they come from Boites, some at a time. */
+function* partsOf(bytes: Buffer, size = 1024 ** 2) {
+  for (let at = 0; at < bytes.length; at += size) {
+    yield new Uint8Array(bytes.subarray(at, at + size));
+  }
+}
+
+const requestOf = (route: Route) => {
+  const request = route.request();
+  return new Request(request.url(), {
+    method: request.method(),
+    headers: request.headers(),
+    body: new Uint8Array(request.postDataBuffer() ?? []),
+  });
+};
+
+const fulfill = async (route: Route, answer: Response, headers = {}) =>
+  route.fulfill({
+    status: answer.status,
+    headers: { ...Object.fromEntries(answer.headers), ...headers },
+    body: Buffer.from(await answer.arrayBuffer()),
+  });
 
 export interface FakeProject {
   readonly id: string;
@@ -58,12 +97,12 @@ export async function serveProjects(
 }
 
 export class FakeDrive {
-  /** Whether the person is signed in to Transfert, and has a drive. */
+  /** Whether the person let Fade in, and has room. */
   isOpen = true;
   /** Whether there is a network at all. */
   isReachable = true;
   readonly #nodes = new Map<string, Node>();
-  readonly #uploads = new Map<string, { what: Upload; parts: Buffer[] }>();
+  readonly #uploads = new Map<string, { what: What; parts: Uint8Array[] }>();
   #count = 0;
 
   /** The paths of all files, with what is in them. */
@@ -107,13 +146,112 @@ export class FakeDrive {
     this.#nodes.set(id, { ...node, bytes, revision: this.#next() });
   }
 
-  /** The person's own drive, or the folder of a project that they are in. */
-  async serve(context: BrowserContext, project?: string) {
+  /** As what the person has in Boites, which Fade may use. */
+  async serve(context: BrowserContext) {
+    await context.route(accessCalls, (route) => this.#give(route));
+    await context.route(`${BoitesSite}${RpcPath}/`, (route) =>
+      this.#call(route),
+    );
+  }
+
+  /** As the folder of a project in Transfert, or as the drive there. */
+  async serveInTransfert(context: BrowserContext, project?: string) {
     const place = project === undefined ? "" : `/projects/${project}`;
     await context.route(`${Site}${place}/api/drive/**`, (route) =>
       this.#answer(route),
     );
   }
+
+  /** What Fade's own server says of the permission. */
+  async #give(route: Route) {
+    if (!this.isReachable) return route.abort("internetdisconnected");
+    const layer = Layer.merge(
+      BoitesAccessRpcs.toLayer({
+        access: () =>
+          this.isOpen
+            ? Effect.succeed({ token: "token", lasts: 0, person: "someone" })
+            : Effect.fail(new NotAllowed()),
+      }),
+      Layer.succeed(SignedIn, (call) =>
+        Effect.provideService(call, CurrentUser, {
+          ...{ id: "me", name: "Me", email: "me@example.com", image: null },
+        }),
+      ),
+    );
+    return fulfill(
+      route,
+      await answerCall(BoitesAccessRpcs, layer, requestOf(route)),
+    );
+  }
+
+  async #call(route: Route) {
+    if (!this.isReachable) return route.abort("internetdisconnected");
+    const headers = await allowing(route);
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers });
+    }
+    const answer = await answerCall(
+      ...([boxGroup, this.#boites, requestOf(route)] as const),
+      layerBoxSerialization,
+    );
+    return fulfill(route, answer, headers);
+  }
+
+  readonly #find = (id: string) =>
+    Effect.suspend(() => {
+      const node = this.#nodes.get(id);
+      return node ? Effect.succeed(node) : Effect.fail(new NotFound({ id }));
+    });
+
+  /** Only what Fade asks for. */
+  readonly #boites = Layer.merge(
+    boxGroup.toLayer({
+      ...{ makeBox: unasked, apps: unasked, places: unasked },
+      ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
+      ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },
+      ...{ keep: unasked, letGo: unasked },
+      readRevision: () => Stream.die("Fade does not ask for this"),
+      box: ({ box }) =>
+        Effect.succeed({ id: box, storage: "studio", used: 0, quota: 1000 }),
+      list: ({ id }) =>
+        id === "root" || this.#nodes.has(id)
+          ? Effect.succeed(this.#within(id))
+          : Effect.fail(new NotFound({ id })),
+      stat: ({ id }) => Effect.map(this.#find(id), () => this.#entry(id)),
+      remove: ({ id }) => Effect.sync(() => void this.#nodes.delete(id)),
+      makeFolder: ({ folder, name }) =>
+        Effect.suspend(() =>
+          this.#isTaken(folder, name)
+            ? Effect.fail(new NameTaken({ name }))
+            : Effect.succeed(this.#makeFolder(folder, name)),
+        ),
+      read: ({ id }) =>
+        Stream.unwrap(
+          Effect.map(this.#find(id), (node) => {
+            this.#noteDownload(node);
+            return Stream.fromIterable(partsOf(node.bytes ?? Buffer.of()));
+          }),
+        ),
+      begin: ({ id, what }) =>
+        Effect.sync(() => {
+          this.#uploads.set(id, { what, parts: [] });
+          return { kind: "open", arrived: [], together: 4 } as const;
+        }),
+      fill: ({ id, part, bytes }) =>
+        Effect.sync(() => {
+          this.#uploads.get(id)!.parts[part] = bytes;
+        }),
+      finish: ({ id }) => Effect.suspend(() => this.#store(id)),
+      cancel: ({ id }) => Effect.sync(() => void this.#uploads.delete(id)),
+    }),
+    Layer.succeed(BoxAccess, (call) =>
+      this.isOpen
+        ? Effect.provideService(call, BoxCaller, {
+            ...{ app: "fade", person: "someone" },
+          })
+        : Effect.fail(new Denied()),
+    ),
+  );
 
   #pathOf({ folder, name }: Node): string {
     const parent = this.#nodes.get(folder);
@@ -122,11 +260,27 @@ export class FakeDrive {
 
   #next = () => `n${++this.#count}`;
 
-  #entry(id: string) {
+  #entry(id: string): Entry {
     const { name, bytes, revision } = this.#nodes.get(id)!;
     return bytes
       ? { kind: "file", id, name, size: bytes.length, modifiedAt: 1, revision }
       : { kind: "folder", id, name };
+  }
+
+  #within = (folder: string) =>
+    [...this.#nodes]
+      .filter(([, node]) => node.folder === folder)
+      .map(([child]) => this.#entry(child));
+
+  #makeFolder(folder: string, name: string): FolderEntry {
+    const id = this.#next();
+    this.#nodes.set(id, { folder, name, revision: "" });
+    return { kind: "folder", id, name };
+  }
+
+  #noteDownload(node: Node) {
+    const path = this.#pathOf(node);
+    this.downloads.set(path, (this.downloads.get(path) ?? 0) + 1);
   }
 
   #isTaken = (folder: string, name: string) =>
@@ -159,25 +313,16 @@ export class FakeDrive {
         if (id !== "root" && !this.#nodes.has(id)) {
           return fail(404, "NotFound", { id });
         }
-        return send(
-          [...this.#nodes]
-            .filter(([, node]) => node.folder === id)
-            .map(([child]) => this.#entry(child)),
-        );
+        return send(this.#within(id));
       case "POST folders": {
         const { name } = body();
         if (this.#isTaken(id, name)) return fail(409, "NameTaken", { name });
-        const made = this.#next();
-        this.#nodes.set(made, { folder: id, name, revision: "" });
-        return send(this.#entry(made));
+        return send(this.#makeFolder(id, name));
       }
       case "GET entries": {
         const node = this.#nodes.get(id);
         if (!node) return fail(404, "NotFound", { id });
-        if (more === "content") {
-          const path = this.#pathOf(node);
-          this.downloads.set(path, (this.downloads.get(path) ?? 0) + 1);
-        }
+        if (more === "content") this.#noteDownload(node);
         return more === "content"
           ? route.fulfill({
               headers,
@@ -190,7 +335,19 @@ export class FakeDrive {
         this.#nodes.delete(id);
         return send(undefined);
       case "POST uploads": {
-        if (id) return this.#finish(id, send, fail);
+        if (id) {
+          return Effect.runPromise(
+            Effect.matchEffect(this.#store(id), {
+              onSuccess: (entry) => Effect.promise(() => send(entry)),
+              onFailure: (error) =>
+                Effect.promise(() =>
+                  fail(error._tag === "NameTaken" ? 409 : 412, error._tag, {
+                    ...error,
+                  }),
+                ),
+            }),
+          );
+        }
         const upload = this.#next();
         this.#uploads.set(upload, { what: body(), parts: [] });
         return send({ upload });
@@ -206,27 +363,31 @@ export class FakeDrive {
     }
   }
 
-  #finish(
-    upload: string,
-    send: (body: unknown) => Promise<void>,
-    fail: (status: number, tag: string, more?: object) => Promise<void>,
-  ) {
+  /** What came of an upload whose parts are all here. */
+  #store(upload: string): Effect.Effect<FileEntry, Changed | NameTaken> {
     const { what, parts } = this.#uploads.get(upload)!;
     this.#uploads.delete(upload);
-    const bytes = Buffer.concat(parts);
-    const revision = this.#next();
+    const file = { bytes: Buffer.concat(parts), revision: this.#next() };
+    const entry = (id: string, name: string) =>
+      Effect.succeed<FileEntry>({
+        ...{ kind: "file", id, name, size: file.bytes.length, modifiedAt: 1 },
+        revision: file.revision,
+      });
     if (what.kind === "create") {
       const { folder, name } = what;
-      if (this.#isTaken(folder, name)) return fail(409, "NameTaken", { name });
+      if (this.#isTaken(folder, name)) {
+        return Effect.fail(new NameTaken({ name }));
+      }
       const id = this.#next();
-      this.#nodes.set(id, { folder, name, bytes, revision });
-      return send(this.#entry(id));
+      this.#nodes.set(id, { folder, name, ...file });
+      return entry(id, name);
     }
-    const before = this.#nodes.get(what.id)!;
-    if (what.over !== undefined && what.over !== before.revision) {
-      return fail(412, "Changed", { id: what.id });
+    const { id, over } = what;
+    const before = this.#nodes.get(id)!;
+    if (over !== undefined && over !== before.revision) {
+      return Effect.fail(new Changed({ id }));
     }
-    this.#nodes.set(what.id, { ...before, bytes, revision });
-    return send(this.#entry(what.id));
+    this.#nodes.set(id, { ...before, ...file });
+    return entry(id, before.name);
   }
 }

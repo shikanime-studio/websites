@@ -7,7 +7,7 @@ import type { DriveFolder, Place } from "../projects/place";
 import type { Problem, Progress, Settled } from "./drive-sync";
 import type { Drive } from "./drives";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
-import { Effect, Schema, Stream } from "effect";
+import { Effect, Fiber, Schema, Stream } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import {
   family,
@@ -35,6 +35,7 @@ import { driveOf, isInDrive, keepStorage, kindOf } from "../projects/place";
 import { releasing } from "../releases/release-export";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
 import { saveExport, stopsAll } from "./drive-export";
+import { keptOwner } from "./drive-owner";
 import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
 import { findDrive, nearDrive } from "./drives";
 
@@ -68,14 +69,18 @@ export const prepareDriveAtom = family((drive: Drive) => make(drive.prepare));
 
 /**
  * Connects a drive, or connects it again. Fails for who said no, is
- * signed out or has no drive there.
+ * signed out or has no drive there. It goes on when its button is gone: they may
+ * be in another window for it, or on another page of Fade.
  */
-export const connectDriveAtom = fn((drive: Drive, get) =>
+export const connectDriveAtom = fn((drive: Drive, { registry }) =>
   Effect.gen(function* () {
     yield* drive.connect;
-    get.set(accessAtom, get(accessAtom) + 1);
-    get.set(keptDriveAtom, drive.id);
-  }),
+    registry.update(accessAtom, (count) => count + 1);
+    registry.set(keptDriveAtom, drive.id);
+  }).pipe(
+    Effect.forkDetach({ startImmediately: true }),
+    Effect.flatMap(Fiber.join),
+  ),
 );
 
 /** What is in the drive stays there. */
@@ -144,11 +149,37 @@ const keptAtom = keepAlive(make(0));
 /** The files that the drive does not have yet. */
 export interface WaitingState {
   readonly count: number;
-  /** Why the last try did not send them. */
+  /** Why the last try did not send them, and which drive that was. */
   readonly stopped: DriveProblem | null;
+  readonly by: Drive | null;
 }
-const NothingWaits: WaitingState = { count: 0, stopped: null };
-export const waitingAtom = keepAlive(make(NothingWaits));
+const NothingWaits: WaitingState = { count: 0, stopped: null, by: null };
+
+/** Those of each drive. */
+const waitingOfAtom = family((_: Drive) => keepAlive(make(NothingWaits)));
+
+/**
+ * The drives that files can wait for: the connected one, and one that was
+ * connected before Fade had another.
+ */
+const waitedForAtom = make((get) => {
+  const connected = get(connectedDriveAtom);
+  return get(drivesAtom).filter(
+    (drive) =>
+      drive === connected ||
+      (drive.isFormer === true && keptOwner(drive.id) !== null),
+  );
+});
+
+export const waitingAtom = make((get): WaitingState => {
+  const all = get(waitedForAtom).map((drive) => get(waitingOfAtom(drive)));
+  const stopped = all.find(({ count, stopped }) => count > 0 && stopped);
+  return {
+    count: all.reduce((sum, { count }) => sum + count, 0),
+    stopped: stopped?.stopped ?? null,
+    by: stopped?.by ?? null,
+  };
+});
 
 /** Files that could not be sent are tried again after this. */
 const WaitingDelay = "30 seconds";
@@ -156,37 +187,45 @@ const WaitingDelay = "30 seconds";
 /** The network is back, as far as the browser can tell. */
 const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
 
-/** Sends what waits for the drive, for as long as something mounts this. */
-export const sendWaitingAtom = make((get) => {
-  const drive = get(connectedDriveAtom);
-  const { registry } = get;
-  if (!drive) {
-    return Effect.sync(() => registry.set(waitingAtom, NothingWaits));
+/** Sends what waits for one drive, for as long as it runs. */
+const sendTo = Effect.fnUntraced(function* (
+  drive: Drive,
+  registry: FnContext["registry"],
+) {
+  const { send, waiting } = yield* nearDrive(drive);
+  for (;;) {
+    const kept = registry.get(keptAtom);
+    const stopped = yield* send.pipe(
+      Effect.as(null),
+      Effect.catch((error) => Effect.succeed(error)),
+    );
+    const all = yield* Effect.orElseSucceed(waiting, () => []);
+    const files = all.filter(({ kind }) => kind === "file");
+    registry.set(waitingOfAtom(drive), {
+      ...{ count: files.length, stopped, by: drive },
+    });
+    const another = toStream(registry, keptAtom).pipe(
+      Stream.filter((count) => count !== kept),
+      Stream.runHead,
+    );
+    yield* files.length === 0
+      ? another
+      : Effect.raceAllFirst([
+          another,
+          Stream.runHead(online),
+          Effect.sleep(WaitingDelay),
+        ]);
   }
-  if (drive.isRenewed) get(accessAtom);
-  return Effect.gen(function* () {
-    const { send, waiting } = yield* nearDrive(drive);
-    for (;;) {
-      const kept = registry.get(keptAtom);
-      const stopped = yield* send.pipe(
-        Effect.as(null),
-        Effect.catch((error) => Effect.succeed(error)),
-      );
-      const all = yield* Effect.orElseSucceed(waiting, () => []);
-      const files = all.filter(({ kind }) => kind === "file");
-      registry.set(waitingAtom, { count: files.length, stopped });
-      const another = toStream(registry, keptAtom).pipe(
-        Stream.filter((count) => count !== kept),
-        Stream.runHead,
-      );
-      yield* files.length === 0
-        ? another
-        : Effect.raceAllFirst([
-            another,
-            Stream.runHead(online),
-            Effect.sleep(WaitingDelay),
-          ]);
-    }
+});
+
+/** Sends what waits for the drives, for as long as something mounts this. */
+export const sendWaitingAtom = make((get) => {
+  const drives = get(waitedForAtom);
+  const { registry } = get;
+  if (drives.some(({ isRenewed }) => isRenewed)) get(accessAtom);
+  return Effect.forEach(drives, (drive) => sendTo(drive, registry), {
+    concurrency: "unbounded",
+    discard: true,
   });
 });
 

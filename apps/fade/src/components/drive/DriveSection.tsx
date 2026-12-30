@@ -49,7 +49,7 @@ export function DriveSection() {
 
   const drive = folder?.drive ?? connected;
   const isThere = isInDrive(place.kept);
-  const kept = waitingNotice(waiting, connected, t);
+  const kept = waitingNotice(waiting, t);
   return (
     <CollapsibleSection
       title={t("drive")}

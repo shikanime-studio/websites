@@ -10,17 +10,14 @@ import {
   privateTier,
   Vfs,
 } from "@shikanime-studio/vfs";
+import { boitesApi, DriveBox, layerBoites } from "@shikanime-studio/vfs/boites";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
-import { layerGoogle } from "@shikanime-studio/vfs/google";
-import { Context, Effect, Schema } from "effect";
-import { HAS_GOOGLE_DRIVE, TRANSFERT_SITE } from "../config";
+import { Context, Effect, Layer, Schema, Scope } from "effect";
+import { FetchHttpClient } from "effect/http";
+import { boitesPerson, boitesToken, hasBoitesAccess } from "../boites/access";
+import { openBoites } from "../boites/permission";
+import { BOITES_SITE, TRANSFERT_SITE } from "../config";
 import { keepOwner, keptOwner } from "./drive-owner";
-import {
-  connectGoogle,
-  forgetGoogle,
-  googleToken,
-  loadGoogle,
-} from "./google-access";
 
 /** The drive gave no access, whatever it is. */
 export class ConnectFailed extends Schema.TaggedError<ConnectFailed>()(
@@ -54,6 +51,11 @@ export interface Drive {
   readonly whose?: Effect.Effect<string | null, ReadError>;
   /** Whether its access ends by itself, and `connect` gives it again. */
   readonly isRenewed: boolean;
+  /**
+   * Fade no longer keeps anything new there, so it is not offered. The folders
+   * that are from it still open.
+   */
+  readonly isFormer?: boolean;
   /** New files are there at once or not at all, and none waits in the browser. */
   readonly isDirect?: boolean;
   readonly says: {
@@ -66,7 +68,7 @@ export interface Drive {
   };
 }
 
-/** What was kept before there was a choice is from this one. */
+/** Transfert's. What was kept before there was a choice is from this one. */
 export const StudioDrive = "studio";
 
 const usage = driveUsage({ url: TRANSFERT_SITE });
@@ -79,15 +81,15 @@ const studio: Drive = {
   order: 20,
   files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE })),
   prepare: Effect.void,
-  connect: Effect.flatMap(whose, keepOwner).pipe(
+  connect: Effect.flatMap(whose, (owner) => keepOwner(StudioDrive, owner)).pipe(
     Effect.mapError((cause) => new ConnectFailed({ cause })),
   ),
   whose,
   disconnect: Effect.void,
   isRenewed: false,
+  isFormer: true,
   says: {
-    notConnected: "drive.connectFailed",
-    signIn: "drive.signIn",
+    notConnected: "drive.signedOut.studio",
     signedOut: "drive.signedOut.studio",
     silent: "drive.silent.studio",
   },
@@ -104,30 +106,64 @@ export const sharedDrive = (project: string): Drive => ({
   isDirect: true,
 });
 
-const google: Drive = {
-  id: "google",
-  name: "Google Drive",
-  page: "https://drive.google.com",
-  order: 10,
-  files: Effect.provide(Vfs, layerGoogle({ token: googleToken })),
-  prepare: Effect.ignore(loadGoogle, { log: true }),
-  connect: Effect.mapError(
-    connectGoogle,
-    (cause) => new ConnectFailed({ cause }),
+/** Nobody chose yet where their files in Boites go, or there is no room. */
+export class NoPlace extends Schema.TaggedError<NoPlace>()("NoPlace", {}) {}
+
+const boitesOptions = { url: BOITES_SITE, token: boitesToken };
+
+/** Its client works for as long as its scope is open, which is the page's. */
+const boitesFiles = Effect.runSync(
+  Effect.cached(
+    Effect.uninterruptible(
+      Effect.map(
+        Layer.buildWithScope(layerBoites(boitesOptions), Scope.makeUnsafe()),
+        (services) => Context.get(services, Vfs),
+      ),
+    ),
   ),
-  disconnect: forgetGoogle,
+);
+
+const findPlace = Effect.gen(function* () {
+  const api = yield* boitesApi(boitesOptions);
+  const { quota } = yield* api.box({ box: DriveBox });
+  if (quota === 0) return yield* new NoPlace();
+}).pipe(
+  Effect.scoped,
+  Effect.provide(FetchHttpClient.layer),
+  Effect.timeout("20 seconds"),
+);
+
+const boites: Drive = {
+  id: "boites",
+  name: "Boites",
+  page: BOITES_SITE,
+  order: 10,
+  files: boitesFiles,
+  // Whoever has access already needs no window.
+  prepare: boitesPerson.pipe(
+    Effect.catchTag("Denied", () => Effect.void),
+    Effect.ignore({ log: true }),
+  ),
+  connect: Effect.gen(function* () {
+    if (!hasBoitesAccess()) yield* openBoites;
+    const person = yield* boitesPerson;
+    yield* findPlace;
+    yield* keepOwner("boites", person);
+  }).pipe(Effect.mapError((cause) => new ConnectFailed({ cause }))),
+  whose: boitesPerson,
+  // The permission stays in Accounts, where it is taken back.
+  disconnect: Effect.void,
   isRenewed: true,
   says: {
-    notConnected: "drive.googleRefused",
-    signedOut: "drive.signedOut.google",
-    silent: "drive.silent.google",
+    notConnected: "drive.connectFailed",
+    signIn: "drive.signIn",
+    signedOut: "drive.signedOut.boites",
+    silent: "drive.silent.boites",
   },
 };
 
 /** The drives that Fade comes with. Only one is connected at a time. */
-export const ownDrives: readonly Drive[] = HAS_GOOGLE_DRIVE
-  ? [google, studio]
-  : [studio];
+export const ownDrives: readonly Drive[] = [boites, studio];
 
 export const compareDrives = (a: Drive, b: Drive): number => a.order - b.order;
 
@@ -188,7 +224,7 @@ const opened = new Map<string, Effect.Effect<Near>>();
  */
 export const nearDrive = (drive: Drive): Effect.Effect<Near> =>
   Effect.suspend(() => {
-    const owner = drive.whose && !drive.isDirect ? keptOwner() : null;
+    const owner = drive.whose && !drive.isDirect ? keptOwner(drive.id) : null;
     const id = owner === null ? drive.id : `${drive.id}-${owner}`;
     const before = opened.get(id);
     if (before) return before;

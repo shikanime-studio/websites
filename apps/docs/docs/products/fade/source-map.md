@@ -112,7 +112,9 @@ All paths are in
 | `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
 | `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
 | `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
-| `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
+| `src/lib/boites/access.ts`       | the token that lets this page reach Boites          |
+| `src/lib/boites/permission.ts`   | the window where someone allows it                  |
+| `src/lib/boites/server.ts`       | how Fade's server gives that token                  |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
@@ -199,9 +201,9 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-drive-owner`, `fade-drive-owner-boites` | `localStorage` | whose files wait for Transfert and for Boites |
 | `fade-devices`           | `localStorage` | whether other devices of the person are let in |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
-| `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |

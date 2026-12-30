@@ -1,4 +1,5 @@
 import type { SyncState } from "./drive-atoms";
+import type { Drive } from "./drives";
 import { languages } from "@shikanime-studio/design/i18n";
 import { Full, Unavailable } from "@shikanime-studio/vfs";
 import * as fc from "fast-check";
@@ -14,7 +15,7 @@ import {
 import { ownDrives } from "./drives";
 
 const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useWords));
-const [drive] = ownDrives;
+const [drive, by] = ownDrives as [Drive, Drive];
 const settled = {
   photos: { sending: null, problems: [], strangers: [], stopped: null },
   edits: { isSynced: true, problems: [], stopped: null },
@@ -42,20 +43,20 @@ describe("syncNotices", () => {
       ...settled,
       photos: { ...settled.photos, problems: [problem, problem] },
     } as unknown as SyncState;
-    expect(syncNotices(state, drive!, fr!)).toEqual([
+    expect(syncNotices(state, drive, fr!)).toEqual([
       "a.jpg\u00A0: Il n'y a plus de place dans le drive.",
     ]);
-    expect(syncNotices(settled, drive!, ja!)).toEqual([]);
+    expect(syncNotices(settled, drive, ja!)).toEqual([]);
   });
 });
 
 describe("waitingNotice", () => {
   it("counts what waits, and says what a network would not solve", () => {
     const away = new Unavailable({ message: "" });
-    expect(waitingNotice({ count: 0, stopped: away }, drive!, en!)).toBeNull();
+    expect(waitingNotice({ count: 0, stopped: away, by }, en!)).toBeNull();
     const waits = "2 exports wait in this browser for the drive.";
-    expect(waitingNotice({ count: 2, stopped: away }, drive!, en!)).toBe(waits);
-    expect(waitingNotice({ count: 2, stopped: new Full() }, drive!, en!)).toBe(
+    expect(waitingNotice({ count: 2, stopped: away, by }, en!)).toBe(waits);
+    expect(waitingNotice({ count: 2, stopped: new Full(), by }, en!)).toBe(
       `${waits} There is no room left in the drive.`,
     );
   });
@@ -74,11 +75,16 @@ describe("stoppedBy", () => {
           photos: { ...settled.photos, stopped: photos },
           edits: { ...settled.edits, stopped: edits },
         } as unknown as SyncState;
-        const found = stoppedBy(state, { count: 1, stopped: waiting });
+        const found = stoppedBy(state, drive, {
+          ...{ count: 1, stopped: waiting, by },
+        });
         const isFull = [photos, edits, waiting].some(
           (one) => one?._tag === "Full",
         );
-        expect(found?._tag ?? null).toBe(isFull ? "Full" : null);
+        expect(found?.problem._tag ?? null).toBe(isFull ? "Full" : null);
+        // What waits for another drive says which one that is.
+        const isOfSync = [photos, edits].some((one) => one?._tag === "Full");
+        if (found) expect(found.drive).toBe(isOfSync ? drive : by);
       }),
     );
   });
