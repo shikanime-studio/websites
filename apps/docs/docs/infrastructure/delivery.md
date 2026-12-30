@@ -23,7 +23,7 @@ flowchart LR
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |
 
-Two of the [web apps](../products/cloudflare.md) are still deployed by hand.
+Some of the [web apps](../products/cloudflare.md) are still deployed by hand.
 
 ## When a change doesn't arrive
 
