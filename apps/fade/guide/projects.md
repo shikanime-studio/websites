@@ -37,8 +37,8 @@ phone, tap the marked one. **Export** comes last.
 
 To switch projects, press Fade's logo, or **Projects**: it is the first link in
 the header, and the first tab at the foot of a phone. To return to the open one
-from there, press **Back to photos**, the arrow in the header. **Library** and
-**Edit** are greyed there until a project is open.
+from there, press **Library** or **Edit**. They are greyed until a project is
+open.
 
 ## Add photos
 

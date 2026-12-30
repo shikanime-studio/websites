@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { person, whenAlive } from "./people";
 
 const TITLES = {
@@ -46,7 +46,7 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
     await page.context().clearCookies();
     await page.goto("/");
     await whenAlive(page);
-    await chooseInSettings(page, "Français");
+    await chooseInNavbar(page, "Français");
     await expect(title(page, TITLES.Français)).toBeVisible();
   }).toPass();
   await expect(page).toHaveTitle("Sorties — sortir, ensemble");
@@ -66,7 +66,7 @@ test("the pages that were in English only are translated", async ({
   const { page } = await person(browser, "Nao");
   await page.goto("/profile");
   await whenAlive(page);
-  await chooseInSettings(page, "日本語");
+  await chooseInNavbar(page, "日本語");
   await expect(title(page, "あなたのページ")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "プロフィールを保存" }),

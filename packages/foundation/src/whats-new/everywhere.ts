@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Theme and language at the top",
+        text: "Change them on any page, without opening the settings: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. The links at the top are now the same on every page.",
+      },
+      fr: {
+        title: "Thème et langue en haut de la page",
+        text: "Changez-les sur n'importe quelle page, sans ouvrir les réglages : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, les deux sont derrière la touche des réglages. Les liens du haut sont maintenant les mêmes sur chaque page.",
+      },
+      ja: {
+        title: "テーマと言語が画面の上に",
+        text: "設定を開かなくても、どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、どちらも設定のキーの中にあります。上のリンクは、どのページでも同じになりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "One warning sign",
         text: "A yellow triangle beside the bell shows when something is wrong. It lists what, and what helps. What can't be used now is greyed, with a label that says why.",
       },

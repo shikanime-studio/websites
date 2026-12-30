@@ -18,7 +18,7 @@ export function AssistantButton({ href }: AssistantButtonProps) {
   if (connected.size === 0) return null;
   return (
     <StudioIconButton
-      icon={<Bot className="h-4 w-4" />}
+      icon={<Bot />}
       isIconOnly={isSmall}
       label={t("assistant.connected")}
       href={href}

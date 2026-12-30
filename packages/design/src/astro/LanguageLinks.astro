@@ -1,0 +1,34 @@
+---
+import type { Language } from '../i18n/languages'
+import { languages } from '../i18n/languages'
+import { pathIn } from '../i18n/paths'
+import { studioWords } from '../i18n/studio-words'
+
+interface Props {
+  /** The language of the page. */
+  language: Language
+}
+
+const { language } = Astro.props
+const words = studioWords[language]
+---
+
+<nav class="studio-choices" aria-label={words.language}>
+  <p class="studio-label" aria-hidden="true">
+    {words.language}
+  </p>
+  {
+    languages.map(({ code, label }) => (
+      <a
+        class="studio-choice"
+        href={pathIn(code, Astro.url.pathname)}
+        hreflang={code}
+        lang={code}
+        aria-current={code === language ? 'true' : undefined}
+        data-language={code}
+      >
+        {label}
+      </a>
+    ))
+  }
+</nav>

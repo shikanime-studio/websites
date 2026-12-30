@@ -40,9 +40,9 @@ out of Reiya leaves you signed in to the other apps.
 ## Language and theme
 
 Reiya is in English, French and Japanese. It starts in the language your browser
-asks for. Change it in
-**Settings**, the key with the two sliders in the header, where the theme is
-too: the other apps follow.
+asks for. Press the globe in the header for the language, and the
+half-filled circle for the theme. On a phone, both are behind the key with the
+two sliders. The other apps follow.
 
 ## Not there yet
 

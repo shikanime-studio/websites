@@ -64,7 +64,8 @@ export function followBubbles() {
   });
   document.addEventListener("focusin", ({ target }) => {
     const key = keyOf(target);
-    if (key?.matches(":focus-visible")) show(key);
+    // Later, as the browser may give the key its focus back while a panel closes.
+    if (key?.matches(":focus-visible")) later(() => show(key), 0);
   });
   document.addEventListener("focusout", hide);
   document.addEventListener("pointerdown", hide);

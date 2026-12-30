@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import {
+  chooseInNavbar,
+  settingsKey,
+} from "@shikanime-studio/config/settings-page";
 import { makeQuickly, person, whenAlive } from "./people";
 
 const PHONE = { width: 390, height: 844 };
@@ -114,7 +117,7 @@ test("the header holds the logo, the name, the settings and the user, in this or
     const inOrder = [
       header.getByRole("link", { name: "Sorties", exact: true }).first(),
       header.getByRole("button", { name: "Sorties: change app" }),
-      header.getByRole("link", { name: "Settings" }),
+      settingsKey(page),
       header.getByRole("button", { name: "Yui" }),
     ];
     // Who is signed in shows last, and moves what is before it.
@@ -128,8 +131,8 @@ test("the header holds the logo, the name, the settings and the user, in this or
     expect(end).toBeLessThanOrEqual(width);
   }
 
-  await chooseInSettings(page, "Français");
-  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
+  await chooseInNavbar(page, "Français");
+  await expect(settingsKey(page)).toHaveAccessibleName("Réglages");
 });
 
 test("signing out leaves nothing behind", async ({ browser }) => {

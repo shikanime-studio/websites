@@ -1,18 +1,17 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import {
+  chooseInNavbar,
+  openInNavbar,
+} from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
-
-const openSettings = (page: Page) =>
-  page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
 
 test("a theme that was chosen is there from the first paint of the next page", async ({
   page,
 }) => {
   const theme = await generated("The theme", fc.constantFrom("Light", "Dark"));
   await page.goto("/shikanime/", { waitUntil: "networkidle" });
-  await openSettings(page);
-  await page.getByText(theme, { exact: true }).click();
+  await chooseInNavbar(page, theme);
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", theme.toLowerCase());
 
@@ -27,8 +26,8 @@ test("a theme that was chosen is there from the first paint of the next page", a
 
   await page.unroute("**/*");
   await page.reload({ waitUntil: "networkidle" });
-  await openSettings(page);
-  await expect(page.getByRole("radio", { name: theme })).toBeChecked();
+  const themes = await openInNavbar(page, "theme");
+  await expect(themes.getByRole("radio", { name: theme })).toBeChecked();
 });
 
 test("another language comes without loading the page again", async ({
@@ -38,13 +37,12 @@ test("another language comes without loading the page again", async ({
   await page.evaluate(() => {
     document.body.setAttribute("data-same", "true");
   });
-  await openSettings(page);
-  await page.getByRole("link", { name: "日本語" }).click();
+  await chooseInNavbar(page, "日本語");
   await expect(page).toHaveURL("/ja/shikanime/");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("checkbox", { name: "笑顔" })).toBeVisible();
   await expect(page.locator("body")).toHaveAttribute("data-same", "true");
-  await expect(page.locator("#studio-settings")).toBeHidden();
+  await expect(page.locator(":popover-open")).toHaveCount(0);
 });
 
 test("a page works without its scripts", async ({ browser }) => {
@@ -52,7 +50,7 @@ test("a page works without its scripts", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/shikanime/");
   await expect(page.getByRole("link", { name: "Instagram" })).toBeVisible();
-  await openSettings(page);
-  await expect(page.getByRole("link", { name: "Français" })).toBeVisible();
+  const opened = await openInNavbar(page, "language");
+  await expect(opened.getByRole("link", { name: "Français" })).toBeVisible();
   await context.close();
 });

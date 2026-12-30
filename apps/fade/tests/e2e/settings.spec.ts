@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import {
   enter,
   fixture,
@@ -21,9 +22,8 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   await expect(page).toHaveURL(/\/settings/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
-  await page.getByRole("radio", { name: "Dark" }).click();
-  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await chooseInNavbar(page, "Dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await leaveSettings(page);
   await expect(photo(page, names[0])).toBeVisible();
@@ -63,7 +63,7 @@ test("a theme chosen before all apps shared one is kept", async ({ page }) => {
   await expect(html).toHaveAttribute("data-theme", "dark");
   // What is chosen since is worth more.
   await page.goto("/settings");
-  await page.getByRole("radio", { name: "Light" }).click();
+  await chooseInNavbar(page, "Light");
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
 });
@@ -83,7 +83,7 @@ test("the browser's back button leads to the same workspace", async ({
   await page.keyboard.type("settings");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await leaveSettings(page);
+  await page.goBack();
   await expect(page).toHaveURL(/workspace=library/);
 });
 

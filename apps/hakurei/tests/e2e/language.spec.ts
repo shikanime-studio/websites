@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 
 test("the first page is in the language the browser asks for", async ({
   browser,
@@ -30,18 +31,10 @@ test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Settings" })
-    .click();
-  await page.getByRole("link", { name: "Français" }).click();
+  await chooseInNavbar(page, "Français");
   await expect(page).toHaveURL("/fr/");
   await page.goto("/");
   await expect(page).toHaveURL("/fr/");
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Réglages" })
-    .click();
-  await page.getByRole("link", { name: "English" }).click();
+  await chooseInNavbar(page, "English");
   await expect(page).toHaveURL("/");
 });
