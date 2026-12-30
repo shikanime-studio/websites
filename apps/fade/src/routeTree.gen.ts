@@ -17,6 +17,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 
@@ -60,6 +61,11 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcProjectsRoute = RpcProjectsRouteImport.update({
+  id: '/rpc/projects',
+  path: '/rpc/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/projects': typeof RpcProjectsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/projects': typeof RpcProjectsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/projects': typeof RpcProjectsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/rpc/projects'
     | '/api/auth/$'
     | '/api/models/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/rpc/projects'
     | '/api/auth/$'
     | '/api/models/$id'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/rpc/projects'
     | '/api/auth/$'
     | '/api/models/$id'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  RpcProjectsRoute: typeof RpcProjectsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiModelsIdRoute: typeof ApiModelsIdRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/projects': {
+      id: '/rpc/projects'
+      path: '/rpc/projects'
+      fullPath: '/rpc/projects'
+      preLoaderRoute: typeof RpcProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
   GuideSplatRoute: GuideSplatRoute,
+  RpcProjectsRoute: RpcProjectsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
 }

@@ -152,7 +152,7 @@ it("wants an index named after its table", async () => {
 it("leaves the tables of Better Auth as they are", async () => {
   await fc.assert(
     fc.property(
-      fc.constantFrom("user", "session", "account", "oauth_client", "project"),
+      fc.constantFrom("user", "session", "account", "oauth_client"),
       (table) => {
         expect(
           faultsOf(table, { is_banned: integer({ mode: "boolean" }) }),

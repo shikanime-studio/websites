@@ -92,6 +92,10 @@ photos to a shared project, whose people then see them, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
+For a project that you share, Fade keeps its name, and the name, picture and role
+of each person in it. They all see that, and so do the apps of the studio that
+you allow. It goes when the owner deletes the project.
+
 ### Reiya, the site, Links and Docs
 
 Reiya keeps your account. The others keep nothing about you, apart from the

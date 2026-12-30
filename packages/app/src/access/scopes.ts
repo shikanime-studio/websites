@@ -12,6 +12,10 @@ export const accessScopes = {
   projects: "accounts.projects.read",
   /** Make projects, and say who is in those that this app made. */
   "project-making": "accounts.projects.make",
+  /** See which shared projects of Fade someone is in, and with whom. */
+  "fade-projects": "fade.projects.read",
+  /** Make shared projects in Fade, and say who is in those it made. */
+  "fade-project-making": "fade.projects.make",
   /** Find people who agreed to it by their name, to invite them. */
   people: "accounts.people.find",
   /** Keep files in someone's boxes, and read them. */
@@ -26,6 +30,8 @@ export const accessApps = {
   transfert: "transfert",
   projects: "accounts",
   "project-making": "accounts",
+  "fade-projects": "fade",
+  "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
 } as const satisfies Record<Access, SiteName | ServiceName>;

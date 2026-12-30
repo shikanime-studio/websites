@@ -30,6 +30,7 @@ flowchart LR
   end
   subgraph F["fade"]
     FA[account]
+    FP[project_member]
   end
   subgraph R["reiya"]
     RA[account]
@@ -45,6 +46,7 @@ flowchart LR
   TA -->|account_id| AU
   RA -->|account_id| AU
   FA -->|account_id| AU
+  FP -->|person_id| AU
   SF -->|project_id| AP
   TE -->|project| AP
   TT -->|sent_with| AC
@@ -52,8 +54,12 @@ flowchart LR
   SS -->|convention_slug| RE
 ```
 
-The studio site, Links and Docs have no database. Fade's only knows who is
-signed in: it keeps photos and edits on the device or in the drive of Transfert.
+The studio site, Links and Docs have no database. Fade's knows who is
+signed in, and the projects that people share: photos and edits stay on the
+device or in the drive of Transfert.
+
+Projects are moving from Accounts to Fade. Both have the tables for now, and the
+other apps still use those of Accounts.
 
 ## Who owns what
 
@@ -85,6 +91,8 @@ which may be gone, so the code that reads it handles that.
 | `sortie_project.project_id` in Sorties    | `project.id` of Accounts       | the row stays, and the link leads nowhere |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | not read anymore |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
+| `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
+| `project.made_with` in Fade | `oauth_client.client_id` of Accounts | the project stays |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |

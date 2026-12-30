@@ -10,6 +10,8 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes.transfert]: "scope.transfert.send",
   [accessScopes.projects]: "scope.accounts.projects.read",
   [accessScopes["project-making"]]: "scope.accounts.projects.make",
+  [accessScopes["fade-projects"]]: "scope.fade.projects.read",
+  [accessScopes["fade-project-making"]]: "scope.fade.projects.make",
   [accessScopes.people]: "scope.accounts.people.find",
   [accessScopes.files]: "scope.boites.files",
 };
