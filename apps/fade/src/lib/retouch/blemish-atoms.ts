@@ -18,11 +18,12 @@ const LookLongEdge = 3072;
 export const sensitivityAtom = keepAlive(make(0.5));
 
 /**
- * Covers the blemishes of everyone in the selected photo, as one change. It
- * answers with how many there were, and for which photo.
+ * Covers what is found on the skin of everyone in the selected photo, or on
+ * their clothes, as one change. It answers with how many there were, on what,
+ * and for which photo.
  */
 export const coverBlemishesAtom = fn(
-  Effect.fnUntraced(function* (sensitivity: number, get: FnContext) {
+  Effect.fnUntraced(function* (on: Blemish.On, get: FnContext) {
     const item = get(selectedItemAtom);
     if (!item) return null;
     const people = yield* getResult(get.registry, foundPeopleAtom(item));
@@ -38,12 +39,12 @@ export const coverBlemishesAtom = fn(
     if (get(selectedItemAtom) !== item) return null;
     const spots = get(spotsAtom);
     const found = spotsFor(
-      Blemish.find(picture, { people, sensitivity }),
+      Blemish.find(picture, { people, sensitivity: get(sensitivityAtom), on }),
       ...([spots, photo, colorsOf(picture)] as const),
     );
     if (found.length > 0) {
       get.set(editActionAtom, { _tag: "heal", spots: [...spots, ...found] });
     }
-    return { item: item.key, count: found.length };
+    return { item: item.key, on, count: found.length };
   }),
 );

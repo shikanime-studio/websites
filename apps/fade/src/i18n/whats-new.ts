@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Find lint on clothes",
+        text: "Fade looks for small spots on what people wear and covers them. In Retouch, press Heal spots, then Find lint. Check the result, as it can take a button for lint.",
+      },
+      fr: {
+        title: "Trouvez les peluches sur les vêtements",
+        text: "Fade cherche les petites taches sur les vêtements et les couvre. Dans Retouche, commencez à corriger, puis appuyez sur Chercher les peluches. Vérifiez le résultat, car un bouton peut passer pour une peluche.",
+      },
+      ja: {
+        title: "服のほこりを探す",
+        text: "服の上の小さな点を探して、周りの布で覆います。レタッチで修正を始めてから「服のほこりを探す」を押してください。ボタンをほこりと間違えることもあるので、結果を確かめてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade says why something failed",
         text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
       },

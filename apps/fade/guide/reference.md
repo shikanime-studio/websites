@@ -16,7 +16,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |
 | Lens                                  | Frame   | distortion, dark corners and color fringes, from the RAW file's own data                                                         |
-| Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes), copies another place over them, or [removes objects](./edit-photos.md#remove-an-object) |
+| Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or [removes objects](./edit-photos.md#remove-an-object) |
 | Shape                                 | Frame   | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over                            |
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |

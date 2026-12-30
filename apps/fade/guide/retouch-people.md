@@ -48,14 +48,15 @@ another photo looks for the people there, so you can
 | **Even tone**      | brings redness and patches closer to the color around them            |
 | **Less shine**     | takes the glare off a forehead or a nose                              |
 
-## Cover blemishes
+## Cover blemishes and lint
 
-1. In **Frame**, press **Heal spots**, then **Find blemishes**.
+1. In **Frame**, press **Heal spots**, then **Find blemishes** for skin, or
+   **Find lint** for clothes.
 2. Set **How much to find**, from only what stands out to faint marks too.
 3. Check what was covered. Move or remove each spot as you like.
 
-Fade can't tell a freckle, a mole or drawn makeup from a blemish. You can undo
-all spots in one step.
+Fade can't tell a freckle, a mole or drawn makeup from a blemish, nor a button
+or a dotted pattern from lint. You can undo all spots in one step.
 
 ## Change eyes, teeth and makeup
 
