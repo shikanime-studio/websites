@@ -92,8 +92,11 @@ export async function chooseInNavbar(page: Page, name: string) {
   if (language) {
     await expect(page.locator("html")).toHaveAttribute("lang", language.code);
   }
-  await page.keyboard.press("Escape");
-  await expect(opened).toHaveCount(0);
+  // The first press only takes away the tooltip under the mouse, if one shows.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(opened).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
 }
 
 const inLanguages = [

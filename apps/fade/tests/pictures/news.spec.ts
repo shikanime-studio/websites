@@ -2,7 +2,14 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openInNavbar } from "@shikanime-studio/config/settings-page";
-import { choose, enter, fixture, openFolder } from "../e2e/folder";
+import { FakeDrive } from "../e2e/drive";
+import {
+  choose,
+  enter,
+  fixture,
+  openFolder,
+  openSettings,
+} from "../e2e/folder";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -65,6 +72,21 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await expect(layers).toBeChecked();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "layers");
+});
+
+test("Boites as the drive, in the settings", async ({ context, page }) => {
+  await new FakeDrive().serve(context);
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openSettings(page, "drive");
+  await page
+    .getByRole("button", { name: "Connect drive", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Disconnect drive" }),
+  ).toBeVisible();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "boites");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {

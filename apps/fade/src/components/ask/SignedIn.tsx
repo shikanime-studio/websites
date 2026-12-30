@@ -1,10 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioFrame } from "@shikanime-studio/design";
 import {
   sectionAddress,
   StudioSettingsRows,
@@ -15,8 +13,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { signedInAtom } from "../../lib/ask/sign-in";
 import { problemOf } from "../../lib/ask/sign-in-problem";
-import { Navbar } from "../navigation/Navbar";
-import { TabBar } from "../navigation/TabBar";
+import { WindowPage } from "../navigation/WindowPage";
 import { ModelChoice } from "./ModelChoice";
 
 /**
@@ -25,15 +22,9 @@ import { ModelChoice } from "./ModelChoice";
  */
 export function SignedIn() {
   return (
-    <StudioFrame header={<Navbar search="" />} tabs={<TabBar />}>
-      <div className="studio-shell studio-shell--narrow flex flex-col py-10 sm:py-20">
-        <Card padding={6}>
-          <div className="flex flex-col items-center gap-4 text-center">
-            <Ending />
-          </div>
-        </Card>
-      </div>
-    </StudioFrame>
+    <WindowPage>
+      <Ending />
+    </WindowPage>
   );
 }
 

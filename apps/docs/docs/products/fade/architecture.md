@@ -886,6 +886,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/api/models/<id>`     | hands on a model that finds people             |
 | `/shared`, `/shared/<id>` | shared projects, their people and invitations |
 | `/rpc`                 | what these pages ask, for who is signed in     |
+| `/rpc/boites`          | a token for Boites, for a page of Fade         |
+| `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
@@ -943,10 +945,18 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - **Synced edits do not wait in the browser's outbox.** Their sync has to hear
   from the drive that another device was first, so that it can merge. They are
   in IndexedDB in any case.
-- **Access to Google Drive, which is switched off, would stay in the tab.** A
-  server would have to keep a lasting key for each person, so that a leak of it
-  opens their drives. The price is a click after an hour.
-  `src/lib/drive/google-access.ts` is the only part that would change.
+- **Files go straight to Boites, and not through Fade's server.** The server
+  keeps the permission that Accounts gave, and hands the page a token that counts
+  for Boites only and for ten minutes. So files cost Fade no processor time, and
+  a page never holds a key that lasts. The page asks for it in
+  `src/lib/boites/access.ts`, and `/rpc/boites` answers.
+- **The permission is asked for in a window of its own.** The page with the open
+  photos stays, as a browser may not give a folder back after a reload. The
+  window is the page `/boites`, which signs someone in first where that is
+  needed.
+- **Transfert's drive is there for what is in it.** Fade kept files there before
+  Boites. It is no longer offered, but its folders open, and exports that wait
+  for it still go there. Whose files wait is kept for each drive by itself.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
 - **Of an original only its rating is changed**, and never of a RAW: other apps

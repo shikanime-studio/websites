@@ -314,16 +314,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.failed": "The photo could not be removed.",
     drive: "Drive",
     "drive.hint": "Go on with your photos on another device",
+    "drive.signedOut.boites": "Boites needs you to connect again.",
+    "drive.silent.boites":
+      "Check your connection, and that Boites is still connected.",
+    "drive.former":
+      "Fade keeps new files in Boites now. The folders that you have here still open.",
+    "boites.allowed": "Fade can use Boites",
+    "boites.allowedBody": "Close this window and go back to where you were.",
+    "boites.opening": "Opening Boites",
+    "boites.notAllowed": "Boites is not connected",
+    "boites.refused":
+      "Fade needs your permission to keep files there. Nothing was changed.",
+    "boites.away":
+      "Accounts did not answer. Check your connection and try again.",
     "drive.noAnswer": "The drive did not answer. Try again.",
     "drive.signedOut.studio":
       "You are signed out of Transfert, or have no drive.",
-    "drive.signedOut.google": "Google Drive needs you to connect again.",
     "drive.connectAgain": "Connect again",
-    "drive.googleRefused":
-      "Google Drive was not connected. Allow its window, and say yes to the files that Fade makes.",
     "drive.couldNotOpen": "Fade could not open “{name}”",
-    "drive.silent.google":
-      "Google Drive needs you to connect again on each visit.",
     "drive.silent.studio":
       "Check your connection, and that you are signed in to Transfert.",
     "drive.files":
@@ -339,20 +347,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This folder is in your drive. Your edits are saved there.",
     "drive.open": "Open the drive",
     "drive.moreNotices": "And {count} more like this",
-    "drive.connectedNamed":
-      "{drive} is connected. Under Drive in the Library, sync a folder or open one from the drive.",
     "drive.connected":
-      "Your drive is connected. Under Drive in the Library, sync a folder or open one from the drive.",
+      "Your files are in Boites. In the Library, sync a project under Details, or add photos from the drive.",
     "drive.disconnect": "Disconnect drive",
-    "drive.whyAny":
-      "Keep photos and edits in a drive, to go on with them on another device. In Google Drive, Fade sees only the files it puts there.",
     "drive.why":
-      "Keep photos and edits in your Transfert drive, to go on with them on another device. In Transfert you choose where that is, such as your own Google Drive.",
+      "Keep photos and edits in Boites, to go on with them on another device. In Boites you choose where that is, such as your own Google Drive.",
     "drive.connect": "Connect drive",
     "drive.connectNamed": "Connect {drive}",
-    "drive.signIn": "Open Transfert to sign in and choose where to keep files",
+    "drive.signIn": "Open Boites to choose where to keep files",
     "drive.connectFailed":
-      "Fade could not open a drive. You may be signed out of Transfert, or have yet to choose where to keep files there.",
+      "Boites is not connected. Allow Fade to use it in the window that opens, and choose in Boites where to keep files.",
     devices: "Your devices",
     "devices.hint": "Open the folders of one on another",
     "devices.why":
@@ -1704,16 +1708,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.failed": "La photo n'a pas pu être retirée.",
     drive: "Drive",
     "drive.hint": "Continuer vos photos sur un autre appareil",
+    "drive.signedOut.boites": "Boites vous demande de vous reconnecter.",
+    "drive.silent.boites":
+      "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
+    "drive.former":
+      "Fade garde désormais les nouveaux fichiers dans Boites. Les dossiers que vous avez ici s'ouvrent toujours.",
+    "boites.allowed": "Fade peut utiliser Boites",
+    "boites.allowedBody": "Fermez cette fenêtre et revenez où vous étiez.",
+    "boites.opening": "Ouverture de Boites",
+    "boites.notAllowed": "Boites n'est pas connecté",
+    "boites.refused":
+      "Fade a besoin de votre autorisation pour y garder des fichiers. Rien n'a changé.",
+    "boites.away":
+      "Accounts n'a pas répondu. Vérifiez votre connexion internet et réessayez.",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
     "drive.signedOut.studio":
       "Vous êtes déconnecté(e) de Transfert, ou n'avez pas de drive.",
-    "drive.signedOut.google": "Google Drive vous demande de vous reconnecter.",
     "drive.connectAgain": "Se reconnecter",
-    "drive.googleRefused":
-      "Google Drive n'a pas été connecté. Autorisez sa fenêtre, et acceptez l'accès aux fichiers créés par Fade.",
     "drive.couldNotOpen": "Fade n'a pas pu ouvrir « {name} »",
-    "drive.silent.google":
-      "Google Drive vous demande de vous reconnecter à chaque visite.",
     "drive.silent.studio":
       "Vérifiez votre connexion internet, et que vous êtes connecté(e) à Transfert.",
     "drive.files":
@@ -1729,21 +1741,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ce dossier est dans votre drive. Vos retouches y sont enregistrées.",
     "drive.open": "Ouvrir le drive",
     "drive.moreNotices": "Et {count} autres du même genre",
-    "drive.connectedNamed":
-      "{drive} est connecté. Sous Drive, dans la Galerie, synchronisez un dossier ou ouvrez-en un depuis le drive.",
     "drive.connected":
-      "Votre drive est connecté. Sous Drive, dans la Galerie, synchronisez un dossier ou ouvrez-en un depuis le drive.",
+      "Vos fichiers sont dans Boites. Dans la Galerie, synchronisez un projet sous Détails, ou ajoutez des photos depuis le drive.",
     "drive.disconnect": "Déconnecter le drive",
-    "drive.whyAny":
-      "Gardez photos et retouches dans un drive, pour continuer sur un autre appareil. Dans Google Drive, Fade ne voit que les fichiers qu'il y met.",
     "drive.why":
-      "Gardez photos et retouches dans votre drive Transfert, pour continuer sur un autre appareil. Dans Transfert, vous choisissez où il se trouve, par exemple dans votre propre Google Drive.",
+      "Gardez photos et retouches dans Boites, pour continuer sur un autre appareil. Dans Boites, vous choisissez où, par exemple dans votre propre Google Drive.",
     "drive.connect": "Connecter le drive",
     "drive.connectNamed": "Connecter {drive}",
-    "drive.signIn":
-      "Ouvrir Transfert pour se connecter et choisir où conserver les fichiers",
+    "drive.signIn": "Ouvrir Boites pour choisir où conserver les fichiers",
     "drive.connectFailed":
-      "Fade n'a pas pu ouvrir de drive. Vous êtes peut-être déconnecté(e) de Transfert, ou n'y avez pas encore choisi où conserver vos fichiers.",
+      "Boites n'est pas connecté. Autorisez Fade à l'utiliser dans la fenêtre qui s'ouvre, et choisissez dans Boites où conserver vos fichiers.",
     devices: "Vos appareils",
     "devices.hint": "Ouvrir les dossiers de l'un sur un autre",
     "devices.why":
@@ -3114,15 +3121,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.failed": "写真を削除できませんでした。",
     drive: "ドライブ",
     "drive.hint": "別の端末で写真の続きをする",
+    "drive.signedOut.boites": "Boites にもう一度接続してください。",
+    "drive.silent.boites":
+      "通信状況と、Boites に接続していることを確認してください。",
+    "drive.former":
+      "新しいファイルは Boites に保存されるようになりました。ここにあるフォルダーは、これまでどおり開けます。",
+    "boites.allowed": "Boites を使えるようになりました",
+    "boites.allowedBody": "このウィンドウを閉じて、元の画面に戻ってください。",
+    "boites.opening": "Boites を開いています",
+    "boites.notAllowed": "Boites に接続できませんでした",
+    "boites.refused":
+      "ファイルを保存するには許可が必要です。何も変更されていません。",
+    "boites.away":
+      "Accounts が応答しませんでした。通信状況を確認して、もう一度お試しください。",
     "drive.noAnswer": "ドライブが応答しませんでした。もう一度お試しください。",
     "drive.signedOut.studio":
       "Transfert からログアウトしているか、ドライブがありません。",
-    "drive.signedOut.google": "Google Drive にもう一度接続してください。",
     "drive.connectAgain": "接続し直す",
-    "drive.googleRefused":
-      "Google Drive に接続できませんでした。ウィンドウの表示を許可し、Fade が作るファイルへのアクセスを承認してください。",
     "drive.couldNotOpen": "「{name}」を開けませんでした",
-    "drive.silent.google": "Google Drive には毎回接続し直す必要があります。",
     "drive.silent.studio":
       "通信状況と、Transfert にログインしていることを確認してください。",
     "drive.files":
@@ -3138,20 +3154,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このフォルダーはドライブにあり、編集もそこに保存されます。",
     "drive.open": "ドライブを開く",
     "drive.moreNotices": "ほか{count}件",
-    "drive.connectedNamed":
-      "{drive} に接続しています。ライブラリの「ドライブ」で、フォルダーを同期したり開いたりできます。",
     "drive.connected":
-      "ドライブに接続しています。ライブラリの「ドライブ」で、フォルダーを同期したり開いたりできます。",
+      "ファイルは Boites に保存されます。ライブラリの「詳細」でプロジェクトを同期したり、ドライブから写真を追加したりできます。",
     "drive.disconnect": "ドライブの接続を解除",
-    "drive.whyAny":
-      "写真と編集をドライブに保存すると、別の端末で続きができます。Google Drive では、Fade は自分が置いたファイルだけを見られます。",
     "drive.why":
-      "写真と編集を Transfert のドライブに保存すると、別の端末で続きができます。保存先は Transfert で選べます。ご自身の Google ドライブも使えます。",
+      "写真と編集を Boites に保存すると、別の端末で続きができます。保存先は Boites で選べます。ご自身の Google ドライブも使えます。",
     "drive.connect": "ドライブに接続",
     "drive.connectNamed": "{drive} に接続",
-    "drive.signIn": "Transfert を開いてログインし、保存先を選ぶ",
+    "drive.signIn": "Boites を開いて保存先を選ぶ",
     "drive.connectFailed":
-      "ドライブを開けませんでした。Transfert からログアウトしているか、ファイルの保存先をまだ選んでいない可能性があります。",
+      "Boites に接続できていません。開いたウィンドウで Fade に許可し、Boites で保存先を選んでください。",
     devices: "自分の端末",
     "devices.hint": "別の端末のフォルダーを開く",
     "devices.why":
