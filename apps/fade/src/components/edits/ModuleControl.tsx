@@ -7,6 +7,7 @@ import { LevelCurve } from "./LevelCurve";
 import { ToneCurve } from "./ToneCurve";
 
 const CurveColors: Readonly<Record<string, string>> = {
+  Brightness: "#facc15",
   Red: "#ff5c5c",
   Green: "#4ade80",
   Blue: "#60a5fa",

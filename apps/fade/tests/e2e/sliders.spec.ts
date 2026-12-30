@@ -60,6 +60,7 @@ const Needs: Readonly<Record<string, string>> = {
   "Grain size": "Grain",
   "Grain roughness": "Grain",
   "Curve strength": "Curve midtones",
+  "Brightness curve strength": "Brightness curve midtones",
   "Red curve strength": "Red curve midtones",
   "Green curve strength": "Green curve midtones",
   "Blue curve strength": "Blue curve midtones",

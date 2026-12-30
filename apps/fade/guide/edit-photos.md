@@ -55,6 +55,10 @@ picture on a step is the photo with that step and all before it.
   way. The two ends move too. The buttons under the curve add a point, or take
   away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
   makes the steps larger, and `Delete` takes it away.
+- **One curve or five:** **All** bends the three colors together, which also makes
+  them stronger or paler. **Brightness** makes tones lighter or darker and
+  leaves how colorful they are. **Red**, **Green** and **Blue** are for one
+  color each.
 - **Around the tone curve:** behind it are the levels of the photo as it is now,
   and the curves of the other channels, if they are bent. **More settings** has
   the strength of each curve, and limits for the brightest white and the darkest
