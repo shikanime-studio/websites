@@ -15,6 +15,7 @@ import {
   removeDelivery,
   startDelivery,
 } from "../lib/delivery/delivery";
+import { listReleases, makeProject } from "../lib/delivery/project";
 import { CharacterQuery, parseLinks, ShareToken } from "../lib/inputs";
 import { handleOfUser, pageOwner } from "../lib/people/handles";
 import { knownPeople } from "../lib/people/known-people";
@@ -353,6 +354,10 @@ export const handlersLayer = SortiesRpcs.toLayer({
     Effect.flatMap(CurrentUser, (user) => finishDelivery(user.id, id)),
   removeDelivery: ({ id }) =>
     Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
+  makeProject: ({ delivery }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => makeProject(id, delivery)),
+  listReleases: ({ token }) =>
+    Effect.flatMap(CurrentUser, ({ id }) => listReleases(id, token)),
   listKnownPeople: () =>
     Effect.flatMap(CurrentUser, ({ id }) => knownPeople(id)),
   findPeople: ({ name }) =>

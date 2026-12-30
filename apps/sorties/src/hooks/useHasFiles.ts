@@ -16,6 +16,6 @@ export function useHasFiles(token: string, isOnIt: boolean): boolean {
   );
   return (
     sent !== null &&
-    (sent.folder !== null || sent.deliveries.some(({ isReady }) => isReady))
+    (sent.project !== null || sent.deliveries.some(({ isReady }) => isReady))
   );
 }

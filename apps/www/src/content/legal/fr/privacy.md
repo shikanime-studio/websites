@@ -70,11 +70,13 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   d'une sortie voit sa date, son lieu, les noms et les photos.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
   sorties que vous avez déjà organisées. Personne d'autre ne les voit.
-- Si vous gardez les fichiers d'une sortie dans un dossier partagé : de quel
-  projet il s'agit, et qui Sorties y a mis, c'est-à-dire les participants qui ont
-  un compte. Les fichiers sont dans Transfert.
 - La page du photographe, si vous en créez une, avec une copie de votre
   identifiant. Elle est publique.
+- Si vous retouchez les photos d'une sortie dans Fade : de quel projet il s'agit,
+  et qu'il est à vous. Fade reçoit le titre de la sortie comme nom. Ce que vous
+  envoyez depuis ce projet apparaît sur la sortie, pour ses participants, avec
+  votre nom. Si la sortie avait un dossier partagé auparavant, aussi qui Sorties
+  y a mis.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute

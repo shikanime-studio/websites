@@ -8,6 +8,7 @@ import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import {
   ACCOUNTS_SITE,
+  FADE_SITE,
   GOOGLE_CLIENT_ID,
   SITE,
   TRANSFERT_SITE,
@@ -33,6 +34,7 @@ export function createAuth() {
         uses: {
           transfert: TRANSFERT_SITE,
           people: ACCOUNTS_SITE,
+          "fade-project-making": FADE_SITE,
         },
       },
     }),

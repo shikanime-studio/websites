@@ -106,7 +106,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
-| `src/lib/delivery/`   | the files of a sortie: sent with Transfert                 |
+| `src/lib/delivery/`   | the files of a sortie, and its project in Fade             |
 | `src/lib/sortie/new-sortie.ts` | making a sortie, and asking a photographer |
 | `src/lib/sortie/one-sortie.ts` | a sortie for who is on it, and the answer to a request |
 | `src/lib/sortie/joining.ts` | links and invitations |

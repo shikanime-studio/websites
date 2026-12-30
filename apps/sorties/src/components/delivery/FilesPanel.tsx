@@ -1,3 +1,4 @@
+import type { Delivery } from "../../lib/types";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioPanel } from "@shikanime-studio/design";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -6,8 +7,12 @@ import { useWords } from "../../i18n/messages";
 import { deliveriesAtom } from "../../lib/atoms";
 import { Connect } from "./Connect";
 import { DeliveryRow } from "./DeliveryRow";
-import { OldFolder } from "./OldFolder";
+import { ProjectRow } from "./ProjectRow";
+import { Releases } from "./Releases";
 import { SendFiles } from "./SendFiles";
+
+const isEditable = ({ isMine, isReady, isExpired }: Delivery) =>
+  isMine && isReady && !isExpired;
 
 /**
  * The files of a sortie, sent with Transfert for a week. For the people who are
@@ -25,20 +30,23 @@ export function FilesPanel({
   // What was allowed may have been taken back in Accounts since.
   const [isRefused, setIsRefused] = useState(false);
   if (!found) return null;
-  const { canSend, isConnected, deliveries, folder } = found;
+  const { canSend, isConnected, deliveries, project, making } = found;
 
   return (
     <StudioPanel
       aside={<span className="studio-label">{deliveries.length}</span>}
       label={t("files.title")}
     >
-      {deliveries.length === 0 && folder === null ? (
+      {deliveries.length === 0 && project === null ? (
         <p className="text-secondary text-sm">{t("files.none")}</p>
       ) : (
         <ul className="flex flex-col">
+          <Releases token={token} />
           {deliveries.map((delivery) => (
             <DeliveryRow
               delivery={delivery}
+              making={making}
+              project={project}
               key={delivery.id}
               onRefused={() => {
                 setIsRefused(true);
@@ -46,10 +54,13 @@ export function FilesPanel({
               token={token}
             />
           ))}
-          {folder === null ? null : <OldFolder project={folder} />}
+          {project === null ? null : <ProjectRow project={project} />}
         </ul>
       )}
       <p className="text-secondary text-xs">{t("files.who")}</p>
+      {deliveries.some(isEditable) && making !== "none" ? (
+        <p className="text-secondary text-xs">{t("files.editHint")}</p>
+      ) : null}
       {!canSend ? null : isConnected && !isRefused ? (
         <SendFiles
           onRefused={() => {

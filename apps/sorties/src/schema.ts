@@ -276,20 +276,20 @@ export const sortieDeliveries = sqliteTable(
 );
 
 /**
- * The project whose folder held the files of a sortie, when it could have one.
- * Nothing is added to it: its rows are only the way to those folders.
+ * The project in Fade where the photos of a sortie last, made from files that
+ * someone sent. Those from before had a folder that everyone was put in.
  */
 export const sortieProjects = sqliteTable("sortie_project", {
   sortieId: text("sortie_id")
     .primaryKey()
     .references(() => sorties.id, { onDelete: "cascade" }),
-  /** Its id in Accounts, and in Transfert. */
+  /** Its id in Fade, and in Transfert. */
   projectId: text("project_id").notNull(),
   /** Who owns the project. */
   createdBy: text("created_by")
     .notNull()
     .references(() => users.id, { onDelete: "no action" }),
-  /** Who Sorties put in the project, and as what. */
+  /** Who Sorties put in the project, and as what, when it still did. */
   members: text("members", { mode: "json" })
     .$type<unknown>()
     .notNull()

@@ -357,28 +357,6 @@ describe("the others on a sortie", () => {
   });
 });
 
-describe("the folder of a sortie from before", () => {
-  it("is named to the people on it, and to nobody else", async () => {
-    await fc.assert(
-      fc.asyncProperty(member, fc.uuid(), async (who, projectId) => {
-        const { db, list, refused } = await sortieOf();
-        expect((await list(who)).folder).toBeNull();
-        await db.insert(schema.sortieProjects).values({
-          sortieId: "1",
-          projectId,
-          createdBy: "photographer",
-          createdAt: new Date(NOW),
-        });
-        expect((await list(who)).folder).toBe(projectId);
-        expect(await refused(listDeliveries("stranger", TOKEN))).toMatchObject(
-          NotAllowed,
-        );
-      }),
-      few,
-    );
-  });
-});
-
 describe("the files of an outing", () => {
   it("come from anyone on it, and are theirs to take back", async () => {
     await fc.assert(
