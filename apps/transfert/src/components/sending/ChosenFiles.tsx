@@ -1,17 +1,17 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Draft } from "@shikanime-studio/app/sending/draft";
 import type { Phase } from "../../lib/phase";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { MaxFiles } from "@shikanime-studio/app/access/transfer";
+import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/app/sending/details";
+import { isReady } from "@shikanime-studio/app/sending/draft";
+import { LinkFields } from "@shikanime-studio/app/sending/link-fields";
+import { RecipientsField } from "@shikanime-studio/app/sending/recipients-field";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { formatBytes } from "@shikanime-studio/preview";
 import { useWords } from "../../i18n/messages";
-import { isReady } from "../../lib/links/link-draft";
 import { canSend } from "../../lib/phase";
-import { MIN_PASSWORD_LENGTH } from "../../lib/transfert";
-import { RecipientsField } from "../emailing/RecipientsField";
 import { FilePicker } from "./FilePicker";
-import { LinkFields } from "./LinkFields";
 import { PickedFiles } from "./PickedFiles";
 
 interface ChosenFilesProps {
@@ -58,7 +58,10 @@ export function ChosenFiles({
       />
       <LinkFields
         draft={draft}
-        end={{ label: t("details.end") }}
+        end={{
+          label: t("details.end"),
+          inDays: (days) => t("details.days", { days }),
+        }}
         onChange={onDraft}
         password={{
           label: t("details.password"),

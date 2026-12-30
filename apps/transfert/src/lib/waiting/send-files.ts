@@ -1,5 +1,6 @@
+import { DetailsSchema } from "@shikanime-studio/app/sending/details";
 import { Data, Effect, Schema } from "effect";
-import { DetailsSchema, TransferIdSchema } from "../transfert";
+import { TransferIdSchema } from "../transfert";
 
 /** Files to put behind a link. Their contents are kept apart: see `KeptFiles`. */
 export const SendFiles = Schema.TaggedStruct("sendFiles", {

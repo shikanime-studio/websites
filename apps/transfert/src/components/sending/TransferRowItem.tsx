@@ -1,12 +1,12 @@
 import type { TransferRow } from "../../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
+import { missedOf } from "@shikanime-studio/app/sending/recipients";
+import { useCopy } from "@shikanime-studio/app/use-copy";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { Check, Link2, Mail, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useCopy } from "../../hooks/useCopy";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
-import { missedOf } from "../../lib/emails/recipients";
 import { EmailLink } from "../emailing/EmailLink";
 import { ChangeLink } from "../links/ChangeLink";
 
@@ -26,7 +26,7 @@ export function TransferRowItem({
 }) {
   const t = useWords();
   const name = row.title || row.filename;
-  const { copied, copy } = useCopy(`/t/${row.id}`);
+  const { copied, copy } = useCopy(`${window.location.origin}/t/${row.id}`);
   const [isChanging, setIsChanging] = useState(false);
   const [isEmailing, setIsEmailing] = useState(false);
   const missed = missedOf(row.recipients).length;

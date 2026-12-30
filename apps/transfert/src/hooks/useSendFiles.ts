@@ -1,5 +1,5 @@
+import type { Details } from "@shikanime-studio/app/sending/details";
 import type { PhaseEvent } from "../lib/phase";
-import type { Details } from "../lib/transfert";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { ChangeRefused } from "@shikanime-studio/app/outbox";

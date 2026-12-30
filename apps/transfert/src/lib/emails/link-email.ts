@@ -1,7 +1,10 @@
+import type {
+  EmailOutcome,
+  Recipient,
+} from "@shikanime-studio/app/sending/recipients";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { DriveFiles } from "../drive/drive-store";
 import type { OpenedTransfer } from "../transfer-store";
-import type { EmailOutcome, Recipient } from "./recipients";
 import { transferUrl } from "@shikanime-studio/app/access/transfer";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";

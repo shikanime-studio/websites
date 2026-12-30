@@ -5,6 +5,7 @@ import {
   users,
   verifications,
 } from "@shikanime-studio/app/auth/tables";
+import { EmailOutcome } from "@shikanime-studio/app/sending/recipients";
 import { sentEmails } from "@shikanime-studio/email/tables";
 import { relations, sql } from "drizzle-orm";
 import {
@@ -15,7 +16,6 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { EmailOutcome } from "./lib/emails/recipients";
 
 export { accounts, rateLimits, sentEmails, sessions, users, verifications };
 

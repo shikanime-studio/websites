@@ -171,12 +171,17 @@ export const makeFolder = Effect.fnUntraced(function* (
   const permission =
     (yield* permissionToMake(userId)) ?? (yield* new NotConnected());
   const id = crypto.randomUUID();
-  yield* projects
-    .make(permission, { id, name: sortie.title.slice(0, 200) })
-    // The same one again, if only the answer was lost.
-    .pipe(
-      Effect.retry({ times: 1, while: ({ _tag }) => _tag === "AccountsAway" }),
-    );
+  yield* (
+    projects
+      .make(permission, { id, name: sortie.title.slice(0, 200) })
+      // The same one again, if only the answer was lost.
+      .pipe(
+        Effect.retry({
+          times: 1,
+          while: ({ _tag }) => _tag === "AccountsAway",
+        }),
+      )
+  );
   const now = new Date(yield* Clock.currentTimeMillis);
   const kept = yield* Effect.promise(() =>
     db

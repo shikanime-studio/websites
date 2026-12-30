@@ -1,8 +1,9 @@
+import type { Details } from "@shikanime-studio/app/sending/details";
+import type { EmailOutcome } from "@shikanime-studio/app/sending/recipients";
 import type { Schema } from "../../schema";
-import type { Details } from "../transfert";
 import type { LinkSender } from "./link-email";
-import type { EmailOutcome } from "./recipients";
 import { readdirSync, readFileSync } from "node:fs";
+import { LifetimesInDays } from "@shikanime-studio/app/sending/details";
 import { Email, Mailer } from "@shikanime-studio/email";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Schema as S } from "effect";
@@ -14,7 +15,6 @@ import {
   reserveTransfer,
   sentTransfers,
 } from "../transfer-store";
-import { LifetimesInDays } from "../transfert";
 import { emailLink, mostEmails } from "./link-email";
 
 /** Emailing links, with Cloudflare's own database, run here. */
@@ -70,11 +70,11 @@ async function newLink(sender: LinkSender, said?: Details) {
   const db = drizzle<Schema>(platform.env.DB);
   const files = [{ filename: "a.jpg", size: 1 }];
   const store = { db, bucket: platform.env.BUCKET };
-  const id = await reserveTransfer(store, sender.person, files, {
+  const made = await reserveTransfer(store, sender.person, files, {
     most: 1000,
     details: said,
   });
-  const link = await findTransfer(db, id ?? "");
+  const link = await findTransfer(db, made?.id ?? "");
   if (!link) throw new Error("There is no link");
   return { db, link };
 }

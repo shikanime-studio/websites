@@ -2,12 +2,15 @@ import type { TransferRow } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
+import { EmailOutcomes } from "@shikanime-studio/app/sending/email-outcomes";
+import {
+  addressesIn,
+  areRecipientsWrong,
+} from "@shikanime-studio/app/sending/recipients";
+import { RecipientsField } from "@shikanime-studio/app/sending/recipients-field";
 import { useState } from "react";
 import { useEmailLink } from "../../hooks/useEmailLink";
 import { useWords } from "../../i18n/messages";
-import { addressesIn, areRecipientsWrong } from "../../lib/emails/recipients";
-import { EmailOutcomes } from "./EmailOutcomes";
-import { RecipientsField } from "./RecipientsField";
 
 interface EmailLinkProps {
   row: TransferRow;

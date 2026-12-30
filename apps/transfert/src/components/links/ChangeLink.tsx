@@ -1,17 +1,17 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Draft } from "@shikanime-studio/app/sending/draft";
 import type { TransferRow } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { useToast } from "@astryxdesign/core/Toast";
+import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/app/sending/details";
+import { isPasswordShort } from "@shikanime-studio/app/sending/draft";
+import { LinkFields } from "@shikanime-studio/app/sending/link-fields";
 import { useState } from "react";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
-import { isPasswordShort } from "../../lib/links/link-draft";
-import { MIN_PASSWORD_LENGTH } from "../../lib/transfert";
 import { client } from "../../rpc/client";
-import { LinkFields } from "../sending/LinkFields";
 
 interface ChangeLinkProps {
   row: TransferRow;
@@ -93,6 +93,7 @@ function ChangeForm({
         end={{
           label: t("change.end"),
           keep: t("change.keepEnd", { date: day(row.expiresAt) }),
+          inDays: (days) => t("change.fromToday", { days }),
         }}
         onChange={setDraft}
         password={{

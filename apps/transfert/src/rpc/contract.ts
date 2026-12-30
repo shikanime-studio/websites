@@ -1,4 +1,10 @@
 import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import {
+  DetailsChangeSchema,
+  DetailsSchema,
+  MAX_PASSWORD_LENGTH,
+} from "@shikanime-studio/app/sending/details";
+import { EmailLink, Recipient } from "@shikanime-studio/app/sending/recipients";
 import { Schema } from "effect";
 import {
   HttpApi,
@@ -7,12 +13,6 @@ import {
   HttpApiGroup,
   HttpApiSchema,
 } from "effect/http-api";
-import { EmailLink, Recipient } from "../lib/emails/recipients";
-import {
-  DetailsChangeSchema,
-  DetailsSchema,
-  MAX_PASSWORD_LENGTH,
-} from "../lib/transfert";
 
 /** What it takes to get the files: the link alone, or a password as well. */
 const AccessSchema = Schema.Literals(["link", "password"]);

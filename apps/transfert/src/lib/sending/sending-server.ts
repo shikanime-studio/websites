@@ -1,26 +1,27 @@
 import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Mailer } from "@shikanime-studio/email";
 import type { DriveFiles } from "../drive/drive-store";
-import type { SendingRules } from "../transfer-store";
+import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
 import {
+  LinkGone,
   NoRoom,
   NotAuthorized,
+  OtherFiles,
   Sender,
   SendingAccess,
   SendingRpcs,
 } from "@shikanime-studio/app/access/sending";
 import { TooFast } from "@shikanime-studio/app/access/too-fast";
 import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { usualDetails } from "@shikanime-studio/app/sending/details";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { transfers } from "../../schema";
-import {
-  findTransfer,
-  removeTransfers,
-  reserveTransfer,
-} from "../transfer-store";
-import { expiryDate, usualDetails } from "../transfert";
+import { transfers, users } from "../../schema";
+import { emailLink } from "../emails/link-email";
+import { isSigned, sign } from "../signature";
+import { findTransfer, removeTransfers, takeTransfer } from "../transfer-store";
 import { personOf } from "./person";
 
 export interface SendingOptions extends DriveFiles, SendingRules {
@@ -28,6 +29,12 @@ export interface SendingOptions extends DriveFiles, SendingRules {
   readonly callerOf: (headers: Headers) => Promise<Caller | null>;
   /** What Accounts says of that person. */
   readonly profileOf: (caller: Caller) => Promise<ProfileType | null>;
+  /** Where Transfert is, for the links in its emails. */
+  readonly site: string;
+  /** Only this server knows it. */
+  readonly secret: string;
+  /** What sends emails, or nothing while there is no service for it. */
+  readonly mailer: Layer.Layer<Mailer.Mailer> | Layer.Layer<never>;
   /** The same bytes, which fail when they are not `size` of them. */
   readonly sized: (
     body: ReadableStream<Uint8Array>,
@@ -47,31 +54,70 @@ async function senderOf(
   const caller = await callerOf(headers);
   if (!caller) return null;
   const userId = await personOf(db, caller.subject, () => profileOf(caller));
-  return userId === null ? null : { userId, app: caller.app };
+  return userId === null
+    ? null
+    : { userId, subject: caller.subject, app: caller.app };
 }
 
 /** The files that this app sent for this person, and no others. */
 const sentBy = ({ userId, app }: (typeof Sender)["Service"]) =>
   and(eq(transfers.userId, userId), eq(transfers.sentWith, app));
 
+/** The same for a link that was found. */
+const isTheirs = (
+  { transfer }: OpenedTransfer,
+  { userId, app }: (typeof Sender)["Service"],
+) => transfer.userId === userId && transfer.sentWith === app;
+
+/** What the key to put files behind a link says. */
+const keyTo = (link: string) => ["upload-key", link] as const;
+
 const Handlers = SendingRpcs.toLayer({
-  open: ({ title, files }) =>
+  open: ({ id: asked, title, files, details }) =>
     Effect.gen(function* () {
       const store = yield* SendingServer;
       const { userId, app } = yield* Sender;
       if (yield* store.isTooFast(userId)) return yield* new TooFast();
       const most = yield* Effect.orDie(store.mostFor(userId));
-      const now = new Date();
-      const id = yield* Effect.promise(() =>
-        reserveTransfer(
-          store,
-          userId,
-          files.map(({ name, size }) => ({ filename: name, size })),
-          { details: { ...usualDetails, title }, sentWith: app, most },
-        ),
+      const taken = yield* Effect.promise(() =>
+        takeTransfer(store, userId, {
+          id: asked,
+          files: files.map(({ name, size }) => ({ filename: name, size })),
+          details: { ...usualDetails, ...details, title },
+          sentWith: app,
+          most,
+        }),
       );
-      if (id === null) return yield* new NoRoom();
-      return { id, expiresAt: expiryDate(now).getTime() };
+      if (taken === "full") return yield* new NoRoom();
+      if (taken === "taken") return yield* new OtherFiles();
+      const { id, arrived, expiresAt } = taken;
+      return {
+        id,
+        arrived,
+        expiresAt: expiresAt.getTime(),
+        uploadKey: yield* Effect.promise(() => sign(store.secret, keyTo(id))),
+      };
+    }),
+  email: ({ id, addresses, language }) =>
+    Effect.gen(function* () {
+      const { db, site, mailer } = yield* SendingServer;
+      const sender = yield* Sender;
+      const link = yield* Effect.promise(() => findTransfer(db, id));
+      const [person] = yield* Effect.promise(() =>
+        db
+          .select({ name: users.name, email: users.email })
+          .from(users)
+          .where(eq(users.id, sender.userId)),
+      );
+      if (!link || !person || !isTheirs(link, sender)) {
+        return yield* new LinkGone();
+      }
+      const from = { ...person, person: sender.subject };
+      return yield* emailLink(
+        db,
+        { site, sender: from, link, language },
+        addresses,
+      ).pipe(Effect.provide(mailer));
     }),
   revoke: ({ id }) =>
     Effect.gen(function* () {
@@ -117,6 +163,26 @@ export const answerSending = (
 
 const FilePath = /^\/api\/sending\/transfers\/([a-z0-9]{20})\/(\d{1,2})$/;
 
+const Bearer = /^Bearer (\S+)$/i;
+
+/**
+ * The link that these headers may fill: any with its key, which a browser has,
+ * and else those of the app that Accounts vouches for.
+ */
+async function fillable(
+  headers: Headers,
+  id: string,
+  options: SendingOptions,
+): Promise<OpenedTransfer | 401 | 404> {
+  const { db, secret } = options;
+  const [, key] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
+  const hasKey = await isSigned(secret, keyTo(id), key);
+  const sender = hasKey ? null : await senderOf(headers, options);
+  if (!hasKey && !sender) return 401;
+  const found = await findTransfer(db, id);
+  return found && (!sender || isTheirs(found, sender)) ? found : 404;
+}
+
 /** Puts one file in its place. It goes to the bucket as it comes in. */
 async function fill(
   request: Request,
@@ -124,14 +190,10 @@ async function fill(
   position: number,
   options: SendingOptions,
 ): Promise<Response> {
-  const sender = await senderOf(request.headers, options);
-  if (!sender) return new Response(null, { status: 401 });
-  const { db, bucket, sized } = options;
-  const found = await findTransfer(db, transfer);
-  const isTheirs =
-    found?.transfer.userId === sender.userId &&
-    found.transfer.sentWith === sender.app;
-  const row = isTheirs ? found.files[position] : undefined;
+  const { bucket, sized } = options;
+  const found = await fillable(request.headers, transfer, options);
+  if (typeof found === "number") return new Response(null, { status: found });
+  const row = found.files[position];
   if (!row) return new Response(null, { status: 404 });
   const length = request.headers.get("content-length");
   if (!request.body || (length !== null && Number(length) !== row.sizeBytes)) {
@@ -165,5 +227,22 @@ export async function receiveFile(
       ? new Response(null, { status: 404 })
       : await fill(request, transfer, Number(position), options);
   answer.headers.set("cache-control", "private, no-store");
+  answer.headers.set("access-control-allow-origin", "*");
   return answer;
 }
+
+/**
+ * Lets the pages of the other apps put files. Which page asks says nothing
+ * here, as only the key does, and no cookie goes along.
+ */
+export const allowPages = (): Response =>
+  new Response(null, {
+    status: 204,
+    headers: {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "PUT",
+      "access-control-allow-headers": "authorization, content-type",
+      // A browser asks once a day then, and not before each file.
+      "access-control-max-age": "86400",
+    },
+  });

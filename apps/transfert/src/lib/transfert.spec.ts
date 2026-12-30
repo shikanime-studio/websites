@@ -1,9 +1,9 @@
+import { LifetimesInDays } from "@shikanime-studio/app/sending/details";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   expiryDate,
-  LifetimesInDays,
   MAX_UPLOAD_SIZE,
   newTransferId,
   TRANSFER_ID_LENGTH,

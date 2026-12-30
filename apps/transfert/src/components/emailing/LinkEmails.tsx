@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
+import { EmailOutcomes } from "@shikanime-studio/app/sending/email-outcomes";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEmailLink } from "../../hooks/useEmailLink";
 import { transfersAtom } from "../../lib/transfers-atoms";
-import { EmailOutcomes } from "./EmailOutcomes";
 
 /** How the emails of a link that was just made went. */
 export function LinkEmails({ id }: { id: string }) {

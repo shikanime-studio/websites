@@ -1,15 +1,15 @@
-import type { Draft } from "../../lib/links/link-draft";
+import type { Draft } from "@shikanime-studio/app/sending/draft";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom } from "@effect/atom-react";
+import { detailsOf, noDraft } from "@shikanime-studio/app/sending/draft";
+import { LinkReady } from "@shikanime-studio/app/sending/link-ready";
+import { addressesIn } from "@shikanime-studio/app/sending/recipients";
 import * as Atom from "effect/reactivity/Atom";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useSendFiles } from "../../hooks/useSendFiles";
 import { useWords } from "../../i18n/messages";
-import { addressesIn } from "../../lib/emails/recipients";
-import { detailsOf, noDraft } from "../../lib/links/link-draft";
 import { Phase, reduce } from "../../lib/phase";
 import { LinkEmails } from "../emailing/LinkEmails";
-import { LinkReady } from "../links/LinkReady";
 import { ChosenFiles } from "./ChosenFiles";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
@@ -96,13 +96,13 @@ export function TransfertForm({ maxBytes }: { maxBytes: number }) {
       return (
         <div className="flex w-full flex-col gap-3">
           <LinkReady
-            access={phase.access}
+            hasPassword={phase.access === "password"}
             again={t("send.again")}
             onAgain={() => {
               setPhase(Phase.Idle());
               forget();
             }}
-            url={`/t/${phase.id}`}
+            url={`${window.location.origin}/t/${phase.id}`}
           />
           <LinkEmails id={phase.id} />
           <PickedFiles picked={picked} />

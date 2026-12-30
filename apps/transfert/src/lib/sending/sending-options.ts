@@ -1,8 +1,9 @@
 import type { Caller } from "@shikanime-studio/app/access/caller";
 import type { SendingOptions } from "./sending-server";
 import { callersOf } from "@shikanime-studio/app/access/caller";
+import { Mailer } from "@shikanime-studio/email";
 import { env } from "cloudflare:workers";
-import { Option, Schema } from "effect";
+import { Layer, Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { createD1Database } from "../db";
 import { sendingRules } from "../plan-limits";
@@ -30,6 +31,9 @@ export const sendingOptions = (): SendingOptions => ({
   bucket: env.BUCKET,
   callerOf,
   profileOf,
+  site: SITE,
+  secret: env.BETTER_AUTH_SECRET,
+  mailer: env.EMAIL ? Mailer.layerCloudflare(env.EMAIL) : Layer.empty,
   ...sendingRules,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
 });

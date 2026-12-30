@@ -1,6 +1,7 @@
+import type { Details } from "@shikanime-studio/app/sending/details";
 import type { Schema } from "../schema";
-import type { Details } from "./transfert";
 import { readdirSync, readFileSync } from "node:fs";
+import { LifetimesInDays } from "@shikanime-studio/app/sending/details";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
@@ -17,7 +18,7 @@ import {
   sentTransfers,
   takeTransfer,
 } from "./transfer-store";
-import { LifetimesInDays, newTransferId } from "./transfert";
+import { newTransferId } from "./transfert";
 
 // Each run goes to a real database and bucket, which are Cloudflare's own.
 vi.setConfig({ testTimeout: 30_000 });

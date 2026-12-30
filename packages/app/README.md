@@ -8,23 +8,23 @@ and this package puts the rest around it:
 - people come from Better Auth and the Accounts Center, through `./auth`;
 - Effect holds it together: services say who is asking, atoms what is shown.
 
-| Entry              | Gives                                                                           |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `./site`           | `siteOf`: where an app lives, in development and deployed                       |
-| `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
-| `./auth/session`   | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
-| `./auth/tables`    | The tables of Better Auth, for `src/schema.ts` of an app                        |
-| `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |
-| `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
-| `./styles.css`     | lets Tailwind find the class names of this package                              |
-| `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
-| `./one-tap`        | What the one-tap prompt of Accounts and an app tell each other                  |
-| `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
-| `./access/scopes`  | What an app can let the others do for someone, and the names of it              |
-| `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
-| `./access/ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
-| `./access/people`  | `PeopleRpcs`: finding people, in Accounts                                       |
-| `./access/sending` | `SendingRpcs`: sending files with Transfert                                     |
+| Entry               | Gives                                                                           |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `./site`            | `siteOf`: where an app lives, in development and deployed                       |
+| `./auth/server`     | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
+| `./auth/session`    | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
+| `./auth/tables`     | The tables of Better Auth, for `src/schema.ts` of an app                        |
+| `./auth-words`      | `refusalOf`: what to tell someone whose request was refused                     |
+| `./sign-in-failed`  | `SignInFailed`: the page of a sign-in that failed or was called off             |
+| `./styles.css`      | lets Tailwind find the class names of this package                              |
+| `./auth/client`     | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
+| `./one-tap`         | What the one-tap prompt of Accounts and an app tell each other                  |
+| `./one-tap-prompt`  | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
+| `./access/scopes`   | What an app can let the others do for someone, and the names of it              |
+| `./access/caller`   | `callersOf`: who allowed the app that calls, from its token                     |
+| `./access/ask`      | `askApp`: how the server of one app calls another, in Effect RPC                |
+| `./access/people`   | `PeopleRpcs`: finding people, in Accounts                                       |
+| `./access/sending`  | `SendingRpcs`: sending files with Transfert                                     |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
@@ -76,11 +76,11 @@ What an app reads from its server stays on the device. The next time it shows
 that copy at once and asks the server behind it, so an app opens as fast without
 a connection as with one. What the server says always wins:
 
-| The server                 | The copy                       |
-| -------------------------- | ------------------------------ |
-| answers                    | is replaced                    |
+| The server                 | The copy                        |
+| -------------------------- | ------------------------------- |
+| answers                    | is replaced                     |
 | refuses (signed out, gone) | is erased, and the page says so |
-| does not answer            | stays, and is what is shown    |
+| does not answer            | stays, and is what is shown     |
 
 ```ts
 export const { Client, kept, runKept } = studioRpc("sorties/Rpc", group, send);

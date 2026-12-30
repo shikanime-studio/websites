@@ -1,10 +1,10 @@
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { useWords } from "../../i18n/messages";
 import {
   addressesIn,
   areRecipientsWrong,
   MaxRecipients,
-} from "../../lib/emails/recipients";
+} from "../../sending/recipients";
+import { useSendingWords } from "../../sending/words";
 
 interface RecipientsFieldProps {
   value: string;
@@ -13,7 +13,7 @@ interface RecipientsFieldProps {
 
 /** Asks who gets a link by email. */
 export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
-  const t = useWords();
+  const t = useSendingWords();
   const { wrong } = addressesIn(value);
   return (
     <TextArea

@@ -1,6 +1,6 @@
-import type { Details, Lifetime } from "../transfert";
-import { areRecipientsWrong } from "../emails/recipients";
-import { MIN_PASSWORD_LENGTH, USUAL_LIFETIME } from "../transfert";
+import type { Details, Lifetime } from "./details";
+import { MIN_PASSWORD_LENGTH, USUAL_LIFETIME } from "./details";
+import { areRecipientsWrong } from "./recipients";
 
 /** What is written of a link, as long as it is not sent or saved. */
 export interface Draft {

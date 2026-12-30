@@ -1,7 +1,7 @@
-import type { Recipient } from "../../lib/emails/recipients";
+import type { Recipient } from "../../sending/recipients";
 import { Button } from "@astryxdesign/core/Button";
-import { useWords } from "../../i18n/messages";
-import { missedOf } from "../../lib/emails/recipients";
+import { missedOf } from "../../sending/recipients";
+import { useSendingWords } from "../../sending/words";
 
 interface EmailOutcomesProps {
   recipients: readonly Recipient[];
@@ -11,7 +11,7 @@ interface EmailOutcomesProps {
 
 /** Who a link was emailed to, and for each why it did not go, if so. */
 export function EmailOutcomes({ recipients, onAgain }: EmailOutcomesProps) {
-  const t = useWords();
+  const t = useSendingWords();
   const missed = missedOf(recipients);
   if (recipients.length === 0) return null;
   return (

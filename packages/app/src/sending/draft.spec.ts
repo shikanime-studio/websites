@@ -7,8 +7,8 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_PASSWORD_LENGTH,
   MAX_TITLE_LENGTH,
-} from "../transfert";
-import { detailsOf, isPasswordShort } from "./link-draft";
+} from "./details";
+import { detailsOf, isPasswordShort } from "./draft";
 
 it("gives details that the server takes, unless the password is short", async () => {
   const draft = fc.record({

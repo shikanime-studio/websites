@@ -5,6 +5,8 @@ import type {
 } from "./send-files";
 import { ChangeRefused } from "@shikanime-studio/app/outbox";
 import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
+import { addressesIn } from "@shikanime-studio/app/sending/recipients";
+import { upload } from "@shikanime-studio/app/sending/upload";
 import {
   defaultLanguage,
   languageOf,
@@ -15,11 +17,9 @@ import { invalidate } from "effect/reactivity/Reactivity";
 import { client } from "../../rpc/client";
 import { TransferRefused } from "../../rpc/contract";
 import { session } from "../auth-client";
-import { addressesIn } from "../emails/recipients";
 import { transfersKey } from "../transfers-atoms";
 import { eraseFiles, keptFiles } from "./kept-files";
 import { FilesRefused, NoAnswer, SendFiles, sendFiles } from "./send-files";
-import { uploadFile } from "./upload-file";
 
 /** The slowest connection that is waited for, in bytes per second. */
 const crawl = 16 * 1024;
@@ -29,6 +29,12 @@ const answeredIn = <A, E>(ask: Effect.Effect<A, E>, seconds: number) =>
     duration: `${seconds} seconds`,
     orElse: () => Effect.fail(new NoAnswer()),
   });
+
+const formOf = (file: Blob) => {
+  const form = new FormData();
+  form.set("file", file);
+  return form;
+};
 
 const refusalIn = (status: number): NoAnswer | FilesRefused | null =>
   status >= 200 && status < 300
@@ -58,7 +64,12 @@ const server: TransferServer = {
   // the bytes route, cookie-authenticated like everything else.
   store: (id, position, file, onSent) =>
     answeredIn(
-      uploadFile(`/api/t/${id}/${String(position)}`, file, onSent).pipe(
+      upload({
+        method: "POST",
+        address: `/api/t/${id}/${String(position)}`,
+        body: formOf(file),
+        onSent,
+      }).pipe(
         Effect.mapError(() => new NoAnswer()),
         Effect.map(refusalIn),
         Effect.flatMap((refusal) =>

@@ -1,8 +1,8 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomRefresh } from "@effect/atom-react";
+import { addressesIn } from "@shikanime-studio/app/sending/recipients";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../i18n/messages";
-import { addressesIn } from "../lib/emails/recipients";
 import { transfersAtom } from "../lib/transfers-atoms";
 import { client } from "../rpc/client";
 import { NoTransfer } from "../rpc/contract";

@@ -1,6 +1,12 @@
+import type {
+  Details,
+  DetailsChange,
+} from "@shikanime-studio/app/sending/details";
+import type {
+  EmailLink,
+  Recipient,
+} from "@shikanime-studio/app/sending/recipients";
 import type { ForApi } from "effect/http-api/HttpApiClient";
-import type { EmailLink, Recipient } from "../lib/emails/recipients";
-import type { Details, DetailsChange } from "../lib/transfert";
 import type { TransferMeta, TransferRow } from "./contract";
 import { Effect } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
