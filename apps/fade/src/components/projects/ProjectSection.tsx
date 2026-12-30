@@ -1,11 +1,14 @@
 import type { Picked } from "../../lib/projects/project-atoms";
+import type { Project } from "../../lib/projects/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Effect } from "effect";
 import { Suspense, useState } from "react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
+import { useOpenProject } from "../../hooks/projects/useOpenProject";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { chosenFilesAtom } from "../../lib/photos/chosen-atoms";
@@ -49,6 +52,21 @@ export function ProjectSection() {
   );
 }
 
+/** The way to a project that was made while another one is open. */
+function OpenMade({ project }: { project: Project }) {
+  const t = useWords();
+  const { open, isOpening } = useOpenProject(project);
+  return (
+    <Button
+      isLoading={isOpening}
+      label={t("project.openMade")}
+      onClick={() => void open()}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}
+
 /** Of the photos chosen together, or of all when they are not in one yet. */
 function MakeProject() {
   const t = useWords();
@@ -57,6 +75,8 @@ function MakeProject() {
   const chosen = useAtomValue(chosenFilesAtom);
   const files = useAtomValue(galleryFilesAtom);
   const [picked, setPicked] = useState<Picked>();
+  const toast = useToast();
+  const isOfOpen = !project && chosen.length === 0;
   if (!place || (project && chosen.length === 0)) return null;
 
   const label =
@@ -84,7 +104,15 @@ function MakeProject() {
       />
       <NewProject
         isOpen={picked !== undefined}
+        isOfOpen={isOfOpen}
         onClose={() => setPicked(undefined)}
+        onMade={(made) => {
+          if (isOfOpen) return;
+          toast({
+            body: t("project.made", { name: made.name }),
+            endContent: <OpenMade project={made} />,
+          });
+        }}
         picked={picked}
       />
     </>

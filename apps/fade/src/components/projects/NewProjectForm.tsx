@@ -1,4 +1,5 @@
 import type { Picked } from "../../lib/projects/project-atoms";
+import type { Project } from "../../lib/projects/projects";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { DialogHeader } from "@astryxdesign/core/Dialog";
@@ -12,13 +13,15 @@ import { PickedList } from "./PickedList";
 
 interface NewProjectFormProps {
   first: Picked | undefined;
+  isOfOpen: boolean;
   onClose: () => void;
+  onMade: (project: Project) => void;
 }
 
 /** The name of a project and its photos. */
-export function NewProjectForm({ first, onClose }: NewProjectFormProps) {
+export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
   const t = useWords();
-  const project = useNewProject(first, onClose);
+  const project = useNewProject(asked);
 
   return (
     <form

@@ -13,7 +13,9 @@ import {
   press,
   select,
   slider,
+  startProject,
   toProjects,
+  unopened,
   versions,
 } from "./folder";
 
@@ -46,7 +48,7 @@ async function openCard(page: Page, name: string, on = first.name) {
 async function make(page: Page, name: string) {
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page, name);
+  await startProject(page, name);
   await expect(photo(page, first.name)).toBeVisible();
 }
 
@@ -57,6 +59,33 @@ async function brighten(page: Page, steps: number) {
   await expect(versions(page)).toHaveCount(before + 1);
   return exposure(page);
 }
+
+test("a new project waits on the page of projects, one press away", async ({
+  page,
+}) => {
+  await openFolder(page, [first]);
+  await toProjects(page);
+  await answerFolder(page, "second shoot", [second, third]);
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await createProject(page, "Portfolio");
+
+  await expect(page).toHaveURL("/projects");
+  const made = page.getByRole("article").first();
+  await expect(made).toHaveAccessibleName("Portfolio");
+  await expect(made.locator("img")).toHaveCount(2);
+  await expect(unopened(page)).toHaveCount(1);
+  await expect(unopened(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/?workspace=library");
+  await expect(listed(page)).toHaveCount(2);
+
+  // From now on it opens like the others, on its photo.
+  await toProjects(page);
+  await expect(unopened(page)).toHaveCount(0);
+  await openCard(page, "Portfolio", second.name);
+  await expect(page).toHaveURL("/");
+});
 
 test("one photo looks another way in each project", async ({ page }) => {
   await openFolder(page, [first]);
@@ -186,9 +215,14 @@ test("some photos become a project of their own, with their edits", async ({
   await enter(page, "Library");
   await page.getByRole("button", { name: "New project of 2 photos" }).click();
   await createProject(page, "Best");
+  // The question is gone, and all photos are still there, with a way over.
+  await expect(listed(page)).toHaveCount(3);
+  // It is there a second time for screen readers.
+  await expect(
+    page.getByText("“Best” is with your projects.").first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
   await expect(listed(page)).toHaveCount(2);
-  await toProjects(page);
-  await openCard(page, "Best");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -279,7 +313,10 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await enter(page, "Library");
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
+  // It took the place of the same photos, and is open.
+  await expect(sources(page)).toHaveText([/^old\s*1$/]);
   await toProjects(page);
+  await expect(unopened(page)).toHaveCount(0);
   await openCard(page, "old");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
