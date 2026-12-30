@@ -69,6 +69,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.noMerch": "Nothing to show yet",
     "convention.noMerchHint":
       "What the booths bring shows here once it is known.",
+    "sorties.title": "Your sorties there",
+    "sorties.none": "You have none to this convention yet.",
+    "sorties.onlyYou": "Only you see them here.",
+    "sorties.noDate": "No date yet",
+    "sorties.people": "{count, plural, one {# person} other {# people}}",
+    "sorties.connectHint":
+      "Allow Reiya to see your sorties, and those to this convention show here.",
+    "sorties.connect": "Show my sorties",
+    "sorties.connectFailed": "Accounts did not answer. Try again in a moment.",
+    "sorties.away": "Sorties did not answer.",
+    "sorties.retry": "Try again",
     /** What a booth brings, on the card of a convention in another app. */
     "subject.one": "{count} item",
     "subject.other": "{count} items",
@@ -229,6 +240,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.noMerch": "Rien à montrer pour le moment",
     "convention.noMerchHint":
       "Ce que les stands apportent s'affichera ici dès que ce sera connu.",
+    "sorties.title": "Vos sorties là-bas",
+    "sorties.none": "Vous n'en avez pas encore pour cette convention.",
+    "sorties.onlyYou": "Personne d'autre ne les voit ici.",
+    "sorties.noDate": "Pas encore de date",
+    "sorties.people": "{count, plural, one {# personne} other {# personnes}}",
+    "sorties.connectHint":
+      "Autorisez Reiya à voir vos sorties, et celles pour cette convention s'affichent ici.",
+    "sorties.connect": "Afficher mes sorties",
+    "sorties.connectFailed":
+      "Accounts n'a pas répondu. Réessayez dans un instant.",
+    "sorties.away": "Sorties n'a pas répondu.",
+    "sorties.retry": "Réessayer",
     "subject.one": "{count} article",
     "subject.other": "{count} articles",
     "explore.findings": "Trouvailles",
@@ -387,6 +410,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "convention.merch": "会場のグッズ",
     "convention.noMerch": "まだ表示できるものがありません",
     "convention.noMerchHint": "ブースの出品が分かり次第、ここに表示します。",
+    "sorties.title": "あなたの予定",
+    "sorties.none": "このイベントに行く予定はまだありません。",
+    "sorties.onlyYou": "ここで見えるのはあなただけです。",
+    "sorties.noDate": "日付は未定です",
+    "sorties.people": "{count, plural, other {#人}}",
+    "sorties.connectHint":
+      "ReiyaにSortiesの予定を見ることを許可すると、このイベントに行く予定がここに表示されます。",
+    "sorties.connect": "予定を表示する",
+    "sorties.connectFailed":
+      "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
+    "sorties.away": "Sortiesから応答がありません。",
+    "sorties.retry": "もう一度試す",
     "subject.one": "{count}点",
     "subject.other": "{count}点",
     "explore.findings": "グッズの発見",

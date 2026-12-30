@@ -14,6 +14,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes["fade-project-making"]]: "scope.fade.projects.make",
   [accessScopes.people]: "scope.accounts.people.find",
   [accessScopes.files]: "scope.boites.files",
+  [accessScopes.sorties]: "scope.sorties.about.read",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */

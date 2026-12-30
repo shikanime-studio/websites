@@ -1,3 +1,5 @@
+import { SignedIn } from "@shikanime-studio/sdk/session";
+import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as Conventions from "./conventions";
@@ -20,6 +22,18 @@ export const Price = Schema.Struct({
   ),
 );
 export type PriceType = (typeof Price)["Type"];
+
+/** Nobody allowed Reiya to see their sorties, or it was taken back. */
+export class NotConnected extends Schema.TaggedError<NotConnected>()(
+  "NotConnected",
+  {},
+) {}
+
+/** Sorties did not answer, or not in a way that makes sense. */
+export class SortiesAway extends Schema.TaggedError<SortiesAway>()(
+  "SortiesAway",
+  { cause: Schema.Defect() },
+) {}
 
 export const ImageRef = Schema.Struct({
   src: Schema.String,
@@ -104,6 +118,12 @@ export class ReiyaRpcs extends RpcGroup.make(
     payload: Schema.Struct({ slug: Conventions.ConventionSlug }),
     success: Schema.NullOr(Convention),
   }),
+  /** The sorties to a convention that who asks is on. */
+  Rpc.make("getMySorties", {
+    payload: Schema.Struct({ slug: Conventions.ConventionSlug }),
+    success: Schema.Array(SortieLineSchema),
+    error: Schema.Union([NotConnected, SortiesAway]),
+  }).middleware(SignedIn),
   /** The best known ones. The others are found by name. */
   Rpc.make("getCharacters", { success: Schema.Array(CardData) }),
   Rpc.make("findCharacters", {

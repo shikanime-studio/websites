@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { answer, person, pressUntil } from "./people";
+import { answer, enterApp, person, pressUntil } from "./people";
 
 /** From a convention in Reiya to going there with friends in Sorties. */
 
@@ -11,9 +11,10 @@ const sorties = developmentSite("sorties");
 test("a convention found in Reiya is where friends go with Sorties", async ({
   browser,
 }) => {
-  const { page } = await person(browser, {
+  const who = await person(browser, {
     viewport: { width: 390, height: 844 },
   });
+  const { page } = who;
   await page.goto(`${reiya}/explore`);
   const links = page.locator('main a[href^="/events/"]');
   await links.first().waitFor();
@@ -53,6 +54,27 @@ test("a convention found in Reiya is where friends go with Sorties", async ({
     await pressUntil(page.getByRole("button", { name: "Get the link" }), () =>
       page.waitForURL(/\/s\/[0-9a-f]{24}$/, { timeout: 15_000 }),
     );
+  });
+
+  await test.step("it shows on the convention, once they let Reiya see", async () => {
+    const theirs = page.getByRole("region", { name: "Your sorties there" });
+    const link = page.url();
+    await page.goto(event);
+    // Nobody's sorties show to someone who is not signed in.
+    await expect(theirs).toHaveCount(0);
+    await enterApp(who, "reiya");
+    await page.goto(event);
+    await pressUntil(
+      theirs.getByRole("button", { name: "Show my sorties" }),
+      () => page.waitForURL(/\/consent\?/, { timeout: 15_000 }),
+    );
+    await answer(page, "Allow");
+    await page.waitForURL(event);
+    await expect(theirs).toContainText("Only you see them here.");
+    await theirs.getByRole("link", { name }).click();
+    await page.waitForURL(`${sorties}/sorties/**`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await page.goto(link);
   });
 
   await test.step("a friend with the link sees it, and the way back", async () => {

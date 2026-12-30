@@ -7,6 +7,7 @@ import {
 } from "@shikanime-studio/reiya-sdk/contract";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
+import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
 import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
@@ -69,6 +70,14 @@ export const showcasesAtom = revalidated(
 );
 export const categoriesAtom = kept(categories, (client) =>
   client("getCategories", undefined),
+);
+
+/** Read again at once when someone comes back from Sorties. */
+export const mySortiesAtom = family((slug: string) =>
+  kept(
+    Copies.device.of(["getMySorties", slug], Schema.Array(SortieLineSchema)),
+    (client) => client("getMySorties", { slug }),
+  ).pipe(setIdleTTL("5 minutes"), swr({ staleTime: "5 seconds" })),
 );
 
 /** For loaders. */
