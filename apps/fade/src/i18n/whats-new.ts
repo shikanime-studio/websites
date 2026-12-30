@@ -21,6 +21,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "See the stars from your camera and Lightroom",
+        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW, and changes neither.",
+      },
+      fr: {
+        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW, sans modifier ni l'un ni l'autre.",
+      },
+      ja: {
+        title: "カメラや Lightroom の星をそのまま表示",
+        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取り、どちらも変更しません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Take your steps to another editor",
         text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
       },

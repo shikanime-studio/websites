@@ -8,6 +8,8 @@ export * from "./codec/exif/exif-read";
 export * from "./codec/exif/exif-write";
 export * from "./codec/file-view";
 export * from "./codec/img";
+export * from "./codec/marks/marks";
+export * from "./codec/marks/read-marks";
 export * from "./codec/mutate";
 export * from "./codec/preview";
 export * from "./codec/raf/raf";

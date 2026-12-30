@@ -637,8 +637,22 @@ shown, so a better limit needs no second look. So are the quality of a photo in
 
 ## Rating and filtering
 
-Ratings are kept by the same key as the edits of a photo, but not in them: a star
-is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+Ratings are kept by the same key as the edits of a photo, but not in them: a
+star is no version to go back to. Under them is what the files say, read once
+when a place opens:
+
+- `packages/images/src/codec/marks` reads stars and flags from the XMP and EXIF
+  of a JPEG, of the JPEG in a RAF, and from an `.xmp` file. XMP goes before
+  EXIF, since Lightroom changes only XMP. An `.xmp` file goes before what is in
+  a RAW.
+- Only what was rated in Fade is kept, so a flag from a file stays when Fade
+  gives the stars.
+- Files are not trusted. A packet is checked to its end before any of it is
+  believed: tags that don't match, prefixes nobody declared, entities of its
+  own, a value said twice, or more than 32 MB or 64 levels make it say nothing.
+- A project also shows `.xmp` files that came after its photos were added.
+
+`src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
 use the files it shows, so nothing goes to a photo that nobody sees. When a
 rating or a new filter hides the photo on screen, the next one takes its place.

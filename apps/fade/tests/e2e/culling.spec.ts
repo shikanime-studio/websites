@@ -181,3 +181,65 @@ test.describe("on a phone", () => {
     expect(scrollWidth).toBe(clientWidth);
   });
 });
+
+test.describe("rated in another app", () => {
+  const encode = (text: string) => new TextEncoder().encode(text);
+
+  /** As Lightroom Classic writes it. */
+  const packet = (
+    stars: number,
+    pick: number,
+  ) => `<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
+   xmp:Rating="${stars}"
+   xmpDM:pick="${pick}"/>
+ </rdf:RDF>
+</x:xmpmeta>`;
+
+  /** The camera wrote zero stars, in as many bytes as any other number. */
+  const withStars = (name: string, stars: number) => {
+    const { bytes } = fixture(name);
+    const text = new TextDecoder("latin1").decode(bytes);
+    const at = text.indexOf("<xmp:Rating>0<") + "<xmp:Rating>".length;
+    const changed = new Uint8Array(bytes);
+    changed.set(encode(`${stars}`), at);
+    return { name, bytes: changed };
+  };
+
+  test("photos show the stars and flags of their files, until Fade rates them", async ({
+    page,
+  }) => {
+    const stars = await generated("stars", fc.integer({ min: 2, max: 5 }));
+    const beside = await generated("beside", fc.integer({ min: 2, max: 5 }));
+    await openFolder(page, [
+      withStars(names[0], stars),
+      fixture(names[1]),
+      { name: "_DSC0455.xmp", bytes: encode(packet(beside, -1)) },
+      fixture(names[2]),
+      { name: "_DSC0466.xmp", bytes: encode(packet(5, 1).slice(0, -3)) },
+    ]);
+    await enter(page, "Library");
+    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+      `${stars} stars`,
+    );
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(
+      new RegExp(`Rejected.*${beside} stars`),
+    );
+    // A damaged file is not believed.
+    await expect(thumbnail(page, names[2])).toHaveAccessibleDescription("");
+
+    await thumbnail(page, names[1]).click();
+    await page.keyboard.press("p");
+    // What Fade did not change stays as the file has it.
+    const picked = new RegExp(`Picked.*${beside} stars`);
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
+    await page.reload();
+    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
+    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+      `${stars} stars`,
+    );
+  });
+});

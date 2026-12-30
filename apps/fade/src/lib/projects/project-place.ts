@@ -8,6 +8,7 @@ import type { KeptPlace, KeptProject, Place, SourceKept } from "./place";
 import type { Project, ProjectPhoto, Source } from "./projects";
 import { Denied, NotFound, Vfs } from "@shikanime-studio/vfs";
 import { Effect, Result, Stream } from "effect";
+import { baseName, isSidecar, SidecarEnding } from "../photos/fs";
 import {
   folderPlace,
   isHandle,
@@ -54,6 +55,31 @@ const renamed = (file: File, name: string): File =>
         lastModified: file.lastModified,
       });
 
+/**
+ * The `.xmp` files beside the photos of a project that are not in it, each as
+ * one more file of the project, named after its photo.
+ */
+function lateSidecars(
+  photos: readonly ProjectPhoto[],
+  entries: readonly Entry[],
+) {
+  const taken = new Set(photos.map(({ file }) => file));
+  const owners = new Map(
+    photos.map((photo) => [baseName(photo.fileName), photo]),
+  );
+  return entries.flatMap((entry) => {
+    if (entry.kind !== "file" || taken.has(entry.id)) return [];
+    const owner = isSidecar(entry) && owners.get(baseName(entry.name));
+    if (!owner) return [];
+    const photo: ProjectPhoto = {
+      ...{ id: `${owner.id}${SidecarEnding}`, source: owner.source },
+      ...{ file: entry.id, fileName: entry.name, size: entry.size },
+      name: `${baseName(owner.name)}${SidecarEnding}`,
+    };
+    return [{ photo, entry }];
+  });
+}
+
 /** `files` has those that could be opened, by the ids of their sources. */
 export function makeProjectPlace(
   project: Project,
@@ -62,9 +88,15 @@ export function makeProjectPlace(
   const photos = new Map(project.photos.map((photo) => [photo.id, photo]));
   let states: readonly SourceState[] = [];
 
+  /**
+   * Files that say how photos were rated, and came after those were added:
+   * another app makes them once it has something to say.
+   */
+  let latecomers: ReadonlyMap<string, ProjectPhoto> = new Map();
+
   const find = (id: string) =>
     Effect.suspend(() => {
-      const photo = photos.get(id);
+      const photo = photos.get(id) ?? latecomers.get(id);
       const vfs = photo && files.get(photo.source);
       return vfs
         ? Effect.succeed({ photo, vfs })
@@ -85,7 +117,7 @@ export function makeProjectPlace(
     if (Result.isFailure(listing)) {
       const isAsking = listing.failure._tag === "Denied";
       const reach: Reach = isAsking ? "asks" : "away";
-      return { state: { source, reach, missing: 0 }, entries: [] };
+      return { state: { source, reach, missing: 0 }, entries: [], late: [] };
     }
     const there = new Map(listing.success.map((entry) => [entry.id, entry]));
     const entries = wanted.flatMap((photo) => {
@@ -94,7 +126,12 @@ export function makeProjectPlace(
     });
     const missing = wanted.length - entries.length;
     const state: SourceState = { source, reach: "here", missing };
-    return { state, entries };
+    const late = lateSidecars(wanted, listing.success);
+    const added = late.map(({ photo, entry }) => entryOf(photo, entry));
+    return {
+      ...{ state, entries: [...entries, ...added] },
+      late: late.map(({ photo }) => photo),
+    };
   });
 
   const refuse = () => Effect.fail(new Denied());
@@ -114,6 +151,9 @@ export function makeProjectPlace(
         concurrency: "unbounded",
       });
       states = found.map(({ state }) => state);
+      latecomers = new Map(
+        found.flatMap(({ late }) => late).map((photo) => [photo.id, photo]),
+      );
       return found.flatMap(({ entries }): readonly Entry[] => entries);
     }),
     stat: (id) =>

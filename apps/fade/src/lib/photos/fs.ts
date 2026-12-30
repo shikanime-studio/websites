@@ -43,6 +43,12 @@ const Media = /^(?:image|video)\//;
 
 export const baseName = (name: string): string => name.replace(Extension, "");
 
+/** Ends the name of a file with what photo apps note about a photo. */
+export const SidecarEnding = ".xmp";
+
+export const isSidecar = ({ name }: Pick<FileItem, "name">): boolean =>
+  name.toLowerCase().endsWith(SidecarEnding);
+
 export const isPhoto = ({ mimeType }: Pick<FileItem, "mimeType">): boolean =>
   mimeType?.startsWith("image/") ?? false;
 

@@ -25,8 +25,22 @@ With a keyboard one key is enough, also in **Edit**:
 | `X`        | rejects it            |
 | `U`        | takes the mark away   |
 
-Each project has ratings of its own. They stay on this device and don't sync
-yet.
+What you rate in Fade is kept for each project, on this device. It doesn't sync
+yet, and Fade doesn't write it in your files.
+
+## Stars from other apps
+
+Fade shows the stars that a photo already has, from your camera or from another
+app, and whether it was picked or rejected there. It reads them in JPEG and RAF
+files, and in the `.xmp` files that Lightroom puts beside RAW files.
+
+- For a RAW, the `.xmp` file counts more than the photo.
+- What you rate in Fade counts more than what the file says.
+- A photo or `.xmp` file that is damaged is not believed, and shows no stars.
+- Photos in a drive or on another device don't show theirs yet.
+
+In Lightroom Classic, save the ratings into the files first: choose the photos,
+then **Metadata** and **Save Metadata to Files**.
 
 ## Show only some photos
 
