@@ -15,6 +15,7 @@ import {
   useStudioTheme,
 } from "@shikanime-studio/design/settings";
 import { studioTheme } from "@shikanime-studio/design/theme";
+import { StudioDevtools } from "@shikanime-studio/devtools";
 import { registerWorker } from "@shikanime-studio/offline/register";
 import { ClientOnly, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -66,6 +67,7 @@ export function StudioSurface({
               {isShell() ? <ClientOnly>{children}</ClientOnly> : children}
               {oneTap && <OneTapPrompt {...oneTap} />}
               <ConnectionToast />
+              <StudioDevtools />
             </Messages>
           </SessionContext>
         </LinkProvider>

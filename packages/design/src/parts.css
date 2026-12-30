@@ -1474,6 +1474,13 @@ a.studio-cell:hover {
     0.2s backwards;
 }
 
+/* Astryx only slows its ring down. The part that is lit says enough at rest. */
+@media (prefers-reduced-motion: reduce) {
+  .astryx-spinner svg {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * What a key without words does
  * ------------------------------------------------------------------------- */

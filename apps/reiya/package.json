@@ -47,7 +47,6 @@
     "@faker-js/faker": "catalog:script",
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
-    "@tanstack/devtools-vite": "catalog:build",
     "@testing-library/react": "catalog:test",
     "@testing-library/user-event": "catalog:test",
     "@types/better-sqlite3": "catalog:script",

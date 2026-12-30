@@ -143,6 +143,25 @@ test("a release is looked at, named, exported and taken back", async ({
   expect(await exportBoth(page)).toContain("release 1.");
 });
 
+test("an export that waits says so, and moves only for who wants that", async ({
+  page,
+}) => {
+  await exportBoth(page);
+  await enter(page, "Library");
+  await releases(page).getByRole("button", { name: "Open Release 1" }).click();
+  // Nobody chooses a folder.
+  await page.evaluate(() => {
+    (window as any).showDirectoryPicker = () => new Promise(() => {});
+  });
+  await opened(page).getByRole("button", { name: "Export again" }).click();
+  const ring = opened(page).locator(".astryx-spinner svg");
+  await expect(ring).toBeVisible();
+  const turning = () => ring.evaluate((it) => it.getAnimations().length);
+  expect(await turning()).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(turning).toBe(1);
+});
+
 test("a release stays, also when its photos leave the project", async ({
   page,
 }) => {
