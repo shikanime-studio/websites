@@ -1,4 +1,3 @@
-import type { Person } from "./people";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -6,10 +5,13 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
   dayFromNow,
+  makeQuickly,
   openMore,
   openShoot,
   person,
   plan,
+  publish,
+  setOwnDate,
   SHARED,
   whenAlive,
 } from "./people";
@@ -33,7 +35,11 @@ test("a photographer hears of a request, and accepts it", async ({
   // Accounts keeps the news, so both have an account there.
   const asks = await studioPerson(browser, client!);
   const runs = await studioPerson(browser, photographer!);
-  const link = await plan(asks, { kind: "Shoot", title, photographer: runs });
+  const link = await plan(asks, {
+    kind: "Shoot",
+    title,
+    asks: await publish(runs),
+  });
   await expect(asks.page.getByText("Requested").first()).toBeVisible();
 
   // It is told behind the answer, so it can take a moment.
@@ -74,17 +80,6 @@ test("a photographer hears of a request, and accepts it", async ({
   );
 });
 
-/** Saves a page of theirs, and returns the end of its address. */
-async function publish({ page }: Person): Promise<string> {
-  const handle = randomUUID().slice(0, 13);
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
-  return handle;
-}
-
 test("a request made on a photographer's page reaches them", async ({
   browser,
 }) => {
@@ -99,18 +94,15 @@ test("a request made on a photographer's page reaches them", async ({
   await asks.page.getByRole("link", { name: "Request a shoot" }).click();
   const named = asks.page.locator("form").getByText(photographer!);
   await expect(named).toBeVisible();
-  await expect(asks.page.getByLabel("Photographer's email")).toHaveCount(0);
-  // The name stays while the form is filled in, also after a refresh.
-  await expect(asks.page).toHaveURL("/new");
+  // The name stays while the title is typed, also after a refresh.
+  await expect(asks.page).toHaveURL("/");
   await asks.page.reload();
   await whenAlive(asks.page);
   await expect(named).toBeVisible();
   await expect(asks.page.locator("body")).not.toContainText(shoots.email);
 
   await asks.page.getByLabel("Title").fill(title);
-  await asks.page
-    .getByRole("button", { name: "Create and get the link" })
-    .click();
+  await asks.page.getByRole("button", { name: "Get the link" }).click();
   await asks.page.waitForURL(SHARED);
 
   await shoots.page.goto("/");
@@ -130,17 +122,13 @@ test("a request can go to someone else, or to nobody", async ({ browser }) => {
 
   await page.goto(`/new?kind=shoot&for=${handle}`);
   await expect(named).toBeVisible();
-  // The start page says it too, since it can send the same form.
-  await page.goto("/");
-  await expect(named).toBeVisible();
-  await page.goto("/new");
   await whenAlive(page);
-  await page.getByRole("button", { name: "Ask someone else" }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
   await expect(named).toHaveCount(0);
-  await expect(page.getByLabel("Photographer's email")).toBeVisible();
+  await expect(page.getByText("Photoshoot")).toHaveCount(0);
 
-  // Someone fills in the form while the photographer stops taking requests.
-  await page.goto(`/new?for=${handle}`);
+  // Someone types the title while the photographer stops taking requests.
+  await page.goto(`/?for=${handle}`);
   await expect(named).toBeVisible();
   await whenAlive(page);
   await shoots.page.getByRole("switch", { name: /requests/i }).click();
@@ -151,7 +139,7 @@ test("a request can go to someone else, or to nobody", async ({ browser }) => {
     shoots.page.getByText("Not taking requests right now."),
   ).toBeVisible();
   await page.getByLabel("Title").fill(await generated("The shoot", titles));
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   await expect(
     page.getByText("This photographer is not taking requests").first(),
   ).toBeVisible();
@@ -216,22 +204,9 @@ test("the calendar file says when and what, as the page does", async ({
     .join(":");
 
   const { page } = await person(browser, host!);
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: "Outing" }).click();
-  await page.getByLabel("Title").fill(title);
-  await page.getByRole("radio", { name: "Already set" }).click();
-  await page
-    .getByRole("combobox", { name: "Date and time Optional" })
-    .fill(day);
-  // Enter sends the form, when it comes to that field.
-  await page.keyboard.press("Tab");
-  await page.getByRole("combobox", { name: "Date and time time" }).fill(time);
-  await page.keyboard.press("Tab");
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: title }),
-  ).toBeVisible();
+  // No day is too far for a date of their own.
+  await makeQuickly(page, title);
+  await setOwnDate(page, day, time);
   await expect(page.getByText(`at ${time}`).first()).toBeVisible();
 
   const saving = page.waitForEvent("download");

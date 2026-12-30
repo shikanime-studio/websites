@@ -1,12 +1,22 @@
-import type { SortieStatus } from "./sortie";
+import type { SortieKind, SortieStatus } from "./sortie";
+import { Option, Schema } from "effect";
 import { readSlug } from "../convention/convention";
-import { isSortieStatus, SORTIE_STATUSES } from "./sortie";
+import { Handle } from "../inputs";
+import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
 /** As many as can be looked over without a search. */
 const FEW = 6;
 
+/** What a link can say of the sortie to plan, as "Request a shoot" does. */
+export interface SortieRequest {
+  /** What it is for. */
+  readonly kind?: SortieKind | undefined;
+  /** The handle of the photographer to ask. */
+  readonly for?: string | undefined;
+}
+
 /** What the address of the first page can say. */
-export interface BoardSearch {
+export interface BoardSearch extends SortieRequest {
   /** The convention to plan a sortie to, by its name in Reiya. */
   readonly convention?: string | undefined;
   readonly q?: string | undefined;
@@ -20,11 +30,33 @@ interface Listed {
   readonly status: SortieStatus;
 }
 
+const readHandle = Schema.decodeUnknownOption(Handle);
+
+export const readRequest = (search: {
+  kind?: unknown;
+  for?: unknown;
+}): SortieRequest => ({
+  ...(isSortieKind(search.kind) ? { kind: search.kind } : {}),
+  // The router reads a handle of digits alone as a number.
+  ...Option.match(
+    readHandle(
+      typeof search.for === "number" ? String(search.for) : search.for,
+    ),
+    {
+      onNone: () => ({}),
+      onSome: (handle) => ({ for: handle }),
+    },
+  ),
+});
+
 export const readBoardSearch = (search: {
+  kind?: unknown;
+  for?: unknown;
   convention?: unknown;
   q?: unknown;
   status?: unknown;
 }): BoardSearch => ({
+  ...readRequest(search),
   ...(readSlug(search.convention) === null
     ? {}
     : { convention: String(search.convention) }),

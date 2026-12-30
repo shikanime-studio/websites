@@ -1,10 +1,9 @@
 import type { SortiePart } from "./PagePart";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useHash } from "../../hooks/useHash";
 import { useWords } from "../../i18n/messages";
 import { MORE_HASH } from "../../lib/sortie/sharing";
-
-const never = () => () => {};
 
 /**
  * What there is to a sortie that nobody needs yet. It says what is in it, so
@@ -12,11 +11,7 @@ const never = () => () => {};
  */
 export function MoreParts({ of }: { of: readonly SortiePart[] }) {
   const t = useWords();
-  const isAsked = useSyncExternalStore(
-    never,
-    () => window.location.hash === MORE_HASH,
-    () => false,
-  );
+  const isAsked = useHash() === MORE_HASH;
   const [isOpen, setIsOpen] = useState<boolean>();
   const parts = of.filter(({ spot }) => spot === "more");
   if (parts.length === 0) return null;

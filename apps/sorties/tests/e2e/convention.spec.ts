@@ -44,7 +44,6 @@ test("a convention becomes an outing with friends, and shows on it", async ({
   await page.goto(`/?convention=${fair.slug}`);
   await whenAlive(page);
   await expect(page.getByLabel("Title")).toHaveValue(fair.name);
-  await expect(page.getByRole("radio", { name: "Outing" })).toBeChecked();
   // The address is plain again, so a refresh keeps what was changed since.
   await expect(page).toHaveURL("/");
   const title = `With friends ${randomUUID()}`;

@@ -223,6 +223,8 @@ export function buildIcs(input: CalendarInput, uid: string): string {
 
 /** Where who leaves a sortie from what it keeps aside comes back to. */
 export const MORE_HASH = "#more";
+/** Opens the field to invite people, on the way back from Accounts. */
+export const GUESTS_HASH = "#guests";
 
 /**
  * Whether it is the day of a sortie, or past it, on the clocks there. Photos,

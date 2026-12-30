@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { openMore, whenAlive } from "./people";
+import { makeQuickly, openMore, whenAlive } from "./people";
 import { allow, studioPerson } from "./studio-people";
 
 /**
@@ -71,14 +71,7 @@ async function join(page: Page, link: string) {
 async function outing(browser: Browser) {
   const host = await studioPerson(browser, hostName, phone);
   const friend = await studioPerson(browser, friendName, phone);
-  await host.page.goto("/new");
-  await whenAlive(host.page);
-  await host.page.getByRole("radio", { name: "Outing" }).click();
-  await host.page.getByLabel("Title").fill(title);
-  await host.page
-    .getByRole("button", { name: "Create and get the link" })
-    .click();
-  await host.page.waitForURL(/\/s\/[0-9a-f]{24}$/);
+  await makeQuickly(host.page, title);
   await join(friend.page, host.page.url());
   return { host: host.page, friend: friend.page };
 }

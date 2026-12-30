@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useGuestSource } from "../../hooks/useGuestSource";
 import { useWords } from "../../i18n/messages";
 import { guestItem, guestsOf, withGuests } from "../../lib/people/guests";
-import { parseGuestInput } from "../../lib/sortie/sharing";
+import { GUESTS_HASH, parseGuestInput } from "../../lib/sortie/sharing";
 import { invitePerson } from "../../rpc/client";
 import { Connect } from "../delivery/Connect";
 import { GuestLine } from "./GuestLine";
@@ -141,7 +141,7 @@ export function GuestField({
             access="people"
             hint={t("guest.connectHint")}
             label={t("guest.connect")}
-            section=""
+            section={GUESTS_HASH}
           />
         </div>
       ) : null}

@@ -3,31 +3,45 @@ import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { FromReiya } from "../components/board/FromReiya";
+import { FromRequest } from "../components/board/FromRequest";
 import { YourSorties } from "../components/board/YourSorties";
 import { LandingPage } from "../components/landing/LandingPage";
-import { QuickSortie } from "../components/sortie/QuickSortie";
+import { NewSortie } from "../components/start/NewSortie";
 import { isSignedIn } from "../lib/signed-in";
-import { readBoardSearch } from "../lib/sortie/board";
+import { readBoardSearch, readRequest } from "../lib/sortie/board";
+import { getPublicProfile } from "../rpc/client";
 
 export const Route = createFileRoute("/")({
   validateSearch: readBoardSearch,
+  // What was refused in an address is still in `search`.
+  loaderDeps: ({ search }) => ({ handle: readRequest(search).for }),
+  loader: async ({ deps: { handle } }) => {
+    const [wasSignedIn, profile] = await Promise.all([
+      isSignedIn(),
+      handle === undefined ? null : getPublicProfile(handle),
+    ]);
+    return { wasSignedIn, profile };
+  },
   // A filter does not change who is asking.
   shouldReload: ({ cause }) => cause !== "stay",
-  loader: () => isSignedIn(),
   component: HomePage,
 });
 
 function HomePage() {
-  const wasSignedIn = Route.useLoaderData();
+  const { wasSignedIn, profile } = Route.useLoaderData();
   // Signing out changes the session without loading the page again.
   const user = useStudioUser();
-  const { convention } = Route.useSearch();
+  const search = Route.useSearch();
+  const request = readRequest(search);
   const isSignedInNow = user === undefined ? wasSignedIn : user !== null;
   if (!isSignedInNow) return <LandingPage />;
   return (
     <PageShell>
-      {convention ? <FromReiya slug={convention} /> : null}
-      <QuickSortie />
+      {search.convention ? <FromReiya slug={search.convention} /> : null}
+      {request.kind || request.for ? (
+        <FromRequest profile={profile} request={request} />
+      ) : null}
+      <NewSortie />
       <div className="mx-auto w-full max-w-lg">
         {/* The list is read with the cookies of the browser, not here. */}
         <ClientOnly fallback={<StudioContentLoading />}>

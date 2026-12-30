@@ -174,7 +174,7 @@ follow what changes there. They are public: no permission is involved. What
 Reiya answers is checked before it is used, and a sortie still opens when Reiya
 does not answer.
 
-An address with `?convention=` only fills in the form. Nothing is made until
+An address with `?convention=` only fills in the start page. Nothing is made until
 someone presses the button.
 
 ## Rights

@@ -51,6 +51,7 @@ export const sharedParts = (
 ) => {
   const isOnIt = sortie.standing !== "visitor";
   return {
+    notes: placed(sortie.standing === "owner", false),
     planner: plannerSpot(sortie),
     files: placed(isOnIt, sortie.hasCome || sortie.hasFiles),
     // Those of a shoot are on its own page.

@@ -108,47 +108,75 @@ export async function whenAlive(page: Page) {
     .toBe(true);
 }
 
+const HANDLE = /^Handle/;
+
 /** Where the page of a sortie is, for whoever has its link. */
 export const SHARED = /\/s\/[0-9a-f]{24}$/;
 
-/** Fills in the form as someone would, and returns the link to send around. */
+/** Makes a sortie on the start page, and ends on its link. */
+export async function makeQuickly(
+  page: Page,
+  title: string,
+  kind: "Shoot" | "Outing" = "Outing",
+  asks?: string,
+) {
+  await page.goto(
+    kind === "Shoot" ? `/?kind=shoot${asks ? `&for=${asks}` : ""}` : "/",
+  );
+  await whenAlive(page);
+  if (kind === "Shoot") await expect(page).toHaveURL("/");
+  await page.getByLabel("Title").fill(title);
+  await page.getByRole("button", { name: "Get the link" }).click();
+  await page.waitForURL(SHARED);
+  await expect(
+    page.getByRole("heading", { level: 1, name: title }),
+  ).toBeVisible();
+}
+
+/** Settles on a date, whatever the calendars say. */
+export async function setOwnDate(page: Page, day: string, time: string) {
+  const name = "Or set a time yourself";
+  await page.getByRole("combobox", { name, exact: true }).fill(day);
+  await page.keyboard.press("Tab");
+  await page.getByRole("textbox", { name: `${name} time` }).fill(time);
+  await page.keyboard.press("Tab");
+  await page.getByRole("button", { name: "Set this time" }).click();
+  await expect(page.getByText("Date set").first()).toBeVisible();
+}
+
+/** Saves a page of theirs, and returns the end of its address. */
+export async function publish({ page }: Person): Promise<string> {
+  const handle = randomUUID().slice(0, 13);
+  await page.goto("/profile");
+  await whenAlive(page);
+  await page.getByRole("textbox", { name: HANDLE }).fill(handle);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  return handle;
+}
+
+/** Makes a sortie as someone would, and returns the link to send around. */
 export async function plan(
   { page }: Person,
   sortie: {
     kind: "Shoot" | "Outing";
     title: string;
     guests?: string;
-    photographer?: Person;
+    /** The handle of who is asked to take the photos. */
+    asks?: string;
   },
 ): Promise<string> {
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: sortie.kind }).click();
-  await page.getByLabel("Title").fill(sortie.title);
+  await makeQuickly(page, sortie.title, sortie.kind, sortie.asks);
   if (sortie.guests) {
+    await page.getByRole("button", { name: "Invite people" }).click();
     await page
       .getByRole("combobox", { name: "Who to invite" })
       .fill(sortie.guests);
+    await page.getByRole("button", { name: "Save the guests" }).click();
+    await expect(page.getByText(sortie.guests)).toBeVisible();
   }
-  if (sortie.photographer) {
-    await page
-      .getByLabel("Photographer's email")
-      .fill(sortie.photographer.email);
+  if (sortie.asks) {
+    await expect(page.getByText("Requested").first()).toBeVisible();
   }
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
-  await expect(
-    page.getByRole("heading", { level: 1, name: sortie.title }),
-  ).toBeVisible();
   return page.url();
-}
-
-/** Makes an outing on the start page, and ends on its link. */
-export async function makeQuickly(page: Page, title: string) {
-  await page.goto("/");
-  await whenAlive(page);
-  await page.getByRole("radio", { name: "Outing" }).click();
-  await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Get the link" }).click();
-  await page.waitForURL(SHARED);
 }

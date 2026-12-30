@@ -11,7 +11,6 @@ const pages: Partial<Record<AppName, readonly string[]>> = {
   accounts: ["/login", "/settings", "/consent"],
   fade: ["/projects"],
   reiya: ["/explore"],
-  sorties: ["/new"],
   transfert: ["/projects", "/drive"],
 };
 

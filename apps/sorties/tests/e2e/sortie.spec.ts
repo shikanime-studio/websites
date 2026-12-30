@@ -14,7 +14,8 @@ import {
   openShoot,
   person,
   plan,
-  SHARED,
+  publish,
+  setOwnDate,
   whenAlive,
 } from "./people";
 
@@ -104,33 +105,52 @@ test("a place can be added after the link is made, by who runs it", async ({
   );
 });
 
-test("the form is for an outing, until it is a photoshoot", async ({
+test("the start asks one thing, and a link can say more", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Nami");
-  const outing = page.getByRole("radio", { name: "Outing" });
-  const shoot = page.getByRole("radio", { name: "Photoshoot" });
-  const photographer = page.getByLabel("Photographer's email");
-  await page.goto("/new");
+  const start = page.getByRole("main").locator("form");
+  await page.goto("/");
   await whenAlive(page);
-  await expect(outing).toBeChecked();
-  await expect(photographer).toHaveCount(0);
-  await expect(page.getByLabel("Characters")).toHaveCount(0);
-  await expect(page.getByText("Call sheet")).toHaveCount(0);
-  await shoot.click();
-  await expect(photographer).toBeVisible();
-  // What it is of is said on its own page, once it exists.
-  await expect(page.getByLabel("Characters")).toHaveCount(0);
-  await expect(page.getByText("Call sheet")).toHaveCount(0);
+  await expect(start.getByRole("textbox")).toHaveCount(1);
+  await expect(start.getByRole("button")).toHaveCount(1);
+  await expect(start.getByRole("radio")).toHaveCount(0);
+  await expect(start.getByRole("link")).toHaveCount(0);
 
-  // A link can open the form on a photoshoot, and says so once.
-  await outing.click();
-  await page.goto("/new?kind=shoot");
-  await expect(shoot).toBeChecked();
-  await expect(page).toHaveURL("/new");
-  await outing.click();
+  // Links to the form that was there open the start page, and say it once.
+  // What is no handle asks nobody.
+  await page.goto("/new?kind=shoot&for=!");
+  await expect(start.getByText("Photoshoot")).toBeVisible();
+  await expect(page).toHaveURL("/");
+  await whenAlive(page);
+  await start.getByRole("button", { name: "Remove" }).click();
   await page.reload();
-  await expect(outing).toBeChecked();
+  await expect(start.getByRole("textbox")).toBeVisible();
+  await expect(start.getByText("Photoshoot")).toHaveCount(0);
+});
+
+test("an outing gets its notes on its page", async ({ browser }) => {
+  const host = await person(browser, "Nami");
+  const guest = await person(browser, "Jun");
+  const { page } = host;
+  await page.setViewportSize({ width: 390, height: 844 });
+  const notes = await generated(
+    "The notes",
+    fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/),
+  );
+  await makeQuickly(page, "Lanterns");
+  await openMore(page);
+  await page.getByRole("textbox", { name: "Notes" }).fill(notes);
+  await page.getByRole("button", { name: "Save the notes" }).click();
+  await expect(page.getByRole("region", { name: "Brief" })).toContainText(
+    notes,
+  );
+
+  await guest.page.goto(page.url());
+  await expect(guest.page.getByText(notes)).toBeVisible();
+  await expect(
+    guest.page.getByRole("button", { name: "Invite people" }),
+  ).toHaveCount(0);
 });
 
 test("friends find a date that suits their calendars", async ({ browser }) => {
@@ -245,7 +265,7 @@ test("a position goes when its owner leaves the page", async ({ browser }) => {
     };
   });
   await share(host.page);
-  await host.page.goto("/new");
+  await host.page.goto("/profile");
   expect(
     await host.page.evaluate(() => localStorage.getItem("last-beacon")),
   ).toBe(`/api/share/${link.split("/").at(-1)}/location {"stop":true}`);
@@ -258,17 +278,8 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
     fc.integer({ min: 1, max: 300 }),
   );
   for (const day of [days, 0]) {
-    await page.goto("/new?kind=shoot");
-    await whenAlive(page);
-    await page.getByLabel("Title").fill(`Shoot in ${String(day)} days`);
-    await page.getByRole("radio", { name: "Already set" }).click();
-    await page
-      .getByRole("combobox", { name: "Date and time Optional" })
-      .fill(dayFromNow(day));
-    // Enter sends the form, when it comes to that field.
-    await page.keyboard.press("Tab");
-    await page.getByRole("button", { name: "Create and get the link" }).click();
-    await page.waitForURL(SHARED);
+    await makeQuickly(page, `Shoot in ${String(day)} days`, "Shoot");
+    await setOwnDate(page, dayFromNow(day), "23:45");
     await openShoot(page);
     const more = page.getByRole("button", { name: /^More/ });
     await expect(more).toBeVisible();
@@ -397,7 +408,7 @@ test("a request shows on the photographer's page once it is accepted", async ({
   await photographer.page.getByRole("button", { name: "Save profile" }).click();
   await expect(photographer.page.getByText("Saved.")).toBeVisible();
 
-  await plan(client, { kind: "Shoot", title, photographer });
+  await plan(client, { kind: "Shoot", title, asks: handle });
   await visitor.goto(`/${handle}`);
   await expect(visitor.getByText("Portraits")).toBeVisible();
   await expect(visitor.getByText(title)).toHaveCount(0);
@@ -418,27 +429,13 @@ test("a cosplayer asks a photographer for a shoot", async ({ browser }) => {
   const cosplayer = await person(browser, "Sora");
   const photographer = await person(browser, "Mika");
   const { page } = cosplayer;
-  const send = page.getByRole("button", { name: "Create and get the link" });
+  const asks = await publish(photographer);
   // Nobody has named these before the first request, someone has by the second.
   const id = randomUUID().slice(0, 8);
   const [hero, extra] = [`Hero ${id}`, `Extra ${id}`];
 
   for (const title of ["First request", "Second request"]) {
-    await page.goto("/new");
-    await whenAlive(page);
-    await page.getByRole("radio", { name: "Shoot" }).click();
-    await page.getByLabel("Title").fill(title);
-    const email = page.getByLabel("Photographer's email");
-    // The browser itself takes this for an address.
-    await email.fill("mika@example");
-    await send.click();
-    await expect(
-      page.getByRole("alert").getByText("This is not an email address."),
-    ).toBeVisible();
-
-    await email.fill(photographer.email);
-    await send.click();
-    await page.waitForURL(SHARED);
+    await plan(cosplayer, { kind: "Shoot", title, asks });
     await openShoot(page);
     await page.getByRole("button", { name: "Edit characters" }).click();
     const characters = page.getByLabel("Characters");
@@ -500,7 +497,7 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(
       host.page.getByRole("button", { name: "Choose" }).first(),
     ).toBeVisible();
-    for (const path of ["", "/", "/new", "/profile"]) {
+    for (const path of ["", "/", "/profile"]) {
       if (path) await host.page.goto(path);
       await whenAlive(host.page);
       const tooWide = await host.page.evaluate(
