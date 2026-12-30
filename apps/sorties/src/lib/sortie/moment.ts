@@ -1,4 +1,4 @@
-import type { SortieStatus } from "./sortie";
+import type { SortieKind, SortieStatus } from "./sortie";
 import { dateRange, instantAt, isDate, wallTime } from "../planner/zone";
 
 /** Where a sortie is in time: still to come, on its day, or over. */
@@ -31,9 +31,50 @@ function overAt(startsLocal: string, { timezone, durationMinutes }: Timed) {
  */
 export function momentOf(sortie: Timed, now: number): Moment {
   const { status, startsLocal, timezone } = sortie;
-  if (status === "completed" || status === "delivered") return "after";
   const day = startsLocal?.slice(0, 10) ?? "";
-  if (startsLocal === null || !isDate(day)) return "before";
+  if (startsLocal === null || !isDate(day)) {
+    // Once, people said that a sortie was done, also without a date.
+    return status === "completed" || status === "delivered"
+      ? "after"
+      : "before";
+  }
   if (now < instantAt(`${day}T00:00`, timezone)) return "before";
   return now < overAt(startsLocal, sortie) ? "day" : "after";
 }
+
+/**
+ * What a sortie is by now. What is kept only says whether it was agreed to and
+ * delivered: its date says the rest, so moving the date brings it back.
+ */
+export function statusAt(
+  sortie: Timed & {
+    readonly kind: SortieKind;
+    /** When the first photos came after the day. */
+    readonly deliveryReadyAt?: Date | null;
+  },
+  now: number,
+): SortieStatus {
+  const { kind, status, startsLocal, deliveryReadyAt } = sortie;
+  // Nobody said yes to a request, however old it is.
+  if (status === "requested" || status === "delivered") return status;
+  if (momentOf(sortie, now) === "after") {
+    return kind === "shoot" && deliveryReadyAt ? "delivered" : "completed";
+  }
+  return startsLocal === null ? "accepted" : "scheduled";
+}
+
+/** The sortie, with what it is by now. */
+export const asOf = <S extends Parameters<typeof statusAt>[0]>(
+  sortie: S,
+  now: number,
+): S => ({ ...sortie, status: statusAt(sortie, now) });
+
+/** Whether files that arrive now are the first ones after a shoot. */
+export const isFirstDelivery = (
+  sortie: Parameters<typeof statusAt>[0],
+  now: number,
+): boolean =>
+  sortie.kind === "shoot" &&
+  sortie.status !== "requested" &&
+  !sortie.deliveryReadyAt &&
+  momentOf(sortie, now) !== "before";

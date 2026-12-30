@@ -127,7 +127,7 @@ test("a change that is refused later can be given up", async ({
   const { shareToken } = await someoneWith(context, sortie, server);
   await visit(page);
   await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Move to Accepted" });
+  const accept = page.getByRole("button", { name: "Accept the request" });
   await expect(accept).toBeVisible();
 
   await goOffline(context);
@@ -144,7 +144,7 @@ test("a change that is refused later can be given up", async ({
   const refused = page.locator("[data-toast-id]", {
     hasText: "The server refused this change.",
   });
-  await expect(refused).toContainText("Move to Accepted");
+  await expect(refused).toContainText("Accept the request");
   await expect(refused).toBeInViewport({ ratio: 1 });
   await expect(waiting).toHaveCount(0);
 
@@ -159,7 +159,7 @@ test("what is not sent yet can be taken back", async ({ context, page }) => {
   await someoneWith(context, sortie, server);
   await visit(page);
   await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Move to Accepted" });
+  const accept = page.getByRole("button", { name: "Accept the request" });
   await expect(accept).toBeVisible();
 
   await goOffline(context);

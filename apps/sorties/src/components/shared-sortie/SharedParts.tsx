@@ -13,7 +13,6 @@ import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
 import { NotesPart } from "../sortie/NotesPart";
 import { PageParts } from "../sortie/PageParts";
-import { StatusControls } from "../sortie/StatusControls";
 import { WhenWhere } from "../when-where/WhenWhere";
 import { SharedGallery } from "./SharedGallery";
 import { SharedPeople } from "./SharedPeople";
@@ -36,13 +35,13 @@ export function SharedParts({
   const user = useStudioUser();
   const token = sortie.shareToken;
   const standing = plan?.viewer ?? "visitor";
-  // Choosing the date in the planner changes the plan before this sortie.
-  const startsLocal = plan?.startsLocal ?? sortie.startsLocal;
-  const moment = useMoment({ ...sortie, startsLocal });
+  const moment = useMoment(sortie);
   const hasFiles = useHasFiles(token, standing !== "visitor");
-  const spots = sharedParts({ moment, hasFiles, standing, kind: sortie.kind });
+  const spots = sharedParts({ moment, hasFiles, standing });
   // Until someone joins, sending the link is what there is to do.
-  const isUnsent = standing === "owner" && sortie.attendees.length === 0;
+  const isOver = moment === "after";
+  const isUnsent =
+    standing === "owner" && sortie.attendees.length === 0 && !isOver;
   return (
     <PageParts
       order={pageOrder({ moment, isUnsent })}
@@ -59,12 +58,13 @@ export function SharedParts({
             }
           : {}),
         whenWhere: onPage(
-          <WhenWhere plan={plan} sortie={{ ...sortie, startsLocal }} />,
+          <WhenWhere isOver={isOver} plan={plan} sortie={sortie} />,
         ),
         brief: onPage(<Brief text={sortie.description} />),
         people: onPage(
           <SharedPeople
             invite={invite}
+            isOver={isOver}
             // No one to it, once they are signed out.
             isKnown={user === null || (user !== undefined && isKnown)}
             isSignedIn={user !== null}
@@ -80,18 +80,6 @@ export function SharedParts({
           spot: spots.files,
           label: t("files.title"),
           content: <FilesPanel sortieId={sortie.id} token={token} />,
-        },
-        nextStep: {
-          spot: spots.nextStep,
-          label: t("detail.nextStep"),
-          content: (
-            <StatusControls
-              id={sortie.id}
-              isDated={startsLocal !== null}
-              kind={sortie.kind}
-              status={sortie.status}
-            />
-          ),
         },
         notes: {
           spot: spots.notes,

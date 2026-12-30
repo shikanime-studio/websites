@@ -133,6 +133,22 @@ export async function makeQuickly(
   ).toBeVisible();
 }
 
+const dayBefore = (days: number) =>
+  new Date(Date.now() - days * 24 * 60 * 60_000).toISOString().slice(0, 10);
+
+/** The day is over: nobody can choose a date that has passed. */
+export function letItPass(title: string) {
+  execFileSync(
+    "pnpm",
+    [
+      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
+      "--command",
+      `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
+    ],
+    { stdio: "pipe" },
+  );
+}
+
 /** Settles on a date, whatever the calendars say. */
 export async function setOwnDate(page: Page, day: string, time: string) {
   const name = "Or set a time yourself";

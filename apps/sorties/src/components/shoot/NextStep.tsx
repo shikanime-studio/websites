@@ -1,23 +1,20 @@
 import type { SortieDetail } from "../../lib/types";
 import { useWords } from "../../i18n/messages";
 import { Panel } from "../pages/Panel";
-import { StatusControls } from "../sortie/StatusControls";
+import { AcceptRequest } from "./AcceptRequest";
 
-/** What the photographer does next. The others wait for it. */
+/** A request waits for its photographer, and everyone else for the answer. */
 export function NextStep({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
-  return sortie.isPhotographer ? (
-    <StatusControls
-      id={sortie.id}
-      isDated={sortie.startsLocal !== null}
-      kind="shoot"
-      status={sortie.status}
-    />
-  ) : (
+  return (
     <Panel label={t("detail.nextStep")}>
-      <p className="text-secondary text-sm">
-        {t("status.waitForPhotographer")}
-      </p>
+      {sortie.isPhotographer ? (
+        <AcceptRequest id={sortie.id} />
+      ) : (
+        <p className="text-secondary text-sm">
+          {t("status.waitForPhotographer")}
+        </p>
+      )}
     </Panel>
   );
 }

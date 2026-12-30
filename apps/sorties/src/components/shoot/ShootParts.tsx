@@ -31,10 +31,8 @@ export function ShootParts({
   const t = useWords();
   const user = useStudioUser();
   const token = sortie.shareToken;
-  // Choosing the date in the planner changes the plan before this shoot.
-  const startsLocal = plan?.startsLocal ?? sortie.startsLocal;
   const { status, isOwner } = sortie;
-  const moment = useMoment({ ...sortie, startsLocal });
+  const moment = useMoment(sortie);
   const spots = shootParts({
     moment,
     hasFiles: useHasFiles(token, true),
@@ -60,7 +58,11 @@ export function ShootParts({
         },
         whenWhere: onPage(
           <>
-            <WhenWhere plan={plan} sortie={{ ...sortie, startsLocal }} />
+            <WhenWhere
+              isOver={moment === "after"}
+              plan={plan}
+              sortie={sortie}
+            />
             {moment === "day" ? null : (
               <ShootMap query={sortie.locationAddress ?? ""} />
             )}

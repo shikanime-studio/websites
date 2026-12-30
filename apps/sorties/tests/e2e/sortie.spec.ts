@@ -8,6 +8,7 @@ import * as fc from "fast-check";
 import { startGoogle } from "./google";
 import {
   dayFromNow,
+  letItPass,
   linkCalendar,
   makeQuickly,
   openMore,
@@ -310,7 +311,8 @@ test("photos and files wait for the day of a shoot", async ({ browser }) => {
 test("a photographer runs a shoot up to its photos", async ({ browser }) => {
   const photographer = await person(browser, "Mika");
   const cosplayer = await person(browser, "Sora");
-  await plan(photographer, { kind: "Shoot", title: "Autumn portraits" });
+  const title = `Portraits ${randomUUID()}`;
+  await plan(photographer, { kind: "Shoot", title });
   await openShoot(photographer.page);
   await photographer.page.waitForURL(/\/sorties\/[\w-]+$/);
   // The page before it has a planner too, and stays until this one is ready.
@@ -348,12 +350,12 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     .click();
   await expect(cosplayer.page.getByText("You are coming.")).toBeVisible();
 
-  await photographer.page
-    .getByRole("button", { name: "Move to Shoot completed" })
-    .click();
+  letItPass(title);
+  await photographer.page.reload();
   await expect(
-    photographer.page.getByRole("button", { name: "Move to Photos delivered" }),
+    photographer.page.getByText("Shoot completed").first(),
   ).toBeVisible();
+  await whenAlive(photographer.page);
   await photographer.page.locator('input[type="file"]').setInputFiles({
     name: "portrait.png",
     mimeType: "image/png",
@@ -387,6 +389,11 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     await photographer.page.unroute("**/api/sorties/*/photos");
   }
 
+  // The photos are what delivers a shoot, not a button.
+  await expect(
+    photographer.page.locator("header").getByText("Photos delivered").first(),
+  ).toBeVisible();
+
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
   const photo = cosplayer.page.getByRole("img", {
@@ -400,7 +407,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     cosplayer.page.getByLabel("Call sheet").getByText("Sora"),
   ).toBeVisible();
   await expect(
-    cosplayer.page.getByRole("button", { name: /^Move to/ }),
+    cosplayer.page.getByRole("button", { name: "Edit characters" }),
   ).toHaveCount(0);
 });
 
@@ -429,10 +436,10 @@ test("a request shows on the photographer's page once it is accepted", async ({
   await photographer.page.goto("/");
   await photographer.page.getByRole("link", { name: title }).click();
   await photographer.page
-    .getByRole("button", { name: "Move to Accepted" })
+    .getByRole("button", { name: "Accept the request" })
     .click();
   await expect(
-    photographer.page.getByRole("button", { name: "Move to Accepted" }),
+    photographer.page.getByRole("button", { name: "Accept the request" }),
   ).toHaveCount(0);
   await visitor.reload();
   await expect(visitor.getByText(title)).toBeVisible();

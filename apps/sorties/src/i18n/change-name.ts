@@ -10,7 +10,7 @@ export function changeName(
     case "createSortie":
       return `${t("form.title")}: ${change.title}`;
     case "changeSortieStatus":
-      return t("status.moveToNext", { status: t(`status.${change.status}`) });
+      return t("status.accept");
     case "setWindow":
       return t("plan.changeWindow");
     case "joinSharedSortie":
