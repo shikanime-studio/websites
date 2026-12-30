@@ -264,7 +264,9 @@ export function Files({ count }: { count: number }) {
   the title of a page.
 - The Astro sites build their pages once for each language, at `/`, `/fr/` and
   `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
-  `StudioLanguageHead.astro` leads a reader from `/` to theirs.
+  `StudioLanguageHead.astro` leads a reader from `/` to theirs. For an app whose
+  pages are written when it is built, the `pages` of `studioApp` in
+  `packages/config` and `StudioWrittenHead` do the same.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
 
@@ -302,13 +304,16 @@ import {
   back into view takes up what was chosen in another app.
 - The Astro sites have nothing of their own to set, so `StudioSettings.astro`
   opens them over the page. `StudioThemeHead.astro` goes in the head.
+- Links is the same on TanStack Start: `StudioSettingsPanel` opens over the page,
+  and `StudioWrittenHead` goes in the head.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
 
 ## Recording visits
 
 Nothing measures or records people before they say yes. Mixpanel is only used
-through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`, or
+through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`,
+`StudioMeasuringNote` where there are no Astryx buttons, or
 `StudioMeasuring.astro`. It asks once, loads Mixpanel's script after a yes, and
 erases its cookies after a no:
 
@@ -419,8 +424,9 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The site, links and docs are Astro pages. None of them uses Astryx's components,
-so none has StyleX. They take `tokens.css` and `parts.css`.
+The site and the docs are Astro pages, and Links is made of plain elements. None
+of them uses Astryx's components, so none has StyleX. They take `tokens.css` and
+`parts.css`.
 
 ## Keys without words
 

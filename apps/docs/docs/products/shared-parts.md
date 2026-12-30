@@ -6,8 +6,9 @@ sidebar_label: How apps are built
 # How the apps are built
 
 The web apps are one workspace, with a folder for each app and shared packages.
-The apps with a server are put together the same way, with TanStack Start. The
-studio site, Links and Docs are static Astro sites.
+The apps are put together the same way, with TanStack Start. Links is one of
+them, with its pages written when it's built. The studio site and Docs are static
+Astro sites.
 
 ```mermaid
 flowchart LR

@@ -1,44 +1,21 @@
+import type { MeasuringProject } from "./useMeasuringQuestion";
 import { Button } from "@astryxdesign/core/Button";
-import { useEffect, useId, useSyncExternalStore } from "react";
+import { useId } from "react";
 import { useLanguage } from "../i18n/current";
 import { useStudioWords } from "../i18n/words";
 import { legalAddress } from "../legal/legal";
-import {
-  chooseMeasuring,
-  measureVisits,
-  useMeasuring,
-} from "./current-measuring";
-
-const never = () => () => {};
+import { chooseMeasuring } from "./current-measuring";
+import { useMeasuringQuestion } from "./useMeasuringQuestion";
 
 /**
  * Asks once whether visits may be recorded, and records them after a yes only.
  * An app without a `token` records nothing, and has nothing to ask.
  */
-export function StudioMeasuringPrompt({
-  token,
-  host,
-}: {
-  token: string | undefined;
-  host?: string | undefined;
-}) {
+export function StudioMeasuringPrompt(project: MeasuringProject) {
   const words = useStudioWords();
   const language = useLanguage();
-  const answer = useMeasuring();
   const id = useId();
-  // Only the browser knows whether they answered before.
-  const isInBrowser = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
-
-  useEffect(
-    () => (token ? measureVisits({ token, host }) : undefined),
-    [token, host],
-  );
-
-  if (!token || !isInBrowser || answer !== "unasked") return null;
+  if (!useMeasuringQuestion(project)) return null;
   return (
     <section
       aria-labelledby={id}

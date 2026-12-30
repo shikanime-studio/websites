@@ -3,7 +3,7 @@
   "name": "links",
   "compatibility_date": "2026-09-07",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "@tanstack/react-start/server-entry",
   "routes": [
     {
       "pattern": "links.shikanime.studio",
@@ -11,10 +11,6 @@
       "zone_name": "shikanime.studio",
     },
   ],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist",
-  },
   "observability": {
     "logs": {
       "enabled": true,

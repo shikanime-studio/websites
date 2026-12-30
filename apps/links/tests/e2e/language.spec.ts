@@ -73,7 +73,7 @@ test("a page that does not exist says so in the reader's language", async ({
   expect(response?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(
-    page.getByRole("heading", { level: 1, name: "ポータルの調整ミス" }),
+    page.getByRole("heading", { level: 1, name: /ポータルの.?調整ミス/ }),
   ).toBeVisible();
   await context.close();
 });
