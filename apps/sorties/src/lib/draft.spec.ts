@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   EMPTY_SORTIE,
   forgetDrafts,
+  formDrafts,
   profileDraftAtom,
   sortieDraftAtom,
 } from "./draft";
@@ -64,6 +65,28 @@ describe("a draft", async () => {
         registry.dispose();
         expect(read(sortieDraftAtom)).toEqual(draft);
       }),
+      { numRuns: 50 },
+    );
+  });
+
+  it("is kept for each form of each sortie, and for no other", async () => {
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.uuid(), { minLength: 2, maxLength: 2 }),
+        fc.array(fc.record({ name: text, email: text })),
+        fc.option(fc.record({ label: text, lat: degrees, lon: degrees })),
+        ([one = "", other = ""], guests, place) => {
+          const registry = make();
+          registry.set(formDrafts.guests(one), { value: guests });
+          registry.set(formDrafts.place(one), { value: place });
+          registry.dispose();
+          expect(read(formDrafts.guests(one))).toEqual({ value: guests });
+          // No place is a choice too, unlike no draft.
+          expect(read(formDrafts.place(one))).toEqual({ value: place });
+          expect(read(formDrafts.notes(one))).toBeNull();
+          expect(read(formDrafts.guests(other))).toBeNull();
+        },
+      ),
       { numRuns: 50 },
     );
   });

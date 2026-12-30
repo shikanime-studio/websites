@@ -45,6 +45,7 @@ export function usePlanCalls(token: string) {
     isBusy,
     saveWindow: (window: WindowValue) =>
       settle(perform({ _tag: "setWindow", token, ...window })),
+    /** Whether the date was set. */
     choose: async (startsAt: number, writeEvent: boolean) => {
       const answer = await settle(
         chooseDate({
@@ -52,12 +53,13 @@ export function usePlanCalls(token: string) {
           reactivityKeys: [{ plan: [token] }, "sorties"],
         }),
       );
-      if (!answer) return;
+      if (!answer) return false;
       toast({
         body: t(SAID_OF_EVENT[answer.event]),
         type: answer.event === "failed" ? "error" : "info",
       });
       if (answer.leftEvent) toast({ body: t("plan.leftEvent"), type: "info" });
+      return true;
     },
   };
 }

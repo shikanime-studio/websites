@@ -4,7 +4,7 @@ import type { FactsShown } from "./Facts";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioPanel } from "@shikanime-studio/design";
 import { CalendarDays } from "lucide-react";
-import { useState } from "react";
+import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
 import { canPlan } from "../../lib/planner/planner";
 import { PlaceButton } from "../place/PlaceButton";
@@ -28,7 +28,8 @@ export function WhenWhere({
   isOver: boolean;
 }) {
   const t = useWords();
-  const [isAsked, setIsAsked] = useState(false);
+  const { form, open } = usePageForm();
+  const isAsked = form === "date" || form === "days" || form === "time";
   const isOpen = isAsked || sortie.startsLocal === null;
   return (
     <StudioPanel icon={<CalendarDays />} label={t("sortie.whenWhere")}>
@@ -40,7 +41,7 @@ export function WhenWhere({
             aria-expanded={isOpen}
             label={t(plan.viewer === "owner" ? "plan.change" : "plan.look")}
             onClick={() => {
-              setIsAsked(!isAsked);
+              open(isAsked ? null : "date");
             }}
             size="sm"
             variant="secondary"

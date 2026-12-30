@@ -8,16 +8,16 @@ export function Connect({
   access,
   hint,
   label,
-  section,
+  backTo,
 }: {
   access: Access;
   hint: string;
   label: string;
-  /** The part of the page to come back to. */
-  section?: string;
+  /** What the address says of the page to come back to. */
+  backTo?: string;
 }) {
   const onlineOnly = useOnlineOnly();
-  const { isConnecting, connect } = useConnect(access, section);
+  const { isConnecting, connect } = useConnect(access, backTo);
 
   return (
     <div className="flex flex-col items-start gap-3">

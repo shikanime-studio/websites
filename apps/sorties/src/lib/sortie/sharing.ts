@@ -219,8 +219,6 @@ export function buildIcs(input: CalendarInput, uid: string): string {
 
 /** Where who leaves a sortie from its files comes back to. */
 export const FILES_HASH = "#files";
-/** Opens the field to invite people, on the way back from Accounts. */
-export const GUESTS_HASH = "#guests";
 
 /** The words for who a shoot is by and for, and the names in them. */
 export function authorsOf({

@@ -392,7 +392,9 @@ place meanwhile, as long as it stays mounted in the root, outside the `Outlet`.
 
 A window over the page belongs in the address too, so that the back button of a
 phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
-a route whose `validateSearch` lets `open` through.
+a route whose `validateSearch` lets `open` through. What else changes in the
+address while it is open, such as a week that is leafed to, stays when it
+closes.
 
 So does how a page is looked at: its tab, filter or order. `useViewInAddress`
 keeps one of these, and a change takes the place of the one before, so going back
