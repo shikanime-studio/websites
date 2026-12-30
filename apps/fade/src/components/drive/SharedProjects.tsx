@@ -2,7 +2,7 @@ import type { ProjectFolder } from "@shikanime-studio/vfs/drive";
 import type { DriveFolder } from "../../lib/projects/place";
 import { DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
-import { Root } from "@shikanime-studio/vfs/drive";
+import { Root } from "@shikanime-studio/vfs/server";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { sharedDrive } from "../../lib/drive/drives";

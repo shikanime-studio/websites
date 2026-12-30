@@ -1,4 +1,4 @@
-import type { Apps } from "@shikanime-studio/vfs/boites";
+import type { Apps } from "@shikanime-studio/boites-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { studioApps, StudioMark } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";

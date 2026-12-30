@@ -349,8 +349,8 @@ export const handlersLayer = group.toLayer({
 
 An app tells the people who use it what changed and what is coming, at
 `/whats-new`. `AppHeader` leads to it and to the guide, after the pages of an
-app. On a phone both are behind the name of the app, and in `AppSettings` under
-"Help", as the tabs hold only what people open often.
+app. On a phone both are behind the name of the app, as the tabs hold only what
+people open often.
 
 ```tsx
 <WhatsNew changes={changes} plans={plans} />
@@ -467,7 +467,7 @@ yield* remember(id);
 window.location.assign(url);
 ```
 
-- An app that may do so is in `handingApps` of `packages/sdk/src/handover.ts`.
+- An app that may do so is in `handingApps` of `packages/transfert-sdk/src/handover.ts`.
 - A file is a name and an Effect that gives its contents. They are asked for one
   at a time, once Transfert has answered.
 - It takes no sign-in and no permission. The person signs in at Transfert if they

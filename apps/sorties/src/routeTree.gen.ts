@@ -21,6 +21,7 @@ import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcSortiesRouteImport } from './routes/rpc/sorties'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -89,6 +90,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcSortiesRoute = RpcSortiesRouteImport.update({
+  id: '/rpc/sorties',
+  path: '/rpc/sorties',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const STokenRoute = STokenRouteImport.update({
   id: '/s/$token',
   path: '/s/$token',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc': typeof RpcIndexRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
   '/rpc/': typeof RpcIndexRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
     | '/rpc/'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  RpcSortiesRoute: typeof RpcSortiesRoute
   STokenRoute: typeof STokenRoute
   SortiesIdRoute: typeof SortiesIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/sorties': {
+      id: '/rpc/sorties'
+      path: '/rpc/sorties'
+      fullPath: '/rpc/sorties'
+      preLoaderRoute: typeof RpcSortiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$token': {
       id: '/s/$token'
       path: '/s/$token'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   ApiPlacesRoute: ApiPlacesRoute,
   GuideSplatRoute: GuideSplatRoute,
+  RpcSortiesRoute: RpcSortiesRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,

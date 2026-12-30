@@ -1,8 +1,11 @@
 import * as Copies from "@shikanime-studio/sdk/copies";
+import {
+  TransferMetaSchema,
+  TransferRowSchema,
+} from "@shikanime-studio/transfert-sdk/contract";
 import { Schema } from "effect";
 import { family, make, withReactivity } from "effect/reactivity/Atom";
 import { client } from "../rpc/client";
-import { TransferMetaSchema, TransferRowSchema } from "../rpc/contract";
 
 /** What has to be read again after files are sent. */
 export const transfersKey = "listMyTransfers";

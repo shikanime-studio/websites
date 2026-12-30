@@ -1,5 +1,5 @@
 import type { SendFailure } from "@shikanime-studio/foundation/sending/failures";
-import type { Lifetime } from "@shikanime-studio/sdk/details";
+import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -17,7 +17,7 @@ import {
   MAX_MESSAGE_LENGTH,
   MAX_TITLE_LENGTH,
   USUAL_LIFETIME,
-} from "@shikanime-studio/sdk/details";
+} from "@shikanime-studio/transfert-sdk/details";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -116,7 +116,6 @@ function AskForm({ onClose }: { onClose: () => void }) {
         value={String(days)}
         width="100%"
       />
-      <FailureNote failure={failure} />
       <Button
         clickAction={() =>
           Effect.runPromise(
@@ -134,6 +133,7 @@ function AskForm({ onClose }: { onClose: () => void }) {
         variant="primary"
         width="100%"
       />
+      <FailureNote failure={failure} />
     </div>
   );
 }

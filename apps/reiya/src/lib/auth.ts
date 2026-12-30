@@ -4,7 +4,7 @@ import {
 } from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
 import * as schema from "../schema";
-import { SITE } from "./config";
+import { SITE, SORTIES_SITE } from "./config";
 import { createD1Database } from "./db";
 import { accountsClient, authSecret } from "./secrets";
 
@@ -15,7 +15,7 @@ export function createAuth() {
       schema,
       secret: authSecret,
       site: SITE,
-      accounts: accountsClient,
+      accounts: { ...accountsClient, uses: { sorties: SORTIES_SITE } },
     }),
   });
 }

@@ -3,7 +3,6 @@ import { useAtom } from "@effect/atom-react";
 import {
   StudioSetting,
   StudioSettingsRows,
-  StudioSettingWay,
 } from "@shikanime-studio/design/settings";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
@@ -26,10 +25,6 @@ export function TroubleshootingSettings() {
       <StudioSettingsRows label={t("trouble.help")}>
         <RestartEngine />
         <TroubleReport />
-        <StudioSettingWay
-          href="/guide/troubleshooting"
-          name={t("trouble.guide")}
-        />
       </StudioSettingsRows>
       <StudioSettingsRows>
         <StudioSetting

@@ -1,8 +1,8 @@
-import type { Bin, Placed } from "@shikanime-studio/vfs/boites";
+import type { Bin, Placed } from "@shikanime-studio/boites-sdk/boxes";
 import type { SQL } from "drizzle-orm";
 import type { OpenBox, Store } from "./store";
 import { freeName, NotFound, Unavailable } from "@shikanime-studio/vfs";
-import { Root } from "@shikanime-studio/vfs/drive";
+import { Root } from "@shikanime-studio/vfs/server";
 import { and, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { boxes, entries } from "../schema";

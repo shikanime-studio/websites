@@ -28,7 +28,7 @@ export interface AppHeaderProps extends Pick<
  * The header of every app that people sign in to. The bell, the settings and
  * the user are always there and always the same: an app only says what its own
  * pages and keys are. The guide and what is new come after those, and not under
- * the thumb: on a phone they are behind the app's name, and in the settings.
+ * the thumb: on a phone they are behind the app's name.
  */
 export function AppHeader({
   accountsSite,

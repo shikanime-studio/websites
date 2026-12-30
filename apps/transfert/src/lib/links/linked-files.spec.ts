@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { LinkedFilesOptions } from "./linked-files";
-import { LinkRpcs, linksPath } from "@shikanime-studio/sdk/links";
+import { LinkRpcs, linksPath } from "@shikanime-studio/transfert-sdk/links";
 import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";

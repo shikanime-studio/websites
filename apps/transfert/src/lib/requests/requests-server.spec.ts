@@ -1,30 +1,34 @@
-import type { NewRequest } from "../../rpc/requests";
+import type { NewRequest } from "@shikanime-studio/transfert-sdk/requests";
 // @vitest-environment node
 import type { Schema } from "../../schema";
 import type { Platform } from "../drive/drive-fixture";
 import type { SendingOptions } from "../sending/sending-server";
 import type { RequestsOptions } from "./requests-server";
 import { askApp } from "@shikanime-studio/sdk/ask";
-import { LifetimesInDays } from "@shikanime-studio/sdk/details";
-import {
-  LinkGone,
-  NoRoom,
-  OtherFiles,
-  StudioFull,
-} from "@shikanime-studio/sdk/sending";
 import {
   CurrentUser,
   NotSignedIn,
   SignedIn,
 } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
-import { fileUrl } from "@shikanime-studio/sdk/transfer";
+import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
+import {
+  RequestGone,
+  RequestRpcs,
+  requestsPath,
+} from "@shikanime-studio/transfert-sdk/requests";
+import {
+  LinkGone,
+  NoRoom,
+  OtherFiles,
+  StudioFull,
+} from "@shikanime-studio/transfert-sdk/sending";
+import { fileUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { RequestGone, RequestRpcs, requestsPath } from "../../rpc/requests";
 import { plenty, startPlatform } from "../drive/drive-fixture";
 import { receiveFile } from "../sending/sending-server";
 import { findTransfer, takeTransfer } from "../transfer-store";
@@ -112,7 +116,7 @@ const put = (id: string, at: number, key: string, body: string) =>
     }),
     {
       ...storeOf(),
-      callerOf: () => Promise.resolve(null),
+      callerOf: () => Effect.succeed(null),
       profileOf: () => Promise.resolve(null),
       site: Site,
       mailer: Layer.empty,

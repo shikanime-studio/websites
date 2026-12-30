@@ -1,4 +1,5 @@
 import type { Plan, SharedSortie } from "../../lib/types";
+import { StudioContentLoading } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useMoment } from "../../hooks/useMoment";
 import { SITE } from "../../lib/config";
@@ -44,6 +45,8 @@ export function SharedParts({
   const isOver = moment === "after";
   const isUnsent =
     standing === "owner" && sortie.attendees.length === 0 && !isOver;
+  // Who someone is decides what is there, and in which order.
+  if (!isViewerKnown) return <StudioContentLoading />;
   return (
     <PageParts
       has={has}
@@ -59,7 +62,6 @@ export function SharedParts({
         answer: (
           <Invitation
             invite={invite}
-            isKnown={isViewerKnown}
             isSignedIn={user !== null}
             sortie={sortie}
             standing={standing}
@@ -71,7 +73,7 @@ export function SharedParts({
           <SharedPeople
             invite={invite}
             isOver={isOver}
-            isAnswered={isViewerKnown && !has.answer}
+            isAnswered={!has.answer}
             isSignedIn={user !== null}
             plan={plan}
             sortie={sortie}

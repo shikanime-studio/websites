@@ -500,6 +500,31 @@ test("a finger picks a brightness from the photo for the curve", async ({
   expect(Math.abs(Number(from) - Number(to))).toBeLessThan(0.02);
 });
 
+test("the header fits any phone beside a photo, whatever is wrong", async ({
+  context,
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const between = await generated(
+    "The width of the phone",
+    fc.integer({ min: 321, max: 479 }),
+  );
+  const expectFit = async () => {
+    for (const width of [320, between, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      await expectFitForPhone(page);
+      // The way in is the last key, so nothing pushed it out of sight.
+      await expect(
+        page.getByRole("banner").getByRole("button", { name: "Sign in" }),
+      ).toBeInViewport({ ratio: 0.99 });
+    }
+  };
+  await expectFit();
+  await context.setOffline(true);
+  await expect(page.locator(".studio-attention__key")).toBeVisible();
+  await expectFit();
+});
+
 test("the tools fit the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [camera]);

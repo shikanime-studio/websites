@@ -10,7 +10,7 @@ import {
 import { ChangeLost } from "@shikanime-studio/foundation/failed-change";
 import { studioOutbox } from "@shikanime-studio/foundation/outbox-atoms";
 import { upload } from "@shikanime-studio/foundation/sending/upload";
-import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";

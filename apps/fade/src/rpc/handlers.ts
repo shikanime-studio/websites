@@ -1,7 +1,23 @@
+import { FadeRpcs } from "@shikanime-studio/fade-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createD1Database } from "../lib/db";
+import { adminOnly, isAdmin } from "../lib/market/admins";
+import {
+  acceptVersion,
+  countAdded,
+  dismissReports,
+  leaveMarket,
+  listMarket,
+  listSent,
+  listToReview,
+  reportModule,
+  resumeModule,
+  returnVersion,
+  sendVersion,
+  stopModule,
+} from "../lib/market/market-store";
 import {
   acceptInvitation,
   cancelInvitation,
@@ -21,7 +37,6 @@ import {
   renameProject,
 } from "../lib/sharing/shared-projects";
 import { accounts } from "../schema";
-import { group } from "./contract";
 
 /** Who asks, by their id in Accounts too. Fade reaches all their projects. */
 const asking = Effect.gen(function* () {
@@ -41,7 +56,10 @@ const asking = Effect.gen(function* () {
   return { db, who: { user, name, image, person: account.person, app: null } };
 });
 
-export const handlersLayer = group.toLayer({
+/** The same for what only an admin of the studio does. */
+const admin = Effect.tap(asking, ({ who }) => adminOnly(who.person));
+
+export const handlersLayer = FadeRpcs.toLayer({
   listProjects: () =>
     Effect.flatMap(asking, ({ db, who }) => listProjects(db, who)),
   getProject: ({ project }) =>
@@ -94,4 +112,32 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(asking, ({ db, who }) =>
       declineInvitation(db, who, invitation),
     ),
+  listMarket: () => listMarket(createD1Database()),
+  countAdded: ({ module }) => countAdded(createD1Database(), module),
+  sendModule: (version) =>
+    Effect.flatMap(asking, ({ db, who }) => sendVersion(db, who.user, version)),
+  listSentModules: () =>
+    Effect.flatMap(asking, ({ db, who }) => listSent(db, who.user)),
+  leaveMarket: ({ module }) =>
+    Effect.flatMap(asking, ({ db, who }) => leaveMarket(db, who.user, module)),
+  reportModule: ({ module, reason }) =>
+    Effect.flatMap(asking, ({ db, who }) =>
+      reportModule(db, who.user, module, reason),
+    ),
+  mayReview: () => Effect.flatMap(asking, ({ who }) => isAdmin(who.person)),
+  listToReview: () => Effect.flatMap(admin, ({ db }) => listToReview(db)),
+  acceptModule: (seen) =>
+    Effect.flatMap(admin, ({ db, who }) => acceptVersion(db, who.user, seen)),
+  returnModule: ({ note, ...seen }) =>
+    Effect.flatMap(admin, ({ db, who }) =>
+      returnVersion(db, who.user, seen, note),
+    ),
+  stopModule: ({ module, reason }) =>
+    Effect.flatMap(admin, ({ db, who }) =>
+      stopModule(db, who.user, module, reason),
+    ),
+  resumeModule: ({ module }) =>
+    Effect.flatMap(admin, ({ db }) => resumeModule(db, module)),
+  dismissReports: ({ module }) =>
+    Effect.flatMap(admin, ({ db }) => dismissReports(db, module)),
 });

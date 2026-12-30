@@ -1,20 +1,24 @@
 import { Slider } from "@astryxdesign/core/Slider";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useOwnKeys } from "../../hooks/presets/useOwnKeys";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
-import { givenPresetAtom } from "../../lib/presets/preset-atoms";
+import { shownStrengthAtom } from "../../lib/presets/preset-atoms";
 
 /** How much of its preset the photo has. */
 export function PresetStrength() {
   const t = useWords();
   const amount = useAmount();
-  const given = useAtomValue(givenPresetAtom);
+  const strength = useAtomValue(shownStrengthAtom);
   const act = useAtomSet(editActionAtom);
-  if (!given) return null;
-  const { strength } = given;
+  const ownKeys = useOwnKeys("given");
+  if (strength === null) return null;
   return (
-    <div className="flex min-w-0 flex-1 touch-pan-y items-center gap-3">
+    <div
+      className="flex min-w-0 flex-1 touch-pan-y items-center gap-3"
+      {...ownKeys}
+    >
       <div className="min-w-0 flex-1">
         <Slider
           label={t("presets.strength")}

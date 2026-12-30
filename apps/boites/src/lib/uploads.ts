@@ -1,5 +1,5 @@
-import type { Begun } from "@shikanime-studio/vfs/boites";
-import type { Upload } from "@shikanime-studio/vfs/drive";
+import type { Begun } from "@shikanime-studio/boites-sdk/boxes";
+import type { Upload } from "@shikanime-studio/vfs/server";
 import type { Held, Storage } from "./storage";
 import type { OpenBox, Store } from "./store";
 import {
@@ -11,7 +11,7 @@ import {
   Unavailable,
   WrongSize,
 } from "@shikanime-studio/vfs";
-import { partCount, partLength } from "@shikanime-studio/vfs/drive";
+import { partCount, partLength } from "@shikanime-studio/vfs/server";
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import {

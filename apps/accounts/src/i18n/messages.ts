@@ -216,6 +216,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Make shared projects in Fade for you, and choose who is in them",
     "scope.accounts.people.find":
       "Find people who agreed to it by their name, to invite them",
+    "scope.sorties.about.read":
+      "See your sorties about what this app shows, such as a convention",
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
@@ -445,6 +447,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Créer des projets partagés dans Fade pour vous, et choisir qui en fait partie",
     "scope.accounts.people.find":
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
+    "scope.sorties.about.read":
+      "Voir vos sorties liées à ce que montre cette app, comme une convention",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
@@ -664,6 +668,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.fade.projects.make":
       "あなたの代わりにFadeで共有プロジェクトを作り、メンバーを決める",
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
+    "scope.sorties.about.read":
+      "このアプリのイベントなどについての、あなたの予定を見る",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",

@@ -905,6 +905,11 @@ const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
   id !== GlobalLayerId &&
   Boolean(modules[crop.id] ?? modules[lens.id] ?? spots ?? reshape);
 
+/** The formats below that this build can read, which are all of them. */
+export const KnownFormats: ReadonlySet<number> = new Set([
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+]);
+
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for

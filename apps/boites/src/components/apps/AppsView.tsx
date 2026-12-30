@@ -1,4 +1,4 @@
-import type { Apps } from "@shikanime-studio/vfs/boites";
+import type { Apps } from "@shikanime-studio/boites-sdk/contract";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";

@@ -7,6 +7,7 @@ import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
+import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
@@ -122,16 +123,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Take your steps to another editor",
-        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
+        title: "Take your steps to another editor, and back",
+        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. Take steps from a TIFF, under Versions, brings them back with their sliders. The file gets much larger, and whoever opens it can also see the photo without your edits.",
       },
       fr: {
-        title: "Emportez vos étapes dans un autre éditeur",
-        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
+        title: "Emportez vos étapes dans un autre éditeur, et reprenez-les",
+        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Reprendre les étapes d'un TIFF, sous Versions, les ramène avec leurs curseurs. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
       },
       ja: {
-        title: "ステップをほかの編集ソフトへ",
-        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+        title: "ステップをほかの編集ソフトへ、そしてまた Fade へ",
+        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。「バージョン」の「TIFF からステップを取り込む」で、スライダーごと戻せます。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
       },
     },
     picture: {
@@ -165,6 +166,31 @@ export const changes: readonly Change[] = [
         en: "The Export panel, with the button Send with a link",
         fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
         ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See what a preset does to your sliders",
+        text: "Rest the mouse on a preset under the photo. The sliders, wheels and curves move to what it does, together with the photo, and go back when you leave. Nothing changes until you press it.",
+      },
+      fr: {
+        title: "Voyez ce qu'un préréglage fait à vos curseurs",
+        text: "Laissez la souris sur un préréglage sous la photo. Les curseurs, les roues et les courbes bougent en même temps que la photo, puis reviennent quand vous le quittez. Rien ne change tant que vous n'appuyez pas.",
+      },
+      ja: {
+        title: "プリセットでスライダーがどう動くかを見る",
+        text: "写真の下のプリセットにマウスを重ねると、写真と一緒にスライダー、ホイール、カーブも動きます。離すと元に戻り、押すまでは何も変わりません。",
+      },
+    },
+    picture: {
+      src: presetSliders,
+      alt: {
+        en: "The mouse rests on a preset. The photo and the sliders beside it show what it does.",
+        fr: "La souris est sur un préréglage. La photo et les curseurs à côté montrent ce qu'il fait.",
+        ja: "プリセットにマウスを重ねたところ。写真と横のスライダーに効果が表れている。",
       },
     },
   },

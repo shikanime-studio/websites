@@ -1,6 +1,5 @@
 import type { Known, ProjectsOf } from "./project-folders";
-import { askApp } from "@shikanime-studio/sdk/ask";
-import { ProjectRpcs, projectsPath } from "@shikanime-studio/sdk/project-calls";
+import * as Projects from "@shikanime-studio/fade-sdk/projects";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { NotConnected } from "@shikanime-studio/vfs/drive";
 import { Clock, Effect } from "effect";
@@ -28,6 +27,7 @@ export const projectsFrom =
   ({ fadeSite, tokenOf, kept }: FadeProjects): ProjectsOf =>
   (userId, { isFresh }) =>
     Effect.gen(function* () {
+      const { list } = yield* Projects.Projects;
       const now = yield* Clock.currentTimeMillis;
       const last = kept.get(userId);
       const age = last ? now - last.askedAt : Infinity;
@@ -39,17 +39,14 @@ export const projectsFrom =
         catch: away,
       });
       if (token === null) return yield* new NotConnected();
-      const projects = yield* askApp(
-        ProjectRpcs,
-        { url: `${fadeSite}${projectsPath}`, token, within: "10 seconds" },
-        (fade) => fade.list(),
-      ).pipe(
-        Effect.mapError((error) =>
-          error._tag === "NotAuthorized" ? new NotConnected() : away(),
-        ),
+      const projects = yield* list({ token }).pipe(
+        Effect.catchTags({
+          NotAuthorized: () => new NotConnected(),
+          AppAway: away,
+        }),
       );
       const known: Known = { projects, askedAt: now };
       if (kept.size >= MostKept) kept.clear();
       kept.set(userId, known);
       return known;
-    });
+    }).pipe(Effect.provide(Projects.layer({ site: fadeSite })));

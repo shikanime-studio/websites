@@ -1,6 +1,7 @@
 import type { Access, OwnAccess } from "./scopes";
 import { verifyJwsAccessToken } from "better-auth/oauth2";
-import { Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
+import { AppAway } from "./ask";
 import { accessScopes, ownScopes } from "./scopes";
 
 /** An app that asks for something in someone's name. */
@@ -65,47 +66,55 @@ interface Tokens {
 
 /**
  * Reads the token that Accounts gave another app for this one. `null` for one
- * that is missing, old or made for another app. It throws when Accounts can't
+ * that is missing, old or made for another app. `AppAway` is Accounts that can't
  * be asked for its keys, which says nothing about the token.
  */
-export function tokensOf({
+export const tokensOf = ({
   accountsSite,
   site,
   keys = `${accountsSite}/api/auth/jwks`,
-}: Tokens) {
+}: Tokens) => {
   const options = {
     jwksFetch: keys,
     verifyOptions: { issuer: `${accountsSite}/api/auth`, audience: site },
   };
-  return async (
-    headers: Headers,
-  ): Promise<(Caller & { readonly scopes: readonly string[] }) | null> => {
+  return Effect.fnUntraced(function* (headers: Headers) {
     const [, token] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
     const [header, ...rest] = token?.split(".") ?? [];
     // A token that is not signed has not even the form of one that is.
     if (!token || rest.length !== 2) return null;
     if (Option.isNone(readHeader(header))) return null;
-    try {
-      const claims = readClaims(await verifyJwsAccessToken(token, options));
-      if (Option.isNone(claims)) return null;
-      const { sub, client_id, scope } = claims.value;
-      return { app: client_id, subject: sub, token, scopes: scope.split(" ") };
-    } catch (error) {
-      if (isRefusal(error)) return null;
-      throw error;
-    }
-  };
-}
+    const signed = yield* Effect.tryPromise({
+      try: () => verifyJwsAccessToken(token, options),
+      catch: (cause) => cause,
+    }).pipe(
+      Effect.catch((cause) =>
+        isRefusal(cause)
+          ? Effect.succeed(null)
+          : Effect.fail(new AppAway({ cause })),
+      ),
+    );
+    return Option.match(readClaims(signed), {
+      onNone: () => null,
+      onSome: ({ sub, client_id, scope }) => ({
+        app: client_id,
+        subject: sub,
+        token,
+        scopes: scope.split(" "),
+      }),
+    });
+  });
+};
 
 /** What a token that allows this says, or `null` for any other one. */
 const signedFor = (tokens: Tokens, scope: string) => {
   const read = tokensOf(tokens);
-  return async (headers: Headers): Promise<Caller | null> => {
-    const shown = await read(headers);
-    if (!shown?.scopes.includes(scope)) return null;
-    const { app, subject, token } = shown;
-    return { app, subject, token };
-  };
+  return (headers: Headers) =>
+    Effect.map(read(headers), (shown): Caller | null => {
+      if (!shown?.scopes.includes(scope)) return null;
+      const { app, subject, token } = shown;
+      return { app, subject, token };
+    });
 };
 
 /** Accounts gives an app its own token as if the app were the person. */
@@ -113,36 +122,39 @@ const isOwn = ({ app, subject }: Caller) => app === subject;
 
 /**
  * Finds who asks this app for something, from the token that Accounts gave the
- * other app: `null` when nobody allowed it. It throws while Accounts is away.
+ * other app: `null` when nobody allowed it.
  */
-export function callersOf({
+export const callersOf = ({
   access,
   ...tokens
 }: Tokens & {
   /** What the token has to allow. */
   access: Access;
-}) {
+}) => {
   const read = signedFor(tokens, accessScopes[access]);
-  return async (headers: Headers): Promise<Caller | null> => {
-    const caller = await read(headers);
-    return caller && !isOwn(caller) ? caller : null;
-  };
-}
+  return (headers: Headers) =>
+    Effect.map(read(headers), (caller) =>
+      caller && !isOwn(caller) ? caller : null,
+    );
+};
+
+/** What finds who asks a server, from the headers of a request. */
+export type FindCaller = ReturnType<typeof callersOf>;
 
 /**
  * Finds which app asks in its own name, for nobody in particular. A token that
  * a person gave the app does not do, whatever it allows.
  */
-export function appsOf({
+export const appsOf = ({
   access,
   ...tokens
 }: Tokens & {
   /** What the token has to allow. */
   access: OwnAccess;
-}) {
+}) => {
   const read = signedFor(tokens, ownScopes[access]);
-  return async (headers: Headers): Promise<string | null> => {
-    const caller = await read(headers);
-    return caller && isOwn(caller) ? caller.app : null;
-  };
-}
+  return (headers: Headers) =>
+    Effect.map(read(headers), (caller) =>
+      caller && isOwn(caller) ? caller.app : null,
+    );
+};

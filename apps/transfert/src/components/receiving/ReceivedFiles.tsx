@@ -1,4 +1,4 @@
-import type { TransferMeta } from "../../rpc/contract";
+import type { TransferMeta } from "@shikanime-studio/transfert-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useIsOnline } from "@shikanime-studio/design";

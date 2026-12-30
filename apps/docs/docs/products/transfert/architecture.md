@@ -106,7 +106,7 @@ sequenceDiagram
 ```
 
 - The calls are Effect RPC over the port of a `MessageChannel`. The contract is
-  `packages/sdk/src/handover.ts`, and both ends are in
+  `packages/transfert-sdk/src/handover.ts`, and both ends are in
   [`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#sending-files-with-a-link).
 - The browser gives the port only to a page at the address of the app, and
   `frame-ancestors` lets no other site open the page.
@@ -164,7 +164,8 @@ else sent it, and changes who may do what:
 - **An id that is there already is refused**, unless it came by the same request.
   So nobody gets a key to the links that someone made.
 
-The calls are Effect RPC at `/rpc/requests`, in `src/rpc/requests.ts`. A page
+The calls are Effect RPC at `/rpc/requests`, in
+`packages/transfert-sdk/src/requests.ts`. A page
 puts the contents at the same address as the other apps, with the same kind of
 key.
 

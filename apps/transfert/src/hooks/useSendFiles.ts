@@ -1,4 +1,4 @@
-import type { Details } from "@shikanime-studio/sdk/details";
+import type { Details } from "@shikanime-studio/transfert-sdk/details";
 import type { PhaseEvent } from "../lib/phase";
 import { useAtomSet } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";

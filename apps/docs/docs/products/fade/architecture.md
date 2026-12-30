@@ -336,6 +336,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
 - `withPreset` says what a photo would be with a preset. The row under the photo,
   pointing at a preset and pressing it all go by that, so what is shown is what
   one gets.
+- While a preset is pointed at, `moduleLayerAtom` has two sets of values: the
+  `settings` of the chosen step, and those `shown` on its sliders, which add the
+  preset. Nothing is saved, and a step with a mask keeps its own. A key on a
+  slider first brings its own value back (`useOwnKeys`), so that the preset never
+  gets into the step.
 - The pictures in the row are 400 pixels large. They're drawn one at a time, only
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
@@ -839,22 +844,32 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
+It keeps **what people share on the marketplace** too, in `src/lib/market`. No page
+asks for it yet. A module keeps its id, and each time it is sent is a new
+version. An admin accepts one version, the one that they saw, and it never
+changes after that. A version that nobody looks at any more loses its code.
+Whether someone is an admin is asked of Accounts each time, and nothing happens
+while Accounts is away. The server reads the settings of a preset, but never
+runs an effect: that is made in the seal, on the device of who sends, reviews or
+adds it. Only the number of times that a module was added is counted.
+
 Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
 storage, into the one project that this browser has for that shared one. A link
 that was taken in before is only opened. The page asks Transfert itself at
-`/rpc/links`, with the calls of `packages/sdk/src/links.ts`, and takes the
+`/rpc/links`, with the calls of
+`packages/transfert-sdk/src/links.ts`, and takes the
 files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
 which it knows who gave the password of a link.
 
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
-- The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
+- The calls are in `packages/fade-sdk/src/projects.ts`, for both sides.
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
 - `releases` gives what was sent of a project and can still be had. `transferUrl`
-  in `packages/sdk/src/transfer.ts` makes the address of one.
+  in `packages/transfert-sdk/src/transfer.ts` makes the address of one.
 - People are known by their id in Accounts, so someone who never opened Fade can
   be in a project. They have the name that the app gave, until they sign in.
 - A project has one owner, which the database checks. Making it again with the

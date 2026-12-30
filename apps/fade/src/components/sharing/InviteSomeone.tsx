@@ -1,15 +1,15 @@
-import type { GivenRole } from "@shikanime-studio/sdk/project-roles";
+import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomSet } from "@effect/atom-react";
+import { EmailSchema } from "@shikanime-studio/fade-sdk/contract";
 import { Option, Schema } from "effect";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/sharing/sharing-atoms";
 import { Client } from "../../rpc/client";
-import { EmailSchema } from "../../rpc/contract";
 import { RoleSelector } from "./RoleSelector";
 
 const readEmail = Schema.decodeOption(EmailSchema);

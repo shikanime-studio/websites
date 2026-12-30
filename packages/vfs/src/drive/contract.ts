@@ -8,6 +8,7 @@ import {
 } from "effect/http-api";
 import { EntrySchema, FileSchema, FolderSchema } from "../entry";
 import { Denied, ReadErrors, Unavailable, WriteErrors } from "../errors";
+import { UploadSchema } from "../parts";
 
 /**
  * What the studio's drive can be asked.
@@ -15,18 +16,6 @@ import { Denied, ReadErrors, Unavailable, WriteErrors } from "../errors";
  * A write is an upload that is begun, filled part by part, and then takes its
  * place in one step. Until that step nobody can see it.
  */
-
-/** The id of the folder that holds everything else, for everyone. */
-export const Root = "root";
-
-/** Bytes in every part but the last. R2 wants at least 5 MiB. */
-export const PartSize = 8 * 1024 * 1024;
-
-export const partCount = (size: number): number => Math.ceil(size / PartSize);
-
-/** How long this part of a file of `size` bytes has to be. */
-export const partLength = (size: number, part: number): number =>
-  Math.max(0, Math.min(PartSize, size - part * PartSize));
 
 const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 const CountText = Schema.FiniteFromString.check(
@@ -44,22 +33,6 @@ export const UsageSchema = Schema.Struct({
    */
   whose: Schema.optional(Schema.String),
 });
-
-export const UploadSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("create"),
-    folder: Schema.String,
-    name: Schema.String,
-    size: Count,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("replace"),
-    id: Schema.String,
-    over: Schema.optional(Schema.String),
-    size: Count,
-  }),
-]);
-export type Upload = typeof UploadSchema.Type;
 
 export class DriveOwner extends Context.Service<
   DriveOwner,

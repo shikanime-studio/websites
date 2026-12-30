@@ -438,6 +438,9 @@ is signed out, before it is known.
 - `studioRouterOptions` shows the outline of a page that takes more than 0.3 s,
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
   not flash.
+- An outline is as tall as what takes its place, so that nothing below it moves.
+  Where that is not known, what is below waits too ("Nothing jumps" in the root
+  `AGENTS.md`).
 - `useStudioUser()` is `undefined` until it is known who is there. That is
   loading, not signed out.
 

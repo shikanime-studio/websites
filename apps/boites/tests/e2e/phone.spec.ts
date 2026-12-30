@@ -4,6 +4,7 @@ import {
   phone,
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
+import { expectSteady } from "@shikanime-studio/config/steady-page";
 import { add, newFiles, newNames } from "./new-files";
 import { act, filesIn, makeFolder, openFiles, signInWithRoom } from "./people";
 
@@ -53,4 +54,18 @@ test("folders, windows and the bin fit the narrowest phone", async ({
     page.getByRole("list", { name: "In the bin" }).getByRole("listitem"),
   ).toHaveCount(1);
   await expectFitForPhone(page);
+});
+
+test("someone's files stay where they are while they load", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await signInWithRoom(context, baseURL);
+  await openFiles(page);
+  const [folder = ""] = await newNames(1);
+  await makeFolder(page, folder);
+  await add(page, await newFiles(2));
+  await expect(filesIn(page)).toHaveCount(2);
+  await expectSteady(page, ["/", "/bin", "/apps", "/settings"]);
 });

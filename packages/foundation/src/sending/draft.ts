@@ -1,9 +1,12 @@
-import type { Details, Lifetime } from "@shikanime-studio/sdk/details";
+import type {
+  Details,
+  Lifetime,
+} from "@shikanime-studio/transfert-sdk/details";
 import {
   MIN_PASSWORD_LENGTH,
   USUAL_LIFETIME,
-} from "@shikanime-studio/sdk/details";
-import { areRecipientsWrong } from "@shikanime-studio/sdk/recipients";
+} from "@shikanime-studio/transfert-sdk/details";
+import { areRecipientsWrong } from "@shikanime-studio/transfert-sdk/recipients";
 
 /** What is written of a link, as long as it is not sent or saved. */
 export interface Draft {

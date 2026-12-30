@@ -79,8 +79,9 @@ A TIFF can have each of your steps as a layer, with its name and its mask.
    others show the finished photo, which is in the file too.
 
 The layers are pictures: another editor can hide a step, or change its mask and
-how strong it is, but not its sliders. A crop is no layer, as all of them are
-cropped. Where a step makes a masked place brighter than white, the layers
+how strong it is, but not its sliders. For those, [take the steps back into
+Fade](./versions.md#take-steps-from-a-tiff). A crop is no layer, as all of them
+are cropped. Where a step makes a masked place brighter than white, the layers
 together can look a little different from the finished photo.
 
 Before you send such a file, know that whoever gets it sees the photo as it was

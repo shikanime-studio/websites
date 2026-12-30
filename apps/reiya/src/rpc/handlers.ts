@@ -3,7 +3,8 @@ import type {
   ConventionType,
 } from "@shikanime-studio/reiya-sdk/contract";
 import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
-import { Effect } from "effect";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
+import { Effect, Hash } from "effect";
 import {
   conventionAddress,
   readDays,
@@ -26,6 +27,7 @@ import {
   normalizeImages,
 } from "../lib/items";
 import { readPrice } from "../lib/price";
+import { Sorties, sortiesPermission } from "../lib/sorties";
 import { categories } from "../schema";
 
 type Card = (typeof CardData)["Type"];
@@ -61,6 +63,13 @@ const named = (
   nameless: NonNullable<Card["artist"]["nameless"]>,
 ) => (name ? { name } : { name: "", nameless });
 
+/**
+ * A number below `end` that stands in until there are reviews. It is the same
+ * for a card each time, or what is written there would jump as it is read again.
+ */
+const standIn = (what: string, id: string, end: number) =>
+  Math.abs(Hash.string(`${what} ${id}`)) % end;
+
 const merchCard = (item: ItemWithMaker): Card => ({
   id: item.id,
   title: item.name,
@@ -94,7 +103,7 @@ const artistCard = (maker: Maker): Card => ({
     verified: true,
   },
   rating: 5,
-  reviewCount: Math.floor(Math.random() * 50) + 1,
+  reviewCount: standIn("reviews", maker.id, 50) + 1,
   status: "OPEN",
   href: `/artists/${maker.id}`,
 });
@@ -121,7 +130,7 @@ const eventCard = (event: Event): Card => ({
     verified: true,
   },
   rating: 5,
-  reviewCount: Math.floor(Math.random() * 100) + 10,
+  reviewCount: standIn("reviews", event.id, 100) + 10,
   status: "OPEN",
   startsAt: new Date(event.startsOn).toISOString(),
   href: conventionAddress(event.slug),
@@ -169,10 +178,10 @@ const showcaseCard = (item: RecentItem): Card => ({
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
     verified: true,
-    level: Math.floor(Math.random() * 20) + 1,
+    level: standIn("level", item.id, 20) + 1,
   },
-  rating: Number.parseFloat((Math.random() * 2 + 3).toFixed(1)),
-  reviewCount: Math.floor(Math.random() * 100),
+  rating: (30 + standIn("rating", item.id, 21)) / 10,
+  reviewCount: standIn("reviews", item.id, 100),
   status: item.availability === "available" ? "OPEN" : "CLOSED",
   price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
@@ -234,6 +243,15 @@ export const handlersLayer = ReiyaRpcs.toLayer({
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
+  getMySorties: ({ slug }) =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const { about } = yield* Sorties;
+      return yield* about(
+        yield* Effect.promise(() => sortiesPermission(id)),
+        slug,
+      );
+    }),
   getCharacters: () => Effect.promise(getCharacterCards),
   findCharacters: ({ words }) =>
     Effect.promise(() => findCharacterCards(words)),

@@ -158,15 +158,16 @@ avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
 
 ### Reiya, le site, Links et Docs
 
-Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
-l'enregistrement des visites que vous pouvez autoriser et les signalements
-ci-dessous.
+Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
+sorties qui vont à une convention, et n'en garde une copie que sur votre
+appareil. Les autres ne gardent rien sur vous, à part l'enregistrement des
+visites que vous pouvez autoriser et les signalements ci-dessous.
 
 ### Assistants
 
 Vous pouvez connecter un assistant comme Claude à une app, sur votre propre
 ordinateur. Il interroge alors l'onglet ouvert, et rien ne passe par nous. Ce
-qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
+qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
 photos dans Fade comme décrit plus haut, vos sorties et les noms des
 participants, les liens que vous avez envoyés avec Transfert, vos notifications,
 et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse

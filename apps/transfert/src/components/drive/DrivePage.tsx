@@ -20,6 +20,10 @@ export function DrivePage({
 }) {
   const t = useWords();
   const result = useAtomValue(place.atoms.folder(path));
+  // What stands below the files waits for them, or they would push it down.
+  const usage = useAtomValue(place.atoms.usage);
+  const isOpening =
+    AsyncResult.isInitial(result) || AsyncResult.isInitial(usage);
   const way = AsyncResult.isSuccess(result) ? result.value.path : [];
   return (
     <DrivePlaceContext value={place}>
@@ -32,7 +36,9 @@ export function DrivePage({
             <FolderView address={path} folder={value} />
           ),
         })}
-        {place.project === null && path === "" ? <ProjectFolders /> : null}
+        {place.project === null && path === "" && !isOpening ? (
+          <ProjectFolders />
+        ) : null}
       </PageShell>
     </DrivePlaceContext>
   );

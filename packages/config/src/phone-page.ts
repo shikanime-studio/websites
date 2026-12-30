@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
+import { expectSteady } from "./steady-page";
 
 /** The narrowest phone that is still around, and the widest. */
 const narrowest = 320;
@@ -235,8 +236,8 @@ export async function expectSameNavbar(
 
 /**
  * What the pages of every app have to do on a phone: stay within its width, be
- * read and pressed without zooming, and keep the same pages under the thumb. In
- * a wide window, where the grid shows, they keep their text off its lines.
+ * read and pressed without zooming, stay where it is while it loads, and keep the
+ * same pages under the thumb. In a wide window, where the grid shows, they keep their text off its lines.
  */
 export function testOnPhones(addresses: readonly string[]) {
   for (const address of addresses) {
@@ -251,6 +252,10 @@ export function testOnPhones(addresses: readonly string[]) {
         await expect(page.getByRole("banner")).toBeVisible();
         await expectFitForPhone(page);
       }
+    });
+
+    test(`${address} stays where it is while it loads`, async ({ page }) => {
+      await expectSteady(page, [address]);
     });
 
     test(`${address} keeps its text off the grid`, async ({ page }) => {
@@ -292,7 +297,7 @@ export function testOnPhones(addresses: readonly string[]) {
       tabs.push(await tabsOf(page));
     }
     for (const each of tabs) expect(each).toEqual(tabs[0]);
-    // Only what people open often: the guide is in the settings.
+    // Only what people open often: the guide is behind the app's name.
     await expect(page.locator('nav.studio-tabs a[href="/guide"]')).toHaveCount(
       0,
     );

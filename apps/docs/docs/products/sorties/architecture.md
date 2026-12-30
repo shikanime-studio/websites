@@ -12,8 +12,8 @@ connects the people who look for each other on the day.
 flowchart LR
   B[Browser] -->|Effect RPC, files| W[Worker: sorties]
   B <-->|positions, over a WebSocket| L[Durable Object: LivePositions]
-  L --> D1
-  W --> D1[(D1: sorties)]
+  L --> D1[(D1: sorties)]
+  W --> D1
   W --> R2[(R2: sorties)]
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
@@ -228,6 +228,12 @@ sortie still opens when the other app does not answer, or has the thing no more.
 
 An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
 from the card. Nothing is made until someone presses the button.
+
+The other way, an app shows someone's sorties beside the thing they are about.
+Reiya does so on a convention. It asks `SortiesRpcs` at `/rpc/sorties` of
+Sorties, with the permission `sorties.about.read` that the person gives once.
+Sorties answers only with those that the person is on, and only about things of
+the app that asks. `src/lib/subject/sorties-server.ts` has it.
 
 To let another app join:
 
