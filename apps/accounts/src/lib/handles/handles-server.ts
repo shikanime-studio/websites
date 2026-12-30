@@ -1,7 +1,10 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
-import { HandlesAccess, HandlesRpcs } from "@shikanime-studio/sdk/handles";
-import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
+import {
+  HandlesAccess,
+  HandlesRpcs,
+} from "@shikanime-studio/accounts-sdk/handles";
+import { handlesScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Clock, Effect, Layer } from "effect";

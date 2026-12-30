@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
+import { DeviceSchema } from "@shikanime-studio/accounts-sdk/devices";
 import { Effect, Schema } from "effect";
 import { call } from "../../rpc/client";
-import { DeviceSchema } from "./device-schema";
 
 export type ThisDevice = "blocked" | "missing" | "off" | "on";
 

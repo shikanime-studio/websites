@@ -1,14 +1,14 @@
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type * as Atom from "effect/reactivity/Atom";
 import type { AuthError } from "../auth-words";
-import type { StudioUser } from "./session";
 import * as Copies from "@shikanime-studio/sdk/copies";
+import { studioUserOf } from "@shikanime-studio/sdk/session";
 import { Effect, Option, Schema } from "effect";
 import { AuthErrorSchema } from "../auth-words";
 import { signInFailedPage } from "../failure-code";
 import * as Outbox from "../outbox";
 import { knownUser } from "./known-user";
-import { studioUserOf } from "./session";
 
 /**
  * Why someone could not get in or out: what Better Auth answered, or null when

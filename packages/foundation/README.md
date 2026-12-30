@@ -15,13 +15,11 @@ and this package puts the rest around it:
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
 | `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
-| `./auth/session`   | `SignedIn`, `Visited`: what a call needs. `CurrentUser`, `Visitor`: who made it |
 | `./auth/tables`    | The tables of Better Auth, for `src/schema.ts` of an app                        |
 | `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |
 | `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
 | `./styles.css`     | lets Tailwind find the class names of this package                              |
 | `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
-| `./one-tap`        | What the one-tap prompt of Accounts and an app tell each other                  |
 | `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
 | `./public-page`  | `publicPage`, `publicHome`, `hiddenPages`: what search engines may show         |
@@ -417,8 +415,8 @@ bell, and `<AppSettings app="fade" accountsSite={ACCOUNTS_SITE} />` a switch for
 each app.
 
 An app that has something to tell adds itself to `newsApps` in
-`src/news/news.ts`, which gives it a switch in the settings of every app. Its
-server then says whom to tell, by their ids in the app:
+`packages/accounts-sdk/src/news.ts`, which gives it a switch in the settings of
+every app. Its server then says whom to tell, by their ids in the app:
 
 ```ts
 const tell = newsTeller({

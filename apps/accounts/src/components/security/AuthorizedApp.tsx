@@ -1,4 +1,4 @@
-import type { AuthorizedClient } from "../../rpc/contract";
+import type { AuthorizedClient } from "@shikanime-studio/accounts-sdk/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";

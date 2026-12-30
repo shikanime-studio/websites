@@ -1,4 +1,3 @@
-import { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
 import {
   DetailsChangeSchema,
   DetailsSchema,
@@ -6,6 +5,7 @@ import {
 } from "@shikanime-studio/sdk/details";
 import { EmailLink, Recipient } from "@shikanime-studio/sdk/recipients";
 import { LinkGone } from "@shikanime-studio/sdk/sending";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Schema } from "effect";
 import {

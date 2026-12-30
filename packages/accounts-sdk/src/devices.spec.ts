@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { isPushAddress } from "./device-schema";
+import { isPushAddress } from "./devices";
 
 const services = [
   "fcm.googleapis.com",

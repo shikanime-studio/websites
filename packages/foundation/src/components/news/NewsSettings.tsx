@@ -1,8 +1,10 @@
+import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { ReactNode } from "react";
-import type { NewsApp } from "../../news/news";
 import { Button } from "@astryxdesign/core/Button";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
+import { newsApps } from "@shikanime-studio/accounts-sdk/news";
+import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import {
   StudioSetting,
@@ -10,9 +12,7 @@ import {
 } from "@shikanime-studio/design/settings";
 import { Exit, Struct } from "effect";
 import { useStudioUser } from "../../auth/use-session";
-import { newsApps } from "../../news/news";
 import { useNews } from "../../news/news-atoms";
-import { oneTapApps } from "../../one-tap";
 
 /** Which apps may tell something, for whoever is signed in to Accounts. */
 export function NewsSettings({

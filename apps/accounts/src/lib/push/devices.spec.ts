@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { Device } from "./device-schema";
+import type { Device } from "@shikanime-studio/accounts-sdk/devices";
 import { Buffer } from "node:buffer";
 import { createECDH } from "node:crypto";
 import { eq } from "drizzle-orm";

@@ -1,4 +1,4 @@
-import type { StudioUser } from "./session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { Data, Effect, Option, Schema } from "effect";
 import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";

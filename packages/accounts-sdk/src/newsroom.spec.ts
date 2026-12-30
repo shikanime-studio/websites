@@ -1,22 +1,23 @@
 // @vitest-environment node
 import type { ToldNews } from "./news";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
 import { Effect, Layer, Schema } from "effect";
+import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { CurrentUser, SignedIn } from "../auth/session";
 import {
   CallingApp,
   FromApp,
   mostPeople,
-  newsGroup,
   newsPath,
+  NewsRpcs,
   NewsWordsSchema,
   NotAnApp,
 } from "./news";
-import { newsScope } from "./scope";
-import { newsSender, newsWords } from "./sender";
+import { layer, Newsroom, newsWords } from "./newsroom";
+import { newsScope } from "./scopes";
 
 const line = fc.string({ minLength: 1, maxLength: 600 });
 const said = fc.record({ title: line, body: line });
@@ -55,7 +56,7 @@ function accounts(faults: Array<"token" | "call"> = []) {
       image: null,
     }),
   );
-  const handlers = newsGroup.toLayer({
+  const handlers = NewsRpcs.toLayer({
     getNews: () => Effect.succeed({ email: "", items: [], muted: [] }),
     readNews: () => Effect.void,
     switchNews: () => Effect.void,
@@ -70,7 +71,7 @@ function accounts(faults: Array<"token" | "call"> = []) {
       return failsNow("call")
         ? new Response(null, { status: 503 })
         : answerRpc(
-            newsGroup,
+            NewsRpcs,
             Layer.mergeAll(handlers, fromApp, nobody),
             request,
           );
@@ -92,15 +93,24 @@ function accounts(faults: Array<"token" | "call"> = []) {
   return { given, send, told };
 }
 
-const run = <A, E>(effect: Effect.Effect<A, E>) =>
-  Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
+/** `Newsroom` stays the same one for as long as an app runs. */
+const run = <A, E>(effect: Effect.Effect<A, E, Newsroom>, send: typeof fetch) =>
+  Effect.runPromise(
+    effect.pipe(
+      Effect.provide([layer(client), TestClock.layer()]),
+      Effect.provideService(FetchHttpClient.Fetch, send),
+    ),
+  );
+
+const tell = (to: readonly string[], news: ToldNews) =>
+  Effect.flatMap(Newsroom, (newsroom) => newsroom.tell(to, news));
 
 describe("telling people something", () => {
   it("reaches each once, however many there are", async () => {
     await fc.assert(
       fc.asyncProperty(people, news, async (to, news) => {
         const { send, told } = accounts();
-        await run(newsSender(client, send)([...to, ...to], news));
+        await run(tell([...to, ...to], news), send);
         expect(told.flatMap(({ to }) => to)).toEqual([...new Set(to)]);
         expect(told.every(({ key }) => key === news.key)).toBe(true);
       }),
@@ -115,7 +125,6 @@ describe("telling people something", () => {
         news,
         async (waits, news) => {
           const { given, send, told } = accounts();
-          const tell = newsSender(client, send);
           let askedAt = -Infinity;
           let now = 0;
           let tokens = 0;
@@ -132,6 +141,7 @@ describe("telling people something", () => {
                 yield* tell(["someone"], news);
               }
             }),
+            send,
           );
           expect(given.size).toBe(tokens);
           expect(told).toHaveLength(waits.length);
@@ -150,7 +160,7 @@ describe("telling people something", () => {
         news,
         async (faults, news) => {
           const { send, told } = accounts([...faults]);
-          await run(newsSender(client, send)(["someone"], news));
+          await run(tell(["someone"], news), send);
           expect(told).toHaveLength(faults.length <= 2 ? 1 : 0);
         },
       ),

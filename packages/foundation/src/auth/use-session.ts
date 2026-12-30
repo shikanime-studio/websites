@@ -1,5 +1,5 @@
 import type { SignIn } from "@shikanime-studio/design";
-import type { StudioUser } from "./session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { SessionFailure, StudioSession } from "./studio-session";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";

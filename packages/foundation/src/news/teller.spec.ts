@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { accountsIdsOf, newsTeller } from "./teller";
 
 const accounts = sqliteTable("account", {
@@ -71,6 +71,13 @@ describe("telling people of an app something", () => {
     replaces: true,
   };
 
+  beforeAll(() => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("No network")));
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("goes on behind the answer, and never fails it", async () => {
     await fc.assert(
       fc.asyncProperty(
@@ -96,7 +103,6 @@ describe("telling people of an app something", () => {
             },
             table: accounts,
             waitUntil: (work) => waiting.push(work),
-            send: () => Promise.reject(new Error("No network")),
           });
           tell(people, news);
           expect(waiting).toHaveLength(people.length > 0 ? 1 : 0);

@@ -1,7 +1,7 @@
+import type { SignedIn } from "@shikanime-studio/sdk/session";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Layer as LayerType } from "effect";
 import type { RpcGroup } from "effect/rpc";
-import type { SignedIn } from "../auth/session";
 import type { LinkedAccounts, ReadingDb } from "../news/teller";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
 import {
@@ -12,11 +12,11 @@ import { askApp } from "@shikanime-studio/sdk/ask";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { sendingPath, SendingRpcs } from "@shikanime-studio/sdk/sending";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { parseCookies } from "better-auth/cookies";
 import { and, eq } from "drizzle-orm";
 import { Effect, Layer, Predicate, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
-import { CurrentUser } from "../auth/session";
 import { SendRpcs } from "./contract";
 import { NotConnected, TransfertAway } from "./failures";
 import { sendingWordIn } from "./words";

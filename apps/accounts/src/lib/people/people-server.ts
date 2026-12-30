@@ -1,12 +1,12 @@
 import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
-import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   PeopleAccess,
   PeopleCaller,
   PeopleRpcs,
-} from "@shikanime-studio/sdk/people";
+} from "@shikanime-studio/accounts-sdk/people";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { Context, Effect, Layer } from "effect";

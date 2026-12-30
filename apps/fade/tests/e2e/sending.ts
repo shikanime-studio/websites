@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { SendRpcs } from "@shikanime-studio/foundation/sending/contract";
+import { NotConnected } from "@shikanime-studio/foundation/sending/failures";
 import {
   CurrentUser,
   NotSignedIn,
   SignedIn,
-} from "@shikanime-studio/foundation/auth/session";
-import { SendRpcs } from "@shikanime-studio/foundation/sending/contract";
-import { NotConnected } from "@shikanime-studio/foundation/sending/failures";
+} from "@shikanime-studio/sdk/session";
 import { transferUrl } from "@shikanime-studio/sdk/transfer";
 import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";

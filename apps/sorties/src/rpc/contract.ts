@@ -1,14 +1,14 @@
-import { SignedIn, Visited } from "@shikanime-studio/foundation/auth/session";
-import {
-  Convention,
-  ConventionSlug,
-} from "@shikanime-studio/reiya-sdk/conventions";
 import {
   FoundPersonSchema,
   NameSearch,
   NobodyFound,
-} from "@shikanime-studio/sdk/people";
+} from "@shikanime-studio/accounts-sdk/people";
+import {
+  Convention,
+  ConventionSlug,
+} from "@shikanime-studio/reiya-sdk/conventions";
 import { ProjectId } from "@shikanime-studio/sdk/projects";
+import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";

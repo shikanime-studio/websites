@@ -1,12 +1,15 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { RegistryContext } from "@effect/atom-react";
+import {
+  oneTapPage,
+  readOneTapMessage,
+} from "@shikanime-studio/accounts-sdk/one-tap";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useDoors, useSession, useStudioUser } from "../../auth/use-session";
-import { oneTapPage, readOneTapMessage } from "../../one-tap";
 import { openQuietly } from "../../quiet-page";
 
 /** Set once someone was signed in, for as long as the tab is open. */

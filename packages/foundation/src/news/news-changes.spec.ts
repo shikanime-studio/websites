@@ -1,4 +1,4 @@
-import type { News, NewsApp } from "./news";
+import type { News, NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { NewsChange } from "./news-changes";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

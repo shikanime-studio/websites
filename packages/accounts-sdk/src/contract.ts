@@ -1,18 +1,14 @@
-import { SignedIn } from "@shikanime-studio/foundation/auth/session";
-import { oneTapApps } from "@shikanime-studio/foundation/one-tap";
+import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { DeviceSchema, DeviceStateSchema, PushAddress } from "./devices";
 import {
   AddressRefused,
   EmailNewsChoiceSchema,
   EmailNewsSchema,
   EmailUnavailable,
-} from "../lib/email/choice-schema";
-import {
-  DeviceSchema,
-  DeviceStateSchema,
-  PushAddress,
-} from "../lib/push/device-schema";
+} from "./email-news";
+import { oneTapApps } from "./one-tap";
 
 export const AuthorizedClientData = Schema.Struct({
   clientId: Schema.String,
@@ -46,7 +42,7 @@ export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
 ) {}
 
 /** What only the owner of the account may see and do. */
-export const group = RpcGroup.make(
+export class AccountsRpcs extends RpcGroup.make(
   Rpc.make("listAuthorizedClients", {
     success: Schema.Array(AuthorizedClientData),
   }),
@@ -93,4 +89,4 @@ export const group = RpcGroup.make(
     success: Schema.Void,
     error: Schema.Union([AddressRefused, EmailUnavailable]),
   }),
-).middleware(SignedIn);
+).middleware(SignedIn) {}

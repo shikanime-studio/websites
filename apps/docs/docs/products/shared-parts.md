@@ -33,6 +33,7 @@ flowchart LR
 | `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
 | `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |
 | `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya, Sorties |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |

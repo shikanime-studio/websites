@@ -9,7 +9,7 @@
 // Without --local it reads and changes the live databases.
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { HandleSchema } from "@shikanime-studio/sdk/handle";
+import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
 import { Schema } from "effect";
 import { moveOf } from "../src/lib/handles/move.ts";
 

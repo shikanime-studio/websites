@@ -1,17 +1,20 @@
+import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
+import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { NewsApp } from "@shikanime-studio/foundation/news";
 import type { MessageKey } from "../../i18n/messages";
 import type { Arrived, Db } from "../news";
-import type { EmailNewsChoice } from "./choice-schema";
 import type { Unsubscribing } from "./unsubscribe-link";
+import {
+  AddressRefused,
+  EmailUnavailable,
+} from "@shikanime-studio/accounts-sdk/email-news";
+import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
-import { oneTapApps } from "@shikanime-studio/foundation/one-tap";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { Array, Clock, Effect, Schema } from "effect";
 import { wordIn } from "../../i18n/messages";
 import { users, userSettings } from "../../schema";
 import { readEmailNews, setEmailNews } from "./choice";
-import { AddressRefused, EmailUnavailable } from "./choice-schema";
 
 /** How many emails someone gets in 24 hours. The rest is in the bell. */
 export const mostEmails = 20;

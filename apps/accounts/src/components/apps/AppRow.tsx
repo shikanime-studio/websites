@@ -1,4 +1,4 @@
-import type { RegisteredApp } from "../../rpc/contract";
+import type { RegisteredApp } from "@shikanime-studio/accounts-sdk/contract";
 import type { Secret } from "./AppSecret";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";

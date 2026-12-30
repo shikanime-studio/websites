@@ -23,8 +23,7 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
-import { newsScope } from "@shikanime-studio/foundation/news/scope";
-import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
+import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import {
   accessApps,
   accessProviderOf,

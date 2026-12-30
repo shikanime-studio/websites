@@ -9,12 +9,16 @@ import {
   sendingPath,
   SendingRpcs,
 } from "@shikanime-studio/sdk/sending";
+import {
+  CurrentUser,
+  NotSignedIn,
+  SignedIn,
+} from "@shikanime-studio/sdk/session";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { CurrentUser, NotSignedIn, SignedIn } from "../auth/session";
 import { accounts } from "../auth/tables";
 import { sendPath, SendRpcs } from "./contract";
 import { NotConnected, TransfertAway } from "./failures";

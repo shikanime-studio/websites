@@ -29,6 +29,7 @@
     "@effect/atom-react": "catalog:",
     "@googlemaps/js-api-loader": "catalog:runtime",
     "@openfeature/server-sdk": "catalog:runtime",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",

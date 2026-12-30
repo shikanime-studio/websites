@@ -1,6 +1,10 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
-import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
+import {
+  AccountsRpcs,
+  NotAllowed,
+} from "@shikanime-studio/accounts-sdk/contract";
 import { readEach } from "@shikanime-studio/foundation/read-each";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
@@ -21,7 +25,6 @@ import {
   oauthRefreshTokens,
   users,
 } from "../schema";
-import { group, NotAllowed } from "./contract";
 
 /** The sign-in a call comes from. `SignedIn` has let it through already. */
 const signIn = (headers: Readonly<Record<string, string>>) =>
@@ -199,7 +202,7 @@ const switchAppFor = async (
   return switched.length > 0;
 };
 
-export const handlersLayer = group.toLayer({
+export const handlersLayer = AccountsRpcs.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.promise(() => listAuthorizedClientsFor(id)),

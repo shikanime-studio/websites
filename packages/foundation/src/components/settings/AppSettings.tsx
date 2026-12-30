@@ -2,11 +2,11 @@ import type { StudioPathLevel } from "@shikanime-studio/design";
 import type { StudioSettingsEntry } from "@shikanime-studio/design/settings";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { ReactNode } from "react";
+import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { BellIcon, GuideIcon, NewIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSettings } from "@shikanime-studio/design/settings";
 import { GuideAddress } from "../../guide/guide";
-import { oneTapApps } from "../../one-tap";
 import { WhatsNewAddress } from "../../whats-new/change";
 import { NewsSettings } from "../news/NewsSettings";
 

@@ -30,6 +30,7 @@
     "@astryxdesign/core": "catalog:",
     "@better-auth/oauth-provider": "catalog:",
     "@effect/atom-react": "catalog:",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",

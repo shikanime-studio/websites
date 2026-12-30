@@ -1,11 +1,11 @@
-import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
 import {
   CallingApp,
   FromApp,
-  newsGroup,
+  NewsRpcs,
   NotAnApp,
-} from "@shikanime-studio/foundation/news";
+} from "@shikanime-studio/accounts-sdk/news";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { identity } from "../lib/auth";
@@ -34,7 +34,7 @@ const fromApp = Layer.succeed(FromApp, (call, { headers: { authorization } }) =>
   ),
 );
 
-const handlers = newsGroup.toLayer({
+const handlers = NewsRpcs.toLayer({
   getNews: () =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
@@ -81,7 +81,7 @@ const handlers = newsGroup.toLayer({
 /** Answers a call about news, from a page or from the server of an app. */
 export const handleNews = (request: Request): Promise<Response> =>
   answerRpc(
-    newsGroup,
+    NewsRpcs,
     Layer.mergeAll(handlers, identity.layer, fromApp, telemetry),
     request,
   );

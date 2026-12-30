@@ -1,5 +1,5 @@
+import type { Device } from "@shikanime-studio/accounts-sdk/devices";
 import type { Arrived, Db } from "../news";
-import type { Device } from "./device-schema";
 import type { PushSender } from "./vapid";
 import { and, eq, inArray } from "drizzle-orm";
 import { Array, Effect } from "effect";

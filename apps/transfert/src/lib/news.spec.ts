@@ -1,4 +1,4 @@
-import { NewsItemSchema } from "@shikanime-studio/foundation/news";
+import { NewsItemSchema } from "@shikanime-studio/accounts-sdk/news";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

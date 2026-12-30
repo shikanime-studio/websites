@@ -1,6 +1,7 @@
 import type * as Copies from "@shikanime-studio/sdk/copies";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
-import type { StudioUser } from "./session";
+import { StudioUserSchema } from "@shikanime-studio/sdk/session";
 import { Effect, Option } from "effect";
 import {
   isInitial,
@@ -9,7 +10,6 @@ import {
   success,
 } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { StudioUserSchema } from "./session";
 
 /** How long to wait for a server before going by who was there last. */
 const patience = "4 seconds";
