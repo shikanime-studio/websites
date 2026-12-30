@@ -4,7 +4,14 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { bitmapFile, grayRamp } from "./chart";
-import { colorsAt, openFolder, picture, slider, versions } from "./folder";
+import {
+  colorsAt,
+  openFolder,
+  photo,
+  picture,
+  slider,
+  versions,
+} from "./folder";
 
 /** Wheels and curves, by dragging them over photos that are known. */
 
@@ -199,6 +206,67 @@ test("a curve over hues bends at a point put between its colors", async ({
   await point.press("Delete");
   await expect(points).toHaveCount(8);
   await expect.poll(() => picture(page, bands.name)).toBe(plain);
+});
+
+test("a color picked from the photo gets a point on a curve", async ({
+  page,
+}) => {
+  // Far enough from the points of green and aqua to have room on both sides.
+  const hue = await generated("hue", fc.integer({ min: 147, max: 153 }));
+  const picked: Color = [60, 190, Math.round(60 + (130 * (hue - 120)) / 60)];
+  const colors: readonly Color[] = [Bands[0]!, picked, Bands[2]!, Bands[3]!];
+  const chart = bitmapFile(
+    "mint.bmp",
+    240,
+    160,
+    (x) => colors[Math.floor(x / 60)]!,
+  );
+  const places = colors.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
+  await openFolder(page, [chart]);
+  const seen = () => colorsAt(page, chart.name, places);
+  const pick = async (band: number) => {
+    const box = (await photo(page, chart.name).boundingBox())!;
+    const x = box.x + (box.width * (band + 0.5)) / 4;
+    await page.mouse.click(x, box.y + box.height / 2);
+  };
+  await page
+    .getByRole("radiogroup", { name: "Color mixer group" })
+    .getByRole("radio", { name: "Saturation", exact: true })
+    .click();
+  const plot = page.getByRole("group", {
+    name: "Hue vs Saturation",
+    exact: true,
+  });
+  const points = plot.getByRole("slider");
+  const bar = page.getByRole("group", { name: "Points: Hue vs Saturation" });
+  const pipette = bar.getByRole("button", { name: "Pick from the photo" });
+  await pipette.click();
+  await expect(pipette).toHaveAttribute("aria-pressed", "true");
+  await expect(bar).toContainText("Press a color in the photo");
+
+  // It has one on each side, and nothing changes yet.
+  await pick(1);
+  await expect(points).toHaveCount(11);
+  await expect(bar).toContainText(/^At 1[3-6]\d°, 0\.00/);
+  expect(await seen()).toEqual(colors);
+  // Pulled down, it takes the color out of what was picked and no other.
+  const point = points.nth(5);
+  await expect(point).toHaveAttribute("aria-valuetext", /^At 1[3-6]\d°/);
+  for (let i = 0; i < 10; i++) await point.press("Shift+ArrowDown");
+  await expect
+    .poll(async () => spread((await seen())[1]!))
+    .toBeLessThan(spread(picked) / 3);
+  expect((await seen()).filter((_, i) => i !== 1)).toEqual(
+    colors.filter((_, i) => i !== 1),
+  );
+
+  // It is found again by the color that it had, and a gray has no hue.
+  await pick(1);
+  await expect(bar).toContainText(/^At 1[3-6]\d°, -/);
+  await expect(points).toHaveCount(11);
+  await pick(3);
+  await expect(bar).toContainText("Press a color in the photo");
+  await expect(points).toHaveCount(11);
 });
 
 /** The color behind a plot, at a place from 0 to 1 across and up. */

@@ -67,6 +67,10 @@ picture on a step is the photo with that step and all before it.
   one place stays between the points beside it. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
+- **Pick from the photo:** press the pipette under a curve, then a color in the
+  photo, and the curve gets a point there. Drag that point to change the color.
+  On a curve over hues it gets a point on each side too, which keeps other
+  colors as they are.
 - **Sliders in color:** the track shows the color or the brightness that the
   slider leads to, such as blue to yellow for the temperature.
 - **To reset** a wheel, a point or a slider, double-click it. A point that you

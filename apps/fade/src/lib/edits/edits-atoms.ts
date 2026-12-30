@@ -1,4 +1,5 @@
 import type { Chosen } from "../ui-atoms";
+import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
@@ -117,9 +118,18 @@ export const isFramingAtom = make(
   (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
-/** What picking a color from the photo does to the range, while it is on. */
-export type PickMode = "replace" | "add";
+/**
+ * What picking a color from the photo does, while it is on: it is for the range
+ * of the step, or a point for this curve.
+ */
+export type PickMode = "replace" | "add" | CurveId;
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
+
+/** The point of a curve that was last taken hold of. */
+export const chosenPointAtom = make<{
+  readonly curve: CurveId;
+  readonly slot: number;
+} | null>(null);
 
 /** Whether the photo shows what the selected overlay covers. */
 export const isMaskShownAtom = keepAlive(make(false));

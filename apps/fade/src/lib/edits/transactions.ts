@@ -82,6 +82,19 @@ function isUndone(layer: Layer, { module, param, value }: Setting): boolean {
   );
 }
 
+/** Whether this step already has what moves with this parameter. */
+const hasPiece = (layer: Layer, plugin: RenderPlugin, param: string) => {
+  const values = layer.modules[plugin.id] ?? {};
+  return pieceOf(plugin, param).params.some((name) => name in values);
+};
+
+/** Whether moving this goes on in the step, rather than in a new one after. */
+export const staysIn = (
+  layer: Layer,
+  plugin: RenderPlugin,
+  param: string,
+): boolean => takesAll(layer) || hasPiece(layer, plugin, param);
+
 /** The commands that move a slider while this step is chosen. */
 export function adjusting(
   layer: Layer,
@@ -99,8 +112,7 @@ export function adjusting(
     return [adjust(GlobalLayerId)];
   }
   const piece = pieceOf(plugin, param);
-  const values = layer.modules[module] ?? {};
-  if (isMasked(layer) || piece.params.some((name) => name in values)) {
+  if (isMasked(layer) || hasPiece(layer, plugin, param)) {
     return isUndone(layer, setting)
       ? [{ _tag: "removeStep", id: layer.id }]
       : [adjust(layer.id)];

@@ -1,18 +1,22 @@
 import type { CurveControl, Ground } from "@shikanime-studio/images";
 import type { ReactNode } from "react";
+import type { CurveId } from "../../lib/edits/curve-picks";
 import type {
   Changes,
   PlotCurve,
   PlotPoint,
   Said,
 } from "../../lib/edits/plot-points";
-import { useState } from "react";
+import { useAtom } from "@effect/atom-react";
 import { useCurveDrag } from "../../hooks/edits/useCurveDrag";
+import { sameCurve } from "../../lib/edits/curve-picks";
+import { chosenPointAtom } from "../../lib/edits/edits-atoms";
 import { CurveHandle } from "./CurveHandle";
 import { CurvePointBar } from "./CurvePointBar";
 import { PlotFrame } from "./PlotFrame";
 
 interface CurveEditorProps {
+  id: CurveId;
   label: string;
   axis: CurveControl["axis"];
   from: "diagonal" | "level";
@@ -30,6 +34,7 @@ interface CurveEditorProps {
 
 /** A plot of a curve whose points are pulled at, and what to do with them. */
 export function CurveEditor({
+  id,
   label,
   height,
   color,
@@ -39,7 +44,10 @@ export function CurveEditor({
   children,
   ...frame
 }: CurveEditorProps) {
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [held, hold] = useAtom(chosenPointAtom);
+  const chosen = held && sameCurve(held.curve, id) ? held.slot : null;
+  const setChosen = (slot: number | null) =>
+    hold(slot === null ? null : { curve: id, slot });
   const { points } = curve;
   const remove = (slot: number) => {
     onSet(curve.remove(slot));
@@ -79,6 +87,7 @@ export function CurveEditor({
         </PlotFrame>
       </div>
       <CurvePointBar
+        id={id}
         name={label}
         curve={curve}
         chosen={chosenPoint}
