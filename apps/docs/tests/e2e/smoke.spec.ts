@@ -46,7 +46,7 @@ test("the name of the site opens the way to every app", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Docs: change app" }).click();
 
-  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  const apps = page.getByRole("navigation", { name: "Apps", exact: true });
   for (const { name, href } of [studioSite, ...studioApps]) {
     await expect(
       apps.getByRole("link", { name: new RegExp(`^${name}`) }),

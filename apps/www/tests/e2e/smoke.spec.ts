@@ -228,7 +228,7 @@ for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
     await page.getByRole("button", { name: "change app" }).click();
-    const apps = page.getByRole("navigation", { name: "Studio apps" });
+    const apps = page.getByRole("navigation", { name: "Apps", exact: true });
     const places = await apps
       .getByRole("link")
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -251,7 +251,7 @@ test("the studio's name in the header leads to its apps, from the keyboard too",
   page,
 }) => {
   await page.goto("/");
-  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  const apps = page.getByRole("navigation", { name: "Apps", exact: true });
   await expect(apps).toBeHidden();
 
   const name = page.getByRole("button", { name: "change app" });

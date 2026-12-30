@@ -184,7 +184,7 @@ export function testGuide(from: string, folder: URL) {
           await page.getByRole("button", { name: appsKey }).tap();
           const way = page.getByRole("banner").getByRole("link", { name });
           // It is apart from the way to the other apps.
-          const others = page.getByRole("group", { name: "Studio apps" });
+          const others = page.getByRole("group", { name: "Apps", exact: true });
           await expect(others).toBeVisible({ timeout: 2000 });
           await expect(others.getByRole("link", { name })).toHaveCount(0);
           await way.tap({ timeout: 2000 });
