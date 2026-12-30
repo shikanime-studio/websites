@@ -3,7 +3,7 @@ import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ProfileCard } from "../../components/profile/ProfileCard";
 import { messages } from "../../i18n/messages";
-import { pageAt, site } from "../../lib/addresses";
+import { links, pageAt } from "../../lib/addresses";
 import { pageOf } from "../../lib/profiles";
 
 const APP_NAME = "Links";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$language}/$handle")({
     if (!loaderData) return {};
     const { handle, profile, language } = loaderData;
     return publicPage({
-      site,
+      site: links.site,
       path: pathIn(language, pageOf(handle)),
       name: APP_NAME,
       title: profile.name,

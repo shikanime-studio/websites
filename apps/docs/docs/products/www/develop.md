@@ -8,8 +8,9 @@ sidebar_label: Develop
 Run the studio site on your computer, change what it says, and deploy it. The
 code is in
 [`apps/www`](https://github.com/shikanime-studio/websites/tree/main/apps/www).
-It's an Astro site with Tailwind and the CSS of `@shikanime-studio/design`.
-There is no React.
+It's on TanStack Start with Tailwind, [like the other apps](../shared-parts.md),
+and takes the CSS of `@shikanime-studio/design`. No page needs a component of
+Astryx, which keeps it light.
 
 ## Before you begin
 
@@ -36,8 +37,8 @@ pnpm build
 ## Add a section
 
 1. Add it to `src/data/sections.ts`, and its name to `src/i18n/messages.ts`.
-2. Write its component around `Section.astro`.
-3. Put it in `index.astro`, at the same place in the order.
+2. Write its component around `Section.tsx`.
+3. Put it in `FrontPage.tsx`, at the same place in the order.
 
 ## Settings
 
@@ -50,7 +51,7 @@ pnpm build
 
 The front page is built once for each language. The English one, at `/`, sends
 the browser on before it shows: to the language chosen in any of the apps, or
-else to the first one the browser asks for. `StudioLanguageHead.astro` in
+else to the first one the browser asks for. `StudioWrittenHead` in
 `packages/design` does that, and tells search engines about the other languages.
 The page for an address that does not exist is written on request, in the
 reader's language.
@@ -70,16 +71,17 @@ true, so a change to that in any app comes with a change to the page.
 
 | Path                          | What it holds                                   |
 | ----------------------------- | ----------------------------------------------- |
-| `src/pages/[...language]/index.astro` | the page, section by section, once for each language |
-| `src/pages/[...language]/legal/[page].astro` | the legal pages, once for each language |
+| `src/components/pages/FrontPage.tsx` | the page, section by section, once for each language |
+| `src/routes/` | the addresses: the page and the legal pages in each language |
 | `src/content/legal`           | their texts, in a folder for each language      |
-| `src/lib/legal-markdown.ts`   | the links between them, and lines in Japanese   |
+| `src/data/pages.ts`           | every page that the build writes                |
+| `src/lib/legal/`              | how those texts are read                        |
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
-| `src/components/navigation/SiteHeader.astro` | the header                                  |
-| `src/scripts/page.ts`         | the section on show                             |
-| `src/scripts/index-table.ts`  | choosing an app in the table                    |
-| `src/layouts/BaseLayout.astro` | head, icons, asking to record visits           |
+| `src/components/navigation/SiteHeader.tsx` | the header                                  |
+| `src/hooks/useSectionOnShow.ts` | the section on show                           |
+| `src/components/sections/`    | the sections, with the table of apps            |
+| `src/routes/__root.tsx`       | head, icons, asking to record visits            |
 
 ## Deploy
 

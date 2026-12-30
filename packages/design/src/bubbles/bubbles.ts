@@ -10,9 +10,8 @@ const keyOf = (target: EventTarget | null) =>
     : null;
 
 /**
- * Shows what `data-bubble` says over a key without words, for the sites made
- * with Astro and the apps without Astryx's buttons. Once for each page. The
- * others have the tooltips of Astryx, which this does the same as: a mouse or
+ * Shows what `data-bubble` says over a key without words, for the apps without
+ * Astryx's buttons. Once for each page. The others have the tooltips of Astryx, which this does the same as: a mouse or
  * the keyboard on the key shows it, and Escape or a press hides it.
  */
 export function followBubbles() {

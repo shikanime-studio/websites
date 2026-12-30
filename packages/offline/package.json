@@ -8,7 +8,6 @@
     "#files": "./src/files.ts"
   },
   "exports": {
-    "./astro": "./src/astro.ts",
     "./register": "./src/register.ts",
     "./shell": "./src/shell.ts",
     "./vite": "./src/vite.ts"
@@ -26,7 +25,6 @@
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
     "@types/node": "catalog:types",
-    "astro": "catalog:build",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "typescript": "catalog:types",

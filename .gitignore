@@ -162,12 +162,6 @@ apps/docs/build
 
 # End of https://www.toptal.com/developers/gitignore/api/node
 
-###--------------------------------------------------------------------###
-###  Repo: shikanime-labs/gitignore/refs/heads/main/Astro.gitignore  ###
-###--------------------------------------------------------------------###
-
-.astro
-
 ###-----------------------------------------------------------------------###
 ###  Repo: shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore  ###
 ###-----------------------------------------------------------------------###

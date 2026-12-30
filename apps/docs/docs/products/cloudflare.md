@@ -26,10 +26,10 @@ flowchart LR
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
 | [Accounts](./accounts/index.md)   | TanStack Start | `accounts`  | none        | deployed             |
 | [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | by hand, not live yet |
-| [Studio site](./www/index.md)     | Astro          | none        | none        | deployed             |
-| [Links](./links/index.md)         | Astro          | none        | none        | deployed             |
-| [Docs](./docs/index.md)           | Astro          | none        | none        | deployed             |
-| [Hakurei](./hakurei/index.md)     | Astro          | none        | none        | by hand, with Alchemy |
+| [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
+| [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
+| [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |
+| [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | by hand, with Alchemy |
 
 ## How a merge goes live
 

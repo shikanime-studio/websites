@@ -10,9 +10,8 @@ import { icons, pngSize, WebManifest } from "./manifests";
 const apps = fileURLToPath(new URL("../../../apps", import.meta.url));
 
 /** A service has none, and nobody installs it. */
-const pages = ["src/routes", "astro.config.mjs"];
 const names = readdirSync(apps).filter((name) =>
-  pages.some((path) => existsSync(join(apps, name, path))),
+  existsSync(join(apps, name, "src/routes")),
 );
 
 describe("every app on a home screen", () => {

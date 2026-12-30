@@ -3,6 +3,7 @@ import { Theme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { themeOf } from "@shikanime-studio/design/settings/theme";
 import { studioTheme } from "@shikanime-studio/design/theme";
+import { notFound } from "@tanstack/react-router";
 import { useEffect, useSyncExternalStore } from "react";
 import { examples } from "../../lib/examples";
 
@@ -22,7 +23,7 @@ const stay = (event: MouseEvent) => {
 /** One example, with what an app has around it. */
 export function ExampleStage({ name }: { name: string }) {
   const Example = examples.get(name);
-  if (!Example) throw new Error(`There is no example called ${name}`);
+  if (!Example) throw notFound();
   const mode = useSyncExternalStore(
     never,
     chosenTheme,
@@ -36,6 +37,7 @@ export function ExampleStage({ name }: { name: string }) {
     <InternationalizationProvider locale="en" messages={{}}>
       <Theme mode={mode} theme={studioTheme}>
         <ToastViewport>
+          {/* eslint-disable-next-line react-hooks/static-components -- one of a fixed set */}
           <Example />
         </ToastViewport>
       </Theme>

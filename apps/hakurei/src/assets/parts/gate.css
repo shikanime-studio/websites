@@ -1,0 +1,162 @@
+.gate {
+  view-timeline: --gate block;
+  background: var(--night);
+  color: #fff;
+
+  .view {
+    position: relative;
+    height: calc(100svh - var(--beam));
+    min-height: 34rem;
+    overflow: clip;
+  }
+
+  .view .land {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 54% 50%;
+    transform-origin: 52% 45%;
+  }
+
+  .dusk {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 38%, #120d24d9 74%, #120d24);
+  }
+
+  .words {
+    position: absolute;
+    inset: auto clamp(3rem, 15vw, 15rem) clamp(1.5rem, 5svh, 3.5rem);
+  }
+
+  h1 {
+    font-size: clamp(4.5rem, 17vw, 13rem);
+    line-height: 0.95;
+  }
+
+  .lede {
+    max-width: 34rem;
+    margin-block: 0.9rem 1.1rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+    line-height: 1.5;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.5rem;
+  }
+
+  .ways span {
+    color: var(--night-soft);
+  }
+
+  .premise {
+    padding: 4rem var(--gutter) 6rem;
+    font: clamp(1.9rem, 4.6vw, 3.75rem) / 1.25 var(--title);
+    text-wrap: balance;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      position: relative;
+      height: 260svh;
+
+      .view {
+        position: sticky;
+        top: var(--beam);
+      }
+
+      /* Comes up over the land once one is through. */
+      .premise {
+        position: absolute;
+        inset: auto 0 0;
+        display: grid;
+        place-content: center;
+        height: 90svh;
+        padding-block: 0;
+        text-align: center;
+      }
+
+      .view .torii {
+        animation-name: pass;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gate;
+        animation-range: contain 0% contain 62%;
+      }
+
+      .view .land {
+        animation-name: approach;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gate;
+        animation-range: contain 0% contain 100%;
+      }
+
+      .words {
+        animation-name: leave;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gate;
+        animation-range: contain 0% contain 30%;
+      }
+
+      .dusk {
+        animation-name: fall;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gate;
+        animation-range: contain 30% contain 80%;
+      }
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .words {
+      inset-inline: 14.5vw;
+    }
+  }
+}
+
+@keyframes pass {
+  from {
+    transform: none;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes approach {
+  to {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes leave {
+  to {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-3rem);
+  }
+}
+
+@keyframes fall {
+  to {
+    background-color: #120d24b8;
+  }
+}

@@ -56,7 +56,7 @@ workspace monorepo.
 
 ### Inside an app
 
-- `src/routes` or `src/pages` — One file per address. Pages below another go in
+- `src/routes` — One file per address. Pages below another go in
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
 - `src/components` — Components, each in the folder of its subject:
   `components/crop/CropSection.tsx`. Tables, styles and lists of tools are not
@@ -157,7 +157,6 @@ the tool, and nothing of one tool is in the entry of another.
 | ------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
 | our own code        | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name  |
 | `vite.config.ts`    | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`             |
-| `astro.config.mjs`  | an Astro integration: the same, with `hooks`                                             | `./astro`            |
 | `eslint.config.ts`  | flat config: an object, or a function that takes more of them                            | `./eslint`           |
 | `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                            | `./vitest`, `./playwright` |
 | a page              | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name  |

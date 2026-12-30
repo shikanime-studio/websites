@@ -1,4 +1,4 @@
-import type { Described, Prop } from "./types";
+import type { DescribedEntry, Prop } from "./types";
 import { entriesOf, libraries } from "./packages";
 import { describeExports, describeProps, isCode, readProgram } from "./types";
 
@@ -9,11 +9,6 @@ let read: ReturnType<typeof readProgram> | undefined;
 /** The code of all packages, read once: it takes a few seconds. */
 const program = () =>
   (read ??= readProgram([...entries.values()].flat().map(({ file }) => file)));
-
-export interface DescribedEntry {
-  specifier: string;
-  exports: Described[];
-}
 
 /** What can be imported from a package, and what each thing is. */
 export const referenceOf = (library: string): DescribedEntry[] =>

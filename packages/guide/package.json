@@ -19,8 +19,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "catalog:build",
+    "@shikanime-studio/markdown": "workspace:*",
     "effect": "catalog:runtime",
+    "satteri": "catalog:build",
     "sharp": "catalog:build"
   },
   "devDependencies": {

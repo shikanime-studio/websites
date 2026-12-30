@@ -57,7 +57,7 @@ describe("what the worker does with a request", () => {
     for (const destination of ["image", "font"]) {
       const request = {
         method: "GET",
-        url: `${origin}/_astro/seen`,
+        url: `${origin}/assets/seen`,
         mode: "cors",
         destination,
         isPartial: false,

@@ -10,7 +10,10 @@
   line-height: inherit;
 }
 
-.prose > * + * {
+/* A part of the text stands between things that are no text, such as a table
+   that is read from the code. */
+.prose > * + *,
+.prose__part > * + * {
   margin-top: 1.25rem;
 }
 

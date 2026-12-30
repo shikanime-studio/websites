@@ -12,22 +12,21 @@ packages:
   - apps/transfert
 catalogs:
   build:
-    "@astrojs/cloudflare": ^14.4.2
-    "@astrojs/markdown-satteri": ^0.4.10
-    "@astrojs/react": ^7.1.11
     "@cloudflare/vite-plugin": ^1.54.3
     "@stylexjs/unplugin": ^0.19.2
     "@tailwindcss/vite": ^4.3.3
     "@tanstack/devtools-vite": ^0.8.8
     "@tanstack/router-plugin": ^1.168.35
     "@vitejs/plugin-react": ^5.2.0
-    astro: ^7.4.14
+    github-slugger: ^2.0.0
     lightningcss: ^1.33.0
+    satteri: ^0.11.7
     sharp: ^0.35.5
+    shiki: ^4.6.1
     unplugin-typegpu: ^0.12.9
     vite: 8.3.7
-  format:
-    prettier-plugin-astro: ^0.14.1
+    vite-imagetools: ^12.0.2
+    yaml: ^2.9.1
   infra:
     "@alchemy.run/cloudflare": 2.0.0-beta.85
     "@effect/platform-node-shared": 4.1.2
@@ -40,7 +39,6 @@ catalogs:
     "@tanstack/eslint-plugin-router": ^1.162.0
     "@typescript-eslint/eslint-plugin": ^8.69.0
     eslint: ^9.39.5
-    eslint-plugin-astro: ^1.7.0
     eslint-plugin-format: ^2.0.1
     eslint-plugin-import-lite: ^0.5.2
     eslint-plugin-jsx-a11y: ^6.10.2
@@ -48,7 +46,6 @@ catalogs:
     eslint-plugin-react-refresh: ^0.5.6
   runtime:
     "@agentclientprotocol/sdk": 2.16.1
-    "@astrojs/sitemap": ^3.7.4
     "@astryxdesign/core": ^0.5.2
     "@astryxdesign/theme-neutral": ^0.5.2
     "@babel/parser": ^7.29.8
@@ -113,7 +110,6 @@ catalogs:
     jxl-oxide-wasm: ^0.12.6
     vitest: ^4.1.12
   types:
-    "@astrojs/check": ^0.9.10
     "@babel/types": ^7.29.8
     "@tsconfig/node-lts": ^24.0.1
     "@tsconfig/node-ts": ^23.6.4

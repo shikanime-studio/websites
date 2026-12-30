@@ -6,13 +6,13 @@ sidebar_label: Architecture
 # Architecture of the Hakurei site
 
 The site of [Hakurei](./index.md) is one static page in three languages. Its
-cards and its duel are small scripts on top of a page that can be read without
-them.
+cards and its duel can be played once React is there, on top of a page that can
+be read without scripts.
 
 ```mermaid
 flowchart LR
   GAME[hakurei-app] -->|pictures, by hand| ART[src/assets]
-  WORDS[src/i18n/messages.ts] --> PAGE["pages/…language/index.astro"]
+  WORDS[src/i18n/messages.ts] --> PAGE["src/routes/…language/index.tsx"]
   ART --> PAGE
   SHARED["packages/design, offline, config"] --> PAGE
   PAGE -->|build| HTML[HTML]
@@ -22,9 +22,9 @@ flowchart LR
 ## A look of its own
 
 The page doesn't look like the other apps, as it belongs to the game. All else
-is as in the [studio site](../www/architecture.md): Astro, Tailwind, the shared
-settings, languages, text font and icons, and the worker for reading without a
-connection.
+is as in the [studio site](../www/architecture.md): TanStack Start, Tailwind, the
+shared settings, languages, text font and icons, and the worker for reading
+without a connection.
 
 - **The gate.** The page opens under a torii of the shrine, and scrolling walks
   through it. The land behind it is the game itself.
@@ -40,7 +40,14 @@ the range of a card, a near miss, and what breaks a declared card. It's a copy
 of a few rules, not the game's code. When one of them changes in the game,
 change it here too.
 
-The rules are pure functions, and `src/scripts/duel.ts` draws what they return.
+The rules are pure functions, and `src/components/duel/` draws what they return.
+`src/lib/volley.ts` lets the bullets fly on a canvas over it.
+
+## The pictures
+
+`vite-imagetools` makes each picture smaller when the site is built, in the
+widths and formats that its import asks for. A browser takes the one that fits
+its screen.
 
 ## The fonts
 

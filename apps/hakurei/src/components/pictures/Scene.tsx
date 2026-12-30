@@ -1,0 +1,39 @@
+import type { Picture } from "vite-imagetools";
+
+/** A picture of the game, which says nothing that the text doesn't. */
+export function Scene({
+  picture: { sources, img },
+  sizes,
+  className,
+  isFirst = false,
+}: {
+  picture: Picture;
+  /** How wide it is shown, for the browser to choose a file. */
+  sizes: string;
+  className?: string;
+  /** Whether it is what one sees first, and so is not to wait. */
+  isFirst?: boolean;
+}) {
+  return (
+    <picture>
+      {Object.entries(sources).map(([format, files]) => (
+        <source
+          key={format}
+          sizes={sizes}
+          srcSet={files}
+          type={`image/${format}`}
+        />
+      ))}
+      <img
+        alt=""
+        className={className}
+        decoding="async"
+        fetchPriority={isFirst ? "high" : undefined}
+        height={img.h}
+        loading={isFirst ? "eager" : "lazy"}
+        src={img.src}
+        width={img.w}
+      />
+    </picture>
+  );
+}

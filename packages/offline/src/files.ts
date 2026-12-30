@@ -10,7 +10,7 @@ const picture = /\.(?:avif|jpe?g|png|webp)$/;
  * A slice of a typeface with thousands of characters, as Fontsource numbers
  * them. A page needs a few of the hundred, which are kept when first seen.
  */
-const slice = /-\d{1,3}-\d{3}-(?:normal|italic)\./;
+const slice = /-\d{1,3}-\d{3}-(?:normal|italic)-/;
 /** A larger one is kept when it is first seen. */
 const largestPicture = 200_000;
 const folderPage = /(^|\/)index\.html$/;

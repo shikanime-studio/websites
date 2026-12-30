@@ -1,4 +1,5 @@
 import type { PluginConfig } from "@cloudflare/vite-plugin";
+import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { AppName } from "@shikanime-studio/design/ports";
 import type { Plugin } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -25,9 +26,12 @@ const onPort = (port: number): Plugin => ({
   }),
 });
 
-/** Each page in each language, as a file. The Worker answers what else comes. */
-const written = (pages: readonly string[]) => ({
-  pages: languages.flatMap(({ code }) =>
+/** Each page in each language, as a file. */
+const written = (
+  pages: readonly string[],
+  spoken: readonly Language[] = languages.map(({ code }) => code),
+) => ({
+  pages: spoken.flatMap((code) =>
     pages.map((page) => ({
       path: code === defaultLanguage ? page : `/${code}${page}`,
     })),
@@ -46,21 +50,33 @@ export interface StudioAppOptions {
    * for everyone, such as `/shikanime/`. They are written when it is built.
    */
   readonly pages?: readonly string[];
-  /** What `@cloudflare/vite-plugin` is told, where an app needs more. */
-  readonly worker?: PluginConfig;
+  /** The languages that `pages` are written in, when not in all of them. */
+  readonly languages?: readonly Language[];
+  /**
+   * What `@cloudflare/vite-plugin` is told, where an app needs more. It is
+   * `false` for an app that is files alone, all of them in `pages`.
+   */
+  readonly worker?: PluginConfig | false;
 }
 
 /**
  * How an app on TanStack Start is built for Cloudflare, in the order the
  * plugins need. What only one app has goes before or after.
  */
-export function studioApp({ app, pages, worker }: StudioAppOptions) {
+export function studioApp({
+  app,
+  pages,
+  languages: spoken,
+  worker,
+}: StudioAppOptions) {
   return [
     devtools(),
     onPort(developmentPorts[app]),
-    cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
+    worker === false
+      ? []
+      : cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
     tailwindcss(),
-    tanstackStart(pages && written(pages)),
+    tanstackStart(pages && written(pages, spoken)),
     studioStylex(),
     react(),
     offline({ prerender: pages !== undefined }),

@@ -46,7 +46,7 @@ const pictureCache = "studio-pictures";
 const pictureLimit = 200;
 
 /** The files of a build that a page asks for. */
-const builtFile = /\/(?:assets|_astro)\/[\w.\-]+/g;
+const builtFile = /\/assets\/[\w.\-]+/g;
 
 /**
  * Everything here belongs to one build, and is only ever read together. A new

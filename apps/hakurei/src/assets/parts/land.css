@@ -1,0 +1,128 @@
+.land-roll {
+  padding-block: clamp(4rem, 9vw, 7rem);
+  background: var(--paper);
+  --tall: clamp(18rem, 62svh, 38rem);
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    max-width: calc(80rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    font-size: 1.125rem;
+  }
+
+  .scroll {
+    display: flex;
+    overflow-x: auto;
+    margin-top: clamp(2rem, 5vw, 4rem);
+    padding: 0 var(--gutter);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--lacquer) #eceaf2;
+  }
+
+  /* What the scroll is wound around, with its red ends. */
+  .roller {
+    flex: none;
+    width: 1.5rem;
+    margin-block: 0 1rem;
+    background: linear-gradient(90deg, #2a1f47, #52437c 40%, #17102b);
+    border-block: 1.25rem solid var(--lacquer);
+  }
+
+  ol {
+    display: flex;
+    flex: none;
+    margin-bottom: 1rem;
+    border-block: 1.25rem solid #17102b;
+  }
+
+  li {
+    display: flex;
+    flex: none;
+  }
+
+  li img {
+    width: auto;
+    max-width: none;
+    height: var(--tall);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .slip {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    width: clamp(12rem, 22vw, 17rem);
+    padding: 1.25rem;
+  }
+
+  h3 {
+    font-size: clamp(2.3rem, 3.7vw, 3.2rem);
+  }
+
+  .slip:lang(ja) {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    width: auto;
+    height: var(--tall);
+  }
+
+  .slip:lang(ja) > * {
+    white-space: normal;
+    writing-mode: vertical-rl;
+  }
+
+  .slip:lang(ja) p {
+    align-self: flex-end;
+    /* A height of its own, or the lines are laid out for the whole window. */
+    height: calc(var(--tall) * 0.72);
+    font-family: var(--title);
+  }
+
+  .turns {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-inline: var(--gutter);
+  }
+
+  .turns[hidden] {
+    display: none;
+  }
+
+  .turns .key:disabled {
+    background: #e4e0ee;
+    color: #5f5775;
+  }
+
+  @media (max-width: 52rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    --tall: min(48svh, 70vw);
+
+    .slip {
+      width: 11.5rem;
+      padding: 0.9rem;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    h3 {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll {
+      scroll-behavior: auto;
+    }
+  }
+}

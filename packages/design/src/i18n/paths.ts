@@ -47,11 +47,3 @@ export function requestLanguage(path: string, headers: Headers): Language {
     defaultLanguage
   );
 }
-
-/** What `getStaticPaths` of a page under `[...language]` gives back. */
-export function languagePages() {
-  return languages.map(({ code }) => ({
-    params: { language: code === defaultLanguage ? undefined : code },
-    props: { language: code },
-  }));
-}

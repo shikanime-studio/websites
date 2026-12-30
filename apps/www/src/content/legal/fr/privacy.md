@@ -35,8 +35,9 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
-Si vous choisissez un identifiant, Accounts le garde, et il est public : il figure
-dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il appartient.
+Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
+figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
+appartient.
 
 Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
 Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
@@ -72,7 +73,7 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   sorties que vous avez déjà organisées. Personne d'autre ne les voit.
 - La page du photographe, si vous en créez une, avec une copie de votre
   identifiant. Elle est publique.
-- Si vous retouchez les photos d'une sortie dans Fade : de quel projet il s'agit,
+- Si vous retouchez les photos d'une sortie dans Fade : de quel projet il s'agit,
   et qu'il est à vous. Fade reçoit le titre de la sortie comme nom. Ce que vous
   envoyez depuis ce projet apparaît sur la sortie, pour ses participants, avec
   votre nom. Si la sortie avait un dossier partagé auparavant, aussi qui Sorties
@@ -212,8 +213,8 @@ l'exige.
 - **Cloudflare** fait tourner nos serveurs et stocke les données. C'est une
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
-  Framework). Elle achemine aussi nos e-mails : elle traite donc votre adresse et
-  leur contenu.
+  Framework). Elle achemine aussi nos e-mails&nbsp;: elle traite donc votre
+  adresse et leur contenu.
 - **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
   conserve les fichiers de votre drive si vous connectez votre Google Drive.
   Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
@@ -238,7 +239,7 @@ Nous ne vendons ni ne louons vos données à personne.
 Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
 
 - les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
-- `link-pass`, pour un lien avec mot de passe : que vous avez donné le bon,
+- `link-pass`, pour un lien avec mot de passe&nbsp;: que vous avez donné le bon,
   jusqu'à l'expiration du lien
 - `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
   pendant un an.

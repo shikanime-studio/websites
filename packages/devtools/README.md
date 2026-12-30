@@ -15,7 +15,6 @@ the page, or `Ctrl` + `~`.
 | Effect           | the Effect extension of the editor, see below                      |
 | Drizzle          | `pnpm db:studio` in an app with a database                         |
 | React            | the [React Developer Tools](https://react.dev/learn/react-developer-tools) of the browser |
-| Astro            | its own toolbar, in the sites                                      |
 
 ## Effect
 

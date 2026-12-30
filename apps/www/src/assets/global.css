@@ -3,6 +3,8 @@
 @import "tailwindcss";
 @import "@shikanime-studio/design/tokens.css";
 @import "@shikanime-studio/design/parts.css" layer(components);
+@import "./site.css";
+@import "./legal.css";
 
 :root {
   color-scheme: light dark;

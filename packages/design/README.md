@@ -224,7 +224,7 @@ client-only editor or a server-rendered app.
   terms, the privacy page and the legal notice are in the settings of every app.
 - **The grid stays in the margins.** Every `.studio-frame` draws it, and the
   column of the page covers it, so no line runs behind what is read. In a window
-  no wider than the column there is none. Astro pages without a frame take
+  no wider than the column there is none. A page without a frame takes
   `.studio-blueprint`. A site with a wider column gives its width as
   `--studio-sheet`, as Docs does. `testOnPhones` checks it in wide windows too.
 - **The page** is one column, `--studio-page` wide, in a `.studio-shell`. It opens
@@ -234,7 +234,6 @@ client-only editor or a server-rendered app.
 
 An editor that fills the window, such as Fade, has the same header, and no
 frame: the photo has the room. On a phone its tabs are its tools.
-Astro pages write the same classes by hand, as the site does.
 
 ## One set of languages
 
@@ -282,13 +281,10 @@ export function Files({ count }: { count: number }) {
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.
-- The Astro sites build their pages once for each language, at `/`, `/fr/` and
-  `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
-  `StudioLanguageHead.astro` leads a reader from `/` to theirs. For an app whose
-  pages are written when it is built, the `pages` of `studioApp` in
-  `packages/config` and `StudioWrittenHead` do the same.
-- `StudioSearchHead.astro` gives a page its title, its description, its one
-  address and what shared links show of it.
+- An app whose pages are written when it is built has them once for each
+  language, at `/`, `/fr/` and `/ja/`: the `pages` of `studioApp` in
+  `packages/config` makes them, and `StudioWrittenHead` leads a reader from `/`
+  to theirs.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
 
@@ -349,10 +345,9 @@ import {
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
-- The Astro sites have nothing of their own to set, so `StudioSettings.astro`
-  opens what is left over the page. `StudioThemeHead.astro` goes in the head.
-- Links is the same on TanStack Start: `StudioSettingsPanel` opens over the page,
-  and `StudioWrittenHead` goes in the head.
+- The studio site, Links and Docs have nothing of their own to set:
+  `StudioSettingsPanel` opens over the page, and `StudioWrittenHead` goes in the
+  head, as their pages are written when they are built.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
 
@@ -360,9 +355,8 @@ import {
 
 Nothing measures or records people before they say yes. Mixpanel is only used
 through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`,
-`StudioMeasuringNote` where there are no Astryx buttons, or
-`StudioMeasuring.astro`. It asks once, loads Mixpanel's script after a yes, and
-erases its cookies after a no:
+or `StudioMeasuringNote` where there are no Astryx buttons. It asks once, loads
+Mixpanel's script after a yes, and erases its cookies after a no:
 
 ```tsx
 <StudioMeasuringPrompt token={import.meta.env.VITE_MIXPANEL_TOKEN} />
@@ -471,9 +465,8 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The site and the docs are Astro pages, and Links is made of plain elements. None
-of them uses Astryx's components, so none has StyleX. They take `tokens.css` and
-`parts.css`.
+The studio site, Links and the pages of Docs are made of plain elements, and use
+none of Astryx's components. They take `tokens.css` and `parts.css`.
 
 ## Keys without words
 
@@ -497,7 +490,7 @@ that has its words only where there is room gives `isIconOnly`:
 - An icon that is not a key, such as a mark on a photo, goes in Astryx's
   `Tooltip`. One beside its own words is `aria-hidden` and needs none.
 - On a site without Astryx, `data-bubble="Settings"` on the key does the same.
-  `StudioSettings.astro` brings the script.
+  `followBubbles` of `@shikanime-studio/design/bubbles` does it.
 - A tap does what the key does, and shows no bubble. What a phone needs to know
   is in words on the page, or behind a `StudioExplain`.
 

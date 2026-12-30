@@ -1,13 +1,14 @@
 import { StudioKicker, studioSite } from "@shikanime-studio/design";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
-import { usePageLanguage } from "../../hooks/usePageLanguage";
+import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
 import { useWords } from "../../i18n/messages";
+import { links } from "../../lib/addresses";
 import { handles, pageOf } from "../../lib/profiles";
 import { LinkList } from "../profile/LinkList";
 
 export function NotFound() {
   const words = useWords();
-  const language = usePageLanguage();
+  const language = usePageLanguage(links);
   return (
     <>
       <title>{words["lost.title"]}</title>
