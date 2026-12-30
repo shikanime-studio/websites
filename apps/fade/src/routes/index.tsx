@@ -14,6 +14,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
 import { AskBar } from "../components/ask/AskBar";
+import { GroupDialog } from "../components/groups/GroupDialog";
 import { LibraryBar } from "../components/library/LibraryBar";
 import { TabBar } from "../components/navigation/TabBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
@@ -103,6 +104,7 @@ function GalleryContainer() {
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       {isPhone ? <PhoneLayout /> : <PanelArea />}
+      {!isPhone && <GroupDialog />}
       <TabBar place={place} />
       <SearchPalette />
     </div>

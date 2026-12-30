@@ -2,6 +2,7 @@ import type { MessageKey } from "../../i18n/messages";
 import type { Side } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useWords } from "../../i18n/messages";
+import { useTitles } from "../../i18n/titles";
 import { Sides, spaceOf } from "../../lib/workspace/grid";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { startsWithin } from "../../lib/workspace/panels";
@@ -23,8 +24,9 @@ export interface PanelAction {
 /** Where each panel can be moved to, in words, for who can't drag it. */
 export function usePanelActions(): (panel: Panel) => readonly PanelAction[] {
   const t = useWords();
+  const titleOf = useTitles();
   const { place, panels, grid, shown, change } = usePanels();
-  const nameOf = (panel: Panel) => t(nameIn(panel, place).title);
+  const nameOf = (panel: Panel) => titleOf(nameIn(panel, place).title);
 
   return (panel) => {
     const { id, within } = panel;

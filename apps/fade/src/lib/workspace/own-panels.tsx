@@ -15,12 +15,12 @@ import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
+import { GroupPanel } from "../../components/groups/GroupPanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
-import { GroupPanel } from "../../components/workspace/GroupPanel";
 import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
@@ -42,7 +42,7 @@ const groupPanel = (group: EditGroup, order: number): Panel => ({
   width: 280,
   height: 320,
   startsIn: "any",
-  Show: () => <GroupPanel group={group} />,
+  Show: GroupPanel,
 });
 
 /** One of the scopes, which were one panel before. */

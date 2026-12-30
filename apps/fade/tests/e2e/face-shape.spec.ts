@@ -12,6 +12,7 @@ import {
   press,
   settled,
   slider,
+  unfold,
 } from "./folder";
 
 /**
@@ -106,6 +107,7 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
   const wall = { name: "wall.png", bytes: Uint8Array.from(bytes) };
   await openFolder(page, [wall], "/?workspace=effects");
   await settled(page, wall.name);
+  await unfold(page, "Face shape");
   await press(page, "Face width", "Home");
   await expect(status(page).filter({ hasText: "No people" })).toBeVisible();
 

@@ -8,6 +8,7 @@ import {
   enter,
   fixture,
   openFolder,
+  openRetouches,
   photo,
   picture,
   press,
@@ -301,7 +302,7 @@ test("one button adds a step, for a part of the photo or as a retouch", async ({
     ...["Color range", "Retouch people"],
   ]);
   // All of them are seen at once, or the end of the list would look like the last.
-  await menu.last().click();
+  await openRetouches(page, "Add skin retouch");
   for (const name of ["Add skin retouch", "Blur the backdrop"]) {
     await expect(menu.filter({ hasText: name })).toBeInViewport({ ratio: 1 });
   }

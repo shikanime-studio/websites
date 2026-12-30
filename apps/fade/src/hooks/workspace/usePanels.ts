@@ -1,7 +1,6 @@
 import type { Part, Space } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { panelsAtom } from "../../lib/plugins/plugin-atoms";
 import {
   frontOf,
   holdsPreview,
@@ -9,6 +8,7 @@ import {
   previewPart,
   spaceOf,
 } from "../../lib/workspace/grid";
+import { allPanelsAtom } from "../../lib/workspace/group-atoms";
 import { layoutAtom } from "../../lib/workspace/layout-atoms";
 import { isIn } from "../../lib/workspace/panels";
 import { useGallery } from "../photos/useGallery";
@@ -17,7 +17,7 @@ import { useWorkspace } from "./useWorkspace";
 
 /** The panels of the place, where they are, and a way to change that. */
 export function usePanels() {
-  const all = useAtomValue(panelsAtom);
+  const all = useAtomValue(allPanelsAtom);
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const [layouts, change] = useAtom(layoutAtom);

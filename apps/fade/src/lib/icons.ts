@@ -2,6 +2,7 @@ import type { Mask } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "./edits/edits";
 import type { ScopeId } from "./scopes/scopes";
+import type { ToolGroup } from "./workspace/tool-groups";
 import type { OwnPlace, Workspace } from "./workspace/workspaces";
 import {
   Aperture,
@@ -83,6 +84,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { findPlugin } from "./plugins/plugins";
+import { isEditGroup } from "./workspace/workspaces";
 
 /** One icon for each thing, the same wherever that thing is shown. */
 
@@ -169,6 +171,10 @@ export function toolIcon(id: string): LucideIcon {
   const known = icon === undefined ? ToolIcons.get(id) : ModuleIcons.get(icon);
   return known ?? SomeModuleIcon;
 }
+
+/** The icon of a group: its own, or that of its first tool. */
+export const groupIcon = ({ id, tools: [first = ""] }: ToolGroup): LucideIcon =>
+  isEditGroup(id) ? WorkspaceIcons[id] : toolIcon(first);
 
 export const ownToolIds = [...ToolIcons.keys()];
 
