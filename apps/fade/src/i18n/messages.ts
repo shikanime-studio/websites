@@ -8,8 +8,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.en,
     ...explainMessages.en,
     guide: "Guide",
-    "guide.back": "Back to the page before",
-    "guide.apart": "Open in a tab of its own",
     "app.description": "A photo editor that keeps your photos on your device",
     "failed.badName":
       "This place can't keep a file of this name. Rename it, then try again.",
@@ -1020,8 +1018,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.sortHint": "The other photos in a wide column, no tools.",
     "layout.photos": "Only photos",
     "layout.photosHint": "All the room for the photos.",
-    "layout.handOver": "Handing over",
-    "layout.handOverHint": "Details on the left, Export on the right.",
     "layout.ownHint": "Every panel where it starts.",
     "layout.saved": "Your layouts",
     "layout.rename": "Rename the layout {name}",
@@ -1281,8 +1277,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
-    "guide.back": "Revenir à la page précédente",
-    "guide.apart": "Ouvrir dans un onglet à part",
     "app.description":
       "Un éditeur de photos qui garde vos photos sur votre appareil",
     "failed.badName":
@@ -2331,8 +2325,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.sortHint": "Les autres photos dans une large colonne, sans outils.",
     "layout.photos": "Photos seules",
     "layout.photosHint": "Toute la place pour les photos.",
-    "layout.handOver": "Livraison",
-    "layout.handOverHint": "Les détails à gauche, l'export à droite.",
     "layout.ownHint": "Chaque panneau à sa place de départ.",
     "layout.saved": "Vos dispositions",
     "layout.rename": "Renommer la disposition {name}",
@@ -2600,8 +2592,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
-    "guide.back": "前のページに戻る",
-    "guide.apart": "別のタブで開く",
     "app.description":
       "写真をお使いの端末に残したまま編集できる、写真エディター",
     "failed.badName":
@@ -3611,8 +3601,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.sortHint": "ほかの写真を広い列に表示し、ツールは隠します。",
     "layout.photos": "写真のみ",
     "layout.photosHint": "写真を画面いっぱいに表示。",
-    "layout.handOver": "納品",
-    "layout.handOverHint": "左に詳細、右に書き出し。",
     "layout.ownHint": "すべてのパネルが最初の位置。",
     "layout.saved": "保存したレイアウト",
     "layout.rename": "レイアウト「{name}」の名前を変更",

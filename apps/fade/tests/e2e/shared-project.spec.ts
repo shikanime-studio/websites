@@ -57,7 +57,7 @@ test("photos of a shared project open, and go back when they are done", async ({
   drive.put(finished, Buffer.from("theirs"));
   await open(page);
 
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(page.getByText("Goes to Figure exhibition")).toBeVisible();
   await send(page).click();
   await expect(result(page)).toContainText("Sent");
@@ -65,10 +65,11 @@ test("photos of a shared project open, and go back when they are done", async ({
   const before = drive.files.get(mine)!;
   expect(before.subarray(0, 2).toString("hex")).toBe("ffd8");
 
+  await pageTab(page, "Edit").click();
   await page.getByRole("button", { name: "Color", exact: true }).click();
   await page.getByRole("tab", { name: "Light" }).click();
   await slider(page, "Exposure").press("ArrowRight");
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(result(page)).toContainText(`${first} changed since`);
   await send(page).click();
   await expect.poll(() => drive.files.get(mine)!.equals(before)).toBe(false);
@@ -82,7 +83,7 @@ test("photos of a shared project open, and go back when they are done", async ({
 
   // The same project opens again, and knows what it sent.
   await open(page);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(result(page)).toContainText("Sent");
   await page.goto("/projects");
   await expect(page.getByRole("article")).toHaveCount(1);
@@ -123,7 +124,7 @@ test("a shared project is chosen from a list, and some only to look at", async (
   await startProject(page);
   await expect(photo(page, first)).toBeVisible();
 
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(page.getByText("but not add files to it")).toBeVisible();
   await expect(send(page)).toBeDisabled();
 });

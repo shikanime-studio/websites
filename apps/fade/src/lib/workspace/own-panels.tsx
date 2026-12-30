@@ -3,7 +3,6 @@ import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
   Bookmark,
-  BookOpen,
   Bug,
   CodeXml,
   GalleryHorizontal,
@@ -16,7 +15,6 @@ import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
-import { GuidePanel } from "../../components/guide/GuidePanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
@@ -153,7 +151,7 @@ export const ownPanels: readonly Panel[] = [
     title: "panel.photos",
     icon: GalleryHorizontal,
     side: "bottom",
-    places: ["edit"],
+    places: ["edit", "export"],
     order: 40,
     stretch: 30,
     width: 280,
@@ -197,28 +195,14 @@ export const ownPanels: readonly Panel[] = [
     id: "export",
     title: "workspace.export",
     icon: WorkspaceIcons.export,
-    tabOf: "tools",
     side: "right",
-    places: ["library", "edit"],
+    places: ["export"],
     order: 55,
     stretch: 50,
     width: 280,
     height: 320,
     startsIn: "any",
     Show: () => <ExportPanel />,
-  },
-  {
-    id: "guide",
-    title: "guide",
-    icon: BookOpen,
-    tabOf: "tools",
-    side: "right",
-    order: 57,
-    stretch: 50,
-    width: 280,
-    height: 320,
-    startsIn: "any",
-    Show: () => <GuidePanel />,
   },
   groupPanel("frame", 60),
   groupPanel("effects", 70),

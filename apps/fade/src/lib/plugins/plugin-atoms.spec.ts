@@ -11,6 +11,7 @@ import { ownPanelsAtom } from "../workspace/panel-atoms";
 import {
   comparePlaces,
   edit,
+  exporting,
   library,
   ownPlacesAtom,
 } from "../workspace/places";
@@ -127,9 +128,9 @@ describe("placesAtom", () => {
         }));
         const registry = makeRegistry();
         const stop = registry.mount(placesAtom);
-        expect(registry.get(placesAtom)).toEqual([library, edit]);
-        registry.set(ownPlacesAtom, [edit, ...added, library]);
-        const wanted = [library, edit, ...added].sort(comparePlaces);
+        expect(registry.get(placesAtom)).toEqual([library, edit, exporting]);
+        registry.set(ownPlacesAtom, [edit, ...added, exporting, library]);
+        const wanted = [library, edit, exporting, ...added].sort(comparePlaces);
         expect(registry.get(placesAtom)).toEqual(wanted);
         await expect
           .poll(

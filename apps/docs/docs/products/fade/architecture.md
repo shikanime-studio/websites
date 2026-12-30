@@ -161,9 +161,9 @@ itself to a list, and says in which workspaces it is and in which order. A wide
 window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
-A phone shows the workspaces as tabs. A wide window has only two places, the
-Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
-one panel, and Export is a tab beside them. Which is which is in `workspaces.ts`.
+There are three places: the Library, Edit and Export. Edit holds Frame, Color and
+Effects. A wide window shows those as groups that fold, in one panel, and a
+phone as a row of buttons over its pages. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -171,7 +171,7 @@ group open unless it was folded by hand.
 
 ## Places are an open list too
 
-The Library and Edit are plugins. A place has a name, an icon and what its
+The Library, Edit and Export are plugins. A place has a name, an icon and what its
 preview shows, which is the chosen photo unless it says something else. It gets
 a link in the header, an entry in the search, panels where people put them and
 saved layouts of its own. A panel says in which places it is, by their ids.
@@ -180,8 +180,8 @@ saved layouts of its own. A panel says in which places it is, by their ids.
   not there now opens Edit.
 - Links to the places are on every page, so what draws a place is only loaded
   with the editor: `places.ts` has the names, and `own-places.tsx` the rest.
-- They can't be switched off, and phones don't show them. Those have the
-  workspaces.
+- Fade's own can't be switched off. Phones show only those, as the others are
+  made of panels.
 
 ## Panels are an open list, in a grid
 
@@ -229,8 +229,8 @@ that is loaded when it's opened. So the guide always belongs to the version of
 Fade that it's in, and needs no connection. A link that leads nowhere stops the
 build.
 
-The panel **Guide** shows it beside the photo. The address `/guide` has the same
-pages for phones, and for who has no photos yet.
+It is at the address `/guide`, a tab in the header. On a phone, that is in the
+list behind the name of the app. Going back to Edit shows the same photo.
 
 ## A preset is a step
 

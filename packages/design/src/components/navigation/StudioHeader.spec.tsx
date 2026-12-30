@@ -125,6 +125,26 @@ describe("home", () => {
     );
   });
 
+  it("has the guide as its last tab, and behind the name of the app", async () => {
+    await fc.assert(
+      fc.property(app, href, ({ home, others }, address) => {
+        const guide = { href: address, label: "Guide", icon: <svg /> };
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", href: home.href, active: home.active }}
+            guide={guide}
+            links={others.map((page) => ({ ...page, icon: <svg /> }))}
+          />,
+        );
+        expect(drawn(html, "studio-nav-link").at(-1)?.href).toBe(address);
+        const [first] = html.matchAll(
+          /<a[^>]*class="studio-apps__link"[^>]*>/g,
+        );
+        expect(first?.[0]).toContain(`href="${address}"`);
+      }),
+    );
+  });
+
   it("comes first under the thumb, where an app gives it", async () => {
     await fc.assert(
       fc.property(app, fc.boolean(), ({ home, others }, hasHome) => {

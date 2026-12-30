@@ -51,8 +51,18 @@ export const edit: Place = {
   order: 20,
 };
 
+/** What leaves Fade, and as which file. */
+export const exporting: Place = {
+  id: "export",
+  title: "workspace.export",
+  icon: PlaceIcons.export,
+  order: 30,
+};
+
 /**
  * Those that Fade comes with. Every page has them in its header, so what draws
  * them is only put here by the page that does.
  */
-export const ownPlacesAtom = keepAlive(make<readonly Place[]>([library, edit]));
+export const ownPlacesAtom = keepAlive(
+  make<readonly Place[]>([library, edit, exporting]),
+);

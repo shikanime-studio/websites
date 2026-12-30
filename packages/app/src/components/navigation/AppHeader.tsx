@@ -13,8 +13,6 @@ export interface AppHeaderProps extends Pick<
 > {
   accountsSite: string;
   app: SiteName;
-  /** Whether the guide is the last page. An editor has it as a panel. */
-  hasGuide?: boolean;
   /** The app's first page, and whether it is open. */
   home: StudioHome;
   /** Opens their account, in Accounts itself. */
@@ -28,12 +26,11 @@ export interface AppHeaderProps extends Pick<
  * The header of every app that people sign in to. The bell, the settings and
  * the user are always there and always the same: an app only says what its own
  * pages and keys are. The guide comes after those, and not under the thumb: on
- * a phone the settings lead there.
+ * a phone it is behind the name of the app, and in the settings.
  */
 export function AppHeader({
   accountsSite,
   app,
-  hasGuide = true,
   home,
   links = [],
   onAccount,
@@ -46,7 +43,8 @@ export function AppHeader({
     <StudioHeader
       {...own}
       brand={{ name: oneTapApps[app], ...home }}
-      links={hasGuide ? [...links, guide] : links}
+      guide={guide}
+      links={links}
       news={
         <NewsBell
           accountsSite={accountsSite}

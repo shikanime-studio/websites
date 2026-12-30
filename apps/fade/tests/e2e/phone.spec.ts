@@ -140,6 +140,9 @@ test("a finger with the hand moves the photo, and turns to no other", async ({
     .toBeLessThan(2);
   await button(page, "Hand").tap();
   await button(page, "Fit").tap();
+  await expect
+    .poll(async () => (await shown.boundingBox())!.x)
+    .toBeCloseTo(start.x, 0);
   await swipe(page, from, { x: -100, y: 0 });
   await expect(photo(page, other.name)).toBeVisible();
 });
@@ -329,7 +332,8 @@ test("each scope is a tool of its own, one at a time", async ({ page }) => {
   );
   for (const name of order) {
     await tool(page, name).tap();
-    await expect(tool(page, name)).toBeInViewport({ ratio: 1 });
+    // Not all of it: a bar that scrolls can stop at half a pixel.
+    await expect(tool(page, name)).toBeInViewport({ ratio: 0.99 });
     for (const [other, picture] of Object.entries(pictures)) {
       const drawn = page.getByRole("img", { name: picture, exact: true });
       if (other === name) await expect(drawn).toBeInViewport({ ratio: 1 });
@@ -443,14 +447,13 @@ test("the tools fit the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [camera]);
   await expectFitForPhone(page);
-  await pageTab(page, "Library").tap();
-  await expect(pageTab(page, "Library")).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expectFitForPhone(page);
+  for (const place of ["Library", "Export"]) {
+    await pageTab(page, place).tap();
+    await expect(pageTab(page, place)).toHaveAttribute("aria-current", "page");
+    await expectFitForPhone(page);
+  }
   await pageTab(page, "Edit").tap();
-  for (const workspace of ["Frame", "Color", "Effects", "Export"]) {
+  for (const workspace of ["Frame", "Color", "Effects"]) {
     await tab(page, workspace).tap();
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     await expectFitForPhone(page);
@@ -469,19 +472,21 @@ test("the pages under the thumb stay the same, in the editor and out of it", asy
 }) => {
   await openFolder(page, [camera]);
   const own = await tabsOf(page);
-  expect(own).toHaveLength(3);
+  expect(own).toHaveLength(4);
   await expect(pageTab(page, "Edit")).toHaveAttribute("aria-current", "page");
-  for (const workspace of ["Frame", "Color", "Effects", "Export"]) {
+  for (const workspace of ["Frame", "Color", "Effects"]) {
     await tab(page, workspace).tap();
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     expect(await tabsOf(page)).toEqual(own);
   }
   // Edit again leaves only the photo.
   await pageTab(page, "Edit").tap();
-  await expect(tab(page, "Export")).toHaveAttribute("aria-expanded", "false");
-  await pageTab(page, "Library").tap();
-  await expect(tab(page, "Color")).toHaveCount(0);
-  expect(await tabsOf(page)).toEqual(own);
+  await expect(tab(page, "Effects")).toHaveAttribute("aria-expanded", "false");
+  for (const place of ["Library", "Export"]) {
+    await pageTab(page, place).tap();
+    await expect(tab(page, "Color")).toHaveCount(0);
+    expect(await tabsOf(page)).toEqual(own);
+  }
   await settingsKey(page).tap();
   await expect(page).toHaveURL(/\/settings/);
   expect(await tabsOf(page)).toEqual(own);
@@ -504,8 +509,8 @@ for (const [language, projects] of [
     const bar = page.locator("nav.studio-tabs");
     const first = bar.locator(":scope > *").first();
     await expect(first).toHaveText(projects);
-    // The projects, the library and the editor.
-    await expect(bar.locator(":scope > *")).toHaveCount(3);
+    // The projects, the library, the editor and the export.
+    await expect(bar.locator(":scope > *")).toHaveCount(4);
     const names = bar.locator(".studio-tab span");
     // The bar may still give way to that of the next page, and be nowhere.
     const gaps = () =>

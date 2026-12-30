@@ -106,7 +106,7 @@ test("an export goes beside the photos, and replaces none", async ({
   const drive = shoot();
   await drive.serve(context);
   await openShoot(page);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
   const isJpeg = (name: string) =>
@@ -136,7 +136,7 @@ test("without a network, seen photos open and exports wait for the drive", async
   await openShoot(page);
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await save.click();
   await expect(result).toContainText("Saved in the drive as _DSC0385.jpg");
 
@@ -168,7 +168,7 @@ test("all photos are exported to the drive at once", async ({
   await drive.serve(context);
   await openShoot(page);
   await page.keyboard.press("Control+a");
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
   await save.click();

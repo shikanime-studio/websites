@@ -10,8 +10,8 @@ changed.
 
 ## Export one photo
 
-1. Press the tab **Export**, beside the tools, or **Export** at the top of the
-   window. The tab **Edit** or **Library** brings the tools back.
+1. Press **Export** at the top of the window, or at the foot of a phone. **Edit**
+   brings the tools back.
 2. Choose the [format](#choose-a-format).
 3. Choose the [size](#choose-the-size), or leave it full.
 4. Export the photo.
@@ -21,14 +21,14 @@ out where the photo was taken.
 
 ## Choose a format
 
-| Format  | Good for                                                  | Bits         | HDR |
-| ------- | --------------------------------------------------------- | ------------ | --- |
-| JPEG    | sending and posting: it opens everywhere                  | 8            | yes |
-| JPEG XL | keeping: small files, or **Lossless**                     | 8 to 16      | yes |
-| AVIF    | new browsers and phones: the smallest files               | 8 to 12      | yes |
-| TIFF    | print, and going on in another editor                     | 8, 16 or 32  | yes |
-| PNG     | a copy that loses nothing and opens everywhere            | 8 or 16      | yes |
-| WebP    | websites                                                  | 8            | no  |
+| Format  | Good for                                       | Bits        | HDR |
+| ------- | ---------------------------------------------- | ----------- | --- |
+| JPEG    | sending and posting: it opens everywhere       | 8           | yes |
+| JPEG XL | keeping: small files, or **Lossless**          | 8 to 16     | yes |
+| AVIF    | new browsers and phones: the smallest files    | 8 to 12     | yes |
+| TIFF    | print, and going on in another editor          | 8, 16 or 32 | yes |
+| PNG     | a copy that loses nothing and opens everywhere | 8 or 16     | yes |
+| WebP    | websites                                       | 8           | no  |
 
 Many programs can't open JPEG XL yet. When a photo has too many pixels for an
 AVIF, Fade says so.

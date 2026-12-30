@@ -19,11 +19,11 @@ The window has two places, named at its top:
 The tools are in three groups. Fold away those you don't use, and Fade remembers
 it.
 
-| Group       | What it's for                                                 |
-| ----------- | ------------------------------------------------------------- |
+| Group       | What it's for                                                           |
+| ----------- | ----------------------------------------------------------------------- |
 | **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
-| **Color**   | light, wheels, curves, color, mixers, color tone               |
-| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
+| **Color**   | light, wheels, curves, color, mixers, color tone                        |
+| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain                |
 
 What each tool does is in the [reference](./reference.md#tools).
 
@@ -32,11 +32,11 @@ What each tool does is in the [reference](./reference.md#tools).
 To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. Enter takes
 the first result.
 
-| Type                                                       | To                                       |
-| ---------------------------------------------------------- | ---------------------------------------- |
-| `exposure`                                                 | go to the slider, ready for the arrow keys |
-| `exposure 0.5`                                             | set it. In French, `exposition 0,5` works too |
-| `add radial`, `hide versions`, `move photos to the left`   | do what they say                         |
+| Type                                                     | To                                            |
+| -------------------------------------------------------- | --------------------------------------------- |
+| `exposure`                                               | go to the slider, ready for the arrow keys    |
+| `exposure 0.5`                                           | set it. In French, `exposition 0,5` works too |
+| `add radial`, `hide versions`, `move photos to the left` | do what they say                              |
 
 ## Edit the whole photo
 
@@ -107,16 +107,16 @@ that there is one mask to change.
 The shape of the chosen step lies over the photo. Drag it with the mouse or a
 finger. The sliders of the step do the same.
 
-| Shape  | Drag                     | To                                    |
-| ------ | ------------------------ | ------------------------------------- |
-| Radial | the dot in the middle    | move it                               |
-|        | the dots on the edge     | make it wider or higher               |
-|        | the edge between them    | make all of it larger or smaller      |
-|        | the dashed line          | set where it starts to fade           |
-|        | the dot on the stem      | turn it                               |
-| Linear | the line in the middle   | move it                               |
-|        | the dashed lines         | set how softly it fades               |
-|        | a dot beside the middle  | turn it                               |
+| Shape  | Drag                    | To                               |
+| ------ | ----------------------- | -------------------------------- |
+| Radial | the dot in the middle   | move it                          |
+|        | the dots on the edge    | make it wider or higher          |
+|        | the edge between them   | make all of it larger or smaller |
+|        | the dashed line         | set where it starts to fade      |
+|        | the dot on the stem     | turn it                          |
+| Linear | the line in the middle  | move it                          |
+|        | the dashed lines        | set how softly it fades          |
+|        | a dot beside the middle | turn it                          |
 
 The other gradients show as a dot in a ring. Click one to choose its step.
 
@@ -216,8 +216,8 @@ bright it is.
 
 ## Edit on a phone
 
-**Projects**, **Library** and **Edit** are at the foot of the screen, on every
-page. In Edit there is a row above them: Frame, Color, Effects and Export. One
+**Projects**, **Library**, **Edit** and **Export** are at the foot of the screen,
+on every page. In Edit there is a row above them: Frame, Color and Effects. One
 opens under the photo, and shows one tool at a time. A second tap on it leaves
 only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.

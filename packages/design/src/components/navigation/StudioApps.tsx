@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { studioApps, studioSite } from "../../apps";
 import { useStudioWords } from "../../i18n/words";
 import { StudioMark } from "../icons/StudioMark";
@@ -8,7 +9,14 @@ import { StudioName } from "./StudioName";
  * The browser opens and closes the list, so it works before the page's scripts
  * have run.
  */
-export function StudioApps({ current }: { current: string }) {
+export function StudioApps({
+  current,
+  children,
+}: {
+  current: string;
+  /** What comes before the apps, such as the guide of this one. */
+  children?: ReactNode;
+}) {
   const words = useStudioWords();
   return (
     <>
@@ -36,6 +44,7 @@ export function StudioApps({ current }: { current: string }) {
         id="studio-apps"
         popover="auto"
       >
+        {children}
         {[studioSite, ...studioApps].map(({ name, href }) => (
           <a
             aria-current={name === current ? "true" : undefined}

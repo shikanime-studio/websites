@@ -1042,6 +1042,24 @@ a.studio-cell:hover {
   background: var(--studio-surface);
 }
 
+/* The guide is a tab where the header has room for tabs. */
+.studio-apps__guide {
+  border-bottom: 1px solid var(--studio-hairline);
+}
+
+@media (min-width: 768px) {
+  .studio-apps__guide {
+    display: none;
+  }
+}
+
+.studio-apps__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+}
+
 /* The app that is open has its light on. */
 .studio-apps__link[aria-current] {
   box-shadow: inset 2px 0 0 var(--studio-signal);

@@ -62,9 +62,13 @@ export const pageTab = (page: Page, name: string) =>
     .getByRole("navigation", { name: "Fade on a phone" })
     .getByRole("link", { name });
 
-/** The library, or a group of tools in Edit, on a phone. */
+/** What has a tab of its own, and not one that several groups share. */
+const isPlace = (workspace: string) =>
+  workspace === "Library" || workspace === "Export";
+
+/** The library, the export, or a group of tools in Edit, on a phone. */
 export async function openOnPhone(page: Page, workspace: string) {
-  if (workspace === "Library") return pageTab(page, workspace).tap();
+  if (isPlace(workspace)) return pageTab(page, workspace).tap();
   const tools = page
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("button", { name: workspace });
@@ -145,21 +149,13 @@ export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 /** Go to other tools, in a window that is wide enough for panels. */
 export async function enter(page: Page, workspace: Workspace) {
   const header = page.getByRole("banner");
-  if (workspace === "Export") {
-    await header.getByRole("button", { name: workspace }).click();
-    return;
-  }
-  const isLibrary = workspace === "Library";
   const link = header.getByRole("link", {
-    name: isLibrary ? workspace : "Edit",
+    name: isPlace(workspace) ? workspace : "Edit",
     exact: true,
   });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
-  if (isLibrary) return;
-  // The export may be in front of the tools.
-  const tools = page.getByRole("tab", { name: "Edit", exact: true });
-  if (await tools.isVisible()) await tools.click();
+  if (isPlace(workspace)) return;
   await unfold(page, workspace);
 }
 

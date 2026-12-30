@@ -48,7 +48,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
           "vectorscope",
         ]),
       ]),
-      open(["tools", "export"], 300),
+      open(["tools"], 300),
     ]),
   },
   {
@@ -66,7 +66,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
         previewPart,
         open(["steps", "versions"], 280),
       ]),
-      open(["color", "effects", "tools", "export"], 320),
+      open(["color", "effects", "tools"], 320),
       folded(["photos"]),
     ]),
   },
@@ -88,7 +88,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
           "vectorscope",
         ]),
       ]),
-      open(["frame", "tools", "export"], 320),
+      open(["frame", "tools"], 320),
     ]),
   },
   {
@@ -101,7 +101,6 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
       previewPart,
       folded([
         "tools",
-        "export",
         "versions",
         "steps",
         "histogram",
@@ -119,18 +118,7 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
     title: "layout.photos",
     hint: "layout.photosHint",
     startsIn: "any",
-    grid: line("row", [previewPart, folded(["tools", "export"])]),
-  },
-  {
-    id: "handOver",
-    title: "layout.handOver",
-    hint: "layout.handOverHint",
-    startsIn: "medium",
-    grid: line("row", [
-      open(["tools"], 260),
-      previewPart,
-      open(["export"], 300),
-    ]),
+    grid: line("row", [previewPart, folded(["tools"])]),
   },
 ];
 
