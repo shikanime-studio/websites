@@ -1,8 +1,8 @@
 import type { ExportFormat } from "@shikanime-studio/images";
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { Feature } from "../compatibility/features";
 import { ExportFormatSchema } from "@shikanime-studio/images";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 
 /** A kind of file that photos can be exported as. */
@@ -51,11 +51,11 @@ export const compareExporters = (a: Exporter, b: Exporter): number =>
 /** What plugins add exporters to. */
 export class ExporterList extends Context.Service<
   ExporterList,
-  OpenList<Exporter>
+  OpenList.OpenList<Exporter>
 >()("fade/ExporterList") {}
 
-export const exporterPlugin = (exporter: Exporter): Plugin =>
-  definePlugin({
+export const exporterPlugin = (exporter: Exporter): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.exporter.${exporter.id}`,
     needs: [ExporterList],
     start: Effect.gen(function* () {

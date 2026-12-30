@@ -1,5 +1,4 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
 import type { AssistantTool } from "../assistant/assistant-tools";
 import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
@@ -10,11 +9,7 @@ import type { Place } from "../workspace/places";
 import type { Tool } from "../workspace/tools";
 import { compareStages } from "@shikanime-studio/images";
 import { PeopleFinder } from "@shikanime-studio/people";
-import {
-  definePlugin,
-  makeOpenList,
-  makeRunner,
-} from "@shikanime-studio/plugins";
+import { OpenList, Plugin, Runner } from "@shikanime-studio/plugins";
 import { Context, Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
@@ -88,20 +83,21 @@ import { plugins } from "./plugins";
  */
 
 /** What photos are drawn with. */
-export class Effects extends Context.Service<Effects, OpenList<RenderPlugin>>()(
-  "fade/Effects",
-) {}
+export class Effects extends Context.Service<
+  Effects,
+  OpenList.OpenList<RenderPlugin>
+>()("fade/Effects") {}
 
 type Finder = (typeof PeopleFinder)["Service"];
 
 /** What finds people in photos. The first of them is asked. */
 export class Finders extends Context.Service<
   Finders,
-  OpenList<{ readonly id: string; readonly finder: Finder }>
+  OpenList.OpenList<{ readonly id: string; readonly finder: Finder }>
 >()("fade/Finders") {}
 
 /** Its worker starts with the first photo, and stops with the plugin. */
-const peoplePlugin = definePlugin({
+const peoplePlugin = Plugin.make({
   id: `fade.${PeoplePluginId}`,
   needs: [Finders],
   start: Effect.gen(function* () {
@@ -117,8 +113,8 @@ const peoplePlugin = definePlugin({
 });
 
 /** Its settings, and the edits, know it by the id of the module. */
-const effectPlugin = (module: RenderPlugin): Plugin =>
-  definePlugin({
+const effectPlugin = (module: RenderPlugin): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.${module.id}`,
     needs: [Effects],
     start: Effect.gen(function* () {
@@ -244,7 +240,7 @@ const viewersOnAtom = make((get) => {
 }).pipe(withEquality(sameItems));
 
 /** The plugins that should run. The panels are not switched off, only hidden. */
-const wantedAtom = make((get): readonly Plugin[] => [
+const wantedAtom = make((get): readonly Plugin.Plugin[] => [
   ...get(modulesOnAtom).map(({ plugin }) => plugin),
   ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
   ...get(placePluginsAtom),
@@ -261,21 +257,21 @@ const wantedAtom = make((get): readonly Plugin[] => [
 export const addedAtom = keepAlive(
   make((get) =>
     Effect.gen(function* () {
-      const effects = yield* makeOpenList(compareModules);
-      const panels = yield* makeOpenList<Panel>(comparePanels);
-      const places = yield* makeOpenList<Place>(comparePlaces);
-      const tools = yield* makeOpenList<Tool>(compareTools);
-      const finders = yield* makeOpenList<{ id: string; finder: Finder }>();
-      const viewers = yield* makeOpenList<Viewer>(compareViewers);
-      const drives = yield* makeOpenList<Drive>(compareDrives);
-      const exporters = yield* makeOpenList<Exporter>(compareExporters);
-      const assistantTools = yield* makeOpenList<AssistantTool>(
+      const effects = yield* OpenList.make(compareModules);
+      const panels = yield* OpenList.make<Panel>(comparePanels);
+      const places = yield* OpenList.make<Place>(comparePlaces);
+      const tools = yield* OpenList.make<Tool>(compareTools);
+      const finders = yield* OpenList.make<{ id: string; finder: Finder }>();
+      const viewers = yield* OpenList.make<Viewer>(compareViewers);
+      const drives = yield* OpenList.make<Drive>(compareDrives);
+      const exporters = yield* OpenList.make<Exporter>(compareExporters);
+      const assistantTools = yield* OpenList.make<AssistantTool>(
         compareAssistantTools,
       );
-      const settingsSections = yield* makeOpenList<SettingsSection>(
+      const settingsSections = yield* OpenList.make<SettingsSection>(
         compareSettingsSections,
       );
-      const runner = yield* makeRunner(
+      const runner = yield* Runner.make(
         Context.make(Effects, effects).pipe(
           Context.add(PanelList, panels),
           Context.add(PlaceList, places),

@@ -19,7 +19,7 @@ export class CurrentPlugin extends Context.Service<
 
 /**
  * A part of an app that can be switched on and off while the app runs. It is
- * made by `definePlugin`, which checks what this type no longer knows.
+ * made by `make`, which checks what this type no longer knows.
  */
 export interface Plugin {
   readonly id: string;
@@ -28,7 +28,7 @@ export interface Plugin {
   readonly start: Effect.Effect<unknown, unknown, any>;
 }
 
-export interface PluginOptions<
+export interface Options<
   Needs extends ReadonlyArray<AnyService>,
   Provides extends ReadonlyArray<AnyService>,
 > {
@@ -52,10 +52,10 @@ export interface PluginOptions<
 }
 
 /** The compiler refuses a `start` that uses a service that is not in `needs`. */
-export function definePlugin<
+export function make<
   const Needs extends ReadonlyArray<AnyService> = [],
   const Provides extends ReadonlyArray<AnyService> = [],
->(options: PluginOptions<Needs, Provides>): Plugin {
+>(options: Options<Needs, Provides>): Plugin {
   return {
     id: options.id,
     needs: options.needs ?? [],

@@ -1,9 +1,9 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "./fs";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
@@ -25,12 +25,13 @@ export interface Viewer {
 }
 
 /** What there is to show files with. */
-export class ViewerList extends Context.Service<ViewerList, OpenList<Viewer>>()(
-  "fade/ViewerList",
-) {}
+export class ViewerList extends Context.Service<
+  ViewerList,
+  OpenList.OpenList<Viewer>
+>()("fade/ViewerList") {}
 
-export const viewerPlugin = (viewer: Viewer): Plugin =>
-  definePlugin({
+export const viewerPlugin = (viewer: Viewer): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.viewer.${viewer.id}`,
     needs: [ViewerList],
     start: Effect.gen(function* () {

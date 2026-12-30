@@ -1,4 +1,4 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { Atom } from "effect/reactivity/Atom";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
@@ -6,7 +6,7 @@ import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { Placed, Target } from "./grid-boxes";
 import type { PanelSpot } from "./panels";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
@@ -39,12 +39,13 @@ export const nameIn = (panel: Panel, place: string): PanelName =>
   panel.names?.[place] ?? panel;
 
 /** The panels there are to put around the photo. */
-export class PanelList extends Context.Service<PanelList, OpenList<Panel>>()(
-  "fade/PanelList",
-) {}
+export class PanelList extends Context.Service<
+  PanelList,
+  OpenList.OpenList<Panel>
+>()("fade/PanelList") {}
 
-export const panelPlugin = (panel: Panel): Plugin =>
-  definePlugin({
+export const panelPlugin = (panel: Panel): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.panel.${panel.id}`,
     needs: [PanelList],
     start: Effect.gen(function* () {

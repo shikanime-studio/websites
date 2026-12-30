@@ -1,10 +1,10 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { Effect as Effectful } from "effect/Effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { MessageKey } from "../../i18n/messages";
 import type { EditsStore } from "../edits/edits-store";
 import type { Answered, CannotDo } from "./assistant-photos";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
@@ -30,11 +30,11 @@ export interface AssistantTool {
 /** What plugins add tools for assistants to. */
 export class AssistantToolList extends Context.Service<
   AssistantToolList,
-  OpenList<AssistantTool>
+  OpenList.OpenList<AssistantTool>
 >()("fade/AssistantToolList") {}
 
-export const assistantToolPlugin = (tool: AssistantTool): Plugin =>
-  definePlugin({
+export const assistantToolPlugin = (tool: AssistantTool): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.assistant.${tool.id}`,
     needs: [AssistantToolList],
     start: Effect.gen(function* () {
