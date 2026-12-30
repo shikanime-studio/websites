@@ -101,6 +101,10 @@ export function isPhotoPart(layer: Layer): boolean {
   return parts.length > 0 && isBlank(rest);
 }
 
+/** Older edits have the crop in a step that does more than that. */
+export const isCropStep = (layer: Layer): boolean =>
+  isPhotoPart(layer) && hasPart(layer, "crop");
+
 /** The graph without it, and without a step that was only for it. */
 export function withoutPart(graph: Graph, part: PhotoPart): Graph {
   const holders = layersIn(graph).filter((layer) => hasPart(layer, part));

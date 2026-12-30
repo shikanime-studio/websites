@@ -5,8 +5,8 @@ import { Equal } from "effect";
 import { make, withEquality } from "effect/reactivity/Atom";
 import { filterSteps, layersIn } from "../edits/edit-graph";
 import {
-  isRawShownAtom,
   selectedLayerAtom,
+  shownUpToAtom,
   stackAtom,
 } from "../edits/edits-atoms";
 import { shownFramingAtom } from "../photos/framing-atoms";
@@ -33,7 +33,7 @@ export interface ShownShapes {
 export const shownShapesAtom = make((get): ShownShapes => {
   const isBusy =
     !hasSteps(get(workspaceAtom)) ||
-    get(isRawShownAtom) ||
+    get(shownUpToAtom) !== null ||
     get(photoToolAtom) !== null;
   if (isBusy) return { chosen: null, others: [] };
   const visible = filterSteps(get(stackAtom), (step) => step.visible);

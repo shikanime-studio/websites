@@ -15,7 +15,8 @@ have.
 ## See an earlier version
 
 In **Versions**, choose one. The small picture on each is the photo as it was in
-that version. The one you choose is highlighted and shown, and nothing is added.
+that version. Rest your mouse on it to see that version on the large photo. The
+one you choose is highlighted and shown, and nothing is added.
 
 ## Continue from an earlier version
 

@@ -2,7 +2,15 @@ import type { Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import { bitmapFile, colorChart } from "./chart";
-import { colorsAt, openFolder, photo, press, settled } from "./folder";
+import {
+  addStep,
+  changeStep,
+  colorsAt,
+  openFolder,
+  photo,
+  press,
+  settled,
+} from "./folder";
 
 /** Where a step shows, and how branches become one picture. */
 
@@ -39,7 +47,7 @@ const shows = (page: Page, check: (now: Lit) => boolean) =>
 
 test("a radial mask goes where its sliders say", async ({ page }) => {
   await openFolder(page, [gray]);
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Exposure", "ArrowRight", 20);
   await press(page, "Center X", "Home");
   await shows(page, ({ x }) => x < 0.3);
@@ -64,7 +72,7 @@ test("a radial mask goes where its sliders say", async ({ page }) => {
 
 test("a linear mask turns and moves", async ({ page }) => {
   await openFolder(page, [gray]);
-  await button(page, "Add linear").click();
+  await addStep(page, "Linear gradient");
   await press(page, "Exposure", "ArrowRight", 20);
   await press(page, "Softness", "Home");
   // The upper half, until it is turned.
@@ -86,7 +94,7 @@ test("a linear mask turns and moves", async ({ page }) => {
 
 test("a brush is as large and as soft as it is set", async ({ page }) => {
   await openFolder(page, [gray]);
-  await button(page, "Add brush").click();
+  await addStep(page, "Brush");
   await press(page, "Exposure", "ArrowRight", 20);
   const dab = async (x: number) => {
     const box = (await photo(page, gray.name).boundingBox())!;
@@ -130,12 +138,12 @@ test("branches are blended as each blend mode says", async ({ page }) => {
   };
 
   const photoColors = await seen();
-  await button(page, "Add radial").click();
+  await addStep(page, "Radial gradient");
   await press(page, "Exposure", "ArrowRight", 10);
   await press(page, "Temperature", "End");
   const first = await seen();
   await button(page, "Hide Radial 1").click();
-  await button(page, "Add linear").click();
+  await addStep(page, "Linear gradient");
   await press(page, "Exposure", "ArrowLeft", 10);
   await press(page, "Tint", "End");
   const second = await seen();
@@ -152,9 +160,9 @@ test("branches are blended as each blend mode says", async ({ page }) => {
   // Side by side, each from the photo as it was.
   await button(page, "Show Radial 1").click();
   await button(page, "Radial 1").click();
-  await button(page, "Split").click();
+  await changeStep(page, "Split");
   await button(page, "Linear 1").click();
-  await button(page, "Move earlier").click();
+  await changeStep(page, "Move earlier");
   await expect(button(page, "Empty branch")).toHaveCount(0);
   await button(page, "Split 1: Add").click();
 

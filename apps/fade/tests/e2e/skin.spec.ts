@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   colorsAt,
   fixture,
   openFolder,
@@ -84,8 +85,7 @@ test("a press retouches the skin of everyone, and only that", async ({
     await colorsAt(page, name, Cheeks),
     await colorsAt(page, name, Elsewhere),
   ];
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page.getByRole("menuitem", { name: "Add skin retouch" }).click();
+  await addStep(page, "Add skin retouch");
   await expect(slider(page, "Smoothing")).toHaveAttribute(
     "aria-valuenow",
     "0.5",

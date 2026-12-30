@@ -2,7 +2,15 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawnBodies, DrawnBodies, DrawnSides, DrawnSize } from "./drawn-body";
 import { drawnPeople } from "./drawn-face";
-import { colorsAt, openFolder, photo, press, settled, slider } from "./folder";
+import {
+  addStep,
+  colorsAt,
+  openFolder,
+  photo,
+  press,
+  settled,
+  slider,
+} from "./folder";
 
 /**
  * Changing the shape of bodies, on two people who are only drawn. Their joints
@@ -52,11 +60,8 @@ async function openDrawn(page: Page) {
   return file.name;
 }
 
-async function addStep(page: Page) {
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page
-    .getByRole("menuitem", { name: "Change the shape of bodies" })
-    .click();
+async function addShape(page: Page) {
+  await addStep(page, "Change the shape of bodies");
 }
 
 test("a slider makes both waists slimmer, evenly, and nothing else", async ({
@@ -72,7 +77,7 @@ test("a slider makes both waists slimmer, evenly, and nothing else", async ({
     const waist = await sidesOf(page, name, who, "waist");
     expect(Math.max(...waist)).toBeLessThan(Between);
   }
-  await addStep(page);
+  await addShape(page);
   expect(asked.filter((url) => url.includes("body"))).toEqual([]);
   await press(page, "Waist width", "Home");
   for (const who of [0, 1] as const) {
@@ -91,7 +96,7 @@ test("a slider makes both waists slimmer, evenly, and nothing else", async ({
 
 test("only the person that is chosen changes", async ({ page }) => {
   const name = await openDrawn(page);
-  await addStep(page);
+  await addShape(page);
   const people = page.getByRole("group", { name: "People", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
@@ -137,7 +142,7 @@ test("without a connection for its model, masks still work", async ({
       isOffline ? route.abort() : route.continue(),
     );
   const name = await openDrawn(page);
-  await addStep(page);
+  await addShape(page);
   await press(page, "Waist width", "Home");
   const failed = status(page).filter({ hasText: "could not be downloaded" });
   await expect(failed).toBeVisible();
@@ -161,10 +166,7 @@ test.describe("on a phone", () => {
 
   test("a body can be changed with a thumb", async ({ page }) => {
     const name = await openDrawn(page);
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page
-      .getByRole("menuitem", { name: "Change the shape of bodies" })
-      .tap();
+    await addStep(page, "Change the shape of bodies");
     await expect(slider(page, "Leg width")).toBeVisible();
     await expect(photo(page, name)).toBeVisible();
     await press(page, "Waist width", "Home");

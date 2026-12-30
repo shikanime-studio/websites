@@ -5,8 +5,8 @@ import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import {
   editActionAtom,
   isFramingAtom,
-  isRawShownAtom,
   selectedLayerAtom,
+  shownUpToAtom,
 } from "../edits/edits-atoms";
 import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
@@ -30,7 +30,7 @@ const paintedMaskAtom = make((get): BrushMask | null => {
   const isBusy =
     !hasSteps(get(workspaceAtom)) ||
     get(isFramingAtom) ||
-    get(isRawShownAtom) ||
+    get(shownUpToAtom) !== null ||
     get(isPickingAtom);
   return !isBusy && layer?.visible && layer.mask.kind === "brush"
     ? layer.mask

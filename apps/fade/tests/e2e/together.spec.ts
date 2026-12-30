@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   enter,
   fixture,
   openFolder,
@@ -66,7 +67,7 @@ test.describe("with a mouse and keys", () => {
     await openFolder(page, names.map(fixture));
     await thumbnail(page, names[1]).click({ modifiers: ["Control"] });
     await expect(bar(page)).toContainText("2 photos chosen");
-    await button(page, "Add linear").click();
+    await addStep(page, "Linear gradient");
     await press(page, "Contrast", "End");
     await expect(result(page)).toHaveText("2 of 2 photos changed");
     await enter(page, "Frame");

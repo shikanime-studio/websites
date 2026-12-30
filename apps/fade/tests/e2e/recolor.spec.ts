@@ -3,7 +3,14 @@ import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import { Record } from "effect";
 import { DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
-import { colorsAt, openFolder, picture, press, settled } from "./folder";
+import {
+  addStep,
+  colorsAt,
+  openFolder,
+  picture,
+  press,
+  settled,
+} from "./folder";
 
 /**
  * Another color for hair, clothes and eyes, and lines around those, on two people who are only
@@ -60,8 +67,7 @@ async function openDrawn(page: Page) {
 }
 
 async function add(page: Page, change: string) {
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page.getByRole("menuitem", { name: change }).click();
+  await addStep(page, change);
 }
 
 const Steps = [
@@ -131,8 +137,7 @@ test.describe("on a phone", () => {
   test("hair can be colored with a thumb", async ({ page }) => {
     const name = await openDrawn(page);
     const plain = await settled(page, name);
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page.getByRole("menuitem", { name: "Change hair color" }).tap();
+    await addStep(page, "Change hair color");
     await expect.poll(() => picture(page, name)).not.toBe(plain);
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

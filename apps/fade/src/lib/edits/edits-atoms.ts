@@ -20,6 +20,7 @@ import { run } from "./edit-commands";
 import {
   drawnGraph,
   filterSteps,
+  graphUpTo,
   isMasked,
   isSplit,
   layersIn,
@@ -35,7 +36,7 @@ import {
   shownVersion,
   systemStamp,
 } from "./edits";
-import { holderOf, isPhotoPart } from "./photo-parts";
+import { holderOf, isCropStep, isPhotoPart } from "./photo-parts";
 import { presetStepOf, withPreset } from "./preset-step";
 import { isForAll, withIds } from "./together";
 import { adjusting, applying } from "./transactions";
@@ -146,27 +147,49 @@ export const isFramingAtom = make(
 export type PickMode = "replace" | "add" | CurveId;
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
 
-const isRawWantedAtom = keepAlive(make(false));
+/** A step of the graph on screen, or a graph of its own, such as a version's. */
+export type Look = { readonly step: string } | { readonly graph: Graph };
+
+/** Whose small picture a mouse rests on, to see it on the photo itself. */
+export const lookAtom = make<Look | null>(null);
+
+/** The node that the graph starts from: the photo, which is no step. */
+export const PhotoNodeId = "photo";
+
+const lastWantedAtom = keepAlive(make<string | null>(null));
 
 /**
- * Whether the photo is shown without its edits, which stay as they are. Any edit
- * and any choice of a step ends that. A tool in hand needs them on the photo.
+ * The last node of the graph that the photo is shown with, if not all of them.
+ * The steps after it stay as they are. Any edit and any choice of a step ends
+ * that. A tool in hand needs all of them on the photo.
  */
-export const isRawShownAtom = writable(
-  (get) =>
-    get(isRawWantedAtom) && !get(isFramingAtom) && get(pickModeAtom) === null,
-  (ctx, isShown: boolean) => {
-    if (isShown) ctx.set(pickModeAtom, null);
-    ctx.set(isRawWantedAtom, isShown);
+export const shownUpToAtom = writable(
+  (get): string | null =>
+    get(isFramingAtom) || get(pickModeAtom) !== null
+      ? null
+      : get(lastWantedAtom),
+  (ctx, last: string | null) => {
+    if (last !== null) ctx.set(pickModeAtom, null);
+    ctx.set(lastWantedAtom, last);
   },
 );
 
+/** What the photo is shown with in place of all edits. The first node has none. */
+const lookedGraphAtom = make((get): Graph | null => {
+  const last = get(shownUpToAtom);
+  const look = get(lookAtom) ?? (last === null ? null : { step: last });
+  if (!look) return null;
+  return "graph" in look
+    ? look.graph
+    : (graphUpTo(get(stackAtom), look.step) ?? []);
+});
+
 /** The edits that are on the photo now. What is pointed at goes first. */
-export const shownOverlaysAtom = make((get) =>
-  get(isRawShownAtom) && get(pointedPresetAtom) === null
-    ? drawnGraph([])
-    : get(overlaysAtom),
-);
+export const shownOverlaysAtom = make((get) => {
+  if (get(pointedPresetAtom) !== null) return get(overlaysAtom);
+  const looked = get(lookedGraphAtom);
+  return looked ? drawnGraph(looked) : get(overlaysAtom);
+});
 
 /** The point of a curve that was last taken hold of. */
 export const chosenPointAtom = make<{
@@ -206,7 +229,8 @@ const revealedLayerAtom = make((get): Layer | null => {
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
   const revealed = get(revealedLayerAtom);
-  if (!revealed || get(isFramingAtom) || get(isRawShownAtom)) return undefined;
+  const isElsewhere = get(lookedGraphAtom) !== null;
+  if (!revealed || get(isFramingAtom) || isElsewhere) return undefined;
   const { id } = revealed;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);
@@ -435,11 +459,20 @@ const runCommandAtom = writable(
   },
 );
 
+/** Whether the frame of the crop stays: any other edit is seen without it. */
+const keepsCrop = (action: EditAction, graph: Graph): boolean =>
+  action._tag === "crop" ||
+  (action._tag === "select" &&
+    layersIn(graph).some(
+      (layer) => layer.id === action.id && isCropStep(layer),
+    ));
+
 /** Every edit goes through here. Edits made before a photo loads are ignored. */
 export const editActionAtom = writable(
   (get) => get(activeEditsAtom),
   (ctx, action: EditAction) => {
-    ctx.set(isRawShownAtom, false);
+    ctx.set(shownUpToAtom, null);
+    if (!keepsCrop(action, ctx.get(stackAtom))) ctx.set(isCroppingAtom, false);
     if (action._tag === "select") {
       ctx.set(selectedIdAtom, action.id);
       ctx.set(triedStepAtom, null);

@@ -622,33 +622,22 @@ export const patchLayer = (
 
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
-  "skin",
-  "eyes",
-  "teeth",
-  "undereyes",
-  "lips",
-  "blush",
-  "eyeshadow",
-  "brows",
-  "haircolor",
-  "clothescolor",
-  "eyecolor",
-  "eyeliner",
-  "contour",
-  "faceshape",
-  "bodyshape",
-  "backdrop",
-  "blur",
+  ...(["skin", "undereyes", "blush", "contour"] as const),
+  ...(["eyes", "eyecolor", "eyeliner", "eyeshadow", "brows"] as const),
+  ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
+  ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
 ] as const;
 
-export const NewLayerKinds = [
+/** Those for a part of the photo that someone chooses. */
+export const PartKinds = [
   "linear",
   "radial",
   "brush",
   "people",
-  ...RetouchKinds,
   "range",
 ] as const;
+
+export const NewLayerKinds = [...PartKinds, ...RetouchKinds] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 /** One for the whole photo is made by using a tool, not by asking for it. */

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   colorsAt,
   enter,
   fixture,
@@ -46,7 +47,7 @@ let before: { on: Color[]; off: Color[] };
 test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
   before = { on: await on(page), off: await off(page) };
-  await page.getByRole("button", { name: "Add brush" }).click();
+  await addStep(page, "Brush");
   await expect(slider(page, "Brush size")).toBeVisible();
 });
 
@@ -90,7 +91,7 @@ test("a painted overlay shows where it was painted, and not where erased", async
 });
 
 test("the mask of any overlay can be shown", async ({ page }) => {
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   await press(page, "Exposure", "ArrowRight");
   await press(page, "Exposure", "ArrowLeft");
   // It has been set, to what changes nothing.

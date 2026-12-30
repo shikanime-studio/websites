@@ -1,10 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { Aspects } from "../../src/lib/crop/crop";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   photo,
@@ -24,6 +26,11 @@ type Place = readonly [number, number];
 
 const button = (page: Page, label: string) =>
   page.getByRole("button", { name: label, exact: true });
+/** The crop in the graph, and not in the tools or the versions. */
+const cropStep = (page: Page) =>
+  page.getByRole("list", { name: "Graph" }).getByRole("button", {
+    ...{ name: "Crop", exact: true },
+  });
 const dimensions = (page: Page, w: number, h: number) =>
   expect(page.getByText(`${w} × ${h}`, { exact: true })).toBeVisible();
 
@@ -93,14 +100,56 @@ test("a corner cuts the photo, and history brings it back", async ({
   // All of it is still there, to change the crop.
   await showsWhat(page, original);
 
-  await button(page, "Done").click();
+  await button(page, "Crop photo").click();
   await expect(frame).toHaveCount(0);
   await showsWhat(page, kept);
 
   await expect(versions(page).first()).toContainText("Crop");
+  // Its step brings the frame back, and all that was cut off with it.
+  await cropStep(page).click();
+  await expect(frame).toBeVisible();
+  await showsWhat(page, original);
+  await page.keyboard.press("Escape");
+  await expect(frame).toHaveCount(0);
+  await showsWhat(page, kept);
   await button(page, "Original").click();
   await showsWhat(page, original);
   await dimensions(page, width, height);
+});
+
+test("a crop needs no confirmation: what is done next is on what is left", async ({
+  page,
+}) => {
+  const cut = await generated("a cut", fc.integer({ min: 5, max: 30 }));
+  const frame = page.getByRole("img", { name: "Crop frame" });
+  const isWhole = () =>
+    photo(page, name).evaluate(
+      (canvas, whole) =>
+        canvas instanceof HTMLCanvasElement &&
+        Math.abs(canvas.width / canvas.height - whole) < 0.01,
+      width / height,
+    );
+  await button(page, "Crop photo").click();
+  await press(page, "Crop left", "ArrowRight", cut);
+  await dimensions(page, Math.round(width * (1 - cut / 100)), height);
+  await expect(frame).toBeVisible();
+  await expect.poll(isWhole).toBe(true);
+  await expect(button(page, "Done")).toHaveCount(0);
+
+  await enter(page, "Color");
+  await press(page, "Exposure", "ArrowRight", 3);
+  await expect(frame).toHaveCount(0);
+  await expect.poll(isWhole).toBe(false);
+  await cropStep(page).click();
+  await expect(frame).toBeVisible();
+  await expect.poll(isWhole).toBe(true);
+  // Another step does the same as another edit.
+  await page
+    .getByRole("list", { name: "Graph" })
+    .getByRole("button", { name: "Exposure", exact: true })
+    .click();
+  await expect(frame).toHaveCount(0);
+  await expect.poll(isWhole).toBe(false);
 });
 
 test("turning and flipping do what they say", async ({ page }) => {
@@ -149,7 +198,7 @@ test("a shape is kept, and straightening leaves no empty corner", async ({
   await dimensions(page, width, height);
 
   await press(page, "Straighten", "End");
-  await button(page, "Done").click();
+  await button(page, "Crop photo").click();
   // An empty corner would be see-through.
   await expect
     .poll(() =>

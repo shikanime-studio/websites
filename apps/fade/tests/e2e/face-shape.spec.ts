@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { DrawnApart, DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
 import {
+  addStep,
   colorsAt,
   leavePlugins,
   openFolder,
@@ -53,11 +54,8 @@ async function openDrawn(page: Page) {
   return file.name;
 }
 
-async function addStep(page: Page) {
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page
-    .getByRole("menuitem", { name: "Change the shape of faces" })
-    .click();
+async function addShape(page: Page) {
+  await addStep(page, "Change the shape of faces");
 }
 
 test("a slider makes both faces slimmer, evenly, and nothing else", async ({
@@ -70,7 +68,7 @@ test("a slider makes both faces slimmer, evenly, and nothing else", async ({
       Between,
     );
   }
-  await addStep(page);
+  await addShape(page);
   await press(page, "Face width", "Home");
   for (const who of [0, 1] as const) {
     await expect
@@ -83,7 +81,7 @@ test("a slider makes both faces slimmer, evenly, and nothing else", async ({
 
 test("only the person that is chosen changes", async ({ page }) => {
   const name = await openDrawn(page);
-  await addStep(page);
+  await addShape(page);
   const people = page.getByRole("group", { name: "People", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
@@ -129,10 +127,7 @@ test.describe("on a phone", () => {
 
   test("a face can be changed with a thumb", async ({ page }) => {
     const name = await openDrawn(page);
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page
-      .getByRole("menuitem", { name: "Change the shape of faces" })
-      .tap();
+    await addStep(page, "Change the shape of faces");
     await expect(slider(page, "Eye size")).toBeVisible();
     await expect(photo(page, name)).toBeVisible();
     await press(page, "Face width", "Home");

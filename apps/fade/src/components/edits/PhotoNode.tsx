@@ -1,6 +1,6 @@
 import { useAtomSet } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
-import { isRawShownAtom } from "../../lib/edits/edits-atoms";
+import { shownUpToAtom } from "../../lib/edits/edits-atoms";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { StepPreview } from "./StepPreview";
 
@@ -13,7 +13,7 @@ export function PhotoNode({
   isSelected: boolean;
 }) {
   const t = useWords();
-  const show = useAtomSet(isRawShownAtom);
+  const show = useAtomSet(shownUpToAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   return (
     <button
@@ -27,7 +27,7 @@ export function PhotoNode({
       onClick={() => {
         // A tool in hand works on the photo with its edits.
         holdFrameTool(null);
-        show(!isSelected);
+        show(isSelected ? null : id);
       }}
     >
       <StepPreview id={id} />

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   colorsAt,
   fixture,
   openFolder,
@@ -52,8 +53,7 @@ const look = async (page: Page, name: string, places: Places) => {
 };
 
 async function add(page: Page, change: string) {
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page.getByRole("menuitem", { name: change }).click();
+  await addStep(page, change);
 }
 
 test("a new backdrop is one color, and who is in front stays", async ({
@@ -134,8 +134,7 @@ test.describe("on a phone", () => {
     const { name } = plain;
     await openFolder(page, [plain], "/?workspace=effects");
     const before = await settled(page, name);
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page.getByRole("menuitem", { name: "Change the backdrop" }).tap();
+    await addStep(page, "Change the backdrop");
     await expect(slider(page, "New backdrop")).toBeVisible();
     await expect.poll(() => picture(page, name)).not.toBe(before);
     const width = await page.evaluate(

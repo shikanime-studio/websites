@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { chooseInSettings } from "@shikanime-studio/config/settings-page";
-import { fixture, openFolder, photo, press, slider, versions } from "./folder";
+import {
+  addStep,
+  fixture,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
 
 const name = "_DSC0385.JPG";
 
@@ -33,7 +41,7 @@ test("another language says the tools and the edits that were made", async ({
   await openFolder(page, [fixture(name)]);
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page).first()).toContainText("Exposure 0.20");
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await expect(versions(page).first()).toContainText("Add Radial 1");
 
   await chooseInSettings(page, "Français");

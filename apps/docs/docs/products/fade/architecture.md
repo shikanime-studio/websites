@@ -86,9 +86,14 @@ versions have such pictures too, each drawn once it is scrolled to.
 is in the middle of its whole panel, buttons included, or as close to it as the
 buttons leave room for. Of a longer one, the chosen step is.
 
-The first node is the photo itself. `isRawShownAtom` shows it without any edits:
-`shownOverlaysAtom` is empty then, while the graph and the chosen step stay as
-they are. Any edit, another photo, or choosing a step ends it.
+The first node is the photo itself. `shownUpToAtom` shows the photo without its
+edits, or with those up to one step: `shownOverlaysAtom` has only these then,
+while the graph and the chosen step stay as they are. Any edit, another photo, or
+choosing a step ends it. `lookAtom` does the same for as long as a mouse rests on
+the picture of a step or a version.
+
+The crop is an edit like any other. Its frame is on the photo while the crop is
+what is worked on, and any other action takes it away (`keepsCrop`).
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:

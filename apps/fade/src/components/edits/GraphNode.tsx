@@ -9,8 +9,11 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { isMasked } from "../../lib/edits/edit-graph";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { isCropStep } from "../../lib/edits/photo-parts";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
 import { PhotoNode } from "./PhotoNode";
+import { StepMore } from "./StepMore";
 import { StepNode } from "./StepNode";
 
 interface GraphNodeProps {
@@ -50,6 +53,7 @@ function isSame(before: GraphNodeProps, after: GraphNodeProps): boolean {
  */
 export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   const dispatch = useAtomSet(editActionAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
   const { id } = node;
   const choice = {
     isSelected,
@@ -65,6 +69,11 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
         <LayerNode
           {...choice}
           layer={node.layer}
+          onChoose={() => {
+            choice.onChoose();
+            // Its sides are pulled at on the photo.
+            if (isCropStep(node.layer)) holdFrameTool("crop");
+          }}
           onShow={(visible) =>
             dispatch({ _tag: "patchLayer", id, patch: { visible } })
           }
@@ -87,17 +96,22 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
 function BranchNode({ isSelected, onChoose }: Choice) {
   const t = useWords();
   return (
-    <button
-      type="button"
-      aria-label={t("step.emptyBranch")}
-      aria-pressed={isSelected}
-      className={`studio-label h-full w-full cursor-pointer border border-dashed ${
+    <div
+      className={`flex h-full items-center border border-dashed ${
         isSelected ? "border-accent-bg" : "border-border"
       }`}
-      onClick={onChoose}
     >
-      {t("step.empty")}
-    </button>
+      <button
+        type="button"
+        aria-label={t("step.emptyBranch")}
+        aria-pressed={isSelected}
+        className="studio-label h-full min-w-0 flex-1 cursor-pointer"
+        onClick={onChoose}
+      >
+        {t("step.empty")}
+      </button>
+      {isSelected && <StepMore />}
+    </div>
   );
 }
 
