@@ -66,10 +66,8 @@ One app owns each thing that several apps use. Only the owner changes it.
 | Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
 
-Everything else belongs to one app and stays in it. Two tables look
-shared and aren't. Reiya and Sorties each have a `character`, with no link
-between them. Reiya still has a `notification`, from before Accounts kept them,
-and nothing uses it any more.
+Everything else belongs to one app and stays in it. One table looks shared and
+isn't: Reiya and Sorties each have a `character`, with no link between them.
 
 ## Relations between apps
 
@@ -204,21 +202,19 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | Table                 | Holds                          | Points at            |
 | --------------------- | ------------------------------ | -------------------- |
 | `maker`              | an artist or a circle          |                      |
-| `item`               | merch                          | `maker`             |
-| `license`            | a work that merch is from      |                      |
+| `item`               | merch                          | `maker`, `category` |
+| `series`            | a work that merch is from      |                      |
 | `character`          | a character                    |                      |
 | `event`              | a convention                   |                      |
 | `category`          | a kind of merch                |                      |
 | `event_maker`    | who has a booth where          | `event`, `maker`   |
-| `item_license`   | what merch is from             | `item`, `license`  |
+| `item_series`    | what merch is from             | `item`, `series`   |
 | `user_maker`     | who follows an artist          | `user`, `maker`     |
-| `user_license`   | who follows a work             | `user`, `license`   |
+| `user_series`    | who follows a work             | `user`, `series`    |
 | `user_character` | who follows a character        | `user`, `character` |
 | `vote`               | a vote for merch, or against   | `user`, `item`      |
-| `notification`       | not used                       | `user`               |
 
-`item.category` is a text, and does not point at `category`.
-`item.price_range` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
+`item.price` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
 See [Reiya architecture](./reiya/architecture.md#the-data).
 
 ### Sorties
