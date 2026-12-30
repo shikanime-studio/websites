@@ -11,6 +11,12 @@
   margin-inline: auto;
 }
 
+.drawing .drawing__picture {
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .drawing figcaption {
   margin-top: 1rem;
   color: var(--studio-muted);
