@@ -1,6 +1,7 @@
-import { Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { Unfit } from "../rpc/contract";
 import {
   CharacterQuery,
   CoordinatesText,
@@ -12,6 +13,7 @@ import {
   read,
   readId,
   ShareToken,
+  take,
 } from "./inputs";
 import { LivePositionSchema } from "./live/live-calls";
 
@@ -124,6 +126,60 @@ describe("what is wrong", () => {
     [ShareToken, "nope", "link"],
   ])("is said in words", (schema, input, words) => {
     expect(() => read(schema, input)).toThrow(words);
+  });
+});
+
+describe("what cannot be taken", () => {
+  const long = (over: number) =>
+    fc.stringMatching(new RegExp(`^x{${over},${over + 50}}$`));
+  const wrong = fc.oneof(
+    fc.record({
+      schema: fc.constant(NewSortie),
+      input: fc
+        .oneof(
+          fc.constantFrom(" ", "").map((title) => ({ field: "title", title })),
+          long(121).map((title) => ({ field: "title", title })),
+          long(2001).map((description) => ({ field: "notes", description })),
+          word.map((photographerEmail) => ({
+            field: "email",
+            photographerEmail,
+          })),
+          long(49).map((photographerHandle) => ({
+            field: "handle",
+            photographerHandle,
+          })),
+          word.map((email) => ({
+            field: "guests",
+            guests: [{ name: "", email }],
+          })),
+          long(201).map((locationName) => ({ field: "other", locationName })),
+        )
+        .map((change) => ({ ...sortie, ...change })),
+    }),
+    fc.record({
+      schema: fc.constant(Profile),
+      input: fc
+        .oneof(
+          fc
+            .constantFrom("é", "a", "a b")
+            .map((slug) => ({ field: "handle", slug })),
+          word.map((url) => ({ field: "links", links: [{ label: "", url }] })),
+          long(401).map((bio) => ({ field: "other", bio })),
+        )
+        .map((change) => ({ ...profile, ...change })),
+    }),
+  );
+
+  it("says which field it is", async () => {
+    await fc.assert(
+      fc.asyncProperty(wrong, async ({ schema, input }) => {
+        const unfit = await Effect.runPromise(
+          Effect.flip(take<Schema.ConstraintDecoder<unknown>>(schema, input)),
+        );
+        expect(unfit).toBeInstanceOf(Unfit);
+        expect(unfit.field).toBe(input.field);
+      }),
+    );
   });
 });
 

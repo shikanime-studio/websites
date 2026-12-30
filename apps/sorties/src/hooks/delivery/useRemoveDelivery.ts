@@ -1,10 +1,10 @@
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { Cause, Exit } from "effect";
+import { Exit } from "effect";
 import { useState } from "react";
-import { useWords } from "../../i18n/messages";
+import { isRefused } from "../../lib/failures";
 import { Client } from "../../rpc/client";
-import { NotConnected } from "../../rpc/contract";
+import { useWhy } from "../useWhy";
 
 /** Takes back files that were sent. */
 export function useRemoveDelivery({
@@ -16,7 +16,7 @@ export function useRemoveDelivery({
   token: string;
   onRefused: () => void;
 }) {
-  const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const [isRemoving, setIsRemoving] = useState(false);
   const removeDelivery = useAtomSet(Client.mutation("removeDelivery"), {
@@ -31,8 +31,8 @@ export function useRemoveDelivery({
     });
     setIsRemoving(false);
     if (Exit.isSuccess(exit)) return;
-    if (Cause.squash(exit.cause) instanceof NotConnected) onRefused();
-    toast({ body: t("files.removeFailed"), type: "error" });
+    if (isRefused(exit.cause)) onRefused();
+    toast({ body: why(exit.cause), type: "error" });
   }
 
   return { isRemoving, remove };

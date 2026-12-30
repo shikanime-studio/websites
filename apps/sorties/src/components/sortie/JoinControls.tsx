@@ -1,3 +1,4 @@
+import type { CallError } from "../../hooks/useWhy";
 import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -6,6 +7,7 @@ import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 import { Client } from "../../rpc/client";
@@ -26,6 +28,7 @@ export function JoinControls({
   standing: "visitor" | "member" | "owner";
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
   const navigate = useNavigate();
@@ -58,15 +61,12 @@ export function JoinControls({
     );
   }
 
-  const settle = async (
-    call: Promise<Exit.Exit<unknown, unknown>>,
-    failure: "join.failed" | "join.inviteFailed" | "join.leaveFailed",
-  ) => {
+  const settle = async (call: Promise<Exit.Exit<unknown, CallError>>) => {
     setIsBusy(true);
     const exit = await call;
     setIsBusy(false);
     if (Exit.isFailure(exit)) {
-      toast({ body: t(failure), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     if (exit.value === "waiting") return;
@@ -91,7 +91,6 @@ export function JoinControls({
                 payload: { shareToken: token, inviteToken: invite },
                 reactivityKeys: [{ plan: [token] }, "sorties"],
               }),
-              "join.inviteFailed",
             );
           }}
           variant="primary"
@@ -108,10 +107,7 @@ export function JoinControls({
           isLoading={isBusy}
           label={t("join.leave")}
           onClick={() => {
-            void settle(
-              perform({ _tag: "leaveSortie", token }),
-              "join.leaveFailed",
-            );
+            void settle(perform({ _tag: "leaveSortie", token }));
           }}
           size="sm"
           variant="ghost"
@@ -126,10 +122,7 @@ export function JoinControls({
         isLoading={isBusy}
         label={t("join.cta")}
         onClick={() => {
-          void settle(
-            perform({ _tag: "joinSharedSortie", token }),
-            "join.failed",
-          );
+          void settle(perform({ _tag: "joinSharedSortie", token }));
         }}
         variant="primary"
       />

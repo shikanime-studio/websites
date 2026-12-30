@@ -1,0 +1,71 @@
+import type { NobodyFound } from "@shikanime-studio/app/access/people";
+import type { MessageKey } from "../i18n/messages";
+import type {
+  AccountsAway,
+  AlreadyAnswered,
+  HandleTaken,
+  InviteOver,
+  NoPhotographer,
+  NotAllowed,
+  NotOffered,
+  NotTakingRequests,
+  ReiyaAway,
+  SortieNotFound,
+  TransfertAway,
+  TransfertFull,
+  Unfit,
+} from "../rpc/contract";
+import { Cause, Match, Option } from "effect";
+import { NotConnected } from "../rpc/contract";
+import { FileNotSent } from "./delivery/send";
+
+/** All that can go wrong with what someone asks Sorties to do. */
+export type Failure =
+  | AccountsAway
+  | AlreadyAnswered
+  | FileNotSent
+  | HandleTaken
+  | InviteOver
+  | NobodyFound
+  | NoPhotographer
+  | NotAllowed
+  | NotConnected
+  | NotOffered
+  | NotTakingRequests
+  | ReiyaAway
+  | SortieNotFound
+  | TransfertAway
+  | TransfertFull
+  | Unfit;
+
+/**
+ * Why, and what helps. One without words does not compile. What any call can
+ * meet, such as no connection, has its words in `packages/app`.
+ */
+export const failureOf = Match.typeTags<Failure, MessageKey>()({
+  AccountsAway: () => "failed.accountsAway",
+  AlreadyAnswered: () => "failed.alreadyAnswered",
+  FileNotSent: () => "failed.fileNotSent",
+  HandleTaken: () => "failed.handleTaken",
+  InviteOver: () => "failed.inviteOver",
+  NobodyFound: () => "failed.nobodyFound",
+  NoPhotographer: ({ asked }) => `failed.noPhotographer.${asked}`,
+  NotAllowed: () => "failed.notAllowed",
+  NotConnected: () => "failed.notConnected",
+  NotOffered: () => "failed.notOffered",
+  NotTakingRequests: () => "failed.notTakingRequests",
+  ReiyaAway: () => "failed.reiyaAway",
+  SortieNotFound: () => "failed.sortieNotFound",
+  TransfertAway: () => "failed.transfertAway",
+  TransfertFull: () => "failed.transfertFull",
+  Unfit: ({ field }) => `failed.unfit.${field}`,
+});
+
+/** Whether to ask again to use another app in someone's name. */
+export const isRefused = <E>(cause: Cause.Cause<Failure | E>): boolean =>
+  Option.exists(
+    Cause.findErrorOption(cause),
+    (error) =>
+      error instanceof NotConnected ||
+      (error instanceof FileNotSent && error.status === 403),
+  );

@@ -1,7 +1,13 @@
 import { readEach } from "@shikanime-studio/app/read-each";
-import { Effect, Schema, SchemaTransformation } from "effect";
-import { CreateSortieInput, ProfileLink, Role, Status } from "../rpc/contract";
-import { isInviteToken } from "./cast";
+import {
+  DateTime,
+  Effect,
+  Option,
+  Schema,
+  SchemaIssue,
+  SchemaTransformation,
+} from "effect";
+import { CreateSortieInput, ProfileLink, Role, Unfit } from "../rpc/contract";
 
 /**
  * What the server takes from outside. The contract says which fields there are;
@@ -29,15 +35,6 @@ const Email = lowered.check(
 export const Id = Schema.String.check(
   isPattern(/^[\w-]{1,64}$/, { message: "Expected an id" }),
 );
-
-/** Free text is fine only while Intl can actually format with it. */
-function isTimeZone(value: string): boolean {
-  try {
-    return Boolean(Intl.DateTimeFormat("en-US", { timeZone: value }));
-  } catch {
-    return false;
-  }
-}
 
 export const Latitude = Schema.Finite.check(
   isBetween({ minimum: -90, maximum: 90 }),
@@ -82,7 +79,10 @@ export const NewSortie = Schema.Struct({
   locationLat: Schema.optional(Latitude),
   locationLng: Schema.optional(Longitude),
   timezone: line(64).check(
-    makeFilter((zone) => isTimeZone(zone) || "Unknown timezone"),
+    makeFilter(
+      (zone) =>
+        Option.isSome(DateTime.zoneMakeNamed(zone)) || "Unknown timezone",
+    ),
   ),
   guests: Guests,
 });
@@ -137,17 +137,6 @@ export const NewInvite = Schema.Struct({
   ),
 });
 
-export const RevokedInvite = Schema.Struct({ sortieId: Id, inviteId: Id });
-
-export const UsedInvite = Schema.Struct({
-  shareToken: ShareToken,
-  inviteToken: Schema.String.check(
-    makeFilter((token) => isInviteToken(token) || "Bad token"),
-  ),
-});
-
-export const NewStatus = Schema.Struct({ id: Id, status: Status });
-
 /** "48.85,2.35" */
 export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
   Schema.decodeTo(
@@ -164,6 +153,33 @@ export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
 
 /** Part of the name of a place. */
 export const PlaceQuery = line(120).check(isMinLength(3));
+
+/** Which field the page has for what is wrong. */
+const FIELDS = new Map<unknown, typeof Unfit.Type.field>([
+  ["title", "title"],
+  ["description", "notes"],
+  ["photographerEmail", "email"],
+  ["photographerHandle", "handle"],
+  ["slug", "handle"],
+  ["guests", "guests"],
+  ["links", "links"],
+  ["characters", "names"],
+  ["cast", "names"],
+]);
+
+const issuesOf = SchemaIssue.makeFormatterStandardSchemaV1();
+
+/** What someone filled in, or which field of it cannot be taken. */
+export const take = <S extends Schema.ConstraintDecoder<unknown>>(
+  schema: S,
+  input: unknown,
+): Effect.Effect<S["Type"], Unfit> =>
+  Schema.decodeUnknownEffect(schema)(input).pipe(
+    Effect.mapError(({ issue }) => {
+      const field = issuesOf(issue).issues[0]?.path?.[0];
+      return new Unfit({ field: FIELDS.get(field) ?? "other" });
+    }),
+  );
 
 /** What was asked, or an error that says what is wrong with it. */
 export const read = <S extends Schema.ConstraintDecoder<unknown>>(

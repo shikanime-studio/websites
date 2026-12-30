@@ -3,12 +3,14 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 
 /** Says yes to a request. Everything after it comes by itself. */
 export function AcceptRequest({ id }: { id: string }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
@@ -23,7 +25,7 @@ export function AcceptRequest({ id }: { id: string }) {
     });
     setIsBusy(false);
     if (Exit.isFailure(exit)) {
-      toast({ body: t("detail.statusChangeFailed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     if (exit.value === "waiting") return;

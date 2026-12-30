@@ -3,12 +3,13 @@ import type { SortieRow } from "../database";
 import type { Interval } from "./planner";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NotAllowed, NotOffered, SortieNotFound } from "../../rpc/contract";
+import { NotAllowed, NotOffered } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { SITE } from "../config";
 import { Database, membersOf, statusOnceDated } from "../database";
 import { sortieNews, Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
+import { sortieBy } from "../sortie/find";
 import { parseGuests } from "../sortie/sharing";
 import { Calendar } from "./calendar";
 import { clashes, isInWindow, windowSpan } from "./planner";
@@ -16,18 +17,6 @@ import { instantAt, wallTime } from "./zone";
 
 /** How long a calendar is taken to be as it was last read. */
 export const FRESH_MS = 10 * 60_000;
-
-const sortieBy = Effect.fnUntraced(function* (token: string) {
-  const db = yield* Database;
-  const [sortie] = yield* Effect.promise(() =>
-    db
-      .select()
-      .from(schema.sorties)
-      .where(eq(schema.sorties.shareToken, token))
-      .limit(1),
-  );
-  return sortie ?? (yield* new SortieNotFound());
-});
 
 /** The sortie and its members, for one of them. */
 const asMember = Effect.fnUntraced(function* (token: string, userId: string) {

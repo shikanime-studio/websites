@@ -12,9 +12,59 @@ import { Convention, ConventionSlug } from "../lib/convention/convention";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 
-export class ApiError extends Schema.TaggedError<ApiError>()("ApiError", {
-  message: Schema.String,
+/** What the server can find wrong with what someone filled in. */
+export const Field = Schema.Literals([
+  "email",
+  "guests",
+  "handle",
+  "links",
+  "names",
+  "notes",
+  "title",
+  // Too long, mostly.
+  "other",
+]);
+
+/** Something that was filled in cannot be taken as it is. */
+export class Unfit extends Schema.TaggedError<Unfit>()("Unfit", {
+  field: Field,
 }) {}
+
+/** Nobody has the page, or the address, that a request was for. */
+export class NoPhotographer extends Schema.TaggedError<NoPhotographer>()(
+  "NoPhotographer",
+  { asked: Schema.Literals(["handle", "email"]) },
+) {}
+
+/** This photographer takes no requests at the moment. */
+export class NotTakingRequests extends Schema.TaggedError<NotTakingRequests>()(
+  "NotTakingRequests",
+  {},
+) {}
+
+/** Someone else has this handle, or a page of the app does. */
+export class HandleTaken extends Schema.TaggedError<HandleTaken>()(
+  "HandleTaken",
+  {},
+) {}
+
+/** The invitation has ended, was taken back, or is for another sortie. */
+export class InviteOver extends Schema.TaggedError<InviteOver>()(
+  "InviteOver",
+  {},
+) {}
+
+/** Who asked and who answers saw the sortie at a different point. */
+export class AlreadyAnswered extends Schema.TaggedError<AlreadyAnswered>()(
+  "AlreadyAnswered",
+  {},
+) {}
+
+/** Reiya did not answer, or not with a convention. */
+export class ReiyaAway extends Schema.TaggedError<ReiyaAway>()(
+  "ReiyaAway",
+  {},
+) {}
 
 /** No sortie has this link. */
 export class SortieNotFound extends Schema.TaggedError<SortieNotFound>()(
@@ -406,31 +456,29 @@ const DeliveryFiles = NewTransfer.fields.files;
 const mine = RpcGroup.make(
   Rpc.make("listSorties", {
     success: Schema.Array(Sortie),
-    error: ApiError,
   }),
   Rpc.make("getSortie", {
     payload: Schema.Struct({ id: Schema.String }),
     success: SortieDetail,
-    error: ApiError,
+    error: SortieNotFound,
   }),
   Rpc.make("createSortie", {
     payload: CreateSortieInput,
     success: Sortie,
-    error: ApiError,
+    error: Schema.Union([Unfit, NoPhotographer, NotTakingRequests]),
   }),
   Rpc.make("saveMyProfile", {
     payload: SaveProfileInput,
     success: Schema.Struct({ slug: Schema.String }),
-    error: ApiError,
+    error: Schema.Union([Unfit, HandleTaken]),
   }),
   Rpc.make("getMyProfile", {
     success: MyProfile,
-    error: ApiError,
   }),
   Rpc.make("joinSharedSortie", {
     payload: TokenInput,
     success: Schema.Struct({ name: Schema.String }),
-    error: ApiError,
+    error: SortieNotFound,
   }),
   Rpc.make("refreshPlan", {
     payload: Schema.Struct({ token: Schema.String, force: Schema.Boolean }),
@@ -448,18 +496,18 @@ const mine = RpcGroup.make(
   }),
   Rpc.make("setNotes", {
     payload: Schema.Struct({ token: Schema.String, notes: Schema.String }),
-    error: Schema.Union([SortieNotFound, NotAllowed, ApiError]),
+    error: Schema.Union([SortieNotFound, NotAllowed, Unfit]),
   }),
   Rpc.make("setGuests", {
     payload: Schema.Struct({
       token: Schema.String,
       guests: Schema.Array(Guest),
     }),
-    error: Schema.Union([SortieNotFound, NotAllowed, ApiError]),
+    error: Schema.Union([SortieNotFound, NotAllowed, Unfit]),
   }),
   Rpc.make("setShoot", {
     payload: ShootInput,
-    error: ApiError,
+    error: Schema.Union([SortieNotFound, Unfit]),
   }),
   Rpc.make("chooseDate", {
     payload: Schema.Struct({
@@ -519,7 +567,6 @@ const mine = RpcGroup.make(
   Rpc.make("searchCharacters", {
     payload: Schema.Struct({ query: Schema.String }),
     success: Schema.Array(CharacterRef),
-    error: ApiError,
   }),
   Rpc.make("createInvite", {
     payload: Schema.Struct({
@@ -529,7 +576,7 @@ const mine = RpcGroup.make(
       days: Schema.optional(Schema.Number),
     }),
     success: InviteLink,
-    error: ApiError,
+    error: Schema.Union([SortieNotFound, Unfit]),
   }),
   Rpc.make("revokeInvite", {
     payload: Schema.Struct({
@@ -537,7 +584,7 @@ const mine = RpcGroup.make(
       inviteId: Schema.String,
     }),
     success: Ok,
-    error: ApiError,
+    error: Schema.Union([SortieNotFound, InviteOver]),
   }),
   Rpc.make("joinByInvite", {
     payload: Schema.Struct({
@@ -545,12 +592,12 @@ const mine = RpcGroup.make(
       inviteToken: Schema.String,
     }),
     success: Schema.Struct({ role: Role, name: Schema.String }),
-    error: ApiError,
+    error: Schema.Union([SortieNotFound, InviteOver]),
   }),
   Rpc.make("changeSortieStatus", {
     payload: StatusInput,
     success: Sortie,
-    error: ApiError,
+    error: Schema.Union([SortieNotFound, AlreadyAnswered]),
   }),
 ).middleware(SignedIn);
 
@@ -563,21 +610,18 @@ export const group = mine.add(
   Rpc.make("getSharedSortie", {
     payload: Schema.Struct({ token: Schema.String }),
     success: Schema.NullOr(SharedSortie),
-    error: ApiError,
   }),
   /** What Reiya knows of a convention. Null when it knows none by this name. */
   Rpc.make("getConvention", {
     payload: Schema.Struct({ slug: ConventionSlug }),
     success: Schema.NullOr(Convention),
-    error: ApiError,
+    error: ReiyaAway,
   }),
   Rpc.make("getPublicProfile", {
     payload: Schema.Struct({ slug: Schema.String }),
     success: Schema.NullOr(PublicProfile),
-    error: ApiError,
   }),
   Rpc.make("getFlags", {
     success: Flags,
-    error: ApiError,
   }),
 );

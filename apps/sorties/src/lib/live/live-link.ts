@@ -69,7 +69,7 @@ const connected = Effect.fnUntraced(function* ({
       )
     : hasStopped
       ? // Who is no longer on the sortie was forgotten already.
-        Effect.ignore(call("forgetMe", undefined))
+        Effect.ignore(call("forgetMe", undefined), { log: true })
       : Effect.void;
   yield* Effect.all([watching, sharing], { concurrency: "unbounded" });
 });
@@ -98,6 +98,6 @@ export const keepLive = (link: LiveLink) => {
     Effect.tapCause(() => Effect.sync(() => link.onState("lost"))),
     Effect.sandbox,
     Effect.retry(again),
-    Effect.ignore,
+    Effect.ignore({ log: true }),
   );
 };

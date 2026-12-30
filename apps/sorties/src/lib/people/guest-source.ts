@@ -2,7 +2,7 @@ import type { SearchSource } from "@astryxdesign/core/Typeahead";
 import type { KnownPerson, StudioPerson } from "../../rpc/contract";
 import type { GuestItem } from "./guests";
 import { NameSearch } from "@shikanime-studio/app/access/people";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Exit, Option, Schema } from "effect";
 import { everyone, findGuests, withStudioPeople } from "./guests";
 
 const nameIn = Schema.decodeUnknownOption(NameSearch);
@@ -21,9 +21,12 @@ export function guestSource(
   ) => Effect.Effect<ReadonlyArray<typeof StudioPerson.Type>>,
 ): SearchSource<GuestItem> {
   let typing = new AbortController();
-  const answer = (items: Effect.Effect<GuestItem[]>) =>
+  const answer = async (items: Effect.Effect<GuestItem[]>) => {
+    const { signal } = typing;
     // Nobody waits for the answer to what was typed over.
-    Effect.runPromise(items, { signal: typing.signal }).catch(() => []);
+    const found = await Effect.runPromiseExit(items, { signal });
+    return Exit.isSuccess(found) ? found.value : [];
+  };
 
   const inStudio = (text: string) => {
     const name = nameIn(text);
