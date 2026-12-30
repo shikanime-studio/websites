@@ -128,13 +128,17 @@ function useGoesToProjects(): boolean {
 
 /** The photo, and under it the tools or the other photos. */
 function PhoneLayout() {
-  const { workspace } = useWorkspace();
+  const { workspace, openPlace } = useWorkspace();
   const { files } = useGallery();
   const isBrowsing = workspace === "library" && files.length > 0;
   return (
     <>
       {workspace === "library" && <LibraryBar />}
-      {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      {isBrowsing ? (
+        <PhotoGrid onOpen={() => openPlace("edit")} />
+      ) : (
+        <MainViewer />
+      )}
       {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}

@@ -75,7 +75,8 @@ test("a project gets another name where it stands", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel" }).click();
   await ask(page, button(page, `Open ${first}`));
   await item(page, "Open").click();
-  await expect(photo(page, camera.name)).toBeVisible();
+  await expect(page).toHaveURL("/?workspace=library");
+  await expect(button(page, `Select ${camera.name}`)).toBeVisible();
 });
 
 test("a slider takes a number, and no more than it goes", async ({ page }) => {

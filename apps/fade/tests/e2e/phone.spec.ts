@@ -211,6 +211,26 @@ test("the library shows all photos, and a tap chooses one", async ({
   await expect(photo(page, other.name)).toBeVisible();
 });
 
+test("a project opens in the library, and a tap on the marked photo edits it", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  await page.locator(".studio-brand__home").tap();
+  await button(page, "Open shoot").tap();
+  await expect(page).toHaveURL("/?workspace=library");
+  await expect(button(page, `Select ${camera.name}`)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  const chosen = button(page, `Select ${other.name}`);
+  await chosen.tap();
+  await expect(chosen).toHaveAttribute("aria-current", "true");
+  await expect(page).toHaveURL("/?workspace=library");
+  await chosen.tap();
+  await expect(page).toHaveURL("/");
+  await expect(photo(page, other.name)).toBeVisible();
+});
+
 test("a finger moves a slider across, and scrolls the tools up", async ({
   page,
 }) => {

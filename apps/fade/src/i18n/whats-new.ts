@@ -41,6 +41,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Projects open in the Library",
+        text: "A project opens with all its photos, and the last one you worked on is marked. Double-click a photo to edit it. On a phone, tap the marked one.",
+      },
+      fr: {
+        title: "Les projets s'ouvrent dans la Galerie",
+        text: "Un projet s'ouvre avec toutes ses photos, et la dernière sur laquelle vous avez travaillé est marquée. Double-cliquez sur une photo pour la retoucher. Sur téléphone, touchez celle qui est marquée.",
+      },
+      ja: {
+        title: "プロジェクトはライブラリで開きます",
+        text: "プロジェクトを開くとすべての写真が並び、最後に作業した写真に印が付きます。写真をダブルクリックすると編集できます。スマートフォンでは、印の付いた写真をタップしてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "A hand to move the photo",
         text: "Press the hand under the photo, or the key H, and drag the photo wherever you like, past its edges too. It works while you paint or heal, and holding Space lends it to you for a moment. Fit puts the photo back.",
       },

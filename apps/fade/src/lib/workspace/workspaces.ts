@@ -47,6 +47,12 @@ export const placeAt = (
     ? (address ?? "edit")
     : placeOf(isWorkspace(address) ? address : undefined);
 
+/**
+ * Where a project opens, the first time and every other: among all its photos,
+ * to choose the one to edit. Its last photo is marked there.
+ */
+export const FirstPlace = "library" satisfies OwnPlace;
+
 /** What the address of a place says. Edit is there without. */
 export const addressOf = (place: string): string | undefined =>
   place === "edit" ? undefined : place;
