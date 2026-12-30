@@ -83,8 +83,10 @@ goes first, and a node is drawn again only when something before it changed. The
 versions have such pictures too, each drawn once it is scrolled to.
 
 `graph-view.ts` decides which part of the graph is in sight. A graph that fits
-is in the middle of its whole panel, buttons included, or as close to it as the
-buttons leave room for. Of a longer one, the chosen step is.
+is in the middle of its whole panel. Of a longer one, the chosen step is. After
+the last step, `graph-layout.ts` has a place for the next one, `AddStep`, which
+puts it there. An empty branch is such a place too. The search adds a step after
+the chosen one instead.
 
 The first node is the photo itself. `shownUpToAtom` shows the photo without its
 edits, or with those up to one step: `shownOverlaysAtom` has only these then,

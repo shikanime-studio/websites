@@ -239,15 +239,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Simpler steps",
-        text: "One button, Add step, has all that can be added. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
+        text: "The next step is added where it goes, at the end of the graph: press Add step there. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
       },
       fr: {
         title: "Des étapes plus simples",
-        text: "Un seul bouton, Ajouter une étape, regroupe tout ce qu'on peut ajouter. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
+        text: "L'étape suivante s'ajoute là où elle va, au bout du graphe : appuyez-y sur Ajouter une étape. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
       },
       ja: {
         title: "ステップがもっと簡単に",
-        text: "追加できるものは、すべて「ステップを追加」にまとまりました。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
+        text: "次のステップは、グラフの最後にある「ステップを追加」からその場所に追加できます。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
       },
     },
   },
