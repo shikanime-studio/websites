@@ -17,6 +17,7 @@ on. Only you can see them.
 | Rename, move and sort files               | [Sort your files](./sort-files.md)          |
 | Open and add files without a connection   | [Work without a connection](./offline.md)   |
 | Take back what you deleted                | [Use the bin](./bin.md)                     |
+| Keep files in your own Google Drive | [Your Google Drive](./google-drive.md) |
 
 ## Limits
 
@@ -26,7 +27,7 @@ on. Only you can see them.
 | How long deleted files stay       | 30 days                    |
 
 Boites is small for now, and only a few people have room in the studio's
-storage. Soon you can bring your own, such as your Google Drive.
+storage. Anyone can [use their own Google Drive](./google-drive.md) instead.
 
 ## Learn more
 

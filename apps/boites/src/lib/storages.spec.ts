@@ -18,7 +18,7 @@ import {
 import { describeBox, openBox } from "./boxes";
 import { clean } from "./clean";
 import { list, read, remove } from "./entries";
-import { newGoogle } from "./google-fixture";
+import { newGoogle } from "./google/google-fixture";
 import { chooseStorage } from "./storages";
 import { begin, cancel, fill, finish } from "./uploads";
 

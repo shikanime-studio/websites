@@ -18,6 +18,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                               | tests of what is wrong                     |
 | `./phone-page` | `testOnPhones`, `expectSameNavbar`, `phone` | `tests/e2e/phone.spec.ts`         |
+| `./stand-in` | `standIn`, `googleHere` | `tests/e2e/google.ts` |
 | `./share-sheet` | `answerShareSheet`                  | tests that send a link                  |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 | `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |

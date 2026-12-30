@@ -150,8 +150,8 @@ erDiagram
 - **A permission** to use another app is one more `account` row of the same
   person. Its `provider_id` is `accounts-` and the name of the permission, such
   as `accounts-fade-projects`.
-- **Google** is an `account` row too: in Accounts to sign in, and in Sorties to
-  read a calendar.
+- **Google** is an `account` row too: in Accounts to sign in, in Sorties to read
+  a calendar, and in Boites and Transfert to keep files in a Google Drive.
 
 ## The tables that every app has
 

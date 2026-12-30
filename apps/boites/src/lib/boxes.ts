@@ -1,3 +1,4 @@
+import type { Unavailable } from "@shikanime-studio/vfs";
 import type { Apps, BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { OpenBox, Store } from "./store";
 import { Denied } from "@shikanime-studio/vfs";
@@ -174,15 +175,20 @@ export const openKept = Effect.fnUntraced(function* (
 });
 
 /**
- * The apps that made boxes for who asks, and the bytes in them. Only the page
- * of Boites hears it, as an app has no business with the others.
+ * Who is on the page of Boites itself. What is about someone, and not about a
+ * box, is no business of the apps.
  */
-export const listApps = Effect.fnUntraced(function* (
+export const visitorIn = ({ app, person }: Caller) =>
+  app === Self && person !== null
+    ? Effect.succeed(person)
+    : Effect.fail(new Denied());
+
+/** The apps that made boxes for someone, and the bytes in them. */
+export const listApps = (
   { db }: Store,
-  { app, person }: Caller,
-): Effect.fn.Return<Apps, Denied | Effect.Error<ReturnType<typeof attempt>>> {
-  if (app !== Self || person === null) return yield* new Denied();
-  return yield* attempt(() =>
+  person: string,
+): Effect.Effect<Apps, Unavailable> =>
+  attempt(() =>
     db
       .select({
         app: boxes.madeWith,
@@ -194,7 +200,6 @@ export const listApps = Effect.fnUntraced(function* (
       .groupBy(boxes.madeWith)
       .orderBy(boxes.madeWith),
   );
-});
 
 /** Bytes that someone has in our storage, with those that are coming. */
 export const usedBy = (owner: string) =>

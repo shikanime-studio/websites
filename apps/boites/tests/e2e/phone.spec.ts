@@ -9,7 +9,13 @@ import { act, filesIn, makeFolder, openFiles, signInWithRoom } from "./people";
 
 test.use(phone());
 
-testOnPhones(["/", "/apps", "/settings", "/whats-new"]);
+testOnPhones([
+  "/",
+  "/apps",
+  "/settings",
+  "/settings?section=storage",
+  "/whats-new",
+]);
 
 test("folders, windows and the bin fit the narrowest phone", async ({
   context,

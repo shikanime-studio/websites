@@ -4,4 +4,5 @@ export const environment = {
   CI: "true",
   BETTER_AUTH_SECRET: "only-for-the-browser-tests-0123456789",
   ACCOUNTS_CLIENT_SECRET: "unused",
+  GOOGLE_CLIENT_SECRET: "unused",
 };

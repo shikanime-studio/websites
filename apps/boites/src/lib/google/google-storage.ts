@@ -1,14 +1,14 @@
 import type { GoogleContents } from "@shikanime-studio/vfs/google";
-import type { Storage } from "./storage";
-import type { Store } from "./store";
+import type { Storage } from "../storage";
+import type { Store } from "../store";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/drive";
 import { GoogleRoot } from "@shikanime-studio/vfs/google";
 import { and, eq, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
-import { people } from "../schema";
-import { attempt } from "./attempt";
-import { MostParts } from "./storage";
+import { people } from "../../schema";
+import { attempt } from "../attempt";
+import { MostParts } from "../storage";
 
 /**
  * Someone's own Google Drive. Google gives the ids there, so each session has

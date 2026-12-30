@@ -14,7 +14,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Boites keeps your folders and files. Sign in with your Shikanime Studio account to open them.",
     "files.noRoomTitle": "There is no room for your files yet",
     "files.noRoomBody":
-      "Boites is small for now, and only a few people have room in the studio's storage. Soon you can bring your own.",
+      "Boites is small for now, and only a few people have room in the studio's storage. You can keep your files in your own Google Drive instead.",
+    "files.noRoomKey": "Choose where to keep files",
     "files.closedTitle": "This folder did not open",
     "files.top": "Your files",
     "files.folders": "Folders",
@@ -72,6 +73,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.nothingTitle": "No app keeps files here yet",
     "apps.nothingBody":
       "Once you use an app that keeps files in Boites, it is here, with the room it takes.",
+    "storage.section": "Storage",
+    "storage.newFiles": "New files",
+    "storage.title": "Where your files are kept",
+    "storage.lead":
+      "Your files can be kept in your own Google Drive, in a folder named Boites.",
+    "storage.limits":
+      "Boites only reaches the files that it made there, and nothing else in your Google Drive. When you change where new files go, those that are there stay where they are.",
+    "storage.nowhere": "You have no place for new files yet.",
+    "storage.inGoogle": "New files go to your Google Drive.",
+    "storage.inStudio": "New files go to the studio's storage.",
+    "storage.useGoogle": "Use my Google Drive",
+    "storage.useStudio": "Use the studio's storage",
+    "storage.connect": "Connect Google Drive",
+    "storage.unavailable": "Google Drive can't be connected yet.",
+    "storage.lost":
+      "Your Google Drive did not let Boites in. Connect it again if this goes on.",
+    "storage.again": "Connect again",
+    "storage.disconnect": "Disconnect",
+    "storage.disconnectTitle": "Disconnect your Google Drive?",
+    "storage.disconnectBody":
+      "The files stay in your Google Drive. Boites and your apps can't open them until you connect it again.",
+    "storage.refused":
+      "Google Drive was not connected. Allow Boites to keep files in it, and try again.",
     "bin.title": "Bin",
     "bin.lead": "What you delete can be put back for {days} days.",
     "bin.opening": "Opening the bin",
@@ -115,7 +139,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Boites garde vos dossiers et vos fichiers. Connectez-vous avec votre compte Shikanime Studio pour les ouvrir.",
     "files.noRoomTitle": "Il n'y a pas encore de place pour vos fichiers",
     "files.noRoomBody":
-      "Boites est encore petit, et seules quelques personnes ont de la place dans l'espace du studio. Vous pourrez bientôt apporter le vôtre.",
+      "Boites est encore petit, et seules quelques personnes ont de la place dans l'espace du studio. Vous pouvez conserver vos fichiers dans votre propre Google Drive.",
+    "files.noRoomKey": "Choisir où les conserver",
     "files.closedTitle": "Ce dossier ne s'est pas ouvert",
     "files.top": "Vos fichiers",
     "files.folders": "Dossiers",
@@ -175,6 +200,30 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.nothingTitle": "Aucune appli ne garde encore de fichiers ici",
     "apps.nothingBody":
       "Dès que vous utilisez une appli qui garde des fichiers dans Boites, elle apparaît ici, avec la place qu'elle prend.",
+    "storage.section": "Stockage",
+    "storage.newFiles": "Nouveaux fichiers",
+    "storage.title": "Où vos fichiers sont conservés",
+    "storage.lead":
+      "Vos fichiers peuvent être conservés dans votre propre Google Drive, dans un dossier nommé Boites.",
+    "storage.limits":
+      "Boites n'accède qu'aux fichiers qu'il y a créés, et à rien d'autre dans votre Google Drive. Quand vous changez la destination des nouveaux fichiers, les autres restent où ils sont.",
+    "storage.nowhere":
+      "Vous n'avez pas encore de place pour de nouveaux fichiers.",
+    "storage.inGoogle": "Les nouveaux fichiers vont dans votre Google Drive.",
+    "storage.inStudio": "Les nouveaux fichiers vont dans l'espace du studio.",
+    "storage.useGoogle": "Utiliser mon Google Drive",
+    "storage.useStudio": "Utiliser l'espace du studio",
+    "storage.connect": "Connecter Google Drive",
+    "storage.unavailable": "Google Drive ne peut pas encore être connecté.",
+    "storage.lost":
+      "Votre Google Drive n'a pas laissé entrer Boites. Reconnectez-le si cela continue.",
+    "storage.again": "Reconnecter",
+    "storage.disconnect": "Déconnecter",
+    "storage.disconnectTitle": "Déconnecter votre Google Drive ?",
+    "storage.disconnectBody":
+      "Les fichiers restent dans votre Google Drive. Boites et vos applis ne pourront pas les ouvrir tant que vous ne l'aurez pas reconnecté.",
+    "storage.refused":
+      "Google Drive n'a pas été connecté. Autorisez Boites à y conserver des fichiers, puis réessayez.",
     "bin.title": "Corbeille",
     "bin.lead":
       "Ce que vous supprimez peut être remis en place pendant {days} jours.",
@@ -222,7 +271,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Boites はフォルダとファイルを保存します。開くには Shikanime Studio のアカウントでログインしてください。",
     "files.noRoomTitle": "ファイルを置く場所がまだありません",
     "files.noRoomBody":
-      "Boites はまだ小さく、スタジオのストレージを使えるのは一部の方だけです。近いうちに、ご自身のストレージを使えるようになります。",
+      "Boites はまだ小さく、スタジオのストレージを使えるのは一部の方だけです。代わりに、ご自身の Google ドライブにファイルを保存できます。",
+    "files.noRoomKey": "保存先を選ぶ",
     "files.closedTitle": "フォルダを開けませんでした",
     "files.top": "あなたのファイル",
     "files.folders": "フォルダ",
@@ -279,6 +329,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.nothingTitle": "ここにファイルを保存しているアプリはまだありません",
     "apps.nothingBody":
       "Boites にファイルを保存するアプリを使うと、使用量とともにここに表示されます。",
+    "storage.section": "保存先",
+    "storage.newFiles": "新しいファイル",
+    "storage.title": "ファイルの保存先",
+    "storage.lead":
+      "ファイルをご自身の Google ドライブの「Boites」フォルダに保存できます。",
+    "storage.limits":
+      "Boites が扱えるのは、Boites が作成したファイルだけです。Google ドライブのほかのファイルには触れません。新しいファイルの保存先を変えても、すでにあるファイルは元の場所に残ります。",
+    "storage.nowhere": "新しいファイルを置く場所がまだありません。",
+    "storage.inGoogle": "新しいファイルは Google ドライブに保存されます。",
+    "storage.inStudio": "新しいファイルはスタジオのストレージに保存されます。",
+    "storage.useGoogle": "自分の Google ドライブを使う",
+    "storage.useStudio": "スタジオのストレージを使う",
+    "storage.connect": "Google ドライブを接続",
+    "storage.unavailable": "Google ドライブはまだ接続できません。",
+    "storage.lost":
+      "Google ドライブにアクセスできませんでした。続く場合は、もう一度接続してください。",
+    "storage.again": "もう一度接続",
+    "storage.disconnect": "接続を解除",
+    "storage.disconnectTitle": "Google ドライブの接続を解除しますか？",
+    "storage.disconnectBody":
+      "ファイルは Google ドライブに残ります。もう一度接続するまで、Boites とアプリでは開けません。",
+    "storage.refused":
+      "Google ドライブを接続できませんでした。ファイルの保存を許可して、もう一度お試しください。",
     "bin.title": "ゴミ箱",
     "bin.lead": "削除したものは {days} 日間、元に戻せます。",
     "bin.opening": "ゴミ箱を開いています",

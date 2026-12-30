@@ -37,6 +37,9 @@
   // so it grows to 8 GiB once the buckets of Transfert and Sorties are empty.
   "vars": {
     "STUDIO_ROOM_BYTES": 1073741824,
+    // The client of Google that Transfert has too, so that the files it made
+    // stay in reach. It is no secret.
+    "GOOGLE_CLIENT_ID": "822479462122-6u0orolqsqs6ok9vvpvjcag2jgadd9m5.apps.googleusercontent.com",
   },
   "flagship": [
     {

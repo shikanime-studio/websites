@@ -16,8 +16,9 @@ pnpm db:migrate:local
 pnpm dev                 # http://localhost:3108
 ```
 
-To sign in, it needs [Accounts](../accounts/develop.md) on port 3101, and two
-secrets in `.dev.vars`: `BETTER_AUTH_SECRET`, any long text, and
+Without `GOOGLE_CLIENT_SECRET` in `.dev.vars`, **Connect Google Drive** is greyed
+out. To sign in, Boites needs [Accounts](../accounts/develop.md) on port 3101,
+and two secrets in `.dev.vars`: `BETTER_AUTH_SECRET`, any long text, and
 `ACCOUNTS_CLIENT_SECRET`, which Accounts gives when you
 [register the app](../accounts/guides/register-an-app.md). To have room, a person
 has to be in its database:
@@ -59,7 +60,9 @@ local database, so Accounts doesn't have to run.
 | `src/lib/contents.ts`     | what is still needed, reading and erasing it   |
 | `src/lib/storage.ts`      | what a storage has to do                       |
 | `src/lib/r2-storage.ts`   | the studio's own storage, in R2                |
-| `src/lib/google-storage.ts` | someone's own Google Drive                   |
+| `src/lib/google/`         | someone's own Google Drive, and its permission |
+| `src/lib/places.ts`       | where new files go, which people choose        |
+| `src/lib/storage/`        | what the settings show of that                 |
 | `src/lib/storages.ts`     | which storage a person or a content has        |
 | `src/lib/studio-room.ts`  | the room for everyone together                 |
 | `src/lib/changes.ts`      | what changed since                             |
@@ -97,7 +100,12 @@ Merging to `main` does **not** deploy it. The first time:
 2. Put the id of the database in `wrangler.jsonc`, as `database_id`.
 3. Register `boites` in Accounts, and set `ACCOUNTS_CLIENT_SECRET` and
    `BETTER_AUTH_SECRET` with `wrangler secret put`.
-4. Add it to `studioApps` in `packages/design`, so that it is in the menu of
+4. In the [Google Cloud console](https://console.cloud.google.com), add the
+   redirect `https://boites.shikanime.studio/api/auth/callback/google` to the
+   client that Transfert uses, and set `GOOGLE_CLIENT_SECRET` with
+   `wrangler secret put`. It has to be of the same project at Google, or files
+   that Transfert put there are out of reach.
+5. Add it to `studioApps` in `packages/design`, so that it is in the menu of
    every app.
 
 Then, and after each merge, in `apps/boites`:

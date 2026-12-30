@@ -27,10 +27,11 @@ allowed. To use it, read its
 
 ## Who can keep files
 
-The studio keeps files for a few people that it lists, up to 1 GB each, and as
-long as its own storage has room. When it is full, new files are refused, and
-nothing is deleted. An app reaches your files only once you allowed it, in [Accounts](../accounts/index.md)
-under **Apps and websites**.
+Anyone can connect their own Google Drive. The studio also keeps files for a few
+people that it lists, up to 1 GB each, and as long as its own storage has room.
+When it is full, new files are refused, and nothing is deleted. An app reaches
+your files only once you allowed it, in [Accounts](../accounts/index.md) under
+**Apps and websites**.
 
 ## What's next
 

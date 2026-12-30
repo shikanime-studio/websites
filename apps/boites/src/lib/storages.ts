@@ -13,7 +13,9 @@ import { attempt } from "./attempt";
  */
 export interface Storages {
   readonly studio: Storage;
-  /** One that someone brought, or null when it lets us in no more. */
+  /** Whether people can connect their Google Drive here. */
+  readonly google: "offered" | "unavailable";
+  /** One that someone brought, or null when they did not, or took it back. */
   readonly ownOf: (
     person: string,
     kind: Exclude<StorageKind, "studio">,

@@ -7,6 +7,7 @@ apps ask it for the people who allowed them.
 
 - A page with folders, a search, previews and a bin, which also works without a
   connection.
+- Files in the storage of the studio, or in each person's own Google Drive.
 - A box for the drive of each person, and boxes that an app makes for itself.
 - Files as large as the room that is left, sent in parts that can be sent again.
 - What changed since a device last asked.

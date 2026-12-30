@@ -52,6 +52,19 @@ export const BoxSchema = Schema.Struct({
 });
 export type Box = typeof BoxSchema.Type;
 
+/** Where someone's new files can go, and where they go now. */
+export const PlacesSchema = Schema.Struct({
+  /**
+   * Their Google Drive: `unavailable` where nobody can connect one, `none`
+   * until they do, and `lost` when it does not let us in any more.
+   */
+  google: Schema.Literals(["unavailable", "none", "connected", "lost"]),
+  /** Whether they have room in our own storage. */
+  studio: Schema.Literals(["none", "room"]),
+  chosen: StorageSchema,
+});
+export type Places = typeof PlacesSchema.Type;
+
 /** An upload that waits for parts, or the file that it became. */
 export const BegunSchema = Schema.Union([
   Schema.Struct({
@@ -161,11 +174,17 @@ export const boxGroup = RpcGroup.make(
     success: BoxSchema,
     error: ReadError,
   }),
-  /**
-   * The apps that keep files for this person, and never what those are. Only
-   * for the page of Boites.
-   */
+  // The next four are for the page of Boites only.
+  /** The apps that keep files for this person, and never what those are. */
   QuietRpc.make("apps", { success: AppsSchema, error: ReadError }),
+  QuietRpc.make("places", { success: PlacesSchema, error: ReadError }),
+  /** Where new files go from now on. Those that are there stay. */
+  QuietRpc.make("choosePlace", {
+    payload: { storage: StorageSchema },
+    error: ReadError,
+  }),
+  /** Files in it stay there, and can't be read here until it is back. */
+  QuietRpc.make("forgetGoogle", { error: ReadError }),
   QuietRpc.make("changes", {
     payload: { ...inBox, since: Schema.optional(Schema.String) },
     success: ChangesSchema,

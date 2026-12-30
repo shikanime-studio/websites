@@ -43,6 +43,7 @@ interface Room {
   readonly mostOfAll?: number;
   /** What they brought. */
   readonly ownOf?: Storages["ownOf"];
+  readonly google?: Storages["google"];
 }
 
 export const storeOf = (
@@ -50,11 +51,12 @@ export const storeOf = (
   {
     quota = Quota,
     mostOfAll = Number.MAX_SAFE_INTEGER,
+    google = "offered",
     ownOf = () => Effect.succeed(null),
   }: Room = {},
 ): Store => ({
   db: drizzle<Schema>(env.DB),
-  storages: { studio: r2Storage(env.BUCKET), ownOf },
+  storages: { studio: r2Storage(env.BUCKET), google, ownOf },
   quotaOf: () => Effect.succeed(quota),
   mostOfAll,
 });

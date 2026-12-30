@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Keep your files in your own Google Drive",
+        text: "Connect it in the settings, and new files go to a folder named Boites. Boites reaches only the files that it made there.",
+      },
+      fr: {
+        title: "Conservez vos fichiers dans votre propre Google Drive",
+        text: "Connectez-le dans les réglages, et les nouveaux fichiers vont dans un dossier nommé Boites. Boites n'accède qu'aux fichiers qu'il y a créés.",
+      },
+      ja: {
+        title: "ご自身の Google ドライブに保存できます",
+        text: "設定で接続すると、新しいファイルは「Boites」フォルダに保存されます。Boites が扱えるのは、Boites が作成したファイルだけです。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Find a file by its name",
         text: "Search all your folders at once, also without a connection. Files can be shown as a list, and Apps says which apps keep files for you.",
       },

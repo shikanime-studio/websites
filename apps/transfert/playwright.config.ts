@@ -1,7 +1,7 @@
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
+import { googleHere } from "@shikanime-studio/config/stand-in";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { googlePort } from "./tests/e2e/google";
 import { DriveOwner } from "./tests/e2e/people";
 
 const url = developmentSite("transfert");
@@ -28,7 +28,7 @@ export default defineConfig({
       DRIVE_OWNERS: DriveOwner,
       GOOGLE_CLIENT_ID: "client-of-the-tests",
       GOOGLE_CLIENT_SECRET: "unused",
-      VITE_GOOGLE_API: `http://localhost:${String(googlePort)}`,
+      VITE_GOOGLE_API: googleHere,
     },
   },
 });

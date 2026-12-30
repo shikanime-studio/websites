@@ -11,6 +11,7 @@ import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Cause as Causes, Option } from "effect";
 import { useWords } from "../../i18n/messages";
 import { wordsFor } from "../../lib/failures";
+import { StorageAddress } from "../../lib/storage/storage-address";
 
 /** Says why a page has nothing to show, with the way on. */
 export function CannotOpen({
@@ -37,6 +38,7 @@ export function CannotOpen({
   }
   return isSignedIn ? (
     <EmptyState
+      actions={<Button href={StorageAddress} label={t("files.noRoomKey")} />}
       description={t("files.noRoomBody")}
       headingLevel={1}
       title={t("files.noRoomTitle")}

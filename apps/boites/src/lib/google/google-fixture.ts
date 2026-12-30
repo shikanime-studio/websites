@@ -1,10 +1,10 @@
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../boites-fixture";
 import { makeGoogleContents } from "@shikanime-studio/vfs/google";
 import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
 import { Effect } from "effect";
-import { newPerson, storeOf } from "./boites-fixture";
+import { newPerson, storeOf } from "../boites-fixture";
+import { chooseStorage } from "../storages";
 import { googleStorage } from "./google-storage";
-import { chooseStorage } from "./storages";
 
 /** Someone new who brought their Google Drive, with no room in our storage. */
 export async function newGoogle(
