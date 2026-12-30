@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { GuideIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useRouterState } from "@tanstack/react-router";
+import { WhatsNewAddress } from "../whats-new/change";
 import { GuideAddress } from "./guide";
 
 /**
@@ -13,7 +14,8 @@ export function useGuideTab(): StudioHeaderLink & { icon: ReactNode } {
   const words = useStudioWords();
   const active = useRouterState({
     select: ({ location: { pathname } }) =>
-      pathname === GuideAddress || pathname.startsWith(`${GuideAddress}/`),
+      [GuideAddress, WhatsNewAddress].includes(pathname) ||
+      pathname.startsWith(`${GuideAddress}/`),
   });
   return {
     href: GuideAddress,

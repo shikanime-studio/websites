@@ -33,6 +33,7 @@ const server = {
 opensOffline({
   "/": "A date everyone has free.",
   "/guide/get-started": "Get started with Sorties",
+  "/whats-new": "What's new",
 });
 saysWhenOffline();
 

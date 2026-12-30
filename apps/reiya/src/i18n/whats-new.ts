@@ -1,0 +1,92 @@
+import type { Change } from "@shikanime-studio/app/whats-new/change";
+import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+
+/** What changed in Reiya, the newest first, in the words of who uses it. */
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Errors say what helps",
+        text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
+      },
+      fr: {
+        title: "Les erreurs disent quoi faire",
+        text: "Quand quelque chose ne marche pas, l'app vous dit pourquoi et ce que vous pouvez faire, comme vous reconnecter ou attendre le réseau.",
+      },
+      ja: {
+        title: "エラーのときに何をすればよいか",
+        text: "うまくいかないときは、その理由と、ログインし直す、接続を待つなど、できることが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "The real price of each piece",
+        text: "A piece shows its price in the currency it's sold in. Without a known price, it shows none.",
+      },
+      fr: {
+        title: "Le vrai prix de chaque article",
+        text: "Un article affiche son prix dans la monnaie où il est vendu. Sans prix connu, il n'en affiche pas.",
+      },
+      ja: {
+        title: "グッズの実際の価格",
+        text: "販売されている通貨で価格が表示されます。価格がわからないものには表示されません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "A page for each convention",
+        text: "See the days, the place, the booths and the merch sold there.",
+      },
+      fr: {
+        title: "Une page pour chaque convention",
+        text: "Voyez les jours, le lieu, les stands et les articles qui y sont vendus.",
+      },
+      ja: {
+        title: "イベントごとのページ",
+        text: "日程、場所、ブース、販売されるグッズを確認できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Go there with friends",
+        text: "Press Plan a sortie on the page of a convention, and Sorties opens with its days and place filled in.",
+      },
+      fr: {
+        title: "Allez-y entre amis",
+        text: "Appuyez sur Planifier une sortie sur la page d'une convention : Sorties s'ouvre avec les jours et le lieu déjà remplis.",
+      },
+      ja: {
+        title: "友だちと一緒に行く",
+        text: "イベントのページから計画すると、日程と場所が入力された状態で Sorties が開きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-26",
+    words: {
+      en: {
+        title: "A new look",
+        text: "Reiya has the look of the studio's other apps. On a phone, its pages are tabs at the foot of the screen, and a piece fills the screen.",
+      },
+      fr: {
+        title: "Un nouveau visage",
+        text: "Reiya prend l'allure des autres apps du studio. Sur téléphone, ses pages sont des onglets en bas de l'écran, et un article occupe tout l'écran.",
+      },
+      ja: {
+        title: "新しいデザイン",
+        text: "スタジオのほかのアプリと同じデザインになりました。スマートフォンでは、ページが画面下のタブになり、グッズは全画面で表示されます。",
+      },
+    },
+  },
+  ...everywhere,
+];

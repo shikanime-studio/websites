@@ -6,9 +6,14 @@ import {
 } from "@astryxdesign/core/DropdownMenu";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import * as Pages from "@shikanime-studio/guide/pages";
+import { useNavigate } from "@tanstack/react-router";
 import { Option } from "effect";
+import { WhatsNewAddress, WhatsNewPath } from "../../whats-new/change";
 
-/** The page on screen by its name, and all others to go to. */
+/**
+ * The page on screen by its name, and all others to go to. The last one is what
+ * is new, which has an address of its own.
+ */
 export function GuideMenu({
   path,
   onOpen,
@@ -17,11 +22,12 @@ export function GuideMenu({
   onOpen: (spot: Spot.Spot) => void;
 }) {
   const words = useStudioWords();
+  const navigate = useNavigate();
   return (
     <DropdownMenu
       button={{
         label: Option.match(Pages.find(path), {
-          onNone: () => words.guide,
+          onNone: () => (path === WhatsNewPath ? words.whatsNew : words.guide),
           onSome: (page) => page.label,
         }),
         size: "sm",
@@ -33,7 +39,8 @@ export function GuideMenu({
         label={words.guidePages}
         value={path}
         onChange={(chosen) => {
-          onOpen({ path: chosen });
+          if (chosen === WhatsNewPath) void navigate({ href: WhatsNewAddress });
+          else onOpen({ path: chosen });
         }}
       >
         {Pages.all.map((page) => (
@@ -43,6 +50,7 @@ export function GuideMenu({
             value={page.path}
           />
         ))}
+        <DropdownMenuRadioItem label={words.whatsNew} value={WhatsNewPath} />
       </DropdownMenuRadioGroup>
     </DropdownMenu>
   );

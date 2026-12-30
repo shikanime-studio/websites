@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
+import { chooseInSettings } from "./settings-page";
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
@@ -13,8 +14,15 @@ const pagesIn = (folder: URL) =>
     .map((name) => (name === "index" ? "/guide" : `/guide/${name}`));
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
+const changesPage = /\/whats-new$/;
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
+
+const whatsNew = [
+  { language: "English", title: "What's new" },
+  { language: "Français", title: "Nouveautés" },
+  { language: "日本語", title: "新着情報" },
+] as const;
 
 const article = (page: Page) => page.getByRole("article");
 
@@ -79,6 +87,40 @@ export function testGuide(from: string, folder: URL) {
       { numRuns: 4 },
     );
   });
+
+  for (const { language, title } of whatsNew) {
+    test(`the guide ends with what changed in the app: ${language}`, async ({
+      page,
+    }) => {
+      await page.goto("/guide");
+      await chooseInSettings(page, language);
+      const heading = page.getByRole("heading", { level: 1, name: title });
+      await expect(async () => {
+        if (await heading.isVisible()) return;
+        // Its key has the name of the page that is open.
+        await page.getByRole("main").getByRole("button").first().click();
+        await page.getByRole("menuitemradio").last().click({ timeout: 2000 });
+        await expect(heading).toBeVisible({ timeout: 2000 });
+      }).toPass();
+      await expect(page).toHaveURL(changesPage);
+      await expect(
+        page.locator('nav a[href="/guide"][aria-current="page"]').first(),
+      ).toBeAttached();
+
+      // Every day says something, and the newest comes first.
+      const days = page.getByRole("main").getByRole("region");
+      const dates = await days
+        .getByRole("time")
+        .evaluateAll((times) =>
+          times.map((time) => time.getAttribute("datetime")),
+        );
+      expect(dates.length).toBeGreaterThan(0);
+      expect(dates).toEqual([...new Set(dates)].sort().reverse());
+      for (const day of await days.all()) {
+        await expect(day.getByRole("listitem")).not.toHaveCount(0);
+      }
+    });
+  }
 
   test.describe("on a phone", () => {
     test.use(phone());

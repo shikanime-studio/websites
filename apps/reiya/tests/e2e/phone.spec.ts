@@ -6,7 +6,7 @@ import { settingsKey } from "@shikanime-studio/config/settings-page";
 
 test.use(phone());
 
-testOnPhones(["/", "/explore", "/following", "/settings"]);
+testOnPhones(["/", "/explore", "/following", "/settings", "/whats-new"]);
 
 test("the tabs stay under the thumb, and lead to the pages", async ({
   page,

@@ -3,6 +3,7 @@ import type { SearchEntry } from "../../lib/workspace/search";
 import type { Sought } from "../../lib/workspace/sought-atoms";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import {
   Image,
   Keyboard,
   LayoutDashboard,
+  Megaphone,
   Plus,
   Puzzle,
   RotateCcw,
@@ -314,6 +316,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
+  const words = useStudioWords();
   const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
@@ -374,6 +377,11 @@ export function useSearchEntries(): readonly SearchEntry[] {
           search: { workspace },
           hash: "shortcuts",
         }),
+    },
+    {
+      ...{ id: "whats-new", group: "Fade", label: words.whatsNew },
+      icon: Megaphone,
+      run: () => void navigate({ to: "/whats-new", search: { workspace } }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },

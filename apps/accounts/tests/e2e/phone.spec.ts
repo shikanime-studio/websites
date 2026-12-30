@@ -13,7 +13,7 @@ test.use(phone(320));
 
 test.beforeEach(({ context }) => leaveGoogleOut(context));
 
-testOnPhones(["/", "/login", "/preferences"]);
+testOnPhones(["/", "/login", "/preferences", "/whats-new"]);
 
 test("the pages of the account fit the narrowest phone", async ({ page }) => {
   await signIn(page);

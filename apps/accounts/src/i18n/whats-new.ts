@@ -1,0 +1,110 @@
+import type { Change } from "@shikanime-studio/app/whats-new/change";
+import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+
+/** What changed in Accounts, the newest first, in the words of who uses it. */
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Errors say what helps",
+        text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
+      },
+      fr: {
+        title: "Les erreurs disent quoi faire",
+        text: "Quand quelque chose ne marche pas, l'app vous dit pourquoi et ce que vous pouvez faire, comme vous reconnecter ou attendre le réseau.",
+      },
+      ja: {
+        title: "エラーのときに何をすればよいか",
+        text: "うまくいかないときは、その理由と、ログインし直す、接続を待つなど、できることが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Let friends find you by your name",
+        text: "Turn it on in your profile, and people who plan something can invite you without knowing your address. It's off until you choose it.",
+      },
+      fr: {
+        title: "Laissez vos amis vous trouver par votre nom",
+        text: "Activez-le dans votre profil, et ceux qui préparent une sortie peuvent vous inviter sans connaître votre adresse. C'est désactivé tant que vous ne le choisissez pas.",
+      },
+      ja: {
+        title: "名前で見つけてもらう",
+        text: "プロフィールでオンにすると、計画を立てる人がメールアドレスを知らなくてもあなたを招待できます。自分で選ぶまではオフです。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Share a project with others",
+        text: "Give a project a name and its people, and choose who can add files and who can look. It has a folder in Transfert.",
+      },
+      fr: {
+        title: "Partagez un projet",
+        text: "Donnez un nom et des membres à un projet, et choisissez qui peut ajouter des fichiers et qui peut seulement regarder. Il a un dossier dans Transfert.",
+      },
+      ja: {
+        title: "プロジェクトを共有",
+        text: "名前とメンバーを決め、ファイルを追加できる人と閲覧だけの人を選べます。Transfert にフォルダーができます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Clear terms, and no recording without your yes",
+        text: "The terms and the privacy page are in the settings. Visits are only recorded if you agree, and you can change your mind.",
+      },
+      fr: {
+        title:
+          "Des conditions claires, et aucun enregistrement sans votre accord",
+        text: "Les conditions et la page de confidentialité sont dans les réglages. Les visites ne sont enregistrées que si vous acceptez, et vous pouvez changer d'avis.",
+      },
+      ja: {
+        title: "わかりやすい規約と、同意のない記録の廃止",
+        text: "利用規約とプライバシーのページを設定から読めます。訪問の記録は同意した場合だけで、後から変更できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Signing out really ends the session",
+        text: "Signing out, here or on your other devices, now closes the session everywhere it was used.",
+      },
+      fr: {
+        title: "Se déconnecter ferme vraiment la session",
+        text: "Se déconnecter, ici ou sur vos autres appareils, ferme maintenant la session partout où elle servait.",
+      },
+      ja: {
+        title: "ログアウトでセッションを確実に終了",
+        text: "この端末でもほかの端末でも、ログアウトすると、使われていたすべての場所でセッションが終了します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Google opens in the same page",
+        text: "Signing in with Google no longer opens a second window, which could stay blank on a phone.",
+      },
+      fr: {
+        title: "Google s'ouvre dans la même page",
+        text: "Se connecter avec Google n'ouvre plus de deuxième fenêtre, qui pouvait rester vide sur téléphone.",
+      },
+      ja: {
+        title: "Google ログインを同じページで",
+        text: "スマートフォンで白いままになることがあった別ウィンドウを使わなくなりました。",
+      },
+    },
+  },
+  ...everywhere,
+];

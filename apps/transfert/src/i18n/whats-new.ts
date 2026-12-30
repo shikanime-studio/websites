@@ -1,0 +1,143 @@
+import type { Change } from "@shikanime-studio/app/whats-new/change";
+import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+
+/** What changed in Transfert, the newest first, in the words of who uses it. */
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Your files stay out of search engines",
+        text: "Transfert now tells search engines to leave out the files and links you send.",
+      },
+      fr: {
+        title: "Vos fichiers restent hors des moteurs de recherche",
+        text: "Transfert demande maintenant aux moteurs de recherche d'ignorer les fichiers et les liens que vous envoyez.",
+      },
+      ja: {
+        title: "ファイルは検索結果に出ません",
+        text: "送ったファイルとリンクを検索結果に載せないよう、Transfert が検索エンジンに伝えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "Keep your files in your Google Drive",
+        text: "Connect your Google Drive in the settings, and your drive in Transfert keeps its files there. The people of your projects can open them without a Google account.",
+      },
+      fr: {
+        title: "Gardez vos fichiers dans votre Google Drive",
+        text: "Connectez votre Google Drive dans les réglages, et votre espace dans Transfert y garde ses fichiers. Les membres de vos projets les ouvrent sans compte Google.",
+      },
+      ja: {
+        title: "Google ドライブに保存",
+        text: "設定で Google ドライブを接続すると、Transfert のドライブのファイルがそこに保存されます。プロジェクトのメンバーは Google アカウントがなくても開けます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "Use the drive without a connection",
+        text: "Add files and folders anywhere: they go to the drive once you're connected. Keep a file on your device to open it offline.",
+      },
+      fr: {
+        title: "Utilisez votre espace sans connexion",
+        text: "Ajoutez des fichiers et des dossiers partout : ils partent dès que la connexion revient. Gardez un fichier sur votre appareil pour l'ouvrir hors ligne.",
+      },
+      ja: {
+        title: "オフラインでドライブを使う",
+        text: "どこでもファイルやフォルダーを追加でき、接続が戻ると送られます。端末に保存したファイルはオフラインでも開けます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Files wait for a connection",
+        text: "If the connection breaks off, your files stay on the page and are sent when it's back. You can close the page in between.",
+      },
+      fr: {
+        title: "Les fichiers attendent la connexion",
+        text: "Si la connexion se coupe, vos fichiers restent sur la page et partent à son retour. Vous pouvez fermer la page entre-temps.",
+      },
+      ja: {
+        title: "接続が戻るまでファイルを保持",
+        text: "接続が切れても、ファイルはページに残り、戻ると送信されます。その間にページを閉じてもかまいません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "A folder for each project",
+        text: "Share a project with others in Accounts, and Transfert has a folder for it that only its people can open.",
+      },
+      fr: {
+        title: "Un dossier pour chaque projet",
+        text: "Partagez un projet dans Accounts, et Transfert lui donne un dossier que seuls ses membres peuvent ouvrir.",
+      },
+      ja: {
+        title: "プロジェクトごとのフォルダー",
+        text: "Accounts でプロジェクトを共有すると、そのメンバーだけが開けるフォルダーが Transfert にできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Know when your files are downloaded",
+        text: "The bell tells you the first time someone downloads what you sent.",
+      },
+      fr: {
+        title: "Sachez quand vos fichiers sont téléchargés",
+        text: "La cloche vous prévient la première fois que quelqu'un télécharge votre envoi.",
+      },
+      ja: {
+        title: "ダウンロードをお知らせ",
+        text: "送ったファイルが初めてダウンロードされると、ベルでお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-26",
+    words: {
+      en: {
+        title: "Look before you download",
+        text: "Photos, Fujifilm RAW, video, sound, PDF and text open on the page. Download one file, or all of them.",
+      },
+      fr: {
+        title: "Regardez avant de télécharger",
+        text: "Photos, RAW Fujifilm, vidéos, sons, PDF et textes s'ouvrent sur la page. Téléchargez un seul fichier, ou tous.",
+      },
+      ja: {
+        title: "ダウンロード前にプレビュー",
+        text: "写真、富士フイルムの RAW、動画、音声、PDF、テキストをページで開けます。1 つずつでも、まとめてでもダウンロードできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-10",
+    words: {
+      en: {
+        title: "Send many files with one link",
+        text: "Put up to 50 files behind a link, and stop the link whenever you like.",
+      },
+      fr: {
+        title: "Envoyez plusieurs fichiers avec un seul lien",
+        text: "Mettez jusqu'à 50 fichiers derrière un lien, et arrêtez-le quand vous voulez.",
+      },
+      ja: {
+        title: "複数のファイルを 1 つのリンクで",
+        text: "1 つのリンクで 50 個までのファイルを送れます。リンクはいつでも止められます。",
+      },
+    },
+  },
+  ...everywhere,
+];

@@ -1274,6 +1274,46 @@ a.studio-cell:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * What changed in an app, by day
+ * ------------------------------------------------------------------------- */
+
+.studio-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.studio-changes__day {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  font-weight: inherit;
+}
+
+.studio-changes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-changes__list > li {
+  margin-top: 1.25rem;
+}
+
+.studio-changes__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.studio-changes__text {
+  margin: 0.25rem 0 0;
+  color: var(--studio-muted);
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------------------
  * Asking whether a visit may be recorded
  * ------------------------------------------------------------------------- */
 

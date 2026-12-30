@@ -45,6 +45,7 @@ and this package puts the rest around it:
 | `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
+| `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
@@ -314,6 +315,20 @@ export const handlersLayer = group.toLayer({
 
 `SignedIn` refuses with `NotSignedIn`, also when the session can't be read.
 `Visited` lets anyone through, with `null` for who is not signed in.
+
+## What's new
+
+An app tells the people who use it what changed, at `/whats-new`. It is the last
+page in the list of the guide, in the same frame and under the same tab.
+
+```tsx
+<WhatsNew changes={changes} />
+```
+
+The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
+`./whats-new/everywhere`, which every app has. `changeFaults`, from
+`./whats-new/faults`, is what the test beside them asks. They are part of the
+build, so a version never tells of what it does not have.
 
 ## One header
 

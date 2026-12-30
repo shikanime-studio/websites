@@ -11,6 +11,7 @@ opensOffline({
   "/following": "Following",
   "/settings": "Settings",
   "/guide": "Reiya",
+  "/whats-new": "What's new",
 });
 saysWhenOffline();
 
