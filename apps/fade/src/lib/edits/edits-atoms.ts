@@ -12,6 +12,7 @@ import {
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
+import { watched } from "../troubleshooting/watch";
 import { chosenAtom, isEditingTogetherAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
@@ -276,7 +277,9 @@ export const editActionAtom = writable(
     const result = run(base, command, systemStamp);
     if (Result.isFailure(result)) {
       // The panel only offers what can be done, so this is a mistake in it.
-      Effect.runFork(Effect.logError("An edit was refused:", result.failure));
+      Effect.runFork(
+        watched(Effect.logError("An edit was refused:", result.failure)),
+      );
       return;
     }
     const edits = result.success;

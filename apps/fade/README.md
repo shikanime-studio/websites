@@ -46,6 +46,9 @@ them.
   ways. It can also be made of a folder of the drive.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
+- Troubleshooting, as a panel or in the settings: what went wrong, how smooth a
+  drag is, how long drawing takes, a restart of the photo engine, and a report
+  to copy that names no photo.
 - In English, French and Japanese.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.
