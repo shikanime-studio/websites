@@ -87,6 +87,11 @@ that after 30 days, the next time that it sends one.
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
+- What you ask others for with a link, and the message, until its end. Who has the
+  link sees them, with your name.
+- The files that others send you by such a link, with the name and the message
+  that they give, for 30 days or until you delete them. Only you see them. Who
+  sends them needs no account, and we keep nothing else about them.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.
 - The files in the folder of a project, and who added each. The people in the

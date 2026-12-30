@@ -41,6 +41,21 @@ Every request below `/api` counts for the limit that all apps have: 600 a minute
 for each person, and 200 for each address of who is not signed in. Past it the
 answer is a 429, and `Retry-After` says when to try again.
 
+## Ask for files
+
+The calls are Effect RPC at `/rpc/requests`:
+
+| Call     | Who       | What it does                                                                      |
+| -------- | --------- | --------------------------------------------------------------------------------- |
+| `make`   | signed in | takes what the files are for, a message and an end, answers the id of the request |
+| `mine`   | signed in | your open requests, and what came by any                                          |
+| `close`  | signed in | takes no more files. What came stays                                              |
+| `look`   | the link  | who asks, and what for                                                            |
+| `answer` | the link  | makes room for files, answers a key to upload with                                |
+| `finish` | the key   | says that all of them are there                                                   |
+
+The contents go to `PUT /api/sending/transfers/:id/:n` with the key, as below.
+
 ## Send for another studio app
 
 An app sends in someone's name with an access token of Accounts, meant for
@@ -49,11 +64,11 @@ Transfert and with the scope `transfert.send`. The contract is
 
 The calls are Effect RPC at `/rpc/sending`:
 
-| Call     | What it does                                                                  |
-| -------- | ----------------------------------------------------------------------------- |
+| Call     | What it does                                                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`   | takes the files' names and sizes, the name of the link and what else is said of it. Answers its id, when it ends, a key to upload with, and which files are there |
-| `email`  | takes the id and addresses, answers how it went for each                      |
-| `revoke` | deletes the files                                                             |
+| `email`  | takes the id and addresses, answers how it went for each                                                                                                          |
+| `revoke` | deletes the files                                                                                                                                                 |
 
 `open` takes an id that the app made too. Asking again with the same one goes on
 with the same link, and fails with `OtherFiles` if the files are not the same.

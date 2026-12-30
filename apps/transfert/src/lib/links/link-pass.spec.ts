@@ -26,6 +26,7 @@ const withCookie = (name: string, value: string) =>
 const linkOf = async (id: string, password: string | null) => ({
   id,
   userId: "sender",
+  isReceived: false,
   passwordHash: password === null ? null : await hashPassword(password),
 });
 
@@ -87,5 +88,29 @@ it("a link without a password opens for anyone, and has no pass", async () => {
       expect(await mayOpen(secret, link, new Headers(), nobody)).toBe(true);
       expect(await passFor(secret, link, tried)).toBeNull();
     }),
+  );
+});
+
+it("what came by a request opens for who asked, and for nobody else", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      ...[id, secret, fc.option(password), fc.string()],
+      async (id, secret, password, viewer) => {
+        const link = { ...(await linkOf(id, password)), isReceived: true };
+        const pass = password && (await passFor(secret, link, password));
+        const headers = pass
+          ? withCookie(pass.name, pass.value)
+          : new Headers();
+        const as = (id: string) => () => Promise.resolve({ id });
+        expect(await mayOpen(secret, link, headers, nobody)).toBe(false);
+        expect(await mayOpen(secret, link, headers, as(viewer))).toBe(
+          viewer === link.userId,
+        );
+        expect(await mayOpen(secret, link, headers, as(link.userId))).toBe(
+          true,
+        );
+      },
+    ),
+    few,
   );
 });

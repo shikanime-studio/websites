@@ -77,14 +77,18 @@ export const TransfertHandlers = HttpApiBuilder.group(
           Effect.promise(async () => {
             const found = await findTransfer(createD1Database(), params.id);
             if (!found) return { _tag: "gone" as const };
-            const { transfer, files } = found;
+            const { files, received } = found;
+            const isReceived = received !== null;
+            const transfer = { ...found.transfer, isReceived };
             const isOpen = await mayOpen(
               cloudflareEnv.BETTER_AUTH_SECRET,
               transfer,
               new Headers(Object.entries(headers)),
               identity.userOf,
             );
-            if (!isOpen) return { _tag: "locked" as const };
+            if (!isOpen) {
+              return { _tag: isReceived ? "private" : "locked" } as const;
+            }
             return {
               _tag: "open" as const,
               title: transfer.title ?? "",
@@ -109,8 +113,12 @@ export const TransfertHandlers = HttpApiBuilder.group(
             findTransfer(createD1Database(), id),
           );
           if (!found) return yield* new LinkGone();
+          const link = {
+            ...found.transfer,
+            isReceived: found.received !== null,
+          };
           const pass = yield* Effect.promise(() =>
-            passFor(cloudflareEnv.BETTER_AUTH_SECRET, found.transfer, password),
+            passFor(cloudflareEnv.BETTER_AUTH_SECRET, link, password),
           );
           const answer = HttpServerResponse.empty({ status: 204 });
           if (!pass) {
@@ -147,7 +155,10 @@ export const TransfertHandlers = HttpApiBuilder.group(
           const db = createD1Database();
           const user = yield* asker;
           const link = yield* Effect.promise(() => findTransfer(db, params.id));
-          if (link?.transfer.userId !== user.id) return yield* new LinkGone();
+          // What came by a request opens for nobody else.
+          if (link?.transfer.userId !== user.id || link.received) {
+            return yield* new LinkGone();
+          }
           const [person = user.id] = yield* Effect.promise(() =>
             accountsIdsOf(db, accounts, [user.id]),
           );

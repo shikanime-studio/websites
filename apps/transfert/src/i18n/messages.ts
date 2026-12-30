@@ -80,6 +80,54 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · until {date}",
     "receive.downloadAll": "Download all · {size}",
     "receive.download": "Download",
+    "news.received": "{name} sent you files",
+    "ask.open": "Ask for files",
+    "ask.title": "Ask for files",
+    "ask.lead":
+      "You get a link. Anyone who has it can send you files, without an account.",
+    "ask.for": "What for",
+    "ask.forHint": "They see it, with your name.",
+    "ask.message": "Message",
+    "ask.end": "They can send files for",
+    "ask.make": "Get a link",
+    "ask.ready":
+      "Send this link to who has the files. You are told when some arrive.",
+    "ask.again": "Done",
+    "asks.title": "Your requests",
+    "asks.answers":
+      "{count, plural, =0 {Nothing yet} one {Answered once} other {Answered # times}}",
+    "asks.copy": "Copy the request {name}",
+    "asks.close": "Close the request {name}",
+    "asks.closeHint": "Close request",
+    "received.title": "Files you received",
+    "received.about":
+      "From {name} · {count, plural, one {# file} other {# files}} · {size}",
+    "received.delete": "Delete {name} from {from}",
+    "received.deleteHint": "Delete files",
+    "answer.label": "Send files",
+    "answer.lead": "{name} asks you for files. You need no account.",
+    "answer.until": "Until {date}.",
+    "answer.from": "Your name",
+    "answer.fromHint": "{name} sees it with the files.",
+    "answer.message": "Message",
+    "answer.send": "Send to {name}",
+    "answer.sent": "{name} has your files",
+    "answer.sentBody":
+      "{count, plural, one {# file} other {# files}}. Only {name} can open them.",
+    "answer.more": "Send more",
+    "answer.goneTitle": "This request is closed",
+    "answer.gone":
+      "It takes no more files. Ask who sent you the link for a new one.",
+    "requestFailure.RequestGone":
+      "This request was closed just now. Ask {name} for a new link.",
+    "requestFailure.NoRoom":
+      "{name} has no room left for these files. Tell them, or send fewer.",
+    "requestFailure.LinkGone": "These files were not taken. Send them again.",
+    "requestFailure.TooFast":
+      "That was a lot at once. Wait a minute and try again.",
+    "receive.private": "These files are for someone else",
+    "receive.privateBody":
+      "Only who asked for them can open them. If that is you, sign in.",
     "drive.opening": "Opening the drive",
     "drive.deniedTitle": "Sign in to open your drive",
     "drive.deniedBody":
@@ -264,6 +312,56 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · jusqu'au {date}",
     "receive.downloadAll": "Tout télécharger · {size}",
     "receive.download": "Télécharger",
+    "news.received": "{name} vous a envoyé des fichiers",
+    "ask.open": "Demander des fichiers",
+    "ask.title": "Demander des fichiers",
+    "ask.lead":
+      "Vous obtenez un lien. Toute personne qui l'a peut vous envoyer des fichiers, sans compte.",
+    "ask.for": "Pour quoi",
+    "ask.forHint": "Ces personnes le voient, avec votre nom.",
+    "ask.message": "Message",
+    "ask.end": "L'envoi est possible pendant",
+    "ask.make": "Obtenir un lien",
+    "ask.ready":
+      "Envoyez ce lien à qui a les fichiers. Vous serez prévenu à leur arrivée.",
+    "ask.again": "Terminé",
+    "asks.title": "Vos demandes",
+    "asks.answers":
+      "{count, plural, =0 {Rien pour l'instant} one {# réponse} other {# réponses}}",
+    "asks.copy": "Copier la demande {name}",
+    "asks.close": "Fermer la demande {name}",
+    "asks.closeHint": "Fermer la demande",
+    "received.title": "Fichiers reçus",
+    "received.about":
+      "De {name} · {count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "received.delete": "Supprimer {name} de {from}",
+    "received.deleteHint": "Supprimer les fichiers",
+    "answer.label": "Envoyer des fichiers",
+    "answer.lead":
+      "{name} vous demande des fichiers. Aucun compte n'est nécessaire.",
+    "answer.until": "Jusqu'au {date}.",
+    "answer.from": "Votre nom",
+    "answer.fromHint": "{name} le voit avec les fichiers.",
+    "answer.message": "Message",
+    "answer.send": "Envoyer à {name}",
+    "answer.sent": "{name} a vos fichiers",
+    "answer.sentBody":
+      "{count, plural, one {# fichier} other {# fichiers}}. Seul le compte de {name} peut les ouvrir.",
+    "answer.more": "En envoyer d'autres",
+    "answer.goneTitle": "Cette demande est fermée",
+    "answer.gone":
+      "Elle ne prend plus de fichiers. Demandez un nouveau lien à qui vous l'a envoyé.",
+    "requestFailure.RequestGone":
+      "Cette demande vient d'être fermée. Demandez un nouveau lien à {name}.",
+    "requestFailure.NoRoom":
+      "{name} n'a plus de place pour ces fichiers. Prévenez cette personne, ou envoyez-en moins.",
+    "requestFailure.LinkGone":
+      "Ces fichiers n'ont pas été pris. Envoyez-les de nouveau.",
+    "requestFailure.TooFast":
+      "C'était beaucoup d'un coup. Attendez une minute et réessayez.",
+    "receive.private": "Ces fichiers sont pour quelqu'un d'autre",
+    "receive.privateBody":
+      "Seule la personne qui les a demandés peut les ouvrir. Si c'est vous, connectez-vous.",
     "drive.opening": "Ouverture du drive",
     "drive.deniedTitle": "Connectez-vous pour ouvrir votre drive",
     "drive.deniedBody":
@@ -446,6 +544,54 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · {date}まで",
     "receive.downloadAll": "すべてダウンロード · {size}",
     "receive.download": "ダウンロード",
+    "news.received": "{name} さんからファイルが届きました",
+    "ask.open": "ファイルを依頼する",
+    "ask.title": "ファイルを依頼する",
+    "ask.lead":
+      "リンクができます。受け取った人は、アカウントなしでファイルを送れます。",
+    "ask.for": "用件",
+    "ask.forHint": "お名前と一緒に相手に表示されます。",
+    "ask.message": "メッセージ",
+    "ask.end": "受付期間",
+    "ask.make": "リンクを作る",
+    "ask.ready":
+      "ファイルを持っている人にこのリンクを送ってください。届いたらお知らせします。",
+    "ask.again": "完了",
+    "asks.title": "依頼中",
+    "asks.answers":
+      "{count, plural, =0 {まだ届いていません} other {#回届きました}}",
+    "asks.copy": "{name} の依頼リンクをコピー",
+    "asks.close": "{name} の依頼を終了",
+    "asks.closeHint": "依頼を終了",
+    "received.title": "届いたファイル",
+    "received.about": "{name} さんから · {count}ファイル · {size}",
+    "received.delete": "{from} さんからの {name} を削除",
+    "received.deleteHint": "ファイルを削除",
+    "answer.label": "ファイルを送る",
+    "answer.lead":
+      "{name} さんがファイルを依頼しています。アカウントは不要です。",
+    "answer.until": "{date}まで。",
+    "answer.from": "お名前",
+    "answer.fromHint": "ファイルと一緒に {name} さんに表示されます。",
+    "answer.message": "メッセージ",
+    "answer.send": "{name} さんに送る",
+    "answer.sent": "{name} さんに届きました",
+    "answer.sentBody": "{count}ファイル。開けるのは {name} さんだけです。",
+    "answer.more": "さらに送る",
+    "answer.goneTitle": "この依頼は終了しました",
+    "answer.gone":
+      "ファイルは受け付けていません。リンクを送ってきた人に新しいリンクを頼んでください。",
+    "requestFailure.RequestGone":
+      "この依頼は終了したところです。{name} さんに新しいリンクを頼んでください。",
+    "requestFailure.NoRoom":
+      "{name} さんの容量が足りません。本人に伝えるか、ファイルを減らしてください。",
+    "requestFailure.LinkGone":
+      "ファイルを受け付けられませんでした。もう一度送ってください。",
+    "requestFailure.TooFast":
+      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+    "receive.private": "ほかの人宛てのファイルです",
+    "receive.privateBody":
+      "開けるのは依頼した本人だけです。ご本人の場合はサインインしてください。",
     "drive.opening": "ドライブを開いています",
     "drive.deniedTitle": "ログインしてドライブを開いてください",
     "drive.deniedBody":
@@ -551,3 +697,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
 });
 
 export type MessageKey = WordKey<typeof useWords>;
+
+const blank = /\{(\w+)\}/g;
+
+/** One message with its blanks filled in, where there is no component. */
+export const filledIn = (
+  language: Parameters<typeof wordIn>[0],
+  key: Parameters<typeof wordIn>[1],
+  blanks: Readonly<Record<string, string>> = {},
+): string =>
+  wordIn(language, key).replace(
+    blank,
+    (all, name: string) => blanks[name] ?? all,
+  );

@@ -7,7 +7,7 @@ import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
 import { transferUrl } from "@shikanime-studio/sdk/transfer";
 import { FileSize } from "@shikanime-studio/std";
 import { Effect, Option, Schema } from "effect";
-import { wordIn } from "../../i18n/messages";
+import { filledIn } from "../../i18n/messages";
 import { transferRecipients } from "../../schema";
 
 /** The emails that bring people a link, one to each of them. */
@@ -19,7 +19,6 @@ const from = {
   name: "Shikanime Studio",
   email: Schema.decodeUnknownSync(Email.Address)("transfert@shikanime.studio"),
 };
-const blank = /\{(\w+)\}/g;
 const toAddress = Schema.decodeUnknownOption(Email.Address);
 
 export interface LinkSender {
@@ -45,13 +44,9 @@ export function letterOf({
   language,
 }: LinkEmail): Letter.Letter {
   const say = (
-    key: Parameters<typeof wordIn>[1],
-    blanks: Readonly<Record<string, string>> = {},
-  ) =>
-    wordIn(language, key).replace(
-      blank,
-      (all, name: string) => blanks[name] ?? all,
-    );
+    key: Parameters<typeof filledIn>[1],
+    blanks: Parameters<typeof filledIn>[2] = {},
+  ) => filledIn(language, key, blanks);
   const size = files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0);
   const date = new Intl.DateTimeFormat(formattingTag[language], {
     dateStyle: "medium",

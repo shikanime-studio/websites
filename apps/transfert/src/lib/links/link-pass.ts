@@ -9,7 +9,10 @@ import { isSigned, sign } from "../signature";
  * without asking again. Another password makes the passes of the old one void.
  */
 
-type Locked = Pick<Transfer, "id" | "passwordHash" | "userId">;
+type Locked = Pick<Transfer, "id" | "passwordHash" | "userId"> & {
+  /** It came by a request, and is only for who asked. */
+  readonly isReceived: boolean;
+};
 
 /** The password is in it by its hash, which has a salt of its own. */
 const signed = ({ id, passwordHash }: Locked) =>
@@ -39,9 +42,12 @@ export async function mayOpen(
   headers: Headers,
   viewerOf: (headers: Headers) => Promise<{ readonly id: string } | null>,
 ): Promise<boolean> {
+  const isOwner = async () => (await viewerOf(headers))?.id === link.userId;
+  // Whoever sent it knows the address, and could give it to anyone.
+  if (link.isReceived) return isOwner();
   if (link.passwordHash === null) return true;
   const pass = parseCookies(headers.get("cookie") ?? "").get(nameOf(link));
   if (await isSigned(secret, signed(link), pass)) return true;
   // The sender knows the password, and is not asked for it.
-  return (await viewerOf(headers))?.id === link.userId;
+  return isOwner();
 }

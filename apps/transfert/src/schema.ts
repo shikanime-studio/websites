@@ -77,6 +77,43 @@ export const transferRecipients = sqliteTable(
   (table) => [primaryKey({ columns: [table.transferId, table.email] })],
 );
 
+/** A link where anyone can send files to who made it. */
+export const fileRequests = sqliteTable(
+  "file_request",
+  {
+    /** What the link ends in. Whoever knows it can send files. */
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "no action" }),
+    /** What the files are for. */
+    title: text("title").notNull(),
+    message: text("message"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("file_request_made").on(table.userId, table.expiresAt)],
+);
+
+/** What came by a request: a transfer of who asked, that someone else sent. */
+export const receivedTransfers = sqliteTable(
+  "received_transfer",
+  {
+    transferId: text("transfer_id")
+      .primaryKey()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    /** Null when the request was closed, or is over. */
+    fileRequestId: text("file_request_id").references(() => fileRequests.id, {
+      onDelete: "set null",
+    }),
+    /** What they call themselves. Nobody checked it. */
+    senderName: text("sender_name").notNull(),
+    /** Null as long as some of the files are still on their way. */
+    arrivedAt: integer("arrived_at", { mode: "timestamp" }),
+  },
+  (table) => [index("received_transfer_request").on(table.fileRequestId)],
+);
+
 /** The files and folders of a drive. The root is not among them. */
 export const driveEntries = sqliteTable(
   "drive_entry",
@@ -200,6 +237,8 @@ export interface Schema extends Record<string, unknown> {
   transfers: typeof transfers;
   transferFiles: typeof transferFiles;
   transferRecipients: typeof transferRecipients;
+  fileRequests: typeof fileRequests;
+  receivedTransfers: typeof receivedTransfers;
   sentEmails: typeof sentEmails;
   driveEntries: typeof driveEntries;
   driveUploads: typeof driveUploads;

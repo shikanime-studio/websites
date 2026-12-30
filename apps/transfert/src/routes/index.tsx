@@ -1,3 +1,4 @@
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
@@ -17,6 +18,8 @@ import { Effect } from "effect";
 import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { Panel } from "../components/pages/Panel";
+import { AskForFiles } from "../components/requests/AskForFiles";
+import { RequestLists } from "../components/requests/RequestLists";
 import { TransferRowItem } from "../components/sending/TransferRowItem";
 import { TransfertForm } from "../components/sending/TransfertForm";
 import { WaitingFiles } from "../components/sending/WaitingFiles";
@@ -24,6 +27,7 @@ import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
+import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
 import { MAX_UPLOAD_SIZE } from "../lib/transfert";
 import { client } from "../rpc/client";
@@ -68,12 +72,16 @@ function HomePage() {
   );
 }
 
-/** Says why the list is not there, which would look empty otherwise. */
+const causeOf = <A, E>(read: AsyncResult<A, E>) =>
+  isFailure(read) ? read.cause : null;
+
+/** Says why the lists are not there, which would look empty otherwise. */
 function NotRead() {
   const t = useSendingWords();
   const language = useLanguage();
   const links = useAtomValue(transfersAtom);
-  const cause = isFailure(links) ? links.cause : null;
+  const requests = useAtomValue(requestsAtom);
+  const cause = causeOf(links) ?? causeOf(requests);
   return cause ? (
     <FailureText
       cause={cause}
@@ -111,6 +119,8 @@ function SignedInArea({ email }: { email: string }) {
     <div className="flex w-full flex-col gap-5">
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
       <WaitingFiles transfers={waiting} />
+      <AskForFiles />
+      <RequestLists />
       {transfers === null ? <StudioLoading /> : null}
       {transfers?.length === 0 && waiting.length === 0 ? <GuideOffer /> : null}
       <NotRead />

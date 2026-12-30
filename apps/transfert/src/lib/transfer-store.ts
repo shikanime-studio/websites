@@ -5,8 +5,24 @@ import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
 import { usualDetails } from "@shikanime-studio/sdk/details";
 import { hashPassword } from "better-auth/crypto";
-import { and, asc, desc, eq, gt, inArray, lte, sql, sum } from "drizzle-orm";
-import { transferFiles, transferRecipients, transfers } from "../schema";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  sql,
+  sum,
+} from "drizzle-orm";
+import {
+  receivedTransfers,
+  transferFiles,
+  transferRecipients,
+  transfers,
+} from "../schema";
 import { expiryDate, randomTransferId } from "./transfert";
 
 /** The links, their files, and the contents of these in the bucket. */
@@ -14,7 +30,9 @@ import { expiryDate, randomTransferId } from "./transfert";
 export type Transfer = typeof transfers.$inferSelect;
 export type TransferFile = typeof transferFiles.$inferSelect;
 
-type Db = DriveFiles["db"];
+export type Received = typeof receivedTransfers.$inferSelect;
+
+export type Db = DriveFiles["db"];
 
 const isLive = () => gt(transfers.expiresAt, new Date());
 
@@ -64,7 +82,11 @@ export interface NewTransfer {
   readonly details?: Details | undefined;
   readonly sentWith?: string | null;
   readonly recipients?: readonly string[] | undefined;
+  /** The request that it answers, and who sends it. */
+  readonly answers?: Answers | undefined;
 }
+
+export type Answers = Pick<Received, "fileRequestId" | "senderName">;
 
 /**
  * Makes room for files behind a new link, and answers its id and its end. Their
@@ -80,6 +102,7 @@ export async function reserveTransfer(
     details: { title, message, password, days } = usualDetails,
     sentWith = null,
     recipients = [],
+    answers,
   }: NewTransfer,
 ): Promise<Pick<Transfer, "id" | "expiresAt"> | null> {
   const { db } = store;
@@ -124,6 +147,9 @@ export async function reserveTransfer(
         .values({ transferId: id, email })
         .onConflictDoNothing(),
     ),
+    ...(answers
+      ? [db.insert(receivedTransfers).values({ ...answers, transferId: id })]
+      : []),
   ]);
   return { id, expiresAt };
 }
@@ -131,6 +157,8 @@ export async function reserveTransfer(
 export interface OpenedTransfer {
   readonly transfer: Transfer;
   readonly files: readonly TransferFile[];
+  /** Null for a link that its owner made. */
+  readonly received: Received | null;
 }
 
 /** A link that still works, with its files in their order. */
@@ -138,7 +166,7 @@ export async function findTransfer(
   db: Db,
   id: string,
 ): Promise<OpenedTransfer | null> {
-  const [found, files] = await db.batch([
+  const [found, files, received] = await db.batch([
     db
       .select()
       .from(transfers)
@@ -148,9 +176,13 @@ export async function findTransfer(
       .from(transferFiles)
       .where(eq(transferFiles.transferId, id))
       .orderBy(asc(transferFiles.position)),
+    db
+      .select()
+      .from(receivedTransfers)
+      .where(eq(receivedTransfers.transferId, id)),
   ]);
   const [transfer] = found;
-  return transfer ? { transfer, files } : null;
+  return transfer ? { transfer, files, received: received[0] ?? null } : null;
 }
 
 /**
@@ -166,6 +198,7 @@ export async function takeTransfer(
     details,
     recipients,
     sentWith = null,
+    answers,
     most,
   }: {
     readonly id?: string | undefined;
@@ -174,6 +207,7 @@ export async function takeTransfer(
     readonly recipients?: readonly string[] | undefined;
     /** The app that sends them, or null for this site. */
     readonly sentWith?: string | null;
+    readonly answers?: Answers | undefined;
     readonly most: number;
   },
 ): Promise<
@@ -193,6 +227,7 @@ export async function takeTransfer(
       details,
       recipients,
       sentWith,
+      answers,
       most,
     });
     return made === null ? "full" : { ...made, arrived: [] };
@@ -200,6 +235,10 @@ export async function takeTransfer(
   const isSame =
     before.transfer.userId === userId &&
     before.transfer.sentWith === sentWith &&
+    // Who answers a request must not reach another link of who asked.
+    (before.received?.fileRequestId ?? null) ===
+      (answers?.fileRequestId ?? null) &&
+    (before.received === null) === (answers === undefined) &&
     before.files.length === files.length &&
     before.files.every(
       ({ filename, sizeBytes }, at) =>
@@ -217,7 +256,7 @@ export async function takeTransfer(
   };
 }
 
-/** The live links of someone, the newest first. */
+/** The live links that someone made, the newest first. */
 export async function sentTransfers(db: Db, userId: string) {
   const mine = db
     .select({ id: transfers.id })
@@ -239,7 +278,8 @@ export async function sentTransfers(db: Db, userId: string) {
     })
     .from(transfers)
     .innerJoin(transferFiles, eq(transferFiles.transferId, transfers.id))
-    .where(liveOf(userId))
+    .leftJoin(receivedTransfers, eq(receivedTransfers.transferId, transfers.id))
+    .where(and(liveOf(userId), isNull(receivedTransfers.transferId)))
     .groupBy(transfers.id)
     .orderBy(desc(transfers.createdAt), asc(transfers.id));
   return rows.map((row) => ({

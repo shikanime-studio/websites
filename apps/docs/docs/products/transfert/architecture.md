@@ -102,6 +102,8 @@ nothing else: it reads no file and makes no link.
 | `transfer`           | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
 | `transfer_file`      | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
 | `transfer_recipient` | who a link was emailed to, and how that went                                                                                                                       |
+| `file_request`       | a link where others send files: who asks, what for, a message, and when it ends                                                                                    |
+| `received_transfer`  | that a transfer came by a request: which one, what the sender calls themselves, and when it was whole                                                              |
 | `sent_email`         | which emails went out in the last 30 days, without an address: see `packages/email`                                                                                |
 
 The other tables belong to better-auth and to the drive.
@@ -123,6 +125,25 @@ link:
 | `unavailable` | the service did not answer                                                                                          |
 
 An email never has the password of the link, and says who had it sent.
+
+## Asking others for files
+
+What comes by a request is a transfer of who asked, so it takes their room and is
+opened, listed and deleted like any other. `received_transfer` says that someone
+else sent it, and changes who may do what:
+
+- **Only who asked can open it.** The sender knows the id, and could pass it on
+  otherwise: anyone could give out files in someone else's name and room.
+- **It shows once it is whole.** The page calls `finish` with the upload key when
+  the last file is there. The server looks for each file itself, tells who asked,
+  and takes no more changes.
+- **What is never finished ends after a day**, and gives the room back.
+- **An id that is there already is refused**, unless it came by the same request.
+  So nobody gets a key to the links that someone made.
+
+The calls are Effect RPC at `/rpc/requests`, in `src/rpc/requests.ts`. A page
+puts the contents at the same address as the other apps, with the same kind of
+key.
 
 ## The link is the key
 

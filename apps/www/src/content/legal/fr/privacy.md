@@ -96,6 +96,12 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   du lien, et rien sur les autres. Vous seul voyez la liste.
 - Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
   compris.
+- Ce que vous demandez à d'autres avec un lien, et le message, jusqu'à la fin de
+  la demande. Les personnes qui ont le lien les voient, avec votre nom.
+- Les fichiers que d'autres vous envoient par un tel lien, avec le nom et le
+  message qu'ils donnent, pendant 30 jours ou jusqu'à ce que vous les supprimiez.
+  Vous seul les voyez. Aucun compte n'est nécessaire pour les envoyer, et nous ne
+  gardons rien d'autre sur ces personnes.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
   30 jours dans la corbeille.
 - Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
