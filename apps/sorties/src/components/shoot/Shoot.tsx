@@ -10,7 +10,6 @@ import { SITE } from "../../lib/config";
 import { outbox } from "../../lib/outbox";
 import { shootParts } from "../../lib/sortie/page-parts";
 import { InvitePanel } from "../cast/InvitePanel";
-import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { SortiePath } from "../navigation/SortiePath";
 import { Panel } from "../pages/Panel";
@@ -19,6 +18,7 @@ import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { MoreParts } from "../sortie/MoreParts";
 import { PagePart } from "../sortie/PagePart";
+import { SubjectPanel } from "../subject/SubjectPanel";
 import { NextStep } from "./NextStep";
 import { ShootHeader } from "./ShootHeader";
 import { ShootMap } from "./ShootMap";
@@ -90,9 +90,7 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
             <Brief text={sortie.description} />
             <PagePart part={planner} />
             {isKnown ? null : <StudioLoading />}
-            {sortie.convention ? (
-              <ConventionPanel slug={sortie.convention} />
-            ) : null}
+            <SubjectPanel subjects={sortie.subjects} />
             <PagePart part={photos} />
             <PagePart part={files} />
           </div>

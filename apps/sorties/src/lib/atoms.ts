@@ -1,3 +1,5 @@
+import type { Subject } from "@shikanime-studio/app/access/subjects";
+import { SubjectCardSchema } from "@shikanime-studio/app/access/subjects";
 import { copies } from "@shikanime-studio/app/kept";
 import { flow, Schema } from "effect";
 import {
@@ -18,7 +20,6 @@ import {
   Sortie,
   SortieDetail,
 } from "../rpc/contract";
-import { Convention } from "./convention/convention";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -81,9 +82,16 @@ export const folderAtom = family((token: string) =>
   ).pipe(withReactivity([{ folder: [token] }]), revalidated),
 );
 
-export const conventionAtom = family((slug: string) =>
-  kept(
-    copies.of(["getConvention", slug], Schema.NullOr(Convention)),
-    (client) => client("getConvention", { slug }),
-  ).pipe(revalidated),
+/** The card of what a sortie is about, in the language of who reads it. */
+const cardAtom = family(
+  ({ app, key, language }: Subject & { language: string }) =>
+    kept(
+      copies.of(
+        ["getSubject", app, key, language],
+        Schema.NullOr(SubjectCardSchema),
+      ),
+      (client) => client("getSubject", { app, key, language }),
+    ).pipe(revalidated),
 );
+export const subjectAtom = ({ app, key }: Subject, language: string) =>
+  cardAtom({ app, key, language });

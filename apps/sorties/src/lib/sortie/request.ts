@@ -68,8 +68,10 @@ export function readDraft(
     ...photographerOf(draft),
     ...whenOf(draft, days),
     ...placeOf(draft.place),
-    timezone: draft.convention?.timezone ?? timezone,
+    timezone: draft.about?.timezone ?? timezone,
     invitees: draft.guests,
-    convention: draft.convention?.slug,
+    subjects: draft.about
+      ? [{ app: draft.about.app, key: draft.about.key }]
+      : [],
   });
 }

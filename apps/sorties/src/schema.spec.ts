@@ -346,3 +346,51 @@ describe("the migration that stores things as the other apps do", () => {
     );
   });
 });
+
+describe("the migration that lets a sortie be about anything", () => {
+  it("keeps the conventions that sorties go to", async () => {
+    const slug = fc.option(fc.stringMatching(/^[a-z0-9]{1,8}-\d{4}$/));
+    await fc.assert(
+      fc.property(fc.array(slug, { maxLength: 8 }), seconds, (slugs, at) => {
+        const { add, all, migrate } = before("0016");
+        for (const [id, convention_slug] of slugs.entries()) {
+          add("sortie", {
+            id: `${id}`,
+            title: "T",
+            photographer_id: "a",
+            client_id: "a",
+            share_token: `token${id}`,
+            convention_slug,
+            created_at: at,
+            updated_at: at,
+          });
+        }
+
+        migrate();
+
+        expect(all("SELECT id FROM sortie ORDER BY rowid")).toEqual(
+          slugs.map((_, id) => ({ id: `${id}` })),
+        );
+        expect(
+          all(`SELECT sortie_id, client_id, subject_key, created_at
+               FROM sortie_subject ORDER BY rowid`),
+        ).toEqual(
+          slugs.flatMap((subject_key, id) =>
+            subject_key === null
+              ? []
+              : [
+                  {
+                    sortie_id: `${id}`,
+                    client_id: "reiya",
+                    subject_key,
+                    created_at: at,
+                  },
+                ],
+          ),
+        );
+        expect(all("PRAGMA foreign_key_check")).toEqual([]);
+      }),
+      { numRuns: 40 },
+    );
+  });
+});

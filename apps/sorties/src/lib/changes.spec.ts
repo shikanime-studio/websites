@@ -80,7 +80,6 @@ const sortieOf = (key: string, at: SortieStatus): SortieType => ({
   locationQuery: "",
   locationLat: null,
   locationLng: null,
-  convention: null,
   deliveryReadyAt: null,
   createdAt: when,
   updatedAt: when,

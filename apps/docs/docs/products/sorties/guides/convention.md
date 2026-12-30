@@ -7,8 +7,8 @@ sidebar_label: Go to a convention
 
 A sortie can start from a convention in [Reiya](../../reiya/index.md).
 
-1. Open `https://sorties.shikanime.studio/?convention=<name>`, with the name of
-   the convention in Reiya. The form has its title, place and days.
+1. Open the convention in Reiya and press **Plan a sortie**. The form has its
+   title, place and days.
 2. Change what you like.
 3. Press **Get the link**.
 

@@ -10,7 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { formatDay } from "../../lib/format";
 import { dateRange } from "../../lib/planner/zone";
 import { isSortieKind } from "../../lib/sortie/sortie";
-import { ConventionLine } from "../convention/ConventionLine";
+import { SubjectLine } from "../subject/SubjectLine";
 
 /** What it is, and the link: all it takes to begin. */
 export function QuickSortie() {
@@ -49,10 +49,10 @@ export function QuickSortie() {
           {...statusOf(faults.title, t("form.fieldRequired"))}
           value={draft.title}
         />
-        <ConventionLine
-          convention={draft.convention}
+        <SubjectLine
+          about={draft.about}
           onRemove={() => {
-            change({ convention: null });
+            change({ about: null });
           }}
         />
         <Button

@@ -11,7 +11,6 @@ import { isAboutSortie } from "../../lib/changes";
 import { SITE } from "../../lib/config";
 import { outbox } from "../../lib/outbox";
 import { sharedParts } from "../../lib/sortie/page-parts";
-import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { SortiePath } from "../navigation/SortiePath";
 import { Planner } from "../planner/Planner";
@@ -21,6 +20,7 @@ import { LiveLocations } from "../sortie/LiveLocations";
 import { MoreParts } from "../sortie/MoreParts";
 import { PagePart } from "../sortie/PagePart";
 import { StatusControls } from "../sortie/StatusControls";
+import { SubjectPanel } from "../subject/SubjectPanel";
 import { SharedGallery } from "./SharedGallery";
 import { SharedHeader } from "./SharedHeader";
 import { SharedPeople } from "./SharedPeople";
@@ -137,7 +137,7 @@ function Plans({
     <>
       <Brief text={sortie.description} />
       {children}
-      {sortie.convention ? <ConventionPanel slug={sortie.convention} /> : null}
+      <SubjectPanel subjects={sortie.subjects} />
       <SharedGallery sortie={sortie} />
     </>
   );

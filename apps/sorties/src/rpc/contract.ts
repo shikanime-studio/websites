@@ -4,11 +4,16 @@ import {
   NobodyFound,
 } from "@shikanime-studio/app/access/people";
 import { ProjectId, TooMany } from "@shikanime-studio/app/access/projects";
+import {
+  SubjectAppSchema,
+  SubjectCardSchema,
+  SubjectKey,
+  SubjectSchema,
+} from "@shikanime-studio/app/access/subjects";
 import { NewTransfer } from "@shikanime-studio/app/access/transfer";
 import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { Convention, ConventionSlug } from "../lib/convention/convention";
 import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
 import { isDate } from "../lib/planner/zone";
 
@@ -86,7 +91,6 @@ export const Sortie = Schema.Struct({
   locationQuery: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
-  convention: Schema.NullOr(Schema.String),
   deliveryReadyAt: Schema.NullOr(Schema.Date),
   createdAt: Schema.Date,
   updatedAt: Schema.Date,
@@ -136,6 +140,8 @@ export const SortieDetail = Schema.Struct({
   isPhotographer: Schema.Boolean,
   isOwner: Schema.Boolean,
   photos: Schema.Array(PhotoItem),
+  /** What it is about, in other apps. */
+  subjects: Schema.Array(SubjectSchema),
   /** The names of who joined by the link. */
   attendees: Schema.Array(Schema.String),
   characters: Schema.Array(CharacterRef),
@@ -175,7 +181,7 @@ export const SharedSortie = Schema.Struct({
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
   shareToken: Schema.String,
-  convention: Schema.NullOr(Schema.String),
+  subjects: Schema.Array(SubjectSchema),
   windowStart: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
   attendees: Schema.Array(Schema.String),
@@ -338,6 +344,9 @@ export const Place = Schema.Struct({
   locationLng: degrees(180),
 });
 
+/** More than anyone goes for at once. */
+const MostSubjects = 5;
+
 export const CreateSortieInput = Schema.Struct({
   /**
    * The end of its link, which is made on the device: a sortie that is sent
@@ -358,7 +367,10 @@ export const CreateSortieInput = Schema.Struct({
   locationLng: Schema.optional(Schema.Number),
   timezone: Schema.String,
   invitees: Schema.Array(Invitee),
-  convention: Schema.optional(ConventionSlug),
+  /** What it is about, in other apps. */
+  subjects: Schema.optional(
+    Schema.Array(SubjectSchema).check(Schema.isMaxLength(MostSubjects)),
+  ),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
 
@@ -576,10 +588,14 @@ export const group = mine.add(
     success: Schema.NullOr(SharedSortie),
     error: ApiError,
   }),
-  /** What Reiya knows of a convention. Null when it knows none by this name. */
-  Rpc.make("getConvention", {
-    payload: Schema.Struct({ slug: ConventionSlug }),
-    success: Schema.NullOr(Convention),
+  /** What the other app says of it. Null when it has none by this key. */
+  Rpc.make("getSubject", {
+    payload: Schema.Struct({
+      app: SubjectAppSchema,
+      key: SubjectKey,
+      language: Schema.String.check(Schema.isMaxLength(35)),
+    }),
+    success: Schema.NullOr(SubjectCardSchema),
     error: ApiError,
   }),
   Rpc.make("getPublicProfile", {

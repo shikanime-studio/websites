@@ -18,6 +18,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcSubjectsRouteImport } from './routes/rpc/subjects'
 import { Route as UserIndexRouteImport } from './routes/user/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -66,6 +67,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcSubjectsRoute = RpcSubjectsRouteImport.update({
+  id: '/rpc/subjects',
+  path: '/rpc/subjects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UserIndexRoute = UserIndexRouteImport.update({
   id: '/user/',
   path: '/user/',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc': typeof RpcIndexRoute
   '/user': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/events/$slug'
+    | '/rpc/subjects'
     | '/rpc/'
     | '/user/'
     | '/api/auth/$'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/events/$slug'
+    | '/rpc/subjects'
     | '/rpc'
     | '/user'
     | '/api/auth/$'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/events/$slug'
+    | '/rpc/subjects'
     | '/rpc/'
     | '/user/'
     | '/api/auth/$'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   EventsSlugRoute: typeof EventsSlugRoute
+  RpcSubjectsRoute: typeof RpcSubjectsRoute
   RpcIndexRoute: typeof RpcIndexRoute
   UserIndexRoute: typeof UserIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/subjects': {
+      id: '/rpc/subjects'
+      path: '/rpc/subjects'
+      fullPath: '/rpc/subjects'
+      preLoaderRoute: typeof RpcSubjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/user/': {
       id: '/user/'
       path: '/user'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   EventsSlugRoute: EventsSlugRoute,
+  RpcSubjectsRoute: RpcSubjectsRoute,
   RpcIndexRoute: RpcIndexRoute,
   UserIndexRoute: UserIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

@@ -1,3 +1,4 @@
+import type { AskedApp } from "./ask";
 import { Effect, Exit, Result, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Rpc, RpcGroup } from "effect/rpc";
@@ -20,15 +21,38 @@ const group = RpcGroup.make(
 
 const url = "https://other.test/rpc/words";
 /** Asks an app that answers its requests like this. */
-const ask = (text: string, send: typeof fetch, within = 5000) =>
-  askApp(group, { url, token: "a-token", within }, (app) =>
-    app.double({ text }),
-  ).pipe(
+const ask = (
+  text: string,
+  send: typeof fetch,
+  { within = 5000, token = "a-token" }: Partial<AskedApp> = {},
+) =>
+  askApp(group, { url, token, within }, (app) => app.double({ text })).pipe(
     Effect.provideService(FetchHttpClient.Fetch, send),
     Effect.runPromiseExit,
   );
 
 describe("askApp", () => {
+  it("says who asks, and nothing for what is public", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.option(fc.stringMatching(/^[\w.-]{1,20}$/)),
+        async (token) => {
+          const shown: Array<string | null> = [];
+          await ask(
+            "",
+            (input, init) => {
+              const { headers } = new Request(input, init);
+              shown.push(headers.get("authorization"));
+              return Promise.resolve(new Response());
+            },
+            { token },
+          );
+          expect(shown).toEqual([token === null ? null : `Bearer ${token}`]);
+        },
+      ),
+    );
+  });
+
   it("brings back what the other app says, or why it refuses", async () => {
     await fc.assert(
       fc.asyncProperty(fc.string(), fc.boolean(), async (text, refuses) => {
@@ -70,7 +94,9 @@ describe("askApp", () => {
   });
 
   it("does not wait longer than it was told", async () => {
-    const exit = await ask("", () => new Promise(() => {}), 20);
+    const exit = await ask("", () => new Promise(() => {}), {
+      within: 20,
+    });
     const error = Exit.findError(exit);
     expect(Result.isSuccess(error) && error.success).toBeInstanceOf(AppAway);
   });

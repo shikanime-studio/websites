@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { askApp } from "@shikanime-studio/app/access/ask";
+import {
+  readSubject,
+  SubjectRpcs,
+  subjectsPath,
+} from "@shikanime-studio/app/access/subjects";
 import { generated } from "@shikanime-studio/config/generated";
+import { Effect } from "effect";
 import * as fc from "fast-check";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -152,7 +159,7 @@ test("a sortie is planned from a convention, unless it is over", async ({
     if (isOver) await expect(plan).toBeDisabled();
     else {
       const leads = new URL((await plan.getAttribute("href")) ?? "");
-      expect(leads.searchParams.get("convention")).toBe(slug);
+      expect(leads.searchParams.get("about")).toBe(`reiya:${slug}`);
       expect(leads.pathname).toBe("/");
     }
   }
@@ -169,4 +176,58 @@ test("a convention nobody knows is not found", async ({ page }) => {
     await page.goto(address);
     await expect(page.getByText(/not found/i).first()).toBeVisible();
   }
+});
+
+test("Sorties is sent to the card of the convention that was open", async ({
+  page,
+  baseURL,
+}) => {
+  const conventions = await listed(page);
+  const { address, name } = await generated(
+    "The convention",
+    fc.constantFrom(...conventions),
+  );
+  await page.goto(address);
+  const plan = page.getByRole("main").getByRole("link", {
+    name: "Plan a sortie",
+  });
+  // One that is over has a button that does nothing.
+  const about = (await plan.count())
+    ? new URL((await plan.getAttribute("href")) ?? "").searchParams.get("about")
+    : `reiya:${address.split("/").at(-1) ?? ""}`;
+  const subject = readSubject(about);
+  expect(subject).not.toBeNull();
+  for (const [language, kind] of [
+    ["en", "Convention"],
+    ["ja-JP", "イベント"],
+  ] as const) {
+    const card = await Effect.runPromise(
+      askApp(
+        SubjectRpcs,
+        {
+          url: `${baseURL ?? ""}${subjectsPath}`,
+          token: null,
+          within: "10 seconds",
+        },
+        (reiya) => reiya.card({ key: subject?.key ?? "", language }),
+      ),
+    );
+    expect(card).toMatchObject({ kind, title: name, path: address });
+  }
+});
+
+test("a convention that is not there has no card", async ({ baseURL }) => {
+  const key = await generated("A key", fc.uuid());
+  const card = await Effect.runPromise(
+    askApp(
+      SubjectRpcs,
+      {
+        url: `${baseURL ?? ""}${subjectsPath}`,
+        token: null,
+        within: "10 seconds",
+      },
+      (reiya) => reiya.card({ key, language: "en" }),
+    ),
+  );
+  expect(card).toBeNull();
 });

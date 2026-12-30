@@ -1,4 +1,5 @@
 import type { Writable } from "effect/reactivity/Atom";
+import { SubjectSchema } from "@shikanime-studio/app/access/subjects";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
 import {
@@ -55,11 +56,11 @@ export const SortieDraftSchema = Schema.Struct({
     }),
   ),
   place: Schema.NullOr(Place),
-  /** The convention of Reiya that it goes to. Its days are on its own clock. */
-  convention: Schema.NullOr(
+  /** What it is about, in another app. Its days are on its own clock. */
+  about: Schema.NullOr(
     Schema.Struct({
-      slug: Schema.String,
-      name: Schema.String,
+      ...SubjectSchema.fields,
+      title: Schema.String,
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
@@ -82,7 +83,7 @@ export const EMPTY_SORTIE: SortieDraft = {
   date: null,
   days: null,
   place: null,
-  convention: null,
+  about: null,
   guests: [],
   photographer: null,
   photographerEmail: "",

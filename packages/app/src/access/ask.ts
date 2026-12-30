@@ -13,14 +13,17 @@ export class AppAway extends Schema.TaggedError<AppAway>()("AppAway", {
 export interface AskedApp {
   /** Where the app answers this group of calls. */
   readonly url: string;
-  /** What Accounts gave for it, which says who asks and what they allowed. */
-  readonly token: string;
+  /**
+   * What Accounts gave for it, which says who asks and what they allowed. Null
+   * for what is public.
+   */
+  readonly token: string | null;
   readonly within: Duration.Input;
 }
 
 /**
- * How the server of one app asks another, in the name of who allowed it. A
- * Worker has nothing of it left after the request that it was for.
+ * How the server of one app asks another, in the name of who allowed it, or in
+ * nobody's for what is public. A Worker has nothing of it left after the request that it was for.
  */
 export const askApp = <Rpcs extends Rpc.Any, A, E>(
   group: RpcGroup.RpcGroup<Rpcs>,
@@ -35,9 +38,11 @@ export const askApp = <Rpcs extends Rpc.Any, A, E>(
     Effect.provide(
       RpcClient.layerProtocolHttp({
         url,
-        transformClient: HttpClient.mapRequest(
-          HttpClientRequest.bearerToken(token),
-        ),
+        ...(token !== null && {
+          transformClient: HttpClient.mapRequest(
+            HttpClientRequest.bearerToken(token),
+          ),
+        }),
       }).pipe(
         Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
       ),

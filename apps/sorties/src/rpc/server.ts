@@ -4,10 +4,9 @@ import { createAuth, identity } from "../lib/auth";
 import {
   ACCOUNTS_SITE,
   GOOGLE_API,
-  REIYA_SITE,
+  SUBJECT_SITES,
   TRANSFERT_SITE,
 } from "../lib/config";
-import { reiyaConventions } from "../lib/convention/convention";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
 import { projectsAt } from "../lib/delivery/projects";
@@ -16,6 +15,7 @@ import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { studioPeopleAt } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
+import { subjectsAt } from "../lib/subject/subject";
 import { group } from "./contract";
 import { handlersLayer } from "./handlers";
 
@@ -35,7 +35,7 @@ export const services = Layer.mergeAll(
   projectsAt({ site: ACCOUNTS_SITE, tokenOf }),
   studioPeopleAt({ site: ACCOUNTS_SITE, tokenOf }),
   Layer.sync(Database, () => createD1Database()),
-  reiyaConventions(REIYA_SITE),
+  subjectsAt(SUBJECT_SITES),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),
   ),

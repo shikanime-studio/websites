@@ -1,3 +1,4 @@
+import type { Subject } from "@shikanime-studio/app/access/subjects";
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { CastEntry, CharacterEntry } from "../lib/cast";
@@ -14,7 +15,6 @@ import {
   normalizeCast,
   normalizeCharacters,
 } from "../lib/cast";
-import { Conventions } from "../lib/convention/convention";
 import {
   added,
   membersOf,
@@ -64,6 +64,7 @@ import {
 } from "../lib/planner/plan";
 import { createShareToken, parseInvitees } from "../lib/sortie/sharing";
 import { canTransition } from "../lib/sortie/sortie";
+import { Subjects } from "../lib/subject/subject";
 import * as schema from "../schema";
 import { ApiError, group } from "./contract";
 
@@ -99,6 +100,17 @@ async function implListSorties(user: StudioUser) {
     .orderBy(desc(schema.sorties.updatedAt));
   return rows.map((sortie) => sortieFor(user, sortie));
 }
+
+/** What a sortie is about, in the order it was said. */
+const subjectsOf = (
+  db: ReturnType<typeof createD1Database>,
+  sortieId: string,
+): Promise<Subject[]> =>
+  db
+    .select({ app: schema.sortieSubjects.app, key: schema.sortieSubjects.key })
+    .from(schema.sortieSubjects)
+    .where(eq(schema.sortieSubjects.sortieId, sortieId))
+    .orderBy(asc(added(schema.sortieSubjects)));
 
 async function implGetSortie(user: StudioUser, idRaw: string) {
   const id = readId(idRaw);
@@ -149,6 +161,7 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
     isOwner,
     isPhotographer: sortie.photographerId === user.id,
     photos,
+    subjects: await subjectsOf(db, id),
     attendees: attendees.map(({ name }) => name),
     characters,
     cast,
@@ -353,7 +366,19 @@ async function insertCharacters(
     );
 }
 
-/** The answer to a sortie that was sent again, as the first one got lost. */
+async function insertSubjects(
+  db: Database,
+  sortieId: string,
+  subjects: readonly Subject[],
+): Promise<void> {
+  if (subjects.length === 0) return;
+  await db
+    .insert(schema.sortieSubjects)
+    .values(subjects.map(({ app, key }) => ({ sortieId, app, key })))
+    .onConflictDoNothing();
+}
+
+/** The sortie that was sent before, as the first one got lost. */
 async function createdBefore(
   db: Database,
   user: StudioUser,
@@ -368,7 +393,7 @@ async function createdBefore(
     )
     .limit(1);
   if (!sortie) throw new Error("Failed to create sortie");
-  return sortieFor(user, sortie);
+  return sortie;
 }
 
 async function implCreateSortie(
@@ -381,6 +406,7 @@ async function implCreateSortie(
     window,
     invitees,
     shareToken = createShareToken(),
+    subjects = [],
     ...input
   } = read(NewSortie, rawInput);
   const db = createD1Database();
@@ -411,7 +437,13 @@ async function implCreateSortie(
     })
     .onConflictDoNothing({ target: schema.sorties.shareToken })
     .returning();
-  if (!sortie) return createdBefore(db, user, shareToken);
+  if (!sortie) {
+    const before = await createdBefore(db, user, shareToken);
+    // The first one may have been cut short before it got here.
+    await insertSubjects(db, before.id, subjects);
+    return sortieFor(user, before);
+  }
+  await insertSubjects(db, sortie.id, subjects);
   const created = sortieFor(user, sortie);
   if (!isShoot) return created;
 
@@ -518,7 +550,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     locationLat: sortie.locationLat,
     locationLng: sortie.locationLng,
     shareToken: sortie.shareToken,
-    convention: sortie.convention,
+    subjects: await subjectsOf(db, sortie.id),
     windowStart: sortie.windowStart,
     durationMinutes: sortie.durationMinutes,
     attendees: members
@@ -933,9 +965,11 @@ export const handlersLayer = group.toLayer({
   createSortie: (payload) => asUser((user) => implCreateSortie(user, payload)),
   setShoot: (payload) => asUser((user) => implSetShoot(user, payload)),
   getSharedSortie: ({ token }) => call(() => implGetSharedSortie(token)),
-  getConvention: ({ slug }) =>
-    Effect.flatMap(Conventions, ({ find }) => find(slug)).pipe(
-      Effect.mapError(() => new ApiError({ message: "Reiya did not answer" })),
+  getSubject: ({ language, ...subject }) =>
+    Effect.flatMap(Subjects, ({ card }) => card(subject, language)).pipe(
+      Effect.mapError(
+        () => new ApiError({ message: `${subject.app} did not answer` }),
+      ),
     ),
   getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
   saveMyProfile: (payload) =>

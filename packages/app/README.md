@@ -25,6 +25,7 @@ and this package puts the rest around it:
 | `./access/ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
 | `./access/people`  | `PeopleRpcs`: finding people, in Accounts                                       |
 | `./access/sending` | `SendingRpcs`: sending files with Transfert                                     |
+| `./access/subjects` | `SubjectRpcs`: the card of what a sortie is about, in any app |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |

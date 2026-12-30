@@ -1,3 +1,4 @@
+import type { SubjectApp } from "@shikanime-studio/app/access/subjects";
 import { siteOf } from "@shikanime-studio/app/site";
 
 export const SITE = siteOf("sorties", import.meta.env.VITE_SITE);
@@ -14,7 +15,11 @@ export const TRANSFERT_SITE = siteOf(
 
 /** Only linked to: Fade finds the photos in Transfert by itself. */
 export const FADE_SITE = siteOf("fade", import.meta.env.VITE_FADE_SITE);
-export const REIYA_SITE = siteOf("reiya", import.meta.env.VITE_REIYA_SITE);
+
+/** The apps with things that a sortie can be about. */
+export const SUBJECT_SITES: Readonly<Record<SubjectApp, string>> = {
+  reiya: siteOf("reiya", import.meta.env.VITE_REIYA_SITE),
+};
 
 export const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??

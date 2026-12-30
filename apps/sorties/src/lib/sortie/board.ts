@@ -1,5 +1,8 @@
 import type { SortieStatus } from "./sortie";
-import { readSlug } from "../convention/convention";
+import {
+  readSubject,
+  subjectText,
+} from "@shikanime-studio/app/access/subjects";
 import { isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
 /** As many as can be looked over without a search. */
@@ -7,8 +10,8 @@ const FEW = 6;
 
 /** What the address of the first page can say. */
 export interface BoardSearch {
-  /** The convention to plan a sortie to, by its name in Reiya. */
-  readonly convention?: string | undefined;
+  /** What to plan a sortie about, in another app: "reiya:japan-expo". */
+  readonly about?: string | undefined;
   readonly q?: string | undefined;
   readonly status?: SortieStatus | undefined;
 }
@@ -20,14 +23,17 @@ interface Listed {
   readonly status: SortieStatus;
 }
 
+const aboutOf = (value: unknown): Pick<BoardSearch, "about"> => {
+  const subject = readSubject(value);
+  return subject === null ? {} : { about: subjectText(subject) };
+};
+
 export const readBoardSearch = (search: {
-  convention?: unknown;
+  about?: unknown;
   q?: unknown;
   status?: unknown;
 }): BoardSearch => ({
-  ...(readSlug(search.convention) === null
-    ? {}
-    : { convention: String(search.convention) }),
+  ...aboutOf(search.about),
   // An address keeps what was typed, so a number comes back as one.
   ...(typeof search.q === "string" || typeof search.q === "number"
     ? { q: String(search.q) }

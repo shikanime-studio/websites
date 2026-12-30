@@ -7,8 +7,8 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useWords } from "../../i18n/messages";
 import { isSortieKind } from "../../lib/sortie/sortie";
-import { ConventionLine } from "../convention/ConventionLine";
 import { Panel } from "../pages/Panel";
+import { SubjectLine } from "../subject/SubjectLine";
 
 /** An outing or a shoot, its name, and what to know about it. */
 export function WhatPanel({
@@ -41,10 +41,10 @@ export function WhatPanel({
         {...statusOf(faults.title, t("form.fieldRequired"))}
         value={draft.title}
       />
-      <ConventionLine
-        convention={draft.convention}
+      <SubjectLine
+        about={draft.about}
         onRemove={() => {
-          change({ convention: null });
+          change({ about: null });
         }}
       />
       <TextArea

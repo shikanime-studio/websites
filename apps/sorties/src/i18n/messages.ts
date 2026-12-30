@@ -42,17 +42,12 @@ const en = {
   "start.asks": "The request goes to {name}.",
   "start.list": "Your sorties",
 
-  "convention.title": "Convention",
-  "convention.remove": "Remove",
-  "convention.unavailable": "Reiya did not answer. Try again in a moment.",
-  "convention.unknown": "Reiya does not know this convention.",
-  "convention.over": "This convention is over.",
-  "convention.daysTbd": "Dates to be announced",
-  "convention.noBooths": "No booths announced yet",
-  "convention.items":
-    "{count, plural, =0 {No items yet} one {# item} other {# items}}",
-  "convention.merch": "Merch there",
-  "convention.open": "See it in Reiya",
+  "subject.title": "What it's about",
+  "subject.remove": "Remove",
+  "subject.unavailable": "{app} did not answer. Try again in a moment.",
+  "subject.unknown": "{app} does not know this any more.",
+  "subject.over": "{title} is over.",
+  "subject.open": "See it in {app}",
 
   "home.dateTbd": "No date yet",
   "home.filterAll": "All",
@@ -448,17 +443,12 @@ const fr: Record<keyof typeof en, string> = {
   "start.asks": "La demande sera envoyée à {name}.",
   "start.list": "Vos sorties",
 
-  "convention.title": "Convention",
-  "convention.remove": "Retirer",
-  "convention.unavailable": "Reiya n'a pas répondu. Réessayez dans un instant.",
-  "convention.unknown": "Reiya ne connaît pas cette convention.",
-  "convention.over": "Cette convention est terminée.",
-  "convention.daysTbd": "Dates à venir",
-  "convention.noBooths": "Aucun stand annoncé pour le moment",
-  "convention.items":
-    "{count, plural, =0 {Aucun article pour le moment} one {# article} other {# articles}}",
-  "convention.merch": "Le merch sur place",
-  "convention.open": "Voir dans Reiya",
+  "subject.title": "Au programme",
+  "subject.remove": "Retirer",
+  "subject.unavailable": "{app} n'a pas répondu. Réessayez dans un instant.",
+  "subject.unknown": "Ce n'est plus dans {app}.",
+  "subject.over": "C'est terminé : {title}.",
+  "subject.open": "Voir dans {app}",
 
   "home.dateTbd": "Pas encore de date",
   "home.filterAll": "Toutes",
@@ -860,18 +850,13 @@ const ja: Record<keyof typeof en, string> = {
   "start.asks": "{name}さんに依頼を送ります。",
   "start.list": "あなたの予定",
 
-  "convention.title": "イベント",
-  "convention.remove": "外す",
-  "convention.unavailable":
-    "Reiyaから応答がありません。しばらくしてからもう一度お試しください。",
-  "convention.unknown": "このイベントはReiyaにありません。",
-  "convention.over": "このイベントは終了しました。",
-  "convention.daysTbd": "日程は未発表です",
-  "convention.noBooths": "ブースはまだ発表されていません",
-  "convention.items":
-    "{count, plural, =0 {アイテムはまだありません} other {#点}}",
-  "convention.merch": "会場のグッズ",
-  "convention.open": "Reiyaで見る",
+  "subject.title": "予定の内容",
+  "subject.remove": "外す",
+  "subject.unavailable":
+    "{app}から応答がありません。しばらくしてからもう一度お試しください。",
+  "subject.unknown": "{app}に見つかりません。",
+  "subject.over": "{title}は終了しました。",
+  "subject.open": "{app}で見る",
 
   "home.dateTbd": "日時未定",
   "home.filterAll": "すべて",

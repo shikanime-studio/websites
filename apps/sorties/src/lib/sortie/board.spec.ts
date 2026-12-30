@@ -97,7 +97,10 @@ describe("readBoardSearch", () => {
       fc.property(
         fc.record(
           {
-            convention: fc.anything(),
+            about: fc.oneof(
+              fc.anything(),
+              fc.uuid().map((key) => `reiya:${key}`),
+            ),
             q: fc.anything(),
             status: fc.anything(),
           },
