@@ -4,6 +4,7 @@ import type { KeyboardEvent } from "react";
 import type { FileItem } from "../../lib/photos/fs";
 import type { PhotoTool } from "../../lib/photos/tool-atom";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useHandKeys } from "../../hooks/photos/useHandKeys";
 import { usePhotoPointers } from "../../hooks/photos/usePhotoPointers";
 import { usePhotoTool } from "../../hooks/photos/usePhotoTool";
 import { useStage } from "../../hooks/photos/useStage";
@@ -25,6 +26,7 @@ interface ZoomablePhotoProps {
 
 /** What the pointer looks like. A ring shows where the others are. */
 const cursors: Readonly<Record<PhotoTool, string>> = {
+  hand: "cursor-grab active:cursor-grabbing",
   heal: "cursor-none",
   reshape: "cursor-none",
   paint: "cursor-none",
@@ -39,11 +41,12 @@ export function ZoomablePhoto({
 }: ZoomablePhotoProps) {
   const t = useWords();
   const stageRef = useStage();
+  useHandKeys(stageRef);
   const zoom = useAtomSet(zoomActionAtom);
   const isClose = useAtomValue(closeUpAtom) !== null;
   const pointers = usePhotoPointers(usePhotoTool(isClose));
   const tool = useAtomValue(photoToolAtom);
-  const hand = isClose ? "cursor-grab active:cursor-grabbing" : "";
+  const cursor = tool ? cursors[tool] : isClose ? cursors.hand : "";
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const move = isClose && keyOf(event.key, event.currentTarget);
@@ -60,7 +63,7 @@ export function ZoomablePhoto({
         role="group"
         aria-label={t(isClose ? "photos.viewClose" : "photos.view")}
         tabIndex={isClose ? 0 : -1}
-        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${tool ? cursors[tool] : hand}`}
+        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursor}`}
         {...pointers}
         onKeyDown={onKeyDown}
         onDoubleClick={tool ? undefined : onDoubleClick}

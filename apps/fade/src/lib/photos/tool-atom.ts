@@ -1,15 +1,43 @@
-import { make } from "effect/reactivity/Atom";
+import type { Writable } from "effect/reactivity/Atom";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { isReshapingAtom, isRetouchingAtom } from "../edits/edits-atoms";
 import { isPaintingAtom } from "../masks/brush-atoms";
 import { isPickingAtom } from "../masks/range-atoms";
 
 /** What a click on the photo does, where it does not only move it. */
-export type PhotoTool = "heal" | "reshape" | "pick" | "paint";
+export type PhotoTool = "hand" | EditTool;
+type EditTool = "heal" | "reshape" | "pick" | "paint";
 
-/** The tool in hand. Each of them puts the others away. */
-export const photoToolAtom = make((get): PhotoTool | null => {
+/** What works on the photo. Each of them puts the others away. */
+const editToolAtom = make((get): EditTool | null => {
   if (get(isRetouchingAtom)) return "heal";
   if (get(isReshapingAtom)) return "reshape";
   if (get(isPickingAtom)) return "pick";
   return get(isPaintingAtom) ? "paint" : null;
 });
+
+/**
+ * Whether the hand was taken, to move the photo whatever else is in use. Who
+ * takes another tool, or puts one away, wants to work and not to move.
+ */
+export const isHandTakenAtom: Writable<boolean> = keepAlive(
+  writable(
+    (get) => {
+      get(editToolAtom);
+      return false;
+    },
+    (ctx, isTaken: boolean) => {
+      // Only what has been read hears of the other tools.
+      ctx.get(isHandTakenAtom);
+      ctx.setSelf(isTaken);
+    },
+  ),
+);
+
+/** Whether a key is held down that lends the hand until it is let go. */
+export const isHandLentAtom = make(false);
+
+/** The tool in use. Under the hand, the other one waits. */
+export const photoToolAtom = make((get): PhotoTool | null =>
+  get(isHandTakenAtom) || get(isHandLentAtom) ? "hand" : get(editToolAtom),
+);

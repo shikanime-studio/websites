@@ -120,6 +120,30 @@ test("a workspace opens under the photo, and a second tap closes it", async ({
   await expect(slider(page, "Curve midtones")).toBeVisible();
 });
 
+test("a finger with the hand moves the photo, and turns to no other", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  const shown = photo(page, camera.name);
+  const start = (await shown.boundingBox())!;
+  const from = {
+    x: start.x + start.width / 2,
+    y: start.y + start.height / 2,
+  };
+  await button(page, "Hand").tap();
+  await swipe(page, from, { x: -100, y: 40 });
+  await expect
+    .poll(async () => {
+      const now = (await shown.boundingBox())!;
+      return Math.hypot(now.x - start.x + 100, now.y - start.y - 40);
+    })
+    .toBeLessThan(2);
+  await button(page, "Hand").tap();
+  await button(page, "Fit").tap();
+  await swipe(page, from, { x: -100, y: 0 });
+  await expect(photo(page, other.name)).toBeVisible();
+});
+
 test("the Frame tab starts cropping, and leaving it ends that", async ({
   page,
 }) => {

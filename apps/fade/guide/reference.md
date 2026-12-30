@@ -74,6 +74,8 @@ looks closer.
 | `Home` / `End`             | first, last photo                   |
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
+| `h`                        | take the hand, put it away          |
+| `Space`, held              | move the photo with any tool        |
 | `o`                        | show what the chosen step covers    |
 | `F2`                       | rename the chosen step              |
 | `1` to `5`, `0`            | give stars, take them away          |

@@ -511,6 +511,19 @@ is at. It knows nothing of the screen.
 - The veil over what a step covers is drawn by the engine, with the coverage that
   the step itself has (`maskOf`).
 
+## Moving the photo
+
+`apps/fade/src/lib/photos/zoom.ts` says where the photo lies. The wheel, the
+keys and a pointer without a tool stop at its edges. The hand moves it until an
+edge is in the middle, also when all of it shows, and it then stays that free
+until it is fitted again.
+
+- The hand lies over the tool in use, in `tool-atom.ts`. That tool waits, and
+  its marks go, so that nothing on the photo catches the pointer.
+- Taking another tool puts the hand away.
+- Space presses the control that the keyboard is on. It only lends the hand once
+  the pointer goes over the photo, or while no control has the focus.
+
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in

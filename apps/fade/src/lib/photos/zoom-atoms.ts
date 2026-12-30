@@ -11,7 +11,14 @@ import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { selectedDrawingAtom } from "./gallery-atoms";
 import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
-import { fitScale, placeOf, reduceZoom, viewOf } from "./zoom";
+import {
+  fitScale,
+  isWhole,
+  placeOf,
+  reduceZoom,
+  viewOf,
+  wholeOf,
+} from "./zoom";
 
 /** The space the photo is shown in, in pixels of the screen. */
 export const viewportAtom = make<(Size & { readonly ratio: number }) | null>(
@@ -49,12 +56,12 @@ export const shownHeightAtom = make((get) => {
   return (photo?.height ?? 0) * (get(shownScaleAtom) ?? 0);
 });
 
-/** Where the photo lies when zoomed in, and what of it to draw. */
+/** Where the photo lies when zoomed in or moved, and what of it to draw. */
 export const closeUpAtom = make((get) => {
   const zoom = get(chosenZoomAtom);
   const stage = get(stageAtom);
   // Another photo may fit where the last one did not.
-  if (!zoom || !stage || zoom.scale <= fitScale(stage)) return null;
+  if (!zoom || !stage || isWhole(zoom, stage)) return null;
   const place = placeOf(zoom, stage);
   return {
     ...{ place, scale: zoom.scale, ratio: stage.ratio },
@@ -67,8 +74,7 @@ export const shownPlaceAtom = make((get) => {
   const stage = get(stageAtom);
   const closeUp = get(closeUpAtom);
   if (closeUp || !stage) return closeUp;
-  const whole = { scale: fitScale(stage), x: 0.5, y: 0.5 };
-  return { place: placeOf(whole, stage), ratio: stage.ratio };
+  return { place: placeOf(wholeOf(stage), stage), ratio: stage.ratio };
 });
 
 const logFailure = (error: unknown) =>

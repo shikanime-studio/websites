@@ -14,8 +14,10 @@ other guides use.
 
 1. **Library** and **Edit** are the two places. The Library has all photos of
    the project. Edit has one photo and every tool.
-2. **The photo**, always with your edits. Scroll over it to zoom, and
-   double-click it to see it alone.
+2. **The photo**, always with your edits. Scroll over it with
+   `Ctrl` held to zoom, and double-click it to see it alone. Press the hand
+   under it, or hold `Space`, and drag the photo wherever you like. **Fit** puts
+   it back.
 3. **Photos** has the others. Press one to go to it.
 4. **Steps** shows what you did to the photo, from left to right.
 5. **The tools**, in the groups Frame, Color and Effects. Next to them is the tab
@@ -34,8 +36,10 @@ Every part is a panel that you can
 At the foot of the screen are **Projects**, **Library** and **Edit**, the same
 on every page. In Edit, the row above them has **Frame**, **Color**, **Effects**
 and **Export**. Press one to open it under the photo, and press it again to see
-only the photo. The versions are behind the clock at the top. To read this
-guide, press the key of the settings at the top, then **Open the guide**.
+only the photo. Two fingers zoom the photo and move it. The hand under a photo
+that is zoomed in lets one finger move it, with any tool. The versions are
+behind the clock at the top. To read this guide, press the key of the settings
+at the top, then **Open the guide**.
 
 ## Words to know
 

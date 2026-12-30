@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
 import { openFolder, photo, press } from "./folder";
 
@@ -221,4 +223,104 @@ test("two fingers pinch the photo, and one moves it", async ({ page }) => {
   const now = await middle(page);
   expect(Math.abs(now[0] - start[0] - 60)).toBeLessThanOrEqual(2);
   expect(Math.abs(now[1] - start[1] - 40)).toBeLessThanOrEqual(2);
+});
+
+const hand = (page: Page) =>
+  controls(page).getByRole("button", { name: "Hand", exact: true });
+
+/** Drags with the mouse from the middle of the photo's space. */
+async function dragBy(page: Page, [right, down]: Place) {
+  const { x, y } = await around(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + right, y + down, { steps: 5 });
+  await page.mouse.up();
+}
+
+/** Where the middle of the photo is on the page. */
+const middleOfPhoto = async (page: Page) => {
+  const box = (await photo(page, name).boundingBox())!;
+  return [box.x + box.width / 2, box.y + box.height / 2] as const;
+};
+
+const expectMoved = async (page: Page, from: Place, [right, down]: Place) => {
+  await expect
+    .poll(async () => {
+      const [x, y] = await middleOfPhoto(page);
+      return Math.hypot(x - from[0] - right, y - from[1] - down);
+    })
+    .toBeLessThan(2);
+};
+
+test("the hand moves a whole photo anywhere, and Fit puts it back", async ({
+  page,
+}) => {
+  const by = await generated(
+    "how far the hand goes",
+    fc.tuple(
+      fc.integer({ min: 20, max: 150 }),
+      fc.integer({ min: 20, max: 90 }),
+    ),
+  );
+  const start = await middleOfPhoto(page);
+  await dragBy(page, by);
+  await expectMoved(page, start, [0, 0]);
+
+  await hand(page).click();
+  await expect(hand(page)).toHaveAttribute("aria-pressed", "true");
+  await dragBy(page, by);
+  await expectMoved(page, start, by);
+  await controls(page).getByRole("button", { name: "Fit" }).click();
+  await expectMoved(page, start, [0, 0]);
+
+  // Up close, even a corner of the photo comes to the middle.
+  await page.keyboard.press("z");
+  await expect(level(page)).toHaveText("100%");
+  for (let i = 0; i < 12; i++) await dragBy(page, [150, 90]);
+  const { x, y } = await around(page);
+  await expect
+    .poll(async () => (await pixelsAt(page, [[x + 9, y + 7]]))[0])
+    .toEqual([9, 7]);
+
+  await page.keyboard.press("h");
+  await expect(hand(page)).toHaveAttribute("aria-pressed", "false");
+});
+
+test("Space lends the hand while healing, and heals nothing", async ({
+  page,
+}) => {
+  await page.goto("/?workspace=frame");
+  await page.getByRole("button", { name: "Heal spots" }).click();
+  await expect(level(page)).toBeVisible();
+  const spots = page.locator('circle[aria-label^="Spot"]');
+  const start = await middleOfPhoto(page);
+  await photo(page, name).hover();
+  await page.keyboard.down("Space");
+  await dragBy(page, [80, 40]);
+  await expectMoved(page, start, [80, 40]);
+  await page.keyboard.up("Space");
+  await expect(spots).toHaveCount(0);
+
+  // The brush is back, where it was.
+  const { x, y } = await around(page);
+  await page.mouse.click(x, y);
+  await expect(spots).toHaveCount(1);
+
+  // A tool that is put away takes the hand with it.
+  await hand(page).click();
+  await expect(spots).toHaveCount(0);
+  await page.getByRole("button", { name: "Done healing" }).click();
+  await expect(hand(page)).toHaveAttribute("aria-pressed", "false");
+});
+
+test("Space still presses the button that the keyboard is on", async ({
+  page,
+}) => {
+  // Also with the mouse left over the photo.
+  await photo(page, name).hover();
+  await hand(page).focus();
+  await page.keyboard.press("Space");
+  await expect(hand(page)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(hand(page)).toHaveAttribute("aria-pressed", "false");
 });
