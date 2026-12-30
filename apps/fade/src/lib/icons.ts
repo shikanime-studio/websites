@@ -13,7 +13,6 @@ import {
   Brush,
   Camera,
   ChartArea,
-  ChartColumn,
   ChartSpline,
   Cherry,
   Circle,
@@ -123,7 +122,7 @@ const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["step", Workflow],
   ["ownEffects", Puzzle],
   ["presets", Bookmark],
-  ["scopes", ChartColumn],
+  ...Object.entries(ScopeIcons),
   ["export", FileDown],
 ]);
 

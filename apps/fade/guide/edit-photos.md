@@ -227,8 +227,8 @@ for a moment first. The versions are behind the clock at the top.
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
 
-On a phone, **Scopes** is a tool of the Color workspace, where you switch on as
-many as you like.
+On a phone, each scope is a tool of the Color workspace, and lies under the photo
+while you look at it.
 
 ## What's next
 

@@ -75,6 +75,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Each scope is a tool on a phone",
+        text: "Levels, waveform, parade and vectorscope are now tools of their own in Color, each with all the room under the photo.",
+      },
+      fr: {
+        title: "Chaque scope est un outil sur téléphone",
+        text: "Niveaux, forme d'onde, parade et vecteurscope sont maintenant des outils à part dans Couleur, chacun avec toute la place sous la photo.",
+      },
+      ja: {
+        title: "スマートフォンでもスコープがひとつずつ",
+        text: "レベル、波形、パレード、ベクトルスコープが、それぞれ「カラー」のツールになりました。写真の下を広く使って表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade says why something failed",
         text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
       },

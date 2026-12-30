@@ -88,7 +88,7 @@ test.describe("on a phone", () => {
       .getByRole("navigation", { name: "Workspaces" })
       .getByRole("button", { name: "Color" })
       .tap();
-    for (const tool of ["Curve", "Scopes"]) {
+    for (const tool of ["Curve", "Vectorscope"]) {
       await page.getByRole("tab", { name: tool, exact: true }).tap();
       await about(page, tool).tap();
       const text = page.getByRole("dialog", { name: `About ${tool}` });
