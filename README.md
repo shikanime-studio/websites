@@ -26,7 +26,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/design](packages/design)     | Shared design layer for the product apps                   |
 | [@shikanime-studio/effects](packages/effects) | Turns effects that people write into shaders, sealed off |
 | [@shikanime-studio/fade-mcp](packages/fade-mcp) | Lets an assistant look at the photos open in fade          |
-| [@shikanime-studio/flags](packages/flags)       | Shared feature-flag layer                                  |
+| [@shikanime-studio/flags](packages/flags)       | Feature flags, usage plans and limits                      |
 | [@shikanime-studio/icons](packages/icons)       | Draws the icons of every app from its mark                 |
 | [@shikanime-studio/images](packages/images)     | Photo codec, byte-level editing and GPU rendering for fade |
 | [@shikanime-studio/people](packages/people)     | Finds the people in a photo, and their parts, for fade     |

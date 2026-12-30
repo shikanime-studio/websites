@@ -911,7 +911,7 @@ async function implGetFlags() {
     import("@shikanime-studio/flags/server"),
     import("cloudflare:workers"),
   ]);
-  return resolveFlags({ binding: env.FLAGS, flags: FLAGS });
+  return Effect.runPromise(resolveFlags({ binding: env.FLAGS, flags: FLAGS }));
 }
 
 const call = <A>(fn: () => Promise<A>) =>

@@ -5,6 +5,7 @@ import { env } from "cloudflare:workers";
 import { Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
+import { sendingRules } from "../../../lib/plan-limits";
 import { Profile } from "../../../lib/sending/person";
 import { sendingHttp } from "../../../lib/sending/sending-server";
 
@@ -30,6 +31,7 @@ const answer = ({ request }: { request: Request }): Promise<Response> =>
     bucket: env.BUCKET,
     callerOf,
     profileOf,
+    ...sendingRules,
     sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
   });
 

@@ -27,7 +27,8 @@ of the first is
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
 
-`POST /api/transfers` answers 409 with a reason for what can't be sent.
+`POST /api/transfers` answers 409 with a reason for what can't be sent, and 429
+when the same person made 30 links in the last minute.
 
 ## Send for another studio app
 
@@ -40,6 +41,9 @@ Transfert and with the scope `transfert.send`. The contract is
 | `POST /`                               | takes a title and the files' names and sizes, answers the id and when it ends |
 | `PUT /:id/:n`                          | the content of file `n`              |
 | `DELETE /:id`                          | deletes the files                    |
+
+Opening one answers 507 when the person has no room left, and 429 when 30 were
+made for them in the last minute.
 
 An app reaches only the transfers that it opened, for the person who allowed it.
 Any other one is answered like one that does not exist.

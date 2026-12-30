@@ -20,6 +20,23 @@
       "enabled": true,
     },
   },
+  // The studio has one set of flags, for the plans to be the same in each app.
+  // Not remote, or running it on a computer would need a login.
+  "flagship": [
+    {
+      "binding": "FLAGS",
+      "app_id": "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64",
+      "remote": false,
+    },
+  ],
+  // The links that one person makes in a minute.
+  "ratelimits": [
+    {
+      "name": "SENDING_PACE",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",
