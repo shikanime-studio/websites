@@ -4,6 +4,7 @@ import { RpcClientError } from "effect/rpc/RpcClientError";
 import { NotAuthorized } from "./access/not-authorized";
 import { TooFast } from "./access/too-fast";
 import { NotSignedIn } from "./auth/session";
+import { ChangeFailed, ChangeLost } from "./failed-change";
 
 /** Better Auth did not answer at all. */
 export class AuthAway extends Schema.TaggedError<AuthAway>()("AuthAway", {
@@ -30,6 +31,8 @@ const CommonError = Schema.Union([
   TooFast,
   AuthAway,
   AuthRefused,
+  ChangeFailed,
+  ChangeLost,
   // An atom that ended without anything in it.
   Schema.instanceOf(Cause.NoSuchElementError),
 ]);
@@ -65,6 +68,8 @@ const commonWords = (reader: Reader) =>
   Match.typeTags<Common, string>()({
     AuthAway: () => away(reader, false),
     AuthRefused: (error) => refused(reader, error),
+    ChangeFailed: () => reader.words.failedUnknown,
+    ChangeLost: () => away(reader, false),
     NoSuchElementError: () => away(reader, false),
     NotAuthorized: () => reader.words.failedNotAllowed,
     NotSignedIn: () => reader.words.failedNotSignedIn,

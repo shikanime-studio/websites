@@ -5,6 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
+import { NotSignedIn } from "./auth/session";
 import { studioOutbox } from "./outbox-atoms";
 
 class Away extends Data.TaggedError("Away") {}
@@ -46,7 +47,7 @@ it("keeps a change for who made it, also before the page knows them", async () =
             isConnected
               ? Effect.sync(() => taken.push(change))
               : Effect.fail(new Away()),
-          refusalOf: () => null,
+          refusal: Schema.Never,
           touches: () => [],
           session: {
             userAtom: Atom.make(Deferred.await(asked)),
@@ -76,7 +77,9 @@ it("keeps a change for who made it, also before the page knows them", async () =
         }
 
         if (user === null) {
-          expect(outcomes.every(Exit.isFailure)).toBe(true);
+          expect(outcomes).toEqual(
+            made.map(() => Exit.fail(new NotSignedIn())),
+          );
           expect(await Effect.runPromise(kvs.size)).toBe(0);
           expect(taken).toEqual([]);
         } else {

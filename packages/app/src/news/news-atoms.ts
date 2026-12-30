@@ -8,6 +8,7 @@ import {
   refreshOnWindowFocus,
   withReactivity,
 } from "effect/reactivity/Atom";
+import { NotSignedIn } from "../auth/session";
 import { useSession } from "../auth/use-session";
 import * as Copies from "../copies";
 import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
@@ -52,7 +53,7 @@ const newsAt = family((accountsSite: string) => {
         runtime: Client.runtime,
         schema: NewsChangeSchema,
         deliver,
-        refusalOf: (error) => (Copies.isAway(error) ? null : String(error)),
+        refusal: NotSignedIn,
         touches: () => [newsKey],
         session,
       }),

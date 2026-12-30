@@ -15,9 +15,10 @@ export type SendFilesType = (typeof SendFiles)["Type"];
 export class NoAnswer extends Data.TaggedError("NoAnswer") {}
 
 /** They can't be sent, however often it is tried. */
-export class FilesRefused extends Data.TaggedError("FilesRefused")<{
-  readonly reason: string;
-}> {}
+export class FilesRefused extends Schema.TaggedError<FilesRefused>()(
+  "FilesRefused",
+  { reason: Schema.String },
+) {}
 
 type Answer<A> = Effect.Effect<A, NoAnswer | FilesRefused>;
 

@@ -6,10 +6,13 @@ import {
 } from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { ChangeFailed } from "./failed-change";
 import * as Outbox from "./outbox";
 
 class Away extends Data.TaggedError("Away") {}
-class Refused extends Data.TaggedError("Refused")<{ readonly why: string }> {}
+class Refused extends Schema.TaggedError<Refused>()("Refused", {
+  why: Schema.String,
+}) {}
 
 /** Puts a value in a cell, which is the same done once or twice. */
 const Put = Schema.Struct({ cell: Schema.String, value: Schema.Number });
@@ -68,7 +71,13 @@ const cellsAfter = (puts: readonly PutValue[]) =>
 const withOutbox = <A>(
   use: (
     open: () => ReturnType<
-      typeof Outbox.make<PutValue, PutValue, Away | Refused>
+      typeof Outbox.make<
+        PutValue,
+        PutValue,
+        Away | Refused,
+        Refused,
+        (typeof Refused)["Encoded"]
+      >
     >,
     server: Server,
     store: Effect.Effect<KeyValueStore>,
@@ -86,7 +95,7 @@ const withOutbox = <A>(
           store,
           schema: Put,
           deliver: server.deliver,
-          refusalOf: (error) => (error._tag === "Refused" ? error.why : null),
+          refusal: Refused,
           whoAsks: Effect.sync(() => server.signedIn),
           inTurn,
         });
@@ -236,9 +245,7 @@ describe("a change that the server refuses", () => {
             const failure = yield* Effect.orDie(
               Effect.flip(open().perform("ann", change)),
             );
-            expect(failure).toEqual(
-              new Outbox.ChangeRefused({ reason: change.cell }),
-            );
+            expect(failure).toEqual(new Refused({ why: change.cell }));
             expect(yield* open().list("ann")).toEqual([]);
           }),
         );
@@ -268,9 +275,10 @@ describe("a change that the server refuses", () => {
               expect(
                 left.map(({ change, refusal }) => ({ change, refusal })),
               ).toEqual(
-                changes
-                  .filter(isRefused)
-                  .map((change) => ({ change, refusal: change.cell })),
+                changes.filter(isRefused).map((change) => ({
+                  change,
+                  refusal: new Refused({ why: change.cell }),
+                })),
               );
 
               // It is not tried again by itself, only when someone asks.
@@ -303,7 +311,9 @@ describe("a change that the server refuses", () => {
             server.broken.add(one.cell);
             expect(yield* open().send("ann")).toEqual([other]);
             const left = yield* open().list("ann");
-            expect(left.map(({ change }) => change)).toEqual([one]);
+            expect(
+              left.map(({ change, refusal }) => ({ change, refusal })),
+            ).toEqual([{ change: one, refusal: new ChangeFailed() }]);
           }),
         );
       }),
@@ -348,8 +358,7 @@ describe("what an app keeps besides a change", () => {
                 store,
                 schema: Put,
                 deliver: server.deliver,
-                refusalOf: (error) =>
-                  error._tag === "Refused" ? error.why : null,
+                refusal: Refused,
                 whoAsks: Effect.succeed("ann"),
                 release: ({ value }) => Effect.sync(() => kept.delete(value)),
               });
@@ -427,7 +436,7 @@ describe("a device that keeps nothing", () => {
             store,
             schema: Put,
             deliver: server.deliver,
-            refusalOf: (error) => (error._tag === "Refused" ? error.why : null),
+            refusal: Refused,
             whoAsks: Effect.sync(() => server.signedIn),
           });
           const outcome = await Effect.runPromise(
@@ -436,7 +445,7 @@ describe("a device that keeps nothing", () => {
               onSuccess: (value) => value,
             }),
           );
-          expect(outcome).toBe(state === "fine" ? "sent" : "ChangeRefused");
+          expect(outcome).toBe(state === "fine" ? "sent" : "ChangeLost");
         },
       ),
     );

@@ -20,6 +20,7 @@
     "./auth/session": "./src/auth/session.ts",
     "./auth/tables": "./src/auth/tables.ts",
     "./copies": "./src/copies.ts",
+    "./failed-change": "./src/failed-change.ts",
     "./failure": "./src/failure.ts",
     "./failure-text": "./src/components/page/FailureText.tsx",
     "./guide": "./src/guide/guide.ts",

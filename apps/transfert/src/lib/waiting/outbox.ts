@@ -1,5 +1,5 @@
 import type { SendFilesType, TransferServer } from "./send-files";
-import * as Outbox from "@shikanime-studio/app/outbox";
+import { ChangeLost } from "@shikanime-studio/app/failed-change";
 import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -76,7 +76,7 @@ export const outbox = studioOutbox({
   runtime,
   schema: SendFiles,
   deliver: sendFiles(server, keptFiles),
-  refusalOf: (error) => (error._tag === "FilesRefused" ? error.reason : null),
+  refusal: FilesRefused,
   touches: () => [transfersKey],
   release: ({ id }) => eraseFiles(id),
   // Each request has a time of its own, which goes by the size of the file.
@@ -90,12 +90,7 @@ export const sendNowAtom = runtime.fn<{
   files: readonly Blob[];
 }>()(({ transfer, files }) =>
   sendFiles(server, () => Effect.succeed(files))(transfer).pipe(
-    Effect.mapError(
-      (error) =>
-        new Outbox.ChangeRefused({
-          reason: error._tag === "FilesRefused" ? error.reason : "",
-        }),
-    ),
+    Effect.catchTag("NoAnswer", () => Effect.fail(new ChangeLost())),
     Effect.andThen(invalidate([transfersKey])),
     Effect.as("sent" as const),
   ),
