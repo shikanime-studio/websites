@@ -349,8 +349,8 @@ export const handlersLayer = group.toLayer({
 
 An app tells the people who use it what changed and what is coming, at
 `/whats-new`. `AppHeader` leads to it and to the guide, after the pages of an
-app. On a phone both are behind the name of the app, and in `AppSettings` under
-"Help", as the tabs hold only what people open often.
+app. On a phone both are behind the name of the app, as the tabs hold only what
+people open often.
 
 ```tsx
 <WhatsNew changes={changes} plans={plans} />

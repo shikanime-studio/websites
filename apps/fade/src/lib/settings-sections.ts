@@ -17,8 +17,6 @@ export interface SettingsSection {
   /** The section that leads to it, for one that is not in the list. */
   readonly within?: string;
   readonly icon: LucideIcon;
-  /** With Fade's own settings, or with the guide. */
-  readonly group: "fade" | "help";
   /** Lower ones are above higher ones. */
   readonly order: number;
   /** The settings in it, or a page of its own that the list leads to. */
