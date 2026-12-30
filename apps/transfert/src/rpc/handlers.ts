@@ -1,14 +1,17 @@
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { TransferRow } from "./contract";
 import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { accountsIdsOf } from "@shikanime-studio/app/news/teller";
+import { Mailer } from "@shikanime-studio/email";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema } from "effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { identity } from "../lib/auth";
 import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
 import {
@@ -21,7 +24,7 @@ import {
   takeTransfer,
 } from "../lib/transfer-store";
 import { UploadIntentSchema } from "../lib/transfert";
-import { transfers } from "../schema";
+import { accounts, transfers } from "../schema";
 import {
   NoTransfer,
   TransferRefused,
@@ -160,13 +163,45 @@ export const TransfertHandlers = HttpApiBuilder.group(
           if (!isThere) return yield* new NoTransfer();
         }),
       )
+      .handle("emailTransfer", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const headers = yield* requestHeaders;
+          const db = createD1Database();
+          const user = yield* Effect.tryPromise({
+            try: () => requireUser(headers),
+            catch: toInternalServerError,
+          });
+          const link = yield* Effect.promise(() => findTransfer(db, params.id));
+          if (link?.transfer.userId !== user.id) return yield* new NoTransfer();
+          const [person = user.id] = yield* Effect.promise(() =>
+            accountsIdsOf(db, accounts, [user.id]),
+          );
+          const { language, addresses } = payload;
+          const { name, email } = user;
+          const sender = { person, name, email };
+          const { EMAIL } = cloudflareEnv;
+          return yield* emailLink(
+            db,
+            { site: SITE, sender, link, language },
+            addresses,
+          ).pipe(
+            Effect.provide(EMAIL ? Mailer.layerCloudflare(EMAIL) : Layer.empty),
+          );
+        }),
+      )
       .handle("listMyTransfers", () =>
         Effect.flatMap(requestHeaders, (headers) =>
           Effect.tryPromise(async () => {
             const user = await requireUser(headers);
             const rows = await sentTransfers(createD1Database(), user.id);
             return rows.map(
-              ({ transfer, filename, fileCount, sizeBytes }): TransferRow => ({
+              ({
+                transfer,
+                filename,
+                fileCount,
+                sizeBytes,
+                recipients,
+              }): TransferRow => ({
                 id: transfer.id,
                 filename,
                 fileCount,
@@ -178,6 +213,10 @@ export const TransfertHandlers = HttpApiBuilder.group(
                 downloads: transfer.downloadCount,
                 unseen: transfer.downloadCount - transfer.downloadSeenCount,
                 expiresAt: transfer.expiresAt.toISOString(),
+                recipients: recipients.map(({ email, outcome }) => ({
+                  email,
+                  outcome,
+                })),
               }),
             );
           }),

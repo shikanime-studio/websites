@@ -9,6 +9,9 @@ export const SendFiles = Schema.TaggedStruct("sendFiles", {
     Schema.Struct({ filename: Schema.String, size: Schema.Number }),
   ),
   details: Schema.optional(DetailsSchema),
+  /** Who gets the link by email, once the files are there. */
+  recipients: Schema.optional(Schema.Array(Schema.String)),
+  language: Schema.optional(Schema.String),
 });
 export type SendFilesType = (typeof SendFiles)["Type"];
 
@@ -32,6 +35,11 @@ export interface TransferServer {
     /** Told now and then how many bytes of it have gone. */
     onSent: (bytes: number) => void,
   ) => Answer<void>;
+  /**
+   * Emails the link to who should get it. The files are there by now, so what
+   * goes wrong is told in the list of links, and stops nothing.
+   */
+  readonly tell: (transfer: SendFilesType) => Effect.Effect<void>;
 }
 
 /** Where the contents of a transfer are, or null when they are gone. */
@@ -57,7 +65,7 @@ export const sendFiles =
       const missing = transfer.files.flatMap((_, position) =>
         arrived.has(position) ? [] : [position],
       );
-      if (missing.length === 0) return;
+      if (missing.length === 0) return yield* server.tell(transfer);
       const files = yield* kept(transfer.id);
       const { id } = transfer;
       const totalBytes = transfer.files.reduce(
@@ -82,4 +90,5 @@ export const sendFiles =
         yield* server.store(id, position, file, tell);
         before += file.size;
       }
+      yield* server.tell(transfer);
     });

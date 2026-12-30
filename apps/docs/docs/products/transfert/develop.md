@@ -87,6 +87,7 @@ of the studio:
 | `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
 | `src/lib/file-headers.ts`         | the headers a file is sent with                      |
 | `src/lib/byte-range.ts`           | reading a `Range` header                             |
+| `src/lib/emails/`                 | emailing a link, and how that went for each address  |
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |

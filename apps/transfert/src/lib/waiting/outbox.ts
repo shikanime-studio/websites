@@ -5,12 +5,17 @@ import type {
 } from "./send-files";
 import * as Outbox from "@shikanime-studio/app/outbox";
 import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
+import {
+  defaultLanguage,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { client } from "../../rpc/client";
 import { TransferRefused } from "../../rpc/contract";
 import { session } from "../auth-client";
+import { addressesIn } from "../emails/recipients";
 import { transfersKey } from "../transfers-atoms";
 import { eraseFiles, keptFiles } from "./kept-files";
 import { FilesRefused, NoAnswer, SendFiles, sendFiles } from "./send-files";
@@ -35,11 +40,11 @@ const refusalIn = (status: number): NoAnswer | FilesRefused | null =>
 
 /** The answer of the server, as far as it can be told from having none. */
 const server: TransferServer = {
-  reserve: ({ id, files, details }) =>
+  reserve: ({ id, files, details, recipients }) =>
     answeredIn(
       Effect.map(
         Effect.tryPromise({
-          try: () => client.createTransfer({ id, files, details }),
+          try: () => client.createTransfer({ id, files, details, recipients }),
           catch: (error) =>
             error instanceof TransferRefused
               ? new FilesRefused({ reason: error.reason })
@@ -62,6 +67,15 @@ const server: TransferServer = {
       ),
       15 + Math.ceil(file.size / crawl),
     ),
+  tell: ({ id, recipients = [], language }) =>
+    recipients.length === 0
+      ? Effect.void
+      : Effect.tryPromise(() =>
+          client.emailTransfer(id, {
+            addresses: addressesIn(recipients.join(" ")).addresses,
+            language: languageOf(language ?? "") ?? defaultLanguage,
+          }),
+        ).pipe(Effect.timeout("30 seconds"), Effect.ignore),
 };
 
 const sending = Effect.runSync(

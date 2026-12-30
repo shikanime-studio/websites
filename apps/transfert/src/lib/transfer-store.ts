@@ -5,7 +5,7 @@ import type { DriveFiles } from "./drive/drive-store";
 import type { Details, DetailsChange } from "./transfert";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, lte, sql, sum } from "drizzle-orm";
-import { transferFiles, transfers } from "../schema";
+import { transferFiles, transferRecipients, transfers } from "../schema";
 import { expiryDate, randomTransferId, usualDetails } from "./transfert";
 
 /** The links, their files, and the contents of these in the bucket. */
@@ -62,6 +62,7 @@ export interface NewTransfer {
   readonly id?: string;
   readonly details?: Details | undefined;
   readonly sentWith?: string | null;
+  readonly recipients?: readonly string[] | undefined;
 }
 
 /**
@@ -77,6 +78,7 @@ export async function reserveTransfer(
     id = randomTransferId(),
     details: { title, message, password, days } = usualDetails,
     sentWith = null,
+    recipients = [],
   }: NewTransfer,
 ): Promise<string | null> {
   const { db } = store;
@@ -111,6 +113,12 @@ export async function reserveTransfer(
     // D1 takes 100 values in a statement, and a row has five.
     ...Array.from({ length: Math.ceil(rows.length / 20) }, (_, at) =>
       db.insert(transferFiles).values(rows.slice(at * 20, at * 20 + 20)),
+    ),
+    ...recipients.map((email) =>
+      db
+        .insert(transferRecipients)
+        .values({ transferId: id, email })
+        .onConflictDoNothing(),
     ),
   ]);
   return id;
@@ -152,11 +160,13 @@ export async function takeTransfer(
     id = randomTransferId(),
     files,
     details,
+    recipients,
     most,
   }: {
     readonly id?: string | undefined;
     readonly files: readonly Named[];
     readonly details?: Details | undefined;
+    readonly recipients?: readonly string[] | undefined;
     readonly most: number;
   },
 ): Promise<
@@ -168,6 +178,7 @@ export async function takeTransfer(
     const made = await reserveTransfer(store, userId, files, {
       id,
       details,
+      recipients,
       most,
     });
     return made === null ? "full" : { id, arrived: [] };
@@ -192,6 +203,15 @@ export async function takeTransfer(
 
 /** The live links of someone, the newest first. */
 export async function sentTransfers(db: Db, userId: string) {
+  const mine = db
+    .select({ id: transfers.id })
+    .from(transfers)
+    .where(liveOf(userId));
+  const recipients = await db
+    .select()
+    .from(transferRecipients)
+    .where(inArray(transferRecipients.transferId, mine))
+    .orderBy(asc(transferRecipients.email));
   const rows = await db
     .select({
       transfer: transfers,
@@ -206,7 +226,12 @@ export async function sentTransfers(db: Db, userId: string) {
     .where(liveOf(userId))
     .groupBy(transfers.id)
     .orderBy(desc(transfers.createdAt), asc(transfers.id));
-  return rows;
+  return rows.map((row) => ({
+    ...row,
+    recipients: recipients.filter(
+      ({ transferId }) => transferId === row.transfer.id,
+    ),
+  }));
 }
 
 /** Changes what is said of a link, and answers whether it was there. */

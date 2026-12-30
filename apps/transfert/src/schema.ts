@@ -5,6 +5,7 @@ import {
   users,
   verifications,
 } from "@shikanime-studio/app/auth/tables";
+import { sentEmails } from "@shikanime-studio/email/tables";
 import { relations, sql } from "drizzle-orm";
 import {
   index,
@@ -14,8 +15,9 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { EmailOutcome } from "./lib/emails/recipients";
 
-export { accounts, rateLimits, sessions, users, verifications };
+export { accounts, rateLimits, sentEmails, sessions, users, verifications };
 
 /** Files behind one link. */
 export const transfers = sqliteTable(
@@ -57,6 +59,22 @@ export const transferFiles = sqliteTable(
     objectKey: text("object_key").notNull(),
   },
   (table) => [primaryKey({ columns: [table.transferId, table.position] })],
+);
+
+/** Who the sender had a link emailed to, as long as it is there. */
+export const transferRecipients = sqliteTable(
+  "transfer_recipient",
+  {
+    transferId: text("transfer_id")
+      .notNull()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    /** How that went, the last time that it was tried. */
+    outcome: text("outcome", { enum: EmailOutcome.literals })
+      .notNull()
+      .default("waiting"),
+  },
+  (table) => [primaryKey({ columns: [table.transferId, table.email] })],
 );
 
 /** The files and folders of a drive. The root is not among them. */
@@ -181,6 +199,8 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 export interface Schema extends Record<string, unknown> {
   transfers: typeof transfers;
   transferFiles: typeof transferFiles;
+  transferRecipients: typeof transferRecipients;
+  sentEmails: typeof sentEmails;
   driveEntries: typeof driveEntries;
   driveUploads: typeof driveUploads;
   driveParts: typeof driveParts;

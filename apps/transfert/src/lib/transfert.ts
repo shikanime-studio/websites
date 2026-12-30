@@ -1,5 +1,6 @@
 import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { Schema } from "effect";
+import { Addresses } from "./emails/recipients";
 
 /** How many days a link can last, from when it is made or changed. */
 export const LifetimesInDays = [1, 3, 7, 30] as const;
@@ -94,4 +95,6 @@ export const UploadIntentSchema = Schema.Struct({
     }),
   ).check(Schema.isMinLength(1), Schema.isMaxLength(MaxFiles)),
   details: Schema.optional(DetailsSchema),
+  /** Who the link is emailed to, once the files are there. */
+  recipients: Schema.optional(Addresses),
 });

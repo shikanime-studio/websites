@@ -7,6 +7,7 @@ import {
   HttpApiGroup,
   HttpApiSchema,
 } from "effect/http-api";
+import { EmailLink, Recipient } from "../lib/emails/recipients";
 import {
   DetailsChangeSchema,
   DetailsSchema,
@@ -33,6 +34,8 @@ export const TransferRowSchema = Schema.Struct({
   downloads: Schema.Number,
   unseen: Schema.Number,
   expiresAt: Schema.String,
+  /** Who it was emailed to. */
+  recipients: Schema.Array(Recipient),
 });
 export type TransferRow = (typeof TransferRowSchema)["Type"];
 
@@ -99,6 +102,7 @@ export class CreateTransfer extends HttpApiEndpoint.post(
         }),
       ),
       details: Schema.optional(DetailsSchema),
+      recipients: Schema.optional(Schema.Array(Schema.String)),
     }),
     success: Schema.Struct({
       url: Schema.String,
@@ -143,6 +147,18 @@ export class ChangeTransfer extends HttpApiEndpoint.patch(
   },
 ) {}
 
+/** Emails a link, and says how it went for each address. */
+export class EmailTransfer extends HttpApiEndpoint.post(
+  "emailTransfer",
+  "/transfers/:id/emails",
+  {
+    params: Schema.Struct({ id: Schema.String }),
+    payload: EmailLink,
+    success: Schema.Array(Recipient),
+    error: [HttpApiError.InternalServerError, NoTransfer],
+  },
+) {}
+
 export class ListMyTransfers extends HttpApiEndpoint.get(
   "listMyTransfers",
   "/transfers",
@@ -173,6 +189,7 @@ export class TransfertGroup extends HttpApiGroup.make("transfert", {
 }).add(
   CreateTransfer,
   ChangeTransfer,
+  EmailTransfer,
   GetTransferMeta,
   UnlockTransfer,
   ListMyTransfers,
