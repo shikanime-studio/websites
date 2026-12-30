@@ -1,5 +1,5 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import { Schema } from "effect";
+import { Option, Schema } from "effect";
 
 /**
  * One kind of work each, in the order of work. A phone shows them one at a
@@ -51,7 +51,12 @@ export const placeAt = (
  * Where a project opens, the first time and every other: among all its photos,
  * to choose the one to edit. Its last photo is marked there.
  */
-export const FirstPlace = "library" satisfies OwnPlace;
+export const firstPageOf = (project: string) =>
+  ({
+    to: "/project/{-$project}",
+    params: { project },
+    search: { workspace: "library" satisfies OwnPlace },
+  }) as const;
 
 /** What the address of a place says. Edit is there without. */
 export const addressOf = (place: string): string | undefined =>
@@ -60,6 +65,25 @@ export const addressOf = (place: string): string | undefined =>
 /** The end of a link that keeps to what the address says. */
 export const searchOf = (address: string | undefined): string =>
   address ? `?${new URLSearchParams({ workspace: address }).toString()}` : "";
+
+const EditorPath = "/project";
+
+/**
+ * Where a project is open, in one of its places. Without a project it is what
+ * is open: a folder of a Fade that had no projects yet.
+ */
+export const editorAddress = (
+  project: string | undefined,
+  address?: string,
+): string =>
+  `${EditorPath}${project === undefined ? "" : `/${encodeURIComponent(project)}`}${searchOf(address)}`;
+
+/** The id of the project that a path leads to, if it does. */
+export function projectIn(pathname: string): string | undefined {
+  const [, root, id, ...rest] = pathname.split("/");
+  if (`/${root}` !== EditorPath || !id || rest.some(Boolean)) return undefined;
+  return Option.getOrUndefined(Option.liftThrowable(decodeURIComponent)(id));
+}
 
 /** Where the settings of a module are. It is an effect unless it says. */
 export function workspaceOf({

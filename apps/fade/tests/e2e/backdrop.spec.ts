@@ -60,7 +60,7 @@ test("a new backdrop is one color, and who is in front stays", async ({
   page,
 }) => {
   const { name } = plain;
-  await openFolder(page, [plain], "/?workspace=effects");
+  await openFolder(page, [plain], "effects");
   const wall = await look(page, name, Wall);
   const dress = await look(page, name, Dress);
   const stone = await look(page, name, Stone);
@@ -112,7 +112,7 @@ test("a blurred backdrop loses its pattern, and nobody theirs", async ({
     [0.43, 0.41],
     [0.5, 0.55],
   ] as const;
-  await openFolder(page, [tiled], "/?workspace=effects");
+  await openFolder(page, [tiled], "effects");
   const before = steepest(await look(page, name, line));
   const seen = await look(page, name, face);
   await add(page, "Blur the backdrop");
@@ -132,7 +132,7 @@ test.describe("on a phone", () => {
 
   test("a backdrop can be changed with a thumb", async ({ page }) => {
     const { name } = plain;
-    await openFolder(page, [plain], "/?workspace=effects");
+    await openFolder(page, [plain], "effects");
     const before = await settled(page, name);
     await addStep(page, "Change the backdrop");
     await expect(slider(page, "New backdrop")).toBeVisible();

@@ -1,5 +1,6 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import type { Writable } from "effect/reactivity/Atom";
+import { SubjectSchema } from "@shikanime-studio/sdk/subjects";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
 import {
@@ -52,14 +53,14 @@ const Days = Schema.Struct({
 export const SortieDraftSchema = Schema.Struct({
   kind: Schema.Literals(["shoot", "outing"]),
   title: Schema.String,
-  /** Only a convention has days of its own. */
+  /** Only what it is about has days of its own. */
   days: Schema.NullOr(Days),
   place: Schema.NullOr(Place),
-  /** The convention of Reiya that it goes to. Its days are on its own clock. */
-  convention: Schema.NullOr(
+  /** What it is about, in another app. Its days are on its own clock. */
+  about: Schema.NullOr(
     Schema.Struct({
-      slug: Schema.String,
-      name: Schema.String,
+      ...SubjectSchema.fields,
+      title: Schema.String,
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
@@ -75,13 +76,13 @@ export const EMPTY_SORTIE: SortieDraft = {
   title: "",
   days: null,
   place: null,
-  convention: null,
+  about: null,
   photographer: null,
 };
 
 /** Its place and its days came with it. */
-export const withoutConvention = {
-  convention: null,
+export const withoutSubject = {
+  about: null,
   place: null,
   days: null,
 } satisfies Partial<SortieDraft>;

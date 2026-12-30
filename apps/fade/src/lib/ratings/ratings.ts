@@ -1,16 +1,16 @@
+import type { Flag, StarCount } from "@shikanime-studio/images";
+import { Flags, StarCounts } from "@shikanime-studio/images";
 import { Schema } from "effect";
+
+export type { Flag, StarCount };
+/** None is for a photo that was not rated. */
+export { StarCounts };
+/** Picked to go on with, or rejected. Neither deletes anything. */
+export { Flags };
 
 /** What someone thinks of a photo: how many stars, and whether to keep it. */
 
 export const MostStars = 5;
-/** None is for a photo that was not rated. */
-export const StarCounts = [0, 1, 2, 3, 4, 5] as const;
-export type StarCount = (typeof StarCounts)[number];
-
-/** Picked to go on with, or rejected. Neither deletes anything. */
-export const Flags = ["picked", "unmarked", "rejected"] as const;
-export type Flag = (typeof Flags)[number];
-
 export const RatingSchema = Schema.Struct({
   stars: Schema.Literals(StarCounts),
   flag: Schema.Literals(Flags),

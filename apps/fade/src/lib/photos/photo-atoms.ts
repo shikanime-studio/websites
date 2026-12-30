@@ -245,7 +245,7 @@ export const plainPhotoAtom = family((item: FileItem) =>
 /** What is in a place, or why it cannot be listed. */
 export const listingAtom = family((place: Place) =>
   make(
-    scanPlace(place.vfs, place.keyOf).pipe(
+    scanPlace(place.vfs, place).pipe(
       Effect.tapError((error) =>
         Effect.logError("Could not list the folder:", error),
       ),

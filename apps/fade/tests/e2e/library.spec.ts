@@ -178,7 +178,7 @@ test("a folder that is not opened leaves the one that is", async ({ page }) => {
 test("an address of a workspace that is not there still opens", async ({
   page,
 }) => {
-  await openFolder(page, [camera], "/?workspace=darkroom&modal=nothing");
+  await openFolder(page, [camera], "darkroom&modal=nothing");
   await expect(slider(page, "Exposure")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

@@ -16,7 +16,7 @@ const Panels = {
     ...["frame", "color", "effects"],
   ],
   Library: ["tools"],
-  Export: ["export"],
+  Export: ["export", "versions"],
 };
 const cases = fc.oneof(
   ...(["Edit", "Library", "Export"] as const).map((place) =>

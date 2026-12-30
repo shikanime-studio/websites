@@ -10,7 +10,7 @@ export function OpenInFade() {
   const { project } = useDrivePlace();
   return project === null ? null : (
     <StudioLeavingButton
-      href={`${FADE_SITE}/projects?shared=${encodeURIComponent(project)}`}
+      href={`${FADE_SITE}/?shared=${encodeURIComponent(project)}`}
       icon={<Aperture className="size-4" />}
       label={t("projects.openInFade")}
       variant="secondary"

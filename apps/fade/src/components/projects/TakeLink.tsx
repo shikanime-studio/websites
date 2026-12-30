@@ -7,7 +7,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useCallback, useEffect } from "react";
 import { useWords } from "../../i18n/messages";
 import { takeLinkAtom, takingAtom } from "../../lib/projects/linked-atoms";
-import { FirstPlace } from "../../lib/workspace/workspaces";
+import { firstPageOf } from "../../lib/workspace/workspaces";
 import { LinkProblem } from "./LinkProblem";
 
 /** Takes in the photos behind a link, for who came here with one. */
@@ -19,8 +19,7 @@ export function TakeLink({ link, shared }: LinkToTake) {
   const start = useCallback(async () => {
     const exit = await take({ link, shared });
     if (Exit.isFailure(exit)) return;
-    const search = { workspace: FirstPlace };
-    void navigate({ to: "/", search, replace: true });
+    void navigate({ ...firstPageOf(exit.value.id), replace: true });
   }, [link, shared, navigate, take]);
   useEffect(() => void start(), [start]);
   if (AsyncResult.isFailure(taking) && !taking.waiting) {

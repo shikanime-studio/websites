@@ -7,6 +7,7 @@ import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
+import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
@@ -17,6 +18,65 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Versions beside the photo, in Export too",
+        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. The clock at the top opens it when it is folded. Tabs that don't fit scroll with the wheel or a finger.",
+      },
+      fr: {
+        title: "Les versions à côté de la photo, aussi à l'export",
+        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. L'horloge les ouvre quand elles sont repliées. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
+      },
+      ja: {
+        title: "バージョンを写真の横に、書き出しでも",
+        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。たたんであるときは、上の時計で開きます。入りきらないタブは、ホイールや指でスクロールできます。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "Export, with the versions on the left of the photo and the file on the right",
+        fr: "L'export, avec les versions à gauche de la photo et le fichier à droite",
+        ja: "書き出し画面。写真の左にバージョン、右にファイルの設定",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Your ratings are in your photos",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into an .xmp file beside a RAW, so Lightroom and other apps show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+      },
+      fr: {
+        title: "Vos notes sont dans vos photos",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un fichier .xmp à côté d'un RAW : Lightroom et les autres applications les montrent aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+      },
+      ja: {
+        title: "評価が写真の中に入ります",
+        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の .xmp ファイルに書き込まれ、Lightroom などでも表示されます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See the stars from your camera and Lightroom",
+        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW.",
+      },
+      fr: {
+        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW.",
+      },
+      ja: {
+        title: "カメラや Lightroom の星をそのまま表示",
+        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取ります。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -64,6 +124,31 @@ export const changes: readonly Change[] = [
         en: "The Export panel, with the button Send with a link",
         fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
         ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See what a preset does to your sliders",
+        text: "Rest the mouse on a preset under the photo. The sliders, wheels and curves move to what it does, together with the photo, and go back when you leave. Nothing changes until you press it.",
+      },
+      fr: {
+        title: "Voyez ce qu'un préréglage fait à vos curseurs",
+        text: "Laissez la souris sur un préréglage sous la photo. Les curseurs, les roues et les courbes bougent en même temps que la photo, puis reviennent quand vous le quittez. Rien ne change tant que vous n'appuyez pas.",
+      },
+      ja: {
+        title: "プリセットでスライダーがどう動くかを見る",
+        text: "写真の下のプリセットにマウスを重ねると、写真と一緒にスライダー、ホイール、カーブも動きます。離すと元に戻り、押すまでは何も変わりません。",
+      },
+    },
+    picture: {
+      src: presetSliders,
+      alt: {
+        en: "The mouse rests on a preset. The photo and the sliders beside it show what it does.",
+        fr: "La souris est sur un préréglage. La photo et les curseurs à côté montrent ce qu'il fait.",
+        ja: "プリセットにマウスを重ねたところ。写真と横のスライダーに効果が表れている。",
       },
     },
   },
@@ -148,6 +233,23 @@ export const changes: readonly Change[] = [
         en: "Troubleshooting, with one thing that needs attention and a button that helps",
         fr: "Dépannage, avec un point à vérifier et un bouton qui aide",
         ja: "確認が必要な項目と、対処するボタンが表示された「トラブルシューティング」",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Fade starts with your projects",
+        text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
+      },
+      fr: {
+        title: "Fade commence par vos projets",
+        text: "La première page de Fade est toujours celle de vos projets, et chacun a sa propre adresse. Après une actualisation, vous retrouvez le même projet, la même photo et le même filtre, et deux onglets peuvent avoir chacun un autre projet.",
+      },
+      ja: {
+        title: "Fade はプロジェクトから始まります",
+        text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
       },
     },
   },

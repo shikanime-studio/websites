@@ -9,6 +9,7 @@ import {
   EmptyBranch,
   enter,
   fixture,
+  goToPlace,
   groupTab,
   openFolder,
   photo,
@@ -143,13 +144,13 @@ test("addresses of the five workspaces lead to the same tools", async ({
   page,
 }) => {
   const at = (workspace: string) =>
-    openFolder(page, [{ name, bytes }], `/?workspace=${workspace}`);
+    openFolder(page, [{ name, bytes }], workspace);
   await at("effects");
   await expect(toolButton(page, "Presence")).toBeVisible();
   await at("frame");
   await expect(button(page, "Crop photo")).toBeVisible();
   // The folder opens by itself.
-  await page.goto("/?workspace=export");
+  await goToPlace(page, "export");
   await expect(panel(page, "Export")).toBeVisible();
 });
 
@@ -226,19 +227,25 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await page.keyboard.press("Enter");
   await expect(button(page, `Select ${name}`)).toBeVisible();
 
-  // What is not open beside the photo opens over it.
-  await page
+  const clock = page
     .getByRole("banner")
-    .getByRole("button", { name: "Versions" })
-    .click();
+    .getByRole("button", { name: "Versions" });
+  // In the Library they have no panel, and open over the photos. The sheet
+  // gives the focus back once it is gone.
+  await enter(page, "Library");
+  await clock.click();
   await expect(versions(page)).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(versions(page)).toHaveCount(0);
+  await expect(clock).toBeFocused();
 
-  // The sheet gives the focus back once it is gone.
-  await expect(
-    page.getByRole("banner").getByRole("button", { name: "Versions" }),
-  ).toBeFocused();
+  // In Edit, the same key brings their panel back as it was.
+  await enter(page, "Color");
+  await clock.click();
+  await expect(tab(page, "Versions")).toBeFocused();
+  await expect(clock).toHaveCount(0);
+  await expect.poll(widthOf).toBeCloseTo(wide, 0);
+  await button(page, "Hide Versions").click();
   await button(page, "Show Versions").click();
   await expect(versions(page)).toHaveCount(1);
   await expect.poll(widthOf).toBeCloseTo(wide, 0);
@@ -537,7 +544,7 @@ test("a layout that comes with Fade is chosen by its picture", async ({
   const { list, layout, open, choose } = layoutsOf(page);
   const inFront: Readonly<Record<string, readonly string[]>> = {
     Simple: ["Edit"],
-    Color: ["Color", "Waveform", "Vectorscope", "Steps"],
+    Color: ["Color", "Waveform", "Vectorscope", "Steps", "Versions"],
     Retouching: ["Frame", "Versions"],
     Sorting: ["Photos"],
   };
@@ -570,6 +577,84 @@ test("a layout that comes with Fade is chosen by its picture", async ({
   expect(box.x + box.width).toBeLessThanOrEqual(844);
   expect(box.y + box.height).toBeLessThanOrEqual(390);
 });
+
+/** Move a finger to the right, as far as it says. */
+async function swipe(page: Page, from: { x: number; y: number }, by: number) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: at === undefined ? [] : [{ x: from.x + at, y: from.y }],
+    });
+  await touch("touchStart", 0);
+  for (let at = 10; at <= by; at += 10) await touch("touchMove", at);
+  await touch("touchEnd");
+  await cdp.detach();
+}
+
+const AllTabs = [
+  ...["versions", "steps", "photos", "presets", "histogram", "waveform"],
+  ...["parade", "vectorscope", "color", "effects", "frame"],
+];
+/** One space with these tabs beside the photo, or folded under it. */
+const tabsIn = (panels: readonly string[], isFolded: boolean) => ({
+  ...{ _tag: "line", axis: isFolded ? "column" : "row" },
+  parts: [
+    { _tag: "space", panels: ["preview"], isFolded: false },
+    { _tag: "space", panels, isFolded, size: 180 },
+  ],
+});
+
+for (const look of ["open", "folded"] as const) {
+  test(`tabs that have no room scroll, by wheel and finger, ${look}`, async ({
+    page,
+  }) => {
+    const ids = await generated(
+      "the order of the tabs",
+      fc.shuffledSubarray(AllTabs, { minLength: AllTabs.length }),
+    );
+    // Folded, they have their names, for which this window is too narrow.
+    await page.setViewportSize({ width: 800, height: 720 });
+    await page.evaluate(
+      (grid) => {
+        const layouts = { edit: grid };
+        localStorage.setItem("fade-settings", JSON.stringify({ layouts }));
+      },
+      tabsIn(ids, look === "folded"),
+    );
+    await page.reload();
+    const tabs =
+      look === "folded"
+        ? page.getByRole("button", { name: /^Show / })
+        : page
+            .locator('[role="tablist"]', { has: tab(page, "Vectorscope") })
+            .getByRole("tab");
+    await expect(tabs).toHaveCount(ids.length);
+    const [first, last] = [tabs.first(), tabs.last()];
+    await expect(first).toBeInViewport({ ratio: 0.9 });
+    await expect(last).not.toBeInViewport({ ratio: 0.5 });
+    await first.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(last).toBeInViewport({ ratio: 0.9 });
+
+    // A finger goes the other way, and takes no tab along.
+    const from = (await last.boundingBox())!;
+    await expect(async () => {
+      await swipe(page, { x: from.x - 40, y: from.y + 12 }, 100);
+      await expect(first).toBeInViewport({ ratio: 0.9, timeout: 500 });
+    }).toPass();
+    await expect(tabs).toHaveCount(ids.length);
+
+    // The last one can be opened, and stays in sight.
+    await first.hover();
+    await page.mouse.wheel(0, 2000);
+    const label = (await last.getAttribute("aria-label"))!;
+    const opened = tab(page, label.replace("Show ", ""));
+    await last.click();
+    await expect(opened).toHaveAttribute("aria-selected", "true");
+    await expect(opened).toBeInViewport({ ratio: 0.9 });
+  });
+}
 
 test("panels give way in a small window, and are as before after it", async ({
   page,

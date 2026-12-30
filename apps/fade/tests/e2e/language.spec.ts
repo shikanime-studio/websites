@@ -24,7 +24,7 @@ test("the projects are in the language the browser asks for", async ({
     const page = await context.newPage();
     // A new dev server may reload the page while it compiles the app.
     await expect(async () => {
-      await page.goto("/projects");
+      await page.goto("/");
       await expect(
         page.getByRole("heading", { name: title, exact: true }),
       ).toBeVisible({ timeout: 10_000 });

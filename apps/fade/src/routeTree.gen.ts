@@ -21,6 +21,7 @@ import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
+import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
@@ -88,6 +89,12 @@ const ModulesModuleRoute = ModulesModuleRouteImport.update({
   path: '/modules/$module',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectChar123ProjectChar125Route =
+  ProjectChar123ProjectChar125RouteImport.update({
+    id: '/project/{-$project}',
+    path: '/project/{-$project}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -151,6 +159,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules': typeof ModulesIndexRoute
@@ -172,6 +181,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/modules/$module'
+    | '/project/{-$project}'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -255,6 +268,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
+  ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
   RpcProjectsRoute: typeof RpcProjectsRoute
   SharedProjectRoute: typeof SharedProjectRoute
   ModulesIndexRoute: typeof ModulesIndexRoute
@@ -350,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulesModuleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/project/{-$project}': {
+      id: '/project/{-$project}'
+      path: '/project/{-$project}'
+      fullPath: '/project/{-$project}'
+      preLoaderRoute: typeof ProjectChar123ProjectChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/': {
       id: '/rpc/'
       path: '/rpc'
@@ -407,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   ModulesModuleRoute: ModulesModuleRoute,
+  ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcProjectsRoute: RpcProjectsRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,

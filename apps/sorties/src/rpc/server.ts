@@ -1,7 +1,7 @@
 import * as Handles from "@shikanime-studio/accounts-sdk/handles";
 import * as People from "@shikanime-studio/accounts-sdk/people";
-import * as ReiyaConventions from "@shikanime-studio/reiya-sdk/conventions";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import * as Subjects from "@shikanime-studio/sdk/subjects";
 import { SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
@@ -9,7 +9,7 @@ import {
   ACCOUNTS_SITE,
   FADE_SITE,
   GOOGLE_API,
-  REIYA_SITE,
+  SUBJECT_SITES,
   TRANSFERT_SITE,
 } from "../lib/config";
 import { Database } from "../lib/database";
@@ -43,7 +43,7 @@ export const services = Layer.mergeAll(
   ),
   Handles.layer(accountsClient),
   Layer.sync(Database, () => createD1Database()),
-  ReiyaConventions.layer({ site: REIYA_SITE }),
+  Subjects.layer(SUBJECT_SITES),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),
   ),

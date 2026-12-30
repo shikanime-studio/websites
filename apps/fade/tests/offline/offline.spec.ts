@@ -10,6 +10,7 @@ import {
 opensOffline({
   "/": "Projects",
   "/projects": "Projects",
+  "/project": "Projects",
   "/settings": "Settings",
   "/modules": "Modules",
   "/guide/find-your-way": "Find your way around",

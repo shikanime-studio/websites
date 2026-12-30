@@ -1,10 +1,13 @@
-import type { PointerEvent } from "react";
+import type { FocusEvent, PointerEvent } from "react";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 /** So that nothing happens for all that a mouse only passes. */
 const Rest = 150;
 
-/** Tells when a mouse rests on something, and when it leaves or that is gone. */
+/**
+ * Tells when a mouse rests on something, or the keyboard with its focus, and
+ * when it leaves or that is gone.
+ */
 export function useRest(onRest: () => void, onLeave: () => void) {
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const leave = () => {
@@ -12,20 +15,33 @@ export function useRest(onRest: () => void, onLeave: () => void) {
     timerRef.current = undefined;
     onLeave();
   };
+  const start = () => {
+    timerRef.current ??= setTimeout(onRest, Rest);
+  };
   const leaveLast = useEffectEvent(leave);
   useEffect(() => () => leaveLast(), []);
   return {
-    leave,
+    /** Does this in place of what waits, if anything rests on it. */
+    settle: (onSettle: () => void) => {
+      if (timerRef.current === undefined) return;
+      clearTimeout(timerRef.current);
+      onSettle();
+    },
     handlers: {
       // A list that scrolls under a mouse that rests is not pointed at.
       onPointerMove: ({ pointerType, buttons }: PointerEvent) => {
         // Something is dragged over it, or from it.
         if (buttons !== 0) leave();
-        else if (pointerType === "mouse" && !timerRef.current) {
-          timerRef.current = setTimeout(onRest, Rest);
-        }
+        else if (pointerType === "mouse") start();
       },
       onPointerLeave: leave,
+    },
+    focusHandlers: {
+      // A press gives the focus too, and is not one to look first.
+      onFocus: ({ currentTarget }: FocusEvent) => {
+        if (currentTarget.matches(":focus-visible")) start();
+      },
+      onBlur: leave,
     },
   };
 }

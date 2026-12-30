@@ -76,7 +76,7 @@ const step = (page: Page, text: string) =>
   versions(page).getByRole("button", { name: text, exact: true }).first();
 
 test("what is pushed goes along, and the rest stays", async ({ page }) => {
-  await openFolder(page, [map], "/?workspace=frame");
+  await openFolder(page, [map], "frame");
   const plain = await settled(page, name);
   const others = await colorsAt(page, name, Far);
   expect(await off(page, To!, To!)).toBeLessThan(Near);
@@ -99,7 +99,7 @@ test("what is pushed goes along, and the rest stays", async ({ page }) => {
 });
 
 test("a click makes what is under it larger, or smaller", async ({ page }) => {
-  await openFolder(page, [map], "/?workspace=frame");
+  await openFolder(page, [map], "frame");
   const beside: readonly Place[] = [
     [To![0] - 0.02, To![1]],
     [To![0] + 0.02, To![1]],
@@ -123,7 +123,7 @@ test("a click makes what is under it larger, or smaller", async ({ page }) => {
 });
 
 test("a turned photo is bent where it is touched", async ({ page }) => {
-  await openFolder(page, [map], "/?workspace=frame");
+  await openFolder(page, [map], "frame");
   await takeTool(page, "Push");
   await push(page);
   await expect.poll(() => off(page, To!, From!)).toBeLessThan(Near);
@@ -144,7 +144,7 @@ test("the export is bent as well", async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
   });
-  await openFolder(page, [map], "/?workspace=frame");
+  await openFolder(page, [map], "frame");
   await takeTool(page, "Push");
   await push(page);
   await expect.poll(() => off(page, To!, From!)).toBeLessThan(Near);
@@ -176,7 +176,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("a finger bends, and two only move the photo", async ({ page }) => {
-    await openFolder(page, [map], "/?workspace=frame");
+    await openFolder(page, [map], "frame");
     await expect(photo(page, name)).toBeVisible();
     await page
       .getByRole("tablist", { name: "Tools" })

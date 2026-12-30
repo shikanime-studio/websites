@@ -25,10 +25,11 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
     }),
   ),
   place: fc.option(fc.record({ label: word, lat: degrees, lon: degrees })),
-  convention: fc.option(
+  about: fc.option(
     fc.record({
-      slug: word,
-      name: word,
+      app: fc.constant("reiya"),
+      key: fc.uuid(),
+      title: word,
       timezone: fc.option(fc.constantFrom("Asia/Tokyo", "Europe/London")),
     }),
   ),
@@ -48,8 +49,10 @@ describe("readDraft", () => {
           kind: draft.kind,
           title: draft.title,
           locationName: place?.label ?? "",
-          timezone: draft.convention?.timezone ?? "Europe/Paris",
-          convention: draft.convention?.slug,
+          timezone: draft.about?.timezone ?? "Europe/Paris",
+          subjects: draft.about
+            ? [{ app: draft.about.app, key: draft.about.key }]
+            : [],
           window: draft.days ?? firstDays,
           guests: [],
         });

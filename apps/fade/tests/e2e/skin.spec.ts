@@ -79,7 +79,7 @@ type Colors = Awaited<ReturnType<typeof colorsAt>>;
 test("a press retouches the skin of everyone, and only that", async ({
   page,
 }) => {
-  await openFolder(page, [two], "/?workspace=effects");
+  await openFolder(page, [two], "effects");
   const plain = await settled(page, name);
   const [cheeks, others] = [
     await colorsAt(page, name, Cheeks),
@@ -112,7 +112,7 @@ test("blemishes are found, covered, and brought back in one step", async ({
   page,
 }) => {
   const file = await withBlemishes(page);
-  await openFolder(page, [file], "/?workspace=frame");
+  await openFolder(page, [file], "frame");
   const plain = await settled(page, file.name);
   const spots = await colorsAt(page, file.name, Blemishes);
   await page.getByRole("button", { name: "Heal spots" }).click();
@@ -144,7 +144,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("blemishes can be found with a thumb", async ({ page }) => {
-    await openFolder(page, [two], "/?workspace=frame");
+    await openFolder(page, [two], "frame");
     await expect(photo(page, name)).toBeVisible();
     await page
       .getByRole("tablist", { name: "Tools" })

@@ -17,6 +17,7 @@ import {
   changeStep,
   createProject,
   EmptyBranch,
+  expectPlace,
   fixture,
   openFolder,
   openOnPhone,
@@ -38,7 +39,7 @@ test.use({
 });
 
 testOnPhones([
-  "/projects",
+  "/",
   "/settings",
   "/settings?section=shortcuts",
   "/modules",
@@ -223,7 +224,7 @@ test("a project opens in the library, and a tap on the marked photo edits it", a
   await openFolder(page, [camera, other]);
   await page.locator(".studio-brand__home").tap();
   await button(page, "Open shoot").tap();
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   await expect(button(page, `Select ${camera.name}`)).toHaveAttribute(
     "aria-current",
     "true",
@@ -231,9 +232,9 @@ test("a project opens in the library, and a tap on the marked photo edits it", a
   const chosen = button(page, `Select ${other.name}`);
   await chosen.tap();
   await expect(chosen).toHaveAttribute("aria-current", "true");
-  await expect(page).toHaveURL("/?workspace=library");
+  await expectPlace(page, "library");
   await chosen.tap();
-  await expect(page).toHaveURL("/");
+  await expectPlace(page);
   await expect(photo(page, other.name)).toBeVisible();
 });
 
@@ -553,7 +554,7 @@ for (const [language, projects] of [
     await expectFitForPhone(page);
 
     await first.tap();
-    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page).toHaveURL("/");
     await expect(first).toHaveAttribute("aria-current", "page");
     await expect(
       page.getByRole("main").getByText("shoot", { exact: true }).first(),
@@ -562,7 +563,7 @@ for (const [language, projects] of [
 }
 
 test("the tabs of a project wait until one is open", async ({ page }) => {
-  await page.goto("/projects");
+  await page.goto("/");
   const bar = page.getByRole("navigation", { name: "Fade on a phone" });
   await expect(bar.getByRole("link", { name: "Projects" })).toBeVisible();
   await expect(bar.getByRole("link", { name: "Library" })).toBeDisabled();
@@ -586,7 +587,7 @@ test.describe("before the question about visits is answered", () => {
   });
 
   test("the first project can be opened", async ({ page }) => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await answerFolder(page, "shoot", [camera]);
     await button(page, "Choose a folder").tap();
     await createProject(page);

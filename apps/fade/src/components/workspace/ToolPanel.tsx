@@ -65,7 +65,7 @@ function EditTools({ fileItem }: { fileItem: FileItem }) {
   return (
     <div className="flex h-full flex-col">
       <GroupTabs />
-      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
+      <div className="scrollbar-thin min-h-24 flex-1 overflow-y-auto">
         <div className="px-3">
           <Needing of="edits">
             <ToolList

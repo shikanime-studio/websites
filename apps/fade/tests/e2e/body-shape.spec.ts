@@ -56,7 +56,7 @@ const status = (page: Page) =>
 
 async function openDrawn(page: Page) {
   const file = await drawnBodies(page);
-  await openFolder(page, [file], "/?workspace=effects");
+  await openFolder(page, [file], "effects");
   await settled(page, file.name);
   return file.name;
 }
@@ -127,7 +127,7 @@ async function drawnHeads(page: Page) {
 
 test("it says why nothing changes where no body shows", async ({ page }) => {
   const file = await drawnHeads(page);
-  await openFolder(page, [file], "/?workspace=effects");
+  await openFolder(page, [file], "effects");
   await settled(page, file.name);
   await unfold(page, "Body shape");
   await press(page, "Waist width", "Home");

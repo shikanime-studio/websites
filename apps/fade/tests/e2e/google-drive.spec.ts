@@ -104,7 +104,7 @@ test("a folder is synced with Google Drive, and opens from there", async ({
   await other.addInitScript(() => {
     localStorage.setItem("fade-drive-kind", `"google"`);
   });
-  await other.goto("/projects?new=true");
+  await other.goto("/?new=true");
   await other.getByRole("button", { name: "Choose from drive" }).click();
   const dialog = other.getByRole("dialog", { name: "Choose from drive" });
   await dialog.getByRole("button", { name: "Connect Google Drive" }).click();
