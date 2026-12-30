@@ -13,6 +13,11 @@ export const users = sqliteTable("user", {
   id: text("id").primaryKey(),
   /** Since when they can keep files in our storage. Null when they can't. */
   storageSince: integer("storage_since", { mode: "timestamp" }),
+  /**
+   * What their contents and the uploads on their way take, until erased. It is
+   * counted along, as adding all of them up for each file reads too many rows.
+   */
+  usedBytes: integer("used_bytes").notNull().default(0),
 });
 
 /** Files that belong together, and count for one person. */
@@ -72,11 +77,11 @@ export const entries = sqliteTable(
   ],
 );
 
-/** Bytes in R2, which are written once and never changed. */
+/** Bytes in the storage, which are written once and never changed. */
 export const contents = sqliteTable(
   "content",
   {
-    /** The revision of a file, and its name in R2. */
+    /** The revision of a file, and its id in the storage. */
     id: text("id").primaryKey(),
     boxId: text("box_id")
       .notNull()
@@ -110,7 +115,7 @@ export const uploads = sqliteTable(
     folderId: text("folder_id"),
     name: text("name"),
     sizeBytes: integer("size_bytes").notNull(),
-    /** R2's own id, for a file of several parts. */
+    /** The storage's own id for it, if it has one. */
     multipartId: text("multipart_id"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     finishedAt: integer("finished_at", { mode: "timestamp" }),

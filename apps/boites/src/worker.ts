@@ -1,13 +1,13 @@
 import type { Schema } from "./schema";
 import { callersOf } from "@shikanime-studio/app/access/caller";
+import { limitOf } from "@shikanime-studio/flags/server";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
+import { r2Storage } from "./lib/r2-storage";
 import { boitesHttp } from "./lib/server";
-
-/** What each person with room can keep: 100 GB, as the apps count them. */
-const Quota = 100 * 1024 ** 3;
+import { studioRoom } from "./lib/studio-room";
 
 const callerOf = callersOf({
   accountsSite: ACCOUNTS_SITE,
@@ -15,10 +15,12 @@ const callerOf = callersOf({
   site: SITE,
 });
 
-const storeOf = ({ DB, BUCKET }: Env) => ({
+const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
   db: drizzle<Schema>(DB),
-  bucket: BUCKET,
-  quotaOf: () => Effect.succeed(Quota),
+  storage: r2Storage(BUCKET),
+  quotaOf: (person: string) =>
+    limitOf({ binding: FLAGS, person, limit: "boxBytes" }),
+  mostOfAll: studioRoom(STUDIO_ROOM_BYTES),
 });
 
 export default {

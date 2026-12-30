@@ -89,12 +89,12 @@ export const openBox = Effect.fnUntraced(function* (
 });
 
 /** Bytes in all boxes of someone, with those that are coming. */
-export const usedBy = (owner: string) => sql<number>`(
-  (select coalesce(sum(content.size_bytes), 0) from content
-    join box on box.id = content.box_id where box.user_id = ${owner})
-  + (select coalesce(sum(upload.size_bytes), 0) from upload
-    join box on box.id = upload.box_id where box.user_id = ${owner}
-      and upload.finished_at is null))`;
+export const usedBy = (owner: string) =>
+  sql<number>`(select used_bytes from user where id = ${owner})`;
+
+/** The same for everyone together. */
+export const usedByAll = sql<number>`(
+  select coalesce(sum(used_bytes), 0) from user)`;
 
 /** What the owner of a box can keep in all of theirs. */
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>

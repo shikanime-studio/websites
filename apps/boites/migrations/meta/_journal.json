@@ -8,6 +8,13 @@
       "when": 1798596765091,
       "tag": "0000_boxes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798604851303,
+      "tag": "0001_room",
+      "breakpoints": true
     }
   ]
 }

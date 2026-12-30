@@ -2,15 +2,18 @@ import type { Unavailable } from "@shikanime-studio/vfs";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
 import type { Schema } from "../schema";
+import type { Storage } from "./storage";
 import { eq, sql } from "drizzle-orm";
 import { boxes, entries } from "../schema";
 
-/** Where Boites keeps everything: names in D1, contents in R2. */
+/** Where Boites keeps everything: names in D1, contents in a storage. */
 export interface Store {
   readonly db: DrizzleD1Database<Schema>;
-  readonly bucket: R2Bucket;
+  readonly storage: Storage;
   /** The bytes that someone with room can keep in all their boxes. */
   readonly quotaOf: (person: string) => Effect.Effect<number, Unavailable>;
+  /** The bytes that everyone can keep together. */
+  readonly mostOfAll: number;
 }
 
 /** A box that was opened, so whoever asks may use it. */

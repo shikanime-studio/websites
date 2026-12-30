@@ -9,13 +9,13 @@ import {
   Unavailable,
   WrongSize,
 } from "@shikanime-studio/vfs";
-import { partCount, partLength, PartSize } from "@shikanime-studio/vfs/drive";
+import { partCount, partLength } from "@shikanime-studio/vfs/drive";
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { contents, entries, uploadParts, uploads } from "../schema";
+import { contents, entries, uploadParts, uploads, users } from "../schema";
 import { attempt, attemptOnce } from "./attempt";
-import { quotaFor, usedBy } from "./boxes";
-import { eraseDropped, objectKey } from "./contents";
+import { quotaFor, usedBy, usedByAll } from "./boxes";
+import { eraseDropped } from "./contents";
 import {
   checkFree,
   findAny,
@@ -77,32 +77,41 @@ const isSame = (row: UploadRow, what: Upload): boolean => {
 const arrived = (store: Store, box: OpenBox, { id, entryId }: UploadRow) =>
   Effect.map(findFile(store, box, entryId ?? id), toFile);
 
-/** Opens it at R2, which takes a file of several parts under an id of its own. */
-const openAtStorage = (
-  { db, bucket }: Store,
-  {
-    id,
-    sizeBytes: size,
-    multipartId,
-  }: Pick<UploadRow, "id" | "sizeBytes" | "multipartId">,
-) =>
-  size <= PartSize || multipartId !== null
-    ? Effect.void
-    : attempt(async () => {
-        const made = await bucket.createMultipartUpload(objectKey(id));
-        const { meta } = await db
-          .update(uploads)
-          .set({ multipartId: made.uploadId })
-          .where(
-            and(
-              eq(uploads.id, id),
-              isNull(uploads.multipartId),
-              isNull(uploads.cancelledAt),
-            ),
-          );
-        // Asked twice at once and the other was first, or it was given up.
-        if (meta.changes === 0) await made.abort();
-      });
+/** What the storage has to know of it. */
+const incoming = ({
+  id,
+  sizeBytes: size,
+  multipartId: session,
+}: UploadRow) => ({
+  id,
+  size,
+  session,
+});
+
+/** Gets the storage ready for it, once. */
+const openAtStorage = Effect.fnUntraced(function* (
+  { db, storage }: Store,
+  row: UploadRow,
+) {
+  if (row.multipartId !== null) return;
+  const { id, size } = incoming(row);
+  const session = yield* storage.open({ id, size });
+  if (session === null) return;
+  const { meta } = yield* attempt(() =>
+    db
+      .update(uploads)
+      .set({ multipartId: session })
+      .where(
+        and(
+          eq(uploads.id, id),
+          isNull(uploads.multipartId),
+          isNull(uploads.cancelledAt),
+        ),
+      ),
+  );
+  // Asked twice at once and the other was first, or it was given up.
+  if (meta.changes === 0) yield* storage.giveUp({ id, size, session });
+});
 
 const goOn = Effect.fnUntraced(function* (
   store: Store,
@@ -131,16 +140,13 @@ const goOn = Effect.fnUntraced(function* (
   return { kind: "open", arrived: parts.map(({ part }) => part) };
 });
 
-/** R2 takes no more, which is about 80 GB. */
-const MostParts = 10_000;
-
 /** Better now than after the whole upload. */
 const check = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
   what: Upload,
 ) {
-  if (partCount(what.size) > MostParts) return yield* new Full();
+  if (what.size > store.storage.largest) return yield* new Full();
   if (what.kind === "create") return yield* checkFree(store, box, what);
   const { contentId: revision } = yield* findFile(store, box, what.id);
   if (what.over !== undefined && what.over !== revision) {
@@ -154,8 +160,8 @@ export const begin = Effect.fnUntraced(function* (
   id: string,
   what: Upload,
 ) {
-  const known = yield* lookUp(store, id);
-  if (known) return yield* goOn(store, box, known, what);
+  const before = yield* lookUp(store, id);
+  if (before) return yield* goOn(store, box, before, what);
   if (what.kind === "create") {
     // It arrived so long ago that only the file is left of it.
     const file = yield* findAny(store, box, id);
@@ -184,38 +190,51 @@ export const begin = Effect.fnUntraced(function* (
       ? [null, null, what.folder, what.name]
       : [what.id, what.over ?? null, null, null];
   const quota = yield* quotaFor(store, box);
+  const known = sql`exists (select 1 from upload where id = ${id})`;
   const result = yield* attemptOnce(() =>
-    // Every column, in the order of the schema.
-    db.insert(uploads).select(sql`select
-        ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
-        ${size}, null, ${asKept(Date.now())}, null, null
-      where ${usedBy(box.owner)} + ${size} <= ${quota}
-        and not exists (select 1 from content where id = ${id})`),
+    db.batch([
+      // One that is there already fails here, so that it is not counted twice.
+      // Every column, in the order of the schema.
+      db.insert(uploads).select(sql`select
+          ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
+          ${size}, null, ${asKept(Date.now())}, null, null
+        where ${known} or (
+          ${usedBy(box.owner)} + ${size} <= ${quota}
+          and ${usedByAll} + ${size} <= ${store.mostOfAll}
+          and not exists (select 1 from content where id = ${id}))`),
+      db
+        .update(users)
+        .set({ usedBytes: sql`used_bytes + ${size}` })
+        .where(and(eq(users.id, box.owner), known)),
+    ]),
   );
   const row = yield* lookUp(store, id);
   if (row) return yield* goOn(store, box, row, what);
-  return yield* result === "taken"
-    ? new Unavailable({ message: "It was given up just now." })
-    : new Full();
+  if (result === "taken") {
+    return yield* new Unavailable({ message: "It was given up just now." });
+  }
+  const { used } = yield* attempt(() =>
+    db.get<{ used: number }>(sql`select ${usedBy(box.owner)} as used`),
+  );
+  return yield* new Full({ room: used + size > quota ? "person" : "everyone" });
 });
 
 /**
  * Erases bytes that arrived after their upload was given up. No file can come
  * to point at them any more.
  */
-const forgetStray = ({ db, bucket }: Store, id: string) =>
-  Effect.ignore(
-    attempt(async () => {
-      const { needed } = await db.get<{ needed: number }>(sql`select
-        exists (
-          select 1 from upload where id = ${id} and cancelled_at is null)
-        or exists (select 1 from content where id = ${id}) as needed`);
-      if (!needed) await bucket.delete(objectKey(id));
-    }),
+const forgetStray = ({ db, storage }: Store, id: string) =>
+  attempt(() =>
+    db.get<{ needed: number }>(sql`select
+      exists (
+        select 1 from upload where id = ${id} and cancelled_at is null)
+      or exists (select 1 from content where id = ${id}) as needed`),
+  ).pipe(
+    Effect.flatMap(({ needed }) =>
+      needed ? Effect.void : storage.erase([id]),
+    ),
+    Effect.ignore,
   );
-
-/** Only when there is nothing yet: a content never changes. */
-const ifNew = new Headers({ "if-none-match": "*" });
 
 export const fill = Effect.fnUntraced(function* (
   store: Store,
@@ -223,41 +242,29 @@ export const fill = Effect.fnUntraced(function* (
   { id, part }: { readonly id: string; readonly part: number },
   bytes: Uint8Array,
 ) {
-  const {
-    sizeBytes: size,
-    multipartId,
-    finishedAt,
-  } = yield* findUpload(store, box, id);
-  const expected = partLength(size, part);
+  const row = yield* findUpload(store, box, id);
+  const expected = partLength(row.sizeBytes, part);
   if (expected === 0 || bytes.length !== expected) {
     return yield* new WrongSize({ expected, actual: bytes.length });
   }
-  if (finishedAt !== null) return;
-  if (size > PartSize && multipartId === null) {
-    return yield* new Unavailable({ message: "It was not begun to the end." });
-  }
-  const { db, bucket } = store;
-  yield* attempt(async () => {
-    let etag = "";
-    if (multipartId === null) {
-      await bucket.put(objectKey(id), bytes, { onlyIf: ifNew });
-    } else {
-      const there = bucket.resumeMultipartUpload(objectKey(id), multipartId);
-      ({ etag } = await there.uploadPart(part + 1, bytes));
-    }
-    // Every column, in the order of the schema.
-    const { meta } = await db
-      .insert(uploadParts)
-      .select(sql`select ${id}, ${part}, ${etag} where ${isOpen(id)}`)
-      .onConflictDoUpdate({
-        target: [uploadParts.uploadId, uploadParts.partNumber],
-        set: { etag },
-      });
-    return meta.changes > 0;
-  }).pipe(
+  if (row.finishedAt !== null) return;
+  const { db, storage } = store;
+  yield* storage.fill(incoming(row), part, bytes).pipe(
+    Effect.flatMap((etag) =>
+      attempt(() =>
+        // Every column, in the order of the schema.
+        db
+          .insert(uploadParts)
+          .select(sql`select ${id}, ${part}, ${etag} where ${isOpen(id)}`)
+          .onConflictDoUpdate({
+            target: [uploadParts.uploadId, uploadParts.partNumber],
+            set: { etag },
+          }),
+      ),
+    ),
     // Given up in the meantime, or finished by the same request asked twice.
-    Effect.flatMap((isTaken) =>
-      isTaken ? Effect.void : findUpload(store, box, id),
+    Effect.flatMap(({ meta }) =>
+      meta.changes > 0 ? Effect.void : findUpload(store, box, id),
     ),
     Effect.tapError(() => forgetStray(store, id)),
   );
@@ -265,10 +272,10 @@ export const fill = Effect.fnUntraced(function* (
 
 /** Puts the content together, once every part is there. */
 const assemble = Effect.fnUntraced(function* (
-  { db, bucket }: Store,
-  { id, sizeBytes: size, multipartId }: UploadRow,
+  { db, storage }: Store,
+  row: UploadRow,
 ) {
-  const key = objectKey(id);
+  const { id, sizeBytes: size } = row;
   const parts = yield* attempt(() =>
     db
       .select()
@@ -283,24 +290,10 @@ const assemble = Effect.fnUntraced(function* (
     );
     return yield* new WrongSize({ expected: size, actual });
   }
-  yield* attempt(async () => {
-    if (size === 0) {
-      await bucket.put(key, new Uint8Array(), { onlyIf: ifNew });
-    } else if (multipartId !== null) {
-      const all = parts.map(({ partNumber, etag }) => ({
-        // They count from 1 at R2.
-        partNumber: partNumber + 1,
-        etag,
-      }));
-      await bucket
-        .resumeMultipartUpload(key, multipartId)
-        .complete(all)
-        .catch(async (cause: unknown) => {
-          // An earlier try may have got this far.
-          if ((await bucket.head(key))?.size !== size) throw cause;
-        });
-    }
-  });
+  yield* storage.finish(
+    incoming(row),
+    parts.map(({ etag }) => etag),
+  );
 });
 
 /** What follows once a file has the content, in the same batch as that. */
@@ -416,13 +409,16 @@ export const finish = Effect.fnUntraced(
     Effect.tapError(answer, () => forgetStray(store, id)),
 );
 
-/** How many are given up in one go. Each is asked of R2 by itself. */
+/** How many are given up in one go. Each is asked of the storage by itself. */
 const Together = 50;
 
 /** Erases what was given up, and answers how many that were. */
-export const eraseGivenUp = ({ db, bucket }: Store, box?: string) =>
-  attempt(async () => {
-    const gone = await db
+export const eraseGivenUp = Effect.fnUntraced(function* (
+  { db, storage }: Store,
+  box?: string,
+) {
+  const gone = yield* attempt(() =>
+    db
       .select()
       .from(uploads)
       .where(
@@ -431,20 +427,27 @@ export const eraseGivenUp = ({ db, bucket }: Store, box?: string) =>
           box === undefined ? undefined : eq(uploads.boxId, box),
         ),
       )
-      .limit(Together);
-    for (const { id, multipartId } of gone) {
-      if (multipartId !== null) {
-        await bucket
-          .resumeMultipartUpload(objectKey(id), multipartId)
-          .abort()
-          // It was finished, or R2 forgot it.
-          .catch(() => {});
-      }
-      await bucket.delete(objectKey(id));
-      await db.delete(uploads).where(eq(uploads.id, id));
-    }
-    return gone.length;
-  });
+      .limit(Together),
+  );
+  for (const row of gone) {
+    yield* storage.giveUp(incoming(row));
+    yield* storage.erase([row.id]);
+    yield* attempt(() =>
+      db.batch([
+        // Before it goes, and only when nobody else erased it just now.
+        db
+          .update(users)
+          .set({ usedBytes: sql`used_bytes - ${row.sizeBytes}` })
+          .where(
+            sql`id = (select box.user_id from upload
+              join box on box.id = upload.box_id where upload.id = ${row.id})`,
+          ),
+        db.delete(uploads).where(eq(uploads.id, row.id)),
+      ]),
+    );
+  }
+  return gone.length;
+});
 
 export const cancel = Effect.fnUntraced(function* (
   store: Store,

@@ -31,6 +31,8 @@ export const limits = {
     standard: 100 * GiB,
     studio: 1024 * GiB,
   },
+  /** The bytes that a person keeps in all their boxes, in Boites. */
+  boxBytes: { key: "limit-box-bytes", standard: GiB, studio: GiB },
 } satisfies Record<string, PlanLimit>;
 
 export type LimitName = keyof typeof limits;

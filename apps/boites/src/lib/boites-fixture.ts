@@ -10,6 +10,7 @@ import { Effect, Scope, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { getPlatformProxy } from "wrangler";
 import { openBox } from "./boxes";
+import { r2Storage } from "./r2-storage";
 import { boitesHttp } from "./server";
 
 /** What the tests share: Cloudflare's own database and bucket, run here. */
@@ -35,10 +36,20 @@ export const Site = "https://boites.test";
 export const Fade = "https://fade.test";
 export const Quota = 32 * 1024 * 1024;
 
-export const storeOf = ({ env }: Platform, quota = Quota): Store => ({
+interface Room {
+  /** For each person. */
+  readonly quota?: number;
+  readonly mostOfAll?: number;
+}
+
+export const storeOf = (
+  { env }: Platform,
+  { quota = Quota, mostOfAll = Number.MAX_SAFE_INTEGER }: Room = {},
+): Store => ({
   db: drizzle<Schema>(env.DB),
-  bucket: env.BUCKET,
+  storage: r2Storage(env.BUCKET),
   quotaOf: () => Effect.succeed(quota),
+  mostOfAll,
 });
 
 let people = 0;
@@ -56,8 +67,8 @@ export async function newPerson(
 }
 
 /** The drive of someone new, for the code below the server. */
-export async function newBox(platform: Platform, quota?: number) {
-  const store = storeOf(platform, quota);
+export async function newBox(platform: Platform, room?: Room) {
+  const store = storeOf(platform, room);
   const person = await newPerson(platform);
   const caller = { app: "fade", person };
   const box = await Effect.runPromise(openBox(store, caller, "drive"));
@@ -138,4 +149,21 @@ export async function needed({ env: { DB } }: Platform) {
        union select content_id from retention_content) order by key`,
   ).all<{ key: string }>();
   return results.map(({ key }) => key);
+}
+
+/**
+ * People whose count of bytes is not what the contents and the uploads of their
+ * boxes add up to.
+ */
+export async function miscounted({ env: { DB } }: Platform) {
+  const { results } = await DB.prepare(
+    `select id, used_bytes, (
+       select coalesce(sum(size_bytes), 0) from (
+         select box_id, size_bytes from content
+         union all select box_id, size_bytes from upload
+           where finished_at is null)
+       join box on box.id = box_id where box.user_id = user.id) as added
+     from user where used_bytes <> added`,
+  ).all();
+  return results;
 }

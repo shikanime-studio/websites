@@ -467,6 +467,9 @@ importers:
       '@shikanime-studio/app':
         specifier: workspace:*
         version: link:../../packages/app
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../../packages/flags
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
