@@ -1,9 +1,8 @@
-import { useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { ArrowLeft } from "lucide-react";
+import { useHasPhotos } from "../../hooks/photos/useHasPhotos";
 import { useIsWide } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import { openPlaceAtom, waitingFolderAtom } from "../../lib/ui-atoms";
 
 /** In the header of every page but the editor, while photos are open. */
 export function BackToPhotos({
@@ -14,9 +13,7 @@ export function BackToPhotos({
 }) {
   const t = useWords();
   const isWide = useIsWide();
-  const place = useAtomValue(openPlaceAtom);
-  const waiting = useAtomValue(waitingFolderAtom);
-  if (place === null && waiting === null) return null;
+  if (!useHasPhotos()) return null;
   return (
     <StudioIconButton
       href={`/${search}`}

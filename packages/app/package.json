@@ -19,6 +19,7 @@
     "./auth/session": "./src/auth/session.ts",
     "./auth/tables": "./src/auth/tables.ts",
     "./head": "./src/head.ts",
+    "./header": "./src/components/navigation/AppHeader.tsx",
     "./kept": "./src/kept.ts",
     "./news": "./src/news/news.ts",
     "./news/bell": "./src/components/news/NewsBell.tsx",

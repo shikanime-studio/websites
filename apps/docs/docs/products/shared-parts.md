@@ -51,6 +51,9 @@ Each package has a README in
 - **Reading and writing** goes through Effect: a contract with schemas, handlers
   on the server, atoms in the page.
 - **The look** comes from `packages/design`, on Astryx components.
+- **The header** is `AppHeader` of `packages/app` in every app that people sign
+  in to: the bell, the settings and the sign-in are in the same corner on every
+  page, signed in or not.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.

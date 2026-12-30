@@ -606,6 +606,20 @@ a.studio-cell:hover {
   margin-left: auto;
 }
 
+/* The way in, or who is in, is known a moment after the page. Its place is kept,
+   so that the bell and the settings stay where they are. */
+.studio-header__user {
+  display: flex;
+  justify-content: flex-end;
+  min-width: var(--size-element-sm, 1.75rem);
+}
+
+@media (min-width: 900px) {
+  .studio-header__user {
+    min-width: 7rem;
+  }
+}
+
 /* Keys that are easy to touch need all of the narrowest phones. */
 @media (max-width: 359.98px) {
   .studio-header__actions {
@@ -653,14 +667,7 @@ a.studio-cell:hover {
   }
 }
 
-/* An app whose links have icons has many of them, and other languages have
-   longer words. The studio's name goes first, then the words of the keys. */
-@media (max-width: 1399.98px) {
-  .studio-header:has(.studio-nav-link > svg) .studio-brand__studio {
-    display: none;
-  }
-}
-
+/* On a small tablet the links and the keys of an app leave no room for words. */
 @media (min-width: 768px) and (max-width: 899.98px) {
   .studio-header:has(.studio-nav-link > svg) .studio-on-phone {
     display: contents;
@@ -686,14 +693,20 @@ a.studio-cell:hover {
   transition: color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
+/* A wide window has words, as the site has. */
 .studio-nav-link > svg {
+  display: none;
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
 }
 
-/* Too narrow for an icon and a word each. The word is still read out. */
+/* A narrow one has icons, in every app. The word is still read out. */
 @media (max-width: 1239.98px) {
+  .studio-nav-link > svg {
+    display: block;
+  }
+
   .studio-nav-link > svg + .studio-nav-link__label {
     position: absolute;
     overflow: hidden;
@@ -704,8 +717,13 @@ a.studio-cell:hover {
   }
 }
 
-.studio-nav-link:hover {
+.studio-nav-link:not([aria-disabled]):hover {
   color: var(--studio-ink);
+}
+
+.studio-nav-link[aria-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 /* The page that is open has its light on. */
@@ -791,8 +809,8 @@ a.studio-cell:hover {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--size-element-sm, 2.5rem);
+  height: var(--size-element-sm, 2.5rem);
   padding: 0;
   border: 0;
   border-radius: var(--studio-radius);

@@ -27,7 +27,8 @@ starts with the edits it had.
 
 To switch projects, press Fade's logo, or **Home** in the header of a wide
 window. A project opens on the photo you left it on. To return to the open one
-from there, press **Back to photos**, the arrow in the header.
+from there, press **Back to photos**, the arrow in the header. **Library** and
+**Edit** are greyed there until a project is open.
 
 ## Add photos
 
