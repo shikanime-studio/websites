@@ -6,7 +6,7 @@ import {
   StudioPageHeader,
 } from "@shikanime-studio/design";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { isArrivingAtom } from "../../lib/projects/project-atoms";
@@ -39,12 +39,20 @@ export function ProjectsPage() {
         <StudioPageHeader
           title={t("fade.projects")}
           actions={
-            <Button
-              icon={<Plus className="h-4 w-4" />}
-              label={t("project.new")}
-              onClick={create}
-              variant="primary"
-            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                href="/shared"
+                icon={<Users className="h-4 w-4" />}
+                label={t("sharing.title")}
+                variant="secondary"
+              />
+              <Button
+                icon={<Plus className="h-4 w-4" />}
+                label={t("project.new")}
+                onClick={create}
+                variant="primary"
+              />
+            </div>
           }
         />
         <CompatibilityNotice />

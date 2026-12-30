@@ -1,5 +1,8 @@
 import type { NewPerson } from "@shikanime-studio/app/access/project-calls";
-import type { ProjectAction } from "@shikanime-studio/app/access/project-roles";
+import type {
+  GivenRole,
+  ProjectAction,
+} from "@shikanime-studio/app/access/project-roles";
 import type {
   NewProject,
   Project,
@@ -105,7 +108,7 @@ const mine = (db: Database, asker: Asker, which?: SQL) =>
     .where(and(reached(asker), which));
 
 /** Inside a statement: this project is reached, and the role allows it. */
-const allowed = (
+export const allowed = (
   db: Database,
   asker: Asker,
   project: string,
@@ -138,7 +141,7 @@ const find = Effect.fnUntraced(function* (
 });
 
 /** Why nothing changed: no such project, or not with this role. */
-const refusal = Effect.fnUntraced(function* (
+export const refusal = Effect.fnUntraced(function* (
   db: Database,
   asker: Asker,
   project: string,
@@ -316,6 +319,36 @@ export const putPerson = Effect.fnUntraced(function* (
   // They may, so it is about the person: the owner is who asks.
   if (person === asker.person) return yield* new NotAllowedInProject();
   return yield* new TooMany();
+});
+
+/** Another role for someone who is in the project. Never for its owner. */
+export const changeRole = Effect.fnUntraced(function* (
+  db: Database,
+  asker: Asker,
+  project: string,
+  person: string,
+  role: GivenRole,
+) {
+  const action: ProjectAction = { member: ["update"] };
+  const changed = yield* Effect.promise(() =>
+    db
+      .update(projectMembers)
+      .set({ role })
+      .where(
+        and(
+          eq(projectMembers.projectId, project),
+          eq(projectMembers.personId, person),
+          ne(projectMembers.role, "owner"),
+          allowed(db, asker, project, action),
+        ),
+      )
+      .returning({ id: projectMembers.personId }),
+  );
+  if (changed.length > 0) return;
+  yield* refusal(db, asker, project, action);
+  // They may, so it is about the person: the owner is who asks.
+  if (person === asker.person) return yield* new NotAllowedInProject();
+  return yield* new PersonNotFound();
 });
 
 /** The owner takes anyone else out, and everyone else can leave. */

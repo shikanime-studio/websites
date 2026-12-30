@@ -310,17 +310,7 @@ describe("projects that people share, as the other apps reach them", () => {
           [said, "person-0 of Accounts"].sort(),
         );
         // They sign in to Fade, which gives them another id here.
-        const here = crypto.randomUUID();
-        await fade.query(
-          "insert into user values (?, ?, ?, 1, null, 0, 0)",
-          ...[here, own, here],
-        );
-        await fade.query(
-          `insert into account
-            (id, account_id, provider_id, user_id, created_at, updated_at)
-           values (?, ?, 'accounts', ?, 0, 0)`,
-          ...[here, id, here],
-        );
+        await fade.newPerson({ person: id, name: own });
         expect((await named()).sort()).toEqual(
           [own, "person-0 of Accounts"].sort(),
         );

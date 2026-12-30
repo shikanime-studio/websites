@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Share a project from Fade",
+        text: "Make a project under Shared projects, invite people by their address, and say who can add photos and who can only look.",
+      },
+      fr: {
+        title: "Partagez un projet depuis Fade",
+        text: "Créez un projet dans Projets partagés, invitez des personnes par leur adresse, et dites qui peut ajouter des photos et qui peut seulement regarder.",
+      },
+      ja: {
+        title: "Fade からプロジェクトを共有",
+        text: "「共有プロジェクト」でプロジェクトを作り、メールアドレスで招待して、写真を追加できる人と見るだけの人を選べます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade says why something failed",
         text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
       },

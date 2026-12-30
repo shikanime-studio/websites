@@ -53,6 +53,32 @@ export const projectMembers = sqliteTable(
   ],
 );
 
+/**
+ * Someone who was asked into a project by their address, and did not answer
+ * yet. The answer removes the row, so one that is there is still open.
+ */
+export const projectInvitations = sqliteTable(
+  "project_invitation",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    /** In small letters, as `user.email` is compared. */
+    email: text("email").notNull(),
+    role: text("role", { enum: ["editor", "viewer"] }).notNull(),
+    invitedBy: text("invited_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("project_invitation_address").on(table.projectId, table.email),
+    index("project_invitation_email").on(table.email),
+  ],
+);
+
 export interface Schema extends Record<string, unknown> {
   users: typeof users;
   sessions: typeof sessions;
@@ -61,4 +87,5 @@ export interface Schema extends Record<string, unknown> {
   rateLimits: typeof rateLimits;
   projects: typeof projects;
   projectMembers: typeof projectMembers;
+  projectInvitations: typeof projectInvitations;
 }
