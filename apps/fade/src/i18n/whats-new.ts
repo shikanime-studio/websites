@@ -10,6 +10,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import layers from "../../whats-new/images/layers.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -27,6 +28,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "ステップをほかの編集ソフトへ",
         text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+      },
+    },
+    picture: {
+      src: layers,
+      alt: {
+        en: "A photo in Export, with the format TIFF and Layers turned on",
+        fr: "Une photo dans Exporter, avec le format TIFF et les calques activés",
+        ja: "書き出し画面の写真。形式は TIFF で、レイヤーがオン",
       },
     },
   },

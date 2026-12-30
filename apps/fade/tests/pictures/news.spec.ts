@@ -2,9 +2,11 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openInNavbar } from "@shikanime-studio/config/settings-page";
+import { choose, enter, fixture, openFolder } from "../e2e/folder";
 
-/** The pictures of the news that every app tells, taken from Fade. */
+/** The pictures of the news: those of Fade, and those that every app tells. */
 
+const Own = new URL("../../whats-new/", import.meta.url);
 const News = new URL(
   "../../../../packages/foundation/src/whats-new/",
   import.meta.url,
@@ -51,4 +53,16 @@ test("the settings", async ({ page }) => {
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   await shoot(News, page, "settings");
+});
+
+test("a TIFF with layers in Export", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await choose(page, "Format", "TIFF");
+  const layers = page.getByRole("switch", { name: "Layers" });
+  await layers.click();
+  await expect(layers).toBeChecked();
+  await page.mouse.move(0, 0);
+  await shoot(Own, page, "layers");
 });
