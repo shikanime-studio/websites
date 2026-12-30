@@ -11,7 +11,7 @@ import {
   Stream,
   SubscriptionRef,
 } from "effect";
-import { compareIds } from "./open-list";
+import { compareIds } from "./internal/compare-ids";
 import { CurrentPlugin } from "./plugin";
 
 /** A plugin started, but did not return a service that it says it provides. */
@@ -24,7 +24,7 @@ export class NotProvided extends Schema.TaggedError<NotProvided>()(
 ) {}
 
 /** What a plugin that is switched on is doing. */
-export type PluginState =
+export type State =
   /** These services are not there. It starts by itself once they are. */
   | { readonly _tag: "Waiting"; readonly missing: ReadonlyArray<string> }
   /** Another plugin, or the app itself (`core`), provides the same service. */
@@ -34,13 +34,13 @@ export type PluginState =
   /** What it had added is gone. It stays so until it is started again. */
   | { readonly _tag: "Failed"; readonly cause: Cause.Cause<unknown> };
 
-export type PluginStates = ReadonlyMap<string, PluginState>;
+export type States = ReadonlyMap<string, State>;
 
 export interface Runner {
   /** Those that are switched on, by id. */
-  readonly states: Effect.Effect<PluginStates>;
+  readonly states: Effect.Effect<States>;
   /** The states now, then again after every change. */
-  readonly changes: Stream.Stream<PluginStates>;
+  readonly changes: Stream.Stream<States>;
   /**
    * Switches on exactly these. Those that already were, and are the same
    * object, go on undisturbed. It returns before they have started.
@@ -53,7 +53,7 @@ export interface Runner {
   /** Stops a plugin and those that depend on it, and starts them again. */
   readonly restart: (id: string) => Effect.Effect<void>;
   /** Waits until none is starting. A plugin whose start never ends holds it up. */
-  readonly settled: Effect.Effect<PluginStates>;
+  readonly settled: Effect.Effect<States>;
 }
 
 /** One start of a plugin, up to its stop. */
@@ -62,7 +62,7 @@ interface Run {
   readonly scope: Scope.Closeable;
   /** The runs that its services come from. */
   readonly uses: ReadonlySet<Run>;
-  state: PluginState;
+  state: State;
   services: Context.Context<never>;
   fiber?: Fiber.Fiber<void> | undefined;
 }
@@ -81,10 +81,10 @@ const CORE = "core";
  * `core` holds the services of the app itself, which no plugin can replace.
  * All plugins stop when the scope closes.
  */
-export const makeRunner = Effect.fnUntraced(function* (
+export const make = Effect.fnUntraced(function* (
   core: Context.Context<any> = Context.makeUnsafe<any>(new Map()),
 ) {
-  const states = yield* SubscriptionRef.make<PluginStates>(new Map());
+  const states = yield* SubscriptionRef.make<States>(new Map());
   // One change at a time. A plugin starts outside of it, so that a slow one
   // holds up nobody.
   const lock = yield* Semaphore.make(1);
@@ -98,7 +98,7 @@ export const makeRunner = Effect.fnUntraced(function* (
    */
   function claim() {
     const owners = new Map<string, string>();
-    const blocked = new Map<string, PluginState>();
+    const blocked = new Map<string, State>();
     for (const key of core.mapUnsafe.keys()) owners.set(key, CORE);
     for (const plugin of [...wanted.values()].sort((a, b) =>
       compareIds(a.id, b.id),
@@ -188,7 +188,7 @@ export const makeRunner = Effect.fnUntraced(function* (
         yield* stop(run);
     }
 
-    const next = new Map<string, PluginState>();
+    const next = new Map<string, State>();
     for (const plugin of wanted.values()) {
       const providers = new Map<string, Run>();
       const missing: Array<string> = [];

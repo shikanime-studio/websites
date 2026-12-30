@@ -1,10 +1,10 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { EditGroup, Workspace } from "./workspaces";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { hasSteps } from "./workspaces";
@@ -38,12 +38,13 @@ export const ModuleOrder = 50;
 export const StepToolId = "step";
 
 /** The tools there are, besides the settings of the rendering modules. */
-export class ToolList extends Context.Service<ToolList, OpenList<Tool>>()(
-  "fade/ToolList",
-) {}
+export class ToolList extends Context.Service<
+  ToolList,
+  OpenList.OpenList<Tool>
+>()("fade/ToolList") {}
 
-export const toolPlugin = (tool: Tool): Plugin =>
-  definePlugin({
+export const toolPlugin = (tool: Tool): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.tool.${tool.id}`,
     needs: [ToolList],
     start: Effect.gen(function* () {

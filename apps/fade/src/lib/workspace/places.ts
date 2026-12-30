@@ -1,8 +1,8 @@
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MessageKey } from "../../i18n/messages";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { PlaceIcons } from "../icons";
@@ -20,12 +20,13 @@ export interface Place {
 }
 
 /** The places there are to be in. */
-export class PlaceList extends Context.Service<PlaceList, OpenList<Place>>()(
-  "fade/PlaceList",
-) {}
+export class PlaceList extends Context.Service<
+  PlaceList,
+  OpenList.OpenList<Place>
+>()("fade/PlaceList") {}
 
-export const placePlugin = (place: Place): Plugin =>
-  definePlugin({
+export const placePlugin = (place: Place): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.place.${place.id}`,
     needs: [PlaceList],
     start: Effect.gen(function* () {
