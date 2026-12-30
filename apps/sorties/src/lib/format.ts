@@ -74,6 +74,20 @@ export function formatDuration(minutes: number, locale: string): string {
     .join(" ");
 }
 
+/** "350 m", or "1.2 km" when it is far, as the language of the reader puts it. */
+export function formatDistance(meters: number, locale: string): string {
+  const [value, unit] =
+    meters < 1000
+      ? [Math.round(meters / 10) * 10, "meter"]
+      : [meters / 1000, "kilometer"];
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: "unit",
+    unit,
+    unitDisplay: "short",
+    maximumSignificantDigits: value < 100 ? 2 : 3,
+  }).format(value);
+}
+
 /**
  * Shooting dates are stored either as `YYYY-MM-DD` (all-day) or as
  * `YYYY-MM-DDTHH:mm` (local shoot time). Date-only values are formatted

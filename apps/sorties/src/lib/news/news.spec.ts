@@ -2,7 +2,7 @@ import { NewsItemSchema } from "@shikanime-studio/app/news";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { sortieNews, sortieNewsKinds } from "./news";
+import { positionNews, sortieNews, sortieNewsKinds } from "./news";
 
 const { words: Words, path: Path } = NewsItemSchema.fields;
 
@@ -42,6 +42,38 @@ describe("what people are told about a sortie", () => {
       fc.property(kind, sortie, kind, sortie, (a, one, b, other) => {
         fc.pre(one.id !== other.id);
         expect(sortieNews(a, one).key).not.toBe(sortieNews(b, other).key);
+      }),
+    );
+  });
+});
+
+describe("what people are told about a position", () => {
+  const positionKind = fc.constantFrom("arrived", "position_shared");
+  const person = fc.record({ id: fc.uuid(), name: fc.string() });
+
+  it("can be told, whatever people are called, and is told once", async () => {
+    await fc.assert(
+      fc.property(positionKind, sortie, person, (kind, sortie, person) => {
+        const { words, path, replaces } = positionNews(kind, sortie, person);
+        expect(Schema.is(Words)(words)).toBe(true);
+        expect(Schema.is(Path)(path)).toBe(true);
+        expect(replaces).toBe(false);
+        expect(words.fr.body).toBe(words.en.body);
+      }),
+    );
+  });
+
+  it("has a key for each person, sortie and kind", async () => {
+    const about = fc.tuple(positionKind, sortie, person);
+    await fc.assert(
+      fc.property(about, about, (one, other) => {
+        const isSame =
+          one[0] === other[0] &&
+          one[1].id === other[1].id &&
+          one[2].id === other[2].id;
+        expect(positionNews(...one).key === positionNews(...other).key).toBe(
+          isSame,
+        );
       }),
     );
   });

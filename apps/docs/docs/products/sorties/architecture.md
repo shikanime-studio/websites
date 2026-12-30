@@ -5,11 +5,14 @@ sidebar_label: Architecture
 
 # Sorties architecture
 
-One Worker serves the pages and the API.
+One Worker serves the pages and the API. One object for each sortie, `LivePositions`,
+connects the people who look for each other on the day.
 
 ```mermaid
 flowchart LR
   B[Browser] -->|Effect RPC, files| W[Worker: sorties]
+  B <-->|positions, over a WebSocket| L[Durable Object: LivePositions]
+  L --> D1
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
   W -->|sign-in, notifications| ACC[Accounts]
@@ -36,7 +39,6 @@ erDiagram
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
-  sortie ||--o{ sortie_location : "shared positions"
   sortie ||--o{ sortie_calendar : "read for"
   sortie_calendar ||--o{ sortie_busy_time : contains
   user ||--o| photographer_profile : has
@@ -132,6 +134,39 @@ Files on a sortie are for a few days, so this is the only way to add one. Two
 older ways are only read. `sortie_project` says which project of Accounts had the
 files of a sortie, and the page links to it. `sortie_photo` and the bucket have
 the photos that shoots kept themselves.
+
+## Where people are
+
+```mermaid
+sequenceDiagram
+  participant A as Someone who shares
+  participant W as Worker
+  participant L as LivePositions
+  participant B as Everyone who looks
+  participant C as Accounts
+  B->>W: open a socket for this link
+  W->>L: the object of this sortie
+  L-->>B: everyone who shares
+  A->>L: a position, every two seconds at most
+  L-->>B: everyone who shares
+  L->>C: tell the others, once
+  A--xL: the socket closes
+  L-->>B: everyone who still shares
+```
+
+- Positions are only in the memory of the object. Nothing writes them down, so
+  nothing has to be deleted later.
+- Page and object speak Effect RPC (`src/lib/live/live-calls.ts`). The pages of
+  another site can't open the socket.
+- Closing the socket takes the position away. A connection that is lost never
+  says so: that position goes after five minutes. A page sends its own again
+  each minute, so that who stands still stays.
+- Who only has the link can look. To share, someone has to be on the sortie,
+  which is read again after a minute.
+- A page is connected only while its map was seen and the tab is in front, or
+  while it shares.
+- Each kind of news has one key for each person and sortie. Accounts leaves out
+  what it was told before.
 
 ## Changes without a connection
 

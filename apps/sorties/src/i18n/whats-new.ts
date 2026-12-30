@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Find each other on a live map",
+        text: "On the day, one map shows the place and everyone who shares where they are, as they move. The bell tells the others when someone starts sharing and when they arrive.",
+      },
+      fr: {
+        title: "Retrouvez-vous sur une carte en direct",
+        text: "Le jour J, une carte montre le lieu et tous ceux qui partagent leur position, à mesure qu'ils bougent. La cloche prévient les autres quand quelqu'un commence à partager et quand il arrive.",
+      },
+      ja: {
+        title: "ライブ地図で合流",
+        text: "当日は、待ち合わせ場所と、現在地を共有している人の動きがひとつの地図に出ます。共有を始めたときと到着したときは、ベルでほかの人に知らせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Know when a link wasn't copied",
         text: "When your browser refuses to copy a link, Sorties now says so.",
       },

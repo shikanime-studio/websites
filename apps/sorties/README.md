@@ -14,6 +14,8 @@ choose a date that everyone has free.
   in [Accounts](../accounts/README.md). Anyone else by email address.
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
+- Shows on one map where everyone is on the day, as they move, for who chooses to
+  share it. Positions are never stored.
 - Tells people what is new, in the bell of every studio app.
 - Anyone with the link can follow, without an account.
 

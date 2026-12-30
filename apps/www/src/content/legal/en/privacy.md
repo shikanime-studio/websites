@@ -2,7 +2,7 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## In short
@@ -64,7 +64,9 @@ you turn it off or sign out there.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link
-  sees it. It is hidden at most five minutes after you stop, and erased.
+  sees it, and the people of the plan are told once that you share it, and once
+  that you arrived. It is never stored. It goes when you stop, or at most five
+  minutes after your connection is lost.
 
 ### Transfert
 

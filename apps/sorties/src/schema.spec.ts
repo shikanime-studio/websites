@@ -156,13 +156,6 @@ describe("the migration that stores things as the other apps do", () => {
           add("characters", { id, name: text, series_id: id, created_at: at });
           add("sortie_characters", { ...of, character_id: id, position: id });
           add("sortie_attendees", { ...of, user_id: "a", created_at: date });
-          add("sortie_locations", {
-            ...of,
-            user_id: "a",
-            lat: 1.5,
-            lng: 2.5,
-            created_at: date,
-          });
           add("sortie_cast", {
             ...of,
             role: "assistant",
@@ -262,7 +255,7 @@ describe("the migration that stores things as the other apps do", () => {
         expect(
           all(`SELECT sortie.id, series.name AS series, position,
                  attendee.created_at AS joined_at,
-                 location.created_at AS seen_at, lat, display_name, label,
+                 display_name, label,
                  object_key, read_at, failed_at IS NOT NULL AS failed,
                  transfer_id, project_id, seats
                FROM sortie
@@ -271,8 +264,6 @@ describe("the migration that stores things as the other apps do", () => {
                INNER JOIN series ON series.id = series_id
                INNER JOIN sortie_attendee AS attendee
                  ON attendee.sortie_id = sortie.id
-               INNER JOIN sortie_location AS location
-                 ON location.sortie_id = sortie.id
                INNER JOIN sortie_cast ON sortie_cast.sortie_id = sortie.id
                INNER JOIN sortie_invite ON sortie_invite.sortie_id = sortie.id
                INNER JOIN sortie_photo ON sortie_photo.sortie_id = sortie.id
@@ -289,8 +280,6 @@ describe("the migration that stores things as the other apps do", () => {
             series: id,
             position: Number(id),
             joined_at: at,
-            seen_at: at,
-            lat: 1.5,
             display_name: told,
             label: told,
             object_key: `sorties/${id}/${id}.webp`,

@@ -148,18 +148,6 @@ export const UsedInvite = Schema.Struct({
 
 export const NewStatus = Schema.Struct({ id: Id, status: Status });
 
-/** Where someone is, as their browser tells it. */
-export const Position = Schema.Struct({
-  lat: Latitude,
-  lng: Longitude,
-  accuracy: Schema.optional(
-    Schema.Finite.check(isBetween({ minimum: 0, maximum: 100_000 })),
-  ),
-});
-
-/** What a page sends as it closes, when it can only send a POST. */
-export const Stop = Schema.Struct({ stop: Schema.Literal(true) });
-
 /** "48.85,2.35" */
 export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
   Schema.decodeTo(

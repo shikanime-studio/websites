@@ -516,7 +516,6 @@ export const leaveSortie = Effect.fnUntraced(function* (
     for (const table of [
       // The busy times read from it go with it.
       schema.sortieCalendars,
-      schema.sortieLocations,
       schema.sortieCast,
       schema.sortieAttendees,
     ]) {

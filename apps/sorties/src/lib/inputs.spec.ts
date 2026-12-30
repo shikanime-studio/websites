@@ -8,12 +8,12 @@ import {
   NewInvite,
   NewSortie,
   parseLinks,
-  Position,
   Profile,
   read,
   readId,
   ShareToken,
 } from "./inputs";
+import { LivePositionSchema } from "./live/live-calls";
 
 const space = fc.constantFrom("", " ", "\t", "\n ");
 const word = fc.stringMatching(/^[a-z]{1,8}$/);
@@ -99,7 +99,9 @@ describe("numbers from outside", () => {
     await fc.assert(
       fc.property(degrees, degrees, (lat, lng) => {
         const isOnEarth = Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-        expect(takes(Position, { lat, lng })).toBe(isOnEarth);
+        expect(takes(LivePositionSchema, { lat, lng, accuracy: 0 })).toBe(
+          isOnEarth,
+        );
       }),
     );
     expect(takes(CoordinatesText, "48.85,-2.35")).toBe(true);
