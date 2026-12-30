@@ -16,18 +16,16 @@ const shoot = fc.record({
 });
 const shared = fc.record({
   ...given,
-  kind: fc.constantFrom("shoot", "outing"),
   standing: viewer,
 });
 
 describe("shootParts", () => {
-  it("has photos, files and the next step on the page from the day on", async () => {
+  it("has photos and files on the page from the day on", async () => {
     await fc.assert(
       fc.property(shoot, come, (of, now) => {
         expect(shootParts({ ...of, moment: now })).toMatchObject({
           photos: "page",
           files: "page",
-          nextStep: "page",
         });
       }),
     );
@@ -39,8 +37,9 @@ describe("shootParts", () => {
         const { photos, files, nextStep } = shootParts(of);
         if (of.photoCount > 0) expect(photos).toBe("page");
         if (of.hasFiles) expect(files).toBe("page");
-        if (of.status === "requested") expect(nextStep).toBe("page");
-        expect([photos, files, nextStep]).not.toContain("nowhere");
+        // Only a request waits for someone.
+        expect(nextStep).toBe(of.status === "requested" ? "page" : "nowhere");
+        expect([photos, files]).not.toContain("nowhere");
       }),
     );
   });
@@ -60,7 +59,6 @@ describe("sharedParts", () => {
       fc.property(shared, (of) => {
         expect(sharedParts({ ...of, standing: "visitor" })).toEqual({
           files: "nowhere",
-          nextStep: "nowhere",
           notes: "nowhere",
           positions: of.moment === "day" ? "page" : "nowhere",
         });
@@ -71,11 +69,11 @@ describe("sharedParts", () => {
   it("puts nothing away on the day that someone may use", async () => {
     await fc.assert(
       fc.property(shared, (of) => {
-        const { files, nextStep, positions } = sharedParts({
+        const { files, positions } = sharedParts({
           ...of,
           moment: "day",
         });
-        expect([files, nextStep, positions]).not.toContain("more");
+        expect([files, positions]).not.toContain("more");
       }),
     );
   });
@@ -98,6 +96,9 @@ describe("where everyone is", () => {
   });
 });
 
+/** All there are, without the answer that a request waits for. */
+const PARTS = 10;
+
 describe("pageOrder", () => {
   const asked = fc.record({
     moment,
@@ -106,12 +107,13 @@ describe("pageOrder", () => {
   });
 
   it("names every part once, whatever the moment", async () => {
-    const all = pageOrder({ moment: "before" }).toSorted();
     await fc.assert(
       fc.property(asked, (of) => {
         const order = pageOrder(of);
         expect(new Set(order).size).toBe(order.length);
-        expect(order.toSorted()).toEqual(all);
+        const rest = order.filter((name) => name !== "nextStep");
+        expect(rest.length).toBe(PARTS);
+        expect(order.length - rest.length).toBe(of.isAsked ? 1 : 0);
       }),
     );
   });

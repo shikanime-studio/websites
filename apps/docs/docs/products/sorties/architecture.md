@@ -51,13 +51,17 @@ stateDiagram-v2
   [*] --> accepted: run by yourself
   requested --> accepted
   accepted --> scheduled: has a date
-  accepted --> completed
-  scheduled --> completed
-  completed --> delivered: shoots only
+  scheduled --> completed: its date has passed
+  completed --> delivered: photos or files came, shoots only
 ```
 
-The photographer moves a sortie forward. Choosing a date in the planner does it
-too, from accepted to scheduled.
+Only a request waits for someone: its photographer accepts it. Everything after
+that comes by itself, so nobody marks a sortie as done.
+
+`src/lib/sortie/moment.ts` works it out when a sortie is read. Nothing of it is
+stored, so moving the date brings a sortie back. The day of a sortie goes from
+midnight to midnight on the clocks there. One that goes on after midnight has
+the next day too.
 
 ## Finding a date
 

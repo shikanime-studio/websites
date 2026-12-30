@@ -1,4 +1,4 @@
-import type { Plan, SortieKind, SortieStatus } from "../types";
+import type { Plan, SortieStatus } from "../types";
 import type { Moment } from "./moment";
 
 /**
@@ -32,8 +32,8 @@ export const shootParts = ({
   return {
     photos: placed(true, hasCome || photoCount > 0),
     files: placed(true, hasCome || hasFiles),
-    // A request waits for an answer. The other steps come with the day.
-    nextStep: placed(true, hasCome || status === "requested"),
+    // The rest comes by itself, with the date and with the photos.
+    nextStep: placed(status === "requested", true),
     positions: placed(moment !== "after", moment === "day"),
     invites: placed(isOwner, false),
   };
@@ -43,10 +43,8 @@ export const shootParts = ({
 export const sharedParts = ({
   moment,
   hasFiles,
-  kind,
   standing,
 }: Given & {
-  readonly kind: SortieKind;
   readonly standing: Plan["viewer"];
 }) => {
   const isOnIt = standing !== "visitor";
@@ -54,8 +52,6 @@ export const sharedParts = ({
   const isDay = moment === "day";
   return {
     files: placed(isOnIt, hasCome || hasFiles),
-    // Those of a shoot are on its own page.
-    nextStep: placed(standing === "owner" && kind === "outing", hasCome),
     // Whoever has the link can find the others, on the day alone.
     positions: placed((isOnIt && moment === "before") || isDay, isDay),
     notes: placed(standing === "owner", false),
@@ -104,7 +100,6 @@ export function pageOrder({
     "convention",
     ...(moment === "after" ? [] : files),
     ...(isLinkNext ? [] : (["link"] as const)),
-    ...(isAsked ? [] : (["nextStep"] as const)),
     "notes",
     "invites",
     ...(moment === "day" ? [] : (["positions"] as const)),

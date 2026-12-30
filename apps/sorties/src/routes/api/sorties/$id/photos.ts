@@ -6,6 +6,7 @@ import { createD1Database } from "../../../../lib/db";
 import { readId } from "../../../../lib/inputs";
 import { sortieNews } from "../../../../lib/news/news";
 import { tell } from "../../../../lib/news/tell";
+import { isFirstDelivery } from "../../../../lib/sortie/moment";
 import {
   givePhotoRoomBack,
   takePhotoRoom,
@@ -81,8 +82,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           throw cause;
         }
 
-        const deliveryReady =
-          sortie.status === "completed" && !sortie.deliveryReadyAt;
+        const deliveryReady = isFirstDelivery(sortie, now.getTime());
         if (deliveryReady) {
           await db
             .update(schema.sorties)

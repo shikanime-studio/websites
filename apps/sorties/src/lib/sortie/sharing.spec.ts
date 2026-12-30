@@ -426,7 +426,7 @@ describe("progress, in every state there is", () => {
       expect(done.has("booked")).toBe(true);
       expect(done.has("scheduled")).toBe(away !== null);
       expect(done.has("shoot")).toBe(isCompleted || (away ?? 0) < 0);
-      expect(done.has("processing")).toBe(isCompleted);
+      expect(done.has("processing")).toBe(isDelivered || photoCount > 0);
       expect(done.has("preview")).toBe(isDelivered || photoCount > 0);
       expect(done.has("delivered")).toBe(isDelivered);
     }

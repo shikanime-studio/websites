@@ -13,6 +13,7 @@ export function SharedPeople({
   invite,
   plan,
   isKnown,
+  isOver,
   isSignedIn,
 }: {
   sortie: SharedSortie;
@@ -21,6 +22,8 @@ export function SharedPeople({
   plan: Plan | null;
   /** Whether that is known yet. */
   isKnown: boolean;
+  /** Nobody is invited to what is over. */
+  isOver: boolean;
   isSignedIn: boolean;
 }) {
   const t = useWords();
@@ -43,7 +46,7 @@ export function SharedPeople({
       ) : (
         <StudioLoading />
       )}
-      {plan && standing === "owner" ? (
+      {plan && standing === "owner" && !isOver ? (
         <InvitePeople
           guests={plan.guests}
           id={sortie.id}

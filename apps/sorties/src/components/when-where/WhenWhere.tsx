@@ -20,9 +20,11 @@ import { Facts } from "./Facts";
 export function WhenWhere({
   sortie,
   plan,
+  isOver,
 }: {
   sortie: Dated & FactsShown;
   plan: Plan | null;
+  isOver: boolean;
 }) {
   const t = useWords();
   const [isAsked, setIsAsked] = useState(false);
@@ -43,7 +45,7 @@ export function WhenWhere({
             variant="secondary"
           />
         ) : null}
-        <Actions plan={plan} sortie={sortie} />
+        <Actions isOver={isOver} plan={plan} sortie={sortie} />
       </div>
       {plan && isOpen ? (
         <Planner plan={plan} token={sortie.shareToken} />
@@ -56,15 +58,19 @@ export function WhenWhere({
 function Actions({
   sortie,
   plan,
+  isOver,
 }: {
   sortie: Dated & FactsShown;
   plan: Plan | null;
+  isOver: boolean;
 }) {
   const isOwner = plan?.viewer === "owner";
   return (
     <>
       {isOwner ? <PlaceButton sortie={sortie} /> : null}
-      <AddToCalendar guests={isOwner ? plan.guests : []} sortie={sortie} />
+      {isOver ? null : (
+        <AddToCalendar guests={isOwner ? plan.guests : []} sortie={sortie} />
+      )}
       <EventLink href={plan?.googleEventUrl ?? null} />
     </>
   );

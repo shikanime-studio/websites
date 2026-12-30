@@ -301,7 +301,7 @@ export function progressStages(input: {
     },
     {
       key: "processing",
-      done: completed,
+      done: input.photoCount > 0 || delivered,
     },
     {
       key: "preview",

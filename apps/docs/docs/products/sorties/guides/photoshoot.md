@@ -23,12 +23,12 @@ sheet**. Names on the call sheet don't need an account.
 To let someone take a place on it themselves, open **More**, and create an
 invitation link.
 
-## Move it forward
+## Follow it
 
-A shoot goes from requested to accepted, date set, completed and delivered. The
-photographer moves it to the next step. Choosing a
-[date](./find-a-date.md) does it too. Until the day of the shoot, the next step
-is under **More**.
+1. The photographer presses **Accept the request**. Nothing else has to be said.
+2. Once a [date](./find-a-date.md) is chosen, the shoot has its date set.
+3. Once that day has passed, the shoot is completed.
+4. The first photos or files that come from that day on make it delivered.
 
 ## Deliver the photos
 

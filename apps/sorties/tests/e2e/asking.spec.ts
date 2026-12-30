@@ -41,6 +41,10 @@ test("a photographer hears of a request, and accepts it", async ({
     asks: await publish(runs),
   });
   await expect(asks.page.getByText("Requested").first()).toBeVisible();
+  await openShoot(asks.page);
+  await expect(
+    asks.page.getByText("The photographer has not answered yet."),
+  ).toBeVisible();
 
   // It is told behind the answer, so it can take a moment.
   await expect(async () => {
@@ -57,27 +61,15 @@ test("a photographer hears of a request, and accepts it", async ({
     .filter({ hasText: title });
   await expect(news).toContainText(client!);
   await news.click();
-  await runs.page.getByRole("button", { name: "Move to Accepted" }).click();
-  // Without a date it can't be said to have one.
-  await openMore(runs.page);
+  await runs.page.getByRole("button", { name: "Accept the request" }).click();
+  // There is nothing left to press: the date and the photos do the rest.
   await expect(
-    runs.page.getByRole("button", { name: "Move to Shoot completed" }),
-  ).toBeVisible();
-  await expect(
-    runs.page.getByRole("button", { name: "Move to Date set" }),
+    runs.page.getByRole("region", { name: "Next step" }),
   ).toHaveCount(0);
 
-  // Who asked sees it, and leaves the next step to the photographer.
+  // Who asked sees it.
   await asks.page.goto(link);
   await expect(asks.page.getByText("Accepted").first()).toBeVisible();
-  await openShoot(asks.page);
-  await openMore(asks.page);
-  await expect(
-    asks.page.getByText("The photographer moves the shoot forward."),
-  ).toBeVisible();
-  await expect(asks.page.getByRole("button", { name: /^Move to/ })).toHaveCount(
-    0,
-  );
 });
 
 test("a request made on a photographer's page reaches them", async ({
@@ -108,7 +100,7 @@ test("a request made on a photographer's page reaches them", async ({
   await shoots.page.goto("/");
   await shoots.page.getByRole("link", { name: title }).click();
   await expect(
-    shoots.page.getByRole("button", { name: "Move to Accepted" }),
+    shoots.page.getByRole("button", { name: "Accept the request" }),
   ).toBeVisible();
 });
 

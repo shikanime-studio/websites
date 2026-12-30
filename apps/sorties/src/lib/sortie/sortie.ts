@@ -16,40 +16,15 @@ export const SORTIE_STATUSES = [
 export const isSortieKind = Schema.is(Schema.Literals(SORTIE_KINDS));
 export const isSortieStatus = Schema.is(Schema.Literals(SORTIE_STATUSES));
 
-const NEXT: Readonly<Record<SortieStatus, readonly SortieStatus[]>> = {
-  requested: ["accepted"],
-  accepted: ["scheduled", "completed"],
-  scheduled: ["completed"],
-  completed: ["delivered"],
-  delivered: [],
-};
-
 /** Nothing follows. An outing is over once it took place. */
-export function isFinal(kind: SortieKind, status: SortieStatus): boolean {
-  return (
-    NEXT[status].length === 0 || (kind === "outing" && status === "completed")
-  );
-}
+export const isFinal = (kind: SortieKind, status: SortieStatus): boolean =>
+  status === "delivered" || (kind === "outing" && status === "completed");
 
-/** What a sortie can become. Without a date it is not one with a date set. */
-export function nextStatuses(
-  kind: SortieKind,
-  from: SortieStatus,
-  isDated: boolean,
-): readonly SortieStatus[] {
-  return isFinal(kind, from)
-    ? []
-    : NEXT[from].filter((to) => to !== "scheduled" || isDated);
-}
-
-export function canTransition(
-  kind: SortieKind,
-  from: SortieStatus,
-  to: SortieStatus,
-  isDated: boolean,
-): boolean {
-  return nextStatuses(kind, from, isDated).includes(to);
-}
+/**
+ * The one step that someone takes: a photographer accepts a request. A date is
+ * set by choosing it, time brings the end, and photos arrive.
+ */
+export const canAccept = (from: SortieStatus): boolean => from === "requested";
 
 /** The words of an outing are not those of a shoot. */
 export function statusKey(kind: SortieKind, status: SortieStatus) {
