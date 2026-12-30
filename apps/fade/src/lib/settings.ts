@@ -11,6 +11,7 @@ export const CommandSchema = Schema.Literals([
   "zoomIn",
   "zoomOut",
   "toggleZoom",
+  "toggleMask",
 ]);
 export type Command = typeof CommandSchema.Type;
 
@@ -23,6 +24,7 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
   zoomIn: "+",
   zoomOut: "-",
   toggleZoom: "z",
+  toggleMask: "o",
 };
 
 const Flag = Schema.optional(Schema.Boolean);
@@ -94,6 +96,7 @@ const KeymapSchema = Schema.Struct({
   zoomIn: Key,
   zoomOut: Key,
   toggleZoom: Key,
+  toggleMask: Key,
 });
 
 const SETTINGS_KEY = "fade-settings";

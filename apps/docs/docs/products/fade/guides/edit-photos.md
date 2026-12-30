@@ -56,10 +56,38 @@ step that you chose.
    mask that you paint by hand, the
    [people](./retouch-people.md) in the photo, or a
    [color range](#edit-only-some-colors).
-2. Place or paint it on the photo.
+2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
+   step changes something, a red veil shows what it covers.
 3. Use any tool. It changes that part, and nothing else.
 
-To arrange steps:
+### Place a gradient
+
+The shape of the chosen step lies over the photo. Drag it with the mouse or a
+finger. The sliders of the step do the same.
+
+| Shape  | Drag                     | To                                    |
+| ------ | ------------------------ | ------------------------------------- |
+| Radial | the dot in the middle    | move it                               |
+|        | the dots on the edge     | make it wider or higher               |
+|        | the edge between them    | make all of it larger or smaller      |
+|        | the dashed line          | set where it starts to fade           |
+|        | the dot on the stem      | turn it                               |
+| Linear | the line in the middle   | move it                               |
+|        | the dashed lines         | set how softly it fades               |
+|        | a dot beside the middle  | turn it                               |
+
+The other gradients show as a dot in a ring. Click one to choose its step.
+
+### See what a step covers
+
+- Rest the mouse on a step in the graph, or on its dot on the photo.
+- To keep the red veil on for the chosen step, press `o`, or switch on **Show
+  mask** in its settings.
+
+A step for [some colors](#edit-only-some-colors) shows them in color, and the
+rest in gray. A step without a mask covers all of the photo, and shows nothing.
+
+### Arrange steps
 
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it

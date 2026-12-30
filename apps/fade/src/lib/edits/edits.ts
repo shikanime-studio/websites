@@ -845,18 +845,25 @@ export function moveStep(
 export const globalLayerOf = (graph: Graph): Layer =>
   layersIn(graph).find(({ id }) => id === GlobalLayerId) ?? globalLayer;
 
+/** Whether a mask has more to it than a circle. */
+const isEllipse = (mask: Mask) =>
+  mask.kind === "radial" &&
+  (mask.stretch !== undefined || mask.angle !== undefined);
+
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
  * those that know of pictures, 5 for those that know of removed objects, 6 for
- * those that can bend a photo. Others must leave them alone.
+ * those that can bend a photo, 7 for those that know of ellipses. Others must
+ * leave them alone.
  */
 export function formatOf({
   versions,
   draft,
-}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 {
+}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ mask }) => isEllipse(mask))) return 7;
   if (layers.some(({ reshape }) => reshape)) return 6;
   if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;
   if (layers.some(({ picture }) => picture !== undefined)) return 4;

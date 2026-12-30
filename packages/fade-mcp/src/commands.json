@@ -337,6 +337,14 @@
                 "size": {
                   "type": "number"
                 },
+                "stretch": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "angle": {
+                  "type": "number"
+                },
                 "softness": {
                   "type": "number"
                 },
@@ -603,6 +611,14 @@
                       "type": "number"
                     },
                     "size": {
+                      "type": "number"
+                    },
+                    "stretch": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 10
+                    },
+                    "angle": {
                       "type": "number"
                     },
                     "softness": {

@@ -11,6 +11,7 @@ import {
   photo,
   press,
   search,
+  settled,
   slider,
   versions,
 } from "./folder";
@@ -551,7 +552,13 @@ test("edits split in branches, blend, move, and join again", async ({
   const original = await seen();
   await button(page, "Add radial").click();
   await press(page, "Exposure", "ArrowRight", 10);
-  await expect.poll(seen).not.toEqual(original);
+  // A veil of red shows until the step does something, which takes green away.
+  const green = original.map(([, value]) => value);
+  await expect
+    .poll(async () => (await seen()).every(([, g], i) => g > green[i]!))
+    .toBe(true);
+  // Until the last of the presses is drawn, it is not as light as it gets.
+  await settled(page, name);
   const alone = await seen();
 
   await button(page, "Split").click();
