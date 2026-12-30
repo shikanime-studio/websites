@@ -1,3 +1,5 @@
+import * as Handles from "@shikanime-studio/accounts-sdk/handles";
+import * as People from "@shikanime-studio/accounts-sdk/people";
 import * as ReiyaConventions from "@shikanime-studio/reiya-sdk/conventions";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { env } from "cloudflare:workers";
@@ -14,8 +16,7 @@ import { createD1Database } from "../lib/db";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
-import { studioHandlesAt } from "../lib/people/handles";
-import { studioPeopleAt } from "../lib/people/studio-people";
+import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
 import { telemetry } from "../lib/telemetry";
 import { group } from "./contract";
@@ -34,8 +35,10 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
-  studioPeopleAt({ site: ACCOUNTS_SITE, tokenOf }),
-  studioHandlesAt({
+  studioPeople(tokenOf).pipe(
+    Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
+  ),
+  Handles.layer({
     accountsSite: ACCOUNTS_SITE,
     clientId: "sorties",
     clientSecret: env.ACCOUNTS_CLIENT_SECRET,

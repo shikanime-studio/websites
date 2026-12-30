@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { handleLength, reservedHandles } from "@shikanime-studio/sdk/handle";
+import {
+  handleLength,
+  reservedHandles,
+} from "@shikanime-studio/accounts-sdk/handle";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";

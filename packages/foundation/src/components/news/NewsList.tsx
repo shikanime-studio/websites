@@ -1,6 +1,6 @@
+import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { MouseEvent } from "react";
-import type { NewsItem } from "../../news/news";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { byDay, pageOfNews, timeOf } from "../../news/news-list";

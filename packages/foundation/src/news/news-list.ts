@@ -1,6 +1,6 @@
+import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { SiteName } from "@shikanime-studio/sdk/site";
-import type { NewsItem } from "./news";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { siteOf } from "@shikanime-studio/sdk/site";
 

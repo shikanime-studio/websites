@@ -1,13 +1,13 @@
+import type { ToldNews } from "@shikanime-studio/accounts-sdk/news";
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type {
   BaseSQLiteDatabase,
   SQLiteColumn,
   SQLiteTable,
 } from "drizzle-orm/sqlite-core";
-import type { ToldNews } from "./news";
+import * as Newsroom from "@shikanime-studio/accounts-sdk/newsroom";
 import { and, eq, inArray } from "drizzle-orm";
 import { Array, Effect, Layer, Schema } from "effect";
-import { newsSender } from "./sender";
 
 /** The part of an app's database that says who someone is in Accounts. */
 export type LinkedAccounts = SQLiteTable & {
@@ -59,7 +59,6 @@ export function newsTeller({
   table,
   waitUntil,
   telemetry = Layer.empty,
-  send,
 }: {
   accounts: AccountsClient;
   /** Called each time, as a Worker has its database only during a request. */
@@ -68,15 +67,17 @@ export function newsTeller({
   waitUntil: (work: Promise<unknown>) => void;
   /** Where the log goes when nobody could be told. */
   telemetry?: Layer.Layer<never>;
-  send?: typeof fetch;
 }) {
-  const tell = newsSender(accounts, send);
+  const newsroom = Newsroom.layer(accounts);
   return (userIds: readonly string[], news: ToldNews): void => {
     if (userIds.length === 0) return;
     waitUntil(
       Effect.runPromise(
         Effect.tryPromise(() => accountsIdsOf(connect(), table, userIds)).pipe(
-          Effect.flatMap((ids) => tell(ids, news)),
+          Effect.flatMap((ids) =>
+            Effect.flatMap(Newsroom.Newsroom, ({ tell }) => tell(ids, news)),
+          ),
+          Effect.provide(newsroom),
           Effect.catchCause((cause) =>
             Effect.logWarning("Nobody was told", news.key, cause),
           ),

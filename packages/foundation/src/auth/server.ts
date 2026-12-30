@@ -1,9 +1,9 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { Access } from "@shikanime-studio/sdk/scopes";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { BetterAuthPlugin } from "better-auth";
 import type { DB } from "better-auth/adapters/drizzle";
-import type { StudioUser } from "./session";
 import { i18n } from "@better-auth/i18n";
 import { en, fr, ja } from "@better-auth/i18n/locales";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
@@ -13,12 +13,6 @@ import {
   isAccess,
   signInScopes,
 } from "@shikanime-studio/sdk/scopes";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { genericOAuth } from "better-auth/plugins";
-import { Effect, Layer } from "effect";
-import { signInFailedPage } from "../failure-code";
-import { ipAddress } from "../limits/address";
-import { cookiePrefixOf } from "./cookie-prefix";
 import {
   CurrentUser,
   NotSignedIn,
@@ -26,7 +20,13 @@ import {
   studioUserOf,
   Visited,
   Visitor,
-} from "./session";
+} from "@shikanime-studio/sdk/session";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { genericOAuth } from "better-auth/plugins";
+import { Effect, Layer } from "effect";
+import { signInFailedPage } from "../failure-code";
+import { ipAddress } from "../limits/address";
+import { cookiePrefixOf } from "./cookie-prefix";
 
 /**
  * Says why something was refused in the language chosen in any app of the

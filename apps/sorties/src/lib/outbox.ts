@@ -1,4 +1,4 @@
-import type { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
+import type { NotSignedIn } from "@shikanime-studio/sdk/session";
 import type { Context } from "effect";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { ChangeType } from "./changes";

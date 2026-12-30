@@ -1,6 +1,7 @@
-import { Context, Schema } from "effect";
+import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
-import { NotAuthorized } from "./not-authorized";
 
 /**
  * People who agreed, in Accounts, to be found by their name. With
@@ -47,13 +48,13 @@ export class NobodyFound extends Schema.TaggedError<NobodyFound>()(
 export class PeopleCaller extends Context.Service<
   PeopleCaller,
   { readonly person: string }
->()("@shikanime-studio/sdk/PeopleCaller") {}
+>()("@shikanime-studio/accounts-sdk/PeopleCaller") {}
 
 /** Refuses an app that nobody allowed to look for people. */
 export class PeopleAccess extends RpcMiddleware.Service<
   PeopleAccess,
   { provides: PeopleCaller }
->()("@shikanime-studio/sdk/PeopleAccess", { error: NotAuthorized }) {}
+>()("@shikanime-studio/accounts-sdk/PeopleAccess", { error: NotAuthorized }) {}
 
 /** Where Accounts answers the calls below. */
 export const peoplePath = "/rpc/people";
@@ -70,3 +71,47 @@ export class PeopleRpcs extends RpcGroup.make(
     error: NobodyFound,
   }),
 ).middleware(PeopleAccess) {}
+
+/** Who asks, and the token that Accounts gave for it. */
+interface Asking {
+  readonly token: string;
+}
+
+/** Finds people, for someone who allowed it. */
+export class People extends Context.Service<
+  People,
+  {
+    readonly find: (
+      asked: Asking & { readonly name: string },
+    ) => Effect.Effect<readonly FoundPerson[], NotAuthorized | AppAway>;
+    readonly invite: (
+      asked: Asking & { readonly person: string },
+    ) => Effect.Effect<InvitedPerson, NobodyFound | NotAuthorized | AppAway>;
+  }
+>()("@shikanime-studio/accounts-sdk/People") {}
+
+/** Asks Accounts, which is at `site`. */
+export const layer = ({ site }: { readonly site: string }) => {
+  const url = `${site}${peoplePath}`;
+  return Layer.succeed(People, {
+    find: Effect.fn("People.find")(({ token, name }) =>
+      // Someone is typing, and has the people they know meanwhile.
+      askApp(PeopleRpcs, { url, token, within: "3 seconds" }, (accounts) =>
+        accounts.find({ name }),
+      ).pipe(
+        Effect.catchTag("RpcClientError", (cause) =>
+          Effect.fail(new AppAway({ cause })),
+        ),
+      ),
+    ),
+    invite: Effect.fn("People.invite")(({ token, person }) =>
+      askApp(PeopleRpcs, { url, token, within: "5 seconds" }, (accounts) =>
+        accounts.invite({ person }),
+      ).pipe(
+        Effect.catchTag("RpcClientError", (cause) =>
+          Effect.fail(new AppAway({ cause })),
+        ),
+      ),
+    ),
+  });
+};

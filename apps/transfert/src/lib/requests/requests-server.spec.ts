@@ -4,11 +4,6 @@ import type { Schema } from "../../schema";
 import type { Platform } from "../drive/drive-fixture";
 import type { SendingOptions } from "../sending/sending-server";
 import type { RequestsOptions } from "./requests-server";
-import {
-  CurrentUser,
-  NotSignedIn,
-  SignedIn,
-} from "@shikanime-studio/foundation/auth/session";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { LifetimesInDays } from "@shikanime-studio/sdk/details";
 import {
@@ -17,6 +12,11 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/sdk/sending";
+import {
+  CurrentUser,
+  NotSignedIn,
+  SignedIn,
+} from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";

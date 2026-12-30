@@ -1,5 +1,5 @@
+import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
 import type { Db } from "../news";
-import type { EmailNewsChoice } from "./choice-schema";
 import { eq } from "drizzle-orm";
 import { users, userSettings } from "../../schema";
 

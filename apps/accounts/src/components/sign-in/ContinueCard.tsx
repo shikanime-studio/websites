@@ -1,4 +1,4 @@
-import type { StudioUser } from "@shikanime-studio/foundation/auth/session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";

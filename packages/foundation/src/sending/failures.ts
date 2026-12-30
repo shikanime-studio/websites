@@ -6,11 +6,11 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/sdk/sending";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { FileSize } from "@shikanime-studio/std";
 import { Match, Schema } from "effect";
-import { NotSignedIn } from "../auth/session";
 
 /**
  * Everything that can keep files from being sent with a link. Each keeps its

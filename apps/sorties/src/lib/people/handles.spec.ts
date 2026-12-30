@@ -1,14 +1,15 @@
 // @vitest-environment node
 import { readdirSync } from "node:fs";
-import { reservedHandles } from "@shikanime-studio/sdk/handle";
-import { Effect, Layer } from "effect";
+import { reservedHandles } from "@shikanime-studio/accounts-sdk/handle";
+import { Handles } from "@shikanime-studio/accounts-sdk/handles";
+import { AppAway } from "@shikanime-studio/sdk/ask";
+import { Effect, Layer, Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { AccountsAway } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
-import { handleOfUser, pageOwner, StudioHandles } from "./handles";
+import { handleOfUser, pageOwner } from "./handles";
 
 const now = new Date(0);
 const dates = { createdAt: now, updatedAt: now };
@@ -53,18 +54,17 @@ function accountsWith(
   held: ReadonlyMap<string, string>,
   isAway: () => boolean,
 ) {
-  const answer = <A>(value: A) =>
+  const answer = (value: string | undefined) =>
     Effect.suspend(() =>
       isAway()
-        ? Effect.fail(new AccountsAway({ cause: "away" }))
-        : Effect.succeed(value),
+        ? Effect.fail(new AppAway({ cause: "away" }))
+        : Effect.succeed(Option.fromUndefinedOr(value)),
     );
-  return Layer.succeed(StudioHandles, {
-    holderOf: (handle) =>
-      Effect.suspend(() => answer(held.get(handle) ?? null)),
+  return Layer.succeed(Handles, {
+    holderOf: (handle) => Effect.suspend(() => answer(held.get(handle))),
     handleOf: (person) =>
       Effect.suspend(() =>
-        answer([...held].find(([, holder]) => holder === person)?.[0] ?? null),
+        answer([...held].find(([, holder]) => holder === person)?.[0]),
       ),
   });
 }

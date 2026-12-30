@@ -1,0 +1,39 @@
+{
+  "name": "@shikanime-studio/accounts-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./devices": "./src/devices.ts",
+    "./email-news": "./src/email-news.ts",
+    "./handle": "./src/handle.ts",
+    "./handles": "./src/handles.ts",
+    "./news": "./src/news.ts",
+    "./newsroom": "./src/newsroom.ts",
+    "./one-tap": "./src/one-tap.ts",
+    "./people": "./src/people.ts",
+    "./scopes": "./src/scopes.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/sdk": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

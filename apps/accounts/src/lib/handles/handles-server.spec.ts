@@ -1,10 +1,12 @@
 // @vitest-environment node
 import type { TestAccounts, TestPerson } from "../accounts-fixture";
 import { createHash } from "node:crypto";
-import { newsScope } from "@shikanime-studio/foundation/news/scope";
+import {
+  handlesPath,
+  HandlesRpcs,
+} from "@shikanime-studio/accounts-sdk/handles";
+import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { askApp } from "@shikanime-studio/sdk/ask";
-import { handlesPath, HandlesRpcs } from "@shikanime-studio/sdk/handles";
-import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { Cause, Effect, Exit } from "effect";
 import { FetchHttpClient } from "effect/http";

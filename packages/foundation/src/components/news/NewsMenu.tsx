@@ -1,6 +1,6 @@
+import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { MouseEvent } from "react";
-import type { NewsItem } from "../../news/news";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Exit } from "effect";

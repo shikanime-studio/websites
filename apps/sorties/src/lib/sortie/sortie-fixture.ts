@@ -1,10 +1,10 @@
 import type { SortieKind, SortieStatus } from "../../schema";
+import { Handles } from "@shikanime-studio/accounts-sdk/handles";
 import { Cause, Effect, Exit, Layer, Option } from "effect";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
 import { Teller } from "../news/news";
-import { StudioHandles } from "../people/handles";
 
 export const TOKEN = "0123456789abcdef01234567";
 export const NOW = new Date("2026-06-01T08:00:00Z");
@@ -34,13 +34,13 @@ export async function studio() {
       }),
     ),
     // Nobody chose one in Accounts, so the copy of each page counts.
-    Layer.succeed(StudioHandles, {
-      holderOf: () => Effect.succeed(null),
-      handleOf: () => Effect.succeed(null),
+    Layer.succeed(Handles, {
+      holderOf: () => Effect.succeedNone,
+      handleOf: () => Effect.succeedNone,
     }),
   );
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Database | StudioHandles | Teller>,
+    effect: Effect.Effect<A, E, Database | Handles | Teller>,
   ) => Effect.runPromiseExit(Effect.provide(effect, services));
   return { db, run, told };
 }

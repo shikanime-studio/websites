@@ -1,4 +1,4 @@
-import type { NewsItem } from "./news";
+import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

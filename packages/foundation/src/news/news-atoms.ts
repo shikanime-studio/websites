@@ -1,8 +1,14 @@
 import type { StudioSession } from "../auth/studio-session";
 import type { NewsChange } from "./news-changes";
 import { useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react";
+import {
+  newsPath,
+  NewsRpcs,
+  NewsSchema,
+} from "@shikanime-studio/accounts-sdk/news";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { Effect, Layer } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import {
@@ -10,10 +16,8 @@ import {
   refreshOnWindowFocus,
   withReactivity,
 } from "effect/reactivity/Atom";
-import { NotSignedIn } from "../auth/session";
 import { useSession } from "../auth/use-session";
 import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
-import { newsGroup, newsPath, NewsSchema } from "./news";
 import { NewsChangeSchema, newsWith } from "./news-changes";
 
 /**
@@ -30,7 +34,7 @@ const newsKey = "news";
 const newsAt = family((accountsSite: string) => {
   const { Client, kept } = studioRpc(
     "studio/News",
-    newsGroup,
+    NewsRpcs,
     () => send,
     Layer.empty,
     `${accountsSite}${newsPath}`,

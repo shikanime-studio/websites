@@ -1,6 +1,6 @@
 import type { SortieKind, SortieStatus } from "./sortie";
+import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
 import { readSlug } from "@shikanime-studio/reiya-sdk/conventions";
-import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import { Option, Schema } from "effect";
 import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
 

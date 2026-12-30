@@ -29,22 +29,22 @@ export class NotSignedIn extends Schema.TaggedError<NotSignedIn>()(
 
 /** Who is asking, in what answers a call behind `SignedIn`. */
 export class CurrentUser extends Context.Service<CurrentUser, StudioUser>()(
-  "@shikanime-studio/foundation/CurrentUser",
+  "@shikanime-studio/sdk/CurrentUser",
 ) {}
 
 /** Refuses a call from who is not signed in, before the app answers it. */
 export class SignedIn extends RpcMiddleware.Service<
   SignedIn,
   { provides: CurrentUser }
->()("@shikanime-studio/foundation/SignedIn", { error: NotSignedIn }) {}
+>()("@shikanime-studio/sdk/SignedIn", { error: NotSignedIn }) {}
 
 /** Who is asking behind `Visited`, or null for someone passing by. */
 export class Visitor extends Context.Service<Visitor, StudioUser | null>()(
-  "@shikanime-studio/foundation/Visitor",
+  "@shikanime-studio/sdk/Visitor",
 ) {}
 
 /** Lets anyone call, and says who they are when that is known. */
 export class Visited extends RpcMiddleware.Service<
   Visited,
   { provides: Visitor }
->()("@shikanime-studio/foundation/Visited") {}
+>()("@shikanime-studio/sdk/Visited") {}

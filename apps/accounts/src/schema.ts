@@ -1,4 +1,4 @@
-import type { NewsApp, NewsWords } from "@shikanime-studio/foundation/news";
+import type { NewsApp, NewsWords } from "@shikanime-studio/accounts-sdk/news";
 import { relations, sql } from "drizzle-orm";
 import {
   index,

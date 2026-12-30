@@ -1,4 +1,4 @@
-import type { NobodyFound } from "@shikanime-studio/sdk/people";
+import type { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import type { MessageKey } from "../i18n/messages";
 import type {
   AccountsAway,

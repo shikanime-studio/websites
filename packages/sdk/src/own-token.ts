@@ -1,5 +1,6 @@
 import type { AccountsClient } from "./accounts-client";
 import { Clock, Effect, Schema } from "effect";
+import { FetchHttpClient } from "effect/http";
 
 const Token = Schema.Struct({
   access_token: Schema.NonEmptyString,
@@ -26,19 +27,18 @@ export function ownToken({
   accounts: { accountsSite, clientId, clientSecret },
   scope,
   site,
-  send = (input, init) => fetch(input, init),
 }: {
   readonly accounts: AccountsClient;
   readonly scope: string;
   /** The app that is asked. It can then check the token without Accounts. */
   readonly site?: string;
-  readonly send?: typeof fetch;
 }): OwnToken {
   // Only the value is kept from one request to the next: a Worker can't wait
   // for what another request asked.
   let kept: { token: string; until: number } | null = null;
 
   const ask = Effect.gen(function* () {
+    const send = yield* FetchHttpClient.Fetch;
     const answer = yield* Effect.tryPromise((signal) =>
       send(`${accountsSite}/api/auth/oauth2/token`, {
         method: "POST",

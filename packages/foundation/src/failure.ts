@@ -1,9 +1,9 @@
 import type { useStudioWords } from "@shikanime-studio/design/i18n";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Cause, Effect, Match, Option, Schema } from "effect";
 import { RpcClientError } from "effect/rpc/RpcClientError";
-import { NotSignedIn } from "./auth/session";
 import { ChangeFailed, ChangeLost } from "./failed-change";
 
 /** Better Auth did not answer at all. */

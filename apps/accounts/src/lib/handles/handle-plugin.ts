@@ -1,4 +1,7 @@
-import { handleLength, NewHandleSchema } from "@shikanime-studio/sdk/handle";
+import {
+  handleLength,
+  NewHandleSchema,
+} from "@shikanime-studio/accounts-sdk/handle";
 import { username } from "better-auth/plugins/username";
 import { Schema } from "effect";
 

@@ -1,14 +1,14 @@
 // @vitest-environment node
 import type { RpcGroup } from "effect/rpc";
 import type { TestAccounts, TestPerson } from "../accounts-fixture";
-import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
-import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   FewestLetters,
   NobodyFound,
   peoplePath,
   PeopleRpcs,
-} from "@shikanime-studio/sdk/people";
+} from "@shikanime-studio/accounts-sdk/people";
+import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { Effect, Result } from "effect";
 import { FetchHttpClient } from "effect/http";

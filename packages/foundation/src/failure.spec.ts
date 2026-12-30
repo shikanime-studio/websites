@@ -1,11 +1,11 @@
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Cause, Effect, Exit, Match, Schema } from "effect";
 import { RpcClientDefect, RpcClientError } from "effect/rpc/RpcClientError";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { NotSignedIn } from "./auth/session";
 import { ChangeLost } from "./failed-change";
 import { askAuth, AuthAway, AuthRefused, toWords } from "./failure";
 

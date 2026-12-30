@@ -1,11 +1,11 @@
-import type { StudioUser } from "./auth/session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { Data, Deferred, Effect, Exit, Layer, Schema } from "effect";
 import { KeyValueStore, layerMemory } from "effect/persistence/KeyValueStore";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { NotSignedIn } from "./auth/session";
 import { studioOutbox } from "./outbox-atoms";
 
 class Away extends Data.TaggedError("Away") {}

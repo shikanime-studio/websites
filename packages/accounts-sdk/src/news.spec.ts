@@ -1,8 +1,8 @@
 import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { oneTapApps } from "../one-tap";
 import { newsApps, NewsItemSchema } from "./news";
+import { oneTapApps } from "./one-tap";
 
 const { path: Path } = NewsItemSchema.fields;
 

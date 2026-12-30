@@ -1,6 +1,6 @@
-import type { Email } from "@shikanime-studio/email";
 // @vitest-environment node
-import type { NewsWords } from "@shikanime-studio/foundation/news";
+import type { NewsWords } from "@shikanime-studio/accounts-sdk/news";
+import type { Email } from "@shikanime-studio/email";
 import type { Arrived } from "../news";
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import { Mailer } from "@shikanime-studio/email";

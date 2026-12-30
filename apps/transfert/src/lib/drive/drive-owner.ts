@@ -1,4 +1,4 @@
-import type { StudioUser } from "@shikanime-studio/foundation/auth/session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 
 export type DriveUser = Pick<StudioUser, "id" | "email"> & {
   readonly emailVerified: boolean;

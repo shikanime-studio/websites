@@ -2,7 +2,7 @@ import type { GuestItem } from "../../lib/people/guests";
 import type { Guest } from "../../lib/sortie/sharing";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Tokenizer } from "@astryxdesign/core/Tokenizer";
-import { NobodyFound } from "@shikanime-studio/sdk/people";
+import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useGuestSource } from "../../hooks/useGuestSource";

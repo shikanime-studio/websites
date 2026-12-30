@@ -1,6 +1,9 @@
-import type { News } from "./news";
+import type { News } from "@shikanime-studio/accounts-sdk/news";
+import {
+  ReadNewsSchema,
+  SwitchNewsSchema,
+} from "@shikanime-studio/accounts-sdk/news";
 import { Schema } from "effect";
-import { ReadNewsSchema, SwitchNewsSchema } from "./news";
 
 /** What someone changes about their news, with or without a connection. */
 export const NewsChangeSchema = Schema.Union([

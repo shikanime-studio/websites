@@ -1,4 +1,4 @@
-import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createD1Database } from "../lib/db";

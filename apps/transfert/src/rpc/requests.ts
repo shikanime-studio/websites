@@ -1,4 +1,3 @@
-import { SignedIn } from "@shikanime-studio/foundation/auth/session";
 import {
   LifetimeSchema,
   MAX_MESSAGE_LENGTH,
@@ -10,6 +9,7 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/sdk/sending";
+import { SignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import {
   NewTransfer,

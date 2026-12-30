@@ -1,4 +1,4 @@
-import { newsWords } from "@shikanime-studio/foundation/news/sender";
+import { newsWords } from "@shikanime-studio/accounts-sdk/newsroom";
 import { filledIn, wordIn } from "../i18n/messages";
 
 /** Tells who asked for files that some are there. */

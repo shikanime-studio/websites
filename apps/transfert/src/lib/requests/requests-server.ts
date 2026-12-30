@@ -1,7 +1,6 @@
-import type { SignedIn } from "@shikanime-studio/foundation/auth/session";
+import type { SignedIn } from "@shikanime-studio/sdk/session";
 import type { DriveFiles } from "../drive/drive-store";
 import type { SendingRules } from "../transfer-store";
-import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import {
   LinkGone,
@@ -9,6 +8,7 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/sdk/sending";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Context, Effect, Layer } from "effect";
 import { RequestGone, RequestRpcs } from "../../rpc/requests";

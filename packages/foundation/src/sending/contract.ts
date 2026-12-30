@@ -5,6 +5,7 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/sdk/sending";
+import { SignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import {
   NewTransfer,
@@ -13,7 +14,6 @@ import {
 } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { SignedIn } from "../auth/session";
 import { NotConnected, TransfertAway } from "./failures";
 
 /** Where the server of each app answers the calls below, for its own pages. */

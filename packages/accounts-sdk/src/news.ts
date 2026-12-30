@@ -1,7 +1,7 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
+import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Context, Schema, Struct } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
-import { SignedIn } from "../auth/session";
 
 /**
  * The apps that have something to tell, and the word for what it is about.
@@ -92,7 +92,7 @@ export const SwitchNewsSchema = Schema.Struct({
 
 /** The app that sent a call, in what answers one behind `FromApp`. */
 export class CallingApp extends Context.Service<CallingApp, NewsApp>()(
-  "@shikanime-studio/foundation/CallingApp",
+  "@shikanime-studio/accounts-sdk/CallingApp",
 ) {}
 
 export class NotAnApp extends Schema.TaggedError<NotAnApp>()("NotAnApp", {}) {}
@@ -101,10 +101,10 @@ export class NotAnApp extends Schema.TaggedError<NotAnApp>()("NotAnApp", {}) {}
 export class FromApp extends RpcMiddleware.Service<
   FromApp,
   { provides: CallingApp }
->()("@shikanime-studio/foundation/FromApp", { error: NotAnApp }) {}
+>()("@shikanime-studio/accounts-sdk/FromApp", { error: NotAnApp }) {}
 
 /** What Accounts does with the news of every app. */
-export const newsGroup = RpcGroup.make(
+export class NewsRpcs extends RpcGroup.make(
   Rpc.make("getNews", { success: NewsSchema }),
   Rpc.make("readNews", {
     payload: ReadNewsSchema,
@@ -127,4 +127,4 @@ export const newsGroup = RpcGroup.make(
       }),
       success: Schema.Void,
     }).middleware(FromApp),
-  );
+  ) {}

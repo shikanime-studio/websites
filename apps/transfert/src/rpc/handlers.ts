@@ -1,8 +1,8 @@
 import type { TransferRow } from "./contract";
 import { Mailer } from "@shikanime-studio/email";
-import { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { LinkGone } from "@shikanime-studio/sdk/sending";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";

@@ -1,20 +1,20 @@
-import type { StudioUser } from "./session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { accessProviderOf, accessScopes } from "@shikanime-studio/sdk/scopes";
-import { genericOAuth, jwt } from "better-auth/plugins";
-import { Effect, Layer, Schema } from "effect";
-import { Rpc, RpcGroup } from "effect/rpc";
-import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
-import { authWords, studioAuth, studioIdentity } from "./server";
 import {
   CurrentUser,
   NotSignedIn,
   SignedIn,
   Visited,
   Visitor,
-} from "./session";
+} from "@shikanime-studio/sdk/session";
+import { genericOAuth, jwt } from "better-auth/plugins";
+import { Effect, Layer, Schema } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { authWords, studioAuth, studioIdentity } from "./server";
 
 const group = RpcGroup.make(Rpc.make("mine", { success: Schema.String }))
   .middleware(SignedIn)

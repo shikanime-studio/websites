@@ -1,6 +1,7 @@
-import type { EmailUnavailable } from "../../lib/email/choice-schema";
+import type { EmailUnavailable } from "@shikanime-studio/accounts-sdk/email-news";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { AddressRefused } from "@shikanime-studio/accounts-sdk/email-news";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
@@ -10,7 +11,6 @@ import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { emailNewsAtom, EmailNewsKeys } from "../../lib/atoms";
-import { AddressRefused } from "../../lib/email/choice-schema";
 import { Client } from "../../rpc/client";
 
 /** Whether the news of every app also comes by email. */

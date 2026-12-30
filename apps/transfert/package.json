@@ -26,6 +26,7 @@
   "dependencies": {
     "@astryxdesign/core": "catalog:",
     "@effect/atom-react": "catalog:",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",

@@ -10,8 +10,11 @@ is a scope, and it stays between those two.
 
 ```ts
 import { askApp } from "@shikanime-studio/sdk/ask";
-import { PeopleRpcs } from "@shikanime-studio/sdk/people";
+import { siteOf } from "@shikanime-studio/sdk/site";
 ```
+
+What one app answers is in its own SDK, such as
+[`accounts-sdk`](../accounts-sdk) and [`reiya-sdk`](../reiya-sdk).
 
 | Entry | Gives |
 | --- | --- |
@@ -19,20 +22,17 @@ import { PeopleRpcs } from "@shikanime-studio/sdk/people";
 | `./scopes`  | What an app can let the others do for someone, and the names of it              |
 | `./caller`  | `callersOf`: who allowed the app that calls, from its token                     |
 | `./ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
-| `./people`  | `PeopleRpcs`: finding people, in Accounts                                       |
-| `./handle`  | What a handle looks like, and which ones nobody can take                        |
-| `./handles` | `HandlesRpcs`: who has a handle, in Accounts                                    |
 | `./own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./transfer` | What a transfer is, and its limits. For pages too                               |
 | `./details` | `DetailsSchema`: what can be said of a link: its name, its end, its password |
 | `./recipients` | `Recipient`, `EmailLink`: whom a link is emailed to, and how that went |
+| `./session` | `SignedIn`, `CurrentUser`: who is asking, in what an app answers its pages |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
 | `./projects` | `ProjectsRpcs`: the projects of someone, and who is in them |
 | `./project-calls` | `ProjectCalls`: the projects that Fade keeps |
-| `./own-token` | `ownToken`: a token for what an app does in its own name |
 | `./accounts-client` | `AccountsClient`: how an app is known to Accounts |
 | `./not-authorized`, `./too-fast` | what any service can refuse with |
 
