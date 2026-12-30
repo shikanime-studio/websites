@@ -5,15 +5,23 @@ import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isSplit } from "../edits/edit-graph";
-import { anyBatch, anyOptions, anyPhotos, anyRelease } from "./release-fixture";
+import {
+  anyBatch,
+  anyLink,
+  anyOptions,
+  anyPhotos,
+  anyRelease,
+} from "./release-fixture";
 import {
   createRelease,
   differenceBetween,
   isSameBatch,
+  openLinks,
   ReleaseFormat,
   releaseFrom,
   renameRelease,
   withExport,
+  withLink,
 } from "./releases";
 
 const release = anyRelease.map(({ project, number, batch, stamp }) =>
@@ -139,6 +147,60 @@ describe("withExport", () => {
         for (const way of ways) expect(after.exports).toContainEqual(way);
         expect({ ...after, exports: made.exports }).toEqual(made);
         expect(after.exports[0]).toEqual(made.exports[0]);
+      }),
+    );
+  });
+});
+
+describe("withLink", () => {
+  it("keeps each link once, as it was last, and can be read again", async () => {
+    await fc.assert(
+      fc.property(release, fc.array(anyLink), (made, sent) => {
+        const after = sent.reduce(withLink, made);
+        const last = new Map(sent.map((link) => [link.id, link]));
+        const { links = [] } = after;
+        expect(links).toHaveLength(last.size);
+        for (const link of links) expect(link).toEqual(last.get(link.id));
+        const { links: _, ...rest } = after;
+        expect(rest).toEqual(made);
+        expect(releaseFrom(structuredClone(after))).toEqual(Option.some(after));
+      }),
+    );
+  });
+
+  it("is not read with an address that is no page", async () => {
+    await fc.assert(
+      fc.property(release, anyLink, fc.webPath(), (made, link, path) => {
+        const url = `javascript:${path}`;
+        const stored = withLink(made, { ...link, url });
+        expect(Option.isNone(releaseFrom(stored))).toBe(true);
+      }),
+    );
+  });
+});
+
+describe("openLinks", () => {
+  it("has those that did not end, the latest first", async () => {
+    await fc.assert(
+      fc.property(
+        release,
+        fc.array(anyLink),
+        fc.nat(100),
+        (made, sent, now) => {
+          const all = sent.reduce(withLink, made).links ?? [];
+          const open = openLinks({ links: all }, now);
+          expect(open).toEqual(
+            [...all].reverse().filter(({ expiresAt }) => expiresAt > now),
+          );
+        },
+      ),
+    );
+  });
+
+  it("has none for a release that was never sent", async () => {
+    await fc.assert(
+      fc.property(release, fc.nat(), (made, now) => {
+        expect(openLinks(made, now)).toEqual([]);
       }),
     );
   });

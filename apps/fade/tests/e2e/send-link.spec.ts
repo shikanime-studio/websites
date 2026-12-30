@@ -5,7 +5,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
-import { enter, openFolder } from "./folder";
+import { enter, openFolder, openOnPhone } from "./folder";
 import { answerSending, sendCalls } from "./sending";
 
 /** Sending photos to anyone with a link of Transfert, without leaving Fade. */
@@ -100,6 +100,64 @@ test("all the photos go, and each address says why it got no email", async ({
   expect(link!.files.every(({ bytes }) => bytes !== null)).toBe(true);
 });
 
+test("what was sent is a release, whose links stay with it", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sending = await answerSending(page);
+  const three = await openThree(page);
+  await openWindow(page, "all");
+  await button(page, "Get a link").click();
+  await expect(sendWindow(page).getByText("Link ready")).toBeVisible();
+  const [first] = onlyLink(sending);
+  await button(page, "Done").click();
+  await expect(page.getByRole("status", { name: "Releases" })).toContainText(
+    "Kept as release 1.",
+  );
+
+  await enter(page, "Library");
+  const release = page
+    .getByRole("list", { name: "Releases" })
+    .getByRole("listitem");
+  await expect(release).toHaveCount(1);
+  await expect(release).toContainText("Link works until");
+  await release.getByRole("button", { name: "Open Release 1" }).click();
+  const opened = page.getByRole("dialog", { name: "Release 1", exact: true });
+  const links = opened
+    .getByRole("list", { name: "Links of the release" })
+    .getByRole("listitem");
+  await expect(links).toHaveCount(1);
+  await expect(links.getByRole("link")).toHaveAttribute(
+    ...(["href", sending.addressOf(first)] as const),
+  );
+  await links.getByRole("button", { name: "Copy link" }).click();
+  await expect(links.getByRole("button", { name: "Copied!" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    sending.addressOf(first),
+  );
+
+  // Once more, and it is the same release with another link.
+  await opened.getByRole("button", { name: "Send with a link" }).click();
+  await button(page, "Get a link").click();
+  await expect(sendWindow(page).getByText("Link ready")).toBeVisible();
+  const second = [...sending.links.keys()].find((id) => id !== first)!;
+  const again = sending.links.get(second)!;
+  expect(again.files.map(({ name }) => name).sort()).toEqual(
+    three.map((name) => `${name}.jpg`).sort(),
+  );
+  await button(page, "Done").click();
+  await expect(links).toHaveCount(2);
+  await expect(links.first().getByRole("link")).toHaveAttribute(
+    ...(["href", sending.addressOf(second)] as const),
+  );
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await enter(page, "Library");
+  await expect(release).toHaveCount(1);
+  await expect(release).toContainText("Link works until");
+});
+
 test("a photo that does not get through is named, and trying again goes on", async ({
   page,
 }) => {
@@ -185,7 +243,9 @@ test("the window says what is wrong when nothing answers", async ({ page }) => {
 
 test.describe("on the narrowest phone", () => {
   test.use(phone(320));
-  test("the window fits, before and after", async ({ page }) => {
+  test("the window fits, before and after, and so does the release", async ({
+    page,
+  }) => {
     await answerSending(page);
     await openThree(page);
     await page.getByRole("link", { name: "Export", exact: true }).click();
@@ -194,6 +254,15 @@ test.describe("on the narrowest phone", () => {
     await expectFitForPhone(page);
     await button(page, "Get a link").click();
     await expect(sendWindow(page).getByText("Link ready")).toBeVisible();
+    await expectFitForPhone(page);
+
+    await button(page, "Done").click();
+    await openOnPhone(page, "Library");
+    await page.getByRole("tab", { name: "Releases", exact: true }).click();
+    await page.getByRole("button", { name: "Open Release 1" }).click();
+    const opened = page.getByRole("dialog", { name: "Release 1" });
+    const copy = opened.getByRole("button", { name: "Copy link" });
+    await expect(copy).toBeInViewport({ ratio: 1 });
     await expectFitForPhone(page);
   });
 });

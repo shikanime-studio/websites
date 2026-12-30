@@ -1,6 +1,6 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { Stamp } from "../edits/edits";
-import type { Batch, ReleasedPhoto } from "./releases";
+import type { Batch, ReleasedPhoto, ReleaseLink } from "./releases";
 import * as fc from "fast-check";
 import { anyGraph } from "../edits/graph-fixture";
 
@@ -33,6 +33,13 @@ export const anyBatch: fc.Arbitrary<Batch> = fc.record({
 export const anyStamp: fc.Arbitrary<Stamp> = fc
   .record({ id: fc.uuid(), now: fc.nat() })
   .map(({ id, now }) => ({ id: () => id, now: () => now }));
+
+/** Few ids, so that the same link often comes twice. */
+export const anyLink: fc.Arbitrary<ReleaseLink> = fc.record({
+  id: fc.constantFrom("a", "b", "c"),
+  url: fc.webUrl(),
+  expiresAt: fc.nat({ max: 100 }),
+});
 
 export const anyRelease = fc.record({
   ...{ project: fc.uuid(), number: fc.integer({ min: 1, max: 1e6 }) },

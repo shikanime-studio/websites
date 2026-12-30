@@ -69,7 +69,7 @@ All paths are in
 | `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
-| `src/lib/export/send-link.ts`    | the chosen photos as files, for a link of Transfert |
+| `src/lib/export/send-link.ts`    | the chosen photos or a release as files, for a link of Transfert |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
 | `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |

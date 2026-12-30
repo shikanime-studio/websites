@@ -12,8 +12,9 @@ import {
   takeBackAtom,
 } from "../../lib/releases/release-atoms";
 import { ExportingStatus } from "../export/ExportingStatus";
+import { SendLink } from "../export/SendLink";
 
-/** Exports a release again, and brings back its edits. */
+/** Exports or sends a release again, and brings back its edits. */
 export function ReleaseActions({ release }: { release: Release }) {
   const t = useWords();
   const why = useWhy();
@@ -64,6 +65,7 @@ export function ReleaseActions({ release }: { release: Release }) {
         onClick={() => void onTakeBack()}
         variant="secondary"
       />
+      <SendLink isReady={!isGone && !isBusy} release={release} />
       <Button
         isDisabled={isGone || isBusy}
         isLoading={exporting.waiting}

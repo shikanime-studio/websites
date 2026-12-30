@@ -1,8 +1,13 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { FileItem } from "../photos/fs";
-import type { Difference, Release, ReleasedPhoto } from "./releases";
-import { Effect, Schema, Semaphore } from "effect";
+import type {
+  Difference,
+  Release,
+  ReleasedPhoto,
+  ReleaseLink,
+} from "./releases";
+import { Clock, Effect, Schema, Semaphore } from "effect";
 import { family, fn, make } from "effect/reactivity/Atom";
 import { editsRuntime } from "../edits/edit-session";
 import { replaceDraft, systemStamp } from "../edits/edits";
@@ -12,7 +17,12 @@ import { saveItems } from "../export/export-atoms";
 import { galleryFilesAtom } from "../photos/gallery-atoms";
 import { openedProjectAtom } from "../projects/project-atoms";
 import { asReleased, releasesChangedAtom } from "./release-export";
-import { differenceBetween, renameRelease, versionLabel } from "./releases";
+import {
+  differenceBetween,
+  openLinks,
+  renameRelease,
+  versionLabel,
+} from "./releases";
 import { changeRelease, listReleases } from "./releases-store";
 
 /** The releases of the open project, and what can be done with one. */
@@ -21,6 +31,8 @@ export interface ListedRelease {
   readonly release: Release;
   /** From the one before; null for the first. */
   readonly difference: Difference | null;
+  /** Those that still give its photos. */
+  readonly links: readonly ReleaseLink[];
 }
 
 /** The latest first. */
@@ -28,11 +40,12 @@ export const releasesAtom = make((get) =>
   Effect.gen(function* () {
     get(releasesChangedAtom);
     const project = get(openedProjectAtom);
+    const now = yield* Clock.currentTimeMillis;
     const releases = project ? yield* listReleases(project.id) : [];
     return releases.map((release, index): ListedRelease => {
       const before = releases[index + 1];
       const difference = before ? differenceBetween(before, release) : null;
-      return { release, difference };
+      return { release, difference, links: openLinks(release, now) };
     });
   }),
 );
@@ -43,7 +56,7 @@ export const releasableAtom = make(
     new Map(get(galleryFilesAtom).map((item) => [item.id, item])),
 );
 
-const itemsOf = (
+export const itemsOf = (
   files: ReadonlyMap<string, FileItem>,
   { photos }: Release,
 ): readonly FileItem[] => photos.flatMap(({ id }) => files.get(id) ?? []);
