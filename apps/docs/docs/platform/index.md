@@ -44,4 +44,4 @@ Two rules hold everywhere:
 
 - [Repositories](./repositories.md): where the code is
 - [Glossary](./glossary.md): what a name or a word means
-- [History](./history.md): why the clusters look the way they do
+- [History](./history.md): how the studio began, and what it learned

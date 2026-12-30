@@ -180,7 +180,10 @@ and what to do.
 3. Link to other pages by their file, such as `../services/inference.md`, so
    that the build checks them and the links work on GitHub too.
 
-4. Draw with a `mermaid` code block.
+4. Draw with a `mermaid` code block. For what it can't draw, make a component in
+   `src/components/drawings`, and show it with a `drawing` block that holds its
+   name. Say what it shows in its `aria-label`, and in the text too: on GitHub
+   only the name is there.
 
 5. Show a component live with an `example` block, and its options with a `props`
    block. See [Add a component](../design/contribute.md).
