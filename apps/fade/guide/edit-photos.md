@@ -16,8 +16,10 @@ The window has two places, named at its top:
   copies its edits to others, and syncs. Double-click a photo to edit it.
 - **Edit** has one photo, its steps, and every tool on the right.
 
-The tools are in three groups. Fold away those you don't use, and Fade remembers
-it.
+The tools are in three groups, which are tabs on top of them. Press the name of
+a tool to fold or unfold it, and Fade remembers it. The effects start folded, so
+that you see all of them. You can also
+[make groups of your own](./customize.md#group-the-tools-your-way).
 
 | Group       | What it's for                                                           |
 | ----------- | ----------------------------------------------------------------------- |

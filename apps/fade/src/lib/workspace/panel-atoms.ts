@@ -2,9 +2,10 @@ import type { OpenList } from "@shikanime-studio/plugins";
 import type { Atom } from "effect/reactivity/Atom";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
-import type { MessageKey } from "../../i18n/messages";
+import type { Title } from "../../i18n/titles";
 import type { FileItem } from "../photos/fs";
-import type { Placed, Target } from "./grid-boxes";
+import type { Spot } from "./grid";
+import type { Box, Placed, Target } from "./grid-boxes";
 import type { PanelSpot } from "./panels";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
@@ -15,10 +16,12 @@ export interface PanelProps {
   /** Whether it has more room across than down. */
   readonly isWide: boolean;
   readonly place: string;
+  /** The panel itself, as one component can draw several. */
+  readonly id: string;
 }
 
 export interface PanelName {
-  readonly title: MessageKey;
+  readonly title: Title;
   readonly icon: LucideIcon;
 }
 
@@ -72,3 +75,24 @@ export interface HeldPanels {
 
 /** The panels that are being dragged to another place. */
 export const heldPanelsAtom = make<HeldPanels | null>(null);
+
+/** Where a tool goes: into a group, or to a panel of its own. */
+export interface ToolTarget {
+  readonly spot:
+    | Spot
+    | {
+        readonly _tag: "group";
+        readonly id: string;
+        /** The tool that it comes before. Without it, it is the last. */
+        readonly before?: string | undefined;
+      };
+  readonly mark: Box;
+}
+
+export interface HeldTool {
+  readonly id: string;
+  readonly to: ToolTarget | null;
+}
+
+/** The tool that is being dragged to another place. */
+export const heldToolAtom = make<HeldTool | null>(null);

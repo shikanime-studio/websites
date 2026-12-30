@@ -109,6 +109,7 @@ test("nothing is uploaded before a folder is turned on", async ({
 
   await connect(page);
   await leaveSettings(page);
+  await enter(page, "Library");
   await expect(sync).not.toBeChecked();
   await page.getByRole("button", { name: "Choose from drive" }).click();
   const drives = page.getByRole("dialog", { name: "Choose from drive" });

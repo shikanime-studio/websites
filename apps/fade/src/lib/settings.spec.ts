@@ -19,9 +19,12 @@ const places = fc.constantFrom("library", "edit", "future");
 
 const settings: fc.Arbitrary<Settings> = fc.record(
   {
-    openGroups: fc.dictionary(fc.string(), fc.boolean()),
+    toolGroups: fc.array(
+      fc.record({ id: fc.string(), tools: fc.array(fc.string()) }),
+    ),
+    shownGroup: fc.string(),
     sidebarSectionCollapsedCrop: fc.boolean(),
-    collapsedModules: fc.array(fc.string()),
+    openModules: fc.dictionary(fc.string(), fc.boolean()),
     panels,
     arrangement,
     layouts: fc.dictionary(places, grids),

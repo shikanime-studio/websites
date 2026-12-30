@@ -3,6 +3,7 @@ import { make, writable } from "effect/reactivity/Atom";
 import { attempt } from "./attempt";
 import { OrderSchema } from "./library/order";
 import { PartSchema } from "./workspace/grid";
+import { ToolGroupSchema } from "./workspace/tool-groups";
 
 const Flag = Schema.optional(Schema.Boolean);
 const Stack = Schema.Array(Schema.String);
@@ -48,10 +49,12 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
   sidebarSectionCollapsedGroupedFiles: Flag,
-  /** Which groups of tools are open in Edit, for those that were switched. */
-  openGroups: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
-  /** Ids of the rendering modules whose section is closed. */
-  collapsedModules: Schema.optional(Schema.Array(Schema.String)),
+  /** The groups of tools that differ from those that Fade starts with. */
+  toolGroups: Schema.optional(Schema.Array(ToolGroupSchema)),
+  /** The one that the tools show. */
+  shownGroup: Schema.optional(Schema.String),
+  /** Whether a rendering module is unfolded, for those that were switched. */
+  openModules: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)),
   /** What the user knows by now that this browser can't do, by id. */
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),

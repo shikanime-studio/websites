@@ -160,23 +160,46 @@ export async function enter(page: Page, workspace: Workspace) {
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
   if (isPlace(workspace)) return;
-  await unfold(page, workspace);
+  await openGroup(page, workspace);
 }
 
-/** The button that folds and unfolds a group of tools in Edit. */
-export const groupButton = (page: Page, name: string) =>
+/** What opens a group of tools in Edit. */
+export const groupTab = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
+
+/** The tools of a group, in Edit or in a panel of their own. */
+export const groupTools = (page: Page, name: string) =>
+  page.getByRole("group", { name, exact: true }).first();
+
+/** The button that folds and unfolds a tool, which it is dragged by as well. */
+export const toolButton = (page: Page, name: string) =>
   page
-    .getByRole("group", { name, exact: true })
+    .locator("[data-tool]")
     .getByRole("button", { name, exact: true })
     .first();
 
-async function unfold(page: Page, name: string) {
-  const button = groupButton(page, name);
-  await expect(button).toBeVisible();
+export async function unfold(page: Page, tool: string) {
+  const button = toolButton(page, tool);
   if ((await button.getAttribute("aria-expanded")) === "false") {
     await button.click();
   }
   await expect(button).toHaveAttribute("aria-expanded", "true");
+}
+
+/** Open a group, with all that its tools can do in sight. */
+async function openGroup(page: Page, name: string) {
+  const tools = groupTools(page, name);
+  await expect(tools.or(groupTab(page, name)).first()).toBeVisible();
+  if (!(await tools.isVisible())) await groupTab(page, name).click();
+  await expect(tools).toBeVisible();
+  if (name !== "Effects") return;
+  // They start as a list of names.
+  const folded = tools
+    .locator("[data-tool]")
+    .locator(
+      "button[aria-expanded=false]:not([aria-haspopup]):has(svg.lucide)",
+    );
+  while ((await folded.count()) > 0) await folded.first().click();
 }
 
 export const select = (page: Page, name: string) =>
@@ -275,13 +298,29 @@ const Parts = [
   ...["Linear gradient", "Radial gradient", "Brush", "People", "Color range"],
 ];
 
+/**
+ * Opens the retouches in the menu of steps. The pointer opens them by itself,
+ * and a click over half a second later shuts them, as on a slow machine.
+ */
+export async function openRetouches(page: Page, name: string) {
+  const retouch = page.getByRole("menuitem", { name, exact: true });
+  await expect(async () => {
+    if (!(await retouch.isVisible())) {
+      await page
+        .getByRole("menuitem", { name: "Retouch people", exact: true })
+        .click({ timeout: 5000 });
+    }
+    await expect(retouch).toBeVisible({ timeout: 2000 });
+  }).toPass();
+}
+
 /** A step for a part of the photo, or a retouch, which is one press further. */
 export async function addStep(page: Page, name: string) {
   const item = (label: string) =>
     page.getByRole("menuitem", { name: label, exact: true });
   await page.getByRole("button", { name: "Add step", exact: true }).click();
   if (!Parts.includes(name)) {
-    await item("Retouch people").click();
+    await openRetouches(page, name);
   }
   await item(name).click();
 }

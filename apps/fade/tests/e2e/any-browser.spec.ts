@@ -207,16 +207,12 @@ test("the workspaces open, and the library knows the camera", async ({
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
   await go("Edit");
-  await page
-    .getByRole("group", { name: "Effects" })
-    .getByRole("button", { name: "Effects", exact: true })
-    .click();
   // They are seen, and can't be moved, as nothing would show what they do.
-  for (const name of ["Dehaze", "Exposure"]) {
-    await expect(slider(page, name)).toBeVisible();
-    await slider(page, name).focus();
-    await expect(slider(page, name)).not.toBeFocused();
-  }
+  await expect(slider(page, "Exposure")).toBeVisible();
+  await slider(page, "Exposure").focus();
+  await expect(slider(page, "Exposure")).not.toBeFocused();
+  await page.getByRole("tab", { name: "Effects" }).click();
+  await expect(page.getByText("Presence", { exact: true })).toBeVisible();
 });
 
 test(

@@ -8,9 +8,18 @@ import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { moduleLayerAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
+import { plugins } from "../../lib/plugins/plugins";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
+import { workspaceOf } from "../../lib/workspace/workspaces";
 import { Section } from "../controls/CollapsibleSection";
 import { ModuleControls } from "./ModuleControls";
+
+/**
+ * There are many effects, so they start as a list of names. One that someone
+ * added is what they came for.
+ */
+const startsFolded = (plugin: RenderPlugin): boolean =>
+  workspaceOf(plugin) === "effects" && plugins.includes(plugin);
 
 /** The settings of one plugin, on the chosen overlay if it can have them. */
 export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
@@ -18,12 +27,11 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const modules = useModuleWords();
   const { step } = useEditWords();
   const layer = useAtomValue(moduleLayerAtom(plugin.id));
-  const { collapsedModules = [] } = useAtomValue(settingsAtom);
+  const { openModules } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
   const isAlone = use(AloneContext);
   if (!layer) return null;
   const { maskedName, ...edited } = layer;
-  const others = collapsedModules.filter((id) => id !== plugin.id);
 
   if (isAlone) {
     return (
@@ -48,12 +56,12 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
             })
       }
       icon={toolIcon(plugin.id)}
-      isOpen={!collapsedModules.includes(plugin.id)}
+      isOpen={openModules?.[plugin.id] ?? !startsFolded(plugin)}
       onOpenChange={(isOpen) =>
         setSetting({
           _tag: "set",
-          id: "collapsedModules",
-          value: isOpen ? others : [...others, plugin.id],
+          id: "openModules",
+          value: { ...openModules, [plugin.id]: isOpen },
         })
       }
     >

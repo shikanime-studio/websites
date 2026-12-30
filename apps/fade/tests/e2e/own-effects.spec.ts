@@ -294,9 +294,11 @@ test("a shader that never ends does not take the screen with it", async ({
   await works(page);
   await press(page, "Paint amount", "End");
   // It either ends, or is switched off since it takes too long.
-  await expect
-    .poll(() => picture(page, name), { timeout: 90000 })
-    .not.toBe(original);
+  const isOff = page.getByText("Paint took too long to draw").first();
+  await expect(async () => {
+    const isDrawn = (await picture(page, name)) !== original;
+    expect(isDrawn || (await isOff.count()) > 0).toBe(true);
+  }).toPass({ timeout: 90000 });
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
   await press(page, "Exposure", "ArrowRight", 5);
