@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
+import type { Kind } from "../../lib/kinds";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { ArrowRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
 interface ExploreSectionProps {
   title: string;
-  /** Where all of them are. */
-  href: string;
+  kind: Kind;
   /** What the link there says, when not that it shows them all. */
   more?: string;
   children: ReactNode;
@@ -15,7 +15,7 @@ interface ExploreSectionProps {
 /** One kind of things on Explore, with the way to all of them. */
 export function ExploreSection({
   title,
-  href,
+  kind,
   more,
   children,
 }: ExploreSectionProps) {
@@ -27,7 +27,7 @@ export function ExploreSection({
           {title}
         </h2>
         <RouterLink
-          href={href}
+          href={`/explore?type=${kind}`}
           className="flex min-h-10 items-center gap-1 text-right text-sm font-semibold text-primary transition-colors hover:text-secondary"
         >
           {more ?? t("viewAll")}

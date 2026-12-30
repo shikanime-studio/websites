@@ -6,13 +6,13 @@ import {
   languages,
 } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
-import { FOLLOWING_TABS } from "../../src/lib/following";
+import { KINDS } from "../../src/lib/kinds";
 import { shownCards } from "./cards";
 
 /** A convention has a page of its own: conventions.spec.ts looks at those. */
-const IN_A_WINDOW = FOLLOWING_TABS.filter((tab) => tab !== "events");
+const IN_A_WINDOW = KINDS.filter((tab) => tab !== "events");
 
-const KINDS = {
+const NAMES = {
   merchs: "Merchs",
   events: "Events",
   artists: "Artists",
@@ -26,8 +26,8 @@ test("each kind of thing has its own tab, which can be sent to someone", async (
   await page.goto("/following");
   await page.waitForLoadState("networkidle");
   const seen = new Set<string>();
-  for (const tab of FOLLOWING_TABS) {
-    const key = page.getByRole("tab", { name: KINDS[tab], exact: true });
+  for (const tab of KINDS) {
+    const key = page.getByRole("tab", { name: NAMES[tab], exact: true });
     await key.click();
     await expect(page).toHaveURL(`/following?tab=${tab}`);
     const cards = await shownCards(page.getByRole("tabpanel"));
@@ -39,22 +39,47 @@ test("each kind of thing has its own tab, which can be sent to someone", async (
     const other = await page.context().newPage();
     await other.goto(page.url());
     await expect(
-      other.getByRole("tab", { name: KINDS[tab], exact: true }),
+      other.getByRole("tab", { name: NAMES[tab], exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     expect(await shownCards(other.getByRole("tabpanel"))).toEqual(cards);
     await other.close();
   }
 });
 
+test("every kind on Explore leads to all of it, which can be sent to someone", async ({
+  page,
+}) => {
+  test.slow();
+  const main = page.getByRole("main");
+  for (const kind of KINDS) {
+    await page.goto(`/following?tab=${kind}`);
+    const all = await shownCards(page.getByRole("tabpanel"));
+    await page.goto("/explore");
+    await page.waitForLoadState("networkidle");
+    await main.locator(`a[href="/explore?type=${kind}"]`).click();
+    await expect(page).toHaveURL(`/explore?type=${kind}`);
+    const title = page.getByRole("heading", { level: 1, name: NAMES[kind] });
+    await expect(title).toBeVisible();
+    expect(await shownCards(main)).toEqual(all);
+
+    await page.reload();
+    await expect(title).toBeVisible();
+    expect(await shownCards(main)).toEqual(all);
+    await page.goBack();
+    await expect(page).toHaveURL("/explore");
+    await expect(title).toHaveCount(0);
+  }
+});
+
 test("a tab that does not exist opens the first one", async ({ page }) => {
-  const tabs: readonly string[] = FOLLOWING_TABS;
+  const tabs: readonly string[] = KINDS;
   const tab = await generated(
     "The tab",
     fc.string({ unit: "grapheme" }).filter((text) => !tabs.includes(text)),
   );
   await page.goto(`/following?tab=${encodeURIComponent(tab)}`);
   await expect(
-    page.getByRole("tab", { name: KINDS.merchs, exact: true }),
+    page.getByRole("tab", { name: NAMES.merchs, exact: true }),
   ).toHaveAttribute("aria-selected", "true");
   await shownCards(page.getByRole("tabpanel"));
 });
@@ -259,7 +284,8 @@ for (const language of ["English", "Français", "日本語"]) {
       "/",
       "/explore",
       "/explore?q=a",
-      ...FOLLOWING_TABS.map((tab) => `/following?tab=${tab}`),
+      "/explore?type=characters",
+      ...KINDS.map((tab) => `/following?tab=${tab}`),
       "/settings",
       "/nothing-here",
     ]) {

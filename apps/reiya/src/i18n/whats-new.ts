@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "View all shows all",
+        text: "On Explore, View all opens everything of that kind: merch, artists, characters or events. You can send the page to someone.",
+      },
+      fr: {
+        title: "Tout voir montre tout",
+        text: "Dans Explorer, le lien de chaque rubrique ouvre tout ce qu'elle contient : merch, artistes, personnages ou événements. Vous pouvez envoyer la page à quelqu'un.",
+      },
+      ja: {
+        title: "すべて見られるようになりました",
+        text: "「探す」の各項目のリンクから、グッズ、アーティスト、キャラクター、イベントをすべて表示できます。ページを共有することもできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Many more characters",
         text: "Characters from anime, manga and games now arrive from Wikidata, more every hour. Find one by its name, its Japanese name or its series, and open it to see what it is from.",
       },

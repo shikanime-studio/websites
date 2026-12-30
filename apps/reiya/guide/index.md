@@ -25,6 +25,9 @@ screen.
 Characters come from open data. Open one to see what it is from, and who says so.
 A character without a picture shows its name instead.
 
+**View all** on Explore shows everything of that kind. That list has an address
+of its own, so you can share it.
+
 ## Search and share
 
 The search field in the header looks through titles and makers' names. Characters
@@ -49,7 +52,7 @@ two sliders. The other apps follow.
 Some of what the pages show does not work yet:
 
 - Nobody can follow anything. **Following** shows everything to everyone.
-- The filters, the categories and the **View all** links do not change the list.
+- The filters and the categories do not change the list.
 - Ratings, review counts, levels and "verified" are made up.
 - Items, artists and characters have no page of their own.
 - Nobody can add content from the site. It comes from the database.

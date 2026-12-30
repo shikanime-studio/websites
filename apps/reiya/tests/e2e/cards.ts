@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { FOLLOWING_TABS } from "../../src/lib/following";
+import { KINDS } from "../../src/lib/kinds";
 
 /** What a card says, read from the page as a visitor does. */
 export interface ShownCard {
@@ -27,7 +27,7 @@ export async function shownCards(place: Locator): Promise<ShownCard[]> {
 /** Everything that Reiya holds, by its kinds. */
 export async function everyCard(page: Page): Promise<ShownCard[]> {
   const cards: ShownCard[] = [];
-  for (const tab of FOLLOWING_TABS) {
+  for (const tab of KINDS) {
     await page.goto(`/following?tab=${tab}`);
     cards.push(...(await shownCards(page.getByRole("tabpanel"))));
   }
