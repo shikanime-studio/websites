@@ -58,6 +58,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Sign in to ask for an edit",
+        text: "No key to copy any more: press Sign in with OpenRouter in the settings, and choose a model. Some are free, up to a daily limit. Your photos are not sent.",
+      },
+      fr: {
+        title: "Connectez-vous pour demander une retouche",
+        text: "Plus de clé à copier : appuyez sur Se connecter avec OpenRouter dans les paramètres, et choisissez un modèle. Certains sont gratuits, jusqu'à une limite par jour. Vos photos ne sont pas envoyées.",
+      },
+      ja: {
+        title: "ログインして言葉で編集",
+        text: "キーをコピーする必要はもうありません。設定で「OpenRouterでログイン」を押して、モデルを選ぶだけです。1日の上限まで無料のモデルもあります。写真は送信されません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade says why something failed",
         text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
       },

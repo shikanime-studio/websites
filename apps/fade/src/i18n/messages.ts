@@ -1179,10 +1179,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Nothing was changed.",
     "ask.aboutKey":
-      "{model} answers, with your key. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
-    "ask.useKey": "Use a key of your own",
+      "{model} answers, through your account. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
+    "ask.useKey": "Use another model",
     "ask.why":
-      "Where the browser has an AI model, that one answers, and nothing is sent. Elsewhere you can use Claude or Gemini with a key of your own, which its provider may charge you for.",
+      "Where the browser has an AI model, that one answers, and nothing is sent. Elsewhere you can sign in with OpenRouter, or use Claude or Gemini with a key of your own. They may charge you for it.",
+    "ask.signIn": "Sign in with {provider}",
+    "ask.signInWhy":
+      "An account is free, and so are some models, up to a daily limit. {provider} passes what you write on to the company that runs the model.",
+    "ask.orKey": "Or add a key of your own",
+    "ask.signedIn": "You are signed in with {provider}.",
+    "ask.signOut": "Sign out",
+    "ask.account": "Your keys at {provider}",
+    "ask.signingIn": "Signing in with {provider}",
+    "ask.isIn":
+      "You are signed in. You can close this tab and go on where you were.",
+    "ask.toSettings": "Go to the settings",
+    "ask.signIn.calledOff":
+      "You were not signed in. Start again if you want to.",
+    "ask.signIn.notBegun":
+      "This sign-in did not start in this browser, or it is over. Start again from the settings.",
     "ask.provider": "Provider",
     "ask.model": "Model",
     "ask.key": "Key",
@@ -1192,7 +1207,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.addKey": "Add the key",
     "ask.hasKey": "Your key for {provider} is in this browser.",
     "ask.removeKey": "Forget my key",
-    "ask.keyFirst": "Always use my key",
+    "ask.keyFirst": "Always use {provider}",
     "ask.keyFirstWhy": "Also where the browser has a model of its own.",
     "ask.key.wrong": "This is not a key of this provider.",
     "ask.key.notKept": "This browser did not let Fade keep the key.",
@@ -1215,7 +1230,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking": "Ask for an edit in words",
     "compat.asking.for": "An AI model that the browser runs on this device.",
     "compat.asking.lacking":
-      "This browser has no AI model of its own. Chrome on a computer can have one, or you can use a key of your own.",
+      "This browser has no AI model of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
     "assistant.connected": "Assistant connected",
     "assistant.why":
       "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
@@ -2477,10 +2492,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Rien n'a été changé.",
     "ask.aboutKey":
-      "{model} répond, avec votre clé. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
-    "ask.useKey": "Utiliser votre propre clé",
+      "{model} répond, avec votre compte. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
+    "ask.useKey": "Utiliser un autre modèle",
     "ask.why":
-      "Si le navigateur a un modèle d'IA, c'est lui qui répond, et rien n'est envoyé. Sinon, vous pouvez utiliser Claude ou Gemini avec votre propre clé, que son fournisseur peut vous facturer.",
+      "Si le navigateur a un modèle d'IA, c'est lui qui répond, et rien n'est envoyé. Sinon, vous pouvez vous connecter avec OpenRouter, ou utiliser Claude ou Gemini avec votre propre clé. Ils peuvent vous le facturer.",
+    "ask.signIn": "Se connecter avec {provider}",
+    "ask.signInWhy":
+      "Un compte est gratuit, et certains modèles aussi, jusqu'à une limite par jour. {provider} transmet ce que vous écrivez à l'entreprise qui fait tourner le modèle.",
+    "ask.orKey": "Ou ajoutez votre propre clé",
+    "ask.signedIn": "Vous êtes connecté avec {provider}.",
+    "ask.signOut": "Se déconnecter",
+    "ask.account": "Vos clés chez {provider}",
+    "ask.signingIn": "Connexion avec {provider}",
+    "ask.isIn":
+      "Vous êtes connecté. Vous pouvez fermer cet onglet et reprendre où vous en étiez.",
+    "ask.toSettings": "Aller aux paramètres",
+    "ask.signIn.calledOff":
+      "Vous n'êtes pas connecté. Recommencez si vous le souhaitez.",
+    "ask.signIn.notBegun":
+      "Cette connexion n'a pas commencé dans ce navigateur, ou elle est terminée. Recommencez depuis les paramètres.",
     "ask.provider": "Fournisseur",
     "ask.model": "Modèle",
     "ask.key": "Clé",
@@ -2490,7 +2520,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.addKey": "Ajouter la clé",
     "ask.hasKey": "Votre clé pour {provider} est dans ce navigateur.",
     "ask.removeKey": "Oublier ma clé",
-    "ask.keyFirst": "Toujours utiliser ma clé",
+    "ask.keyFirst": "Toujours utiliser {provider}",
     "ask.keyFirstWhy": "Même si le navigateur a son propre modèle.",
     "ask.key.wrong": "Ce n'est pas une clé de ce fournisseur.",
     "ask.key.notKept": "Ce navigateur n'a pas laissé Fade garder la clé.",
@@ -2517,7 +2547,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking.for":
       "Un modèle d'IA que le navigateur fait tourner sur cet appareil.",
     "compat.asking.lacking":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez utiliser votre propre clé.",
+      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
     "assistant.connected": "Assistant connecté",
     "assistant.why":
       "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
@@ -3737,10 +3767,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "何も変更されませんでした。",
     "ask.aboutKey":
-      "あなたのキーで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
-    "ask.useKey": "自分のキーを使う",
+      "あなたのアカウントで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
+    "ask.useKey": "別のモデルを使う",
     "ask.why":
-      "ブラウザーにAIモデルがあれば、それが答え、何も送信されません。ない場合は、自分のキーでClaudeかGeminiを使えます。提供元から料金を請求されることがあります。",
+      "ブラウザーにAIモデルがあれば、それが答え、何も送信されません。ない場合は、OpenRouterにログインするか、自分のキーでClaudeかGeminiを使えます。提供元から料金を請求されることがあります。",
+    "ask.signIn": "{provider}でログイン",
+    "ask.signInWhy":
+      "アカウントは無料で、1日の上限まで無料で使えるモデルもあります。入力した言葉は、{provider}からモデルを動かす会社に渡されます。",
+    "ask.orKey": "または自分のキーを追加",
+    "ask.signedIn": "{provider}でログインしています。",
+    "ask.signOut": "ログアウト",
+    "ask.account": "{provider}のキーを見る",
+    "ask.signingIn": "{provider}でログイン中",
+    "ask.isIn": "ログインしました。このタブを閉じて、元の画面で続けられます。",
+    "ask.toSettings": "設定へ",
+    "ask.signIn.calledOff":
+      "ログインしていません。必要ならもう一度始めてください。",
+    "ask.signIn.notBegun":
+      "このログインはこのブラウザーで始めたものではないか、もう終わっています。設定からもう一度始めてください。",
     "ask.provider": "提供元",
     "ask.model": "モデル",
     "ask.key": "キー",
@@ -3750,7 +3794,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.addKey": "キーを追加",
     "ask.hasKey": "{provider}のキーがこのブラウザーにあります。",
     "ask.removeKey": "キーを削除",
-    "ask.keyFirst": "常に自分のキーを使う",
+    "ask.keyFirst": "常に{provider}を使う",
     "ask.keyFirstWhy": "ブラウザーにモデルがある場合も使います。",
     "ask.key.wrong": "この提供元のキーではありません。",
     "ask.key.notKept": "このブラウザーではキーを保存できませんでした。",
@@ -3777,7 +3821,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking": "言葉で編集を頼む",
     "compat.asking.for": "ブラウザーがこの端末で動かすAIモデルです。",
     "compat.asking.lacking":
-      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。自分のキーを使うこともできます。",
+      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
     "assistant.connected": "アシスタント接続中",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",

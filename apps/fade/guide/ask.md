@@ -6,15 +6,18 @@ group: Make a photo better
 # Ask for an edit
 
 Say what you want, such as "warmer, with softer shadows", and Fade moves the
-sliders for you. An AI model does this, and there are two ways to have one:
+sliders for you. An AI model does this, and there are three ways to have one:
 
 - **The model of your browser** runs on your own device, so your words and photos
   are not sent anywhere. Chrome has one, on a computer that is powerful enough.
-- **A key of your own** lets Claude or Gemini answer, in any browser where Fade
-  [can edit photos](./index.md#supported-browsers). You get the key from
-  Anthropic or Google, who may charge you for what you ask.
+- **An account at OpenRouter** lets you choose among several models, some of
+  them free, in any browser where Fade [can edit
+  photos](./index.md#supported-browsers). You sign in, and there is nothing to
+  copy.
+- **A key of your own** lets Claude or Gemini answer, in the same browsers. You
+  get the key from Anthropic or Google, who may charge you for what you ask.
 
-Without either, the field is gray and says why.
+Without any of them, the field is gray and says why.
 
 ## Get the model of the browser
 
@@ -24,6 +27,32 @@ may have had it downloaded already.
 
 1. Open a photo and press **Ask for an edit** in the bar at the top.
 2. Press **Download the model**, and wait until the field appears.
+
+## Sign in with OpenRouter
+
+[OpenRouter](https://openrouter.ai) passes what you ask on to models of many
+companies, with one account. It is a company of its own, not a part of us.
+
+1. Open **Settings**, and go to **Ask for an edit**.
+2. Press **Sign in with OpenRouter**. A new tab opens, and your photos stay open
+   in the first one.
+3. Sign in there, or make an account, and allow the access. You can set a limit
+   to what may be spent.
+4. Close the tab, and go on in the first one.
+
+Fade starts with the **Free Models Router**, which uses models that cost nothing.
+OpenRouter lets you ask it 50 times a day without credit, and one edit can take
+up to six of those. The other models in the list need credit, and understand you
+better.
+
+What you write and where the sliders are goes to OpenRouter, and from there to
+the company that runs the model. The photo and its name are not sent. If a free
+model does not answer, look at the [privacy
+settings](https://openrouter.ai/settings/privacy) there: some free models want to
+learn from what you write, and are left out unless you allow it.
+
+**Sign out** makes this browser forget the access. To end it everywhere, press
+**Your keys at OpenRouter**, and remove the key there.
 
 ## Use a key of your own
 
@@ -37,7 +66,7 @@ The first model in the list costs the least. Choose a larger one if it
 misunderstands you.
 
 Where the browser has a model too, that one still answers. Turn on **Always use
-my key** to change that.
+Claude**, or the name of your provider, to change that.
 
 What you write and where the sliders are goes straight to the provider, and not
 to us. The photo and its name are not sent. The key stays in this browser, and is

@@ -1,7 +1,8 @@
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import type { Answer } from "./browser-model";
+import { createHash } from "node:crypto";
 
-/** Google and Anthropic, played by the test: nothing is sent to them. */
+/** The providers, played by the test: nothing is sent to them. */
 
 export interface Sent {
   readonly host: string;
@@ -52,6 +53,95 @@ export async function playProviders(
       status: 200,
       headers: { ...cors, "content-type": "text/event-stream" },
       body: `data: ${JSON.stringify(event)}\n\n`,
+    });
+  });
+  return sent;
+}
+
+/**
+ * OpenRouter, with its page to sign in. It gives its key only to who began the
+ * sign-in, and takes only the headers that it says a page may send.
+ */
+export async function playOpenRouter(
+  context: BrowserContext,
+  {
+    key,
+    code,
+    answers,
+    agrees = true,
+  }: {
+    key: string;
+    code: string;
+    answers: ReadonlyArray<Answer>;
+    agrees?: boolean;
+  },
+): Promise<ReadonlyArray<Sent>> {
+  const sent: Array<Sent> = [];
+  let challenge: string | null = null;
+  let said = 0;
+  const cors = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "authorization, content-type",
+  };
+  await context.route("https://openrouter.ai/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: cors });
+    }
+    if (url.pathname === "/auth") {
+      challenge = url.searchParams.get("code_challenge");
+      const back = new URL(url.searchParams.get("callback_url") ?? "");
+      if (agrees) {
+        back.searchParams.set("code", code);
+        back.searchParams.set("state", url.searchParams.get("state") ?? "");
+      }
+      return route.fulfill({ status: 302, headers: { location: back.href } });
+    }
+    const body = request.postData() ?? "";
+    const shown = (await request.headerValue("authorization"))?.replace(
+      "Bearer ",
+      "",
+    );
+    sent.push({ host: url.host, key: shown, body });
+    if (url.pathname === "/api/v1/auth/keys") {
+      const { code: given, code_verifier: verifier } = request.postDataJSON();
+      const isRight =
+        given === code &&
+        createHash("sha256").update(String(verifier)).digest("base64url") ===
+          challenge;
+      return route.fulfill({
+        ...{ status: isRight ? 200 : 403, headers: cors },
+        json: isRight ? { key } : {},
+      });
+    }
+    if (shown !== key) {
+      return route.fulfill({ status: 401, headers: cors, json: {} });
+    }
+    const { calls, say } = answers[said++] ?? { calls: [], say: "" };
+    const chunk = {
+      ...{ id: "gen-1", object: "chat.completion.chunk", created: 1 },
+      model: "some/model",
+      choices: [
+        {
+          index: 0,
+          delta: {
+            ...{ role: "assistant", content: say },
+            ...(calls.length > 0 && {
+              tool_calls: calls.map(({ tool, input }, index) => ({
+                ...{ index, id: `call-${said}-${index}`, type: "function" },
+                function: { name: tool, arguments: JSON.stringify(input) },
+              })),
+            }),
+          },
+          finish_reason: calls.length > 0 ? "tool_calls" : "stop",
+        },
+      ],
+    };
+    return route.fulfill({
+      status: 200,
+      headers: { ...cors, "content-type": "text/event-stream" },
+      body: `data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`,
     });
   });
   return sent;

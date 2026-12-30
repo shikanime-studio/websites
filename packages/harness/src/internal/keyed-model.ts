@@ -6,6 +6,7 @@ import type { Run } from "./run";
 import type { Thinker } from "./thinker";
 import { anthropicMessagesApi } from "@earendil-works/pi-ai/api/anthropic-messages.lazy";
 import { googleGenerativeAIApi } from "@earendil-works/pi-ai/api/google-generative-ai.lazy";
+import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import { Effect, Option, Redacted } from "effect";
 import { failedAs, failureOf } from "./answer-status";
 
@@ -27,10 +28,31 @@ const load = {
         models: new Map<string, PiModel<Api>>(Object.entries(GOOGLE_MODELS)),
       }),
     ),
+  openrouter: () =>
+    import("@earendil-works/pi-ai/providers/openrouter.models").then(
+      ({ OPENROUTER_MODELS }) => ({
+        streams: openAICompletionsApi(),
+        models: new Map<string, PiModel<Api>>(
+          Object.entries(OPENROUTER_MODELS),
+        ),
+      }),
+    ),
 };
 
 /** Some sliders and a sentence are far less. It is what one reply can cost. */
 const MostTokens = 8000;
+
+/**
+ * Without what the libraries say of themselves and this computer. No provider needs
+ * it, and a page may send only headers that the provider lists.
+ */
+const withoutStainless = (init: RequestInit = {}): RequestInit => {
+  const headers = new Headers(init.headers);
+  for (const name of [...headers.keys()]) {
+    if (name.startsWith("x-stainless-")) headers.delete(name);
+  }
+  return { ...init, headers };
+};
 
 /** `run` is for what the libraries want as promises. */
 export const keyed = Effect.fnUntraced(function* (
@@ -52,7 +74,7 @@ export const keyed = Effect.fnUntraced(function* (
   /** Pi tells a failure in words only, so it is noticed here. */
   const watched: typeof fetch = (input, init) =>
     run(
-      Effect.tryPromise(() => fetch(input, init)).pipe(
+      Effect.tryPromise(() => fetch(input, withoutStainless(init))).pipe(
         Effect.tapError(() => failed(Option.some(failedAs("away")))),
         Effect.tap((response) =>
           response.ok

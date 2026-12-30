@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 
 /** The model that Chrome can bring, played by the test: no build here has it. */
 
@@ -17,7 +17,7 @@ interface Script {
 }
 
 /** Some builds have a model to download. From the next page on, not this one. */
-export const takeModel = (page: Page) =>
+export const takeModel = (page: Page | BrowserContext) =>
   page.addInitScript(() => {
     Reflect.deleteProperty(globalThis, "LanguageModel");
   });

@@ -117,6 +117,8 @@ All paths are in
 | `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
 | `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
 | `src/lib/ask/own-key.ts` | the key of the person: added, kept in this browser, removed |
+| `src/lib/ask/sign-in.ts` | signing in at OpenRouter for such a key, from one tab to another |
+| `src/lib/ask/key-problem.ts` | what to say when there is no key |
 | `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |

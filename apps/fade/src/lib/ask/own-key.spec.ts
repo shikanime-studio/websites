@@ -14,6 +14,12 @@ import {
   removeKeyAtom,
 } from "./own-key";
 
+const starts = {
+  anthropic: "sk-ant-api03-",
+  google: "",
+  openrouter: "sk-or-v1-",
+};
+
 const typed = fc.constantFrom(...OwnKey.ProviderId.literals).chain((provider) =>
   fc.record({
     provider: fc.constant(provider),
@@ -22,9 +28,7 @@ const typed = fc.constantFrom(...OwnKey.ProviderId.literals).chain((provider) =>
     ),
     key: fc
       .stringMatching(/^[\w-]{30,60}$/)
-      .map((text) =>
-        provider === "anthropic" ? `sk-ant-api03-${text}` : text,
-      ),
+      .map((text) => starts[provider] + text),
   }),
 );
 
