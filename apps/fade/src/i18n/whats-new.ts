@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Send photos with a link",
+        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
+      },
+      fr: {
+        title: "Envoyez des photos avec un lien",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et la même fenêtre peut l'envoyer par e-mail.",
+      },
+      ja: {
+        title: "写真をリンクで送る",
+        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。同じ画面からメールでも送れます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Buttons in a clearer order",
         text: "With several photos chosen, what is chosen comes first, and then what you do with it. On a phone that leaves more room for the photo. The buttons for zoom and crop stand in groups.",
       },

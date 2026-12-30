@@ -464,6 +464,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved":
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
     "export.noGpu": "Photos can't be exported.",
+    "export.link": "Send with a link",
     "export.drive": "Save to drive",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
@@ -1736,6 +1737,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved":
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
+    "export.link": "Envoyer avec un lien",
     "export.drive": "Enregistrer dans le drive",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
@@ -3009,6 +3011,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.savedDrive": "ドライブの Exports に写真{count}枚を保存しました。",
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu": "写真を書き出せません。",
+    "export.link": "リンクで送る",
     "export.drive": "ドライブに保存",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",

@@ -62,13 +62,13 @@ The apps reach each other in the name of a person who allowed it. What an app
 does [in its own name](#in-an-apps-own-name) is apart from that. A permission is
 named after the app and what it lets others do.
 
-| Permission             | Lets an app                                          | Used by    |
-| ---------------------- | ---------------------------------------------------- | ---------- |
-| `transfert.send`       | send files, email their link, and revoke those       | Sorties    |
-| `boites.files`         | keep files, and open those                           | no app yet |
-| `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties    |
-| `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert  |
-| `fade.projects.make`   | make projects in Fade, and see and change those      | none yet   |
+| Permission             | Lets an app                                          | Used by       |
+| ---------------------- | ---------------------------------------------------- | ------------- |
+| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
+| `boites.files`         | keep files, and open those                           | no app yet    |
+| `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
+| `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert     |
+| `fade.projects.make`   | make projects in Fade, and see and change those      | none yet      |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts

@@ -96,6 +96,20 @@ Fade remembers all of it for the next export.
 A browser that can't open folders downloads the photos one by one. A photo that
 fails is counted, and the others go on.
 
+## Send photos with a link
+
+1. Choose the photos, or leave it at the one on screen.
+2. Press **Export**, then **Send with a link**.
+3. The first time, sign in or press **Allow it**. That opens another tab, and
+   Fade keeps your photos open.
+4. Give the link a name, a message, a password or an end if you want to.
+5. Write addresses to email it to, or leave them out and copy the link.
+
+Anyone with the link can download the photos until it ends. It's a link of
+Transfert, where you can [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
+All the files of one link can be 100 MB together. A link is not a release, so
+export the photos too if you want to find them again in Fade.
+
 ## Find an export again
 
 In **Versions**, the version you exported [says when](./versions.md#see-which-version-you-exported),
