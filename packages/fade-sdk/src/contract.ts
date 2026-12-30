@@ -1,11 +1,6 @@
-import {
-  ProjectReleaseSchema,
-  SentReleaseSchema,
-} from "@shikanime-studio/sdk/project-releases";
-import {
-  GivenRoleSchema,
-  ProjectRoleSchema,
-} from "@shikanime-studio/sdk/project-roles";
+import { SignedIn } from "@shikanime-studio/sdk/session";
+import { Schema } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
 import {
   NewProjectSchema,
   NotAllowedInProject,
@@ -16,11 +11,9 @@ import {
   ProjectSchema,
   ProjectWithPeopleSchema,
   TooMany,
-} from "@shikanime-studio/sdk/projects";
-import { SignedIn } from "@shikanime-studio/sdk/session";
-import { Schema } from "effect";
-import { Rpc, RpcGroup } from "effect/rpc";
-import { AlreadyInProject, InvitationNotFound } from "../lib/sharing/refusals";
+} from "./project";
+import { ProjectReleaseSchema, SentReleaseSchema } from "./releases";
+import { GivenRoleSchema, ProjectRoleSchema } from "./roles";
 
 /** What looks like an address. Whether it is one shows when they sign in. */
 export const EmailSchema = Schema.Trim.check(
@@ -57,6 +50,18 @@ const ProjectPageSchema = Schema.Struct({
 });
 export type ProjectPage = typeof ProjectPageSchema.Type;
 
+/** It was taken back, answered or left too long, or is for someone else. */
+export class InvitationNotFound extends Schema.TaggedError<InvitationNotFound>()(
+  "InvitationNotFound",
+  {},
+) {}
+
+/** They are in the project already. */
+export class AlreadyInProject extends Schema.TaggedError<AlreadyInProject>()(
+  "AlreadyInProject",
+  {},
+) {}
+
 const inProject = { project: ProjectId };
 const person = { ...inProject, person: Schema.NonEmptyString };
 const invitation = Schema.Struct({ invitation: Schema.NonEmptyString });
@@ -64,7 +69,7 @@ const ChangeError = Schema.Union([ProjectNotFound, NotAllowedInProject]);
 const PersonError = Schema.Union([ChangeError, PersonNotFound]);
 
 /** What the pages of Fade ask its server, for who is signed in. */
-export const group = RpcGroup.make(
+export class FadeRpcs extends RpcGroup.make(
   Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
   Rpc.make("getProject", {
     payload: Schema.Struct(inProject),
@@ -119,4 +124,4 @@ export const group = RpcGroup.make(
     payload: invitation,
     error: InvitationNotFound,
   }),
-).middleware(SignedIn);
+).middleware(SignedIn) {}

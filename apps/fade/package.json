@@ -33,6 +33,7 @@
     "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/effects": "workspace:*",
+    "@shikanime-studio/fade-sdk": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/harness": "workspace:*",
