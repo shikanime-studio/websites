@@ -60,6 +60,11 @@ export const accountsAtom = answerAtom(LinkedAccount, () =>
   authClient.listAccounts(),
 );
 
+/** It moves with what is done in other apps, so it is read again each time. */
+export const usageAtom = revalidated(
+  Client.query("getUsage", undefined, { timeToLive: KEPT }),
+);
+
 export const appsAtom = revalidated(
   Client.query("listApps", undefined, { timeToLive: KEPT }),
 );

@@ -74,6 +74,8 @@ in your local database.
 
 ## Known pitfalls
 
+- The usage page asks each app at its `/rpc/usage`, with a token that Accounts
+  signs for that one call. Its scope is in no list that an app can ask for.
 - `/rpc/news` is the one call that pages of other apps make with the cookies of
   Accounts. Only the studio's own origins are let in. In development Vite's own
   CORS is off, as it would answer first and let no cookies through.

@@ -24,6 +24,7 @@ import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as RIdRouteImport } from './routes/r/$id'
 import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
+import { Route as RpcUsageRouteImport } from './routes/rpc/usage'
 import { Route as TIdRouteImport } from './routes/t/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDriveSplatRouteImport } from './routes/api/drive/$'
@@ -108,6 +109,11 @@ const RpcSendingRoute = RpcSendingRouteImport.update({
   path: '/rpc/sending',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcUsageRoute = RpcUsageRouteImport.update({
+  id: '/rpc/usage',
+  path: '/rpc/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TIdRoute = TIdRouteImport.update({
   id: '/t/$id',
   path: '/t/$id',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/r/$id': typeof RIdRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
+  '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/r/$id': typeof RIdRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
+  '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/r/$id': typeof RIdRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
+  '/rpc/usage': typeof RpcUsageRoute
   '/t/$id': typeof TIdRoute
   '/projects/': typeof ProjectsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/r/$id'
     | '/rpc/requests'
     | '/rpc/sending'
+    | '/rpc/usage'
     | '/t/$id'
     | '/projects/'
     | '/api/auth/$'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/r/$id'
     | '/rpc/requests'
     | '/rpc/sending'
+    | '/rpc/usage'
     | '/t/$id'
     | '/projects'
     | '/api/auth/$'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/r/$id'
     | '/rpc/requests'
     | '/rpc/sending'
+    | '/rpc/usage'
     | '/t/$id'
     | '/projects/'
     | '/api/auth/$'
@@ -319,6 +331,7 @@ export interface RootRouteChildren {
   RIdRoute: typeof RIdRoute
   RpcRequestsRoute: typeof RpcRequestsRoute
   RpcSendingRoute: typeof RpcSendingRoute
+  RpcUsageRoute: typeof RpcUsageRoute
   TIdRoute: typeof TIdRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcSendingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/usage': {
+      id: '/rpc/usage'
+      path: '/rpc/usage'
+      fullPath: '/rpc/usage'
+      preLoaderRoute: typeof RpcUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/t/$id': {
       id: '/t/$id'
       path: '/t/$id'
@@ -511,6 +531,7 @@ const rootRouteChildren: RootRouteChildren = {
   RIdRoute: RIdRoute,
   RpcRequestsRoute: RpcRequestsRoute,
   RpcSendingRoute: RpcSendingRoute,
+  RpcUsageRoute: RpcUsageRoute,
   TIdRoute: TIdRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

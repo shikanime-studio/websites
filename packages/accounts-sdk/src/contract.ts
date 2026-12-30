@@ -9,6 +9,7 @@ import {
   EmailUnavailable,
 } from "./email-news";
 import { oneTapApps } from "./one-tap";
+import { AppUsage } from "./usage";
 
 export const AuthorizedClientData = Schema.Struct({
   clientId: Schema.String,
@@ -72,6 +73,8 @@ export class AccountsRpcs extends RpcGroup.make(
     payload: Schema.Struct({ findable: Schema.Boolean }),
     success: Schema.Void,
   }),
+  /** What they use of each app that has limits. */
+  Rpc.make("getUsage", { success: Schema.Array(AppUsage) }),
   /** Whether a browser shows news when no app is open. */
   Rpc.make("getDevice", {
     payload: Schema.Struct({ endpoint: Schema.NullOr(PushAddress) }),

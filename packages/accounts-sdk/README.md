@@ -26,6 +26,7 @@ const found = (token: string) =>
 | `./scopes` | what an app's own token must allow. Scripts of Node.js read it too |
 | `./contract` | `AccountsRpcs`: what the pages of Accounts ask its server |
 | `./devices`, `./email-news` | the parts of it on news by push and by email |
+| `./usage` | `AppUsage`: what someone uses of an app, as Accounts shows it |
 
 Other apps use `./people`, `./handles` and `./newsroom` on their servers only.
 `People` takes the token that someone allowed. The other two speak in the name of
