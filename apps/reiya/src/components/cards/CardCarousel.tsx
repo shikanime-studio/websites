@@ -1,5 +1,5 @@
 import type { CarouselHandle } from "@astryxdesign/core/Carousel";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, UIEvent } from "react";
 import type { Card } from "../../rpc/contract";
 import { Carousel } from "@astryxdesign/core/Carousel";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -37,8 +37,18 @@ export function CardCarousel({
     setCurrent(next);
   };
 
+  /** A swipe goes to another picture without a word to the carousel. */
+  const follow = ({ target }: UIEvent) => {
+    if (!(target instanceof HTMLElement) || target.clientWidth === 0) return;
+    const shown = Math.round(target.scrollLeft / target.clientWidth);
+    setCurrent(Math.min(shown, Math.max(images.length - 1, 0)));
+  };
+
   return (
-    <div className="group relative aspect-video w-full overflow-hidden bg-surface">
+    <div
+      className="group relative aspect-video w-full overflow-hidden bg-surface"
+      onScrollCapture={follow}
+    >
       <RouterLink
         href={href}
         className="relative block h-full w-full"

@@ -1,0 +1,24 @@
+import { test } from "@playwright/test";
+import {
+  expectFitForPhone,
+  phone,
+  testOnPhones,
+} from "@shikanime-studio/config/phone-page";
+import { signIn } from "./people";
+import { leaveGoogleOut } from "./without-google";
+
+/** The account on a phone, before and after signing in. */
+
+test.use(phone(320));
+
+test.beforeEach(({ context }) => leaveGoogleOut(context));
+
+testOnPhones(["/", "/login", "/preferences"]);
+
+test("the pages of the account fit the narrowest phone", async ({ page }) => {
+  await signIn(page);
+  for (const part of ["", "/profile", "/security", "/projects"]) {
+    await page.goto(`/settings${part}`);
+    await expectFitForPhone(page);
+  }
+});

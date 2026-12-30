@@ -27,7 +27,7 @@ export function BrowseCategories({
         <h2 className="studio-label">{t("home.browse")}</h2>
         <Link
           to="/explore"
-          className="text-accent text-sm font-medium hover:underline"
+          className="text-accent flex min-h-10 shrink-0 items-center text-sm font-medium hover:underline"
         >
           {t("home.exploreAll")}
         </Link>
@@ -37,7 +37,7 @@ export function BrowseCategories({
           <Link
             key={category.name}
             to="/explore"
-            className="border-border hover:border-primary inline-flex items-center gap-2 border px-3.5 py-2 text-sm transition-colors"
+            className="border-border hover:border-primary inline-flex min-h-10 items-center gap-2 border px-3.5 py-2 text-sm transition-colors"
           >
             <span className="text-base leading-none">{category.icon}</span>
             {categoryName(category.name)}

@@ -10,13 +10,16 @@ import { ItemCard } from "../gallery/ItemCard";
 import { EmptyState } from "../pages/EmptyState";
 
 const styles = stylex.create({
-  // Runs to the edges of a phone's screen.
+  // Runs out of a phone's screen, so that the next card can be seen.
   cards: {
-    marginInline: {
+    marginInlineEnd: {
       default: `calc(-1 * ${spacingVars["--spacing-4"]})`,
       "@media (min-width: 40rem)": "0",
     },
-    width: "100%",
+    width: {
+      default: `calc(100% + ${spacingVars["--spacing-4"]})`,
+      "@media (min-width: 40rem)": "100%",
+    },
   },
 });
 
