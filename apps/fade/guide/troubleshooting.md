@@ -75,7 +75,7 @@ the project](./sync-drive.md).
 ## A tool is missing
 
 It may be switched off. Look under **Installed** on the page of your
-[plugins](./plugins.md#switch-tools-off), or press the yellow triangle beside the
+[modules](./modules.md#turn-modules-off), or press the yellow triangle beside the
 bell and then **Switch on**.
 
 ## A RAW file looks like the camera's JPEG

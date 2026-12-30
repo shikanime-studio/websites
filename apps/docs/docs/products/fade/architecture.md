@@ -420,9 +420,18 @@ nobody has to count versions.
 
 A listed plugin is an effect, or a preset: settings for the modules of Fade,
 with no code. One that someone adds remembers where it is from.
-Each is shown on the open photo before anyone adds it. An effect is made and
-tried for that as if it were added, and its picture has a graph of its own, so
-the edits are not touched. Without an open photo there is one that Fade draws.
+
+The page of modules is one list (`listModules`): the modules of Fade, what people
+added, and what there is to add. A module has the same address before and after
+someone adds it. Its tags are written with it: those of a rendering module in
+`tool-looks.ts`, those of a listed plugin in its `about.json`. Whether it is
+off, added or has an update are tags as well, worked out each time.
+
+Each has a page that shows it on the open photo, also before anyone adds it. An
+effect is made and tried for that as if it were added, and its picture has a
+graph of its own, so the edits are not touched. A module of Fade is drawn with
+the sliders that `tool-looks.ts` names, even while it is off. Without an open
+photo there is one that Fade draws.
 
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
@@ -744,18 +753,19 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - A project has one owner, which the database checks. Making it again with the
   same id gives the one that is there.
 
-| Route                     | What it does                                                                 |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `/`                       | the editor, with `?workspace=` and `?modal=`                                 |
-| `/projects`               | the projects; `?new=true` starts one                                         |
-| `/settings`               | settings; the photos and an assistant go on                                  |
-| `/plugins`                | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
-| `/api/models/<id>`        | hands on a model that finds people                                           |
-| `/shared`, `/shared/<id>` | shared projects, their people and invitations                                |
-| `/rpc`                    | what these pages ask, for who is signed in                                   |
-| `/rpc/projects`           | shared projects, for the other apps                                          |
-| `/api/devices`            | the room where the devices of a person meet                                  |
-| `/api/auth/*`             | Better Auth: signing in and out, and the session                             |
+| Route                  | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `/`                    | the editor, with `?workspace=` and `?modal=`   |
+| `/projects`            | the projects; `?new=true` starts one           |
+| `/settings`            | settings; the photos and an assistant go on    |
+| `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
+| `/modules/<id>`        | what one does to the open photo, and its switch |
+| `/api/models/<id>`     | hands on a model that finds people             |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/rpc`                 | what these pages ask, for who is signed in     |
+| `/rpc/projects`        | shared projects, for the other apps            |
+| `/api/devices`         | the room where the devices of a person meet    |
+| `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this
 

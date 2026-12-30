@@ -1,6 +1,7 @@
 {
   "name": "Light leak",
   "author": "Shikanime Studio",
+  "tags": ["light", "film"],
   "about": {
     "en": "Warm light that got into the camera from one side.",
     "fr": "Une lumière chaude entrée dans l'appareil par un côté.",

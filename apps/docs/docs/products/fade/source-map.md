@@ -50,8 +50,10 @@ All paths are in
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
 | `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
 | `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
-| `src/lib/plugins/marketplace.ts` | searching the marketplace, and what has an update. Pure |
-| `src/lib/plugins/tried.ts` | a photo with a plugin that nobody added yet. Pure |
+| `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
+| `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
+| `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
+| `src/lib/plugins/tried.ts` | a photo with one module and nothing else. Pure |
 | `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |

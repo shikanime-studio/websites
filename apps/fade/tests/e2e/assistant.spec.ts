@@ -303,7 +303,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
   await expect(page.getByText("Connected. Claude: Light")).toBeVisible();
 
   // One that is off is no longer offered, and says why when it is asked for.
-  await page.getByRole("link", { name: "Plugins", exact: true }).click();
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
   const light = page.getByRole("switch", { name: "Light", exact: true });
   await light.click();
   await expect(light).not.toBeChecked();
@@ -324,8 +324,8 @@ test("what is switched off is refused, until it is on again", async ({
 }) => {
   await openFolder(page, names.map(fixture));
   await connect(page, "Look only");
-  await page.getByRole("link", { name: "Plugins", exact: true }).click();
-  const tools = page.getByRole("group", { name: "Assistant plugins" });
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
+  const tools = page.getByRole("list", { name: "Modules" });
   const show = tools.getByRole("switch", { name: "Show a photo" });
   await expect(show).toBeChecked();
   // The others are no use without it.

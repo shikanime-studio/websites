@@ -20,7 +20,7 @@ export const ownSettingsSections: readonly SettingsSection[] = [
   {
     ...{ id: "plugins", title: "plugins", hint: "plugins.hint", icon: Blocks },
     ...{ group: "fade", order: 10 },
-    opens: { page: "/plugins" },
+    opens: { page: "/modules" },
   },
   {
     ...{ id: "shortcuts", title: "shortcuts", hint: "shortcuts.hint" },

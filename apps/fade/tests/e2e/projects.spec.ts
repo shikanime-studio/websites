@@ -386,7 +386,7 @@ test("the navbar is the same on every page, with the places greyed until photos 
   await openFolder(page, [first]);
   await expect(library).not.toHaveAttribute("aria-disabled");
   const places = ["Library", "Export", "Guide", "Projects", "Edit"];
-  const others = ["/projects", "/settings", "/plugins", "/whats-new"];
+  const others = ["/projects", "/settings", "/modules", "/whats-new"];
   await expectSameNavbar(page, [
     async () => undefined,
     ...places.map((name) => async () => {
@@ -410,19 +410,24 @@ test("the navbar is the same on every page, with the places greyed until photos 
   await visit.context().close();
 });
 
-test("every page of a small phone leads back, without a line for it", async ({
+test("every page of a small phone leads back to the photos", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  const pages = [openSettings, openPlugins, toProjects];
-  for (const open of pages) {
+  // Only a page below another one says so.
+  const pages = [
+    { open: openSettings, lines: 0 },
+    { open: openPlugins, lines: 1 },
+    { open: toProjects, lines: 0 },
+  ];
+  for (const { open, lines } of pages) {
     await open(page);
-    // The way there costs no row, and all of the header still fits.
+    // All of the header still fits.
     await expect(
       page.getByRole("navigation", { name: "Where this page is" }),
-    ).toHaveCount(0);
+    ).toHaveCount(lines);
     await expect(
       header.getByRole("button", { name: "Sign in" }),
     ).toBeInViewport({

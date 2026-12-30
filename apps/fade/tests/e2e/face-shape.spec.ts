@@ -4,6 +4,7 @@ import { DrawnApart, DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
 import {
   addStep,
   colorsAt,
+  enter,
   leavePlugins,
   openFolder,
   openPlugins,
@@ -112,6 +113,7 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
   await openPlugins(page);
   await page.getByRole("switch", { name: "People", exact: true }).click();
   await leavePlugins(page);
+  await enter(page, "Effects");
   await expect(slider(page, "Face width")).toHaveAttribute(
     "aria-disabled",
     "true",

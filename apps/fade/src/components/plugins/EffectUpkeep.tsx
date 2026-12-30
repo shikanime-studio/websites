@@ -1,63 +1,34 @@
 import type { ListedEffect } from "@shikanime-studio/effects/listed";
 import type { OwnEffect } from "../../lib/effects/own-effects";
+import type { EffectModule } from "../../lib/plugins/modules";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
 import { useWords } from "../../i18n/messages";
-import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
+import {
+  driveEffectsAtom,
+  effectsInDriveAtom,
+} from "../../lib/drive/drive-effects-atoms";
 import { isRewritten } from "../../lib/effects/own-effects";
 import { effectActionAtom } from "../../lib/effects/write-effects";
-import { toolIcon } from "../../lib/icons";
-import { listedEffects, updateFor } from "../../lib/plugins/marketplace";
+import { updateFor } from "../../lib/plugins/marketplace";
 import { DeleteEffect } from "../effects/DeleteEffect";
-import { EffectState } from "./EffectState";
-import { PluginSwitch } from "./PluginSwitch";
 
-/** A plugin that someone wrote or added, and what can be done with it. */
-export function AddedPlugin({ effect }: { effect: OwnEffect }) {
-  const name = useEffectName()(effect);
-  const id = effect.effect?.declaration.id;
-  const from = useOrigin(effect);
-  const listed = updateFor(effect, listedEffects);
+/** Updating and deleting an effect, and choosing between two versions of it. */
+export function EffectUpkeep({ module }: { module: EffectModule }) {
+  const { effect, listed } = module;
+  const update = updateFor(effect, listed ? [listed] : []);
   return (
-    <li className="flex flex-col gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          {id === undefined ? (
-            <>
-              <span className="font-medium">{name}</span>
-              <p className="studio-setting__hint">{from}</p>
-            </>
-          ) : (
-            <PluginSwitch
-              id={id}
-              label={name}
-              icon={toolIcon(id)}
-              description={from}
-            />
-          )}
-        </div>
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        {update && <UpdatePlugin effect={effect} listed={update} />}
         <DeleteEffect effect={effect} />
       </div>
-      <EffectState effect={effect} />
-      {listed && <UpdatePlugin effect={effect} listed={listed} />}
       <OtherVersion effect={effect} />
-    </li>
+    </>
   );
-}
-
-/** Whose it is. One that left the marketplace is still not one's own. */
-function useOrigin(effect: OwnEffect): string {
-  const t = useWords();
-  const { origin } = effect;
-  if (!origin) return t("plugins.yours");
-  const author = listedEffects.find(({ id }) => id === origin.id)?.author;
-  if (author === undefined) return t("plugins.marketplace");
-  return t(isRewritten(effect) ? "plugins.rewritten" : "plugins.by", {
-    author,
-  });
 }
 
 function UpdatePlugin({
@@ -96,6 +67,7 @@ function UpdatePlugin({
 function OtherVersion({ effect }: { effect: OwnEffect }) {
   const t = useWords();
   const name = useEffectName()(effect);
+  useAtomMount(driveEffectsAtom);
   const change = useAtomValue(effectsInDriveAtom).changes.get(effect.key);
   const dispatch = useAtomSet(effectActionAtom);
   if (!change) return null;

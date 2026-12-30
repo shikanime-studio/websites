@@ -40,7 +40,9 @@ testOnPhones([
   "/projects",
   "/settings",
   "/settings?section=shortcuts",
-  "/plugins",
+  "/modules",
+  "/modules/light",
+  "/modules/swirl",
   "/whats-new",
 ]);
 

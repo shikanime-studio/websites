@@ -7,7 +7,7 @@ group: Make Fade yours
 
 You can arrange the panels, and change the keyboard shortcuts, the language and
 the theme. To switch off the tools you don't need, see
-[Add and manage plugins](./plugins.md).
+[Add and turn off modules](./modules.md).
 
 ## Arrange the panels
 

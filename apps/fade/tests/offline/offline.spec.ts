@@ -11,7 +11,7 @@ opensOffline({
   "/": "Projects",
   "/projects": "Projects",
   "/settings": "Settings",
-  "/plugins": "Plugins",
+  "/modules": "Modules",
   "/guide/find-your-way": "Find your way around",
   "/whats-new": "What's new",
 });

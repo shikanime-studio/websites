@@ -1,7 +1,9 @@
-import type { ListedPlugin } from "@shikanime-studio/effects/listed";
+import type { Module } from "../../lib/plugins/modules";
+import type { Tried } from "../../lib/plugins/tried";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
+import { useModuleWords } from "../../i18n/module-words";
 import { shownValues, slidersOf } from "../../lib/plugins/tried";
 import {
   triedEffectAtom,
@@ -9,20 +11,30 @@ import {
 } from "../../lib/plugins/tried-atoms";
 import { Slider } from "../controls/Slider";
 
-/** The sliders of a plugin that nobody added yet. */
-export function TrySliders({ listed }: { listed: ListedPlugin }) {
+interface TrySlidersProps {
+  module: Module;
+  tried: Tried;
+}
+
+/** The sliders of a module, which here change only the picture of it. */
+export function TrySliders({ module, tried }: TrySlidersProps) {
   const t = useWords();
-  const effect = getOrElse(useAtomValue(triedEffectAtom(listed)), () => null);
-  const [values, move] = useAtom(triedValuesAtom(listed));
-  const sliders = slidersOf(listed, effect);
-  const start = shownValues(listed, sliders);
+  const words = useModuleWords();
+  const effect = getOrElse(useAtomValue(triedEffectAtom(tried)), () => null);
+  const [values, move] = useAtom(triedValuesAtom(tried));
+  const sliders = slidersOf(tried, effect);
+  const start = shownValues(tried, sliders);
+  const labelOf = (name: string, own: string): string => {
+    if (tried._tag === "preset") return t("plugins.strength");
+    return module._tag === "tool" ? words.param(module.plugin, name) : own;
+  };
   return (
     <div className="flex flex-col gap-2 empty:hidden">
       {Object.entries(sliders).map(([name, { label, min, max, step }]) => (
         <Slider
           key={name}
           {...{ min, max, step }}
-          label={listed._tag === "preset" ? t("plugins.strength") : label}
+          label={labelOf(name, label)}
           value={values[name] ?? min}
           onChange={(value) => move({ [name]: value })}
           onDoubleClick={() => move({ [name]: start[name] ?? min })}

@@ -1,0 +1,105 @@
+---
+position: 42
+group: Make Fade yours
+---
+
+# Add and turn off modules
+
+Fade is made of modules: its effects and color tools, the crop, the lens, and
+what shows and exports your files. **Modules** lists them all, those that come
+with Fade and those you can add. Each one can be turned off.
+
+To get there, open **Settings** and press **Modules**, or search for `modules`.
+
+## Find a module
+
+Type in the search field, or press tags such as **Color**, **Film** or
+**People**. With several tags you see the modules that have all of them. A tag
+is grey when nothing in the list has it.
+
+Three more tags follow what you do:
+
+- **Added by you**: what you added to Fade.
+- **To add**: what you can still add.
+- **Off**: what you turned off.
+
+## See what a module does
+
+1. Open a photo, and then **Modules**.
+2. Press a module. Its page shows your photo without it on the left, and with it
+   on the right.
+3. Move the line on the photo, and the sliders beside it. Nothing is saved.
+
+Without an open photo, Fade shows a picture of its own. Modules that need people
+in the photo, the crop, and those that aren't about how a photo looks have no
+picture.
+
+**Modules**, above the page, leads back to your list.
+
+## Add a preset or an effect
+
+Press **Add** in the list or on the module's page. The button turns into a
+switch.
+
+- An **effect** has sliders of its own, under **Effects**. It's kept apart from
+  your files like [one of your own](./add-effects.md#what-an-effect-can-do).
+- A **preset** sets sliders that Fade already has. It has no code in it. It's
+  with [your presets](./presets.md), next to **Photos** under a photo.
+
+Each was looked at before it was listed. Your photo stays on your device.
+
+## Update or remove what you added
+
+A module with the tag **Update** has another version. Open its page.
+
+- **Update** keeps your edits. If you changed the code of the effect, Fade asks
+  before it replaces that.
+- **Delete** removes it from this device. Photos that use it keep its settings.
+
+What comes with Fade can only be turned off.
+
+## Turn modules off
+
+Press the switch beside a module, in the list or on its page.
+
+It leaves the panels, the phone's tabs and the search, and an assistant can't use
+it either. **People**, which finds [people](./retouch-people.md), downloads
+nothing while it's off. The choice is for this browser and all projects in it.
+
+A photo is shown and exported without what's off, also when it was edited with
+it. Fade then says so above the tools and in the export, with a button that
+switches it on. The edits keep the settings, so nothing is lost. A preset that's
+off only leaves the list of presets: photos that have it keep it.
+
+Some tags are for modules that don't change how photos look:
+
+- **Preview**: what plays videos and sounds, and shows PDF files and texts. A
+  file whose preview is off is still in the project, and says so when you open
+  it.
+- **Export format**: the kinds of file besides JPEG. One that's off isn't
+  offered, and an assistant can't ask for it.
+- **Assistant**: what an [assistant](./assistant.md) can ask for, such as editing
+  a photo.
+
+## Use your effects on another device
+
+Effects you added stay in this browser, unless you keep them in your drive.
+
+1. Connect a drive in **Settings**, under **Drive**.
+2. In **Modules**, under **In your drive**, switch on **Keep what I added in my
+   drive**.
+3. On the other device, connect the same drive and open **Modules**. Press
+   **Add** next to an effect under **In your drive**.
+
+Fade never adds or changes an effect on a device by itself, since it's code. When
+you changed one on another device, it gets the tag **Update**, and its page asks
+which version you want here.
+
+Deleting an effect takes it off this device only. It's then listed under **In
+your drive**, where the bin removes it from there too.
+
+## List a module of your own
+
+What there is to add is a folder in the code of Fade. The README of
+[`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects#the-marketplace)
+says how to send yours.
