@@ -215,7 +215,7 @@ sequenceDiagram
 | `oauth_access_token`, `oauth_refresh_token`               | what apps were given              |
 | `project`, `project_member`, `project_invitation`         | projects, their people, and who is invited |
 | `jwks`                                                    | the keys that sign tokens         |
-| `news`, `muted_news`                                      | what the apps told, and who turned which off |
+| `news`, `muted_app`                                       | what the apps told, and who turned which off |
 | `push_device`                                             | the browsers that show news with no app open |
 | `rate_limits`                                             | how often `/api/auth` was asked   |
 

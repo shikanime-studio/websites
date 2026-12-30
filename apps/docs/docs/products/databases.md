@@ -61,7 +61,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | People            | Accounts  | `user`                             | `user.id`                    |
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
-| Notifications     | Accounts  | `news`, `muted_news`, `push_device` | nothing, as apps only send them |
+| Notifications     | Accounts  | `news`, `muted_app`, `push_device`  | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
 | Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
@@ -84,7 +84,7 @@ which may be gone, so the code that reads it handles that.
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
-| `news.app`, `muted_news.app` in Accounts   | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
+| `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
 | `sortie.convention_slug` in Sorties       | `event.slug` of Reiya         | the sortie opens without the convention |
 
@@ -165,7 +165,7 @@ does.
 | `project_member`         | who is in it, and as what    | goes with `project` and with `user`   |
 | `project_invitation`     | an address that is invited   | goes with `project` and with `user`   |
 | `news`                   | what an app told someone     | goes with `user`                      |
-| `muted_news`             | an app that someone turned off | goes with `user`                    |
+| `muted_app`              | an app that someone turned off | goes with `user`                    |
 | `user_settings`          | what someone chose for their account | goes with `user`              |
 | `push_device`            | a browser that shows news with no app open | goes with `user` and with `session` |
 | `oauth_client`           | an app                       | `user`                                |
