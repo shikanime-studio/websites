@@ -28,7 +28,7 @@ sequenceDiagram
   P->>W: an id, names and sizes
   W->>D: delete what expired
   W->>R: delete its contents
-  W->>D: check the quota, add one row per file
+  W->>D: check the quota, add the link and its files
   W-->>P: /t/id, and which contents are there
   loop each file that is not, one after the other
     P->>W: content
@@ -74,24 +74,24 @@ gets an account there, the same as if they had signed in.
 
 ## The data
 
-| Column                       | Holds                                               |
-| ---------------------------- | --------------------------------------------------- |
-| `id`                         | `<transfer>/<position>`: the files of a link share the first part |
-| `filename`, `size`, `position` | what the sender chose                             |
-| `object_key`                 | where the content is in R2                          |
-| `user_id`                    | who sent it                                         |
-| `sent_with`, `title`         | the app that sent it for them, and what it is about |
-| `downloads`, `download_seen` | how many, and how many the sender has seen          |
-| `created_at`, `expires_at`   | seven days apart                                    |
+| Table           | Holds                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `transfer`      | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
+| `transfer_file` | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
 
-There is no table for transfers: a transfer is the rows that share an id. The
-other tables belong to better-auth.
+The other tables belong to better-auth and to the drive.
 
 ## The link is the key
 
 The id is 20 characters from a cryptographic source, on the device or on the
 server. Knowing it is all it takes
 to read the files, so it is never listed to anyone but the sender.
+
+A link can have a password as well. Who gives the right one gets a cookie that
+only the server can make: a signature over the id and the hash of the password.
+So each picture and each download is let through without a table of who came by,
+and a new password makes the old cookies worthless. Without the cookie the server
+says that the link is locked, and nothing of its files.
 
 A file on the page comes from a stranger. It is sent with its type fixed
 (`nosniff`), web pages as plain text, and with a policy that lets nothing run.
@@ -128,12 +128,12 @@ sequenceDiagram
 When two devices write the same file, the first wins. The second is told that
 the file changed, and can put both together.
 
-| Table          | Holds                                                    |
-| -------------- | -------------------------------------------------------- |
+| Table          | Holds                                                                         |
+| -------------- | ----------------------------------------------------------------------------- |
 | `drive_entry`  | files and folders: owner, project, who added it, folder, name, size, revision |
-| `drive_upload` | contents on their way, which count as used               |
-| `drive_part`   | the parts that have arrived                              |
-| `drive_home`   | the folders at the top of someone's Google Drive         |
+| `drive_upload` | contents on their way, which count as used                                    |
+| `drive_part`   | the parts that have arrived                                                   |
+| `drive_home`   | the folders at the top of someone's Google Drive                              |
 
 A deleted file keeps its room for 30 days. After that it goes, with uploads
 given up for two days, when the same person adds something.
@@ -146,11 +146,11 @@ and one that expires takes nothing out of the drive.
 The page asks `lib/drive/near-drive.ts`, which puts what this browser has in
 front of the drive, with `openNear` of `@shikanime-studio/vfs`:
 
-| Place in the browser's own storage | Holds                                     |
-| ---------------------------------- | ----------------------------------------- |
-| `drive-lists-…`                    | how folders were last seen                |
+| Place in the browser's own storage | Holds                                           |
+| ---------------------------------- | ----------------------------------------------- |
+| `drive-lists-…`                    | how folders were last seen                      |
 | `drive-copies-…`                   | files that were kept, up to 4 GB for each drive |
-| `drive-outbox-…`                   | files and folders that wait for the drive |
+| `drive-outbox-…`                   | files and folders that wait for the drive       |
 
 Each name ends in who is signed in and the project, so two people who share a
 browser don't see each other's. Before anything is sent, the server is asked who

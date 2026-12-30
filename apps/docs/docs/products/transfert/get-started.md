@@ -17,18 +17,22 @@ In this guide, you send files to someone with a link.
 
 1. Open [transfert.shikanime.studio](https://transfert.shikanime.studio), and
    sign in.
-2. Press **Choose files**. The upload starts at once, and you can look at the
-   files while it runs.
-3. Press **Copy link**, and send it. On a phone, press **Share** and choose the
+2. Press **Choose files**, or drop files and folders anywhere on the page. To
+   change your mind, press **Add files**, or the cross on a file.
+3. If you want, write a **Name** and a **Message** for who gets the link, choose
+   when the link ends, and give it a **Password** of at least six characters.
+4. Press **Get a link**. You can look at the files while they're sent.
+5. Press **Copy link**, and send it. On a phone, press **Share** and choose the
    app to send it with.
 
-The link works for seven days, and needs no account to open.
+The link needs no account to open. If you gave it a password, send that apart
+from the link: Transfert can't show it to you again.
 
 ## Send files without a connection
 
 Without a connection, the files wait on your device, under **Not sent yet**.
 They're sent when the connection is back and Transfert is open, also if you
-closed it in between. The link is then in **Your live transfers**, and the seven
+closed it in between. The link is then in **Your live transfers**, and its
 days begin.
 
 To give up files that wait, press **Discard**. Signing out erases them too, and
@@ -39,5 +43,5 @@ asks you first.
 
 ## What's next
 
-- [Follow and revoke links](./guides/manage-links.md)
+- [Follow and change links](./guides/manage-links.md)
 - [Keep files in the drive](./guides/drive.md)

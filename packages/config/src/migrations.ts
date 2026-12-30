@@ -7,7 +7,7 @@ import { getTableConfig, SQLiteTable as Table } from "drizzle-orm/sqlite-core";
 
 /**
  * A database in memory, made by the migrations of an app that come before one
- * of them, or by all. `migrate` runs the rest.
+ * of them, or by all. `migrate` runs the rest, or those before another one.
  */
 export function migrated(before = "\uFFFF", folder = "migrations") {
   const files = readdirSync(folder)
@@ -23,7 +23,11 @@ export function migrated(before = "\uFFFF", folder = "migrations") {
     }
   };
   run(files.filter((name) => name < before));
-  return { sqlite, migrate: () => run(files.filter((name) => name >= before)) };
+  return {
+    sqlite,
+    migrate: (until = "\uFFFF") =>
+      run(files.filter((name) => name >= before && name < until)),
+  };
 }
 
 /** Where the tables of the code are not those that the migrations make. */

@@ -1,4 +1,5 @@
 import type { PhaseEvent } from "../lib/phase";
+import type { Details } from "../lib/transfert";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { ChangeRefused } from "@shikanime-studio/app/outbox";
@@ -18,10 +19,14 @@ export function useSendFiles() {
   const user = useStudioUser();
   const perform = usePerform(outbox);
   const sendNow = useAtomSet(sendNowAtom, { mode: "promiseExit" });
-  return async (files: readonly File[]): Promise<PhaseEvent> => {
+  return async (
+    files: readonly File[],
+    details: Details,
+  ): Promise<PhaseEvent> => {
     const transfer = SendFiles.make({
       id: randomTransferId(),
       files: files.map(({ name, size }) => ({ filename: name, size })),
+      details,
     });
     if (!user || !canBeSent(transfer)) return failed;
     const { id } = transfer;
@@ -33,7 +38,11 @@ export function useSendFiles() {
     if (Exit.isSuccess(exit)) {
       return exit.value === "waiting"
         ? { _tag: "wait" }
-        : { _tag: "linkReady", url: `/t/${id}` };
+        : {
+            _tag: "linkReady",
+            url: `/t/${id}`,
+            access: details.password === null ? "link" : "password",
+          };
     }
     await Effect.runPromise(eraseFiles(id));
     const error = Cause.squash(exit.cause);

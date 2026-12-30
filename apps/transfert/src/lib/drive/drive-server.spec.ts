@@ -361,9 +361,9 @@ describe("links to files", () => {
   /** What is behind a link, by name. */
   const behind = async (url: string) => {
     const { results } = await platform.env.DB.prepare(
-      "select filename, object_key as key from transfer where id like ? order by position",
+      "select filename, object_key as key from transfer_file where transfer_id = ? order by position",
     )
-      .bind(`${url.slice("/t/".length)}/%`)
+      .bind(url.slice("/t/".length))
       .all<{ filename: string; key: string }>();
     return Promise.all(
       results.map(async ({ filename, key }) => {

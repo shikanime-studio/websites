@@ -1,11 +1,23 @@
 import type { Schema } from "../schema";
+import type { Details } from "./transfert";
 import { readdirSync, readFileSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
-import { fileId, takeTransfer } from "./transfer-store";
-import { newTransferId } from "./transfert";
+import { transfers } from "../schema";
+import {
+  changeTransfer,
+  countDownload,
+  fileId,
+  findTransfer,
+  removeTransfers,
+  seeDownloads,
+  sentTransfers,
+  takeTransfer,
+} from "./transfer-store";
+import { LifetimesInDays, newTransferId } from "./transfert";
 
 // Each run goes to a real database and bucket, which are Cloudflare's own.
 vi.setConfig({ testTimeout: 30_000 });
@@ -45,7 +57,8 @@ async function newPerson(): Promise<string> {
 
 const rowsOf = async (userId: string) => {
   const { results } = await platform.env.DB.prepare(
-    "select id from transfer where user_id = ?",
+    `select position from transfer_file
+       join transfer on transfer.id = transfer_id where user_id = ?`,
   )
     .bind(userId)
     .all();
@@ -129,6 +142,146 @@ describe("takeTransfer", () => {
           const files = [{ filename: "a", size: most + over }];
           const taken = await takeTransfer(store, sender, { id, files, most });
           expect(taken).toEqual(over > 0 ? "full" : { id, arrived: [] });
+        },
+      ),
+      runs,
+    );
+  });
+});
+
+const text = fc.string({ maxLength: 40 });
+const details = fc.record({
+  title: text,
+  message: text,
+  password: fc.constant(null),
+  days: fc.constantFrom(...LifetimesInDays),
+});
+const day = 24 * 60 * 60 * 1000;
+
+/** A link of someone new, and who that is. */
+async function newLink(
+  id: string,
+  files: readonly { filename: string; size: number }[],
+  said?: Details,
+) {
+  const [store, sender] = [storeOf(), await newPerson()];
+  await takeTransfer(store, sender, { id, files, details: said, most: 1e9 });
+  return { store, sender };
+}
+
+describe("a link", () => {
+  it("has the files in their order, and what was said of them", async () => {
+    await fc.assert(
+      fc.asyncProperty(id, files, details, async (id, files, said) => {
+        const before = Date.now();
+        const { store, sender } = await newLink(id, files, said);
+        const found = await findTransfer(store.db, id);
+        expect(
+          found?.files.map(({ filename, sizeBytes: size }) => ({
+            filename,
+            size,
+          })),
+        ).toEqual(files);
+        expect(found?.transfer).toMatchObject({
+          title: said.title || null,
+          message: said.message || null,
+          passwordHash: null,
+        });
+        const lasts = found!.transfer.expiresAt.getTime() - before;
+        // Times are kept in whole seconds.
+        expect(Math.abs(lasts - said.days * day)).toBeLessThan(30_000);
+
+        const [sent, ...others] = await sentTransfers(store.db, sender);
+        expect(others).toEqual([]);
+        expect(sent).toMatchObject({
+          transfer: { id },
+          filename: files[0]!.filename,
+          fileCount: files.length,
+          sizeBytes: files.reduce((sum, { size }) => sum + size, 0),
+        });
+      }),
+      runs,
+    );
+  });
+
+  it("changes in what was asked for, and only for its sender", async () => {
+    const change = fc.record(
+      {
+        title: text,
+        message: text,
+        days: fc.constantFrom(...LifetimesInDays),
+      },
+      { requiredKeys: [] },
+    );
+    await fc.assert(
+      fc.asyncProperty(
+        ...[id, files, details, change, fc.boolean()],
+        async (id, files, said, change, isMine) => {
+          const { store, sender } = await newLink(id, files, said);
+          const before = await findTransfer(store.db, id);
+          const who = isMine ? sender : await newPerson();
+          expect(await changeTransfer(store.db, who, id, change)).toBe(isMine);
+          const after = await findTransfer(store.db, id);
+          if (!isMine) {
+            expect(after).toEqual(before);
+            return;
+          }
+          const { title, message, days } = { ...said, ...change };
+          expect(after?.files).toEqual(before?.files);
+          expect(after?.transfer).toMatchObject({
+            title: title || null,
+            message: message || null,
+          });
+          const lasts = after!.transfer.expiresAt.getTime() - Date.now();
+          expect(Math.abs(lasts - days * day)).toBeLessThan(30_000);
+        },
+      ),
+      runs,
+    );
+  });
+
+  it("goes with its contents once it is over, when another is made", async () => {
+    await fc.assert(
+      fc.asyncProperty(id, id, files, async (id, next, files) => {
+        fc.pre(id !== next);
+        const { store, sender } = await newLink(id, files);
+        await store.bucket.put(fileId(id, 0), "contents");
+        await platform.env.DB.prepare(
+          "update transfer set expires_at = 1 where id = ?",
+        )
+          .bind(id)
+          .run();
+        expect(await findTransfer(store.db, id)).toBeNull();
+        expect(await sentTransfers(store.db, sender)).toEqual([]);
+        expect(await changeTransfer(store.db, sender, id, { days: 7 })).toBe(
+          false,
+        );
+        await takeTransfer(store, sender, { id: next, files, most: 1e9 });
+        expect(await store.bucket.head(fileId(id, 0))).toBeNull();
+        expect(await rowsOf(sender)).toBe(files.length);
+        await removeTransfers(store, eq(transfers.id, next));
+        expect(await rowsOf(sender)).toBe(0);
+      }),
+      runs,
+    );
+  });
+
+  it("counts downloads, and those that its sender has yet to see", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        ...[id, files, fc.nat(4), fc.nat(4)],
+        async (id, files, before, after) => {
+          const { store, sender } = await newLink(id, files);
+          for (let at = 0; at < before; at++) {
+            expect(await countDownload(store.db, id)).toBe(at);
+          }
+          await seeDownloads(store.db, sender);
+          for (let at = 0; at < after; at++) await countDownload(store.db, id);
+          const [sent] = await sentTransfers(store.db, sender);
+          expect(sent?.transfer).toMatchObject({
+            downloadCount: before + after,
+            downloadSeenCount: before,
+          });
         },
       ),
       runs,

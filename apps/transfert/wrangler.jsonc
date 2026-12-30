@@ -29,12 +29,18 @@
       "remote": false,
     },
   ],
-  // The links that one person makes in a minute.
+  // The links that one person makes in a minute, and the passwords that are
+  // tried for one link from one address.
   "ratelimits": [
     {
       "name": "SENDING_PACE",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 },
+    },
+    {
+      "name": "PASSWORD_PACE",
+      "namespace_id": "1002",
+      "simple": { "limit": 10, "period": 60 },
     },
   ],
   "d1_databases": [

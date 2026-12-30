@@ -1,4 +1,3 @@
-import type { TransferRow } from "../rpc/contract";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
@@ -13,7 +12,7 @@ import { WaitingFiles } from "../components/sending/WaitingFiles";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords } from "../i18n/messages";
 import { transfersAtom } from "../lib/transfers-atoms";
-import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
+import { MAX_UPLOAD_SIZE } from "../lib/transfert";
 import { client } from "../rpc/client";
 
 const APP_NAME = "Transfert";
@@ -28,9 +27,7 @@ function HomePage() {
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
-      <Text color="secondary">
-        {t("home.lead", { days: TRANSFER_TTL_DAYS })}
-      </Text>
+      <Text color="secondary">{t("home.lead")}</Text>
       {user ? (
         <SignedInArea email={user.email} />
       ) : user === null ? (
@@ -60,27 +57,9 @@ function SignedInArea({ email }: { email: string }) {
     }
   }, [unseen]);
 
-  // One card per share link: batch files (`id/pos`) collapse onto `id`.
-  const links = new Map<string, TransferRow>();
-  for (const row of transfers ?? []) {
-    const linkId = row.id.includes("/")
-      ? row.id.slice(0, row.id.indexOf("/"))
-      : row.id;
-    const existing = links.get(linkId);
-    if (existing) {
-      links.set(linkId, {
-        ...existing,
-        downloads: existing.downloads + row.downloads,
-        unseen: existing.unseen + row.unseen,
-        size: existing.size + row.size,
-      });
-    } else {
-      links.set(linkId, { ...row, id: linkId });
-    }
-  }
   // A link to files that did not all arrive is not one to give to anyone.
   const waiting = useWaitingFiles();
-  const linkRows = [...links.values()].filter(
+  const linkRows = (transfers ?? []).filter(
     ({ id }) => !waiting.some((transfer) => transfer.id === id),
   );
 
@@ -100,6 +79,7 @@ function SignedInArea({ email }: { email: string }) {
           {linkRows.map((row) => (
             <TransferRowItem
               key={row.id}
+              onChanged={refresh}
               onRevoke={() => revoke(row.id)}
               row={row}
             />

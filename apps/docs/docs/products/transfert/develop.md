@@ -30,24 +30,25 @@ database, and answer for the API when they send some.
 
 ## Settings
 
-| Name                     | Where                | Purpose                                       |
-| ------------------------ | -------------------- | --------------------------------------------- |
-| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                            |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `transfert` client of the Accounts Center |
-| `DRIVE_OWNERS`           | secret / `.dev.vars`, optional | who has room in R2: addresses, apart by commas |
-| `GOOGLE_CLIENT_ID`       | `wrangler.jsonc`      | the client of Google that keeps files in people's Google Drive |
-| `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars`, optional | its secret                                    |
-| `VITE_SITE`              | build, optional      | the address of the site                       |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center            |
-| `VITE_FADE_SITE`         | build, optional      | the address of Fade, which may use the drive  |
-| `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties, which may use the folders of projects |
+| Name                     | Where                          | Purpose                                                        |
+| ------------------------ | ------------------------------ | -------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars`           | signs the sessions                                             |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars`           | the `transfert` client of the Accounts Center                  |
+| `DRIVE_OWNERS`           | secret / `.dev.vars`, optional | who has room in R2: addresses, apart by commas                 |
+| `GOOGLE_CLIENT_ID`       | `wrangler.jsonc`               | the client of Google that keeps files in people's Google Drive |
+| `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars`, optional | its secret                                                     |
+| `VITE_SITE`              | build, optional                | the address of the site                                        |
+| `VITE_ACCOUNTS_SITE`     | build, optional                | the address of the Accounts Center                             |
+| `VITE_FADE_SITE`         | build, optional                | the address of Fade, which may use the drive                   |
+| `VITE_SORTIES_SITE`      | build, optional                | the address of Sorties, which may use the folders of projects  |
 
 The limits of one transfer are constants in
 `packages/app/src/access/transfer.ts`. What a person may keep, behind links and
 in the drive in R2, comes from their plan: see
 [`packages/flags`](https://github.com/shikanime-studio/websites/tree/main/packages/flags).
 On your computer everyone has the plan `standard`. How many links someone makes
-in a minute is `SENDING_PACE` in `wrangler.jsonc`. Without both settings of
+in a minute is `SENDING_PACE` in `wrangler.jsonc`, and how many passwords are
+tried on a link is `PASSWORD_PACE`. Without both settings of
 Google, **Connect Google Drive** is greyed out, and only the people in
 `DRIVE_OWNERS` have a drive.
 
@@ -68,44 +69,44 @@ of the studio:
 
 ## Stack
 
-| Layer     | Choice                                                        |
-| --------- | ------------------------------------------------------------- |
-| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
-| Previews  | `@shikanime-studio/preview`, shared with Fade                 |
-| API       | Effect `HttpApi`, and plain routes for file contents          |
-| Data      | D1 through Drizzle, R2 for the files                          |
-| Sign-in   | better-auth, with the Accounts Center                         |
+| Layer     | Choice                                                                   |
+| --------- | ------------------------------------------------------------------------ |
+| Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind            |
+| Previews  | `@shikanime-studio/preview`, shared with Fade                            |
+| API       | Effect `HttpApi`, and plain routes for file contents                     |
+| Data      | D1 through Drizzle, R2 for the files                                     |
+| Sign-in   | better-auth, with the Accounts Center                                    |
 | Limits    | Cloudflare Flagship and rate limiting, through `@shikanime-studio/flags` |
 
 ## Source map
 
-| Path                      | What it holds                                     |
-| ------------------------- | ------------------------------------------------- |
-| `src/rpc/contract.ts`     | the API as schemas, for the page and the server   |
-| `src/rpc/handlers.ts` | what each request does                            |
-| `src/routes/api/t/$.ts`   | sending and receiving file contents               |
-| `src/lib/file-headers.ts` | the headers a file is sent with                   |
-| `src/lib/byte-range.ts`   | reading a `Range` header                          |
-| `src/lib/transfer-id.ts`  | finding the files behind a link                   |
-| `src/lib/waiting/`        | files that wait on the device, and sending them   |
-| `src/lib/phase.ts`        | the steps of sending: idle, uploading, done, error |
-| `src/i18n/messages.ts`    | the texts in English, French and Japanese         |
-| `src/lib/drive/drive-server.ts` | who may use the drive, and its requests           |
-| `src/lib/drive/drive-store.ts`  | the files of the drive, in D1 and R2 or Google Drive |
-| `src/lib/drive/drive-host.ts`   | where someone keeps their files                   |
-| `src/lib/drive/google-folders.ts` | the folders in someone's Google Drive           |
-| `src/lib/storage/`        | connecting and forgetting a Google Drive          |
-| `src/lib/drive/drive-link.ts`   | links to files of the drive                       |
-| `src/lib/drive/near-drive.ts`   | what this browser has of a drive                  |
-| `src/lib/drive/drive-outbox.ts` | what waits for a drive, and sending it            |
-| `src/lib/projects/`       | who may open the folder of a project              |
-| `src/lib/plan-limits.ts`  | what the plan of someone allows                   |
-| `src/lib/transfer-store.ts` | room for the files of a new link                |
-| `src/lib/drive/drive-atoms.ts`  | what the drive page shows, through the `Vfs`      |
-| `src/lib/sending/`        | what the studio's other apps may ask              |
-| `src/lib/news.ts`         | what the sender is told of a first download       |
-| `src/lib/zip.ts`          | the zip of a transfer, made while it is sent      |
-| `src/schema.ts`           | the tables                                        |
+| Path                              | What it holds                                        |
+| --------------------------------- | ---------------------------------------------------- |
+| `src/rpc/contract.ts`             | the API as schemas, for the page and the server      |
+| `src/rpc/handlers.ts`             | what each request does                               |
+| `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
+| `src/lib/file-headers.ts`         | the headers a file is sent with                      |
+| `src/lib/byte-range.ts`           | reading a `Range` header                             |
+| `src/lib/links/`                  | what is said of a link, and who may open it          |
+| `src/lib/waiting/`                | files that wait on the device, and sending them      |
+| `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
+| `src/i18n/messages.ts`            | the texts in English, French and Japanese            |
+| `src/lib/drive/drive-server.ts`   | who may use the drive, and its requests              |
+| `src/lib/drive/drive-store.ts`    | the files of the drive, in D1 and R2 or Google Drive |
+| `src/lib/drive/drive-host.ts`     | where someone keeps their files                      |
+| `src/lib/drive/google-folders.ts` | the folders in someone's Google Drive                |
+| `src/lib/storage/`                | connecting and forgetting a Google Drive             |
+| `src/lib/drive/drive-link.ts`     | links to files of the drive                          |
+| `src/lib/drive/near-drive.ts`     | what this browser has of a drive                     |
+| `src/lib/drive/drive-outbox.ts`   | what waits for a drive, and sending it               |
+| `src/lib/projects/`               | who may open the folder of a project                 |
+| `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
+| `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
+| `src/lib/drive/drive-atoms.ts`    | what the drive page shows, through the `Vfs`         |
+| `src/lib/sending/`                | what the studio's other apps may ask                 |
+| `src/lib/news.ts`                 | what the sender is told of a first download          |
+| `src/lib/zip.ts`                  | the zip of a transfer, made while it is sent         |
+| `src/schema.ts`                   | the tables                                           |
 
 ## Known pitfalls
 
@@ -113,7 +114,7 @@ of the studio:
   other failure counts as no answer, and the page tries again later.
 - The outbox gives a change 15 seconds. Files take longer, so here each request
   has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
-- An id comes from the address. Compare it with `inTransfer`, never with `LIKE`.
+- Every way to the contents of a link has to ask `mayOpen` first.
 - The page and the previews come from the same address as other people's files.
   Send files only with the headers of `file-headers.ts`.
 - The limit of 100 MiB for a whole transfer is checked by the page. The server
@@ -124,7 +125,7 @@ of the studio:
   Google Drive is a stand-in, `@shikanime-studio/vfs/google-fixture`.
 - Someone else's permission never answers `Denied`: when Google refuses, that is
   `Unavailable`, since who asks did nothing wrong.
-- D1 takes 100 values in a statement, so rows are added eight at a time.
+- D1 takes 100 values in a statement, so rows are added 20 at a time.
 - The zip is streamed and does not compress: a Worker has 128 MB of memory, and
   photos do not get smaller.
 
