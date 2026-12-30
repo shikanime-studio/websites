@@ -1,6 +1,5 @@
 import type { Card as CardData } from "@shikanime-studio/reiya-sdk/contract";
 import type { MouseEvent } from "react";
-import { isOffered } from "../../lib/card";
 import { Card } from "../cards/Card";
 import { CardBookmark } from "../cards/CardBookmark";
 import { CardCarousel } from "../cards/CardCarousel";
@@ -18,7 +17,7 @@ export function ItemCard({ card, onOpen }: OpenableCardProps) {
   return (
     <Card>
       <CardCarousel card={card} onOpen={onOpen}>
-        {isOffered(card) && <CardStatus status={card.status} />}
+        {card.status && <CardStatus status={card.status} />}
         <CardBookmark />
       </CardCarousel>
       <CardInfo card={card} onOpen={onOpen} />

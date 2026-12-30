@@ -8,6 +8,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "No more made-up ratings",
+        text: "The stars, review counts, levels and verified marks on the cards were only placeholders. They are gone until there are real ones.",
+      },
+      fr: {
+        title: "Plus de notes inventées",
+        text: "Les étoiles, les nombres d'avis, les niveaux et les marques de vérification sur les cartes n'étaient que des exemples. Ils ont disparu, jusqu'à ce qu'il y en ait de vrais.",
+      },
+      ja: {
+        title: "仮の評価をなくしました",
+        text: "カードの星、レビュー件数、レベル、認証マークは仮の表示でした。本物の情報がそろうまで、表示しません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "View all shows all",
         text: "On Explore, View all opens everything of that kind: merch, artists, characters or events. You can send the page to someone.",
       },

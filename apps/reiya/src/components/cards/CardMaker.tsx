@@ -1,9 +1,8 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Image } from "@unpic/react";
 import { useArtistName } from "../../hooks/useArtistName";
-import { VerifiedMark } from "./VerifiedMark";
 
-/** Who made it, with their level where they have one. */
+/** Who made it. */
 export function CardMaker({ artist }: Pick<Card, "artist">) {
   const name = useArtistName()(artist);
   return (
@@ -21,12 +20,6 @@ export function CardMaker({ artist }: Pick<Card, "artist">) {
       <span className="max-w-25 truncate text-sm font-medium text-secondary">
         {name}
       </span>
-      {artist.verified && <VerifiedMark />}
-      {artist.level && (
-        <span className="flex h-4 w-4 items-center justify-center border-border text-secondary border font-mono text-xs">
-          {artist.level}
-        </span>
-      )}
     </div>
   );
 }

@@ -32,7 +32,8 @@ const CardStatus = Schema.Literals(["OPEN", "CLOSED", "WAITLIST"]);
 export const CardData = Schema.Struct({
   id: Schema.String,
   title: Schema.String,
-  status: CardStatus,
+  /** Left out for what is only known about, such as a character. */
+  status: Schema.optional(CardStatus),
   href: Schema.String,
   images: Schema.Array(ImageRef),
   artist: Schema.Struct({
@@ -42,11 +43,7 @@ export const CardData = Schema.Struct({
       Schema.Literals(["online", "original", "series", "unknown"]),
     ),
     avatar: ImageRef,
-    verified: Schema.optional(Schema.Boolean),
-    level: Schema.optional(Schema.Number),
   }),
-  rating: Schema.Number,
-  reviewCount: Schema.Number,
   /** Left out when it is not known. */
   price: Schema.optional(Price),
   /** When an event starts, as an ISO date. */
