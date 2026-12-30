@@ -1143,6 +1143,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
+    "raw.damaged": "The sensor data of {name} is damaged.",
+    "raw.unknown": "Fade can't read the way {name} stores its sensor data yet.",
+    "raw.large": "{name} is too large for this device's graphics.",
+    "raw.lens": "The lens correction in {name} is damaged.",
+    "raw.help":
+      "You see the JPEG that the camera put in the file. It can be edited, but with less room in light and color.",
+    "raw.lens.help":
+      "The photo is shown without it, so its edges may be bent or dark.",
     "plugins.off": "This photo uses {names}, switched off in Settings.",
     "plugins.switchOn": "Switch on",
     "plugins.unknown":
@@ -2474,6 +2482,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
+    "raw.damaged": "Les données du capteur de {name} sont abîmées.",
+    "raw.unknown":
+      "Fade ne sait pas encore lire les données du capteur de {name}.",
+    "raw.large":
+      "{name} est trop grande pour la puce graphique de cet appareil.",
+    "raw.lens": "La correction d'objectif de {name} est abîmée.",
+    "raw.help":
+      "Vous voyez le JPEG que l'appareil photo a mis dans le fichier. Il peut être retouché, mais avec moins de marge en lumière et en couleur.",
+    "raw.lens.help":
+      "La photo est affichée sans elle. Ses bords peuvent être courbés ou sombres.",
     "plugins.off":
       "Cette photo utilise {names}. C'est désactivé dans les Réglages.",
     "plugins.switchOn": "Activer",
@@ -3773,6 +3791,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
+    "raw.damaged": "{name}のセンサーデータが壊れています。",
+    "raw.unknown": "{name}のセンサーデータの形式は、まだ読み込めません。",
+    "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
+    "raw.lens": "{name}のレンズ補正データが壊れています。",
+    "raw.help":
+      "カメラがファイルに入れたJPEGを表示しています。編集はできますが、明るさや色の調整幅は狭くなります。",
+    "raw.lens.help":
+      "補正なしで表示しているため、周辺が歪んだり暗くなったりすることがあります。",
     "plugins.off": "この写真は、設定でオフになっている{names}を使っています。",
     "plugins.switchOn": "オンにする",
     "plugins.unknown":

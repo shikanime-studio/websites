@@ -1,7 +1,7 @@
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { readPreview, readRafPreview } from "./preview";
+import { readPreview, readRawPreview } from "./preview";
 import { RafDataView } from "./raf/raf";
 import { buildRaf, XTrans } from "./raf/raf-fixture";
 
@@ -52,7 +52,7 @@ describe("readPreview", () => {
           ]);
           let loaded = 0;
           const preview = await Effect.runPromise(
-            readRafPreview(({ start, end }) =>
+            readRawPreview("image/x-fujifilm-raf", ({ start, end }) =>
               Effect.sync(() => {
                 loaded += end - start;
                 return raf.slice(start, end);

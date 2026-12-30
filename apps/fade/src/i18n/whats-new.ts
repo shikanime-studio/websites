@@ -1,6 +1,7 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import editing from "../../guide/images/editing.webp";
+import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -17,16 +18,41 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Send with a link opens Transfert",
-        text: "Your photos are there with their name, and you finish in one place: a message, a password, emails. The release in Fade gets the link by itself.",
+        title: "Send photos with a link",
+        text: "Choose photos and press Export, then Send with a link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account, and Fade keeps the link with your photos.",
       },
       fr: {
-        title: "Envoyer avec un lien ouvre Transfert",
-        text: "Vos photos y sont déjà, avec leur nom, et vous finissez au même endroit : message, mot de passe, e-mails. La livraison dans Fade reçoit le lien toute seule.",
+        title: "Envoyez des photos avec un lien",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte, et Fade garde le lien avec vos photos.",
       },
       ja: {
-        title: "「リンクで送る」で Transfert が開きます",
-        text: "写真と名前がそのまま入った状態で開き、メッセージ、パスワード、メールをまとめて設定できます。リンクは Fade のリリースに自動で残ります。",
+        title: "写真をリンクで送る",
+        text: "写真を選び、書き出しから「リンクで送る」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要で、リンクは Fade の写真と一緒に残ります。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "The Export panel, with the button Send with a link",
+        fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
+        ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "RAW photos of Sony cameras, and more of Fujifilm",
+        text: "Fade now develops Sony RAW files (.ARW), and the compressed ones of Fujifilm. Each camera gets its own colors, and the lens correction in the file straightens lines, brightens corners and takes off color fringes. If a file is damaged, Fade tells you.",
+      },
+      fr: {
+        title: "Les RAW de Sony, et plus de ceux de Fujifilm",
+        text: "Fade développe maintenant les fichiers RAW de Sony (.ARW), et ceux de Fujifilm qui sont compressés. Chaque appareil a ses propres couleurs, et la correction d'objectif du fichier redresse les lignes, éclaircit les coins et enlève les franges de couleur. Si un fichier est abîmé, Fade vous le dit.",
+      },
+      ja: {
+        title: "ソニーのRAWと、富士フイルムの圧縮RAWに対応",
+        text: "ソニーのRAWファイル（.ARW）と、富士フイルムの圧縮RAWを現像できるようになりました。カメラごとの色を使い、ファイル内のレンズ補正で歪み、周辺の暗さ、色のにじみを直します。ファイルが壊れているときはお知らせします。",
       },
     },
   },
@@ -145,23 +171,6 @@ export const changes: readonly Change[] = [
         en: "A new project, with a button to choose photos from another device",
         fr: "Un nouveau projet, avec un bouton pour choisir les photos d'un autre appareil",
         ja: "別の端末から写真を選ぶボタンがある、新しいプロジェクトの画面",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Send photos with a link",
-        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it too.",
-      },
-      fr: {
-        title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et vous pouvez aussi l'envoyer par e-mail.",
-      },
-      ja: {
-        title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。メールでも送れます。",
       },
     },
   },

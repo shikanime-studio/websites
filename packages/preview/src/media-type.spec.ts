@@ -4,6 +4,9 @@ import { kindOf, mediaTypeOf } from "./media-type";
 
 const word = fc.stringMatching(/^[a-z0-9][a-z0-9.-]{0,12}$/);
 
+const Fujifilm = "image/x-fujifilm-raf";
+const Sony = "image/x-sony-arw";
+
 describe("mediaTypeOf", () => {
   it("believes what is known, whatever the name", async () => {
     await fc.assert(
@@ -17,12 +20,12 @@ describe("mediaTypeOf", () => {
     await fc.assert(
       fc.property(
         fc.string({ minLength: 1 }),
-        fc.constantFrom("raf", "RAF", "Raf"),
+        fc.constantFrom("raf", "RAF", "arw", "Arw"),
         fc.constantFrom("", undefined, "application/octet-stream"),
         (name, extension, known) => {
-          expect(mediaTypeOf(`${name}.${extension}`, known)).toBe(
-            "image/x-fujifilm-raf",
-          );
+          const type = mediaTypeOf(`${name}.${extension}`, known);
+          const isSony = extension.toLowerCase() === "arw";
+          expect(type).toBe(isSony ? Sony : Fujifilm);
         },
       ),
     );
@@ -48,7 +51,7 @@ describe("kindOf", () => {
         word,
         fc.constantFrom("", ";charset=utf-8", " ; x=y"),
         (family, subtype, parameter) => {
-          fc.pre(subtype !== "x-fujifilm-raf");
+          fc.pre(![Fujifilm, Sony].includes(`image/${subtype}`));
           expect(kindOf(`${family}/${subtype}${parameter}`)).toBe(family);
         },
       ),
@@ -56,7 +59,8 @@ describe("kindOf", () => {
   });
 
   it("knows the few that go by another name", () => {
-    expect(kindOf("image/x-fujifilm-raf")).toBe("raw");
+    expect(kindOf(Fujifilm)).toBe("raw");
+    expect(kindOf(Sony)).toBe("raw");
     expect(kindOf("application/pdf")).toBe("pdf");
     expect(kindOf("application/json")).toBe("text");
     expect(kindOf("application/ld+json")).toBe("text");

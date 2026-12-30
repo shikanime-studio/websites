@@ -22,6 +22,31 @@ export const changes: readonly Change[] = [
         text: "Fade で「リンクで送る」を押すと、写真と名前が入った状態で Transfert が開きます。リンクができたら、ボタンひとつで戻れます。",
       },
     },
+    picture: {
+      src: sayMore,
+      alt: {
+        en: "Three photos to send, with a name and a message",
+        fr: "Trois photos à envoyer, avec un nom et un message",
+        ja: "名前とメッセージをつけて送る 3 枚の写真",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See Sony RAW photos on the page",
+        text: "Sony RAW files (.ARW) now show their picture before you download them, as Fujifilm ones do.",
+      },
+      fr: {
+        title: "Voyez les RAW de Sony sur la page",
+        text: "Les fichiers RAW de Sony (.ARW) montrent maintenant leur image avant le téléchargement, comme ceux de Fujifilm.",
+      },
+      ja: {
+        title: "ソニーのRAWをページで確認",
+        text: "ソニーのRAWファイル（.ARW）も、富士フイルムのRAWと同じように、ダウンロードする前に画像を見られるようになりました。",
+      },
+    },
   },
   {
     doneOn: "2026-12-30",

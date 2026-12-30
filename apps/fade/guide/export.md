@@ -50,8 +50,8 @@ colors of new screens and phones. **Adobe RGB** is what many printers ask for.
 **Rec. 2020** and **ProPhoto RGB** have the most room, for more editing: take 16
 bits with them, or skies get steps.
 
-The strongest colors are only there when the photo has them. A Fujifilm RAW file
-does, and a JPEG doesn't.
+The strongest colors are only there when the photo has them. A RAW file does,
+and a JPEG doesn't.
 
 ## Export in HDR
 
