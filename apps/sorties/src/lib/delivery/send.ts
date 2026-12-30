@@ -1,4 +1,4 @@
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
+import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Effect, Schedule, Schema } from "effect";
 
 /** Why these files can't be sent together, before anything is. */

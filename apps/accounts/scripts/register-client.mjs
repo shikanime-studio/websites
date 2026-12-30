@@ -23,7 +23,8 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
-import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
+import { newsScope } from "@shikanime-studio/foundation/news/scope";
+import { handlesScope } from "@shikanime-studio/sdk/handles-scope";
 import {
   accessApps,
   accessProviderOf,
@@ -33,9 +34,8 @@ import {
   ownAccessApps,
   ownScopes,
   signInScopes,
-} from "@shikanime-studio/app/access/scopes";
-import { newsScope } from "@shikanime-studio/app/news/scope";
-import { siteOf } from "@shikanime-studio/app/site";
+} from "@shikanime-studio/sdk/scopes";
+import { siteOf } from "@shikanime-studio/sdk/site";
 
 const args = process.argv.slice(2);
 const read = (flag) => {

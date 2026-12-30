@@ -2,7 +2,7 @@ import type { AgendaDay } from "../../lib/planner/agenda";
 import type { Interval } from "../../lib/planner/planner";
 import { useGridFocus } from "@astryxdesign/core/hooks";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useWords } from "../../i18n/messages";
 import { formatDay } from "../../lib/format";
 import { lookOf, WEEK } from "../../lib/planner/agenda";

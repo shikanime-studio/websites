@@ -1,6 +1,6 @@
-import type { Common } from "@shikanime-studio/app/failure";
+import type { Common } from "@shikanime-studio/foundation/failure";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useFailure } from "@shikanime-studio/app/use-failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Exit } from "effect";
 import { useState } from "react";
 

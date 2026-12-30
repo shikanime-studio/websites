@@ -1,9 +1,9 @@
 import type { BoitesOptions } from "./lib/server";
 import type { Schema } from "./schema";
-import { appsOf, callersOf } from "@shikanime-studio/app/access/caller";
-import { limitApi } from "@shikanime-studio/app/limits/api-limit";
-import { byToken } from "@shikanime-studio/app/limits/askers";
 import { limitOf } from "@shikanime-studio/flags/server";
+import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
+import { byToken } from "@shikanime-studio/foundation/limits/askers";
+import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, ErrorReporter } from "effect";
 import { clean } from "./lib/clean";

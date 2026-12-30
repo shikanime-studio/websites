@@ -1,4 +1,4 @@
-import { loggedAnswer } from "@shikanime-studio/app/logged-answer";
+import { loggedAnswer } from "@shikanime-studio/foundation/logged-answer";
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { telemetry } from "./lib/telemetry";
 

@@ -1,4 +1,4 @@
-import { studioSession } from "@shikanime-studio/app/auth/client";
+import { studioSession } from "@shikanime-studio/foundation/auth/client";
 import { createAuthClient } from "better-auth/client";
 import { SITE } from "./config";
 

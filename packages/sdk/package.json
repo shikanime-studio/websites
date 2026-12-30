@@ -1,0 +1,53 @@
+{
+  "name": "@shikanime-studio/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./accounts-client": "./src/accounts-client.ts",
+    "./ask": "./src/ask.ts",
+    "./caller": "./src/caller.ts",
+    "./copies": "./src/copies.ts",
+    "./handle": "./src/handle.ts",
+    "./handles": "./src/handles.ts",
+    "./handles-scope": "./src/handles-scope.ts",
+    "./not-authorized": "./src/not-authorized.ts",
+    "./own-token": "./src/own-token.ts",
+    "./people": "./src/people.ts",
+    "./project-calls": "./src/project-calls.ts",
+    "./project-roles": "./src/project-roles.ts",
+    "./projects": "./src/projects.ts",
+    "./rpc-client": "./src/rpc-client.ts",
+    "./rpc-server": "./src/rpc-server.ts",
+    "./scopes": "./src/scopes.ts",
+    "./sending": "./src/sending.ts",
+    "./site": "./src/site.ts",
+    "./too-fast": "./src/too-fast.ts",
+    "./transfer": "./src/transfer.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@effect/platform-browser": "catalog:",
+    "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/devtools": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
+    "better-auth": "catalog:runtime",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "jsdom": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

@@ -1,5 +1,5 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioContentLoading } from "@shikanime-studio/design";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { ProfileEditor } from "../components/profile/ProfileEditor";
 import { useMyProfile } from "../hooks/useMyProfile";

@@ -1,4 +1,4 @@
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Layer } from "effect";
 import { telemetry } from "../lib/telemetry";
 import { group } from "./contract";

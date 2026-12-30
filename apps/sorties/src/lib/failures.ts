@@ -1,4 +1,4 @@
-import type { NobodyFound } from "@shikanime-studio/app/access/people";
+import type { NobodyFound } from "@shikanime-studio/sdk/people";
 import type { MessageKey } from "../i18n/messages";
 import type {
   AccountsAway,
@@ -38,7 +38,7 @@ export type Failure =
 
 /**
  * Why, and what helps. One without words does not compile. What any call can
- * meet, such as no connection, has its words in `packages/app`.
+ * meet, such as no connection, has its words in `packages/foundation`.
  */
 export const failureOf = Match.typeTags<Failure, MessageKey>()({
   AccountsAway: () => "failed.accountsAway",

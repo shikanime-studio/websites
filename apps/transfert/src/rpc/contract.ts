@@ -1,4 +1,4 @@
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Schema } from "effect";
 import {
   HttpApi,

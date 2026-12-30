@@ -22,11 +22,11 @@ export const referenceOf = (library: string): DescribedEntry[] =>
     exports: isCode(file) ? describeExports(program(), file) : [],
   }));
 
-/** The options of a component of the design system, or of `packages/app`. */
+/** The options of a component of the design system, or of `packages/foundation`. */
 export const propsOf = (name: string): Prop[] =>
   describeProps(
     program(),
-    ["design", "app", "preview"].flatMap((library) =>
+    ["design", "foundation", "preview"].flatMap((library) =>
       (entries.get(library) ?? []).map(({ file }) => file),
     ),
     name,

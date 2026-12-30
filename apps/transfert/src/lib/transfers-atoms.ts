@@ -1,4 +1,4 @@
-import * as Copies from "@shikanime-studio/app/copies";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { Effect, Schema } from "effect";
 import { family, make, withReactivity } from "effect/reactivity/Atom";
 import { client } from "../rpc/client";

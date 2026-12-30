@@ -3,7 +3,7 @@
  * the design package. Only what no other app has is here.
  */
 @import "@shikanime-studio/design/styles.css";
-@import "@shikanime-studio/app/styles.css";
+@import "@shikanime-studio/foundation/styles.css";
 
 @layer components {
   /* The agenda, a column for each day. The more people are busy, the darker. */

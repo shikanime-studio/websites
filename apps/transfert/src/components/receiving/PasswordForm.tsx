@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { MAX_PASSWORD_LENGTH } from "../../lib/transfert";

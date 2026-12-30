@@ -1,7 +1,7 @@
 import type { ProfileForm } from "../../hooks/useMyProfile";
 import { Card } from "@astryxdesign/core/Card";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
-import { WaitingNote } from "@shikanime-studio/app/waiting-note";
+import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import * as stylex from "@stylexjs/stylex";
 import { outbox } from "../../lib/outbox";
 import { ProfileFields } from "./ProfileFields";

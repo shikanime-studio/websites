@@ -1,10 +1,10 @@
-import type { Access } from "@shikanime-studio/app/access/scopes";
+import type { Access } from "@shikanime-studio/sdk/scopes";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
-import { askAuth, nothingOwn } from "@shikanime-studio/app/failure";
-import { useFailure } from "@shikanime-studio/app/use-failure";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Effect, Exit } from "effect";
 import { useState } from "react";
 import { authClient } from "../../lib/auth-client";

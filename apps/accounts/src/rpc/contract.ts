@@ -1,5 +1,5 @@
-import { SignedIn } from "@shikanime-studio/app/auth/session";
-import { oneTapApps } from "@shikanime-studio/app/one-tap";
+import { SignedIn } from "@shikanime-studio/foundation/auth/session";
+import { oneTapApps } from "@shikanime-studio/foundation/one-tap";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import {

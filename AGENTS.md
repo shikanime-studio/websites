@@ -29,17 +29,19 @@ workspace monorepo.
   page, and its date
 - What people notice in an app is also told on its page "What's new": a change
   adds an entry to `src/i18n/whats-new.ts` of the app, or to
-  `packages/app/src/whats-new/everywhere.ts` when every app has it. It says what
-  it gives them, in three languages. What only developers see is not told
+  `packages/foundation/src/whats-new/everywhere.ts` when every app has it. It
+  says what it gives them, in three languages. What only developers see is not
+  told
 - `packages/*` — What apps share. Set up a new app from `packages/config`
-  (build, lint, types, tests) and `packages/app` (sign-in, calls to the
-  server, addresses, page root), and change it there, not in one app
+  (build, lint, types, tests) and `packages/foundation` (sign-in, header,
+  settings, page root), and change it there, not in one app. How to call our own
+  services is in `packages/sdk`
 - Every app is local first: it installs, opens without a connection, and shows
   what is on the device before it asks the server (`packages/offline`, and "The
-  device first" in `packages/app/README.md`)
+  device first" in `packages/foundation/README.md`)
 - A page is hidden from search engines unless its route uses `publicPage`. Keep
   what belongs to someone, or opens with a link, that way ("Found by search
-  engines" in `packages/app/README.md`)
+  engines" in `packages/foundation/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
@@ -124,7 +126,7 @@ error keeps its type from where it happens to the words on the screen.
 - **Words for each** — A feature has one `Match.typeTags<Refusal, string>()` with
   the words for all its errors, so a new one without words does not compile. What
   every call can meet (no connection, no answer, signed out, too fast) has its
-  words in `packages/app`. `useFailure` and `FailureText` take both
+  words in `packages/foundation`. `useFailure` and `FailureText` take both
 - **What helps** — The words say what to do next: wait, sign in, choose another
   name. Only a defect is just "something went wrong", and it is logged with its
   cause
@@ -194,7 +196,8 @@ then.
 ### Databases
 
 Every app names and stores things the same way in its database. The tables of
-Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
+Better Auth are Better Auth's, and come from
+`packages/foundation/src/auth/tables.ts`.
 
 - **Tables** — Singular and in `snake_case`, after one row: `drive_entry`. In the
   code the plural, `driveEntries`. Settings of a person are columns of one

@@ -675,7 +675,7 @@ Accounts has checked it, and an answer removes the row. It ends after 14 days.
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
-- The calls are in `packages/app/src/access/project-calls.ts`, for both sides.
+- The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
 - People are known by their id in Accounts, so someone who never opened Fade can

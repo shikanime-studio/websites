@@ -1,18 +1,18 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
 import type { Schema } from "../../schema";
 import type { ProfileType } from "./person";
 import type { SendingOptions } from "./sending-server";
 import { readdirSync, readFileSync } from "node:fs";
-import { AppAway, askApp } from "@shikanime-studio/app/access/ask";
-import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
+import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   NoRoom,
   sendingPath,
   SendingRpcs,
-} from "@shikanime-studio/app/access/sending";
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
-import { fileUrl, MaxFileBytes } from "@shikanime-studio/app/access/transfer";
+} from "@shikanime-studio/sdk/sending";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { fileUrl, MaxFileBytes } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Result } from "effect";
 import { FetchHttpClient } from "effect/http";

@@ -1,5 +1,5 @@
 import type { Plan, SharedSortie } from "../../lib/types";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useHasFiles } from "../../hooks/useHasFiles";
 import { useMoment } from "../../hooks/useMoment";
 import { useWords } from "../../i18n/messages";

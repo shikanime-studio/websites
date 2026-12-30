@@ -1,5 +1,5 @@
 import type { Known } from "../projects/project-folders";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { makeGoogleContents } from "@shikanime-studio/vfs/google";
 import { env } from "cloudflare:workers";

@@ -1,6 +1,6 @@
-import type { Access } from "@shikanime-studio/app/access/scopes";
+import type { Access } from "@shikanime-studio/sdk/scopes";
 import type { SortieRow } from "../database";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";

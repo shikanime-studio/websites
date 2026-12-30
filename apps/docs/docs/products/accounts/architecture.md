@@ -77,7 +77,7 @@ named after the app and what it lets others do.
   does not ask whether it still stands. So after removing the access under "Apps
   and websites", a token that was given can work for up to 10 minutes.
 
-The names are in `packages/app/src/access/scopes.ts`, with what both sides need.
+The names are in `packages/sdk/src/scopes.ts`, with what both sides need.
 
 Accounts itself does ask whether the permission still stands, so when an app looks
 for people, removing the access counts at once.
@@ -94,7 +94,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | `accounts.handles.read` | ask who has a handle | every app |
 | `boites.own`      | open the boxes that it made, for anyone | no app yet |
 
-`ownToken` in `packages/app/src/access/own-token.ts` gets one with the client
+`ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
 secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app
 never counts as the app's own, nor the other way round.
 

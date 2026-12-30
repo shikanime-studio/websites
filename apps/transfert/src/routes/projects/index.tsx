@@ -1,12 +1,15 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import {
   PageShell,
   StudioPageHeader,
   StudioPath,
 } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { ProjectFolders } from "../../components/projects/ProjectFolders";

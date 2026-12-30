@@ -1,5 +1,5 @@
 import type { SortieKind, SortieStatus } from "./sortie";
-import { HandleSchema } from "@shikanime-studio/app/access/handle";
+import { HandleSchema } from "@shikanime-studio/sdk/handle";
 import { Option, Schema } from "effect";
 import { readSlug } from "../convention/convention";
 import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";

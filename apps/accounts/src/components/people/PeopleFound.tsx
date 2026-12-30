@@ -1,9 +1,9 @@
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { nothingOwn } from "@shikanime-studio/app/failure";
-import { FailureText } from "@shikanime-studio/app/failure-text";
 import { StudioContentLoading } from "@shikanime-studio/design";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { match } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { peopleAtom } from "../../lib/atoms";

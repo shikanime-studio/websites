@@ -4,7 +4,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useWhy } from "../../hooks/useWhy";

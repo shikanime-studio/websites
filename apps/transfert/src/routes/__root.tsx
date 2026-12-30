@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { studioHead } from "@shikanime-studio/app/head";
-import { hiddenPages } from "@shikanime-studio/app/public-page";
-import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
-import { SendChanges } from "@shikanime-studio/app/send-changes";
 import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
+import { studioHead } from "@shikanime-studio/foundation/head";
+import { hiddenPages } from "@shikanime-studio/foundation/public-page";
+import { StudioDocument, StudioRoot } from "@shikanime-studio/foundation/root";
+import { SendChanges } from "@shikanime-studio/foundation/send-changes";
 import {
   createRootRoute,
   Outlet,

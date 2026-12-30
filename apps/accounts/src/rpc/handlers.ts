@@ -1,6 +1,6 @@
-import type { SiteName } from "@shikanime-studio/app/site";
-import { CurrentUser } from "@shikanime-studio/app/auth/session";
-import { readEach } from "@shikanime-studio/app/read-each";
+import type { SiteName } from "@shikanime-studio/sdk/site";
+import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";

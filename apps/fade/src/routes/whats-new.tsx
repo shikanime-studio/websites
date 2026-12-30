@@ -1,5 +1,5 @@
-import { WhatsNew } from "@shikanime-studio/app/whats-new";
 import { StudioFrame } from "@shikanime-studio/design";
+import { WhatsNew } from "@shikanime-studio/foundation/whats-new";
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";

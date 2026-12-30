@@ -1,9 +1,9 @@
 import type { EmailUnavailable } from "../../lib/email/choice-schema";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { Cause, Exit, Match } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useState } from "react";

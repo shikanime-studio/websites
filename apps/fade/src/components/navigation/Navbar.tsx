@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppHeader } from "@shikanime-studio/app/header";
+import { AppHeader } from "@shikanime-studio/foundation/header";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";

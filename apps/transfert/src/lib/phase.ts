@@ -1,5 +1,5 @@
 import type { Access } from "../rpc/contract";
-import { MaxFiles } from "@shikanime-studio/app/access/transfer";
+import { MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Data } from "effect";
 
 /** Why files were not sent. */

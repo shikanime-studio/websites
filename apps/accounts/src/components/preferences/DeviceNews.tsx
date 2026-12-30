@@ -1,11 +1,11 @@
 import type { ThisDevice } from "../../lib/push/this-device";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { useFailure } from "@shikanime-studio/app/use-failure";
 import { StudioUnsupported } from "@shikanime-studio/design";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Effect, Exit, Fiber } from "effect";
 import { useEffect, useState } from "react";
 import { useWords } from "../../i18n/messages";

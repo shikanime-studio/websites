@@ -1,4 +1,4 @@
-import { sitemap } from "@shikanime-studio/app/sitemap";
+import { sitemap } from "@shikanime-studio/foundation/sitemap";
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE } from "../lib/config";
 import { conventionAddress } from "../lib/conventions";

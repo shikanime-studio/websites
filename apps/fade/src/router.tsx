@@ -1,7 +1,7 @@
-// Import the generated route tree
-import { PageFailed } from "@shikanime-studio/app/page-failed";
-import { answerShell } from "@shikanime-studio/app/shell";
 import { studioRouterOptions } from "@shikanime-studio/design/router";
+// Import the generated route tree
+import { PageFailed } from "@shikanime-studio/foundation/page-failed";
+import { answerShell } from "@shikanime-studio/foundation/shell";
 import {
   reportFailure,
   watchFailures,

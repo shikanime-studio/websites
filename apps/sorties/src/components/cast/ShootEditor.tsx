@@ -4,7 +4,7 @@ import type { CastDraft } from "./CastEditor";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Exit } from "effect";
 import { useState } from "react";
 import { useWhy } from "../../hooks/useWhy";

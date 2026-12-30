@@ -1,7 +1,7 @@
-import type { Common } from "@shikanime-studio/app/failure";
+import type { Common } from "@shikanime-studio/foundation/failure";
 import type { Cause } from "effect";
 import type { Failure } from "../lib/failures";
-import { useFailure } from "@shikanime-studio/app/use-failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { useWords } from "../i18n/messages";
 import { failureOf } from "../lib/failures";
 

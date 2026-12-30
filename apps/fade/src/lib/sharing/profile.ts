@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { Profile } from "./projects-server";
 import { Effect, Schema } from "effect";
 import {

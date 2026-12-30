@@ -1,4 +1,4 @@
-import * as Copies from "@shikanime-studio/app/copies";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { forgetRead, forgetWaiting, waitingHere } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 

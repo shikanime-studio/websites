@@ -1,6 +1,6 @@
-import { nothingOwn } from "@shikanime-studio/app/failure";
-import { FailureText } from "@shikanime-studio/app/failure-text";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { Link } from "@tanstack/react-router";
 import { Option } from "effect";
 import {

@@ -1,5 +1,5 @@
-import { publicPage } from "@shikanime-studio/app/public-page";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
+import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ProfileCard } from "../../components/profile/ProfileCard";
 import { messages } from "../../i18n/messages";

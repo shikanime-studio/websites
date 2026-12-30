@@ -22,8 +22,9 @@
     "upload": "pnpm run build && wrangler versions upload"
   },
   "dependencies": {
-    "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
+    "@shikanime-studio/foundation": "workspace:*",
+    "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "drizzle-orm": "catalog:runtime",

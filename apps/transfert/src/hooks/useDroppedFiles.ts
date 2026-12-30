@@ -1,4 +1,4 @@
-import { MaxFiles } from "@shikanime-studio/app/access/transfer";
+import { MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { useEffect, useEffectEvent, useState } from "react";
 import { droppedFiles } from "../lib/dropped-files";
 

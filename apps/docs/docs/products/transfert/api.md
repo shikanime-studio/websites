@@ -44,7 +44,7 @@ answer is a 429, and `Retry-After` says when to try again.
 
 An app sends in someone's name with an access token of Accounts, meant for
 Transfert and with the scope `transfert.send`. The contract is
-`@shikanime-studio/app/access/sending`.
+`@shikanime-studio/sdk/sending`.
 
 The calls are Effect RPC at `/rpc/sending`:
 

@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { SearchEntry } from "../../lib/workspace/search";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { GuideAddress } from "@shikanime-studio/app/guide";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { GuideAddress } from "@shikanime-studio/foundation/guide";
 import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";

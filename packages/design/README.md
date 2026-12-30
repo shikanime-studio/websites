@@ -143,8 +143,8 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 />
 ```
 
-An app that people sign in to takes `AppHeader` of `packages/app` instead, which
-brings the bell, the settings and the user by itself.
+An app that people sign in to takes `AppHeader` of `packages/foundation`
+instead, which brings the bell, the settings and the user by itself.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -212,8 +212,8 @@ client-only editor or a server-rendered app.
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
-  `packages/app` brings it, and the header stays as it is. What can't be done then
-  is greyed with the reason. `useIsOnline()` tells a component.
+  `packages/foundation` brings it, and the header stays as it is. What can't be
+  done then is greyed with the reason. `useIsOnline()` tells a component.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
 - **The grid stays in the margins.** Every `.studio-frame` draws it, and the
@@ -333,9 +333,9 @@ import {
   its search has to let `section` through. `sectionAddress` writes a link to
   one.
 - An entry with an `href` in place of `content` leads straight to a page.
-- An app that people sign in to takes `AppSettings` of `packages/app` instead. It
-  has the notifications of each app too, and leads to the guide and to what is
-  new.
+- An app that people sign in to takes `AppSettings` of `packages/foundation`
+  instead. It has the notifications of each app too, and leads to the guide and
+  to what is new.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes

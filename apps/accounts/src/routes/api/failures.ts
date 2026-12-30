@@ -1,4 +1,4 @@
-import { failureHandlers } from "@shikanime-studio/app/failure-handlers";
+import { failureHandlers } from "@shikanime-studio/foundation/failure-handlers";
 import { createFileRoute } from "@tanstack/react-router";
 import { telemetry } from "../../lib/telemetry";
 

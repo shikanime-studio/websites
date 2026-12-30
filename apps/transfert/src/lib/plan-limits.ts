@@ -1,8 +1,8 @@
 import type { LimitName } from "@shikanime-studio/flags/plans";
 import type { SendingRules } from "./transfer-store";
-import { accountsIdsOf } from "@shikanime-studio/app/news/teller";
 import { isTooFast } from "@shikanime-studio/flags/pace";
 import { limitOf } from "@shikanime-studio/flags/server";
+import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import { accounts } from "../schema";

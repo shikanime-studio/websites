@@ -26,7 +26,7 @@ const files = layerBoites({
 ```
 
 To ask with nobody signed in, take the token from `ownToken` of
-`packages/app/src/access/own-token.ts`, and register the app with `--own boxes`.
+`packages/sdk/src/own-token.ts`, and register the app with `--own boxes`.
 
 For the rest, `boitesApi({ url, token })` has every call below. Register the app
 in Accounts with `--uses files` first: see

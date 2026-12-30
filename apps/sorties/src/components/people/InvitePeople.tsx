@@ -1,7 +1,7 @@
 import type { GuestItem } from "../../lib/people/guests";
 import type { Guest } from "../../lib/sortie/sharing";
 import { Button } from "@astryxdesign/core/Button";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
 import { useHash } from "../../hooks/useHash";

@@ -1,6 +1,6 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SendingOptions } from "./sending-server";
-import { callersOf } from "@shikanime-studio/app/access/caller";
+import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
 import { Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
