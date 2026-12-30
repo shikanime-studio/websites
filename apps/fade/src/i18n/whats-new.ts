@@ -18,6 +18,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Fade starts with your projects",
+        text: "Fade's first page is always your projects, and each one has an address of its own. A refresh keeps the same project, photo and filter, and two tabs can each have another project.",
+      },
+      fr: {
+        title: "Fade commence par vos projets",
+        text: "La première page de Fade est toujours celle de vos projets, et chacun a sa propre adresse. Après une actualisation, vous retrouvez le même projet, la même photo et le même filtre, et deux onglets peuvent avoir chacun un autre projet.",
+      },
+      ja: {
+        title: "Fade はプロジェクトから始まります",
+        text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Group the tools your way",
         text: "Frame, Color and Effects are now tabs on top of the tools, so the effects are always in sight. Drag any tool of Color or Effects by its name to have it on its own or in another group. The plus beside the tabs makes a group with a name of yours.",
       },

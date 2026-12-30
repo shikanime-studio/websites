@@ -44,6 +44,10 @@ export interface ProjectPlace extends Place {
 export const isProjectPlace = (place: Place | null): place is ProjectPlace =>
   place !== null && "project" in place;
 
+/** The id of the project that a place is, if it is one. */
+export const projectIdOf = (place: Place | null): string | undefined =>
+  isProjectPlace(place) ? place.project.id : undefined;
+
 const Root = "";
 
 const renamed = (file: File, name: string): File =>

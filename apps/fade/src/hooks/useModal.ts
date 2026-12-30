@@ -4,12 +4,12 @@ export type ModalType = "fullscreen" | "versions" | undefined;
 
 /** The modal lives in the URL, so it survives reloads and back/forward. */
 export function useModal() {
-  const { modal } = useSearch({ from: "/" });
+  const { modal } = useSearch({ from: "/project/{-$project}" });
   const navigate = useNavigate();
 
   const setModal = (next: ModalType) => {
     void navigate({
-      to: "/",
+      to: ".",
       search: (prev: Record<string, unknown>) => ({ ...prev, modal: next }),
     });
   };

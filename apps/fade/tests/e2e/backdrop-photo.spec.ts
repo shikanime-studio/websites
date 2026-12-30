@@ -50,7 +50,7 @@ const openPhotoTab = (page: Page) =>
   page.getByRole("radio", { name: "Photo", exact: true }).click();
 
 async function addBackdrop(page: Page) {
-  await openFolder(page, [plain], "/?workspace=effects");
+  await openFolder(page, [plain], "effects");
   await addStep(page, "Change the backdrop");
   await openPhotoTab(page);
 }
@@ -158,7 +158,7 @@ test.describe("on a phone", () => {
   });
 
   test("a photo is chosen with a thumb", async ({ page }) => {
-    await openFolder(page, [plain], "/?workspace=effects");
+    await openFolder(page, [plain], "effects");
     await addStep(page, "Change the backdrop");
     await page.getByRole("radio", { name: "Photo", exact: true }).tap();
     await choose(page, "Choose a photo");
