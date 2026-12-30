@@ -12,8 +12,6 @@ const card: fc.Arbitrary<Card> = fc.record({
   href: fc.nat({ max: 9 }).map((item) => `/items/${item}`),
   images: fc.constant([image]),
   artist: fc.record({ name: fc.string(), avatar: fc.constant(image) }),
-  rating: fc.nat({ max: 5 }),
-  reviewCount: fc.nat(),
 });
 const cards = fc.array(card);
 const nameOf = ({ name }: Card["artist"]) => name;

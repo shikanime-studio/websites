@@ -4,7 +4,7 @@ import type {
 } from "@shikanime-studio/reiya-sdk/contract";
 import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
-import { Effect, Hash } from "effect";
+import { Effect } from "effect";
 import {
   conventionAddress,
   readDays,
@@ -63,13 +63,6 @@ const named = (
   nameless: NonNullable<Card["artist"]["nameless"]>,
 ) => (name ? { name } : { name: "", nameless });
 
-/**
- * A number below `end` that stands in until there are reviews. It is the same
- * for a card each time, or what is written there would jump as it is read again.
- */
-const standIn = (what: string, id: string, end: number) =>
-  Math.abs(Hash.string(`${what} ${id}`)) % end;
-
 const merchCard = (item: ItemWithMaker): Card => ({
   id: item.id,
   title: item.name,
@@ -78,8 +71,6 @@ const merchCard = (item: ItemWithMaker): Card => ({
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
   },
-  rating: 5,
-  reviewCount: 12,
   status: "OPEN",
   price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
@@ -100,10 +91,7 @@ const artistCard = (maker: Maker): Card => ({
   artist: {
     name: maker.name,
     avatar: makerAvatar(maker),
-    verified: true,
   },
-  rating: 5,
-  reviewCount: standIn("reviews", maker.id, 50) + 1,
   status: "OPEN",
   href: `/artists/${maker.id}`,
 });
@@ -127,10 +115,7 @@ const eventCard = (event: Event): Card => ({
       width: 100,
       height: 100,
     },
-    verified: true,
   },
-  rating: 5,
-  reviewCount: standIn("reviews", event.id, 100) + 10,
   status: "OPEN",
   startsAt: new Date(event.startsOn).toISOString(),
   href: conventionAddress(event.slug),
@@ -162,9 +147,6 @@ const characterCard = (char: Character): Card => ({
     ...named(char.seriesName, char.source.name ? "series" : "original"),
     avatar: fallbackAvatar(char.seriesName?.slice(0, 2) ?? "OC"),
   },
-  rating: 0,
-  reviewCount: 0,
-  status: "OPEN",
   about: char.description ?? undefined,
   source: readSource(char.source),
   href: `/characters/${char.id}`,
@@ -177,11 +159,7 @@ const showcaseCard = (item: RecentItem): Card => ({
   artist: {
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
-    verified: true,
-    level: standIn("level", item.id, 20) + 1,
   },
-  rating: (30 + standIn("rating", item.id, 21)) / 10,
-  reviewCount: standIn("reviews", item.id, 100),
   status: item.availability === "available" ? "OPEN" : "CLOSED",
   price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,

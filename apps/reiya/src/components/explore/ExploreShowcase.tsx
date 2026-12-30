@@ -14,7 +14,6 @@ const FILTERS = [
   "latest",
   "ai",
   "gamemakers",
-  "verified",
   "basePrice",
   "availability",
 ] as const;

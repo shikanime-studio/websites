@@ -31,7 +31,7 @@ export function CardDetails({ card }: { card: Card }) {
         {t("card.note")}
       </div>
 
-      <CardDescription reviewCount={card.reviewCount} />
+      <CardDescription />
     </div>
   );
 }

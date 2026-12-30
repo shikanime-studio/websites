@@ -52,10 +52,7 @@ const convention: fc.Arbitrary<ConventionType> = fc.record({
       artist: fc.record({
         name: fc.string(),
         avatar: image,
-        verified: fc.boolean(),
       }),
-      rating: fc.nat(5),
-      reviewCount: fc.nat(),
       status: fc.constant("OPEN"),
       href: fc.webPath(),
     }),
