@@ -105,7 +105,8 @@ All paths are in
 | `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
 | `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
-| `src/lib/studio-session.ts` | the signed cookie                                  |
+| `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
+| `src/schema.ts`            | the tables of its database                          |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |

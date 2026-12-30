@@ -59,7 +59,7 @@ The script also lets the app notify people in its own name, with the permission
 
 | App       | Client      | Callback                      |
 | --------- | ----------- | ----------------------------- |
-| Fade      | `fade`      | `/api/studio/callback`        |
+| Fade      | `fade`      | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |

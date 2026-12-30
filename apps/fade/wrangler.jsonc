@@ -20,5 +20,12 @@
       "enabled": true,
     },
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fade",
+      "database_id": "23ec5b9e-2d3c-4017-86d8-cf1f1ff49b65",
+    },
+  ],
   "placement": { "mode": "smart" },
 }

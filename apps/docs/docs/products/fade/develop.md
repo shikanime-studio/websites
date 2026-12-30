@@ -18,7 +18,8 @@ makes shaders of effects that people write.
 ## Before you begin
 
 [Set up your computer](../../contributing/get-started.md). Fade needs no
-database, and no settings except for signing in.
+settings except for signing in. That also takes a local database, which
+`pnpm db:migrate:local` makes.
 
 ## Run it
 
@@ -49,7 +50,7 @@ does nothing until another is moved has to be named in `Needs`.
 | Name                     | Where                | Purpose                                  |
 | ------------------------ | -------------------- | ---------------------------------------- |
 | `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
-| `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the cookie of who is signed in     |
 | `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project. Without it, nobody is asked or recorded |
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
@@ -67,6 +68,21 @@ project: the Google Drive
 API turned on, the scope `drive.file` on the consent screen, and the address of
 Fade among the JavaScript origins of the client.
 
+## Put it online the first time
+
+A merge deploys Fade, and since signing in went through Better Auth it needs a
+database. So this comes before the merge that brings it:
+
+1. Make the database with `alchemy.run.ts`, and add its `database_id` to
+   `wrangler.jsonc`.
+2. Run `pnpm db:migrate:remote`.
+3. Give the Worker its `BETTER_AUTH_SECRET`.
+4. [Register](../accounts/guides/register-an-app.md) the client `fade` again
+   with `/api/auth/callback/accounts` beside its old callback, which the version
+   that is online still uses. Leave out `--out`, so that it keeps its secret.
+
+Everyone has to sign in to Fade once more. Projects and edits stay.
+
 ## Stack
 
 | Layer     | Choice                                                    |
@@ -75,7 +91,7 @@ Fade among the JavaScript origins of the client.
 | State     | Effect atoms (`@effect/atom-react`)                       |
 | Drawing   | WebGPU through TypeGPU, in a web worker                   |
 | Storage   | IndexedDB for projects and edits, `localStorage` for settings          |
-| Server    | Cloudflare Workers, for the page and the optional sign-in |
+| Server    | Cloudflare Workers with D1, for the page and the optional sign-in |
 
 ## Common changes
 
