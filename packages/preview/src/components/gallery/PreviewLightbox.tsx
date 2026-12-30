@@ -1,5 +1,5 @@
 import type { PreviewFile } from "../../file-source";
-import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Download } from "lucide-react";
 import { usePreviewWords } from "../../words";
@@ -28,30 +28,34 @@ export function PreviewLightbox({ files, open, onOpen }: PreviewLightboxProps) {
 
   return (
     <PreviewDialog
+      actions={file ? <DownloadButton file={file} /> : null}
       label={file?.name ?? words.preview}
       onClose={() => onOpen(null)}
       onNext={next}
       onPrevious={previous}
       open={!!file}
+      place={
+        files.length > 1
+          ? `${String(index + 1)} / ${String(files.length)}`
+          : undefined
+      }
     >
       {file ? <FilePreview file={file} /> : null}
-      {file?.downloadUrl ? (
-        <div className="absolute top-4 left-4">
-          <Button
-            href={file.downloadUrl}
-            icon={<Download className="h-4 w-4" />}
-            label={words.downloadOf(file.name)}
-            size="sm"
-          >
-            {words.download}
-          </Button>
-        </div>
-      ) : null}
-      {files.length > 1 ? (
-        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/10 px-3 py-1 font-mono text-xs text-white">
-          {`${String(index + 1)} / ${String(files.length)}`}
-        </span>
-      ) : null}
     </PreviewDialog>
+  );
+}
+
+/** Saves the file, when it is behind an address. */
+function DownloadButton({ file }: { file: PreviewFile }) {
+  const words = usePreviewWords();
+  if (!file.downloadUrl) return null;
+  return (
+    <IconButton
+      href={file.downloadUrl}
+      icon={<Download className="text-on-dark h-6 w-6" />}
+      label={words.downloadOf(file.name)}
+      tooltip={words.download}
+      variant="ghost"
+    />
   );
 }
