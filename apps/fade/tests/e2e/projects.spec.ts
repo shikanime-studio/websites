@@ -326,12 +326,12 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await expect(versions(page)).toHaveCount(2);
 });
 
-test("Home leads to the projects, and the places back to the photos", async ({
+test("Projects comes first in the header, and the places back to the photos", async ({
   page,
 }) => {
   await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  const home = header.getByRole("link", { name: "Home", exact: true });
+  const home = header.getByRole("link", { name: "Projects", exact: true });
   await home.click();
   await expect(page).toHaveURL("/projects");
   await expect(home).toHaveAttribute("aria-current", "page");
@@ -346,7 +346,7 @@ test("the navbar is the same on every page, with the places greyed until photos 
   const library = header.getByRole("link", { name: "Library", exact: true });
   await openFolder(page, [first]);
   const expectSameKeys = async () => {
-    for (const name of ["Home", "Library", "Edit", "Settings", "Sign in"]) {
+    for (const name of ["Projects", "Library", "Edit", "Settings", "Sign in"]) {
       await expect(
         header.getByRole("link", { name, exact: true }),
       ).toBeVisible();

@@ -51,6 +51,57 @@ describe("home", () => {
     );
   });
 
+  it("is called what the app calls it, wherever it stands", async () => {
+    await fc.assert(
+      fc.property(app, ({ home, others }) => {
+        const own = { ...home, icon: <svg /> };
+        const tabs = others.map((page) => ({ ...page, icon: <svg /> }));
+        const all = [home, ...others].map((page) => ({
+          ...page,
+          hasIcon: true,
+        }));
+        expect(
+          drawn(
+            renderToStaticMarkup(
+              <StudioHeader brand={{ name: "Fade", ...own }} links={tabs} />,
+            ),
+            "studio-nav-link",
+          ),
+        ).toEqual(all);
+        expect(
+          drawn(
+            renderToStaticMarkup(
+              <StudioTabBar home={own} label="Fade" tabs={tabs} />,
+            ),
+            "studio-tab",
+          ),
+        ).toEqual(all);
+      }),
+    );
+  });
+
+  it("greys a tab that leads nowhere yet, without an address", async () => {
+    await fc.assert(
+      fc.property(app, ({ home, others }) => {
+        const html = renderToStaticMarkup(
+          <StudioTabBar
+            home={home}
+            label="Fade"
+            tabs={others.map((page) => ({
+              ...page,
+              icon: <svg />,
+              isDisabled: true,
+            }))}
+          />,
+        );
+        expect(drawn(html, "studio-tab")).toHaveLength(1);
+        expect(html.match(/<button[^>]* disabled=""/g) ?? []).toHaveLength(
+          others.length,
+        );
+      }),
+    );
+  });
+
   it("leaves out the address of what leads nowhere", async () => {
     await fc.assert(
       fc.property(app, fc.stringMatching(/^\w{1,20}$/), (pages, reason) => {

@@ -29,10 +29,11 @@ You stay on the page of your projects. The new one comes first, marked **New**
 until you open it. The first time, it opens in the **Library** with all its
 photos.
 
-To switch projects, press Fade's logo, or **Home** in the header of a wide
-window. A project you opened before opens on the photo you left it on. To return
-to the open one from there, press **Back to photos**, the arrow in the header.
-**Library** and **Edit** are greyed there until a project is open.
+To switch projects, press Fade's logo, or **Projects**: it is the first link in
+the header, and the first tab at the foot of a phone. A project you opened
+before opens on the photo you left it on. To return to the open one from there,
+press **Back to photos**, the arrow in the header. **Library** and **Edit** are
+greyed there until a project is open.
 
 ## Add photos
 

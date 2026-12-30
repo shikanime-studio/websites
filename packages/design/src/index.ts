@@ -9,6 +9,7 @@ export {
   StudioHeader,
   type StudioHeaderLink,
   type StudioHeaderProps,
+  type StudioHome,
 } from "./components/navigation/StudioHeader";
 export {
   StudioPath,
