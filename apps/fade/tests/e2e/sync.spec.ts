@@ -203,7 +203,7 @@ test("a drive from before still has its files, and Boites is offered", async ({
     localStorage.setItem("fade-drive-owner", "someone");
   });
   await openFolder(page, [camera]);
-  await enter(page, "Library");
+  await enterDetails(page);
   await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   const path = `Fade/shoot/${camera.name}`;

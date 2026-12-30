@@ -348,7 +348,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.open": "Open the drive",
     "drive.moreNotices": "And {count} more like this",
     "drive.connected":
-      "Your files are in Boites. Under Drive in the Library, sync a folder or open one from the drive.",
+      "Your files are in Boites. In the Library, sync a project under Details, or add photos from the drive.",
     "drive.disconnect": "Disconnect drive",
     "drive.why":
       "Keep photos and edits in Boites, to go on with them on another device. In Boites you choose where that is, such as your own Google Drive.",
@@ -1742,7 +1742,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.open": "Ouvrir le drive",
     "drive.moreNotices": "Et {count} autres du même genre",
     "drive.connected":
-      "Vos fichiers sont dans Boites. Sous Drive, dans la Galerie, synchronisez un dossier ou ouvrez-en un depuis le drive.",
+      "Vos fichiers sont dans Boites. Dans la Galerie, synchronisez un projet sous Détails, ou ajoutez des photos depuis le drive.",
     "drive.disconnect": "Déconnecter le drive",
     "drive.why":
       "Gardez photos et retouches dans Boites, pour continuer sur un autre appareil. Dans Boites, vous choisissez où, par exemple dans votre propre Google Drive.",
@@ -3155,7 +3155,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.open": "ドライブを開く",
     "drive.moreNotices": "ほか{count}件",
     "drive.connected":
-      "ファイルは Boites に保存されます。ライブラリの「ドライブ」で、フォルダーを同期したり開いたりできます。",
+      "ファイルは Boites に保存されます。ライブラリの「詳細」でプロジェクトを同期したり、ドライブから写真を追加したりできます。",
     "drive.disconnect": "ドライブの接続を解除",
     "drive.why":
       "写真と編集を Boites に保存すると、別の端末で続きができます。保存先は Boites で選べます。ご自身の Google ドライブも使えます。",
