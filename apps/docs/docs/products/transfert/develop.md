@@ -73,7 +73,7 @@ of the studio:
 | --------- | ------------------------------------------------------------------------ |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind            |
 | Previews  | `@shikanime-studio/preview`, shared with Fade                            |
-| API       | Effect `HttpApi`, and plain routes for file contents                     |
+| API       | Effect RPC, and plain routes for file contents                     |
 | Data      | D1 through Drizzle, R2 for the files                                     |
 | Sign-in   | better-auth, with Accounts                                               |
 | Limits    | Cloudflare Flagship and rate limiting, through `@shikanime-studio/flags` |
@@ -113,8 +113,8 @@ of the studio:
 
 ## Known pitfalls
 
-- `POST /api/transfers` answers 409 with a reason for what can't be sent. Any
-  other failure counts as no answer, and the page tries again later.
+- `createTransfer` answers `TransferRefused` for what can't be sent. Any other
+  failure counts as no answer, and the page tries again later.
 - The outbox gives a change 15 seconds. Files take longer, so here each request
   has a time that goes by its size: see `src/lib/waiting/outbox.ts`.
 - Every way to the contents of a link has to ask `mayOpen` first.

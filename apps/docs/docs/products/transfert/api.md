@@ -12,35 +12,41 @@ of the first is
 
 ## Transfers
 
-| Request                          | Who       | What it does                                                    |
-| -------------------------------- | --------- | --------------------------------------------------------------- |
-| `GET /api/session`               | anyone    | who is signed in, or `null`                                     |
-| `POST /api/transfers`            | signed in | reserves the files, with what is said of them, answers the link |
-| `GET /api/transfers`             | signed in | your live links                                                 |
-| `GET /api/transfers/:id/meta`    | the link  | `open` with its files, `locked` or `gone`                       |
-| `POST /api/transfers/:id/unlock` | the link  | takes the password, answers a cookie                            |
-| `POST /api/transfers/:id/emails` | its owner | emails the link to 20 addresses at most, answers how each went  |
-| `PATCH /api/transfers/:id`       | its owner | changes the name, message, password or end                      |
-| `POST /api/transfers/mark-seen`  | signed in | clears the "new" marks                                          |
-| `DELETE /api/transfers/:id`      | its owner | deletes the files                                               |
-| `POST /api/t/:id/:n`             | its owner | the content of file `n`                                         |
-| `GET /api/t/:id/:n`              | the link  | one file. Takes `Range`                                         |
-| `POST /rpc/links`                | the link  | its name and files, for the pages of Fade                       |
-| `GET /api/t/:id`                 | the link  | all the files, as a zip                                         |
+The calls are Effect RPC at `/rpc`:
+
+| Call | Who | What it does |
+| --- | --- | --- |
+| `createTransfer` | signed in | reserves the files, with what is said of them, answers the link |
+| `listMyTransfers` | signed in | your live links |
+| `getTransferMeta` | the link | `open` with its files, `locked`, `private` or `gone` |
+| `unlockTransfer` | the link | takes the password, answers a cookie |
+| `emailTransfer` | its owner | emails the link to 20 addresses at most, answers how each went |
+| `changeTransfer` | its owner | changes the name, message, password or end |
+| `markSeen` | signed in | clears the "new" marks |
+| `revokeTransfer` | its owner | deletes the files |
+
+The contents of files are too large for a call, and have requests of their own:
+
+| Request | Who | What it does |
+| --- | --- | --- |
+| `POST /api/t/:id/:n` | its owner | the content of file `n` |
+| `GET /api/t/:id/:n` | the link | one file. Takes `Range` |
+| `GET /api/t/:id` | the link | all the files, as a zip |
+| `POST /rpc/links` | the link | its name and files, for the pages of Fade |
 
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.
 
-A link with a password answers 403 to who has no cookie from `unlock`. Its owner
-needs none. `unlock` answers 403 to a wrong password, and 429 after ten tries in
-a minute from one address.
+The files of a link with a password answer 403 to who has no cookie from
+`unlockTransfer`. Its owner needs none. `unlockTransfer` answers
+`WrongPassword`, and `TooFast` after ten tries in a minute from one address.
 
-`POST /api/transfers` answers 409 with a reason for what can't be sent, and 429
-when the same person made 30 links in the last minute.
+`createTransfer` answers `TransferRefused` with a reason for what can't be sent,
+and `TooFast` when the same person made 30 links in the last minute.
 
-Every request below `/api` counts for the limit that all apps have: 600 a minute
-for each person, and 200 for each address of who is not signed in. Past it the
-answer is a 429, and `Retry-After` says when to try again.
+Every request below `/api` and `/rpc` counts for the limit that all apps have:
+600 a minute for each person, and 200 for each address of who is not signed in.
+Past it the answer is a 429, and `Retry-After` says when to try again.
 
 ## Ask for files
 

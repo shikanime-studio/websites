@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
+import { loseCalls } from "./calls";
 import { field, sendAsSomeoneNew, smallFiles, words } from "./sending";
 
 /** What goes wrong is said, with what helps, and loses nothing. */
@@ -16,11 +17,11 @@ test("links that can't be read are not shown as none", async ({ page }) => {
       if (name) indexedDB.deleteDatabase(name);
     }
   });
-  await page.route("**/api/transfers", (route) => route.abort());
+  await loseCalls(page, "listMyTransfers");
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("alert")).toContainText("Nothing answered.");
   await expectFitForPhone(page);
-  await page.unroute("**/api/transfers");
+  await page.unroute("**/rpc/");
 
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("alert")).toBeHidden();
