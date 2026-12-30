@@ -137,6 +137,16 @@ const en = {
   "plan.connect": "Connect my Google Calendar",
   "plan.connectHint":
     "Only the times you are busy are read and shown to the people on this sortie. What you are doing is never read.",
+  "plan.connectAgain": "Connect Google Calendar again",
+  "plan.trouble.expired":
+    "Google no longer lets Sorties read your calendar. Connect it again.",
+  "plan.trouble.refused":
+    "Google was not allowed to share when you are busy. Connect again, and tick the box about your calendar.",
+  "plan.trouble.absent":
+    "This Google account has no Google Calendar. Connect another account.",
+  "plan.trouble.closed":
+    "Google does not let Sorties read calendars at the moment. This is on our side: connecting again will not help.",
+  "plan.trouble.unreachable": "Google did not answer. Try again in a moment.",
   "plan.connectFailed": "Google could not be reached. Try again in a moment.",
   "plan.state.read": "Calendar read",
   "plan.state.waiting": "Not read yet",
@@ -550,6 +560,17 @@ const fr: Record<keyof typeof en, string> = {
   "plan.connect": "Connecter mon agenda Google",
   "plan.connectHint":
     "Seules vos heures occupées sont lues et montrées aux participants. Ce que vous faites n'est jamais lu.",
+  "plan.connectAgain": "Reconnecter Google Agenda",
+  "plan.trouble.expired":
+    "Google ne laisse plus Sorties lire votre agenda. Reconnectez-le.",
+  "plan.trouble.refused":
+    "Google n'a pas eu l'autorisation de partager vos heures occupées. Reconnectez-vous et cochez la case de l'agenda.",
+  "plan.trouble.absent":
+    "Ce compte Google n'a pas d'agenda. Connectez-en un autre.",
+  "plan.trouble.closed":
+    "Google ne laisse pas Sorties lire les agendas en ce moment. Cela vient de nous : reconnecter n'y changera rien.",
+  "plan.trouble.unreachable":
+    "Google n'a pas répondu. Réessayez dans un instant.",
   "plan.connectFailed": "Google est injoignable. Réessayez dans un instant.",
   "plan.state.read": "Agenda lu",
   "plan.state.waiting": "Pas encore lu",
@@ -964,6 +985,17 @@ const ja: Record<keyof typeof en, string> = {
   "plan.connect": "Google カレンダーをつなぐ",
   "plan.connectHint":
     "読み取って参加者に見せるのは、予定のある時間だけです。予定の内容は読みません。",
+  "plan.connectAgain": "Google カレンダーをつなぎ直す",
+  "plan.trouble.expired":
+    "Google の許可が切れ、カレンダーを読めなくなりました。もう一度つないでください。",
+  "plan.trouble.refused":
+    "予定のある時間を共有する許可がありませんでした。もう一度つなぎ、カレンダーの項目にチェックを入れてください。",
+  "plan.trouble.absent":
+    "この Google アカウントにはカレンダーがありません。別のアカウントをつないでください。",
+  "plan.trouble.closed":
+    "現在、Google が Sorties にカレンダーの読み取りを許可していません。こちら側の問題のため、つなぎ直しても解決しません。",
+  "plan.trouble.unreachable":
+    "Google から応答がありませんでした。少し後でもう一度お試しください。",
   "plan.connectFailed":
     "Google に接続できませんでした。少し後でもう一度お試しください。",
   "plan.state.read": "カレンダー読み取り済み",

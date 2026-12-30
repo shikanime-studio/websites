@@ -79,6 +79,11 @@ sequenceDiagram
 - A calendar is not read again for ten minutes, unless someone asks.
 - One that can't be read is marked as failed. It does not stop the others, and
   does not count as free.
+- Its owner, and nobody else, is told why: the permission ended (`expired`), was
+  not given (`refused`), the account has no calendar (`absent`), Google doesn't
+  let the studio in (`closed`), or there was no answer (`unreachable`). The
+  Worker logs the same word, with the reasons that Google gave.
+- Of several Google accounts, the one connected last is read.
 - Each busy time keeps when it was first seen. That is how a clash is told from
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.

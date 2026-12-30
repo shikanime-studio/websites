@@ -51,7 +51,8 @@ export function createAuth() {
         scope: [FREE_BUSY_SCOPE],
         // A refresh token, or the calendar can only be read for an hour.
         accessType: "offline",
-        prompt: "consent",
+        // The chooser too: the calendar may be in another Google account.
+        prompt: "select_account consent",
         disableSignUp: true,
       },
     },

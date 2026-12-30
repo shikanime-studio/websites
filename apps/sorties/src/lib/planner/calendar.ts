@@ -1,3 +1,4 @@
+import type { CalendarTroubleType } from "../../rpc/contract";
 import type { Interval } from "./planner";
 import { Context, Effect, Layer, Schema } from "effect";
 import {
@@ -7,11 +8,12 @@ import {
   HttpClientRequest,
   HttpClientResponse,
 } from "effect/http";
+import { CalendarTrouble } from "../../rpc/contract";
 
-/** The calendar could not be read or written: the link expired, or Google did not answer. */
+/** The calendar could not be read or written, and what kind of trouble it is. */
 export class CalendarUnavailable extends Schema.TaggedError<CalendarUnavailable>()(
   "CalendarUnavailable",
-  { cause: Schema.Defect() },
+  { trouble: CalendarTrouble, cause: Schema.Defect() },
 ) {}
 
 export interface CalendarEvent extends Interval {
@@ -61,6 +63,45 @@ const FreeBusy = Schema.Struct({
   }),
 });
 
+/** How Google says no: in its older words, its newer ones, or both. */
+const Refusal = Schema.Struct({
+  error: Schema.Struct({
+    errors: Schema.optional(
+      Schema.Array(Schema.Struct({ reason: Schema.optional(Schema.String) })),
+    ),
+    details: Schema.optional(
+      Schema.Array(Schema.Struct({ reason: Schema.optional(Schema.String) })),
+    ),
+  }),
+});
+
+const troubles: ReadonlyMap<string, CalendarTroubleType> = new Map([
+  ["insufficientPermissions", "refused"],
+  ["ACCESS_TOKEN_SCOPE_INSUFFICIENT", "refused"],
+  ["notACalendarUser", "absent"],
+  ["accessNotConfigured", "closed"],
+  ["SERVICE_DISABLED", "closed"],
+]);
+
+/** Why Google said no, from its answer. */
+const refusal = Effect.fnUntraced(function* (
+  response: HttpClientResponse.HttpClientResponse,
+) {
+  const reasons = yield* HttpClientResponse.schemaBodyJson(Refusal)(
+    response,
+  ).pipe(
+    Effect.map(({ error: { errors = [], details = [] } }) =>
+      [...errors, ...details].flatMap(({ reason }) => reason ?? []),
+    ),
+    Effect.orElseSucceed((): string[] => []),
+  );
+  const known = reasons.flatMap((reason) => troubles.get(reason) ?? []);
+  return new CalendarUnavailable({
+    trouble: known[0] ?? (response.status === 401 ? "expired" : "unreachable"),
+    cause: { status: response.status, reasons },
+  });
+});
+
 const Created = Schema.Struct({
   id: Schema.String,
   htmlLink: Schema.optional(Schema.String),
@@ -80,7 +121,6 @@ export const googleCalendar = (options: {
         HttpClient.mapRequest(
           HttpClientRequest.prependUrl(`${options.api}/calendar/v3`),
         ),
-        HttpClient.filterStatusOk,
       );
       const post = <S extends Schema.Top>(
         account: LinkedAccount,
@@ -89,19 +129,28 @@ export const googleCalendar = (options: {
         answer: S,
       ) =>
         Effect.gen(function* () {
-          const token = yield* Effect.tryPromise(() =>
-            options.tokenOf(account),
-          );
+          const token = yield* Effect.tryPromise({
+            try: () => options.tokenOf(account),
+            catch: (cause) =>
+              new CalendarUnavailable({ trouble: "expired", cause }),
+          });
           const response = yield* http.execute(
             HttpClientRequest.post(path).pipe(
               HttpClientRequest.bearerToken(token),
               HttpClientRequest.setBody(HttpBody.jsonUnsafe(body)),
             ),
           );
+          if (response.status < 200 || response.status >= 300) {
+            return yield* Effect.flatMap(refusal(response), Effect.fail);
+          }
           return yield* HttpClientResponse.schemaBodyJson(answer)(response);
         }).pipe(
           Effect.timeout("10 seconds"),
-          Effect.mapError((cause) => new CalendarUnavailable({ cause })),
+          Effect.mapError((cause) =>
+            cause instanceof CalendarUnavailable
+              ? cause
+              : new CalendarUnavailable({ trouble: "unreachable", cause }),
+          ),
         );
 
       return Calendar.of({
@@ -118,7 +167,10 @@ export const googleCalendar = (options: {
           );
           const { errors = [], busy = [] } = answer.calendars.primary;
           if (errors.length > 0) {
-            return yield* new CalendarUnavailable({ cause: errors });
+            return yield* new CalendarUnavailable({
+              trouble: "unreachable",
+              cause: errors,
+            });
           }
           return busy.map(({ start, end }) => ({
             startsAt: Date.parse(start),
