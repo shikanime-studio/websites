@@ -7,6 +7,8 @@
 
 :root {
   color-scheme: light dark;
+  /* The list of pages, the page, and its parts stand side by side. */
+  --studio-sheet: 90rem;
 }
 
 @layer base {

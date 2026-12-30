@@ -213,7 +213,12 @@ client-only editor or a server-rendered app.
   is greyed with the reason. `useIsOnline()` tells a component.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
-- **The page** is one column, `--studio-page` wide, on the faint grid. It opens
+- **The grid stays in the margins.** Every `.studio-frame` draws it, and the
+  column of the page covers it, so no line runs behind what is read. In a window
+  no wider than the column there is none. Astro pages without a frame take
+  `.studio-blueprint`. A site with a wider column gives its width as
+  `--studio-sheet`, as Docs does. `testOnPhones` checks it in wide windows too.
+- **The page** is one column, `--studio-page` wide, in a `.studio-shell`. It opens
   with a label, one title, and a line of text, over a hairline.
 - **No numbers** on labels, sections or cells, unless they count something real.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
