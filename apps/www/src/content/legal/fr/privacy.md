@@ -39,11 +39,6 @@ Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
 figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
 appartient.
 
-Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
-Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
-les adresses e-mail invitées. Nous l'effaçons dès que nous savons que tout est
-arrivé.
-
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
 personnes, de sorties et de fichiers peuvent y figurer. Vous les voyez

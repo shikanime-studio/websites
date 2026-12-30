@@ -62,10 +62,7 @@ The studio site, Links and Docs have no database. Fade's knows who is
 signed in, and the projects that people share: photos and edits stay on the
 device or in the drive of Transfert.
 
-Projects were in Accounts before, and kept their ids. The old tables are still
-there, and nothing reads or writes them. They go once everything is known to
-have arrived: `scripts/move-projects.mjs` in Fade copies the projects, and
-checks that.
+Projects were in Accounts before, and kept their ids.
 
 ## Who owns what
 
@@ -180,9 +177,6 @@ does.
 
 | Table                    | Holds                                      | Points at                           |
 | ------------------------ | ------------------------------------------ | ----------------------------------- |
-| `project`                | a project, before it moved to Fade         |                                     |
-| `project_member`         | who is in it, and as what                  | goes with `project` and with `user` |
-| `project_invitation`     | an address that is invited                 | goes with `project` and with `user` |
 | `news`                   | what an app told someone                   | goes with `user`                    |
 | `muted_app`              | an app that someone turned off             | goes with `user`                    |
 | `user_settings`          | what someone chose for their account       | goes with `user`                    |

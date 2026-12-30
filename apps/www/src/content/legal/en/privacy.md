@@ -33,10 +33,6 @@ and the time. You see them in Accounts, where you can sign the others out.
 If you choose a handle, Accounts keeps it, and it is public: it is in the
 addresses of your pages. The studio's apps can look up whose it is.
 
-Shared projects were in Accounts before, and are in Fade now. Accounts still has
-the old copy: their names, who was in them, and the email addresses that were
-invited. We erase it once we know that everything arrived.
-
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
 plans and files can be in them. You see them for 90 days. Then they are erased
