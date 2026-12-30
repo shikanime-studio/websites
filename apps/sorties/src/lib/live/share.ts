@@ -1,4 +1,4 @@
-import type { LivePosition } from "./live-calls";
+import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
 
 /**
  * How long a position is shown after it was last sent. A phone that loses its

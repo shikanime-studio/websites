@@ -1,5 +1,5 @@
+import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { Plan } from "../../lib/types";
-import type { CalendarTroubleType } from "../../rpc/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useConnectGoogle } from "../../hooks/useConnectGoogle";
 import { useWords } from "../../i18n/messages";

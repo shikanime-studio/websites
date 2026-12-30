@@ -1,4 +1,4 @@
-import type { LivePerson } from "../../lib/live/live-calls";
+import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../../lib/place/place";
 import { useEffect, useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";

@@ -10,10 +10,9 @@ import {
 import { ProjectId } from "@shikanime-studio/sdk/projects";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import { NewTransfer } from "@shikanime-studio/sdk/transfer";
+import { Coordinates, Day } from "@shikanime-studio/std";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
-import { MAX_WINDOW_DAYS } from "../lib/planner/planner";
-import { isDate } from "../lib/planner/zone";
 
 /** What the server can find wrong with what someone filled in. */
 export const Field = Schema.Literals([
@@ -370,13 +369,12 @@ export class AccountsAway extends Schema.TaggedError<AccountsAway>()(
   { cause: Schema.Defect() },
 ) {}
 
-const DayText = Schema.String.check(
-  Schema.makeFilter((text) => isDate(text) || "Expected a date"),
-);
+/** The most days that a date is looked for in. */
+export const MAX_WINDOW_DAYS = 28;
 
 /** The days to look for a date in, and how long the sortie lasts. */
 export const Window = Schema.Struct({
-  windowStartsOn: DayText,
+  windowStartsOn: Day.Text,
   windowDays: Schema.Int.check(
     Schema.isBetween({ minimum: 1, maximum: MAX_WINDOW_DAYS }),
   ),
@@ -385,17 +383,12 @@ export const Window = Schema.Struct({
   ),
 });
 
-const degrees = (most: number) =>
-  Schema.optional(
-    Schema.Finite.check(Schema.isBetween({ minimum: -most, maximum: most })),
-  );
-
 /** Where a sortie is. Without a name, it has no place yet. */
 export const Place = Schema.Struct({
   locationName: Schema.String.check(Schema.isMaxLength(500)),
   locationAddress: Schema.String.check(Schema.isMaxLength(500)),
-  locationLat: degrees(90),
-  locationLng: degrees(180),
+  locationLat: Schema.optional(Coordinates.Latitude),
+  locationLng: Schema.optional(Coordinates.Longitude),
 });
 
 export const CreateSortieInput = Schema.Struct({
@@ -605,7 +598,8 @@ const mine = RpcGroup.make(
   }),
 ).middleware(SignedIn);
 
-export const group = mine.add(
+/** What the pages of Sorties ask its server. */
+export class SortiesRpcs extends mine.add(
   Rpc.make("getPlan", {
     payload: Schema.Struct({ token: Schema.String }),
     success: Plan,
@@ -628,4 +622,4 @@ export const group = mine.add(
   Rpc.make("getFlags", {
     success: Flags,
   }),
-);
+) {}

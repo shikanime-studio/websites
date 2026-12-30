@@ -1,12 +1,15 @@
+import type {
+  LivePerson,
+  LivePosition,
+} from "@shikanime-studio/sorties-sdk/live";
 import type { SortieRow } from "../database";
 import type { PositionNewsKind } from "../news/news";
-import type { LivePerson, LivePosition } from "./live-calls";
 import type { Shared } from "./room";
+import { NotAllowed } from "@shikanime-studio/sorties-sdk/contract";
+import { LiveRpcs } from "@shikanime-studio/sorties-sdk/live";
 import { Clock, Context, Effect, Stream } from "effect";
-import { NotAllowed } from "../../rpc/contract";
 import { positionNews, Teller } from "../news/news";
 import { momentOf } from "../sortie/moment";
-import { liveCalls } from "./live-calls";
 import { isThere } from "./nearness";
 import { LiveRoom } from "./room";
 
@@ -57,7 +60,7 @@ export const personFor =
   });
 
 /** Answers one connection. */
-export const liveAnswers = liveCalls.toLayer(
+export const liveAnswers = LiveRpcs.toLayer(
   Effect.gen(function* () {
     const { connection, seated } = yield* LiveSeat;
     const room = yield* LiveRoom;

@@ -1,5 +1,6 @@
-import type { CalendarTroubleType } from "../../rpc/contract";
+import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { Interval } from "./planner";
+import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
 import { Context, Effect, Layer, Schema } from "effect";
 import {
   FetchHttpClient,
@@ -8,7 +9,6 @@ import {
   HttpClientRequest,
   HttpClientResponse,
 } from "effect/http";
-import { CalendarTrouble } from "../../rpc/contract";
 
 /** The calendar could not be read or written, and what kind of trouble it is. */
 export class CalendarUnavailable extends Schema.TaggedError<CalendarUnavailable>()(

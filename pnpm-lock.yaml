@@ -996,6 +996,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
@@ -1135,6 +1138,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/sorties-sdk':
+        specifier: workspace:*
+        version: link:../../packages/sorties-sdk
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../../packages/std
@@ -2284,6 +2290,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
@@ -2352,6 +2361,46 @@ importers:
       jsdom:
         specifier: catalog:test
         version: 30.1.3(@noble/hashes@2.4.0)
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/sorties-sdk:
+    dependencies:
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../accounts-sdk
+      '@shikanime-studio/reiya-sdk':
+        specifier: workspace:*
+        version: link:../reiya-sdk
+      '@shikanime-studio/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
+      effect:
+        specifier: catalog:runtime
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
       typescript:
         specifier: catalog:types
         version: 5.9.3

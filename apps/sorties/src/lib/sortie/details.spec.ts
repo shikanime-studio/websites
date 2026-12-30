@@ -1,8 +1,8 @@
+import { Unfit } from "@shikanime-studio/sorties-sdk/contract";
 // @vitest-environment node
 import { Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Unfit } from "../../rpc/contract";
 import { setGuests, setNotes } from "./details";
 import { emailOf, planned, refusalIn, TOKEN } from "./sortie-fixture";
 

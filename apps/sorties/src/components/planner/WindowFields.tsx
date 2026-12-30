@@ -3,10 +3,11 @@ import { DateInput } from "@astryxdesign/core/DateInput";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Selector } from "@astryxdesign/core/Selector";
+import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
+import { Day } from "@shikanime-studio/std";
 import { useWords } from "../../i18n/messages";
 import { formatDuration } from "../../lib/format";
-import { DURATIONS, MAX_WINDOW_DAYS } from "../../lib/planner/planner";
-import { isDate } from "../../lib/planner/zone";
+import { DURATIONS } from "../../lib/planner/planner";
 
 /** The days to look for a date in, and how long it takes. */
 export function WindowFields({
@@ -29,7 +30,7 @@ export function WindowFields({
         onChange={(windowStartsOn) => {
           if (windowStartsOn) onChange({ ...value, windowStartsOn });
         }}
-        {...(isDate(value.windowStartsOn)
+        {...(Day.isDay(value.windowStartsOn)
           ? { value: value.windowStartsOn }
           : {})}
       />

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { dateRange, instantAt, isDate, wallTime } from "./zone";
+import { dateRange, instantAt, wallTime } from "./zone";
 
 const minute = 60_000;
 const zones = fc.constantFrom(
@@ -51,34 +51,6 @@ describe("dateRange", () => {
         expect(days).toHaveLength(count);
         if (count > 0) expect(days[0]).toBe(start);
         expect([...new Set(days)].sort()).toEqual(days);
-      }),
-    );
-  });
-});
-
-describe("isDate", () => {
-  it("takes every day of a month, and no day after its last", async () => {
-    await fc.assert(
-      fc.property(
-        fc.integer({ min: 1990, max: 2090 }),
-        fc.integer({ min: 1, max: 12 }),
-        fc.integer({ min: 1, max: 31 }),
-        (year, month, day) => {
-          const two = (value: number) => String(value).padStart(2, "0");
-          const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-          expect(isDate(`${String(year)}-${two(month)}-${two(day)}`)).toBe(
-            day <= last,
-          );
-        },
-      ),
-    );
-  });
-
-  it("takes nothing else", async () => {
-    await fc.assert(
-      fc.property(fc.string(), (text) => {
-        fc.pre(!/^\d{4}-\d{2}-\d{2}$/.test(text));
-        expect(isDate(text)).toBe(false);
       }),
     );
   });

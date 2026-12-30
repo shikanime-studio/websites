@@ -1,5 +1,4 @@
 import type { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
-import type { MessageKey } from "../i18n/messages";
 import type {
   AccountsAway,
   AlreadyAnswered,
@@ -14,9 +13,10 @@ import type {
   TransfertAway,
   TransfertFull,
   Unfit,
-} from "../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import type { MessageKey } from "../i18n/messages";
+import { NotConnected } from "@shikanime-studio/sorties-sdk/contract";
 import { Cause, Match, Option } from "effect";
-import { NotConnected } from "../rpc/contract";
 import { FileNotSent } from "./delivery/send";
 
 /** All that can go wrong with what someone asks Sorties to do. */

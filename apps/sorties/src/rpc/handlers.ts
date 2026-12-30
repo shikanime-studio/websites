@@ -4,6 +4,7 @@ import type { SortieStatus } from "../lib/sortie/sortie";
 import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
 import { Conventions } from "@shikanime-studio/reiya-sdk/conventions";
 import { CurrentUser, Visitor } from "@shikanime-studio/sdk/session";
+import { ReiyaAway, SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import { added, membersOf } from "../lib/database";
@@ -40,7 +41,6 @@ import { createSortie } from "../lib/sortie/new-sortie";
 import { listCast, listCharacters } from "../lib/sortie/on-set";
 import { changeStatus, getSortie, setShoot } from "../lib/sortie/one-sortie";
 import * as schema from "../schema";
-import { group, ReiyaAway } from "./contract";
 
 async function implListSorties(user: StudioUser) {
   const db = createD1Database();
@@ -301,7 +301,7 @@ const pageAt = Effect.fnUntraced(function* (typed: string) {
     : yield* call(() => implGetPublicProfile(handle, ownerId));
 });
 
-export const handlersLayer = group.toLayer({
+export const handlersLayer = SortiesRpcs.toLayer({
   listSorties: () => asUser(implListSorties),
   getSortie: ({ id }) =>
     Effect.flatMap(CurrentUser, (user) => getSortie(user.id, id)),

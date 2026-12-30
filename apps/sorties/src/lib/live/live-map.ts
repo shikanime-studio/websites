@@ -1,5 +1,5 @@
+import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../place/place";
-import type { LivePerson } from "./live-calls";
 import { CLOSE, newMap, PIN } from "../place/google-map";
 import { RECENT_MS } from "./share";
 

@@ -1,13 +1,13 @@
+import { Coordinates } from "@shikanime-studio/std";
 import * as QuietRpc from "@shikanime-studio/std/rpc";
 import { Schema } from "effect";
 import { RpcGroup } from "effect/rpc";
-import { NotAllowed } from "../../rpc/contract";
-import { Latitude, Longitude } from "../inputs";
+import { NotAllowed } from "./contract";
 
 /** Where someone is, as their browser tells it. */
 export const LivePositionSchema = Schema.Struct({
-  lat: Latitude,
-  lng: Longitude,
+  lat: Coordinates.Latitude,
+  lng: Coordinates.Longitude,
   /** How far off it can be, in meters. */
   accuracy: Schema.Finite.check(
     Schema.isBetween({ minimum: 0, maximum: 100_000 }),
@@ -28,7 +28,7 @@ export const LivePersonSchema = Schema.Struct({
 export type LivePerson = (typeof LivePersonSchema)["Type"];
 
 /** What a page and the room of a sortie say to each other, over one socket. */
-export const liveCalls = RpcGroup.make(
+export class LiveRpcs extends RpcGroup.make(
   /** Everyone who shares, now and each time that something changes. */
   QuietRpc.make("watchPeople", {
     success: Schema.Array(LivePersonSchema),
@@ -42,4 +42,4 @@ export const liveCalls = RpcGroup.make(
   }),
   /** For who stopped while their connection was lost. */
   QuietRpc.make("forgetMe", { error: NotAllowed }),
-);
+) {}

@@ -1,5 +1,5 @@
+import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../place/place";
-import type { LivePosition } from "./live-calls";
 
 const EARTH = 6_371_000;
 /** Near enough to look around for each other. */

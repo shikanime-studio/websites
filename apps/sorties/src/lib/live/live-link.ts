@@ -1,4 +1,8 @@
-import type { LivePerson, LivePosition } from "./live-calls";
+import type {
+  LivePerson,
+  LivePosition,
+} from "@shikanime-studio/sorties-sdk/live";
+import { LiveRpcs } from "@shikanime-studio/sorties-sdk/live";
 import {
   Effect,
   Layer,
@@ -9,7 +13,6 @@ import {
 } from "effect";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import { layerWebSocket } from "effect/socket/Socket";
-import { liveCalls } from "./live-calls";
 import { RESEND_MS, SEND_MS } from "./share";
 
 export interface LiveLink {
@@ -56,7 +59,7 @@ const connected = Effect.fnUntraced(function* ({
   onState,
   onRefused,
 }: LiveLink) {
-  const call = yield* RpcClient.make(liveCalls, { flatten: true });
+  const call = yield* RpcClient.make(LiveRpcs, { flatten: true });
   const watching = Stream.runForEach(call("watchPeople", undefined), (people) =>
     Effect.sync(() => {
       onPeople(people);

@@ -1,7 +1,8 @@
+import { Unfit } from "@shikanime-studio/sorties-sdk/contract";
+import { LivePositionSchema } from "@shikanime-studio/sorties-sdk/live";
 import { Effect, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Unfit } from "../rpc/contract";
 import {
   CharacterQuery,
   CoordinatesText,
@@ -14,7 +15,6 @@ import {
   ShareToken,
   take,
 } from "./inputs";
-import { LivePositionSchema } from "./live/live-calls";
 
 const space = fc.constantFrom("", " ", "\t", "\n ");
 const word = fc.stringMatching(/^[a-z]{1,8}$/);

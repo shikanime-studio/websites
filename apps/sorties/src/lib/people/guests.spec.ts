@@ -1,4 +1,4 @@
-import type { KnownPerson } from "../../rpc/contract";
+import type { KnownPerson } from "@shikanime-studio/sorties-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {

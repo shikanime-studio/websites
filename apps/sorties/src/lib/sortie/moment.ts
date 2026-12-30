@@ -1,5 +1,6 @@
 import type { SortieKind, SortieStatus } from "./sortie";
-import { dateRange, instantAt, isDate, wallTime } from "../planner/zone";
+import { Day } from "@shikanime-studio/std";
+import { dateRange, instantAt, wallTime } from "../planner/zone";
 
 /** Where a sortie is in time: still to come, on its day, or over. */
 export type Moment = "after" | "before" | "day";
@@ -32,7 +33,7 @@ function overAt(startsLocal: string, { timezone, durationMinutes }: Timed) {
 export function momentOf(sortie: Timed, now: number): Moment {
   const { status, startsLocal, timezone } = sortie;
   const day = startsLocal?.slice(0, 10) ?? "";
-  if (startsLocal === null || !isDate(day)) {
+  if (startsLocal === null || !Day.isDay(day)) {
     // Once, people said that a sortie was done, also without a date.
     return status === "completed" || status === "delivered"
       ? "after"
