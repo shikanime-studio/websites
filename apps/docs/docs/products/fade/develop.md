@@ -85,7 +85,8 @@ Fade among the JavaScript origins of the client.
   `workspace: "color"` it is in Color, and with `controls` it has wheels or
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
-  without them it shows its own, and a test fails.
+  without them it shows its own, and a test fails. What it is for goes in
+  `src/i18n/explain-messages.ts`, for the **?** beside its name.
 - **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
   the README there says. Its folder is its id for good.
 - **More for effects that people write:** add it to `Tools` in
@@ -110,7 +111,9 @@ Fade among the JavaScript origins of the client.
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
-  search. Its icon goes in `icons.ts`, under its id.
+  search. Its icon goes in `icons.ts`, under its id. Unless its name says it all,
+  explain it in `src/i18n/explain-messages.ts`, under the same id. A panel is
+  explained there too.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in

@@ -3,6 +3,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import type { Tool } from "../../lib/workspace/tools";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
+import { ToolContext } from "../../lib/workspace/tool-context";
 
 /** Tools under each other, each with what it changes in the photo. */
 export function ToolList({
@@ -29,7 +30,7 @@ function ToolItem({ id, children }: { id: string; children: ReactNode }) {
   useSought(ref, id);
   return (
     <div ref={ref} className="group/tool">
-      {children}
+      <ToolContext value={id}>{children}</ToolContext>
     </div>
   );
 }
