@@ -48,6 +48,21 @@ photo looks.
 
 Pins, notes and these marks go with your edits to a [synced folder](./sync-drive.md).
 
+## Take steps from a TIFF
+
+A TIFF that Fade [exported with layers](./export.md) also has your steps, with
+all their sliders. That is a way to take them to another device, or to someone
+else who has the same photo.
+
+1. Open the original photo in Fade.
+2. Under **Versions**, press **Take steps from a TIFF** and choose the file.
+
+The steps are now on the photo as a new version, and what you had before is
+still in the list. Fade tells you when they were made for a photo with another
+name. What another editor changed in the file is not taken. If the steps are
+damaged, Fade says so and changes nothing. A picture behind people doesn't
+travel with the steps: choose it again.
+
 ## What's next
 
 - [Export photos](./export.md)

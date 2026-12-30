@@ -12,6 +12,7 @@ import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { exportOf } from "../../lib/edits/exports";
 import { isPinned, noteOn, pinnedVersions } from "../../lib/edits/marks";
 import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
+import { StepsFromFile } from "./StepsFromFile";
 import { VersionRow } from "./VersionRow";
 
 /** Every saved version of the current fork, after what is pinned in any. */
@@ -70,6 +71,7 @@ export function VersionList() {
       {edits.shown !== undefined && (
         <Text type="supporting">{t("version.old")}</Text>
       )}
+      <StepsFromFile />
     </div>
   );
 }

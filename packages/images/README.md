@@ -327,6 +327,11 @@ HDR has none. `named` gives the names, and the steps as JSON, which go in the
 file as XMP (`output/steps-packet.ts`). Each layer is drawn, read and let go
 before the next, and a file ends at 4 GB.
 
+`readSteps` reads those steps from a TIFF again. It takes the file for one from
+outside: it opens only the first directory and the packet, checks where each
+says it is, and fails with `StepsMissing` or `StepsDamaged`. What the JSON says
+is the app's to check.
+
 Every format but WebP gets the camera, lens and exposure of the original, or as
 much of them as `notes` says, and how many pixels go to an inch. The
 rest of its EXIF is left out: its thumbnail would show what a crop removed, and

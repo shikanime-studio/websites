@@ -11,7 +11,13 @@ import type { PhotoEdits } from "../edits/edits";
 import type { FileItem } from "../photos/fs";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
-import { formatOf, open, PhotoEditsSchema, systemStamp } from "../edits/edits";
+import {
+  formatOf,
+  KnownFormats,
+  open,
+  PhotoEditsSchema,
+  systemStamp,
+} from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { isUntouched, mergeEdits, sameHistory } from "../edits/edits-merge";
 import { EditsStore } from "../edits/edits-store";
@@ -42,7 +48,6 @@ export class EditsUnreadable extends Schema.TaggedError<EditsUnreadable>()(
   {},
 ) {}
 
-const KnownFormats = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const Marked = Schema.fromJsonString(Schema.Struct({ format: Schema.Finite }));
 const Written = Schema.fromJsonString(
   Schema.Struct({ format: Schema.Finite, edits: PhotoEditsSchema }),
@@ -61,7 +66,7 @@ export const readEdits = Effect.fnUntraced(function* (text: string) {
     Schema.decodeUnknownEffect(Marked)(text),
     unreadable,
   );
-  if (!KnownFormats.includes(format)) return yield* new EditsTooNew({ format });
+  if (!KnownFormats.has(format)) return yield* new EditsTooNew({ format });
   const { edits } = yield* Effect.mapError(
     Schema.decodeUnknownEffect(Written)(text),
     unreadable,

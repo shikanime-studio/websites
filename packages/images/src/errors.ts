@@ -13,6 +13,23 @@ export class UnreadablePhoto extends Schema.TaggedError<UnreadablePhoto>()(
   { message: Schema.String },
 ) {}
 
+/** The XMP in a photo or beside it is not as it should be. None is believed. */
+export class XmpDamaged extends Schema.TaggedError<XmpDamaged>()("XmpDamaged", {
+  reason: Schema.String,
+}) {}
+
+/** A file that has no steps of Fade in it, or is no TIFF. */
+export class StepsMissing extends Schema.TaggedError<StepsMissing>()(
+  "StepsMissing",
+  {},
+) {}
+
+/** The steps in a file are not as Fade writes them. None is believed. */
+export class StepsDamaged extends Schema.TaggedError<StepsDamaged>()(
+  "StepsDamaged",
+  { reason: Schema.String },
+) {}
+
 /** This browser has no WebGPU, or its GPU cannot be used. */
 export class NoGpu extends Schema.TaggedError<NoGpu>()("NoGpu", {
   /** The browser has WebGPU, but not for this graphics card. */

@@ -205,3 +205,9 @@ export const pickFile: Effect.Effect<File | undefined> = Effect.map(
   pick({ accept: "image/*,.raf,.arw" }),
   ([file]) => file,
 );
+
+/** The same for a TIFF, which some phones only know by its type. */
+export const pickTiff: Effect.Effect<File | undefined> = Effect.map(
+  pick({ accept: "image/tiff,.tif,.tiff" }),
+  ([file]) => file,
+);
