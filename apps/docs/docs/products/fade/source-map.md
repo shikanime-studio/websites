@@ -137,6 +137,7 @@ All paths are in
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |

@@ -11,6 +11,8 @@ them.
   edits of their own in each.
 - Two places: a Library of all photos, and Edit with every tool in groups that
   fold. On a phone the groups are tabs under the thumb.
+- Panels as tabs that are dragged anywhere, and layouts to choose by their
+  picture: for color, retouching or sorting, and those saved under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range

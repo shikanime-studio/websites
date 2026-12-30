@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose a layout by its picture",
+        text: "The Layouts button shows a drawing of each arrangement of panels: a simple one, and others for color, retouching or sorting. Save your own beside them.",
+      },
+      fr: {
+        title: "Choisissez une disposition sur son dessin",
+        text: "Le bouton des dispositions montre un dessin de chaque arrangement de panneaux : un simple, et d'autres pour la couleur, la retouche ou le tri. Enregistrez les vôtres à côté.",
+      },
+      ja: {
+        title: "図を見てレイアウトを選ぶ",
+        text: "「レイアウト」ボタンで、パネルの並べ方が図で表示されます。シンプルなもののほか、カラー、レタッチ、選別用があります。自分の並べ方も保存できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },

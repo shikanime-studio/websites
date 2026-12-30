@@ -1,4 +1,4 @@
-import type { Space } from "../../lib/workspace/grid";
+import type { Part, Space } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { panelsAtom } from "../../lib/plugins/plugin-atoms";
@@ -33,6 +33,7 @@ export function usePanels() {
     medium: !isSmall,
     wide: isWide && !isSmall,
   };
+  const hasRoomFor = (startsIn: Panel["startsIn"]) => starts[startsIn];
   const isFolded = (space: Space): boolean =>
     !holdsPreview(space) &&
     (space.isFolded ??
@@ -40,12 +41,16 @@ export function usePanels() {
 
   const grid = layouts[place] ?? previewPart;
   const seen = panels.filter(({ isFor }) => isFor?.(selectedFile) ?? true);
-  /** What there is to see of the grid for this photo. */
-  const shown = only(grid, new Set(seen.map(({ id }) => id)));
+  /** What there is to see of a grid for this photo. */
+  const seenIn = (of: Part) => only(of, new Set(seen.map(({ id }) => id)));
+  const shown = seenIn(grid);
   const isShown = ({ id }: Panel): boolean => {
     const space = spaceOf(shown, id);
     return space !== undefined && frontOf(space) === id && !isFolded(space);
   };
 
-  return { place, panels, panel, grid, shown, isShown, isFolded, change };
+  return {
+    ...{ place, panels, panel, grid, shown, isShown, isFolded, change },
+    ...{ seenIn, hasRoomFor },
+  };
 }

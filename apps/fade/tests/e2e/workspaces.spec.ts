@@ -445,47 +445,119 @@ test("panels stay where an earlier Fade had them, for each place", async ({
     .toBeGreaterThan(steps.x);
 });
 
-test("layouts are saved under a name, and gone back to", async ({ page }) => {
+/** The window to choose a layout, once it is open. */
+const layoutsOf = (page: Page) => {
   const list = page.getByRole("dialog", { name: "Layouts" });
   const layout = (of: string) =>
-    list.getByRole("button", { name: of, exact: true });
-  const isUsed = (of: string, is: boolean) =>
-    expect(layout(of)).toHaveAttribute("aria-pressed", String(is));
+    list.getByRole("checkbox", { name: of, exact: true });
+  return {
+    ...{ list, layout },
+    open: () => button(page, "Layouts").click(),
+    choose: async (of: string) => {
+      await list.getByText(of, { exact: true }).click();
+      await expect(list).toHaveCount(0);
+    },
+  };
+};
+
+test("layouts are saved under a name, and gone back to", async ({ page }) => {
+  const { list, layout, open, choose } = layoutsOf(page);
+  const act = (of: string) => list.getByRole("button", { name: of });
+  const field = list.getByRole("textbox", { name: "Name this layout" });
+  const [first, second] = await generated(
+    "names of a layout",
+    fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{4,12}$/), {
+      ...{ minLength: 2, maxLength: 2 },
+    }),
+  );
   const start = await boxOf(page, "Vectorscope");
   await dragPanel(page, "Vectorscope", { x: 5, y: 300 });
   await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
 
-  await button(page, "Layouts").click();
-  await isUsed("Fade's own", false);
-  await expect(layout("Save layout")).toBeDisabled();
-  await list.getByRole("textbox").fill("Color work");
+  await open();
+  await expect(layout("Fade's own")).not.toBeChecked();
+  await expect(act("Save layout")).toBeDisabled();
+  await field.fill(first!);
   await page.keyboard.press("Enter");
-  await isUsed("Color work", true);
-  await layout("Fade's own").click();
-  await isUsed("Color work", false);
-  await isUsed("Fade's own", true);
+  await expect(layout(first!)).toBeChecked();
+  await choose("Fade's own");
+  await expect.poll(() => boxOf(page, "Vectorscope")).toEqual(start);
+
+  // It gets another name, but not that of another one.
+  await open();
+  await expect(layout("Fade's own")).toBeChecked();
+  await field.fill("Other");
+  await page.keyboard.press("Enter");
+  await act(`Rename the layout ${first}`).click();
+  const renamed = list.getByRole("textbox", { name: "Name of the layout" });
+  await renamed.fill("Other");
+  await expect(act("Save the name")).toBeDisabled();
+  await renamed.fill(second!);
+  await page.keyboard.press("Enter");
+  await expect(layout(second!)).not.toBeChecked();
+  await expect(layout(first!)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(list).toHaveCount(0);
-  await expect.poll(() => boxOf(page, "Vectorscope")).toEqual(start);
 
   // It is there on the next visit, and the search knows it by its name.
   await openFolder(page, [{ name, bytes }]);
-  await search(page, "color work");
+  await search(page, `use the layout ${second}`);
   await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
 
   // The Library has layouts of its own.
   await enter(page, "Library");
-  await button(page, "Layouts").click();
-  await isUsed("Fade's own", true);
-  await expect(layout("Color work")).toHaveCount(0);
+  await open();
+  await expect(layout("Fade's own")).toBeChecked();
+  await expect(layout(second!)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await enter(page, "Color");
 
   await search(page, "layouts");
-  await layout("Delete the layout Color work").click();
-  await expect(layout("Color work")).toHaveCount(0);
+  await act(`Delete the layout ${second}`).click();
+  await expect(layout(second!)).toHaveCount(0);
+  await page.keyboard.press("Escape");
   // The panels stay where they are.
   expect((await boxOf(page, "Vectorscope")).x).toBe(0);
+});
+
+test("a layout that comes with Fade is chosen by its picture", async ({
+  page,
+}) => {
+  const { list, layout, open, choose } = layoutsOf(page);
+  const inFront: Readonly<Record<string, readonly string[]>> = {
+    Simple: ["Edit"],
+    Color: ["Color", "Waveform", "Vectorscope", "Steps"],
+    Retouching: ["Frame", "Versions"],
+    Sorting: ["Photos"],
+  };
+  const names = Object.keys(inFront);
+  const order = await generated(
+    "the order they are chosen in",
+    fc.shuffledSubarray(names, { minLength: names.length }),
+  );
+  for (const one of order) {
+    await open();
+    await choose(one);
+    for (const of of inFront[one]!) await expect(panel(page, of)).toBeVisible();
+    await expect(page.locator("[data-panel]")).toHaveCount(
+      inFront[one]!.length + 1,
+    );
+    await open();
+    await expect(list.getByRole("checkbox", { checked: true })).toHaveCount(1);
+    await expect(layout(one)).toBeChecked();
+    await page.keyboard.press("Escape");
+  }
+
+  // A phone on its side has room for two of them, and scrolls to the rest.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open();
+  await expect(layout("Simple")).toBeVisible();
+  await expect(layout("Color")).toHaveCount(0);
+  await list.getByRole("textbox").scrollIntoViewIfNeeded();
+  const box = (await list.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(844);
+  expect(box.y + box.height).toBeLessThanOrEqual(390);
 });
 
 test("panels give way in a small window, and are as before after it", async ({

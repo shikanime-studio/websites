@@ -226,9 +226,9 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { place, panels, isShown, grid, change } = usePanels();
+  const { place, panels, isShown, grid, change, hasRoomFor } = usePanels();
   const actionsOf = usePanelActions();
-  const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
+  const layouts = useAtomValue(savedLayoutsAtom)[place];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");
@@ -272,7 +272,15 @@ function usePanelEntries(): readonly SearchEntry[] {
       ...{ label: t("layouts"), isSearchedOnly: true },
       run: () => choose(true),
     },
-    ...saved.map(({ name }) => ({
+    ...(layouts?.ready ?? [])
+      .filter(({ startsIn }) => hasRoomFor(startsIn))
+      .map(({ id, title }) => ({
+        ...{ id: `readyLayout:${id}`, group, icon: LayoutDashboard },
+        label: t("layout.use", { name: t(title) }),
+        isSearchedOnly: true,
+        run: () => change({ _tag: "ready", place, id }),
+      })),
+    ...(layouts?.saved ?? []).map(({ name }) => ({
       ...{ id: `layout:${name}`, group, icon: LayoutDashboard },
       ...{ label: t("layout.use", { name }), isSearchedOnly: true },
       run: () => change({ _tag: "use", place, name }),
