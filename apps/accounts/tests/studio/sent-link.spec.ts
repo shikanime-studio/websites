@@ -42,10 +42,11 @@ test("a photo is sent from Fade with a link, once that is allowed", async ({
       ]);
       await chooser.setFiles(path);
       await page
-        .getByRole("dialog")
-        .getByLabel("Name", { exact: true })
-        .fill(title);
-      await page.getByRole("button", { name: "Create project" }).click();
+        .getByRole("textbox", { name: "Name", exact: true })
+        .fill(title, { timeout: 10_000 });
+      await page
+        .getByRole("button", { name: "Create project" })
+        .click({ timeout: 10_000 });
       await expect(page.locator(`canvas[aria-label="${picture}"]`)).toBeVisible(
         { timeout: 60_000 },
       );
@@ -82,17 +83,17 @@ test("a photo is sent from Fade with a link, once that is allowed", async ({
     await expect(sending.getByText("Link ready")).toBeVisible({
       timeout: 180_000,
     });
-    return sending.locator("code").innerText();
+    return sending.locator("code").textContent();
   });
 
   await test.step("whoever has it gets the photo", async () => {
     const context = await ownBrowser(browser);
     const other = await context.newPage();
-    await other.goto(link, { waitUntil: "networkidle" });
+    await other.goto(link ?? "", { waitUntil: "networkidle" });
     await expect(other.getByRole("heading", { name: title })).toBeVisible();
     const saving = other.waitForEvent("download");
     await other
-      .getByRole("button", { name: /^Download/ })
+      .getByRole("link", { name: /^Download/ })
       .first()
       .click();
     const saved = await saving;
