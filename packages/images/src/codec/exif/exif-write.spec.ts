@@ -10,7 +10,7 @@ import {
 } from "./exif";
 import { wrapJpeg } from "./exif-fixture";
 import { readExif } from "./exif-read";
-import { keptTags, withExif } from "./exif-write";
+import { keptTags, writeExif } from "./exif-write";
 
 const word = fc
   .string({ unit: "grapheme-ascii", minLength: 1, maxLength: 40 })
@@ -52,19 +52,20 @@ const dropped = fc.array(
   }),
 );
 
-const plain = new Uint8Array(wrapJpeg(new Uint8Array(0)));
-const jpeg = new Blob([plain], { type: "image/jpeg" });
-const read = (file: Blob) =>
-  Effect.runPromise(readExif({ file, mimeType: "image/jpeg" }));
+const read = (exif: Uint8Array<ArrayBuffer> | null) => {
+  if (!exif) return [];
+  const file = new Blob([new Uint8Array(wrapJpeg(exif))]);
+  return Effect.runPromise(readExif({ file, mimeType: "image/jpeg" }));
+};
 
 const sorted = (tags: readonly ExifTagEntry[]) =>
   [...tags].sort((a, b) => a.tagId - b.tagId);
 
-describe("withExif", () => {
+describe("writeExif", () => {
   it("keeps the tags that are listed, and nothing else", async () => {
     await fc.assert(
       fc.property(kept, dropped, async (tags, others) => {
-        const written = await read(withExif(jpeg, [...others, ...tags]));
+        const written = await read(writeExif([...others, ...tags]));
         const found = sorted(
           written.filter(({ tagId }) => tagId !== ExifOffsetTagId),
         );
@@ -85,17 +86,12 @@ describe("withExif", () => {
     );
   });
 
-  it("changes no byte of the picture", async () => {
+  it("is nothing without tags to keep", async () => {
     await fc.assert(
-      fc.property(kept, async (tags) => {
-        const file = withExif(jpeg, tags);
-        expect(file.type).toBe("image/jpeg");
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const added = bytes.length - plain.length;
-        expect(added > 0).toBe(tags.length > 0);
-        expect([...bytes.slice(0, 2), ...bytes.slice(2 + added)]).toEqual([
-          ...plain,
-        ]);
+      fc.property(kept, dropped, (tags, others) => {
+        expect(writeExif([...others, ...tags]) === null).toBe(
+          tags.length === 0,
+        );
       }),
     );
   });

@@ -37,8 +37,9 @@ them.
 - Every edit is a version. Go back to any of them, or fork from it.
 - Every export of a project is kept as a release, with the edits of that moment.
   Look at it, export it again, or take its edits back.
-- Export one, several or all photos to JPEG, WebP or PNG, at full size or
-  smaller.
+- Export one, several or all photos to JPEG, JPEG XL, AVIF, TIFF, PNG or WebP,
+  at full size or smaller, with up to 16 bits, in the color space you choose, or
+  in HDR.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both

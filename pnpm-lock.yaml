@@ -140,6 +140,9 @@ catalogs:
     '@googlemaps/js-api-loader':
       specifier: ^2.1.3
       version: 2.1.3
+    '@jsquash/avif':
+      specifier: ^2.1.1
+      version: 2.1.1
     '@litertjs/core':
       specifier: ^2.6.0
       version: 2.6.0
@@ -238,6 +241,9 @@ catalogs:
     jsdom:
       specifier: ^30.1.3
       version: 30.1.3
+    jxl-oxide-wasm:
+      specifier: ^0.12.6
+      version: 0.12.6
     vitest:
       specifier: ^4.1.12
       version: 4.1.12
@@ -1449,6 +1455,37 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
+  packages/encoders:
+    dependencies:
+      '@jsquash/avif':
+        specifier: catalog:runtime
+        version: 2.1.1
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      jxl-oxide-wasm:
+        specifier: catalog:test
+        version: 0.12.6
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
   packages/fade-mcp:
     dependencies:
       '@effect/platform-node':
@@ -1550,6 +1587,9 @@ importers:
       '@effect/platform-browser':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)
+      '@shikanime-studio/encoders':
+        specifier: workspace:*
+        version: link:../encoders
       effect:
         specifier: 'catalog:'
         version: 4.1.2
@@ -1575,6 +1615,9 @@ importers:
       fast-check:
         specifier: catalog:test
         version: 5.0.1
+      jxl-oxide-wasm:
+        specifier: catalog:test
+        version: 0.12.6
       typescript:
         specifier: catalog:types
         version: 5.9.3
@@ -3998,6 +4041,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
+
+  '@jsquash/avif@2.1.1':
+    resolution: {integrity: sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==}
 
   '@libsql/client@0.17.4':
     resolution: {integrity: sha512-lYayFWasDV78A+TjlEhr6ubb3odBV6OHjb+wdp8VQcyWWAEIjuwbCHaraEUS4m4yWoo0BvZo96It4VdzZRmRWw==}
@@ -7646,6 +7692,9 @@ packages:
     resolution: {integrity: sha512-ZZow9HBI5O6EPgSJLUb8n2NKgmVWTwCvHGwFuJlMjvLFqlGG6pjirPhtdsseaLZjSibD8eegzmYpUZwoIlj2cQ==}
     engines: {node: '>=4.0'}
 
+  jxl-oxide-wasm@0.12.6:
+    resolution: {integrity: sha512-nZlPNSJidFAjkTqNcxxqdac/DxY0oNqr/Q98xOb3UutQyvopHjyubnW7KCjvwFuAr3Lew6xRe+7/zZ8tkbFxug==}
+
   katex@0.18.10:
     resolution: {integrity: sha512-/B6p9eY9DX7aHBfpkHdpirDTZ5QH9xTwL9y837PWuzuv41O5jFdqNQwVQEQsimY0/iVNkwBY4+4hMfhQ7d4Dbw==}
     hasBin: true
@@ -9558,6 +9607,9 @@ packages:
   w3c-xmlserializer@6.0.0:
     resolution: {integrity: sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+
+  wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
 
   watchpack@2.6.3:
     resolution: {integrity: sha512-s3NZy0QpTY9qGqzc0wtz4qI28z3+5qKbbAec4MV4G9N3CfgZ9wgvQRr0cl2jh/tqkWG1NWHkmVMHZpCamev5Wg==}
@@ -12014,6 +12066,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@jsquash/avif@2.1.1':
+    dependencies:
+      wasm-feature-detect: 1.10.1
 
   '@libsql/client@0.17.4':
     dependencies:
@@ -16137,6 +16193,8 @@ snapshots:
       object.assign: 4.1.7
       object.values: 1.2.1
 
+  jxl-oxide-wasm@0.12.6: {}
+
   katex@0.18.10:
     dependencies:
       commander: 15.0.0
@@ -18430,6 +18488,8 @@ snapshots:
   w3c-xmlserializer@6.0.0:
     dependencies:
       xml-name-validator: 5.0.0
+
+  wasm-feature-detect@1.10.1: {}
 
   watchpack@2.6.3:
     dependencies:

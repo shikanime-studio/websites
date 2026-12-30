@@ -1,0 +1,173 @@
+import type { Stream } from "effect";
+import type { ExifTagEntry } from "../codec/exif/exif";
+import type { Entry } from "../codec/exif/exif-write";
+import type { Bytes } from "./bytes";
+import type { Channels } from "./pixels";
+import { Effect, Stream as Streams } from "effect";
+import {
+  AsciiExifType,
+  ExifOffsetTagId,
+  LongExifType,
+  ShortExifType,
+} from "../codec/exif/exif";
+import { layOut, splitTags } from "../codec/exif/exif-write";
+import { concat, deflate, latin, u16, u32 } from "./bytes";
+
+/**
+ * Photos as TIFF, packed without loss: whole numbers of 8 or 16 bits, or
+ * fractions of 32, which have room above white.
+ */
+
+const UndefinedType = 7;
+/** In bytes, for the header. */
+const Header = 8;
+const Zip = 8;
+
+const Tag = {
+  ...{ width: 256, height: 257, depth: 258, compression: 259, colors: 262 },
+  ...{ places: 273, channels: 277, rowsEach: 278, sizes: 279, planes: 284 },
+  ...{ predictor: 317, opacity: 338, numbers: 339, profile: 34675 },
+  software: 305,
+} as const;
+
+const shorts = (tagId: number, ...values: readonly number[]): Entry => ({
+  ...{ tagId, type: ShortExifType },
+  ...{ bytes: u16(...values), count: values.length },
+});
+const longs = (tagId: number, ...values: readonly number[]): Entry => ({
+  ...{ tagId, type: LongExifType },
+  ...{ bytes: u32(...values), count: values.length },
+});
+
+/** Each number as its difference from that of the pixel before (predictor 2). */
+export function subtractLeft(
+  bytes: Uint8Array,
+  rowBytes: number,
+  channels: Channels,
+  size: 1 | 2,
+): Bytes {
+  const differences = new Uint8Array(bytes);
+  const step = channels * size;
+  for (let row = 0; row < bytes.length; row += rowBytes) {
+    for (let at = row + step; at < row + rowBytes; at += size) {
+      if (size === 1) {
+        differences[at] = bytes[at]! - bytes[at - step]!;
+        continue;
+      }
+      const value = (bytes[at]! << 8) | bytes[at + 1]!;
+      const left = (bytes[at - step]! << 8) | bytes[at - step + 1]!;
+      differences[at] = (value - left) >> 8;
+      differences[at + 1] = value - left;
+    }
+  }
+  return differences;
+}
+
+/**
+ * All highest bytes of a row, then all second ones and so on, each as its
+ * difference from the one a pixel before (predictor 3). Fractions that are close
+ * have the same first bytes.
+ */
+export function subtractFractions(
+  bytes: Uint8Array,
+  rowBytes: number,
+  channels: Channels,
+): Bytes {
+  const differences = new Uint8Array(bytes.length);
+  const count = rowBytes / 4;
+  for (let row = 0; row < bytes.length; row += rowBytes) {
+    for (let i = 0; i < count; i++) {
+      for (let place = 0; place < 4; place++) {
+        differences[row + place * count + i] = bytes[row + i * 4 + place]!;
+      }
+    }
+    for (let at = row + rowBytes - 1; at >= row + channels; at--) {
+      differences[at]! -= differences[at - channels]!;
+    }
+  }
+  return differences;
+}
+
+export interface TiffPicture<E> {
+  readonly width: number;
+  readonly height: number;
+  readonly depth: 8 | 16 | 32;
+  readonly channels: Channels;
+  /** As many rows at a time each time, but for the last. */
+  readonly rows: Stream.Stream<Bytes, E>;
+  readonly profile: Bytes;
+  readonly tags: readonly ExifTagEntry[];
+}
+
+export const encodeTiff = Effect.fnUntraced(function* <E>(
+  picture: TiffPicture<E>,
+): Effect.fn.Return<Blob, E> {
+  const { width, height, depth, channels, rows, profile, tags } = picture;
+  const rowBytes = (width * channels * depth) / 8;
+  let rowsEach = height;
+  const strips = yield* rows.pipe(
+    Streams.mapEffect((bytes, index) => {
+      if (index === 0) rowsEach = bytes.length / rowBytes;
+      const differences =
+        depth === 32
+          ? subtractFractions(bytes, rowBytes, channels)
+          : subtractLeft(bytes, rowBytes, channels, depth === 8 ? 1 : 2);
+      return Effect.promise(() => deflate(differences));
+    }),
+    Streams.runCollect,
+  );
+
+  let next = Header;
+  const padded = strips.map((strip) =>
+    concat(strip, new Uint8Array(strip.length % 2)),
+  );
+  const places = padded.map(({ length }) => {
+    const at = next;
+    next += length;
+    return at;
+  });
+  const each = Array.from({ length: channels }, () => depth);
+  const software = latin("Fade\0");
+  const { main, details } = splitTags(tags);
+  const entries = [
+    ...main,
+    longs(Tag.width, width),
+    longs(Tag.height, height),
+    shorts(Tag.depth, ...each),
+    shorts(Tag.compression, Zip),
+    // Red, green and blue.
+    shorts(Tag.colors, 2),
+    longs(Tag.places, ...places),
+    shorts(Tag.channels, channels),
+    longs(Tag.rowsEach, rowsEach),
+    longs(Tag.sizes, ...strips.map(({ length }) => length)),
+    shorts(Tag.planes, 1),
+    {
+      ...{ tagId: Tag.software, type: AsciiExifType },
+      ...{ bytes: software, count: software.length },
+    },
+    shorts(Tag.predictor, depth === 32 ? 3 : 2),
+    shorts(Tag.numbers, ...each.map(() => (depth === 32 ? 3 : 1))),
+    {
+      ...{ tagId: Tag.profile, type: UndefinedType },
+      ...{ bytes: profile, count: profile.length },
+    },
+    // The colors are not made darker where the photo can be seen through.
+    ...(channels === 4 ? [shorts(Tag.opacity, 2)] : []),
+  ];
+  const exifAt =
+    next + layOut([...entries, longs(ExifOffsetTagId, 0)], next).length;
+  const first =
+    details.length > 0 ? [...entries, longs(ExifOffsetTagId, exifAt)] : entries;
+  return new Blob(
+    [
+      concat(latin("MM"), u16(42), u32(next)),
+      ...padded,
+      concat(
+        layOut(first, next),
+        details.length > 0 ? layOut(details, exifAt) : new Uint8Array(),
+      ),
+    ],
+    { type: "image/tiff" },
+  );
+});

@@ -2,7 +2,6 @@ export * from "./added/added-effect";
 export { EffectFormat } from "./added/effect-layout";
 export * from "./chosen-plugins";
 export * from "./color-math";
-export * from "./encode";
 export * from "./engine";
 export { fillOf, marksFor, viewFor } from "./fill/fill-job";
 export * from "./graph/graph";

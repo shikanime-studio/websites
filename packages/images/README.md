@@ -287,10 +287,33 @@ color on the vectorscope.
 
 ### Exporting
 
-`photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
-large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
-lens and exposure of the original. The rest of its EXIF is left out: its
-thumbnail would show what a crop removed, and its location is private.
+`photo.export(overlays, options)` draws at full size, or as large as
+`longEdge`, and answers with a file. What each format can hold is in
+`output/formats.ts`, and `settleOptions` makes of any options what the format
+can do:
+
+| Format  | Bits                          | Colors                                             | Above white                        |
+| ------- | ----------------------------- | -------------------------------------------------- | ---------------------------------- |
+| JPEG    | 8                             | sRGB, Display P3, Adobe RGB                        | a gain map beside a usual photo    |
+| JPEG XL | 8 to 16, also without loss    | those, Rec. 2020 and ProPhoto RGB                  | PQ, 10 to 16 bits                  |
+| AVIF    | 8, 10, 12                     | sRGB, Display P3, Rec. 2020                        | PQ, 10 or 12 bits                  |
+| TIFF    | 8, 16, without loss           | sRGB, Display P3, Adobe RGB, Rec. 2020, ProPhoto RGB | linear light, 32 bits            |
+| PNG     | 8, 16, without loss           | the same                                           | PQ, 16 bits                        |
+| WebP    | 8                             | sRGB                                               | none                               |
+
+The picture is edited as fractions, which don't end at white or at the colors of
+sRGB. `engine/passes/deliver.ts` turns them into the numbers of the file on the
+GPU, and they are read back some rows at a time (`Drawing`), so nothing goes
+through a canvas and its 8 bits. JPEG and WebP are the exception: the browser
+encodes them. White is 203 nits where a file counts in nits.
+
+[`encoders`](../encoders) has the programs for JPEG XL and AVIF, which are only
+fetched for the first such export. PNG, TIFF, color profiles and gain maps are
+written here.
+
+Every format but WebP gets the camera, lens and exposure of the original. The
+rest of its EXIF is left out: its thumbnail would show what a crop removed, and
+its location is private.
 
 ### Demosaic
 

@@ -12,14 +12,15 @@ import {
 } from "../../lib/export/export-atoms";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { OffNotice } from "../workspace/OffNotice";
+import { ColorChoice } from "./ColorChoice";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
 import { FormatChoice } from "./FormatChoice";
 import { KeptRelease } from "./KeptRelease";
+import { LightChoice } from "./LightChoice";
 import { QualityChoice } from "./QualityChoice";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
-import { ScopeChoice } from "./ScopeChoice";
 import { SendBack } from "./SendBack";
 import { SizeChoice } from "./SizeChoice";
 
@@ -39,11 +40,12 @@ export function ExportSection() {
     isReady: Boolean(final),
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <OffNotice />
-      <ScopeChoice />
       <FormatChoice />
       <QualityChoice />
+      <ColorChoice />
+      <LightChoice />
       <SizeChoice />
       {final && isAlone && (
         <Text type="label">
