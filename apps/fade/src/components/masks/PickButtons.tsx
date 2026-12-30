@@ -31,7 +31,7 @@ export function PickButtons() {
           />
         ))}
       </div>
-      {chosen && (
+      {typeof chosen === "string" && (
         <Text type="supporting">
           {t(isPhone ? "range.hintPhone" : "range.hint")}
         </Text>

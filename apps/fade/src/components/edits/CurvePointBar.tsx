@@ -1,15 +1,21 @@
+import type { CurveId } from "../../lib/edits/curve-picks";
 import type {
   AddedPoint,
   PlotCurve,
   PlotPoint,
 } from "../../lib/edits/plot-points";
 import { Text } from "@astryxdesign/core/Text";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { useAtom, useAtomSet } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Pipette, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
+import { sameCurve } from "../../lib/edits/curve-picks";
+import { chosenPointAtom, pickModeAtom } from "../../lib/edits/edits-atoms";
 import { widestGap } from "../../lib/edits/plot-points";
 
 interface CurvePointBarProps {
+  id: CurveId;
   /** What the curve is called. */
   name: string;
   curve: PlotCurve;
@@ -22,6 +28,7 @@ interface CurvePointBarProps {
 
 /** Where the chosen point is, and buttons for who can't press twice on it. */
 export function CurvePointBar({
+  id,
   name,
   curve,
   chosen,
@@ -30,6 +37,15 @@ export function CurvePointBar({
   onRemove,
 }: CurvePointBarProps) {
   const t = useWords();
+  const hold = useAtomSet(chosenPointAtom);
+  const [mode, choose] = useAtom(pickModeAtom);
+  const isPicking =
+    typeof mode === "object" && mode !== null && sameCurve(mode, id);
+  const pick = (isOn: boolean) => {
+    // What to do next takes the place of where the chosen point is.
+    hold(null);
+    choose(isOn ? id : null);
+  };
   const added = curve.add(widestGap(curve.points));
   const stays = chosen !== undefined && chosen.kind !== "placed";
   const addLabel = t(added ? "curve.add" : "curve.full");
@@ -48,9 +64,18 @@ export function CurvePointBar({
     >
       <div className="min-w-0 flex-1">
         <Text type="supporting" hasTabularNumbers>
-          {said ?? t("curve.hint")}
+          {said ?? t(isPicking ? "curve.picking" : "curve.hint")}
         </Text>
       </div>
+      <ToggleButton
+        icon={<Pipette className="h-4 w-4" />}
+        label={t("curve.pick")}
+        tooltip={t("curve.pick")}
+        isIconOnly
+        size="sm"
+        isPressed={isPicking}
+        onPressedChange={pick}
+      />
       <StudioIconButton
         icon={<Plus className="h-4 w-4" />}
         label={addLabel}

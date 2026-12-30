@@ -349,6 +349,25 @@ test("a finger bends the tone curve, and a button takes the point away", async (
   await expect(points).toHaveCount(2);
 });
 
+test("a finger picks a brightness from the photo for the curve", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const points = page
+    .getByRole("group", { name: "Tone curve", exact: true })
+    .getByRole("slider");
+  await button(page, "Pick from the photo").tap();
+  await expect(page.getByText("Press a color in the photo")).toBeVisible();
+  await photo(page, camera.name).tap();
+  await expect(points).toHaveCount(3);
+  // It is on the line, so the photo is as it was.
+  const said = await points.nth(1).getAttribute("aria-valuetext");
+  const [, from, to] = /^From ([\d.]+) to ([\d.]+)$/.exec(said ?? "") ?? [];
+  expect(Math.abs(Number(from) - Number(to))).toBeLessThan(0.02);
+});
+
 test("the tools fit the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [camera]);

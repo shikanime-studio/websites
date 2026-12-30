@@ -41,6 +41,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Pick a color for a curve",
+        text: "Press Pick from the photo beside a curve, then a color in your photo. The curve gets a point for just that color.",
+      },
+      fr: {
+        title: "Prélevez une couleur pour une courbe",
+        text: "Appuyez sur Prélever sur la photo près d'une courbe, puis sur une couleur de la photo. La courbe reçoit un point pour cette couleur.",
+      },
+      ja: {
+        title: "写真の色をカーブに拾う",
+        text: "カーブの横の「写真から選ぶ」を押してから、写真の色を押すと、その色のポイントがカーブに付きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Bend a color curve anywhere",
         text: "Press a hue or saturation curve where you like to put a point there, and drag it. Each point can also be removed.",
       },

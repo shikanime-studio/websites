@@ -1,5 +1,5 @@
 import type { PointsControl } from "@shikanime-studio/images";
-import type { LevelsOf } from "./PlotLevels";
+import type { Channel } from "../../lib/edits/curve-picks";
 import { toneCurveOf } from "@shikanime-studio/images";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
@@ -11,6 +11,8 @@ import { PlotLevels } from "./PlotLevels";
 import { PlotLine } from "./PlotLine";
 
 interface ToneCurveProps {
+  /** The id of what has it. */
+  module: string;
   label: string;
   control: PointsControl;
   values: Readonly<Record<string, number>>;
@@ -18,7 +20,7 @@ interface ToneCurveProps {
   defaults: Readonly<Record<string, number>>;
   color: string;
   /** Whose levels to show behind it. */
-  levels: LevelsOf;
+  levels: Channel;
   /** The curves of the other channels, shown behind it. */
   others: ReadonlyArray<{
     readonly control: PointsControl;
@@ -29,6 +31,7 @@ interface ToneCurveProps {
 
 /** A curve that bends through points put anywhere on it. */
 export function ToneCurve({
+  module,
   label,
   control,
   values,
@@ -46,6 +49,7 @@ export function ToneCurve({
   const out = curvePath((x) => curveAt(x).out);
   return (
     <CurveEditor
+      id={{ module, label: control.label, group: control.group }}
       {...{ label, color, curve, onSet, ground: control.ground }}
       {...{ axis: "tone", from: "diagonal", height: 100 }}
       say={({ x, y }) => ({
