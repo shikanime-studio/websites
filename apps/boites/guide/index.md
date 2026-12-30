@@ -17,7 +17,8 @@ on. Only you can see them.
 | Rename, move and sort files               | [Sort your files](./sort-files.md)          |
 | Open and add files without a connection   | [Work without a connection](./offline.md)   |
 | Take back what you deleted                | [Use the bin](./bin.md)                     |
-| Keep files in your own Google Drive | [Your Google Drive](./google-drive.md) |
+| Sort your files with an assistant         | [Connect an assistant](./assistant.md)      |
+| Keep files in your own Google Drive       | [Your Google Drive](./google-drive.md)      |
 
 ## Limits
 

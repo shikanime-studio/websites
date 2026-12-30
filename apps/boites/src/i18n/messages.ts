@@ -126,6 +126,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "It is not there any more.",
     "problem.unavailable": "Boites did not answer. Try again.",
     "problem.wrongSize": "The file changed while it was sent. Try again.",
+    "assistant.why":
+      "Let an assistant such as Claude see the names of your files and folders, and sort them. The names go to the company that runs the assistant. What is in the files does not, and it can't delete anything.",
+    "assistant.tool.list_folder": "List a folder",
+    "assistant.tool.make_folder": "Make a folder",
+    "assistant.tool.move_item": "Move or rename",
   },
   fr: {
     "app.description": "Vos dossiers et fichiers, sur tous vos appareils.",
@@ -258,6 +263,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "Il n'est plus là.",
     "problem.unavailable": "Boites n'a pas répondu. Réessayez.",
     "problem.wrongSize": "Le fichier a changé pendant l'envoi. Réessayez.",
+    "assistant.why":
+      "Laissez un assistant comme Claude voir les noms de vos fichiers et dossiers, et les ranger. Les noms sont envoyés à l'entreprise qui gère l'assistant. Le contenu des fichiers ne l'est pas, et il ne peut rien supprimer.",
+    "assistant.tool.list_folder": "Lister un dossier",
+    "assistant.tool.make_folder": "Créer un dossier",
+    "assistant.tool.move_item": "Déplacer ou renommer",
   },
   ja: {
     "app.description": "あなたのフォルダとファイルを、どの端末でも。",
@@ -385,6 +395,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Boites が応答しませんでした。もう一度お試しください。",
     "problem.wrongSize":
       "送信中にファイルが変更されました。もう一度お試しください。",
+    "assistant.why":
+      "Claude などのアシスタントが、ファイルとフォルダの名前を見て、整理できるようにします。名前は、アシスタントを運営する会社に送られます。ファイルの中身は送られず、削除もできません。",
+    "assistant.tool.list_folder": "フォルダの中身を一覧表示",
+    "assistant.tool.make_folder": "フォルダを作成",
+    "assistant.tool.move_item": "移動または名前の変更",
   },
 });
 

@@ -149,6 +149,17 @@ Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
 l'enregistrement des visites que vous pouvez autoriser et les signalements
 ci-dessous.
 
+### Assistants
+
+Vous pouvez connecter un assistant comme Claude à une app, sur votre propre
+ordinateur. Il interroge alors l'onglet ouvert, et rien ne passe par nous. Ce
+qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
+photos dans Fade comme décrit plus haut, vos sorties et les noms des
+participants, les liens que vous avez envoyés avec Transfert, vos notifications,
+et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse
+e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
+réglages d'une app, et vous pouvez l'arrêter au même endroit.
+
 ### Quand quelque chose casse
 
 Quand une page d'une app casse, votre navigateur indique à notre serveur le type
