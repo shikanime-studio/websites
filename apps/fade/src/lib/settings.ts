@@ -29,8 +29,6 @@ export const SettingsSchema = Schema.Struct({
   arrangement: Schema.optional(Arranged),
   /** In which order the photos of every place are. */
   libraryOrder: Schema.optional(OrderSchema),
-  /** Ids of the scopes that are shown. Another Fade may know others. */
-  scopes: Schema.optional(Schema.Array(Schema.String)),
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */

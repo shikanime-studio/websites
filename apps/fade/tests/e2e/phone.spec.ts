@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
 import {
   expectFitForPhone,
   tabsOf,
@@ -9,6 +10,7 @@ import {
   chooseInSettings,
   settingsKey,
 } from "@shikanime-studio/config/settings-page";
+import * as fc from "fast-check";
 import {
   fixture,
   openFolder,
@@ -248,7 +250,10 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Color mixer": "Red hue",
       "Saturation curves": "Blacks saturation",
       "Color tone": "Midtones hue",
-      Scopes: "H",
+      Levels: "R",
+      Waveform: "R",
+      Parade: "R",
+      Vectorscope: "H",
     },
     Effects: {
       Step: "Opacity",
@@ -281,6 +286,34 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
         group.getByText(inside, { exact: true }).first(),
       ).toBeVisible();
     }
+  }
+});
+
+test("each scope is a tool of its own, one at a time", async ({ page }) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  const pictures: Readonly<Record<string, string>> = {
+    Levels: "Histogram",
+    Waveform: "Waveform",
+    Parade: "RGB parade",
+    Vectorscope: "Vectorscope",
+  };
+  const names = Object.keys(pictures);
+  const order = await generated(
+    "the order they are tapped in",
+    fc.shuffledSubarray(names, { minLength: names.length }),
+  );
+  for (const name of order) {
+    await tool(page, name).tap();
+    await expect(tool(page, name)).toBeInViewport({ ratio: 1 });
+    for (const [other, picture] of Object.entries(pictures)) {
+      const drawn = page.getByRole("img", { name: picture, exact: true });
+      if (other === name) await expect(drawn).toBeInViewport({ ratio: 1 });
+      else await expect(drawn).toHaveCount(0);
+    }
+    // The photo that they are about is still in sight.
+    const photoBox = await photo(page, camera.name).boundingBox();
+    expect(photoBox!.height).toBeGreaterThan(100);
   }
 });
 
@@ -450,16 +483,15 @@ for (const [language, projects] of [
     // The projects, the library and the editor.
     await expect(bar.locator(":scope > *")).toHaveCount(3);
     const names = bar.locator(".studio-tab span");
-    const { ends, starts } = await names.evaluateAll((all) => {
-      const boxes = all.map((name) => name.getBoundingClientRect());
-      return {
-        starts: boxes.slice(1).map(({ left }) => left),
-        ends: boxes.slice(0, -1).map(({ right }) => right),
-      };
-    });
-    for (const [index, start] of starts.entries()) {
-      expect(start - ends[index]!).toBeGreaterThan(2);
-    }
+    // The bar may still give way to that of the next page, and be nowhere.
+    const gaps = () =>
+      names.evaluateAll((all) => {
+        const boxes = all.map((name) => name.getBoundingClientRect());
+        return boxes.slice(1).map(({ left }, at) => left - boxes[at]!.right);
+      });
+    await expect
+      .poll(async () => (await gaps()).every((gap) => gap > 2))
+      .toBe(true);
     await expectFitForPhone(page);
 
     await first.tap();

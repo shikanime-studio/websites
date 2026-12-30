@@ -11,7 +11,6 @@ import {
   ScopeIds,
   SkinTone,
   Targets,
-  toggleScope,
   vectorscopePixels,
   waveformPixels,
 } from "./scopes";
@@ -34,16 +33,6 @@ describe("which scopes are shown", () => {
       fc.property(shown, fc.array(fc.string()), (ids, others) => {
         const strange = others.filter((id) => knownScopes([id]).length === 0);
         expect(knownScopes([...strange, ...ids, ...strange])).toEqual(ids);
-      }),
-    );
-  });
-
-  it("changes by one, and back", async () => {
-    await fc.assert(
-      fc.property(shown, fc.constantFrom(...ScopeIds), (before, id) => {
-        const after = toggleScope(before, id);
-        expect(after.includes(id)).toBe(!before.includes(id));
-        expect(toggleScope(after, id)).toEqual(before);
       }),
     );
   });

@@ -1,34 +1,23 @@
 import type { Rgb } from "@shikanime-studio/images";
 import type { ScopeId } from "./scopes";
 import { Equal } from "effect";
-import {
-  keepAlive,
-  make,
-  withEquality,
-  writable,
-} from "effect/reactivity/Atom";
-import { settingActionAtom, settingsAtom } from "../settings";
+import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
 import { frontOf } from "../workspace/grid";
 import { placedAtom } from "../workspace/panel-atoms";
-import { initialScopes, knownScopes, toggleScope } from "./scopes";
-
-/** The scopes that are switched on for a phone, changed by one at a time. */
-export const chosenScopesAtom = writable(
-  (get): readonly ScopeId[] =>
-    knownScopes(get(settingsAtom).scopes ?? initialScopes),
-  (ctx, id: ScopeId) => {
-    const value = toggleScope(ctx.get(chosenScopesAtom), id);
-    ctx.set(settingActionAtom, { _tag: "set", id: "scopes", value });
-  },
-);
+import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
+import { knownScopes } from "./scopes";
 
 /**
  * The scopes that are on screen, which are all that is counted: the panels that
- * are in front, or without any panels those that are switched on.
+ * are in front, or without any panels the tool that a phone shows.
  */
 export const shownScopesAtom = make((get): readonly ScopeId[] => {
   const placed = get(placedAtom);
-  if (!placed) return get(chosenScopesAtom);
+  if (!placed) {
+    const { color } = get(shownToolAtom);
+    const isOpen = get(workspaceAtom) === "color";
+    return isOpen && color !== undefined ? knownScopes([color]) : [];
+  }
   return knownScopes(
     placed.spaces
       .filter(({ look }) => look === "open")

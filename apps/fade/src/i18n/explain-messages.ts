@@ -31,8 +31,6 @@ export const explainMessages = {
       "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.",
     "explain.versions":
       "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
-    "explain.scopes":
-      "Scopes measure the colors of the photo, so that you don't have to trust your screen.\nLevels: dark on the left, bright on the right. A pile at either end means lost detail.\nWaveform: the brightness at each place, from left to right in the photo.\nParade: the same for red, green and blue. Whites and grays should be as high in all three.\nVectorscope: which colors there are. Gray is in the middle, strong colors are far out, and skin lies along the line.",
     "explain.releases":
       "Each export of a project is kept as a release, with the edits its photos had then.\nOpen one to see its photos, to export them again, or to take those edits back.",
     "explain.histogram":
@@ -115,8 +113,6 @@ export const explainMessages = {
       "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.",
     "explain.versions":
       "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
-    "explain.scopes":
-      "Ces mesures montrent les couleurs de la photo, sans dépendre de votre écran.\nNiveaux : le sombre à gauche, le clair à droite. Un amas à un bout signale des détails perdus.\nForme d'onde : la luminosité à chaque endroit, de gauche à droite dans la photo.\nParade : la même chose pour le rouge, le vert et le bleu. Les blancs et les gris doivent y être à la même hauteur.\nVecteurscope : quelles couleurs sont là. Le gris est au milieu, les couleurs vives sont loin du centre, et la peau suit la ligne.",
     "explain.releases":
       "Chaque export d'un projet est gardé comme livraison, avec les retouches que ses photos avaient alors.\nOuvrez-en une pour voir ses photos, les exporter de nouveau ou reprendre ces retouches.",
     "explain.histogram":
@@ -199,8 +195,6 @@ export const explainMessages = {
       "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。",
     "explain.versions":
       "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
-    "explain.scopes":
-      "画面の見え方に頼らず、写真の色を測ります。\nレベル：左が暗く、右が明るい部分です。端に山が寄っていると、細部が失われています。\n波形：写真の左から右へ、場所ごとの明るさです。\nパレード：赤、緑、青に分けた波形です。白やグレーは3つとも同じ高さになります。\nベクトルスコープ：どんな色があるかです。中心がグレー、外側ほど鮮やかで、肌の色は線の上に並びます。",
     "explain.releases":
       "プロジェクトの書き出しは、そのときの編集とともにリリースとして残ります。\n開くと、写真を見たり、もう一度書き出したり、そのときの編集に戻したりできます。",
     "explain.histogram":
