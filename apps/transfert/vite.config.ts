@@ -6,6 +6,6 @@ export default defineConfig({
     // The plugin of Vite has no flags on this computer: it would ask
     // Cloudflare, which needs a login. Each has its fallback instead, and each
     // limit what the table of plans says.
-    studioApp("transfert", { remoteBindings: false }),
+    studioApp({ app: "transfert", worker: { remoteBindings: false } }),
   ],
 });

@@ -5,10 +5,10 @@ build, and it is what lets a browser install the app.
 
 | Entry        | Gives                                                             |
 | ------------ | ----------------------------------------------------------------- |
-| `./build`    | `offlineApp` for Vite, `offlineSite` for Astro                    |
+| `./vite`     | `offline()`, a Vite plugin for an app on TanStack Start           |
+| `./astro`    | `offline()`, an Astro integration for a site                     |
 | `./register` | `registerWorker`: starts the worker, in a build only              |
 | `./shell`    | how the worker asks a server for the page that fits every address |
-| `./files`    | `addressOf`: which files of a build a browser needs               |
 
 An app has nothing to do: `studioApp` and `studioSite` of
 [`config`](../config) add the plugin, and `StudioRoot` of [`app`](../app) starts

@@ -3,11 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#build": "./src/build.ts",
+    "#files": "./src/files.ts"
+  },
   "exports": {
-    "./build": "./src/build.ts",
-    "./files": "./src/files.ts",
+    "./astro": "./src/astro.ts",
     "./register": "./src/register.ts",
-    "./shell": "./src/shell.ts"
+    "./shell": "./src/shell.ts",
+    "./vite": "./src/vite.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
