@@ -21,7 +21,7 @@ it.
 | Group       | What it's for                                                 |
 | ----------- | ------------------------------------------------------------- |
 | **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
-| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
+| **Color**   | light, wheels, curves, color, mixers, color tone               |
 | **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
 
 What each tool does is in the [reference](./reference.md#tools).
@@ -47,8 +47,9 @@ picture on a step is the photo with that step and all before it.
   sliders show what the chosen step does. Another slider starts another step,
   after the chosen one.
 - **To take a change back**, remove its step, or put its slider back.
-- **Presets** are steps too. Try several, and each takes the place of the one
-  before.
+- **Presets** are steps too, and are in a row under the photo. Try several: each
+  takes the place of the one before, and what you change by hand stays in steps
+  of its own. See [Use presets](./presets.md).
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
 - **Tone curve:** press the curve to add a point, up to eight, and drag it any

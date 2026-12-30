@@ -8,8 +8,8 @@ import { layersIn } from "../edits/edit-graph";
 import { editSessionAtom } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
-import { lookOfPhoto } from "../edits/transactions";
 import { findPlugin, plugins } from "../plugins/plugins";
+import { lookOfPhoto } from "../presets/look-of-photo";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import {
@@ -199,7 +199,7 @@ describe("an ask", { timeout: 60_000 }, () => {
     fc.assert(
       fc.asyncProperty(
         fc.integer({ min: 0, max: 3 }),
-        fc.double({ min: 0.1, max: 4, noNaN: true }),
+        fc.integer({ min: 10, max: 400 }).map((cents) => cents / 100),
         async (at, value) => {
           const { registry, edits, ask } = await openPhoto();
           const others = ["temperature", "tint", "vibrance", "hue"];

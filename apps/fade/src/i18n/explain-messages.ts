@@ -24,7 +24,7 @@ export const explainMessages = {
     "explain.step":
       "A step is one layer of the edit. Here you say how strongly it shows, and in which part of the photo.\nTurn down the opacity when an effect is right but too strong.",
     "explain.presets":
-      "A look that sets many sliders at once.\nStart from one, then change what you like. You can save your own to use it on other photos.",
+      "Sets many sliders at once.\nRest the mouse on one to see it on the photo, or press it to keep it. Another one takes its place, and what you changed by hand stays.",
     "explain.ownEffects":
       "Effects that you write yourself in TypeScript, with sliders of their own.\nOpen an example to see how one is made.",
     "explain.steps":
@@ -108,7 +108,7 @@ export const explainMessages = {
     "explain.step":
       "Une étape est une couche de la retouche. Ici, vous dites avec quelle force elle se voit, et dans quelle partie de la photo.\nBaissez l'opacité quand un effet est juste, mais trop fort.",
     "explain.presets":
-      "Un style qui règle plusieurs curseurs d'un coup.\nPartez de l'un d'eux, puis changez ce que vous voulez. Vous pouvez enregistrer les vôtres pour d'autres photos.",
+      "Règle plusieurs curseurs d'un coup.\nLaissez la souris sur l'un d'eux pour le voir sur la photo, ou appuyez pour le garder. Un autre prend sa place, et vos propres réglages restent.",
     "explain.ownEffects":
       "Des effets que vous écrivez vous-même en TypeScript, avec leurs propres curseurs.\nOuvrez un exemple pour voir comment c'est fait.",
     "explain.steps":
@@ -192,7 +192,7 @@ export const explainMessages = {
     "explain.step":
       "ステップは編集の1つの層です。ここでは、その強さと、写真のどこに効くかを決めます。\n効果はよいのに強すぎるときは、不透明度を下げてください。",
     "explain.presets":
-      "多くのスライダーを一度に設定する仕上がりです。\nここから始めて、好みに調整してください。自分の設定も保存して、ほかの写真に使えます。",
+      "多くのスライダーを一度に設定します。\nマウスを重ねると写真で試せて、押すと適用されます。別のものを選ぶと入れ替わり、自分で変えた設定はそのまま残ります。",
     "explain.ownEffects":
       "TypeScriptで自分で書く効果です。専用のスライダーも付けられます。\n例を開くと、作り方がわかります。",
     "explain.steps":

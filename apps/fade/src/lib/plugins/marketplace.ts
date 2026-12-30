@@ -1,11 +1,11 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type {
   ListedEffect,
-  ListedLook,
   ListedPlugin,
+  ListedPreset,
 } from "@shikanime-studio/effects/listed";
-import type { Preset } from "../edits/presets";
 import type { OwnEffect } from "../effects/own-effects";
+import type { Preset } from "../presets/presets";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
 import { Equal } from "effect";
 
@@ -16,12 +16,12 @@ const Blank = /\s+/;
 export const listedEffects = listedPlugins.filter(
   (listed): listed is ListedEffect => listed._tag === "effect",
 );
-export const listedLooks = listedPlugins.filter(
-  (listed): listed is ListedLook => listed._tag === "look",
+export const listedPresets = listedPlugins.filter(
+  (listed): listed is ListedPreset => listed._tag === "preset",
 );
 
 /** The kinds of plugins that can be looked at by themselves. */
-export const Kinds = ["all", "look", "effect"] as const;
+export const Kinds = ["all", "preset", "effect"] as const;
 export type Kind = (typeof Kinds)[number];
 
 /** The line about it, in English where nobody translated it. */
@@ -52,11 +52,11 @@ export const updateFor = (
   origin &&
   listed.find(({ id, source }) => id === origin.id && source !== origin.source);
 
-/** The same for a look. Nobody can change the settings of one that is here. */
-export const lookUpdateFor = (
+/** The same for a preset. Nobody can change the settings of one that is here. */
+export const presetUpdateFor = (
   { origin, modules }: Preset,
-  listed: readonly ListedLook[],
-): ListedLook | undefined =>
+  listed: readonly ListedPreset[],
+): ListedPreset | undefined =>
   listed.find(
-    (look) => look.id === origin && !Equal.equals(look.modules, modules),
+    (preset) => preset.id === origin && !Equal.equals(preset.modules, modules),
   );

@@ -25,7 +25,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Color mixer                           | Color   | curves over the hues: another hue, saturation or brightness for eight of them                                                    |
 | Saturation curves                     | Color   | saturation by brightness and by saturation, brightness by saturation                                                             |
 | Color tone                            | Color   | tints for shadows, midtones and highlights, without a change in brightness                                                       |
-| Presets                               | Color   | four built-in looks, and those you save                                                                                          |
+| Presets                               | Color   | [presets](./presets.md) for a step with a mask. Those for the whole photo are under it                                           |
 | Skin                                  | Effects | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines |
 | Whiten                                | Effects | [whiter eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
 | Recolor                               | Effects | [another color for hair or clothes](./retouch-people.md#change-the-color-of-hair-and-clothes)                             |

@@ -5,13 +5,13 @@ position: 22
 # Add and manage plugins
 
 Fade is made of plugins: its effects and color tools, the crop, the lens, and
-what shows your files. You can add looks and effects that others made, and switch
-off what you don't use.
+what shows your files. You can add presets and effects that others made, and
+switch off what you don't use.
 
 To get to the plugins, open **Settings** and press **Manage plugins**, or search
 for `plugins`.
 
-## Add a look or an effect from the marketplace
+## Add a preset or an effect from the marketplace
 
 1. Open a photo, and then **Marketplace**. **Add effect**, under **Effects** next
    to a photo, leads there too. Each plugin shows your photo without it on the
@@ -24,8 +24,8 @@ There are two kinds:
 
 - An **effect** has sliders of its own, under **Effects**. It's kept apart from
   your files like [one of your own](./add-effects.md#what-an-effect-can-do).
-- A **look** sets sliders that Fade already has. It has no code in it. Press it
-  in **Presets** to put it on a photo.
+- A **preset** sets sliders that Fade already has. It has no code in it. It's
+  with [your presets](./presets.md), next to **Photos** under a photo.
 
 Each was looked at before it was listed. Your photo stays on your device. Without
 an open photo, Fade shows them on a picture of its own.
@@ -40,7 +40,7 @@ an open photo, Fade shows them on a picture of its own.
 - The switch leaves an effect out of all photos, and keeps it for later.
 - The bin deletes it. Photos that use it keep its settings.
 
-A look has no switch, as it does nothing until you press it.
+A preset has no switch, as it does nothing until you press it.
 
 ## Use your effects on another device
 

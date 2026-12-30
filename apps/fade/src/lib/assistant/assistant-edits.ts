@@ -54,6 +54,7 @@ function modulesIn(command: DraftCommand): readonly string[] {
     case "crop":
       return [crop.id];
     case "applyModules":
+    case "applyPreset":
       return Object.keys(command.modules);
     default:
       return [];

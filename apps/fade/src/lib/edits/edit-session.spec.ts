@@ -4,11 +4,11 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { lookOfPhoto } from "../presets/look-of-photo";
 import { editPhoto } from "./edit-session";
 import { history } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
-import { lookOfPhoto } from "./transactions";
 
 const Delay = 500;
 const files = {

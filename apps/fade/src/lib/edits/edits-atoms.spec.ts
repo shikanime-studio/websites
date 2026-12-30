@@ -108,6 +108,33 @@ describe("editActionAtom", () => {
     );
   });
 
+  it("leaves what is moved by hand out of the preset, which can go", async () => {
+    const preset = fc.constantFrom("mono", "golden").map((id): EditAction => ({
+      ...{ _tag: "applyPreset", preset: id, name: id },
+      modules: { light: { exposure: -1 }, color: { saturation: -1 } },
+    }));
+    const move = exposure.map((value): EditAction => ({
+      ...{ _tag: "adjust", module: "light", param: "exposure", value },
+    }));
+    await fc.assert(
+      fc.property(
+        fc.array(fc.oneof(preset, move), { maxLength: 6 }),
+        (actions) => {
+          const [mixed, plain] = [open(), open()];
+          for (const now of actions) {
+            mixed.act(now);
+            if (now._tag !== "applyPreset") plain.act(now);
+          }
+          const isGiven = actions.some(({ _tag }) => _tag === "applyPreset");
+          if (isGiven) mixed.act({ _tag: "removePreset" });
+          const doneIn = ({ registry }: ReturnType<typeof open>) =>
+            layersIn(registry.get(stackAtom)).map(({ modules }) => modules);
+          expect(doneIn(mixed)).toEqual(doneIn(plain));
+        },
+      ),
+    );
+  });
+
   it("does nothing until the edits of the photo have loaded", () => {
     const registry = makeRegistry();
     registry.set(editActionAtom, { _tag: "addLayer", kind: "linear" });

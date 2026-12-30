@@ -20,6 +20,8 @@ export interface Tool {
   readonly order: number;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
+  /** Whether it is for a step with a mask, and the photo has it elsewhere. */
+  readonly isForMask?: boolean;
   /** Whether a wide window has a panel for it, and no need of it here. */
   readonly isForPhone?: boolean;
   /** The rendering module that it is no use without. */
@@ -61,6 +63,7 @@ export const ownToolsAtom = keepAlive(make<readonly Tool[]>([]));
 /** What there is to work with now. */
 export interface AtHand {
   readonly hasLayer: boolean;
+  readonly hasMask: boolean;
   readonly hasDrive: boolean;
   readonly isPhone: boolean;
 }
@@ -76,11 +79,12 @@ export const toolsOf = (
   workspace: Workspace,
   tools: readonly Tool[],
   fileItem: FileItem,
-  { hasLayer, hasDrive, isPhone }: AtHand,
+  { hasLayer, hasMask, hasDrive, isPhone }: AtHand,
 ): readonly Tool[] =>
   allToolsOf(workspace, tools).filter(
-    ({ isForLayer, isForDrive, isForPhone, isFor }) =>
+    ({ isForLayer, isForMask, isForDrive, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
+      (hasMask || !isForMask) &&
       (hasDrive || !isForDrive) &&
       (isPhone || !isForPhone) &&
       (isFor?.(fileItem) ?? true),

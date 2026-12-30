@@ -109,6 +109,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Presets under the photo",
+        text: "Press Presets next to Photos to see each one on your own photo, and choose how strong it is. Save this keeps your edits as a preset for other photos.",
+      },
+      fr: {
+        title: "Les préréglages sous la photo",
+        text: "Appuyez sur Préréglages à côté de Photos pour voir chacun sur votre photo, et choisissez son intensité. Vos retouches s'enregistrent aussi comme préréglage pour d'autres photos.",
+      },
+      ja: {
+        title: "写真の下にプリセット",
+        text: "「写真」の隣の「プリセット」を押すと、それぞれの効果を自分の写真で見比べ、強さを選べます。自分の編集をプリセットとして保存し、ほかの写真にも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },
@@ -161,15 +178,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Try a plugin on your own photo",
-        text: "The marketplace shows each plugin on your open photo, before and after. It now has looks too, which become presets when you add them.",
+        text: "The marketplace shows each plugin on your open photo, before and after. It now has presets too, which join your own under the photo.",
       },
       fr: {
         title: "Essayez un plugin sur votre photo",
-        text: "Le catalogue montre chaque plugin sur votre photo ouverte, avant et après. Il propose aussi des styles, qui deviennent des préréglages quand vous les ajoutez.",
+        text: "Le catalogue montre chaque plugin sur votre photo ouverte, avant et après. Il propose aussi des préréglages, qui rejoignent les vôtres sous la photo.",
       },
       ja: {
         title: "プラグインを自分の写真で試す",
-        text: "マーケットプレイスでは、開いている写真で各プラグインの効果を前後で比べられます。追加するとプリセットになるルックも加わりました。",
+        text: "マーケットプレイスでは、開いている写真で各プラグインの効果を前後で比べられます。追加すると写真の下に並ぶプリセットも加わりました。",
       },
     },
   },

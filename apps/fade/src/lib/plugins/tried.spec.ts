@@ -1,11 +1,11 @@
 import type {
   ListedEffect,
-  ListedLook,
+  ListedPreset,
 } from "@shikanime-studio/effects/listed";
 import { overlaysOf } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { LookSliders, shownValues, slidersOf, triedGraph } from "./tried";
+import { PresetSliders, shownValues, slidersOf, triedGraph } from "./tried";
 
 const about = { name: "A", author: "B", about: { en: "C" } };
 const id = fc.stringMatching(/^[a-z]{1,8}$/).filter((name) => !(name in {}));
@@ -35,7 +35,7 @@ describe("shownValues", () => {
 });
 
 describe("triedGraph", () => {
-  it("gives an effect its values, and a look its strength", async () => {
+  it("gives an effect its values, and a preset its strength", async () => {
     const values = fc.dictionary(id, number);
     const strength = fc.double({ min: 0, max: 1, noNaN: true });
     await fc.assert(
@@ -43,17 +43,17 @@ describe("triedGraph", () => {
         const effect: ListedEffect = {
           ...{ ...about, _tag: "effect", id, source: "" },
         };
-        const look: ListedLook = {
-          ...{ ...about, _tag: "look", id, modules: { [id]: values } },
+        const preset: ListedPreset = {
+          ...{ ...about, _tag: "preset", id, modules: { [id]: values } },
         };
         const modules = { [id]: values };
         expect(overlaysOf(triedGraph(effect, values))).toMatchObject([
           { modules, opacity: 1 },
         ]);
-        expect(overlaysOf(triedGraph(look, { strength }))).toMatchObject([
+        expect(overlaysOf(triedGraph(preset, { strength }))).toMatchObject([
           { modules, opacity: strength },
         ]);
-        expect(slidersOf(look, null)).toBe(LookSliders);
+        expect(slidersOf(preset, null)).toBe(PresetSliders);
         expect(slidersOf(effect, null)).toEqual({});
       }),
     );

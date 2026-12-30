@@ -2,6 +2,7 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
+  Bookmark,
   BookOpen,
   Bug,
   CodeXml,
@@ -18,6 +19,7 @@ import { ExportPanel } from "../../components/export/ExportPanel";
 import { GuidePanel } from "../../components/guide/GuidePanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
+import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
 import { GroupPanel } from "../../components/workspace/GroupPanel";
@@ -158,6 +160,21 @@ export const ownPanels: readonly Panel[] = [
     height: 96,
     startsIn: "medium",
     Show: ({ isWide }) => (isWide ? <Filmstrip /> : <PhotoGrid />),
+  },
+  {
+    id: "presets",
+    title: "presets",
+    icon: Bookmark,
+    tabOf: "photos",
+    side: "bottom",
+    places: ["edit"],
+    order: 42,
+    stretch: 30,
+    width: 280,
+    height: 120,
+    startsIn: "medium",
+    isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
+    Show: PresetsPanel,
   },
   {
     id: "tools",

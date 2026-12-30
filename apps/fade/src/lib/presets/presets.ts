@@ -1,16 +1,18 @@
-import type { ListedLook } from "@shikanime-studio/effects/listed";
+import type { ListedPreset } from "@shikanime-studio/effects/listed";
 import type { ModuleSettings } from "@shikanime-studio/images";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import { keepAlive, kvs, runtime, writable } from "effect/reactivity/Atom";
 
-/** Settings with a name, to put on any overlay of any photo. */
+/** Settings with a name, to put on any photo. */
 export const PresetSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   modules: ModuleSettingsSchema,
-  /** Which look of the marketplace it is. */
+  /** What the user keeps it with. */
+  group: Schema.optionalKey(Schema.String),
+  /** Which preset of the marketplace it is. */
   origin: Schema.optionalKey(Schema.String),
 });
 export type Preset = typeof PresetSchema.Type;
@@ -66,13 +68,14 @@ export type PresetAction =
       readonly _tag: "save";
       readonly name: string;
       readonly modules: ModuleSettings;
+      readonly group?: string;
     }
   | { readonly _tag: "delete"; readonly id: string }
-  /** Adds a look of the marketplace, or its next version in place of it. */
-  | { readonly _tag: "install"; readonly look: Look };
+  /** Adds a preset of the marketplace, or its next version in place of it. */
+  | { readonly _tag: "install"; readonly preset: FromMarketplace };
 
-/** A look of the marketplace. */
-type Look = Pick<ListedLook, "id" | "modules" | "name">;
+/** A preset of the marketplace. */
+type FromMarketplace = Pick<ListedPreset, "id" | "modules" | "name">;
 
 /**
  * Kept for as long as the page: when `kvs` is let go and read again soon after,
@@ -98,8 +101,8 @@ export const presetsAtom = writable(
       return;
     }
     const install = action._tag === "install";
-    const { name: wanted, modules } = install ? action.look : action;
-    const origin = install ? action.look.id : undefined;
+    const { name: wanted, modules } = install ? action.preset : action;
+    const origin = install ? action.preset.id : undefined;
     const old = presets.find((one) => install && one.origin === origin);
     if (old) {
       const now = { ...old, modules };
@@ -113,6 +116,7 @@ export const presetsAtom = writable(
     const preset = {
       ...{ id: crypto.randomUUID(), name, modules },
       ...(origin !== undefined && { origin }),
+      ...(!install && action.group && { group: action.group }),
     };
     ctx.set(storedPresetsAtom, [...presets, preset]);
   },

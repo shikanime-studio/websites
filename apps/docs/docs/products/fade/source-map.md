@@ -21,6 +21,11 @@ All paths are in
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
+| `src/lib/edits/preset-step.ts`   | the preset of a photo, as one of its steps. Pure    |
+| `src/lib/presets/presets.ts`     | the presets of Fade, and those that are saved       |
+| `src/lib/presets/preset-list.ts` | their order, favorites, groups and filters. Pure    |
+| `src/lib/presets/look-of-photo.ts` | what a preset of a photo would hold. Pure         |
+| `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |

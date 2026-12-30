@@ -90,7 +90,7 @@ Fade among the JavaScript origins of the client.
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails. What it is for goes in
   `src/i18n/explain-messages.ts`, for the **?** beside its name.
-- **A new look or effect in the marketplace:** a folder in
+- **A new preset or effect in the marketplace:** a folder in
   `packages/effects/listed`, as the README there says. Its folder is its id for
   good.
 - **More for effects that people write:** add it to `Tools` in

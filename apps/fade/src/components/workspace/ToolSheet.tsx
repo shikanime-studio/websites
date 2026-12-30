@@ -10,7 +10,11 @@ import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
-import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import {
+  hasLayerAtom,
+  hasMaskAtom,
+  isLoadingEditsAtom,
+} from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { phoneToolOf, toolsOf } from "../../lib/workspace/tools";
 import {
@@ -30,13 +34,14 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
+  const hasMask = useAtomValue(hasMaskAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   const [taken, take] = useAtom(shownToolAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   const all = useTools();
   if (!selectedFile) return null;
 
-  const atHand = { hasLayer, hasDrive, isPhone: true };
+  const atHand = { hasLayer, hasMask, hasDrive, isPhone: true };
   const tools = toolsOf(workspace, all, selectedFile, atHand);
   const wanted = phoneToolOf(workspace, all, taken[workspace])?.id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0];

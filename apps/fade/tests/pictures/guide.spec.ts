@@ -90,6 +90,16 @@ test("the window", async ({ page }) => {
   await shoot(Guide, page, "window");
 });
 
+test("presets under the photo", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await page.getByRole("tab", { name: "Presets", exact: true }).click();
+  await button(page, "Golden hour").click();
+  await rest(page);
+  // Each is drawn once nothing else is.
+  await page.waitForTimeout(12_000);
+  await shoot(Guide, page, "presets", [panel(page, "Presets")]);
+});
+
 test("the library", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");

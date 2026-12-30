@@ -7,8 +7,8 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
-import { builtinPresets } from "../lib/edits/presets";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
+import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabel } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";

@@ -67,17 +67,17 @@ it is one of these:
 
 - `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
   sliders are in the picture that Fade shows of it.
-- `look.json`: a look, which is settings for the tools that Fade comes with, by
-  the id of the tool and then of its slider. There is no code in it.
+- `preset.json`: a preset, which is settings for the tools that Fade comes with,
+  by the id of the tool and then of its slider. There is no code in it.
 
 To send one in, open a pull request with such a folder. The tests draw it, check
-that an effect changes nothing at the defaults of its sliders, and that a look
+that an effect changes nothing at the defaults of its sliders, and that a preset
 only moves sliders there are. A person then reads it before it is listed. By
 sending it you agree to the license of this repository.
 
-To update one, change its `effect.ts` or its `look.json`. People who added it are
-offered the new version. Keep the id of an effect and the names of its sliders:
-they are in saved edits.
+To update one, change its `effect.ts` or its `preset.json`. People who added it
+are offered the new version. Keep the id of an effect and the names of its
+sliders: they are in saved edits.
 
 `@shikanime-studio/effects/listed` has all of them, for the page that shows them.
 
