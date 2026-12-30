@@ -237,6 +237,11 @@
   outline-offset: -1px;
 }
 
+/* Choices that don't fit beside each other go on in the next line. */
+.astryx-segmented-control {
+  flex-wrap: wrap;
+}
+
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;

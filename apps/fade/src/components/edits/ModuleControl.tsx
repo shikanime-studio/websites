@@ -20,6 +20,12 @@ interface ModuleControlsProps {
   onChange: (param: string, value: number) => void;
 }
 
+/** No wheel has a row that it doesn't fill. */
+const wheelColumns = (count: number) => {
+  if (count === 1) return "grid-cols-1";
+  return count % 3 === 0 ? "grid-cols-3" : "grid-cols-2";
+};
+
 /** Everything that a plugin has to drag: its wheels, and the curve of a group. */
 export function ModuleControl({
   plugin,
@@ -41,9 +47,7 @@ export function ModuleControl({
   return (
     <>
       {wheels.length > 0 && (
-        <div
-          className={`grid gap-4 ${wheels.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}
-        >
+        <div className={`grid gap-4 ${wheelColumns(wheels.length)}`}>
           {wheels.map((wheel) => {
             const { label, group: own, hue, amount, level } = wheel;
             return (

@@ -14,7 +14,7 @@ import { isCroppingAtom } from "../../lib/edits/edits-atoms";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 
 const styles = stylex.create({
-  toggle: { flex: "1" },
+  toggle: { flex: "1 1 auto" },
 });
 
 const Turns = [
@@ -31,7 +31,7 @@ export function CropButtons() {
   const holdFrameTool = useAtomSet(frameToolAtom);
   const turnPhoto = useAtomSet(turnAtom);
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap gap-1">
       <Button
         xstyle={styles.toggle}
         label={t(isCropping ? "fade.done" : "crop.photo")}
@@ -39,16 +39,18 @@ export function CropButtons() {
         variant={isCropping ? "primary" : "secondary"}
         onClick={() => holdFrameTool(isCropping ? null : "crop")}
       />
-      {Turns.map(([Icon, turn]) => (
-        <StudioIconButton
-          key={turn}
-          icon={<Icon className="h-4 w-4" />}
-          label={t(`crop.${turn}`)}
-          size="sm"
-          variant="ghost"
-          onClick={() => turnPhoto(turn)}
-        />
-      ))}
+      <div className="flex gap-1">
+        {Turns.map(([Icon, turn]) => (
+          <StudioIconButton
+            key={turn}
+            icon={<Icon className="h-4 w-4" />}
+            label={t(`crop.${turn}`)}
+            size="sm"
+            variant="ghost"
+            onClick={() => turnPhoto(turn)}
+          />
+        ))}
+      </div>
     </div>
   );
 }

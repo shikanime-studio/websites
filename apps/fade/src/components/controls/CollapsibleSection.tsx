@@ -26,7 +26,7 @@ export function Section({
 }) {
   const tool = use(ToolContext);
   return (
-    <div className="border-border border-b py-2 group-first/tool:pt-0 group-last/tool:border-b-0">
+    <div className="border-border border-b py-2 group-last/tool:border-b-0">
       <div className="relative">
         <Collapsible
           isOpen={isOpen}

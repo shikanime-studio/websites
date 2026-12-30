@@ -20,6 +20,17 @@ body:has(.work-area) {
   overscroll-behavior: none;
 }
 
+/* Panels beside the preview can be narrow. A name that is too long for one goes on in the next
+   line, in a button without a name of its own for screen readers: those are
+   icons. */
+[data-panel]:not([data-panel="preview"]) .astryx-button:not([aria-label]) {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--size-element-sm);
+  padding-block: 0.25rem;
+  white-space: normal;
+}
+
 /* Scrollbar styling */
 .scrollbar-thin {
   scrollbar-width: thin;
