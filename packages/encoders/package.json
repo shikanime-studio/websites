@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@jsquash/avif": "catalog:runtime",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

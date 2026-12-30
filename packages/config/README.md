@@ -65,8 +65,8 @@ app has a `tests/e2e/phone.spec.ts` with its pages: add a new page to it.
 
 `src/workspaces.ts` lists the scripts that every workspace has and what they
 run, and its test reads all of them. It also refuses a version that is not from
-the catalog in `pnpm-workspace.yaml`. How files are called, by their folder, is
-a rule of ESLint in `src/eslint.ts`.
+a named catalog in `pnpm-workspace.yaml`: `catalog:runtime`, never `catalog:`.
+How files are called, by their folder, is a rule of ESLint in `src/eslint.ts`.
 
 ## Without a connection
 

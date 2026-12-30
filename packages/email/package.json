@@ -17,7 +17,7 @@
   "dependencies": {
     "@shikanime-studio/design": "workspace:*",
     "drizzle-orm": "catalog:runtime",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

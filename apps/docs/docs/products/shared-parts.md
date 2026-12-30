@@ -76,8 +76,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.
-- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`. An
-  app never names a version itself, and the lint refuses it.
+- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`, by
+  what they are for: `catalog:runtime` or `catalog:test`, never a bare
+  `catalog:`. An app never names a version itself. A test refuses both.
 
 The rules for folders, files and tests are in the repository's
 [AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md).

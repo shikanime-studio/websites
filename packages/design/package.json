@@ -41,17 +41,17 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
-    "@astryxdesign/theme-neutral": "catalog:",
+    "@astryxdesign/core": "catalog:runtime",
+    "@astryxdesign/theme-neutral": "catalog:runtime",
     "@fontsource-variable/inter": "catalog:runtime",
     "@fontsource-variable/jetbrains-mono": "catalog:runtime",
-    "@stylexjs/unplugin": "catalog:",
+    "@stylexjs/unplugin": "catalog:build",
     "lightningcss": "catalog:build",
     "mixpanel-browser": "catalog:runtime"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
-    "@astryxdesign/cli": "catalog:",
+    "@astryxdesign/cli": "catalog:script",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
     "@testing-library/react": "catalog:test",
