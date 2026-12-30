@@ -6,18 +6,17 @@ group: Make a photo better
 # Ask for an edit
 
 Say what you want, such as "warmer, with softer shadows", and Fade moves the
-sliders for you. An AI model does this, and there are three ways to have one:
+sliders for you. An AI model does this, and there are two ways to have one:
 
 - **The model of your browser** runs on your own device, so your words and photos
   are not sent anywhere. Chrome has one, on a computer that is powerful enough.
-- **An account at OpenRouter** lets you choose among several models, some of
-  them free, in any browser where Fade [can edit
+- **An account at OpenRouter or Hugging Face** lets you choose among many models,
+  some of them free, in any browser where Fade [can edit
   photos](./index.md#supported-browsers). You sign in, and there is nothing to
   copy.
-- **A key of your own** lets Claude or Gemini answer, in the same browsers. You
-  get the key from Anthropic or Google, who may charge you for what you ask.
 
-Without any of them, the field is gray and says why.
+You can have both, and choose which model answers from one list. Without any, the
+field is gray and says why.
 
 ## Get the model of the browser
 
@@ -28,50 +27,61 @@ may have had it downloaded already.
 1. Open a photo and press **Ask for an edit** in the bar at the top.
 2. Press **Download the model**, and wait until the field appears.
 
-## Sign in with OpenRouter
+## Sign in at a provider
 
-[OpenRouter](https://openrouter.ai) passes what you ask on to models of many
-companies, with one account. It is a company of its own, not a part of us.
+A provider passes what you ask on to a model. These two are companies of their
+own, not a part of us:
 
-1. Open **Settings**, and go to **Ask for an edit**.
-2. Press **Sign in with OpenRouter**. A new tab opens, and your photos stay open
-   in the first one.
-3. Sign in there, or make an account, and allow the access. You can set a limit
-   to what may be spent.
-4. Close the tab, and go on in the first one.
+- [OpenRouter](https://openrouter.ai) has hundreds of models of many companies.
+- [Hugging Face](https://huggingface.co) has open models, and gives an account a
+  small credit each month.
 
-Fade starts with the **Free Models Router**, which uses models that cost nothing.
-OpenRouter lets you ask it 50 times a day without credit, and one edit can take
-up to six of those. The other models in the list need credit, and understand you
-better.
+1. Open a photo and press **Ask for an edit** in the bar at the top.
+2. Press **Sign in with OpenRouter** or **Sign in with Hugging Face**. A small
+   window opens, or a new tab on a phone. Your photos stay open.
+3. Sign in there, or make an account, and allow the access. At OpenRouter you can
+   set a limit to what may be spent.
+4. The window closes by itself, and you can ask right away. If it stays open, it
+   says what to do.
 
-What you write and where the sliders are goes to OpenRouter, and from there to
+With OpenRouter, Fade starts with the **Free Models Router**, which uses models
+that cost nothing. OpenRouter lets you ask it 50 times a day without credit, and
+one edit can take up to six of those.
+
+What you write and where the sliders are goes to the provider, and from there to
 the company that runs the model. The photo and its name are not sent. If a free
-model does not answer, look at the [privacy
+model of OpenRouter does not answer, look at the [privacy
 settings](https://openrouter.ai/settings/privacy) there: some free models want to
 learn from what you write, and are left out unless you allow it.
 
-**Sign out** makes this browser forget the access. To end it everywhere, press
-**Your keys at OpenRouter**, and remove the key there.
+To make this browser forget the access, open **Settings**, go to **AI**, and
+press **Sign out**. To end it everywhere, remove it at the provider too, with the
+link below the button.
 
-## Use a key of your own
+### How safe it is
 
-1. Open **Settings**, and go to **Ask for an edit**.
-2. Choose **Claude** or **Gemini**, and press **Get a key**. Make one there, and
-   set a limit to what it can spend.
-3. Paste it under **Key**, and press **Add the key**. Fade asks the provider if
-   the key works, which costs nothing, and keeps it only if it does.
+What the provider gives Fade stays on this device. It is not synced, and not sent
+to us. Fade keeps it encrypted, and opens it only to ask the provider.
 
-The first model in the list costs the least. Choose a larger one if it
-misunderstands you.
+Someone who uses this browser with your login can still ask with your account. So
+can harmful software on the computer. That is why a spending limit at the
+provider is a good idea, and **Sign out** on a computer that you share.
 
-Where the browser has a model too, that one still answers. Turn on **Always use
-Claude**, or the name of your provider, to change that.
+An earlier Fade took keys for Claude and Gemini that you pasted. It no longer
+does, and erased them from this browser. They still work at
+[Anthropic](https://platform.claude.com/settings/keys) and
+[Google](https://aistudio.google.com/apikey): delete them there if you use them
+nowhere else.
 
-What you write and where the sliders are goes straight to the provider, and not
-to us. The photo and its name are not sent. The key stays in this browser, and is
-not synced. Anyone who can use this browser can use it, so press **Forget my key**
-on a computer that you share.
+## Choose the model
+
+Press **Use another model** below the field, or open **Settings** and go to
+**AI**. The list under **Model** has the model of your browser, and those of each
+provider that you are signed in at. The one that you choose answers from then on.
+
+Fade gets the list from the provider, so a new model is there as soon as the
+provider has it. Models that can't move sliders are left out. The small ones cost
+the least. Choose a larger one if it misunderstands you.
 
 ## Ask
 
@@ -100,7 +110,6 @@ Each step is also a version in **Versions**, named after **Assistant**.
 
 ## What's next
 
-- [Connect an assistant](./assistant.md), such as Claude, that can see your
-  photos.
+- [Connect Claude or another app](./assistant.md) that can see your photos.
 - [How asking works](https://docs.shikanime.studio/products/fade/architecture/#asking-for-an-edit),
   for developers

@@ -3,8 +3,8 @@ import type { Feature } from "./features";
 import { BuiltInModel } from "@shikanime-studio/harness";
 import { NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { Effect, Option } from "effect";
-import { readKept } from "../ask/own-key";
+import { Effect } from "effect";
+import { readKept } from "../ask/accounts";
 import { canChooseDestination } from "../export/export";
 import { canOpenFolders } from "../photos/fs";
 import { listProjects } from "../projects/projects-store";
@@ -103,7 +103,7 @@ const checkAsking = Effect.all([
   readKept,
 ]).pipe(
   Effect.map(([state, kept]) =>
-    state === "unavailable" && Option.isNone(kept)
+    state === "unavailable" && kept.accounts.length === 0
       ? lacks("compat.asking.lacking")
       : works,
   ),

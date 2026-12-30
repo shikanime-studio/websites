@@ -97,7 +97,7 @@ on that is under
   [open them on another device](./other-devices.md) of yours,
   [send them to a shared one](./shared-projects.md) or
   [connect an assistant](./assistant.md). If you
-  [ask for an edit](./ask.md) through OpenRouter or with a key of your own, your
+  [ask for an edit](./ask.md) through a provider, your
   words and where the sliders are go to the provider, and the photo does not.
 - **Signing in is optional.** It shows your name and picture, and is needed for
   your other devices and for shared projects.

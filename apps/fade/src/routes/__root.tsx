@@ -9,11 +9,13 @@ import {
   StudioSurface,
 } from "@shikanime-studio/foundation/root";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
 import { catalogs, wordIn } from "../i18n/messages";
+import { eraseOldKeys } from "../lib/ask/old-keys";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
@@ -55,6 +57,7 @@ function RootComponent() {
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
   useEffect(() => watchPage(recorder()), []);
+  useEffect(() => Effect.runSync(eraseOldKeys), []);
   useEffect(() => {
     const old = takeOldTheme();
     if (old && !themeInCookie(document.cookie)) chooseTheme(old);

@@ -16,6 +16,8 @@ export interface StudioSettingsSection extends Entry {
   readonly lede?: string;
   /** Most often `StudioSettingsRows`. */
   readonly content: ReactNode;
+  /** The section that leads here, for one that the list leaves out. */
+  readonly within?: string;
 }
 
 /** A page of its own, which the list leads straight to. */

@@ -1,7 +1,6 @@
 import type { Call, Reply } from "./model";
 import type { Tool } from "./tool";
-import { ANTHROPIC_MODELS } from "@earendil-works/pi-ai/providers/anthropic.models";
-import { GOOGLE_MODELS } from "@earendil-works/pi-ai/providers/google.models";
+import { HUGGINGFACE_MODELS } from "@earendil-works/pi-ai/providers/huggingface.models";
 import { OPENROUTER_MODELS } from "@earendil-works/pi-ai/providers/openrouter.models";
 import { Effect, Redacted, Schema, Stream } from "effect";
 import * as fc from "fast-check";
@@ -11,14 +10,12 @@ import * as OwnKey from "./own-key";
 import { sent } from "./provider-fixture";
 
 const hosts = {
-  anthropic: "api.anthropic.com",
-  google: "generativelanguage.googleapis.com",
-  openrouter: "openrouter.ai",
+  openrouter: ["openrouter.ai"],
+  huggingface: ["huggingface.co", "router.huggingface.co"],
 };
 const starts = {
-  anthropic: "sk-ant-api03-",
-  google: "",
   openrouter: "sk-or-v1-",
+  huggingface: "hf_oauth_",
 };
 
 const own: fc.Arbitrary<OwnKey.OwnKey> = fc
@@ -34,6 +31,36 @@ const own: fc.Arbitrary<OwnKey.OwnKey> = fc
         .map((text) => Redacted.make(starts[provider] + text)),
     }),
   );
+
+/** A model that came after Pi was built. */
+const name = fc.stringMatching(/^new-[a-z]{4,12}$/);
+
+const idAt = {
+  openrouter: (id: string) => `maker/${id}`,
+  huggingface: (id: string) => `maker/${id}`,
+};
+
+type Listed = ReadonlyArray<
+  readonly [id: string, fits: boolean, isGift: boolean]
+>;
+
+/** How each provider lists its models. */
+const listed = {
+  openrouter: (all: Listed) => ({
+    data: all.map(([id, fits, isGift]) => ({
+      ...{ id: idAt.openrouter(id), name: id },
+      supported_parameters: fits ? ["tools"] : ["seed"],
+      architecture: { output_modalities: ["text"] },
+      pricing: { prompt: isGift ? "0" : "0.0001", completion: "0" },
+    })),
+  }),
+  huggingface: (all: Listed) => ({
+    data: all.map(([id, fits]) => ({
+      id: idAt.huggingface(id),
+      providers: [{ status: "live", supports_tools: fits }],
+    })),
+  }),
+};
 
 const call = fc.record<Call>({
   tool: fc.constantFrom("light", "color"),
@@ -118,7 +145,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("a model with a key", () => {
+describe("a model at a provider", () => {
   it(
     "does what the model asks for, at any provider",
     () =>
@@ -192,13 +219,13 @@ describe("a model with a key", () => {
             ]);
             const exits = [
               await Effect.runPromiseExit(ask(model, [], ["Brighter"])),
-              await Effect.runPromiseExit(OwnKey.check(model)),
+              await Effect.runPromiseExit(OwnKey.models(model)),
             ];
             expect(JSON.stringify(exits)).not.toContain(key);
             expect(String(model.key)).not.toContain(key);
             expect(asked.length).toBeGreaterThan(1);
             for (const { address, headers, body } of asked) {
-              expect(address.host).toBe(hosts[model.provider]);
+              expect(hosts[model.provider]).toContain(address.host);
               expect(address.href + body).not.toContain(key);
               const shown = Array.from(headers.values(), (value) =>
                 value.replace("Bearer ", ""),
@@ -213,11 +240,9 @@ describe("a model with a key", () => {
     60_000,
   );
 
-  const wrongKey = { error: { details: [{ reason: "API_KEY_INVALID" }] } };
   it.each([
     ["refused", refusal(401)],
     ["refused", refusal(403)],
-    ["refused", refusal(400, wrongKey)],
     ["broken", refusal(400)],
     ["unpaid", refusal(402)],
     ["missing", refusal(404)],
@@ -231,10 +256,10 @@ describe("a model with a key", () => {
       await fc.assert(
         fc.asyncProperty(own, async (model) => {
           provider(answer ? [answer] : []);
-          const checked = await Effect.runPromise(
-            Effect.flip(OwnKey.check(model)),
+          const listed = await Effect.runPromise(
+            Effect.flip(OwnKey.models(model)),
           );
-          expect(checked.reason).toBe(reason);
+          expect(listed.reason).toBe(reason);
           const failed = await Effect.runPromise(
             Effect.flip(ask(model, [], ["Brighter"])),
           );
@@ -257,11 +282,11 @@ describe("a model with a key", () => {
     );
     await fc.assert(
       fc.property(
-        fc.constantFrom("", "sk-ant-oat01-", "sk-ant-admin01-"),
+        fc.constantFrom("", "sk-ant-api03-", "hf_"),
         fc.stringMatching(/^[\w-]{30,60}$/),
         (start, rest) => {
           const wrong = {
-            ...{ provider: "anthropic", model: "claude-haiku-5-5" },
+            ...{ provider: "openrouter", model: "openrouter/free" },
             key: `${start}${rest}`,
           };
           expect(read(wrong)).toMatchObject({ _tag: "None" });
@@ -270,11 +295,56 @@ describe("a model with a key", () => {
     );
   });
 
+  it(
+    "finds the models that take tools, and asks them though Pi knows none",
+    () =>
+      fc.assert(
+        fc.asyncProperty(
+          own,
+          fc.uniqueArray(fc.tuple(name, fc.boolean(), fc.boolean()), {
+            ...{ minLength: 1, maxLength: 6, selector: ([id]) => id },
+          }),
+          async (model, all) => {
+            provider([() => Response.json(listed[model.provider](all))]);
+            const right = all
+              .filter(([, fits]) => fits)
+              .map(([id]) => idAt[model.provider](id));
+            const exit = await Effect.runPromiseExit(OwnKey.models(model));
+            expect(exit._tag).toBe(right.length === 0 ? "Failure" : "Success");
+            if (right.length === 0) return;
+            const offered = await Effect.runPromise(OwnKey.models(model));
+            // The one that chooses among the free ones is always there.
+            const isRouted = model.provider === "openrouter";
+            if (isRouted) expect(offered[0]?.id).toBe("openrouter/free");
+            const found = isRouted ? offered.slice(1) : offered;
+            expect(found.map(({ id }) => id)).toEqual(right);
+            for (const { id, isFree = false } of found) {
+              const [, , isGift] = all.find(([one]) => id.endsWith(one)) ?? [];
+              expect(isFree).toBe(model.provider === "openrouter" && isGift);
+            }
+            const asked = provider([
+              () =>
+                sent[model.provider]({ text: "ok", calls: [] }, signature(0)),
+            ]);
+            const [first = ""] = right;
+            await Effect.runPromise(
+              ask({ ...model, model: first }, [], ["Brighter"]),
+            );
+            expect(asked).toHaveLength(1);
+            expect((asked[0]?.address.href ?? "") + asked[0]?.body).toContain(
+              first,
+            );
+          },
+        ),
+        { numRuns: 40 },
+      ),
+    60_000,
+  );
+
   it("offers only models that Pi knows", () => {
     const known = {
-      anthropic: Object.keys(ANTHROPIC_MODELS),
-      google: Object.keys(GOOGLE_MODELS),
       openrouter: Object.keys(OPENROUTER_MODELS),
+      huggingface: Object.keys(HUGGINGFACE_MODELS),
     };
     for (const id of OwnKey.ProviderId.literals) {
       for (const { id: model } of OwnKey.providers[id].models) {

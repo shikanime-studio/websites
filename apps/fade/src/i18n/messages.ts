@@ -386,7 +386,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Sent photos",
     "sharing.noReleases":
       "Photos of this project that someone sends from Fade with a link are here until the link ends.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, from {name}",
     "release.notShared":
       "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
@@ -414,8 +415,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Taking in photo {number} of {total}",
     "link.looking": "Looking at the link",
     "link.gone": "This link has ended, or its sender took it back.",
-    "link.locked": "This link has a password. Open it in Transfert and give the password, then try again here.",
-    "link.private": "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+    "link.locked":
+      "This link has a password. Open it in Transfert and give the password, then try again here.",
+    "link.private":
+      "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
     "link.empty": "There are no photos behind this link.",
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
@@ -1182,7 +1185,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Text",
     "viewer.off": "{viewer}: switched off in Settings.",
     assistant: "Assistant",
-    "assistant.hint": "Let Claude or another one see and edit",
+    "assistant.hint": "It can then see and edit the open photos",
     ask: "Ask for an edit",
     "ask.example": "For example: warmer, with softer shadows",
     "ask.send": "Ask",
@@ -1207,40 +1210,48 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "{model} answers, through your account. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
     "ask.useKey": "Use another model",
-    "ask.hint": "Which AI answers, and a key of your own",
-    "ask.why":
-      "Where the browser has an AI model, that one answers, and nothing is sent. Elsewhere you can sign in with OpenRouter, or use Claude or Gemini with a key of your own. They may charge you for it.",
+    ai: "AI",
+    "ai.hint": "Which model answers when you ask for an edit",
+    "ai.why":
+      "Ask for an edit in words, and a model moves the sliders. The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
+    "ai.modelWhy": "This one answers when you ask for an edit.",
+    "ai.here": "On this device",
+    "ai.browser": "Model of this browser",
+    "ai.browserToGet": "Has to be downloaded first",
+    "ai.browserMissing": "This browser has none",
+    "ai.free": "Free",
+    "ai.none": "No model yet",
+    "ai.search": "Find a model",
+    "ai.notListed":
+      "{provider} did not say which models it has now, so only a few are here.",
+    "ai.more": "Get more models",
+    "ask.signInWhy.openrouter":
+      "Hundreds of models of many companies. Some are free, up to a daily limit.",
+    "ask.signInWhy.huggingface":
+      "Open models. An account comes with a small credit each month.",
+    "ask.isInBody":
+      "Your photos are still open where you began, so you can close this page and ask there.",
+    "ask.goOnHere": "Go on here",
+    "ask.isCalledOff": "You're not signed in",
+    "ask.isNotIn": "The sign-in didn't work",
+    "ask.signIn.broken": "The provider could not go on. Try again in a while.",
+    "assistant.connectOne": "Connect Claude or another app",
+    "ask.signInShort": "Sign in",
     "ask.signIn": "Sign in with {provider}",
-    "ask.signInWhy":
-      "An account is free, and so are some models, up to a daily limit. {provider} passes what you write on to the company that runs the model.",
-    "ask.orKey": "Or add a key of your own",
     "ask.signedIn": "You are signed in with {provider}.",
     "ask.signOut": "Sign out",
-    "ask.account": "Your keys at {provider}",
-    "ask.signingIn": "Signing in with {provider}",
-    "ask.isIn":
-      "You are signed in. You can close this tab and go on where you were.",
+    "ask.account": "Your access at {provider}",
+    "ask.signingIn": "Signing in",
+    "ask.isIn": "You're signed in with {provider}",
     "ask.toSettings": "Go to the settings",
     "ask.signIn.calledOff":
-      "You were not signed in. Start again if you want to.",
+      "You called it off, or the provider did. You can start again from the settings.",
     "ask.signIn.notBegun":
       "This sign-in did not start in this browser, or it is over. Start again from the settings.",
-    "ask.provider": "Provider",
     "ask.model": "Model",
-    "ask.key": "Key",
-    "ask.keyHint":
-      "It stays in this browser. Anyone who uses this browser can use it, so give it a spending limit at the provider.",
-    "ask.getKey": "Get a key for {provider}",
-    "ask.addKey": "Add the key",
-    "ask.hasKey": "Your key for {provider} is in this browser.",
-    "ask.removeKey": "Forget my key",
-    "ask.keyFirst": "Always use {provider}",
-    "ask.keyFirstWhy": "Also where the browser has a model of its own.",
-    "ask.key.wrong": "This is not a key of this provider.",
-    "ask.key.notKept": "This browser did not let Fade keep the key.",
-    "ask.key.broken": "The key could not be checked. Try again.",
-    "ask.key.missing": "The key can't use this model. Choose another one.",
-    "ask.ended.refused": "The provider did not accept the key.",
+    "ask.signIn.notKept": "This browser did not let Fade keep the sign-in.",
+    "ask.ended.refused":
+      "You are not signed in there any more. Sign in again in the settings.",
     "ask.ended.unpaid":
       "The provider wants a payment first. Look at your account there.",
     "ask.ended.busy":
@@ -1702,7 +1713,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Photos envoyées",
     "sharing.noReleases":
       "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, de {name}",
     "release.notShared":
       "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
@@ -1733,8 +1745,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Import de la photo {number} sur {total}",
     "link.looking": "Lecture du lien",
     "link.gone": "Ce lien a expiré, ou son auteur l'a supprimé.",
-    "link.locked": "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
-    "link.private": "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+    "link.locked":
+      "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
+    "link.private":
+      "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
     "link.empty": "Il n'y a pas de photos derrière ce lien.",
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
@@ -2519,7 +2533,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Texte",
     "viewer.off": "{viewer} : désactivé dans les Réglages.",
     assistant: "Assistant",
-    "assistant.hint": "Laisser Claude ou un autre voir et retoucher",
+    "assistant.hint": "Il peut alors voir et retoucher les photos ouvertes",
     ask: "Demander une retouche",
     "ask.example": "Par exemple : plus chaud, avec des ombres plus douces",
     "ask.send": "Demander",
@@ -2544,41 +2558,50 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "{model} répond, avec votre compte. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
     "ask.useKey": "Utiliser un autre modèle",
-    "ask.hint": "Quelle IA répond, et votre propre clé",
-    "ask.why":
-      "Si le navigateur a un modèle d'IA, c'est lui qui répond, et rien n'est envoyé. Sinon, vous pouvez vous connecter avec OpenRouter, ou utiliser Claude ou Gemini avec votre propre clé. Ils peuvent vous le facturer.",
+    ai: "IA",
+    "ai.hint": "Quel modèle répond quand vous demandez une retouche",
+    "ai.why":
+      "Demandez une retouche avec des mots, et un modèle règle les curseurs. Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
+    "ai.modelWhy": "C'est lui qui répond quand vous demandez une retouche.",
+    "ai.here": "Sur cet appareil",
+    "ai.browser": "Modèle de ce navigateur",
+    "ai.browserToGet": "À télécharger d'abord",
+    "ai.browserMissing": "Ce navigateur n'en a pas",
+    "ai.free": "Gratuit",
+    "ai.none": "Aucun modèle pour l'instant",
+    "ai.search": "Chercher un modèle",
+    "ai.notListed":
+      "{provider} n'a pas donné la liste de ses modèles, il n'y en a donc que quelques-uns ici.",
+    "ai.more": "Avoir plus de modèles",
+    "ask.signInWhy.openrouter":
+      "Des centaines de modèles de nombreuses entreprises. Certains sont gratuits, jusqu'à une limite par jour.",
+    "ask.signInWhy.huggingface":
+      "Des modèles ouverts. Un compte donne un petit crédit chaque mois.",
+    "ask.isInBody":
+      "Vos photos sont toujours ouvertes là où vous avez commencé : vous pouvez fermer cette page et continuer là-bas.",
+    "ask.goOnHere": "Continuer ici",
+    "ask.isCalledOff": "Vous n'êtes pas connecté",
+    "ask.isNotIn": "La connexion n'a pas abouti",
+    "ask.signIn.broken":
+      "Le fournisseur n'a pas pu continuer. Réessayez plus tard.",
+    "assistant.connectOne": "Connecter Claude ou une autre app",
+    "ask.signInShort": "Se connecter",
     "ask.signIn": "Se connecter avec {provider}",
-    "ask.signInWhy":
-      "Un compte est gratuit, et certains modèles aussi, jusqu'à une limite par jour. {provider} transmet ce que vous écrivez à l'entreprise qui fait tourner le modèle.",
-    "ask.orKey": "Ou ajoutez votre propre clé",
     "ask.signedIn": "Vous êtes connecté avec {provider}.",
     "ask.signOut": "Se déconnecter",
-    "ask.account": "Vos clés chez {provider}",
-    "ask.signingIn": "Connexion avec {provider}",
-    "ask.isIn":
-      "Vous êtes connecté. Vous pouvez fermer cet onglet et reprendre où vous en étiez.",
+    "ask.account": "Vos accès chez {provider}",
+    "ask.signingIn": "Connexion",
+    "ask.isIn": "Vous êtes connecté avec {provider}",
     "ask.toSettings": "Aller aux paramètres",
     "ask.signIn.calledOff":
-      "Vous n'êtes pas connecté. Recommencez si vous le souhaitez.",
+      "Vous avez annulé, ou le fournisseur l'a fait. Vous pouvez recommencer depuis les paramètres.",
     "ask.signIn.notBegun":
       "Cette connexion n'a pas commencé dans ce navigateur, ou elle est terminée. Recommencez depuis les paramètres.",
-    "ask.provider": "Fournisseur",
     "ask.model": "Modèle",
-    "ask.key": "Clé",
-    "ask.keyHint":
-      "Elle reste dans ce navigateur. Toute personne qui utilise ce navigateur peut s'en servir : fixez-lui une limite de dépenses chez le fournisseur.",
-    "ask.getKey": "Obtenir une clé pour {provider}",
-    "ask.addKey": "Ajouter la clé",
-    "ask.hasKey": "Votre clé pour {provider} est dans ce navigateur.",
-    "ask.removeKey": "Oublier ma clé",
-    "ask.keyFirst": "Toujours utiliser {provider}",
-    "ask.keyFirstWhy": "Même si le navigateur a son propre modèle.",
-    "ask.key.wrong": "Ce n'est pas une clé de ce fournisseur.",
-    "ask.key.notKept": "Ce navigateur n'a pas laissé Fade garder la clé.",
-    "ask.key.broken": "La clé n'a pas pu être vérifiée. Réessayez.",
-    "ask.key.missing":
-      "La clé ne donne pas accès à ce modèle. Choisissez-en un autre.",
-    "ask.ended.refused": "Le fournisseur n'a pas accepté la clé.",
+    "ask.signIn.notKept":
+      "Ce navigateur n'a pas laissé Fade garder la connexion.",
+    "ask.ended.refused":
+      "Vous n'y êtes plus connecté. Reconnectez-vous dans les paramètres.",
     "ask.ended.unpaid":
       "Le fournisseur demande d'abord un paiement. Regardez votre compte chez lui.",
     "ask.ended.busy":
@@ -3060,10 +3083,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "写真を取り込んでいます（{number}/{total}）",
     "link.looking": "リンクを確認しています",
     "link.gone": "このリンクは期限が切れたか、送った人が取り消しました。",
-    "link.locked": "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
-    "link.private": "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+    "link.locked":
+      "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
+    "link.private":
+      "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
     "link.empty": "このリンクには写真がありません。",
-    "link.silent": "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
+    "link.silent":
+      "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
     "link.failed": "写真を取り込めませんでした。",
     "link.open": "リンクを開く",
     "shared.goTo": "Transfert を開く",
@@ -3820,7 +3846,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "テキスト",
     "viewer.off": "「{viewer}」は設定でオフになっています。",
     assistant: "アシスタント",
-    "assistant.hint": "Claude などに写真を見せて編集を任せる",
+    "assistant.hint": "開いている写真を見て編集できるようになります",
     ask: "言葉で編集",
     "ask.example": "例：暖かく、影をやわらかく",
     "ask.send": "頼む",
@@ -3845,40 +3871,49 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "あなたのアカウントで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
     "ask.useKey": "別のモデルを使う",
-    "ask.hint": "答えるAIと、自分のキー",
-    "ask.why":
-      "ブラウザーにAIモデルがあれば、それが答え、何も送信されません。ない場合は、OpenRouterにログインするか、自分のキーでClaudeかGeminiを使えます。提供元から料金を請求されることがあります。",
+    ai: "AI",
+    "ai.hint": "編集を頼んだときに答えるモデル",
+    "ai.why":
+      "言葉で編集を頼むと、モデルがスライダーを動かします。ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",
+    "ai.modelWhy": "編集を頼むと、このモデルが答えます。",
+    "ai.here": "この端末",
+    "ai.browser": "このブラウザーのモデル",
+    "ai.browserToGet": "先にダウンロードが必要です",
+    "ai.browserMissing": "このブラウザーにはありません",
+    "ai.free": "無料",
+    "ai.none": "まだありません",
+    "ai.search": "モデルを探す",
+    "ai.notListed":
+      "{provider}から今のモデルの一覧を取得できなかったため、一部だけを表示しています。",
+    "ai.more": "モデルを増やす",
+    "ask.signInWhy.openrouter":
+      "多くの会社の数百のモデル。1日の上限まで無料のモデルもあります。",
+    "ask.signInWhy.huggingface":
+      "公開されているモデル。アカウントには毎月少額のクレジットが付きます。",
+    "ask.isInBody":
+      "写真は元の画面で開いたままです。このページを閉じて、そちらで続けられます。",
+    "ask.goOnHere": "ここで続ける",
+    "ask.isCalledOff": "ログインしていません",
+    "ask.isNotIn": "ログインできませんでした",
+    "ask.signIn.broken":
+      "提供元で処理を続けられませんでした。しばらくしてからもう一度お試しください。",
+    "assistant.connectOne": "Claude などのアプリをつなぐ",
+    "ask.signInShort": "ログイン",
     "ask.signIn": "{provider}でログイン",
-    "ask.signInWhy":
-      "アカウントは無料で、1日の上限まで無料で使えるモデルもあります。入力した言葉は、{provider}からモデルを動かす会社に渡されます。",
-    "ask.orKey": "または自分のキーを追加",
     "ask.signedIn": "{provider}でログインしています。",
     "ask.signOut": "ログアウト",
-    "ask.account": "{provider}のキーを見る",
-    "ask.signingIn": "{provider}でログイン中",
-    "ask.isIn": "ログインしました。このタブを閉じて、元の画面で続けられます。",
+    "ask.account": "{provider}のアクセス管理",
+    "ask.signingIn": "ログイン中",
+    "ask.isIn": "{provider}でログインしました",
     "ask.toSettings": "設定へ",
-    "ask.signIn.calledOff":
-      "ログインしていません。必要ならもう一度始めてください。",
+    "ask.signIn.calledOff": "取り消されました。設定からもう一度始められます。",
     "ask.signIn.notBegun":
       "このログインはこのブラウザーで始めたものではないか、もう終わっています。設定からもう一度始めてください。",
-    "ask.provider": "提供元",
     "ask.model": "モデル",
-    "ask.key": "キー",
-    "ask.keyHint":
-      "このブラウザーの中だけに保存されます。このブラウザーを使う人は誰でも使えるため、提供元で利用額の上限を設定してください。",
-    "ask.getKey": "{provider}のキーを取得",
-    "ask.addKey": "キーを追加",
-    "ask.hasKey": "{provider}のキーがこのブラウザーにあります。",
-    "ask.removeKey": "キーを削除",
-    "ask.keyFirst": "常に{provider}を使う",
-    "ask.keyFirstWhy": "ブラウザーにモデルがある場合も使います。",
-    "ask.key.wrong": "この提供元のキーではありません。",
-    "ask.key.notKept": "このブラウザーではキーを保存できませんでした。",
-    "ask.key.broken": "キーを確認できませんでした。もう一度お試しください。",
-    "ask.key.missing":
-      "このキーではこのモデルを使えません。別のモデルを選んでください。",
-    "ask.ended.refused": "提供元がキーを受け付けませんでした。",
+    "ask.signIn.notKept":
+      "このブラウザーではログイン状態を保存できませんでした。",
+    "ask.ended.refused":
+      "ログインが切れています。設定でもう一度ログインしてください。",
     "ask.ended.unpaid":
       "提供元での支払いが必要です。提供元のアカウントを確認してください。",
     "ask.ended.busy":

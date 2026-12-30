@@ -39,13 +39,15 @@ export const ownSettingsSections: readonly SettingsSection[] = [
     opens: { render: () => <DeviceSettings /> },
   },
   {
-    ...{ id: "ask", title: "ask", hint: "ask.hint", lede: "ask.why" },
+    ...{ id: "ai", title: "ai", hint: "ai.hint", lede: "ai.why" },
     ...{ icon: WandSparkles, group: "fade", order: 25 },
     opens: { render: () => <AskSettings /> },
   },
   {
-    ...{ id: "assistant", title: "assistant", hint: "assistant.hint" },
-    ...{ lede: "assistant.why", icon: Sparkles, group: "fade", order: 30 },
+    // The section above leads there, and so does the sign in the header.
+    ...{ id: "assistant", within: "ai", title: "assistant.connectOne" },
+    ...{ hint: "assistant.hint", lede: "assistant.why", icon: Sparkles },
+    ...{ group: "fade", order: 30 },
     opens: { render: () => <AssistantSettings /> },
   },
   {

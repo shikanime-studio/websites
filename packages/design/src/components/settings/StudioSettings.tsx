@@ -1,6 +1,7 @@
 import type {
   StudioSettingsEntry,
   StudioSettingsList,
+  StudioSettingsSection,
 } from "../../settings/sections";
 import type { StudioPathLevel } from "../navigation/StudioPath";
 import { useLocation, useSearch } from "@tanstack/react-router";
@@ -46,7 +47,7 @@ export function StudioSettings({
   const addressOf = (section?: string) =>
     sectionAddress(pathname, searchStr, section);
 
-  const legal = {
+  const legal: StudioSettingsSection = {
     id: "legal",
     title: words.legal,
     hint: words.legalHint,
@@ -68,6 +69,7 @@ export function StudioSettings({
   // Beside the list there is room for one, so the first is open.
   const [first = legal] = everywhere.filter((entry) => "content" in entry);
   const shown = chosen ?? first;
+  const outer = sectionNamed(all, shown.within);
 
   return (
     <>
@@ -87,8 +89,17 @@ export function StudioSettings({
           data-shows={chosen ? "section" : "list"}
         >
           <StudioPageHeader title={words.settings} />
-          {above ? null : <BackToList href={addressOf()} />}
-          <SettingsList addressOf={addressOf} here={shown.id} lists={all} />
+          {above ? null : (
+            <BackTo
+              href={addressOf(outer?.id)}
+              label={outer?.title ?? words.settingsAll}
+            />
+          )}
+          <SettingsList
+            addressOf={addressOf}
+            here={(outer ?? shown).id}
+            lists={all}
+          />
           <SettingsSection key={shown.id} section={shown} />
         </div>
       </PageShell>
@@ -96,15 +107,14 @@ export function StudioSettings({
   );
 }
 
-/** On a phone, where the section is in the place of the list. */
-function BackToList({ href }: { href: string }) {
-  const words = useStudioWords();
+/** On a phone, where the section is in the place of what led to it. */
+function BackTo({ href, label }: { href: string; label: string }) {
   return (
     <RouterLink className="studio-settings-page__back" href={href}>
       <Icon>
         <path d="M10 3L5 8l5 5" />
       </Icon>
-      {words.settingsAll}
+      {label}
     </RouterLink>
   );
 }

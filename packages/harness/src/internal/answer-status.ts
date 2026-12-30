@@ -1,4 +1,3 @@
-import { Effect, Schema } from "effect";
 import { ModelFailed } from "../model";
 
 /** What the answers of providers mean, when they are not what was asked for. */
@@ -18,26 +17,6 @@ const reasonOf = (status: number): Reason => {
   return status >= 500 ? "away" : "broken";
 };
 
-/** Google says of a wrong key only that the request is a bad one. */
-const WrongKey = Schema.Struct({
-  error: Schema.Struct({
-    details: Schema.Array(
-      Schema.Struct({ reason: Schema.optionalKey(Schema.String) }),
-    ),
-  }),
-});
-const readWrongKey = Schema.decodeUnknownEffect(WrongKey);
-
-/** Why there is no answer in `response`, which can still be read after. */
-export const failureOf = (response: Response): Effect.Effect<ModelFailed> => {
-  const { status } = response;
-  if (status !== 400) return Effect.succeed(failedAs(reasonOf(status)));
-  return Effect.tryPromise(() => response.clone().json()).pipe(
-    Effect.flatMap(readWrongKey),
-    Effect.map(({ error }) =>
-      error.details.some(({ reason }) => reason?.startsWith("API_KEY_")),
-    ),
-    Effect.orElseSucceed(() => false),
-    Effect.map((isKey) => failedAs(isKey ? "refused" : "broken")),
-  );
-};
+/** Why `response` is not what was asked for. */
+export const failureOf = ({ status }: Response): ModelFailed =>
+  failedAs(reasonOf(status));

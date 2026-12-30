@@ -2,7 +2,7 @@
 export * as BuiltInModel from "./built-in-model";
 /** What answers: a model, wherever it runs. */
 export * as Model from "./model";
-/** A model at a provider, with a key of the person. */
+/** A model at a provider where the person signed in. */
 export * as OwnKey from "./own-key";
 /** Getting such a key by signing in. */
 export * as SignIn from "./sign-in";

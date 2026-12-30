@@ -98,7 +98,10 @@ async function connect(page: Page, may: "Look only" | "Look and edit") {
   const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
     refused.content[0]!.text!,
   )![0];
-  await openSettings(page, "assistant");
+  await openSettings(page, "ai");
+  await page
+    .getByRole("link", { name: "Connect Claude or another app" })
+    .click();
   await page.getByRole("radio", { name: may }).click();
   await page.getByLabel("Code from the assistant").fill(code);
   await page.getByRole("button", { name: "Connect", exact: true }).click();

@@ -15,6 +15,7 @@ import {
 } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
+import { openAccess } from "./access-store";
 import { answererAtom, optionsFor } from "./ask-model";
 import { askTool, workAtom } from "./ask-tools";
 import { askable, Instructions, situationOf } from "./ask-words";
@@ -57,8 +58,11 @@ export const conversationAtom = family((language: Language) =>
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
         model:
-          answerer._tag === "OwnKey"
-            ? answerer.own
+          answerer._tag === "Provider"
+            ? {
+                ...(yield* openAccess(answerer.account.access)),
+                model: answerer.model,
+              }
             : BuiltInModel.make(optionsFor(language)),
         instructions: Instructions,
         tools: yield* Effect.forEach(modules, (module) =>

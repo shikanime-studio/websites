@@ -12,7 +12,7 @@ import { TabBar } from "../navigation/TabBar";
 
 /** As the list has it, in the language of the page. */
 function entryOf(
-  { id, title, hint, lede, icon: Icon, opens }: SettingsSection,
+  { id, title, hint, lede, within, icon: Icon, opens }: SettingsSection,
   search: string,
   t: Say,
 ): StudioSettingsEntry {
@@ -25,6 +25,7 @@ function entryOf(
     : {
         ...shown,
         ...(lede ? { lede: t(lede) } : {}),
+        ...(within === undefined ? {} : { within }),
         content: opens.render(),
       };
 }
