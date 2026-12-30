@@ -6,6 +6,10 @@ import { createD1Database } from "../../../../lib/db";
 import { readId } from "../../../../lib/inputs";
 import { sortieNews } from "../../../../lib/news/news";
 import { tell } from "../../../../lib/news/tell";
+import {
+  givePhotoRoomBack,
+  takePhotoRoom,
+} from "../../../../lib/sortie/photo-store";
 import { photoFault, photoObjectKey } from "../../../../lib/sortie/sortie";
 import * as schema from "../../../../schema";
 
@@ -53,10 +57,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
         const now = new Date();
         const photoId = crypto.randomUUID();
         const objectKey = photoObjectKey(sortie.id, photoId, file.type);
-        await env.PHOTOS.put(objectKey, file.stream(), {
-          httpMetadata: { contentType: file.type },
-        });
-        await db.insert(schema.sortiePhotos).values({
+        const room = await takePhotoRoom(db, {
           id: photoId,
           sortieId: sortie.id,
           objectKey,
@@ -65,6 +66,20 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           uploadedBy: user.id,
           createdAt: now,
         });
+        if (room !== null) {
+          return Response.json(
+            { error: "No room left", room },
+            { status: 507 },
+          );
+        }
+        try {
+          await env.PHOTOS.put(objectKey, file.stream(), {
+            httpMetadata: { contentType: file.type },
+          });
+        } catch (cause) {
+          await givePhotoRoomBack(db, photoId);
+          throw cause;
+        }
 
         const deliveryReady =
           sortie.status === "completed" && !sortie.deliveryReadyAt;

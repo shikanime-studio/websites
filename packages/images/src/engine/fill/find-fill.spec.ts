@@ -1,12 +1,18 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { cover, scenes } from "./fill-fixture";
+import { cover, sceneOf, scenes } from "./fill-fixture";
 import { findFill } from "./find-fill";
 import { CellStep, Pixel, Square } from "./level";
 
 /** Each of these is a second of work on a slow computer. */
 const runs = { numRuns: 10 };
 const patient = { timeout: 60_000 };
+
+/** Only four rows of a floor that is not much darker than the wall. */
+const sliver = sceneOf({
+  ...{ wall: 122, floor: 65, fall: -11, line: 48 },
+  ...{ x: 44, wide: 6, top: 7, high: 45 },
+});
 
 describe("findFill", patient, () => {
   it("shows the wall and the floor behind an object, in the light that falls on them", async () => {
@@ -17,9 +23,9 @@ describe("findFill", patient, () => {
           .filter((at) => scene.marks[at] === Pixel.hole)
           .map((at) => Math.abs(greens[at]! - scene.truth[at]!));
         const mean = off.reduce((sum, value) => sum + value, 0) / off.length;
-        expect(mean).toBeLessThan(2);
+        expect(mean).toBeLessThan(2 + scene.confusion);
       }),
-      runs,
+      { ...runs, examples: [[sliver]] },
     );
   });
 
@@ -101,10 +107,7 @@ describe("findFill next to someone", patient, () => {
           data.fill(color, at * 4, at * 4 + 3);
         });
         const picture = { width, height, data };
-        const greens = cover(
-          { picture, marks, truth: new Float32Array() },
-          findFill(picture, marks),
-        );
+        const greens = cover({ picture, marks }, findFill(picture, marks));
         marks.forEach((mark, at) => {
           if (mark === Pixel.hole) {
             expect(Math.abs(greens[at]! - dark)).toBeLessThan(16);
