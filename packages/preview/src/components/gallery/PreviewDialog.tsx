@@ -12,8 +12,12 @@ const styles = stylex.create({
 
 interface PreviewDialogProps {
   open: boolean;
-  /** What is shown, for those who do not see it. */
+  /** What is shown. */
   label: string;
+  /** Which one of several it is. */
+  place?: string | undefined;
+  /** What can be done with it, beside the button that closes. */
+  actions?: ReactNode;
   onClose: () => void;
   /** Left out when there is nothing on that side. */
   onPrevious?: (() => void) | undefined;
@@ -28,6 +32,8 @@ interface PreviewDialogProps {
 export function PreviewDialog({
   open,
   label,
+  place,
+  actions,
   onClose,
   onPrevious,
   onNext,
@@ -39,7 +45,12 @@ export function PreviewDialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      // Or the browser chooses the first button, and opens its bubble. React
+      // does not write this attribute.
+      dialog.firstElementChild?.setAttribute("autofocus", "");
+      dialog.showModal();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -51,39 +62,61 @@ export function PreviewDialog({
       ref={ref}
     >
       {open ? (
-        // Escape and the button do the same for those without a mouse.
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-        <div
-          className="flex h-full w-full items-center justify-center p-4 sm:px-20"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) onClose();
-          }}
-        >
-          {children}
-          <div className="absolute top-4 right-4">
+        <div className="flex h-full w-full flex-col outline-none" tabIndex={-1}>
+          <header className="flex shrink-0 items-center gap-2 py-2 pr-2 pl-4 text-white">
+            <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
+            {place ? (
+              <span className="shrink-0 px-2 font-mono text-xs">{place}</span>
+            ) : null}
+            {actions}
             <DialogButton label={words.close} onClick={onClose} icon={X} />
-          </div>
-          {onPrevious ? (
-            <div className="absolute left-4">
-              <DialogButton
-                label={words.previous}
-                onClick={onPrevious}
-                icon={ChevronLeft}
-              />
-            </div>
-          ) : null}
-          {onNext ? (
-            <div className="absolute right-4">
-              <DialogButton
-                label={words.next}
-                onClick={onNext}
-                icon={ChevronRight}
-              />
-            </div>
-          ) : null}
+          </header>
+          <Stage onClose={onClose} onNext={onNext} onPrevious={onPrevious}>
+            {children}
+          </Stage>
         </div>
       ) : null}
     </dialog>
+  );
+}
+
+type StageProps = Pick<
+  PreviewDialogProps,
+  "children" | "onClose" | "onNext" | "onPrevious"
+>;
+
+/** The room below the bar, with the way to the others at its sides. */
+function Stage({ children, onClose, onNext, onPrevious }: StageProps) {
+  const words = usePreviewWords();
+  return (
+    // Escape and the button do the same for those without a mouse.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <div
+      className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-20 sm:pb-6"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {children}
+      {onPrevious ? (
+        <div className="absolute left-4">
+          <DialogButton
+            label={words.previous}
+            onClick={onPrevious}
+            icon={ChevronLeft}
+          />
+        </div>
+      ) : null}
+      {onNext ? (
+        <div className="absolute right-4">
+          <DialogButton
+            label={words.next}
+            onClick={onNext}
+            icon={ChevronRight}
+          />
+        </div>
+      ) : null}
+    </div>
   );
 }
 
