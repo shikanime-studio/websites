@@ -1,0 +1,70 @@
+import type { MessageKey } from "../../i18n/messages";
+import { defineAppHotkeys } from "@tanstack/react-hotkeys";
+
+/**
+ * What can be done by keys, and the keys before anyone changes them. `Mod` is
+ * Command on a Mac, and Control elsewhere. What is changed is stored under
+ * these names, so they stay as they are.
+ */
+export const shortcuts = defineAppHotkeys({
+  navigateNext: { hotkey: "ArrowRight" },
+  navigatePrevious: { hotkey: "ArrowLeft" },
+  selectFirst: { hotkey: "Home" },
+  selectLast: { hotkey: "End" },
+  zoomIn: { hotkey: "+" },
+  zoomOut: { hotkey: "-" },
+  toggleZoom: { hotkey: "Z" },
+  toggleMask: { hotkey: "O" },
+  stars1: { hotkey: "1" },
+  stars2: { hotkey: "2" },
+  stars3: { hotkey: "3" },
+  stars4: { hotkey: "4" },
+  stars5: { hotkey: "5" },
+  stars0: { hotkey: "0" },
+  pick: { hotkey: "P" },
+  reject: { hotkey: "X" },
+  unmark: { hotkey: "U" },
+  search: { hotkey: "Mod+K" },
+  chooseAll: { hotkey: "Mod+A" },
+  copyEdits: { hotkey: "Mod+Shift+C" },
+  pasteEdits: { hotkey: "Mod+Shift+V" },
+});
+
+declare module "@tanstack/react-hotkeys" {
+  interface Register {
+    appHotkeys: typeof shortcuts;
+  }
+}
+
+export type ShortcutId = keyof typeof shortcuts;
+
+export const isShortcutId = (id: string): id is ShortcutId =>
+  Object.hasOwn(shortcuts, id);
+
+/** What each does, in the order of the settings. */
+export const ShortcutNames: Readonly<Record<ShortcutId, MessageKey>> = {
+  navigateNext: "photos.next",
+  navigatePrevious: "photos.previous",
+  selectFirst: "shortcut.first",
+  selectLast: "shortcut.last",
+  zoomIn: "zoom.in",
+  zoomOut: "zoom.out",
+  toggleZoom: "shortcut.toggleZoom",
+  toggleMask: "step.showMask",
+  stars1: "shortcut.stars1",
+  stars2: "shortcut.stars2",
+  stars3: "shortcut.stars3",
+  stars4: "shortcut.stars4",
+  stars5: "shortcut.stars5",
+  stars0: "shortcut.stars0",
+  pick: "rating.pick",
+  reject: "rating.reject",
+  unmark: "shortcut.unmark",
+  search: "fade.search",
+  chooseAll: "chosen.all",
+  copyEdits: "copy",
+  pasteEdits: "copy.pasteEdits",
+};
+
+export const ShortcutIds: readonly ShortcutId[] =
+  Object.keys(ShortcutNames).filter(isShortcutId);

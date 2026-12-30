@@ -1,12 +1,12 @@
 import type { RatingChange } from "../../lib/ratings/ratings";
-import type { Command } from "../../lib/settings";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { isKey, isTypedElsewhere } from "../../lib/keys";
+import type { ShortcutId } from "../../lib/shortcuts/shortcuts";
+import { useAtomSet } from "@effect/atom-react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { rateAtom } from "../../lib/ratings/rate-atoms";
-import { keyFor, keymapsAtom } from "../../lib/settings";
-import { useKeydown } from "../useKeydown";
+import { isAmongPhotos } from "../../lib/shortcuts/among-photos";
+import { shortcuts } from "../../lib/shortcuts/shortcuts";
 
-const Changes: ReadonlyArray<readonly [Command, RatingChange]> = [
+const Changes: ReadonlyArray<readonly [ShortcutId, RatingChange]> = [
   ["stars0", { stars: 0 }],
   ["stars1", { stars: 1 }],
   ["stars2", { stars: 2 }],
@@ -20,17 +20,14 @@ const Changes: ReadonlyArray<readonly [Command, RatingChange]> = [
 
 /** Rates the photo on screen, or those chosen, with one key. */
 export function useRatingKeys() {
-  const keymaps = useAtomValue(keymapsAtom);
   const rate = useAtomSet(rateAtom);
-  useKeydown((event) => {
-    if (event.defaultPrevented || isTypedElsewhere(event)) return;
-    // A key that is held would go through the whole shoot.
-    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-    const found = Changes.find(([command]) =>
-      isKey(event, keyFor(keymaps, command)),
-    );
-    if (!found) return;
-    event.preventDefault();
-    rate(found[1]);
-  });
+  useHotkeys(
+    Changes.map(([id, change]) => ({
+      hotkey: shortcuts[id],
+      callback: () => rate(change),
+      // A key that is held would go through the whole shoot.
+      options: { requireReset: true },
+    })),
+    { enabled: isAmongPhotos },
+  );
 }

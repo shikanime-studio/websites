@@ -1,15 +1,16 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { Minus, Plus } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
-import { useKeymap } from "../../hooks/useKeymap";
 import { useWords } from "../../i18n/messages";
 import {
   closeUpAtom,
   shownScaleAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
+import { shortcuts } from "../../lib/shortcuts/shortcuts";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 
 interface ZoomControlsProps {
@@ -28,9 +29,9 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const closer = () => zoom({ _tag: "in" });
   const further = () => zoom({ _tag: "out" });
   const toggle = () => zoom({ _tag: "toggle" });
-  useKeymap("zoomIn", closer);
-  useKeymap("zoomOut", further);
-  useKeymap("toggleZoom", toggle);
+  useHotkey(shortcuts.zoomIn, closer);
+  useHotkey(shortcuts.zoomOut, further);
+  useHotkey(shortcuts.toggleZoom, toggle);
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
   const isOff = offBecause !== undefined;
   if (scale === null && !isOff) return null;

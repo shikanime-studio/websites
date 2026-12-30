@@ -69,11 +69,17 @@ looks closer.
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
 | `o`                        | show what the chosen step covers    |
-| `Ctrl`+`K`, `⌘`+`K`        | search                              |
+| `1` to `5`, `0`            | give stars, take them away          |
+| `p` / `x` / `u`            | pick, reject, take the mark away    |
+| `Ctrl`+`K`                 | search                              |
 | `Ctrl`+`A`                 | choose all photos                   |
 | `Ctrl`+`Shift`+`C`         | copy the edits of the photo         |
 | `Ctrl`+`Shift`+`V`         | paste them on the chosen photos     |
 | `Escape`                   | go back to one photo                |
+
+On a Mac, press `⌘` where it says `Ctrl`. You can
+[change every shortcut](./guides/customize.md#change-the-keyboard-shortcuts)
+but `Escape`.
 
 Double-click a photo in Edit to see it alone on the screen.
 

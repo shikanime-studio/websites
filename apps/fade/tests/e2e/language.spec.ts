@@ -56,7 +56,7 @@ test("another language says the tools and the edits that were made", async ({
 test("the search finds a slider by its name, and sets it", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
   await chooseInSettings(page, "日本語");
-  await page.getByRole("button", { name: "検索" }).click();
+  await page.getByRole("button", { name: "検索", exact: true }).click();
   // Wide letters, as a Japanese keyboard types them. autocorrect-disable
   await page.getByRole("combobox").fill("露光量　０．５");
   await page.getByRole("option", { name: "露光量を0.50に" }).click();

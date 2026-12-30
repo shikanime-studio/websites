@@ -8,10 +8,10 @@ import type {
 } from "../../lib/edits/graph-layout";
 import type { useGraphView } from "./useGraphView";
 import { useAtomSet } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { isMovable, scrollAt, slotAt } from "../../lib/edits/graph-drag";
-import { useKeydown } from "../useKeydown";
 
 /** Marks a step of the graph with its id. */
 export const NodeAttribute = "data-graph-node";
@@ -92,8 +92,9 @@ export function useGraphDrag(
     setCarried(null);
   };
   useEffect(() => () => clearTimeout(holdRef.current), []);
-  useKeydown(({ key }) => {
-    if (key === "Escape" && carried) release();
+  useHotkey("Escape", release, {
+    enabled: carried !== null,
+    conflictBehavior: "allow",
   });
 
   /** Close to an edge, what is past it comes into sight. */

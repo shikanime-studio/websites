@@ -11,6 +11,7 @@ import {
   ClipboardPaste,
   History,
   Image,
+  Keyboard,
   LayoutDashboard,
   Plus,
   Puzzle,
@@ -351,6 +352,16 @@ export function useSearchEntries(): readonly SearchEntry[] {
       ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
       icon: Bug,
       run: troubleshoot,
+    },
+    {
+      ...{ id: "shortcuts", group: "Fade", label: t("shortcuts") },
+      icon: Keyboard,
+      run: () =>
+        void navigate({
+          to: "/settings",
+          search: { workspace },
+          hash: "shortcuts",
+        }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },
