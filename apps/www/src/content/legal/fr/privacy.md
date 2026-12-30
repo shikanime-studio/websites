@@ -160,9 +160,10 @@ avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
 
 ### Reiya, le site, Links et Docs
 
-Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
-l'enregistrement des visites que vous pouvez autoriser et les signalements
-ci-dessous.
+Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
+sorties qui vont à une convention, et n'en garde une copie que sur votre
+appareil. Les autres ne gardent rien sur vous, à part l'enregistrement des
+visites que vous pouvez autoriser et les signalements ci-dessous.
 
 ### Assistants
 

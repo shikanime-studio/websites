@@ -143,8 +143,10 @@ sent from it after the link has ended.
 
 ### Reiya, the site, Links and Docs
 
-Reiya keeps your account. The others keep nothing about you, apart from the
-recording of visits that you can allow, and the reports below.
+Reiya keeps your account. Once you allow it, it also shows you your plans in
+Sorties that go to a convention, and keeps a copy only on your device. The
+others keep nothing about you, apart from the recording of visits that you can
+allow, and the reports below.
 
 ### Assistants
 

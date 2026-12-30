@@ -31,6 +31,14 @@ export const isChoosingAtom = writable(
     ),
 );
 
+/** The photos that are ticked, also when that is only one. */
+export const tickedFilesAtom = make((get): readonly FileItem[] => {
+  const chosen = get(chosenFilesAtom);
+  if (chosen.length > 1) return chosen;
+  const shown = get(selectedItemAtom);
+  return get(isChoosingAtom) && shown ? [shown] : [];
+});
+
 export interface PickAction {
   readonly index: number;
   /**
@@ -73,25 +81,22 @@ export const howToPick = (keys: {
   readonly ctrlKey: boolean;
   readonly metaKey: boolean;
   readonly shiftKey: boolean;
-}): Pick<PickAction, "more"> => {
+}): { readonly more: "one" | "all" | undefined } => {
   if (keys.shiftKey) return { more: "all" };
   return { more: keys.ctrlKey || keys.metaKey ? "one" : undefined };
 };
 
 /**
- * Whether a tap opens the photo: a finger has no double click, so it is the tap
- * on the one that is marked already. While several are chosen it is about those.
+ * What a press on a photo of the Library does: it opens the photo, or chooses it
+ * with others once one is ticked or with a key held.
  */
-export const opensOnTap = (tap: {
-  readonly pointerType: string | undefined;
-  readonly isSelected: boolean;
+export const pressInLibrary = (press: {
+  readonly more: "one" | "all" | undefined;
   readonly isChoosing: boolean;
-  readonly chosen: number;
-}): boolean =>
-  tap.pointerType === "touch" &&
-  tap.isSelected &&
-  !tap.isChoosing &&
-  tap.chosen === 0;
+}): "open" | "tick" | "all" => {
+  if (press.more === "all") return "all";
+  return press.isChoosing || press.more === "one" ? "tick" : "open";
+};
 
 /** All from one place in a list to another, in either direction. */
 export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>

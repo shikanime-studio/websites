@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Part } from "../../lib/text/page-text";
 import { createElement, Fragment, useRef } from "react";
 import { useCopyKeys } from "../../hooks/useCopyKeys";
-import { useDiagrams } from "../../hooks/useDiagrams";
 import { useProseLinks } from "../../hooks/useProseLinks";
 import { drawings } from "../../lib/drawings";
 import { Example } from "./Example";
@@ -23,7 +22,7 @@ function partView(part: Part) {
   }
 }
 
-/** The text of a page, whose code, diagrams and links do something. */
+/** The text of a page, whose code and links do something. */
 export function PageProse({
   parts,
   children,
@@ -34,7 +33,6 @@ export function PageProse({
 }) {
   const articleRef = useRef<HTMLElement>(null);
   useCopyKeys(articleRef);
-  useDiagrams(articleRef);
   useProseLinks(articleRef);
   return (
     <article className="prose" ref={articleRef}>

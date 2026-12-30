@@ -120,7 +120,6 @@ test("the library", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
   await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
-  await expect(page.getByText("85mm").first()).toBeVisible();
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library");
 

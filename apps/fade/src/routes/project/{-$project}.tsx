@@ -7,15 +7,12 @@ import { StudioLoading } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
-import { AskBar } from "../../components/ask/AskBar";
 import { GroupDialog } from "../../components/groups/GroupDialog";
-import { LibraryBar } from "../../components/library/LibraryBar";
 import { TabBar } from "../../components/navigation/TabBar";
-import { ChosenBar } from "../../components/photos/ChosenBar";
-import { MainViewer } from "../../components/photos/MainViewer";
-import { PhotoGrid } from "../../components/photos/PhotoGrid";
 import { UnderPhoto } from "../../components/presets/UnderPhoto";
+import { AllPhotos } from "../../components/workspace/AllPhotos";
 import { EditTabs } from "../../components/workspace/EditTabs";
+import { OnePhoto } from "../../components/workspace/OnePhoto";
 import { PanelArea } from "../../components/workspace/PanelArea";
 import { SearchPalette } from "../../components/workspace/SearchPalette";
 import { ToolBar } from "../../components/workspace/ToolBar";
@@ -116,21 +113,13 @@ function Opening() {
   );
 }
 
-/** The photo, and under it the tools or the other photos. */
+/** The photo and its tools under it, or all photos. */
 function PhoneLayout() {
-  const { workspace, openPlace } = useWorkspace();
-  const { files } = useGallery();
-  const isBrowsing = workspace === "library" && files.length > 0;
+  const { workspace } = useWorkspace();
+  if (workspace === "library") return <AllPhotos />;
   return (
     <>
-      {workspace === "library" && <LibraryBar />}
-      {isBrowsing ? (
-        <PhotoGrid onOpen={() => openPlace("edit")} />
-      ) : (
-        <MainViewer />
-      )}
-      {!isBrowsing && <AskBar />}
-      <ChosenBar isBrowsing={isBrowsing} />
+      <OnePhoto />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
       {placeOf(workspace) === "edit" && <EditTabs />}
     </>

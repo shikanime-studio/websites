@@ -655,6 +655,11 @@ a.studio-cell:hover {
   stroke-width: 2.25;
 }
 
+/* The keys of the app itself stand in the row as if this were not around them. */
+.studio-header__own {
+  display: contents;
+}
+
 /* The keys that belong together are closer to each other than to the rest. */
 .studio-header__group {
   display: flex;
@@ -688,7 +693,8 @@ a.studio-cell:hover {
   }
 }
 
-@media (min-width: 1240px) {
+/* Below this, the tabs of Fade in French need the room beside its own keys. */
+@media (min-width: 1440px) {
   .studio-header__user {
     width: 12rem;
   }
@@ -2171,31 +2177,22 @@ a.studio-cell:hover {
 }
 
 @media (max-width: 479.98px) {
-  .studio-header__actions:has(> :not(.studio-header__group):first-child)
-    .studio-attention {
+  .studio-header:has(.studio-header__own > *) .studio-attention {
     min-width: 0;
   }
 
-  .studio-header:has(
-      .studio-header__actions > :not(.studio-header__group):first-child
-    ):has(.studio-attention__key)
+  .studio-header:has(.studio-header__own > *):has(.studio-attention__key) {
     .studio-brand {
-    gap: 0.25rem;
-  }
+      gap: 0.25rem;
+    }
 
-  .studio-header:has(
-      .studio-header__actions > :not(.studio-header__group):first-child
-    ):has(.studio-attention__key)
     .studio-apps__key {
-    padding: 0 0.25rem;
-  }
+      padding: 0 0.25rem;
+    }
 
-  .studio-header:has(
-      .studio-header__actions > :not(.studio-header__group):first-child
-    ):has(.studio-attention__key)
-    .studio-apps__key
-    > span {
-    display: none;
+    .studio-apps__key > span {
+      display: none;
+    }
   }
 }
 

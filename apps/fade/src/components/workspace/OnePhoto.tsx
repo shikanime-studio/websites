@@ -6,9 +6,12 @@ import { MainViewer } from "../photos/MainViewer";
 export function OnePhoto() {
   return (
     <>
-      <MainViewer />
+      {/* The bar lies over the photo, which keeps its size when it comes up. */}
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <MainViewer />
+        <ChosenBar />
+      </div>
       <AskBar />
-      <ChosenBar isBrowsing={false} />
     </>
   );
 }

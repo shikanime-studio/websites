@@ -6,11 +6,12 @@ import type {
 } from "typegpu";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { Body, Face } from "./graph/people";
+import type { ModuleSettings } from "./module-settings";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
 import type { Ground, Track } from "./tracks";
-import { Record, Schema } from "effect";
+import { Record } from "effect";
 import { d } from "typegpu";
 
 /**
@@ -427,13 +428,6 @@ export function paramTable(
 ): Record<string, ParamSpec> {
   return Object.fromEntries(entries);
 }
-
-/** What an overlay asks of the plugins, by plugin id then parameter name. */
-export const ModuleSettingsSchema = Schema.Record(
-  Schema.String,
-  Schema.Record(Schema.String, Schema.Finite),
-);
-export type ModuleSettings = typeof ModuleSettingsSchema.Type;
 
 /** Parameters by name, with defaults for those not set. */
 export const valuesOf = <Name extends string>(

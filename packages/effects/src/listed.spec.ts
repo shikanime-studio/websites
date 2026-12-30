@@ -3,7 +3,7 @@ import { EffectDeclarationSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { MostSource } from "./compiler";
+import { MostSource } from "./limits";
 import { listedPlugins, listPlugins } from "./listed";
 import { compile } from "./sealed/compile";
 import { LookTags } from "./tags";

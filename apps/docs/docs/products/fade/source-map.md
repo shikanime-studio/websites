@@ -148,6 +148,9 @@ All paths are in
 | `src/lib/troubleshooting/signs.ts` | what is wrong, from those notes, and what helps. A new `logError` text needs a kind there. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
+| `src/lib/market/market-store.ts` | what people share on the marketplace, in the database: sending, reviewing and stopping |
+| `src/lib/market/settings-faults.ts` | what keeps a preset from working for everyone. Pure |
+| `src/lib/market/admins.ts` | asks Accounts whether someone is an admin |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
 | `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
 | `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |

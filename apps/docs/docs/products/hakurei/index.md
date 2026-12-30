@@ -63,11 +63,11 @@ not allowed changes nothing.
 
 ```mermaid
 flowchart LR
-  APP[hakurei-app: the game] --> S
+  APP[hakurei-app: the game] --> S["hakurei-server: the only truth"]
   CL[hakurei-client: no screen] --> S
   AG[hakurei-agent: AI player] --> CL
   PT[hakurei-playtest] --> CL
-  S["hakurei-server: the only truth"] --> CORE[hakurei-core: the rules]
+  S --> CORE[hakurei-core: the rules]
   CON[hakurei-content: places, enemies] --> S
   S --> PG[(PostgreSQL, optional)]
 ```

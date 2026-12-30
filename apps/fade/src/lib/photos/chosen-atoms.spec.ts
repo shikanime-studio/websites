@@ -9,9 +9,10 @@ import {
   chooseAtom,
   chosenFilesAtom,
   isChoosingAtom,
-  opensOnTap,
   pickAtom,
+  pressInLibrary,
   rangeOf,
+  tickedFilesAtom,
 } from "./chosen-atoms";
 import {
   galleryActionAtom,
@@ -182,38 +183,46 @@ describe("rangeOf", () => {
   });
 });
 
-describe("a tap on a photo", () => {
-  const tap = fc.record({
-    pointerType: fc.constantFrom("touch", "mouse", "pen", "", undefined),
-    isSelected: fc.boolean(),
-    isChoosing: fc.boolean(),
-    chosen: fc.nat(Count),
-  });
+describe("a press on a photo of the Library", () => {
+  const more = fc.constantFrom("one" as const, "all" as const, undefined);
 
-  it("opens only the one that is marked, and only for a finger", async () => {
+  it("opens it only without a key, and while none is ticked", async () => {
     await fc.assert(
-      fc.property(tap, (made) => {
-        if (!opensOnTap(made)) return;
-        expect(made.isSelected).toBe(true);
-        expect(made.pointerType).toBe("touch");
+      fc.property(more, fc.boolean(), (more, isChoosing) => {
+        const opens = pressInLibrary({ more, isChoosing }) === "open";
+        expect(opens).toBe(more === undefined && !isChoosing);
       }),
     );
   });
 
-  it("opens nothing while several are chosen", async () => {
+  it("ticks what is pressed, and shows how many there are", async () => {
+    const presses = fc.uniqueArray(fc.nat(Count - 1), { minLength: 1 });
     await fc.assert(
-      fc.property(tap, fc.boolean(), (made, isChoosing) => {
-        const several = isChoosing
-          ? { ...made, isChoosing }
-          : { ...made, chosen: made.chosen + 1 };
-        expect(opensOnTap(several)).toBe(false);
+      fc.asyncProperty(presses, async (indexes) => {
+        const { registry, pick } = await open();
+        registry.mount(tickedFilesAtom);
+        const ticked = () =>
+          registry
+            .get(tickedFilesAtom)
+            .map(({ name }) => name)
+            .sort();
+        expect(ticked()).toEqual([]);
+        for (const [at, index] of indexes.entries()) {
+          const press = pressInLibrary({
+            more: at === 0 ? "one" : undefined,
+            isChoosing: registry.get(isChoosingAtom),
+          });
+          expect(press).toBe("tick");
+          pick(index, "tick");
+          expect(ticked()).toEqual(
+            indexes
+              .slice(0, at + 1)
+              .map((one) => `${one}.jpg`)
+              .sort(),
+          );
+        }
       }),
+      { numRuns: 50 },
     );
-  });
-
-  it("opens the marked one otherwise", async () => {
-    const pointerType = "touch";
-    const alone = { isSelected: true, isChoosing: false, chosen: 0 };
-    expect(opensOnTap({ pointerType, ...alone })).toBe(true);
   });
 });

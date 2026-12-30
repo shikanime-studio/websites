@@ -31,7 +31,7 @@ connect it.
 
 ## Sync a project
 
-1. Open the project, and go to the **Library**.
+1. Open the project, go to the **Library**, and press **Details**.
 2. Under **Drive**, turn on **Sync this project**.
 
 The photos go to `Fade/<project>` in the drive, with the edits of each in a file

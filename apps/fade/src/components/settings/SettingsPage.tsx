@@ -39,18 +39,12 @@ export function SettingsPage({
 }) {
   const t = useWords();
   const sections = useAtomValue(settingsSectionsAtom);
-  const entriesOf = (group: SettingsSection["group"]) =>
-    sections
-      .filter((section) => section.group === group)
-      .map((section) => entryOf(section, search, t));
   return (
     <StudioFrame header={<Navbar search={search} />} tabs={<TabBar />}>
       <AppSettings
         accountsSite={ACCOUNTS_SITE}
         app="fade"
-        help={entriesOf("help")}
-        search={search}
-        sections={entriesOf("fade")}
+        sections={sections.map((section) => entryOf(section, search, t))}
       />
     </StudioFrame>
   );

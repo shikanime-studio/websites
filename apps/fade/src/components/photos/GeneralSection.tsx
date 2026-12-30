@@ -11,7 +11,6 @@ import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import { toolIcon } from "../../lib/icons";
 import { fileAtom } from "../../lib/photos/photo-atoms";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
-import { RemovePhoto } from "../projects/RemovePhoto";
 
 /** What the file is, and how large. */
 export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
@@ -50,7 +49,6 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
           </span>
         </MetadataListItem>
       </MetadataList>
-      <RemovePhoto fileItem={fileItem} />
     </CollapsibleSection>
   );
 }

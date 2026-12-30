@@ -10,7 +10,7 @@ nearly the same, and suggest which to edit first. It changes and deletes nothing
 
 ## Check the photos
 
-1. In the **Library**, open **Sort**.
+1. In the **Library**, press **Details**, and open **Sort**.
 2. Press **Check photos**. The first time downloads about 32 MB, which finds
    faces. Your photos stay on this device.
 3. Go on with something else, or press **Stop checking**. What was checked stays

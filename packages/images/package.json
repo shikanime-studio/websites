@@ -9,6 +9,7 @@
     "./effect-fixture": "./src/engine/added/added-effect-fixture.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
     "./filler": "./src/filler/index.ts",
+    "./module-settings": "./src/engine/module-settings.ts",
     "./people": "./src/engine/graph/people.ts",
     "./plugin-fixture": "./src/engine/plugin-fixture.ts",
     "./port-fixture": "./src/worker/port-fixture.ts",

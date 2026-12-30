@@ -68,6 +68,46 @@ export const withTrait = (filter: Filter, trait: Trait): Filter => {
   return { ...filter, traits };
 };
 
+/** The parts of a shoot that are one press away: what was marked, or edited. */
+export const Views = ["all", "picked", "rejected", "edited"] as const;
+export type View = (typeof Views)[number];
+
+const ViewFacets = ["marks", "edits"] as const satisfies readonly Facet[];
+
+/** The view that a filter is in. It can ask for more besides. */
+export const viewOf = ({ traits }: Filter): View =>
+  Views.find((view) => view !== "all" && traits.has(view)) ?? "all";
+
+/** Another view, with what else the filter asks for. */
+export function withView(filter: Filter, view: View): Filter {
+  const seen = new Set<Trait>(ViewFacets.flatMap((facet) => Facets[facet]));
+  const others = [...filter.traits].filter((trait) => !seen.has(trait));
+  return {
+    ...filter,
+    traits: new Set(view === "all" ? others : [...others, view]),
+  };
+}
+
+/** What someone who goes through a shoot has left to do. */
+export const Undone = ["unmarked", "untouched"] as const satisfies Trait[];
+
+/**
+ * Only what is still to do, or that no more. It ends a view, as nothing is both
+ * picked and not marked.
+ */
+export const withUndone = (
+  filter: Filter,
+  undone: (typeof Undone)[number],
+): Filter =>
+  withTrait(
+    viewOf(filter) === "all" ? filter : withView(filter, "all"),
+    undone,
+  );
+
+/** How many things a filter asks for besides its view. */
+export const countBesides = (filter: Filter): number =>
+  countAsked(filter) - (viewOf(filter) === "all" ? 0 : 1);
+
 /** What kind of file it is, by its media type. Only raw files have an `x-`. */
 export function typeOf(mimeType: string | undefined): Trait {
   if (mimeType?.startsWith("image/x-")) return "raw";
