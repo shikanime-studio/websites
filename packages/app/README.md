@@ -37,6 +37,7 @@ and this package puts the rest around it:
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
+| `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |

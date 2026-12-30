@@ -85,6 +85,31 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   expect(await top("The link")).toBeGreaterThan(await top("When and where"));
 });
 
+test("copying the link says whether it worked, each time", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Nao");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await whenAlive(page);
+  await makeQuickly(page, `Outing ${randomUUID()}`);
+  const button = (name: string) => page.getByRole("button", { name });
+
+  await button("Copy link").click();
+  await expect(button("Copied")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    page.url(),
+  );
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("No"));
+  });
+  await button("Copy link").click();
+  await expect(button("Could not copy")).toBeVisible();
+  // It can be tried again.
+  await expect(button("Copy link")).toBeVisible();
+});
+
 test("a place can be added after the link is made, by who runs it", async ({
   browser,
 }) => {
