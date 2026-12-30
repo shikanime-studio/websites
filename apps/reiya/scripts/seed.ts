@@ -104,12 +104,11 @@ async function main() {
     accounts: schema.accounts,
     verifications: schema.verifications,
     // events: schema.events, // Exclude events to avoid conflict with static data
-    licenses: schema.licenses,
+    series: schema.series,
     characters: schema.characters,
     makers: schema.makers,
     items: schema.items,
     votes: schema.votes,
-    notifications: schema.notifications,
     rateLimits: schema.rateLimits,
   };
 
@@ -130,11 +129,11 @@ async function main() {
     (): string => faker.internet.url(),
     { count: COUNT },
   );
-  const licenseNames = faker.helpers.multiple(
+  const seriesNames = faker.helpers.multiple(
     () => faker.commerce.productName(),
     { count: COUNT },
   );
-  const licenseImages = faker.helpers.multiple(
+  const seriesImages = faker.helpers.multiple(
     () => faker.image.urlPicsumPhotos({ width: 400, height: 400 }),
     { count: COUNT },
   );
@@ -194,11 +193,11 @@ async function main() {
         links: f.valuesFromArray({ values: makerLinks }),
       },
     },
-    licenses: {
+    series: {
       columns: {
-        name: f.valuesFromArray({ values: licenseNames }),
+        name: f.valuesFromArray({ values: seriesNames }),
         description: f.loremIpsum({ sentencesCount: 3 }),
-        imageUrl: f.valuesFromArray({ values: licenseImages }),
+        imageUrl: f.valuesFromArray({ values: seriesImages }),
         imageWidth: f.int({ minValue: 400, maxValue: 400 }),
         imageHeight: f.int({ minValue: 400, maxValue: 400 }),
       },
@@ -217,8 +216,8 @@ async function main() {
       columns: {
         name: f.valuesFromArray({ values: itemNames }),
         description: f.loremIpsum({ sentencesCount: 2 }),
-        imageUrls: f.valuesFromArray({ values: itemImages }),
-        priceRange: f.valuesFromArray({ values: itemPrices }),
+        images: f.valuesFromArray({ values: itemImages }),
+        price: f.valuesFromArray({ values: itemPrices }),
       },
     },
   }));
@@ -228,7 +227,7 @@ async function main() {
   const seededUsers = await db.select().from(schema.users);
   const seededMakers = await db.select().from(schema.makers);
   const seededEvents = await db.select().from(schema.events);
-  const seededLicenses = await db.select().from(schema.licenses);
+  const seededSeries = await db.select().from(schema.series);
   const seededCharacters = await db.select().from(schema.characters);
 
   const insertSafe = async (table: any, values: any) => {
@@ -261,13 +260,13 @@ async function main() {
     }
   }
 
-  if (seededUsers.length > 0 && seededLicenses.length > 0) {
+  if (seededUsers.length > 0 && seededSeries.length > 0) {
     for (const user of seededUsers) {
-      const license =
-        seededLicenses[Math.floor(Math.random() * seededLicenses.length)]!;
-      await insertSafe(schema.userLicenses, {
+      const followed =
+        seededSeries[Math.floor(Math.random() * seededSeries.length)]!;
+      await insertSafe(schema.userSeries, {
         userId: user.id,
-        licenseId: license.id,
+        seriesId: followed.id,
       });
     }
   }
@@ -289,13 +288,13 @@ async function main() {
     "event",
     "user",
     "maker",
-    "license",
+    "series",
     "character",
     "item",
     "user_maker",
-    "user_license",
+    "user_series",
     "user_character",
-    "item_license",
+    "item_series",
   ];
 
   let outputSql = "-- Generated seed data\n";
