@@ -19,6 +19,7 @@ export function AddToProject() {
   const project = useAtomValue(openedProjectAtom);
   const { add, isAdding } = useAddPhotos();
   const [shown, show] = useWindowInAddress("modal");
+  const isOpen = shown === "add" && project !== null;
   const common = {
     icon: <Plus aria-hidden className="h-4 w-4" />,
     isDisabled: !project || isAdding,
@@ -32,7 +33,7 @@ export function AddToProject() {
       {isPhone ? <StudioIconButton {...common} /> : <Button {...common} />}
       <Dialog
         aria-label={t("add")}
-        isOpen={shown === "add" && project !== null}
+        isOpen={isOpen}
         onOpenChange={(open) => (open ? null : show(null))}
         purpose="info"
         width={420}
@@ -47,13 +48,17 @@ export function AddToProject() {
           content={
             <LayoutContent>
               <div className="flex flex-col gap-3">
-                <AddPhotos
-                  isDisabled={isAdding}
-                  onPick={(picked) => {
-                    show(null);
-                    void add(picked);
-                  }}
-                />
+                {/* Closed, it would still put what can't be used here behind the
+                    warning sign. */}
+                {isOpen && (
+                  <AddPhotos
+                    isDisabled={isAdding}
+                    onPick={(picked) => {
+                      show(null);
+                      void add(picked);
+                    }}
+                  />
+                )}
                 <Text type="supporting">{t("add.copies")}</Text>
               </div>
             </LayoutContent>

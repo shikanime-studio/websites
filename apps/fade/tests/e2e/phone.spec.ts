@@ -225,6 +225,28 @@ test("the library is all photos, and tells of one when asked", async ({
   await expect(photo(page, other.name)).toBeVisible();
 });
 
+test("a phone that can't open folders is only told where one is asked for", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window, "showDirectoryPicker");
+    Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
+  });
+  await pageTab(page, "Library").tap();
+  const add = button(page, "Add photos");
+  await expect(add).toBeVisible();
+  const warning = page.locator("[aria-label^='Needs attention']");
+  await expect(warning).toHaveCount(0);
+  await add.tap();
+  await expect(
+    page.getByRole("dialog", { name: "Add photos" }).getByRole("button", {
+      name: "Choose photos",
+    }),
+  ).toBeVisible();
+  await expect(warning).toHaveCount(1);
+});
+
 test("a project opens in the library, and a tap on a photo edits it", async ({
   page,
 }) => {
