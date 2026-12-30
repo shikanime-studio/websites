@@ -619,10 +619,10 @@ to the version from before the ask.
 
 ## The server
 
-The server only sends the page and handles signing in. There is no database. The
-callback exchanges the code with Accounts and keeps the name, email
-and picture in a cookie that the Worker signs. A sign-in that fails, or that is
-called off, ends on `/sign-in-failed`, in the language of the reader.
+The server only sends the page and signs people in, with Better Auth and a small
+D1 database, as every app does. See [Sign-in](../identity-mesh.md). A sign-in
+that fails, or that is called off, ends on `/sign-in-failed`, in the language of
+the reader. Photos and edits never go there.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
@@ -631,10 +631,7 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/api/studio/login`    | goes to Accounts, with PKCE                    |
-| `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
-| `/api/studio/session`  | who is signed in, or `null`                    |
-| `/api/studio/logout`   | clears the cookie                              |
+| `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this
 

@@ -17,11 +17,8 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
-import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
-import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
-import { Route as ApiStudioLogoutRouteImport } from './routes/api/studio/logout'
-import { Route as ApiStudioSessionRouteImport } from './routes/api/studio/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,29 +60,14 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
   id: '/api/models/$id',
   path: '/api/models/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioCallbackRoute = ApiStudioCallbackRouteImport.update({
-  id: '/api/studio/callback',
-  path: '/api/studio/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioLoginRoute = ApiStudioLoginRouteImport.update({
-  id: '/api/studio/login',
-  path: '/api/studio/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioLogoutRoute = ApiStudioLogoutRouteImport.update({
-  id: '/api/studio/logout',
-  path: '/api/studio/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioSessionRoute = ApiStudioSessionRouteImport.update({
-  id: '/api/studio/session',
-  path: '/api/studio/session',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -98,11 +80,8 @@ export interface FileRoutesByFullPath {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -113,11 +92,8 @@ export interface FileRoutesByTo {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,11 +105,8 @@ export interface FileRoutesById {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/guide/$': typeof GuideSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,11 +119,8 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,11 +131,8 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   id:
     | '__root__'
     | '/'
@@ -176,11 +143,8 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/guide/$'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,11 +156,8 @@ export interface RootRouteChildren {
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiModelsIdRoute: typeof ApiModelsIdRoute
-  ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
-  ApiStudioLoginRoute: typeof ApiStudioLoginRoute
-  ApiStudioLogoutRoute: typeof ApiStudioLogoutRoute
-  ApiStudioSessionRoute: typeof ApiStudioSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,39 +218,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/models/$id': {
       id: '/api/models/$id'
       path: '/api/models/$id'
       fullPath: '/api/models/$id'
       preLoaderRoute: typeof ApiModelsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/callback': {
-      id: '/api/studio/callback'
-      path: '/api/studio/callback'
-      fullPath: '/api/studio/callback'
-      preLoaderRoute: typeof ApiStudioCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/login': {
-      id: '/api/studio/login'
-      path: '/api/studio/login'
-      fullPath: '/api/studio/login'
-      preLoaderRoute: typeof ApiStudioLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/logout': {
-      id: '/api/studio/logout'
-      path: '/api/studio/logout'
-      fullPath: '/api/studio/logout'
-      preLoaderRoute: typeof ApiStudioLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/session': {
-      id: '/api/studio/session'
-      path: '/api/studio/session'
-      fullPath: '/api/studio/session'
-      preLoaderRoute: typeof ApiStudioSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -304,11 +244,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
   GuideSplatRoute: GuideSplatRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
-  ApiStudioCallbackRoute: ApiStudioCallbackRoute,
-  ApiStudioLoginRoute: ApiStudioLoginRoute,
-  ApiStudioLogoutRoute: ApiStudioLogoutRoute,
-  ApiStudioSessionRoute: ApiStudioSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

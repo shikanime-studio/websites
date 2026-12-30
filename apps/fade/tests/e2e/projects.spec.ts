@@ -346,14 +346,14 @@ test("the navbar is the same on every page, with the places greyed until photos 
   const library = header.getByRole("link", { name: "Library", exact: true });
   await openFolder(page, [first]);
   const expectSameKeys = async () => {
-    for (const name of ["Projects", "Library", "Edit", "Settings", "Sign in"]) {
+    for (const name of ["Projects", "Library", "Edit", "Settings"]) {
       await expect(
         header.getByRole("link", { name, exact: true }),
       ).toBeVisible();
     }
-    await expect(
-      header.getByRole("button", { name: "Notifications" }),
-    ).toBeVisible();
+    for (const name of ["Notifications", "Sign in"]) {
+      await expect(header.getByRole("button", { name })).toBeVisible();
+    }
   };
   await expectSameKeys();
   await expect(library).not.toHaveAttribute("aria-disabled");
@@ -388,7 +388,9 @@ test("every page of a small phone leads back, without a line for it", async ({
     await expect(
       page.getByRole("navigation", { name: "Where this page is" }),
     ).toHaveCount(0);
-    await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+    await expect(
+      header.getByRole("button", { name: "Sign in" }),
+    ).toBeInViewport({
       ratio: 1,
     });
     await backToPhotos(page).click();

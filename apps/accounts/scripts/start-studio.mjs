@@ -24,8 +24,7 @@ const known = {
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   reiya: { prepare: ["db:seed"] },
-  // It has no database, and signs its sessions itself.
-  fade: { callback: "/api/studio/callback", database: false },
+  fade: {},
 };
 const clients = Object.fromEntries(
   Object.entries(known).filter(([app]) => wanted(app)),
@@ -47,10 +46,10 @@ const run = (command, args, app) =>
 
 const folder = mkdtempSync(join(tmpdir(), "studio-clients-"));
 /** Makes an app known to Accounts, and gives its secret. */
-function register(app, { callback, uses = [] }) {
+function register(app, { uses = [] }) {
   const out = join(folder, `${app}.json`);
   const callbacks = [
-    callback ?? "/api/auth/callback/accounts",
+    "/api/auth/callback/accounts",
     ...uses.map((access) => `/api/auth/callback/${accessProviderOf(access)}`),
   ];
   const name = `${app.charAt(0).toUpperCase()}${app.slice(1)}`;
@@ -104,13 +103,12 @@ rmSync(folder, { recursive: true });
 
 for (const app of sites) await start(app);
 for (const [app, client] of Object.entries(clients)) {
-  if (client.database !== false) run("pnpm", ["db:migrate:local"], app);
+  run("pnpm", ["db:migrate:local"], app);
   for (const script of client.prepare ?? []) run("pnpm", [script], app);
   await start(app, {
     CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
     ACCOUNTS_CLIENT_SECRET: secrets[app],
     BETTER_AUTH_SECRET: secret,
-    STUDIO_SESSION_SECRET: secret,
     ...client.env,
   });
 }

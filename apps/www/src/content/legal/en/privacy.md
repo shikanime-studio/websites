@@ -83,6 +83,9 @@ you turn it off or sign out there.
 
 ### Fade
 
+Fade works without an account. If you sign in, it keeps the copy of your name,
+email address and picture, and where you are signed in.
+
 Photos and edits stay in your browser. They leave it in three cases, and only if
 you start it: when you sync a project with your drive, when you send finished
 photos to a shared project, whose people then see them, and when you connect an
