@@ -70,7 +70,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | People            | Accounts  | `user`                             | `user.id`                    |
 | Projects          | Accounts  | `project`, `project_member`        | `project.id`                 |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
-| Notifications     | Accounts  | `news`, `muted_app`, `push_device`  | nothing, as apps only send them |
+| Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
 | Files behind a link | Transfert | `transfer`, `transfer_file`      | `transfer.id`                |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
@@ -179,6 +179,7 @@ does.
 | `muted_app`              | an app that someone turned off | goes with `user`                    |
 | `user_settings`          | what someone chose for their account | goes with `user`              |
 | `push_device`            | a browser that shows news with no app open | goes with `user` and with `session` |
+| `sent_email`             | that an email went out, for a month | `user.id`, without a foreign key |
 | `oauth_client`           | an app                       | `user`                                |
 | `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
 | `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |

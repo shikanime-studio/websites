@@ -17,6 +17,12 @@ import { SignedIn } from "@shikanime-studio/app/auth/session";
 import { oneTapApps } from "@shikanime-studio/app/one-tap";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import {
+  AddressRefused,
+  EmailNewsChoiceSchema,
+  EmailNewsSchema,
+  EmailUnavailable,
+} from "../lib/email/choice-schema";
 import { AlreadyInProject, InvitationNotFound } from "../lib/projects/refusals";
 import {
   DeviceSchema,
@@ -202,5 +208,12 @@ export const group = RpcGroup.make(
   Rpc.make("forgetDevice", {
     payload: Schema.Struct({ endpoint: PushAddress }),
     success: Schema.Void,
+  }),
+  /** Whether they get news by email too. */
+  Rpc.make("getEmailNews", { success: EmailNewsSchema }),
+  Rpc.make("setEmailNews", {
+    payload: EmailNewsChoiceSchema,
+    success: Schema.Void,
+    error: Schema.Union([AddressRefused, EmailUnavailable]),
   }),
 ).middleware(SignedIn);
