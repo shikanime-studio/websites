@@ -25,9 +25,9 @@ const sortie = {
   title: "Autumn portraits",
   description: "",
   locationName: "",
-  locationQuery: "",
+  locationAddress: "",
   timezone: "Europe/Paris",
-  invitees: [],
+  guests: [],
 };
 const profile = {
   slug: "mika",
@@ -111,7 +111,7 @@ describe("what is wrong", () => {
   it.each([
     [NewSortie, { ...sortie, title: " " }, "title"],
     [NewSortie, { ...sortie, timezone: "Mars/Olympus" }, "Unknown timezone"],
-    [NewSortie, { ...sortie, shootingDate: "soon" }, "YYYY-MM-DD"],
+    [NewSortie, { ...sortie, startsLocal: "soon" }, "YYYY-MM-DD"],
     [NewSortie, { ...sortie, photographerEmail: "mika" }, "an email address"],
     [Profile, { ...profile, slug: "é" }, "letters, digits or dashes"],
     [

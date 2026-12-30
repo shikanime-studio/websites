@@ -8,9 +8,9 @@ export function SharedProgress({ sortie }: { sortie: SharedSortie }) {
   const t = useWords();
   const stages = progressStages({
     status: sortie.status,
-    shootingDate: sortie.shootingDate,
-    shootingInstant: sortie.shootingDate
-      ? shootingInstant(sortie.shootingDate, sortie.timezone)
+    startsLocal: sortie.startsLocal,
+    shootingInstant: sortie.startsLocal
+      ? shootingInstant(sortie.startsLocal, sortie.timezone)
       : null,
     photoCount: sortie.photos.length,
   });

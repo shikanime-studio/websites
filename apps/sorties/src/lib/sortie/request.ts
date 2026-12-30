@@ -36,7 +36,7 @@ export const placeOf = (place: PlaceType | null) => {
   const { label, lat, lon } = place ?? NOWHERE;
   return {
     locationName: label,
-    locationQuery: label,
+    locationAddress: label,
     locationLat: lat ?? undefined,
     locationLng: lon ?? undefined,
   };
@@ -48,7 +48,7 @@ const whenOf = (
   days: NonNullable<SortieDraft["days"]>,
 ) =>
   knowsDate
-    ? { shootingDate: date?.slice(0, 16) || undefined }
+    ? { startsLocal: date?.slice(0, 16) || undefined }
     : { window: days };
 
 /** What to ask the server for, or that it needs correcting before that. */
@@ -69,7 +69,7 @@ export function readDraft(
     ...whenOf(draft, days),
     ...placeOf(draft.place),
     timezone: draft.convention?.timezone ?? timezone,
-    invitees: draft.guests,
+    guests: draft.guests,
     convention: draft.convention?.slug,
   });
 }

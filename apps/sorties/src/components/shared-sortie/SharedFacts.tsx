@@ -10,16 +10,16 @@ import { Fact } from "../sortie/Fact";
 export function SharedFacts({ sortie }: { sortie: SharedSortie }) {
   const t = useWords();
   const lang = useLocale();
-  const { shootingDate, windowStart } = sortie;
-  const character = charactersText(sortie.characters) || sortie.characterName;
+  const { startsLocal, windowStartsOn } = sortie;
+  const character = charactersText(sortie.characters) || sortie.characterNames;
   return (
     <dl className="studio-readout max-w-2xl">
       <Fact label={t("sortie.when")}>
-        {shootingDate
-          ? formatShootDate(shootingDate, lang, "long")
-          : t(windowStart ? "home.lookingForDate" : "home.dateTbd")}
+        {startsLocal
+          ? formatShootDate(startsLocal, lang, "long")
+          : t(windowStartsOn ? "home.lookingForDate" : "home.dateTbd")}
       </Fact>
-      {shootingDate?.includes("T") || windowStart ? (
+      {startsLocal?.includes("T") || windowStartsOn ? (
         <Fact label={t("sortie.lasts")}>
           {formatDuration(sortie.durationMinutes, lang)}
         </Fact>

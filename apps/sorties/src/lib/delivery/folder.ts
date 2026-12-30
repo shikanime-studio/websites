@@ -37,8 +37,8 @@ const folderOf = Effect.fnUntraced(function* ({ id }: SortieRow) {
   const [folder] = yield* Effect.promise(() =>
     db
       .select()
-      .from(schema.sortieFolders)
-      .where(eq(schema.sortieFolders.sortieId, id)),
+      .from(schema.sortieProjects)
+      .where(eq(schema.sortieProjects.sortieId, id)),
   );
   return folder ?? null;
 });
@@ -47,8 +47,8 @@ const forget = Effect.fnUntraced(function* (project: string) {
   const db = yield* Database;
   yield* Effect.promise(() =>
     db
-      .delete(schema.sortieFolders)
-      .where(eq(schema.sortieFolders.projectId, project)),
+      .delete(schema.sortieProjects)
+      .where(eq(schema.sortieProjects.projectId, project)),
   );
 });
 
@@ -93,11 +93,11 @@ const seatPeople = Effect.fnUntraced(function* (sortie: SortieRow) {
   const projects = yield* Projects;
   const folder = yield* folderOf(sortie);
   if (!folder) return;
-  const seats = new Map(readSeats(folder.seats));
-  const wanted = yield* seatsFor(sortie, folder.madeBy);
+  const seats = new Map(readSeats(folder.members));
+  const wanted = yield* seatsFor(sortie, folder.createdBy);
   const changes = changesBetween(seats, wanted);
   if (changes.length === 0) return;
-  const permission = yield* permissionToMake(folder.madeBy);
+  const permission = yield* permissionToMake(folder.createdBy);
   if (!permission) return;
   yield* Effect.forEach(
     changes,
@@ -130,9 +130,9 @@ const seatPeople = Effect.fnUntraced(function* (sortie: SortieRow) {
   );
   yield* Effect.promise(() =>
     db
-      .update(schema.sortieFolders)
-      .set({ seats: writeSeats(seats) })
-      .where(eq(schema.sortieFolders.projectId, folder.projectId)),
+      .update(schema.sortieProjects)
+      .set({ members: writeSeats(seats) })
+      .where(eq(schema.sortieProjects.projectId, folder.projectId)),
   );
 });
 
@@ -153,7 +153,7 @@ export const getFolder = Effect.fnUntraced(function* (
   const folder = yield* folderOf(sortie);
   return {
     project: folder?.projectId ?? null,
-    isMine: folder?.madeBy === userId,
+    isMine: folder?.createdBy === userId,
     canMake: maySend(sortie, userId),
     isConnected: (yield* permissionToMake(userId)) !== null,
   } satisfies (typeof Folder)["Type"];
@@ -180,15 +180,15 @@ export const makeFolder = Effect.fnUntraced(function* (
   const now = new Date(yield* Clock.currentTimeMillis);
   const kept = yield* Effect.promise(() =>
     db
-      .insert(schema.sortieFolders)
+      .insert(schema.sortieProjects)
       .values({
         sortieId: sortie.id,
         projectId: id,
-        madeBy: userId,
+        createdBy: userId,
         createdAt: now,
       })
       .onConflictDoNothing()
-      .returning({ project: schema.sortieFolders.projectId }),
+      .returning({ project: schema.sortieProjects.projectId }),
   );
   // Someone else was faster, and theirs is the one.
   if (kept.length === 0) yield* Effect.ignore(projects.remove(permission, id));
@@ -203,7 +203,7 @@ export const dropFolder = Effect.fnUntraced(function* (
   const projects = yield* Projects;
   const folder = yield* folderOf(yield* asMember(userId, token));
   if (!folder) return;
-  if (folder.madeBy !== userId) return yield* new NotAllowed();
+  if (folder.createdBy !== userId) return yield* new NotAllowed();
   const permission =
     (yield* permissionToMake(userId)) ?? (yield* new NotConnected());
   yield* projects

@@ -26,10 +26,12 @@ export function WindowFields({
     <div className="grid gap-4 sm:grid-cols-3">
       <DateInput
         label={t("plan.from")}
-        onChange={(windowStart) => {
-          if (windowStart) onChange({ ...value, windowStart });
+        onChange={(windowStartsOn) => {
+          if (windowStartsOn) onChange({ ...value, windowStartsOn });
         }}
-        {...(isDate(value.windowStart) ? { value: value.windowStart } : {})}
+        {...(isDate(value.windowStartsOn)
+          ? { value: value.windowStartsOn }
+          : {})}
       />
       <NumberInput
         isIntegerOnly

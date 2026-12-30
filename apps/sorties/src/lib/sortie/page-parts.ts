@@ -11,8 +11,8 @@ const placed = (isThere: boolean, isForNow: boolean): Spot =>
   isThere ? (isForNow ? "page" : "more") : "nowhere";
 
 interface Moment {
-  readonly plan: Pick<Plan, "viewer" | "windowStart"> | null;
-  readonly shootingDate: string | null;
+  readonly plan: Pick<Plan, "viewer" | "windowStartsOn"> | null;
+  readonly startsLocal: string | null;
   /** Whether it is the day of the sortie, or past it. */
   readonly hasCome: boolean;
   /** Whether there are files to open. */
@@ -20,10 +20,10 @@ interface Moment {
 }
 
 /** The planner is for now while a date is looked for, or there is none. */
-const plannerSpot = ({ plan, shootingDate }: Moment) =>
+const plannerSpot = ({ plan, startsLocal }: Moment) =>
   placed(
     plan !== null && canPlan(plan),
-    shootingDate === null || (plan?.windowStart ?? null) !== null,
+    startsLocal === null || (plan?.windowStartsOn ?? null) !== null,
   );
 
 /** The parts of a shoot, for who is on it. */

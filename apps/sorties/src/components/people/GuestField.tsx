@@ -1,5 +1,5 @@
 import type { GuestItem } from "../../lib/people/guests";
-import type { Invitee } from "../../lib/sortie/sharing";
+import type { Guest } from "../../lib/sortie/sharing";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Tokenizer } from "@astryxdesign/core/Tokenizer";
 import { NobodyFound } from "@shikanime-studio/app/access/people";
@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useGuestSource } from "../../hooks/useGuestSource";
 import { useWords } from "../../i18n/messages";
 import { guestItem, guestsOf, withGuests } from "../../lib/people/guests";
-import { parseInviteeInput } from "../../lib/sortie/sharing";
+import { parseGuestInput } from "../../lib/sortie/sharing";
 import { invitePerson } from "../../rpc/client";
 import { Connect } from "../delivery/Connect";
 import { GuestLine } from "./GuestLine";
@@ -25,8 +25,8 @@ export function GuestField({
   picked,
   onPicked,
 }: {
-  value: readonly Invitee[];
-  onChange: (next: (guests: readonly Invitee[]) => readonly Invitee[]) => void;
+  value: readonly Guest[];
+  onChange: (next: (guests: readonly Guest[]) => readonly Guest[]) => void;
   /** What was typed and names nobody. The form is not sent without a word. */
   unfinished: string;
   onUnfinished: (text: string) => void;
@@ -42,7 +42,7 @@ export function GuestField({
   // A new field is an empty one: the text belongs to the field itself.
   const [round, setRound] = useState(0);
 
-  function add(guests: readonly Invitee[]) {
+  function add(guests: readonly Guest[]) {
     onChange((now) => withGuests(now, guests).slice(0, MOST));
     setTyped("");
     onUnfinished("");
@@ -75,9 +75,9 @@ export function GuestField({
     if (next instanceof HTMLElement && next.role === "option") return;
     // What is said of the text would move the button away from the finger.
     if (connectRef.current?.contains(next)) return;
-    const { invitees, invalid } = parseInviteeInput(typed);
-    if (invitees.length > 0 && invalid.length === 0) {
-      add(invitees);
+    const { guests, invalid } = parseGuestInput(typed);
+    if (guests.length > 0 && invalid.length === 0) {
+      add(guests);
       setRound((current) => current + 1);
       return;
     }
@@ -86,8 +86,8 @@ export function GuestField({
 
   /** Leaving the page does not always leave the field first. */
   const keepTyped = useEffectEvent(() => {
-    const { invitees, invalid } = parseInviteeInput(typed);
-    if (invitees.length > 0 && invalid.length === 0) add(invitees);
+    const { guests, invalid } = parseGuestInput(typed);
+    if (guests.length > 0 && invalid.length === 0) add(guests);
   });
   useEffect(() => {
     const keep = () => {

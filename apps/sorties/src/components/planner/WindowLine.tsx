@@ -8,12 +8,12 @@ import { dateRange } from "../../lib/planner/zone";
 export function WindowLine({ value }: { value: WindowValue }) {
   const t = useWords();
   const lang = useLocale();
-  const { windowStart, windowDays, durationMinutes } = value;
-  const last = dateRange(windowStart, windowDays).at(-1) ?? windowStart;
+  const { windowStartsOn, windowDays, durationMinutes } = value;
+  const last = dateRange(windowStartsOn, windowDays).at(-1) ?? windowStartsOn;
   return (
     <p className="text-secondary text-sm">
       {t("plan.window", {
-        from: formatDay(windowStart, lang),
+        from: formatDay(windowStartsOn, lang),
         to: formatDay(last, lang),
         duration: formatDuration(durationMinutes, lang),
       })}

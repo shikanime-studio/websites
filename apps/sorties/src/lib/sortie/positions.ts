@@ -17,7 +17,7 @@ export async function positionsOf(db: Db, sortieId: string, now: Date) {
       name: schema.users.name,
       lat: schema.sortieLocations.lat,
       lng: schema.sortieLocations.lng,
-      accuracy: schema.sortieLocations.accuracy,
+      accuracy: schema.sortieLocations.accuracyMeters,
       updatedAt: schema.sortieLocations.createdAt,
     })
     .from(schema.sortieLocations)

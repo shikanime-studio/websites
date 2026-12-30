@@ -180,18 +180,23 @@ Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
   `user_settings`, with `user_id` as its key
 - **Ids** — `id`, a text that nobody can guess. A table that only links two
   others has both as its key
-- **Never `is_`** — What is stored or sent says when or which, not yes or no: a
-  time (`findable_since`, null until then) or a named state
-  (`visibility: hidden | findable`)
+- **Never `is_`** — Nor `has_` or `can_`. What is stored or sent says when or
+  which, not yes or no: a time (`findable_since`, null until then) or a named
+  state (`visibility: hidden | findable`)
 - **Times** — `integer` with `mode: "timestamp"`, in seconds. `_at` for what
   happened, `_since` for what holds from then on. A day is a text,
-  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place has that
-  place's `timezone` beside it
+  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place is a
+  text that ends in `_local`, with that place's `timezone` beside it
 - **Choices** — `text` with an `enum`, never a number
+- **Names** — A name says what it holds to who never saw the code. It says whose
+  id it is when another service made it (`google_event_id`), the unit of a
+  measure (`size_bytes`, `duration_minutes`), `_count` for how many, and `_url`
+  for an address. No `type`, `data` or `related_id`
 - **People** — `user_id` for whose it is, `<verb>_by` for who did it, as in
   `sent_by`. Both point at `user`
-- **References** — Say what happens when the other row goes: `cascade` for what
-  has no use without it, `set null` or `no action` otherwise
+- **References** — End in `_id`, or in `_by` for a person. Say what happens when
+  the other row goes: `cascade` for what has no use without it, `set null` or
+  `no action` otherwise
 - **Missing** — `null`, never an empty text. SQLite takes each null of a unique
   index for another value, so a second index covers those rows, as
   `drive_entry_name` does

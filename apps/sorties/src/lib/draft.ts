@@ -49,7 +49,7 @@ export const SortieDraftSchema = Schema.Struct({
   /** Null until it is changed: the days to start from move with today. */
   days: Schema.NullOr(
     Schema.Struct({
-      windowStart: Schema.String,
+      windowStartsOn: Schema.String,
       windowDays: Schema.Number,
       durationMinutes: Schema.Number,
     }),

@@ -28,7 +28,7 @@ export function SharedActions({
         />
       ) : null}
       <AddToCalendar
-        invitees={standing === "owner" && plan ? plan.guests : []}
+        guests={standing === "owner" && plan ? plan.guests : []}
         sortie={sortie}
       />
       {sortie.kind === "shoot" && standing !== "visitor" ? (

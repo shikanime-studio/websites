@@ -117,11 +117,11 @@ export function daysLeft(
   today: string,
 ): SortieDraft["days"] {
   if (days === null || days.to < today) return null;
-  const windowStart = days.from < today ? today : days.from;
-  const windowDays = dateRange(windowStart, MAX_WINDOW_DAYS).filter(
+  const windowStartsOn = days.from < today ? today : days.from;
+  const windowDays = dateRange(windowStartsOn, MAX_WINDOW_DAYS).filter(
     (day) => day <= days.to,
   ).length;
-  return { windowStart, windowDays, durationMinutes: VISIT_MINUTES };
+  return { windowStartsOn, windowDays, durationMinutes: VISIT_MINUTES };
 }
 
 export const isOver = (

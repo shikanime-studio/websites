@@ -19,7 +19,7 @@ flowchart LR
   end
   subgraph S["sorties"]
     SA[account]
-    SF[sortie_folder]
+    SF[sortie_project]
     SD[sortie_delivery]
     SS[sortie]
   end
@@ -68,8 +68,8 @@ One app owns each thing that several apps use. Only the owner changes it.
 
 Everything else belongs to one app and stays in it. Two tables look
 shared and aren't. Reiya and Sorties each have a `character`, with no link
-between them. Each has a `notification` too, from before Accounts kept them, and
-nothing uses those any more.
+between them. Reiya still has a `notification`, from before Accounts kept them,
+and nothing uses it any more.
 
 ## Relations between apps
 
@@ -81,8 +81,8 @@ which may be gone, so the code that reads it handles that.
 | `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `user.id` in Boites                        | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
-| `sortie_folder.project_id` in Sorties     | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
-| `sortie_folder.seats` in Sorties          | `user.id` of Accounts, in JSON | that person is skipped |
+| `sortie_project.project_id` in Sorties    | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
+| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | that person is skipped |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
@@ -225,7 +225,7 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 
 | Table                  | Holds                              | Points at                                  |
 | ---------------------- | ---------------------------------- | ------------------------------------------ |
-| `sortie`               | a shoot or an outing               | `user`, as photographer and as client      |
+| `sortie`               | a shoot or an outing               | `user`, as who leads and who asked         |
 | `sortie_attendee`      | who joined by the link             | `sortie`, `user`                           |
 | `sortie_cast`          | who is on the call sheet           | `sortie`, `user` when they have an account |
 | `sortie_invite`        | a link that gives a role           | `sortie`, `user`                           |
@@ -235,11 +235,10 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 | `character`            | a character                        | `series`, when it has one                  |
 | `series`               | the work that it comes from        |                                            |
 | `sortie_calendar`      | when a calendar was read           | goes with `sortie`; `user`                 |
-| `sortie_busy`          | a busy time                        | goes with `sortie_calendar`                |
+| `sortie_busy_time`     | a busy time                        | goes with `sortie_calendar`                |
 | `sortie_delivery`      | files sent with Transfert          | goes with `sortie`; `user`                 |
-| `sortie_folder`        | the project that keeps its files   | goes with `sortie`; `user`                 |
+| `sortie_project`       | the project that keeps its files   | goes with `sortie`; `user`                 |
 | `photographer_profile` | the public page of a photographer  | `user`                                     |
-| `notification`         | not used since Accounts keeps them | `user`                                     |
 
 See [Sorties architecture](./sorties/architecture.md#the-data).
 

@@ -24,8 +24,8 @@ async function openShoot() {
   await db.insert(schema.sorties).values({
     id: "1",
     title: "1",
-    photographerId: "aiko",
-    clientId: "ren",
+    ledBy: "aiko",
+    requestedBy: "ren",
     shareToken: "1",
     ...then,
   });
@@ -50,7 +50,7 @@ const photo = (id: number, uploadedBy: string, size: number) => ({
   sortieId: "1",
   objectKey: `sorties/1/${String(id)}.jpeg`,
   contentType: "image/jpeg",
-  size,
+  sizeBytes: size,
   uploadedBy,
   createdAt: new Date(1000),
 });
@@ -81,7 +81,7 @@ describe("takePhotoRoom", () => {
           }
         }
         const kept = await db.select().from(schema.sortiePhotos);
-        expect(kept.reduce((sum, { size }) => sum + size, 0)).toBe(everyone);
+        expect(kept.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0)).toBe(everyone);
       }),
       { numRuns: 60 },
     );
