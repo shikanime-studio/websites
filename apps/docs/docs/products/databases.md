@@ -72,7 +72,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`  | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
-| Files behind a link | Transfert | `transfer`                       | the first part of `transfer.id` |
+| Files behind a link | Transfert | `transfer`, `transfer_file`      | `transfer.id`                |
 | Files of a project | Transfert | `drive_entry`                     | the id of the project        |
 
 Everything else belongs to one app and stays in it. One table looks shared and
@@ -96,7 +96,7 @@ which may be gone, so the code that reads it handles that.
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
-| `sortie_delivery.transfer_id` in Sorties | the first part of `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
+| `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
 | `sortie.convention_slug` in Sorties       | `event.slug` of Reiya         | the sortie opens without the convention |
 
 How each is asked for:
@@ -258,7 +258,8 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 
 | Table          | Holds                             | Points at                 |
 | -------------- | --------------------------------- | ------------------------- |
-| `transfer`     | one file behind a link            | `user`                    |
+| `transfer`     | a link to files                   | `user`                    |
+| `transfer_file` | a file behind it                 | goes with `transfer`      |
 | `drive_entry`  | a file or a folder of a drive     | `user`, as owner and as who added it |
 | `drive_upload` | a file on its way into a drive    | `user`, as owner and as who added it |
 | `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |

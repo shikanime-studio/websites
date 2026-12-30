@@ -20,3 +20,7 @@ export const sendingRules: SendingRules = {
   mostFor: (userId) => limitFor(userId, "transferBytes"),
   isTooFast: (userId) => isTooFast(env.SENDING_PACE, userId),
 };
+
+/** Whether someone tried so many passwords of a link that they have to wait. */
+export const isGuessing = (transfer: string, address = "") =>
+  isTooFast(env.PASSWORD_PACE, `${transfer} ${address}`);

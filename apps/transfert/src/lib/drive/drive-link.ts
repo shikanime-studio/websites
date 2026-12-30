@@ -7,11 +7,11 @@ import {
   DriveApi,
   layerDriveNetwork,
 } from "@shikanime-studio/vfs/drive";
-import { inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { HttpApiClient, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 import { transfers } from "../../schema";
-import { fileId, reserveTransfer } from "../transfer-store";
+import { fileId, removeTransfers, reserveTransfer } from "../transfer-store";
 import { MAX_UPLOAD_SIZE } from "../transfert";
 
 /**
@@ -81,7 +81,7 @@ export const makeLink = Effect.fnUntraced(function* (
   if (size > MAX_UPLOAD_SIZE) {
     return yield* new LinkTooLarge({ limit: MAX_UPLOAD_SIZE });
   }
-  const { bucket, db } = store;
+  const { bucket } = store;
   if (yield* store.isTooFast(userId)) {
     return yield* new Unavailable({ message: "Too many links at once." });
   }
@@ -96,7 +96,6 @@ export const makeLink = Effect.fnUntraced(function* (
   );
   if (transfer === null) return yield* new LinksFull();
 
-  const keys = files.map((_, position) => fileId(transfer, position));
   yield* Effect.forEach(files, (file, position) =>
     Effect.flatMap(drive.open(file), (body) =>
       attempt(() => bucket.put(fileId(transfer, position), body)),
@@ -104,10 +103,7 @@ export const makeLink = Effect.fnUntraced(function* (
   ).pipe(
     Effect.onError(() =>
       Effect.ignore(
-        attempt(async () => {
-          await db.delete(transfers).where(inArray(transfers.id, keys));
-          await bucket.delete(keys);
-        }),
+        attempt(() => removeTransfers(store, eq(transfers.id, transfer))),
       ),
     ),
   );
