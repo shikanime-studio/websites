@@ -104,6 +104,11 @@ All paths are in
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
+| `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
+| `src/lib/ask/ask-model.ts` | whether the browser has a model, and getting it |
+| `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
+| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |

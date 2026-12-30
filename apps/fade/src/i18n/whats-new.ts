@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Say how a photo should change",
+        text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
+      },
+      fr: {
+        title: "Dites comment la photo doit changer",
+        text: "Appuyez sur Demander une retouche et écrivez ce que vous voulez, par exemple plus chaud, avec des ombres plus douces. Un modèle sur votre appareil déplace les curseurs. Pour l'instant, il faut Chrome sur un ordinateur.",
+      },
+      ja: {
+        title: "言葉で写真を編集",
+        text: "「言葉で編集」を押して、「もっと暖かく、影は柔らかく」のように書くと、お使いの端末のモデルがスライダーを動かします。今はパソコンの Chrome が必要です。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Every edit is a step",
         text: "Each edit has a step of its own, with a name and a small picture. Hide, move or remove one without touching the others.",
       },

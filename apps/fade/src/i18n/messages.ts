@@ -1018,6 +1018,39 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Text",
     "viewer.off": "{viewer}: switched off in Settings.",
     assistant: "Assistant",
+    ask: "Ask for an edit",
+    "ask.example": "For example: warmer, with softer shadows",
+    "ask.send": "Ask",
+    "ask.stop": "Stop",
+    "ask.close": "Close",
+    "ask.undo": "Undo",
+    "ask.about":
+      "The AI model runs on this device, and nothing is sent. It moves sliders of the whole photo, but can't see the photo.",
+    "ask.missing":
+      "This browser has no AI model of its own. Chrome on a computer can have one.",
+    "ask.toGet":
+      "The AI model has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
+    "ask.get": "Download the model",
+    "ask.getting": "Downloading the model",
+    "ask.notGot": "The model could not be downloaded.",
+    "ask.working": "Working on it",
+    "ask.result": "Result",
+    "ask.steps": "What was changed",
+    "ask.step": "{tool}: {sliders}",
+    "ask.slider": "{slider} {amount}",
+    "ask.nothing": "Nothing was changed.",
+    "ask.ended.stopped": "Stopped.",
+    "ask.ended.overtaken": "Stopped, because you edited the photo.",
+    "ask.ended.cutShort": "Stopped after several steps. Ask again to go on.",
+    "ask.ended.missing": "The model is no longer there.",
+    "ask.ended.tooLong":
+      "That was too much for the model. Ask for less at once.",
+    "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
+    "ask.ended.broken": "The model gave no answer. Try again.",
+    "compat.asking": "Ask for an edit in words",
+    "compat.asking.for": "An AI model that the browser runs on this device.",
+    "compat.asking.lacking":
+      "This browser has no AI model of its own. Chrome on a computer can have one.",
     "assistant.connected": "Assistant connected",
     "assistant.why":
       "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
@@ -2114,6 +2147,42 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Texte",
     "viewer.off": "{viewer} : désactivé dans les Réglages.",
     assistant: "Assistant",
+    ask: "Demander une retouche",
+    "ask.example": "Par exemple : plus chaud, avec des ombres plus douces",
+    "ask.send": "Demander",
+    "ask.stop": "Arrêter",
+    "ask.close": "Fermer",
+    "ask.undo": "Annuler",
+    "ask.about":
+      "Le modèle d'IA fonctionne sur cet appareil, et rien n'est envoyé. Il règle les curseurs de la photo entière, mais ne voit pas la photo.",
+    "ask.missing":
+      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
+    "ask.toGet":
+      "Le modèle d'IA doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome demande 22 Go d'espace libre.",
+    "ask.get": "Télécharger le modèle",
+    "ask.getting": "Téléchargement du modèle",
+    "ask.notGot": "Le modèle n'a pas pu être téléchargé.",
+    "ask.working": "En cours",
+    "ask.result": "Résultat",
+    "ask.steps": "Ce qui a changé",
+    "ask.step": "{tool} : {sliders}",
+    "ask.slider": "{slider} {amount}",
+    "ask.nothing": "Rien n'a été changé.",
+    "ask.ended.stopped": "Arrêté.",
+    "ask.ended.overtaken": "Arrêté, car vous avez retouché la photo.",
+    "ask.ended.cutShort":
+      "Arrêté après plusieurs étapes. Redemandez pour continuer.",
+    "ask.ended.missing": "Le modèle n'est plus là.",
+    "ask.ended.tooLong":
+      "C'était trop pour le modèle. Demandez moins à la fois.",
+    "ask.ended.unreadable":
+      "La réponse du modèle n'avait pas de sens. Réessayez.",
+    "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
+    "compat.asking": "Demander une retouche avec des mots",
+    "compat.asking.for":
+      "Un modèle d'IA que le navigateur fait tourner sur cet appareil.",
+    "compat.asking.lacking":
+      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
     "assistant.connected": "Assistant connecté",
     "assistant.why":
       "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
@@ -3168,6 +3237,41 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "テキスト",
     "viewer.off": "「{viewer}」は設定でオフになっています。",
     assistant: "アシスタント",
+    ask: "言葉で編集",
+    "ask.example": "例：暖かく、影をやわらかく",
+    "ask.send": "頼む",
+    "ask.stop": "停止",
+    "ask.close": "閉じる",
+    "ask.undo": "元に戻す",
+    "ask.about":
+      "AIモデルはこの端末で動き、何も送信されません。写真全体のスライダーを動かしますが、写真を見ることはできません。",
+    "ask.missing":
+      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。",
+    "ask.toGet":
+      "AIモデルを一度だけダウンロードします。数GBあり、Chromeは22 GBの空き容量を必要とします。",
+    "ask.get": "モデルをダウンロード",
+    "ask.getting": "モデルをダウンロード中",
+    "ask.notGot": "モデルをダウンロードできませんでした。",
+    "ask.working": "作業中",
+    "ask.result": "結果",
+    "ask.steps": "変更した内容",
+    "ask.step": "{tool}：{sliders}",
+    "ask.slider": "{slider} {amount}",
+    "ask.nothing": "何も変更されませんでした。",
+    "ask.ended.stopped": "停止しました。",
+    "ask.ended.overtaken": "写真が編集されたため、停止しました。",
+    "ask.ended.cutShort":
+      "何段階か進めたところで停止しました。続けるにはもう一度頼んでください。",
+    "ask.ended.missing": "モデルがなくなっています。",
+    "ask.ended.tooLong": "モデルには多すぎました。少しずつ頼んでください。",
+    "ask.ended.unreadable":
+      "モデルの答えを読み取れませんでした。もう一度お試しください。",
+    "ask.ended.broken":
+      "モデルから答えがありませんでした。もう一度お試しください。",
+    "compat.asking": "言葉で編集を頼む",
+    "compat.asking.for": "ブラウザーがこの端末で動かすAIモデルです。",
+    "compat.asking.lacking":
+      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。",
     "assistant.connected": "アシスタント接続中",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",
