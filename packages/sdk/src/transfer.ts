@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { DetailsSchema } from "./details";
 
 /** The files that an app sends with Transfert, as pages know them too. */
 
@@ -20,11 +21,20 @@ export const SentFile = Schema.Struct({
 });
 
 export const NewTransfer = Schema.Struct({
+  /**
+   * Made by who sends, so that asking twice makes one link and goes on from
+   * where the first time stopped.
+   */
+  id: Schema.optional(TransferId),
   /** What the files are of, for the sender and for who receives them. */
   title: Schema.String.check(Schema.isMaxLength(200)),
   files: Schema.Array(SentFile).check(
     Schema.isMinLength(1),
     Schema.isMaxLength(MaxFiles),
+  ),
+  /** What else is said of the link. The usual when it is left out. */
+  details: Schema.optional(
+    Schema.Struct(Struct.omit(DetailsSchema.fields, ["title"])),
   ),
 });
 
@@ -32,6 +42,13 @@ export const OpenedTransfer = Schema.Struct({
   id: TransferId,
   /** In milliseconds. Nobody can get the files after it. */
   expiresAt: Schema.Int,
+  /**
+   * Puts files behind this link, and does nothing else. With it a browser sends
+   * them straight to Transfert, as the bearer token of `fileUrl`.
+   */
+  uploadKey: Schema.String,
+  /** The positions of the files that are there already. */
+  arrived: Schema.Array(Schema.Int),
 });
 
 /** Where file `position` of a transfer is put, with `PUT` and its size. */

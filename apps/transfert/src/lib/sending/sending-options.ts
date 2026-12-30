@@ -1,5 +1,6 @@
 import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SendingOptions } from "./sending-server";
+import { Mailer } from "@shikanime-studio/email";
 import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
 import { Option, Schema } from "effect";
@@ -31,6 +32,9 @@ export const sendingOptions = (): SendingOptions => ({
   bucket: env.BUCKET,
   callerOf,
   profileOf,
+  site: SITE,
+  secret: env.BETTER_AUTH_SECRET,
+  mailer: Mailer.layerCloudflare(env.EMAIL),
   ...sendingRules,
   telemetry,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),

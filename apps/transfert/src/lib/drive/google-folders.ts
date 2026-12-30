@@ -44,7 +44,7 @@ export function googleFolders(
     if (known !== null && (yield* google.isThere(known))) return known;
     const made = yield* google.makeFolder(yield* parent, name);
     if (yield* attempt(() => keep(made))) return made;
-    yield* Effect.ignore(google.discard(made));
+    yield* Effect.ignore(google.discard(made), { log: true });
     return yield* again;
   });
 

@@ -33,9 +33,7 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   url: string = ownUrl,
 ) {
   type Protocol =
-    | RpcClient.Protocol
-    | Rpc.MiddlewareClient<Rpcs>
-    | Rpc.ServicesClient<Rpcs>;
+    RpcClient.Protocol | Rpc.MiddlewareClient<Rpcs> | Rpc.ServicesClient<Rpcs>;
   type Calls = RpcClient.RpcClient.Flat<Rpcs, RpcClientError>;
 
   const protocol = RpcClient.layerProtocolHttp({ url }).pipe(

@@ -83,6 +83,9 @@ that after 30 days, the next time that it sends one.
   some.
 - The name and the message that you give a link, until then. Everyone who can
   open the link sees them.
+- The email addresses that you have a link sent to, until the link is gone. Each
+  gets your name, your address, the name and the message of the link, and no word
+  of the others. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.

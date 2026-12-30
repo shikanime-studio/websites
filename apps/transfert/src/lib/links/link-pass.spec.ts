@@ -1,8 +1,11 @@
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from "@shikanime-studio/sdk/details";
 // @vitest-environment node
 import { hashPassword } from "better-auth/crypto";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "../transfert";
 import { mayOpen, passFor } from "./link-pass";
 
 // Hashing a password is slow on purpose.

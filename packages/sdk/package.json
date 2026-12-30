@@ -8,6 +8,7 @@
     "./ask": "./src/ask.ts",
     "./caller": "./src/caller.ts",
     "./copies": "./src/copies.ts",
+    "./details": "./src/details.ts",
     "./handle": "./src/handle.ts",
     "./handles": "./src/handles.ts",
     "./handles-scope": "./src/handles-scope.ts",
@@ -17,6 +18,7 @@
     "./project-calls": "./src/project-calls.ts",
     "./project-roles": "./src/project-roles.ts",
     "./projects": "./src/projects.ts",
+    "./recipients": "./src/recipients.ts",
     "./rpc-client": "./src/rpc-client.ts",
     "./rpc-server": "./src/rpc-server.ts",
     "./scopes": "./src/scopes.ts",
@@ -36,6 +38,7 @@
     "@effect/platform-browser": "catalog:",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/devtools": "workspace:*",
+    "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "better-auth": "catalog:runtime",
     "effect": "catalog:"

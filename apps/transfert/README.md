@@ -8,6 +8,7 @@ link can look at the files and download them, without an account.
 - Up to 50 files and 100 MiB in a transfer.
 - A name, a message, a password and an end for each link, which can be changed
   after it was sent.
+- A link can be emailed, and the sender sees how that went for each address.
 - Files and folders can be dropped on the page, and left out before they go.
 - Files chosen without a connection wait on the device, and are sent later.
 - Previews of images, RAW photos, video, sound, PDF and text.

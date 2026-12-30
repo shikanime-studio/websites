@@ -56,7 +56,7 @@ class Held {
       Effect.map(this.check, () => {
         const id = String(this.transfers.size).padStart(20, "0");
         this.transfers.set(id, { userId, title, files, filled: new Set() });
-        return { id, expiresAt: NOW + WEEK };
+        return { id, expiresAt: NOW + WEEK, uploadKey: "", arrived: [] };
       }),
     fill: (_: Permission, { transfer, position }) =>
       Effect.map(this.check, () => {

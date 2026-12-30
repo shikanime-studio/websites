@@ -44,7 +44,7 @@ flowchart LR
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API |
-| `packages/email`    | writes an email and sends it once                             | Accounts                          |
+| `packages/email`    | writes an email and sends it once                             | Accounts, Transfert               |
 | `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
@@ -62,6 +62,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **The header** is `AppHeader` of `packages/foundation` in every app that
   people sign in to: the bell, the settings and the sign-in are in the same
   corner on every page, signed in or not.
+- **Sending files to anyone** is one window, `SendWindow` of
+  `packages/foundation`. It makes a link of Transfert, and the page stays where
+  it is.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.
