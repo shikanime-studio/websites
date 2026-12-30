@@ -254,6 +254,14 @@
   outline-offset: -1px;
 }
 
+/* A menu that opens out of another one has no line around it in Astryx, and ends
+   after ten rows, which looks like all there is. */
+[popover="manual"] > .astryx-dropdown-menu {
+  max-height: clamp(12rem, 100dvh - 17rem, 33rem);
+  outline: 1px solid var(--studio-hairline);
+  outline-offset: -1px;
+}
+
 /* Choices that don't fit beside each other go on in the next line. */
 .astryx-segmented-control {
   flex-wrap: wrap;
