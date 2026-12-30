@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./added-effect": "./src/engine/added/added-effect.ts",
     "./cloned": "./src/worker/cloned.ts",
     "./effect-fixture": "./src/engine/added/added-effect-fixture.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
