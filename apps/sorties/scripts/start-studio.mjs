@@ -64,8 +64,8 @@ const secrets = {
   transfert: register(
     "transfert",
     transfert,
-    ["accounts", accessProviderOf("projects")],
-    ["--name", "Transfert", "--uses", "projects"],
+    ["accounts"],
+    ["--name", "Transfert"],
   ),
 };
 rmSync(folder, { recursive: true });

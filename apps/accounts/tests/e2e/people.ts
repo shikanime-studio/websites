@@ -2,9 +2,6 @@ import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { changeDatabase } from "./local-database";
 
-/** Who has a drive in Transfert, as `scripts/start-client.mjs` says. */
-export const DRIVE_OWNER = "project-owner@example.test";
-
 const PASSWORD = "playwright-password-123";
 export const NAME = "Playwright User";
 

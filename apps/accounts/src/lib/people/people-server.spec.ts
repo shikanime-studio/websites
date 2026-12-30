@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { RpcGroup } from "effect/rpc";
-import type { TestAccounts, TestPerson } from "../projects/projects-fixture";
+import type { TestAccounts, TestPerson } from "../accounts-fixture";
 import { AppAway, askApp } from "@shikanime-studio/app/access/ask";
 import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
 import {
@@ -14,7 +14,7 @@ import { Effect, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { openAccounts } from "../projects/projects-fixture";
+import { openAccounts } from "../accounts-fixture";
 import { MostFound, readFindableSince, setFindable } from "./people";
 import { answerPeople } from "./people-server";
 
@@ -53,7 +53,7 @@ const ask = <A, E>(
   ).pipe(
     Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
       answerPeople(new Request(input, init), {
-        db: accounts.store.db,
+        db: accounts.db,
         caller: () =>
           Promise.resolve(
             person ? { app: "sorties", subject: person, token: "token" } : null,
@@ -102,7 +102,7 @@ const become = async (who: TestPerson, is: Someone) => {
     who.id,
   );
   await Effect.runPromise(
-    setFindable(accounts.store.db, who.id, is.agrees ? new Date() : null),
+    setFindable(accounts.db, who.id, is.agrees ? new Date() : null),
   );
 };
 
@@ -185,7 +185,7 @@ describe("finding people by their name", () => {
     const { id } = people[1]!;
     expect(await search("Crowd", "")).toEqual(refused);
     expect(await search("Crowd", id)).toEqual(refused);
-    await accounts.allow(id, "sorties", [accessScopes.projects]);
+    await accounts.allow(id, "sorties", [accessScopes.files]);
     expect(await search("Crowd", id)).toEqual(refused);
     await accounts.disallow(id, "sorties");
     await accounts.allow(id, "sorties", [accessScopes.people]);
@@ -202,7 +202,7 @@ describe("agreeing to be found", () => {
     .map((second) => new Date(second * 1000));
 
   it("is off for someone new, and what they chose last", async () => {
-    const { db } = accounts.store;
+    const { db } = accounts;
     const { id } = await accounts.newPerson();
     expect(await Effect.runPromise(readFindableSince(db, id))).toBeNull();
     await fc.assert(

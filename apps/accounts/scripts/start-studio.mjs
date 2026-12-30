@@ -17,9 +17,9 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  * the others, and what its server is told.
  */
 const known = {
-  transfert: { uses: ["projects"] },
+  transfert: { uses: ["fade-projects"] },
   sorties: {
-    uses: ["transfert", "project-making", "people"],
+    uses: ["transfert", "people"],
     // Without Cloudflare's own services, which need an account there.
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },

@@ -35,11 +35,10 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
-Si vous partagez un projet, Accounts garde son nom, qui en fait partie et ce que
-chacun peut y faire, et les adresses e-mail que vous avez invitées, jusqu'à ce
-que vous le supprimiez. Ses membres voient le nom et la photo de profil des
-autres. Transfert, et une app à qui vous permettez de créer des projets, voient
-la même chose une fois que vous l'avez autorisé.
+Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
+Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
+les adresses e-mail invitées. Nous l'effaçons dès que nous savons que tout est
+arrivé.
 
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de

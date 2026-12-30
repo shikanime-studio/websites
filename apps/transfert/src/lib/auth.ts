@@ -6,7 +6,7 @@ import {
 import { betterAuth } from "better-auth";
 import { env } from "cloudflare:workers";
 import * as schema from "../schema";
-import { ACCOUNTS_SITE, SITE } from "./config";
+import { ACCOUNTS_SITE, FADE_SITE, SITE } from "./config";
 import { createD1Database } from "./db";
 import { GoogleScope } from "./drive/drive-host";
 
@@ -35,8 +35,8 @@ export function createAuth() {
         accountsSite: ACCOUNTS_SITE,
         clientId: "transfert",
         clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-        // Accounts says who may open the folder of a project.
-        uses: { projects: ACCOUNTS_SITE },
+        // Fade says who may open the folder of a project.
+        uses: { "fade-projects": FADE_SITE },
       },
     }),
     account: {

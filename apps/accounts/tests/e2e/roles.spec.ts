@@ -256,6 +256,6 @@ test("an admin's tabs fit the narrowest phone", async ({ browser }) => {
       word: tab.querySelector("span")?.scrollWidth ?? 0,
     })),
   );
-  expect(boxes).toHaveLength(6);
+  expect(boxes).toHaveLength(5);
   for (const { tab, word } of boxes) expect(word).toBeLessThanOrEqual(tab);
 });

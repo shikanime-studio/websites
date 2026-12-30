@@ -11,19 +11,19 @@ import { hostedBy, isLinked } from "../drive/drive-host";
 import { retireProjects } from "../drive/drive-store";
 
 /**
- * The folders of projects. Accounts says who is in a project and what they may
+ * The folders of projects. Fade says who is in a project and what they may
  * do; the files are in the drive of who made it. So a project has a folder when
  * its owner has a drive, and its people need none: not even an account at
  * Google, when that is where the files are.
  */
 
-/** The projects of someone, and when Accounts was asked for them. */
+/** The projects of someone, and when Fade was asked for them. */
 export interface Known {
   readonly projects: readonly Project[];
   readonly askedAt: number;
 }
 
-/** `isFresh` asks Accounts, even when it was asked just before. */
+/** `isFresh` asks Fade, even when it was asked just before. */
 export type ProjectsOf = (
   userId: string,
   options: { readonly isFresh: boolean },

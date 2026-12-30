@@ -220,7 +220,7 @@ such as Fade, can open one.
 sequenceDiagram
   participant P as Page, or Fade
   participant T as Transfert
-  participant A as Accounts
+  participant A as Fade, on its server
   P->>T: list the folder of this project
   opt not asked in the last 30 seconds
     T->>A: which projects is this person in, as what?
@@ -232,9 +232,9 @@ sequenceDiagram
 - The files are rows of the owner, whose room they take, with the project and who
   added them. Every statement names both the owner and the project, so neither
   the owner's drive nor another project can be reached from one.
-- An answer of Accounts counts for 30 seconds, as every photo on a page is a
-  request. When Accounts does not answer, nobody gets in.
-- Accounts does not tell when a project was deleted. Transfert finds out when the
+- An answer of Fade counts for 30 seconds, as every photo on a page is a
+  request. When Fade does not answer, nobody gets in.
+- Fade does not tell when a project was deleted. Transfert finds out when the
   owner lists their projects, and then deletes the files, which are kept for 30
   days like any other.
 

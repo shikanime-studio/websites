@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Shared projects are in Fade now",
+        text: "Your projects, their people and your invitations moved to Fade, where the photos are. Old addresses here take you there.",
+      },
+      fr: {
+        title: "Les projets partagés sont maintenant dans Fade",
+        text: "Vos projets, leurs membres et vos invitations sont passés dans Fade, là où sont les photos. Les anciennes adresses d'ici vous y mènent.",
+      },
+      ja: {
+        title: "共有プロジェクトは Fade に移りました",
+        text: "プロジェクト、メンバー、招待は、写真のある Fade に移りました。ここの以前のアドレスを開くと Fade に移動します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Notifications by email",
         text: "Turn on By email in the settings, and what the apps tell you also comes to the address of your account. For now it reaches only a few addresses, and says so when it can't reach yours.",
       },

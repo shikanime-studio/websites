@@ -11,22 +11,6 @@ import { mailer } from "../lib/email/mailer";
 import { chooseEmailNews } from "../lib/email/news-email";
 import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
-import {
-  answerInvitation,
-  cancelInvitation,
-  invite,
-  listInvitations,
-  listInvited,
-} from "../lib/projects/invitations";
-import {
-  changeRole,
-  deleteProject,
-  getProject,
-  listProjects,
-  makeProject,
-  removePerson,
-  renameProject,
-} from "../lib/projects/projects";
 import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
@@ -215,18 +199,6 @@ const switchAppFor = async (
   return switched.length > 0;
 };
 
-const store = () => ({ db: createD1Database(), auth: createAuth() });
-
-/** Accounts itself reaches all projects of who asks. */
-const asker = Effect.map(CurrentUser, ({ id }) => ({ person: id, app: null }));
-
-/** Who asks, with the request that shows it: Better Auth looks for itself. */
-const guest = (headers: Readonly<Record<string, string>>) =>
-  Effect.map(CurrentUser, ({ id }) => ({
-    person: id,
-    headers: new Headers(Object.entries(headers)),
-  }));
-
 export const handlersLayer = group.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
@@ -261,50 +233,6 @@ export const handlersLayer = group.toLayer({
   setFindable: ({ findable }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       setFindable(createD1Database(), id, findable ? new Date() : null),
-    ),
-  listProjects: () =>
-    Effect.flatMap(asker, (asker) => listProjects(store(), asker)),
-  getProject: ({ project }) =>
-    Effect.gen(function* () {
-      const who = yield* asker;
-      return {
-        ...(yield* getProject(store(), who, project)),
-        invited: yield* listInvited(store(), who, project),
-      };
-    }),
-  makeProject: (made) =>
-    Effect.flatMap(asker, (asker) => makeProject(store(), asker, made)),
-  renameProject: ({ project, name }) =>
-    Effect.flatMap(asker, (asker) =>
-      renameProject(store(), asker, project, name),
-    ),
-  deleteProject: ({ project }) =>
-    Effect.flatMap(asker, (asker) => deleteProject(store(), asker, project)),
-  changeRole: ({ project, person, role }) =>
-    Effect.flatMap(asker, (asker) =>
-      changeRole(store(), asker, project, person, role),
-    ),
-  removePerson: ({ project, person }) =>
-    Effect.flatMap(asker, (asker) =>
-      removePerson(store(), asker, project, person),
-    ),
-  leaveProject: ({ project }) =>
-    Effect.flatMap(asker, (asker) =>
-      removePerson(store(), asker, project, asker.person),
-    ),
-  invite: ({ project, ...who }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      invite(store(), guest, project, who),
-    ),
-  cancelInvitation: ({ invitation }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      cancelInvitation(store(), guest, invitation),
-    ),
-  listInvitations: () =>
-    Effect.flatMap(asker, (asker) => listInvitations(store(), asker)),
-  answerInvitation: ({ invitation, isAccepted }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      answerInvitation(store(), guest, invitation, isAccepted),
     ),
   getDevice: ({ endpoint }, { headers }) =>
     Effect.map(
