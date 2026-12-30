@@ -6,7 +6,6 @@ import { choose, enter, fixture, openFolder } from "../e2e/folder";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
-const Own = new URL("../../whats-new/", import.meta.url);
 const News = new URL(
   "../../../../packages/foundation/src/whats-new/",
   import.meta.url,
@@ -65,7 +64,7 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await layers.click();
   await expect(layers).toBeChecked();
   await page.mouse.move(0, 0);
-  await shoot(Own, page, "layers");
+  await shoot(FadeNews, page, "layers");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {
