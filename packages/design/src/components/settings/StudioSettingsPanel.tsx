@@ -7,6 +7,7 @@ import {
 } from "../../measuring/current-measuring";
 import { measuringAnswers } from "../../measuring/measuring";
 import { SettingsIcon } from "../icons/SettingsIcon";
+import { StudioLeaving } from "../navigation/StudioLeaving";
 import { Choices } from "./Choices";
 import { LookChoices, LookKeys } from "./LookKeys";
 import { PanelKey } from "./PanelKey";
@@ -62,6 +63,7 @@ export function StudioSettingsPanel({
               key={each}
             >
               {words[`legal.${each}`]}
+              <StudioLeaving to={legalAddress(each, language)} />
             </a>
           ))}
         </nav>

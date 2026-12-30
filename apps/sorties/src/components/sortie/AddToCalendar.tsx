@@ -1,6 +1,7 @@
 import type { Guest } from "../../lib/sortie/sharing";
 import type { SharedSortie } from "../../lib/types";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { StudioLeaving } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { SITE } from "../../lib/config";
 import { shareCalendarUrl } from "../../lib/sortie/sharing";
@@ -49,6 +50,7 @@ export function AddToCalendar({
       items={[
         {
           label: t("sortie.google"),
+          endContent: <StudioLeaving target="_blank" to={google} />,
           onClick: () => {
             window.open(google, "_blank", "noopener,noreferrer");
           },

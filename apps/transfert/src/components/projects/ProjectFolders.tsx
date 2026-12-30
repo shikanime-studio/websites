@@ -1,6 +1,6 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -32,7 +32,7 @@ export function ProjectFolders({ address = "/drive" }: { address?: string }) {
             {t("projects.lead")}
           </Text>
         </div>
-        <Button
+        <StudioLeavingButton
           href={`${FADE_SITE}/shared`}
           label={t("projects.manage")}
           size="sm"

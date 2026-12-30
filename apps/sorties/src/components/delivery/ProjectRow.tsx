@@ -1,4 +1,4 @@
-import { Button } from "@astryxdesign/core/Button";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { FADE_SITE } from "../../lib/config";
 
@@ -11,7 +11,7 @@ export function ProjectRow({ project }: { project: string }) {
         <span className="text-sm">{t("files.project")}</span>
         <span className="text-secondary text-xs">{t("files.projectHint")}</span>
       </div>
-      <Button
+      <StudioLeavingButton
         href={`${FADE_SITE}/projects?shared=${project}`}
         label={t("files.openProject")}
         size="sm"

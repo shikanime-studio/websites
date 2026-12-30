@@ -1,6 +1,9 @@
 import type { Apps } from "@shikanime-studio/vfs/boites";
-import { Button } from "@astryxdesign/core/Button";
-import { studioApps, StudioMark } from "@shikanime-studio/design";
+import {
+  studioApps,
+  StudioLeavingButton,
+  StudioMark,
+} from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { FileSize } from "@shikanime-studio/std";
 import { useWords } from "../../i18n/messages";
@@ -21,7 +24,7 @@ export function AppRow({ app, used }: Apps[number]) {
         </span>
       </span>
       {known ? (
-        <Button
+        <StudioLeavingButton
           href={known.href}
           label={t("apps.open", { name })}
           size="sm"

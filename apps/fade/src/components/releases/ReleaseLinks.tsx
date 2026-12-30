@@ -1,5 +1,6 @@
 import type { ReleaseLink } from "../../lib/releases/releases";
 import { Button } from "@astryxdesign/core/Button";
+import { StudioLeaving } from "@shikanime-studio/design";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { useReleaseWords } from "../../hooks/releases/useReleaseWords";
 import { useWords } from "../../i18n/messages";
@@ -35,7 +36,10 @@ function OpenLink({ link }: { link: ReleaseLink }) {
         rel="noreferrer"
         target="_blank"
       >
-        <span className="truncate text-sm">{url.replace(Protocol, "")}</span>
+        <span className="flex max-w-full items-center text-sm">
+          <span className="truncate">{url.replace(Protocol, "")}</span>
+          <StudioLeaving target="_blank" to={url} />
+        </span>
         <span className="text-secondary text-xs">{words.until(link)}</span>
       </a>
       <Button

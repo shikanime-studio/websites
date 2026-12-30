@@ -5,6 +5,7 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
   StudioFact,
   StudioFacts,
+  StudioLeavingButton,
   StudioLoading,
   StudioPanel,
 } from "@shikanime-studio/design";
@@ -99,7 +100,7 @@ function Known({ convention }: { convention: Convention }) {
         </ul>
       ) : null}
       <div>
-        <Button
+        <StudioLeavingButton
           href={`${REIYA_SITE}/events/${slug}`}
           label={t("convention.open")}
           size="sm"

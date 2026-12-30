@@ -2,10 +2,10 @@ import type { MessageKey } from "../../i18n/messages";
 import type { Drive } from "../../lib/drive/drives";
 import type { Place } from "../../lib/projects/place";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Link } from "@astryxdesign/core/Link";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
@@ -88,9 +88,9 @@ function SyncProgress({ drive }: { drive: Drive }) {
       <Text role="status" type="supporting">
         {syncStatus(state, t)}
       </Text>
-      <Link href={drive.page} isExternalLink>
+      <StudioLeavingLink href={drive.page} target="_blank">
         {t("drive.open")}
-      </Link>
+      </StudioLeavingLink>
     </>
   );
 }

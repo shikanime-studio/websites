@@ -1,13 +1,13 @@
 import type { Drive } from "../../lib/drive/drives";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Link } from "@astryxdesign/core/Link";
 import {
   useAtom,
   useAtomMount,
   useAtomSet,
   useAtomValue,
 } from "@effect/atom-react";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import {
   StudioSetting,
   StudioSettingsRows,
@@ -107,9 +107,9 @@ function NotConnected({ drive: { page, says } }: { drive: Drive }) {
     <Banner
       description={
         says.signIn ? (
-          <Link href={page} isExternalLink>
+          <StudioLeavingLink href={page} target="_blank">
             {t(says.signIn)}
-          </Link>
+          </StudioLeavingLink>
         ) : undefined
       }
       status="warning"

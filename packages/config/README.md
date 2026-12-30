@@ -12,6 +12,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
 | `./settings-page` | `testSharedSettings`, `chooseInNavbar`, `openSettings` | `tests/e2e`                     |
 | `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
+| `./leaving-markers` | `testLeavingMarkers`, `expectLeavingMarked` | `tests/e2e`            |
 | `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
 | `./reported-failure` | `testReportedFailure` | `tests/e2e` |
 | `./picture-run` | `pictureRun`                      | `playwright.pictures.config.ts`         |

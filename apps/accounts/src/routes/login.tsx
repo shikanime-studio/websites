@@ -1,10 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioMark } from "@shikanime-studio/design";
+import { StudioLeavingLink, StudioMark } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { legalAddress } from "@shikanime-studio/design/legal";
 import { createFileRoute } from "@tanstack/react-router";
@@ -58,9 +57,13 @@ function Agreement() {
   return (
     <Text color="secondary" size="sm">
       {t("login.agree")}{" "}
-      <Link href={legalAddress("terms", language)}>{t("login.terms")}</Link>
+      <StudioLeavingLink href={legalAddress("terms", language)}>
+        {t("login.terms")}
+      </StudioLeavingLink>
       {" · "}
-      <Link href={legalAddress("privacy", language)}>{t("login.privacy")}</Link>
+      <StudioLeavingLink href={legalAddress("privacy", language)}>
+        {t("login.privacy")}
+      </StudioLeavingLink>
     </Text>
   );
 }
