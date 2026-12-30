@@ -229,14 +229,20 @@ describe("the field that shaders read", () => {
       await fc.assert(
         fc.property(photos, anyReshape, (photo, strokes) => {
           const make = createFieldMaker();
+          const bendsOf = (some: readonly ReshapeStroke[]) => ({
+            moves: movesOf(some, photo),
+            settled: movesOf(some.slice(0, -1), photo).length,
+          });
           const drawn = strokes.map((_, i) =>
-            make(structuredClone(strokes.slice(0, i + 1)), photo),
+            make(bendsOf(structuredClone(strokes.slice(0, i + 1))), photo),
           );
-          const last = drawn.at(-1) ?? make([], photo);
-          expect(createFieldMaker()(strokes, photo).ways).toEqual(last.ways);
+          const last = drawn.at(-1) ?? make(bendsOf([]), photo);
+          expect(createFieldMaker()(bendsOf(strokes), photo).ways).toEqual(
+            last.ways,
+          );
           // Undone, back to the first.
           if (strokes.length > 0) {
-            const first = make(strokes.slice(0, 1), photo);
+            const first = make(bendsOf(strokes.slice(0, 1)), photo);
             expect(first.ways).toEqual(drawn[0]!.ways);
           }
         }),

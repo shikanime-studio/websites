@@ -1,18 +1,13 @@
 import type { ReshapeStroke } from "@shikanime-studio/images";
 import type { Point } from "../photos/zoom";
 import type { ReshapeTool } from "./reshape";
-import { framingOf } from "@shikanime-studio/images";
 import { Match } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { globalLayerOf } from "../edits/edits";
-import {
-  activeEditsAtom,
-  editActionAtom,
-  overlaysAtom,
-} from "../edits/edits-atoms";
+import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { photoPlaceOf } from "../masks/brush";
+import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { pluginsAtom } from "../plugins/plugin-atoms";
 import {
   continueReshape,
   defaultReshape,
@@ -48,13 +43,10 @@ export const reshapeActionAtom = writable(
   () => null,
   (ctx, action: ReshapeAction) => {
     const photo = ctx.get(selectedDrawingAtom);
-    if (!photo) return;
+    const shown = ctx.get(shownFramingAtom);
+    if (!photo || !shown) return;
     // Strokes are places in what is shown, so without what already bends it.
-    const { bent: _, ...framing } = framingOf(
-      ctx.get(overlaysAtom),
-      ctx.get(pluginsAtom),
-      photo,
-    );
+    const { bent: _, ...framing } = shown;
     const placeOf = (at: Point) => photoPlaceOf(framing, at);
     const before = ctx.get(reshapeStrokesAtom);
     const pending = ctx.get(pendingAtom);

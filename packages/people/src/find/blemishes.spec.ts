@@ -25,6 +25,7 @@ function peopleWith(part: "face" | "hair"): FoundPeople {
     people: new Uint8Array(count),
     parts,
     outlines: [],
+    faces: [],
   };
 }
 const someone = peopleWith("face");

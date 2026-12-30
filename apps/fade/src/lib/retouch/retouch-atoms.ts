@@ -1,16 +1,12 @@
 import type { Spot } from "@shikanime-studio/images";
 import type { Point } from "../photos/zoom";
 import type { ColorReader, SpotTool } from "./retouch";
-import { frameUvOf, framingOf } from "@shikanime-studio/images";
+import { frameUvOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import {
-  editActionAtom,
-  isRetouchingAtom,
-  overlaysAtom,
-} from "../edits/edits-atoms";
+import { editActionAtom, isRetouchingAtom } from "../edits/edits-atoms";
 import { photoPlaceOf } from "../masks/brush";
+import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { pluginsAtom } from "../plugins/plugin-atoms";
 import { pictureOf } from "./picture";
 import { removeObjectAtom } from "./removal-atoms";
 import {
@@ -45,11 +41,6 @@ const strokeAtom = keepAlive(make<readonly [Point, ...Point[]] | null>(null));
 
 /** Where in the photo a stroke has gone, until it is healed. */
 export const healStrokeAtom = make((get) => get(strokeAtom));
-
-export const retouchFramingAtom = make((get) => {
-  const photo = get(selectedDrawingAtom);
-  return photo && framingOf(get(overlaysAtom), get(pluginsAtom), photo);
-});
 
 /** Reads the photo as it is on screen, by place in the whole photo. */
 function readerOf(
@@ -92,7 +83,7 @@ export const retouchActionAtom = writable(
       return;
     }
     const photo = ctx.get(selectedDrawingAtom);
-    const framing = ctx.get(retouchFramingAtom);
+    const framing = ctx.get(shownFramingAtom);
     const spots = ctx.get(spotsAtom);
     const index = ctx.get(selectedSpotAtom);
     const change = (next: readonly Spot[]) =>

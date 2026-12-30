@@ -76,6 +76,34 @@ These tools work on any mask, also one that you paint. Finding a part of a face
 needs one that shows both eyes, more or less, and leaves hair over it alone. In
 a face that's far away, eyes are only a few pixels, so look up close.
 
+## Change the shape of faces
+
+1. Press **Retouch people** beside the graph, then **Change the shape of faces**.
+   It adds a step for the faces of everyone, which changes nothing yet.
+
+2. Optional: choose one person in the step.
+
+3. Under **Face shape** in **Effects**, move the sliders to the right for more,
+   and to the left for less:
+
+   | Slider          | What it changes                                   |
+   | --------------- | ------------------------------------------------- |
+   | **Face width**  | the cheeks, from the ears to the mouth            |
+   | **Jaw width**   | the jaw, and leaves the chin                      |
+   | **Chin length** | how far the chin is from the mouth                |
+   | **Eye size**    | both eyes, where they are                         |
+   | **Nose width**  | the nose, at its wings                            |
+   | **Mouth size**  | the whole mouth                                   |
+   | **Smile**       | lifts the corners of the mouth, or lowers them    |
+
+4. Look at what is right beside the face. It's bent along with it, so a straight
+   line there curves.
+
+The sliders stay small on purpose. For more, or for a body or a wig, [change the
+shape by hand](./edit-photos.md#change-a-shape-by-hand). Fade needs a face that
+shows both eyes, more or less. It doesn't take the painted face of a figurine or
+a mask for one, and says so.
+
 ## Change the backdrop
 
 1. Press **Retouch people** beside the graph, then **Change the backdrop**. It

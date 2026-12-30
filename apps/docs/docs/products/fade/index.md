@@ -23,6 +23,7 @@ Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio).
 | Smooth skin, brighten eyes, add makeup                     | [Retouch people](./guides/retouch-people.md)           |
 | Remove a stand, a cable or a passer-by                     | [Remove an object](./guides/edit-photos.md#remove-an-object) |
 | Push in a waist, or make eyes larger                       | [Change a shape by hand](./guides/edit-photos.md#change-a-shape-by-hand) |
+| Make a face slimmer, or a smile wider                      | [Change the shape of faces](./guides/retouch-people.md#change-the-shape-of-faces) |
 | Change or blur the backdrop                                | [Change the backdrop](./guides/retouch-people.md#change-the-backdrop) |
 | Give several photos the same edits                         | [Edit several photos](./guides/edit-several-photos.md) |
 | Return to an earlier edit, or try another one              | [Go back to a version](./guides/versions.md)           |
