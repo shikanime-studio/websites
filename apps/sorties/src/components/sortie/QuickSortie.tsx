@@ -19,7 +19,8 @@ export function QuickSortie() {
   const { draft, change, days, faults, statusOf, isSubmitting, submit } =
     useNewSortie();
   const lastDay =
-    dateRange(days.windowStart, days.windowDays).at(-1) ?? days.windowStart;
+    dateRange(days.windowStartsOn, days.windowDays).at(-1) ??
+    days.windowStartsOn;
 
   return (
     <section className="border-border bg-body mx-auto flex w-full max-w-lg flex-col border">
@@ -67,7 +68,7 @@ export function QuickSortie() {
           {draft.knowsDate ? null : (
             <p className="text-secondary text-sm">
               {t("start.days", {
-                from: formatDay(days.windowStart, lang),
+                from: formatDay(days.windowStartsOn, lang),
                 to: formatDay(lastDay, lang),
               })}
             </p>

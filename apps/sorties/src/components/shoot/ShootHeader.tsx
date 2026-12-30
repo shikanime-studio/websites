@@ -22,8 +22,8 @@ export function ShootHeader({ sortie }: { sortie: SortieDetail }) {
       <h1 className="studio-title">{sortie.title}</h1>
       <dl className="studio-readout max-w-2xl">
         <Fact label={t("sortie.when")}>
-          {sortie.shootingDate
-            ? formatShootDate(sortie.shootingDate, lang, "long")
+          {sortie.startsLocal
+            ? formatShootDate(sortie.startsLocal, lang, "long")
             : t("home.dateTbd")}
         </Fact>
         <Fact label={t("sortie.where")}>
@@ -31,12 +31,12 @@ export function ShootHeader({ sortie }: { sortie: SortieDetail }) {
         </Fact>
         <Fact label={t("sortie.character")}>
           {charactersText(sortie.characters) ||
-            sortie.characterName ||
+            sortie.characterNames ||
             t("detail.characterTbd")}
         </Fact>
       </dl>
       <div className="empty:hidden">
-        <AddToCalendar invitees={sortie.invitees} sortie={sortie} />
+        <AddToCalendar guests={sortie.guests} sortie={sortie} />
       </div>
     </header>
   );

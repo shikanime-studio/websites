@@ -66,13 +66,13 @@ export function statusKey(kind: SortieKind, status: SortieStatus) {
 }
 
 /** A map of a place, which needs no key and no script. */
-export function mapEmbedUrl(locationQuery: string): string {
-  return `https://www.google.com/maps?q=${encodeURIComponent(locationQuery)}&output=embed`;
+export function mapEmbedUrl(locationAddress: string): string {
+  return `https://www.google.com/maps?q=${encodeURIComponent(locationAddress)}&output=embed`;
 }
 
 export interface PlaceShown {
   locationName: string | null;
-  locationQuery: string | null;
+  locationAddress: string | null;
   locationLat: number | null;
   locationLng: number | null;
 }
@@ -82,11 +82,11 @@ export function whereabouts(place: PlaceShown): string {
   const { locationLat: lat, locationLng: lng } = place;
   return lat !== null && lng !== null
     ? `${String(lat)},${String(lng)}`
-    : place.locationQuery || place.locationName || "";
+    : place.locationAddress || place.locationName || "";
 }
 
-export function mapLinkUrl(locationQuery: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}`;
+export function mapLinkUrl(locationAddress: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationAddress)}`;
 }
 
 const IMAGE_TYPES: ReadonlySet<string> = new Set([

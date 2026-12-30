@@ -10,7 +10,7 @@ const sortie = fc.record({
   // As they were before, and as they are made now.
   id: fc.oneof(fc.integer({ min: 1 }).map(String), fc.uuid()),
   title: fc.string({ minLength: 1, maxLength: 600 }),
-  shootingDate: fc.option(
+  startsLocal: fc.option(
     fc
       .date({
         min: new Date("2000-01-01"),

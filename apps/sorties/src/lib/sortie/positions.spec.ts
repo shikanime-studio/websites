@@ -25,8 +25,8 @@ async function openShoots() {
     ["1", "2"].map((id) => ({
       id,
       title: id,
-      photographerId: "aiko",
-      clientId: "ren",
+      ledBy: "aiko",
+      requestedBy: "ren",
       shareToken: id,
       ...then,
     })),

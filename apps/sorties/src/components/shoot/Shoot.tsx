@@ -32,11 +32,11 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
   const token = sortie.shareToken;
   const { plan, isKnown } = usePlan(token);
   // Choosing the date in the planner changes the plan before this shoot.
-  const shootingDate = plan?.shootingDate ?? sortie.shootingDate;
+  const startsLocal = plan?.startsLocal ?? sortie.startsLocal;
   const spots = shootParts({
     plan,
-    shootingDate,
-    hasCome: useHasCome({ ...sortie, shootingDate }),
+    startsLocal,
+    hasCome: useHasCome({ ...sortie, startsLocal }),
     hasFiles: useHasFiles(token, true),
     status: sortie.status,
     photoCount: sortie.photos.length,
@@ -79,7 +79,7 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
     <>
       <SortiePath current={sortie.title} />
       <PageShell>
-        <ShootHeader sortie={{ ...sortie, shootingDate }} />
+        <ShootHeader sortie={{ ...sortie, startsLocal }} />
         <WaitingNote
           isAbout={(change) => isAboutSortie(change, sortie)}
           outbox={outbox}
@@ -100,7 +100,7 @@ export function Shoot({ sortie }: { sortie: SortieDetail }) {
             <PagePart part={nextStep} />
             <ShootPeople sortie={sortie} />
             <CopyLink title={sortie.title} url={`${SITE}/s/${token}`} />
-            <ShootMap query={sortie.locationQuery ?? ""} />
+            <ShootMap query={sortie.locationAddress ?? ""} />
           </div>
         </div>
         <MoreParts of={[planner, invites, photos, files, nextStep]} />

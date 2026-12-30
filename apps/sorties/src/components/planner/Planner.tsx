@@ -6,8 +6,12 @@ import { StartPlanning } from "./StartPlanning";
 /** Finding a date, for those who take part. */
 export function Planner({ plan, token }: { plan: Plan; token: string }) {
   if (!canPlan(plan)) return null;
-  return plan.windowStart ? (
-    <OpenPlanner plan={plan} token={token} windowStart={plan.windowStart} />
+  return plan.windowStartsOn ? (
+    <OpenPlanner
+      plan={plan}
+      token={token}
+      windowStartsOn={plan.windowStartsOn}
+    />
   ) : (
     <StartPlanning plan={plan} token={token} />
   );

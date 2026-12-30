@@ -10,7 +10,7 @@ const blank = fc.constantFrom("", " ", "\t ");
 const email = word.map((name) => `${name}@example.com`);
 const degrees = fc.option(fc.integer({ min: -90, max: 90 }));
 const days = {
-  windowStart: "2027-01-01",
+  windowStartsOn: "2027-01-01",
   windowDays: 14,
   durationMinutes: 120,
 };
@@ -53,7 +53,7 @@ describe("readDraft", () => {
           convention: draft.convention?.slug,
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
-        expect(asked.invitees).toEqual(draft.guests);
+        expect(asked.guests).toEqual(draft.guests);
       }),
     );
   });
@@ -76,9 +76,9 @@ describe("readDraft", () => {
   it("gives a date or days to choose from, never both", async () => {
     await fc.assert(
       fc.property(ready, (draft) => {
-        const { shootingDate, window } = Result.getOrThrow(read(draft));
+        const { startsLocal, window } = Result.getOrThrow(read(draft));
         expect(window).toEqual(draft.knowsDate ? undefined : days);
-        expect(shootingDate).toBe(
+        expect(startsLocal).toBe(
           draft.knowsDate && draft.date ? "2027-01-02T10:30" : undefined,
         );
       }),

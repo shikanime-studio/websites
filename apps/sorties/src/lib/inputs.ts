@@ -63,7 +63,7 @@ export const NewSortie = Schema.Struct({
   description: line(2000),
   photographerEmail: Schema.optional(Email),
   photographerHandle: Schema.optional(Handle),
-  shootingDate: Schema.optional(
+  startsLocal: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
         message: "Expected YYYY-MM-DD or YYYY-MM-DDTHH:mm",
@@ -71,13 +71,13 @@ export const NewSortie = Schema.Struct({
     ),
   ),
   locationName: line(200),
-  locationQuery: line(300),
+  locationAddress: line(300),
   locationLat: Schema.optional(Latitude),
   locationLng: Schema.optional(Longitude),
   timezone: line(64).check(
     makeFilter((zone) => isTimeZone(zone) || "Unknown timezone"),
   ),
-  invitees: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
+  guests: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
     isMaxLength(20),
   ),
 });

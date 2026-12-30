@@ -12,10 +12,10 @@ import { Client } from "../rpc/client";
 export function useFreshPlan(
   token: string,
   {
-    windowStart,
+    windowStartsOn,
     windowDays,
     durationMinutes,
-  }: Pick<Plan, "windowStart" | "windowDays" | "durationMinutes">,
+  }: Pick<Plan, "windowStartsOn" | "windowDays" | "durationMinutes">,
 ) {
   const refreshPlan = useAtomSet(Client.mutation("refreshPlan"), {
     mode: "promiseExit",
@@ -34,7 +34,7 @@ export function useFreshPlan(
   );
   useEffect(() => {
     void load(false);
-  }, [load, windowStart, windowDays, durationMinutes]);
+  }, [load, windowStartsOn, windowDays, durationMinutes]);
   return {
     isReading,
     trouble,

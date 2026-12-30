@@ -59,10 +59,10 @@ async function databaseWith(people: readonly Person[], isConnected = true) {
     id: "1",
     title: "Picnic",
     kind: "outing",
-    photographerId: "me",
-    clientId: "me",
+    ledBy: "me",
+    requestedBy: "me",
     shareToken: "token",
-    invitees: people
+    guests: people
       .filter(({ tie }) => tie === "guest")
       .map((each) => ({ name: each.name, email: emailOf(each) })),
     ...dates,

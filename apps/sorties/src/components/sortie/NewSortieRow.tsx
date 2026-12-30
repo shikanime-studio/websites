@@ -21,8 +21,8 @@ export function NewSortieRow({ sortie }: { sortie: NewSortie }) {
           </span>
         </span>
         <span className="text-secondary shrink-0 font-mono text-xs">
-          {sortie.shootingDate
-            ? formatShootDate(sortie.shootingDate, lang)
+          {sortie.startsLocal
+            ? formatShootDate(sortie.startsLocal, lang)
             : t(sortie.window ? "home.lookingForDate" : "home.dateTbd")}
         </span>
       </div>

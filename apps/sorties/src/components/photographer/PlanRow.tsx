@@ -10,12 +10,12 @@ import { WorkRow } from "./WorkRow";
 export function PlanRow({ plan }: { plan: PublicProfile["plans"][number] }) {
   const t = useWords();
   const lang = useLocale();
-  const { characterName, shootingDate, status, title } = plan;
+  const { characterNames, startsLocal, status, title } = plan;
   return (
     <WorkRow
       details={[
-        characterName,
-        shootingDate ? formatShootDate(shootingDate, lang) : t("home.dateTbd"),
+        characterNames,
+        startsLocal ? formatShootDate(startsLocal, lang) : t("home.dateTbd"),
       ]}
       icon={<Camera className="text-accent" size={16} />}
       title={title}

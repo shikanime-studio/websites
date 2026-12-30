@@ -5,22 +5,18 @@ import { withoutAddresses } from "./database";
 const someone = fc.constantFrom("ana", "bo", "chi");
 const sortie = fc.record({
   title: fc.string(),
-  photographerId: someone,
-  clientId: someone,
-  invitees: fc.array(
-    fc.record({ name: fc.string(), email: fc.emailAddress() }),
-  ),
+  ledBy: someone,
+  requestedBy: someone,
+  guests: fc.array(fc.record({ name: fc.string(), email: fc.emailAddress() })),
 });
 
 it("tells the addresses of guests only to who runs the sortie", async () => {
   await fc.assert(
     fc.property(sortie, someone, (sortie, reader) => {
-      const isRunning = [sortie.photographerId, sortie.clientId].includes(
-        reader,
-      );
+      const isRunning = [sortie.ledBy, sortie.requestedBy].includes(reader);
       expect(withoutAddresses(sortie, reader)).toEqual({
         ...sortie,
-        invitees: isRunning ? sortie.invitees : [],
+        guests: isRunning ? sortie.guests : [],
       });
     }),
   );

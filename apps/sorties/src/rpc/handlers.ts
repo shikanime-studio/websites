@@ -62,7 +62,7 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
-import { createShareToken, parseInvitees } from "../lib/sortie/sharing";
+import { createShareToken, parseGuests } from "../lib/sortie/sharing";
 import { canTransition } from "../lib/sortie/sortie";
 import * as schema from "../schema";
 import { ApiError, group } from "./contract";
@@ -70,7 +70,7 @@ import { ApiError, group } from "./contract";
 /** A sortie as its pages have it. */
 const sortieFor = (user: StudioUser, sortie: SortieRow) => {
   const shown = withoutAddresses(sortie, user.id);
-  return { ...shown, invitees: parseInvitees(shown.invitees) };
+  return { ...shown, guests: parseGuests(shown.guests) };
 };
 
 async function implListSorties(user: StudioUser) {
@@ -91,8 +91,8 @@ async function implListSorties(user: StudioUser) {
     .from(schema.sorties)
     .where(
       or(
-        eq(schema.sorties.photographerId, user.id),
-        eq(schema.sorties.clientId, user.id),
+        eq(schema.sorties.ledBy, user.id),
+        eq(schema.sorties.requestedBy, user.id),
         ...(ids.size > 0 ? [inArray(schema.sorties.id, [...ids])] : []),
       ),
     )
@@ -121,7 +121,7 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
     .select({
       id: schema.sortiePhotos.id,
       contentType: schema.sortiePhotos.contentType,
-      size: schema.sortiePhotos.size,
+      size: schema.sortiePhotos.sizeBytes,
       createdAt: schema.sortiePhotos.createdAt,
     })
     .from(schema.sortiePhotos)
@@ -147,7 +147,7 @@ async function implGetSortie(user: StudioUser, idRaw: string) {
   return {
     ...sortieFor(user, sortie),
     isOwner,
-    isPhotographer: sortie.photographerId === user.id,
+    isPhotographer: sortie.ledBy === user.id,
     photos,
     attendees: attendees.map(({ name }) => name),
     characters,
@@ -326,7 +326,7 @@ async function leadAt(db: Database, user: StudioUser, handle: string) {
     .select({
       id: users.id,
       name: users.name,
-      requests: profiles.requests,
+      requests: profiles.requestPolicy,
     })
     .from(profiles)
     .innerJoin(users, eq(users.id, profiles.userId))
@@ -364,7 +364,7 @@ async function createdBefore(
     .select()
     .from(sorties)
     .where(
-      and(eq(sorties.shareToken, shareToken), eq(sorties.clientId, user.id)),
+      and(eq(sorties.shareToken, shareToken), eq(sorties.requestedBy, user.id)),
     )
     .limit(1);
   if (!sortie) throw new Error("Failed to create sortie");
@@ -379,7 +379,7 @@ async function implCreateSortie(
     photographerEmail,
     photographerHandle,
     window,
-    invitees,
+    guests,
     shareToken = createShareToken(),
     ...input
   } = read(NewSortie, rawInput);
@@ -400,12 +400,12 @@ async function implCreateSortie(
       ...window,
       description: input.description || null,
       locationName: input.locationName || null,
-      locationQuery: input.locationQuery || null,
+      locationAddress: input.locationAddress || null,
       status: isOwn ? "accepted" : "requested",
-      photographerId: lead.id,
-      clientId: user.id,
+      ledBy: lead.id,
+      requestedBy: user.id,
       shareToken,
-      invitees: [...invitees],
+      guests: [...guests],
       createdAt: now,
       updatedAt: now,
     })
@@ -441,7 +441,7 @@ async function implSetShoot(user: StudioUser, rawInput: unknown) {
   const [lead] = await db
     .select({ name: users.name })
     .from(users)
-    .where(eq(users.id, sortie.photographerId))
+    .where(eq(users.id, sortie.ledBy))
     .limit(1);
   // Who joined with an account stays: only they leave.
   const joined: CastEntry[] = (await listCast(db, sortieId)).filter(
@@ -462,7 +462,7 @@ async function implSetShoot(user: StudioUser, rawInput: unknown) {
   await db
     .update(sorties)
     .set({
-      characterName: charactersLine(normalizeCharacters(characters)) || null,
+      characterNames: charactersLine(normalizeCharacters(characters)) || null,
       updatedAt: now,
     })
     .where(eq(sorties.id, sortieId));
@@ -488,7 +488,7 @@ async function implGetSharedSortie(tokenRaw: string) {
     .select({
       id: schema.sortiePhotos.id,
       contentType: schema.sortiePhotos.contentType,
-      size: schema.sortiePhotos.size,
+      size: schema.sortiePhotos.sizeBytes,
     })
     .from(schema.sortiePhotos)
     .where(eq(schema.sortiePhotos.sortieId, sortie.id))
@@ -496,12 +496,12 @@ async function implGetSharedSortie(tokenRaw: string) {
   const photographer = await db
     .select({ name: schema.users.name })
     .from(schema.users)
-    .where(eq(schema.users.id, sortie.photographerId))
+    .where(eq(schema.users.id, sortie.ledBy))
     .limit(1);
   const client = await db
     .select({ name: schema.users.name })
     .from(schema.users)
-    .where(eq(schema.users.id, sortie.clientId))
+    .where(eq(schema.users.id, sortie.requestedBy))
     .limit(1);
   const members = await membersOf(db, sortie);
   return {
@@ -510,16 +510,16 @@ async function implGetSharedSortie(tokenRaw: string) {
     title: sortie.title,
     description: sortie.description,
     status: sortie.status,
-    characterName: sortie.characterName,
-    shootingDate: sortie.shootingDate,
+    characterNames: sortie.characterNames,
+    startsLocal: sortie.startsLocal,
     timezone: sortie.timezone,
     locationName: sortie.locationName,
-    locationQuery: sortie.locationQuery,
+    locationAddress: sortie.locationAddress,
     locationLat: sortie.locationLat,
     locationLng: sortie.locationLng,
     shareToken: sortie.shareToken,
     convention: sortie.convention,
-    windowStart: sortie.windowStart,
+    windowStartsOn: sortie.windowStartsOn,
     durationMinutes: sortie.durationMinutes,
     attendees: members
       .filter((member) => member.standing === "member")
@@ -546,9 +546,9 @@ async function implGetPublicProfile(slugRaw: string) {
       headline: schema.photographerProfiles.headline,
       bio: schema.photographerProfiles.bio,
       location: schema.photographerProfiles.location,
-      instagram: schema.photographerProfiles.instagram,
+      instagram: schema.photographerProfiles.instagramHandle,
       links: schema.photographerProfiles.links,
-      requests: schema.photographerProfiles.requests,
+      requests: schema.photographerProfiles.requestPolicy,
       name: schema.users.name,
       image: schema.users.image,
     })
@@ -567,8 +567,8 @@ async function implGetPublicProfile(slugRaw: string) {
     .select({
       id: schema.sorties.id,
       title: schema.sorties.title,
-      characterName: schema.sorties.characterName,
-      shootingDate: schema.sorties.shootingDate,
+      characterNames: schema.sorties.characterNames,
+      startsLocal: schema.sorties.startsLocal,
       timezone: schema.sorties.timezone,
       locationName: schema.sorties.locationName,
       status: schema.sorties.status,
@@ -576,20 +576,20 @@ async function implGetPublicProfile(slugRaw: string) {
     .from(schema.sorties)
     .where(
       and(
-        eq(schema.sorties.photographerId, profile.userId),
+        eq(schema.sorties.ledBy, profile.userId),
         eq(schema.sorties.kind, "shoot"),
         // A request is between two people until the photographer accepts it.
         inArray(schema.sorties.status, ["accepted", "scheduled"]),
       ),
     )
-    .orderBy(desc(schema.sorties.shootingDate));
+    .orderBy(desc(schema.sorties.startsLocal));
   const upcoming = await base.limit(8);
   const pastRows = await db
     .select({
       id: schema.sorties.id,
       title: schema.sorties.title,
-      characterName: schema.sorties.characterName,
-      shootingDate: schema.sorties.shootingDate,
+      characterNames: schema.sorties.characterNames,
+      startsLocal: schema.sorties.startsLocal,
       locationName: schema.sorties.locationName,
       status: schema.sorties.status,
       photoCount: sql<number>`(
@@ -600,12 +600,12 @@ async function implGetPublicProfile(slugRaw: string) {
     .from(schema.sorties)
     .where(
       and(
-        eq(schema.sorties.photographerId, profile.userId),
+        eq(schema.sorties.ledBy, profile.userId),
         eq(schema.sorties.kind, "shoot"),
         inArray(schema.sorties.status, ["completed", "delivered"]),
       ),
     )
-    .orderBy(desc(schema.sorties.shootingDate))
+    .orderBy(desc(schema.sorties.startsLocal))
     .limit(12);
   return {
     name: profile.name,
@@ -651,9 +651,11 @@ async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
     headline: data.headline || null,
     bio: data.bio || null,
     location: data.location || null,
-    instagram: data.instagram || null,
+    instagramHandle: data.instagram || null,
     links: data.links,
-    requests: data.acceptRequests ? ("open" as const) : ("closed" as const),
+    requestPolicy: data.acceptRequests
+      ? ("open" as const)
+      : ("closed" as const),
     updatedAt: new Date(),
   };
   await db
@@ -680,8 +682,8 @@ async function implGetMyProfile(user: StudioUser) {
     headline: profile?.headline ?? "",
     bio: profile?.bio ?? "",
     location: profile?.location ?? "",
-    instagram: profile?.instagram ?? "",
-    acceptRequests: profile?.requests !== "closed",
+    instagram: profile?.instagramHandle ?? "",
+    acceptRequests: profile?.requestPolicy !== "closed",
     links: parseLinks(profile?.links),
     name: user.name,
   };
@@ -745,10 +747,7 @@ async function requireSortieOwner(sortieId: string, user: StudioUser) {
     .where(eq(schema.sorties.id, sortieId))
     .limit(1);
   const sortie = rows[0];
-  if (
-    !sortie ||
-    (sortie.photographerId !== user.id && sortie.clientId !== user.id)
-  ) {
+  if (!sortie || (sortie.ledBy !== user.id && sortie.requestedBy !== user.id)) {
     throw new Error("Not found");
   }
   return { db, sortie };
@@ -861,7 +860,7 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     .limit(1);
   const sortie = rows[0];
   // The client follows the shoot; the photographer moves it forward.
-  if (sortie?.photographerId !== user.id) {
+  if (sortie?.ledBy !== user.id) {
     throw new Error("Not found");
   }
   const next = data.status;
@@ -872,7 +871,7 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
       sortie.kind,
       sortie.status,
       next,
-      sortie.shootingDate !== null,
+      sortie.startsLocal !== null,
     )
   ) {
     throw new Error(`Invalid transition ${sortie.status} → ${next}`);
@@ -883,8 +882,8 @@ async function implChangeSortieStatus(user: StudioUser, rawInput: unknown) {
     .set({ status: next, updatedAt: now })
     .where(eq(schema.sorties.id, data.id))
     .returning();
-  if (sortie.clientId !== user.id) {
-    tell([sortie.clientId], sortieNews(`sortie_${next}`, sortie));
+  if (sortie.requestedBy !== user.id) {
+    tell([sortie.requestedBy], sortieNews(`sortie_${next}`, sortie));
   }
   const row = updated[0];
   if (!row) {

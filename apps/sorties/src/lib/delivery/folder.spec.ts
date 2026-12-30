@@ -119,8 +119,8 @@ async function sortieOf(kind: SortieKind = "outing", isConnected = true) {
     title: "Shrine",
     kind,
     status: "accepted",
-    photographerId: "photographer",
-    clientId: "client",
+    ledBy: "photographer",
+    requestedBy: "client",
     shareToken: TOKEN,
     ...dates,
   });

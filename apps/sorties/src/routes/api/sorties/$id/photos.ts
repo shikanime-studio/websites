@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           .where(eq(schema.sorties.id, params.id))
           .limit(1);
         const sortie = rows[0];
-        if (!sortie || sortie.photographerId !== user.id) {
+        if (!sortie || sortie.ledBy !== user.id) {
           return refuse(404, "Not found");
         }
 
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
           sortieId: sortie.id,
           objectKey,
           contentType: file.type,
-          size: file.size,
+          sizeBytes: file.size,
           uploadedBy: user.id,
           createdAt: now,
         });
@@ -89,9 +89,9 @@ export const Route = createFileRoute("/api/sorties/$id/photos")({
             .set({ deliveryReadyAt: now, updatedAt: now })
             .where(eq(schema.sorties.id, sortie.id));
         }
-        if (sortie.clientId !== user.id) {
+        if (sortie.requestedBy !== user.id) {
           const kind = deliveryReady ? "photos_ready" : "photos_added";
-          tell([sortie.clientId], sortieNews(kind, sortie));
+          tell([sortie.requestedBy], sortieNews(kind, sortie));
         }
 
         return Response.json(

@@ -196,8 +196,10 @@ describe("firstWindow", () => {
     await fc.assert(
       fc.property(starts, zones, (day, timeZone) => {
         const now = Date.parse(day);
-        const { windowStart } = firstWindow(timeZone, now);
-        expect(windowStart > wallTime(now, timeZone).slice(0, 10)).toBe(true);
+        const { windowStartsOn } = firstWindow(timeZone, now);
+        expect(windowStartsOn > wallTime(now, timeZone).slice(0, 10)).toBe(
+          true,
+        );
       }),
     );
   });
@@ -212,15 +214,15 @@ describe("chosenInterval", () => {
         zones,
         fc.integer({ min: 1, max: 600 }),
         (day, hour, timezone, durationMinutes) => {
-          const shootingDate = `${day}T${String(hour).padStart(2, "0")}:00`;
+          const startsLocal = `${day}T${String(hour).padStart(2, "0")}:00`;
           const chosen = chosenInterval({
-            shootingDate,
+            startsLocal,
             timezone,
             durationMinutes,
           });
           expect(chosen).not.toBeNull();
           if (!chosen) return;
-          expect(wallTime(chosen.startsAt, timezone)).toBe(shootingDate);
+          expect(wallTime(chosen.startsAt, timezone)).toBe(startsLocal);
           expect(chosen.endsAt - chosen.startsAt).toBe(
             durationMinutes * minute,
           );
@@ -231,9 +233,9 @@ describe("chosenInterval", () => {
 
   it("is not there without a time", async () => {
     await fc.assert(
-      fc.property(fc.option(starts), zones, (shootingDate, timezone) => {
+      fc.property(fc.option(starts), zones, (startsLocal, timezone) => {
         expect(
-          chosenInterval({ shootingDate, timezone, durationMinutes: 60 }),
+          chosenInterval({ startsLocal, timezone, durationMinutes: 60 }),
         ).toBeNull();
       }),
     );

@@ -39,13 +39,13 @@ export const sortieNewsKinds = Struct.keys(subjects);
 export interface NewsSortie {
   readonly id: string;
   readonly title: string;
-  readonly shootingDate: string | null;
+  readonly startsLocal: string | null;
 }
 
 /** What someone reads about a sortie, in every language. */
 export const sortieNews = (
   kind: SortieNewsKind,
-  { id, title, shootingDate }: NewsSortie,
+  { id, title, startsLocal }: NewsSortie,
   /** Who caused it, where that matters. */
   by?: string,
 ): ToldNews => ({
@@ -54,8 +54,8 @@ export const sortieNews = (
     body: [
       by,
       title,
-      kind === "sortie_scheduled" && shootingDate !== null
-        ? formatShootDate(shootingDate, language)
+      kind === "sortie_scheduled" && startsLocal !== null
+        ? formatShootDate(startsLocal, language)
         : undefined,
     ]
       .filter(Boolean)

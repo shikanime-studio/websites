@@ -20,6 +20,7 @@ const snake = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const json = /^[[{]/;
 const time = /_(?:at|since)$/;
 const someone = /(?:^user_id|_by)$/;
+const question = /^(?:is|has|can|should)_/;
 
 type Config = ReturnType<typeof getTableConfig>;
 
@@ -37,6 +38,10 @@ const columnRules: readonly [
   [
     "says yes or no: say when, or name the states",
     (column) => is(column, SQLiteBoolean),
+  ],
+  [
+    "asks yes or no: say when, or name the states",
+    ({ name }) => question.test(name),
   ],
   [
     "is a time: end it in _at or _since",
@@ -60,6 +65,12 @@ const columnRules: readonly [
     "numbers its rows: use an id of text",
     (column, table) =>
       column.primary && is(column, SQLiteInteger) && !pointsAway(column, table),
+  ],
+  [
+    "is a time on the clock of a place: put its timezone beside it",
+    ({ name }, { columns }) =>
+      name.endsWith("_local") &&
+      columns.every((column) => column.name !== "timezone"),
   ],
   [
     "is a person: point it at the table of users",

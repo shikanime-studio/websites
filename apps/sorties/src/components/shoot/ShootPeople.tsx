@@ -12,7 +12,7 @@ export function ShootPeople({ sortie }: { sortie: SortieDetail }) {
     <Panel label={t("people.cast")}>
       <CallSheet cast={sortie.cast} joined={sortie.attendees} />
       {sortie.isOwner ? <EditShoot sortie={sortie} /> : null}
-      <GuestNames guests={sortie.invitees} />
+      <GuestNames guests={sortie.guests} />
     </Panel>
   );
 }

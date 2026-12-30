@@ -72,7 +72,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
     .map(({ delivery, sender }): Delivery => ({
       id: delivery.id,
       fileCount: delivery.fileCount,
-      size: delivery.size,
+      size: delivery.sizeBytes,
       sender,
       isMine: delivery.sentBy === userId,
       isReady: delivery.readyAt !== null,
@@ -108,7 +108,7 @@ export const startDelivery = Effect.fnUntraced(function* (
         transferId: opened.id,
         sentBy: userId,
         fileCount: files.length,
-        size: files.reduce((sum, { size }) => sum + size, 0),
+        sizeBytes: files.reduce((sum, { size }) => sum + size, 0),
         createdAt: new Date(now),
         expiresAt: new Date(opened.expiresAt),
       })
