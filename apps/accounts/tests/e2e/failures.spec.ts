@@ -23,7 +23,7 @@ test("a name that is not saved says why, and is saved once it can be", async ({
   const field = page.getByLabel("Display name");
   await expect(field).toHaveValue(NAME);
   await field.fill(name);
-  const save = page.getByRole("button", { name: "Save" });
+  const save = page.getByRole("button", { name: "Save name" });
   const alert = page.getByRole("alert");
 
   for (const [status, words] of answers) {

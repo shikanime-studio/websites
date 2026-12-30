@@ -29,12 +29,12 @@ test("a profile can't be filled in before it has been read", async ({
   const { page } = await person(browser, "Yuna");
   const letGo = await hold(page, "**/rpc**");
   await page.goto("/profile");
-  const handle = page.getByLabel("Handle");
+  const headline = page.getByLabel("Headline");
   await expect(loading(page).first()).toBeVisible();
-  await expect(handle).toHaveCount(0);
+  await expect(headline).toHaveCount(0);
 
   letGo();
-  await expect(handle).toBeVisible();
+  await expect(headline).toBeVisible();
   await expect(loading(page)).toHaveCount(0);
 });
 

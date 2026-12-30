@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Your page uses your studio handle",
+        text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
+      },
+      fr: {
+        title: "Votre page utilise votre identifiant du studio",
+        text: "L'identifiant de votre page est maintenant celui de votre compte, le même dans toutes les apps. Votre page reste à la même adresse tant que vous ne le changez pas dans Accounts.",
+      },
+      ja: {
+        title: "ページのアドレスがアカウントのユーザー名に",
+        text: "ページのユーザー名は、すべてのアプリ共通のアカウントのユーザー名になりました。Accounts で変更するまで、ページのアドレスは変わりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Know why something did not work",
         text: "When Sorties can't do what you ask, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
       },

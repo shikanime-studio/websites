@@ -1,37 +1,43 @@
-import { TextInput } from "@astryxdesign/core/TextInput";
 import { useWords } from "../../i18n/messages";
+import { ACCOUNTS_SITE } from "../../lib/config";
 
-/** The address of the page, and a link that opens it. */
-export function HandleField({
-  value,
-  placeholder,
-  onChange,
-}: {
-  value: string;
-  placeholder: string;
-  onChange: (handle: string) => void;
-}) {
+/** Where someone chooses their handle, for every app. */
+const choice = `${ACCOUNTS_SITE}/settings/profile`;
+
+function NewTabLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      className="text-accent text-xs hover:underline"
+      href={href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {label} →
+    </a>
+  );
+}
+
+/** The address of the page. It is the handle that they have in Accounts. */
+export function HandleField({ handle }: { handle: string | null }) {
   const t = useWords();
   return (
-    <>
-      <TextInput
-        description={t("profile.handleHint")}
-        isRequired
-        label={t("profile.handle")}
-        onChange={onChange}
-        placeholder={placeholder}
-        value={value}
-      />
-      {value ? (
-        <a
-          className="text-accent -mt-3 block text-xs hover:underline"
-          href={`/${value}`}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          {t("profile.open")} →
-        </a>
-      ) : null}
-    </>
+    <div className="flex flex-col gap-1">
+      <p className="text-sm font-medium">{t("profile.handle")}</p>
+      <p className="text-base break-all">
+        {handle === null ? t("profile.noHandle") : `@${handle}`}
+      </p>
+      <p className="text-secondary text-xs">{t("profile.handleHint")}</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        {handle === null ? null : (
+          <NewTabLink href={`/${handle}`} label={t("profile.open")} />
+        )}
+        <NewTabLink
+          href={choice}
+          label={t(
+            handle === null ? "profile.chooseHandle" : "profile.changeHandle",
+          )}
+        />
+      </p>
+    </div>
   );
 }

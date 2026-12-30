@@ -11,7 +11,6 @@ import { Effect, Match, Schema } from "effect";
 import { Client } from "../rpc/client";
 import {
   AlreadyAnswered,
-  HandleTaken,
   NoPhotographer,
   NotAllowed,
   NotTakingRequests,
@@ -24,7 +23,6 @@ import { Change, touchedBy } from "./changes";
 /** What the server answers to a change that it will not have. */
 const Refusal = Schema.Union([
   AlreadyAnswered,
-  HandleTaken,
   NoPhotographer,
   NotAllowed,
   NotTakingRequests,
