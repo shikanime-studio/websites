@@ -9,11 +9,11 @@ const ENDPOINT = "https://query.wikidata.org/sparql";
 /** So few that Wikidata answers in seconds: it gives up after a minute. */
 export const PAGE_SIZE = 200;
 
-/** What Wikidata calls each kind of thing, in the order they are read. */
+/** What Wikidata calls each kind of thing. */
 const KINDS = {
   /** A manga, an anime on television, a franchise. */
   Series: ["Q21198342", "Q63952888", "Q196600"],
-  /** Of an anime, of a manga. Read after the series, so that theirs is there. */
+  /** Of an anime, of a manga. */
   Character: ["Q80447738", "Q87576284"],
 } as const satisfies Record<FoundType["_tag"], readonly string[]>;
 
@@ -30,6 +30,8 @@ const Cursor = Schema.fromJsonString(
   Schema.Struct({
     Series: Schema.NullOr(Position),
     Character: Schema.NullOr(Position),
+    /** Whose turn it is. Cursors from before there were turns have none. */
+    next: Schema.optional(Schema.Literals(["Series", "Character"])),
   }),
 );
 type CursorType = (typeof Cursor)["Type"];
@@ -175,6 +177,15 @@ const readKind = Effect.fnUntraced(function* (
 });
 
 /**
+ * They take turns, a page each, so that the first characters don't wait for all
+ * series, which take days.
+ */
+const turnsOf = ({ next, Series }: CursorType) =>
+  (next ?? (Series === null ? "Series" : "Character")) === "Series"
+    ? (["Series", "Character"] as const)
+    : (["Character", "Series"] as const);
+
+/**
  * Series and characters from Wikidata, whose data anyone may use for anything.
  * It says when each thing last changed, so only that is read. Its pictures have
  * licenses of their own, and are left there.
@@ -190,16 +201,21 @@ export const wikidata: Source = {
       Option.flatMap(since, readCursor),
       () => start,
     );
-    const series = yield* readKind("Series", cursor);
+    const [turn, other] = turnsOf(cursor);
+    const first = yield* readKind(turn, cursor);
     const page = (
-      { cursor: next, found }: typeof series,
+      { cursor: next, found }: typeof first,
       rest: Page["rest"],
-    ): Page => ({ cursor: writeCursor(next), found, rest });
-    if (series.isFull) return page(series, "more");
-    const characters = yield* readKind("Character", series.cursor);
+    ): Page => ({
+      cursor: writeCursor({ ...next, next: other }),
+      found,
+      rest,
+    });
+    if (first.isFull) return page(first, "more");
+    const second = yield* readKind(other, first.cursor);
     return page(
-      { ...characters, found: [...series.found, ...characters.found] },
-      characters.isFull ? "more" : "none",
+      { ...second, found: [...first.found, ...second.found] },
+      second.isFull ? "more" : "none",
     );
   }),
 };

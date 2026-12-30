@@ -70,6 +70,8 @@ sequenceDiagram
   each reading went, for three months.
 - **Slow at first.** One page of 200 an hour. All of Wikidata's series and
   characters take about eight days, and then only changes come.
+  Series and characters take turns, so both arrive from the first hours. A
+  character that comes before its series is put in it later.
 - **Light on the database.** All our apps may share what a free Cloudflare
   account gives: 5 million rows read and 100,000 written a day. With 38,000
   things kept, a page reads some 31,000 rows and writes some 1,500.
