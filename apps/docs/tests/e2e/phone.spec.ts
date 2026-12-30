@@ -5,7 +5,18 @@ import { addressOf } from "../../src/lib/addresses";
 
 test.use(phone());
 
-testOnPhones([
-  ...sections.map(({ path }) => addressOf(path)),
-  "/products/fade/architecture/",
-]);
+testOnPhones(
+  [
+    ...sections.map(({ path }) => addressOf(path)),
+    "/products/fade/architecture/",
+  ],
+  {
+    // Their diagrams are drawn in the browser, and only then is it known how tall
+    // one is.
+    moving: [
+      "/contributing/",
+      "/infrastructure/",
+      "/products/fade/architecture/",
+    ],
+  },
+);
