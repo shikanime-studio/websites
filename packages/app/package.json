@@ -90,6 +90,7 @@
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
