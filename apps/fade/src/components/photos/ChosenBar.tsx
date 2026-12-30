@@ -1,8 +1,7 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { CheckCheck, Undo2 } from "lucide-react";
+import { CheckCheck, Undo2, X } from "lucide-react";
 import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
@@ -56,24 +55,33 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
 
   return (
     <>
-      <div className="flex min-w-0 flex-col">
-        <Text>{t("chosen.count", { count })}</Text>
-        {hasSeveral && !isChanging && !result && (
-          <Text type="supporting">{t("chosen.forAll")}</Text>
-        )}
-        <div role="status" aria-label={t("chosen.result")}>
-          {isChanging ? (
-            <Text type="supporting">{t("chosen.changing")}</Text>
-          ) : (
-            result && (
-              <Text type="supporting">
-                {t(`chosen.${result.kind}`, {
-                  count: result.count,
-                  of: result.of,
-                })}
-              </Text>
-            )
+      <div className="flex min-w-0 items-center gap-1">
+        <StudioIconButton
+          icon={<X className="h-4 w-4" />}
+          label={t("chosen.clear")}
+          onClick={() => choose("none")}
+          size="sm"
+          variant="ghost"
+        />
+        <div className="flex min-w-0 flex-col">
+          <Text>{t("chosen.count", { count })}</Text>
+          {hasSeveral && !isChanging && !result && (
+            <Text type="supporting">{t("chosen.forAll")}</Text>
           )}
+          <div role="status" aria-label={t("chosen.result")}>
+            {isChanging ? (
+              <Text type="supporting">{t("chosen.changing")}</Text>
+            ) : (
+              result && (
+                <Text type="supporting">
+                  {t(`chosen.${result.kind}`, {
+                    count: result.count,
+                    of: result.of,
+                  })}
+                </Text>
+              )
+            )}
+          </div>
         </div>
       </div>
       {/* First what is chosen, and then what is done with it. */}
@@ -92,12 +100,6 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           onClick={() => undo()}
           size="sm"
           variant="ghost"
-        />
-        <Button
-          label={t("fade.done")}
-          onClick={() => choose("none")}
-          size="sm"
-          variant="secondary"
         />
       </div>
       <div className="md:ml-auto">

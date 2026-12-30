@@ -122,6 +122,24 @@ describe("choosing photos", () => {
     );
   });
 
+  it("ends with the last photo, by its tick or by a press on it", async () => {
+    const ways = fc.constantFrom("tick" as const, "one" as const, undefined);
+    const ticks = fc.uniqueArray(fc.nat(Count - 1), { minLength: 1 });
+    await fc.assert(
+      fc.asyncProperty(ticks, ways, async (indexes, more) => {
+        const { registry, names, pick } = await open();
+        for (const index of indexes) pick(index, "tick");
+        for (const index of indexes) {
+          expect(registry.get(isChoosingAtom)).toBe(true);
+          pick(index, more);
+        }
+        expect(registry.get(isChoosingAtom)).toBe(false);
+        expect(names()).toEqual([]);
+      }),
+      { numRuns: 50 },
+    );
+  });
+
   it("goes to a ticked photo in the row, and takes in one that is not", async () => {
     const { names, shown, pick } = await open();
     for (const index of [1, 3]) pick(index, "tick");

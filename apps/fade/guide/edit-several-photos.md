@@ -33,7 +33,8 @@ While several photos are chosen, each edit goes to all of them:
 1. Edit the photo on screen. Sliders, presets and steps with their masks go to
    all chosen photos. A slider sets the same value on each, in a step of the same
    name.
-2. Press **Done** or `Escape` to go back to one photo.
+2. When you want to go on with one photo, press the cross beside the count, or
+   `Escape`. The edits are there already.
 
 The crop, healed spots, shaping and versions stay with their own photo.
 

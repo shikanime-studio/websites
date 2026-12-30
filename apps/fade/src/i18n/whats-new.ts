@@ -59,15 +59,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Tick the photos you want",
-        text: "Every photo in the library has a circle in its corner. Press it to choose the photo, on a computer and on a phone. The button Choose several is gone.",
+        text: "Every photo in the library has a circle in its corner. Press it to choose the photo, on a computer and on a phone. The cross beside the count unselects all. The button Choose several is gone.",
       },
       fr: {
         title: "Cochez les photos que vous voulez",
-        text: "Dans la bibliothèque, chaque photo a un rond dans son coin. Appuyez dessus pour choisir la photo, sur un ordinateur comme sur un téléphone. Le bouton En choisir plusieurs a disparu.",
+        text: "Dans la bibliothèque, chaque photo a un rond dans son coin. Appuyez dessus pour choisir la photo, sur un ordinateur comme sur un téléphone. La croix à côté du nombre désélectionne tout. Le bouton En choisir plusieurs a disparu.",
       },
       ja: {
         title: "写真にチェックを付けて選択",
-        text: "ライブラリの写真の角に丸が付きました。押すと写真を選べます。パソコンでもスマートフォンでも同じです。「複数選択」ボタンはなくなりました。",
+        text: "ライブラリの写真の角に丸が付きました。押すと写真を選べます。パソコンでもスマートフォンでも同じです。枚数の横の×で、選択をすべて解除できます。「複数選択」ボタンはなくなりました。",
       },
     },
   },
