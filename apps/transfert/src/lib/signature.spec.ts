@@ -1,4 +1,5 @@
 import type { Signed } from "./signature";
+import { Redacted } from "effect";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { isSigned, sign } from "./signature";
@@ -14,13 +15,17 @@ it("is believed for what it was made for, and for nothing else", async () => {
     fc.asyncProperty(
       ...[text, text, signed, signed, fc.string()],
       async (secret, other, mine, theirs, anything) => {
-        const signature = await sign(secret, mine);
-        expect(await isSigned(secret, mine, signature)).toBe(true);
-        expect(await isSigned(other, mine, signature)).toBe(other === secret);
-        expect(await isSigned(secret, theirs, signature)).toBe(
+        const signature = await sign(Redacted.make(secret), mine);
+        expect(await isSigned(Redacted.make(secret), mine, signature)).toBe(
+          true,
+        );
+        expect(await isSigned(Redacted.make(other), mine, signature)).toBe(
+          other === secret,
+        );
+        expect(await isSigned(Redacted.make(secret), theirs, signature)).toBe(
           JSON.stringify(theirs) === JSON.stringify(mine),
         );
-        expect(await isSigned(secret, mine, anything)).toBe(
+        expect(await isSigned(Redacted.make(secret), mine, anything)).toBe(
           anything === signature,
         );
       },

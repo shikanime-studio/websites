@@ -1,6 +1,7 @@
 import type { OptionsConfig, TypedFlatConfigItem } from "@antfu/eslint-config";
 import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
+import { directSetting } from "./direct-setting";
 import { iconTooltip } from "./icon-tooltip";
 import { namedFailure } from "./named-failure";
 
@@ -95,6 +96,14 @@ export const failureLint: TypedFlatConfigItem = {
   rules: { "failures/named-failure": "error" },
 };
 
+/** What an app is told where it runs goes through the Config of Effect. */
+const settings: TypedFlatConfigItem = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+  plugins: { settings: { rules: { "direct-setting": directSetting } } },
+  rules: { "settings/direct-setting": "error" },
+};
+
 const common: TypedFlatConfigItem[] = [
   { ignores: ignored },
   {
@@ -134,6 +143,7 @@ const common: TypedFlatConfigItem[] = [
   ...named,
   ...components,
   bubbles,
+  settings,
   {
     // It gives a promise: what fails later is not put down to its test.
     files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],

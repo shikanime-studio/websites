@@ -4,23 +4,16 @@ import {
   studioIdentity,
 } from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
-import { env } from "cloudflare:workers";
-import { Effect } from "effect";
+import { Effect, Option, Redacted } from "effect";
 import * as schema from "../schema";
-import { ACCOUNTS_SITE, SITE } from "./config";
+import { SITE } from "./config";
 import { createD1Database } from "./db";
 import { GoogleProvider, GoogleScope } from "./google/google-account";
 import { findPerson } from "./person";
+import { accountsClient, authSecret, googleClient } from "./secrets";
 import { chooseStorage } from "./storages";
 
-/** Boites as Google knows it, where that was set up. */
-function googleClient() {
-  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
-    env;
-  return clientId && clientSecret ? { clientId, clientSecret } : null;
-}
-
-export const hasGoogle = () => googleClient() !== null;
+export const hasGoogle = () => Option.isSome(Effect.runSync(googleClient));
 
 /** Who connects their Google Drive wants their new files there. */
 async function keepInGoogle(account: {
@@ -40,18 +33,14 @@ async function keepInGoogle(account: {
  * keep files in a Google Drive: it never opens an account of its own.
  */
 export function createAuth() {
-  const google = googleClient();
+  const google = Option.getOrNull(Effect.runSync(googleClient));
   return betterAuth({
     ...studioAuth({
       db: createD1Database(),
       schema,
-      secret: env.BETTER_AUTH_SECRET,
+      secret: authSecret,
       site: SITE,
-      accounts: {
-        accountsSite: ACCOUNTS_SITE,
-        clientId: "boites",
-        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-      },
+      accounts: accountsClient,
     }),
     account: {
       // The permission for a Google Drive lasts, so a copy of the database must
@@ -67,7 +56,8 @@ export function createAuth() {
     socialProviders: google
       ? {
           google: {
-            ...google,
+            clientId: google.clientId,
+            clientSecret: Redacted.value(google.clientSecret),
             scope: [GoogleScope],
             // A refresh token, or the files can only be read for an hour.
             accessType: "offline",

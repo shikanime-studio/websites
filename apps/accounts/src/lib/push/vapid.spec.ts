@@ -1,5 +1,6 @@
-// @vitest-environment node
 import { Buffer } from "node:buffer";
+// @vitest-environment node
+import { Redacted } from "effect";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { pushSender } from "./vapid";
@@ -13,9 +14,14 @@ it("proves to each push service who sends, with the key a page asked with", asyn
       fc.webUrl({ validSchemes: ["https"], withFragments: false }),
       fc.integer({ min: 0, max: 4e12 }),
       async (secret, endpoint, now) => {
-        const { publicKey, authorize } = pushSender(secret, site);
+        const { publicKey, authorize } = pushSender(
+          Redacted.make(secret),
+          site,
+        );
         // The same secret always gives the same sender.
-        expect(pushSender(secret, site).publicKey).toBe(publicKey);
+        expect(pushSender(Redacted.make(secret), site).publicKey).toBe(
+          publicKey,
+        );
         const header = await authorize(endpoint, now);
         const [, head = "", claims = "", signature = "", key] =
           /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(header) ??

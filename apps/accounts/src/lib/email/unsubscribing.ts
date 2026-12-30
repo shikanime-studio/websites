@@ -1,8 +1,9 @@
 import type { Unsubscribing } from "./unsubscribe-link";
-import { env } from "cloudflare:workers";
+import { Effect } from "effect";
+import { authSecret } from "../secrets";
 import { unsubscribeLinks } from "./unsubscribe-link";
 
 let made: Unsubscribing | undefined;
 
 export const unsubscribing = (): Unsubscribing =>
-  (made ??= unsubscribeLinks(env.BETTER_AUTH_SECRET));
+  (made ??= unsubscribeLinks(Effect.runSync(authSecret)));

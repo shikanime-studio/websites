@@ -10,5 +10,7 @@ export * as FileSize from "./file-size";
 export * as NaturalOrder from "./natural-order";
 /** Finds text however it is written. */
 export * as SearchText from "./search-text";
+/** What an app is told where it runs, read with the Config of Effect. */
+export * as Settings from "./settings";
 /** Secrets for links that nobody can guess. */
 export * as Token from "./token";

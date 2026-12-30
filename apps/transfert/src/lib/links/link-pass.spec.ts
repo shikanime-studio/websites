@@ -4,6 +4,7 @@ import {
 } from "@shikanime-studio/sdk/details";
 // @vitest-environment node
 import { hashPassword } from "better-auth/crypto";
+import { Redacted } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { mayOpen, passFor } from "./link-pass";
@@ -38,20 +39,26 @@ describe("a link with a password", () => {
         async (id, otherId, secret, right, other) => {
           fc.pre(right !== other && id !== otherId);
           const link = await linkOf(id, right);
-          expect(await passFor(secret, link, other)).toBeNull();
-          const pass = await passFor(secret, link, right);
+          expect(await passFor(Redacted.make(secret), link, other)).toBeNull();
+          const pass = await passFor(Redacted.make(secret), link, right);
           const headers = withCookie(pass!.name, pass!.value);
-          expect(await mayOpen(secret, link, headers, nobody)).toBe(true);
+          expect(
+            await mayOpen(Redacted.make(secret), link, headers, nobody),
+          ).toBe(true);
 
           // Neither for another server, nor another link, nor a new password.
-          expect(await mayOpen(`${secret}x`, link, headers, nobody)).toBe(
-            false,
-          );
+          expect(
+            await mayOpen(Redacted.make(`${secret}x`), link, headers, nobody),
+          ).toBe(false);
           const next = { ...link, id: otherId };
           const moved = withCookie(`link-pass-${otherId}`, pass!.value);
-          expect(await mayOpen(secret, next, moved, nobody)).toBe(false);
+          expect(
+            await mayOpen(Redacted.make(secret), next, moved, nobody),
+          ).toBe(false);
           const changed = await linkOf(id, right);
-          expect(await mayOpen(secret, changed, headers, nobody)).toBe(false);
+          expect(
+            await mayOpen(Redacted.make(secret), changed, headers, nobody),
+          ).toBe(false);
         },
       ),
       few,
@@ -69,12 +76,17 @@ describe("a link with a password", () => {
       fc.asyncProperty(value, fc.string(), async (value, viewer) => {
         const viewerOf = () => Promise.resolve({ id: viewer });
         expect(
-          await mayOpen("secret", link, withCookie(name, value), viewerOf),
+          await mayOpen(
+            Redacted.make("secret"),
+            link,
+            withCookie(name, value),
+            viewerOf,
+          ),
         ).toBe(viewer === link.userId);
       }),
     );
     expect(
-      await mayOpen("secret", link, new Headers(), () =>
+      await mayOpen(Redacted.make("secret"), link, new Headers(), () =>
         Promise.resolve({ id: link.userId }),
       ),
     ).toBe(true);
@@ -85,8 +97,10 @@ it("a link without a password opens for anyone, and has no pass", async () => {
   await fc.assert(
     fc.asyncProperty(id, secret, password, async (id, secret, tried) => {
       const link = await linkOf(id, null);
-      expect(await mayOpen(secret, link, new Headers(), nobody)).toBe(true);
-      expect(await passFor(secret, link, tried)).toBeNull();
+      expect(
+        await mayOpen(Redacted.make(secret), link, new Headers(), nobody),
+      ).toBe(true);
+      expect(await passFor(Redacted.make(secret), link, tried)).toBeNull();
     }),
   );
 });
@@ -97,18 +111,21 @@ it("what came by a request opens for who asked, and for nobody else", async () =
       ...[id, secret, fc.option(password), fc.string()],
       async (id, secret, password, viewer) => {
         const link = { ...(await linkOf(id, password)), isReceived: true };
-        const pass = password && (await passFor(secret, link, password));
+        const pass =
+          password && (await passFor(Redacted.make(secret), link, password));
         const headers = pass
           ? withCookie(pass.name, pass.value)
           : new Headers();
         const as = (id: string) => () => Promise.resolve({ id });
-        expect(await mayOpen(secret, link, headers, nobody)).toBe(false);
-        expect(await mayOpen(secret, link, headers, as(viewer))).toBe(
-          viewer === link.userId,
-        );
-        expect(await mayOpen(secret, link, headers, as(link.userId))).toBe(
-          true,
-        );
+        expect(
+          await mayOpen(Redacted.make(secret), link, headers, nobody),
+        ).toBe(false);
+        expect(
+          await mayOpen(Redacted.make(secret), link, headers, as(viewer)),
+        ).toBe(viewer === link.userId);
+        expect(
+          await mayOpen(Redacted.make(secret), link, headers, as(link.userId)),
+        ).toBe(true);
       },
     ),
     few,

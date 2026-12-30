@@ -1,13 +1,16 @@
 import { homedir } from "node:os";
-import process from "node:process";
-import { Effect, FileSystem, Path } from "effect";
+import { Config, Effect, FileSystem, Path } from "effect";
 import { makeCode, readCode } from "./pairing";
 
 /** The pairing code is kept, so that a user enters it once. */
 
-const folderOf = Effect.map(Path.Path, ({ join }) => {
-  const { XDG_CONFIG_HOME, APPDATA } = process.env;
-  const base = XDG_CONFIG_HOME || APPDATA || join(homedir(), ".config");
+/** Where programs keep what is theirs, as each system says it. */
+const folderOf = Effect.gen(function* () {
+  const { join } = yield* Path.Path;
+  const base = yield* Config.String("XDG_CONFIG_HOME").pipe(
+    Config.orElse(() => Config.String("APPDATA")),
+    Config.withDefault(join(homedir(), ".config")),
+  );
   return join(base, "fade-mcp");
 });
 

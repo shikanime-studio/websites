@@ -18,7 +18,7 @@ import {
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl, MaxFileBytes } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect, Layer, Result } from "effect";
+import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -77,7 +77,7 @@ const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   bucket: platform.env.BUCKET,
   ...plenty,
   site: Site,
-  secret: "secret",
+  secret: Redacted.make("secret"),
   mailer: Layer.empty,
   callerOf,
   profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),

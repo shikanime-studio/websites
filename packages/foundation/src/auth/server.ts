@@ -2,6 +2,7 @@ import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { Access } from "@shikanime-studio/sdk/scopes";
 import type { StudioUser } from "@shikanime-studio/sdk/session";
+import type { Settings } from "@shikanime-studio/std";
 import type { BetterAuthPlugin } from "better-auth";
 import type { DB } from "better-auth/adapters/drizzle";
 import { i18n } from "@better-auth/i18n";
@@ -23,7 +24,7 @@ import {
 } from "@shikanime-studio/sdk/session";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { genericOAuth } from "better-auth/plugins";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Redacted } from "effect";
 import { signInFailedPage } from "../failure-code";
 import { ipAddress } from "../limits/address";
 import { cookiePrefixOf } from "./cookie-prefix";
@@ -38,6 +39,10 @@ export const authWords = () =>
     detection: ["cookie", "header"],
     localeCookie: languageCookieName,
   });
+
+/** Better Auth takes a secret only as plain text, and at once. */
+export const revealed = (secret: Settings.Secret): string =>
+  Redacted.value(Effect.runSync(secret));
 
 const usedBy = ({ uses = {} }: AccountsClient) =>
   Object.entries(uses).filter(
@@ -58,7 +63,7 @@ const accessTo = (
   tokenUrl: `${accountsSite}/api/auth/oauth2/token`,
   userInfoUrl: `${accountsSite}/api/auth/oauth2/userinfo`,
   clientId,
-  clientSecret,
+  clientSecret: revealed(clientSecret),
   scopes: [...signInScopes, accessScopes[access]],
   pkce: true,
   authorizationUrlParams: { resource: site },
@@ -82,7 +87,7 @@ function accountsSignIn(client: AccountsClient) {
         providerId: "accounts",
         discoveryUrl: `${accountsSite}/api/auth/.well-known/openid-configuration`,
         clientId,
-        clientSecret,
+        clientSecret: revealed(clientSecret),
         scopes: ["openid", "profile", "email"],
         pkce: true,
         // The Accounts Center session is the studio identity: signing out of
@@ -164,7 +169,7 @@ export function studioAuth<
 }: {
   db: DB;
   schema: Schema;
-  secret: string;
+  secret: Settings.Secret;
   site: string;
   accounts?: AccountsClient;
   /** The app's own. Those of every app come before them. */
@@ -184,7 +189,7 @@ export function studioAuth<
       },
       usePlural: true,
     }),
-    secret,
+    secret: revealed(secret),
     baseURL: site,
     // Better Auth's own page is in English only. Every app has this one, which
     // is `SignInFailed`.

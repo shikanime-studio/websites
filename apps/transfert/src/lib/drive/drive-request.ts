@@ -12,6 +12,7 @@ import { FADE_SITE, GOOGLE_API, SITE, SORTIES_SITE } from "../config";
 import { createD1Database } from "../db";
 import { limitFor, sendingRules } from "../plan-limits";
 import { projectsFrom } from "../projects/fade-projects";
+import { driveOwners } from "../secrets";
 import { telemetry } from "../telemetry";
 import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
@@ -59,7 +60,7 @@ const googleOf = (userId: string) =>
 
 /** Where people keep their files, and how many. */
 export const hosting = (): Hosting => ({
-  owners: env.DRIVE_OWNERS,
+  owners: Effect.runSync(driveOwners),
   quota: (userId) => limitFor(userId, "driveBytes"),
   mostOfAll: sendingRules.mostOfAll,
   google: hasGoogle() ? googleOf : undefined,

@@ -14,6 +14,7 @@ import {
   plenty,
   startPlatform,
 } from "../drive/drive-fixture";
+import { ownersIn } from "../drive/drive-owner";
 import { driveHttp } from "../drive/drive-server";
 import { askStorage, forgetGoogle } from "./storage-api";
 
@@ -52,7 +53,7 @@ const as =
               ? null
               : { id: person, email: emailOf(person), emailVerified: true },
           ),
-        owners,
+        owners: ownersIn(owners ?? ""),
         google: isOffered ? googles.google : undefined,
         origins: [Site],
         projectOrigins: ["https://guest.test"],
