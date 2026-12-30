@@ -6,7 +6,8 @@ import * as Effect from "effect/Effect";
 // D1 databases consumed by the accounts/boites/fade/reiya/sorties/transfert
 // wrangler configs — migrated from infra/*.tf. Custom domains and DNS records are
 // owned by each app's wrangler.jsonc routes (custom_domain: true creates and
-// manages the records); app deploys stay in wrangler too.
+// manages the records); app deploys stay in wrangler too. The site of Hakurei is
+// the exception: its Worker and its address are deployed from here.
 //
 // The domain is here only so that the rule below can point at it: `adopt` takes
 // it as it is, and Alchemy never deletes a domain.
@@ -74,8 +75,34 @@ export default Alchemy.Stack(
       ],
     });
 
+    const hakurei = yield* Cloudflare.Website.StaticSite("hakurei", {
+      name: "hakurei",
+      domain: {
+        name: "hakurei.shikanime.studio",
+        zoneName: "shikanime.studio",
+      },
+      cwd: "apps/hakurei",
+      command: "pnpm build",
+      outdir: "dist/client",
+      memo: {
+        include: ["**/*", "../../packages/*/src/**"],
+        lockfile: true,
+      },
+      // Astro has bundled it already.
+      main: "apps/hakurei/dist/server/entry.mjs",
+      bundle: false,
+      compatibility: { date: "2026-09-07", flags: ["nodejs_compat"] },
+      observability: {
+        enabled: true,
+        logs: { enabled: true, invocationLogs: true },
+        traces: { enabled: true },
+      },
+      placement: { mode: "smart" },
+    });
+
     return {
       apiFloodId: apiFlood.rulesetId,
+      hakureiUrl: hakurei.url,
       databaseIds: {
         accounts: databases.accounts.databaseId,
         boites: databases.boites.databaseId,

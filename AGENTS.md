@@ -48,7 +48,8 @@ workspace monorepo.
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
-- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
+- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler,
+  except `hakurei`, which `alchemy.run.ts` deploys
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
   with another: a contract of schemas (`RpcGroup`) that both sides take their
   types from, never a `postMessage` of its own

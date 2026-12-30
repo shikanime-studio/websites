@@ -32,5 +32,8 @@ by hand: a merge doesn't change them. Which repository has which is in
    pnpm alchemy deploy --stage prod
    ```
 
+   In `websites`, this also builds and deploys the site of Hakurei. To deploy
+   [only the site](../../products/hakurei/develop.md#deploy), name it.
+
 > **Caution:** Read the plan before you apply it. A resource that's replaced or
 > deleted takes its data with it.
