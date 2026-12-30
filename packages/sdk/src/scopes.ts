@@ -19,6 +19,8 @@ export const accessScopes = {
   people: "accounts.people.find",
   /** Keep files in someone's boxes, and read them. */
   files: "boites.files",
+  /** See someone's sorties about a thing of the app that asks. */
+  sorties: "sorties.about.read",
 } as const;
 
 /** What an app can be allowed to do in another one. */
@@ -33,6 +35,7 @@ export const accessApps = {
   "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
+  sorties: "sorties",
 } as const satisfies Record<Access, SiteName>;
 
 export const isAccess = (name: string): name is Access =>
@@ -45,6 +48,8 @@ export const isAccess = (name: string): name is Access =>
 export const ownScopes = {
   /** Open the boxes that it made, for whoever they are. */
   boxes: "boites.own",
+  /** Ask what someone is in the studio, for pages that only admins see. */
+  roles: "accounts.roles.read",
 } as const;
 
 export type OwnAccess = keyof typeof ownScopes;
@@ -52,6 +57,7 @@ export type OwnAccess = keyof typeof ownScopes;
 /** The app where each of them counts. */
 export const ownAccessApps = {
   boxes: "boites",
+  roles: "accounts",
 } as const satisfies Record<OwnAccess, SiteName>;
 
 export const isOwnAccess = (name: string): name is OwnAccess =>

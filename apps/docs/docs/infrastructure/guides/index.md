@@ -1,5 +1,5 @@
 ---
-sidebar_position: 10
+sidebar_position: 11
 sidebar_label: Guides
 ---
 
@@ -17,3 +17,5 @@ Each guide covers one task. All of them end in a pull request, as in
 | [Change cloud resources](./change-cloud-resources.md) | add a bucket, a database or a repository rule |
 | [Roll back a change](./roll-back.md)                  | go back to what worked                        |
 | [Restore data](./restore-data.md)                     | get back a file, a volume or a database       |
+| [Recover from an outage](./recover-from-an-outage.md) | bring the services back, in order             |
+| [Test a recovery](./test-a-recovery.md)               | see that a copy can really be restored        |

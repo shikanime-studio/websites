@@ -1,4 +1,4 @@
-import { SignedIn } from "@shikanime-studio/sdk/session";
+import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import {
@@ -14,6 +14,21 @@ import {
 } from "./project";
 import { ProjectReleaseSchema, SentReleaseSchema } from "./releases";
 import { GivenRoleSchema, ProjectRoleSchema } from "./roles";
+import {
+  MarketSchema,
+  NewVersionSchema,
+  NoLongerWaiting,
+  NotAnAdmin,
+  Note,
+  ReviewSchema,
+  RoleUnknown,
+  SentModuleSchema,
+  SharedModuleId,
+  SharedModuleNotFound,
+  SharedModuleStopped,
+  SharesTooMany,
+  UnfitSettings,
+} from "./shared-module";
 
 /** What looks like an address. Whether it is one shows when they sign in. */
 export const EmailSchema = Schema.Trim.check(
@@ -68,8 +83,61 @@ const invitation = Schema.Struct({ invitation: Schema.NonEmptyString });
 const ChangeError = Schema.Union([ProjectNotFound, NotAllowedInProject]);
 const PersonError = Schema.Union([ChangeError, PersonNotFound]);
 
-/** What the pages of Fade ask its server, for who is signed in. */
-export class FadeRpcs extends RpcGroup.make(
+const inModule = { module: SharedModuleId };
+const seen = { ...inModule, number: Schema.Int };
+const AdminError = Schema.Union([NotAnAdmin, RoleUnknown]);
+const ReviewError = Schema.Union([AdminError, NoLongerWaiting]);
+const StopError = Schema.Union([AdminError, SharedModuleNotFound]);
+
+/** What people share on the marketplace, and what only admins do there. */
+const market = RpcGroup.make(
+  Rpc.make("sendModule", {
+    payload: NewVersionSchema,
+    /** Which version of it this is. */
+    success: Schema.Int,
+    error: Schema.Union([
+      SharedModuleNotFound,
+      SharedModuleStopped,
+      SharesTooMany,
+      UnfitSettings,
+    ]),
+  }),
+  Rpc.make("listSentModules", { success: Schema.Array(SentModuleSchema) }),
+  Rpc.make("leaveMarket", {
+    payload: Schema.Struct(inModule),
+    error: SharedModuleNotFound,
+  }),
+  Rpc.make("reportModule", {
+    payload: Schema.Struct({ ...inModule, reason: Note }),
+    error: SharedModuleNotFound,
+  }),
+  /** Whether the review page is for them. */
+  Rpc.make("mayReview", { success: Schema.Boolean, error: RoleUnknown }),
+  Rpc.make("listToReview", { success: ReviewSchema, error: AdminError }),
+  Rpc.make("acceptModule", {
+    payload: Schema.Struct(seen),
+    error: ReviewError,
+  }),
+  Rpc.make("returnModule", {
+    payload: Schema.Struct({ ...seen, note: Note }),
+    error: ReviewError,
+  }),
+  Rpc.make("stopModule", {
+    payload: Schema.Struct({ ...inModule, reason: Note }),
+    error: StopError,
+  }),
+  Rpc.make("resumeModule", {
+    payload: Schema.Struct(inModule),
+    error: StopError,
+  }),
+  Rpc.make("dismissReports", {
+    payload: Schema.Struct(inModule),
+    error: AdminError,
+  }),
+);
+
+/** Projects, for who is signed in. */
+const people = RpcGroup.make(
   Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
   Rpc.make("getProject", {
     payload: Schema.Struct(inProject),
@@ -124,4 +192,16 @@ export class FadeRpcs extends RpcGroup.make(
     payload: invitation,
     error: InvitationNotFound,
   }),
-).middleware(SignedIn) {}
+);
+
+/** Everyone sees and adds what is on the marketplace. */
+const visitors = RpcGroup.make(
+  Rpc.make("listMarket", { success: MarketSchema }),
+  Rpc.make("countAdded", { payload: Schema.Struct(inModule) }),
+).middleware(Visited);
+
+/** What the pages of Fade ask its server. */
+export class FadeRpcs extends people
+  .merge(market)
+  .middleware(SignedIn)
+  .merge(visitors) {}

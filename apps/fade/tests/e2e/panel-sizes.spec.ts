@@ -15,11 +15,10 @@ const Panels = {
     ...["histogram", "waveform", "parade", "vectorscope"],
     ...["frame", "color", "effects"],
   ],
-  Library: ["tools"],
   Export: ["export", "versions"],
 };
 const cases = fc.oneof(
-  ...(["Edit", "Library", "Export"] as const).map((place) =>
+  ...(["Edit", "Export"] as const).map((place) =>
     fc.record({
       place: fc.constant(place),
       id: fc.constantFrom(...Panels[place]),
@@ -49,7 +48,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
 async function arrange(page: Page, grid: object) {
   await page.evaluate((stored) => {
     const settings = {
-      layouts: { edit: stored, library: stored, export: stored },
+      layouts: { edit: stored, export: stored },
     };
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);

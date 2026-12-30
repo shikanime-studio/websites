@@ -23,6 +23,7 @@ projects.
 | `./roles` | what each person may do in a project |
 | `./releases` | the finished photos of a project that went out with a link |
 | `./take-link` | where Fade takes in the photos of a link of Transfert |
+| `./shared-module` | the effects and presets that people share on the marketplace |
 | `./contract` | `FadeRpcs`: what the pages of Fade ask its server |
 
 Other apps leave `./contract` alone. Fade can change it on any day.

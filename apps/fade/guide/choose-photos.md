@@ -10,20 +10,21 @@ need. Nothing here deletes a file or changes a picture.
 
 ## Rate a photo
 
-Under the photos are five stars, a flag to pick and a sign to reject. They go to
-the photo you chose last, or to all that are
-[chosen together](./edit-several-photos.md#choose-the-photos). A second press
-takes them away.
+Press the circle in the corner of a photo to choose it, or of
+[several](./edit-several-photos.md#choose-the-photos). A bar comes up with five
+stars, a flag to pick and a sign to reject. A second press on one of them takes
+it away. When you are done, press the cross.
 
-With a keyboard one key is enough, also in **Edit**:
+With a keyboard one key is enough, also in **Edit**. Go from photo to photo with
+the arrows, and press:
 
-| Key        | What it does          |
-| ---------- | --------------------- |
-| `1` to `5` | gives so many stars   |
-| `0`        | takes the stars away  |
-| `P`        | picks the photo       |
-| `X`        | rejects it            |
-| `U`        | takes the mark away   |
+| Key        | What it does         |
+| ---------- | -------------------- |
+| `1` to `5` | gives so many stars  |
+| `0`        | takes the stars away |
+| `P`        | picks the photo      |
+| `X`        | rejects it           |
+| `U`        | takes the mark away  |
 
 ## Where your ratings go
 
@@ -66,9 +67,13 @@ Fade, use **Read Metadata from Files**.
 
 ## Show only some photos
 
-Press **Filter** and choose what to see: a part of the name, stars, marks, what
-[Sort](./sort-a-shoot.md) found, whether there are edits, and the kind of file. A
-photo needs one of what you choose in each group.
+Over the photos are **All**, **Picked**, **Rejected** and **Edited**, each with
+how many there are. Press one to see only those.
+
+For more, press the **Filter** icon and choose what to see: a part of the name,
+stars, what is still to do, what [Sort](./sort-a-shoot.md) found, and the kind of
+file. A photo needs one of what you choose in each group. The number on the icon
+says how much you asked for.
 
 The filter stays on in **Edit**. The funnel beside the row of photos shows all
 of them again. So does opening another project.
@@ -78,14 +83,14 @@ Each photo you mark makes room for the next.
 
 ## Change the order
 
-**Order** has the photos by name, the date they were taken, stars or
-[quality](./sort-a-shoot.md#how-good-a-photo-is).
+The **Order** icon has the photos by name, the date they were taken, stars or
+[quality](./sort-a-shoot.md#how-good-a-photo-is). On a phone it is in the filter.
 
 ## Choose many at once
 
-**Choose** has all photos, those that are not chosen yet, and those with
-something in common, such as **Picked** or **Not edited**. It only counts photos
-that the filter shows.
+Choose one photo, press the three dots in the bar, and then **Choose all
+photos**. It takes only the photos that you see, so to have all you picked, press
+**Picked** first. **Choose the others instead** is there too.
 
 ## What's next
 

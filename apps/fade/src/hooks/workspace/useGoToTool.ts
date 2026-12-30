@@ -37,7 +37,10 @@ export function useGoToTool(): (workspace: Workspace, sought: Sought) => void {
       showInGroup(sought.tool);
     } else {
       open(workspace);
-      change({ _tag: "reveal", place: placeOf(workspace), id: "tools" });
+      // The details of the Library are no panel, and open with it.
+      if (workspace !== "library") {
+        change({ _tag: "reveal", place: placeOf(workspace), id: "tools" });
+      }
     }
     showTool({ workspace, tool: sought.tool });
     // A phone shows one tool at a time, so it is on screen already.

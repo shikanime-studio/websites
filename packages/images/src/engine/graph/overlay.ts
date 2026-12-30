@@ -2,13 +2,13 @@ import type { Point } from "../plugin";
 import { Schema } from "effect";
 import { d, std } from "typegpu";
 import { FillSchema } from "../fill/cells";
+import { ModuleSettingsSchema } from "../module-settings";
 import {
   ColorRangeSchema,
   RangeSchema,
   rangeWeightAt,
   toShaderRange,
 } from "../passes/color-range";
-import { ModuleSettingsSchema } from "../plugin";
 import { PeoplePartSchema } from "./people";
 
 const shape = { softness: Schema.Finite, inverted: Schema.Boolean };

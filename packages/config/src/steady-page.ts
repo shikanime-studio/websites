@@ -30,6 +30,17 @@ function noteShifts() {
     const text = element.textContent.trim().slice(0, 30);
     return `${element.tagName.toLowerCase()}.${element.className} "${text}"`;
   };
+  // Centered words in another font are narrower or wider around their middle.
+  const isRedrawn = (
+    node: Node | null,
+    from: DOMRectReadOnly,
+    to: DOMRectReadOnly,
+  ) =>
+    (node instanceof Text ||
+      (node instanceof Element && node.childElementCount === 0)) &&
+    Math.abs(from.y - to.y) < 1 &&
+    Math.abs(from.height - to.height) < 1 &&
+    Math.abs(from.x + from.width / 2 - (to.x + to.width / 2)) <= 1;
   const isShift = (entry: PerformanceEntry): entry is Shift =>
     "sources" in entry;
   new PerformanceObserver((list) => {
@@ -37,7 +48,9 @@ function noteShifts() {
       const moved = entry.sources.flatMap(
         ({ node, previousRect, currentRect }) => {
           const [from, to] = [place(previousRect), place(currentRect)];
-          return from === to ? [] : [`${named(node)} from ${from} to ${to}`];
+          return from === to || isRedrawn(node, previousRect, currentRect)
+            ? []
+            : [`${named(node)} from ${from} to ${to}`];
         },
       );
       // Letters of another font, in the place of the first.

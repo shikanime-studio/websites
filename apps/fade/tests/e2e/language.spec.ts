@@ -117,3 +117,20 @@ test("a sign-in that was called off says so, in the reader's language", async ({
   await expect(page).toHaveURL(/\/sign-in-failed\?error=access_denied$/);
   await context.close();
 });
+
+test("the header fits a computer beside a photo, in every language", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(name)]);
+  for (const language of ["English", "Français", "日本語"]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await chooseInNavbar(page, language);
+    // Where the user's place and the names of the tabs get wider.
+    for (const width of [768, 900, 1240, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+    }
+  }
+});

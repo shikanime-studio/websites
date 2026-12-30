@@ -9,6 +9,7 @@ import { BoothMerch } from "./BoothMerch";
 import { Booths } from "./Booths";
 import { ConventionFacts } from "./ConventionFacts";
 import { PlanSortie } from "./PlanSortie";
+import { YourSorties } from "./YourSorties";
 
 /** One convention: when, where, who has a booth and what they sell. */
 export function ConventionPage({ convention }: { convention: ConventionType }) {
@@ -27,6 +28,7 @@ export function ConventionPage({ convention }: { convention: ConventionType }) {
         />
         <ConventionFacts convention={convention} />
         <PlanSortie convention={convention} />
+        <YourSorties slug={convention.slug} />
         <Booths booths={convention.booths} />
         <BoothMerch merch={convention.merch} />
       </PageShell>

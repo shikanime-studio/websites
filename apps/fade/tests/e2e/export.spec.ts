@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import type { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
@@ -19,6 +20,7 @@ import {
   press,
   slider,
   versions,
+  withChosen,
 } from "./folder";
 
 /** Exporting a photo, and what is in the file. */
@@ -418,6 +420,43 @@ test("a TIFF has each step as a layer, and they make up the photo", async ({
   expect(packet).toContain('"name":"Radial 1"');
 });
 
+test("the steps in a TIFF go on where they were, and a broken one says so", async ({
+  page,
+}) => {
+  test.slow();
+  await press(page, "Exposure", "ArrowRight", 4);
+  await addStep(page, "Radial gradient");
+  await forgetPicker(page);
+  const tools = await openExport(page);
+  await choose(page, "Format", "TIFF");
+  await tools.getByRole("switch", { name: "Layers" }).click();
+  const layered = await download(page, "tif");
+
+  // Start again without them.
+  await enter(page, "Color");
+  await versions(page)
+    .getByRole("button", { name: /^Original/ })
+    .click();
+  const graph = page.getByRole("list", { name: "Graph" });
+  await expect(graph.getByText("Radial 1")).toBeHidden();
+
+  const open = async (buffer: Buffer) => {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Take steps from a TIFF" }).click();
+    const file = { name: "steps.tif", mimeType: "image/tiff", buffer };
+    await (await chooser).setFiles(file);
+  };
+  const said = page.getByRole("status", { name: "Take steps from a TIFF" });
+  await open(layered.subarray(0, layered.length / 2));
+  await expect(said).toContainText("damaged");
+  await expect(graph.getByText("Radial 1")).toBeHidden();
+
+  await open(layered);
+  await expect(said).toContainText("The steps are on this photo");
+  await expect(graph.getByText("Radial 1")).toBeVisible();
+  await expect(graph.getByText("Exposure")).toBeVisible();
+});
+
 test("a photo is made smaller by its sides, its pixels or its share", async ({
   page,
 }) => {
@@ -618,7 +657,7 @@ test.describe("several photos on a phone", () => {
     page.on("download", (file) => downloads.push(file.suggestedFilename()));
     await openOnPhone(page, "Library");
     await page.getByRole("checkbox", { name: "Choose _DSC0385.JPG" }).tap();
-    await page.getByRole("button", { name: "Choose all" }).tap();
+    await withChosen(page, "Choose all photos");
     await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();

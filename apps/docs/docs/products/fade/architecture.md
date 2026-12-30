@@ -230,6 +230,17 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
+## The Library is all photos
+
+A press opens a photo in Edit, a tick chooses it. What comes up for the photos
+lies over the grid and takes no room from it, so no photo moves from under a
+finger. The tools of the Library are its details, which open on request and are
+in the address as `details=open`, so back closes them.
+
+There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
+is what the bar is about. The first that was ticked is the one on screen, which
+copying edits and matching colors start from.
+
 ## What is open is in the address
 
 `/` is always the projects. An open one is at `/project/<id>`, with the
@@ -254,10 +265,11 @@ flowchart LR
 
 ## Places are an open list too
 
-The Library, Edit and Export are plugins. A place has a name, an icon and what its
-preview shows, which is the chosen photo unless it says something else. It gets
-a link in the header, an entry in the search, panels where people put them and
-saved layouts of its own. A panel says in which places it is, by their ids.
+The Library, Edit and Export are plugins. A place has a name, an icon and what
+its preview shows, which is the chosen photo unless it says something else. It
+gets a link in the header, an entry in the search, panels where people put them
+and saved layouts of its own. The Library has no panels. A panel says in which
+places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.
@@ -754,7 +766,8 @@ and the page checks the range of each slider before anything changes.
 ## Asking for an edit
 
 The field under the photo is an assistant that lives in the page. It has three
-parts, and [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
+parts, and
+[`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
 holds the first two, so that other apps can have it as well.
 
 ```mermaid
@@ -830,6 +843,15 @@ keeps which release that was: its number and name, the id of the transfer, how
 many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
+
+It keeps **what people share on the marketplace** too, in `src/lib/market`. No page
+asks for it yet. A module keeps its id, and each time it is sent is a new
+version. An admin accepts one version, the one that they saw, and it never
+changes after that. A version that nobody looks at any more loses its code.
+Whether someone is an admin is asked of Accounts each time, and nothing happens
+while Accounts is away. The server reads the settings of a preset, but never
+runs an effect: that is made in the seal, on the device of who sends, reviews or
+adds it. Only the number of times that a module was added is counted.
 
 Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's

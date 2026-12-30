@@ -56,7 +56,7 @@ const Timezone = Schema.String.check(
 );
 
 /** A path of the app itself, so that a card never leads to somewhere else. */
-const Path = Schema.String.check(
+export const AppPath = Schema.String.check(
   Schema.isPattern(/^\/(?![/\\])[\w\-./~%?=&]*$/),
 );
 
@@ -79,7 +79,7 @@ export const SubjectCardSchema = Schema.Struct({
   kind: Schema.String,
   title: Schema.String,
   /** Its page in the app. */
-  path: Path,
+  path: AppPath,
   /** The first and the last day it can be gone to. Null if it has none yet. */
   days: Schema.NullOr(Schema.Struct({ from: Day.Text, to: Day.Text })),
   timezone: Schema.NullOr(Timezone),

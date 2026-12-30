@@ -69,6 +69,7 @@ named after the app and what it lets others do.
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert     |
 | `fade.projects.make`   | make projects in Fade, and see and change those      | none yet      |
+| `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -88,11 +89,12 @@ Sometimes nobody is there to ask for, such as when a guest opens a link. An app
 then asks with a token of its own, for a permission that the studio gave it when
 it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 
-| Permission        | Lets an app                             | Used by    |
-| ----------------- | --------------------------------------- | ---------- |
-| `accounts.notify` | tell people something                   | every app  |
-| `accounts.handles.read` | ask who has a handle | every app |
-| `boites.own`      | open the boxes that it made, for anyone | no app yet |
+| Permission              | Lets an app                             | Used by    |
+| ----------------------- | --------------------------------------- | ---------- |
+| `accounts.notify`       | tell people something                   | every app  |
+| `accounts.handles.read` | ask who has a handle                    | every app  |
+| `accounts.roles.read`   | ask what someone is in the studio       | Fade       |
+| `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
 secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app
