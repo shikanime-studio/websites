@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import { bitmapFile, grayRamp } from "./chart";
 import { colorsAt, openFolder, picture, slider, versions } from "./folder";
 
@@ -154,4 +156,49 @@ test("the color under the pointer is marked on the curves", async ({
   await expect(
     page.getByRole("group", { name: "Tone curve" }).locator("[data-mark]"),
   ).toHaveAttribute("d", /^M47\.0/);
+});
+
+/** The color behind a plot, at a place from 0 to 1 across and up. */
+const groundAt = (plot: Locator, x: number, y: number) =>
+  plot
+    .locator("xpath=..")
+    .locator("canvas[data-ground]")
+    .evaluate(
+      (canvas: HTMLCanvasElement, [across, up]) => {
+        const { width, height } = canvas;
+        const data = canvas
+          .getContext("2d")!
+          .getImageData(across! * width, (1 - up!) * height, 1, 1).data;
+        return [...data].slice(0, 3);
+      },
+      [x, y],
+    );
+
+test("curves show the colors that their points lead to", async ({ page }) => {
+  await openFolder(page, [grayRamp]);
+  const at = fc.integer({ min: 20, max: 80 }).map((value) => value / 100);
+  const x = await generated("across", at);
+  const tone = page.getByRole("group", { name: "Tone curve", exact: true });
+  const [dark, light] = [
+    await groundAt(tone, x, 0.1),
+    await groundAt(tone, x, 0.9),
+  ];
+  expect(Math.max(...dark)).toBeLessThan(40);
+  expect(Math.min(...light)).toBeGreaterThan(215);
+
+  await page
+    .getByRole("radiogroup", { name: "Curve group", exact: true })
+    .getByRole("radio", { name: "Red", exact: true })
+    .click();
+  const [cyan, red] = [
+    await groundAt(tone, x, 0.05),
+    await groundAt(tone, x, 0.95),
+  ];
+  expect(red[0]).toBeGreaterThan(red[1]!);
+  expect(cyan[0]).toBeLessThan(cyan[1]!);
+
+  // On the line that does nothing, each hue is itself: green is a third across.
+  const hues = page.getByRole("img", { name: "Hue vs Hue" });
+  const [r, g, b] = await groundAt(hues, 1 / 3, 0.5);
+  expect(g).toBeGreaterThan(Math.max(r!, b!) + 150);
 });

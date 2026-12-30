@@ -20,4 +20,4 @@ export * from "./plugin";
 export * from "./plugins";
 export * from "./scopes/histogram";
 export * from "./scopes/scopes";
-export type { Track } from "./tracks";
+export type { Ground, Track } from "./tracks";

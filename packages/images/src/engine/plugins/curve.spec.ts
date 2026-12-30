@@ -242,6 +242,8 @@ describe("toneCurveAt", () => {
           bent.forEach((value, i) => {
             const isBent = channel === 0 || channel === i + 1;
             expect(value).toBeCloseTo(isBent ? y : tone, 4);
+            // So the colors behind the curve say what it does to a gray.
+            expect(value).toBeCloseTo(control.ground!(tone, y)[i]!, 4);
           });
         },
       ),

@@ -160,7 +160,8 @@ parameters: a `wheel` for a hue and an amount, a `curve` through points at fixed
 places, or `points` that go anywhere. A control only sets those parameters, so
 sliders, search and assistants know nothing of it. `controlCurveAt` and
 `toneCurveAt` are what a curve does at a place, to plot it. The places of
-`points` make no sense as sliders, and `slidersOf` leaves them out.
+`points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
+of either is what to show behind it: the color that each place leads to.
 
 A parameter can have a `track`: the colors that it leads to, from its lowest
 value to its highest, for its slider to show. A color plugin that would work out

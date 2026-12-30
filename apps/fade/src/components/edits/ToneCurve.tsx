@@ -10,6 +10,7 @@ import {
 import { CurveHandle } from "./CurveHandle";
 import { CurvePointBar } from "./CurvePointBar";
 import { PlotFrame } from "./PlotFrame";
+import { PlotLine } from "./PlotLine";
 
 interface ToneCurveProps {
   label: string;
@@ -61,9 +62,10 @@ export function ToneCurve({
           role="group"
           aria-label={label}
           {...{ axis: "tone", from: "diagonal", height: 100 }}
+          ground={control.ground}
           {...drag}
         >
-          <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
+          <PlotLine path={`M${path}`} color={color} />
           {points.map((point, i) => (
             <CurveHandle
               key={point.slot}

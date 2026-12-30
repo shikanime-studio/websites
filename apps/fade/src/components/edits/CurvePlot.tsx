@@ -3,6 +3,7 @@ import type { PointerEvent } from "react";
 import { controlCurveAt } from "@shikanime-studio/images";
 import { useRef } from "react";
 import { PlotFrame } from "./PlotFrame";
+import { PlotLine } from "./PlotLine";
 
 interface CurvePlotProps {
   label: string;
@@ -57,8 +58,9 @@ export function CurvePlot({
       role="img"
       aria-label={label}
       {...{ axis, from, height }}
+      ground={control.ground}
     >
-      <path d={`M${path}`} stroke={color} strokeWidth={1.5} fill="none" />
+      <PlotLine path={`M${path}`} color={color} />
       {points.map(({ param, at }, i) => (
         <circle
           key={param}
@@ -67,6 +69,8 @@ export function CurvePlot({
           cy={toY(isLevel ? values[i]! : at + values[i]!)}
           r={3.5}
           fill={color}
+          stroke="black"
+          strokeWidth={0.75}
           className="cursor-ns-resize"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);

@@ -9,7 +9,7 @@ import type { Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
-import type { Track } from "./tracks";
+import type { Ground, Track } from "./tracks";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
@@ -116,6 +116,8 @@ export interface CurveControl {
    * a straight line from each point to the next.
    */
   readonly through: "smooth" | "linear";
+  /** What to show behind it. */
+  readonly ground?: Ground;
   /** From left to right, with the place of each from 0 to 1. */
   readonly points: ReadonlyArray<{
     readonly param: string;
@@ -136,6 +138,8 @@ export interface PointsControl {
    * `x` is below 0 is not there. One that is there by default always is.
    */
   readonly points: ReadonlyArray<{ readonly x: string; readonly y: string }>;
+  /** What to show behind it. */
+  readonly ground?: Ground;
   /** What sliders do to the same tones, which is added to it. */
   readonly over: CurveControl;
 }
