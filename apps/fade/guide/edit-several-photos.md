@@ -1,5 +1,6 @@
 ---
-position: 15
+position: 24
+group: Work through a shoot
 ---
 
 # Edit several photos

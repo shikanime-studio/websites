@@ -1,5 +1,6 @@
 ---
 position: 12
+group: Make a photo better
 ---
 
 # Edit a photo

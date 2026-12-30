@@ -1,5 +1,6 @@
 ---
-position: 18
+position: 32
+group: Share and sync
 label: Work on a shared project
 ---
 

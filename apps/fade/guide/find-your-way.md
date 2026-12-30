@@ -1,5 +1,6 @@
 ---
 position: 2
+group: Begin
 ---
 
 # Find your way around

@@ -1,5 +1,6 @@
 ---
-position: 18
+position: 31
+group: Share and sync
 label: Sync with a drive
 ---
 

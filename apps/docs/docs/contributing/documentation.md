@@ -139,6 +139,9 @@ and what to do.
    # Title of the page
    ```
 
+   In a long guide, `group: Work through a shoot` puts it under that heading in
+   the list. Pages of a group need places that follow each other.
+
 2. Link to other pages of the guide by their file, such as `./export.md`, and to
    anything else by its whole address.
 

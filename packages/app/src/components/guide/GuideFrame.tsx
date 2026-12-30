@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { PageShell } from "@shikanime-studio/design";
-import { Spot } from "@shikanime-studio/guide";
 import { useNavigate } from "@tanstack/react-router";
-import { GuideAddress } from "../../guide/guide";
-import { GuideMenu } from "./GuideMenu";
+import { GuideBar } from "./GuideBar";
+import { GuideList } from "./GuideList";
 
-/** What is around every page of the guide: the way to all the others. */
+/**
+ * What is around every page of the guide: the way to all the others. It is
+ * beside the text where there is room, and else behind a key above it.
+ */
 export function GuideFrame({
   path,
   children,
@@ -15,19 +17,18 @@ export function GuideFrame({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const open = (href: string) => void navigate({ href });
   return (
-    <PageShell>
-      <div className="bg-body mx-auto w-full max-w-3xl">
-        <div className="border-border mb-6 border-b pb-2">
-          <GuideMenu
-            path={path}
-            onOpen={(spot) =>
-              void navigate({ href: Spot.toAddress(GuideAddress, spot) })
-            }
-          />
+    <>
+      <GuideBar path={path} onOpen={open} />
+      <PageShell>
+        <div className="studio-guide">
+          <div className="studio-guide__side">
+            <GuideList path={path} onOpen={open} />
+          </div>
+          <div className="studio-guide__text">{children}</div>
         </div>
-        {children}
-      </div>
-    </PageShell>
+      </PageShell>
+    </>
   );
 }
