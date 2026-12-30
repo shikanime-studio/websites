@@ -1,7 +1,7 @@
 import type { Exit } from "effect";
 import type { Plain } from "./scrub";
 import { Cause, Tracer } from "effect";
-import { kindOf } from "./failure";
+import { kindOf } from "./kind";
 import { plainOf } from "./scrub";
 
 /** What this uses of `tracing` from `cloudflare:workers`. */

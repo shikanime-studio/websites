@@ -99,7 +99,16 @@ you allow. It goes when the owner deletes the project.
 ### Reiya, the site, Links and Docs
 
 Reiya keeps your account. The others keep nothing about you, apart from the
-recording of visits that you can allow.
+recording of visits that you can allow, and the reports below.
+
+### When something breaks
+
+When a page of an app breaks, your browser tells our server what kind of error it
+was, where in our code, and in which app. Your browser says with it, as with
+every request, its name and version and your system, and we note those. The
+report leaves out what the error said, the address of the page, your IP address
+and who you are. We use it to repair the apps. The studio's site and
+Docs don't do it.
 
 ### On your device
 
@@ -142,7 +151,8 @@ the law requires it.
   being found by your name and the recording of visits. You can take each back
   whenever you like.
 - **To keep the apps safe and working**: IP addresses, limits on repeated
-  requests and technical logs. This is our legitimate interest.
+  requests, technical logs and reports of errors. This is our legitimate
+  interest.
 - **Because the law requires it**: for example, to answer a court.
 
 ## Who else gets it
@@ -187,7 +197,7 @@ answer in the settings of any app, and it holds for all of them.
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert.
-- **Technical logs**: up to seven days.
+- **Technical logs and reports of errors**: up to seven days.
 - **Recordings of visits**: 30 days for what can be played back, and up to five
   years for the rest.
 

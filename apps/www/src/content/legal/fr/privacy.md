@@ -109,7 +109,17 @@ projet.
 ### Reiya, le site, Links et Docs
 
 Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
-l'enregistrement des visites que vous pouvez autoriser.
+l'enregistrement des visites que vous pouvez autoriser et les signalements
+ci-dessous.
+
+### Quand quelque chose casse
+
+Quand une page d'une app casse, votre navigateur indique à notre serveur le type
+d'erreur, l'endroit dans notre code et l'app concernée. Il donne aussi, comme à
+chaque demande, son nom, sa version et votre système, et nous les notons. Le
+signalement ne contient ni le texte de l'erreur, ni l'adresse de la page, ni
+votre adresse IP, ni qui vous êtes. Il nous sert à réparer les apps. Le site du
+studio et Docs ne le font pas.
 
 ### Sur votre appareil
 
@@ -157,7 +167,8 @@ l'exige.
   position, le fait d'être trouvé par votre nom et l'enregistrement des visites.
   Vous pouvez retirer chaque accord quand vous voulez.
 - **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
-  les demandes répétées et journaux techniques. C'est notre intérêt légitime.
+  les demandes répétées, journaux techniques et signalements d'erreurs. C'est
+  notre intérêt légitime.
 - **Parce que la loi l'exige** : par exemple, pour répondre à un tribunal.
 
 ## Qui d'autre les reçoit
@@ -209,7 +220,7 @@ vaut pour toutes.
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
 - **Les fichiers** : comme indiqué sous Transfert.
-- **Les journaux techniques** : jusqu'à sept jours.
+- **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les enregistrements de visites** : 30 jours pour ce qui peut être rejoué, et
   jusqu'à cinq ans pour le reste.
 

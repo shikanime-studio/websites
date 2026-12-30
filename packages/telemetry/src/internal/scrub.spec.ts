@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { MostText, placesOf, plainOf, scrub } from "./scrub";
+import { MostName, MostText, placesOf, plainOf, scrub } from "./scrub";
 
 const words = fc
   .array(fc.constantFrom("could", "not", "read", "the", "drive"), {
@@ -104,6 +104,24 @@ describe("placesOf", () => {
       }),
     );
   });
+
+  it("takes the version of a file off, and long names short", () => {
+    const name = "a".repeat(300);
+    expect(placesOf(`at ${name} (https://a.test/x/b.ts?v=12:3:4)`)).toBe(
+      `${name.slice(0, MostName)} b.ts:3:4`,
+    );
+  });
+
+  it.each(["-", "-.js?", "a@", "/", ":1", "at (", " "])(
+    "isn't held up by a text of many %j",
+    (part) => {
+      for (const start of ["at ", "@http://", "at x ("]) {
+        const stack = `${start}${part.repeat(200_000)}`;
+        expect(placesOf(stack)).toBe("");
+        expect(placesOf(`${stack}:1:2`).length).toBeLessThan(400);
+      }
+    },
+  );
 });
 
 describe("plainOf", () => {

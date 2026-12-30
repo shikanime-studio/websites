@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Errors reach us by themselves",
+        text: "When a page breaks, we learn what kind of error it was, where in our code, and in which browser. Not what you were doing, and not who you are. The privacy page says more.",
+      },
+      fr: {
+        title: "Les erreurs nous parviennent d'elles-mêmes",
+        text: "Quand une page casse, nous apprenons le type d'erreur, l'endroit dans notre code et le navigateur. Ni ce que vous faisiez, ni qui vous êtes. La page de confidentialité en dit plus.",
+      },
+      ja: {
+        title: "エラーが自動で届くように",
+        text: "ページで不具合が起きると、エラーの種類、コードの中の場所、ブラウザーの種類が私たちに届きます。操作の内容や、どなたであるかは届きません。詳しくはプライバシーのページをご覧ください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Pages that are easier to read",
         text: "The lines of the grid no longer run behind words and buttons. They stay at the sides of a wide window.",
       },
