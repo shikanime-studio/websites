@@ -186,8 +186,11 @@ client-only editor or a server-rendered app.
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
   `home` first and the places people go most, five at most, and six only when
   their names are short in every language: try 320px. It replaces the
-  header's links there. `<StudioHead name="…" />` in the document's head lets
-  the app fill the screen and open from the home screen; it needs
+  header's links there. It is the same on every page, and holds no tools: an
+  editor has those in a row of its own above it. A page that needs an account is
+  greyed until someone signs in, with `disabledMessage`.
+  `<StudioHead name="…" />` in the document's head lets the app fill the screen
+  and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
   icons. What sticks to an edge adds `env(safe-area-inset-*)`.
 - **A finger and an eye need room.** Under 768px the type scale is a step

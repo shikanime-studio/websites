@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { enter, fixture, openFolder, photo, press } from "./folder";
+import { enter, fixture, openFolder, pageTab, photo, press } from "./folder";
 
 /** Rating photos, and showing and choosing them by that. */
 
@@ -150,7 +150,7 @@ test.describe("on a phone", () => {
 
   test("a tap gives stars and marks, and chooses by them", async ({ page }) => {
     await openFolder(page, names.map(fixture));
-    await page.getByRole("button", { name: "Library", exact: true }).tap();
+    await pageTab(page, "Library").tap();
     await button(page, "4 stars").tap();
     await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
       "4 stars",

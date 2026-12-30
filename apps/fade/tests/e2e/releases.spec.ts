@@ -6,6 +6,7 @@ import {
   enter,
   fixture,
   openFolder,
+  openOnPhone,
   photo,
   press,
   select,
@@ -195,16 +196,12 @@ test.describe("on a phone", () => {
   });
 
   test("a release is opened and read", async ({ page }) => {
-    const tab = (name: string) =>
-      page
-        .getByRole("navigation", { name: "Workspaces" })
-        .getByRole("button", { name });
-    await tab("Export").tap();
+    await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });
     await page.keyboard.press("ControlOrMeta+a");
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();
     await expect(tools.getByText(/Kept as release 1/)).toBeVisible();
-    await tab("Library").tap();
+    await openOnPhone(page, "Library");
     await page.getByRole("tab", { name: "Releases", exact: true }).tap();
     await releases(page).getByRole("button", { name: "Open Release 1" }).tap();
     const again = opened(page).getByRole("button", { name: "Export again" });

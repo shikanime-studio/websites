@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { fixture, photo, slider, startProject } from "./folder";
+import { fixture, pageTab, photo, slider, startProject } from "./folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 
@@ -75,7 +75,7 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
     [at(first), editsOf(first), at(second)].sort(),
   );
 
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await pageTab(page, "Library").click();
   await page.getByRole("tab", { name: "Drive" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   await expect(

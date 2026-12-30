@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
-import { chooseInSettings } from "./settings-page";
+import { chooseInSettings, settingsKey } from "./settings-page";
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
@@ -28,14 +28,9 @@ const whatsNew = [
 
 const article = (page: Page) => page.getByRole("article");
 
-/** The way to the guide, wherever the app has its pages. */
+/** The way to the guide in the header of a wide window. */
 const tab = (page: Page) =>
-  page
-    .getByRole("navigation")
-    .getByRole("link", { name: "Guide", exact: true })
-    .filter({ visible: true })
-    // Until its styles are there, a page shows those of a phone too.
-    .first();
+  page.getByRole("banner").getByRole("link", { name: "Guide", exact: true });
 
 async function openFromTab(page: Page, from: string) {
   await page.goto(from);
@@ -52,7 +47,7 @@ async function openFromTab(page: Page, from: string) {
 export function testGuide(from: string, folder: URL) {
   const addresses = pagesIn(folder);
 
-  test("the guide is a tab of the app, and starts with the first steps", async ({
+  test("the guide is in the header, and starts with the first steps", async ({
     page,
   }) => {
     await openFromTab(page, from);
@@ -164,14 +159,28 @@ export function testGuide(from: string, folder: URL) {
       await expect(key).toBeVisible();
     });
 
-    test("the guide is under the thumb, and fits", async ({ page }) => {
+    test("the settings lead to the guide and what is new, and it fits", async ({
+      page,
+    }) => {
       const width = await generated(
         "the width of a phone",
         fc.integer({ min: 320, max: 430 }),
       );
       await page.setViewportSize({ width, height: 760 });
-      await openFromTab(page, from);
-      await expect(tab(page)).toBeInViewport({ ratio: 1 });
+      await page.goto(from);
+      for (const [name, address] of [
+        ["Open the guide", guide],
+        ["See what's new", changesPage],
+      ] as const) {
+        await expect(async () => {
+          await settingsKey(page).tap();
+          await page.getByRole("link", { name }).tap({ timeout: 2000 });
+          await expect(page).toHaveURL(address, { timeout: 2000 });
+        }).toPass();
+        await expect(
+          page.getByRole("heading", { level: 1 }).first(),
+        ).toBeVisible();
+      }
       await page.goto(await generated("a page", fc.constantFrom(...addresses)));
       await expectFitForPhone(page);
     });

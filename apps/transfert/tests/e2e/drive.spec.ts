@@ -26,7 +26,7 @@ async function newFolder(page: Page) {
   return name;
 }
 
-test("who is not signed in is asked to, and is not shown the way", async ({
+test("who is not signed in is asked to, and finds the way greyed", async ({
   page,
 }) => {
   await openDrive(page, "Sign in to open your drive");
@@ -34,7 +34,9 @@ test("who is not signed in is asked to, and is not shown the way", async ({
   await expect(
     page.getByText("Sign in with your Shikanime Studio account"),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Drive" })).toHaveCount(0);
+  const way = page.getByRole("banner").getByRole("link", { name: "Drive" });
+  await expect(way).toBeDisabled();
+  await expect(way).not.toHaveAttribute("href");
 });
 
 test("the header says who is signed in, and signs them out", async ({

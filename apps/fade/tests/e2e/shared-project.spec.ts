@@ -3,7 +3,7 @@ import type { FakeProject } from "./drive";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive, serveProjects } from "./drive";
-import { fixture, photo, slider, startProject } from "./folder";
+import { fixture, pageTab, photo, slider, startProject } from "./folder";
 
 /** Photos that people share in a project, on a phone. */
 
@@ -30,14 +30,16 @@ function shared() {
 }
 
 /** All its photos the first time, and later the one that was on screen. */
-const open = (page: Page) =>
+async function open(page: Page) {
   // A new dev server may reload the page in the middle of the first load.
-  expect(async () => {
+  await expect(async () => {
     await page.goto(`/projects?shared=${outing.id}`);
     await expect(
       photo(page, first).or(page.getByRole("group", { name: "All photos" })),
     ).toBeVisible({ timeout: 30_000 });
   }).toPass({ timeout: 120_000 });
+  await pageTab(page, "Edit").click();
+}
 
 const send = (page: Page) =>
   page.getByRole("button", { name: "Send to the project" });

@@ -140,12 +140,23 @@ test("a phone", async ({ page }) => {
     await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
   }).toPass({ timeout: 120_000 });
   const shots = [];
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Edit" })
+    .click();
   await button(page, "Color").click();
   await settled(page, dancer.name);
   shots.push(await page.screenshot());
-  await button(page, "Library").click();
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Library" })
+    .click();
   await page.waitForTimeout(1500);
   shots.push(await page.screenshot());
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Edit" })
+    .click();
   await button(page, "Export").click();
   await page.waitForTimeout(800);
   shots.push(await page.screenshot());

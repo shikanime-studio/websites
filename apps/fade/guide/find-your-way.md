@@ -31,11 +31,11 @@ Every part is a panel that you can
 
 ![Fade on a phone: the tools for color, the Library and the export.](./images/phone.webp)
 
-At the foot of the screen, **Projects** leads to all your projects. The five
-places are next to it: **Library**, **Frame**, **Color**, **Effects** and
-**Export**. Press one to open it under the photo, and press it again to see only
-the photo. The versions are behind the clock at the top. To read this guide,
-press **Projects**, then **Guide** at the foot.
+At the foot of the screen are **Projects**, **Library** and **Edit**, the same
+on every page. In Edit, the row above them has **Frame**, **Color**, **Effects**
+and **Export**. Press one to open it under the photo, and press it again to see
+only the photo. The versions are behind the clock at the top. To read this
+guide, press the key of the settings at the top, then **Open the guide**.
 
 ## Words to know
 

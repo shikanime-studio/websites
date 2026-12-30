@@ -322,7 +322,9 @@ export const handlersLayer = group.toLayer({
 ## What's new
 
 An app tells the people who use it what changed, at `/whats-new`. It is the last
-page in the list of the guide, in the same frame and under the same tab.
+page in the list of the guide, in the same frame. `AppHeader` leads to the guide
+after the pages of an app. On a phone `AppSettings` does, under "Help", as the
+tabs hold only what people open often.
 
 ```tsx
 <WhatsNew changes={changes} />
