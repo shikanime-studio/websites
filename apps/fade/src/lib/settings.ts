@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { OrderSchema } from "./library/order";
 import { PartSchema } from "./workspace/grid";
 
 /** What fade remembers between sessions. */
@@ -12,6 +13,15 @@ export const CommandSchema = Schema.Literals([
   "zoomOut",
   "toggleZoom",
   "toggleMask",
+  "stars0",
+  "stars1",
+  "stars2",
+  "stars3",
+  "stars4",
+  "stars5",
+  "pick",
+  "unmark",
+  "reject",
 ]);
 export type Command = typeof CommandSchema.Type;
 
@@ -25,6 +35,9 @@ export const DEFAULT_KEYMAP: Readonly<Record<Command, string>> = {
   zoomOut: "-",
   toggleZoom: "z",
   toggleMask: "o",
+  ...{ stars0: "0", stars1: "1", stars2: "2" },
+  ...{ stars3: "3", stars4: "4", stars5: "5" },
+  ...{ pick: "p", unmark: "u", reject: "x" },
 };
 
 const Flag = Schema.optional(Schema.Boolean);
@@ -49,6 +62,8 @@ export const SettingsSchema = Schema.Struct({
   /** The same for all places, from before there was a grid. Only read. */
   panels: Schema.optional(Shown),
   arrangement: Schema.optional(Arranged),
+  /** In which order the photos of every place are. */
+  libraryOrder: Schema.optional(OrderSchema),
   /** Ids of the scopes that are shown. Another Fade may know others. */
   scopes: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
@@ -98,6 +113,9 @@ const KeymapSchema = Schema.Struct({
   zoomOut: Key,
   toggleZoom: Key,
   toggleMask: Key,
+  ...{ stars0: Key, stars1: Key, stars2: Key },
+  ...{ stars3: Key, stars4: Key, stars5: Key },
+  ...{ pick: Key, unmark: Key, reject: Key },
 });
 
 const SETTINGS_KEY = "fade-settings";

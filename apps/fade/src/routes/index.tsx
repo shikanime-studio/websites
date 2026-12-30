@@ -9,6 +9,7 @@ import {
 import { StudioLoading } from "@shikanime-studio/design";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
+import { LibraryBar } from "../components/library/LibraryBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
@@ -21,6 +22,7 @@ import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/edits/useCopyKeys";
 import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
+import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
 import { useKeymap } from "../hooks/useKeymap";
 import { useExportAddress } from "../hooks/workspace/useExportAddress";
@@ -52,6 +54,7 @@ function GalleryContainer() {
   useCopyKeys();
   useChoiceKeys();
   useExportAddress();
+  useRatingKeys();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
   const enter = useAtomSet(workspaceAtom);
@@ -111,6 +114,7 @@ function PhoneLayout() {
   const isBrowsing = workspace === "library" && files.length > 0;
   return (
     <>
+      {workspace === "library" && <LibraryBar />}
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? (

@@ -14,6 +14,8 @@ export interface FileItem {
   readonly name: string;
   /** In bytes. */
   readonly size: number;
+  /** When it was last written. A camera does that when it takes it. */
+  readonly modifiedAt: number;
   readonly read: Effect.Effect<File, ReadError>;
   /** The files that go with it: the same name, with another extension. */
   readonly sidecars: ReadonlyArray<FileItem>;
@@ -40,6 +42,9 @@ const Extension = /\.[^.]*$/;
 const Media = /^(?:image|video)\//;
 
 export const baseName = (name: string): string => name.replace(Extension, "");
+
+export const isPhoto = ({ mimeType }: Pick<FileItem, "mimeType">): boolean =>
+  mimeType?.startsWith("image/") ?? false;
 
 /** Something to look at comes before what goes with it. */
 const isMedia = ({ mimeType }: FileItem): boolean => Media.test(mimeType ?? "");
@@ -85,7 +90,10 @@ const identify = (
       : Effect.succeed(named);
   return type.pipe(
     Effect.map((mimeType) => [
-      { id, key, isKeyFixed, name, size, read, sidecars: [], mimeType },
+      {
+        ...{ id, key, isKeyFixed, name, size, modifiedAt },
+        ...{ read, sidecars: [], mimeType },
+      },
     ]),
     Effect.orElseSucceed(() => []),
   );
