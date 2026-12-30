@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import { legalAddress, legalPages } from "@shikanime-studio/design/legal";
 import { measuringCookieName } from "@shikanime-studio/design/measuring/answer";
+import { testOwnLogo } from "./own-logo";
 
 const settingsName = /^(?:Settings|Réglages|設定)$/;
 const mismatch = /hydrat/i;
@@ -105,6 +106,8 @@ export function testSharedSettings(
       await expect(html).not.toHaveAttribute("data-theme");
     });
   }
+
+  testOwnLogo(from);
 
   for (const width of [1280, 800, 320]) {
     test(`the bell, the settings and the way in are in the corner: ${width}`, async ({

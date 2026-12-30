@@ -33,9 +33,9 @@ come from `seeds/conventions.sql`.
 | Name                     | Where                | Purpose                                   |
 | ------------------------ | -------------------- | ----------------------------------------- |
 | `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                        |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `reiya` client of the Accounts Center |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `reiya` client of Accounts            |
 | `VITE_SITE`              | build, optional      | the address of the site                   |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center        |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                   |
 
 ## Stack
 
@@ -45,7 +45,7 @@ come from `seeds/conventions.sql`.
 | Images    | `unpic`                                                       |
 | API       | Effect RPC at `/rpc`                                          |
 | Data      | D1 through Drizzle                                            |
-| Sign-in   | better-auth, with the Accounts Center                         |
+| Sign-in   | better-auth, with Accounts                                    |
 
 ## API
 

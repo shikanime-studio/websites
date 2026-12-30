@@ -70,8 +70,10 @@ The studio has its cubes (`src/mark.ts`), and each product a mark of its own
   alike. Only an icon on a home screen has a ground, the dark `canvas`.
 - **Faces, not lines.** Its edges are upright or at 30 degrees, and one narrow
   gap parts two faces. It has to be told apart at 16px.
-- **The studio's logo leads.** It stays in the header of every app. A product's
-  mark is for the tab, the home screen, and wherever the product stands alone.
+- **Each app shows its own.** `<StudioMark app="Fade" />` is in the app's header
+  and beside its name in the list of apps, as in its tab and on the home screen.
+  Without `app` it is the studio's, for shikanime.studio and for what speaks for
+  all apps, such as the sign-in.
 
 [`icons`](../icons) draws the icons of the apps from them.
 

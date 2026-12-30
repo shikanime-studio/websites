@@ -12,7 +12,7 @@ flowchart LR
   B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
-  W -->|sign-in, notifications| ACC[Accounts Center]
+  W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
   W -->|projects and people, in someone's name| ACC
@@ -185,7 +185,7 @@ someone presses the button.
 | Take part      | joining by the link, or an invitation with a role    |
 | Run            | being the photographer or the client of the sortie   |
 
-`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what. The
-Accounts Center says who someone is. Google is only linked to that account, and
-never creates one. Reading a calendar and writing an event are two separate
+`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what.
+Accounts says who someone is. Google is only linked to that account, and never
+creates one. Reading a calendar and writing an event are two separate
 permissions.

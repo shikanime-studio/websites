@@ -2,13 +2,12 @@ import { expect } from "@playwright/test";
 import { NAME, signIn } from "./people";
 import { test } from "./without-google";
 
-test("a signed-in user lands in the account center", async ({ page }) => {
+test("a signed-in user lands on the overview of the account", async ({
+  page,
+}) => {
   const { email } = await signIn(page);
   await page.goto("/settings");
 
-  await expect(
-    page.getByText("Accounts Center", { exact: true }),
-  ).toBeVisible();
   await expect(page.getByRole("main").getByText(email).first()).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Profiles and personal details" }),
@@ -85,7 +84,7 @@ test("the security page lists the current device", async ({ page }) => {
   await expect(page.getByText("This device")).toBeVisible();
 });
 
-test("signing out protects the account center again", async ({ page }) => {
+test("signing out protects the account again", async ({ page }) => {
   await signIn(page);
   await page.goto("/settings", { waitUntil: "networkidle" });
   await page.getByRole("banner").getByRole("button", { name: NAME }).click();

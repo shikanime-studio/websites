@@ -66,8 +66,8 @@ export interface StudioHeaderProps {
 const IconsOnly = "(max-width: 1239.98px)";
 
 /**
- * The bar on top of every app, in one order: the logo, which leads to the
- * app's first page, the app's name, which opens the list of apps, Home and the
+ * The bar on top of every app, in one order: the app's logo, which leads to
+ * its first page, the app's name, which opens the list of apps, Home and the
  * app's other pages, what the app itself needs, the bell, the settings, and the
  * user in the corner.
  */
@@ -96,7 +96,7 @@ export function StudioHeader({
             {renderLink({
               href: brand.href,
               className: "studio-brand__home",
-              children: <StudioMark size={24} />,
+              children: <StudioMark app={brand.name} size={24} />,
               "aria-label": brand.name,
             })}
           </Tooltip>
