@@ -1,0 +1,33 @@
+# Boites
+
+Keeps the files of the studio's other apps, in boxes. It has no page of its own:
+the apps ask it for the people who allowed them.
+
+**Live:** not yet. It will be <https://boites.shikanime.studio>.
+
+- A box for the drive of each person, and boxes that an app makes for itself.
+- Files of any size up to 80 GB, sent in parts that can be sent again.
+- What changed since a device last asked.
+- Versions that an app keeps, whatever happens to the files.
+- What is deleted can be had back for 30 days.
+- Typed calls, with Effect RPC.
+
+## Run it
+
+```sh
+pnpm install             # once, at the root of the repository
+pnpm db:migrate:local
+pnpm dev                 # http://localhost:3108
+pnpm check && pnpm lint
+pnpm test                # Vitest, on a local D1 and R2
+```
+
+Merging to `main` does not deploy it: see the technical page.
+
+## Documentation
+
+- [What Boites is for](../docs/docs/products/boites/index.md)
+- [Developing it](../docs/docs/products/boites/develop.md): settings, structure,
+  pitfalls, deployment
+- [How it is built](../docs/docs/products/boites/architecture.md)
+- [API](../docs/docs/products/boites/api.md)

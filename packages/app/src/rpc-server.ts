@@ -1,8 +1,6 @@
-import type { Layer } from "effect";
 import type { Rpc, RpcGroup } from "effect/rpc";
-import { Effect } from "effect";
-import { fromWeb, HttpServerRequest } from "effect/http/HttpServerRequest";
-import { toWeb } from "effect/http/HttpServerResponse";
+import { Effect, Layer } from "effect";
+import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
 /** Answers one RPC request, whether it came over the network or from a loader. */
@@ -13,17 +11,18 @@ export function answerRpc<Rpcs extends Rpc.Any, E>(
     E
   >,
   request: Request,
+  /** The same as the client has: another one for calls with files in them. */
+  serialization = RpcSerialization.layerJson,
 ): Promise<Response> {
-  return Effect.runPromise(
-    Effect.gen(function* () {
-      const handle = yield* RpcServer.toHttpEffect(group, {});
-      return yield* handle;
-    }).pipe(
-      Effect.provide(handlers),
-      Effect.provideService(HttpServerRequest, fromWeb(request)),
-      Effect.provide(RpcSerialization.layerJson),
-      Effect.scoped,
-      Effect.map(toWeb),
-    ),
-  );
+  const answer = Effect.gen(function* () {
+    // What answers lives until the last byte is sent, and not only until the
+    // first: a file goes out while it is read.
+    const services = yield* Layer.build(Layer.merge(handlers, serialization));
+    const handle = yield* Effect.provide(
+      RpcServer.toHttpEffect(group, {}),
+      services,
+    );
+    return yield* handle;
+  });
+  return toWebHandler(answer)(request);
 }

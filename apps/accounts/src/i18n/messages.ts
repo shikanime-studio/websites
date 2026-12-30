@@ -175,6 +175,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Make projects for you, and choose who is in them",
     "scope.accounts.people.find":
       "Find people who agreed to it by their name, to invite them",
+    "scope.boites.files": "Keep your files, and open them",
     projects: "Projects",
     "projects.lead":
       "A project is shared by the apps of the studio: a name, its people, and who may add files.",
@@ -406,6 +407,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Créer des projets pour vous, et choisir qui en fait partie",
     "scope.accounts.people.find":
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
+    "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     projects: "Projets",
     "projects.lead":
       "Un projet est partagé par les apps du studio : un nom, ses membres, et qui peut ajouter des fichiers.",
@@ -629,6 +631,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.projects.make":
       "あなたの代わりにプロジェクトを作り、メンバーを決める",
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
+    "scope.boites.files": "あなたのファイルを保管し、開く",
     projects: "プロジェクト",
     "projects.lead":
       "プロジェクトはスタジオのアプリで共有されます。名前とメンバー、そしてファイルを追加できる人を決めます。",

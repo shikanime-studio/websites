@@ -4,7 +4,7 @@ export interface Manifest {
   devDependencies?: Record<string, string>;
 }
 
-export type Kind = "app" | "package" | "site";
+export type Kind = "app" | "package" | "service" | "site";
 
 const shared = /^(?:catalog|workspace):/;
 
@@ -15,13 +15,25 @@ const everywhere = {
   "test:watch": "vitest",
 };
 
-const online = {
+const hosted = {
   ...everywhere,
   deploy: "wrangler deploy",
-  "test:e2e": "playwright test",
-  "test:offline": "playwright test -c playwright.offline.config.ts",
   types: "wrangler types src/worker-configuration.d.ts",
   upload: "pnpm run build && wrangler versions upload",
+};
+
+const online = {
+  ...hosted,
+  "test:e2e": "playwright test",
+  "test:offline": "playwright test -c playwright.offline.config.ts",
+};
+
+const onVite = {
+  build: "vite build",
+  check: "tsc --noEmit",
+  dev: "vite dev",
+  preview: "vite preview",
+  start: "vite dev",
 };
 
 /**
@@ -29,14 +41,9 @@ const online = {
  * the same in each. A workspace can have others of its own.
  */
 export const scripts: Record<Kind, Record<string, string>> = {
-  app: {
-    ...online,
-    build: "vite build",
-    check: "tsc --noEmit",
-    dev: "vite dev",
-    preview: "vite preview",
-    start: "vite dev",
-  },
+  app: { ...online, ...onVite },
+  /** It has no page, so nothing to open in a browser. */
+  service: { ...hosted, ...onVite },
   site: {
     ...online,
     build: "astro build",

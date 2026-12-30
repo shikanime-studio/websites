@@ -15,6 +15,15 @@ export const developmentPorts = {
 
 export type AppName = keyof typeof developmentPorts;
 
-/** Where an app is while it is worked on. */
-export const developmentSite = (name: AppName): string =>
-  `http://localhost:${String(developmentPorts[name])}`;
+/** The same for what has no page, and only answers the apps. */
+export const servicePorts = {
+  boites: 3108,
+} as const;
+
+export type ServiceName = keyof typeof servicePorts;
+
+const ports = { ...developmentPorts, ...servicePorts };
+
+/** Where an app or a service is while it is worked on. */
+export const developmentSite = (name: AppName | ServiceName): string =>
+  `http://localhost:${String(ports[name])}`;
