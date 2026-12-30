@@ -32,7 +32,7 @@ describe("a subject in an address", () => {
         const text = subjectText(about);
         expect(readSubject(text)).toEqual(about);
         // Its address is as easy to read as the page of the thing.
-        expect(encodeURIComponent(text)).toBe(text.replace(":", "%3A"));
+        expect(encodeURIComponent(text)).toBe(text.replaceAll(":", "%3A"));
       }),
     );
   });
