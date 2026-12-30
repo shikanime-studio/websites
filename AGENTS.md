@@ -46,7 +46,7 @@ workspace monorepo.
   what belongs to someone, or opens with a link, that way ("Found by search
   engines" in `packages/foundation/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
-  `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
+  `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker

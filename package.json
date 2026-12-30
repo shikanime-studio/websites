@@ -7,11 +7,11 @@
     "test:e2e": "pnpm -r --if-present test:e2e"
   },
   "devDependencies": {
-    "@alchemy.run/cloudflare": "2.0.0-beta.85",
-    "@effect/platform-node": "4.1.2",
-    "@effect/platform-node-shared": "4.1.2",
-    "alchemy": "2.0.0-beta.85",
-    "effect": "catalog:"
+    "@alchemy.run/cloudflare": "catalog:infra",
+    "@effect/platform-node": "catalog:runtime",
+    "@effect/platform-node-shared": "catalog:infra",
+    "alchemy": "catalog:infra",
+    "effect": "catalog:runtime"
   },
   "engines": {
     "node": ">=22",

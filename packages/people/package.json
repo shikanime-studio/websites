@@ -16,11 +16,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-browser": "catalog:",
+    "@effect/platform-browser": "catalog:runtime",
     "@litertjs/core": "catalog:runtime",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
-    "effect": "catalog:"
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

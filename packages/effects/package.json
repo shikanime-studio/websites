@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@babel/parser": "catalog:runtime",
-    "@effect/platform-browser": "catalog:",
+    "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/images": "workspace:*",
-    "effect": "catalog:",
+    "effect": "catalog:runtime",
     "tinyest-for-wgsl": "catalog:runtime",
     "typegpu": "catalog:runtime",
     "unplugin-typegpu": "catalog:build"

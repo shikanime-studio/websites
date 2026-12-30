@@ -18,14 +18,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
-    "@effect/atom-react": "catalog:",
+    "@astryxdesign/core": "catalog:runtime",
+    "@effect/atom-react": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
-    "@stylexjs/stylex": "catalog:",
-    "@tanstack/react-hotkeys": "catalog:",
-    "effect": "catalog:",
+    "@stylexjs/stylex": "catalog:runtime",
+    "@tanstack/react-hotkeys": "catalog:runtime",
+    "effect": "catalog:runtime",
     "lucide-react": "catalog:runtime",
     "react-dom": "catalog:runtime"
   },

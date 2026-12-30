@@ -25,9 +25,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-browser": "catalog:",
+    "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/encoders": "workspace:*",
-    "effect": "catalog:",
+    "effect": "catalog:runtime",
     "typegpu": "catalog:runtime"
   },
   "devDependencies": {

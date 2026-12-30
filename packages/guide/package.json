@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "catalog:build",
-    "effect": "catalog:",
+    "effect": "catalog:runtime",
     "sharp": "catalog:build"
   },
   "devDependencies": {
