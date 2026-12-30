@@ -1,3 +1,4 @@
+import type { Redacted } from "effect";
 import type { Transfer } from "../transfer-store";
 import { parseCookies } from "better-auth/cookies";
 import { verifyPassword } from "better-auth/crypto";
@@ -22,7 +23,7 @@ const nameOf = ({ id }: Pick<Transfer, "id">) => `link-pass-${id}`;
 
 /** The cookie for who gave the right password, or null for a wrong one. */
 export async function passFor(
-  secret: string,
+  secret: Redacted.Redacted,
   link: Locked,
   password: string,
 ): Promise<{ readonly name: string; readonly value: string } | null> {
@@ -37,7 +38,7 @@ export async function passFor(
 
 /** Whether these headers come from someone who may see what is behind it. */
 export async function mayOpen(
-  secret: string,
+  secret: Redacted.Redacted,
   link: Locked,
   headers: Headers,
   viewerOf: (headers: Headers) => Promise<{ readonly id: string } | null>,

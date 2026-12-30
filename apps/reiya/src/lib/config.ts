@@ -1,13 +1,13 @@
-import { siteOf } from "@shikanime-studio/sdk/site";
+import { siteConfig } from "@shikanime-studio/sdk/site";
+import { Settings } from "@shikanime-studio/std";
+import { Effect } from "effect";
 
-export const SITE = siteOf("reiya", import.meta.env.VITE_SITE);
+const setting = Settings.from(import.meta.env);
+const siteOf = (...site: Parameters<typeof siteConfig>) =>
+  Effect.runSync(setting(siteConfig(...site)));
 
-export const ACCOUNTS_SITE = siteOf(
-  "accounts",
-  import.meta.env.VITE_ACCOUNTS_SITE,
-);
+export const SITE = siteOf("reiya", "VITE_SITE");
 
-export const SORTIES_SITE = siteOf(
-  "sorties",
-  import.meta.env.VITE_SORTIES_SITE,
-);
+export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
+
+export const SORTIES_SITE = siteOf("sorties", "VITE_SORTIES_SITE");

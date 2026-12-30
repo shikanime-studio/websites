@@ -20,7 +20,7 @@ import {
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { fileUrl } from "@shikanime-studio/sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect, Layer, Result } from "effect";
+import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -45,7 +45,7 @@ afterAll(() => platform.dispose());
 const storeOf = () => ({
   db: drizzle<Schema>(platform.env.DB),
   bucket: platform.env.BUCKET,
-  secret: "a secret",
+  secret: Redacted.make("a secret"),
   ...plenty,
 });
 

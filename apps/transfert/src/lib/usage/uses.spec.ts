@@ -12,6 +12,7 @@ import {
   plenty,
   startPlatform,
 } from "../drive/drive-fixture";
+import { ownersIn } from "../drive/drive-owner";
 import { takeTransfer } from "../transfer-store";
 import { randomTransferId } from "../transfert";
 import { usesOf } from "./uses";
@@ -37,7 +38,7 @@ const ask = (person: string, owners?: string) =>
     usesOf(
       {
         ...files(),
-        owners,
+        owners: ownersIn(owners ?? ""),
         mostOfAll: plenty.mostOfAll,
         quota: () => Effect.succeed(quota),
         google: googles.google,

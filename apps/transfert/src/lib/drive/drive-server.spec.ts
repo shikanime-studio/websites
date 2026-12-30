@@ -31,6 +31,7 @@ import {
   startPlatform,
 } from "./drive-fixture";
 import { TransfertDriveApi } from "./drive-link";
+import { ownersIn } from "./drive-owner";
 import { driveHttp } from "./drive-server";
 
 // Each request goes to a real database, and the laws make hundreds.
@@ -69,7 +70,7 @@ function ask(
     db: drizzle<Schema>(platform.env.DB),
     bucket: platform.env.BUCKET,
     whoIs: () => Promise.resolve(user),
-    owners: user?.email,
+    owners: ownersIn(user?.email ?? ""),
     origins: [Site, Fade],
     projectsOf: () => Effect.fail(new NotConnected()),
     ...plenty,
@@ -264,14 +265,16 @@ describe("whose drive it is", () => {
       fc.record({
         headers: fc.constant({ "x-person": id }),
         owners: fc.oneof(
-          fc.constantFrom(undefined, "", ","),
+          fc.constantFrom("", ","),
           fc.array(fc.emailAddress()).map((all) => all.join(",")),
         ),
       }),
     );
     await fc.assert(
       fc.asyncProperty(asked, strangers, async (what, { headers, owners }) => {
-        const answer = await ask(toRequest(what, headers), { owners });
+        const answer = await ask(toRequest(what, headers), {
+          owners: ownersIn(owners),
+        });
         expect(answer.status).toBe(403);
         expect(await answer.text()).not.toContain(id);
       }),

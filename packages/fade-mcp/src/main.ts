@@ -1,11 +1,10 @@
-import process from "node:process";
 import {
   NodeRuntime,
   NodeServices,
   NodeSocketServer,
   NodeStdio,
 } from "@effect/platform-node";
-import { Effect, Layer, Logger } from "effect";
+import { Config, Effect, Layer, Logger } from "effect";
 import { McpServer } from "effect/ai";
 import { SocketServer } from "effect/socket/SocketServer";
 import manifest from "../bundle/manifest.json";
@@ -17,9 +16,11 @@ import { FadeUrl, instructions, protocols, registrations } from "./server";
 /** What an assistant app starts: MCP on stdio, and Fade over a WebSocket. */
 
 /** Another address of Fade, while working on it. */
-const origin = process.env.FADE_ORIGIN ?? FadeUrl;
+const fadeOrigin = Config.String("FADE_ORIGIN").pipe(
+  Config.withDefault(FadeUrl),
+);
 
-const listenOn = (port: number) =>
+const listenOn = (origin: string, port: number) =>
   NodeSocketServer.makeWebSocket({
     host: "127.0.0.1",
     port,
@@ -30,9 +31,11 @@ const listenOn = (port: number) =>
 
 const [firstPort, ...otherPorts] = BridgePorts;
 
-const listen = otherPorts.reduce(
-  (attempt, port) => Effect.catch(attempt, () => listenOn(port)),
-  listenOn(firstPort),
+const listen = Effect.flatMap(fadeOrigin, (origin) =>
+  otherPorts.reduce(
+    (attempt, port) => Effect.catch(attempt, () => listenOn(origin, port)),
+    listenOn(origin, firstPort),
+  ),
 );
 
 const acceptPages = Layer.effectDiscard(

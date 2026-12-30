@@ -2,7 +2,7 @@
 import type { ToldNews } from "./news";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
@@ -32,7 +32,7 @@ const people = fc.array(fc.uuid(), { maxLength: 3 * mostPeople });
 const client = {
   accountsSite: "https://accounts.test",
   clientId: "sorties",
-  clientSecret: "secret",
+  clientSecret: Effect.succeed(Redacted.make("secret")),
 };
 
 /** Accounts, which gives tokens for an hour, and fails as often as told. */
@@ -83,7 +83,7 @@ function accounts(faults: Array<"token" | "call"> = []) {
     ).toEqual({
       grant_type: "client_credentials",
       client_id: client.clientId,
-      client_secret: client.clientSecret,
+      client_secret: "secret",
       scope: newsScope,
     });
     const token = crypto.randomUUID();

@@ -1,5 +1,5 @@
 import type { AccountsClient } from "./accounts-client";
-import { Clock, Effect, Schema } from "effect";
+import { Clock, Effect, Redacted, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 
 const Token = Schema.Struct({
@@ -39,13 +39,14 @@ export function ownToken({
 
   const ask = Effect.gen(function* () {
     const send = yield* FetchHttpClient.Fetch;
+    const secret = yield* clientSecret;
     const answer = yield* Effect.tryPromise((signal) =>
       send(`${accountsSite}/api/auth/oauth2/token`, {
         method: "POST",
         body: new URLSearchParams({
           grant_type: "client_credentials",
           client_id: clientId,
-          client_secret: clientSecret,
+          client_secret: Redacted.value(secret),
           scope,
           ...(site !== undefined && { resource: site }),
         }),

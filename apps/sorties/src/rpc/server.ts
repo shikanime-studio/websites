@@ -3,7 +3,6 @@ import * as People from "@shikanime-studio/accounts-sdk/people";
 import * as ReiyaConventions from "@shikanime-studio/reiya-sdk/conventions";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
-import { env } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
@@ -21,6 +20,7 @@ import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
+import { accountsClient } from "../lib/secrets";
 import { telemetry } from "../lib/telemetry";
 import { handlersLayer } from "./handlers";
 
@@ -41,11 +41,7 @@ export const services = Layer.mergeAll(
   studioPeople(tokenOf).pipe(
     Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
   ),
-  Handles.layer({
-    accountsSite: ACCOUNTS_SITE,
-    clientId: "sorties",
-    clientSecret: env.ACCOUNTS_CLIENT_SECRET,
-  }),
+  Handles.layer(accountsClient),
   Layer.sync(Database, () => createD1Database()),
   ReiyaConventions.layer({ site: REIYA_SITE }),
   Layer.succeed(Teller, (userIds, news) =>

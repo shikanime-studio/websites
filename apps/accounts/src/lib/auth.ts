@@ -1,6 +1,7 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import {
+  revealed,
   studioAuth,
   studioIdentity,
 } from "@shikanime-studio/foundation/auth/server";
@@ -12,12 +13,12 @@ import {
   getSessionFromCtx,
 } from "better-auth/api";
 import { admin, jwt, oneTap } from "better-auth/plugins";
-import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { createD1Database } from "./db";
 import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
+import { authSecret, googleSecret } from "./secrets";
 
 const roleOfUser = (user: Record<string, unknown> | undefined) => {
   const { role } = user ?? {};
@@ -51,7 +52,7 @@ export function createAuth() {
         // bind it to the singular-named drizzle table.
         jwkss: schema.jwks,
       },
-      secret: env.BETTER_AUTH_SECRET,
+      secret: authSecret,
       site: SITE,
       plugins: [
         oneTap(),
@@ -102,7 +103,7 @@ export function createAuth() {
     socialProviders: {
       google: {
         clientId: GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        clientSecret: revealed(googleSecret),
       },
     },
   });

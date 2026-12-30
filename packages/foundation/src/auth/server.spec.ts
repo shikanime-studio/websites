@@ -10,7 +10,7 @@ import {
   Visitor,
 } from "@shikanime-studio/sdk/session";
 import { genericOAuth, jwt } from "better-auth/plugins";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -120,13 +120,13 @@ describe("the sign-in server of an app", () => {
   const app = {
     db: {},
     schema: { rateLimits: {} },
-    secret: "secret",
+    secret: Effect.succeed(Redacted.make("secret")),
     site: "https://reiya.shikanime.studio",
   };
   const accounts = {
     accountsSite: "https://accounts.shikanime.studio",
     clientId: "reiya",
-    clientSecret: "secret",
+    clientSecret: Effect.succeed(Redacted.make("secret")),
   };
 
   it("has the plugins of every app before its own", () => {

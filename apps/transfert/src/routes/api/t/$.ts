@@ -7,12 +7,14 @@ import {
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
+import { Effect } from "effect";
 import { identity } from "../../../lib/auth";
 import { FADE_SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
+import { authSecret } from "../../../lib/secrets";
 import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
 import { MAX_UPLOAD_SIZE } from "../../../lib/transfert";
@@ -74,7 +76,7 @@ async function readFiles(
   if (!found) return notFound();
   const { files, first, transfer } = found;
   const isOpen = await mayOpen(
-    env.BETTER_AUTH_SECRET,
+    Effect.runSync(authSecret),
     transfer,
     request.headers,
     identity.userOf,

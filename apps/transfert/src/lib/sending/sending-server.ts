@@ -1,5 +1,6 @@
 import type { Mailer } from "@shikanime-studio/email";
 import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { Redacted } from "effect";
 import type { DriveFiles } from "../drive/drive-store";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
@@ -36,7 +37,7 @@ export interface SendingOptions extends DriveFiles, SendingRules {
   /** Where Transfert is, for the links in its emails. */
   readonly site: string;
   /** Only this server knows it. */
-  readonly secret: string;
+  readonly secret: Redacted.Redacted;
   /** What sends emails, or nothing while there is no service for it. */
   readonly mailer: Layer.Layer<Mailer.Mailer> | Layer.Layer<never>;
   /** The same bytes, which fail when they are not `size` of them. */

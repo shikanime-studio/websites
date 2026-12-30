@@ -7,6 +7,7 @@ import { Effect, ErrorReporter } from "effect";
 import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
+import { authSecret } from "./lib/secrets";
 import { boitesHttp } from "./lib/server";
 import { telemetry } from "./lib/telemetry";
 import { workerStore } from "./lib/worker-store";
@@ -14,7 +15,7 @@ import { workerStore } from "./lib/worker-store";
 const limit = {
   site: SITE,
   askers: [
-    bySession({ site: SITE, secret: env.BETTER_AUTH_SECRET }),
+    bySession({ site: SITE, secret: authSecret }),
     byToken({ accountsSite: ACCOUNTS_SITE, site: SITE }),
   ],
   people: env.PEOPLE_PACE,
