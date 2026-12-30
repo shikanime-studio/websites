@@ -81,6 +81,7 @@ const en = {
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copy link",
   "sortie.copied": "Copied",
+  "sortie.notCopied": "Could not copy",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join. Send it to the people who are coming.",
@@ -491,6 +492,7 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copier le lien",
   "sortie.copied": "Copié",
+  "sortie.notCopied": "Copie impossible",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie. Envoyez-le à ceux qui viennent.",
@@ -909,6 +911,7 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.google": "Google カレンダー",
   "sortie.copyLink": "リンクをコピー",
   "sortie.copied": "コピーしました",
+  "sortie.notCopied": "コピーできません",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。来る人に送ってください。",

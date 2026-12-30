@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Know when a link wasn't copied",
+        text: "When your browser refuses to copy a link, Sorties now says so.",
+      },
+      fr: {
+        title: "Sachez quand un lien n'est pas copié",
+        text: "Quand votre navigateur refuse de copier un lien, Sorties vous le dit maintenant.",
+      },
+      ja: {
+        title: "リンクをコピーできないときにお知らせ",
+        text: "ブラウザーがリンクのコピーを拒んだとき、Sorties がそのことをお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "What matters now comes first",
         text: "The page of a sortie follows the moment: the link before anyone has joined, where everyone is on the day, and the photos and files after it.",
       },
