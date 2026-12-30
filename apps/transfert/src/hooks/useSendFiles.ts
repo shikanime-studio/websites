@@ -1,7 +1,7 @@
 import type { PhaseEvent } from "../lib/phase";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/app/outbox";
 import { usePerform } from "@shikanime-studio/app/outbox-atoms";
 import { Cause, Effect, Exit, Schema } from "effect";
 import { randomTransferId, UploadIntentSchema } from "../lib/transfert";
@@ -37,7 +37,7 @@ export function useSendFiles() {
     }
     await Effect.runPromise(eraseFiles(id));
     const error = Cause.squash(exit.cause);
-    return error instanceof ChangeRefused && error.reason === "full"
+    return error instanceof Outbox.ChangeRefused && error.reason === "full"
       ? { _tag: "fail", reason: "full" }
       : failed;
   };

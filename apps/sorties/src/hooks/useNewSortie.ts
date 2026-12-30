@@ -1,7 +1,7 @@
 import type { SortieDraft } from "../lib/draft";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/app/outbox";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
@@ -76,7 +76,7 @@ export function useNewSortie() {
     if (Exit.isFailure(exit)) {
       const error = Cause.squash(exit.cause);
       refuse(
-        (error instanceof ChangeRefused && error.reason) ||
+        (error instanceof Outbox.ChangeRefused && error.reason) ||
           t("form.createFailed"),
       );
       return;

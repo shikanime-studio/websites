@@ -1,5 +1,5 @@
 import type { Near } from "@shikanime-studio/vfs";
-import { copies, deviceFirst } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import {
   contentsOf,
   Denied,
@@ -36,7 +36,7 @@ import { forgetDrive, nearDrive } from "./near-drive";
 /** What changes with every write. */
 const Contents = [DriveContents, DriveWaits];
 /** What changes with the copies that are kept here. */
-const Copies = "drive-copies";
+const CopiesKey = "drive-copies";
 
 /** Any other failure is an answer: a refusal, or a folder that is gone. */
 const isUnavailable = ({ _tag }: { readonly _tag: string }) =>
@@ -71,8 +71,8 @@ export const linkAtom = Atom.fn((files: readonly string[]) => askLink(files));
 
 /** The folders of someone's projects, or `NotConnected` until they allow it. */
 export const projectsAtom = Atom.make(
-  deviceFirst({
-    copy: copies.of(["projects"], Schema.Array(ProjectFolderSchema)),
+  Copies.deviceFirst({
+    copy: Copies.device.of(["projects"], Schema.Array(ProjectFolderSchema)),
     ask: projectFolders(),
     away: isUnavailable,
   }),
@@ -142,8 +142,8 @@ function atomsOf(project: string | null) {
 
   /** Fails with `Denied` for who has no drive. */
   const usage = Atom.make(
-    deviceFirst({
-      copy: copies.of(["usage", ...place], UsageSchema),
+    Copies.deviceFirst({
+      copy: Copies.device.of(["usage", ...place], UsageSchema),
       ask: driveUsage(options),
       away: isUnavailable,
     }),
@@ -154,8 +154,11 @@ function atomsOf(project: string | null) {
     runtime
       .atom((get) => {
         const owner = get(ownerAtom);
-        return deviceFirst({
-          copy: copies.of(["folder", path, ...place], FolderContentsSchema),
+        return Copies.deviceFirst({
+          copy: Copies.device.of(
+            ["folder", path, ...place],
+            FolderContentsSchema,
+          ),
           ask: near(get).pipe(
             Effect.flatMap((drive) => readFolder(drive, path)),
             Effect.tapError((error) =>
@@ -187,7 +190,7 @@ function atomsOf(project: string | null) {
           return new Map(found.flat());
         }),
       )
-      .pipe(Atom.withReactivity([Copies])),
+      .pipe(Atom.withReactivity([CopiesKey])),
   );
 
   /** The file on its way, while there is one. */
@@ -260,14 +263,14 @@ function atomsOf(project: string | null) {
         yield* drive.vfs.file(file.id);
         if (!(yield* drive.held(file))) return yield* new NoRoomHere();
       }),
-      { reactivityKeys: [Copies], concurrent: true },
+      { reactivityKeys: [CopiesKey], concurrent: true },
     )
     .pipe(Atom.keepAlive);
 
   const letGo = runtime.fn(
     (file: ShownFile, get) =>
       Effect.flatMap(mine(get), (drive) => drive.letGo(file)),
-    { reactivityKeys: [Copies] },
+    { reactivityKeys: [CopiesKey] },
   );
 
   return {

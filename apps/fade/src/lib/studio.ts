@@ -2,7 +2,7 @@ import type { StudioSession } from "@shikanime-studio/app/auth/client";
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import { knownUser, SessionFailure } from "@shikanime-studio/app/auth/client";
 import { StudioUserSchema } from "@shikanime-studio/app/auth/session";
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import { Effect, Schema } from "effect";
 
 const SessionResponseSchema = Schema.Struct({
@@ -10,7 +10,7 @@ const SessionResponseSchema = Schema.Struct({
 });
 
 const known = knownUser({
-  copies,
+  copies: Copies.device,
   ask: Effect.tryPromise(async (signal) => {
     const response = await fetch("/api/studio/session", { signal });
     if (!response.ok) throw new Error("There was no answer.");
