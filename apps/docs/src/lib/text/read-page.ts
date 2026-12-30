@@ -1,5 +1,5 @@
 import type { PageText, Part } from "./page-text";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { Highlight, Markdown } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
 import { blocksOf } from "../reference/blocks";
@@ -11,8 +11,11 @@ const readme = /\/packages\/([^/]+)\/README\.md$/;
 const example = (name: string) =>
   new URL(`../../components/examples/${name}.tsx`, import.meta.url);
 
+const drawing = (name: string) =>
+  new URL(`../../components/drawings/${name}.tsx`, import.meta.url);
+
 /** The first is drawn in the browser, and the others by the page. */
-const special = ["mermaid", "example", "props"];
+const special = ["mermaid", "example", "props", "drawing"];
 
 const partOf = Effect.fnUntraced(function* (
   block: ReturnType<typeof blocksOf>[number],
@@ -27,6 +30,10 @@ const partOf = Effect.fnUntraced(function* (
     }
     case "props":
       return { ...block, props: propsOf(block.name) } satisfies Part;
+    case "drawing":
+      // So that the build fails on a drawing that isn't there.
+      yield* Effect.tryPromise(() => access(drawing(block.name)));
+      return block;
     case "text":
       return block;
   }

@@ -5,6 +5,7 @@
 @import "@shikanime-studio/design/parts.css" layer(components);
 @import "@shikanime-studio/design/prose.css" layer(components);
 @import "./site.css";
+@import "./drawings.css";
 
 :root {
   color-scheme: light dark;

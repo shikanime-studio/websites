@@ -4,17 +4,20 @@ export type Frame = "fit" | "phone" | "tall";
 export type Block =
   | { kind: "text"; html: string }
   | { kind: "example"; name: string; frame: Frame }
-  | { kind: "props"; name: string };
+  | { kind: "props"; name: string }
+  | { kind: "drawing"; name: string };
 
 const block =
-  /<pre[^>]*><code class="language-(example|props)">([^<]*)<\/code><\/pre>/g;
+  /<pre[^>]*><code class="language-(example|props|drawing)">([^<]*)<\/code><\/pre>/g;
 const blanks = /\s+/;
 
 const frames: readonly Frame[] = ["fit", "phone", "tall"];
 
 function blockOf(kind: string, words: string): Block {
   const [name = "", size = "fit", ...more] = words.trim().split(blanks);
-  if (kind === "props" && size === "fit") return { kind: "props", name };
+  const isAlone = size === "fit" && more.length === 0;
+  if (kind === "props" && isAlone) return { kind, name };
+  if (kind === "drawing" && isAlone) return { kind, name };
   const frame = frames.find((known) => known === size);
   if (kind === "example" && frame && more.length === 0) {
     return { kind: "example", name, frame };
@@ -23,8 +26,9 @@ function blockOf(kind: string, words: string): Block {
 }
 
 /**
- * A page in parts: its text, and between it the examples and tables of options
- * that it asks for with a piece of code in the language `example` or `props`.
+ * A page in parts: its text, and between it the examples, tables of options and
+ * drawings that it asks for with a piece of code in the language `example`,
+ * `props` or `drawing`.
  */
 export function blocksOf(html: string): Block[] {
   const parts: Block[] = [];
