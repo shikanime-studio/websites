@@ -13,10 +13,12 @@ interface PanelProps {
 /** The one panel of a page, on the drawing board. */
 export function Panel({ label, title, children }: PanelProps) {
   return (
-    <div className="studio-shell py-12 sm:py-20">
+    <div className="studio-shell my-auto py-6 sm:py-20">
       <section className="border-border bg-body mx-auto flex w-full max-w-lg flex-col border">
-        <p className="studio-label border-border border-b px-6 py-3">{label}</p>
-        <div className="flex flex-col gap-5 p-6 sm:p-8">
+        <p className="studio-label border-border border-b px-4 py-3 sm:px-6">
+          {label}
+        </p>
+        <div className="flex flex-col gap-5 p-4 sm:p-8">
           {title === null ? (
             <PanelLoading />
           ) : (

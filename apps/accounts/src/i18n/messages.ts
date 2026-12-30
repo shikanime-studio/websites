@@ -3,16 +3,30 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    "newsEmail.unavailable":
+      "No email could be sent just now, so this stays off. Try again later.",
+    "newsEmail.onTitle": "Notifications by email are on",
+    "newsEmail.onBody":
+      "From now on you also get the news of your apps at this address.",
+    "newsEmail.onOpen": "Open the settings",
+    "newsEmail.open": "Open in {app}",
+    "newsEmail.why":
+      "You get this because you turned on notifications by email in Accounts.",
+    "newsEmail.choose": "Choose what you get",
+    "newsEmail.stop": "Stop these emails",
+    "unsubscribe.title": "Stop notifications by email?",
+    "unsubscribe.body": "You still find them in the bell of every app.",
+    "unsubscribe.stop": "Stop these emails",
+    "unsubscribe.doneTitle": "No more notifications by email",
+    "unsubscribe.doneBody": "You can turn them on again in the settings.",
+    "unsubscribe.failedTitle": "This link doesn't work",
+    "unsubscribe.failedBody":
+      "Sign in and turn off notifications by email in the settings.",
+    "unsubscribe.settings": "Open the settings",
     "app.description": "One account for all of Shikanime Studio",
-    center: "Accounts Center",
-    backHome: "Go home",
-    "notFound.title": "This page doesn't exist",
-    "notFound.body":
-      "The page you're looking for may have moved or never existed.",
     "login.title": "Welcome back",
     "login.body": "Sign in to your Shikanime Studio account.",
     "login.google": "Continue with Google",
-    "login.failed": "Sign-in failed",
     "login.agree":
       "By signing in you accept our terms, and that you are 15 or older.",
     "login.terms": "Terms of use",
@@ -20,7 +34,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.doneTitle": "You're signed in",
     "login.doneBody":
       "You can close this tab and return to the application you came from.",
-    "login.openCenter": "Open Accounts Center",
+    "login.openAccounts": "Open Accounts",
     "oneTap.title": "Sign in to {app}",
     "oneTap.continue": "Continue as {name}",
     "oneTap.body":
@@ -58,8 +72,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.own": "Another admin has to change your own role",
     "people.none": "Nobody found",
     "people.shown": "{shown} of {total} people",
-    "people.failed": "The role could not be changed",
-    "people.unread": "The people could not be read. Try again.",
     "apps.title": "Registered apps",
     "apps.lead":
       "Apps that can ask people to use their Shikanime Studio account.",
@@ -71,7 +83,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "One on each line, with https. Only localhost can do without.",
     "apps.refused": "Can't be used: {address}",
     "apps.register": "Register",
-    "apps.registerFailed": "The app could not be registered",
     "apps.secretTitle": "Copy the secret of {name} now",
     "apps.secretHint":
       "It is shown only once. Keep it on the app's server, never in its code.",
@@ -79,7 +90,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.secret": "Client secret",
     "apps.done": "I have copied it",
     "apps.none": "No apps yet",
-    "apps.unread": "The apps could not be read. Try again.",
     "apps.studio": "Shikanime Studio",
     "apps.on": "On",
     "apps.off": "Off",
@@ -88,13 +98,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.newSecretTitle": "Give {name} a new secret?",
     "apps.newSecretBody":
       "The secret it has now stops working at once. Nobody can sign in to it until it has the new one.",
-    "apps.newSecretFailed": "The secret could not be changed",
+    "apps.notAllowed": "Your role does not let you do this any more.",
     "apps.switchOff": "Switch off",
     "apps.switchOn": "Switch on",
     "apps.switchOffTitle": "Switch off {name}?",
     "apps.switchOffBody":
       "Nobody can sign in to it until it is switched on again. Who is already in stays in.",
-    "apps.switchFailed": "The app could not be switched",
     cancel: "Cancel",
     profiles: "Profiles",
     details: "Personal details",
@@ -103,11 +112,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "Apps and websites",
     yourAccount: "Your account",
     "overview.lead":
-      "Review the profiles and personal details you have added to this Accounts Center.",
+      "Your profile, your contact info, and how you sign in to every app.",
     "overview.editProfile": "Edit profile",
     "overview.contact": "Contact info",
     "overview.addEmail": "Add your email",
     "overview.name": "Name",
+    "overview.chooseHandle": "Choose your handle",
+    "profile.handle": "Handle",
+    "profile.handleHint":
+      "One name for you in every app. Your public page in Sorties is at this name.",
+    "profile.handleRule":
+      "2 to 48 letters, digits or dashes. Capitals make no difference.",
+    "profile.handleRefused":
+      "This one can't be used. Use 2 to 48 letters, digits or dashes, and no name of the studio or its pages.",
+    "profile.handleChange":
+      "Someone else can take your old handle, and links to it stop working.",
+    "profile.handleTaken": "This handle is taken.",
     "overview.signIn": "Sign-in and security",
     "overview.signInHint": "How you sign in to your account",
     "overview.devicesHint": "Devices and active sessions",
@@ -118,10 +138,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.pictureHint": "Your Google profile picture is used automatically.",
     "profile.nameHint": "Shown to applications you sign in to.",
     "profile.displayName": "Display name",
-    "profile.saveFailed": "Could not save. Try again.",
     "profile.saved": "Saved",
     "profile.saving": "Saving…",
-    "profile.save": "Save",
+    "profile.saveName": "Save name",
+    "profile.saveHandle": "Save handle",
     "profile.email": "Email",
     "profile.verified": "Verified",
     "profile.notVerified": "Not verified",
@@ -129,11 +149,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "Let people find me by my name",
     "profile.findableHint":
       "In the apps of the studio, someone who wants to invite you sees your name and picture. Whoever invites you gets your email address. When this is off, nobody finds you.",
+    usage: "Usage",
+    "overview.usage": "Your room in every app",
+    "overview.usageHint": "What you have, and how much is used",
+    "usage.lead": "How much you have in each app, and how much of it you use.",
+    "usage.of": "{used} of {most}",
+    "usage.transferBytes": "Files behind your links",
+    "usage.transferBytesHint":
+      "There is room again when a link expires, or when you revoke it.",
+    "usage.driveBytes": "Your drive",
+    "usage.driveBytesHint":
+      "What you delete takes room until it has left the bin, after 30 days.",
+    "usage.boxBytes": "Your boxes in Boites",
+    "usage.boxBytesHint":
+      "What you delete takes room until it has left the bin, after 30 days.",
+    "usage.google": "Your Google Drive",
+    "usage.googleHint":
+      "Your drive is kept there. Google also counts your other files, mail and photos.",
+    "usage.googleAway": "Google Drive did not answer. Try again later.",
+    "usage.away": "{app} did not answer. Try again later.",
     "security.lead": "Review the devices and apps that can reach your account.",
     "security.devices": "Where you're signed in",
     "security.devicesHint": "Devices with an active session on your account.",
     "security.signOutOthers": "Sign out other devices",
-    "security.signOutOthersFailed": "Failed to sign out other devices",
     "security.thisDevice": "This device",
     "security.current": "Current session",
     "security.active": "Active now",
@@ -148,7 +186,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.authorized": "Authorized {date}",
     "security.authorizedUndated": "Authorized",
     "security.removeAccess": "Remove access",
-    "security.removeFailed": "Failed to revoke access",
     "security.methods": "How you sign in",
     "security.methodsHint": "Sign-in checks are handled by the provider below.",
     "security.password": "Email and password",
@@ -173,71 +210,46 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "See the projects you are in, and who is in them",
     "scope.accounts.projects.make":
       "Make projects for you, and choose who is in them",
+    "scope.fade.projects.read":
+      "See the projects you share in Fade, and who is in them",
+    "scope.fade.projects.make":
+      "Make shared projects in Fade for you, and choose who is in them",
     "scope.accounts.people.find":
       "Find people who agreed to it by their name, to invite them",
-    projects: "Projects",
-    "projects.lead":
-      "A project is shared by the apps of the studio: a name, its people, and who may add files.",
-    "projects.none": "No projects yet",
-    "projects.noneHint":
-      "Make one here, or let an app make it when you share something.",
-    "projects.name": "Name of the project",
-    "projects.make": "Make a project",
-    "projects.makeFailed": "The project could not be made. Try again.",
-    "projects.tooMany": "There can't be any more of them.",
-    "projects.invitedTo": "{name} invites you to {project}",
-    "projects.join": "Join",
-    "projects.decline": "Decline",
-    "projects.answerFailed": "This invitation is not there any more.",
-    "project.owner": "Owner",
-    "project.editor": "Can add files",
-    "project.viewer": "Can look",
-    "project.ofOwner": "By {name}",
-    "project.notFound": "There is no such project",
-    "project.notFoundHint": "It was deleted, or you are not in it.",
-    "project.people": "People",
-    "project.you": "{name} (you)",
-    "project.roleOf": "What {name} may do",
-    "project.invite": "Invite someone",
-    "project.inviteHint":
-      "They find the invitation here, in Projects, when they sign in with this address. Nothing is sent to them, so let them know.",
-    "project.email": "Email address",
-    "project.role": "What they may do",
-    "project.sendInvitation": "Invite",
-    "project.invited": "Invited",
-    "project.invitedAs": "{role}, not joined yet",
-    "project.cancel": "Take back the invitation for {email}",
-    "project.alreadyIn": "This person is in the project already.",
-    "project.badEmail": "This is not an email address.",
-    "project.removePerson": "Remove {name}",
-    "project.removePersonBody":
-      "They lose access to the files of the project within a minute.",
-    "project.remove": "Remove",
-    "project.rename": "Rename",
-    "project.leave": "Leave the project",
-    "project.leaveBody":
-      "You lose access to its files. The owner can invite you again.",
-    "project.delete": "Delete the project",
-    "project.deleteBody":
-      "Everyone loses access to it and to its files. This can't be undone.",
-    "project.ownerOnly": "Only the owner of the project can do this.",
-    "project.files": "Its files",
-    "project.filesHint":
-      "They are in Transfert, once the owner has a drive there.",
-    "project.openFiles": "Open in Transfert",
-    "project.failed": "That did not work. Try again.",
+    "scope.boites.files": "Keep your files, and open them",
+    "preferences.pushFailed":
+      "This browser refused to sign up for notifications. They may be switched off in its settings.",
+    "assistant.why":
+      "Let an assistant such as Claude see your notifications and the apps that use your account. Both go to the company that runs the assistant. It can't change anything here, and it never sees your address, how you sign in or where.",
+    "assistant.tool.list_news": "List notifications",
+    "assistant.tool.list_connected_apps": "List connected apps",
   },
   fr: {
+    "newsEmail.unavailable":
+      "Aucun e-mail n'a pu être envoyé pour l'instant, donc ceci reste désactivé. Réessayez plus tard.",
+    "newsEmail.onTitle": "Les notifications par e-mail sont activées",
+    "newsEmail.onBody":
+      "Vous recevez désormais aussi les nouvelles de vos apps à cette adresse.",
+    "newsEmail.onOpen": "Ouvrir les réglages",
+    "newsEmail.open": "Ouvrir dans {app}",
+    "newsEmail.why":
+      "Vous recevez cet e-mail car vous avez activé les notifications par e-mail dans Accounts.",
+    "newsEmail.choose": "Choisir ce que vous recevez",
+    "newsEmail.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.title": "Arrêter les notifications par e-mail ?",
+    "unsubscribe.body":
+      "Vous les retrouvez toujours dans la cloche de chaque app.",
+    "unsubscribe.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.doneTitle": "Plus de notifications par e-mail",
+    "unsubscribe.doneBody": "Vous pouvez les réactiver dans les réglages.",
+    "unsubscribe.failedTitle": "Ce lien ne fonctionne pas",
+    "unsubscribe.failedBody":
+      "Connectez-vous et désactivez les notifications par e-mail dans les réglages.",
+    "unsubscribe.settings": "Ouvrir les réglages",
     "app.description": "Un seul compte pour tout Shikanime Studio",
-    center: "Espace compte",
-    backHome: "Retour à l'accueil",
-    "notFound.title": "Cette page n'existe pas",
-    "notFound.body":
-      "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
     "login.title": "Bon retour",
     "login.body": "Connectez-vous à votre compte Shikanime Studio.",
     "login.google": "Continuer avec Google",
-    "login.failed": "La connexion a échoué",
     "login.agree":
       "En vous connectant, vous acceptez nos conditions et confirmez avoir 15 ans ou plus.",
     "login.terms": "Conditions d'utilisation",
@@ -245,7 +257,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.doneTitle": "Vous êtes connecté(e)",
     "login.doneBody":
       "Vous pouvez fermer cet onglet et retourner à l'application d'où vous venez.",
-    "login.openCenter": "Ouvrir l'espace compte",
+    "login.openAccounts": "Ouvrir Accounts",
     "oneTap.title": "Se connecter à {app}",
     "oneTap.continue": "Continuer en tant que {name}",
     "oneTap.body":
@@ -283,8 +295,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.own": "Un autre admin doit changer votre propre rôle",
     "people.none": "Personne trouvé",
     "people.shown": "{shown} personnes sur {total}",
-    "people.failed": "Le rôle n'a pas pu être changé",
-    "people.unread": "Les personnes n'ont pas pu être lues. Réessayez.",
     "apps.title": "Apps enregistrées",
     "apps.lead":
       "Les apps qui peuvent demander à utiliser un compte Shikanime Studio.",
@@ -296,7 +306,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Une par ligne, en https. Seul localhost peut s'en passer.",
     "apps.refused": "Inutilisable : {address}",
     "apps.register": "Enregistrer",
-    "apps.registerFailed": "L'app n'a pas pu être enregistrée",
     "apps.secretTitle": "Copiez le secret de {name} maintenant",
     "apps.secretHint":
       "Il n'est affiché qu'une fois. Gardez-le sur le serveur de l'app, jamais dans son code.",
@@ -304,7 +313,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.secret": "Secret client",
     "apps.done": "Je l'ai copié",
     "apps.none": "Aucune app pour l'instant",
-    "apps.unread": "Les apps n'ont pas pu être lues. Réessayez.",
     "apps.studio": "Shikanime Studio",
     "apps.on": "Active",
     "apps.off": "Désactivée",
@@ -313,13 +321,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.newSecretTitle": "Donner un nouveau secret à {name} ?",
     "apps.newSecretBody":
       "Le secret actuel cesse aussitôt de fonctionner. Personne ne pourra s'y connecter avant qu'elle ait le nouveau.",
-    "apps.newSecretFailed": "Le secret n'a pas pu être changé",
+    "apps.notAllowed": "Votre rôle ne vous le permet plus.",
     "apps.switchOff": "Désactiver",
     "apps.switchOn": "Activer",
     "apps.switchOffTitle": "Désactiver {name} ?",
     "apps.switchOffBody":
       "Personne ne pourra s'y connecter avant sa réactivation. Les personnes déjà connectées le restent.",
-    "apps.switchFailed": "L'état de l'app n'a pas pu être changé",
     cancel: "Annuler",
     profiles: "Profils",
     details: "Informations personnelles",
@@ -328,11 +335,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "Apps et sites web",
     yourAccount: "Votre compte",
     "overview.lead":
-      "Vérifiez les profils et les informations personnelles ajoutés à cet espace compte.",
+      "Votre profil, vos coordonnées et votre façon de vous connecter à toutes les apps.",
     "overview.editProfile": "Modifier le profil",
     "overview.contact": "Coordonnées",
     "overview.addEmail": "Ajoutez votre e-mail",
     "overview.name": "Nom",
+    "overview.chooseHandle": "Choisissez votre identifiant",
+    "profile.handle": "Identifiant",
+    "profile.handleHint":
+      "Un seul nom pour vous dans toutes les apps. Votre page publique dans Sorties est à ce nom.",
+    "profile.handleRule":
+      "De 2 à 48 lettres, chiffres ou tirets. Les majuscules ne comptent pas.",
+    "profile.handleRefused":
+      "Celui-ci n'est pas possible. Utilisez de 2 à 48 lettres, chiffres ou tirets, et pas un nom du studio ou de ses pages.",
+    "profile.handleChange":
+      "Quelqu'un d'autre pourra prendre votre ancien identifiant, et les liens vers lui ne marcheront plus.",
+    "profile.handleTaken": "Cet identifiant est déjà pris.",
     "overview.signIn": "Connexion et sécurité",
     "overview.signInHint": "Comment vous vous connectez à votre compte",
     "overview.devicesHint": "Appareils et sessions actives",
@@ -345,10 +363,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.nameHint":
       "Montré aux applications auxquelles vous vous connectez.",
     "profile.displayName": "Nom affiché",
-    "profile.saveFailed": "L'enregistrement a échoué. Réessayez.",
     "profile.saved": "Enregistré",
     "profile.saving": "Enregistrement…",
-    "profile.save": "Enregistrer",
+    "profile.saveName": "Enregistrer le nom",
+    "profile.saveHandle": "Enregistrer l'identifiant",
     "profile.email": "E-mail",
     "profile.verified": "Vérifié",
     "profile.notVerified": "Non vérifié",
@@ -357,14 +375,32 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "Permettre de me trouver par mon nom",
     "profile.findableHint":
       "Dans les apps du studio, qui veut vous inviter voit votre nom et votre photo. Qui vous invite reçoit votre adresse e-mail. Sinon, personne ne vous trouve.",
+    usage: "Utilisation",
+    "overview.usage": "Votre espace dans chaque app",
+    "overview.usageHint": "Ce que vous avez, et ce qui est utilisé",
+    "usage.lead":
+      "Ce que vous avez dans chaque app, et ce que vous en utilisez.",
+    "usage.of": "{used} sur {most}",
+    "usage.transferBytes": "Fichiers derrière vos liens",
+    "usage.transferBytesHint":
+      "La place se libère quand un lien expire, ou quand vous le révoquez.",
+    "usage.driveBytes": "Votre drive",
+    "usage.driveBytesHint":
+      "Ce que vous supprimez prend de la place jusqu'à sa sortie de la corbeille, après 30 jours.",
+    "usage.boxBytes": "Vos boîtes dans Boites",
+    "usage.boxBytesHint":
+      "Ce que vous supprimez prend de la place jusqu'à sa sortie de la corbeille, après 30 jours.",
+    "usage.google": "Votre Google Drive",
+    "usage.googleHint":
+      "Votre drive y est gardé. Google compte aussi vos autres fichiers, e-mails et photos.",
+    "usage.googleAway": "Google Drive n'a pas répondu. Réessayez plus tard.",
+    "usage.away": "{app} n'a pas répondu. Réessayez plus tard.",
     "security.lead":
       "Vérifiez les appareils et les apps qui ont accès à votre compte.",
     "security.devices": "Où vous êtes connecté(e)",
     "security.devicesHint":
       "Les appareils avec une session active sur votre compte.",
     "security.signOutOthers": "Déconnecter les autres appareils",
-    "security.signOutOthersFailed":
-      "Les autres appareils n'ont pas pu être déconnectés",
     "security.thisDevice": "Cet appareil",
     "security.current": "Session en cours",
     "security.active": "Actif en ce moment",
@@ -379,7 +415,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.authorized": "Autorisée le {date}",
     "security.authorizedUndated": "Autorisée",
     "security.removeAccess": "Retirer l'accès",
-    "security.removeFailed": "L'accès n'a pas pu être retiré",
     "security.methods": "Comment vous vous connectez",
     "security.methodsHint":
       "La connexion est vérifiée par le fournisseur ci-dessous.",
@@ -404,79 +439,51 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.projects.read": "Voir vos projets, et qui en fait partie",
     "scope.accounts.projects.make":
       "Créer des projets pour vous, et choisir qui en fait partie",
+    "scope.fade.projects.read":
+      "Voir vos projets partagés dans Fade, et qui en fait partie",
+    "scope.fade.projects.make":
+      "Créer des projets partagés dans Fade pour vous, et choisir qui en fait partie",
     "scope.accounts.people.find":
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
-    projects: "Projets",
-    "projects.lead":
-      "Un projet est partagé par les apps du studio : un nom, ses membres, et qui peut ajouter des fichiers.",
-    "projects.none": "Aucun projet pour l'instant",
-    "projects.noneHint":
-      "Créez-en un ici, ou laissez une app le faire quand vous partagez quelque chose.",
-    "projects.name": "Nom du projet",
-    "projects.make": "Créer un projet",
-    "projects.makeFailed": "Le projet n'a pas pu être créé. Réessayez.",
-    "projects.tooMany": "Il ne peut pas y en avoir plus.",
-    "projects.invitedTo": "{name} vous invite dans {project}",
-    "projects.join": "Rejoindre",
-    "projects.decline": "Refuser",
-    "projects.answerFailed": "Cette invitation n'existe plus.",
-    "project.owner": "Propriétaire",
-    "project.editor": "Peut ajouter des fichiers",
-    "project.viewer": "Peut regarder",
-    "project.ofOwner": "Par {name}",
-    "project.notFound": "Ce projet n'existe pas",
-    "project.notFoundHint":
-      "Il a été supprimé, ou vous n'en faites pas partie.",
-    "project.people": "Membres",
-    "project.you": "{name} (vous)",
-    "project.roleOf": "Ce que {name} peut faire",
-    "project.invite": "Inviter quelqu'un",
-    "project.inviteHint":
-      "L'invitation apparaît ici, dans Projets, à la connexion avec cette adresse. Rien n'est envoyé : prévenez la personne.",
-    "project.email": "Adresse e-mail",
-    "project.role": "Ce que cette personne peut faire",
-    "project.sendInvitation": "Inviter",
-    "project.invited": "Invitations",
-    "project.invitedAs": "{role}, pas encore dans le projet",
-    "project.cancel": "Retirer l'invitation de {email}",
-    "project.alreadyIn": "Cette personne fait déjà partie du projet.",
-    "project.badEmail": "Ce n'est pas une adresse e-mail.",
-    "project.removePerson": "Retirer {name}",
-    "project.removePersonBody":
-      "Cette personne perd l'accès aux fichiers du projet en moins d'une minute.",
-    "project.remove": "Retirer",
-    "project.rename": "Renommer",
-    "project.leave": "Quitter le projet",
-    "project.leaveBody":
-      "Vous perdez l'accès à ses fichiers. Le ou la propriétaire peut vous inviter à nouveau.",
-    "project.delete": "Supprimer le projet",
-    "project.deleteBody":
-      "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
-    "project.ownerOnly": "Seul le propriétaire du projet peut le faire.",
-    "project.files": "Ses fichiers",
-    "project.filesHint":
-      "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
-    "project.openFiles": "Ouvrir dans Transfert",
-    "project.failed": "Cela n'a pas marché. Réessayez.",
+    "scope.boites.files": "Conserver vos fichiers et les ouvrir",
+    "preferences.pushFailed":
+      "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
+    "assistant.why":
+      "Laissez un assistant comme Claude voir vos notifications et les apps qui utilisent votre compte. Les deux sont envoyées à l'entreprise qui gère l'assistant. Il ne peut rien modifier ici, et ne voit jamais votre adresse, ni comment ou d'où vous vous connectez.",
+    "assistant.tool.list_news": "Lister les notifications",
+    "assistant.tool.list_connected_apps": "Lister les apps connectées",
   },
   ja: {
+    "newsEmail.unavailable":
+      "今はメールを送信できないため、オフのままです。しばらくしてからもう一度お試しください。",
+    "newsEmail.onTitle": "メール通知をオンにしました",
+    "newsEmail.onBody": "これからは、アプリの通知がこのアドレスにも届きます。",
+    "newsEmail.onOpen": "設定を開く",
+    "newsEmail.open": "{app} で開く",
+    "newsEmail.why":
+      "Accounts でメール通知をオンにしているため、このメールが届いています。",
+    "newsEmail.choose": "受け取る通知を選ぶ",
+    "newsEmail.stop": "メール通知を止める",
+    "unsubscribe.title": "メール通知を止めますか？",
+    "unsubscribe.body": "通知は各アプリのベルで引き続き確認できます。",
+    "unsubscribe.stop": "メール通知を止める",
+    "unsubscribe.doneTitle": "メール通知を止めました",
+    "unsubscribe.doneBody": "設定でもう一度オンにできます。",
+    "unsubscribe.failedTitle": "このリンクは使えません",
+    "unsubscribe.failedBody":
+      "ログインして、設定でメール通知をオフにしてください。",
+    "unsubscribe.settings": "設定を開く",
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
-    center: "アカウントセンター",
-    backHome: "ホームへ戻る",
-    "notFound.title": "このページは存在しません",
-    "notFound.body":
-      "お探しのページは移動したか、もともと存在しない可能性があります。",
     "login.title": "おかえりなさい",
     "login.body": "Shikanime Studio のアカウントにログインしてください。",
     "login.google": "Google で続ける",
-    "login.failed": "ログインできませんでした",
     "login.agree":
       "ログインすると、規約に同意し、15歳以上であることを確認したことになります。",
     "login.terms": "利用規約",
     "login.privacy": "プライバシー",
     "login.doneTitle": "ログインしています",
     "login.doneBody": "このタブを閉じて、元のアプリに戻れます。",
-    "login.openCenter": "アカウントセンターを開く",
+    "login.openAccounts": "Accountsを開く",
     "oneTap.title": "{app} にログイン",
     "oneTap.continue": "{name} として続ける",
     "oneTap.body":
@@ -513,8 +520,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.own": "自分の権限は、ほかの管理者だけが変更できます",
     "people.none": "見つかりませんでした",
     "people.shown": "{total} 人中 {shown} 人を表示",
-    "people.failed": "権限を変更できませんでした",
-    "people.unread": "メンバーを読み込めませんでした。もう一度お試しください。",
     "apps.title": "登録済みのアプリ",
     "apps.lead":
       "Shikanime Studio のアカウントの使用を求めることができるアプリです。",
@@ -526,7 +531,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "1 行にひとつ、https で入力してください。localhost のみ http も使えます。",
     "apps.refused": "使用できません: {address}",
     "apps.register": "登録",
-    "apps.registerFailed": "アプリを登録できませんでした",
     "apps.secretTitle": "{name} のシークレットを今すぐコピーしてください",
     "apps.secretHint":
       "表示されるのは一度だけです。アプリのサーバーに保管し、コードには書かないでください。",
@@ -534,7 +538,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.secret": "クライアントシークレット",
     "apps.done": "コピーしました",
     "apps.none": "アプリはまだありません",
-    "apps.unread": "アプリを読み込めませんでした。もう一度お試しください。",
     "apps.studio": "Shikanime Studio",
     "apps.on": "有効",
     "apps.off": "無効",
@@ -543,13 +546,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.newSecretTitle": "{name} に新しいシークレットを発行しますか？",
     "apps.newSecretBody":
       "現在のシークレットはすぐに使えなくなります。新しいものを設定するまで、誰もログインできません。",
-    "apps.newSecretFailed": "シークレットを変更できませんでした",
+    "apps.notAllowed": "あなたの権限ではもうできません。",
     "apps.switchOff": "無効にする",
     "apps.switchOn": "有効にする",
     "apps.switchOffTitle": "{name} を無効にしますか？",
     "apps.switchOffBody":
       "もう一度有効にするまで、誰もログインできません。すでにログインしている人はそのままです。",
-    "apps.switchFailed": "アプリの状態を変更できませんでした",
     cancel: "キャンセル",
     profiles: "プロフィール",
     details: "個人情報",
@@ -558,11 +560,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     apps: "アプリとウェブサイト",
     yourAccount: "アカウント",
     "overview.lead":
-      "このアカウントセンターに追加したプロフィールと個人情報を確認できます。",
+      "プロフィール、連絡先、すべてのアプリへのログイン方法をここで確認できます。",
     "overview.editProfile": "プロフィールを編集",
     "overview.contact": "連絡先",
     "overview.addEmail": "メールアドレスを追加",
     "overview.name": "名前",
+    "overview.chooseHandle": "ユーザー名を決める",
+    "profile.handle": "ユーザー名",
+    "profile.handleHint":
+      "すべてのアプリで使う、あなただけの名前です。Sorties の公開ページのアドレスになります。",
+    "profile.handleRule":
+      "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
+    "profile.handleRefused":
+      "この名前は使えません。半角の英字、数字、ハイフンで2〜48文字にしてください。スタジオやページの名前は使えません。",
+    "profile.handleChange":
+      "前のユーザー名はほかの人が使えるようになり、そのリンクは開けなくなります。",
+    "profile.handleTaken": "このユーザー名はすでに使われています。",
     "overview.signIn": "ログインとセキュリティ",
     "overview.signInHint": "アカウントへのログイン方法",
     "overview.devicesHint": "端末と有効なセッション",
@@ -572,10 +585,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.pictureHint": "Google のプロフィール写真が自動で使われます。",
     "profile.nameHint": "ログインしたアプリに表示されます。",
     "profile.displayName": "表示名",
-    "profile.saveFailed": "保存できませんでした。もう一度お試しください。",
     "profile.saved": "保存しました",
     "profile.saving": "保存中…",
-    "profile.save": "保存",
+    "profile.saveName": "名前を保存",
+    "profile.saveHandle": "ユーザー名を保存",
     "profile.email": "メールアドレス",
     "profile.verified": "確認済み",
     "profile.notVerified": "未確認",
@@ -584,11 +597,30 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.findable": "名前で見つけてもらう",
     "profile.findableHint":
       "スタジオのアプリで、あなたを招待したい人に名前と写真が表示されます。招待した人にはメールアドレスが伝わります。オフのあいだは、誰にも見つかりません。",
+    usage: "使用量",
+    "overview.usage": "各アプリの容量",
+    "overview.usageHint": "使える容量と使用中の容量",
+    "usage.lead": "アプリごとに使える容量と、使用中の容量を確認できます。",
+    "usage.of": "{most} 中 {used}",
+    "usage.transferBytes": "リンクで送信中のファイル",
+    "usage.transferBytesHint":
+      "リンクの期限が切れるか、無効にすると空きができます。",
+    "usage.driveBytes": "ドライブ",
+    "usage.driveBytesHint":
+      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+    "usage.boxBytes": "Boites のボックス",
+    "usage.boxBytesHint":
+      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+    "usage.google": "Google ドライブ",
+    "usage.googleHint":
+      "ドライブはここに保存されています。Google の容量には、ほかのファイル、メール、写真も含まれます。",
+    "usage.googleAway":
+      "Google ドライブから応答がありません。後でもう一度お試しください。",
+    "usage.away": "{app} から応答がありません。後でもう一度お試しください。",
     "security.lead": "アカウントにアクセスできる端末とアプリを確認できます。",
     "security.devices": "ログイン中の端末",
     "security.devicesHint": "アカウントに有効なセッションがある端末です。",
     "security.signOutOthers": "ほかの端末からログアウト",
-    "security.signOutOthersFailed": "ほかの端末からログアウトできませんでした",
     "security.thisDevice": "この端末",
     "security.current": "現在のセッション",
     "security.active": "使用中",
@@ -602,7 +634,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.authorized": "{date}に許可",
     "security.authorizedUndated": "許可済み",
     "security.removeAccess": "アクセスを取り消す",
-    "security.removeFailed": "アクセスを取り消せませんでした",
     "security.methods": "ログイン方法",
     "security.methodsHint": "ログインの確認は、次のサービスが行います。",
     "security.password": "メールアドレスとパスワード",
@@ -628,58 +659,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "参加しているプロジェクトとそのメンバーを見る",
     "scope.accounts.projects.make":
       "あなたの代わりにプロジェクトを作り、メンバーを決める",
+    "scope.fade.projects.read":
+      "Fadeで共有しているプロジェクトとそのメンバーを見る",
+    "scope.fade.projects.make":
+      "あなたの代わりにFadeで共有プロジェクトを作り、メンバーを決める",
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
-    projects: "プロジェクト",
-    "projects.lead":
-      "プロジェクトはスタジオのアプリで共有されます。名前とメンバー、そしてファイルを追加できる人を決めます。",
-    "projects.none": "プロジェクトはまだありません",
-    "projects.noneHint": "ここで作るか、何かを共有するときにアプリが作ります。",
-    "projects.name": "プロジェクト名",
-    "projects.make": "プロジェクトを作る",
-    "projects.makeFailed":
-      "プロジェクトを作れませんでした。もう一度お試しください。",
-    "projects.tooMany": "これ以上は増やせません。",
-    "projects.invitedTo": "{name}さんから「{project}」への招待",
-    "projects.join": "参加する",
-    "projects.decline": "辞退する",
-    "projects.answerFailed": "この招待はもうありません。",
-    "project.owner": "オーナー",
-    "project.editor": "ファイルを追加できる",
-    "project.viewer": "見るだけ",
-    "project.ofOwner": "作成者：{name}",
-    "project.notFound": "プロジェクトが見つかりません",
-    "project.notFoundHint": "削除されたか、あなたは参加していません。",
-    "project.people": "メンバー",
-    "project.you": "{name}（あなた）",
-    "project.roleOf": "{name}さんができること",
-    "project.invite": "招待する",
-    "project.inviteHint":
-      "このアドレスでログインすると、この「プロジェクト」に招待が表示されます。メールは送られないので、本人に知らせてください。",
-    "project.email": "メールアドレス",
-    "project.role": "できること",
-    "project.sendInvitation": "招待",
-    "project.invited": "招待中",
-    "project.invitedAs": "{role}（未参加）",
-    "project.cancel": "{email} への招待を取り消す",
-    "project.alreadyIn": "この人はすでに参加しています。",
-    "project.badEmail": "メールアドレスではありません。",
-    "project.removePerson": "{name}さんを外す",
-    "project.removePersonBody":
-      "1分以内に、プロジェクトのファイルを見られなくなります。",
-    "project.remove": "外す",
-    "project.rename": "名前を変更",
-    "project.leave": "プロジェクトを抜ける",
-    "project.leaveBody":
-      "ファイルを見られなくなります。オーナーはもう一度招待できます。",
-    "project.delete": "プロジェクトを削除",
-    "project.deleteBody":
-      "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
-    "project.ownerOnly": "プロジェクトのオーナーだけができます。",
-    "project.files": "ファイル",
-    "project.filesHint":
-      "オーナーがTransfertにドライブを持っていれば、そこにあります。",
-    "project.openFiles": "Transfertで開く",
-    "project.failed": "うまくいきませんでした。もう一度お試しください。",
+    "scope.boites.files": "あなたのファイルを保管し、開く",
+    "preferences.pushFailed":
+      "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",
+    "assistant.why":
+      "Claude などのアシスタントに、通知と、アカウントを使っているアプリを見せられます。どちらもアシスタントの運営会社に送られます。ここで何かを変更することはできません。メールアドレスやログイン方法、ログインした場所が伝わることもありません。",
+    "assistant.tool.list_news": "通知を一覧表示",
+    "assistant.tool.list_connected_apps": "連携中のアプリを一覧表示",
   },
 });
 

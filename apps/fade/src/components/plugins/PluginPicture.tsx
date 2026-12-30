@@ -1,0 +1,60 @@
+import { useId } from "react";
+import { useWords } from "../../i18n/messages";
+import { PhotoCanvas } from "../photos/PhotoCanvas";
+
+interface PluginPictureProps {
+  /** The photo without the plugin and with it, once they are drawn. */
+  before: ImageBitmap | null;
+  after: ImageBitmap | null;
+  name: string;
+  /** How much of the photo is without it, from the left, from 0 to 1. */
+  split: number;
+  /** Lets the line between the two be moved. */
+  onSplit?: (split: number) => void;
+}
+
+/** A photo without a plugin on the left, and with it on the right. */
+export function PluginPicture({
+  before,
+  after,
+  name,
+  split,
+  onSplit,
+}: PluginPictureProps) {
+  const t = useWords();
+  const id = useId();
+  const place = `${split * 100}%`;
+  if (!before || !after) return null;
+  return (
+    <>
+      <PhotoCanvas
+        bitmap={after}
+        label={t("plugins.picture", { name })}
+        className="h-full w-full object-cover"
+      />
+      <PhotoCanvas
+        bitmap={before}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ clipPath: `inset(0 calc(100% - ${place}) 0 0)` }}
+      />
+      <span
+        aria-hidden
+        className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow"
+        style={{ left: place }}
+      />
+      {onSplit && (
+        <input
+          aria-label={t("plugins.compare")}
+          className="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+          id={id}
+          max={1}
+          min={0}
+          onChange={({ target }) => onSplit(target.valueAsNumber)}
+          step={0.01}
+          type="range"
+          value={split}
+        />
+      )}
+    </>
+  );
+}

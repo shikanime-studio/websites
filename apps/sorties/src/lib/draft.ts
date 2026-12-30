@@ -1,13 +1,16 @@
+import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import type { Writable } from "effect/reactivity/Atom";
-import { SubjectSchema } from "@shikanime-studio/app/access/subjects";
+import { SubjectSchema } from "@shikanime-studio/sdk/subjects";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
 import {
+  family,
   keepAlive,
   kvs,
   runtime,
   withServerValue,
 } from "effect/reactivity/Atom";
+import { SORTIE_ROLES } from "./cast";
 import { Place } from "./place/place";
 
 /**
@@ -41,20 +44,17 @@ function draftAtom<S extends Schema.ConstraintCodec<any, any>>(
   );
 }
 
+const Days = Schema.Struct({
+  windowStartsOn: Schema.String,
+  windowDays: Schema.Number,
+  durationMinutes: Schema.Number,
+});
+
 export const SortieDraftSchema = Schema.Struct({
   kind: Schema.Literals(["shoot", "outing"]),
   title: Schema.String,
-  description: Schema.String,
-  knowsDate: Schema.Boolean,
-  date: Schema.NullOr(Schema.String),
-  /** Null until it is changed: the days to start from move with today. */
-  days: Schema.NullOr(
-    Schema.Struct({
-      windowStart: Schema.String,
-      windowDays: Schema.Number,
-      durationMinutes: Schema.Number,
-    }),
-  ),
+  /** Only what it is about has days of its own. */
+  days: Schema.NullOr(Days),
   place: Schema.NullOr(Place),
   /** What it is about, in another app. Its days are on its own clock. */
   about: Schema.NullOr(
@@ -64,30 +64,33 @@ export const SortieDraftSchema = Schema.Struct({
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
-  guests: Schema.Array(
-    Schema.Struct({ name: Schema.String, email: Schema.String }),
-  ),
-  /** Asked from their page, instead of by their address. */
+  /** Asked from their page. */
   photographer: Schema.NullOr(
     Schema.Struct({ handle: Schema.String, name: Schema.String }),
   ),
-  photographerEmail: Schema.String,
 });
 export type SortieDraft = typeof SortieDraftSchema.Type;
 
 export const EMPTY_SORTIE: SortieDraft = {
   kind: "outing",
   title: "",
-  description: "",
-  knowsDate: false,
-  date: null,
   days: null,
   place: null,
   about: null,
-  guests: [],
   photographer: null,
-  photographerEmail: "",
 };
+
+/** Its place and its days came with it. */
+export const withoutSubject = {
+  about: null,
+  place: null,
+  days: null,
+} satisfies Partial<SortieDraft>;
+
+export const withoutShoot = {
+  kind: "outing",
+  photographer: null,
+} satisfies Partial<SortieDraft>;
 
 export const sortieDraftAtom = draftAtom(
   "sortie",
@@ -96,7 +99,6 @@ export const sortieDraftAtom = draftAtom(
 );
 
 export const ProfileDraftSchema = Schema.Struct({
-  slug: Schema.String,
   headline: Schema.String,
   bio: Schema.String,
   location: Schema.String,
@@ -109,7 +111,6 @@ export const ProfileDraftSchema = Schema.Struct({
 export type ProfileDraft = typeof ProfileDraftSchema.Type;
 
 export const EMPTY_PROFILE: ProfileDraft = {
-  slug: "",
   headline: "",
   bio: "",
   location: "",
@@ -124,6 +125,59 @@ export const profileDraftAtom = draftAtom(
   Schema.NullOr(ProfileDraftSchema),
   null,
 );
+
+/** What a form holds. Null while it is as it was saved. */
+export type Kept<A> = { readonly value: A } | null;
+
+/** The draft of one form, for each sortie by its link or its number. */
+const formDraft = <S extends Schema.ConstraintCodec<any, any>>(
+  form: string,
+  value: S,
+) =>
+  family((sortie: string) =>
+    draftAtom(
+      `${form}:${sortie}`,
+      Schema.NullOr(Schema.Struct({ value })),
+      null,
+    ),
+  );
+
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+const Time = Schema.String.pipe(
+  Schema.refine((text): text is ISODateTimeString => TIME.test(text)),
+);
+
+/** What is typed on the page of a sortie, whichever form is open. */
+export const formDrafts = {
+  cast: formDraft(
+    "cast",
+    Schema.Struct({
+      characters: Schema.mutable(
+        Schema.Array(
+          Schema.Struct({ name: Schema.String, series: Schema.String }),
+        ),
+      ),
+      cast: Schema.mutable(
+        Schema.Array(
+          Schema.Struct({
+            id: Schema.String,
+            role: Schema.Literals(SORTIE_ROLES),
+            name: Schema.String,
+          }),
+        ),
+      ),
+    }),
+  ),
+  days: formDraft("days", Days),
+  guests: formDraft(
+    "guests",
+    Schema.Array(Schema.Struct({ name: Schema.String, email: Schema.String })),
+  ),
+  notes: formDraft("notes", Schema.String),
+  place: formDraft("place", Schema.NullOr(Place)),
+  time: formDraft("time", Schema.NullOr(Time)),
+};
 
 /** For whoever signs out: the next person must not find them. */
 export function forgetDrafts(storage: Storage): void {

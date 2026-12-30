@@ -1,45 +1,30 @@
-import type { Page } from "@playwright/test";
 import type { Buffer } from "node:buffer";
-import type { Person } from "./people";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { DriveOwner } from "./drive-owner";
-import { answer, enterApp, person, pressUntil } from "./people";
+import { DriveOwners } from "./drive-owner";
+import { person } from "./people";
+import {
+  files,
+  invite,
+  joinProject,
+  makeProject,
+  openFolder,
+  showProjects,
+} from "./projects";
 
 /**
  * Photos of a project go from their owner through Transfert to someone who
- * edits them in Fade, and back. Nothing stands in for any of the four apps.
+ * edits them in Fade, and back. Nothing stands in for any of the three apps.
  */
 
-const transfert = developmentSite("transfert");
 const fade = developmentSite("fade");
 const picture = "_DSC0385.JPG";
 const original = readFileSync(
   new URL(`../../../fade/tests/e2e/fixtures/${picture}`, import.meta.url),
 );
-
-const files = (page: Page) =>
-  page.getByRole("list", { name: "Files" }).getByRole("listitem");
-
-/** Opens the folder of a project from its page in Accounts. */
-async function openFolder(who: Person, title: string) {
-  const { page } = who;
-  await enterApp(who, "transfert");
-  await page.goto(`${transfert}/projects`);
-  await pressUntil(page.getByRole("button", { name: "Show my projects" }), () =>
-    page.waitForURL(/\/consent\?/, { timeout: 15_000 }),
-  );
-  await answer(page, "Allow");
-  await page.waitForURL(`${transfert}/**`);
-  await page
-    .getByRole("list", { name: "Projects" })
-    .getByRole("link", { name: title })
-    .click();
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
-}
 
 test("photos of a project are edited by someone else in Fade, and come back", async ({
   browser,
@@ -49,7 +34,7 @@ test("photos of a project are edited by someone else in Fade, and come back", as
     "The project",
     fc.stringMatching(/^[A-Z][a-z]{5,9} [a-z]{4,9}$/),
   );
-  const owner = await person(browser, { email: DriveOwner });
+  const owner = await person(browser, { email: DriveOwners.photos });
   const email = `editor-${crypto.randomUUID()}@example.com`;
   const editor = await person(browser, { email });
   // Without folders, as on a phone, what Fade saves goes to the project.
@@ -59,18 +44,15 @@ test("photos of a project are edited by someone else in Fade, and come back", as
 
   await test.step("the owner makes a project and invites who edits", async () => {
     const { page } = owner;
-    await page.goto("/settings/projects", { waitUntil: "networkidle" });
-    await page.getByLabel("Name of the project").fill(title);
-    await page.getByRole("button", { name: "Make a project" }).click();
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await page.getByLabel("Email address").fill(email);
-    await page.getByRole("button", { name: "Invite", exact: true }).click();
+    await makeProject(owner, title);
+    await invite(owner, email);
     await expect(
       page.getByRole("list", { name: "Invited" }).getByText(email),
     ).toBeVisible();
   });
 
   await test.step("the owner puts a photo in its folder", async () => {
+    await showProjects(owner);
     await openFolder(owner, title);
     await owner.page.getByLabel("Files to add").setInputFiles({
       name: picture,
@@ -83,14 +65,17 @@ test("photos of a project are edited by someone else in Fade, and come back", as
 
   await test.step("the editor joins, and opens it in Fade", async () => {
     const { page } = editor;
-    await page.goto("/settings/projects", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Join" }).click();
+    await joinProject(editor, title);
+    await showProjects(editor);
     await openFolder(editor, title);
     await page.getByRole("link", { name: "Open in Fade" }).click();
     await page.waitForURL(`${fade}/**`);
-    await expect(page.locator(`canvas[aria-label="${picture}"]`)).toBeVisible({
-      timeout: 180_000,
-    });
+    // All photos of a project are shown first, also when it has only one.
+    await expect(
+      page
+        .getByRole("group", { name: "All photos" })
+        .getByRole("button", { name: picture }),
+    ).toBeVisible({ timeout: 180_000 });
   });
 
   await test.step("the editor makes it brighter, and sends it", async () => {

@@ -18,7 +18,8 @@ makes shaders of effects that people write.
 ## Before you begin
 
 [Set up your computer](../../contributing/get-started.md). Fade needs no
-database, and no settings except for signing in.
+settings except for signing in. That also takes a local database, which
+`pnpm db:migrate:local` makes.
 
 ## Run it
 
@@ -36,7 +37,10 @@ engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
 all three once with `pnpm exec playwright install`, or run
 `pnpm test:e2e --project=chromium`.
 
-GitHub runs all of them on every pull request, two at a time in six parts. They
+On a pull request, GitHub runs only the main stories, in Chromium and in Firefox
+at the size of a phone. They are listed in `playwright.short.config.ts`. Run the
+tests of what you change yourself. All of them run every night on `main`, two at
+a time in six parts, and when you start `browser.yaml` by hand on a branch. They
 start with `tests/e2e/warm-up.setup.ts`, since a new dev server is slow and
 reloads pages while it compiles.
 
@@ -48,12 +52,12 @@ does nothing until another is moved has to be named in `Needs`.
 
 | Name                     | Where                | Purpose                                  |
 | ------------------------ | -------------------- | ---------------------------------------- |
-| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of the Accounts Center |
-| `STUDIO_SESSION_SECRET`  | secret / `.dev.vars` | signs the cookie of who is signed in     |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `fade` client of Accounts            |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the cookie of who is signed in     |
 | `VITE_MIXPANEL_TOKEN`    | build                | Mixpanel project. Without it, nobody is asked or recorded |
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
-| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of the Accounts Center       |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                  |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
 | `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
@@ -67,6 +71,21 @@ project: the Google Drive
 API turned on, the scope `drive.file` on the consent screen, and the address of
 Fade among the JavaScript origins of the client.
 
+## Put it online the first time
+
+A merge deploys Fade, and since signing in went through Better Auth it needs a
+database. So this comes before the merge that brings it:
+
+1. Make the database with `alchemy.run.ts`, and add its `database_id` to
+   `wrangler.jsonc`.
+2. Run `pnpm db:migrate:remote`.
+3. Give the Worker its `BETTER_AUTH_SECRET`.
+4. [Register](../accounts/guides/register-an-app.md) the client `fade` again
+   with `/api/auth/callback/accounts` beside its old callback, which the version
+   that is online still uses. Leave out `--out`, so that it keeps its secret.
+
+Everyone has to sign in to Fade once more. Projects and edits stay.
+
 ## Stack
 
 | Layer     | Choice                                                    |
@@ -75,7 +94,7 @@ Fade among the JavaScript origins of the client.
 | State     | Effect atoms (`@effect/atom-react`)                       |
 | Drawing   | WebGPU through TypeGPU, in a web worker                   |
 | Storage   | IndexedDB for projects and edits, `localStorage` for settings          |
-| Server    | Cloudflare Workers, for the page and the optional sign-in |
+| Server    | Cloudflare Workers with D1, for the page and the optional sign-in |
 
 ## Common changes
 
@@ -85,13 +104,18 @@ Fade among the JavaScript origins of the client.
   `workspace: "color"` it is in Color, and with `controls` it has wheels or
   curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
-  without them it shows its own, and a test fails.
-- **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
-  the README there says. Its folder is its id for good.
+  without them it shows its own, and a test fails. What it is for goes in
+  `src/i18n/explain-messages.ts`, for the **?** beside its name and for its page
+  under Modules. Its tags, and the sliders that show what it does there, go in
+  `src/lib/plugins/tool-looks.ts`; a test fails without them.
+- **A new preset or effect in the marketplace:** a folder in
+  `packages/effects/listed`, as the README there says. Its folder is its id for
+  good.
 - **More for effects that people write:** add it to `Tools` in
-  `packages/effects/src/fade.ts` and to `sealed/shader.ts`. What is there stays,
-  since effects that others wrote use it. A change of what their shaders are
-  given needs another `EffectFormat`, and then all have to be made again.
+  `packages/effects/src/photo-effect.ts` and to `sealed/shader.ts`. What is
+  there stays, since effects that others wrote use it. A change of what their
+  shaders are given needs another `EffectFormat`, and then all have to be made
+  again.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.
@@ -100,9 +124,9 @@ Fade among the JavaScript origins of the client.
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the
   file goes in `media-type.ts` there.
 - **A new export format:** add it to `ExportFormatSchema` in `packages/images`,
-  where `encode.ts` writes the file. The types then ask for its line in
-  `exporters.ts`, which is all that the export, the settings and the assistant go
-  by.
+  and what it can hold to `formats` beside it. `encode.ts` writes the file. The
+  types then ask for its line in `exporters.ts` and for what the panel says of
+  it. The export, the settings and the assistant go by those.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
   as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
@@ -110,30 +134,47 @@ Fade among the JavaScript origins of the client.
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
-  search. Its icon goes in `icons.ts`, under its id.
+  search. Its icon goes in `icons.ts`, under its id. Unless its name says it all,
+  explain it in `src/i18n/explain-messages.ts`, under the same id. A panel is
+  explained there too.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in
   `src/lib/compatibility`, with a check that really tries it, and say in
-  `browsers.spec.ts` which calls it needs. Without another way to do it, it also
+  `browsers.spec.ts` which calls it needs. Add its row to
+  [the table of browsers](./browsers.md). Without another way to do it, it also
   goes in `VitalFeatures`, so that people are warned.
 - **`browsers.spec.ts` fails after an update:** a browser has learned something.
-  Copy what the test expected to `browsers.ts`.
+  Copy what the test expected to [the table of browsers](./browsers.md).
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
-- **A new section in Settings:** write a component, and add it to
-  `own-settings-sections.tsx` with its title and its order.
-- **A new tool for assistants:** describe it in `packages/fade-mcp`, in
-  `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
+- **A new section in Settings:** write a component made of `StudioSettingsRows`,
+  and add it to `own-settings-sections.tsx` with its title, a hint, its icon,
+  its group and its order. Lead to it with `sectionAddress` of
+  `packages/design`.
+- **A new tool for assistants:** describe it in `packages/mcp`, in
+  `src/apps/fade.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
-  named by `assistant.tool.…` in `src/i18n/messages.ts`.
+  named by `assistant.tool.…` in `src/i18n/messages.ts`. One that only a plugin
+  has says what it is in `told`, and needs nothing in `packages/mcp`. The
+  sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
+- **A new page of the guide:** add it to `apps/fade/guide`, as
+  [Write documentation](../../contributing/documentation.md#add-a-page-to-a-guide)
+  says. It's then in the list, in Fade's search, and there without a connection.
+- **After changing how Fade looks:** take the pictures of the guide again with
+  `pnpm pictures`, or one of them with `pnpm pictures -g "name of the test"`.
+  They are taken from Fade itself, by `tests/pictures/guide.spec.ts`. Look at
+  each that changed. Set `CHROMIUM` to use a browser other than Playwright's.
 - **Another model:** add it to `models.ts` in `packages/people`, with an address
   that never changes and its hash. Check that its license allows commercial use.
 
 ## Known pitfalls
 
+- The first deployment with `DeviceRoom` has to be `wrangler deploy`:
+  `wrangler versions upload` can't make a new Durable Object. Going back to a
+  version from before it isn't possible either.
 - Behind a proxy, `pnpm dev` needs `NODE_USE_ENV_PROXY=1` to fetch the models
   that find people.
 - Steps, forks and versions are saved with English names, and `edit-words.ts`

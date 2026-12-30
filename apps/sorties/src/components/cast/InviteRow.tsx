@@ -2,16 +2,18 @@ import type { InviteLink } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { Check } from "lucide-react";
-import { useState } from "react";
+import { useShareSheet } from "@shikanime-studio/design";
+import {
+  formattingTag,
+  useLanguage,
+  useStudioWords,
+} from "@shikanime-studio/design/i18n";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { inviteUrl } from "../../lib/cast";
 import { Client } from "../../rpc/client";
-
-/** How long a copied link says so. */
-const COPIED_MS = 1600;
+import { CopyButton } from "../sortie/CopyButton";
 
 /** One link: whom it is for, until when, and what to do with it. */
 export function InviteRow({
@@ -24,22 +26,17 @@ export function InviteRow({
   sortieId: string;
 }) {
   const t = useWords();
+  const why = useWhy();
   const language = useLanguage();
   const onlineOnly = useOnlineOnly();
   const toast = useToast();
   const revokeInvite = useAtomSet(Client.mutation("revokeInvite"), {
     mode: "promiseExit",
   });
-  const [isCopied, setIsCopied] = useState(false);
+  const { share: shareWord } = useStudioWords();
+  const share = useShareSheet();
   const url = inviteUrl(shareToken, invite.token);
-
-  async function copy() {
-    await navigator.clipboard.writeText(`${window.location.origin}${url}`);
-    setIsCopied(true);
-    window.setTimeout(() => {
-      setIsCopied(false);
-    }, COPIED_MS);
-  }
+  const title = invite.label || t(`role.${invite.role}`);
 
   async function revoke() {
     const exit = await revokeInvite({
@@ -47,7 +44,7 @@ export function InviteRow({
       reactivityKeys: [{ sortie: [String(sortieId)] }],
     });
     if (exit._tag === "Failure") {
-      toast({ body: t("invite.revokeFailed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
     }
   }
 
@@ -57,7 +54,7 @@ export function InviteRow({
       <span className="text-primary min-w-0 flex-1 truncate text-xs">
         {invite.label || url}
       </span>
-      <span className="text-secondary text-[10.5px]">
+      <span className="text-secondary text-sm">
         {invite.expiresAt
           ? t("invite.until", {
               date: new Date(invite.expiresAt).toLocaleDateString(
@@ -66,15 +63,17 @@ export function InviteRow({
             })
           : t("invite.never")}
       </span>
-      <Button
-        icon={isCopied ? <Check size={20} /> : undefined}
-        label={t(isCopied ? "sortie.copied" : "sortie.copyLink")}
-        onClick={() => {
-          void copy();
-        }}
-        size="sm"
-        variant="secondary"
-      />
+      {share ? (
+        <Button
+          clickAction={() =>
+            share({ title, url: `${window.location.origin}${url}` })
+          }
+          label={shareWord}
+          size="sm"
+          variant="secondary"
+        />
+      ) : null}
+      <CopyButton size="sm" url={url} variant="secondary" />
       <Button
         label={t("invite.revoke")}
         onClick={() => {

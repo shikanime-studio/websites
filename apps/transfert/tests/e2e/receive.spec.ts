@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { SampleId, samples, Script } from "./sample";
@@ -80,6 +80,40 @@ test("every kind of file can be looked at before it is saved", async ({
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 });
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`nothing covers an open file at ${String(size.width)} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await open(page, photo);
+    await isDrawn(page, photo);
+    const dialog = page.getByRole("dialog");
+    // Nothing is chosen for them, with a mark and a bubble over the file.
+    await expect(dialog.locator("a:focus, button:focus")).toHaveCount(0);
+    const boxOf = async (part: Locator) => {
+      const box = await part.boundingBox();
+      if (!box) throw new Error("It is not on the page");
+      return box;
+    };
+    const image = await boxOf(dialog.getByRole("img", { name: photo }));
+    const download = await boxOf(
+      dialog.getByRole("link", { name: `Download ${photo}` }),
+    );
+    const close = await boxOf(
+      dialog.getByRole("button", { name: "Close preview" }),
+    );
+    // Both are in one row over the file, one right beside the other.
+    expect(download.y).toBe(close.y);
+    expect(download.height).toBe(close.height);
+    expect(close.x - (download.x + download.width)).toBeLessThanOrEqual(8);
+    expect(close.x).toBeGreaterThan(download.x);
+    expect(image.y).toBeGreaterThanOrEqual(close.y + close.height);
+  });
+}
 
 test("going back on a phone closes the file, not the transfer", async ({
   page,

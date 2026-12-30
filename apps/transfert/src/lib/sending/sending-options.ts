@@ -1,10 +1,14 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SendingOptions } from "./sending-server";
-import { callersOf } from "@shikanime-studio/app/access/caller";
+import { Mailer } from "@shikanime-studio/email";
+import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
-import { Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { createD1Database } from "../db";
+import { sendingRules } from "../plan-limits";
+import { authSecret } from "../secrets";
+import { telemetry } from "../telemetry";
 import { Profile } from "./person";
 
 const callerOf = callersOf({
@@ -29,5 +33,10 @@ export const sendingOptions = (): SendingOptions => ({
   bucket: env.BUCKET,
   callerOf,
   profileOf,
+  site: SITE,
+  secret: Effect.runSync(authSecret),
+  mailer: Mailer.layerCloudflare(env.EMAIL),
+  ...sendingRules,
+  telemetry,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
 });

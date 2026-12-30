@@ -33,11 +33,9 @@ describe("whyPlain", () => {
     );
   });
 
-  it("tells what is missing: WebGPU, a card for it, or memory", () => {
+  it("tells whether WebGPU or memory is missing", () => {
     expect(whyPlain(new NoGpu())).toEqual(["noEdits.gpu"]);
-    expect(whyPlain(new NoGpu({ isRefused: true }))).toEqual([
-      "noEdits.refused",
-    ]);
+    expect(whyPlain(new NoGpu({ isRefused: true }))).toEqual(["noEdits.gpu"]);
     expect(whyPlain(new OutOfGpuMemory())).toEqual(["noEdits.memory"]);
   });
 });

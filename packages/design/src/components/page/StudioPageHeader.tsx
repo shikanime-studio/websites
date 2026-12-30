@@ -8,9 +8,13 @@ export function StudioPageHeader({
   lede,
   actions,
 }: {
+  /** The small label over the title. */
   kicker?: ReactNode;
+  /** What the page is, as its `h1`. */
   title: ReactNode;
+  /** A sentence under the title. */
   lede?: ReactNode;
+  /** The keys of the page, beside the title. */
   actions?: ReactNode;
 }) {
   return (

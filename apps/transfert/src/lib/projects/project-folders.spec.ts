@@ -1,8 +1,9 @@
-import type { ProjectRole } from "@shikanime-studio/app/access/project-roles";
-import type { Project } from "@shikanime-studio/app/access/projects";
+import type { ProjectRole } from "@shikanime-studio/sdk/project-roles";
+import type { Project } from "@shikanime-studio/sdk/projects";
 import type { Entry } from "@shikanime-studio/vfs";
 import type { Schema as Tables } from "../../schema";
 import type { Platform } from "../drive/drive-fixture";
+import type { Hosting } from "../drive/drive-host";
 import type { Known } from "./project-folders";
 import { contentsOf, Unavailable, Vfs } from "@shikanime-studio/vfs";
 import {
@@ -27,9 +28,11 @@ import {
 import {
   emailOf,
   makeGoogles,
+  plenty,
   newPerson as somebody,
   startPlatform,
 } from "../drive/drive-fixture";
+import { ownersIn } from "../drive/drive-owner";
 import { driveHttp } from "../drive/drive-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -38,7 +41,7 @@ vi.setConfig({ testTimeout: 120_000 });
 /**
  * The folders of projects, from the client that Fade uses to a database and a
  * bucket that are Cloudflare's own, run here. Who is in a project is what
- * Accounts says, which is made up here, as is the sign-in.
+ * Fade says, which is made up here, as is the sign-in.
  */
 
 const Site = "https://transfert.test";
@@ -60,7 +63,7 @@ let count = 0;
 
 const newPerson = () => somebody(platform);
 
-/** What Accounts knows: the owner and the roles of the others. */
+/** What Fade knows: the owner and the roles of the others. */
 interface Shared {
   readonly id: string;
   readonly owner: string;
@@ -120,9 +123,12 @@ async function newOwner(host: Host = "studio") {
   return id;
 }
 
-const ask = (person: string | null, request: Request, quota?: number) => {
+type Quota = Hosting["quota"];
+
+const ask = (person: string | null, request: Request, quota?: Quota) => {
   if (!request.headers.has("origin")) request.headers.set("origin", Site);
   return driveHttp(request, {
+    ...plenty,
     db: drizzle<Tables>(platform.env.DB),
     bucket: platform.env.BUCKET,
     whoIs: () =>
@@ -131,7 +137,7 @@ const ask = (person: string | null, request: Request, quota?: number) => {
           ? null
           : { id: person, email: emailOf(person), emailVerified: true },
       ),
-    owners: [...owners].join(),
+    owners: ownersIn([...owners].join()),
     google: googles.google,
     origins: [Site],
     projectOrigins: [Guest],
@@ -140,12 +146,12 @@ const ask = (person: string | null, request: Request, quota?: number) => {
   });
 };
 const fetchAs =
-  (person: string | null, quota?: number): typeof fetch =>
+  (person: string | null, quota?: Quota): typeof fetch =>
   (input, init) =>
     ask(person, new Request(input, init), quota);
 
 /** A drive or the folder of a project, as an app sees it. */
-const open = (person: string | null, project?: string, quota?: number) =>
+const open = (person: string | null, project?: string, quota?: Quota) =>
   Effect.provide(
     Vfs,
     layerDrive({ url: Site, ...(project !== undefined && { project }) }),
@@ -364,7 +370,7 @@ describe("who reaches the files of a project", () => {
     );
   });
 
-  it("is nobody while Accounts does not answer, or who is not signed in", async () => {
+  it("is nobody while Fade does not answer, or who is not signed in", async () => {
     const owner = await newOwner();
     const { id } = newProject(owner);
     const signedOut = await run(open(null, id));
@@ -507,8 +513,11 @@ describe("the room that projects take", () => {
     const { id } = newProject(owner, { [guest]: "editor" });
     await run(
       Effect.gen(function* () {
-        const own = yield* open(owner, undefined, 100);
-        const inside = yield* open(guest, id, 100);
+        // Whoever asks, it is the plan of the owner that counts.
+        const quota = (person: string) =>
+          Effect.succeed(person === owner ? 100 : 0);
+        const own = yield* open(owner, undefined, quota);
+        const inside = yield* open(guest, id, quota);
         const some = (name: string) => ({
           name,
           ...text("x".repeat(40)),

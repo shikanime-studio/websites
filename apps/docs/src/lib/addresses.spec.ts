@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { addressOf, pathOf, resolveLink } from "./addresses";
+import { addressOf, libraryId, pathOf, resolveLink } from "./addresses";
 import { id, name } from "./addresses-fixture";
 
 describe("addresses", () => {
@@ -23,12 +23,18 @@ describe("addresses", () => {
   });
 });
 
+/** The file of a page, by its path in the repository. */
+const fileOf = (page: string) => `/apps/docs/docs/${page}.md`;
+const readmeOf = (library: string) => `/packages/${library}/README.md`;
+const linkTo = (from: string, to: string) =>
+  posix.relative(posix.dirname(from), to);
+
 describe("links between pages", () => {
   it("lead to a file from any other, with or without its ending", async () => {
     await fc.assert(
       fc.property(id, id, fc.constantFrom("", ".md"), (from, to, end) => {
-        const link = `${posix.relative(posix.dirname(from), to)}${end}`;
-        expect(resolveLink(from, link)).toBe(addressOf(pathOf(to)));
+        const link = `${linkTo(from, to)}${end}`;
+        expect(resolveLink(fileOf(from), link)).toBe(addressOf(pathOf(to)));
       }),
     );
   });
@@ -36,8 +42,8 @@ describe("links between pages", () => {
   it("keep the part of the page that they lead to", async () => {
     await fc.assert(
       fc.property(id, name, name, (from, page, part) => {
-        expect(resolveLink(from, `./${page}#${part}`)).toBe(
-          `${resolveLink(from, `./${page}`)}#${part}`,
+        expect(resolveLink(fileOf(from), `./${page}#${part}`)).toBe(
+          `${resolveLink(fileOf(from), `./${page}`)}#${part}`,
         );
       }),
     );
@@ -52,7 +58,35 @@ describe("links between pages", () => {
     );
     await fc.assert(
       fc.property(id, other, (from, link) => {
-        expect(resolveLink(from, link)).toBe(link);
+        expect(resolveLink(fileOf(from), link)).toBe(link);
+      }),
+    );
+  });
+
+  it("lead to the page of a package, from the docs and from other packages", async () => {
+    const from = fc.oneof(id.map(fileOf), name.map(readmeOf));
+    await fc.assert(
+      fc.property(from, name, fc.boolean(), (file, library, isFolder) => {
+        const readme = readmeOf(library);
+        fc.pre(file !== readme);
+        const to = isFolder ? posix.dirname(readme) : readme;
+        expect(resolveLink(file, linkTo(file, to))).toBe(
+          addressOf(libraryId(library)),
+        );
+      }),
+    );
+  });
+
+  it("lead from a package to the docs, and to GitHub for the rest", async () => {
+    await fc.assert(
+      fc.property(name, id, name, (library, page, file) => {
+        const from = readmeOf(library);
+        expect(resolveLink(from, linkTo(from, fileOf(page)))).toBe(
+          addressOf(pathOf(page)),
+        );
+        expect(resolveLink(from, `src/${file}.ts`)).toBe(
+          `https://github.com/shikanime-studio/websites/tree/main/packages/${library}/src/${file}.ts`,
+        );
       }),
     );
   });

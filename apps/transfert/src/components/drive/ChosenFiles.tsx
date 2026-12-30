@@ -2,10 +2,10 @@ import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { formatBytes } from "@shikanime-studio/preview";
+import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
+import { FileSize } from "@shikanime-studio/std";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { LinkReady } from "../links/LinkReady";
 import { SendLink } from "./SendLink";
 
 /** What can be done with the files that are chosen, always in sight. */
@@ -34,7 +34,7 @@ export function ChosenFiles({
           <span className="text-sm">
             {t("drive.chosen", {
               count: files.length,
-              size: formatBytes(size, language),
+              size: FileSize.format(size, language),
             })}
           </span>
           <span className="flex gap-2">
@@ -52,7 +52,11 @@ export function ChosenFiles({
         onOpenChange={(isOpen) => (isOpen ? null : done())}
       >
         {url === null ? null : (
-          <LinkReady again={t("drive.done")} onAgain={done} url={url} />
+          <LinkReady
+            again={t("drive.done")}
+            onAgain={done}
+            url={`${window.location.origin}${url}`}
+          />
         )}
       </Dialog>
     </>

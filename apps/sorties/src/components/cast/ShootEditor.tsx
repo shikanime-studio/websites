@@ -1,13 +1,14 @@
-import type { CharacterEntry } from "../../lib/cast";
 import type { SortieDetail } from "../../lib/types";
-import type { CastDraft } from "./CastEditor";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useFormDraft } from "../../hooks/useFormDraft";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 import { Client } from "../../rpc/client";
 import { CastEditor } from "./CastEditor";
 import { CharacterPicker } from "./CharacterPicker";
@@ -21,22 +22,25 @@ export function ShootEditor({
   onDone: () => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const onlineOnly = useOnlineOnly();
   const saveShoot = useAtomSet(Client.mutation("setShoot"), {
     mode: "promiseExit",
   });
-  const [characters, setCharacters] = useState<CharacterEntry[]>(() =>
-    sortie.characters.map(({ name, series }) => ({
-      name,
-      series: series ?? "",
-    })),
+  const { value, change, forget } = useFormDraft(
+    formDrafts.cast(String(sortie.id)),
+    {
+      characters: sortie.characters.map(({ name, series }) => ({
+        name,
+        series: series ?? "",
+      })),
+      cast: sortie.cast
+        .filter(({ hasAccount }) => !hasAccount)
+        .map(({ id, role, name }) => ({ id: String(id), role, name })),
+    },
   );
-  const [cast, setCast] = useState<CastDraft[]>(() =>
-    sortie.cast
-      .filter(({ hasAccount }) => !hasAccount)
-      .map(({ id, role, name }) => ({ id: String(id), role, name })),
-  );
+  const { characters, cast } = value;
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event: React.FormEvent) {
@@ -52,16 +56,27 @@ export function ShootEditor({
     });
     setIsSaving(false);
     if (Exit.isFailure(exit)) {
-      toast({ body: t("plan.failed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
+    forget();
     onDone();
   }
 
   return (
     <form className="flex flex-col gap-4" onSubmit={save}>
-      <CharacterPicker onChange={setCharacters} value={characters} />
-      <CastEditor onChange={setCast} value={cast} />
+      <CharacterPicker
+        onChange={(next) => {
+          change((now) => ({ ...now, characters: next }));
+        }}
+        value={characters}
+      />
+      <CastEditor
+        onChange={(next) => {
+          change((now) => ({ ...now, cast: next }));
+        }}
+        value={cast}
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           isLoading={isSaving}
@@ -70,7 +85,14 @@ export function ShootEditor({
           variant="primary"
           {...onlineOnly}
         />
-        <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
+        <Button
+          label={t("place.cancel")}
+          onClick={() => {
+            forget();
+            onDone();
+          }}
+          variant="ghost"
+        />
       </div>
     </form>
   );

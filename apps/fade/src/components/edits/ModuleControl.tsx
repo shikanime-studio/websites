@@ -1,9 +1,13 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
+import { channelOf } from "../../lib/edits/curve-picks";
 import { ColorWheel } from "./ColorWheel";
-import { CurvePlot } from "./CurvePlot";
+import { LevelCurve } from "./LevelCurve";
+import { ToneCurve } from "./ToneCurve";
 
 const CurveColors: Readonly<Record<string, string>> = {
+  Brightness: "#facc15",
   Red: "#ff5c5c",
   Green: "#4ade80",
   Blue: "#60a5fa",
@@ -17,6 +21,12 @@ interface ModuleControlsProps {
   onGroup: (group: string) => void;
   onChange: (param: string, value: number) => void;
 }
+
+/** No wheel has a row that it doesn't fill. */
+const wheelColumns = (count: number) => {
+  if (count === 1) return "grid-cols-1";
+  return count % 3 === 0 ? "grid-cols-3" : "grid-cols-2";
+};
 
 /** Everything that a plugin has to drag: its wheels, and the curve of a group. */
 export function ModuleControl({
@@ -32,15 +42,20 @@ export function ModuleControl({
     (control): control is Extract<Control, { kind: "wheel" }> =>
       control.kind === "wheel",
   );
-  const curves = controls.filter(
-    (control) => control.kind === "curve" && (control.group ?? group) === group,
+  const shown = controls.filter(
+    (control) => (control.group ?? group) === group,
   );
+  const colorOf = (of: string) => CurveColors[of] ?? "white";
+  const color = colorOf(group);
+  const onSet = (changes: Readonly<Record<string, number>>) => {
+    for (const [param, value] of Object.entries(changes)) {
+      if (values[param] !== value) onChange(param, value);
+    }
+  };
   return (
     <>
       {wheels.length > 0 && (
-        <div
-          className={`grid gap-4 ${wheels.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}
-        >
+        <div className={`grid gap-4 ${wheelColumns(wheels.length)}`}>
           {wheels.map((wheel) => {
             const { label, group: own, hue, amount, level } = wheel;
             return (
@@ -63,20 +78,34 @@ export function ModuleControl({
           })}
         </div>
       )}
-      {curves.map(
-        (control) =>
-          control.kind === "curve" && (
-            <CurvePlot
-              key={control.label}
+      {shown.map((control) => {
+        const { kind, label } = control;
+        if (kind === "points") {
+          return (
+            <ToneCurve
+              // Which point is chosen is of one curve.
+              key={`${label} ${group}`}
               label={words.control(control)}
-              control={control}
-              values={control.points.map(({ param }) => values[param]!)}
-              limit={plugin.params[control.points[0]!.param]!.max}
-              color={CurveColors[group] ?? "white"}
-              onChange={onChange}
+              defaults={valuesOf(plugin.params)}
+              levels={channelOf(group)}
+              others={controls.flatMap((other) =>
+                other.kind === "points" && other !== control
+                  ? { control: other, color: colorOf(other.group) }
+                  : [],
+              )}
+              {...{ module: plugin.id, control, values, color, onSet }}
             />
-          ),
-      )}
+          );
+        }
+        if (kind !== "curve") return null;
+        return (
+          <LevelCurve
+            key={label}
+            label={words.control(control)}
+            {...{ module: plugin.id, control, values, color, onSet }}
+          />
+        );
+      })}
     </>
   );
 }

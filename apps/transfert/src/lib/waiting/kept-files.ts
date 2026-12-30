@@ -1,4 +1,4 @@
-import { changesOf } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/foundation/outbox";
 import { Effect, Schema } from "effect";
 
 /**
@@ -72,11 +72,17 @@ export const keptFiles = (id: string): Effect.Effect<readonly Blob[] | null> =>
     request.onsuccess = () => found(request.result);
   }).pipe(
     Effect.flatMap(readKept),
-    Effect.match({ onFailure: () => null, onSuccess: ({ files }) => files }),
+    Effect.map(({ files }) => files),
+    Effect.catch((cause) =>
+      Effect.as(Effect.logWarning("Kept files could not be read", cause), null),
+    ),
   );
 
 export const eraseFiles = (id: string): Effect.Effect<void> =>
-  Effect.ignore(inStore("readwrite", (store) => store.delete(id)));
+  Effect.ignore(
+    inStore("readwrite", (store) => store.delete(id)),
+    { log: true },
+  );
 
 const isOf = Schema.is(Schema.Struct({ owner: Schema.String }));
 
@@ -92,10 +98,13 @@ const eraseFilesOf = (owner: string): Effect.Effect<void> =>
         cursor.continue();
       };
     }),
+    { log: true },
   );
 
 /** What waits of someone's, for signing out: their files go with it. */
-export function changesWithFiles(owner: string): ReturnType<typeof changesOf> {
-  const { count, forget } = changesOf(owner);
+export function changesWithFiles(
+  owner: string,
+): ReturnType<typeof Outbox.ownedBy> {
+  const { count, forget } = Outbox.ownedBy(owner);
   return { count, forget: Effect.andThen(eraseFilesOf(owner), forget) };
 }

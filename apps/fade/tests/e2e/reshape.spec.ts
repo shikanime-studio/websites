@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { bitmapFile } from "./chart";
 import {
+  choose,
   colorsAt,
   enter,
   openFolder,
@@ -72,7 +73,7 @@ async function push(page: Page) {
 }
 
 const step = (page: Page, text: string) =>
-  versions(page).filter({ hasText: text }).first();
+  versions(page).getByRole("button", { name: text, exact: true }).first();
 
 test("what is pushed goes along, and the rest stays", async ({ page }) => {
   await openFolder(page, [map], "/?workspace=frame");
@@ -151,7 +152,7 @@ test("the export is bent as well", async ({ page }) => {
   await enter(page, "Export");
   const tools = page.getByRole("group", { name: "Export tools" });
   await expect(tools.getByText(`${Width} × ${Height} pixels`)).toBeVisible();
-  await tools.getByRole("radio", { name: "PNG" }).click();
+  await choose(page, "Format", "PNG");
   const download = page.waitForEvent("download");
   await tools.getByRole("button", { name: "Export photo" }).click();
   const file = await readFile(await (await download).path());

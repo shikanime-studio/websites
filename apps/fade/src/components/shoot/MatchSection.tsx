@@ -5,29 +5,29 @@ import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Interrupt } from "effect/reactivity/Atom";
 import { useId } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
-import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import {
   matchAtom,
   matchProgressAtom,
   matchTargetsAtom,
 } from "../../lib/shoot/match-atoms";
+import { Needing } from "../attention/Needing";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** Gives the chosen photos the light and colors of the one on screen. */
 export function MatchSection() {
   const t = useWords();
+  const why = useWhy();
   const status = useId();
   const [result, match] = useAtom(matchAtom);
   const progress = useAtomValue(matchProgressAtom);
   const targets = useAtomValue(matchTargetsAtom);
-  const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const last = result.waiting ? null : result;
 
   const said = () => {
     if (progress) return t("match.matching", { ...progress });
-    if (hasNoGpu) return t("match.noGpu");
     if (targets.length === 0) return t("match.chooseMore");
     return t("match.how");
   };
@@ -48,18 +48,22 @@ export function MatchSection() {
             onClick={() => match(Interrupt)}
           />
         ) : (
-          <Button
-            label={
-              targets.length > 0
-                ? t("match.do", { count: targets.length })
-                : t("match.others")
-            }
-            size="sm"
-            variant="secondary"
-            isDisabled={targets.length === 0 || hasNoGpu}
-            aria-describedby={status}
-            onClick={() => match()}
-          />
+          <Needing of="edits">
+            {(off) => (
+              <Button
+                label={
+                  targets.length > 0
+                    ? t("match.do", { count: targets.length })
+                    : t("match.others")
+                }
+                size="sm"
+                variant="secondary"
+                isDisabled={targets.length === 0 || off.isDisabled === true}
+                aria-describedby={off["aria-describedby"] ?? status}
+                onClick={() => match()}
+              />
+            )}
+          </Needing>
         )}
         <Text type="supporting" id={status}>
           {said()}
@@ -71,7 +75,7 @@ export function MatchSection() {
               // Who stopped it knows.
               onFailure: ({ cause }) =>
                 Cause.hasInterruptsOnly(cause) ? null : (
-                  <Text type="supporting">{t("match.failed")}</Text>
+                  <Text type="supporting">{why(cause, t("match.failed"))}</Text>
                 ),
               onSuccess: ({ value: { matched, failed } }) => (
                 <Text type="supporting">

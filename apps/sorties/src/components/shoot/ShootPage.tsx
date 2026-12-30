@@ -1,6 +1,6 @@
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { PageShell, StudioPageLoading } from "@shikanime-studio/design";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
 import { SortiePath } from "../navigation/SortiePath";

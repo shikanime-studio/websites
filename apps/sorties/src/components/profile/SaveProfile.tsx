@@ -2,21 +2,14 @@ import type { ProfileForm } from "../../hooks/useMyProfile";
 import { Button } from "@astryxdesign/core/Button";
 import { useWords } from "../../i18n/messages";
 
-/** The shortest handle there is. */
-const SHORTEST = 2;
-
 /** Saves the page, and says whether that worked. */
-export function SaveProfile({
-  form: { profile, save, saving },
-}: {
-  form: ProfileForm;
-}) {
+export function SaveProfile({ form: { save, saving } }: { form: ProfileForm }) {
   const t = useWords();
   const isSaving = saving.state === "saving";
   return (
-    <div className="mt-5 flex items-center gap-3">
+    <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
       <Button
-        isDisabled={isSaving || profile.slug.trim().length < SHORTEST}
+        isDisabled={isSaving}
         isLoading={isSaving}
         label={t("profile.save")}
         onClick={() => {

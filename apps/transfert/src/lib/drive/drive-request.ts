@@ -1,5 +1,6 @@
 import type { Known } from "../projects/project-folders";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import type { Hosting } from "./drive-host";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { makeGoogleContents } from "@shikanime-studio/vfs/google";
 import { env } from "cloudflare:workers";
@@ -7,15 +8,12 @@ import { and, desc, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { accounts } from "../../schema";
 import { createAuth, hasGoogle } from "../auth";
-import {
-  ACCOUNTS_SITE,
-  FADE_SITE,
-  GOOGLE_API,
-  SITE,
-  SORTIES_SITE,
-} from "../config";
+import { FADE_SITE, GOOGLE_API, SITE, SORTIES_SITE } from "../config";
 import { createD1Database } from "../db";
-import { projectsFrom } from "../projects/accounts-projects";
+import { limitFor, sendingRules } from "../plan-limits";
+import { projectsFrom } from "../projects/fade-projects";
+import { driveOwners } from "../secrets";
+import { telemetry } from "../telemetry";
 import { GoogleProvider } from "./drive-host";
 import { driveHttp } from "./drive-server";
 
@@ -49,7 +47,9 @@ const googleOf = (userId: string) =>
   makeGoogleContents({
     url: GOOGLE_API,
     token: Effect.tryPromise(() => tokenOf(GoogleProvider, userId)).pipe(
-      Effect.catch(() => Effect.succeed(null)),
+      Effect.catch((cause) =>
+        Effect.as(Effect.logWarning("Google gave no permission", cause), null),
+      ),
       Effect.flatMap((token) =>
         token === null
           ? new Unavailable({ message: "Google Drive gave no permission." })
@@ -58,23 +58,32 @@ const googleOf = (userId: string) =>
     ),
   });
 
+/** Where people keep their files, and how many. */
+export const hosting = (): Hosting => ({
+  owners: Effect.runSync(driveOwners),
+  quota: (userId) => limitFor(userId, "driveBytes"),
+  mostOfAll: sendingRules.mostOfAll,
+  google: hasGoogle() ? googleOf : undefined,
+});
+
 /** One request to the drive or to a project, with what this app runs on. */
 function answer({ request }: { request: Request }): Promise<Response> {
   return driveHttp(request, {
     db: createD1Database(),
     bucket: env.BUCKET,
-    owners: env.DRIVE_OWNERS,
-    google: hasGoogle() ? googleOf : undefined,
+    ...hosting(),
+    ...sendingRules,
     origins: [SITE, FADE_SITE],
     projectOrigins: [SORTIES_SITE],
     // More than `identity` says: a drive needs an address that was checked.
     whoIs: async (headers) =>
       (await createAuth().api.getSession({ headers }))?.user ?? null,
     projectsOf: projectsFrom({
-      accountsSite: ACCOUNTS_SITE,
-      tokenOf: (userId) => tokenOf(accessProviderOf("projects"), userId),
+      fadeSite: FADE_SITE,
+      tokenOf: (userId) => tokenOf(accessProviderOf("fade-projects"), userId),
       kept,
     }),
+    telemetry,
   });
 }
 

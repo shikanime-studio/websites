@@ -6,10 +6,11 @@ import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSettings, settingsAtom } from "../settings";
-import { complete, frontOf, panelsIn, photoPart, spaceOf } from "./grid";
+import { complete, frontOf, panelsIn, previewPart, spaceOf } from "./grid";
 import { spots } from "./grid.arbitrary";
 import { holderOf, layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
+import { isIn } from "./panels";
 import { edit, library, ownPlacesAtom } from "./places";
 import { frameToolAtom } from "./workspace-atoms";
 
@@ -53,19 +54,18 @@ const elsewhere = (fade: Fade, at: string) =>
 
 const place = fc.constantFrom(...Places);
 const id = fc.constantFrom(...all.map((panel) => panel.id));
+const moved = fc.uniqueArray(id, { minLength: 1 });
 /** Next to the panels that there are. */
 const spot = fc
   .tuple(spots, id)
-  .map(([one, panel]) =>
-    one._tag !== "along" && one.panel !== null ? { ...one, panel } : one,
-  );
+  .map(([one, panel]) => (one._tag !== "along" ? { ...one, panel } : one));
 const action: fc.Arbitrary<LayoutAction> = fc.oneof(
   fc.record({
     ...{ _tag: fc.constant("fold"), place },
     ...{ ids: fc.array(id), isFolded: fc.boolean() },
   }),
   fc.record({ _tag: fc.constant("reveal"), place, id }),
-  fc.record({ _tag: fc.constant("move"), place, id, spot }),
+  fc.record({ _tag: fc.constant("move"), place, ids: moved, spot }),
   fc.record({ _tag: fc.constant("putBack"), place, id }),
   fc.record({ _tag: fc.constant("reset"), place }),
 );
@@ -89,8 +89,8 @@ describe("layoutAtom", () => {
       fc.property(actions, place, (before, at) => {
         const registry = started();
         const start = gridIn(registry, at);
-        const here = all.filter(({ places }) => places.includes(at));
-        expect(start).toEqual(complete(photoPart, here));
+        const here = all.filter((one) => isIn(one, at));
+        expect(start).toEqual(complete(previewPart, here));
         for (const one of before) registry.set(layoutAtom, one);
         const grid = gridIn(registry, at);
         for (const panel of here)
@@ -111,7 +111,7 @@ describe("layoutAtom", () => {
         const registry = started();
         registry.set(settingsAtom, { panels, arrangement });
         const grid = gridIn(registry, at);
-        for (const one of all.filter(({ places }) => places.includes(at))) {
+        for (const one of all.filter((one) => isIn(one, at))) {
           const space = spaceOf(grid, one.id);
           const isShown = panels[one.id];
           if (space && isShown !== undefined)
@@ -192,7 +192,7 @@ describe("savedLayoutsAtom", () => {
             expect(gridIn(fade, at)).toEqual(kept);
             expect(elsewhere(fade, at)).toEqual(beside);
             expect(layoutsIn(fade, at).saved).toEqual([
-              { name: called, isUsed: true },
+              { name: called, grid: kept, isUsed: true },
             ]);
             for (const other of Places.filter((one) => one !== at))
               expect(layoutsIn(fade, other).saved).toEqual([]);
@@ -230,16 +230,47 @@ describe("savedLayoutsAtom", () => {
     );
   });
 
+  it("gives one another name, which no other one has", async () => {
+    const called = fc.constantFrom("a", "b", "c", "__proto__");
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.tuple(called, actions), { selector: ([n]) => n }),
+        ...[called, called],
+        (kept, from, to) => {
+          const registry = started();
+          for (const [name, before] of kept) {
+            for (const one of before) registry.set(layoutAtom, one);
+            registry.set(savedLayoutsAtom, {
+              _tag: "save",
+              place: "edit",
+              name,
+            });
+          }
+          const { saved: before } = layoutsIn(registry, "edit");
+          registry.set(savedLayoutsAtom, {
+            ...{ _tag: "rename", place: "edit", name: from, to },
+          });
+          const isTaken = kept.some(([name]) => name === to);
+          expect(layoutsIn(registry, "edit").saved).toEqual(
+            before.map((one) =>
+              one.name === from && !isTaken ? { ...one, name: to } : one,
+            ),
+          );
+        },
+      ),
+    );
+  });
+
   it("says whether the panels are where they started", async () => {
     await fc.assert(
       fc.property(actions, place, (before, at) => {
         const registry = started();
         const start = gridIn(registry, at);
         for (const one of before) registry.set(layoutAtom, one);
-        const { isOwn } = layoutsIn(registry, at);
-        if (isOwn) expect(gridIn(registry, at)).toEqual(start);
+        if (layoutsIn(registry, at).own.isUsed)
+          expect(gridIn(registry, at)).toEqual(start);
         registry.set(layoutAtom, { _tag: "reset", place: at });
-        expect(layoutsIn(registry, at).isOwn).toBe(true);
+        expect(layoutsIn(registry, at).own.isUsed).toBe(true);
       }),
     );
   });

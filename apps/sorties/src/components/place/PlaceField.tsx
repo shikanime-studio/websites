@@ -1,11 +1,8 @@
 import type { PlaceType, Point } from "../../lib/place/place";
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomValue } from "@effect/atom-react";
-import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useRef, useState } from "react";
+import { useHasMap } from "../../hooks/useHasMap";
 import { useWords } from "../../i18n/messages";
-import { flagsAtom } from "../../lib/atoms";
-import { GOOGLE_MAPS_KEY } from "../../lib/config";
 import { nameOf } from "../../lib/place/ask-places";
 import { placeAt, pointOf } from "../../lib/place/place";
 import { LocateMe } from "./LocateMe";
@@ -24,9 +21,7 @@ export function PlaceField({
   onChange: (place: PlaceType | null) => void;
 }) {
   const t = useWords();
-  const flags = getOrElse(useAtomValue(flagsAtom), () => null);
-  // eslint-disable-next-line dot-notation -- index signature access required by TS4111
-  const hasMap = GOOGLE_MAPS_KEY !== "" && (flags?.["placePin"] ?? true);
+  const hasMap = useHasMap();
   // Google learns of someone only once they ask for its map.
   const [isMapOpen, setIsMapOpen] = useState(false);
   const lastRef = useRef<PlaceType | null>(value);
@@ -63,7 +58,7 @@ export function PlaceField({
           <LocateMe onFound={chooseAt} />
         )}
         <a
-          className="text-secondary ml-auto text-xs underline"
+          className="text-secondary ml-auto flex min-h-10 items-center text-xs underline"
           href="https://www.openstreetmap.org/copyright"
           rel="noopener noreferrer"
           target="_blank"

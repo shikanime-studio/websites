@@ -9,9 +9,9 @@ import { leaveGoogleOut } from "../e2e/without-google";
 /** What the stories open in each app, besides its first page. */
 const pages: Partial<Record<AppName, readonly string[]>> = {
   accounts: ["/login", "/settings", "/consent"],
-  fade: ["/projects"],
+  boites: ["/bin", "/settings"],
+  fade: ["/projects", "/shared"],
   reiya: ["/explore"],
-  sorties: ["/new"],
   transfert: ["/projects", "/drive"],
 };
 

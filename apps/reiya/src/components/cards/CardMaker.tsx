@@ -1,7 +1,7 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Image } from "@unpic/react";
-import { CircleCheck } from "lucide-react";
 import { useArtistName } from "../../hooks/useArtistName";
+import { VerifiedMark } from "./VerifiedMark";
 
 /** Who made it, with their level where they have one. */
 export function CardMaker({ artist }: Pick<Card, "artist">) {
@@ -21,7 +21,7 @@ export function CardMaker({ artist }: Pick<Card, "artist">) {
       <span className="max-w-25 truncate text-sm font-medium text-secondary">
         {name}
       </span>
-      {artist.verified && <CircleCheck className="text-accent h-3.5 w-3.5" />}
+      {artist.verified && <VerifiedMark />}
       {artist.level && (
         <span className="flex h-4 w-4 items-center justify-center border-border text-secondary border font-mono text-xs">
           {artist.level}

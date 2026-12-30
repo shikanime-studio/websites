@@ -22,7 +22,7 @@ import { EditGroups, hasSteps, Workspaces } from "./workspaces";
 afterEach(() => localStorage.clear());
 
 const file: FileItem = {
-  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1 },
+  ...{ id: "a", key: "a", isKeyFixed: true, name: "a", size: 1, modifiedAt: 0 },
   ...{ read: Effect.succeed(new File([], "a")), sidecars: [] },
   mimeType: undefined,
 };
@@ -54,6 +54,7 @@ const tools = fc
 
 const atHand: fc.Arbitrary<AtHand> = fc.record({
   hasLayer: fc.boolean(),
+  hasMask: fc.boolean(),
   hasDrive: fc.boolean(),
   isPhone: fc.boolean(),
 });
@@ -101,6 +102,7 @@ describe("toolsOf", () => {
             const isUseful =
               tool.workspaces.includes(workspace) &&
               (now.hasLayer || !tool.isForLayer) &&
+              (now.hasMask || !tool.isForMask) &&
               (now.hasDrive || !tool.isForDrive) &&
               (now.isPhone || !tool.isForPhone) &&
               tool.isFor!(file);

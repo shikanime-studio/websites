@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n/messages";
 import type { Findings } from "./shoot";
 import { Droplet, EyeClosed } from "lucide-react";
-import { hasClosedEyes, isBlurry } from "./shoot";
+import { hasClosedEyes, isBlurry } from "./quality";
 
 /** What can spoil a photo, and how that is said and shown. */
 interface Fault {

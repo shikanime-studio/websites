@@ -3,8 +3,10 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioWaiting } from "@shikanime-studio/design";
+import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import * as stylex from "@stylexjs/stylex";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { projectsAtom } from "../../lib/projects/project-atoms";
@@ -17,11 +19,18 @@ const styles = stylex.create({
 });
 
 /** The projects there are, the last one changed first. */
-export function ProjectList() {
+export function ProjectList({ focused }: { focused: string | undefined }) {
   const t = useWords();
+  const why = useWhy();
   const result = useAtomValue(projectsAtom);
   if (AsyncResult.isFailure(result)) {
-    return <Banner status="error" title={t("project.listFailed")} />;
+    return (
+      <Banner
+        status="error"
+        title={t("project.listFailed")}
+        description={why(result.cause)}
+      />
+    );
   }
   if (!AsyncResult.isSuccess(result)) {
     return <ProjectsLoading />;
@@ -32,6 +41,7 @@ export function ProjectList() {
         title={t("project.none")}
         description={t("project.noneWhy")}
         icon={<ProjectIcon className="h-16 w-16 opacity-30" />}
+        actions={<GuideOffer />}
       />
     );
   }
@@ -42,7 +52,7 @@ export function ProjectList() {
     >
       {result.value.map((project) => (
         <li key={project.id} className="min-w-0">
-          <ProjectCard project={project} />
+          <ProjectCard project={project} takesFocus={project.id === focused} />
         </li>
       ))}
     </ul>

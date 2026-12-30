@@ -11,7 +11,10 @@ const Attempts = 5;
 
 /** Whether the next photo would meet this as well. */
 export const stopsAll = ({ _tag }: { readonly _tag: string }): boolean =>
-  _tag === "Denied" || _tag === "Full" || _tag === "Unavailable";
+  _tag === "Denied" ||
+  _tag === "Full" ||
+  _tag === "StudioFull" ||
+  _tag === "Unavailable";
 
 /** Makes a file in a folder, under this name or one like it that is free. */
 export const createFree = Effect.fnUntraced(function* (

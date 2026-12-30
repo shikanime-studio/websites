@@ -1,7 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /ig/
-Disallow: /mal/
-Disallow: /x/
-Disallow: /li/
-Disallow: /ds/
+Sitemap: https://reiya.shikanime.studio/sitemap.xml

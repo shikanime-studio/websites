@@ -16,6 +16,14 @@ import {
   switchFork,
 } from "./edits";
 import { mergeEdits, sameHistory } from "./edits-merge";
+import {
+  exportedAt,
+  isPinned,
+  markExported,
+  noteOn,
+  pinVersion,
+  writeNote,
+} from "./marks";
 
 /** Ids of its own for each device, and clocks that do not agree. */
 function device(name: string, skew = 0): Stamp {
@@ -32,6 +40,10 @@ const step = fc.record({
     "show",
     "fork",
     "switch",
+    "pin",
+    "unpin",
+    "note",
+    "export",
   ),
   pick: fc.nat(20),
   value: fc.integer({ min: -4, max: 4 }),
@@ -58,6 +70,15 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       return forkFrom(edits, at(edits.versions, pick).id, stamp);
     case "switch":
       return switchFork(edits, at(edits.forks, pick).id, stamp);
+    case "pin":
+    case "unpin": {
+      const { id } = at(edits.versions, pick);
+      return pinVersion(edits, id, `${kind}ned`, stamp);
+    }
+    case "note":
+      return writeNote(edits, at(edits.versions, pick).id, `${value}`, stamp);
+    case "export":
+      return markExported(edits, at(edits.versions, pick).id, stamp.now());
   }
 }
 
@@ -116,6 +137,52 @@ describe("mergeEdits", () => {
           if (versions.length === 1) continue;
           expect(versions.every(({ id }) => ids.has(id))).toBe(true);
           expect(forks.every(({ head }) => leadsTo(merged, head))).toBe(true);
+        }
+      }),
+    );
+  });
+
+  it("lets the last thing said of a version count, on both sides", async () => {
+    const turns = fc.array(
+      fc.record({
+        who: fc.nat(1),
+        state: fc.constantFrom("pinned" as const, "unpinned" as const),
+        text: fc.string(),
+      }),
+      { minLength: 1, maxLength: 6 },
+    );
+    await fc.assert(
+      fc.property(turns, fc.nat(99), (all, skew) => {
+        // The clock of one of them is ahead.
+        const stamps = [device("a"), device("b", skew)];
+        const shared = createEdits(device("o"));
+        const { id } = shared.versions[0]!;
+        const local = [shared, shared];
+        for (const { who, state, text } of all) {
+          const pinned = pinVersion(local[who]!, id, state, stamps[who]!);
+          local[who] = writeNote(pinned, id, text, stamps[who]!);
+          // Each hears of it, and has what it had before too.
+          local[1 - who] = merge(local[1 - who]!, local[who]);
+          local[who] = merge(local[who], local[1 - who]!);
+        }
+        const last = all.at(-1)!;
+        for (const edits of local) {
+          expect(isPinned(edits, id)).toBe(last.state === "pinned");
+          expect(noteOn(edits, id)).toBe(last.text);
+        }
+      }),
+    );
+  });
+
+  it("knows the latest export of either side", async () => {
+    await fc.assert(
+      fc.property(devices, ([a, b]) => {
+        const merged = merge(a, b);
+        for (const { id } of merged.versions) {
+          const times = [a, b].flatMap((side) => exportedAt(side, id) ?? []);
+          expect(exportedAt(merged, id)).toBe(
+            times.length > 0 ? Math.max(...times) : undefined,
+          );
         }
       }),
     );

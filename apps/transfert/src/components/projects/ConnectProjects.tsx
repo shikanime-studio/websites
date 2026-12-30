@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
@@ -14,7 +14,7 @@ export function ConnectProjects({ address }: { address: string }) {
   const connect = async () => {
     setIsBusy(true);
     const { error } = await authClient.linkSocial({
-      provider: accessProviderOf("projects"),
+      provider: accessProviderOf("fade-projects"),
       callbackURL: address,
       errorCallbackURL: address,
     });

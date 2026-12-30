@@ -1,9 +1,9 @@
 import type { Face } from "../graph/people";
 import type { Move } from "../passes/reshape";
 import { Record as Records } from "effect";
-import { followed } from "../passes/face-moves";
-import { growMoves, pushMoves } from "../passes/reshape";
-import { defineShapePlugin } from "../plugin";
+import { growMoves, pushBothMoves, pushMoves } from "../passes/reshape";
+import { followedFace } from "../passes/shape-moves";
+import { defineFacePlugin } from "../plugin";
 
 /**
  * Changes the shape of faces with sliders. Lengths are parts of the size of the
@@ -72,28 +72,23 @@ const middleOf = ([a, b]: readonly [Pair, Pair]): Pair => [
   (a[1] + b[1]) / 2,
 ];
 
-/**
- * Pushes two places on both sides of a face so far out and down. One before the
- * other would leave the face lopsided, so the right is done between two halves
- * of the left.
- */
-function pushBoth(
-  [left, right]: readonly [Pair, Pair],
+/** Pushes two places on both sides of a face so far out and down. */
+const pushBoth = (
+  both: readonly [Pair, Pair],
   [out, below]: Pair,
   radius: number,
   frame: Frame,
   aspect: number,
-): readonly Move[] {
-  const push = (from: Pair, to: Pair) =>
-    pushMoves(from, to, radius * frame.size, aspect);
-  const leftEnd = offset(left, frame, -out, below, aspect);
-  const halfway = middleOf([left, leftEnd]);
-  return [
-    ...push(left, halfway),
-    ...push(right, offset(right, frame, out, below, aspect)),
-    ...push(halfway, leftEnd),
-  ];
-}
+): readonly Move[] =>
+  pushBothMoves(
+    both,
+    [
+      offset(both[0], frame, -out, below, aspect),
+      offset(both[1], frame, out, below, aspect),
+    ],
+    radius * frame.size,
+    aspect,
+  );
 
 /** Pushes the edge of a face out at some of its places, or in below zero. */
 const widen =
@@ -132,7 +127,7 @@ const Changes: Readonly<Record<keyof typeof Most, Change>> = {
 
 const either = { default: 0, min: -1, max: 1, step: 0.01 };
 
-export const face = defineShapePlugin({
+export const face = defineFacePlugin({
   id: "face",
   label: "Face shape",
   icon: "venetian-mask",
@@ -155,7 +150,7 @@ export const face = defineShapePlugin({
       if (params[name] === 0) continue;
       const next = Changes[name](now, params[name], frame, aspect);
       moves.push(...next);
-      now = followed(now, next, aspect);
+      now = followedFace(now, next, aspect);
     }
     return moves;
   },

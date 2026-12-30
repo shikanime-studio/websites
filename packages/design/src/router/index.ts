@@ -5,4 +5,5 @@
 export { type PageAddress, pageOf } from "./address";
 export { type AddressChange, movesPage, studioRouterOptions } from "./options";
 export { RouterLink } from "./RouterLink";
+export { useViewInAddress } from "./useViewInAddress";
 export { useWindowInAddress } from "./useWindowInAddress";

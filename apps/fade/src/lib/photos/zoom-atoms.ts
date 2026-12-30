@@ -6,13 +6,19 @@ import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { readPictures } from "../backdrops/picture-atoms";
 import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
-import { usesPeople } from "../people/people";
-import { drawnPeopleAtom } from "../people/people-atoms";
+import { readDrawnPeople } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
-import { selectedDrawingAtom } from "./gallery-atoms";
+import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
 import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
-import { fitScale, placeOf, reduceZoom, viewOf } from "./zoom";
+import {
+  fitScale,
+  isWhole,
+  placeOf,
+  reduceZoom,
+  viewOf,
+  wholeOf,
+} from "./zoom";
 
 /** The space the photo is shown in, in pixels of the screen. */
 export const viewportAtom = make<(Size & { readonly ratio: number }) | null>(
@@ -26,15 +32,33 @@ const stageAtom = make((get): Stage | null => {
   return { size, viewport, ratio: viewport.ratio };
 });
 
-/** Kept from photo to photo, to compare the same spot in each. */
-const chosenZoomAtom = keepAlive(make<Zoom | null>(null));
+const keptZoomAtom = keepAlive(
+  make<{
+    readonly zoom: Zoom | null;
+    /** The photo that was only moved, and not enlarged. */
+    readonly movedOf: string | null;
+  }>({ zoom: null, movedOf: null }),
+);
+
+/**
+ * Kept from photo to photo, to compare the same spot in each. One that was only
+ * moved leaves the others in the middle.
+ */
+const chosenZoomAtom = make((get): Zoom | null => {
+  const { zoom, movedOf } = get(keptZoomAtom);
+  if (movedOf === null || movedOf === get(selectedItemAtom)?.name) return zoom;
+  return null;
+});
 
 export const zoomActionAtom = writable(
   () => null,
   (ctx, action: ZoomAction) => {
     const stage = ctx.get(stageAtom);
     if (!stage) return;
-    ctx.set(chosenZoomAtom, reduceZoom(ctx.get(chosenZoomAtom), action, stage));
+    const zoom = reduceZoom(ctx.get(chosenZoomAtom), action, stage);
+    const isMoved = zoom?.scale === fitScale(stage);
+    const movedOf = isMoved ? (ctx.get(selectedItemAtom)?.name ?? null) : null;
+    ctx.set(keptZoomAtom, { zoom, movedOf });
   },
 );
 
@@ -44,18 +68,24 @@ export const shownScaleAtom = make((get) => {
   return stage && (get(chosenZoomAtom)?.scale ?? fitScale(stage));
 });
 
+/** Whether the photo is larger than when all of it shows. */
+export const isEnlargedAtom = make((get) => {
+  const stage = get(stageAtom);
+  return stage !== null && (get(shownScaleAtom) ?? 0) > fitScale(stage);
+});
+
 /** The height of the whole photo on screen, also of what is cut off. */
 export const shownHeightAtom = make((get) => {
   const photo = get(selectedDrawingAtom);
   return (photo?.height ?? 0) * (get(shownScaleAtom) ?? 0);
 });
 
-/** Where the photo lies when zoomed in, and what of it to draw. */
+/** Where the photo lies when zoomed in or moved, and what of it to draw. */
 export const closeUpAtom = make((get) => {
   const zoom = get(chosenZoomAtom);
   const stage = get(stageAtom);
   // Another photo may fit where the last one did not.
-  if (!zoom || !stage || zoom.scale <= fitScale(stage)) return null;
+  if (!zoom || !stage || isWhole(zoom, stage)) return null;
   const place = placeOf(zoom, stage);
   return {
     ...{ place, scale: zoom.scale, ratio: stage.ratio },
@@ -68,8 +98,7 @@ export const shownPlaceAtom = make((get) => {
   const stage = get(stageAtom);
   const closeUp = get(closeUpAtom);
   if (closeUp || !stage) return closeUp;
-  const whole = { scale: fitScale(stage), x: 0.5, y: 0.5 };
-  return { place: placeOf(whole, stage), ratio: stage.ratio };
+  return { place: placeOf(wholeOf(stage), stage), ratio: stage.ratio };
 });
 
 const logFailure = (error: unknown) =>
@@ -89,9 +118,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         if (!closeUp || shown?.key !== key) return null;
         return {
           overlays: shown.overlays,
-          people: usesPeople(shown.overlays)
-            ? read(drawnPeopleAtom(item))
-            : null,
+          people: readDrawnPeople(read, item, shown.overlays),
           options: {
             ...{ longEdge: windowLongEdge(), view: closeUp.view },
             maskOf: shown.maskOf,

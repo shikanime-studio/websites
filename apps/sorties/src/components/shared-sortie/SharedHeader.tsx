@@ -1,23 +1,21 @@
-import type { Plan, SharedSortie } from "../../lib/types";
+import type { SharedSortie } from "../../lib/types";
+import { Button } from "@astryxdesign/core/Button";
 import { StudioKicker } from "@shikanime-studio/design";
-import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { authorsOf } from "../../lib/sortie/sharing";
-import { PlaceEditor } from "../place/PlaceEditor";
 import { StatusBadge } from "../sortie/StatusBadge";
-import { SharedActions } from "./SharedActions";
-import { SharedFacts } from "./SharedFacts";
+import { SharedProgress } from "./SharedProgress";
 
-/** What the sortie is and who it is from. Who runs it can set the place. */
+/** What the sortie is, who a shoot is by, and how far it is. */
 export function SharedHeader({
   sortie,
-  plan,
+  isOnIt,
 }: {
   sortie: SharedSortie;
-  plan: Plan | null;
+  isOnIt: boolean;
 }) {
   const t = useWords();
-  const [isPlacing, setIsPlacing] = useState(false);
+  const isShoot = sortie.kind === "shoot";
   const { key, names } = authorsOf(sortie);
   return (
     <header className="flex flex-col gap-5">
@@ -27,34 +25,19 @@ export function SharedHeader({
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="studio-title">{sortie.title}</h1>
-        <p className="text-secondary">{t(key, names)}</p>
+        {isShoot ? <p className="text-secondary">{t(key, names)}</p> : null}
       </div>
-      <SharedFacts sortie={sortie} />
-      <SharedActions
-        isPlacing={isPlacing}
-        onPlace={() => {
-          setIsPlacing(true);
-        }}
-        plan={plan}
-        sortie={sortie}
-      />
-      {isPlacing ? (
-        <PlaceEditor
-          initial={
-            sortie.locationName
-              ? {
-                  label: sortie.locationName,
-                  lat: sortie.locationLat,
-                  lon: sortie.locationLng,
-                }
-              : null
-          }
-          onDone={() => {
-            setIsPlacing(false);
-          }}
-          token={sortie.shareToken}
-        />
+      {isShoot && isOnIt ? (
+        <div>
+          <Button
+            href={`/sorties/${String(sortie.id)}`}
+            label={t("sortie.open")}
+            size="sm"
+            variant="secondary"
+          />
+        </div>
       ) : null}
+      {isShoot ? <SharedProgress sortie={sortie} /> : null}
     </header>
   );
 }

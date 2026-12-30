@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { openMore, whenAlive } from "./people";
+import { makeQuickly, whenAlive } from "./people";
 import { allow, studioPerson } from "./studio-people";
 
 /**
@@ -38,12 +38,6 @@ const list = (page: Page) =>
 
 const files = (page: Page) => page.getByRole("region", { name: "Files" });
 
-/** Files are kept aside before the day, while nothing was sent. */
-async function showFiles(page: Page) {
-  if (!(await files(page).isVisible())) await openMore(page);
-  await expect(files(page)).toBeVisible();
-}
-
 /** Comes back to the page until the bell says how much is new. */
 async function rings(page: Page, count: number) {
   const name = count > 0 ? `Notifications: ${String(count)}` : "Notifications";
@@ -71,27 +65,20 @@ async function join(page: Page, link: string) {
 async function outing(browser: Browser) {
   const host = await studioPerson(browser, hostName, phone);
   const friend = await studioPerson(browser, friendName, phone);
-  await host.page.goto("/new");
-  await whenAlive(host.page);
-  await host.page.getByRole("radio", { name: "Outing" }).click();
-  await host.page.getByLabel("Title").fill(title);
-  await host.page
-    .getByRole("button", { name: "Create and get the link" })
-    .click();
-  await host.page.waitForURL(/\/s\/[0-9a-f]{24}$/);
+  await makeQuickly(host.page, title);
   await join(friend.page, host.page.url());
   return { host: host.page, friend: friend.page };
 }
 
 /** The first time, Transfert has to be allowed. */
 async function send(page: Page, isFirst: boolean) {
-  await showFiles(page);
+  await expect(files(page)).toBeVisible();
   if (isFirst) {
     await files(page)
       .getByRole("button", { name: "Allow sending with Transfert" })
       .click();
     await allow(page);
-    await showFiles(page);
+    await expect(files(page)).toBeVisible();
   }
   const removing = files(page).getByRole("button", { name: "Remove" });
   const before = await removing.count();
@@ -100,12 +87,14 @@ async function send(page: Page, isFirst: boolean) {
 }
 
 /** Signs in to Transfert with the account that is already there. */
-async function openTransfert(page: Page) {
+async function openTransfert(page: Page, name: string) {
   await page.goto(transfert);
   await whenAlive(page);
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await allow(page);
-  await expect(bell(page)).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByRole("button", { name }),
+  ).toBeVisible();
 }
 
 test("news of one app rings in the others, until it is read", async ({
@@ -125,7 +114,7 @@ test("news of one app rings in the others, until it is read", async ({
   await rings(friend, 0);
 
   // The same in Transfert, which leads back to the sortie.
-  await openTransfert(host);
+  await openTransfert(host, hostName);
   await rings(host, 1);
   await whenAlive(host);
   await bell(host).click();
@@ -168,14 +157,14 @@ test("an app that is turned off in one place is quiet in all", async ({
   const other = await studioPerson(browser, otherName, phone);
   await join(other.page, host.url());
   const choice = (page: Page) => page.getByRole("switch", { name: "Sorties" });
-  await host.goto("/settings");
+  await host.goto("/settings?section=notifications");
   await whenAlive(host);
   await expect(choice(host)).toBeChecked();
   await choice(host).click();
   await expect(choice(host)).not.toBeChecked();
   await fits(host);
 
-  await host.goto(`${accounts}/preferences`);
+  await host.goto(`${accounts}/preferences?section=notifications`);
   await expect(choice(host)).not.toBeChecked();
   await expect(choice(host)).toBeEnabled();
   await send(friend, true);
@@ -194,9 +183,9 @@ test("the switches are greyed for who is not signed in, and say why", async ({
   page,
 }) => {
   for (const settings of [
-    `${sorties}/settings`,
-    `${transfert}/settings`,
-    `${accounts}/preferences`,
+    `${sorties}/settings?section=notifications`,
+    `${transfert}/settings?section=notifications`,
+    `${accounts}/preferences?section=notifications`,
   ]) {
     await page.goto(settings);
     await whenAlive(page);
@@ -210,7 +199,10 @@ test("the switches are greyed for who is not signed in, and say why", async ({
         page.getByRole("tooltip").getByText("Sign in to choose this."),
       ).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
-    await expect(bell(page)).toHaveCount(0);
+    await bell(page).click();
+    await expect(list(page)).toContainText(
+      "Sign in to see the news of every app",
+    );
   }
 });
 
@@ -250,7 +242,7 @@ test("what is read without a connection is read everywhere later", async ({
   // Accounts shows only what it knows itself.
   await expect(async () => {
     const other = await host.context().newPage();
-    await other.goto(`${accounts}/preferences`);
+    await other.goto(`${accounts}/preferences?section=notifications`);
     await expect(bell(other)).toHaveAccessibleName("Notifications", {
       timeout: 5000,
     });

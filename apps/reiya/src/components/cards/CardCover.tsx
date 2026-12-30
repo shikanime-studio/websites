@@ -1,6 +1,8 @@
 import type { CardPicturesProps } from "./CardCarousel";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { Files } from "lucide-react";
+import { useWords } from "../../i18n/messages";
 import { CardPicture } from "./CardPicture";
 import { NoPicture } from "./NoPicture";
 
@@ -22,12 +24,7 @@ export function CardCover({
           {first ? (
             <CardPicture title={title} image={first} number={1} />
           ) : (
-            <NoPicture
-              title={title}
-              width={600}
-              height={400}
-              className="h-auto w-full"
-            />
+            <NoPicture title={title} className="aspect-3/2" />
           )}
           {images.length > 1 && <Count of={images.length} />}
         </div>
@@ -38,10 +35,18 @@ export function CardCover({
 }
 
 function Count({ of }: { of: number }) {
+  const t = useWords();
+  const words = t("card.pictures", { count: of });
   return (
-    <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-overlay px-2 py-1 text-xs font-semibold text-body backdrop-blur-sm">
-      <Files className="h-3 w-3" />
-      <span>{of}</span>
-    </div>
+    <Tooltip content={words}>
+      <div
+        aria-label={words}
+        className="absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-overlay px-2 py-1 text-xs font-semibold text-body backdrop-blur-sm"
+        role="img"
+      >
+        <Files aria-hidden className="h-3 w-3" />
+        <span>{of}</span>
+      </div>
+    </Tooltip>
   );
 }

@@ -43,7 +43,7 @@ async function choose(page: Page, language: string, theme: "dark" | "light") {
   // A press before the page's scripts run changes nothing.
   await expect(async () => {
     if (!(await themeChoice.isVisible())) await key.or(overKey).click();
-    // In the sites made with Astro its own label lies over it.
+    // In the sites that open them over the page, its own label lies over it.
     await themeChoice.check({ force: true, timeout: 2000 });
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme, {
       timeout: 1000,
@@ -88,6 +88,42 @@ test("the language and the theme of one app are those of all", async ({
     }
   }
 });
+
+/** Those that people sign in to. */
+const withPeople = [
+  "accounts",
+  "boites",
+  "fade",
+  "reiya",
+  "sorties",
+  "transfert",
+] as const;
+
+for (const width of [1280, 800, 360]) {
+  test(`the corner of the navbar is the same in every app: ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    const cornerOf = async (app: AppName) => {
+      await page.goto(addressOf(app));
+      const banner = page.getByRole("banner");
+      const signIn = banner
+        .getByRole("button", { name: "Sign in" })
+        .or(banner.getByRole("link", { name: "Sign in" }));
+      const keys = [
+        banner.getByRole("button", { name: "Notifications" }),
+        banner.getByRole("link", { name: settings }),
+        signIn,
+      ];
+      await expect(signIn).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      return Promise.all(keys.map((key) => key.boundingBox()));
+    };
+    const [first, ...others] = withPeople;
+    const corner = await cornerOf(first);
+    for (const app of others) expect(await cornerOf(app)).toEqual(corner);
+  });
+}
 
 for (const app of apps) {
   test(`${app} leads to every other app`, async ({ page }) => {

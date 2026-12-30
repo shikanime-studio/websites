@@ -5,10 +5,11 @@ import type {
   TgpuTextureView,
 } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
-import type { Face } from "./graph/people";
+import type { Body, Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";
 import type { Move } from "./passes/reshape";
+import type { Ground, Track } from "./tracks";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 
@@ -29,6 +30,13 @@ export interface ParamSpec {
   readonly step: number;
   /** Parameters of one group are shown together, one group at a time. */
   readonly group?: string;
+  /** `folded` ones are for few photos, and shown once they are asked for. */
+  readonly place?: "folded";
+  /**
+   * The colors that it leads to, from its lowest value to its highest, for the
+   * slider to show. It is given how all parameters are set.
+   */
+  readonly track?: (values: Readonly<Record<string, number>>) => Track;
 }
 
 export type Params = Readonly<Record<string, ParamSpec>>;
@@ -94,33 +102,66 @@ export type Control =
       /** Put back for a new picture, which then looks as it is. */
       readonly cleared?: readonly string[];
     }
-  | CurveControl;
+  | CurveControl
+  | PointsControl;
 
+/** Points of a curve that stay at their place from left to right, 0 to 1. */
+export type FixedPoints = ReadonlyArray<{
+  readonly param: string;
+  readonly at: number;
+}>;
+
+/**
+ * Points that go anywhere: where each is from left to right, and up. One whose
+ * `x` is below 0 is not there. These parameters have no sliders: see
+ * `slidersOf`.
+ */
+export type FreePoints = ReadonlyArray<{
+  readonly x: string;
+  readonly y: string;
+}>;
+
+/** A curve that bends away from a level line, up to 1 and down to -1. */
 export interface CurveControl {
   readonly kind: "curve";
   readonly label: string;
   readonly group?: string;
   /** What goes from left to right. Hues begin again where they end. */
   readonly axis: "tone" | "saturation" | "hue";
-  /** Whether the points are moved from a diagonal, or from a level line. */
-  readonly from: "diagonal" | "level";
-  /**
-   * `smooth` is `curveAt`, through five points at even distances. `linear` is
-   * a straight line from each point to the next.
-   */
-  readonly through: "smooth" | "linear";
-  /** From left to right, with the place of each from 0 to 1. */
-  readonly points: ReadonlyArray<{
-    readonly param: string;
-    readonly at: number;
-  }>;
+  /** What to show behind it. */
+  readonly ground?: Ground;
+  /** Those with a slider. They keep what is done to one place near it. */
+  readonly points: FixedPoints;
+  readonly added: FreePoints;
 }
+
+/** A curve over the tones that starts as a diagonal, all of whose points move. */
+export interface PointsControl {
+  readonly kind: "points";
+  readonly label: string;
+  readonly group: string;
+  /** One that is there by default always is. */
+  readonly points: FreePoints;
+  /** What to show behind it. */
+  readonly ground?: Ground;
+  /** What sliders do to the same tones, which is added to it. */
+  readonly over: { readonly points: FixedPoints };
+  /** Of how much it does, from nothing at 0 to all that is drawn at 1. */
+  readonly strength: string;
+}
+
+const placesOf = (points: FreePoints) => points.flatMap(({ x, y }) => [x, y]);
 
 /** The parameters that a control sets. */
 export function paramsOf(control: Control): readonly string[] {
   switch (control.kind) {
     case "curve":
-      return control.points.map(({ param }) => param);
+      return [
+        ...control.points.map(({ param }) => param),
+        ...placesOf(control.added),
+      ];
+    case "points":
+      return placesOf(control.points);
     case "picture":
       return [control.amount, ...(control.cleared ?? [])];
     case "wheel":
@@ -129,6 +170,20 @@ export function paramsOf(control: Control): readonly string[] {
         ...(control.level ? [control.level] : []),
       ];
   }
+}
+
+/** The parameters that have a slider: all but the places of points. */
+export function slidersOf({
+  params,
+  controls = [],
+}: PluginBase<Params>): ReadonlyArray<readonly [string, ParamSpec]> {
+  const placed = new Set(
+    controls.flatMap((control) => {
+      if (control.kind === "points") return placesOf(control.points);
+      return control.kind === "curve" ? placesOf(control.added) : [];
+    }),
+  );
+  return Object.entries(params).filter(([param]) => !placed.has(param));
 }
 
 /** What a module draws a picture with, if it can. */
@@ -149,6 +204,11 @@ interface PluginBase<P extends Params> {
   /** Among the effects unless it says. */
   readonly workspace?: PluginWorkspace;
   readonly controls?: readonly Control[];
+  /**
+   * Whether each control, and each parameter without one, changes a photo by
+   * itself, so that each can be an edit of its own. Otherwise they are one.
+   */
+  readonly apart?: true;
   /** That of its kind unless it says: see `stageOf`. */
   readonly stage?: Stage;
   readonly params: P;
@@ -159,9 +219,20 @@ interface PluginBase<P extends Params> {
  * one pass, so adding one costs no texture. Colors are sRGB encoded and may go
  * above 1; the engine clamps them when it draws the result.
  */
-export interface ColorPlugin<P extends Params = Params> extends PluginBase<P> {
+export interface ColorPlugin<
+  P extends Params = Params,
+  V = ParamValues<P>,
+> extends PluginBase<P> {
   readonly kind: "color";
-  readonly apply: (color: d.v3f, params: ParamValues<P>, at: Point) => d.v3f;
+  /**
+   * What to work out once for all pixels. The shader is then given this in
+   * place of the parameters.
+   */
+  readonly prepared?: {
+    readonly schema: d.WgslStruct;
+    readonly from: (params: ParamValues<P>) => V;
+  };
+  readonly apply: (color: d.v3f, params: V, at: Point) => d.v3f;
 }
 
 /** The texture every pass reads and writes. */
@@ -239,23 +310,32 @@ export interface LensPlugin<P extends Params = Params> extends PluginBase<P> {
   ) => LensModel;
 }
 
-/**
- * Bends the photo around the faces in it, once they are found. If the mask of its
- * overlay is for one person, only theirs is. Masks do nothing else to it, and
- * with less opacity it does as much less.
- */
-export interface ShapePlugin<P extends Params = Params> extends PluginBase<P> {
+interface ShapeBase<
+  P extends Params,
+  Of extends string,
+  Shaped,
+> extends PluginBase<P> {
   readonly kind: "shape";
+  readonly of: Of;
   /**
-   * What to do to a face, one move after the other. The face is where the moves
-   * before these have put it. `aspect` is the width of the photo for its height.
+   * What to do to one of them, one move after the other. They are where the moves
+   * before these have put them. `aspect` is the width of the photo for its height.
    */
   readonly shape: (
-    face: Face,
+    one: Shaped,
     params: ParamValues<P>,
     aspect: number,
   ) => readonly Move[];
 }
+
+/**
+ * Bends the photo around the faces or the bodies in it, once they are found. If
+ * the mask of its overlay is for one person, only theirs is. Masks do nothing
+ * else to it, and with less opacity it does as much less.
+ */
+export type ShapePlugin<P extends Params = Params> =
+  | ShapeBase<P, "faces", Face>
+  | ShapeBase<P, "bodies", Body>;
 
 export type RenderPlugin =
   | ColorPlugin
@@ -288,8 +368,8 @@ export const compareStages = (
  * plugin at all once it is among others: `paramValues` gives it those names.
  */
 
-export function defineColorPlugin<const P extends Params>(
-  plugin: Omit<ColorPlugin<P>, "kind">,
+export function defineColorPlugin<const P extends Params, V = ParamValues<P>>(
+  plugin: Omit<ColorPlugin<P, V>, "kind">,
 ): ColorPlugin;
 export function defineColorPlugin(
   plugin: Omit<ColorPlugin, "kind">,
@@ -320,13 +400,22 @@ export function defineLensPlugin(plugin: Omit<LensPlugin, "kind">): LensPlugin {
   return { ...plugin, kind: "lens" };
 }
 
-export function defineShapePlugin<const P extends Params>(
-  plugin: Omit<ShapePlugin<P>, "kind">,
+export function defineFacePlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "faces", Face>, "kind" | "of">,
 ): ShapePlugin;
-export function defineShapePlugin(
-  plugin: Omit<ShapePlugin, "kind">,
+export function defineFacePlugin(
+  plugin: Omit<ShapeBase<Params, "faces", Face>, "kind" | "of">,
 ): ShapePlugin {
-  return { ...plugin, kind: "shape" };
+  return { ...plugin, kind: "shape", of: "faces" };
+}
+
+export function defineBodyPlugin<const P extends Params>(
+  plugin: Omit<ShapeBase<P, "bodies", Body>, "kind" | "of">,
+): ShapePlugin;
+export function defineBodyPlugin(
+  plugin: Omit<ShapeBase<Params, "bodies", Body>, "kind" | "of">,
+): ShapePlugin {
+  return { ...plugin, kind: "shape", of: "bodies" };
 }
 
 /** Parameters made in a loop, which keep the names that the loop gives. */
@@ -358,6 +447,15 @@ export const paramValues = (
   settings: ModuleSettings,
 ): Record<string, number> => valuesOf(params, settings[id]);
 
+/** What the shader of a color plugin is given. */
+export const shaderValues = (
+  plugin: ColorPlugin,
+  settings: ModuleSettings,
+): Record<string, number> => {
+  const values = paramValues(plugin, settings);
+  return plugin.prepared?.from(values) ?? values;
+};
+
 export function isActive(
   plugin: RenderPlugin,
   settings: ModuleSettings,
@@ -371,13 +469,11 @@ export function isActive(
 /** What a module or a parameter can be called, since shaders name them too. */
 export const ParamName = /^[a-z][a-z0-9]*$/i;
 
-function checkCurve(id: string, { points, through }: CurveControl): void {
+function checkFixed(id: string, points: FixedPoints): void {
   const isRising = points.every(
     ({ at }, i) => at >= 0 && at <= 1 && (i === 0 || at > points[i - 1]!.at),
   );
-  const isEven =
-    points.length === 5 && points.every(({ at }, i) => at === i / 4);
-  if (points.length < 2 || !isRising || (through === "smooth" && !isEven)) {
+  if (points.length < 2 || !isRising) {
     throw new Error(`${id} has a curve whose points are not in place`);
   }
 }
@@ -394,11 +490,18 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (!ParamName.test(name)) throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
-      const unknown = paramsOf(control).find((name) => !names.includes(name));
+      const own =
+        control.kind === "points"
+          ? [...control.over.points.map(({ param }) => param), control.strength]
+          : [];
+      const unknown = [...paramsOf(control), ...own].find(
+        (name) => !names.includes(name),
+      );
       if (unknown !== undefined) {
         throw new Error(`${id} has a control for ${unknown}, which it has not`);
       }
-      if (control.kind === "curve") checkCurve(id, control);
+      if (control.kind === "curve") checkFixed(id, control.points);
+      if (control.kind === "points") checkFixed(id, control.over.points);
     }
   }
 }

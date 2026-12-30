@@ -1,6 +1,9 @@
 import type { OptionsConfig, TypedFlatConfigItem } from "@antfu/eslint-config";
 import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
+import { directSetting } from "./direct-setting";
+import { iconTooltip } from "./icon-tooltip";
+import { namedFailure } from "./named-failure";
 
 type Lint = ReturnType<typeof antfu>;
 
@@ -8,7 +11,6 @@ type Lint = ReturnType<typeof antfu>;
 const ignored = [
   "node_modules/**",
   "dist/**",
-  ".astro/**",
   ".output/**",
   ".tanstack/**",
   ".wrangler/**",
@@ -30,7 +32,7 @@ const named: TypedFlatConfigItem[] = [
     kebabCase: true,
   }),
   // Each is called after the component it holds. What is not one is elsewhere.
-  nameOf(["src/components/**/*.{ts,tsx,astro}", "src/layouts/**/*"], {
+  nameOf(["src/components/**/*.{ts,tsx}"], {
     pascalCase: true,
   }),
   nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),
@@ -76,6 +78,32 @@ const components: TypedFlatConfigItem[] = [
   },
 ];
 
+/** An icon alone says too little: every key without words says what it does. */
+const bubbles: TypedFlatConfigItem = {
+  files: ["src/**/*.tsx"],
+  plugins: { studio: { rules: { "icon-tooltip": iconTooltip } } },
+  rules: { "studio/icon-tooltip": "error" },
+};
+
+/**
+ * What fails is never dropped unseen. A workspace takes this once it follows:
+ * see "What goes wrong" in `AGENTS.md`.
+ */
+export const failureLint: TypedFlatConfigItem = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
+  plugins: { failures: { rules: { "named-failure": namedFailure } } },
+  rules: { "failures/named-failure": "error" },
+};
+
+/** What an app is told where it runs goes through the Config of Effect. */
+const settings: TypedFlatConfigItem = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+  plugins: { settings: { rules: { "direct-setting": directSetting } } },
+  rules: { "settings/direct-setting": "error" },
+};
+
 const common: TypedFlatConfigItem[] = [
   { ignores: ignored },
   {
@@ -114,6 +142,8 @@ const common: TypedFlatConfigItem[] = [
   },
   ...named,
   ...components,
+  bubbles,
+  settings,
   {
     // It gives a promise: what fails later is not put down to its test.
     files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
@@ -127,6 +157,52 @@ const common: TypedFlatConfigItem[] = [
         },
       ],
     },
+  },
+];
+
+const restricted = (
+  because: Record<string, string>,
+): NonNullable<TypedFlatConfigItem["rules"]> => ({
+  "no-restricted-syntax": [
+    "error",
+    ...Object.entries(because).map(([selector, message]) => ({
+      selector,
+      message,
+    })),
+  ],
+});
+
+/** A package is written, and is used, like a package of Effect. */
+const effectStyle: TypedFlatConfigItem[] = [
+  nameOf(["src/**/*.{ts,tsx}"], { kebabCase: true }),
+  {
+    // A schema and its type share a name. The compiler refuses the rest.
+    files: ["src/**/*.ts"],
+    rules: { "ts/no-redeclare": "off" },
+  },
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    rules: restricted({
+      ":function[async=true]":
+        "Write it with Effect.fn, and take promises in with Effect.tryPromise.",
+      "NewExpression[callee.name='Promise']": "Use Effect.callback.",
+      ThrowStatement: "Fail with a Schema.TaggedError, which the type shows.",
+      TryStatement: "Use Effect.try, Effect.tryPromise or a Schema.",
+      "MemberExpression[object.name='Data'][property.name='TaggedError']":
+        "Use Schema.TaggedError, which can also be sent and read.",
+      "MemberExpression[object.name='Effect'][property.name=/^run/]":
+        "Give the effect back. The app is what runs it.",
+    }),
+  },
+  {
+    files: ["src/**/index.ts"],
+    rules: restricted({
+      "ExportAllDeclaration[exported=null]":
+        'Export the module under its name: export * as Plugin from "./plugin".',
+      ExportNamedDeclaration:
+        'Export the module under its name: export * as Plugin from "./plugin".',
+    }),
   },
 ];
 
@@ -146,6 +222,11 @@ export function studioLint(
     ...common,
     ...more,
   );
+}
+
+/** The rules of a package. See "Packages" in `AGENTS.md`. */
+export function packageLint(...more: TypedFlatConfigItem[]): Lint {
+  return studioLint({}, ...effectStyle, ...more);
 }
 
 /** The rules of an app on TanStack Start. */

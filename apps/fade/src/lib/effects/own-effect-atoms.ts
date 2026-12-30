@@ -15,7 +15,7 @@ const storedAtom = keepAlive(make(listOwnEffects));
 
 /** Until then, a change of them would leave out those that are kept. */
 export const effectsLoaded = (registry: AtomRegistry.AtomRegistry) =>
-  Effect.ignore(AtomRegistry.getResult(registry, storedAtom));
+  Effect.ignore(AtomRegistry.getResult(registry, storedAtom), { log: true });
 
 /** All of them once one was added, changed or removed. */
 export const changedEffectsAtom = keepAlive(

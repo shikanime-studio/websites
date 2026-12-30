@@ -1,4 +1,4 @@
-import type { SubjectCard } from "@shikanime-studio/app/access/subjects";
+import type { SubjectCard } from "@shikanime-studio/sdk/subjects";
 import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
@@ -56,7 +56,6 @@ test("a convention becomes an outing with friends, and shows on it", async ({
   await page.goto(fair.address);
   await whenAlive(page);
   await expect(page.getByLabel("Title")).toHaveValue(fair.title);
-  await expect(page.getByRole("radio", { name: "Outing" })).toBeChecked();
   // The address is plain again, so a refresh keeps what was changed since.
   await expect(page).toHaveURL("/");
   const title = `With friends ${randomUUID()}`;

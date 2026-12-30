@@ -1,33 +1,22 @@
-import type { Place } from "../../rpc/contract";
+import type { Place } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieRow } from "../database";
 import type { Interval } from "./planner";
-import { and, eq, inArray } from "drizzle-orm";
+import { NotAllowed, NotOffered } from "@shikanime-studio/sorties-sdk/contract";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NotAllowed, NotOffered, SortieNotFound } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { SITE } from "../config";
 import { Database, membersOf, statusOnceDated } from "../database";
 import { sortieNews, Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
-import { parseInvitees } from "../sortie/sharing";
+import { sortieBy } from "../sortie/find";
+import { parseGuests } from "../sortie/sharing";
 import { Calendar } from "./calendar";
 import { clashes, isInWindow, windowSpan } from "./planner";
 import { instantAt, wallTime } from "./zone";
 
 /** How long a calendar is taken to be as it was last read. */
 export const FRESH_MS = 10 * 60_000;
-
-const sortieBy = Effect.fnUntraced(function* (token: string) {
-  const db = yield* Database;
-  const [sortie] = yield* Effect.promise(() =>
-    db
-      .select()
-      .from(schema.sorties)
-      .where(eq(schema.sorties.shareToken, token))
-      .limit(1),
-  );
-  return sortie ?? (yield* new SortieNotFound());
-});
 
 /** The sortie and its members, for one of them. */
 const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
@@ -39,7 +28,10 @@ const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
   return { sortie, members, me };
 });
 
-const asOwner = Effect.fnUntraced(function* (token: string, userId: string) {
+export const asOwner = Effect.fnUntraced(function* (
+  token: string,
+  userId: string,
+) {
   const found = yield* asMember(token, userId);
   return found.me.standing === "owner" ? found : yield* new NotAllowed();
 });
@@ -63,7 +55,9 @@ const accountsWith = Effect.fnUntraced(function* (
           eq(schema.accounts.providerId, "google"),
           inArray(schema.accounts.userId, [...userIds]),
         ),
-      ),
+      )
+      // Of several, the one connected last is kept: the others may be old.
+      .orderBy(asc(schema.accounts.updatedAt)),
   );
   return new Map(
     rows
@@ -72,7 +66,10 @@ const accountsWith = Effect.fnUntraced(function* (
   );
 });
 
-type Busy = Pick<typeof schema.sortieBusy.$inferSelect, "startsAt" | "endsAt">;
+type Busy = Pick<
+  typeof schema.sortieBusyTimes.$inferSelect,
+  "startsAt" | "endsAt"
+>;
 
 const toInterval = ({ startsAt, endsAt }: Busy): Interval => ({
   startsAt: startsAt.getTime(),
@@ -80,14 +77,14 @@ const toInterval = ({ startsAt, endsAt }: Busy): Interval => ({
 });
 
 const spanOf = (sortie: SortieRow): Interval | null =>
-  sortie.windowStart
-    ? windowSpan(sortie.windowStart, sortie.windowDays, sortie.timezone)
+  sortie.windowStartsOn
+    ? windowSpan(sortie.windowStartsOn, sortie.windowDays, sortie.timezone)
     : null;
 
 /** When the sortie takes place, once a time was set for it. */
 const timeOf = (sortie: SortieRow): Interval | null => {
-  if (!sortie.shootingDate?.includes("T")) return null;
-  const startsAt = instantAt(sortie.shootingDate, sortie.timezone);
+  if (!sortie.startsLocal?.includes("T")) return null;
+  const startsAt = instantAt(sortie.startsLocal, sortie.timezone);
   return { startsAt, endsAt: startsAt + sortie.durationMinutes * 60_000 };
 };
 
@@ -109,15 +106,15 @@ export const getPlan = Effect.fnUntraced(function* (
   const db = yield* Database;
   const sortie = yield* sortieBy(token);
   const common = {
-    windowStart: sortie.windowStart,
+    windowStartsOn: sortie.windowStartsOn,
     windowDays: sortie.windowDays,
     durationMinutes: sortie.durationMinutes,
     timezone: sortie.timezone,
-    shootingDate: sortie.shootingDate,
+    startsLocal: sortie.startsLocal,
   };
   const members = yield* Effect.promise(() => membersOf(db, sortie));
   const me = members.find((member) => member.id === viewerId);
-  if (!me) return { ...common, ...visitorPlan, eventLink: null };
+  if (!me) return { ...common, ...visitorPlan, googleEventUrl: null };
 
   const ids = members.map((member) => member.id);
   const linked = yield* accountsWith(FREE_BUSY_SCOPE, ids);
@@ -130,15 +127,15 @@ export const getPlan = Effect.fnUntraced(function* (
         .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
       db
         .select({
-          calendarId: schema.sortieBusy.calendarId,
-          startsAt: schema.sortieBusy.startsAt,
-          endsAt: schema.sortieBusy.endsAt,
-          firstSeenAt: schema.sortieBusy.firstSeenAt,
+          calendarId: schema.sortieBusyTimes.calendarId,
+          startsAt: schema.sortieBusyTimes.startsAt,
+          endsAt: schema.sortieBusyTimes.endsAt,
+          firstSeenAt: schema.sortieBusyTimes.firstSeenAt,
         })
-        .from(schema.sortieBusy)
+        .from(schema.sortieBusyTimes)
         .innerJoin(
           schema.sortieCalendars,
-          eq(schema.sortieCalendars.id, schema.sortieBusy.calendarId),
+          eq(schema.sortieCalendars.id, schema.sortieBusyTimes.calendarId),
         )
         .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
     ]),
@@ -173,7 +170,7 @@ export const getPlan = Effect.fnUntraced(function* (
           ? clashes({
               sortie: time,
               chosenAt: sortie.dateChosenAt.getTime(),
-              hasEvent: sortie.eventId !== null,
+              hasEvent: sortie.googleEventId !== null,
               busy: intervals,
             }).map(({ startsAt, endsAt }) => ({ startsAt, endsAt }))
           : [],
@@ -184,9 +181,9 @@ export const getPlan = Effect.fnUntraced(function* (
     ...common,
     viewer: me.standing,
     canWriteEvent: writers.has(me.id),
-    eventLink: sortie.eventLink,
+    googleEventUrl: sortie.googleEventUrl,
     people,
-    guests: parseInvitees(sortie.invitees).filter(
+    guests: parseGuests(sortie.guests).filter(
       (guest) => !joined.has(guest.email.toLowerCase()),
     ),
   };
@@ -221,8 +218,8 @@ const saveBusy = Effect.fnUntraced(function* (
     if (!calendar) return;
     const known = await db
       .select()
-      .from(schema.sortieBusy)
-      .where(eq(schema.sortieBusy.calendarId, calendar.id));
+      .from(schema.sortieBusyTimes)
+      .where(eq(schema.sortieBusyTimes.calendarId, calendar.id));
     const keyOf = ({ startsAt, endsAt }: Busy) =>
       `${String(startsAt.getTime())}-${String(endsAt.getTime())}`;
     const current = new Map(
@@ -232,15 +229,15 @@ const saveBusy = Effect.fnUntraced(function* (
     for (const each of known) current.delete(keyOf(each));
     // D1 takes 100 values at most in one statement.
     for (const some of chunks(gone, 90)) {
-      await db.delete(schema.sortieBusy).where(
+      await db.delete(schema.sortieBusyTimes).where(
         inArray(
-          schema.sortieBusy.id,
+          schema.sortieBusyTimes.id,
           some.map((each) => each.id),
         ),
       );
     }
     for (const some of chunks([...current.values()], 20)) {
-      await db.insert(schema.sortieBusy).values(
+      await db.insert(schema.sortieBusyTimes).values(
         some.map(({ startsAt, endsAt }) => ({
           calendarId: calendar.id,
           startsAt,
@@ -280,7 +277,8 @@ const markFailed = Effect.fnUntraced(function* (
 
 /**
  * Reads the calendars that were linked, unless they were just read. One that
- * cannot be read is marked, and does not keep the others from being read.
+ * cannot be read is marked, and does not keep the others from being read. The
+ * answer says what is wrong with the calendar of who asks, if anything is.
  */
 export const refreshPlan = Effect.fnUntraced(function* (
   token: string,
@@ -291,7 +289,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
   const calendar = yield* Calendar;
   const { sortie, members } = yield* asMember(token, viewerId);
   const span = spanOf(sortie);
-  if (!span) return;
+  if (!span) return { trouble: null };
   const now = yield* Clock.currentTimeMillis;
   const linked = yield* accountsWith(
     FREE_BUSY_SCOPE,
@@ -313,7 +311,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
       )
       .map((each) => each.userId),
   );
-  yield* Effect.forEach(
+  const found = yield* Effect.forEach(
     [...linked.values()].filter(
       (account) => force || !fresh.has(account.userId),
     ),
@@ -322,12 +320,23 @@ export const refreshPlan = Effect.fnUntraced(function* (
         Effect.flatMap((busy) =>
           saveBusy(sortie.id, account.userId, busy, new Date(now)),
         ),
-        Effect.catchTag("CalendarUnavailable", () =>
-          markFailed(sortie.id, account.userId, new Date(now)),
+        Effect.as(null),
+        Effect.catchTag("CalendarUnavailable", ({ trouble, cause }) =>
+          Effect.logWarning(
+            "A calendar could not be read",
+            trouble,
+            cause,
+          ).pipe(
+            Effect.andThen(
+              markFailed(sortie.id, account.userId, new Date(now)),
+            ),
+            Effect.as(account.userId === viewerId ? trouble : null),
+          ),
         ),
       ),
-    { concurrency: 4, discard: true },
+    { concurrency: 4 },
   );
+  return { trouble: found.find((trouble) => trouble !== null) ?? null };
 });
 
 /** Starts looking for a date, or looks in other days. */
@@ -335,7 +344,7 @@ export const setWindow = Effect.fnUntraced(function* (
   viewerId: string,
   input: {
     token: string;
-    windowStart: string;
+    windowStartsOn: string;
     windowDays: number;
     durationMinutes: number;
   },
@@ -347,7 +356,7 @@ export const setWindow = Effect.fnUntraced(function* (
     await db
       .update(schema.sorties)
       .set({
-        windowStart: input.windowStart,
+        windowStartsOn: input.windowStartsOn,
         windowDays: input.windowDays,
         durationMinutes: input.durationMinutes,
         updatedAt: new Date(now),
@@ -374,7 +383,7 @@ export const setPlace = Effect.fnUntraced(function* (
       .update(schema.sorties)
       .set({
         locationName: place.locationName || null,
-        locationQuery: place.locationQuery || null,
+        locationAddress: place.locationAddress || null,
         // One that was left out has to go, not stay from the place before.
         locationLat: place.locationLat ?? null,
         locationLng: place.locationLng ?? null,
@@ -383,6 +392,12 @@ export const setPlace = Effect.fnUntraced(function* (
       .where(eq(schema.sorties.id, sortie.id));
   });
 });
+
+/** Two years, so that a slip of the finger in the year is noticed. */
+const FARTHEST_MS = 2 * 366 * 24 * 60 * 60_000;
+
+const isWithinReach = (startsAt: number, now: number): boolean =>
+  startsAt >= now && startsAt < now + FARTHEST_MS;
 
 /**
  * Settles the date. The date is kept even when the event cannot be written,
@@ -396,28 +411,35 @@ export const chooseDate = Effect.fnUntraced(function* (
   const calendar = yield* Calendar;
   const { sortie, members } = yield* asOwner(input.token, viewerId);
   const now = yield* Clock.currentTimeMillis;
+  if (!sortie.windowStartsOn || !isWithinReach(input.startsAt, now)) {
+    return yield* new NotOffered();
+  }
+  const startsLocal = wallTime(input.startsAt, sortie.timezone);
+  // A date of their own can be on any day: the calendars are read around it.
   if (
-    !sortie.windowStart ||
-    input.startsAt < now ||
     !isInWindow(
       input.startsAt,
-      sortie.windowStart,
+      sortie.windowStartsOn,
       sortie.windowDays,
       sortie.timezone,
     )
   ) {
-    return yield* new NotOffered();
+    yield* setWindow(viewerId, {
+      token: input.token,
+      windowStartsOn: startsLocal.slice(0, 10),
+      windowDays: sortie.windowDays,
+      durationMinutes: sortie.durationMinutes,
+    });
   }
-  const shootingDate = wallTime(input.startsAt, sortie.timezone);
   yield* Effect.promise(async () => {
     await db
       .update(schema.sorties)
       .set({
-        shootingDate,
+        startsLocal,
         status: statusOnceDated(sortie.status),
         dateChosenAt: new Date(now),
-        eventId: null,
-        eventLink: null,
+        googleEventId: null,
+        googleEventUrl: null,
         updatedAt: new Date(now),
       })
       .where(eq(schema.sorties.id, sortie.id));
@@ -425,10 +447,10 @@ export const chooseDate = Effect.fnUntraced(function* (
   const tell = yield* Teller;
   yield* tell(
     members.flatMap(({ id }) => (id === viewerId ? [] : [id])),
-    sortieNews("sortie_scheduled", { ...sortie, shootingDate }),
+    sortieNews("sortie_scheduled", { ...sortie, startsLocal }),
   );
   // An event written for an earlier date stays in the calendar.
-  const leftEvent = sortie.eventId !== null;
+  const leftEvent = sortie.googleEventId !== null;
   if (!input.writeEvent) return { event: "none" as const, leftEvent };
 
   const account = (yield* accountsWith(EVENTS_SCOPE, [viewerId])).get(viewerId);
@@ -437,7 +459,7 @@ export const chooseDate = Effect.fnUntraced(function* (
     ...members
       .filter((member) => member.id !== viewerId)
       .map((member) => member.email),
-    ...parseInvitees(sortie.invitees).map((guest) => guest.email),
+    ...parseGuests(sortie.guests).map((guest) => guest.email),
   ].map((email) => email.toLowerCase());
   return yield* calendar
     .create(account, {
@@ -445,7 +467,7 @@ export const chooseDate = Effect.fnUntraced(function* (
       details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
         .filter(Boolean)
         .join("\n\n"),
-      location: sortie.locationName ?? sortie.locationQuery ?? "",
+      location: sortie.locationName ?? sortie.locationAddress ?? "",
       timeZone: sortie.timezone,
       startsAt: input.startsAt,
       endsAt: input.startsAt + sortie.durationMinutes * 60_000,
@@ -456,7 +478,7 @@ export const chooseDate = Effect.fnUntraced(function* (
         Effect.promise(() =>
           db
             .update(schema.sorties)
-            .set({ eventId: event.id, eventLink: event.link })
+            .set({ googleEventId: event.id, googleEventUrl: event.link })
             .where(eq(schema.sorties.id, sortie.id)),
         ),
       ),
@@ -483,7 +505,6 @@ export const leaveSortie = Effect.fnUntraced(function* (
     for (const table of [
       // The busy times read from it go with it.
       schema.sortieCalendars,
-      schema.sortieLocations,
       schema.sortieCast,
       schema.sortieAttendees,
     ]) {

@@ -1,9 +1,11 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
+import { isOffered } from "../../lib/card";
+import { CardAbout } from "./CardAbout";
 import { CardActions } from "./CardActions";
 import { CardDetails } from "./CardDetails";
 import { CardOrder } from "./CardOrder";
@@ -31,7 +33,7 @@ export function CardModal({ card, onClose }: CardModalProps) {
     >
       <div className="bg-body relative flex h-dvh flex-col overflow-hidden md:h-auto md:max-h-[90vh] md:flex-row">
         <div className="absolute top-[max(1rem,env(safe-area-inset-top))] left-4 z-20">
-          <IconButton
+          <StudioIconButton
             icon={<X className="h-5 w-5" />}
             label={t("card.close")}
             onClick={onClose}
@@ -48,8 +50,14 @@ export function CardModal({ card, onClose }: CardModalProps) {
           <div className="sticky top-0 z-10 hidden justify-end gap-2 p-4 md:flex">
             <CardActions variant="ghost" />
           </div>
-          <CardDetails card={card} />
-          <CardOrder />
+          {isOffered(card) ? (
+            <>
+              <CardDetails card={card} />
+              <CardOrder />
+            </>
+          ) : (
+            <CardAbout card={card} />
+          )}
         </div>
       </div>
     </Dialog>

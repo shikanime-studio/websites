@@ -1,20 +1,9 @@
-import { Option, Schema } from "effect";
-
-/** "2027-07-08": a day where the convention is, whatever the reader's zone. */
-export const Day = Schema.String.check(
-  Schema.makeFilter((text) => readDay(text) === text || "Expected a day"),
-);
-
-/** The name of a convention in addresses: "japan-expo-paris-2027". */
-export const ConventionSlug = Schema.String.check(
-  Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  Schema.isMaxLength(100),
-);
-
-const decodeSlug = Schema.decodeUnknownOption(ConventionSlug);
+import * as Conventions from "@shikanime-studio/reiya-sdk/conventions";
+import { Day } from "@shikanime-studio/std";
+import { Option } from "effect";
 
 export const readSlug = (text: string): string | null =>
-  Option.getOrNull(decodeSlug(text));
+  Option.getOrNull(Conventions.readSlug(text));
 
 const PAGES = "/events/";
 
@@ -24,16 +13,6 @@ export const conventionAddress = (slug: string): string => `${PAGES}${slug}`;
 export const isConventionAddress = (address: string): boolean =>
   address.startsWith(PAGES) && readSlug(address.slice(PAGES.length)) !== null;
 
-const FOUR_DIGIT_YEAR = /^\d{4}-/;
-
-/** The day of a stored moment, or null when it holds none. */
-export function readDay(text: string): string | null {
-  const moment = new Date(text);
-  if (Number.isNaN(moment.getTime())) return null;
-  const written = moment.toISOString();
-  return FOUR_DIGIT_YEAR.test(written) ? written.slice(0, 10) : null;
-}
-
 export interface Days {
   readonly from: string;
   readonly to: string;
@@ -41,10 +20,15 @@ export interface Days {
 
 /** The days a convention is open. One that ends before it starts lasts a day. */
 export function readDays(startsOn: string, endsOn: string): Days | null {
-  const from = readDay(startsOn);
-  if (from === null) return null;
-  const to = readDay(endsOn);
-  return { from, to: to === null || to < from ? from : to };
+  return Option.getOrNull(
+    Option.map(Day.ofMoment(startsOn), (from) => ({
+      from,
+      to: Day.ofMoment(endsOn).pipe(
+        Option.filter((to) => to >= from),
+        Option.getOrElse(() => from),
+      ),
+    })),
+  );
 }
 
 export function daysText(days: Days, language: string): string {
@@ -61,15 +45,15 @@ export function readWebsite(text: string | null): string | null {
   return protocol === "https:" || protocol === "http:" ? href : null;
 }
 
+const understood = Option.liftThrowable(
+  (timeZone: string) =>
+    new Intl.DateTimeFormat("en", { timeZone }).resolvedOptions().timeZone,
+);
+
 /** A time zone that a calendar understands, or null. */
 export function readTimeZone(text: string | null): string | null {
   if (!text) return null;
-  try {
-    return new Intl.DateTimeFormat("en", { timeZone: text }).resolvedOptions()
-      .timeZone;
-  } catch {
-    return null;
-  }
+  return Option.getOrNull(understood(text));
 }
 
 export interface Point {

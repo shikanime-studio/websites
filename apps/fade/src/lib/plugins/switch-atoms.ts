@@ -1,6 +1,7 @@
 import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
 import { crop, isActive, overlaysOf } from "@shikanime-studio/images";
-import { make, writable } from "effect/reactivity/Atom";
+import { Equal } from "effect";
+import { make, withEquality, writable } from "effect/reactivity/Atom";
 import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
 import { addedPluginsAtom } from "../effects/own-effect-atoms";
 import { slowEffectsAtom } from "../effects/slow-effects";
@@ -58,7 +59,7 @@ export function leftOutOf(
   };
 }
 
-/** Of the photo on screen. */
+/** Of the photo on screen. It stays the same while a slider moves. */
 export const leftOutAtom = make((get) => {
   const overlays = get(overlaysAtom);
   return leftOutOf(
@@ -67,4 +68,4 @@ export const leftOutAtom = make((get) => {
     usesPeople(overlays) && !get(hasPeopleAtom),
     get(addedPluginsAtom),
   );
-});
+}).pipe(withEquality(Equal.equals));

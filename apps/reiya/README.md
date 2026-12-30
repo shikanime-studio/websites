@@ -5,11 +5,12 @@ the conventions where they sell it.
 
 **Live:** <https://reiya.shikanime.studio>
 
+- Series and characters fed from Wikidata, every hour.
 - Explore by kind, and search titles and makers.
 - Sign-in with a Shikanime Studio account.
 - In English, French and Japanese.
 - Following and filters are drawn but do not work yet: see
-  [what is not there yet](../docs/docs/products/reiya/index.md#not-there-yet).
+  [what is not there yet](./guide/index.md#not-there-yet).
 
 ## Run it
 
@@ -28,7 +29,7 @@ in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 
 ## Documentation
 
-- [Using Reiya](../docs/docs/products/reiya/index.md)
+- [Using Reiya](./guide/index.md)
 - [Developing it](../docs/docs/products/reiya/develop.md): settings, requests,
   where things are, deploying
 - [Architecture](../docs/docs/products/reiya/architecture.md): cards, the data,

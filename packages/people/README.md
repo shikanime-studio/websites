@@ -6,7 +6,8 @@ and the photo stays there. In Fade it is behind the masks of people.
 
 ```ts
 // people.worker.ts: where the app has its models
-servePeopleWorker((id) => `/api/models/${id}`);
+const worker = PeopleWorker.layer({ modelUrl: (id) => `/api/models/${id}` });
+Effect.runFork(Layer.launch(worker));
 
 // the page
 const finder = yield* PeopleFinder.make(
@@ -27,32 +28,50 @@ worker starts with the first photo, and goes when it has been idle for a minute.
 1. The model tells the parts of the whole photo, scaled to a square of 256 pixels.
 2. It looks again, closer, at each person that this shows, and then at each head.
    What it sees is laid over the map, which is at most 1024 cells long.
-3. Each head with a face is a person, and what is joined to it is theirs. A large
-   part of someone without a face is a person too. There are at most eight, from
-   left to right.
+3. Each head with a face is a person, and what is joined to it is theirs. A
+   large part of someone without a face is a person too. There are at most
+   eight, from left to right.
 4. In each face, a second model tells where 478 points are, from which come the
-   outlines of eyes, brows, eyelids, cheeks, lips and teeth, and where the
-   eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
+   outlines of eyes, irises, brows, eyelids, lashes, cheeks, lips and teeth, and
+   where the eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
    needs a face upright and in the middle, so it looks once to see how the face
    is turned, and once more with that undone. A face that is not upright enough
    for the first look is tried on its sides and upside down.
 
-`find-people.ts` does this with anything that can tell the parts of an area
-(`Look`) and the points of a face (`FaceLook`). Tests give it drawn figures, of
-which it is known who is where.
+`internal/find/find-people.ts` does this with anything that can tell the parts
+of an area (`Look`) and the points of a face (`FaceLook`). Tests give it drawn
+figures, of which it is known who is where.
 
-## Blemishes
+## Bodies
 
-`findBlemishes(picture, found, sensitivity)` finds small spots on skin that are
-darker or redder than the skin on every side of them. There is no model in it. A
-line, an edge or a shadow goes on in some direction, so it is none. It can't tell
-a freckle from a blemish: show what it found, and let people take spots away.
+`findBodies(photo, people)` takes who was found, and says how wide the body of
+each is at the shoulders, waist and hips and along the arms and legs.
+
+1. A third model tells where the joints of someone are. It looks at all of the
+   person once, tried on every side as faces are, and once more with the body
+   upright and in the middle.
+2. From a line between two joints it goes to both sides, until the map of who is
+   where says that the person ends. Where that is much further than usual, such
+   as at an arm held against the body, it takes the usual width instead.
+
+In a portrait from close up, the model takes a face for a whole body. So a body
+counts only if its nose is where the face has it, and if it goes down from there,
+further than the face is long.
+
+## Blemishes and lint
+
+`Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
+are darker or redder than the skin on every side of them. There is no model in
+it. A line, an edge or a shadow goes on in some direction, so it is none. It
+can't tell a freckle from a blemish: show what it found, and let people take
+spots away. With `on: "clothes"` it looks at what people wear, for lighter spots
+as well as darker ones.
 
 ## What holds everywhere
 
 - The parts of each place add up to all of it, and each place is one person's.
 - Whatever the models say, there are at most 17 looks at parts, and five at each
-  of at most twelve faces.
+  of at most twelve faces and eight bodies.
 - A face of which it is not sure has no outlines, and can't be bent.
 - A model is used only when it is, byte for byte, the one that was asked for.
   It is downloaded once, and then kept by the browser.
@@ -63,6 +82,7 @@ a freckle from a blemish: show what it found, and let people take spots away.
 | --- | --- | --- | --- |
 | [Selfie multiclass](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) | Google, for MediaPipe | Apache 2.0 | 16 MB |
 | [Face landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Google, for MediaPipe | Apache 2.0 | 4 MB |
+| [Pose landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (full) | Google, for MediaPipe | Apache 2.0 | 9 MB, only for bodies |
 
 They run on [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache
 2.0, 11 MB), on the processor: a mask is then the same on every device, and the

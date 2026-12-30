@@ -1,49 +1,29 @@
-import type { Access } from "@shikanime-studio/app/access/scopes";
+import type { Access } from "@shikanime-studio/sdk/scopes";
 import { Button } from "@astryxdesign/core/Button";
-import { useToast } from "@astryxdesign/core/Toast";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { useState } from "react";
-import { useWords } from "../../i18n/messages";
-import { authClient } from "../../lib/auth-client";
-import { MORE_HASH } from "../../lib/sortie/sharing";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { useConnect } from "../../hooks/delivery/useConnect";
 
 /** Asks Accounts to let Sorties do this in someone's name. */
 export function Connect({
   access,
   hint,
   label,
-  section = MORE_HASH,
+  backTo,
 }: {
   access: Access;
   hint: string;
   label: string;
-  /** The part of the page to come back to. */
-  section?: string;
+  /** What the address says of the page to come back to. */
+  backTo?: string;
 }) {
-  const t = useWords();
-  const toast = useToast();
   const onlineOnly = useOnlineOnly();
-  const [isBusy, setIsBusy] = useState(false);
-
-  async function connect() {
-    setIsBusy(true);
-    const { error } = await authClient.linkSocial({
-      provider: accessProviderOf(access),
-      callbackURL: `${window.location.pathname}${section}`,
-      errorCallbackURL: window.location.pathname,
-    });
-    // Otherwise the page is on its way to Accounts.
-    if (!error) return;
-    setIsBusy(false);
-    toast({ body: t("files.connectFailed"), type: "error" });
-  }
+  const { isConnecting, connect } = useConnect(access, backTo);
 
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="text-secondary text-sm">{hint}</p>
       <Button
-        isLoading={isBusy}
+        isLoading={isConnecting}
         label={label}
         {...onlineOnly}
         onClick={() => {

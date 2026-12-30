@@ -15,14 +15,14 @@ export type SortieRow = typeof schema.sorties.$inferSelect;
 
 /** Addresses of guests are for the two who run the sortie, and nobody else. */
 export const withoutAddresses = <
-  Row extends Pick<SortieRow, "photographerId" | "clientId" | "invitees">,
+  Row extends Pick<SortieRow, "ledBy" | "requestedBy" | "guests">,
 >(
   sortie: Row,
   userId: string,
 ): Row =>
-  [sortie.photographerId, sortie.clientId].includes(userId)
+  [sortie.ledBy, sortie.requestedBy].includes(userId)
     ? sortie
-    : { ...sortie, invitees: [] };
+    : { ...sortie, guests: [] };
 
 /** The order in which rows were added, which their ids do not tell. */
 export const added = (table: SQLiteTable) => sql`${table}.rowid`;
@@ -51,11 +51,11 @@ export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
     db
       .select(person)
       .from(schema.users)
-      .where(eq(schema.users.id, sortie.photographerId)),
+      .where(eq(schema.users.id, sortie.ledBy)),
     db
       .select(person)
       .from(schema.users)
-      .where(eq(schema.users.id, sortie.clientId)),
+      .where(eq(schema.users.id, sortie.requestedBy)),
     db
       .select(person)
       .from(schema.sortieCast)

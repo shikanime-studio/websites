@@ -16,8 +16,17 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
+| `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
+| `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
+| `src/lib/edits/preset-step.ts`   | the preset of a photo, as one of its steps. Pure    |
+| `src/lib/presets/presets.ts`     | the presets of Fade, and those that are saved       |
+| `src/lib/presets/preset-list.ts` | their order, favorites, groups and filters. Pure    |
+| `src/lib/presets/look-of-photo.ts` | what a preset of a photo would hold. Pure         |
+| `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
@@ -27,8 +36,10 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
+| `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
+| `src/lib/edits/graph-view.ts`    | which part of the graph its panel shows. Pure       |
 | `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
 | `src/hooks/edits/useGraphDrag.ts` | dragging the graph and its steps, by mouse or finger |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
@@ -37,7 +48,13 @@ All paths are in
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
-| `src/lib/effects/write-effects.ts` | adding, writing, trying and deleting effects |
+| `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
+| `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
+| `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
+| `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
+| `src/lib/plugins/tried.ts` | a photo with one module and nothing else. Pure |
+| `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
 | `src/lib/projects/projects.ts`      | what a project is: photos, sources, names. Pure     |
 | `src/lib/projects/project-place.ts` | the photos of a project as one `Place`              |
@@ -49,8 +66,17 @@ All paths are in
 | `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
+| `src/lib/export/file-name.ts` | what an exported file is called, by a pattern. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
+| `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
+| `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
+| `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
+| `src/lib/export/send-link.ts`    | the chosen photos or a release as files, for a link of Transfert |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
+| `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
+| `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
+| `src/lib/releases/release-export.ts` | noting what an export drew, and keeping it as a release |
+| `src/lib/releases/release-atoms.ts` | the list of releases, their pictures, exporting again and taking edits back |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
@@ -59,6 +85,7 @@ All paths are in
 | `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
+| `src/lib/masks/shapes.ts`        | the shape of a gradient, and pulling at it          |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/photos/framing-atoms.ts` | how the photo on screen is cut, turned and bent    |
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
@@ -70,26 +97,62 @@ All paths are in
 | `src/lib/shoot/eyes.ts`          | how far eyes are open, by their outlines. Pure      |
 | `src/lib/shoot/likeness.ts`      | which photos show nearly the same. Pure             |
 | `src/lib/shoot/shoot.ts`         | the kinds that a shoot is sorted into. Pure         |
+| `src/lib/shoot/quality.ts`       | how good a photo is, from what was measured. Pure   |
+| `src/lib/shoot/suggest.ts`       | suggested stars, and what to edit first. Pure       |
+| `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
+| `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
+| `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
+| `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
 | `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
+| `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |
+| `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
+| `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
+| `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
 | `src/lib/drive/google-access.ts` | asking for access to Google Drive, and keeping it   |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
+| `src/lib/assistant/module-tools.ts` | the tool that each module has, made from its sliders |
+| `src/lib/assistant/ability-atoms.ts` | all that an assistant can ask for now            |
 | `src/lib/assistant/assistant-edits.ts` | how an assistant's edits are made and refused     |
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
+| `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
+| `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
+| `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
+| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
+| `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
+| `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |
+| `src/lib/ask/sign-in-problem.ts` | what to say when a sign-in failed |
+| `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
-| `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |
-| `src/lib/studio-session.ts` | the signed cookie                                  |
+| `src/lib/compatibility/browsers.spec.ts` | compares [the table of browsers](./browsers.md) with MDN's data |
+| `src/lib/troubleshooting/record.ts` | what Fade notes about itself, as data. Pure |
+| `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
+| `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
+| `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
+| `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
+| `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
+| `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
+| `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
+| `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
+| `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
+| `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |
+| `src/schema.ts`            | the tables of its database                          |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
+| `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
+| `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
+| `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
@@ -99,17 +162,22 @@ All paths are in
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
 | `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
+| `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
+| `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
+| `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |
+| `tests/pictures/`                | takes the pictures of the guide                     |
 
 ## Browser storage
 
@@ -118,23 +186,29 @@ All paths are in
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
 | `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
+| `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
+| `fade-ratings`           | IndexedDB      | stars and marks of each photo, for each project    |
+| `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-devices`           | `localStorage` | whether other devices of the person are let in |
+| `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-google`            | `sessionStorage` | access to Google Drive, for an hour |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
-| `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and which warnings were closed |
-| `fade-keymaps`           | `localStorage` | keys that differ from the defaults |
+| `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
+| `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
+| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |
+| `fade-keymaps`           | `localStorage` | shortcuts that differ from Fade's own |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
+| `fade-export-name`       | `localStorage` | how exported files are named       |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
-
-There is no screen to change keys yet: `fade-keymaps` is only read.

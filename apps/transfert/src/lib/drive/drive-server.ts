@@ -1,8 +1,14 @@
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { ProjectsOf } from "../projects/project-folders";
+import type { SendingRules } from "../transfer-store";
 import type { Hosting } from "./drive-host";
 import type { DriveUser } from "./drive-owner";
 import type { DriveFiles, DriveSpace, DriveStore } from "./drive-store";
+import { partOf } from "@shikanime-studio/preview/byte-range";
+import {
+  downloadHeaders,
+  previewHeaders,
+} from "@shikanime-studio/preview/file-headers";
 import { Denied } from "@shikanime-studio/vfs";
 import {
   DriveAccess,
@@ -12,7 +18,7 @@ import {
   PartSize,
   ProjectFoldersApi,
 } from "@shikanime-studio/vfs/drive";
-import { Context, Effect, Layer, Stream } from "effect";
+import { Context, Effect, ErrorReporter, Layer, Stream } from "effect";
 import {
   HttpRouter,
   HttpServer,
@@ -21,8 +27,6 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { partOf } from "../byte-range";
-import { downloadHeaders, previewHeaders } from "../file-headers";
 import { foldersOf, spaceIn } from "../projects/project-folders";
 import { forgetGoogleOf } from "../storage/google-account";
 import { StorageApi } from "../storage/storage-api";
@@ -31,22 +35,22 @@ import { makeLink, TransfertDriveApi } from "./drive-link";
 import { hasDrive } from "./drive-owner";
 import { makeDriveStore } from "./drive-store";
 
-/** What one person can keep: 100 GB, as the page counts them. */
-export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
-
 export interface DriveServerOptions
-  extends DriveFiles, Pick<Hosting, "owners"> {
+  extends
+    DriveFiles,
+    SendingRules,
+    Pick<Hosting, "owners" | "quota" | "mostOfAll"> {
   readonly google?: Hosting["google"];
-  /** What each of the owners can keep in our storage. */
-  readonly quota?: number;
   /** Who is signed in, from the headers of a request. */
   readonly whoIs: (headers: Headers) => Promise<DriveUser | null>;
   /** The sites whose pages may use the drive. */
   readonly origins: readonly string[];
   /** Those whose pages may use the folders of projects, and no own drive. */
   readonly projectOrigins?: readonly string[];
-  /** The projects of someone, from Accounts. */
+  /** The projects of someone, from Fade. */
   readonly projectsOf: ProjectsOf;
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
 }
 
 /** One request: what it is about, and whether who asks may reach that. */
@@ -69,8 +73,8 @@ const requestOf = Effect.fnUntraced(function* (
   options: DriveServerOptions,
   project: string | undefined,
 ) {
-  const { owners, google, quota = DRIVE_QUOTA_BYTES } = options;
-  const hosting: Hosting = { owners, google, quota };
+  const { owners, google, quota, mostOfAll } = options;
+  const hosting: Hosting = { owners, google, quota, mostOfAll };
   // Asked at the door and again behind it, but found once.
   const user = yield* Effect.cached(
     Effect.flatMap(
@@ -195,10 +199,15 @@ const StorageHandlers = HttpApiBuilder.group(
           if (!isLinked) return { studio, google: "none" } as const;
           return {
             studio,
-            google: yield* Effect.match(google(user.id).room, {
-              onSuccess: () => "connected" as const,
-              onFailure: () => "lost" as const,
-            }),
+            google: yield* google(user.id).room.pipe(
+              Effect.as("connected" as const),
+              Effect.catch((cause) =>
+                Effect.as(
+                  Effect.logWarning("Google Drive is out of reach", cause),
+                  "lost" as const,
+                ),
+              ),
+            ),
           };
         }),
       )
@@ -260,6 +269,7 @@ const run = (
       HttpServerRequest.fromWeb(request),
     );
   }).pipe(
+    Effect.tapCause(ErrorReporter.report),
     // A request that makes no sense is answered so, instead of breaking.
     Effect.catchCause((cause) =>
       Effect.map(
@@ -270,7 +280,9 @@ const run = (
     Effect.map((response) => HttpServerResponse.toWeb(response)),
     Effect.scoped,
     Effect.provideService(DriveServer, options),
-    Effect.provide(HttpServer.layerServices),
+    Effect.provide(
+      Layer.merge(HttpServer.layerServices, options.telemetry ?? Layer.empty),
+    ),
     Effect.runPromise,
   );
 
@@ -313,6 +325,8 @@ const sendFile = (id: string, request: Request, options: DriveRequest) =>
       NotFound: () => Effect.succeed(new Response(null, { status: 404 })),
       Unavailable: () => Effect.succeed(new Response(null, { status: 503 })),
     }),
+    Effect.tapCause(ErrorReporter.report),
+    Effect.provide(options.telemetry ?? Layer.empty),
     Effect.runPromise,
   );
 

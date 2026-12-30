@@ -38,9 +38,26 @@ flowchart LR
 
 ## Edits are data
 
-A photo has a graph of **overlays**. The first covers the whole image and holds
-the global settings. The others have a mask, a range of colors, or both. An
-overlay names the modules it uses and their settings, and holds no pixels.
+A photo has a graph of **overlays**. The first covers the whole image, and is where
+edits start from. Others cover it too, or have a mask, a range of colors, or
+both. An overlay names the modules it uses and their settings, and holds no
+pixels.
+
+Each edit is a step of its own. `transactions.ts` decides which one a slider
+changes:
+
+- An overlay with a mask keeps all that is done to its part of the photo.
+- For the whole photo, what is moved as one has one overlay: a slider, a wheel,
+  a curve, or an effect whose sliders do nothing alone. Moving it again changes
+  the chosen overlay if it is for that, and else adds one after it.
+- An overlay made for a slider goes away once that is back at its default,
+  unless someone gave it a name.
+
+The crop, the lens, healed spots and bends exist once in a photo.
+`photo-parts.ts` keeps each in an overlay with nothing else. Edits of an earlier
+Fade hold them in the first overlay, and they leave it when they change. Where
+an overlay has such a part, the edits have a newer format, which an older Fade
+leaves alone.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
@@ -49,15 +66,34 @@ screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
-  P[Photo] --> G[Global]
+  P[Photo] --> G[Global] --> E[Exposure]
   subgraph S["Split 1"]
     L[Linear 1]
     R[Radial 1]
   end
-  G --> L --> B((blend))
-  G --> R --> B
-  B --> C[Brush 1]
+  E --> L --> B((blend))
+  E --> R --> B
+  B --> C[Brush 1] --> K[Crop]
 ```
+
+Each node shows the photo with all that leads to it. `step-preview-atoms.ts`
+draws the part of the graph up to there (`graphUpTo`), 160 pixels long, once the
+edits rest for a moment. It draws one at a time, so that the photo on screen
+goes first, and a node is drawn again only when something before it changed. The
+versions have such pictures too, each drawn once it is scrolled to.
+
+`graph-view.ts` decides which part of the graph is in sight. A graph that fits
+is in the middle of its whole panel, buttons included, or as close to it as the
+buttons leave room for. Of a longer one, the chosen step is.
+
+The first node is the photo itself. `shownUpToAtom` shows the photo without its
+edits, or with those up to one step: `shownOverlaysAtom` has only these then,
+while the graph and the chosen step stay as they are. Any edit, another photo, or
+choosing a step ends it. `lookAtom` does the same for as long as a mouse rests on
+the picture of a step or a version.
+
+The crop is an edit like any other. Its frame is on the photo while the crop is
+what is worked on, and any other action takes it away (`keepsCrop`).
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -68,6 +104,16 @@ named line of versions. Versions are never rewritten:
 
 So nothing that was saved can be lost by going back.
 
+Pins and notes are **marks** beside the versions, each with the id of its
+version and the time it was made. The latest mark of a version counts, on every
+device. Unpinning and emptying a note leave a mark too, so that a device which
+has not heard of it does not bring the old one back.
+
+An export that arrived, on this device, in the drive or in a shared project,
+leaves a mark as well, on the version that was drawn. The mark is out of date
+once the line of that version went on after the export and looks another way.
+That is worked out when it is shown, and not saved.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -75,7 +121,8 @@ assistant made it. The interface has no other way to change edits.
 
 With several photos chosen, the commands for the photo on screen are noted, and
 run on the others once they rest for half a second. New steps get their id
-before that, so each photo knows them by the same one. A command that a photo
+before that, so each photo knows them by the same one. One that the photo on
+screen had from before is added to the others first. A command that a photo
 refuses, such as one for a step that it lacks, is passed over. What each photo
 went from and to is kept until the page closes, and undoing shows the version
 from before.
@@ -116,6 +163,38 @@ flowchart LR
 - Edits from before projects are still there under the file's name, size and
   date. They are what **Make a project** copies.
 
+## Folders of other devices
+
+A folder on a computer opens on a phone of the same person, while Fade is open on
+both. No photo goes through a server.
+
+```mermaid
+sequenceDiagram
+  participant P as Phone
+  participant R as Room of the person
+  participant C as Computer
+  C->>R: opens a socket, and waits
+  P->>R: which devices are open?
+  P->>R: ring, with an offer
+  R->>C: passes it on
+  C->>P: answer, through the room
+  P->>C: list, stat and read, directly
+```
+
+- **The room** is a Durable Object, one for each person, by their id
+  (`src/lib/devices/device-room.ts`). It keeps nothing. The platform holds the
+  sockets and answers their heartbeat, so the object sleeps while nobody asks.
+  Awake all day, it would use most of the free plan of all apps.
+- **The connection** is a WebRTC data channel, encrypted between the two
+  browsers. All they say is Effect RPC with three calls, `list`, `stat` and
+  `read`. It is `packages/vfs/src/device`, which gives the other device as a `Vfs`.
+- **There is no relay.** Where two networks keep the devices apart, Fade says so.
+  A relay would have a price, as every photo would go through it.
+- **What is shared** is the folders of the projects, those that the browser lets
+  Fade read without a question. It is off until the person turns it on.
+- **For the rest of Fade** a device is a drive that can't be written to, so its
+  photos are kept in memory and in the browser as those of a drive.
+
 ## Workspaces are lists of tools
 
 A tool is a component that stands on its own: it reads and changes the edits
@@ -124,9 +203,9 @@ itself to a list, and says in which workspaces it is and in which order. A wide
 window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
-A phone shows the workspaces as tabs. A wide window has only two places, the
-Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
-one panel, and Export is a dialog. Which is which is in `workspaces.ts`.
+There are three places: the Library, Edit and Export. Edit holds Frame, Color and
+Effects. A wide window shows those as groups that fold, in one panel, and a
+phone as a row of buttons over its pages. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -134,31 +213,33 @@ group open unless it was folded by hand.
 
 ## Places are an open list too
 
-The Library and Edit are plugins. A place has a name, an icon and what its
-panels are around, which is the chosen photo unless it says something else. It
-gets a link in the header, an entry in the search, panels where people put them
-and saved layouts of its own. A panel says in which places it is, by their ids.
+The Library, Edit and Export are plugins. A place has a name, an icon and what its
+preview shows, which is the chosen photo unless it says something else. It gets
+a link in the header, an entry in the search, panels where people put them and
+saved layouts of its own. A panel says in which places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.
 - Links to the places are on every page, so what draws a place is only loaded
   with the editor: `places.ts` has the names, and `own-places.tsx` the rest.
-- They can't be switched off, and phones don't show them. Those have the
-  workspaces.
+- Fade's own can't be switched off. Phones show only those, as the others are
+  made of panels.
 
 ## Panels are an open list, in a grid
 
-The parts around the photo are plugins as well. Each says in one place what it
-is called, at which side it starts, how large it is, and what it shows. Fade
-draws the title and the edges, and never asks for a panel by its name to lay it
-out. The ones that Fade has are in `own-panels.tsx`.
+The parts of the window are plugins as well, and the preview is one of them.
+Each says in one place what it is called, at which side it starts, how large it
+is, and what it shows. Fade draws the title and the edges, and never asks for a
+panel by its name to lay it out. The ones that Fade has are in `own-panels.tsx`.
 
 Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
-and at the ends are the photo and spaces with one or more panels as tabs. The
-places have one each. All that is done to it are functions from one
-grid to another, and the tests hold them to this for any grid:
+and at the ends are spaces with one or more panels as tabs. The places have one
+each. All that is done to it are functions from one grid to another, and the
+tests hold them to this for any grid:
 
-- The photo is in it once, and so is every panel. A line has two parts or more.
+- Every panel is in it once. A line has two parts or more.
+- The preview is always there and never folded. It has no size of its own, and
+  takes what the others leave. A grid of an earlier Fade says `photo` there.
 - Moving a panel keeps the others in their order.
 - What is stored is mended, whatever it is, and loses no panel. One that is not
   there now keeps its spot, to be back in it later.
@@ -166,11 +247,14 @@ grid to another, and the tests hold them to this for any grid:
 - One that says that it is `within` another is shown in that one until it is
   moved into the grid. That is how Frame, Color and Effects are pulled out of
   the tools.
+- One that says that it is a `tabOf` another starts behind it, in its space.
+- One that says what it `was` takes the place of that panel in what an earlier
+  Fade stored. The four scopes were one panel, `scopes`.
 
 `grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
-it with no gap and nothing over anything else. All panels and the photo are next
-to each other in the page, and only their boxes change. So a panel that moves
-does not start again, nor does the photo.
+it with no gap and nothing over anything else. All panels are next to each
+other in the page, and only their boxes change. So a panel that moves does not
+start again, nor does a video in the preview.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.
@@ -178,6 +262,32 @@ brush and shaping away when the panel with their buttons goes out of sight.
 A layout that was saved is a grid with a name, for one place. It is mended when
 it is used, like the one that is on screen. So a panel that a plugin added since
 then comes along, and one that is gone keeps its spot.
+
+## The guide is a part of Fade
+
+What people read to use Fade is Markdown in `apps/fade/guide`. `packages/guide`
+reads it while Fade is built, and turns each page into a small piece of the app
+that is loaded when it's opened. So the guide always belongs to the version of
+Fade that it's in, and needs no connection. A link that leads nowhere stops the
+build.
+
+It is at the address `/guide`, a tab in the header. On a phone, that is in the
+list behind the name of the app. Going back to Edit shows the same photo.
+
+## A preset is a step
+
+The preset of a photo is a step for all of it, right after the global one, which
+says which preset it is. So it can be swapped or taken away without a trace, what
+was moved by hand stays on top, and its strength is the opacity of that step.
+
+- `withPreset` says what a photo would be with a preset. The row under the photo,
+  pointing at a preset and pressing it all go by that, so what is shown is what
+  one gets.
+- The pictures in the row are 400 pixels large. They're drawn one at a time, only
+  once they're on screen, and only when no slider moved for 300 ms, so the photo
+  itself always goes first.
+- What is saved is what was done to the whole photo, added up over its steps.
+  Steps with a mask, the crop, the lens and what was healed stay out.
 
 ## Viewers are an open list too
 
@@ -207,9 +317,28 @@ sequenceDiagram
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
 - The scopes are counted on the graphics card, for each frame, and only those
-  that are shown.
+  that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
+
+## Releases
+
+Every export of a project's photos goes through `releasing`, whether to files,
+to a drive or back to a shared project. It notes the steps that each photo was
+drawn with, and keeps those of the photos that arrived. So a release has what is
+in the files, even when someone edits during the export.
+
+- A release holds steps, not pictures. Its photos are drawn again when someone
+  looks, by the same renderer. When a plugin draws another way later, they look
+  that way too.
+- Two releases are compared by what is drawn. Renaming a step, or adding one
+  that is hidden, is no change.
+- The number is the key of the record. Two tabs that export at once can't take
+  the same one: the second looks again.
+- A link of Transfert that photos went out with is noted on their release, once
+  Transfert has all the files. The release keeps its address and its end, and
+  shows it until then. It never asks Transfert whether the link is still there.
+- An export doesn't fail because its release can't be kept. That is only logged.
 
 ## Large folders
 
@@ -260,7 +389,7 @@ sequenceDiagram
   P->>S: the TypeScript
   Note over S: no network, page or storage
   S-->>P: sliders and a shader, as text
-  Note over P: checked against a schema
+  Note over P: checked against the contract
   P->>I: try it on a small picture
   I-->>P: it draws, or why not
   P->>I: draw the photo with it
@@ -269,6 +398,8 @@ sequenceDiagram
 - The code of an effect is never run as JavaScript. The worker reads it and
   follows it step by step, and knows no page, network or storage. Its frame
   allows none either, nor text that becomes code.
+- Page and worker talk in Effect RPC, as with the other workers. The frame between
+  them only passes it on.
 - Only data leaves the sealed worker. The code of an effect is not needed again
   when a photo is drawn.
 - The shader gets the photo, its sliders and a drawing to write to, and nothing
@@ -286,6 +417,21 @@ code of Fade, so it was reviewed like the rest, needs no server, and is there
 without a connection. It is no less sealed. An effect remembers the text that it
 came with. By that Fade knows an update from a change that someone made, and
 nobody has to count versions.
+
+A listed plugin is an effect, or a preset: settings for the modules of Fade,
+with no code. One that someone adds remembers where it is from.
+
+The page of modules is one list (`listModules`): the modules of Fade, what people
+added, and what there is to add. A module has the same address before and after
+someone adds it. Its tags are written with it: those of a rendering module in
+`tool-looks.ts`, those of a listed plugin in its `about.json`. Whether it is
+off, added or has an update are tags as well, worked out each time.
+
+Each has a page that shows it on the open photo, also before anyone adds it. An
+effect is made and tried for that as if it were added, and its picture has a
+graph of its own, so the edits are not touched. A module of Fade is drawn with
+the sliders that `tool-looks.ts` names, even while it is off. Without an open
+photo there is one that Fade draws.
 
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
@@ -325,11 +471,11 @@ sequenceDiagram
   with it.
 - It is a plugin, `fade.people`, that can be switched off in Settings.
 
-A mask that ends at the backdrop is drawn finer than what the models say. Near
-its edge, the colors of both sides are averaged, and a pixel is as much of the
-person as there is of their color in it. That finds single hairs on a plain
-backdrop without a larger model. A new backdrop then takes the old color out of
-those pixels, so that no rim of it is left.
+A mask of hair, or one that ends at the backdrop, is drawn finer than what the
+models say. Near its edge, the colors of both sides are averaged, and a pixel is
+as much of the person as there is of their color in it. That finds single hairs
+on a plain backdrop without a larger model. A new backdrop then takes the old
+color out of those pixels, so that no rim of it is left.
 
 A photo as the backdrop isn't in the edits. A step has a `picture`, which is the
 start of the SHA-256 of the kept file, and the file is in IndexedDB under that
@@ -376,7 +522,7 @@ sequenceDiagram
 
 ## Changing a shape
 
-A stroke that bends the photo belongs to the global overlay, as healed spots do.
+The strokes that bend the photo have an overlay of their own, as healed spots do.
 `packages/images/src/engine/passes/reshape.ts` works out where each place of the
 bent photo is taken from.
 
@@ -394,11 +540,11 @@ bent photo is taken from.
 - While a stroke is made, only that one is worked out again.
 - Edits with a bend have a newer format, which an older Fade leaves alone.
 
-### Faces
+### Faces and bodies
 
-The sliders for faces are a plugin of the kind `shape`. It is given where the
-features of a face are, and answers with moves, so all of the above holds for
-them too.
+The sliders for faces and for bodies are plugins of the kind `shape`. They are
+given where the features of a face are, or both sides of a body at some places of
+it, and answer with moves. So all of the above holds for them too.
 
 - Whoever finds the people also says where the eyes, nose, mouth and jaw of each
   face are. Until then the sliders do nothing, and an export waits.
@@ -408,11 +554,45 @@ them too.
   keeps its place when a slider changes later.
 - What is saved is only where the sliders are. The same step on another photo
   goes by the faces there.
+- Bodies take one more model, which is only downloaded once a slider for them has
+  been moved. Masks and faces don't wait for it, and work without it.
+
+## Shapes on the photo
+
+A linear or radial mask can be pulled at over the photo.
+`apps/fade/src/lib/masks/shapes.ts` works out the next mask from the last one,
+the part that is held, and the places of the photo that the pointer came from and
+is at. It knows nothing of the screen.
+
+- Every move starts again from the mask as it was when it was taken, so nothing
+  is lost when the pointer goes beyond a limit and comes back.
+- What is drawn goes through the same framing as the photo. So a shape stays on
+  what it covers in a photo that is cut, turned, bent or zoomed, and its lines
+  bend with the lens.
+- A radial mask is a circle until it is stretched or turned. Only then do the
+  edits have a newer format, which an older Fade leaves alone.
+- The veil over what a step covers is drawn by the engine, with the coverage that
+  the step itself has (`maskOf`).
+
+## Moving the photo
+
+`apps/fade/src/lib/photos/zoom.ts` says where the photo lies. The wheel and the
+keys stop at its edges. A drag without a tool moves it until an edge is in the
+middle, and the wheel and the keys take it no further out.
+
+- A mouse also moves a photo that shows whole. A finger doesn't, as it sweeps to
+  the next photo there. A photo that was only moved leaves the others in the
+  middle.
+- While Space is held, a drag moves the photo with any tool, in `tool-atom.ts`.
+  The tool waits, and its marks go, so that nothing on the photo catches the
+  pointer.
+- Space presses the control that the keyboard is on. It only moves the photo
+  once the pointer goes over it, or while no control has the focus.
 
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in
-it, because developing a RAW file takes much longer. It measures three things:
+it, because developing a RAW file takes much longer. It measures:
 
 - **Sharpness:** how much of an edge lies within one pixel, among the steepest
   edges. Light and contrast don't change it. Where there are faces, only they
@@ -421,10 +601,24 @@ it, because developing a RAW file takes much longer. It measures three things:
   people gives. The wider eye of each person counts.
 - **Look:** 16 by 16 colors. Two photos are similar when their light and dark
   match, also with the camera moved a little.
+- **Light:** how much is plain black or white, and how wide the range between is.
+- **Digest:** a hash of the file, which only an exact copy shares.
 
 The numbers are kept in IndexedDB for each photo. What they mean, such as from
 where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
-shown, so a better limit needs no second look.
+shown, so a better limit needs no second look. So are the quality of a photo in
+`quality.ts`, and the stars that Fade suggests in `suggest.ts`.
+
+## Rating and filtering
+
+Ratings are kept by the same key as the edits of a photo, but not in them: a star
+is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+and the order apply. The grid, the row of photos, the arrow keys and choosing all
+use the files it shows, so nothing goes to a photo that nobody sees. When a
+rating or a new filter hides the photo on screen, the next one takes its place.
+
+Which photos have edits is read when the filter changes or the Library opens. If
+it followed each edit, a photo would leave the filter during its first one.
 
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
@@ -433,19 +627,20 @@ values, as one version.
 
 ## Assistants
 
-An assistant reaches Fade through a program on the same computer,
-[`packages/fade-mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp).
+An assistant reaches Fade through a program on the same computer, which is the
+same for every app:
+[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
 A page can't be called from outside, so the page is the one that connects.
 
 ```mermaid
 sequenceDiagram
   participant A as Assistant
-  participant P as fade-mcp
+  participant P as studio-mcp
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
   Note over P,F: each proves that it knows the code
-  A->>P: view_photo, over MCP
-  P->>F: the same call
+  A->>P: fade_view_photo, over MCP
+  P->>F: view_photo
   F->>P: a preview, drawn by the worker
   P->>A: the preview
 ```
@@ -460,34 +655,138 @@ made another since. The page, not the program, keeps the rules: it answers
 editing tools only with **Look and edit** chosen, and asks before each export.
 
 Each thing that an assistant can ask for is a plugin, which adds its answer to a
-list. One that is switched off is still offered, since the program doesn't know
-what is on in the page. The answer then says that the user switched it off.
+list. One that comes with Fade is still offered when it is switched off, since
+the program knows it by itself. The answer then says that the user switched it
+off.
+
+Each rendering module has a tool too, such as `adjust_light`. `module-tools.ts`
+makes it from the sliders that the module declares, so nobody has to write one.
+The page tells the program which there are, again after each switch, and the
+program offers those and no others. It runs the same commands as `edit_photo`,
+and the page checks the range of each slider before anything changes.
+
+## Asking for an edit
+
+The field under the photo is an assistant that lives in the page. It has three
+parts, and [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
+holds the first two, so that other apps can have it as well.
+
+```mermaid
+flowchart LR
+  FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
+  PI --> MODEL[Model of the browser]
+  PI -- account of the person --> PROVIDER[Provider]
+  PI -- MCP over ACP --> TOOLS[Tools of the modules]
+  TOOLS --> EDITS[Edit commands]
+```
+
+- **The loop** is Pi. It asks the model, runs the tools that it names, tells it
+  what came of them, and stops after six rounds.
+- **The model** is the one that Chrome brings, through its Prompt API, if there
+  is one. That API knows no tools, so the harness describes them in the
+  instructions and holds the answer to a JSON Schema. It is not there in
+  workers, so all of this runs in the page. The code is only loaded when the
+  field opens.
+- **An account at a provider** is the other way to a model. Pi then talks to
+  OpenRouter or Hugging Face from the page. No server of ours takes part.
+  Failures are told apart by their status, and the words of the provider are
+  dropped, as they could repeat the key.
+- **Signing in** is the only way to give Fade such access: nobody pastes a key.
+  `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
+  the page `/signed-in` changes the code in its address for the access, and
+  closes the window. The server that sends that page can see the code, which is
+  worth nothing without the secret that stayed in the browser. Hugging Face asks
+  our site who is asking, at `/.well-known/oauth-cimd`, so nothing is registered
+  there.
+- **The access is sealed** on the device by `access-store.ts`: encrypted in
+  IndexedDB, with a key of the browser that no script can export. It is opened
+  only for a request. That keeps it out of `localStorage`, reports and synced
+  settings. It does not stop a script that runs in Fade's own page, which could
+  open it the same way, nor a program that copies the whole folder of the
+  browser. Only a server that holds the access could stop the first of these,
+  and it would then see all that is asked.
+- **The list of models** comes from each provider when it is shown, without those
+  that can't use tools. When a provider does not answer, a few that the harness
+  knows take its place. The chosen model is kept in
+  `localStorage`, which holds nothing secret. If it can't
+  answer any more, the model of the browser does, and else the first one of a
+  provider.
+- **The tools** are those of the modules, as above, without the photo and the
+  version, which Fade fills in. It gets only modules with few sliders, and is
+  told where the sliders are with each ask.
+
+Both sides talk over ACP though they share a page. The harness can then move to
+a server, or another agent can take its place, without a change in Fade.
+
+Every edit names the version that the one before it left. When the user edits the
+photo meanwhile, the next one is refused, and the ask ends there. Undo goes back
+to the version from before the ask.
 
 ## The server
 
-The server only sends the page and handles signing in. There is no database. The
-callback exchanges the code with the Accounts Center and keeps the name, email
-and picture in a cookie that the Worker signs. A sign-in that fails, or that is
-called off, ends on `/sign-in-failed`, in the language of the reader.
+The server only sends the page and signs people in, with Better Auth and a small
+D1 database, as every app does. See [Sign-in](../identity-mesh.md). A sign-in
+that fails, or that is called off, ends on `/sign-in-failed`, in the language of
+the reader. Photos and edits never go there.
+
+The devices of a person find each other there too, see
+[Folders of other devices](#folders-of-other-devices).
+
+It also keeps **shared projects**: their name, who is in them and in which role.
+The pages at `/shared` show them, make them and invite people, and ask the server
+at `/rpc`. The calls are in `src/rpc/contract.ts`.
+
+An invitation is for an email address. Only who signs in with it finds it, once
+Accounts has checked it, and an answer removes the row. It ends after 14 days.
+
+When every photo that goes out with a link is of one shared project, Fade also
+keeps which release that was: its number and name, the id of the transfer, how
+many photos, who sent it, and until when. Who can add files can do that. The row
+goes with the project, or at the next link after its own has ended. The photos
+and the edits stay where they are.
+
+Another app leads here with `/projects?link=<transfer>`, and `&shared=<project>`
+when the photos are for a shared project. Fade copies them into the browser's
+storage, into the one project that this browser has for that shared one. A link
+that was taken in before is only opened. The page asks Transfert itself at
+`/rpc/links`, with the calls of `packages/sdk/src/links.ts`, and takes the
+files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
+which it knows who gave the password of a link.
+
+The other apps reach projects with Effect RPC
+at `/rpc/projects`, for someone who allowed it in Accounts:
+
+- The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
+- `fade.projects.read` lets an app see every project of the person.
+  `fade.projects.make` lets it make projects, and see and change only those.
+- `releases` gives what was sent of a project and can still be had. `transferUrl`
+  in `packages/sdk/src/transfer.ts` makes the address of one.
+- People are known by their id in Accounts, so someone who never opened Fade can
+  be in a project. They have the name that the app gave, until they sign in.
+- A project has one owner, which the database checks. Making it again with the
+  same id gives the one that is there.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the editor, with `?workspace=` and `?modal=`   |
 | `/projects`            | the projects; `?new=true` starts one           |
 | `/settings`            | settings; the photos and an assistant go on    |
-| `/plugins`             | the plugins; `?show=marketplace` has those to add |
+| `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
+| `/modules/<id>`        | what one does to the open photo, and its switch |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/api/studio/login`    | goes to the Accounts Center, with PKCE         |
-| `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
-| `/api/studio/session`  | who is signed in, or `null`                    |
-| `/api/studio/logout`   | clears the cookie                              |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/rpc`                 | what these pages ask, for who is signed in     |
+| `/rpc/projects`        | shared projects, for the other apps            |
+| `/api/devices`         | the room where the devices of a person meet    |
+| `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this
 
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all.
+  Versions never change, so merging keeps them all. Of pins, notes and exports,
+  which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a folder is synced, so there is little
   to upload, pay for or leak. The other exception is an assistant that the user
@@ -500,6 +799,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
   a browser must be able to do. JPEG can't be switched off, so that there is
   always one to fall back to. A format that was chosen and then switched off is
   still remembered.
+- **An export has more than the screen shows.** The GPU gives its numbers with
+  up to 32 bits, in the colors of the file, and not through a canvas, which has
+  8 bits and stops at white. What was chosen for one format stays as it was, and
+  each format takes of it what it can do.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

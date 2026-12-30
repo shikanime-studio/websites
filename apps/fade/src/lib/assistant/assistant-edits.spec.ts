@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { Reply, Request } from "@shikanime-studio/fade-mcp";
+import type { Reply, Request } from "@shikanime-studio/mcp";
 import type { DraftCommand } from "../edits/edit-commands";
 import type { PhotoEdits } from "../edits/edits";
 import { fileURLToPath } from "node:url";
@@ -8,13 +8,7 @@ import { Tool } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DraftCommandSchema } from "../edits/edit-commands";
-import {
-  createEdits,
-  currentFork,
-  globalLayerOf,
-  history,
-  systemStamp,
-} from "../edits/edits";
+import { createEdits, currentFork, history, systemStamp } from "../edits/edits";
 import { EditsStore } from "../edits/edits-store";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
@@ -76,7 +70,7 @@ const exposures = fc.uniqueArray(
 describe("the commands an assistant is told of", () => {
   it("are those that Fade has", async () => {
     // Run the tests with -u to write it again after a command has changed.
-    const file = "../../../../../packages/fade-mcp/src/commands.json";
+    const file = "../../../../../packages/mcp/src/apps/fade-commands.json";
     const schema = Tool.getJsonSchemaFromSchema(DraftCommandSchema);
     await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot(
       fileURLToPath(new URL(file, import.meta.url)),
@@ -100,8 +94,12 @@ describe("edit_photo", () => {
           base = version.id;
         }
         const edits = editsOf("a.jpg")!;
-        const { light } = globalLayerOf(edits.draft).modules;
-        expect(light).toEqual({ exposure: values.at(-1) });
+        // Asked for again and again, it is still one step.
+        expect(edits.draft).toHaveLength(2);
+        expect(edits.draft[1]).toMatchObject({
+          name: "Exposure",
+          modules: { light: { exposure: values.at(-1) } },
+        });
         const authors = history(edits).map(({ author }) => author?.name);
         expect(authors).toEqual([...values.map(() => "Claude"), undefined]);
       }),
@@ -238,8 +236,9 @@ describe("the other tools that edit", () => {
     });
     for (const name of ["b.jpg", "c.jpg"]) {
       const edits = editsOf(name)!;
-      const { light } = globalLayerOf(edits.draft).modules;
-      expect(light).toEqual({ exposure: 0.4 });
+      expect(edits.draft[1]).toMatchObject({
+        modules: { light: { exposure: 0.4 } },
+      });
       expect(history(edits)[0]?.author?.name).toBe("Claude");
     }
   });

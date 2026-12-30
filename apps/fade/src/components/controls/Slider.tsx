@@ -1,13 +1,14 @@
+import type { CSSProperties } from "react";
 import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
-import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
-import * as stylex from "@stylexjs/stylex";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
-import { useAmount } from "../../i18n/amounts";
+import { SliderValue } from "./SliderValue";
 
-const styles = stylex.create({
-  value: { fontFamily: typographyVars["--font-family-code"] },
+const tint = (
+  gradient: string,
+): CSSProperties & { "--slider-track": string } => ({
+  "--slider-track": gradient,
 });
 
 export function Slider({
@@ -21,6 +22,8 @@ export function Slider({
   tool,
   param,
   whyNot,
+  track,
+  usual,
 }: {
   label: string;
   value: number;
@@ -34,8 +37,11 @@ export function Slider({
   param?: string;
   /** Why it can't be moved, if it can't. */
   whyNot?: string | undefined;
+  /** The colors it leads to, as `trackGradient` says them. */
+  track?: string | undefined;
+  /** Where it does nothing, marked on a track of colors. */
+  usual?: number;
 }) {
-  const amount = useAmount();
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, tool, param);
   return (
@@ -53,14 +59,10 @@ export function Slider({
         <Text type="label" color="secondary">
           {label}
         </Text>
-        <Text
-          type="label"
-          color="secondary"
-          hasTabularNumbers
-          xstyle={styles.value}
-        >
-          {amount(value)}
-        </Text>
+        <SliderValue
+          {...{ label, value, min, max, onChange }}
+          isDisabled={whyNot !== undefined}
+        />
       </div>
       <AstryxSlider
         label={label}
@@ -71,6 +73,11 @@ export function Slider({
         value={value}
         onChange={onChange}
         valueDisplay="none"
+        {...(track && {
+          className: "slider-tinted",
+          style: tint(track),
+          ...(usual !== undefined && { marks: [{ value: usual }] }),
+        })}
         {...(whyNot !== undefined && {
           ...{ isDisabled: true, disabledMessage: whyNot },
         })}

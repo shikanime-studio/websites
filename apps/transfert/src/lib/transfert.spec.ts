@@ -1,3 +1,4 @@
+import { LifetimesInDays } from "@shikanime-studio/sdk/details";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -24,13 +25,17 @@ describe("newTransferId", () => {
 });
 
 describe("expiryDate", () => {
-  it("is seven days later", async () => {
+  it("is as many days later as were chosen, or seven", async () => {
     const date = fc.date({ noInvalidDate: true, max: new Date("2200-01-01") });
     await fc.assert(
-      fc.property(date, (now) => {
-        const later = expiryDate(now).getTime() - now.getTime();
-        expect(later).toBe(7 * 24 * 60 * 60 * 1000);
-      }),
+      fc.property(
+        date,
+        fc.option(fc.constantFrom(...LifetimesInDays), { nil: undefined }),
+        (now, days) => {
+          const later = expiryDate(now, days).getTime() - now.getTime();
+          expect(later).toBe((days ?? 7) * 24 * 60 * 60 * 1000);
+        },
+      ),
     );
   });
 });

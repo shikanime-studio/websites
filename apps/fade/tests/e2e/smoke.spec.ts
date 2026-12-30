@@ -16,10 +16,7 @@ test("the editor has the header of every app, and leaves the rest to the photo",
   await expect(
     header.getByRole("button", { name: "Fade: change app" }),
   ).toBeVisible();
-  await expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute(
-    "href",
-    "/api/studio/login",
-  );
+  await expect(header.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
@@ -27,6 +24,6 @@ test("the header fits the smallest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   await expect(
-    page.getByRole("banner").getByRole("link", { name: "Sign in" }),
+    page.getByRole("banner").getByRole("button", { name: "Sign in" }),
   ).toBeInViewport({ ratio: 1 });
 });

@@ -1,7 +1,11 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { studioScopes } from "@shikanime-studio/app/access/scopes";
-import { studioAuth, studioIdentity } from "@shikanime-studio/app/auth/server";
-import { newsScope } from "@shikanime-studio/app/news/scope";
+import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
+import {
+  revealed,
+  studioAuth,
+  studioIdentity,
+} from "@shikanime-studio/foundation/auth/server";
+import { ownScopes, studioScopes } from "@shikanime-studio/sdk/scopes";
 import { betterAuth } from "better-auth";
 import {
   APIError,
@@ -9,25 +13,32 @@ import {
   getSessionFromCtx,
 } from "better-auth/api";
 import { admin, jwt, oneTap } from "better-auth/plugins";
-import { env } from "cloudflare:workers";
 import * as schema from "../schema";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { createD1Database } from "./db";
-import { closedPaths, projectPlugin } from "./projects/project-plugin";
+import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
+import { authSecret, googleSecret } from "./secrets";
 
 const roleOfUser = (user: Record<string, unknown> | undefined) => {
   const { role } = user ?? {};
   return roleOf(role);
 };
 
-/** An admin who gave up the role by mistake could leave nobody to give it. */
-const keepOwnRole = createAuthMiddleware(async (ctx) => {
-  if (ctx.path !== "/admin/set-role") return;
-  const session = await getSessionFromCtx(ctx);
-  // Read as the call itself reads it, so that no other spelling gets by.
-  if (session && String(ctx.body?.userId) === session.user.id) {
-    throw new APIError("FORBIDDEN", { message: "Not your own role" });
+const refuseBefore = createAuthMiddleware(async (ctx) => {
+  switch (ctx.path) {
+    // An admin who gave up the role by mistake could leave nobody to give it.
+    case "/admin/set-role": {
+      const session = await getSessionFromCtx(ctx);
+      // Read as the call itself reads it, so that no other spelling gets by.
+      if (session && String(ctx.body?.userId) === session.user.id) {
+        throw new APIError("FORBIDDEN", { message: "Not your own role" });
+      }
+      return;
+    }
+    // A stranger would otherwise be told first that a handle is taken.
+    case "/update-user":
+      if (!(await getSessionFromCtx(ctx))) throw new APIError("UNAUTHORIZED");
   }
 });
 
@@ -41,7 +52,7 @@ export function createAuth() {
         // bind it to the singular-named drizzle table.
         jwkss: schema.jwks,
       },
-      secret: env.BETTER_AUTH_SECRET,
+      secret: authSecret,
       site: SITE,
       plugins: [
         oneTap(),
@@ -58,7 +69,12 @@ export function createAuth() {
         oauthProvider({
           loginPage: "/login",
           consentPage: "/consent",
-          scopes: [...studioScopes, newsScope],
+          scopes: [
+            ...studioScopes,
+            newsScope,
+            handlesScope,
+            ...Object.values(ownScopes),
+          ],
           // The last is for an app that speaks in its own name.
           grantTypes: [
             "authorization_code",
@@ -75,11 +91,11 @@ export function createAuth() {
           accessTokenExpiresIn: 3600,
           refreshTokenExpiresIn: 2_592_000,
         }),
-        projectPlugin(),
+        handlePlugin(),
       ],
     }),
-    hooks: { before: keepOwnRole },
-    disabledPaths: closedPaths,
+    hooks: { before: refuseBefore },
+    disabledPaths: [...closedHandlePaths],
     // Local Playwright runs sign up from the same origin as baseURL.
     ...(import.meta.env.DEV
       ? { trustedOrigins: ["http://localhost:3101"] }
@@ -87,7 +103,7 @@ export function createAuth() {
     socialProviders: {
       google: {
         clientId: GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        clientSecret: revealed(googleSecret),
       },
     },
   });

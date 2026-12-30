@@ -1,14 +1,13 @@
 import { expect } from "@playwright/test";
-import { NAME, signIn } from "./people";
+import { NAME, signIn, whenAlive } from "./people";
 import { test } from "./without-google";
 
-test("a signed-in user lands in the account center", async ({ page }) => {
+test("a signed-in user lands on the overview of the account", async ({
+  page,
+}) => {
   const { email } = await signIn(page);
   await page.goto("/settings");
 
-  await expect(
-    page.getByText("Accounts Center", { exact: true }),
-  ).toBeVisible();
   await expect(page.getByRole("main").getByText(email).first()).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Profiles and personal details" }),
@@ -24,7 +23,7 @@ test("the display name can be changed and persists", async ({ page }) => {
   await expect(field).toHaveValue(NAME);
   const next = `Playwright ${Date.now()}`;
   await field.fill(next);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
 
   await page.reload();
@@ -50,7 +49,7 @@ test("a name being typed survives another page and a refresh", async ({
 
   // Saved, the header has it too.
   await field.fill("A whole name");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Saved")).toBeVisible();
   await expect(field).toHaveValue("A whole name");
   await expect(
@@ -59,7 +58,8 @@ test("a name being typed survives another page and a refresh", async ({
 });
 
 test("signing in starts without loading the app again", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/");
+  await whenAlive(page);
   await page.evaluate(() => {
     Object.assign(window, { isSame: true });
   });
@@ -85,9 +85,10 @@ test("the security page lists the current device", async ({ page }) => {
   await expect(page.getByText("This device")).toBeVisible();
 });
 
-test("signing out protects the account center again", async ({ page }) => {
+test("signing out protects the account again", async ({ page }) => {
   await signIn(page);
-  await page.goto("/settings", { waitUntil: "networkidle" });
+  await page.goto("/settings");
+  await whenAlive(page);
   await page.getByRole("banner").getByRole("button", { name: NAME }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
 
@@ -105,7 +106,8 @@ for (const [device, size] of [
   }) => {
     await page.setViewportSize(size);
     await signIn(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await page.goto("/settings");
+    await whenAlive(page);
     const link = (name: string) =>
       page.getByRole("link", { name, exact: true });
     await expect(link("Home")).toHaveAttribute("aria-current", "page");

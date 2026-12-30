@@ -1,4 +1,6 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
 import type { Chosen } from "../ui-atoms";
+import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
@@ -12,24 +14,32 @@ import {
 } from "effect/reactivity/Atom";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
-import { chosenAtom, isEditingTogetherAtom } from "../ui-atoms";
+import { watched } from "../troubleshooting/watch";
+import { chosenAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
   drawnGraph,
   filterSteps,
+  graphUpTo,
+  isMasked,
+  isSplit,
   layersIn,
   nodeOf,
   placesIn,
+  stepsIn,
 } from "./edit-graph";
 import {
   commit,
+  freeName,
   globalLayer,
   GlobalLayerId,
-  globalLayerOf,
   shownVersion,
   systemStamp,
 } from "./edits";
+import { holderOf, isCropStep, isPhotoPart } from "./photo-parts";
+import { presetStepOf, withPreset } from "./preset-step";
 import { isForAll, withIds } from "./together";
+import { adjusting, applying } from "./transactions";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -41,19 +51,31 @@ export interface ActiveEdits {
 /** The edits of the photo on screen; `null` until they have loaded. */
 export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
 
-const selectedIdAtom = keepAlive(make(GlobalLayerId));
+const selectedIdAtom = keepAlive(make<string | null>(null));
 
 export const stackAtom = make(
   (get): Graph => get(activeEditsAtom)?.edits.draft ?? [globalLayer],
 );
 
+/** Whether the sliders for the whole photo can say what a step does. */
+const isForPhoto = (step: Step): boolean =>
+  !isSplit(step) &&
+  !isMasked(step) &&
+  !isPhotoPart(step) &&
+  // What is moved by hand stays once another preset takes its place.
+  step.preset === undefined;
+
+/** Where edits of the whole photo go on: its last step that is for all of it. */
+const lastForPhoto = (graph: Graph): Step =>
+  [...graph].reverse().find(isForPhoto) ?? graph[0] ?? globalLayer;
+
 /**
  * What is chosen in the graph: an overlay, a split, or a branch with nothing in
- * it yet. The first overlay if the choice is gone.
+ * it yet. The last step for the whole photo if nothing is, or the choice is gone.
  */
 export const selectedNodeAtom = make((get): Step | Branch => {
-  const graph = get(stackAtom);
-  return nodeOf(graph, get(selectedIdAtom)) ?? graph[0] ?? globalLayer;
+  const [graph, id] = [get(stackAtom), get(selectedIdAtom)];
+  return (id === null ? undefined : nodeOf(graph, id)) ?? lastForPhoto(graph);
 });
 
 /** The overlay the panel edits, if one is chosen. */
@@ -68,23 +90,41 @@ export const hasLayerAtom = make((get) => get(selectedLayerAtom) !== null);
 
 /**
  * The settings of one module, and the overlay that it changes: the lens is that
- * of the whole photo, and all else is for the chosen one. It stays the same
- * while other modules change, so that one slider does not draw all others anew.
+ * of the whole photo, and all else is for the chosen one. It says the name of a
+ * step for a part of the photo only: the others are for all of it. It stays the
+ * same while other modules change, so that one slider does not draw all others anew.
  */
 export const moduleLayerAtom = family((module: string) =>
   make((get) => {
     const isWhole = findPlugin(module)?.kind === "lens";
+    const chosen = get(selectedLayerAtom);
     const layer = isWhole
-      ? globalLayerOf(get(stackAtom))
-      : get(selectedLayerAtom);
+      ? (holderOf(get(stackAtom), "lens") ?? globalLayer)
+      : chosen;
     if (!layer) return null;
     const { [module]: settings = {} } = layer.modules;
-    const { id, name, picture } = layer;
-    return { id, name, picture, settings };
+    const { id, picture } = layer;
+    const maskedName = isMasked(layer) ? layer.name : null;
+    return { id, maskedName, picture, settings };
   }).pipe(withEquality(Equal.equals)),
 );
 
-export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
+/** The step of the photo's preset, if it has one. */
+export const presetStepAtom = make(
+  (get): Layer | null => presetStepOf(get(stackAtom)) ?? null,
+);
+
+/** What a pointer rests on, to see it on the photo: a preset, or none of them. */
+export const pointedPresetAtom = make<
+  { readonly modules: ModuleSettings } | "none" | null
+>(null);
+
+export const overlaysAtom = make((get) => {
+  const pointed = get(pointedPresetAtom);
+  const graph = get(stackAtom);
+  if (pointed === null) return drawnGraph(graph);
+  return drawnGraph(withPreset(graph, pointed === "none" ? null : pointed));
+});
 
 /** Whether the photo is shown with what is cut off, to change that. */
 export const isCroppingAtom = keepAlive(make(false));
@@ -100,24 +140,98 @@ export const isFramingAtom = make(
   (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
-/** What picking a color from the photo does to the range, while it is on. */
-export type PickMode = "replace" | "add";
+/**
+ * What picking a color from the photo does, while it is on: it is for the range
+ * of the step, or a point for this curve.
+ */
+export type PickMode = "replace" | "add" | CurveId;
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
+
+/** A step of the graph on screen, or a graph of its own, such as a version's. */
+export type Look = { readonly step: string } | { readonly graph: Graph };
+
+/** Whose small picture a mouse rests on, to see it on the photo itself. */
+export const lookAtom = make<Look | null>(null);
+
+/** The node that the graph starts from: the photo, which is no step. */
+export const PhotoNodeId = "photo";
+
+const lastWantedAtom = keepAlive(make<string | null>(null));
+
+/**
+ * The last node of the graph that the photo is shown with, if not all of them.
+ * The steps after it stay as they are. Any edit and any choice of a step ends
+ * that. A tool in hand needs all of them on the photo.
+ */
+export const shownUpToAtom = writable(
+  (get): string | null =>
+    get(isFramingAtom) || get(pickModeAtom) !== null
+      ? null
+      : get(lastWantedAtom),
+  (ctx, last: string | null) => {
+    if (last !== null) ctx.set(pickModeAtom, null);
+    ctx.set(lastWantedAtom, last);
+  },
+);
+
+/** What the photo is shown with in place of all edits. The first node has none. */
+const lookedGraphAtom = make((get): Graph | null => {
+  const last = get(shownUpToAtom);
+  const look = get(lookAtom) ?? (last === null ? null : { step: last });
+  if (!look) return null;
+  return "graph" in look
+    ? look.graph
+    : (graphUpTo(get(stackAtom), look.step) ?? []);
+});
+
+/** The edits that are on the photo now. What is pointed at goes first. */
+export const shownOverlaysAtom = make((get) => {
+  if (get(pointedPresetAtom) !== null) return get(overlaysAtom);
+  const looked = get(lookedGraphAtom);
+  return looked ? drawnGraph(looked) : get(overlaysAtom);
+});
+
+/** The point of a curve that was last taken hold of. */
+export const chosenPointAtom = make<{
+  readonly curve: CurveId;
+  readonly slot: number;
+} | null>(null);
 
 /** Whether the photo shows what the selected overlay covers. */
 export const isMaskShownAtom = keepAlive(make(false));
 
+/** The step that the pointer rests on, to show what it covers. */
+export const pointedStepAtom = make<string | null>(null);
+
+/** The step that was changed since it was chosen, also if to nothing again. */
+const triedStepAtom = keepAlive(make<string | null>(null));
+
+/** Whether a step is chosen that changes a part of the photo. */
+export const hasMaskAtom = make((get) => {
+  const layer = get(selectedLayerAtom);
+  return layer !== null && isMasked(layer);
+});
+
+/** The overlay whose mask is asked for. The one that is pointed at goes first. */
+const revealedLayerAtom = make((get): Layer | null => {
+  const pointed = get(pointedStepAtom);
+  const step = pointed === null ? undefined : nodeOf(get(stackAtom), pointed);
+  if (step && "modules" in step && isMasked(step)) return step;
+  const layer = get(selectedLayerAtom);
+  if (!layer || !isMasked(layer)) return null;
+  // Until it changes the photo, there would be nothing to see of it. A slider
+  // that only passes its middle is no reason to show it again.
+  const isBlank =
+    Object.keys(layer.modules).length === 0 && get(triedStepAtom) !== layer.id;
+  return isBlank || get(isMaskShownAtom) ? layer : null;
+});
+
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
-  const layer = get(selectedLayerAtom);
-  if (!layer) return undefined;
-  const { id, mask, modules, range } = layer;
-  // Until it changes the photo, painting or picking would show nothing.
-  const isChosen = mask.kind === "brush" || mask.kind === "people";
-  const isBlank =
-    (isChosen || range !== undefined) && Object.keys(modules).length === 0;
-  if ((mask.kind === "all" && !range) || get(isFramingAtom)) return undefined;
-  if (!isBlank && !get(isMaskShownAtom)) return undefined;
+  const revealed = get(revealedLayerAtom);
+  const isElsewhere = get(lookedGraphAtom) !== null;
+  if (!revealed || get(isFramingAtom) || isElsewhere) return undefined;
+  const { id } = revealed;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);
   const index = drawn.findIndex((layer) => layer.id === id);
@@ -128,7 +242,7 @@ const shownMaskAtom = make((get): number | undefined => {
 export const shownEditsAtom = make((get) => {
   const active = get(activeEditsAtom);
   if (!active) return null;
-  const overlays = get(overlaysAtom);
+  const overlays = get(shownOverlaysAtom);
   return {
     key: active.key,
     maskOf: get(shownMaskAtom),
@@ -136,32 +250,85 @@ export const shownEditsAtom = make((get) => {
   };
 });
 
-/** A command that need not say which overlay it is for. */
-type ForSelected<C> = C extends { layer: string }
-  ? Omit<C, "layer"> & { readonly layer?: string }
-  : C;
+type Adjust = Extract<EditCommand, { _tag: "adjust" }>;
+type Apply = Extract<EditCommand, { _tag: "applyModules" }>;
 
-/** What the panel does: a command, for the selected overlay unless it says. */
+/**
+ * What the panel does: a command, or something that has to find its step first.
+ * Without a `layer`, that follows from the chosen one: see `transactions.ts`.
+ */
 export type EditAction =
-  | ForSelected<EditCommand>
+  | Exclude<EditCommand, Adjust | Apply>
+  | (Omit<Adjust, "layer"> & { readonly layer?: string })
+  | (Omit<Apply, "layer"> & {
+      readonly layer?: string;
+      /** What a new step for it is called. */
+      readonly name?: string;
+    })
+  | { readonly _tag: "rename"; readonly id: string; readonly name: string }
   | { readonly _tag: "select"; readonly id: string };
 
-/** The command, or null if it is for an overlay and none is chosen. */
-function toCommand(
-  action: Exclude<EditAction, { _tag: "select" }>,
-  selected: Layer | null,
-): EditCommand | null {
-  if (action._tag !== "adjust" && action._tag !== "applyModules") return action;
-  const layer = action.layer ?? selected?.id;
-  return layer === undefined ? null : { ...action, layer };
+/** Call a step what someone typed, or that with a number if it is taken. */
+function renaming(
+  graph: Graph,
+  id: string,
+  wanted: string,
+): readonly EditCommand[] {
+  const step = stepsIn(graph).find((one) => one.id === id);
+  const others = filterSteps(graph, (one) => one.id !== id);
+  // What is in a split is not among the others, but has its names too.
+  const inside = step && isSplit(step) ? step.branches : [];
+  const name = freeName(
+    [...others, ...inside.flatMap(({ steps }) => steps)],
+    wanted.trim(),
+  );
+  if (!step || name === "" || name === step.name) return [];
+  const _tag = isSplit(step) ? "patchSplit" : "patchLayer";
+  return [{ _tag, id, patch: { name } }];
 }
 
-/** What to choose after a change: what is new, or what was before the rest. */
+/** The commands for this, or none if it is for an overlay and none is chosen. */
+function toCommands(
+  action: Exclude<EditAction, { _tag: "select" }>,
+  graph: Graph,
+  selected: Layer | null,
+): readonly EditCommand[] {
+  const { id: newId } = systemStamp;
+  switch (action._tag) {
+    case "rename":
+      return renaming(graph, action.id, action.name);
+    case "adjust": {
+      const { layer } = action;
+      if (layer !== undefined) return [{ ...action, layer }];
+      return selected ? adjusting(selected, action, newId) : [];
+    }
+    case "applyModules": {
+      const { layer, modules, name } = action;
+      const { _tag } = action;
+      if (layer !== undefined) return [{ _tag, layer, modules }];
+      return selected ? applying(selected, modules, name, newId) : [];
+    }
+    default:
+      return [action];
+  }
+}
+
+/**
+ * What to choose after a change: what is new, or what was before the rest. A
+ * mask stays in hand when the photo is cropped or healed meanwhile.
+ */
 function chosenAfter(before: Graph, after: Graph, chosen: string): string {
   const known = new Set(placesIn(before));
   const added = placesIn(after).filter((id) => !known.has(id));
   const isNode = (id: string) => nodeOf(after, id) !== undefined;
   const fresh = added.find(isNode);
+  const isForPart = layersIn(after).some(
+    (layer) => layer.id === fresh && isPhotoPart(layer),
+  );
+  const isMaskHeld = layersIn(after).some(
+    (layer) => layer.id === chosen && isMasked(layer),
+  );
+  if (isForPart && isMaskHeld) return chosen;
   if (fresh !== undefined) return fresh;
   if (isNode(chosen)) return chosen;
   const places = placesIn(before);
@@ -184,6 +351,21 @@ export interface WaitingEdits {
 export const waitingEditsAtom = keepAlive(make<readonly WaitingEdits[]>([]));
 
 /**
+ * What the other photos do for this. A step that this photo had from before is
+ * added to those without it, so that its slider works in all of them.
+ */
+function forOthers(draft: Graph, command: DraftCommand): DraftCommand[] {
+  if (command._tag !== "adjust" && command._tag !== "applyModules") {
+    return [command];
+  }
+  const { layer: id } = command;
+  const step = layersIn(draft).find((layer) => layer.id === id);
+  if (!step || id === GlobalLayerId || isMasked(step)) return [command];
+  const { name } = step;
+  return [{ _tag: "addLayer", kind: "whole", id, name }, command];
+}
+
+/**
  * Note a command for the other photos. A list of commands starts and ends with
  * a version, so that all photos can go back to where they were. Answers with
  * the edits to run it on, and what waits once it has run.
@@ -196,9 +378,12 @@ function noteForOthers(
 ): { base: PhotoEdits; waiting: readonly WaitingEdits[] } {
   const last = waiting.at(-1);
   const open = last?.key === key && last.after === undefined ? last : null;
-  const shared = chosen && isForAll(command) ? { chosen, command } : null;
+  const shared =
+    chosen && isForAll(command)
+      ? { chosen, commands: forOthers(edits.draft, command) }
+      : null;
   if (open && open.chosen === shared?.chosen) {
-    const commands = [...open.commands, shared.command];
+    const commands = [...open.commands, ...shared.commands];
     return {
       base: edits,
       waiting: [...waiting.slice(0, -1), { ...open, commands }],
@@ -217,7 +402,7 @@ function noteForOthers(
               key,
               before: id,
               chosen: shared.chosen,
-              commands: [shared.command],
+              commands: shared.commands,
             },
           ]
         : []),
@@ -225,39 +410,40 @@ function noteForOthers(
   };
 }
 
-const ChangesGraph: ReadonlySet<EditAction["_tag"]> = new Set([
-  "addLayer",
-  "addSplit",
-  "addBranch",
-  "removeStep",
-  "removeBranch",
-  "joinSplit",
+/**
+ * Those that show other edits, rather than change them. A preset is not chosen
+ * either: what is moved next would go with it once another takes its place.
+ */
+const KeepsChosen: ReadonlySet<EditAction["_tag"]> = new Set([
+  "showVersion",
+  "fork",
+  "switchFork",
+  "applyPreset",
 ]);
 
-/** Every edit goes through here. Edits made before a photo loads are ignored. */
-export const editActionAtom = writable(
-  (get) => get(activeEditsAtom),
-  (ctx, action: EditAction) => {
-    if (action._tag === "select") {
-      ctx.set(selectedIdAtom, action.id);
-      ctx.set(pickModeAtom, null);
-      return;
-    }
+const samePlaces = (before: Graph, after: Graph): boolean =>
+  Equal.equals(new Set(placesIn(before)), new Set(placesIn(after)));
+
+/** Runs one command on the photo on screen. */
+const runCommandAtom = writable(
+  () => null,
+  (ctx, asked: EditCommand) => {
     const active = ctx.get(activeEditsAtom);
-    const asked = toCommand(action, ctx.get(selectedLayerAtom));
-    if (!active || !asked) return;
+    if (!active) return;
     const command = withIds(asked, systemStamp);
     const chosen = ctx.get(chosenAtom);
     const { base, waiting } = noteForOthers(
       ctx.get(waitingEditsAtom),
       active,
       command,
-      chosen.size > 1 && ctx.get(isEditingTogetherAtom) ? chosen : null,
+      chosen.size > 1 ? chosen : null,
     );
     const result = run(base, command, systemStamp);
     if (Result.isFailure(result)) {
       // The panel only offers what can be done, so this is a mistake in it.
-      Effect.runFork(Effect.logError("An edit was refused:", result.failure));
+      Effect.runFork(
+        watched(Effect.logError("An edit was refused:", result.failure)),
+      );
       return;
     }
     const edits = result.success;
@@ -265,10 +451,40 @@ export const editActionAtom = writable(
     ctx.set(waitingEditsAtom, waiting);
     const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
-    if (ChangesGraph.has(action._tag)) {
-      const { draft } = active.edits;
-      ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));
+    if (command._tag === "adjust") ctx.set(triedStepAtom, command.layer);
+    const { draft } = active.edits;
+    if (KeepsChosen.has(command._tag) || samePlaces(draft, edits.draft)) return;
+    ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));
+    ctx.set(pickModeAtom, null);
+  },
+);
+
+/** Whether the frame of the crop stays: any other edit is seen without it. */
+const keepsCrop = (action: EditAction, graph: Graph): boolean =>
+  action._tag === "crop" ||
+  (action._tag === "select" &&
+    layersIn(graph).some(
+      (layer) => layer.id === action.id && isCropStep(layer),
+    ));
+
+/** Every edit goes through here. Edits made before a photo loads are ignored. */
+export const editActionAtom = writable(
+  (get) => get(activeEditsAtom),
+  (ctx, action: EditAction) => {
+    ctx.set(shownUpToAtom, null);
+    if (!keepsCrop(action, ctx.get(stackAtom))) ctx.set(isCroppingAtom, false);
+    if (action._tag === "select") {
+      ctx.set(selectedIdAtom, action.id);
+      ctx.set(triedStepAtom, null);
       ctx.set(pickModeAtom, null);
+      return;
     }
+    if (!ctx.get(activeEditsAtom)) return;
+    const wanted = toCommands(
+      action,
+      ctx.get(stackAtom),
+      ctx.get(selectedLayerAtom),
+    );
+    for (const command of wanted) ctx.set(runCommandAtom, command);
   },
 );

@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { askApp } from "@shikanime-studio/app/access/ask";
+import { generated } from "@shikanime-studio/config/generated";
+import { askApp } from "@shikanime-studio/sdk/ask";
 import {
   readSubject,
   SubjectRpcs,
   subjectsPath,
-} from "@shikanime-studio/app/access/subjects";
-import { generated } from "@shikanime-studio/config/generated";
+} from "@shikanime-studio/sdk/subjects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 
@@ -206,7 +206,6 @@ test("Sorties is sent to the card of the convention that was open", async ({
         SubjectRpcs,
         {
           url: `${baseURL ?? ""}${subjectsPath}`,
-          token: null,
           within: "10 seconds",
         },
         (reiya) => reiya.card({ key: subject?.key ?? "", language }),
@@ -223,7 +222,6 @@ test("a convention that is not there has no card", async ({ baseURL }) => {
       SubjectRpcs,
       {
         url: `${baseURL ?? ""}${subjectsPath}`,
-        token: null,
         within: "10 seconds",
       },
       (reiya) => reiya.card({ key, language: "en" }),

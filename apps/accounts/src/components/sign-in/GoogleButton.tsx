@@ -1,5 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
-import { refusalOf } from "@shikanime-studio/app/auth-words";
+import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
+import { Effect, Exit } from "effect";
 import { useSyncExternalStore } from "react";
 import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
@@ -17,6 +19,7 @@ export function GoogleButton({
   onError: (message: string) => void;
 }) {
   const t = useWords();
+  const failure = useFailure();
   // A page made on the server shows the button before it can answer a tap.
   const isReady = useSyncExternalStore(
     never,
@@ -27,12 +30,16 @@ export function GoogleButton({
   return (
     <Button
       clickAction={async () => {
-        const { error } = await authClient.signIn.social({
-          provider: "google",
-          callbackURL: "/settings",
-        });
+        const exit = await Effect.runPromiseExit(
+          askAuth(() =>
+            authClient.signIn.social({
+              provider: "google",
+              callbackURL: "/settings",
+            }),
+          ),
+        );
         // Without an error, the browser is already leaving.
-        if (error) onError(refusalOf(error, t("login.failed")));
+        if (Exit.isFailure(exit)) onError(failure(exit.cause, nothingOwn));
       }}
       isDisabled={!isReady}
       label={t("login.google")}

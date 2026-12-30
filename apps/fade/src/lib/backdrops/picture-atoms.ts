@@ -8,11 +8,13 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { layersIn } from "../edits/edit-graph";
+import { systemStamp } from "../edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
   stackAtom,
 } from "../edits/edits-atoms";
+import { hosting } from "../edits/transactions";
 import { typeOfFile } from "../photos/fs";
 import { engineRuntime } from "../photos/photo-engine";
 import { pluginsAtom } from "../plugins/plugin-atoms";
@@ -122,8 +124,10 @@ export const choosePictureAtom = engineRuntime.fn(
       (one) => one.id === layer,
     );
     if (!overlay) return;
+    const host = hosting(overlay, plugin, systemStamp.id);
+    for (const command of host.commands) registry.set(editActionAtom, command);
     registry.set(editActionAtom, {
-      ...{ _tag: "patchLayer", id: layer, patch: { picture: id } },
+      ...{ _tag: "patchLayer", id: host.id, patch: { picture: id } },
     });
     const control = pictureControlOf(plugin);
     if (!control) return;
@@ -138,7 +142,7 @@ export const choosePictureAtom = engineRuntime.fn(
     ];
     for (const [param, value] of wanted) {
       registry.set(editActionAtom, {
-        ...{ _tag: "adjust", layer, module: plugin.id },
+        ...{ _tag: "adjust", layer: host.id, module: plugin.id },
         ...{ param, value },
       });
     }

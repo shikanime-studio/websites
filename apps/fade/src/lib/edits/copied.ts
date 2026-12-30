@@ -1,15 +1,16 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
-import type { Graph, Layer } from "./edit-graph";
+import type { Graph, Step } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
+import type { PhotoPart } from "./photo-parts";
 import { Equal } from "effect";
-import { withNewIds } from "./edit-graph";
-import { GlobalLayerId, globalLayerOf, lookOf, replaceDraft } from "./edits";
+import { isMasked, isSplit, withNewIds } from "./edit-graph";
+import { GlobalLayerId, globalLayerOf, replaceDraft } from "./edits";
+import { stepOfPart, withoutPart } from "./photo-parts";
 
 /** Taking the edits of one photo to others, as data. */
 
-/** What goes along with the settings of the whole photo, which always do. */
+/** What goes along with the steps for the whole photo, which always do. */
 export interface PasteOptions {
-  /** The masked overlays, in place of those the other photo has. */
+  /** The masked steps and the splits, in place of those the other photo has. */
   readonly overlays: boolean;
   readonly crop: boolean;
   readonly healing: boolean;
@@ -24,13 +25,17 @@ export const defaultPasteOptions: PasteOptions = {
   reshaping: false,
 };
 
-/** All that `lookOf` leaves out: what is of one photo only. */
-const cropOnly = (modules: ModuleSettings): ModuleSettings => {
-  const look = lookOf(modules);
-  return Object.fromEntries(
-    Object.entries(modules).filter(([id]) => !(id in look)),
-  );
-};
+/** What is of one photo only, and what asks for it. */
+const OwnParts = [
+  ["crop", "crop"],
+  ["heal", "healing"],
+  ["reshape", "reshaping"],
+] as const satisfies ReadonlyArray<readonly [PhotoPart, keyof PasteOptions]>;
+
+const withoutOwn = (graph: Graph): Graph =>
+  OwnParts.reduce((left, [part]) => withoutPart(left, part), graph);
+
+const isForPhoto = (step: Step): boolean => !isSplit(step) && !isMasked(step);
 
 const othersOf = (stack: Graph) =>
   stack.filter(({ id }) => id !== GlobalLayerId);
@@ -52,25 +57,29 @@ export function pasteInto(
   stamp: Stamp,
   author?: Author,
 ): PhotoEdits {
-  const [from, own] = [globalLayerOf(copied), globalLayerOf(edits.draft)];
-  const { spots } = options.healing ? from : own;
-  const { reshape } = options.reshaping ? from : own;
-  const { spots: _, reshape: __, ...rest } = from;
-  const pasted: Layer = {
-    ...rest,
-    modules: {
-      ...lookOf(from.modules),
-      ...cropOnly((options.crop ? from : own).modules),
-    },
-    ...(spots && { spots }),
-    ...(reshape && { reshape }),
+  const [bare, own] = [withoutOwn(copied), withoutOwn(edits.draft)];
+  /** These steps of the other photo, unless this one has the same already. */
+  const taken = (isWanted: (step: Step) => boolean): Graph => {
+    const before = othersOf(own).filter(isWanted);
+    const after = othersOf(bare).filter(isWanted);
+    return alike(before, after) ? before : withNewIds(after, stamp.id);
   };
-  const before = othersOf(edits.draft);
-  const after = othersOf(copied);
-  const overlays =
-    !options.overlays || alike(before, after)
-      ? before
-      : withNewIds(after, stamp.id);
-  const stack = [pasted, ...overlays];
+  const steps = options.overlays
+    ? taken(() => true)
+    : [
+        ...taken(isForPhoto),
+        ...othersOf(own).filter((step) => !isForPhoto(step)),
+      ];
+  const parts = OwnParts.flatMap(([part, option]) => {
+    const step = stepOfPart(
+      options[option] ? copied : edits.draft,
+      part,
+      stamp.id,
+    );
+    if (!step) return [];
+    return options[option] ? withNewIds([step], stamp.id) : [step];
+  });
+  const stack = [globalLayerOf(bare), ...steps, ...parts];
+  if (alike(stack, edits.draft)) return edits;
   return replaceDraft(edits, stack, "Paste edits", stamp, author);
 }

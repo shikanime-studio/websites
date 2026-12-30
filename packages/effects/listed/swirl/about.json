@@ -1,9 +1,11 @@
 {
   "name": "Swirl",
   "author": "Shikanime Studio",
+  "tags": ["shape"],
   "about": {
     "en": "Turns the photo around its middle, less and less towards the edges.",
     "fr": "Fait tourner la photo autour de son centre, de moins en moins vers les bords.",
     "ja": "写真を中心から渦のように回します。端に近いほど弱くなります。"
-  }
+  },
+  "shown": { "turn": 140 }
 }

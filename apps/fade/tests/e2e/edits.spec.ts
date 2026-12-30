@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder, press, select, versions } from "./folder";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
+import {
+  addStep,
+  fixture,
+  openFolder,
+  press,
+  select,
+  slider,
+  versions,
+} from "./folder";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const photos = names.map(fixture);
@@ -17,7 +27,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await expect(versions(page).first()).toContainText("Exposure 0.20");
 
   // A masked overlay has settings of its own.
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await expect(exposure).toHaveAttribute("aria-valuenow", "0");
   await press(page, "Exposure", "ArrowLeft", 2);
   await expect(versions(page).first()).toContainText("Radial 1");
@@ -55,7 +65,7 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await expect(
     page.getByRole("button", { name: "Hide Radial 1" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Global", exact: true }).click();
+  await page.getByRole("button", { name: "Exposure", exact: true }).click();
 
   // A fork leaves the first line of edits as it was.
   await page.getByRole("button", { name: "Fork from Exposure 0.20" }).click();
@@ -67,4 +77,54 @@ test("edits are versioned per photo, forked, and survive a reload", async ({
   await page.reload();
   await expect(exposure).toHaveAttribute("aria-valuenow", "0.25");
   await expect(versions(page)).toHaveCount(3);
+});
+
+test("a pinned version stays in view with its note, from any fork", async ({
+  page,
+}) => {
+  const words = fc.stringMatching(/^[a-z]{3,9}( [a-z]{3,9}){1,4}$/);
+  const note = await generated("note", words);
+  await openFolder(page, photos);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+
+  // Nothing is pinned at first, and pinning adds no version.
+  const pinned = page
+    .getByRole("list", { name: "Pinned versions" })
+    .getByRole("listitem");
+  await expect(pinned).toHaveCount(0);
+  await page.getByRole("button", { name: "Pin Exposure 0.20" }).click();
+  await expect(pinned).toHaveCount(1);
+  await expect(versions(page)).toHaveCount(2);
+
+  await pinned.getByRole("button", { name: "Note on Exposure 0.20" }).click();
+  await page
+    .getByRole("textbox", { name: "Note on Exposure 0.20" })
+    .pressSequentially(note);
+  await pinned
+    .getByRole("button", { name: "Close the note on Exposure 0.20" })
+    .click();
+  await expect(pinned).toContainText(note);
+
+  // From a fork that does not have it, it is still there, and leads back.
+  await page.getByRole("button", { name: "Fork from Original" }).click();
+  await expect(versions(page)).toHaveCount(1);
+  await page.reload();
+  await expect(pinned).toContainText(note);
+  await pinned
+    .getByRole("button", { name: "Exposure 0.20", exact: true })
+    .click();
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.2",
+  );
+  await expect(pinned).toHaveAttribute("aria-current", "true");
+
+  // Its note stays with it once it is no longer pinned.
+  await pinned.getByRole("button", { name: "Unpin Exposure 0.20" }).click();
+  await expect(pinned).toHaveCount(0);
+  await expect(versions(page).first()).toContainText(note);
+  await page.reload();
+  await expect(versions(page).first()).toContainText(note);
+  await expect(pinned).toHaveCount(0);
 });

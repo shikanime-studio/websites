@@ -5,7 +5,9 @@ export function StudioKicker({
   index,
   children,
 }: {
+  /** A number before the label, where parts are counted. */
   index?: string;
+  /** The label: a word or two. */
   children: ReactNode;
 }) {
   return (

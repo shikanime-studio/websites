@@ -1,9 +1,9 @@
-import type { Subject } from "@shikanime-studio/app/access/subjects";
+import type { Subject } from "@shikanime-studio/sdk/subjects";
 import type { SortieDraft } from "../lib/draft";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { subjectApps } from "@shikanime-studio/app/access/subjects";
+import { subjectApps } from "@shikanime-studio/sdk/subjects";
 import { useNavigate } from "@tanstack/react-router";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
@@ -12,6 +12,7 @@ import { subjectAtom } from "../lib/atoms";
 import { sortieDraftAtom } from "../lib/draft";
 import { wallTime } from "../lib/planner/zone";
 import { draftFor, isOver } from "../lib/subject/subject";
+import { useWhy } from "./useWhy";
 
 /**
  * Fills in the new sortie from what an address says it is about, once: it then
@@ -19,6 +20,7 @@ import { draftFor, isOver } from "../lib/subject/subject";
  */
 export function useSubjectFromAddress(subject: Subject) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const navigate = useNavigate();
   const setDraft = useAtomSet(sortieDraftAtom);
@@ -33,7 +35,7 @@ export function useSubjectFromAddress(subject: Subject) {
       toast({ body, type: "error" });
     };
     if (isFailure(result)) {
-      say(t("subject.unavailable", { app }));
+      say(why(result.cause));
     } else if (card === null) {
       say(t("subject.unknown", { app }));
     } else {

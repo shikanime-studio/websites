@@ -17,6 +17,7 @@ const onPage: fc.Arbitrary<OnPage> = fc.record({
   clientX: length,
   clientY: length,
 });
+const drags = fc.boolean();
 const moved = ({ x, y }: Point, by: Point) => ({ x: x + by.x, y: y + by.y });
 
 describe("dragging", () => {
@@ -24,13 +25,16 @@ describe("dragging", () => {
     await fc.assert(
       fc.property(
         fc.array(point, { minLength: 1, maxLength: 3 }),
-        point,
-        (before, by) => {
+        ...([point, drags] as const),
+        (before, by, drag) => {
           const [pan, pinch] = dragOf(
-            before,
+            ...([drag, before] as const),
             before.map((one) => moved(one, by)),
           );
-          expect(pan).toEqual({ _tag: "pan", ...moved({ x: 0, y: 0 }, by) });
+          expect(pan).toEqual({
+            ...{ _tag: "move", isWholeFree: drag },
+            ...moved({ x: 0, y: 0 }, by),
+          });
           if (pinch) expect(pinch).toMatchObject({ factor: 1 });
         },
       ),
@@ -39,9 +43,9 @@ describe("dragging", () => {
 
   it("only moves with one pointer, and does nothing with none", async () => {
     await fc.assert(
-      fc.property(point, point, (from, to) => {
-        expect(dragOf([from], [to])).toHaveLength(1);
-        expect(dragOf([], [to])).toEqual([]);
+      fc.property(drags, point, point, (drag, from, to) => {
+        expect(dragOf(drag, [from], [to])).toHaveLength(1);
+        expect(dragOf(drag, [], [to])).toEqual([]);
       }),
     );
   });
@@ -51,10 +55,10 @@ describe("dragging", () => {
       .tuple(point, point)
       .filter(([a, b]) => a.x !== b.x || a.y !== b.y);
     await fc.assert(
-      fc.property(pair, pair, (before, after) => {
+      fc.property(drags, pair, pair, (drag, before, after) => {
         const factors = [
-          ...dragOf(before, after),
-          ...dragOf(after, before),
+          ...dragOf(drag, before, after),
+          ...dragOf(drag, after, before),
         ].flatMap((action) => (action._tag === "by" ? [action.factor] : []));
         expect(factors).toHaveLength(2);
         expect(factors[0]! * factors[1]!).toBeCloseTo(1, 6);

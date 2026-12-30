@@ -6,9 +6,9 @@ import { fixture, openFolder } from "./folder";
 const pages = [
   "/projects",
   "/settings",
-  "/plugins",
-  "/plugins?show=marketplace",
-  "/compatibility",
+  "/settings?section=shortcuts",
+  "/modules",
+  "/modules/light",
 ] as const;
 
 /** Turned over the page, as only that tells what a person can reach. */

@@ -1,10 +1,14 @@
-import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
+import type {
+  MyProfileType,
+  PlanType,
+  SortieType,
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { ChangeType } from "./changes";
 import type { SortieStatus } from "./sortie/sortie";
+import { Status } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Status } from "../rpc/contract";
 import {
   Change,
   isAboutSortie,
@@ -26,7 +30,7 @@ const move = fc.record({
 const window = fc.record({
   _tag: fc.constant("setWindow" as const),
   token,
-  windowStart: fc.constantFrom("2027-01-01", "2027-02-01"),
+  windowStartsOn: fc.constantFrom("2027-01-01", "2027-02-01"),
   windowDays: fc.integer({ min: 1, max: 14 }),
   durationMinutes: fc.integer({ min: 30, max: 900 }),
 });
@@ -37,7 +41,6 @@ const statusChange = fc.record({
 });
 const saving = fc.record({
   _tag: fc.constant("saveMyProfile" as const),
-  slug: fc.string(),
   headline: fc.string(),
   bio: fc.string(),
   location: fc.string(),
@@ -52,9 +55,9 @@ const creation = fc.record({
   title: fc.string(),
   description: fc.string(),
   locationName: fc.string(),
-  locationQuery: fc.string(),
+  locationAddress: fc.string(),
   timezone: fc.string(),
-  invitees: fc.constant([]),
+  guests: fc.constant([]),
 });
 const changes: fc.Arbitrary<ChangeType[]> = fc.array(
   fc.oneof(move, window, statusChange, saving, creation),
@@ -67,17 +70,17 @@ const sortieOf = (key: string, at: SortieStatus): SortieType => ({
   title: "",
   description: "",
   status: at,
-  photographerId: "p",
-  clientId: "c",
-  characterName: "",
-  shootingDate: null,
+  ledBy: "p",
+  requestedBy: "c",
+  characterNames: "",
+  startsLocal: null,
   timezone: "Europe/Paris",
   shareToken: key === "1" ? "a" : "b",
-  windowStart: null,
+  windowStartsOn: null,
   durationMinutes: 60,
-  invitees: [],
+  guests: [],
   locationName: "",
-  locationQuery: "",
+  locationAddress: "",
   locationLat: null,
   locationLng: null,
   deliveryReadyAt: null,
@@ -92,13 +95,13 @@ interface World {
 }
 const plan: fc.Arbitrary<PlanType> = fc.record({
   viewer: fc.constantFrom("visitor", "member", "owner"),
-  windowStart: fc.constantFrom(null, "2026-12-01"),
+  windowStartsOn: fc.constantFrom(null, "2026-12-01"),
   windowDays: fc.integer({ min: 1, max: 14 }),
   durationMinutes: fc.integer({ min: 30, max: 900 }),
   timezone: fc.constant("Europe/Paris"),
-  shootingDate: fc.constant(null),
+  startsLocal: fc.constant(null),
   canWriteEvent: fc.boolean(),
-  eventLink: fc.constant(null),
+  googleEventUrl: fc.constant(null),
   people: fc.constant([]),
   guests: fc.constant([]),
 });
@@ -107,7 +110,11 @@ const world: fc.Arbitrary<World> = fc.record({
     .tuple(status, status)
     .map(([one, other]) => [sortieOf("1", one), sortieOf("2", other)]),
   plans: fc.record({ a: plan, b: plan }),
-  profile: saving.map(({ _tag, ...fields }) => ({ ...fields, name: "P" })),
+  profile: saving.map(({ _tag, ...fields }) => ({
+    ...fields,
+    handle: null,
+    name: "P",
+  })),
 });
 
 /** What the server makes of one change. */
@@ -134,7 +141,7 @@ function take(before: World, change: ChangeType): World {
     case "setWindow":
       return planned(change.token, (old) => ({
         ...old,
-        windowStart: change.windowStart,
+        windowStartsOn: change.windowStartsOn,
         windowDays: change.windowDays,
         durationMinutes: change.durationMinutes,
       }));

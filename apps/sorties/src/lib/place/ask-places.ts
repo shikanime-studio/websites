@@ -16,7 +16,11 @@ const ask = (query: Record<string, string>) =>
   }).pipe(
     Effect.flatMap(readAnswer),
     Effect.map(({ places }) => places),
-    Effect.catchCause(() => Effect.succeed<readonly PlaceType[]>([])),
+    Effect.catchCause((cause) =>
+      Effect.logDebug("No places were found", cause).pipe(
+        Effect.as<readonly PlaceType[]>([]),
+      ),
+    ),
   );
 
 /** The places whose name is like `text`. */

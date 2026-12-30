@@ -1,0 +1,46 @@
+import type { Delivery, Making } from "../../lib/types";
+import { Button } from "@astryxdesign/core/Button";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { takeLinkUrl } from "@shikanime-studio/sdk/links";
+import { useConnect } from "../../hooks/delivery/useConnect";
+import { useMakeProject } from "../../hooks/delivery/useMakeProject";
+import { useWords } from "../../i18n/messages";
+import { FADE_SITE } from "../../lib/config";
+
+/** Takes the photos to Fade, into the project of the sortie. */
+export function EditInFade({
+  delivery,
+  making,
+  project,
+  token,
+}: {
+  delivery: Delivery;
+  making: Making;
+  project: string | null;
+  token: string;
+}) {
+  const t = useWords();
+  const onlineOnly = useOnlineOnly();
+  const { isConnecting, connect } = useConnect("fade-project-making");
+  const { isMaking, make } = useMakeProject({
+    delivery,
+    onRefused: connect,
+    token,
+  });
+  return (
+    <Button
+      {...(making === "none"
+        ? { href: takeLinkUrl(FADE_SITE, delivery.transfer, project) }
+        : {
+            isLoading: isMaking || isConnecting,
+            onClick: () => {
+              void (making === "ready" ? make() : connect());
+            },
+          })}
+      label={t("files.edit")}
+      {...onlineOnly}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}

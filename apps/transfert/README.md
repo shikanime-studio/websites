@@ -1,11 +1,15 @@
 # Transfert
 
-Sends files with a link that stops working after seven days. Who gets the link
-can look at the files and download them, without an account.
+Sends files with a link that ends on the day the sender chooses. Who gets the
+link can look at the files and download them, without an account.
 
 **Live:** <https://transfert.shikanime.studio>
 
 - Up to 50 files and 100 MiB in a transfer.
+- A name, a message, a password and an end for each link, which can be changed
+  after it was sent.
+- A link can be emailed, and the sender sees how that went for each address.
+- Files and folders can be dropped on the page, and left out before they go.
 - Files chosen without a connection wait on the device, and are sent later.
 - Previews of images, RAW photos, video, sound, PDF and text.
 - Other apps of the studio can send with it, for who allows them.
@@ -36,7 +40,7 @@ Merging to `main` does not deploy it: see the technical page.
 
 ## Documentation
 
-- [Using Transfert](../docs/docs/products/transfert/index.md)
+- [Using Transfert](./guide/index.md)
 - [Developing it](../docs/docs/products/transfert/develop.md): settings,
   where things are, deploying
 - [API](../docs/docs/products/transfert/api.md)

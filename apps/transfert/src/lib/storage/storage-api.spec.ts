@@ -11,8 +11,10 @@ import {
   emailOf,
   makeGoogles,
   newPerson,
+  plenty,
   startPlatform,
 } from "../drive/drive-fixture";
+import { ownersIn } from "../drive/drive-owner";
 import { driveHttp } from "../drive/drive-server";
 import { askStorage, forgetGoogle } from "./storage-api";
 
@@ -42,6 +44,7 @@ const as =
       const request = new Request(input, init);
       request.headers.set("origin", origin);
       return driveHttp(request, {
+        ...plenty,
         db: drizzle<Schema>(platform.env.DB),
         bucket: platform.env.BUCKET,
         whoIs: () =>
@@ -50,7 +53,7 @@ const as =
               ? null
               : { id: person, email: emailOf(person), emailVerified: true },
           ),
-        owners,
+        owners: ownersIn(owners ?? ""),
         google: isOffered ? googles.google : undefined,
         origins: [Site],
         projectOrigins: ["https://guest.test"],

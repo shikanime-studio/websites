@@ -1,8 +1,9 @@
 import type { PlaceType } from "../../lib/place/place";
 import { createFileRoute } from "@tanstack/react-router";
-import { Effect, Option, Schema } from "effect";
+import { Array, Effect, Option, Schema } from "effect";
 import { CoordinatesText, PlaceQuery } from "../../lib/inputs";
 import { placesFromPhoton } from "../../lib/place/place";
+import { telemetry } from "../../lib/telemetry";
 
 /**
  * Finds places in OpenStreetMap while someone types, which Nominatim does not
@@ -26,7 +27,12 @@ const askPhoton = (path: string, query: Record<string, string>) =>
   }).pipe(
     Effect.timeout("5 seconds"),
     // The place can still be typed, or put on the map.
-    Effect.catchCause(() => Effect.succeed<PlaceType[]>([])),
+    Effect.catchCause((cause) =>
+      Effect.as(
+        Effect.logWarning("Photon gave no places:", cause),
+        Array.empty<PlaceType>(),
+      ),
+    ),
   );
 
 const readCoordinates = Schema.decodeUnknownOption(CoordinatesText);
@@ -50,7 +56,9 @@ export const Route = createFileRoute("/api/places")({
     handlers: {
       GET: async ({ request }: { request: Request }) => {
         const { searchParams } = new URL(request.url);
-        const places = await Effect.runPromise(placesFor(searchParams));
+        const places = await Effect.runPromise(
+          Effect.provide(placesFor(searchParams), telemetry),
+        );
         // Nothing may only mean that Photon was away.
         const kept = places.length > 0 ? "public, max-age=86400" : "no-store";
         return Response.json(

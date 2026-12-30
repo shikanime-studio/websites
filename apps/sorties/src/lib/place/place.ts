@@ -1,6 +1,6 @@
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
+import { Coordinates } from "@shikanime-studio/std";
 import { Option, Schema } from "effect";
-import { Latitude, Longitude } from "../inputs";
 
 /** What a sortie keeps of a name. */
 const LONGEST = 200;
@@ -8,8 +8,8 @@ const LONGEST = 200;
 /** Where a sortie can be. One that was only typed has no position. */
 export const Place = Schema.Struct({
   label: Schema.String,
-  lat: Schema.NullOr(Latitude),
-  lon: Schema.NullOr(Longitude),
+  lat: Schema.NullOr(Coordinates.Latitude),
+  lon: Schema.NullOr(Coordinates.Longitude),
 });
 export type PlaceType = typeof Place.Type;
 
@@ -24,7 +24,7 @@ export const PlacesAnswer = Schema.Struct({ places: Schema.Array(Place) });
 /** Photon says what it finds in OpenStreetMap as GeoJSON. */
 const Found = Schema.Struct({
   geometry: Schema.Struct({
-    coordinates: Schema.Tuple([Longitude, Latitude]),
+    coordinates: Schema.Tuple([Coordinates.Longitude, Coordinates.Latitude]),
   }),
   properties: Schema.Struct({
     name: Schema.optional(Schema.String),

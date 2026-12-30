@@ -1,6 +1,6 @@
-import type { Face, FoundPeople, Outline } from "./people";
+import type { Body, Face, FoundPeople, Outline } from "./people";
 import * as fc from "fast-check";
-import { FaceParts, Full, PhotoParts } from "./people";
+import { BodyParts, FaceParts, Full, PhotoParts } from "./people";
 
 const place = fc.double({ min: -0.2, max: 1.2, noNaN: true });
 
@@ -88,6 +88,23 @@ export const anyWholeFace = (aspect: number): fc.Arbitrary<Face> =>
       );
     });
 
+/** A body that is measured anywhere in the photo. */
+export const anyBody = (
+  person: fc.Arbitrary<number> = fc.constant(0),
+): fc.Arbitrary<Body> => {
+  const at = fc.tuple(number(0, 1), number(0, 1));
+  return fc.record({
+    person,
+    sections: fc.array(
+      fc.record({
+        part: fc.constantFrom(...BodyParts),
+        sides: fc.tuple(at, at),
+      }),
+      { minLength: 1, maxLength: 6 },
+    ),
+  });
+};
+
 /** Any people in a small photo, a few places of it shared between parts. */
 export const anyPeople: fc.Arbitrary<FoundPeople> = fc
   .record({
@@ -123,5 +140,8 @@ export const anyPeople: fc.Arbitrary<FoundPeople> = fc
         anyFace(width / height, fc.nat({ max: Math.max(0, count - 1) })),
         { maxLength: count },
       ),
+      bodies: fc.array(anyBody(fc.nat({ max: Math.max(0, count - 1) })), {
+        maxLength: count,
+      }),
     });
   });

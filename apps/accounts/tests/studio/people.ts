@@ -12,6 +12,7 @@ import { leaveGoogleOut } from "../e2e/without-google";
 
 /** The apps that people sign in to with their account. */
 export const signedInApps = [
+  "boites",
   "reiya",
   "fade",
   "transfert",
@@ -30,10 +31,14 @@ export async function person(
   browser: Browser,
   {
     email = `${randomUUID()}@example.com`,
+    name: known,
     ...options
-  }: Parameters<Browser["newContext"]>[0] & { email?: string } = {},
+  }: Parameters<Browser["newContext"]>[0] & {
+    email?: string;
+    name?: string;
+  } = {},
 ): Promise<Person> {
-  const name = await generated("Who", fc.stringMatching(givenName));
+  const name = known ?? (await generated("Who", fc.stringMatching(givenName)));
   const context = await ownBrowser(browser, {
     storageState: answeredNo("accounts"),
     ...options,

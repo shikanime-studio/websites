@@ -1,4 +1,5 @@
 import type { GoogleServer } from "@shikanime-studio/vfs/google-fixture";
+import type { SendingRules } from "../transfer-store";
 import type { Hosting } from "./drive-host";
 import { readdirSync, readFileSync } from "node:fs";
 import { Unavailable } from "@shikanime-studio/vfs";
@@ -12,6 +13,14 @@ import { GoogleScope } from "./drive-host";
 
 type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
 export type Platform = Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
+
+/** Everyone may use as much as they are likely to, as fast as they like. */
+export const plenty = {
+  quota: () => Effect.succeed(1024 ** 3),
+  mostFor: () => Effect.succeed(1024 ** 3),
+  mostOfAll: Effect.succeed(1024 ** 4),
+  isTooFast: () => Effect.succeed(false),
+} satisfies Pick<Hosting, "quota"> & SendingRules;
 
 /** They are empty, with every table that the app has. */
 export async function startPlatform(): Promise<Platform> {

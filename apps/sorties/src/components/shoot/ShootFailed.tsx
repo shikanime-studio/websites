@@ -1,10 +1,20 @@
+import type { Cause } from "effect";
+import type { CallError } from "../../hooks/useWhy";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { PageShell } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { SortiePath } from "../navigation/SortiePath";
+import { WhyText } from "../page/WhyText";
 
-export function ShootFailed({ onRetry }: { onRetry: () => void }) {
+/** Says why a sortie is not there, and reads it again. */
+export function ShootFailed({
+  cause,
+  onRetry,
+}: {
+  cause: Cause.Cause<CallError>;
+  onRetry: () => void;
+}) {
   const t = useWords();
   return (
     <>
@@ -12,13 +22,15 @@ export function ShootFailed({ onRetry }: { onRetry: () => void }) {
       <PageShell>
         <EmptyState
           actions={
-            <Button
-              label={t("home.retry")}
-              onClick={onRetry}
-              variant="secondary"
-            />
+            <div className="flex flex-col items-center gap-4">
+              <WhyText cause={cause} />
+              <Button
+                label={t("home.retry")}
+                onClick={onRetry}
+                variant="secondary"
+              />
+            </div>
           }
-          description={t("detail.notFoundBody")}
           headingLevel={1}
           title={t("detail.errorTitle")}
         />

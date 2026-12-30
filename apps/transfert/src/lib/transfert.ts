@@ -1,14 +1,11 @@
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
+import type { Lifetime } from "@shikanime-studio/sdk/details";
+import { DetailsSchema, USUAL_LIFETIME } from "@shikanime-studio/sdk/details";
+import { Addresses } from "@shikanime-studio/sdk/recipients";
+import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
-
-/** Transfer lifetime in days. */
-export const TRANSFER_TTL_DAYS = 7;
 
 /** Hard cap per upload (bytes), for this site as for the other apps. */
 export const MAX_UPLOAD_SIZE = MaxFileBytes;
-
-/** Per-user quota: sum of sizes of live transfers. */
-export const USER_QUOTA_BYTES = 512 * 1024 * 1024;
 
 export const TRANSFER_ID_LENGTH = 20;
 
@@ -30,15 +27,8 @@ export const TransferIdSchema = Schema.String.check(
 export const randomTransferId = (): string =>
   newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
 
-export function expiryDate(now: Date): Date {
-  return new Date(now.getTime() + TRANSFER_TTL_DAYS * 24 * 60 * 60 * 1000);
-}
-
-export interface UploadIntent {
-  id: string;
-  filename: string;
-  size: number;
-  expiresAt: string;
+export function expiryDate(now: Date, days: Lifetime = USUAL_LIFETIME): Date {
+  return new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 }
 
 /** The files of one transfer. */
@@ -56,4 +46,7 @@ export const UploadIntentSchema = Schema.Struct({
       ),
     }),
   ).check(Schema.isMinLength(1), Schema.isMaxLength(MaxFiles)),
+  details: Schema.optional(DetailsSchema),
+  /** Who the link is emailed to, once the files are there. */
+  recipients: Schema.optional(Addresses),
 });

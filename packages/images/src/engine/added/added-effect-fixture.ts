@@ -30,19 +30,19 @@ const anySlider = fc
 /** Anything that an effect can say of itself. */
 export const anyDeclaration = fc
   .dictionary(anyName, anySlider, { minKeys: 1, maxKeys: 6 })
-  .chain((params) =>
+  .chain((sliders) =>
     fc.record(
       {
         ...{ id: anyName, label: words, icon: words, hint: words },
         workspace: fc.constantFrom("color" as const, "effects" as const),
         stage: fc.constantFrom(...Stages),
-        params: fc.constant(params),
+        sliders: fc.constant(sliders),
         reach: fc.oneof(
           number.map(Math.abs),
-          fc.constantFrom(...Object.keys(params)),
+          fc.constantFrom(...Object.keys(sliders)),
         ),
       },
-      { requiredKeys: ["id", "label", "params"] },
+      { requiredKeys: ["id", "label", "sliders"] },
     ),
   );
 

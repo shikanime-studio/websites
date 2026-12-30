@@ -1,0 +1,37 @@
+{
+  "name": "@shikanime-studio/devtools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./effect": "./src/effect-tracing.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tanstack/react-devtools": "catalog:runtime",
+    "@tanstack/react-hotkeys": "catalog:runtime",
+    "@tanstack/react-hotkeys-devtools": "catalog:runtime",
+    "@tanstack/react-router": "catalog:runtime",
+    "@tanstack/react-router-devtools": "catalog:runtime",
+    "effect": "catalog:runtime",
+    "react": "catalog:runtime",
+    "react-dom": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

@@ -1,0 +1,25 @@
+import type { ShownFile } from "../../lib/files/folder";
+import { StudioLight } from "@shikanime-studio/design";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useWords } from "../../i18n/messages";
+import { isOnlyHere } from "../../lib/files/addresses";
+
+/** Whether a file is on this device, alone or besides the drive. */
+export function FileState({
+  file,
+  isHeld,
+}: {
+  file: ShownFile;
+  isHeld: boolean;
+}) {
+  const t = useWords();
+  const words = useStudioWords();
+  const isWaiting = isOnlyHere(file);
+  if (!isWaiting && !isHeld) return null;
+  return (
+    <span className="text-secondary flex items-center gap-1.5 px-2 pb-2 text-xs">
+      <StudioLight state={isWaiting ? "off" : "on"} />
+      {isWaiting ? words.changesWaiting : t("files.kept")}
+    </span>
+  );
+}

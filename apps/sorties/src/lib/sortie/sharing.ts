@@ -1,10 +1,11 @@
-import type { SortieKind, SortieStatus } from "../../schema";
-import { readEach } from "@shikanime-studio/app/read-each";
+import type { SortieStatus } from "../../schema";
+import { readEach } from "@shikanime-studio/foundation/read-each";
+import { Day, Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
-import { dateRange, instantAt, isDate } from "../planner/zone";
+import { dateRange, instantAt } from "../planner/zone";
 
 /** A person invited to a shoot. The email is the identity; the name is paint. */
-export interface Invitee {
+export interface Guest {
   name: string;
   email: string;
 }
@@ -25,26 +26,21 @@ const QUOTE = /"/g;
 const ICS_COMMA = /,/g;
 const ICS_SEMICOLON = /;/g;
 
-export function createShareToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
+export const createShareToken = (): string => Token.make(12);
 
 /**
  * Accepts "Name <email>", a bare email, and comma or newline separated lists.
- * Returns the valid invitees plus the entries a person still has to fix.
+ * Returns the valid guests plus the entries a person still has to fix.
  */
-export function parseInviteeInput(raw: string): {
-  invitees: Invitee[];
+export function parseGuestInput(raw: string): {
+  guests: Guest[];
   invalid: string[];
 } {
   const parts = raw
     .split(INVITE_SPLIT_PATTERN)
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
-  const invitees: Invitee[] = [];
+  const guests: Guest[] = [];
   const invalid: string[] = [];
   const seen = new Set<string>();
   for (const part of parts) {
@@ -62,13 +58,13 @@ export function parseInviteeInput(raw: string): {
       continue;
     }
     seen.add(email);
-    invitees.push({ name, email });
+    guests.push({ name, email });
   }
-  return { invitees, invalid };
+  return { guests, invalid };
 }
 
 /** The guests kept with a sortie. One without an address is left out. */
-export const parseInvitees: (kept: unknown) => Invitee[] = readEach(
+export const parseGuests: (kept: unknown) => Guest[] = readEach(
   Schema.Struct({
     name: Schema.String.pipe(
       Schema.catchDecoding(() => Effect.succeedSome("")),
@@ -84,15 +80,15 @@ export const parseInvitees: (kept: unknown) => Invitee[] = readEach(
  * which is early enough to be a placeholder and late enough not to be midnight.
  */
 export function shootingInstant(
-  shootingDate: string,
+  startsLocal: string,
   timeZone: string,
 ): Date | null {
-  const match = SHOOTING_PATTERN.exec(shootingDate);
+  const match = SHOOTING_PATTERN.exec(startsLocal);
   if (!match) {
     return null;
   }
   const [, date = "", time = "09:00"] = match;
-  if (!isDate(date)) {
+  if (!Day.isDay(date)) {
     return null;
   }
   const instant = instantAt(`${date}T${time}`, timeZone);
@@ -109,10 +105,10 @@ export interface CalendarInput {
   title: string;
   details: string;
   location: string;
-  shootingDate: string;
+  startsLocal: string;
   timeZone: string;
   durationMinutes: number;
-  invitees: readonly Invitee[];
+  guests: readonly Guest[];
   url: string;
 }
 
@@ -121,13 +117,13 @@ function calendarRange(input: CalendarInput): {
   end: string;
   allDay: boolean;
 } {
-  const instant = shootingInstant(input.shootingDate, input.timeZone);
+  const instant = shootingInstant(input.startsLocal, input.timeZone);
   if (!instant) {
     return { start: "", end: "", allDay: false };
   }
-  if (!input.shootingDate.includes("T")) {
+  if (!input.startsLocal.includes("T")) {
     // The day on the clocks there, which is not that of the instant in UTC.
-    const [day = "", next = ""] = dateRange(input.shootingDate, 2);
+    const [day = "", next = ""] = dateRange(input.startsLocal, 2);
     return { start: dateStamp(day), end: dateStamp(next), allDay: true };
   }
   const end = new Date(instant.getTime() + input.durationMinutes * 60_000);
@@ -150,8 +146,8 @@ export function shareCalendarUrl(input: CalendarInput): string {
     details: notesWithLink(input),
     location: input.location,
   });
-  if (input.invitees.length > 0) {
-    params.set("add", input.invitees.map((invitee) => invitee.email).join(","));
+  if (input.guests.length > 0) {
+    params.set("add", input.guests.map((guest) => guest.email).join(","));
   }
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -211,9 +207,9 @@ export function buildIcs(input: CalendarInput, uid: string): string {
     `SUMMARY:${escapeIcs(input.title)}`,
     `LOCATION:${escapeIcs(input.location)}`,
     `DESCRIPTION:${escapeIcs(notesWithLink(input))}`,
-    ...input.invitees.map(
-      (invitee) =>
-        `ATTENDEE;CN=${quoteIcs(invitee.name || invitee.email)};RSVP=TRUE:mailto:${invitee.email}`,
+    ...input.guests.map(
+      (guest) =>
+        `ATTENDEE;CN=${quoteIcs(guest.name || guest.email)};RSVP=TRUE:mailto:${guest.email}`,
     ),
     "END:VEVENT",
     "END:VCALENDAR",
@@ -221,42 +217,17 @@ export function buildIcs(input: CalendarInput, uid: string): string {
   return `${lines.map(foldIcs).join("\r\n")}\r\n`;
 }
 
-/** Where who leaves a sortie from what it keeps aside comes back to. */
-export const MORE_HASH = "#more";
+/** Where who leaves a sortie from its files comes back to. */
+export const FILES_HASH = "#files";
 
-/**
- * Whether it is the day of a sortie, or past it, on the clocks there. Photos,
- * files and where everyone is are for then, and not for who still plans it.
- */
-export function hasItsDayCome(
-  {
-    status,
-    shootingDate,
-    timezone,
-  }: { status: SortieStatus; shootingDate: string | null; timezone: string },
-  now: number,
-): boolean {
-  if (status === "completed" || status === "delivered") return true;
-  const day = shootingDate?.slice(0, 10) ?? "";
-  return isDate(day) && instantAt(`${day}T00:00`, timezone) <= now;
-}
-
-/** The words for who a sortie is from, and the names in them. */
+/** The words for who a shoot is by and for, and the names in them. */
 export function authorsOf({
-  kind,
   photographerName,
   clientName,
 }: {
-  kind: SortieKind;
   photographerName: string;
   clientName: string;
 }) {
-  if (kind === "outing") {
-    return {
-      key: "sortie.byOuting",
-      names: { name: photographerName },
-    } as const;
-  }
   return photographerName === clientName
     ? ({
         key: "sortie.bySelf",
@@ -271,12 +242,7 @@ export function authorsOf({
 export type StageState = "done" | "current" | "upcoming";
 
 export type StageKey =
-  | "booked"
-  | "scheduled"
-  | "shoot"
-  | "processing"
-  | "preview"
-  | "delivered";
+  "booked" | "scheduled" | "shoot" | "processing" | "preview" | "delivered";
 
 export interface ProgressStage {
   key: StageKey;
@@ -289,7 +255,7 @@ export interface ProgressStage {
  */
 export function progressStages(input: {
   status: SortieStatus;
-  shootingDate: string | null;
+  startsLocal: string | null;
   shootingInstant: Date | null;
   photoCount: number;
   now?: Date;
@@ -308,7 +274,7 @@ export function progressStages(input: {
     },
     {
       key: "scheduled",
-      done: Boolean(input.shootingDate),
+      done: Boolean(input.startsLocal),
     },
     {
       key: "shoot",
@@ -316,7 +282,7 @@ export function progressStages(input: {
     },
     {
       key: "processing",
-      done: completed,
+      done: input.photoCount > 0 || delivered,
     },
     {
       key: "preview",

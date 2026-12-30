@@ -20,6 +20,8 @@ export function isForAll(command: EditCommand): command is DraftCommand {
     case "fork":
     case "switchFork":
     case "commit":
+    case "pin":
+    case "note":
       return false;
     case "adjust":
       return findPlugin(command.module)?.kind !== "frame";
@@ -36,6 +38,7 @@ export function withIds(command: EditCommand, stamp: Stamp): EditCommand {
   switch (command._tag) {
     case "addLayer":
     case "addBranch":
+    case "applyPreset":
       return { ...command, id: command.id ?? stamp.id() };
     case "addSplit":
       return {

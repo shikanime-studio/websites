@@ -6,10 +6,10 @@ import { Interrupt } from "effect/reactivity/Atom";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
+import { sortedShootAtom } from "../../lib/shoot/findings-atoms";
 import {
   checkProgressAtom,
   checkShootAtom,
-  sortedShootAtom,
   uncheckedAtom,
 } from "../../lib/shoot/shoot-atoms";
 

@@ -1,16 +1,16 @@
 ---
 title: Conditions d'utilisation
 summary: Les règles pour utiliser nos apps. Elles sont courtes, et écrites pour être lues.
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 ## De quoi il s'agit
 
 Ces conditions s'appliquent à shikanime.studio et à toutes les apps de Shikanime
-Studio : Fade, Sorties, Reiya, Transfert, Accounts, Links et Docs. Elles sont
-éditées par la personne nommée dans les [mentions légales](./notice.md), appelée
-« nous » ici. En utilisant une app, vous acceptez ces conditions. Si elles ne
-vous conviennent pas, merci de ne pas l'utiliser.
+Studio : Fade, Boites, Sorties, Reiya, Transfert, Accounts, Links et Docs. Elles
+sont éditées par la personne nommée dans les [mentions légales](./notice.md),
+appelée « nous » ici. En utilisant une app, vous acceptez ces conditions. Si
+elles ne vous conviennent pas, merci de ne pas l'utiliser.
 
 Les apps sont gratuites. Nous n'y vendons rien et n'y affichons pas de
 publicité.
@@ -18,7 +18,8 @@ publicité.
 ## Votre compte
 
 Fade, Reiya, Links et Docs s'utilisent sans compte. Il en faut un pour envoyer
-des fichiers avec Transfert et pour organiser dans Sorties.
+des fichiers avec Transfert, pour en garder dans Boites et pour organiser dans
+Sorties, mais pas pour en envoyer à quelqu'un qui vous en demande avec un lien.
 
 - Vous vous connectez avec Google. Protégez votre compte Google, car il ouvre le
   nôtre.
@@ -52,8 +53,9 @@ personnes, cela veut dire qu'elles sont d'accord.
 ## À savoir pour chaque app
 
 - **Transfert** sert à envoyer des fichiers, pas à les garder. Un lien cesse de
-  fonctionner après sept jours et les fichiers sont ensuite supprimés. Toute
-  personne qui a le lien peut les ouvrir.
+  fonctionner le jour que vous choisissez et les fichiers sont ensuite supprimés.
+  Toute personne qui a le lien peut les ouvrir, sauf si vous lui avez donné un
+  mot de passe.
 - **Sorties** montre une sortie à toute personne qui a son lien. Sortir dépend
   de vous : nous n'organisons rien et ne vérifions pas qui vient.
 - **Fade** garde vos retouches dans votre navigateur. Effacer les données du

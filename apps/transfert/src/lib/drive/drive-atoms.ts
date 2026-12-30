@@ -1,5 +1,6 @@
 import type { Near } from "@shikanime-studio/vfs";
-import { copies, deviceFirst } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/sdk/copies";
+import { NaturalOrder } from "@shikanime-studio/std";
 import {
   contentsOf,
   Denied,
@@ -15,7 +16,7 @@ import {
   ProjectFolderSchema,
   UsageSchema,
 } from "@shikanime-studio/vfs/drive";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Order, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { session } from "../auth-client";
@@ -36,7 +37,7 @@ import { forgetDrive, nearDrive } from "./near-drive";
 /** What changes with every write. */
 const Contents = [DriveContents, DriveWaits];
 /** What changes with the copies that are kept here. */
-const Copies = "drive-copies";
+const CopiesKey = "drive-copies";
 
 /** Any other failure is an answer: a refusal, or a folder that is gone. */
 const isUnavailable = ({ _tag }: { readonly _tag: string }) =>
@@ -58,7 +59,10 @@ const FolderContentsSchema = Schema.Struct({
 export type Folder = typeof FolderContentsSchema.Type;
 
 const runtime = Atom.runtime(Layer.empty);
-const byName = new Intl.Collator(undefined, { numeric: true });
+const byName = Order.mapInput(
+  NaturalOrder.natural,
+  ({ name }: { readonly name: string }) => name,
+);
 
 export interface Adding {
   readonly name: string;
@@ -71,8 +75,8 @@ export const linkAtom = Atom.fn((files: readonly string[]) => askLink(files));
 
 /** The folders of someone's projects, or `NotConnected` until they allow it. */
 export const projectsAtom = Atom.make(
-  deviceFirst({
-    copy: copies.of(["projects"], Schema.Array(ProjectFolderSchema)),
+  Copies.deviceFirst({
+    copy: Copies.device.of(["projects"], Schema.Array(ProjectFolderSchema)),
     ask: projectFolders(),
     away: isUnavailable,
   }),
@@ -119,7 +123,7 @@ const readFolder = Effect.fnUntraced(function* (
       : entry;
   });
   return {
-    entries: entries.sort((a, b) => byName.compare(a.name, b.name)),
+    entries: entries.sort(byName),
     path: folders,
   } satisfies Folder;
 });
@@ -142,8 +146,8 @@ function atomsOf(project: string | null) {
 
   /** Fails with `Denied` for who has no drive. */
   const usage = Atom.make(
-    deviceFirst({
-      copy: copies.of(["usage", ...place], UsageSchema),
+    Copies.deviceFirst({
+      copy: Copies.device.of(["usage", ...place], UsageSchema),
       ask: driveUsage(options),
       away: isUnavailable,
     }),
@@ -154,8 +158,11 @@ function atomsOf(project: string | null) {
     runtime
       .atom((get) => {
         const owner = get(ownerAtom);
-        return deviceFirst({
-          copy: copies.of(["folder", path, ...place], FolderContentsSchema),
+        return Copies.deviceFirst({
+          copy: Copies.device.of(
+            ["folder", path, ...place],
+            FolderContentsSchema,
+          ),
           ask: near(get).pipe(
             Effect.flatMap((drive) => readFolder(drive, path)),
             Effect.tapError((error) =>
@@ -187,7 +194,7 @@ function atomsOf(project: string | null) {
           return new Map(found.flat());
         }),
       )
-      .pipe(Atom.withReactivity([Copies])),
+      .pipe(Atom.withReactivity([CopiesKey])),
   );
 
   /** The file on its way, while there is one. */
@@ -260,14 +267,14 @@ function atomsOf(project: string | null) {
         yield* drive.vfs.file(file.id);
         if (!(yield* drive.held(file))) return yield* new NoRoomHere();
       }),
-      { reactivityKeys: [Copies], concurrent: true },
+      { reactivityKeys: [CopiesKey], concurrent: true },
     )
     .pipe(Atom.keepAlive);
 
   const letGo = runtime.fn(
     (file: ShownFile, get) =>
       Effect.flatMap(mine(get), (drive) => drive.letGo(file)),
-    { reactivityKeys: [Copies] },
+    { reactivityKeys: [CopiesKey] },
   );
 
   return {

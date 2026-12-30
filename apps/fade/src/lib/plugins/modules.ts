@@ -1,0 +1,209 @@
+import type {
+  ListedEffect,
+  ListedPlugin,
+  ListedPreset,
+} from "@shikanime-studio/effects/listed";
+import type { RenderPlugin } from "@shikanime-studio/images";
+import type { LucideIcon } from "lucide-react";
+import type { MessageKey } from "../../i18n/messages";
+import type { OwnEffect } from "../effects/own-effects";
+import type { Preset } from "../presets/presets";
+import type { ModuleTag } from "./module-tags";
+import type { Tried } from "./tried";
+import { listedPlugins } from "@shikanime-studio/effects/listed";
+import { builtinPresets, presetSwitch } from "../presets/presets";
+import { plugins } from "./plugins";
+import { toolLooks } from "./tool-looks";
+
+/**
+ * All that Fade is made of, all that people added to it, and all that there is
+ * to add, as one list.
+ */
+
+interface Base {
+  /** Its address. It stays the same when someone adds it. */
+  readonly id: string;
+  readonly tags: readonly ModuleTag[];
+}
+
+/** One that is here, and that can be switched off. */
+interface Here extends Base {
+  /** What the settings call it. An effect that was never made has none yet. */
+  readonly switchId: string | undefined;
+}
+
+/** A rendering module that Fade comes with. */
+export interface ToolModule extends Here {
+  readonly _tag: "tool";
+  readonly plugin: RenderPlugin;
+}
+
+/** Fade has these for something else than how a photo looks. */
+export interface PartModule extends Here {
+  readonly _tag: "part";
+  readonly icon: LucideIcon;
+  /** Its name, where that is not the same in every language. */
+  readonly title: MessageKey | undefined;
+  readonly name: string;
+  readonly about: MessageKey;
+}
+
+export interface PresetModule extends Here {
+  readonly _tag: "preset";
+  readonly preset: Preset;
+  /** What the marketplace has of it now. */
+  readonly listed: ListedPreset | undefined;
+}
+
+/** An effect that someone wrote or added. */
+export interface EffectModule extends Here {
+  readonly _tag: "effect";
+  readonly effect: OwnEffect;
+  readonly listed: ListedEffect | undefined;
+}
+
+/** One of the marketplace that is not here. */
+export interface NewModule extends Base {
+  readonly _tag: "new";
+  readonly listed: ListedPlugin;
+}
+
+export type Module =
+  | ToolModule
+  | PartModule
+  | PresetModule
+  | EffectModule
+  | NewModule;
+
+const toolModules = plugins.map((plugin): ToolModule => ({
+  ...{ _tag: "tool", id: plugin.id, switchId: plugin.id, plugin },
+  tags: toolLooks[plugin.id]?.tags ?? [],
+}));
+
+const ownPresetModules = builtinPresets.map((preset): PresetModule => ({
+  ...{ _tag: "preset", id: preset.id, switchId: presetSwitch(preset), preset },
+  ...{ listed: undefined, tags: ["preset"] },
+}));
+
+const isEffect = (listed: ListedPlugin): listed is ListedEffect =>
+  listed._tag === "effect";
+const isPreset = (listed: ListedPlugin): listed is ListedPreset =>
+  listed._tag === "preset";
+
+interface Listing {
+  readonly effects?: readonly OwnEffect[];
+  readonly presets?: readonly Preset[];
+  readonly parts?: readonly PartModule[];
+  readonly market?: readonly ListedPlugin[];
+}
+
+/** Each once, whatever someone added. */
+export function listModules({
+  effects = [],
+  presets = [],
+  parts = [],
+  market = listedPlugins,
+}: Listing): readonly Module[] {
+  const taken = new Set<string>();
+  /** Two devices can bring the same effect, and each has an address. */
+  const addressOf = (origin: string | undefined, key: string): string => {
+    const id = origin === undefined || taken.has(origin) ? key : origin;
+    taken.add(id);
+    return id;
+  };
+  const effectModules = effects.map((effect): EffectModule => {
+    const origin = effect.origin?.id;
+    const listed = market.filter(isEffect).find(({ id }) => id === origin);
+    return {
+      ...{ _tag: "effect", id: addressOf(origin, effect.key), effect, listed },
+      switchId: effect.effect?.declaration.id,
+      tags: ["added", ...(listed?.tags ?? [])],
+    };
+  });
+  const presetModules = presets.flatMap((preset): readonly PresetModule[] => {
+    const { id, origin } = preset;
+    // Those that people save are only among the presets.
+    if (origin === undefined) return [];
+    const listed = market.filter(isPreset).find((one) => one.id === origin);
+    return [
+      {
+        ...{ _tag: "preset", id: addressOf(origin, id), preset, listed },
+        switchId: presetSwitch(preset),
+        tags: ["added", ...(listed?.tags ?? []), "preset"],
+      },
+    ];
+  });
+  return [
+    ...effectModules,
+    ...presetModules,
+    ...toolModules,
+    ...ownPresetModules,
+    ...market
+      .filter(({ id }) => !taken.has(id))
+      .map((listed): NewModule => ({
+        ...{ _tag: "new", id: listed.id, listed },
+        tags: [
+          "new",
+          ...listed.tags,
+          ...(isPreset(listed) ? (["preset"] as const) : []),
+        ],
+      })),
+    ...parts,
+  ];
+}
+
+/** Whether it changes how photos look. */
+export const isLook = ({ _tag }: Module): boolean => _tag !== "part";
+
+/** What to draw to show what it does, where a photo can show that. */
+export function triedOf(module: Module): Tried | undefined {
+  switch (module._tag) {
+    case "new":
+      return module.listed;
+    case "tool": {
+      const { id, plugin } = module;
+      const shown = toolLooks[id]?.shown;
+      return shown && { _tag: "tool", id, sliders: plugin.params, shown };
+    }
+    case "preset": {
+      const { id, modules } = module.preset;
+      return { _tag: "preset", id, modules };
+    }
+    case "effect": {
+      const { effect } = module.effect;
+      const shown = module.listed?.shown;
+      if (!effect) return undefined;
+      const { id } = effect.declaration;
+      return { _tag: "own", id, effect, ...(shown && { shown }) };
+    }
+    case "part":
+      return undefined;
+  }
+}
+
+/** One with the words of the language of the page. */
+export interface ModuleWords {
+  readonly module: Module;
+  readonly name: string;
+  /** All that a search finds it by, beside its name. */
+  readonly said: readonly string[];
+  readonly tags: readonly ModuleTag[];
+}
+
+const Blank = /\s+/;
+
+/** Those that have every tag, and every word of a search somewhere. */
+export function findModules<Words extends ModuleWords>(
+  modules: readonly Words[],
+  {
+    find,
+    tags,
+  }: { readonly find: string; readonly tags: readonly ModuleTag[] },
+): readonly Words[] {
+  const words = find.toLowerCase().split(Blank);
+  return modules.filter((one) => {
+    if (!tags.every((tag) => one.tags.includes(tag))) return false;
+    const said = [one.name, ...one.said].join(" ").toLowerCase();
+    return words.every((word) => said.includes(word));
+  });
+}

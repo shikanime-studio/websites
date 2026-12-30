@@ -9,13 +9,17 @@ import {
   countPhotos,
   createProject,
   destinationsOf,
+  isUnopened,
   keptOf,
   markSent,
+  projectForLink,
   projectFrom,
   projectKey,
   removePhotos,
   renameProject,
+  sharedProjectOf,
   sourceOf,
+  withLink,
 } from "./projects";
 
 const counter = (): Stamp => {
@@ -179,6 +183,23 @@ describe("a project", () => {
     );
   });
 
+  it("is new until it is opened", async () => {
+    await fc.assert(
+      fc.property(steps, fc.nat(), (moves, openedAt) => {
+        for (const project of play(moves)) {
+          expect(isUnopened(project)).toBe(true);
+          const opened = { ...project, openedAt };
+          expect(isUnopened(opened)).toBe(false);
+        }
+      }),
+    );
+  });
+
+  it("of an older Fade is not called new", () => {
+    const { openedAt: _, ...old } = createProject("p", counter());
+    expect(isUnopened(Option.getOrThrow(projectFrom(old)))).toBe(false);
+  });
+
   it("has edits of its own: no two photos share a key", async () => {
     await fc.assert(
       fc.property(
@@ -190,6 +211,43 @@ describe("a project", () => {
           );
         },
       ),
+    );
+  });
+});
+
+describe("the photos of links", () => {
+  const taking = fc.record({
+    link: fc.constantFrom("one", "two", "three"),
+    shared: fc.option(fc.constantFrom("p", "q")),
+  });
+
+  it("go in one project for each shared one, and never twice", async () => {
+    await fc.assert(
+      fc.property(fc.array(taking), (steps) => {
+        const stamp = counter();
+        let projects: readonly Project[] = [];
+        const taken = new Set<string>();
+        for (const step of steps) {
+          const found = projectForLink(projects, step);
+          const { link, shared } = step;
+          const isThere =
+            shared === null
+              ? [...taken].some((one) => one.startsWith(`${link}/`))
+              : taken.has(`${link}/${shared}`);
+          expect(found?.isTaken ?? false).toBe(isThere);
+          if (isThere) continue;
+          taken.add(`${link}/${shared}`);
+          const before = found?.project ?? createProject(link, stamp);
+          const after = withLink(before, step);
+          expect(Option.getOrThrow(projectFrom(after))).toEqual(after);
+          projects = [after, ...projects.filter(({ id }) => id !== after.id)];
+        }
+        const known = projects.flatMap(({ shared }) => shared ?? []);
+        expect(new Set(known).size).toBe(known.length);
+        for (const project of projects) {
+          expect(sharedProjectOf(project, [])).toBe(project.shared ?? null);
+        }
+      }),
     );
   });
 });
@@ -235,6 +293,23 @@ describe("where finished photos go", () => {
             sharedOf(project, source) ?? (all.size === 1 ? only : undefined);
           expect(to.get(id)?.shared).toBe(wanted);
         }
+      }),
+    );
+  });
+
+  it("is one for several photos only when each of them goes there", async () => {
+    await fc.assert(
+      fc.property(made, fc.array(fc.nat()), (project, picks) => {
+        const { photos } = project;
+        const some = photos.filter((_, at) => picks.includes(at));
+        const to = destinationsOf(project);
+        const all = some.map(({ id }) => to.get(id)?.shared);
+        const wanted =
+          all[0] !== undefined && all.every((one) => one === all[0])
+            ? all[0]
+            : null;
+        const ids = some.map(({ id }) => id);
+        expect(sharedProjectOf(project, ids)).toBe(wanted);
       }),
     );
   });

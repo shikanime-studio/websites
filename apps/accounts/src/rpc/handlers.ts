@@ -1,30 +1,24 @@
-import type { SiteName } from "@shikanime-studio/app/site";
-import { CurrentUser } from "@shikanime-studio/app/auth/session";
-import { readEach } from "@shikanime-studio/app/read-each";
+import type { SiteName } from "@shikanime-studio/sdk/site";
+import {
+  AccountsRpcs,
+  NotAllowed,
+} from "@shikanime-studio/accounts-sdk/contract";
+import { readEach } from "@shikanime-studio/foundation/read-each";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
+import { SITE, TRANSFERT_SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { readEmailNews } from "../lib/email/choice";
+import { mailer } from "../lib/email/mailer";
+import { chooseEmailNews } from "../lib/email/news-email";
+import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
-import {
-  answerInvitation,
-  cancelInvitation,
-  invite,
-  listInvitations,
-  listInvited,
-} from "../lib/projects/invitations";
-import {
-  changeRole,
-  deleteProject,
-  getProject,
-  listProjects,
-  makeProject,
-  removePerson,
-  renameProject,
-} from "../lib/projects/projects";
 import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
+import { usageOf } from "../lib/usage/usage";
 import {
   oauthAccessTokens,
   oauthClients,
@@ -32,7 +26,6 @@ import {
   oauthRefreshTokens,
   users,
 } from "../schema";
-import { group, NotAllowed } from "./contract";
 
 /** The sign-in a call comes from. `SignedIn` has let it through already. */
 const signIn = (headers: Readonly<Record<string, string>>) =>
@@ -210,19 +203,7 @@ const switchAppFor = async (
   return switched.length > 0;
 };
 
-const store = () => ({ db: createD1Database(), auth: createAuth() });
-
-/** Accounts itself reaches all projects of who asks. */
-const asker = Effect.map(CurrentUser, ({ id }) => ({ person: id, app: null }));
-
-/** Who asks, with the request that shows it: Better Auth looks for itself. */
-const guest = (headers: Readonly<Record<string, string>>) =>
-  Effect.map(CurrentUser, ({ id }) => ({
-    person: id,
-    headers: new Headers(Object.entries(headers)),
-  }));
-
-export const handlersLayer = group.toLayer({
+export const handlersLayer = AccountsRpcs.toLayer({
   listAuthorizedClients: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.promise(() => listAuthorizedClientsFor(id)),
@@ -246,6 +227,16 @@ export const handlersLayer = group.toLayer({
       ),
       Effect.asVoid,
     ),
+  getUsage: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      usageOf(id, {
+        sites: { transfert: TRANSFERT_SITE },
+        sign: async (payload) => {
+          const signed = await createAuth().api.signJWT({ body: { payload } });
+          return signed.token;
+        },
+      }),
+    ),
   findable: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.map(
@@ -256,50 +247,6 @@ export const handlersLayer = group.toLayer({
   setFindable: ({ findable }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       setFindable(createD1Database(), id, findable ? new Date() : null),
-    ),
-  listProjects: () =>
-    Effect.flatMap(asker, (asker) => listProjects(store(), asker)),
-  getProject: ({ project }) =>
-    Effect.gen(function* () {
-      const who = yield* asker;
-      return {
-        ...(yield* getProject(store(), who, project)),
-        invited: yield* listInvited(store(), who, project),
-      };
-    }),
-  makeProject: (made) =>
-    Effect.flatMap(asker, (asker) => makeProject(store(), asker, made)),
-  renameProject: ({ project, name }) =>
-    Effect.flatMap(asker, (asker) =>
-      renameProject(store(), asker, project, name),
-    ),
-  deleteProject: ({ project }) =>
-    Effect.flatMap(asker, (asker) => deleteProject(store(), asker, project)),
-  changeRole: ({ project, person, role }) =>
-    Effect.flatMap(asker, (asker) =>
-      changeRole(store(), asker, project, person, role),
-    ),
-  removePerson: ({ project, person }) =>
-    Effect.flatMap(asker, (asker) =>
-      removePerson(store(), asker, project, person),
-    ),
-  leaveProject: ({ project }) =>
-    Effect.flatMap(asker, (asker) =>
-      removePerson(store(), asker, project, asker.person),
-    ),
-  invite: ({ project, ...who }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      invite(store(), guest, project, who),
-    ),
-  cancelInvitation: ({ invitation }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      cancelInvitation(store(), guest, invitation),
-    ),
-  listInvitations: () =>
-    Effect.flatMap(asker, (asker) => listInvitations(store(), asker)),
-  answerInvitation: ({ invitation, isAccepted }, { headers }) =>
-    Effect.flatMap(guest(headers), (guest) =>
-      answerInvitation(store(), guest, invitation, isAccepted),
     ),
   getDevice: ({ endpoint }, { headers }) =>
     Effect.map(
@@ -327,4 +274,16 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(signIn(headers), (owner) =>
       Effect.promise(() => forgetDevice(createD1Database(), owner, endpoint)),
     ),
+  getEmailNews: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.promise(() => readEmailNews(createD1Database(), id)),
+    ),
+  setEmailNews: (choice) =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      yield* chooseEmailNews(createD1Database(), id, choice, {
+        site: SITE,
+        unsubscribing: unsubscribing(),
+      });
+    }).pipe(Effect.provide(mailer())),
 });

@@ -1,18 +1,29 @@
 import type { Rgb } from "@shikanime-studio/images";
 import type { ScopeId } from "./scopes";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { settingActionAtom, settingsAtom } from "../settings";
-import { initialScopes, knownScopes, toggleScope } from "./scopes";
+import { Equal } from "effect";
+import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
+import { frontOf } from "../workspace/grid";
+import { placedAtom } from "../workspace/panel-atoms";
+import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
+import { knownScopes } from "./scopes";
 
-/** The scopes that are shown, changed by one at a time. */
-export const shownScopesAtom = writable(
-  (get): readonly ScopeId[] =>
-    knownScopes(get(settingsAtom).scopes ?? initialScopes),
-  (ctx, id: ScopeId) => {
-    const value = toggleScope(ctx.get(shownScopesAtom), id);
-    ctx.set(settingActionAtom, { _tag: "set", id: "scopes", value });
-  },
-);
+/**
+ * The scopes that are on screen, which are all that is counted: the panels that
+ * are in front, or without any panels the tool that a phone shows.
+ */
+export const shownScopesAtom = make((get): readonly ScopeId[] => {
+  const placed = get(placedAtom);
+  if (!placed) {
+    const { color } = get(shownToolAtom);
+    const isOpen = get(workspaceAtom) === "color";
+    return isOpen && color !== undefined ? knownScopes([color]) : [];
+  }
+  return knownScopes(
+    placed.spaces
+      .filter(({ look }) => look === "open")
+      .flatMap(({ space }) => frontOf(space) ?? []),
+  );
+}).pipe(withEquality<readonly ScopeId[]>(Equal.equals));
 
 /** How much closer the vectorscope is looked at: most photos are near gray. */
 export const isVectorscopeCloseAtom = keepAlive(make(false));

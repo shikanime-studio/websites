@@ -1,12 +1,15 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { OneTapPrompt } from "@shikanime-studio/app/one-tap-prompt";
 import { StudioHero } from "@shikanime-studio/design";
+import { studioSite } from "@shikanime-studio/design/apps";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { OneTapPrompt } from "@shikanime-studio/foundation/one-tap-prompt";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import * as stylex from "@stylexjs/stylex";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { AccountPreview } from "../components/home/AccountPreview";
 import { Features } from "../components/home/Features";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
 import { isSignedIn } from "../lib/signed-in";
 
@@ -14,12 +17,24 @@ const styles = stylex.create({
   lead: { maxWidth: "32rem" },
 });
 
+const APP_NAME = "Accounts";
+
 export const Route = createFileRoute("/")({
   loader: async () => {
     if (await isSignedIn()) {
       throw redirect({ to: "/settings" });
     }
     return null;
+  },
+  head: () => {
+    const language = currentLanguage();
+    return publicHome({
+      site: SITE,
+      name: APP_NAME,
+      title: `${APP_NAME} — ${studioSite.name}`,
+      description: wordIn(language, "app.description"),
+      language,
+    });
   },
   component: HomePage,
 });

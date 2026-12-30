@@ -1,4 +1,4 @@
-import type { Subject } from "@shikanime-studio/app/access/subjects";
+import type { Subject } from "@shikanime-studio/sdk/subjects";
 import { useSubjectFromAddress } from "../../hooks/useSubjectFromAddress";
 
 /** Asks for the card of what the address names, while the form is there. */

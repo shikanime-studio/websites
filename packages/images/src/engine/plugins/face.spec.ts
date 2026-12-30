@@ -2,8 +2,8 @@ import type { Face } from "../graph/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyWholeFace } from "../graph/people-fixture";
-import { followed, movesOfFaces } from "../passes/face-moves";
 import { sourceOf } from "../passes/reshape";
+import { followedFace, movesOfShapes } from "../passes/shape-moves";
 import { face } from "./face";
 
 type Pair = readonly [number, number];
@@ -22,13 +22,13 @@ const faces = fc
 
 /** The moves for a face, as the engine asks for them. */
 const movesFor = (one: Face, params: Params, aspect: number) =>
-  movesOfFaces(
+  movesOfShapes(
     [{ modules: { face: params }, mask: { kind: "all" }, opacity: 1 }],
     [face],
-    { width: aspect, height: 1, people: { faces: [one] } },
+    { width: aspect, height: 1, people: { faces: [one], bodies: [] } },
   );
 const shaped = (one: Face, params: Params, aspect: number) =>
-  followed(one, movesFor(one, params, aspect), aspect);
+  followedFace(one, movesFor(one, params, aspect), aspect);
 
 /** From one side of the face to the other, so far from the ears. */
 const widthAt = ({ edge }: Face, at: number, aspect: number) =>
@@ -69,7 +69,7 @@ describe("face", () => {
         const beside = 0.1 * sizeOf(one, aspect);
         for (const eye of one.eyes) {
           const lid: Pair = [eye[0], eye[1] + beside];
-          const now = followed({ ...one, eyes: [eye, lid] }, moves, aspect);
+          const now = followedFace({ ...one, eyes: [eye, lid] }, moves, aspect);
           expect(lengthOf([eye, now.eyes[0]], aspect)).toBeLessThan(1e-9);
           const larger = lengthOf(now.eyes, aspect) - beside;
           expect(Math.sign(larger)).toBe(Math.sign(eyes));

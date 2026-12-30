@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkPlugins, compareStages, paramsOf } from "../plugin";
-import { anyColor, applyPlugin } from "../plugin-fixture";
+import { checkPlugins, compareStages, paramsOf, slidersOf } from "../plugin";
+import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { builtinPlugins } from "./index";
 
 /** The rules every module follows, whatever it does. */
@@ -43,6 +43,53 @@ describe("builtinPlugins", () => {
       expect(new Set(groups)).toEqual(new Set([control.group]));
     }
   });
+
+  it.each(builtinPlugins)(
+    "$id has tracks of colors that a screen can show",
+    async (plugin) => {
+      const settings = fc.record(
+        Object.fromEntries(
+          Object.entries(plugin.params).map(([key, { min, max }]) => [
+            key,
+            fc.double({ min, max, noNaN: true }),
+          ]),
+        ),
+      );
+      const tracks = slidersOf(plugin).flatMap(([, { track }]) => track ?? []);
+      await fc.assert(
+        fc.property(settings, (values) => {
+          for (const track of tracks) {
+            const colors = track(values);
+            expect(colors.length).toBeGreaterThan(1);
+            for (const value of colors.flat()) {
+              expect(value).toBeGreaterThanOrEqual(-1e-6);
+              expect(value).toBeLessThanOrEqual(1 + 1e-6);
+            }
+          }
+        }),
+      );
+    },
+  );
+
+  const grounds = builtinPlugins.flatMap(({ controls = [] }) =>
+    controls.flatMap((control) =>
+      control.kind === "curve" || control.kind === "points" ? control : [],
+    ),
+  );
+
+  it.each(grounds)(
+    "$label of $group has colors behind it that a screen can show",
+    async ({ ground }) => {
+      await fc.assert(
+        fc.property(anyLevel, anyLevel, (x, y) => {
+          for (const value of ground!(x, y)) {
+            expect(value).toBeGreaterThanOrEqual(-1e-6);
+            expect(value).toBeLessThanOrEqual(1 + 1e-6);
+          }
+        }),
+      );
+    },
+  );
 
   const colorPlugins = builtinPlugins.filter(({ kind }) => kind === "color");
 

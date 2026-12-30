@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { standInForMaps } from "./google-maps";
-import { makeQuickly, person, SHARED, whenAlive } from "./people";
+import { makeQuickly, person } from "./people";
 
 const PHONE = { width: 390, height: 844 };
 
@@ -71,8 +71,8 @@ test("a place is found by its name, even after an answer that makes no sense", a
     route.fulfill({ json: answer }),
   );
 
-  await page.goto("/new");
-  await whenAlive(page);
+  await makeQuickly(page, "Tea");
+  await page.getByRole("button", { name: "Add a place" }).click();
   const field = page.getByRole("combobox", { name: /^Location/ });
   const start = place.label.slice(0, 5);
   await field.fill(start);
@@ -97,14 +97,12 @@ test("a place that was only typed is kept, with Google and the search away", asy
   const label = await generated("place", name);
   await page.route("https://maps.googleapis.com/**", (route) => route.abort());
   await page.route("**/api/places?*", (route) => route.abort());
-  await page.goto("/new");
-  await whenAlive(page);
+  await makeQuickly(page, "Tea");
+  await page.getByRole("button", { name: "Add a place" }).click();
   await page.getByRole("button", { name: "Choose on the map" }).click();
   await expect(page.getByText("The map can’t be loaded now.")).toBeVisible();
-  await page.getByLabel("Title").fill("Tea");
   await page.getByRole("combobox", { name: /^Location/ }).fill(label);
   // It is not picked from the list: they go on to the button.
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
+  await page.getByRole("button", { name: "Save the place" }).click();
   await expect(page.getByText(label)).toBeVisible();
 });

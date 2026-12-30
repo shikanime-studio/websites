@@ -3,5 +3,10 @@ import {
   saysWhenOffline,
 } from "@shikanime-studio/config/offline-tests";
 
-opensOffline({ "/": /account/, "/login": "Welcome back" });
+opensOffline({
+  "/": /account/,
+  "/login": "Welcome back",
+  "/guide/get-started": "Get started with Shikanime Studio",
+  "/whats-new": "What's new",
+});
 saysWhenOffline();

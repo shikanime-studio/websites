@@ -1,24 +1,22 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   canPasteAtom,
   copiedEditsAtom,
   pasteAtom,
 } from "../../lib/edits/copied-atoms";
-import { useKeydown } from "../useKeydown";
+import { shortcuts } from "../../lib/shortcuts/shortcuts";
 
 /** Copies and pastes edits by keyboard, whatever is on screen. */
 export function useCopyKeys() {
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);
-  const canPaste = useAtomValue(canPasteAtom);
 
-  useKeydown((event) => {
-    const isCommand = (event.ctrlKey || event.metaKey) && event.shiftKey;
-    const key = event.key.toLowerCase();
-    if (!isCommand || event.defaultPrevented || event.repeat) return;
-    if (key !== "c" && key !== "v") return;
-    event.preventDefault();
-    if (key === "c") copy();
-    else if (canPaste) paste();
+  useHotkey(shortcuts.copyEdits, () => copy(), { requireReset: true });
+  useHotkey(shortcuts.pasteEdits, () => paste(), {
+    enabled: useAtomValue(canPasteAtom),
+    requireReset: true,
+    // Also when there is nothing to paste: the browser would paste text.
+    preventDefault: "always",
   });
 }

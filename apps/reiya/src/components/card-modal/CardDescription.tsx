@@ -1,4 +1,4 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { useWords } from "../../i18n/messages";
 
 /** Holds the place of what the artist writes about the piece. */

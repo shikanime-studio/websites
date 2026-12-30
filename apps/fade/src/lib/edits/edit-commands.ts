@@ -9,6 +9,7 @@ import {
   BlendModeSchema,
   ColorRangeSchema,
   crop,
+  lens,
   MaskSchema,
   ModuleSettingsSchema,
   PictureIdSchema,
@@ -26,6 +27,7 @@ import {
 } from "./edit-graph";
 import {
   addBranch,
+  AddedLayerKinds,
   addLayer,
   addSplit,
   commit,
@@ -35,7 +37,6 @@ import {
   joinSplit,
   maskKindOf,
   moveStep,
-  NewLayerKinds,
   patchLayer,
   patchSplit,
   removeBranch,
@@ -43,12 +44,13 @@ import {
   replaceDraft,
   setModules,
   setParam,
-  setReshape,
-  setSpots,
   showVersion,
   splitOf,
   switchFork,
 } from "./edits";
+import { PinSchema, pinVersion, writeNote } from "./marks";
+import { holderOf, partIn, setPart } from "./photo-parts";
+import { givePreset, presetStepOf, takePreset } from "./preset-step";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface
@@ -79,7 +81,7 @@ export const DraftCommandSchema = Schema.TaggedUnion({
     param: Schema.String,
     value: Schema.Finite,
   },
-  /** A photo has one crop, so this names no overlay. */
+  /** A photo has one crop, in a step of its own, so this names no overlay. */
   crop: {
     patch: Schema.Struct({
       left: Side,
@@ -101,15 +103,31 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    */
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
   /**
+   * Give the whole photo a preset, as a step under all that was done to it. It
+   * takes the place of the one that is there, as a photo has one at a time.
+   */
+  applyPreset: {
+    preset: Text,
+    name: Text,
+    modules: ModuleSettingsSchema,
+    id: Schema.optionalKey(Text),
+  },
+  /** How much of its preset the photo has, from 0 to 1. */
+  setPresetStrength: { strength: Schema.Finite },
+  removePreset: {},
+  /**
    * A mask must be of the same kind. An overlay of the kind "range" is for
    * colors of the whole photo, and any other can have a range too. "skin",
-   * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
-   * people, and retouch from the start. So do "backdrop", which puts a color
+   * "eyes", "teeth", "undereyes", "lips", "blush", "eyeshadow", "brows",
+   * "haircolor", "clothescolor", "eyecolor", "eyeliner" and "contour" have a mask of people, and retouch from the
+   * start. So do "backdrop", which puts a color
    * behind them, and "blur", which blurs what is there. "faceshape" has one of
-   * faces, and changes nothing until the module "face" is set.
+   * faces, and changes nothing until the module "face" is set. "bodyshape" is the
+   * same for bodies, with the module "body". One of the kind "whole" is for the
+   * whole photo, such as a step for each thing that is done to it.
    */
   addLayer: {
-    kind: Schema.Literals(NewLayerKinds),
+    kind: Schema.Literals(AddedLayerKinds),
     mask: Schema.optionalKey(MaskSchema),
     range: Schema.optionalKey(ColorRangeSchema),
     ...newStep,
@@ -117,6 +135,7 @@ export const DraftCommandSchema = Schema.TaggedUnion({
   patchLayer: {
     id: Schema.String,
     patch: Schema.Struct({
+      name: Schema.optionalKey(Text),
       visible: Schema.optionalKey(Schema.Boolean),
       opacity: Schema.optionalKey(Schema.Finite),
       mask: Schema.optionalKey(MaskSchema),
@@ -161,12 +180,16 @@ export const DraftCommandSchema = Schema.TaggedUnion({
 });
 export type DraftCommand = typeof DraftCommandSchema.Type;
 
-/** The commands that make or change versions, one at a time. */
+/** The commands that make versions or say something of them, one at a time. */
 export const HistoryCommandSchema = Schema.TaggedUnion({
   showVersion: { version: Schema.String },
   fork: { version: Schema.String },
   switchFork: { fork: Schema.String },
   commit: {},
+  /** Keep a version in view, or no longer. */
+  pin: { version: Schema.String, state: PinSchema.fields.state },
+  /** Write on a version, in place of what was there. */
+  note: { version: Schema.String, text: Schema.String },
 });
 export type HistoryCommand = typeof HistoryCommandSchema.Type;
 
@@ -313,6 +336,39 @@ const nothingAgainst = (): Refusal | null => null;
 const refuseIf = (isRefused: boolean, message: string): Refusal | null =>
   isRefused ? new NotAllowed({ message }) : null;
 
+const checkName = (
+  draft: Graph,
+  id: string,
+  name: string | undefined,
+): Refusal | null =>
+  refuseIf(
+    stepsIn(draft).some((step) => step.name === name && step.id !== id),
+    `There already is a ${name}`,
+  );
+
+/** The part of a photo that a module is, if the photo has only one of it. */
+function partOf(module: string): "crop" | "lens" | undefined {
+  if (module === crop.id) return "crop";
+  return module === lens.id ? "lens" : undefined;
+}
+
+/** Without a setting that is not a default, there is no step for it. */
+function setInPart(
+  edits: PhotoEdits,
+  part: "crop" | "lens",
+  patch: Readonly<Record<string, number>>,
+  stamp: Stamp,
+): PhotoEdits {
+  const params = part === "crop" ? crop.params : lens.params;
+  const settings = Object.fromEntries(
+    Object.entries({ ...partIn(edits.draft, part), ...patch }).filter(
+      ([param, value]) => value !== params[param]?.default,
+    ),
+  );
+  const isSet = Object.keys(settings).length > 0;
+  return setPart(edits, part, isSet ? settings : undefined, stamp);
+}
+
 /** What is known of a command: what speaks against it, and what it does. */
 interface Rule<C> {
   readonly refuse: (edits: PhotoEdits, command: C) => Refusal | null;
@@ -329,47 +385,77 @@ type CommandOf<T extends Tag> = {
 }[T];
 type Rules = { readonly [T in Tag]: Rule<CommandOf<T>> };
 
+const checkPreset = (draft: Graph): Refusal | null =>
+  refuseIf(!presetStepOf(draft), "The photo has no preset");
+
 const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
 
 /** Every command there is, one entry each. */
 const rules: Rules = {
   adjust: {
     refuse: ({ draft }, { layer, module, param, value }) => {
-      const kind = findPlugin(module)?.kind;
-      const isWhole = kind === "frame" || kind === "lens";
+      const part = partOf(module);
       return (
         checkId("overlay", layersIn(draft), layer) ??
         checkModules({ [module]: { [param]: value } }) ??
         refuseIf(
-          isWhole && layer !== GlobalLayerId,
+          part !== undefined &&
+            layer !== GlobalLayerId &&
+            layer !== holderOf(draft, part)?.id,
           `${module} is for the whole photo: use the overlay "${GlobalLayerId}"`,
         )
       );
     },
-    perform: (edits, { layer, module, param, value }) =>
-      setParam(edits, layer, module, param, value),
+    perform: (edits, { layer, module, param, value }, stamp) => {
+      const part = partOf(module);
+      return part === undefined
+        ? setParam(edits, layer, module, param, value)
+        : setInPart(edits, part, { [param]: value }, stamp);
+    },
   },
   crop: {
     refuse: (_, { patch }) => checkModules({ [crop.id]: patch }),
-    perform: (edits, { patch }) =>
-      Object.entries(patch).reduce(
-        (all, [param, value]) =>
-          setParam(all, GlobalLayerId, crop.id, param, value),
-        edits,
-      ),
+    perform: (edits, { patch }, stamp) =>
+      setInPart(edits, "crop", patch, stamp),
   },
   heal: {
     refuse: nothingAgainst,
-    perform: (edits, { spots }) => setSpots(edits, spots),
+    perform: (edits, { spots }, stamp) =>
+      setPart(edits, "heal", spots.length > 0 ? spots : undefined, stamp),
   },
   reshape: {
     refuse: nothingAgainst,
-    perform: (edits, { strokes }) => setReshape(edits, strokes),
+    perform: (edits, { strokes }, stamp) =>
+      setPart(
+        edits,
+        "reshape",
+        strokes.length > 0 ? strokes : undefined,
+        stamp,
+      ),
   },
   applyModules: {
     refuse: ({ draft }, { layer, modules }) =>
       checkId("overlay", layersIn(draft), layer) ?? checkModules(modules),
     perform: (edits, { layer, modules }) => setModules(edits, layer, modules),
+  },
+  applyPreset: {
+    refuse: (edits, { id, modules }) =>
+      checkModules(modules) ??
+      (presetStepOf(edits.draft) ? null : checkNew(edits, [id])),
+    perform: (edits, { id, preset, name, modules }, stamp) =>
+      givePreset(edits, { id: preset, name, modules }, id ?? stamp.id()),
+  },
+  setPresetStrength: {
+    refuse: ({ draft }, { strength }) =>
+      checkPreset(draft) ?? checkOpacity(strength),
+    perform: (edits, { strength }) => {
+      const step = presetStepOf(edits.draft);
+      return step ? patchLayer(edits, step.id, { opacity: strength }) : edits;
+    },
+  },
+  removePreset: {
+    refuse: ({ draft }) => checkPreset(draft),
+    perform: (edits) => takePreset(edits),
   },
   addLayer: {
     refuse: (edits, { kind, id, mask, range, after }) =>
@@ -390,6 +476,7 @@ const rules: Rules = {
         id === GlobalLayerId && Boolean(patch.mask ?? patch.range),
         "The global overlay covers the whole photo",
       ) ??
+      checkName(draft, id, patch.name) ??
       checkOpacity(patch.opacity) ??
       checkColors(patch.range),
     perform: (edits, { id, patch }) => patchLayer(edits, id, patch),
@@ -403,12 +490,7 @@ const rules: Rules = {
     refuse: ({ draft }, { id, patch }) =>
       checkId("split", splitsIn(draft), id) ??
       checkOpacity(patch.opacity) ??
-      refuseIf(
-        stepsIn(draft).some(
-          (step) => step.name === patch.name && step.id !== id,
-        ),
-        `There already is a ${patch.name}`,
-      ),
+      checkName(draft, id, patch.name),
     perform: (edits, { id, patch }) => patchSplit(edits, id, patch),
   },
   joinSplit: {
@@ -475,6 +557,18 @@ const rules: Rules = {
     refuse: nothingAgainst,
     perform: (edits, _, stamp) => commit(edits, stamp),
   },
+  pin: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version, state }, stamp) =>
+      pinVersion(edits, version, state, stamp),
+  },
+  note: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version, text }, stamp) =>
+      writeNote(edits, version, text, stamp),
+  },
 };
 
 /** The edits after a command, or why it was refused. */
@@ -500,6 +594,11 @@ export interface BatchOptions {
   /** Names the version. By default it is named after what changed. */
   readonly label?: string;
   readonly author?: Author;
+  /** What each command comes to, on the steps that are there by then. */
+  readonly onSteps?: (
+    graph: Graph,
+    command: DraftCommand,
+  ) => readonly DraftCommand[];
 }
 
 /**
@@ -509,16 +608,18 @@ export interface BatchOptions {
 export function runAll(
   edits: PhotoEdits,
   commands: readonly DraftCommand[],
-  { label, author }: BatchOptions,
+  { label, author, onSteps = (_, command) => [command] }: BatchOptions,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, BatchRefusal> {
   let after = edits;
   for (const [index, command] of commands.entries()) {
-    const result = run(after, command, stamp);
-    if (Result.isFailure(result)) {
-      return Result.fail({ index, refusal: result.failure });
+    for (const one of onSteps(after.draft, command)) {
+      const result = run(after, one, stamp);
+      if (Result.isFailure(result)) {
+        return Result.fail({ index, refusal: result.failure });
+      }
+      after = result.success;
     }
-    after = result.success;
   }
   const name = label ?? describeChange(edits.draft, after.draft);
   return Result.succeed(replaceDraft(edits, after.draft, name, stamp, author));

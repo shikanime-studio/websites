@@ -1,4 +1,4 @@
-import type { Card } from "../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { searchCards } from "./search";
@@ -36,6 +36,20 @@ describe("a search among the cards", () => {
         const found = searchCards(all, part, nameOf);
         expect(found).toContain(one);
         expect(searchCards(all, part.toUpperCase(), nameOf)).toEqual(found);
+      }),
+    );
+  });
+
+  it("adds what the server found, once and as it is", async () => {
+    await fc.assert(
+      fc.property(cards, cards, fc.string(), (all, byServer, query) => {
+        const own = searchCards(all, query, nameOf);
+        const found = searchCards(all, query, nameOf, byServer);
+        expect(found.slice(0, own.length)).toEqual(own);
+        expect(new Set(found.map(({ href }) => href))).toEqual(
+          new Set([...own, ...byServer].map(({ href }) => href)),
+        );
+        expect(new Set(found.map(({ href }) => href)).size).toBe(found.length);
       }),
     );
   });

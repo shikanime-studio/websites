@@ -1,8 +1,8 @@
-import type { ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useWords } from "../../i18n/messages";
 import { GalleryColumns } from "../gallery/GalleryColumns";
 import { OpenableCards } from "../gallery/OpenableCards";
-import { EmptyState } from "../pages/EmptyState";
 
 /** What those booths have to sell. */
 export function BoothMerch({ merch }: Pick<ConventionType, "merch">) {

@@ -1,3 +1,4 @@
+import { hiddenFile } from "@shikanime-studio/design/search/page-tags";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
         }
         return new Response(object.body, {
           headers: {
+            ...hiddenFile,
             "content-type": photo.contentType,
             "cache-control": "public, max-age=300",
           },

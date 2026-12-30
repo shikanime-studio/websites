@@ -1,8 +1,14 @@
 import * as fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { studioApps } from "../../apps";
 import { StudioHeader } from "./StudioHeader";
 import { StudioTabBar } from "./StudioTabBar";
+
+// Without a request, no theme or language was chosen.
+vi.mock("@tanstack/react-start/server", () => ({
+  getRequestHeader: () => undefined,
+}));
 
 const href = fc.stringMatching(/^\/[a-z0-9/]{0,20}$/);
 const pages = fc.uniqueArray(
@@ -29,25 +35,134 @@ const drawn = (html: string, name: string) =>
   );
 
 describe("home", () => {
-  it("comes first in the header, with an icon if the others have one", async () => {
+  it("comes first in the header, and each page has its icon", async () => {
     await fc.assert(
-      fc.property(app, fc.boolean(), ({ home, others }, hasIcons) => {
+      fc.property(app, ({ home, others }) => {
         const html = renderToStaticMarkup(
           <StudioHeader
             brand={{ name: "Fade", href: home.href, active: home.active }}
             links={others.map((page) => ({
               ...page,
-              ...(hasIcons ? { icon: <svg /> } : {}),
+              icon: <svg />,
             }))}
           />,
         );
-        const hasIcon = hasIcons && others.length > 0;
         expect(drawn(html, "studio-nav-link")).toEqual(
           [{ ...home, label: "Home" }, ...others].map((page) => ({
             ...page,
-            hasIcon,
+            hasIcon: true,
           })),
         );
+      }),
+    );
+  });
+
+  it("is called what the app calls it, wherever it stands", async () => {
+    await fc.assert(
+      fc.property(app, ({ home, others }) => {
+        const own = { ...home, icon: <svg /> };
+        const tabs = others.map((page) => ({ ...page, icon: <svg /> }));
+        const all = [home, ...others].map((page) => ({
+          ...page,
+          hasIcon: true,
+        }));
+        expect(
+          drawn(
+            renderToStaticMarkup(
+              <StudioHeader brand={{ name: "Fade", ...own }} links={tabs} />,
+            ),
+            "studio-nav-link",
+          ),
+        ).toEqual(all);
+        expect(
+          drawn(
+            renderToStaticMarkup(
+              <StudioTabBar home={own} label="Fade" tabs={tabs} />,
+            ),
+            "studio-tab",
+          ),
+        ).toEqual(all);
+      }),
+    );
+  });
+
+  it("greys a tab that leads nowhere yet, without an address", async () => {
+    await fc.assert(
+      fc.property(app, ({ home, others }) => {
+        const html = renderToStaticMarkup(
+          <StudioTabBar
+            home={home}
+            label="Fade"
+            tabs={others.map((page) => ({
+              ...page,
+              icon: <svg />,
+              disabledMessage: "Not now",
+            }))}
+          />,
+        );
+        expect(drawn(html, "studio-tab")).toHaveLength(1);
+        expect(html.match(/<span aria-disabled="true"/g) ?? []).toHaveLength(
+          others.length,
+        );
+      }),
+    );
+  });
+
+  it("leaves out the address of what leads nowhere", async () => {
+    await fc.assert(
+      fc.property(app, fc.stringMatching(/^\w{1,20}$/), (pages, reason) => {
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", ...pages.home }}
+            links={pages.others.map((page) => ({
+              ...page,
+              icon: <svg />,
+              disabledMessage: reason,
+            }))}
+          />,
+        );
+        const greyed = Array.from(
+          html.matchAll(/<span aria-disabled="true"[^>]*>/g),
+          ([link]) => link,
+        );
+        expect(greyed).toHaveLength(pages.others.length);
+        for (const link of greyed) expect(link).not.toContain("href");
+      }),
+    );
+  });
+
+  it("has the help as its last tabs, and behind the name of the app", async () => {
+    await fc.assert(
+      fc.property(app, pages, ({ home, others }, helping) => {
+        const help = helping.map((page) => ({
+          ...page,
+          icon: <svg />,
+          purpose: "How to use it",
+        }));
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", href: home.href, active: home.active }}
+            help={help}
+            links={others.map((page) => ({ ...page, icon: <svg /> }))}
+          />,
+        );
+        const addresses = help.map(({ href }) => href);
+        expect(
+          drawn(html, "studio-nav-link")
+            .slice(-help.length)
+            .map(({ href }) => href),
+        ).toEqual(addresses);
+
+        // They are in a part of their own, before all the apps.
+        const [own, apps, ...rest] = html.split('role="group"').slice(1);
+        expect(rest).toEqual([]);
+        const links = (part = "") =>
+          Array.from(
+            part.matchAll(/<a[^>]*class="studio-apps__link"[^>]*>/g),
+            ([link]) => /href="([^"]*)"/.exec(link)?.[1],
+          );
+        expect(links(own)).toEqual(addresses);
+        expect(links(apps)).toHaveLength(studioApps.length + 1);
       }),
     );
   });

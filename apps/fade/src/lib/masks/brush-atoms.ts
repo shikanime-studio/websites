@@ -6,6 +6,7 @@ import {
   editActionAtom,
   isFramingAtom,
   selectedLayerAtom,
+  shownUpToAtom,
 } from "../edits/edits-atoms";
 import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
@@ -27,7 +28,10 @@ const paintedMaskAtom = make((get): BrushMask | null => {
   const layer = get(selectedLayerAtom);
   // The brush is a tool of the workspaces that show what it paints on.
   const isBusy =
-    !hasSteps(get(workspaceAtom)) || get(isFramingAtom) || get(isPickingAtom);
+    !hasSteps(get(workspaceAtom)) ||
+    get(isFramingAtom) ||
+    get(shownUpToAtom) !== null ||
+    get(isPickingAtom);
   return !isBusy && layer?.visible && layer.mask.kind === "brush"
     ? layer.mask
     : null;

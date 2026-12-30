@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
+import {
+  chooseInNavbar,
+  openSettings,
+} from "@shikanime-studio/config/settings-page";
 import { SampleId, samples } from "./sample";
+import { getLink, openSending } from "./sending";
 
 /**
  * Sending files. Signing in takes the accounts app, so the answers of the API
@@ -33,18 +38,17 @@ test("chosen files can be looked at while and after they are sent", async ({
     await route.fulfill({ body: "stored" });
   });
 
-  await expect(async () => {
-    await page.goto("/");
-    await expect(
-      page.getByRole("button", { name: "Choose files" }),
-    ).toBeVisible({ timeout: 10_000 });
-  }).toPass({ timeout: 60_000 });
+  await openSending(page);
   await page.locator('input[type="file"]').setInputFiles([...samples]);
 
+  // Nothing goes before they say so.
+  await expect(page.getByText(/^5 files · /)).toBeVisible();
+  await getLink(page).click();
   await expect(page.getByText("Uploading 5 files")).toBeVisible();
-  // The upload goes on while the settings are open.
-  await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("radio", { name: "Dark" }).click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  // The upload goes on in another theme, and while the settings are open.
+  await chooseInNavbar(page, "Dark");
+  await openSettings(page);
   await page.goBack();
   await expect(page.getByText("Uploading 5 files")).toBeVisible();
   const previews = page.getByRole("list", { name: "Files" });

@@ -1,5 +1,5 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioContentLoading } from "@shikanime-studio/design";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { ProfileEditor } from "../components/profile/ProfileEditor";
 import { useMyProfile } from "../hooks/useMyProfile";
@@ -25,7 +25,7 @@ function ProfileEditorPage() {
       <header className="flex flex-col gap-1.5">
         <p className="studio-label">{t("profile.kicker")}</p>
         <h1 className="studio-title">{t("profile.title")}</h1>
-        <p className="text-secondary text-[12.5px]">{t("profile.intro")}</p>
+        <p className="text-secondary text-sm">{t("profile.intro")}</p>
       </header>
       {user === undefined || !form.isKnown ? (
         <div className="mt-6">

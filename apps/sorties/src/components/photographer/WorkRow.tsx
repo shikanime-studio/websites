@@ -23,7 +23,7 @@ export function WorkRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-primary truncate text-sm font-semibold">{title}</p>
-        <p className="text-secondary truncate text-[11.5px]">
+        <p className="text-secondary truncate text-sm">
           {details.filter(Boolean).join(" · ")}
         </p>
       </div>

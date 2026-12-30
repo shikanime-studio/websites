@@ -1,8 +1,8 @@
-import type { SubjectCard } from "@shikanime-studio/app/access/subjects";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { ConventionType } from "../rpc/contract";
-import { MostFacts, MostPictures } from "@shikanime-studio/app/access/subjects";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
+import type { SubjectCard } from "@shikanime-studio/sdk/subjects";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
+import { MostFacts, MostPictures } from "@shikanime-studio/sdk/subjects";
 import { wordIn } from "../i18n/messages";
 import { conventionAddress, readWebsite } from "./conventions";
 

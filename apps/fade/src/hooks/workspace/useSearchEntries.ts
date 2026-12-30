@@ -1,41 +1,48 @@
 import type { LucideIcon } from "lucide-react";
 import type { SearchEntry } from "../../lib/workspace/search";
-import type { Sought } from "../../lib/workspace/sought-atoms";
-import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { crop } from "@shikanime-studio/images";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { GuideAddress } from "@shikanime-studio/foundation/guide";
+import { Spot } from "@shikanime-studio/guide";
+import * as Pages from "@shikanime-studio/guide/pages";
+import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  BookOpen,
+  Bug,
   CheckCheck,
   ClipboardPaste,
   History,
   Image,
+  Keyboard,
   LayoutDashboard,
+  Megaphone,
   Plus,
   Puzzle,
   RotateCcw,
   Settings,
   Split,
-  Stethoscope,
   Store,
   Undo2,
+  WandSparkles,
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import {
   canPasteAtom,
   copiedEditsAtom,
   pasteAtom,
 } from "../../lib/edits/copied-atoms";
 import { stepsIn } from "../../lib/edits/edit-graph";
-import { GlobalLayerId, history, shownVersion } from "../../lib/edits/edits";
+import { history, shownVersion } from "../../lib/edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
-  selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
+import { noteOn, pinnedVersions } from "../../lib/edits/marks";
 import {
   lastSharedChangeAtom,
   undoAllAtom,
@@ -43,7 +50,7 @@ import {
 import { LayerIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import { spaceOf } from "../../lib/workspace/grid";
+import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
 import {
   isChoosingLayoutAtom,
   savedLayoutsAtom,
@@ -51,7 +58,6 @@ import {
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { allToolsOf } from "../../lib/workspace/tools";
-import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import {
   isEditGroup,
   isWorkspace,
@@ -64,9 +70,11 @@ import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
-import { useActionsOf } from "./usePanelActions";
+import { useGoToTool } from "./useGoToTool";
+import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useTools } from "./useTools";
+import { useTroubleshoot } from "./useTroubleshoot";
 import { useWorkspace } from "./useWorkspace";
 
 /** The workspaces, their tools, and every slider of those. */
@@ -78,9 +86,8 @@ function useToolEntries(): readonly SearchEntry[] {
   const { change } = usePanels();
   const { files } = useGallery();
   const isPhone = useIsPhone();
-  const showTool = useAtomSet(shownToolAtom);
   const seek = useAtomSet(soughtAtom);
-  const layer = useAtomValue(selectedLayerAtom);
+  const goTo = useGoToTool();
   const dispatch = useAtomSet(editActionAtom);
   const plugins = useAtomValue(pluginsAtom);
   const allPlaces = useAtomValue(placesAtom);
@@ -108,24 +115,6 @@ function useToolEntries(): readonly SearchEntry[] {
     }));
   if (files.length === 0) return [...places, ...workspaces];
 
-  const goTo = (workspace: Workspace, sought: Sought) => {
-    // A split has no settings. The whole photo always does.
-    if (!layer) dispatch({ _tag: "select", id: GlobalLayerId });
-    open(workspace);
-    // It is all there is to see there.
-    if (workspace === "export") return;
-    if (isEditGroup(workspace)) setOpen(workspace, true);
-    // The step is with the tools, also when all groups are pulled out.
-    const isInGroup = isEditGroup(workspace) && sought.tool !== "step";
-    change({
-      _tag: "reveal",
-      place: placeOf(workspace),
-      id: isInGroup ? workspace : "tools",
-    });
-    showTool({ workspace, tool: sought.tool });
-    // A phone shows one tool at a time, so it is on screen already.
-    if (!isPhone || sought.param !== undefined) seek(sought);
-  };
   const tools = Workspaces.flatMap((workspace) =>
     allToolsOf(workspace, allTools)
       .filter(({ isForPhone }) => isPhone || !isForPhone)
@@ -140,7 +129,7 @@ function useToolEntries(): readonly SearchEntry[] {
   const sliders = Workspaces.flatMap((workspace) =>
     modulesOf(workspace, plugins),
   ).flatMap((plugin) =>
-    Object.entries(plugin.params)
+    slidersOf(plugin)
       // The sides of a crop are dragged, and turns have buttons.
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
       .map(([param, { group, min, max }]) => ({
@@ -162,11 +151,7 @@ function useToolEntries(): readonly SearchEntry[] {
             dispatch({ _tag: "crop", patch: { angle: value } });
             return;
           }
-          const isForPhoto = plugin.kind === "lens" || !layer;
-          dispatch({
-            ...{ _tag: "adjust", module: plugin.id, param, value },
-            layer: isForPhoto ? GlobalLayerId : layer.id,
-          });
+          dispatch({ _tag: "adjust", module: plugin.id, param, value });
         },
       })),
   );
@@ -184,6 +169,7 @@ function useEditEntries(): readonly SearchEntry[] {
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
+  const openAsk = useAtomSet(isAskOpenAtom);
   const choose = useAtomSet(chooseAtom);
   const undoAll = useAtomSet(undoAllAtom);
   const canUndoAll = useAtomValue(lastSharedChangeAtom) !== null;
@@ -199,10 +185,16 @@ function useEditEntries(): readonly SearchEntry[] {
       ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }]
       : [];
   const { id: shown } = shownVersion(active.edits);
+  // Those of this fork, and what is pinned in the others.
+  const versions = new Set([
+    ...history(active.edits),
+    ...pinnedVersions(active.edits),
+  ]);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
       does(label, icon, run, !isDisabled),
     ),
+    ...does(t("ask"), WandSparkles, () => openAsk(true)),
     ...does(t("copy"), toolIcon("copy"), copy),
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
     ...does(t("chosen.all"), CheckCheck, () => choose("all")),
@@ -217,13 +209,15 @@ function useEditEntries(): readonly SearchEntry[] {
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
-    ...history(active.edits).map((version) => ({
+    ...Array.from(versions, (version) => ({
       id: `version:${version.id}`,
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
       icon: History,
       detail:
-        version.id === shown ? t("version.shownNow") : version.author?.name,
+        version.id === shown
+          ? t("version.shownNow")
+          : noteOn(active.edits, version.id) || version.author?.name,
       run: () => dispatch({ _tag: "showVersion", version: version.id }),
     })),
   ];
@@ -232,9 +226,9 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { place, panels, isShown, grid, change } = usePanels();
-  const actionsOf = useActionsOf();
-  const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
+  const { place, panels, isShown, grid, change, hasRoomFor } = usePanels();
+  const actionsOf = usePanelActions();
+  const layouts = useAtomValue(savedLayoutsAtom)[place];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");
@@ -244,6 +238,10 @@ function usePanelEntries(): readonly SearchEntry[] {
       const { title, icon } = nameIn(panel, place);
       const isOpen = isShown(panel);
       const name = { panel: t(title) };
+      const space = spaceOf(grid, id);
+      // Within another panel, it is not there to be hidden by itself, and next
+      // to the preview it can't be.
+      const canSwitch = space && !(isOpen && holdsPreview(space));
       const switches: readonly SearchEntry[] = [
         {
           ...{ id: `panel:${id}`, group, icon },
@@ -257,8 +255,7 @@ function usePanelEntries(): readonly SearchEntry[] {
         },
       ];
       return [
-        // Within another panel, it is not there to be hidden by itself.
-        ...(spaceOf(grid, id) ? switches : []),
+        ...(canSwitch ? switches : []),
         ...actionsOf(panel).map((action) => ({
           ...{ ...action, id: `panel:${action.id}` },
           ...{ group, icon, isSearchedOnly: true },
@@ -275,12 +272,32 @@ function usePanelEntries(): readonly SearchEntry[] {
       ...{ label: t("layouts"), isSearchedOnly: true },
       run: () => choose(true),
     },
-    ...saved.map(({ name }) => ({
+    ...(layouts?.ready ?? [])
+      .filter(({ startsIn }) => hasRoomFor(startsIn))
+      .map(({ id, title }) => ({
+        ...{ id: `readyLayout:${id}`, group, icon: LayoutDashboard },
+        label: t("layout.use", { name: t(title) }),
+        isSearchedOnly: true,
+        run: () => change({ _tag: "ready", place, id }),
+      })),
+    ...(layouts?.saved ?? []).map(({ name }) => ({
       ...{ id: `layout:${name}`, group, icon: LayoutDashboard },
       ...{ label: t("layout.use", { name }), isSearchedOnly: true },
       run: () => change({ _tag: "use", place, name }),
     })),
   ];
+}
+
+/** The pages of the guide, by what they are about. */
+function useGuideEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const navigate = useNavigate();
+  return Pages.all.map(({ path, title }) => ({
+    id: `guide:${path}`,
+    ...{ group: t("guide"), label: title, isSearchedOnly: true },
+    icon: BookOpen,
+    run: () => void navigate({ href: Spot.toAddress(GuideAddress, { path }) }),
+  }));
 }
 
 /** Everything that the search can find and do now. */
@@ -289,10 +306,13 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
+  const words = useStudioWords();
+  const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
     ...useEditEntries(),
     ...usePanelEntries(),
+    ...useGuideEntries(),
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
       ...{ group: t("photos"), label: name, isSearchedOnly: true },
@@ -310,23 +330,37 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () => void navigate({ to: "/projects", search: { new: true } }),
     },
     {
-      ...{ id: "plugins", group: "Fade", label: t("plugins.manage") },
+      ...{ id: "plugins", group: "Fade", label: t("plugins") },
       icon: Puzzle,
-      run: () => void navigate({ to: "/plugins", search: { workspace } }),
+      run: () => void navigate({ to: "/modules", search: { workspace } }),
     },
     {
-      ...{ id: "marketplace", group: "Fade", label: t("plugins.marketplace") },
+      ...{ id: "marketplace", group: "Fade", label: t("plugins.look") },
       icon: Store,
       run: () =>
         void navigate({
-          to: "/plugins",
-          search: { workspace, show: "marketplace" },
+          to: "/modules",
+          search: { workspace, tags: ["new"] },
         }),
     },
     {
-      ...{ id: "compatibility", group: "Fade", label: t("compat") },
-      icon: Stethoscope,
-      run: () => void navigate({ to: "/compatibility" }),
+      ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
+      icon: Bug,
+      run: troubleshoot,
+    },
+    {
+      ...{ id: "shortcuts", group: "Fade", label: t("shortcuts") },
+      icon: Keyboard,
+      run: () =>
+        void navigate({
+          to: "/settings",
+          search: { workspace, section: "shortcuts" },
+        }),
+    },
+    {
+      ...{ id: "whats-new", group: "Fade", label: words.whatsNew },
+      icon: Megaphone,
+      run: () => void navigate({ to: "/whats-new", search: { workspace } }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },

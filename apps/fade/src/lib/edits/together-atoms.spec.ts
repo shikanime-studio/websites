@@ -5,12 +5,14 @@ import { Effect, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { lookOfPhoto } from "../presets/look-of-photo";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import { createEdits, globalLayerOf, history, systemStamp } from "./edits";
+import { createEdits, history, systemStamp } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 import {
   lastSharedChangeAtom,
+  settleEdits,
   sharedResultAtom,
   undoAll,
 } from "./together-atoms";
@@ -43,8 +45,7 @@ function open(count: number, broken?: string) {
     name === names[0] ? registry.get(activeEditsAtom)!.edits : stored.get(name);
   const exposureOf = (name: string) => {
     const edits = editsOf(name);
-    const { light } = edits ? globalLayerOf(edits.draft).modules : {};
-    const { exposure } = light ?? {};
+    const { light: { exposure } = {} } = lookOfPhoto(edits?.draft ?? []);
     return exposure;
   };
   const adjust = (value: number) =>
@@ -97,6 +98,26 @@ describe("editing together", () => {
     await undo();
     expect(names.map(exposureOf)).toEqual([2, undefined, undefined]);
     expect(registry.get(sharedResultAtom)).toMatchObject({ count: 2, of: 3 });
+  });
+
+  it("moves a step that only the photo on screen had, in all of them", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 2, max: 20 }), async (value) => {
+        const { registry, names, editsOf, exposureOf, adjust, store } = open(3);
+        const chosen = registry.get(chosenAtom);
+        registry.set(chosenAtom, new Map());
+        adjust(0.1);
+        registry.set(chosenAtom, chosen);
+        for (const now of [1, value]) adjust(now / 10);
+        await Effect.runPromise(
+          settleEdits(registry).pipe(Effect.provide(store)),
+        );
+        for (const name of names) {
+          expect(exposureOf(name)).toBe(value / 10);
+          expect(editsOf(name)!.draft).toHaveLength(2);
+        }
+      }),
+    );
   });
 
   it("goes on past a photo that cannot be read", async () => {

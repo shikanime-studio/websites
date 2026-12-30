@@ -1,30 +1,39 @@
-import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { useState } from "react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { useFormDraft } from "../../hooks/useFormDraft";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 import { instantAt } from "../../lib/planner/zone";
 
 /** A date of the owner's own, whatever the calendars say. */
 export function OwnDate({
+  token,
   timeZone,
   isBusy,
   onChoose,
 }: {
+  token: string;
   timeZone: string;
   isBusy: boolean;
-  onChoose: (startsAt: number) => void;
+  /** Whether the date was set. */
+  onChoose: (startsAt: number) => Promise<boolean>;
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
-  const [own, setOwn] = useState<ISODateTimeString>();
+  const {
+    value: own,
+    change,
+    forget,
+  } = useFormDraft(formDrafts.time(token), null);
   return (
     <div className="flex flex-wrap items-end gap-3">
       <DateTimeInput
         hourFormat="24h"
         label={t("plan.own")}
-        onChange={setOwn}
+        onChange={(next) => {
+          change(() => next ?? null);
+        }}
         timeIncrement={15}
         {...(own ? { value: own } : {})}
       />
@@ -33,7 +42,11 @@ export function OwnDate({
           isLoading={isBusy}
           label={t("plan.setOwn")}
           onClick={() => {
-            onChoose(instantAt(own.slice(0, 16), timeZone));
+            void onChoose(instantAt(own.slice(0, 16), timeZone)).then(
+              (isSet) => {
+                if (isSet) forget();
+              },
+            );
           }}
           variant="secondary"
           {...onlineOnly}

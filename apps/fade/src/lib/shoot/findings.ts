@@ -1,7 +1,11 @@
 import type { FoundPeople } from "@shikanime-studio/images";
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import type { Findings } from "./shoot";
+import { Digest } from "@shikanime-studio/std";
+import { Effect } from "effect";
+import { Hex } from "effect/encoding";
 import { faceAreasOf, openEyesOf } from "./eyes";
+import { lightOf } from "./light";
 import { lookOf } from "./likeness";
 import { sharpnessOf } from "./sharpness";
 
@@ -11,8 +15,9 @@ import { sharpnessOf } from "./sharpness";
  * back. `people` is nothing when no one looked for them.
  */
 export function findingsOf(
-  picture: Picture,
+  picture: Blemish.Picture,
   people: Pick<FoundPeople, "outlines"> | null,
+  digest: string,
 ): Findings {
   const { width, height } = picture;
   const faces = people ? faceAreasOf(people, picture) : [];
@@ -22,7 +27,15 @@ export function findingsOf(
   return {
     sharpness: sharp.length > 0 ? Math.max(...sharp) : sharpnessOf(picture),
     eyes: people && openEyesOf(people, picture),
+    light: lightOf(picture),
     look: lookOf(picture),
-    ratio: width / height,
+    ...{ ratio: width / height, digest },
   };
 }
+
+/** Tells whether two files are the same, whatever their names are. */
+export const digestOf = (file: Blob) =>
+  Effect.tryPromise(() => file.arrayBuffer()).pipe(
+    Effect.flatMap(Digest.sha256),
+    Effect.map(Hex.encode),
+  );

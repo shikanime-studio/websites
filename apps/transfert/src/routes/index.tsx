@@ -1,24 +1,52 @@
-import type { TransferRow } from "../rpc/contract";
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioLoading } from "@shikanime-studio/design";
+import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
+import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
+import { failureWords } from "@shikanime-studio/foundation/sending/failures";
+import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
 import { createFileRoute } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { Effect } from "effect";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { Panel } from "../components/pages/Panel";
+import { AskForFiles } from "../components/requests/AskForFiles";
+import { RequestLists } from "../components/requests/RequestLists";
 import { TransferRowItem } from "../components/sending/TransferRowItem";
 import { TransfertForm } from "../components/sending/TransfertForm";
 import { WaitingFiles } from "../components/sending/WaitingFiles";
+import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
+import { SITE } from "../lib/config";
+import { homeSearch } from "../lib/links/home-search";
+import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
-import { MAX_UPLOAD_SIZE, TRANSFER_TTL_DAYS } from "../lib/transfert";
+import { MAX_UPLOAD_SIZE } from "../lib/transfert";
 import { client } from "../rpc/client";
 
 const APP_NAME = "Transfert";
 
 export const Route = createFileRoute("/")({
+  validateSearch: homeSearch,
+  head: () => {
+    const language = currentLanguage();
+    return publicHome({
+      site: SITE,
+      name: APP_NAME,
+      title: `${APP_NAME} — ${studioWords[language]["purpose.Transfert"]}`,
+      description: wordIn(language, "app.description"),
+      language,
+    });
+  },
   component: HomePage,
 });
 
@@ -28,9 +56,7 @@ function HomePage() {
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
-      <Text color="secondary">
-        {t("home.lead", { days: TRANSFER_TTL_DAYS })}
-      </Text>
+      <Text color="secondary">{t("home.lead")}</Text>
       {user ? (
         <SignedInArea email={user.email} />
       ) : user === null ? (
@@ -39,6 +65,7 @@ function HomePage() {
           <Text color="secondary" size="sm">
             {t("home.signIn")}
           </Text>
+          <GuideOffer />
         </div>
       ) : (
         <StudioLoading />
@@ -47,8 +74,27 @@ function HomePage() {
   );
 }
 
+const causeOf = <A, E>(read: AsyncResult<A, E>) =>
+  isFailure(read) ? read.cause : null;
+
+/** Says why the lists are not there, which would look empty otherwise. */
+function NotRead() {
+  const t = useSendingWords();
+  const language = useLanguage();
+  const links = useAtomValue(transfersAtom);
+  const requests = useAtomValue(requestsAtom);
+  const cause = causeOf(links) ?? causeOf(requests);
+  return cause ? (
+    <FailureText
+      cause={cause}
+      own={(error) => failureWords(error, t, language)}
+    />
+  ) : null;
+}
+
 function SignedInArea({ email }: { email: string }) {
   const t = useWords();
+  const attempt = useAttempt();
   const read = useAtomValue(transfersAtom);
   const transfers = isInitial(read) ? null : getOrElse(read, () => []);
   const refresh = useAtomRefresh(transfersAtom);
@@ -56,36 +102,18 @@ function SignedInArea({ email }: { email: string }) {
   const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
   useEffect(() => {
     if (unseen) {
-      client.markSeen().catch(() => {});
+      Effect.runFork(Effect.ignore(client.markSeen, { log: true }));
     }
   }, [unseen]);
 
-  // One card per share link: batch files (`id/pos`) collapse onto `id`.
-  const links = new Map<string, TransferRow>();
-  for (const row of transfers ?? []) {
-    const linkId = row.id.includes("/")
-      ? row.id.slice(0, row.id.indexOf("/"))
-      : row.id;
-    const existing = links.get(linkId);
-    if (existing) {
-      links.set(linkId, {
-        ...existing,
-        downloads: existing.downloads + row.downloads,
-        unseen: existing.unseen + row.unseen,
-        size: existing.size + row.size,
-      });
-    } else {
-      links.set(linkId, { ...row, id: linkId });
-    }
-  }
   // A link to files that did not all arrive is not one to give to anyone.
   const waiting = useWaitingFiles();
-  const linkRows = [...links.values()].filter(
+  const linkRows = (transfers ?? []).filter(
     ({ id }) => !waiting.some((transfer) => transfer.id === id),
   );
 
   async function revoke(linkId: string) {
-    await client.revokeTransfer(linkId);
+    await attempt(client.revokeTransfer(linkId));
     refresh();
   }
 
@@ -93,13 +121,18 @@ function SignedInArea({ email }: { email: string }) {
     <div className="flex w-full flex-col gap-5">
       <TransfertForm maxBytes={MAX_UPLOAD_SIZE} />
       <WaitingFiles transfers={waiting} />
+      <AskForFiles />
+      <RequestLists />
       {transfers === null ? <StudioLoading /> : null}
+      {transfers?.length === 0 && waiting.length === 0 ? <GuideOffer /> : null}
+      <NotRead />
       {linkRows.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
           <h2 className="studio-label">{t("home.transfers")}</h2>
           {linkRows.map((row) => (
             <TransferRowItem
               key={row.id}
+              onChanged={refresh}
               onRevoke={() => revoke(row.id)}
               row={row}
             />

@@ -6,8 +6,10 @@ export type Product = keyof typeof marks;
 /** All that people open. The studio's site has the logo of the studio. */
 export const withIcons = [
   "accounts",
+  "boites",
   "docs",
   "fade",
+  "hakurei",
   "links",
   "reiya",
   "sorties",

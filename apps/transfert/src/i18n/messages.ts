@@ -1,57 +1,135 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
-    "app.description": "Send files with a link. After a week they are gone.",
+    ...sendingWords.en,
+    "app.description": "Send files with a link that ends when you choose.",
     "news.downloaded": "Your files were downloaded",
     "nav.drive": "Drive",
     "nav.phone": "Transfert on a phone",
     signIn: "Sign in",
-    "notFound.title": "This page doesn't exist",
-    "notFound.body":
-      "The page you're looking for may have moved or never existed.",
-    "notFound.home": "Go home",
     "home.label": "Send files",
-    "home.lead":
-      "Send files with a link. After {days, plural, one {# day} other {# days}} they are gone.",
+    "home.lead": "Send files with a link. You choose when it ends.",
     "home.signIn": "Sign in with your Shikanime Studio account to send files.",
     "home.transfers": "Your live transfers",
     "home.unseen": "+{count} new",
     "home.sentWith": "Sent with {app}",
+    "home.ends": "Ends {date}",
     "home.downloads": "{count, plural, one {# download} other {# downloads}}",
     "home.copy": "Copy the link to {name}",
     "home.revoke": "Revoke {name}",
     "home.revokeHint": "Revoke link",
     "send.choose": "Choose files",
+    "send.drop": "Or drop files and folders anywhere on this page.",
+    "send.chosen": "{count, plural, one {# file} other {# files}} · {size}",
+    "send.more": "Add files",
+    "send.send": "Get a link",
+    "send.progress": "{done} of {total}",
+    "send.email": "Send",
+    "emails.title": "Email link",
+    "emails.open": "Email the link to {name}",
+    "emails.send": "Send email",
+    "emails.emailed":
+      "{count, plural, one {Emailed to # person} other {Emailed to # people}}",
+    "emails.missed":
+      "{count, plural, one {# email not sent} other {# emails not sent}}",
+    "email.title": "{name} sent you files",
+    "email.about": "Files: {count} · {size} · until {date}",
+    "email.password": "They are protected with a password. Ask {name} for it.",
+    "email.open": "See the files",
+    "email.why":
+      "{name} ({email}) had Transfert send you this. Answer to write to them.",
+    "email.careful": "If you don't know them, leave the link alone.",
+    "change.title": "Change link",
+    "change.open": "Change {name}",
+    "change.end": "The link ends",
+    "change.keepEnd": "On {date}, as now",
+    "change.fromToday": "{days, plural, one {# day} other {# days}} from today",
+    "change.password": "New password",
+    "change.keepPassword": "Leave it empty to keep the one it has.",
+    "change.noPassword": "Remove the password",
+    "change.save": "Save",
     "send.uploading":
       "Uploading {count, plural, one {# file} other {# files}}…",
     "send.again": "Send another",
-    "send.tooMany": "A link holds up to {count} files. Choose fewer.",
-    "send.empty": "{name} is empty. Leave it out and choose the others again.",
+    "send.tooMany": "A link holds up to {count} files. Leave some out.",
+    "send.empty": "{name} is empty. Leave it out.",
     "send.tooLarge": "These files are too large. A link holds up to {limit}.",
     "send.full":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
+    "send.studioFull":
+      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
     "send.failed": "The files could not be sent. Try again.",
     "waiting.title": "Not sent yet",
     "waiting.files": "{name} · {count, plural, one {# file} other {# files}}",
-    "link.ready": "Link ready",
-    "link.copy": "Copy link",
-    "link.copied": "Copied!",
-    "link.hint": "Anyone with this link can download until it expires.",
     "receive.label": "Receive files",
     "receive.ready":
       "{count, plural, one {Download ready} other {# files ready}}",
     "receive.expired": "Link expired",
     "receive.unknown": "No answer yet",
+    "receive.locked": "Password needed",
+    "receive.lockedBody":
+      "Who sent these files protected them with a password.",
+    "receive.open": "Open",
+    "receive.wrong": "This is not the password.",
+    "receive.tooFast": "That was tried too often. Wait a minute.",
     "receive.noAnswer":
       "This link could not be looked up. Try again once you have a connection.",
     "receive.gone": "The files were deleted or the link has expired.",
     "receive.files": "{count, plural, one {# file} other {# files}}",
-    "receive.about":
-      "{what} · {size} · expires in {days, plural, one {# day} other {# days}}",
+    "receive.about": "{what} · {size} · until {date}",
     "receive.downloadAll": "Download all · {size}",
     "receive.download": "Download",
+    "news.received": "{name} sent you files",
+    "ask.open": "Ask for files",
+    "ask.title": "Ask for files",
+    "ask.lead":
+      "You get a link. Anyone who has it can send you files, without an account.",
+    "ask.for": "What for",
+    "ask.forHint": "They see it, with your name.",
+    "ask.message": "Message",
+    "ask.end": "They can send files for",
+    "ask.make": "Get a link",
+    "ask.ready":
+      "Send this link to who has the files. You are told when some arrive.",
+    "ask.again": "Done",
+    "asks.title": "Your requests",
+    "asks.answers":
+      "{count, plural, =0 {Nothing yet} one {Answered once} other {Answered # times}}",
+    "asks.copy": "Copy the request {name}",
+    "asks.close": "Close the request {name}",
+    "asks.closeHint": "Close request",
+    "received.title": "Files you received",
+    "received.about":
+      "From {name} · {count, plural, one {# file} other {# files}} · {size}",
+    "received.delete": "Delete {name} from {from}",
+    "received.deleteHint": "Delete files",
+    "answer.label": "Send files",
+    "answer.lead": "{name} asks you for files. You need no account.",
+    "answer.until": "Until {date}.",
+    "answer.from": "Your name",
+    "answer.fromHint": "{name} sees it with the files.",
+    "answer.message": "Message",
+    "answer.send": "Send to {name}",
+    "answer.sent": "{name} has your files",
+    "answer.sentBody":
+      "{count, plural, one {# file} other {# files}}. Only {name} can open them.",
+    "answer.more": "Send more",
+    "answer.goneTitle": "This request is closed",
+    "answer.gone":
+      "It takes no more files. Ask who sent you the link for a new one.",
+    "requestFailure.RequestGone":
+      "This request was closed just now. Ask {name} for a new link.",
+    "requestFailure.NoRoom":
+      "{name} has no room left for these files. Tell them, or send fewer.",
+    "requestFailure.LinkGone": "These files were not taken. Send them again.",
+    "requestFailure.TooFast":
+      "That was a lot at once. Wait a minute and try again.",
+    "receive.private": "These files are for someone else",
+    "receive.privateBody":
+      "Only who asked for them can open them. If that is you, sign in.",
     "drive.opening": "Opening the drive",
     "drive.deniedTitle": "Sign in to open your drive",
     "drive.deniedBody":
@@ -94,6 +172,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "Used",
     "drive.usage": "{used} of {quota}",
     "drive.usedOnly": "{used} used",
+    "storage.section": "Storage",
     "storage.title": "Where your files are kept",
     "storage.none": "Choose where to keep your files",
     "storage.lead":
@@ -124,7 +203,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectFailed": "Accounts did not answer. Try again.",
     "projects.back": "Go back to {app}",
     "projects.none":
-      "No project has a folder yet. Projects are made in your account, and one has a folder when its owner has a drive.",
+      "No project has a folder yet. Projects are made in Fade, and one has a folder when its owner has a drive.",
     "projects.manage": "Manage projects",
     "projects.openInFade": "Open in Fade",
     "projects.mine": "Yours",
@@ -139,6 +218,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.changed": "The file changed in the meantime. Look at it again.",
     "problem.denied": "You are signed out, or have no drive.",
     "problem.full": "There is not enough room left in the drive.",
+    "problem.studioFull":
+      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
     "problem.noRoomHere": "There is not enough room on this device.",
     "problem.linksFull":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
@@ -147,65 +228,150 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "It is not there any more.",
     "problem.unavailable": "The drive did not answer. Try again.",
     "problem.wrongSize": "The file changed while it was sent. Try again.",
+    "assistant.why":
+      "Let an assistant such as Claude see the links that you sent, and change what they say. The names of files, titles, messages and the links themselves go to the company that runs the assistant. The files and passwords do not, and it can't take a link back.",
+    "assistant.tool.list_transfers": "List sent files",
+    "assistant.tool.change_transfer": "Change a link",
   },
   fr: {
+    ...sendingWords.fr,
     "app.description":
-      "Envoyez des fichiers avec un lien. Après une semaine, ils disparaissent.",
+      "Envoyez des fichiers avec un lien, qui expire quand vous le voulez.",
     "news.downloaded": "Vos fichiers ont été téléchargés",
     "nav.drive": "Drive",
     "nav.phone": "Transfert sur téléphone",
     signIn: "Se connecter",
-    "notFound.title": "Cette page n'existe pas",
-    "notFound.body":
-      "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
-    "notFound.home": "Retour à l'accueil",
     "home.label": "Envoyer des fichiers",
     "home.lead":
-      "Envoyez des fichiers avec un lien. Après {days, plural, one {# jour} other {# jours}}, ils disparaissent.",
+      "Envoyez des fichiers avec un lien. Vous choisissez quand il expire.",
     "home.signIn":
       "Connectez-vous avec votre compte Shikanime Studio pour envoyer des fichiers.",
     "home.transfers": "Vos envois en cours",
     "home.unseen": "+{count, plural, one {# nouveau} other {# nouveaux}}",
     "home.sentWith": "Envoyé avec {app}",
+    "home.ends": "Expire le {date}",
     "home.downloads":
       "{count, plural, one {# téléchargement} other {# téléchargements}}",
     "home.copy": "Copier le lien vers {name}",
     "home.revoke": "Révoquer {name}",
     "home.revokeHint": "Révoquer le lien",
     "send.choose": "Choisir des fichiers",
+    "send.drop":
+      "Ou déposez des fichiers et des dossiers n'importe où sur cette page.",
+    "send.chosen":
+      "{count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "send.more": "Ajouter des fichiers",
+    "send.send": "Obtenir un lien",
+    "send.progress": "{done} sur {total}",
+    "send.email": "Envoyer",
+    "emails.title": "Envoyer le lien par e-mail",
+    "emails.open": "Envoyer par e-mail le lien vers {name}",
+    "emails.send": "Envoyer l'e-mail",
+    "emails.emailed":
+      "{count, plural, one {Envoyé à # personne} other {Envoyé à # personnes}}",
+    "emails.missed":
+      "{count, plural, one {# e-mail non envoyé} other {# e-mails non envoyés}}",
+    "email.title": "{name} vous a envoyé des fichiers",
+    "email.about": "Fichiers : {count} · {size} · jusqu'au {date}",
+    "email.password":
+      "Ils sont protégés par un mot de passe. Demandez-le à {name}.",
+    "email.open": "Voir les fichiers",
+    "email.why":
+      "{name} ({email}) vous envoie ceci avec Transfert. Répondez pour lui écrire.",
+    "email.careful":
+      "Si vous ne connaissez pas cette personne, n'ouvrez pas le lien.",
+    "change.title": "Modifier le lien",
+    "change.open": "Modifier {name}",
+    "change.end": "Le lien expire",
+    "change.keepEnd": "Le {date}, comme maintenant",
+    "change.fromToday": "Dans {days, plural, one {# jour} other {# jours}}",
+    "change.password": "Nouveau mot de passe",
+    "change.keepPassword": "Laissez vide pour garder l'actuel.",
+    "change.noPassword": "Retirer le mot de passe",
+    "change.save": "Enregistrer",
     "send.uploading":
       "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
     "send.again": "Envoyer autre chose",
-    "send.tooMany":
-      "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
-    "send.empty":
-      "{name} est vide. Choisissez à nouveau les autres, sans ce fichier.",
+    "send.tooMany": "Un lien contient jusqu'à {count} fichiers. Retirez-en.",
+    "send.empty": "{name} est vide. Retirez-le.",
     "send.tooLarge":
       "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit}.",
     "send.full":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
+    "send.studioFull":
+      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "send.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
     "waiting.title": "Pas encore envoyés",
     "waiting.files":
       "{name} · {count, plural, one {# fichier} other {# fichiers}}",
-    "link.ready": "Le lien est prêt",
-    "link.copy": "Copier le lien",
-    "link.copied": "Copié !",
-    "link.hint":
-      "Toute personne ayant ce lien peut télécharger jusqu'à son expiration.",
     "receive.label": "Recevoir des fichiers",
     "receive.ready":
       "{count, plural, one {Téléchargement prêt} other {# fichiers prêts}}",
     "receive.expired": "Lien expiré",
     "receive.unknown": "Pas encore de réponse",
+    "receive.locked": "Mot de passe requis",
+    "receive.lockedBody":
+      "La personne qui a envoyé ces fichiers les a protégés par un mot de passe.",
+    "receive.open": "Ouvrir",
+    "receive.wrong": "Ce n'est pas le bon mot de passe.",
+    "receive.tooFast": "Trop d'essais. Attendez une minute.",
     "receive.noAnswer":
       "Ce lien n'a pas pu être vérifié. Réessayez une fois la connexion revenue.",
     "receive.gone": "Les fichiers ont été supprimés ou le lien a expiré.",
     "receive.files": "{count, plural, one {# fichier} other {# fichiers}}",
-    "receive.about":
-      "{what} · {size} · expire dans {days, plural, one {# jour} other {# jours}}",
+    "receive.about": "{what} · {size} · jusqu'au {date}",
     "receive.downloadAll": "Tout télécharger · {size}",
     "receive.download": "Télécharger",
+    "news.received": "{name} vous a envoyé des fichiers",
+    "ask.open": "Demander des fichiers",
+    "ask.title": "Demander des fichiers",
+    "ask.lead":
+      "Vous obtenez un lien. Toute personne qui l'a peut vous envoyer des fichiers, sans compte.",
+    "ask.for": "Pour quoi",
+    "ask.forHint": "Ces personnes le voient, avec votre nom.",
+    "ask.message": "Message",
+    "ask.end": "L'envoi est possible pendant",
+    "ask.make": "Obtenir un lien",
+    "ask.ready":
+      "Envoyez ce lien à qui a les fichiers. Vous serez prévenu à leur arrivée.",
+    "ask.again": "Terminé",
+    "asks.title": "Vos demandes",
+    "asks.answers":
+      "{count, plural, =0 {Rien pour l'instant} one {# réponse} other {# réponses}}",
+    "asks.copy": "Copier la demande {name}",
+    "asks.close": "Fermer la demande {name}",
+    "asks.closeHint": "Fermer la demande",
+    "received.title": "Fichiers reçus",
+    "received.about":
+      "De {name} · {count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "received.delete": "Supprimer {name} de {from}",
+    "received.deleteHint": "Supprimer les fichiers",
+    "answer.label": "Envoyer des fichiers",
+    "answer.lead":
+      "{name} vous demande des fichiers. Aucun compte n'est nécessaire.",
+    "answer.until": "Jusqu'au {date}.",
+    "answer.from": "Votre nom",
+    "answer.fromHint": "{name} le voit avec les fichiers.",
+    "answer.message": "Message",
+    "answer.send": "Envoyer à {name}",
+    "answer.sent": "{name} a vos fichiers",
+    "answer.sentBody":
+      "{count, plural, one {# fichier} other {# fichiers}}. Seul le compte de {name} peut les ouvrir.",
+    "answer.more": "En envoyer d'autres",
+    "answer.goneTitle": "Cette demande est fermée",
+    "answer.gone":
+      "Elle ne prend plus de fichiers. Demandez un nouveau lien à qui vous l'a envoyé.",
+    "requestFailure.RequestGone":
+      "Cette demande vient d'être fermée. Demandez un nouveau lien à {name}.",
+    "requestFailure.NoRoom":
+      "{name} n'a plus de place pour ces fichiers. Prévenez cette personne, ou envoyez-en moins.",
+    "requestFailure.LinkGone":
+      "Ces fichiers n'ont pas été pris. Envoyez-les de nouveau.",
+    "requestFailure.TooFast":
+      "C'était beaucoup d'un coup. Attendez une minute et réessayez.",
+    "receive.private": "Ces fichiers sont pour quelqu'un d'autre",
+    "receive.privateBody":
+      "Seule la personne qui les a demandés peut les ouvrir. Si c'est vous, connectez-vous.",
     "drive.opening": "Ouverture du drive",
     "drive.deniedTitle": "Connectez-vous pour ouvrir votre drive",
     "drive.deniedBody":
@@ -250,6 +416,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "Utilisé",
     "drive.usage": "{used} sur {quota}",
     "drive.usedOnly": "{used} utilisés",
+    "storage.section": "Stockage",
     "storage.title": "Où vos fichiers sont conservés",
     "storage.none": "Choisissez où conserver vos fichiers",
     "storage.lead":
@@ -280,7 +447,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectFailed": "Accounts n'a pas répondu. Réessayez.",
     "projects.back": "Retour à {app}",
     "projects.none":
-      "Aucun projet n'a encore de dossier. Les projets se créent dans votre compte, et un projet a un dossier quand son propriétaire a un drive.",
+      "Aucun projet n'a encore de dossier. Les projets se créent dans Fade, et un projet a un dossier quand son propriétaire a un drive.",
     "projects.manage": "Gérer les projets",
     "projects.openInFade": "Ouvrir dans Fade",
     "projects.mine": "Le vôtre",
@@ -298,6 +465,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le fichier a changé entre-temps. Regardez-le à nouveau.",
     "problem.denied": "Vous êtes déconnecté(e), ou n'avez pas de drive.",
     "problem.full": "Il n'y a plus assez de place dans le drive.",
+    "problem.studioFull":
+      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "problem.noRoomHere": "Il n'y a pas assez de place sur cet appareil.",
     "problem.linksFull":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
@@ -307,59 +476,140 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.notFound": "Il n'est plus là.",
     "problem.unavailable": "Le drive n'a pas répondu. Réessayez.",
     "problem.wrongSize": "Le fichier a changé pendant l'envoi. Réessayez.",
+    "assistant.why":
+      "Laissez un assistant comme Claude voir les liens que vous avez envoyés, et changer ce qu'ils disent. Les noms de fichiers, les titres, les messages et les liens eux-mêmes sont envoyés à l'entreprise qui gère l'assistant. Les fichiers et les mots de passe ne le sont pas, et il ne peut pas supprimer un lien.",
+    "assistant.tool.list_transfers": "Lister les fichiers envoyés",
+    "assistant.tool.change_transfer": "Modifier un lien",
   },
   ja: {
-    "app.description": "リンクでファイルを送れます。1週間後に消えます。",
+    ...sendingWords.ja,
+    "app.description": "リンクでファイルを送れます。期限は自由に選べます。",
     "news.downloaded": "ファイルがダウンロードされました",
     "nav.drive": "ドライブ",
     "nav.phone": "スマートフォン版 Transfert",
     signIn: "ログイン",
-    "notFound.title": "このページは存在しません",
-    "notFound.body":
-      "お探しのページは移動したか、もともと存在しない可能性があります。",
-    "notFound.home": "ホームへ戻る",
     "home.label": "ファイルを送る",
-    "home.lead": "リンクでファイルを送れます。{days}日後に消えます。",
+    "home.lead": "リンクでファイルを送れます。いつ期限が切れるかを選べます。",
     "home.signIn":
       "ファイルを送るには、Shikanime Studio のアカウントでログインしてください。",
     "home.transfers": "有効な送信",
     "home.unseen": "新着 {count}件",
     "home.sentWith": "{app} から送信",
+    "home.ends": "{date}まで",
     "home.downloads": "ダウンロード {count}回",
     "home.copy": "{name}のリンクをコピー",
     "home.revoke": "{name} を無効にする",
     "home.revokeHint": "リンクを無効にする",
     "send.choose": "ファイルを選ぶ",
+    "send.drop":
+      "ファイルやフォルダは、このページのどこにでもドロップできます。",
+    "send.chosen": "{count}ファイル · {size}",
+    "send.more": "ファイルを追加",
+    "send.send": "リンクを作る",
+    "send.progress": "{done} / {total}",
+    "send.email": "送信",
+    "emails.title": "リンクをメールで送る",
+    "emails.open": "{name} のリンクをメールで送る",
+    "emails.send": "メールを送信",
+    "emails.emailed": "{count}人にメール",
+    "emails.missed": "未送信{count}件",
+    "email.title": "{name}さんからファイルが届きました",
+    "email.about": "ファイル：{count}件 · {size} · {date}まで",
+    "email.password":
+      "パスワードで保護されています。{name}さんに確認してください。",
+    "email.open": "ファイルを見る",
+    "email.why":
+      "{name}さん（{email}）が Transfert から送信しました。返信すると本人に届きます。",
+    "email.careful": "心当たりがない場合は、リンクを開かないでください。",
+    "change.title": "リンクを変更",
+    "change.open": "{name} を変更",
+    "change.end": "リンクの期限",
+    "change.keepEnd": "{date}（変更しない）",
+    "change.fromToday": "今日から{days}日後",
+    "change.password": "新しいパスワード",
+    "change.keepPassword": "空のままなら、今のパスワードを使い続けます。",
+    "change.noPassword": "パスワードをなくす",
+    "change.save": "保存",
     "send.uploading": "{count}件のファイルを送信中…",
     "send.again": "ほかのファイルを送る",
     "send.tooMany":
       "1つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
-    "send.empty":
-      "{name} は空のファイルです。これを除いて、もう一度選んでください。",
+    "send.empty": "{name} は空のファイルです。外してください。",
     "send.tooLarge":
       "ファイルが大きすぎます。1つのリンクで送れるのは {limit} までです。",
     "send.full":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
+    "send.studioFull":
+      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
     "waiting.title": "未送信",
     "waiting.files": "{name}・{count}ファイル",
-    "link.ready": "リンクができました",
-    "link.copy": "リンクをコピー",
-    "link.copied": "コピーしました",
-    "link.hint":
-      "期限が切れるまで、このリンクを知っている人は誰でもダウンロードできます。",
     "receive.label": "ファイルを受け取る",
     "receive.ready":
       "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
     "receive.expired": "リンクの期限切れ",
     "receive.unknown": "まだ応答がありません",
+    "receive.locked": "パスワードが必要です",
+    "receive.lockedBody":
+      "送った人が、このファイルをパスワードで保護しています。",
+    "receive.open": "開く",
+    "receive.wrong": "パスワードが違います。",
+    "receive.tooFast": "試した回数が多すぎます。1分ほどお待ちください。",
     "receive.noAnswer":
       "リンクを確認できませんでした。接続が戻ったらもう一度お試しください。",
     "receive.gone": "ファイルが削除されたか、リンクの期限が切れています。",
     "receive.files": "{count}件のファイル",
-    "receive.about": "{what} · {size} · {days}日で期限切れ",
+    "receive.about": "{what} · {size} · {date}まで",
     "receive.downloadAll": "すべてダウンロード · {size}",
     "receive.download": "ダウンロード",
+    "news.received": "{name} さんからファイルが届きました",
+    "ask.open": "ファイルを依頼する",
+    "ask.title": "ファイルを依頼する",
+    "ask.lead":
+      "リンクができます。受け取った人は、アカウントなしでファイルを送れます。",
+    "ask.for": "用件",
+    "ask.forHint": "お名前と一緒に相手に表示されます。",
+    "ask.message": "メッセージ",
+    "ask.end": "受付期間",
+    "ask.make": "リンクを作る",
+    "ask.ready":
+      "ファイルを持っている人にこのリンクを送ってください。届いたらお知らせします。",
+    "ask.again": "完了",
+    "asks.title": "依頼中",
+    "asks.answers":
+      "{count, plural, =0 {まだ届いていません} other {#回届きました}}",
+    "asks.copy": "{name} の依頼リンクをコピー",
+    "asks.close": "{name} の依頼を終了",
+    "asks.closeHint": "依頼を終了",
+    "received.title": "届いたファイル",
+    "received.about": "{name} さんから · {count}ファイル · {size}",
+    "received.delete": "{from} さんからの {name} を削除",
+    "received.deleteHint": "ファイルを削除",
+    "answer.label": "ファイルを送る",
+    "answer.lead":
+      "{name} さんがファイルを依頼しています。アカウントは不要です。",
+    "answer.until": "{date}まで。",
+    "answer.from": "お名前",
+    "answer.fromHint": "ファイルと一緒に {name} さんに表示されます。",
+    "answer.message": "メッセージ",
+    "answer.send": "{name} さんに送る",
+    "answer.sent": "{name} さんに届きました",
+    "answer.sentBody": "{count}ファイル。開けるのは {name} さんだけです。",
+    "answer.more": "さらに送る",
+    "answer.goneTitle": "この依頼は終了しました",
+    "answer.gone":
+      "ファイルは受け付けていません。リンクを送ってきた人に新しいリンクを頼んでください。",
+    "requestFailure.RequestGone":
+      "この依頼は終了したところです。{name} さんに新しいリンクを頼んでください。",
+    "requestFailure.NoRoom":
+      "{name} さんの容量が足りません。本人に伝えるか、ファイルを減らしてください。",
+    "requestFailure.LinkGone":
+      "ファイルを受け付けられませんでした。もう一度送ってください。",
+    "requestFailure.TooFast":
+      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+    "receive.private": "ほかの人宛てのファイルです",
+    "receive.privateBody":
+      "開けるのは依頼した本人だけです。ご本人の場合はサインインしてください。",
     "drive.opening": "ドライブを開いています",
     "drive.deniedTitle": "ログインしてドライブを開いてください",
     "drive.deniedBody":
@@ -400,6 +650,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "使用量",
     "drive.usage": "{quota} 中 {used}",
     "drive.usedOnly": "{used} 使用中",
+    "storage.section": "保存先",
     "storage.title": "ファイルの保存先",
     "storage.none": "ファイルの保存先を選んでください",
     "storage.lead":
@@ -431,7 +682,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Accountsから応答がありません。もう一度お試しください。",
     "projects.back": "{app}に戻る",
     "projects.none":
-      "フォルダーのあるプロジェクトはまだありません。プロジェクトはアカウントで作成でき、オーナーがドライブを持っているとフォルダーができます。",
+      "フォルダーのあるプロジェクトはまだありません。プロジェクトはFadeで作成でき、オーナーがドライブを持っているとフォルダーができます。",
     "projects.manage": "プロジェクトを管理",
     "projects.openInFade": "Fade で開く",
     "projects.mine": "自分のプロジェクト",
@@ -449,6 +700,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "その間にファイルが変更されました。もう一度確認してください。",
     "problem.denied": "ログアウトしているか、ドライブがありません。",
     "problem.full": "ドライブの空き容量が足りません。",
+    "problem.studioFull":
+      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "problem.noRoomHere": "この端末の空き容量が足りません。",
     "problem.linksFull":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
@@ -460,7 +713,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ドライブが応答しませんでした。もう一度お試しください。",
     "problem.wrongSize":
       "送信中にファイルが変更されました。もう一度お試しください。",
+    "assistant.why":
+      "Claude などのアシスタントが、送ったリンクを見て、その説明を変更できるようにします。ファイル名、タイトル、メッセージ、リンクは、アシスタントの運営会社に送られます。ファイルの中身とパスワードは送られません。リンクを取り消すこともできません。",
+    "assistant.tool.list_transfers": "送ったファイルを一覧表示",
+    "assistant.tool.change_transfer": "リンクを変更",
   },
 });
 
 export type MessageKey = WordKey<typeof useWords>;
+
+const blank = /\{(\w+)\}/g;
+
+/** One message with its blanks filled in, where there is no component. */
+export const filledIn = (
+  language: Parameters<typeof wordIn>[0],
+  key: Parameters<typeof wordIn>[1],
+  blanks: Readonly<Record<string, string>> = {},
+): string =>
+  wordIn(language, key).replace(
+    blank,
+    (all, name: string) => blanks[name] ?? all,
+  );

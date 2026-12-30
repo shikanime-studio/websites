@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
-import { fixture, openFolder, photo, press, slider, versions } from "./folder";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
+import {
+  addStep,
+  fixture,
+  openFolder,
+  photo,
+  press,
+  slider,
+  versions,
+} from "./folder";
 
 const name = "_DSC0385.JPG";
 
@@ -33,12 +41,12 @@ test("another language says the tools and the edits that were made", async ({
   await openFolder(page, [fixture(name)]);
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page).first()).toContainText("Exposure 0.20");
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await expect(versions(page).first()).toContainText("Add Radial 1");
 
-  await chooseInSettings(page, "Français");
+  await chooseInNavbar(page, "Français");
   const history = page
-    .getByRole("list", { name: "Versions" })
+    .getByRole("list", { name: "Versions", exact: true })
     .getByRole("listitem");
   await expect(history.nth(0)).toContainText("Ajout de Radial 1");
   await expect(history.nth(1)).toContainText("Exposition 0,20");
@@ -55,8 +63,8 @@ test("another language says the tools and the edits that were made", async ({
 
 test("the search finds a slider by its name, and sets it", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
-  await chooseInSettings(page, "日本語");
-  await page.getByRole("button", { name: "検索" }).click();
+  await chooseInNavbar(page, "日本語");
+  await page.getByRole("button", { name: "検索", exact: true }).click();
   // Wide letters, as a Japanese keyboard types them. autocorrect-disable
   await page.getByRole("combobox").fill("露光量　０．５");
   await page.getByRole("option", { name: "露光量を0.50に" }).click();
@@ -72,7 +80,7 @@ test("the search finds a slider by its name, and sets it", async ({ page }) => {
 
 test("the header has room for longer words, at any width", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
-  await chooseInSettings(page, "Français");
+  await chooseInNavbar(page, "Français");
   const keys = page.getByRole("banner").locator("a, button");
   for (const width of [320, 768, 900, 1024, 1240, 1280, 1400]) {
     await page.setViewportSize({ width, height: 800 });
@@ -101,7 +109,7 @@ test("a sign-in that was called off says so, in the reader's language", async ({
   const page = await context.newPage();
   // A new dev server may reload the page while it compiles the app.
   await expect(async () => {
-    await page.goto("/api/studio/callback?error=access_denied&state=none");
+    await page.goto("/sign-in-failed?error=access_denied");
     await expect(
       page.getByRole("heading", { level: 1, name: "Connexion annulée" }),
     ).toBeVisible({ timeout: 10_000 });

@@ -1,3 +1,4 @@
+import { askAuth } from "@shikanime-studio/foundation/failure";
 import { Effect, Schema } from "effect";
 import { family, make, setIdleTTL, swr } from "effect/reactivity/Atom";
 import { Client } from "../rpc/client";
@@ -32,48 +33,22 @@ export const findableAtom = revalidated(
   }),
 );
 
-/** What changes with everything that is done to a project. */
-export const Projects = ["projects"];
-
-export const projectsAtom = revalidated(
-  Client.query("listProjects", undefined, {
-    timeToLive: KEPT,
-    reactivityKeys: Projects,
-  }),
-);
-export const invitationsAtom = revalidated(
-  Client.query("listInvitations", undefined, {
-    timeToLive: KEPT,
-    reactivityKeys: Projects,
-  }),
-);
-export const projectAtom = family((project: string) =>
-  revalidated(
-    Client.query(
-      "getProject",
-      { project },
-      { timeToLive: KEPT, reactivityKeys: Projects },
-    ),
-  ),
-);
-
 const LinkedAccount = Schema.Struct({
   id: Schema.String,
   providerId: Schema.String,
 });
 export type LinkedAccountType = typeof LinkedAccount.Type;
 
-/** What Better Auth answers, checked. A failure has nothing to show. */
-const answerAtom = <S extends Schema.ConstraintDecoder<unknown>>(
+/** What Better Auth answers, checked. */
+const answerAtom = <S extends Schema.ConstraintDecoder<unknown>, A>(
   item: S,
-  ask: () => Promise<{ data: unknown }>,
+  ask: Parameters<typeof askAuth<A>>[0],
 ) =>
   make(
-    Effect.tryPromise(ask).pipe(
-      Effect.flatMap(({ data }) =>
-        Schema.decodeUnknownEffect(Schema.Array(item))(data ?? []),
+    askAuth(ask).pipe(
+      Effect.flatMap((data) =>
+        Effect.orDie(Schema.decodeUnknownEffect(Schema.Array(item))(data)),
       ),
-      Effect.mapError((): readonly S["Type"][] => []),
     ),
   ).pipe(setIdleTTL(KEPT), revalidated);
 
@@ -83,6 +58,11 @@ export const sessionsAtom = answerAtom(ActiveSession, () =>
 
 export const accountsAtom = answerAtom(LinkedAccount, () =>
   authClient.listAccounts(),
+);
+
+/** It moves with what is done in other apps, so it is read again each time. */
+export const usageAtom = revalidated(
+  Client.query("getUsage", undefined, { timeToLive: KEPT }),
 );
 
 export const appsAtom = revalidated(
@@ -113,7 +93,7 @@ export const peopleAtom = family((search: string) =>
     Effect.gen(function* () {
       // Left at the next letter, so that a word typed is asked for once.
       if (search) yield* Effect.sleep("250 millis");
-      const { data } = yield* Effect.tryPromise(() =>
+      const data = yield* askAuth(() =>
         authClient.admin.listUsers({
           query: {
             limit: PEOPLE_SHOWN,
@@ -129,7 +109,16 @@ export const peopleAtom = family((search: string) =>
           },
         }),
       );
-      return yield* Schema.decodeUnknownEffect(People)(data);
+      return yield* Effect.orDie(Schema.decodeUnknownEffect(People)(data));
     }),
   ),
+);
+
+export const EmailNewsKeys = ["emailNews"];
+
+export const emailNewsAtom = revalidated(
+  Client.query("getEmailNews", undefined, {
+    timeToLive: KEPT,
+    reactivityKeys: EmailNewsKeys,
+  }),
 );

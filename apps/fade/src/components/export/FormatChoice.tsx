@@ -1,16 +1,12 @@
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@astryxdesign/core/SegmentedControl";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Selector } from "@astryxdesign/core/Selector";
+import { useAtom, useAtomValue } from "@effect/atom-react";
+import { WarningIcon } from "@shikanime-studio/design";
 import { ExportFormatSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
-import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import {
-  exportOptionsAtom,
+  settledOptionsAtom,
   unwritableAtom,
-  usedOptionsAtom,
 } from "../../lib/export/export-atoms";
 import { exportersAtom } from "../../lib/plugins/plugin-atoms";
 
@@ -19,39 +15,25 @@ const isFormat = Schema.is(ExportFormatSchema);
 /** The kinds of file. One that this browser can't write says why not. */
 export function FormatChoice() {
   const t = useWords();
-  const options = useAtomValue(usedOptionsAtom);
-  const setOptions = useAtomSet(exportOptionsAtom);
+  const [{ type }, change] = useAtom(settledOptionsAtom);
   const exporters = useAtomValue(exportersAtom);
   const unwritable = useAtomValue(unwritableAtom);
-  const whyNot = useId();
   return (
-    <>
-      <SegmentedControl
-        aria-describedby={unwritable.size > 0 ? whyNot : undefined}
-        label={t("export.format")}
-        value={options.type}
-        onChange={(value) => {
-          if (isFormat(value)) setOptions({ ...options, type: value });
-        }}
-      >
-        {exporters.map(({ id, name }) => (
-          <SegmentedControlItem
-            key={id}
-            value={id}
-            label={name}
-            isDisabled={unwritable.has(id)}
-          />
-        ))}
-      </SegmentedControl>
-      {unwritable.size > 0 && (
-        <div id={whyNot} className="text-secondary text-xs">
-          {Array.from(unwritable, ([id, advice]) => (
-            <p key={id} className="m-0">
-              {t(advice)}
-            </p>
-          ))}
-        </div>
-      )}
-    </>
+    <Selector
+      label={t("export.format")}
+      options={exporters.map(({ id, name }) => {
+        const whyNot = unwritable.get(id);
+        return {
+          ...{ value: id, label: name },
+          description: t(whyNot ?? `export.about.${id}`),
+          disabled: whyNot !== undefined,
+          ...(whyNot === undefined ? {} : { icon: <WarningIcon /> }),
+        };
+      })}
+      value={type}
+      onChange={(value) => {
+        if (isFormat(value)) change({ type: value });
+      }}
+    />
   );
 }

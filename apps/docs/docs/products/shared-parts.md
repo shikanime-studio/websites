@@ -6,8 +6,8 @@ sidebar_label: How apps are built
 # How the apps are built
 
 The web apps are one workspace, with a folder for each app and shared packages.
-The apps with a server are put together the same way, with TanStack Start. The
-studio site, Links and Docs are static Astro sites.
+They're all put together the same way, with TanStack Start. The studio site,
+Links and Docs have their pages written when they're built.
 
 ```mermaid
 flowchart LR
@@ -29,35 +29,59 @@ flowchart LR
 
 | Package             | Gives                                                         | Used by                           |
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
-| `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
-| `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/design`   | colors, header, the list of apps, links between pages | every app |
+| `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |
+| `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
+| `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
+| `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
+| `packages/encoders` | writes photos as JPEG XL and AVIF                             | Fade                              |
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/effects` | turns effects that people write into shaders, sealed off | Fade |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
+| `packages/guide`    | brings the guide of an app into it, from Markdown             | Accounts, Fade, Reiya, Sorties, Transfert                           |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
-| `packages/flags`    | turns a feature on or off without a new deployment            | Sorties                           |
+| `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API |
+| `packages/email`    | writes an email and sends it once                             | Accounts, Transfert               |
+| `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
-| `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
+| `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
+| `packages/harness` | lets an AI model use the tools of an app, over ACP | Fade |
+| `packages/mcp` | lets an assistant use the apps that are open | Accounts, Fade, Reiya, Sorties, Transfert |
 
-Each package has a README in
-[`packages`](https://github.com/shikanime-studio/websites/tree/main/packages).
+Each has a page in [Libraries](./libraries/index.md), and the
+[design system](../design/index.md) shows every component.
 
 ## Conventions
 
 - **Reading and writing** goes through Effect: a contract with schemas, handlers
   on the server, atoms in the page.
 - **The look** comes from `packages/design`, on Astryx components.
+- **The header** is `AppHeader` of `packages/foundation` in every app that
+  people sign in to: the bell, the settings and the sign-in are in the same
+  corner on every page, signed in or not.
+- **Assistants** such as Claude reach every app in the same way: through one
+  program on the computer of the user, which asks the open tab. See
+  [mcp](../../../../packages/mcp/README.md#add-a-tool).
+- **Sending files to anyone** is one window, `SendWindow` of
+  `packages/foundation`. It makes a link of Transfert, and the page stays where
+  it is.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.
+- **Nobody asks too often**: Better Auth limits signing in, and `limitApi` of
+  `packages/foundation` all other APIs of every app, by person, app or address.
+  Who is held up gets a 429 that says when to try again.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.
-- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`. An
-  app never names a version itself, and the lint refuses it.
+- **Versions** of dependencies are in the catalogs of `pnpm-workspace.yaml`, by
+  what they are for: `catalog:runtime` or `catalog:test`, never a bare
+  `catalog:`. An app never names a version itself. A test refuses both.
 
 The rules for folders, files and tests are in the repository's
 [AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md).

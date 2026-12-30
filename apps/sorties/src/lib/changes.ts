@@ -1,13 +1,17 @@
-import type { MyProfileType, PlanType, SortieType } from "../rpc/contract";
+import type {
+  MyProfileType,
+  PlanType,
+  SortieType,
+} from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieStatus } from "./sortie/sortie";
-import { Schema, SchemaTransformation } from "effect";
 import {
   CreateSortieInput,
   SaveProfileInput,
   StatusInput,
   TokenInput,
   WindowInput,
-} from "../rpc/contract";
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Schema, SchemaTransformation } from "effect";
 
 /** Ids were numbers once, and a change with one may still wait on a device. */
 const KeptId = Schema.Union([
@@ -148,7 +152,7 @@ export function planWith(
   return {
     ...plan,
     ...(window && {
-      windowStart: window.windowStart,
+      windowStartsOn: window.windowStartsOn,
       windowDays: window.windowDays,
       durationMinutes: window.durationMinutes,
     }),

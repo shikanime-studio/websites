@@ -3,7 +3,7 @@
   "name": "accounts",
   "compatibility_date": "2025-12-25",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
   "routes": [
     {
       "pattern": "accounts.shikanime.studio",
@@ -25,6 +25,27 @@
       "binding": "DB",
       "database_name": "accounts",
       "database_id": "6194b40f-e490-4f0d-9e99-9eca3a50d054",
+    },
+  ],
+  // How often one person, and one address of who is not signed in, may ask the
+  // APIs of this app in a minute. The same in every app.
+  "ratelimits": [
+    {
+      "name": "PEOPLE_PACE",
+      "namespace_id": "1002",
+      "simple": { "limit": 600, "period": 60 },
+    },
+    {
+      "name": "ADDRESS_PACE",
+      "namespace_id": "1003",
+      "simple": { "limit": 200, "period": 60 },
+    },
+  ],
+  // On the free plan it only reaches addresses that are confirmed in Cloudflare.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["news@shikanime.studio"],
     },
   ],
   "placement": { "mode": "smart" },

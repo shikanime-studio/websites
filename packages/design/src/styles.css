@@ -16,6 +16,7 @@
 @import "./theme/studio.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "./parts.css" layer(components);
+@import "./prose.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* ---------------------------------------------------------------------------
@@ -92,11 +93,22 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* A phone is read at arm's length, often outside: its text starts from 16px,
+   the size of the phone's own apps, and never goes under 12px. */
+@media (max-width: 767.98px) {
+  [data-astryx-theme="studio"] {
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+  }
+}
+
 /* A finger covers more than a pointer does. */
 @media (pointer: coarse) {
   :root {
-    --size-element-sm: 36px;
-    --size-element-md: 40px;
+    --size-element-sm: 40px;
+    --size-element-md: 44px;
     --size-element-lg: 48px;
   }
 }

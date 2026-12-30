@@ -1,0 +1,69 @@
+---
+position: 1
+label: Get started
+---
+
+# Get started with Transfert
+
+In this guide, you send files to someone with a link.
+
+## Before you begin
+
+- You need a Shikanime Studio account.
+  [Make one](https://accounts.shikanime.studio/guide/get-started) from your
+  Google account. Whoever gets the link needs none.
+- Your files can be 100 MiB in all, and 50 at most.
+
+## Choose the files
+
+1. Open [transfert.shikanime.studio](https://transfert.shikanime.studio), and
+   sign in.
+2. Press **Choose files**, or drop files and folders anywhere on the page. To
+   change your mind, press **Add files**, or the cross on a file.
+3. If you want, write a **Name** and a **Message** for who gets the link, choose
+   when the link ends, and give it a **Password** of at least six characters.
+4. To email the link, write who gets it in **Email it to**. The button then says
+   **Send**.
+5. Press **Get a link** or **Send**. You can look at the files while they're sent.
+
+![The first page, with the button to choose files.](./images/choose-files.webp)
+
+![Three photos that were chosen, with a name and a message for the link.](./images/say-more.webp)
+
+## Send the link
+
+When the files are there, press **Copy link**, and send it. On a phone, press
+**Share** and choose the app to send it with.
+
+If you gave it a password, send that apart from the link: Transfert can't show it
+to you again.
+
+![The link, with the button to copy it and the three photos under it.](./images/link-ready.webp)
+
+## See what they get
+
+Whoever opens the link sees the files, and downloads one or all of them. The
+link works until the day you chose, or for seven days. Then the files are gone.
+
+![The page behind the link, with three photos and the button to download them all.](./images/received.webp)
+
+## Send files without a connection
+
+Without a connection, the files wait on your device, under **Not sent yet**.
+They're sent when the connection is back and Transfert is open, also if you
+closed it in between. The link is then in **Your live transfers**, and its days
+begin.
+
+To give up files that wait, press **Discard**. Signing out erases them too, and
+asks you first.
+
+> **Caution:** A browser that's short of room may erase what waits. Don't delete
+> the originals before the link is there.
+
+## What's next
+
+- [Follow and change links](./manage-links.md)
+- [Ask others for files](./ask-for-files.md)
+- [Keep files in the drive](./drive.md), which never ends
+- [Share files with everyone who came](https://sorties.shikanime.studio/guide/share-files),
+  from the page of a sortie

@@ -1,10 +1,12 @@
+import { sentEmails } from "@shikanime-studio/email/tables";
 import {
   accounts,
   rateLimits,
   sessions,
   users,
   verifications,
-} from "@shikanime-studio/app/auth/tables";
+} from "@shikanime-studio/foundation/auth/tables";
+import { EmailOutcome } from "@shikanime-studio/sdk/recipients";
 import { relations, sql } from "drizzle-orm";
 import {
   index,
@@ -15,29 +17,102 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-export { accounts, rateLimits, sessions, users, verifications };
+export { accounts, rateLimits, sentEmails, sessions, users, verifications };
 
-export const transfers = sqliteTable("transfer", {
-  id: text("id").primaryKey(),
-  filename: text("filename").notNull(),
-  size: integer("size").notNull(),
-  /** Zero-based position within the transfer's file batch. */
-  position: integer("position").notNull().default(0),
-  /** What its contents are called in R2. */
-  objectKey: text("object_key").notNull(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "no action" }),
-  /** What the files are of. Null when only their names say it. */
-  title: text("title"),
-  /** The app that sent them for this person, or null for this site itself. */
-  sentWith: text("sent_with"),
-  downloads: integer("downloads").notNull().default(0),
-  /** Downloads count the author has already seen on the home page. */
-  downloadSeen: integer("download_seen").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-});
+/** Files behind one link. */
+export const transfers = sqliteTable(
+  "transfer",
+  {
+    /** What the link ends in. Whoever knows it can ask for the files. */
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "no action" }),
+    /** What the files are of. Null when only their names say it. */
+    title: text("title"),
+    /** What the sender says to who gets the files. */
+    message: text("message"),
+    /** Null when the link is all it takes to get the files. */
+    passwordHash: text("password_hash"),
+    /** The app that sent them for this person, or null for this site itself. */
+    sentWith: text("sent_with"),
+    downloadCount: integer("download_count").notNull().default(0),
+    /** The downloads that the sender has already seen on the home page. */
+    downloadSeenCount: integer("download_seen_count").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("transfer_sent").on(table.userId, table.expiresAt)],
+);
+
+export const transferFiles = sqliteTable(
+  "transfer_file",
+  {
+    transferId: text("transfer_id")
+      .notNull()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    /** Zero-based, in the order that the sender chose them. */
+    position: integer("position").notNull(),
+    filename: text("filename").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    /** What its contents are called in R2. */
+    objectKey: text("object_key").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.transferId, table.position] })],
+);
+
+/** Who the sender had a link emailed to, as long as it is there. */
+export const transferRecipients = sqliteTable(
+  "transfer_recipient",
+  {
+    transferId: text("transfer_id")
+      .notNull()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    /** How that went, the last time that it was tried. */
+    outcome: text("outcome", { enum: EmailOutcome.literals })
+      .notNull()
+      .default("waiting"),
+  },
+  (table) => [primaryKey({ columns: [table.transferId, table.email] })],
+);
+
+/** A link where anyone can send files to who made it. */
+export const fileRequests = sqliteTable(
+  "file_request",
+  {
+    /** What the link ends in. Whoever knows it can send files. */
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "no action" }),
+    /** What the files are for. */
+    title: text("title").notNull(),
+    message: text("message"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("file_request_made").on(table.userId, table.expiresAt)],
+);
+
+/** What came by a request: a transfer of who asked, that someone else sent. */
+export const receivedTransfers = sqliteTable(
+  "received_transfer",
+  {
+    transferId: text("transfer_id")
+      .primaryKey()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    /** Null when the request was closed, or is over. */
+    fileRequestId: text("file_request_id").references(() => fileRequests.id, {
+      onDelete: "set null",
+    }),
+    /** What they call themselves. Nobody checked it. */
+    senderName: text("sender_name").notNull(),
+    /** Null as long as some of the files are still on their way. */
+    arrivedAt: integer("arrived_at", { mode: "timestamp" }),
+  },
+  (table) => [index("received_transfer_request").on(table.fileRequestId)],
+);
 
 /** The files and folders of a drive. The root is not among them. */
 export const driveEntries = sqliteTable(
@@ -160,6 +235,11 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 
 export interface Schema extends Record<string, unknown> {
   transfers: typeof transfers;
+  transferFiles: typeof transferFiles;
+  transferRecipients: typeof transferRecipients;
+  fileRequests: typeof fileRequests;
+  receivedTransfers: typeof receivedTransfers;
+  sentEmails: typeof sentEmails;
   driveEntries: typeof driveEntries;
   driveUploads: typeof driveUploads;
   driveParts: typeof driveParts;

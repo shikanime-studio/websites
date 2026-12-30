@@ -1,26 +1,38 @@
 import type { ReactNode } from "react";
-import { studioHead } from "@shikanime-studio/app/head";
-import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
+import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { AssistantLink } from "@shikanime-studio/foundation/assistant/link";
+import { studioHead } from "@shikanime-studio/foundation/head";
+import { hiddenPages } from "@shikanime-studio/foundation/public-page";
+import { StudioDocument, StudioRoot } from "@shikanime-studio/foundation/root";
 import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
-import { NotFound } from "../components/pages/NotFound";
+import { NewsLanguage } from "../components/preferences/NewsLanguage";
 import { catalogs, wordIn } from "../i18n/messages";
+import { assistantLinkAtom } from "../lib/assistant/assistant-link";
 import { session } from "../lib/auth-client";
+import { SITE } from "../lib/config";
 
 const APP_NAME = "Accounts";
 
 export const Route = createRootRoute({
-  head: () =>
-    studioHead({
-      css: appCss,
+  head: () => {
+    const language = currentLanguage();
+    const app = {
+      name: APP_NAME,
       title: APP_NAME,
-      description: wordIn(currentLanguage(), "app.description"),
-    }),
+      description: wordIn(language, "app.description"),
+    };
+    return studioHead({
+      css: appCss,
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
+    });
+  },
   component: RootComponent,
-  notFoundComponent: NotFound,
+  notFoundComponent: () => <StudioNotFound />,
   shellComponent: RootDocument,
 });
 
@@ -36,13 +48,11 @@ function RootComponent() {
   }
   return (
     <StudioRoot catalogs={catalogs} session={session}>
-      <div className="studio-frame">
-        <Navbar />
-        <main className="grow">
-          <Outlet />
-        </main>
-        <TabBar />
-      </div>
+      <NewsLanguage />
+      <AssistantLink link={assistantLinkAtom} />
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+        <Outlet />
+      </StudioFrame>
     </StudioRoot>
   );
 }

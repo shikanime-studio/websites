@@ -1,5 +1,5 @@
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import type { MouseEvent } from "react";
-import type { Card } from "../../rpc/contract";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { CardMaker } from "./CardMaker";
 import { CardRating } from "./CardRating";
@@ -28,7 +28,9 @@ export function CardInfo({
 
       <div className="flex items-center justify-between">
         <CardMaker artist={artist} />
-        <CardRating rating={rating} reviewCount={reviewCount} />
+        {reviewCount > 0 && (
+          <CardRating rating={rating} reviewCount={reviewCount} />
+        )}
       </div>
     </div>
   );

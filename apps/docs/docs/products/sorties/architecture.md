@@ -5,18 +5,21 @@ sidebar_label: Architecture
 
 # Sorties architecture
 
-One Worker serves the pages and the API.
+One Worker serves the pages and the API. One object for each sortie, `LivePositions`,
+connects the people who look for each other on the day.
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
+  B[Browser] -->|Effect RPC, files| W[Worker: sorties]
+  B <-->|positions, over a WebSocket| L[Durable Object: LivePositions]
+  L --> D1
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
-  W -->|sign-in, notifications| ACC[Accounts Center]
+  W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|projects and people, in someone's name| ACC
-  B -->|files of a folder| T
+  W -->|projects, in someone's name| FA[Fade]
+  W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
   W -->|cards| RE[Reiya]
@@ -27,20 +30,19 @@ flowchart LR
 
 ```mermaid
 erDiagram
-  user ||--o{ sortie : "photographer, client"
+  user ||--o{ sortie : "leads, asked"
   sortie ||--o{ sortie_cast : "call sheet"
   sortie ||--o{ sortie_attendee : "joined by link"
-  sortie ||--o{ sortie_subject : "is about"
   sortie ||--o{ sortie_invite : "links by role"
-  sortie ||--o{ sortie_photo : delivers
+  sortie ||--o{ sortie_subject : "is about"
+  sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_folder : "keeps its files in"
+  sortie ||--o| sortie_project : "has in Fade"
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
-  sortie ||--o{ sortie_location : "shared positions"
   sortie ||--o{ sortie_calendar : "read for"
-  sortie_calendar ||--o{ sortie_busy : contains
+  sortie_calendar ||--o{ sortie_busy_time : contains
   user ||--o| photographer_profile : has
 ```
 
@@ -52,13 +54,17 @@ stateDiagram-v2
   [*] --> accepted: run by yourself
   requested --> accepted
   accepted --> scheduled: has a date
-  accepted --> completed
-  scheduled --> completed
-  completed --> delivered: shoots only
+  scheduled --> completed: its date has passed
+  completed --> delivered: files came, shoots only
 ```
 
-The photographer moves a sortie forward. Choosing a date in the planner does it
-too, from accepted to scheduled.
+Only a request waits for someone: its photographer accepts it. Everything after
+that comes by itself, so nobody marks a sortie as done.
+
+`src/lib/sortie/moment.ts` works it out when a sortie is read. Nothing of it is
+stored, so moving the date brings a sortie back. The day of a sortie goes from
+midnight to midnight on the clocks there. One that goes on after midnight has
+the next day too.
 
 ## Finding a date
 
@@ -80,6 +86,11 @@ sequenceDiagram
 - A calendar is not read again for ten minutes, unless someone asks.
 - One that can't be read is marked as failed. It does not stop the others, and
   does not count as free.
+- Its owner, and nobody else, is told why: the permission ended (`expired`), was
+  not given (`refused`), the account has no calendar (`absent`), Google doesn't
+  let the studio in (`closed`), or there was no answer (`unreachable`). The
+  Worker logs the same word, with the reasons that Google gave.
+- Of several Google accounts, the one connected last is read.
 - Each busy time keeps when it was first seen. That is how a clash is told from
   something that was there when the date was chosen.
 - The date is kept even when the event could not be written.
@@ -109,6 +120,14 @@ sequenceDiagram
 - Without an answer in three seconds, or without a connection, the people from
   earlier sorties are offered alone.
 
+## A photographer's page
+
+The page is at the handle that its photographer has in Accounts. Sorties asks
+Accounts whose handle it is, in its own name, and shows the profile of that
+person. `photographer_profile` keeps a copy of the handle: it counts while
+Accounts doesn't answer, and for someone who has no handle there yet. The rule
+is in `src/lib/people/handles.ts`.
+
 ## Files
 
 The files are in Transfert, and `sortie_delivery` only keeps which transfers
@@ -121,33 +140,56 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
-### In a folder
+Files on a sortie are for a few days, so this is the only way to add one. Photos
+that shoots kept themselves, in `sortie_photo` and the bucket, are only read.
 
-`sortie_folder` says which project of Accounts keeps the files of a sortie, and
-who made it. The page then lists and adds files in Transfert itself, as who is
-signed in there: the server of Sorties never has them, and can't read them.
+### The project in Fade
+
+Photos that are to last go in a project of Fade. `sortie_project` says which one.
+
+- Whoever sent files can make it, from those files. Sorties notes the project
+  first, then asks Fade to `make` it with that id, in their name. When Fade
+  doesn't, the note is taken back, and it can be tried again.
+- The page then leads to Fade, to `/projects?link=…&shared=…`, and Fade copies
+  the photos from Transfert itself. Fade knows nothing of sorties.
+- Nobody else on the sortie is put in the project. Sorties asks Fade for its
+  `releases` in the name of its owner, and shows their links to everyone on the
+  sortie. That is a call of its own, so the files don't wait for Fade.
+- A project from when sorties had folders has the people whom Sorties put in it
+  in `members`. Only they and its owner see the way to it.
+
+## Where people are
 
 ```mermaid
 sequenceDiagram
-  participant P as Page
+  participant A as Someone who shares
   participant W as Worker
-  participant A as Accounts
-  participant T as Transfert
-  P->>W: make the folder
-  W->>A: make a project, put the people in it
-  P->>T: which projects have a folder?
-  P->>T: list and add files
-  P->>W: files were added
-  W->>W: tell the others
+  participant L as LivePositions
+  participant B as Everyone who looks
+  participant C as Accounts
+  B->>W: open a socket for this link
+  W->>L: the object of this sortie
+  L-->>B: everyone who shares
+  A->>L: a position, every two seconds at most
+  L-->>B: everyone who shares
+  L->>C: tell the others, once
+  A--xL: the socket closes
+  L-->>B: everyone who still shares
 ```
 
-- `seats` has who Sorties put in the project, and as what. Accounts is asked only
-  for what differs from who is on the sortie now, when someone joins or leaves,
-  and again when someone looks if that failed.
-- People whom the owner added or removed in Accounts are left alone.
-- A project has a folder only if its owner has a drive. Sorties can't know that
-  before, so it offers the way back to links.
-- Fade is only linked to. It finds the photos in Transfert.
+- Positions are only in the memory of the object. Nothing writes them down, so
+  nothing has to be deleted later.
+- Page and object speak Effect RPC (`packages/sorties-sdk/src/live.ts`). The
+  pages of another site can't open the socket.
+- Closing the socket takes the position away. A connection that is lost never
+  says so: that position goes after five minutes. A page sends its own again
+  each minute, so that who stands still stays.
+- Who only has the link can look. To share, someone has to be on the sortie,
+  which is read again after a minute.
+- A page is connected only while its map was seen and the tab is in front, or
+  while it shares.
+- Each kind of news has one key for each person and sortie. Accounts leaves out
+  what it was told before.
 
 ## Changes without a connection
 
@@ -160,7 +202,7 @@ answer got lost:
 - the others say what something becomes, so the last one counts.
 
 `src/lib/outbox.ts` sends them. How they wait is in
-[`packages/app`](https://github.com/shikanime-studio/websites/tree/main/packages/app#changes-without-a-connection).
+[`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#changes-without-a-connection).
 
 ## What a sortie is about
 
@@ -184,16 +226,17 @@ the other app. It is public: no permission is involved. It leads to a path, and
 Sorties adds the site of the app itself, so a card can't lead elsewhere. A
 sortie still opens when the other app does not answer, or has the thing no more.
 
-An address with `?about=reiya:japan-expo-paris-2027` only fills in the form from
-the card. Nothing is made until someone presses the button.
+An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
+from the card. Nothing is made until someone presses the button.
 
 To let another app join:
 
 1. Add its id in Accounts to `SubjectAppSchema`, and its name to `subjectApps`,
-   in `packages/app/src/access/subjects.ts`.
+   in `packages/sdk/src/subjects.ts`.
 2. Answer `SubjectRpcs` at `/rpc/subjects` in that app. Reiya does it in
    `src/rpc/subjects.ts`.
-3. Add its site to `SUBJECT_SITES` in `src/lib/config.ts` of Sorties.
+3. Add its site to `SUBJECT_SITES` in `src/lib/config.ts` of Sorties, and the
+   words of `failed.subjectAway.<id>` for when it does not answer.
 
 ## Rights
 
@@ -203,7 +246,7 @@ To let another app join:
 | Take part      | joining by the link, or an invitation with a role    |
 | Run            | being the photographer or the client of the sortie   |
 
-`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what. The
-Accounts Center says who someone is. Google is only linked to that account, and
-never creates one. Reading a calendar and writing an event are two separate
+`membersOf` and `standingOf` in `src/lib/database.ts` answer who is what.
+Accounts says who someone is. Google is only linked to that account, and never
+creates one. Reading a calendar and writing an event are two separate
 permissions.

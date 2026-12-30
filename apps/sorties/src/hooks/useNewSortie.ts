@@ -1,16 +1,16 @@
 import type { SortieDraft } from "../lib/draft";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
 import { useNavigate } from "@tanstack/react-router";
-import { Cause, Exit, Result } from "effect";
+import { Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
 import { useWords } from "../i18n/messages";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
 import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
-import { faultyFields, readDraft } from "../lib/sortie/request";
+import { hasTitle, readDraft } from "../lib/sortie/request";
 import { createShareToken } from "../lib/sortie/sharing";
+import { useWhy } from "./useWhy";
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -24,46 +24,38 @@ function useTimeZone(): string {
   );
 }
 
-/** The sortie someone is making, on the start page and on the full form. */
+/** The sortie someone is making on the start page. */
 export function useNewSortie() {
   const t = useWords();
+  const why = useWhy();
   const navigate = useNavigate();
   const toast = useToast();
   const perform = useChange();
   const timezone = useTimeZone();
 
   const [draft, setDraft] = useAtom(sortieDraftAtom);
-  // Answers that come late, like an address, change the draft as it is then.
-  const change = (
-    patch:
-      | Partial<SortieDraft>
-      | ((current: SortieDraft) => Partial<SortieDraft>),
-  ) => {
-    setDraft((current) => ({
-      ...current,
-      ...(typeof patch === "function" ? patch(current) : patch),
-    }));
+  const change = (patch: Partial<SortieDraft>) => {
+    setDraft((current) => ({ ...current, ...patch }));
   };
   const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
-  const days = draft.days ?? firstDays;
   const [isAttempted, setIsAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const faults = faultyFields(draft);
-  /** What to say of a field, once someone has tried to send the form. */
-  const statusOf = (isFaulty: boolean, message: string) =>
-    isAttempted && isFaulty
-      ? { status: { type: "error" as const, message } }
+  /** Said once someone has tried to send it. */
+  const titleStatus =
+    isAttempted && !hasTitle(draft)
+      ? {
+          status: {
+            type: "error" as const,
+            message: t("form.fieldRequired"),
+          },
+        }
       : {};
-  const refuse = (body: string) => {
-    toast({ body, type: "error" });
-  };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setIsAttempted(true);
-    const asked = readDraft(draft, days, timezone);
-    // Each field says what is wrong with it.
+    const asked = readDraft(draft, firstDays, timezone);
+    // The field says what is wrong with it.
     if (Result.isFailure(asked)) return;
     setIsSubmitting(true);
     const shareToken = createShareToken();
@@ -74,11 +66,7 @@ export function useNewSortie() {
     });
     setIsSubmitting(false);
     if (Exit.isFailure(exit)) {
-      const error = Cause.squash(exit.cause);
-      refuse(
-        (error instanceof ChangeRefused && error.reason) ||
-          t("form.createFailed"),
-      );
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     setDraft(EMPTY_SORTIE);
@@ -95,8 +83,5 @@ export function useNewSortie() {
     });
   }
 
-  return { draft, change, days, faults, statusOf, isSubmitting, submit };
+  return { draft, change, titleStatus, isSubmitting, submit };
 }
-
-/** What the parts of the form are given: the draft, and how to change it. */
-export type SortieForm = ReturnType<typeof useNewSortie>;

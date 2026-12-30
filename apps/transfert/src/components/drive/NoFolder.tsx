@@ -1,7 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
 import { useIsNotConnected } from "../../hooks/useIsNotConnected";
 import { useWords } from "../../i18n/messages";
 import { messageOf } from "../../lib/drive/drive-message";

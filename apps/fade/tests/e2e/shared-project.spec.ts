@@ -3,7 +3,8 @@ import type { FakeProject } from "./drive";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive, serveProjects } from "./drive";
-import { createProject, fixture, photo, slider } from "./folder";
+import { fixture, pageTab, photo, slider, startProject } from "./folder";
+import { answerSending } from "./sending";
 
 /** Photos that people share in a project, on a phone. */
 
@@ -29,12 +30,17 @@ function shared() {
   return drive;
 }
 
-/** A new dev server may reload the page in the middle of the first load. */
-const open = (page: Page) =>
-  expect(async () => {
+/** All its photos the first time, and later the one that was on screen. */
+async function open(page: Page) {
+  // A new dev server may reload the page in the middle of the first load.
+  await expect(async () => {
     await page.goto(`/projects?shared=${outing.id}`);
-    await expect(photo(page, first)).toBeVisible({ timeout: 30_000 });
+    await expect(
+      photo(page, first).or(page.getByRole("group", { name: "All photos" })),
+    ).toBeVisible({ timeout: 30_000 });
   }).toPass({ timeout: 120_000 });
+  await pageTab(page, "Edit").click();
+}
 
 const send = (page: Page) =>
   page.getByRole("button", { name: "Send to the project" });
@@ -52,7 +58,7 @@ test("photos of a shared project open, and go back when they are done", async ({
   drive.put(finished, Buffer.from("theirs"));
   await open(page);
 
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(page.getByText("Goes to Figure exhibition")).toBeVisible();
   await send(page).click();
   await expect(result(page)).toContainText("Sent");
@@ -60,10 +66,11 @@ test("photos of a shared project open, and go back when they are done", async ({
   const before = drive.files.get(mine)!;
   expect(before.subarray(0, 2).toString("hex")).toBe("ffd8");
 
+  await pageTab(page, "Edit").click();
   await page.getByRole("button", { name: "Color", exact: true }).click();
   await page.getByRole("tab", { name: "Light" }).click();
   await slider(page, "Exposure").press("ArrowRight");
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(result(page)).toContainText(`${first} changed since`);
   await send(page).click();
   await expect.poll(() => drive.files.get(mine)!.equals(before)).toBe(false);
@@ -77,10 +84,41 @@ test("photos of a shared project open, and go back when they are done", async ({
 
   // The same project opens again, and knows what it sent.
   await open(page);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(result(page)).toContainText("Sent");
   await page.goto("/projects");
   await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test("a link to its photos is told to everyone in the project", async ({
+  context,
+  page,
+}) => {
+  await shared().serve(context, outing.id);
+  await serveProjects(context, () => [outing]);
+  const sending = await answerSending(page);
+  const told: string[] = [];
+  await page.route(/\/rpc\/?$/, async (route) => {
+    told.push(route.request().postData() ?? "");
+    await route.fallback();
+  });
+  await open(page);
+  await pageTab(page, "Export").click();
+  await page.getByRole("button", { name: "Send with a link" }).click();
+  const sendWindow = page.getByRole("dialog", { name: "Send with Transfert" });
+  await sendWindow.getByRole("button", { name: "Get a link" }).click();
+  await expect(sendWindow.getByText("Link ready")).toBeVisible();
+
+  const [id] = sending.links.keys();
+  const sent = () => told.find((call) => call.includes("keepRelease"));
+  await expect.poll(sent).toContain(`"project":"${outing.id}"`);
+  expect(sent()).toContain(`"id":"${id}"`);
+  // Nobody is signed in to Fade here, and they learn that it did not work.
+  await expect(
+    page
+      .getByRole("region", { name: "Notifications" })
+      .getByText("don't see this link"),
+  ).toBeVisible();
 });
 
 test("a shared project is chosen from a list, and some only to look at", async ({
@@ -115,10 +153,10 @@ test("a shared project is chosen from a list, and some only to look at", async (
   await expect(dialog.getByText("2 files")).toBeVisible();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
   await expect(dialog).toBeHidden();
-  await createProject(page);
+  await startProject(page);
   await expect(photo(page, first)).toBeVisible();
 
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await expect(page.getByText("but not add files to it")).toBeVisible();
   await expect(send(page)).toBeDisabled();
 });

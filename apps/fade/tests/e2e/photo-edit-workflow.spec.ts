@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { answerFolder, createProject, fixture, photo, select } from "./folder";
+import { answerFolder, fixture, photo, select, startProject } from "./folder";
 
 async function setRangeValue(locator: Locator, value: number) {
   // Astryx Slider renders a div[role="slider"] driven by keyboard events
@@ -32,7 +32,7 @@ test("imports an image and adjusts lighting controls", async ({ page }) => {
   await answerFolder(page, "figures", [first, second].map(fixture));
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page);
+  await startProject(page);
   await select(page, second);
   await expect(photo(page, second)).toBeVisible();
 

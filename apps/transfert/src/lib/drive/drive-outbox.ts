@@ -115,7 +115,8 @@ export const driveOutbox = {
       const { vfs, waiting } = yield* nearDrive(drive.owner, drive.project);
       const all = yield* Effect.orElseSucceed(waiting, () => []);
       // What was in a folder may be gone with it.
-      for (const one of all) yield* Effect.ignore(vfs.remove(one.id));
+      for (const one of all)
+        yield* Effect.ignore(vfs.remove(one.id), { log: true });
       problems.delete(id);
       yield* changed;
     }),

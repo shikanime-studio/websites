@@ -1,0 +1,42 @@
+import type { ShownModule } from "../../hooks/plugins/useModules";
+import type { ModulesAsked } from "./ModuleFrame";
+import { Link } from "@tanstack/react-router";
+import { useWords } from "../../i18n/messages";
+import { EffectState } from "./EffectState";
+import { ModuleReach } from "./ModuleReach";
+
+interface ModuleAboutProps {
+  shown: ShownModule;
+  asked: ModulesAsked;
+}
+
+/** What a module is for, whose it is, and its tags. */
+export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
+  const t = useWords();
+  const { module, about, from, tags } = shown;
+  const isNew = module._tag === "new";
+  return (
+    <>
+      {module._tag === "effect" && <EffectState effect={module.effect} />}
+      {about && <p className="m-0 whitespace-pre-line">{about}</p>}
+      {from && <p className="studio-setting__hint m-0">{from}</p>}
+      <ul
+        aria-label={t("plugins.tags")}
+        className="m-0 flex list-none flex-wrap gap-1 p-0"
+      >
+        {tags.map((tag) => (
+          <li key={tag}>
+            <Link
+              className="border-border hover:bg-surface flex min-h-11 items-center border px-3 text-xs sm:min-h-7 sm:px-2"
+              search={{ workspace: asked.workspace, tags: [tag] }}
+              to="/modules"
+            >
+              {t(`tag.${tag}`)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {(isNew || module._tag === "effect") && <ModuleReach module={module} />}
+    </>
+  );
+}

@@ -15,14 +15,18 @@ the apps.
 | Colour   | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
 | Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
+| Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
-| React    | `src/components/`      | `navigation`, `page` and `icons`: header, path, hero, logo  |
+| React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
+
+The [design system](../../apps/docs/docs/design/index.md) in the docs shows each
+component live, with its options, and says when to use it.
 
 ## The look
 
@@ -49,6 +53,8 @@ the apps.
   these, so nobody has to try what can be pressed.
 - **Few keys.** A view shows what can be done now. What is for later, or rare,
   waits in a menu or in a part that opens.
+- **A dialog gives the page back.** It closes, the focus returns, and what was
+  made shows up there with a way to open it. It never leads to another page.
 - **Titles are tight.** Weight 600, spacing −0.03em or less, one display line a
   page.
 - **Progress is a track.** A step that is done is ink, the one under way is
@@ -70,8 +76,10 @@ The studio has its cubes (`src/mark.ts`), and each product a mark of its own
   alike. Only an icon on a home screen has a ground, the dark `canvas`.
 - **Faces, not lines.** Its edges are upright or at 30 degrees, and one narrow
   gap parts two faces. It has to be told apart at 16px.
-- **The studio's logo leads.** It stays in the header of every app. A product's
-  mark is for the tab, the home screen, and wherever the product stands alone.
+- **Each app shows its own.** `<StudioMark app="Fade" />` is in the app's header
+  and beside its name in the list of apps, as in its tab and on the home screen.
+  Without `app` it is the studio's, for shikanime.studio and for what speaks for
+  all apps, such as the sign-in.
 
 [`icons`](../icons) draws the icons of the apps from them.
 
@@ -117,7 +125,12 @@ import { studioTheme } from "@shikanime-studio/design/theme";
     href: "/",
   }}
   links={[
-    { href: "/explore", label: "Explore", active: pathname === "/explore" },
+    {
+      href: "/explore",
+      label: "Explore",
+      icon: <Compass />,
+      active: pathname === "/explore",
+    },
   ]}
   news={<NewsBell accountsSite={ACCOUNTS_SITE} app="reiya" />}
   settings="/settings"
@@ -129,6 +142,10 @@ import { studioTheme } from "@shikanime-studio/design/theme";
   )}
 />
 ```
+
+An app that people sign in to takes `AppHeader` of `packages/foundation`
+instead, which brings the bell, the settings and the user by itself. The header
+adds the theme and the language.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -150,11 +167,21 @@ client-only editor or a server-rendered app.
 ```
 
 - **The header** has one order in every app: the logo, the app's name, **Home**,
-  the app's other pages (`links`), what the app itself needs (`actions`), the
-  bell (`news`), the key to its `settings`, and the `user` in the corner. An app
-  without accounts leaves their places out. The logo and Home lead to the app's
-  first page, `brand.href`, and the name opens the list of apps. The header adds
-  Home itself: `links` never has the first page.
+  the app's other pages (`links`), and then keys in groups: what the app itself
+  needs (`actions`), the bell (`news`), the theme, the language and the
+  `settings`, and the `user` in the corner. The links are the same on every page
+  of an app: what can't be opened yet is greyed. Every icon is 16 px. An app
+  without accounts leaves out the bell and the user. The others never do. The
+  logo and Home lead to the app's first page, `brand.href`, and the name opens
+  the list of apps. On a phone the pages about the app (`help`: the guide and
+  what is new) are in that list, in a part of their own above the apps. The
+  header adds Home itself: `links` never has the first page. An app whose first
+  page has a better name gives `brand` its `label` and `icon`, as Fade does with
+  Projects.
+- **Words in a wide window, icons in a narrow one.** Every link has both, and
+  the header turns from one to the other at the same width in every app. A page
+  that can't be opened yet is greyed with the reason (`disabledMessage`), so the
+  links stay where they are.
 - **The header runs from edge to edge**, so that the logo and the user stay
   where they are from one app to the next. Only the page below it has a column.
 - **A phone comes first.** There the header holds one line at 320px: the logo,
@@ -162,12 +189,26 @@ client-only editor or a server-rendered app.
   apps, and the user's. What stands in for the links goes in `menu`.
 - **On a phone it is an app.** An app with more than one page gives
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
-  `home` first and the places people go most, five at most. It replaces the
-  header's links there. `<StudioHead name="…" />` in the document's head lets
-  the app fill the screen and open from the home screen; it needs
+  `home` first and the places people go most, five at most, and six only when
+  their names are short in every language: try 320px. It replaces the
+  header's links there. It is the same on every page, and holds no tools: an
+  editor has those in a row of its own above it. A page that needs an account is
+  greyed until someone signs in, with `disabledMessage`.
+  `<StudioHead name="…" />` in the document's head lets the app fill the screen
+  and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
-  icons. Astryx's keys grow for a finger by themselves (`styles.css`). What
-  sticks to an edge adds `env(safe-area-inset-*)`.
+  icons. What sticks to an edge adds `env(safe-area-inset-*)`.
+- **A finger and an eye need room.** Under 768px the type scale is a step
+  larger: 12, 14, 16 and 18px for `xs` to `lg`, and no text is smaller than
+  12px. For a finger, Astryx's keys are 40, 44 and 48px high. `styles.css` does
+  both, so write `text-xs` and `size="sm"`, never sizes in pixels. A link that
+  stands alone gets `min-h-10`. What only shows under a mouse, such as arrows
+  over a row, stays away on a phone (`pointer-fine:`).
+- **A phone sends links its own way.** `useShareSheet()` gives a function that
+  opens the phone's share sheet, or `null` where there is none or a mouse is in
+  use. Sharing is then the first key, and copying the link the second.
+- **`testOnPhones` of `packages/config`** holds every app to this, from 320px
+  up.
 - **A line leads back** from every page below those that the header leads to. The
   page puts a `StudioPath` before its `PageShell`: the pages above it, each a
   link, then its own name. It stays under the header while the page moves, and a
@@ -176,24 +217,30 @@ client-only editor or a server-rendered app.
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
-  `packages/app` brings it, and the header stays as it is. What can't be done then
-  is greyed with the reason. `useIsOnline()` tells a component.
+  `packages/foundation` brings it, and the header stays as it is. What can't be
+  done then is greyed with the reason. `useIsOnline()` tells a component.
+- `useTypedText(kept, keep)` is for a field whose text is in the address, such as
+  a search. The field never waits for it.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
-- **The page** is one column, `--studio-page` wide, on the faint grid. It opens
+- **The grid stays in the margins.** Every `.studio-frame` draws it, and the
+  column of the page covers it, so no line runs behind what is read. In a window
+  no wider than the column there is none. A page without a frame takes
+  `.studio-blueprint`. A site with a wider column gives its width as
+  `--studio-sheet`, as Docs does. `testOnPhones` checks it in wide windows too.
+- **The page** is one column, `--studio-page` wide, in a `.studio-shell`. It opens
   with a label, one title, and a line of text, over a hairline.
 - **No numbers** on labels, sections or cells, unless they count something real.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.
 
 An editor that fills the window, such as Fade, has the same header, and no
 frame: the photo has the room. On a phone its tabs are its tools.
-Astro pages write the same classes by hand, as the site does.
 
 ## One set of languages
 
 The apps speak English, French and Japanese (`src/i18n/languages.ts`). Only the
 docs are in English alone. The first page is in
-the language that the browser asks for. A choice in the settings is kept in one
+the language that the browser asks for. A choice in the header is kept in one
 cookie for all of `shikanime.studio`, so the other apps follow.
 
 An app writes its words once in each language, in `src/i18n/messages.ts`:
@@ -235,55 +282,84 @@ export function Files({ count }: { count: number }) {
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.
-- The Astro sites build their pages once for each language, at `/`, `/fr/` and
-  `/ja/`: `languagePages` of `src/i18n/paths.ts` gives the pages, and
-  `StudioLanguageHead.astro` leads a reader from `/` to theirs.
+- An app whose pages are written when it is built has them once for each
+  language, at `/`, `/fr/` and `/ja/`: the `pages` of `studioApp` in
+  `packages/config` makes them, and `StudioWrittenHead` leads a reader from `/`
+  to theirs.
 - `StudioApps`, `StudioUserMenu` and Astryx's parts bring their
   own words.
 
 ## One settings page
 
-Every app has the same page behind the key in its header, at `/settings`. It
-begins with what all apps share, the theme and the language, and goes on with
-the app's own groups:
+Every app has the same page behind the key in its header, at `/settings`,
+with the app's own sections after those that all apps share. The theme and the
+language are not on it: each has a key in the header of every page, and under
+768 px both are in a panel that the key of the settings opens, over a link to
+the page.
 
 ```tsx
 import {
   StudioSetting,
   StudioSettings,
-  StudioSettingsGroup,
+  StudioSettingsRows,
 } from "@shikanime-studio/design/settings";
 
-<StudioSettings above={[{ href: "/", label: words.home }]}>
-  <StudioSettingsGroup title={t("drive")}>
-    <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
-      <DriveSwitch />
-    </StudioSetting>
-  </StudioSettingsGroup>
-</StudioSettings>;
+<StudioSettings
+  above={[{ href: "/", label: words.home }]}
+  lists={[
+    {
+      title: "Fade",
+      entries: [
+        {
+          id: "drive",
+          title: t("drive"),
+          hint: t("drive.hint"),
+          icon: <Cloud size={16} />,
+          content: (
+            <StudioSettingsRows>
+              <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
+                <DriveSwitch />
+              </StudioSetting>
+            </StudioSettingsRows>
+          ),
+        },
+      ],
+    },
+  ]}
+/>;
 ```
 
-- It ends with what people agree to: whether visits may be recorded, and links
-  to the terms, the privacy page and the legal notice (`legalAddress`). They
-  are on the studio's site, once for all apps, in `apps/www/src/content/legal`.
-- An app with nothing of its own gives `StudioSettings` only what is `above`.
-- An app that people sign in to takes `AppSettings` of `packages/app` instead. It
-  has a switch for the notifications of each app too.
+- It is a list of sections in groups, and one section at a time: beside the
+  list, or on a phone in its place. The first group, "Every app", has the theme
+  and the language, and what people agree to: whether visits may be recorded,
+  and links to the terms, the privacy page and the legal notice
+  (`legalAddress`). They are on the studio's site, once for all apps, in
+  `apps/www/src/content/legal`.
+- The open section is in the address, as `?section=drive`. A route that checks
+  its search has to let `section` through. `sectionAddress` writes a link to
+  one.
+- An entry with an `href` in place of `content` leads straight to a page.
+- An entry that is `within` another one, by its `id`, is not in the list. The
+  content of that one leads there, with a `StudioSettingWay`, and it leads back.
+- An app that people sign in to takes `AppSettings` of `packages/foundation`
+  instead. It has the notifications of each app too, and leads to the guide and
+  to what is new.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
-- The Astro sites have nothing of their own to set, so `StudioSettings.astro`
-  opens them over the page. `StudioThemeHead.astro` goes in the head.
+- The studio site, Links and Docs have nothing of their own to set:
+  `StudioSettingsPanel` opens over the page, and `StudioWrittenHead` goes in the
+  head, as their pages are written when they are built.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
 
 ## Recording visits
 
 Nothing measures or records people before they say yes. Mixpanel is only used
-through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`, or
-`StudioMeasuring.astro`. It asks once, loads Mixpanel's script after a yes, and
-erases its cookies after a no:
+through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`,
+or `StudioMeasuringNote` where there are no Astryx buttons. It asks once, loads
+Mixpanel's script after a yes, and erases its cookies after a no:
 
 ```tsx
 <StudioMeasuringPrompt token={import.meta.env.VITE_MIXPANEL_TOKEN} />
@@ -319,7 +395,13 @@ place meanwhile, as long as it stays mounted in the root, outside the `Outlet`.
 
 A window over the page belongs in the address too, so that the back button of a
 phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
-a route whose `validateSearch` lets `open` through.
+a route whose `validateSearch` lets `open` through. What else changes in the
+address while it is open, such as a week that is leafed to, stays when it
+closes.
+
+So does how a page is looked at: its tab, filter or order. `useViewInAddress`
+keeps one of these, and a change takes the place of the one before, so going back
+leaves the page. "What the address says" in `AGENTS.md` has the rules.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
@@ -392,8 +474,63 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The site, links and docs are Astro pages. None of them uses Astryx's components,
-so none has StyleX. They take `tokens.css` and `parts.css`.
+The studio site, Links and the pages of Docs are made of plain elements, and use
+none of Astryx's components. They take `tokens.css` and `parts.css`.
+
+## Keys without words
+
+Every icon that stands alone says in a bubble what it does, under a mouse and
+with the keyboard. `StudioIconButton` does it by itself, with its label. A key
+that has its words only where there is room gives `isIconOnly`:
+
+```tsx
+<>
+  <StudioIconButton icon={<Trash2 />} label={t("delete")} onClick={remove} />
+  <StudioIconButton
+    icon={<Bot />}
+    isIconOnly={isSmall}
+    label={t("assistant")}
+  />
+</>
+```
+
+- The linter refuses an `IconButton`, or a button with `isIconOnly`, that has no
+  `tooltip`.
+- An icon that is not a key, such as a mark on a photo, goes in Astryx's
+  `Tooltip`. One beside its own words is `aria-hidden` and needs none.
+- On a site without Astryx, `data-bubble="Settings"` on the key does the same.
+  `followBubbles` of `@shikanime-studio/design/bubbles` does it.
+- A tap does what the key does, and shows no bubble. What a phone needs to know
+  is in words on the page, or behind a `StudioExplain`.
+
+## What a name does not explain
+
+`StudioExplain` is a question mark that opens a few sentences, with a tap, a
+click or the keyboard. It goes beside the title of what it explains:
+
+```tsx
+<StudioExplain label={t("explain", { name })} text={t("explain.curve")} />
+```
+
+Say first what the thing does, then how to go about it, each as a line of the
+text. Leave it out where the name says enough. A reason why something can't be
+used now is not for it: that stands beside the key.
+
+## What can't be used now
+
+`StudioOff` greys what can't be used, in its place, with a short label that says
+why and opens what helps. Without a `reason` it only shows what is in it:
+
+```tsx
+<StudioOff reason={reason}>
+  {(off) => <Button {...off} label={t("add.folder")} />}
+</StudioOff>
+```
+
+Many things that lack the same go in one `StudioOff`, without a function.
+`StudioAttention` is the warning sign of the header, with the list of what is
+wrong. Apps have both from `packages/foundation`, as `needing`, `Off` and `AppHeader`.
+Test for a feature before the press, never for the name of the browser.
 
 ## Rules
 

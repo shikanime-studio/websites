@@ -7,7 +7,8 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
-import { findPlugin } from "../lib/plugins/plugins";
+import { findPlugin, plugins } from "../lib/plugins/plugins";
+import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabel } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
@@ -20,8 +21,8 @@ import { moduleWords } from "./module-words";
  */
 
 const NumberedFork = /^Fork (\d+)$/;
-const NumberedStep =
-  /^(Linear|Radial|Brush|People|Skin|Eyes|Teeth|Undereyes|Lips|Blush|Eyeshadow|Backdrop|Blur|Range|Split) (\d+)$/;
+const NumberedRelease = /^Release (\d+)$/;
+const NumberedStep = /^([A-Z][a-z]+) (\d+)$/;
 const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Linear", "step.linear"],
   ["Radial", "step.radial"],
@@ -34,18 +35,54 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Lips", "step.lips"],
   ["Blush", "step.blush"],
   ["Eyeshadow", "step.eyeshadow"],
+  ["Brows", "step.brows"],
+  ["Haircolor", "step.haircolor"],
+  ["Clothescolor", "step.clothescolor"],
+  ["Eyecolor", "step.eyecolor"],
+  ["Eyeliner", "step.eyeliner"],
+  ["Contour", "step.contour"],
   ["Faceshape", "step.faceshape"],
+  ["Bodyshape", "step.bodyshape"],
   ["Backdrop", "step.backdrop"],
   ["Blur", "step.blur"],
   ["Range", "step.range"],
   ["Split", "step.split"],
+  ["Whole", "step.whole"],
 ] as const);
+
+/** What steps are named after: what was moved, as its own words say it. */
+const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
+  ...plugins.flatMap((plugin) => [
+    ...Object.entries(plugin.params).map(
+      ([param, { label }]) =>
+        [label, (t: Say) => moduleWords(t).param(plugin, param)] as const,
+    ),
+    ...(plugin.controls ?? []).map(
+      (control) =>
+        [control.label, (t: Say) => moduleWords(t).control(control)] as const,
+    ),
+  ]),
+  ...plugins.map(
+    (plugin) =>
+      [plugin.label, (t: Say) => moduleWords(t).label(plugin)] as const,
+  ),
+  ...builtinPresets.map(
+    ({ id, name }) => [name, (t: Say) => t(`preset.${id}`)] as const,
+  ),
+  ["Heal", (t: Say) => t("change.heal")] as const,
+  ["Shape", (t: Say) => t("change.reshape")] as const,
+  [MatchLabel, (t: Say) => t("match")] as const,
+]);
+const Numbered = /^(.+?)( \d+)?$/;
 
 function stepName(t: Say, name: string): string {
   if (name === "Global") return t("step.global");
   const [, kind = "", number = ""] = NumberedStep.exec(name) ?? [];
   const key = StepKeys.get(kind);
-  return key ? t(key, { number }) : name;
+  if (key) return t(key, { number });
+  const [, tool = "", count = ""] = Numbered.exec(name) ?? [];
+  const say = ToolNames.get(tool);
+  return say ? `${say(t)}${count}` : name;
 }
 
 function forkName(t: Say, name: string): string {
@@ -116,12 +153,14 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
 function versionName(
   t: Say,
   amount: (value: number) => string,
-  { versions }: PhotoEdits,
+  { versions }: Pick<PhotoEdits, "versions">,
   { label, parent, stack }: Version,
 ): string {
   if (parent === null && label === "Original") return t("version.original");
   const before = versions.find(({ id }) => id === parent)?.stack;
   if (!before || label !== describeChange(before, stack)) {
+    const [, number] = NumberedRelease.exec(label) ?? [];
+    if (number) return t("release.number", { number });
     const name = NamedOnPurpose.get(label);
     return name ? t(name) : label;
   }
@@ -148,7 +187,7 @@ export function useEditWords() {
   return {
     step: (name: string) => stepName(t, name),
     fork: (name: string) => forkName(t, name),
-    version: (edits: PhotoEdits, version: Version) =>
+    version: (edits: Pick<PhotoEdits, "versions">, version: Version) =>
       versionName(t, amount, edits, version),
   };
 }

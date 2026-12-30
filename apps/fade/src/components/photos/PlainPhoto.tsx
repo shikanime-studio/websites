@@ -2,11 +2,15 @@ import type { FileItem } from "../../lib/photos/fs";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { sectionAddress } from "@shikanime-studio/design/settings";
 import { NoPreview } from "@shikanime-studio/preview";
-import { useId } from "react";
+import { useIsPhone } from "../../hooks/useIsPhone";
+import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
+import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
+import { Needing } from "../attention/Needing";
 import { ZoomControls } from "./ZoomControls";
 
 interface PlainPhotoProps {
@@ -20,7 +24,10 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const t = useWords();
   const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
-  const reason = useId();
+  const search = useWorkspaceSearch();
+  // On a phone with a tool open, the photo needs the room more.
+  const hasTool = useAtomValue(workspaceAtom) !== undefined;
+  const hasZoom = !(useIsPhone() && hasTool) && hasNoGpu;
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
   return (
@@ -30,15 +37,22 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         alt={fileItem.name}
         className="min-h-0 max-w-full object-contain"
       />
-      {hasNoGpu && <ZoomControls offBecause={reason} />}
-      <figcaption className="text-center">
-        <span id={reason}>
-          <Text type="label">{why}</Text>
-        </span>{" "}
-        <Link href="/compatibility" type="label">
-          {t("compat.see")}
-        </Link>
-      </figcaption>
+      {hasZoom && (
+        <Needing of="edits">
+          {(off) => <ZoomControls offBecause={off["aria-describedby"]} />}
+        </Needing>
+      )}
+      {!hasNoGpu && (
+        <figcaption className="max-w-md text-center">
+          <Text type="label">{why}</Text>{" "}
+          <Link
+            href={sectionAddress("/settings", search, "troubleshooting")}
+            type="label"
+          >
+            {t("trouble")}
+          </Link>
+        </figcaption>
+      )}
     </figure>
   );
 }

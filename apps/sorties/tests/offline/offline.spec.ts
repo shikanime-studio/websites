@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { Sortie } from "./people";
 import { expect, test } from "@playwright/test";
+import { trouble, troubleWith } from "@shikanime-studio/config/attention";
 import {
   goOffline,
   opensOffline,
@@ -30,7 +31,11 @@ const server = {
   secret: "only-for-the-browser-tests-0123456789",
 };
 
-opensOffline({ "/": "A date everyone has free." });
+opensOffline({
+  "/": "A date everyone has free.",
+  "/guide/get-started": "Get started with Sorties",
+  "/whats-new": "What's new",
+});
 saysWhenOffline();
 
 test("a sortie opened by its link is still there on the day, without a connection", async ({
@@ -48,7 +53,7 @@ test("a sortie opened by its link is still there on the day, without a connectio
   await tab.goto(`/s/${shareToken}`);
   await expect(tab.getByRole("heading", { name: sortie.title })).toBeVisible();
   await expect(tab.getByText(sortie.place).first()).toBeVisible();
-  await expect(tab.getByText("No connection.").first()).toBeVisible();
+  await expect(trouble(tab, "No connection.")).toBeAttached();
 });
 
 test("their own sorties are there without a connection, until they sign out", async ({
@@ -95,9 +100,9 @@ test("a sortie made without a connection is sent once there is one", async ({
   await expect(page.getByRole("button", { name })).toBeVisible();
 
   await goOffline(context);
-  await page.goto("/new");
+  await page.goto("/");
   await page.getByLabel("Title").fill(title);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Get the link" }).click();
   await expect(page).toHaveURL("/");
   const inList = (shown: Page) =>
     shown.getByRole("listitem").filter({ hasText: title });
@@ -127,7 +132,7 @@ test("a change that is refused later can be given up", async ({
   const { shareToken } = await someoneWith(context, sortie, server);
   await visit(page);
   await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Move to Accepted" });
+  const accept = page.getByRole("button", { name: "Accept the request" });
   await expect(accept).toBeVisible();
 
   await goOffline(context);
@@ -141,17 +146,16 @@ test("a change that is refused later can be given up", async ({
     `update sortie set status = 'delivered' where share_token = '${shareToken}'`,
   );
   await context.setOffline(false);
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
-  await expect(refused).toContainText("Move to Accepted");
+  const refused = await troubleWith(page, "The server refused this change.");
+  await expect(refused).toContainText("Accept the request");
   await expect(refused).toBeInViewport({ ratio: 1 });
   await expect(waiting).toHaveCount(0);
 
   // It is told again until someone decides.
   await page.reload();
-  await refused.getByRole("button", { name: "Discard" }).click();
-  await expect(refused).toHaveCount(0);
+  const again = await troubleWith(page, "The server refused this change.");
+  await again.getByRole("button", { name: "Discard" }).click();
+  await expect(again).toHaveCount(0);
 });
 
 test("what is not sent yet can be taken back", async ({ context, page }) => {
@@ -159,7 +163,7 @@ test("what is not sent yet can be taken back", async ({ context, page }) => {
   await someoneWith(context, sortie, server);
   await visit(page);
   await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Move to Accepted" });
+  const accept = page.getByRole("button", { name: "Accept the request" });
   await expect(accept).toBeVisible();
 
   await goOffline(context);

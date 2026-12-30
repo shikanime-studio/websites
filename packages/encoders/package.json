@@ -1,0 +1,31 @@
+{
+  "name": "@shikanime-studio/encoders",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./avif": "./src/avif.ts",
+    "./errors": "./src/errors.ts",
+    "./jxl": "./src/jxl.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@jsquash/avif": "catalog:runtime",
+    "effect": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "jxl-oxide-wasm": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
+  }
+}

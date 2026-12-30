@@ -1,38 +1,42 @@
-// Starts every app of the studio with the real Accounts, for the browser tests
-// of what happens between them.
+// Starts the apps of the studio with the real Accounts, for the browser tests
+// of what happens between them. Without names after it, it starts them all.
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
+
+const named = process.argv.slice(2);
+const wanted = (app) => named.length === 0 || named.includes(app);
 
 /**
  * How each app that people sign in to is known to Accounts: what it may do in
  * the others, and what its server is told.
  */
-const clients = {
-  transfert: { uses: ["projects"] },
+const known = {
+  boites: {},
+  transfert: { uses: ["fade-projects"] },
   sorties: {
-    uses: ["transfert", "project-making", "people"],
+    uses: ["transfert", "people", "fade-project-making"],
     // Without Cloudflare's own services, which need an account there.
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   reiya: { prepare: ["db:seed"] },
-  // It has no database, and signs its sessions itself.
-  fade: { callback: "/api/studio/callback", database: false },
+  fade: { uses: ["transfert"] },
 };
-const sites = ["www", "links", "docs"];
+const clients = Object.fromEntries(
+  Object.entries(known).filter(([app]) => wanted(app)),
+);
+const sites = ["www", "links", "docs"].filter(wanted);
 
 // Nothing here is a secret: it only signs the sessions of this run.
 const secret = "only-for-the-browser-tests-0123456789";
-// Astro goes to the background when it sees an agent, and its server with it.
-const { AI_AGENT: _agent, CLAUDECODE: _claude, ...own } = process.env;
 // Wrangler asks before it migrates, unless nobody is there to answer.
-const env = { ...own, CI: "true" };
-// Eight servers share one machine: each has to clean up before it grows.
+const env = { ...process.env, CI: "true" };
+// Nine servers share one machine: each has to clean up before it grows.
 const { NODE_OPTIONS = "" } = process.env;
 const small = `${NODE_OPTIONS} --max-old-space-size=1024`.trim();
 
@@ -41,10 +45,10 @@ const run = (command, args, app) =>
 
 const folder = mkdtempSync(join(tmpdir(), "studio-clients-"));
 /** Makes an app known to Accounts, and gives its secret. */
-function register(app, { callback, uses = [] }) {
+function register(app, { uses = [] }) {
   const out = join(folder, `${app}.json`);
   const callbacks = [
-    callback ?? "/api/auth/callback/accounts",
+    "/api/auth/callback/accounts",
     ...uses.map((access) => `/api/auth/callback/${accessProviderOf(access)}`),
   ];
   const name = `${app.charAt(0).toUpperCase()}${app.slice(1)}`;
@@ -98,13 +102,12 @@ rmSync(folder, { recursive: true });
 
 for (const app of sites) await start(app);
 for (const [app, client] of Object.entries(clients)) {
-  if (client.database !== false) run("pnpm", ["db:migrate:local"], app);
+  run("pnpm", ["db:migrate:local"], app);
   for (const script of client.prepare ?? []) run("pnpm", [script], app);
   await start(app, {
     CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
     ACCOUNTS_CLIENT_SECRET: secrets[app],
     BETTER_AUTH_SECRET: secret,
-    STUDIO_SESSION_SECRET: secret,
     ...client.env,
   });
 }

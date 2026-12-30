@@ -1,0 +1,59 @@
+{
+  "name": "@shikanime-studio/hakurei",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "dev": "vite dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "preview": "vite preview",
+    "start": "vite dev",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:offline": "playwright test -c playwright.offline.config.ts",
+    "test:watch": "vitest",
+    "types": "wrangler types src/worker-configuration.d.ts",
+    "upload": "pnpm run build && wrangler versions upload"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "catalog:runtime",
+    "@fontsource/yuji-boku": "catalog:runtime",
+    "@fontsource/zen-antique": "catalog:runtime",
+    "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/foundation": "workspace:*",
+    "@shikanime-studio/offline": "workspace:*",
+    "@shikanime-studio/telemetry": "workspace:*",
+    "@tanstack/react-router": "catalog:runtime",
+    "@tanstack/react-start": "catalog:runtime",
+    "effect": "catalog:runtime",
+    "react": "catalog:runtime",
+    "react-dom": "catalog:runtime",
+    "tailwindcss": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:test",
+    "@shikanime-studio/config": "workspace:*",
+    "@testing-library/dom": "catalog:test",
+    "@testing-library/jest-dom": "catalog:test",
+    "@testing-library/react": "catalog:test",
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "jsdom": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vite-imagetools": "catalog:build",
+    "vitest": "catalog:test",
+    "wrangler": "catalog:infra"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  }
+}

@@ -1,13 +1,31 @@
 import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
+import { Download } from "@shikanime-studio/std/browser";
 import { Effect, Schema } from "effect";
 import { PickCancelled } from "../photos/fs";
 import { exporterOf } from "./exporters";
+import { fileNameOf, UsualPattern } from "./file-name";
 
 const Extension = /\.[^.]*$/;
 
-/** The name of the photo, with the extension of what it becomes. */
-export const exportName = (name: string, type: ExportFormat): string =>
-  `${name.replace(Extension, "") || "photo"}.${exporterOf(type).extension}`;
+/** Which one of several it is, and what they are to be called. */
+export interface Named {
+  readonly pattern: string;
+  readonly number: number;
+  readonly of: number;
+}
+
+const Alone: Named = { pattern: UsualPattern, number: 1, of: 1 };
+
+/** The name of the photo or by a pattern, with the extension it becomes. */
+export const exportName = (
+  photo: string,
+  type: ExportFormat,
+  { pattern, ...place }: Named = Alone,
+): string => {
+  const name = photo.replace(Extension, "") || "photo";
+  const file = fileNameOf(pattern, { ...place, name, day: new Date() });
+  return `${file}.${exporterOf(type).extension}`;
+};
 
 /** The file could not be written: the disk is full, or access was refused. */
 export class ExportFailed extends Schema.TaggedError<ExportFailed>()(
@@ -49,24 +67,15 @@ const picked = (handle: FileSystemFileHandle): Destination => ({
       if ((await handle.getFile()).size > 0) return;
       await handle.remove?.();
     }),
+    { log: true },
   ),
 });
 
-function saveBlob(name: string, file: Blob): void {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  // The browser reads it after the click.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 export const saveText = (name: string, text: string): void =>
-  saveBlob(name, new Blob([text], { type: "text/plain" }));
+  Effect.runSync(Download.save(new Blob([text], { type: "text/plain" }), name));
 
 const download = (name: string): Destination => ({
-  write: (file) => Effect.sync(() => saveBlob(name, file)),
+  write: (file) => Download.save(file, name),
   abandon: Effect.void,
 });
 
@@ -113,9 +122,9 @@ export async function freeFileName(
         return free;
       }
       // A folder can have that name as well.
-      if (
-        !(cause instanceof DOMException && cause.name === "TypeMismatchError")
-      ) {
+      if (!(
+        cause instanceof DOMException && cause.name === "TypeMismatchError"
+      )) {
         throw cause;
       }
     }
@@ -159,9 +168,10 @@ export const exportPhoto = <E, R = never>(
   options: ExportOptions,
   draw: (options: ExportOptions) => Effect.Effect<Blob, E, R>,
   choose = chooseDestination,
+  named?: Named,
 ): Effect.Effect<string, E | PickCancelled | ExportFailed, R> =>
   Effect.gen(function* () {
-    const file = exportName(name, options.type);
+    const file = exportName(name, options.type, named);
     const { write, abandon } = yield* choose(file, options.type);
     yield* draw(options).pipe(
       Effect.flatMap(write),

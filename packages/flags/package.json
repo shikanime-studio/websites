@@ -5,7 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./server": "./src/server.ts"
+    "./pace": "./src/pace.ts",
+    "./plans": "./src/plans.ts",
+    "./server": "./src/server.ts",
+    "./usage": "./src/usage.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -17,10 +20,12 @@
   "dependencies": {
     "@cloudflare/flagship": "catalog:runtime",
     "@openfeature/server-sdk": "catalog:runtime",
-    "effect": "catalog:"
+    "drizzle-orm": "catalog:runtime",
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "typescript": "catalog:types",

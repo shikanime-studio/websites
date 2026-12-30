@@ -3,9 +3,15 @@ import process from "node:process";
 
 const { DRIVE_OWNER: known } = process.env;
 
+/** Other people for each run, but the same ones in all of its processes. */
+const run = known ?? randomUUID();
+Object.assign(process.env, { DRIVE_OWNER: run });
+
 /**
- * The address of who has a drive in Transfert, another one for each run. The
- * tests get the one of the process that started them.
+ * The addresses of who has a drive in Transfert. Each test has its own, as
+ * Accounts asks someone only once whether an app may know them.
  */
-export const DriveOwner = known ?? `${randomUUID()}@example.com`;
-Object.assign(process.env, { DRIVE_OWNER: DriveOwner });
+export const DriveOwners = {
+  projects: `projects-${run}@example.com`,
+  photos: `photos-${run}@example.com`,
+} as const;

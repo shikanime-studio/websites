@@ -1,7 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { ModelUnavailable } from "@shikanime-studio/people";
+import { PeopleError } from "@shikanime-studio/people";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
@@ -13,8 +12,14 @@ import {
   sensitivityAtom,
 } from "../../lib/retouch/blemish-atoms";
 import { Slider } from "../controls/Slider";
+import { PeopleMessage } from "../people/PeopleMessage";
 
-/** Finds what there is to heal on skin, to be checked by who pressed it. */
+const Finders = [
+  { on: "skin", label: "retouch.find", found: "retouch.found" },
+  { on: "clothes", label: "retouch.findLint", found: "retouch.foundLint" },
+] as const;
+
+/** Finds what there is to heal on skin and clothes, for who pressed it to check. */
 export function BlemishFinder() {
   const t = useWords();
   const isOn = useAtomValue(hasPeopleAtom);
@@ -29,30 +34,33 @@ export function BlemishFinder() {
     if (hasNoGpu) return t("people.noGpu");
     if (result.waiting) return t("people.finding");
     if (AsyncResult.isFailure(result)) {
-      return Cause.squash(result.cause) instanceof ModelUnavailable
+      return Cause.squash(result.cause) instanceof PeopleError.ModelUnavailable
         ? t("people.noModel")
         : t("people.failed");
     }
     const last = AsyncResult.getOrElse(result, () => null);
-    return last && last.item === item?.key
-      ? t("retouch.found", { count: last.count })
+    const finder = Finders.find(({ on }) => on === last?.on);
+    return last && finder && last.item === item?.key
+      ? t(finder.found, { count: last.count })
       : t("retouch.findHow");
   };
 
   return (
     <div className="flex flex-col gap-2">
-      <Button
-        label={t("retouch.find")}
-        size="sm"
-        variant="secondary"
-        isDisabled={!isOn || hasNoGpu}
-        isLoading={result.waiting}
-        aria-describedby={status}
-        onClick={() => cover(sensitivity)}
-      />
-      <Text type="supporting" id={status} role="status">
-        {said()}
-      </Text>
+      <div className="flex flex-wrap gap-2">
+        {Finders.map(({ on, label }) => (
+          <Button
+            key={on}
+            label={t(label)}
+            size="sm"
+            variant="secondary"
+            isDisabled={!isOn || hasNoGpu || result.waiting}
+            aria-describedby={status}
+            onClick={() => cover(on)}
+          />
+        ))}
+      </div>
+      <PeopleMessage id={status} message={said()} />
       <Slider
         label={t("retouch.sensitivity")}
         min={0}

@@ -1,12 +1,17 @@
 import type {
   NewTransfer,
   OpenedTransfer,
-} from "@shikanime-studio/app/access/transfer";
-import { askApp } from "@shikanime-studio/app/access/ask";
-import { sendingPath, SendingRpcs } from "@shikanime-studio/app/access/sending";
-import { fileUrl } from "@shikanime-studio/app/access/transfer";
+} from "@shikanime-studio/sdk/transfer";
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { sendingPath, SendingRpcs } from "@shikanime-studio/sdk/sending";
+import { fileUrl } from "@shikanime-studio/sdk/transfer";
+import {
+  NotConnected,
+  StudioFull,
+  TransfertAway,
+  TransfertFull,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { Context, Effect, Layer, Schema } from "effect";
-import { NotConnected, TransfertAway, TransfertFull } from "../../rpc/contract";
 
 /** The permission that someone gave Sorties to send with Transfert. */
 export interface Permission {
@@ -31,7 +36,7 @@ export class Transfert extends Context.Service<
       files: (typeof NewTransfer)["Type"],
     ) => Effect.Effect<
       (typeof OpenedTransfer)["Type"],
-      NotConnected | TransfertFull | TransfertAway
+      NotConnected | TransfertFull | StudioFull | TransfertAway
     >;
     /** Puts one file in its place. Doing it again changes nothing. */
     readonly fill: (
@@ -47,7 +52,7 @@ export class Transfert extends Context.Service<
 >()("@shikanime-studio/sorties/Transfert") {}
 
 const isKnown = Schema.is(
-  Schema.Union([NotConnected, TransfertFull, TransfertAway]),
+  Schema.Union([NotConnected, TransfertFull, StudioFull, TransfertAway]),
 );
 const asAway = (cause: unknown) => new TransfertAway({ cause });
 
@@ -81,6 +86,7 @@ export const transfertAt = ({
         Effect.catchTags({
           NotAuthorized: () => new NotConnected(),
           NoRoom: () => new TransfertFull(),
+          StudioFull: () => new StudioFull(),
         }),
         Effect.mapError((error) => (isKnown(error) ? error : asAway(error))),
       ),

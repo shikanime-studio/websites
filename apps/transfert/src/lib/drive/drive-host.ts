@@ -1,6 +1,7 @@
+import type { Unavailable } from "@shikanime-studio/vfs";
 import type { GoogleContents } from "@shikanime-studio/vfs/google";
 import type { SQL } from "drizzle-orm";
-import type { DriveUser } from "./drive-owner";
+import type { DriveUser, Owners } from "./drive-owner";
 import type { DriveFiles, DriveSpace } from "./drive-store";
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
@@ -11,9 +12,11 @@ import { hasDrive } from "./drive-owner";
 /** Where people keep their files: in our storage, or in their Google Drive. */
 export interface Hosting {
   /** The addresses of who has room in our storage. */
-  readonly owners: string | undefined;
+  readonly owners: Owners;
   /** What they can keep there. */
-  readonly quota: number;
+  readonly quota: (userId: string) => Effect.Effect<number, Unavailable>;
+  /** What everyone can keep there together, links included. */
+  readonly mostOfAll: Effect.Effect<number>;
   /** Someone's Google Drive. Undefined where nobody can connect one. */
   readonly google: ((userId: string) => GoogleContents) | undefined;
 }
@@ -43,11 +46,13 @@ export const hasLinked = (db: DriveFiles["db"], userId: string) =>
 
 /** The drive of someone, or null for who has none. */
 export function hostedBy(
-  { owners, quota, google }: Hosting,
+  { owners, quota, mostOfAll, google }: Hosting,
   user: DriveUser,
   hasGoogle: boolean,
 ): DriveSpace | null {
   const { id } = user;
-  if (google && hasGoogle) return { id, quota, google: google(id) };
-  return hasDrive(user, owners) ? { id, quota } : null;
+  if (google && hasGoogle) {
+    return { id, quota: quota(id), mostOfAll, google: google(id) };
+  }
+  return hasDrive(user, owners) ? { id, quota: quota(id), mostOfAll } : null;
 }

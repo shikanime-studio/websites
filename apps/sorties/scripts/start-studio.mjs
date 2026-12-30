@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 
 const accounts = developmentSite("accounts");
 const sorties = developmentSite("sorties");
@@ -54,27 +54,20 @@ run("node", ["scripts/ensure-dev-vars.mjs"], "../accounts");
 for (const app of ["../accounts", "../transfert", "."]) {
   run("pnpm", ["db:migrate:local"], app);
 }
+/** What Sorties may do in the other apps. Fade itself is not started here. */
+const sortiesUses = ["transfert", "people", "fade-project-making"];
 const secrets = {
   sorties: register(
     "sorties",
     sorties,
-    [
-      "accounts",
-      accessProviderOf("transfert"),
-      accessProviderOf("project-making"),
-      accessProviderOf("people"),
-    ],
-    [
-      ...["--name", "Sorties"],
-      ...["--uses", "transfert", "--uses", "project-making"],
-      ...["--uses", "people"],
-    ],
+    ["accounts", ...sortiesUses.map(accessProviderOf)],
+    ["--name", "Sorties", ...sortiesUses.flatMap((use) => ["--uses", use])],
   ),
   transfert: register(
     "transfert",
     transfert,
-    ["accounts", accessProviderOf("projects")],
-    ["--name", "Transfert", "--uses", "projects"],
+    ["accounts"],
+    ["--name", "Transfert"],
   ),
 };
 rmSync(folder, { recursive: true });

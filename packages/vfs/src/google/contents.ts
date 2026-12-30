@@ -16,6 +16,8 @@ import {
  */
 
 type Bytes = ReadableStream<Uint8Array<ArrayBuffer>>;
+type PartBytes = Uint8Array<ArrayBuffer>;
+const Nothing: PartBytes = new Uint8Array();
 
 export interface GoogleContentsOptions {
   /** What Google gave for this person. It is asked for before each request. */
@@ -47,6 +49,12 @@ const StateSchema = Schema.Struct({ trashed: Schema.Boolean });
 
 /** Google has a file of this id: an earlier try arrived. */
 const Exists = 409;
+/** It has some of an upload, and says how much. */
+const GoOn = 308;
+/** Of a range such as `bytes=0-42`. */
+const LastByte = /-(\d+)$/;
+/** How often the rest of a part is sent, when only some of it arrived. */
+const Tries = 3;
 
 const unavailable = (cause: unknown) =>
   new Unavailable({ message: String(cause) });
@@ -134,6 +142,92 @@ export function makeGoogleContents({
       Effect.catchTag("NotFound", () => Effect.succeed(false)),
     );
 
+  /** What is gone is the upload, and not what it was for. */
+  const lostUpload = (answer: Response, id: string) =>
+    Effect.map(refusal(answer, id), (error) =>
+      error._tag === "NotFound"
+        ? unavailable("Google Drive forgot the upload")
+        : error,
+    );
+
+  /**
+   * Gets ready for a file. Answers the address for its bytes, which is a secret
+   * of its own, or null when the file is there. `NotFound` is for the folder.
+   */
+  const begin = Effect.fnUntraced(function* ({
+    id,
+    folder,
+    name,
+    size,
+  }: Omit<NewGoogleContents, "body">) {
+    const begun = yield* send(
+      `${url}/upload/drive/v3/files?uploadType=resumable&fields=id`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${yield* token}`,
+          "content-type": "application/json",
+          "x-upload-content-length": String(size),
+        },
+        body: JSON.stringify({ id, name, parents: [folder] }),
+      },
+    );
+    if (begun.status === Exists) return null;
+    if (!begun.ok) {
+      return yield* Effect.flatMap(refusal(begun, folder), Effect.fail);
+    }
+    const session = begun.headers.get("location");
+    return session ?? (yield* unavailable("No place to upload"));
+  });
+
+  /** Sends bytes, or none to only ask. Answers how many arrived in all. */
+  const sendTo = Effect.fnUntraced(function* (
+    session: string,
+    size: number,
+    { from, bytes }: { readonly from: number; readonly bytes: PartBytes },
+  ): Effect.fn.Return<number, FullError | Unavailable> {
+    const isAsking = bytes.length === 0;
+    const range = isAsking ? "*" : `${from}-${from + bytes.length - 1}`;
+    const answer = yield* send(session, {
+      method: "PUT",
+      headers: { "content-range": `bytes ${range}/${size}` },
+      body: isAsking ? null : bytes,
+      // Google says "go on" with the number of a redirect.
+      redirect: "manual",
+    });
+    if (answer.ok || answer.status === Exists) return size;
+    if (answer.status === GoOn) {
+      const last = LastByte.exec(answer.headers.get("range") ?? "")?.[1];
+      return last === undefined ? 0 : Number(last) + 1;
+    }
+    // Not the bytes that it waits for.
+    if (answer.status === 400 && !isAsking) {
+      return yield* sendTo(session, size, { from: 0, bytes: Nothing });
+    }
+    return yield* Effect.flatMap(lostUpload(answer, session), Effect.fail);
+  });
+
+  /**
+   * Sends some bytes of a file of `size`. They have to come in order, each but
+   * the last a multiple of 256 KiB, and can come again. A file without any is
+   * made by sending none.
+   */
+  const sendPart = Effect.fnUntraced(function* (
+    session: string,
+    size: number,
+    { from, bytes }: { readonly from: number; readonly bytes: PartBytes },
+  ) {
+    const end = from + bytes.length;
+    let there = from;
+    for (let time = 0; time < Tries; time++) {
+      const rest = bytes.subarray(there - from);
+      there = yield* sendTo(session, size, { from: there, bytes: rest });
+      if (there >= end) return;
+      if (there < from) break;
+    }
+    return yield* unavailable("Google Drive waits for other bytes");
+  });
+
   return {
     /** What is used of the whole drive, and all it holds, or null without limit. */
     room: patiently(
@@ -163,32 +257,18 @@ export function makeGoogleContents({
         Effect.map(({ id }) => id),
       ),
 
+    begin,
+    sendPart,
+
+    /** Ends an upload that is not whole. What is whole already stays. */
+    forget: (session: string): Effect.Effect<void> =>
+      Effect.ignore(send(session, { method: "DELETE" })),
+
     /** `NotFound` is for the folder. */
-    put: Effect.fnUntraced(function* ({
-      id,
-      folder,
-      name,
-      size,
-      body,
-    }: NewGoogleContents) {
-      const begun = yield* send(
-        `${url}/upload/drive/v3/files?uploadType=resumable&fields=id`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${yield* token}`,
-            "content-type": "application/json",
-            "x-upload-content-length": String(size),
-          },
-          body: JSON.stringify({ id, name, parents: [folder] }),
-        },
-      );
-      if (begun.status === Exists) return;
-      const session = begun.headers.get("location");
-      if (!begun.ok) {
-        return yield* Effect.flatMap(refusal(begun, folder), Effect.fail);
-      }
-      if (session === null) return yield* unavailable("No place to upload");
+    put: Effect.fnUntraced(function* ({ body, ...file }: NewGoogleContents) {
+      const { size, folder } = file;
+      const session = yield* begin(file);
+      if (session === null) return;
       const range = size === 0 ? "*" : `0-${size - 1}`;
       // Straight through, as a server has no room for a whole file.
       const init: RequestInit & { duplex: "half" } = {
@@ -199,10 +279,7 @@ export function makeGoogleContents({
       };
       const answer = yield* send(session, init);
       if (answer.ok || answer.status === Exists) return;
-      const error = yield* refusal(answer, folder);
-      return yield* error._tag === "NotFound"
-        ? unavailable("Google Drive forgot the upload")
-        : error;
+      return yield* Effect.flatMap(lostUpload(answer, folder), Effect.fail);
     }),
 
     /** What its owner put in the bin of Google is gone here too. */

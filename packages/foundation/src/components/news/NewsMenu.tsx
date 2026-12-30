@@ -1,0 +1,100 @@
+import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
+import type { SiteName } from "@shikanime-studio/sdk/site";
+import type { MouseEvent } from "react";
+import { useToast } from "@astryxdesign/core/Toast";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { Exit } from "effect";
+import { useRef, useState } from "react";
+import { useNews } from "../../news/news-atoms";
+import { SendChanges } from "../changes/SendChanges";
+import { NewsList } from "./NewsList";
+import { NewsMissing } from "./NewsMissing";
+import { NewsPopover } from "./NewsPopover";
+
+/** Opens the link here, rather than in another tab or window. */
+const isPlain = (click: MouseEvent) =>
+  !(click.metaKey || click.ctrlKey || click.shiftKey || click.altKey);
+
+/** The bell, and the list that it opens. */
+export function NewsMenu({
+  accountsSite,
+  app,
+  email,
+  signInPage,
+}: {
+  accountsSite: string;
+  app: SiteName;
+  email: string;
+  signInPage: string | null | undefined;
+}) {
+  const words = useStudioWords();
+  const { news, isFailed, outbox, perform, readBeforeLeaving, refresh } =
+    useNews(accountsSite);
+  const toast = useToast();
+  const listRef = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  const unread = news?.items.filter(({ state }) => state === "new") ?? [];
+  const markRead = async (items: readonly NewsItem[]) => {
+    const ids = items
+      .filter(({ state }) => state === "new")
+      .map(({ id }) => id);
+    if (ids.length === 0) return;
+    const exit = await perform({ _tag: "readNews", ids });
+    if (Exit.isFailure(exit))
+      toast({ body: words.newsNotSaved, type: "error" });
+  };
+
+  return (
+    <>
+      <SendChanges nameOf={() => words.news} outbox={outbox} />
+      <NewsPopover
+        onOpen={() => {
+          setNow(Date.now());
+          refresh();
+        }}
+        ref={listRef}
+        top={{
+          // The browser can be signed in to Accounts as someone else.
+          under: news && news.email !== email && (
+            <p className="studio-news__body">{news.email}</p>
+          ),
+          action: unread.length > 0 && (
+            <button
+              className="studio-news__all"
+              onClick={() => void markRead(unread)}
+              type="button"
+            >
+              {words.newsReadAll}
+            </button>
+          ),
+        }}
+        unread={unread.length}
+      >
+        {news ? (
+          <NewsList
+            app={app}
+            items={news.items}
+            now={now}
+            onOpen={(item, click) => {
+              if (item.app !== app && item.state === "new" && isPlain(click)) {
+                click.preventDefault();
+                const { href } = click.currentTarget;
+                void readBeforeLeaving(item.id).then(() => {
+                  window.location.assign(href);
+                });
+              }
+              void markRead([item]);
+              listRef.current?.hidePopover();
+            }}
+          />
+        ) : (
+          <NewsMissing
+            signInPage={signInPage}
+            state={isFailed ? "failed" : "reading"}
+          />
+        )}
+      </NewsPopover>
+    </>
+  );
+}

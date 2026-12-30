@@ -1,10 +1,15 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
+import { plugins } from "../../src/lib/plugins/plugins";
+import { modulesOf } from "../../src/lib/workspace/workspaces";
 import {
+  choose,
   enter,
   fixture,
   leavePlugins,
+  list,
   openFolder,
   openPlugins,
   photo,
@@ -24,8 +29,6 @@ const { name } = camera;
 
 const plugin = (page: Page, label: string) =>
   page.getByRole("switch", { name: label, exact: true });
-const notice = (page: Page, text: string) =>
-  page.getByRole("status").filter({ hasText: text });
 
 async function turn(page: Page, label: string, isOn: boolean) {
   await openPlugins(page);
@@ -58,18 +61,22 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   // The search does not lead to what is not there.
   await page.keyboard.press("Control+k");
   await page.keyboard.type("exposure");
-  // Only the version is found, by its label.
-  await expect(page.getByRole("option")).toHaveText([/Shown now/]);
+  // Only the step and its version are found, by their names.
+  await expect(page.getByRole("option")).toHaveText([
+    "Exposure",
+    /Shown now/,
+    "Remove Exposure",
+  ]);
   await page.keyboard.press("Escape");
 
   // It is remembered, and the photo says what it is without.
   await page.reload();
   await expect(photo(page, name)).toBeVisible();
   await expect.poll(() => picture(page, name)).toBe(original);
-  await expect(notice(page, "This photo uses Light")).toBeVisible();
-  await page.getByRole("button", { name: "Switch on" }).click();
+  const told = await troubleWith(page, "This photo uses Light");
+  await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(bright);
-  await expect(notice(page, "This photo uses Light")).toHaveCount(0);
+  await expect(warningSign(page)).toHaveCount(0);
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
 });
 
@@ -108,8 +115,8 @@ test("without the crop, a photo is shown and exported whole", async ({
   await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
-  const tools = page.getByRole("group", { name: "Export tools" });
-  await expect(tools.getByText("This photo uses Crop")).toBeVisible();
+  await troubleWith(page, "This photo uses Crop");
+  await page.keyboard.press("Escape");
 
   await page.evaluate(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
@@ -117,7 +124,10 @@ test("without the crop, a photo is shown and exported whole", async ({
   });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    tools.getByRole("button", { name: "Export photo" }).click(),
+    page
+      .getByRole("group", { name: "Export tools" })
+      .getByRole("button", { name: "Export photo" })
+      .click(),
   ]);
   const base64 = await readFile(await download.path(), "base64");
   const size = await page.evaluate(async (data) => {
@@ -132,25 +142,24 @@ test("photos are not exported as what is off, until it is on again", async ({
   page,
 }) => {
   await openFolder(page, [camera]);
-  const format = (label: string) =>
-    page
-      .getByRole("group", { name: "Export tools" })
-      .getByRole("radio", { name: label, exact: true });
+  const format = list(page, "Format");
   await enter(page, "Export");
-  await format("PNG").click();
-  await expect(format("PNG")).toBeChecked();
+  await choose(page, "Format", "PNG");
+  await expect(format).toHaveText(/^PNG/);
   await page.keyboard.press("Escape");
 
   await turn(page, "PNG", false);
   await enter(page, "Export");
-  await expect(format("JPEG")).toBeChecked();
-  await expect(format("PNG")).toHaveCount(0);
-  await expect(format("WebP")).toBeVisible();
+  await expect(format).toHaveText(/^JPEG/);
+  await format.click();
+  await expect(page.getByRole("option", { name: /^WebP/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /^PNG/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
 
   await turn(page, "PNG", true);
   await enter(page, "Export");
-  await expect(format("PNG")).toBeChecked();
+  await expect(format).toHaveText(/^PNG/);
 });
 
 test.describe("on a phone", () => {
@@ -163,8 +172,9 @@ test.describe("on a phone", () => {
   test("a workspace shows what is left of its tools", async ({ page }) => {
     await openFolder(page, [camera]);
     await openPlugins(page);
-    const group = page.getByRole("group", { name: "Effects plugins" });
-    for (const one of await group.getByRole("switch").all()) await one.tap();
+    for (const { label } of modulesOf("effects", plugins)) {
+      await plugin(page, label).tap();
+    }
     await plugin(page, "Crop").tap();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

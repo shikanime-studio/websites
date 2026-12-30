@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { leaveGoogleOut, test } from "./without-google";
 
 const TITLES = {
@@ -38,7 +38,7 @@ test("a language that was chosen stays on the next pages", async ({ page }) => {
     if (/hydrat|missing key/i.test(message.text())) errors.push(message.text());
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await chooseInSettings(page, "Français");
+  await chooseInNavbar(page, "Français");
   await expect(
     page.getByRole("heading", { level: 1, name: TITLES.fr }),
   ).toBeVisible();

@@ -1,14 +1,11 @@
 import type { Page } from "@playwright/test";
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import type { Assistant } from "@shikanime-studio/mcp/testing";
 import { Buffer } from "node:buffer";
-import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import process from "node:process";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
+import { Schema } from "effect";
+import * as fc from "fast-check";
 import {
   fixture,
   leavePlugins,
@@ -22,75 +19,50 @@ import {
   versions,
 } from "./folder";
 
-/** An assistant app, as far as Fade can tell: it starts the program and asks. */
-
-const folder = fileURLToPath(
-  new URL("../../../../packages/fade-mcp", import.meta.url),
-);
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
-interface Result {
-  readonly isError?: boolean;
-  readonly content: Array<{ type: string; text?: string; data?: string }>;
-  /** What the test reads of an answer: each tool fills in a part of it. */
-  readonly structuredContent?: {
-    readonly version?: { id: string; label: string };
-    readonly versions?: Array<{ id: string }>;
-    readonly preview?: { width: number; height: number };
-  };
-}
+/** What the tests read of an answer: each tool fills in a part of it. */
+const Details = Schema.Struct({
+  version: Schema.optionalKey(
+    Schema.Struct({ id: Schema.String, label: Schema.String }),
+  ),
+  versions: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ id: Schema.String })),
+  ),
+  preview: Schema.optionalKey(
+    Schema.Struct({ width: Schema.Finite, height: Schema.Finite }),
+  ),
+});
+const readDetails = Schema.decodeUnknownSync(Details);
 
-let program: ChildProcessWithoutNullStreams;
-let request: (method: string, params: object) => Promise<unknown>;
+let assistant: Assistant;
 
 test.beforeAll(async () => {
-  execFileSync("pnpm", ["run", "build"], { cwd: folder });
-  program = spawn(process.execPath, [join(folder, "dist/fade-mcp.js")], {
-    env: {
-      ...process.env,
-      FADE_ORIGIN: "http://localhost:3000",
-      XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), "fade-mcp-")),
-    },
-  });
-  const waiting = new Map<number, (result: unknown) => void>();
-  createInterface({ input: program.stdout }).on("line", (line) => {
-    const { id, result } = JSON.parse(line) as { id: number; result: unknown };
-    waiting.get(id)?.(result);
-  });
-  let last = 0;
-  const say = (message: object) =>
-    program.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
-  request = (method, params) =>
-    new Promise((resolve) => {
-      const id = ++last;
-      waiting.set(id, resolve);
-      say({ id, method, params });
-    });
-  await request("initialize", {
-    protocolVersion: "2025-06-18",
-    capabilities: {},
-    clientInfo: { name: "claude", title: "Claude", version: "1" },
-  });
-  say({ method: "notifications/initialized" });
+  assistant = await startAssistant("fade");
 });
 
 test.afterAll(() => {
-  program.kill();
+  assistant.stop();
 });
 
-const call = (name: string, input: object = {}) =>
-  request("tools/call", { name, arguments: input }) as Promise<Result>;
+const call = (tool: string, input?: object) => assistant.call(tool, input);
+
+/** The same, for what a test goes on with. */
+const detailsOf = ({ structuredContent }: Awaited<ReturnType<typeof call>>) =>
+  readDetails(structuredContent);
+
+const offered = () => assistant.offered();
 
 /** Tries to look, and enters the code that the assistant shows then. */
 async function connect(page: Page, may: "Look only" | "Look and edit") {
   const refused = await call("list_photos");
   expect(refused.isError).toBe(true);
-  const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
-    refused.content[0]!.text!,
-  )![0];
-  await openSettings(page);
+  await openSettings(page, "ai");
+  await page
+    .getByRole("link", { name: "Connect Claude or another app" })
+    .click();
   await page.getByRole("radio", { name: may }).click();
-  await page.getByLabel("Code from the assistant").fill(code);
+  await page.getByLabel("Code from the assistant").fill(codeIn(refused));
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
 }
@@ -126,10 +98,13 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   });
   expect(details).toMatchObject({
     camera: { make: "SONY" },
-    steps: [{ id: "global", modules: { light: { exposure: 0.2 } } }],
+    steps: [
+      { id: "global", modules: {} },
+      { name: "Exposure", modules: { light: { exposure: 0.2 } } },
+    ],
     versions: [{ label: "Exposure 0.20" }, { label: "Original" }],
   });
-  const original = details!.versions![1]!.id;
+  const original = readDetails(details).versions![1]!.id;
 
   // It sees the edits, and what the photo was without them.
   const now = await call("view_photo", { photo: names[0], longEdge: 256 });
@@ -143,9 +118,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     ...{ photo: names[0], longEdge: 256 },
     version: original,
   });
-  expect(before.structuredContent!.preview).toEqual(
-    now.structuredContent!.preview,
-  );
+  expect(detailsOf(before).preview).toEqual(detailsOf(now).preview);
   expect(before.content[0]!.data).not.toBe(now.content[0]!.data);
 
   // A photo that is not on screen, and only a part of it.
@@ -154,7 +127,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     longEdge: 200,
     area: { left: 0.5, top: 0.5, width: 0.5, height: 0.5 },
   });
-  const { width, height } = part.structuredContent!.preview!;
+  const { width, height } = detailsOf(part).preview!;
   // A part covers whole pixels, so it may be one larger.
   expect(Math.abs(Math.max(width, height) - 200)).toBeLessThanOrEqual(1);
   await leaveSettings(page);
@@ -207,7 +180,7 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   const blind = await call("edit_photo", { photo: onScreen, commands });
   expect(blind.content[0]!.text).toContain("get_photo");
   const known = await call("get_photo", { photo: onScreen });
-  const base = known.structuredContent!.versions![0]!.id;
+  const base = detailsOf(known).versions![0]!.id;
   const label = "Brighter face";
   const edited = await call("edit_photo", {
     ...{ photo: onScreen, base, label, commands },
@@ -217,6 +190,10 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(
     page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
   ).toBeVisible();
+  // It asked for the same thing as the user, which is one step.
+  const step = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
   const after = await call("view_photo", small);
   expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);
@@ -266,13 +243,49 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(dialog).toBeHidden();
 });
 
+test("an assistant moves the sliders of a module with its own tool", async ({
+  page,
+}) => {
+  const steps = await generated(
+    "how many steps brighter",
+    fc.integer({ min: 1, max: 20 }),
+  );
+  const value = steps / 20;
+  await openFolder(page, names.map(fixture));
+  await connect(page, "Look and edit");
+  await expect.poll(offered).toContain("fade_adjust_light");
+
+  const edited = await call("adjust_light", {
+    photo: names[0],
+    settings: { exposure: value },
+  });
+  expect(edited.isError).toBe(false);
+  await expect(page.getByText("Connected. Claude: Light")).toBeVisible();
+
+  // One that is off is no longer offered, and says why when it is asked for.
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
+  const light = page.getByRole("switch", { name: "Light", exact: true });
+  await light.click();
+  await expect(light).not.toBeChecked();
+  await expect.poll(offered).not.toContain("fade_adjust_light");
+  await light.click();
+  await expect.poll(offered).toContain("fade_adjust_light");
+  await leavePlugins(page);
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    `${value}`,
+  );
+  await page.getByRole("button", { name: "Undo Claude's edits" }).click();
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
+});
+
 test("what is switched off is refused, until it is on again", async ({
   page,
 }) => {
   await openFolder(page, names.map(fixture));
   await connect(page, "Look only");
-  await page.getByRole("link", { name: "Manage plugins" }).click();
-  const tools = page.getByRole("group", { name: "Assistant plugins" });
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
+  const tools = page.getByRole("list", { name: "Modules" });
   const show = tools.getByRole("switch", { name: "Show a photo" });
   await expect(show).toBeChecked();
   // The others are no use without it.
@@ -304,10 +317,31 @@ test("stopping an assistant is not undone by the same press", async ({
   expect((await call("list_photos")).isError).toBe(true);
 });
 
+test("on a narrow phone, a connected assistant takes the place of asking", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(names[0])]);
+  await connect(page, "Look only");
+  await call("list_photos");
+  await leaveSettings(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const header = page.getByRole("banner");
+  await expect(
+    header.getByRole("link", { name: "Assistant connected" }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("button", { name: "Ask for an edit" }),
+  ).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Versions" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("another code connects nothing, and the user is told", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await page.goto("/settings?section=assistant");
   await page.getByLabel("Code from the assistant").fill("0000-0000-0000-0000");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText("The assistant has another code.")).toBeVisible();

@@ -1,14 +1,25 @@
 import { studioApp } from "@shikanime-studio/config/vite";
 import { sealedEffects } from "@shikanime-studio/effects/vite";
-import { devtools } from "@tanstack/devtools-vite";
+import { guide } from "@shikanime-studio/guide/vite";
 import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [devtools(), studioApp("fade"), typegpu(), sealedEffects()],
+  plugins: [
+    studioApp({ app: "fade" }),
+    typegpu(),
+    sealedEffects(),
+    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+  ],
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {
     include: [
+      "@shikanime-studio/harness > @agentclientprotocol/sdk/unstable",
+      "@shikanime-studio/harness > @earendil-works/pi-agent-core",
+      "@shikanime-studio/harness > @earendil-works/pi-ai",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/api/openai-completions.lazy",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/providers/huggingface.models",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/providers/openrouter.models",
       "@shikanime-studio/people > @litertjs/core",
       "@shikanime-studio/people > @litertjs/core/wasm/litert_wasm_compat_internal.js",
     ],

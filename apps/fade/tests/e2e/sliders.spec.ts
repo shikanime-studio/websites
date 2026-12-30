@@ -2,10 +2,11 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "./folder";
 import { expect, test } from "@playwright/test";
-import { pictureControlOf } from "@shikanime-studio/images";
+import { pictureControlOf, slidersOf } from "@shikanime-studio/images";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
 import { colorChart, grayRamp, turnedChart } from "./chart";
+import { drawnBodies } from "./drawn-body";
 import { drawnPeople } from "./drawn-face";
 import {
   chooseFile,
@@ -45,6 +46,8 @@ const Needs: Readonly<Record<string, string>> = {
   Vertical: "Length",
   "Blotch size": "Smoothing",
   "Makeup hue": "Makeup",
+  "New hue": "Recolor",
+  "New richness": "Recolor",
   Richness: "Makeup",
   Depth: "Makeup",
   "Backdrop hue": "New backdrop",
@@ -58,6 +61,11 @@ const Needs: Readonly<Record<string, string>> = {
   "Photo down": "Photo size",
   "Grain size": "Grain",
   "Grain roughness": "Grain",
+  "Curve strength": "Curve midtones",
+  "Brightness curve strength": "Brightness curve midtones",
+  "Red curve strength": "Red curve midtones",
+  "Green curve strength": "Green curve midtones",
+  "Blue curve strength": "Blue curve midtones",
 };
 
 /** A double click on the name of a slider puts it back. */
@@ -70,9 +78,12 @@ const reset = (tools: Locator, label: string) =>
 /** What a version says. One noted together with others is only counted. */
 const noted = (label: string) => new RegExp(`${label}|\\d+ changes`);
 
+/** Put back, a slider takes the step along that was made for it. */
+const undone = (label: string) => new RegExp(`^Remove |${noted(label).source}`);
+
 async function moves(page: Page, file: string, plugin: RenderPlugin) {
   const tools = page.getByRole("group", { name: ToolsOfAny });
-  const specs = Object.values(plugin.params);
+  const specs = slidersOf(plugin).map(([, spec]) => spec);
   const groups = new Set(specs.map(({ group }) => group));
   /** How the photo looks with only one slider moved, by its name. */
   const looks = new Map<string, string>();
@@ -81,6 +92,11 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
       await tools
         .getByRole("radiogroup", { name: `${plugin.label} group` })
         .getByRole("radio", { name: group!, exact: true })
+        .click();
+    }
+    if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
+      await tools
+        .getByRole("button", { name: "More settings", exact: true })
         .click();
     }
     const pictured = pictureControlOf(plugin);
@@ -131,7 +147,7 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
           await reset(tools, need);
           await expect.poll(() => picture(page, file)).toBe(plain);
           // Moved again before this is noted, nothing would have changed.
-          await expect(versions(page).first()).toContainText(noted(need));
+          await expect(versions(page).first()).toContainText(undone(need));
           // An older version can say the same, so the pause is waited for too.
           await page.waitForTimeout(700);
         }
@@ -149,14 +165,14 @@ for (const workspace of Workspaces) {
     test(`${plugin.label}: each slider changes the photo, and goes back`, async ({
       page,
     }) => {
-      const count = Object.keys(plugin.params).length;
+      const count = slidersOf(plugin).length;
       test.setTimeout(180_000 + count * 10_000);
-      // Only a RAF says what its lens does, and only a face has a shape.
+      // Only a RAF says what its lens does, and only people have a shape.
       const file =
         plugin.kind === "lens"
           ? lensRaf()
           : plugin.kind === "shape"
-            ? await drawnPeople(page)
+            ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
       if (workspace !== "color") {

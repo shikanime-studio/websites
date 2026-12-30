@@ -41,13 +41,51 @@ flowchart LR
    fix can go straight to a pull request.
 2. Create a branch. If several things are in progress, give each its own folder
    with `git worktree add`.
-3. Change the code, and the docs that describe it.
+3. Change the code, and the docs that describe it. When people will notice it in
+   an app, [tell them](#tell-people-what-changed).
 4. Run `nix fmt`, then the tests of the repository.
 5. Open a pull request. Say why, what changes, and how you checked it.
 6. Merge once the [checks](./ci.md) are green and it's approved.
 7. See that it works where it runs. A merge is the
    [deployment](../infrastructure/delivery.md), and a green check doesn't prove
    it.
+
+## Tell people what changed
+
+Every app that people sign in to has a page **What's new**: what changed, with
+pictures, and a short roadmap of what comes next. It comes with the app, so it
+only tells of what the version in front of them has. A change that people notice
+adds its note in the same pull request.
+
+How to write one, take its picture and keep the roadmap true is a skill, for
+people and agents alike:
+[`.claude/skills/whats-new`](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/whats-new/SKILL.md).
+In short:
+
+```ts
+// src/i18n/whats-new.ts of the app, the newest first
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: { title: "A place on a map", text: "Tap the place on a map." },
+      fr: { title: "…", text: "…" },
+      ja: { title: "…", text: "…" },
+    },
+    picture: { src: map, alt: { en: "…", fr: "…", ja: "…" } },
+  },
+  // …
+];
+```
+
+- Say what someone can do now, in the words of who uses the app.
+- Leave out what nobody notices, and what is still switched off.
+- What changed in every app goes in
+  `packages/foundation/src/whats-new/everywhere.ts`, once.
+- What is coming is in `src/i18n/roadmap.ts` of the app, without a day. It holds
+  only work that was agreed to, and what is out leaves it.
+
+A test refuses a day that doesn't exist, and words that a language misses.
 
 ## Propose a large change
 

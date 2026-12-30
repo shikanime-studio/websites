@@ -1,6 +1,7 @@
 import type { SavedLayout, Settings } from "../settings";
-import type { Axis, Part, Spot } from "./grid";
+import type { Axis, Part, Spot, StoredPart } from "./grid";
 import type { Panel } from "./panel-atoms";
+import type { ReadyLayout } from "./ready-layouts";
 import type { EditGroup } from "./workspaces";
 import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
@@ -10,23 +11,27 @@ import {
   complete,
   fold,
   fromDocks,
+  fromStored,
   frontOf,
   mend,
-  photoPart,
+  previewPart,
   put,
   resize,
   reveal,
   spaceOf,
+  succeed,
   take,
 } from "./grid";
+import { heirsOf, isIn } from "./panels";
+import { readyLayouts } from "./ready-layouts";
 import { frameToolAtom } from "./workspace-atoms";
 
 const inPlace = (panels: readonly Panel[], place: string): readonly Panel[] =>
-  panels.filter(({ places }) => places.includes(place));
+  panels.filter((panel) => isIn(panel, place));
 
 /** What was stored, with the panels that are new since then. */
-const whole = (stored: Part, here: readonly Panel[]): Part =>
-  complete(mend(stored), here);
+const whole = (stored: StoredPart, here: readonly Panel[]): Part =>
+  complete(mend(succeed(fromStored(stored), here)), here);
 
 /** The grid of a place: as it is stored, with what is new since then. */
 export function gridOf(
@@ -41,8 +46,8 @@ export function gridOf(
   // Before there was a grid, there was one arrangement for all places.
   const docks = arrangement ?? { left: [], right: [], bottom: [] };
   return Object.entries(shown).reduce(
-    (one, [id, isShown]) => fold(one, [id], !isShown),
-    complete(fromDocks(docks), here),
+    (one, [id, isShown]) => fold(one, heirsOf(id, here), !isShown),
+    whole(fromDocks(docks), here),
   );
 }
 
@@ -60,7 +65,12 @@ export type LayoutAction = { readonly place: string } & (
     }
   /** Have a panel seen, or the one that it is within. */
   | { readonly _tag: "reveal"; readonly id: string }
-  | { readonly _tag: "move"; readonly id: string; readonly spot: Spot }
+  /** To a space that they share from then on. */
+  | {
+      readonly _tag: "move";
+      readonly ids: readonly string[];
+      readonly spot: Spot;
+    }
   | {
       readonly _tag: "resize";
       readonly ids: readonly string[];
@@ -73,6 +83,8 @@ export type LayoutAction = { readonly place: string } & (
   | { readonly _tag: "reset" }
   /** Go back to a layout that was saved. */
   | { readonly _tag: "use"; readonly name: string }
+  /** Take one that Fade comes with. */
+  | { readonly _tag: "ready"; readonly id: string }
 );
 
 const byPlace = <A>(
@@ -101,18 +113,26 @@ function change(
       return sought ? reveal(grid, holderOf(grid, sought)) : grid;
     }
     case "move":
-      return put(grid, action.id, action.spot);
+      return put(grid, action.ids, action.spot);
     case "resize":
       return resize(grid, action, (id) => action.seen.includes(id));
     case "putBack": {
       const host = panels.find(({ id }) => id === action.id)?.within;
-      const without = take(grid, action.id);
+      const without = take(grid, [action.id]);
       return host === undefined ? without : reveal(without, host);
     }
     case "reset":
-      return photoPart;
-    case "use":
-      return saved.find(({ name }) => name === action.name)?.grid ?? grid;
+      return previewPart;
+    case "use": {
+      const used = saved.find(({ name }) => name === action.name);
+      return used ? fromStored(used.grid) : grid;
+    }
+    case "ready":
+      return (
+        readyLayouts.find(
+          ({ id, place }) => id === action.id && place === action.place,
+        )?.grid ?? grid
+      );
   }
 }
 
@@ -156,26 +176,62 @@ export const layoutAtom = writable(
   },
 );
 
-/** A layout to go back to, and whether the panels are like that now. */
-export interface LayoutChoice {
-  readonly name: string;
+/** A layout to choose, and whether the panels are like that now. */
+interface LayoutChoice {
+  readonly grid: Part;
   readonly isUsed: boolean;
 }
+export interface SavedChoice extends LayoutChoice {
+  readonly name: string;
+}
+export interface ReadyChoice
+  extends
+    LayoutChoice,
+    Pick<ReadyLayout, "id" | "title" | "hint" | "startsIn"> {}
 
 export interface LayoutChoices {
-  /** Whether the panels are where they started. */
-  readonly isOwn: boolean;
-  readonly saved: readonly LayoutChoice[];
+  /** Where the panels start. */
+  readonly own: LayoutChoice;
+  /** The others that Fade comes with. */
+  readonly ready: readonly ReadyChoice[];
+  readonly saved: readonly SavedChoice[];
 }
 
 export type SavedLayoutAction = {
   readonly place: string;
   readonly name: string;
-} &
-  /** In place of one with that name, if there is. */
-  ({ readonly _tag: "save" } | { readonly _tag: "delete" });
+} & (
+  | /** In place of one with that name, if there is. */
+    { readonly _tag: "save" }
+  | { readonly _tag: "delete" }
+  /** To a name that no other one has. */
+  | { readonly _tag: "rename"; readonly to: string }
+);
 
-/** For each place, the layouts that were saved. The panels stay as they are. */
+function changeSaved(
+  saved: readonly SavedLayout[],
+  action: SavedLayoutAction,
+  grid: Part,
+): readonly SavedLayout[] {
+  const { name } = action;
+  const has = (sought: string) => saved.some((one) => one.name === sought);
+  switch (action._tag) {
+    case "delete":
+      return saved.filter((one) => one.name !== name);
+    case "rename":
+      return has(action.to)
+        ? saved
+        : saved.map((one) =>
+            one.name === name ? { ...one, name: action.to } : one,
+          );
+    case "save":
+      return has(name)
+        ? saved.map((one) => (one.name === name ? { name, grid } : one))
+        : [...saved, { name, grid }];
+  }
+}
+
+/** For each place, the layouts to choose from. To keep one moves no panel. */
 export const savedLayoutsAtom = writable(
   (get): Readonly<Record<string, LayoutChoices>> => {
     const settings = get(settingsAtom);
@@ -183,34 +239,39 @@ export const savedLayoutsAtom = writable(
     return byPlace(get(placesAtom), (place) => {
       const now = gridOf(settings, panels, place);
       const here = inPlace(panels, place);
-      const isUsed = (grid: Part) => Equal.equals(whole(grid, here), now);
+      const choice = (stored: StoredPart): LayoutChoice => {
+        const grid = whole(stored, here);
+        return { grid, isUsed: Equal.equals(grid, now) };
+      };
       return {
-        isOwn: isUsed(photoPart),
+        own: choice(previewPart),
+        ready: readyLayouts
+          .filter((one) => one.place === place)
+          .map(({ id, title, hint, startsIn, grid }) => ({
+            ...{ id, title, hint, startsIn },
+            ...choice(grid),
+          })),
         saved: (settings.savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
           name,
-          isUsed: isUsed(grid),
+          ...choice(grid),
         })),
       };
     });
   },
-  (ctx, { _tag, place, name }: SavedLayoutAction) => {
+  (ctx, action: SavedLayoutAction) => {
+    const { place } = action;
     const settings = ctx.get(settingsAtom);
     const { savedLayouts } = settings;
-    const saved = savedLayouts?.[place] ?? [];
     const grid = gridOf(settings, ctx.get(panelsAtom), place);
-    const isThere = saved.some((one) => one.name === name);
-    const after =
-      _tag === "delete"
-        ? saved.filter((one) => one.name !== name)
-        : isThere
-          ? saved.map((one) => (one.name === name ? { name, grid } : one))
-          : [...saved, { name, grid }];
     ctx.set(settingActionAtom, {
       ...{ _tag: "set", id: "savedLayouts" },
-      value: { ...savedLayouts, [place]: after },
+      value: {
+        ...savedLayouts,
+        [place]: changeSaved(savedLayouts?.[place] ?? [], action, grid),
+      },
     });
   },
 );
 
-/** Whether the list of layouts is open. */
+/** Whether the window to choose a layout is open. */
 export const isChoosingLayoutAtom = make(false);

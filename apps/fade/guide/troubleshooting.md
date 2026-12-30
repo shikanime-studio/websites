@@ -1,0 +1,84 @@
+---
+position: 52
+group: Look things up
+---
+
+# Troubleshoot Fade
+
+Most problems come from something that your browser can't do. Fade says so
+itself.
+
+## See what needs attention
+
+A yellow triangle shows beside the bell while something is wrong, and only then.
+Press it to read what it is, and what helps. It tells of:
+
+- what your browser can't do;
+- effects that your photo uses and that are switched off, with **Switch on**;
+- a drive that you're signed out of, with **Connect again**;
+- a lost connection.
+
+What can't be used is greyed where it is, with a label such as **Not in this
+browser**. Press the label to read why.
+
+## See what is slow or went wrong
+
+Fade notes how it is doing while you use it, on your own device and only for
+this tab.
+
+1. Open **Settings** and go to **Troubleshooting**. On a computer, turn on
+   **Show in the editor** there to have it beside your photo. The search has it
+   too: **Ctrl K** or **⌘ K**.
+2. Do again what is slow, or what fails.
+3. Read the answers:
+   - **What went wrong**: errors, the last one first. They are still there after
+     a reload, and so is a note when Fade ended in the middle of its work.
+   - **While you drag**: how often the screen changed. From 50 frames a second
+     it looks smooth.
+   - **How long things take**: each kind of work, such as `render`, which draws
+     a photo.
+
+When you ask for help, press **Copy report** there. It has all of this and what
+your browser can do. It leaves out what your photos show and what they are
+called, and shows you the text.
+
+## Photos stop being drawn
+
+In **Settings**, under **Troubleshooting**, press **Restart the photo engine**.
+The photo is drawn again, and your edits stay as they are.
+
+## A photo opens, but can't be edited
+
+Your browser has no WebGPU, or it's switched off. Use a
+[browser that supports it](./index.md#supported-browsers).
+
+## Photos aren't found
+
+A project finds a photo by its name in the folder.
+
+- **You moved or renamed the folder:** under **Project** in the **Library**,
+  press **Find the folder**. The edits were never lost, and show again.
+- **You renamed the file:** give it its old name again. Fade keeps the edits.
+
+## A project asks to be reopened
+
+After a refresh, the project that was open comes back with the same photo. Some
+browsers want to ask you first. Press **Reopen**.
+
+## Photos or edits are gone
+
+Fade keeps edits, and copies of photos you chose one by one, in the storage of
+your browser. Clearing the site's data deletes them, and Safari may do so after
+seven days in which you don't use Fade. To have them in another place too, [sync
+the project](./sync-drive.md).
+
+## A tool is missing
+
+It may be switched off. Look under **Installed** on the page of your
+[modules](./modules.md#turn-modules-off), or press the yellow triangle beside the
+bell and then **Switch on**.
+
+## A RAW file looks like the camera's JPEG
+
+Fade shows some RAW files by the JPEG inside them. See
+[Files and limits](./reference.md#files-and-limits).

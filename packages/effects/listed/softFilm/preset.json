@@ -1,0 +1,6 @@
+{
+  "color": { "saturation": -0.15, "temperature": 0.08 },
+  "curve": { "allBlacks": 0.1, "allShadows": 0.05 },
+  "grain": { "amount": 0.15 },
+  "light": { "contrast": -0.1, "highlights": -0.25 }
+}

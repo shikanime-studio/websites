@@ -1,4 +1,4 @@
-import type { EffectSource } from "../fade";
+import type { PhotoEffect } from "../photo-effect";
 import {
   effectLayoutOf,
   EffectTile,
@@ -6,7 +6,7 @@ import {
 } from "@shikanime-studio/images/effect-layout";
 import tgpu, { d, std } from "typegpu";
 
-type AnyEffect = Pick<EffectSource<Record<string, unknown>>, "pixel">;
+type AnyEffect = Pick<PhotoEffect<string>, "pixel">;
 
 /** As the engine weighs them. */
 const Weights = d.vec3f(0.2126, 0.7152, 0.0722);
@@ -19,9 +19,9 @@ export const brightness = (color: d.v3f): number => {
 /** The shader that draws an effect, in WGSL. */
 export function shaderOf(
   { pixel }: AnyEffect,
-  sliders: readonly string[],
+  names: readonly string[],
 ): string {
-  const layout = effectLayoutOf(sliders);
+  const layout = effectLayoutOf(names);
 
   const read = (at: d.v2f): d.v3f => {
     "use gpu";
@@ -32,10 +32,10 @@ export function shaderOf(
   };
 
   // Only a shader that is being made has them, so they are asked for late.
-  const params = Object.defineProperties(
+  const sliders = Object.defineProperties(
     {},
     Object.fromEntries(
-      sliders.map((name) => [
+      names.map((name) => [
         name,
         { enumerable: true, get: () => layout.$.params[paramInShader(name)] },
       ]),
@@ -49,7 +49,7 @@ export function shaderOf(
       return layout.$.drawing.unit;
     },
   };
-  const colorAt = pixel({ params, drawing, read, brightness });
+  const colorAt = pixel({ sliders, drawing, read, brightness });
 
   const main = tgpu.computeFn({
     workgroupSize: [EffectTile, EffectTile],

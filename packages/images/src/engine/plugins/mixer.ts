@@ -1,6 +1,17 @@
+import type { CurveControl } from "../plugin";
+import type { Ground, Track } from "../tracks";
 import { d, std } from "typegpu";
-import { hueOf, luma, rotateHue } from "../color-math";
+import { hueOf, hueRgb, luma, rotateHue } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
+import {
+  Gray,
+  hueTrack,
+  mixRgb,
+  purityTrack,
+  shadeRgb,
+  shadeTrack,
+} from "../tracks";
+import { freePoints, LevelSteps, LevelTable, levelTable } from "./level-curve";
 
 const Ranges = [
   "red",
@@ -16,98 +27,77 @@ const Ranges = [
 const Centers = [0, 1 / 12, 1 / 6, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 5 / 6] as const;
 const Properties = ["Hue", "Saturation", "Brightness"] as const;
 
-const params = paramTable(
-  Properties.flatMap((property) =>
+/** What the sliders of a range do to its color. */
+const trackOf: Record<(typeof Properties)[number], (hue: number) => Track> = {
+  // As far as the shader turns it.
+  Hue: (hue) => hueTrack(hue - 1 / 12, hue + 1 / 12),
+  Saturation: purityTrack,
+  Brightness: (hue) => shadeTrack(hueRgb(hue)),
+};
+
+const Grounds: Record<(typeof Properties)[number], Ground> = {
+  Hue: (x, y) => hueRgb(x + (y * 2 - 1) / 12),
+  Saturation: (x, y) => mixRgb(Gray, hueRgb(x), y),
+  Brightness: (x, y) => shadeRgb(hueRgb(x), y),
+};
+
+const Free = Properties.map((property) =>
+  freePoints(property.toLowerCase(), `Hue vs ${property}`, property),
+);
+
+const params = paramTable([
+  ...Properties.flatMap((property) =>
     Ranges.map(
-      (range) =>
+      (range, i) =>
         [
           `${range}${property}`,
           {
             label: `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`,
             group: property,
             ...{ default: 0, min: -1, max: 1, step: 0.01 },
+            track: () => trackOf[property](Centers[i]!),
           },
         ] as const,
     ),
   ),
-);
+  ...Free.flatMap(({ params: free }) => free),
+]);
 
-/** 1 at `center`, down to 0 at the ranges next to it. */
-const near = (
-  hue: number,
-  previous: number,
-  center: number,
-  next: number,
-): number => {
-  "use gpu";
-  const rising = (hue - previous) / (center - previous);
-  const falling = (next - hue) / (next - center);
-  return std.saturate(std.min(rising, falling));
-};
+const controls = Properties.map((property, i): CurveControl => ({
+  ...{ kind: "curve", label: `Hue vs ${property}`, group: property },
+  ...{ axis: "hue", ground: Grounds[property], added: Free[i]!.added },
+  points: Ranges.map((range, at) => ({
+    ...{ param: `${range}${property}`, at: Centers[at]! },
+  })),
+}));
 
-/** Changes colors by the range their hue is in. */
+/** Changes colors by their hue. */
 export const mixer = defineColorPlugin({
   id: "mixer",
   label: "Color mixer",
   icon: "swatch-book",
+  apart: true,
   workspace: "color",
-  controls: Properties.map((property) => ({
-    ...{ kind: "curve", label: `Hue vs ${property}`, group: property },
-    ...{ axis: "hue", from: "level", through: "linear" },
-    points: Ranges.map((range, i) => ({
-      param: `${range}${property}`,
-      at: Centers[i]!,
-    })),
-  })),
+  controls,
   params,
+  prepared: {
+    schema: d.struct({ levels: LevelTable }),
+    from: (values) => ({ levels: levelTable(controls, values) }),
+  },
   apply: (color, p) => {
     "use gpu";
-    const hue = hueOf(color);
-    // Shares of the ranges around a hue, which add up to 1. Red is at both
-    // ends of the wheel.
-    const change = d
-      .vec3f(p.redHue, p.redSaturation, p.redBrightness)
-      .mul(near(hue, -1 / 6, 0, 1 / 12) + near(hue, 5 / 6, 1, 13 / 12))
-      .add(
-        d
-          .vec3f(p.orangeHue, p.orangeSaturation, p.orangeBrightness)
-          .mul(near(hue, 0, 1 / 12, 1 / 6)),
-      )
-      .add(
-        d
-          .vec3f(p.yellowHue, p.yellowSaturation, p.yellowBrightness)
-          .mul(near(hue, 1 / 12, 1 / 6, 1 / 3)),
-      )
-      .add(
-        d
-          .vec3f(p.greenHue, p.greenSaturation, p.greenBrightness)
-          .mul(near(hue, 1 / 6, 1 / 3, 1 / 2)),
-      )
-      .add(
-        d
-          .vec3f(p.aquaHue, p.aquaSaturation, p.aquaBrightness)
-          .mul(near(hue, 1 / 3, 1 / 2, 2 / 3)),
-      )
-      .add(
-        d
-          .vec3f(p.blueHue, p.blueSaturation, p.blueBrightness)
-          .mul(near(hue, 1 / 2, 2 / 3, 3 / 4)),
-      )
-      .add(
-        d
-          .vec3f(p.purpleHue, p.purpleSaturation, p.purpleBrightness)
-          .mul(near(hue, 2 / 3, 3 / 4, 5 / 6)),
-      )
-      .add(
-        d
-          .vec3f(p.magentaHue, p.magentaSaturation, p.magentaBrightness)
-          .mul(near(hue, 3 / 4, 5 / 6, 1)),
-      );
+    const along = std.fract(hueOf(color)) * LevelSteps;
+    const index = d.i32(std.min(std.floor(along), LevelSteps - 1));
+    const change = std.mix(
+      p.levels[index]!,
+      p.levels[index + 1]!,
+      along - d.f32(index),
+    );
 
     // The hue of something almost gray is mostly noise.
     const top = std.max(color.x, color.y, color.z);
     const chroma = top - std.min(color.x, color.y, color.z);
-    const amount = change.mul(std.smoothstep(0, 0.1, chroma));
+    const amount = change.xyz.mul(std.smoothstep(0, 0.1, chroma));
 
     const tone = luma(color);
     const turned = rotateHue(color, amount.x / 12);

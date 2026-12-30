@@ -1,0 +1,68 @@
+---
+position: 0
+label: Overview
+---
+
+# Reiya
+
+Reiya is a gallery of merch, the artists and circles who make it, their
+characters, and the conventions where they sell it.
+
+Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
+
+## Browse the gallery
+
+| Page         | What it shows                                                    |
+| ------------ | ---------------------------------------------------------------- |
+| Home         | what Reiya is, and the categories                                |
+| Explore      | merch, artists, characters and conventions, in tabs              |
+| A convention | its days, place, booths and merch, and **Plan a sortie**         |
+| Following    | the same content, once you're signed in                          |
+
+On a phone, the pages are tabs at the foot of the screen, and an item fills the
+screen.
+
+Characters come from open data. Open one to see what it is from, and who says so.
+A character without a picture shows its name instead.
+
+**View all** on Explore shows everything of that kind. That list has an address
+of its own, so you can share it.
+
+## Search and share
+
+The search field in the header looks through titles and makers' names. Characters
+are also found by their Japanese name and by their series. A search
+is in the address of the page, so you can share it. The open tab and the
+open item are in the address too, and are still there after a refresh.
+
+## Ask an assistant
+
+An assistant such as Claude can look things up here for you. See
+[Connect an assistant](./assistant.md).
+
+## Sign in
+
+You sign in with your Shikanime Studio [account](https://accounts.shikanime.studio/guide). Signing
+out of Reiya leaves you signed in to the other apps.
+
+## Language and theme
+
+Reiya is in English, French and Japanese. It starts in the language your browser
+asks for. Press the globe in the header for the language, and the
+half-filled circle for the theme. On a phone, both are behind the key with the
+two sliders. The other apps follow.
+
+## Not there yet
+
+Some of what the pages show does not work yet:
+
+- Nobody can follow anything. **Following** shows everything to everyone.
+- The filters and the categories do not change the list.
+- Ratings, review counts, levels and "verified" are made up.
+- Items, artists and characters have no page of their own.
+- Nobody can add content from the site. It comes from the database.
+
+## Learn more
+
+To see how Reiya is built, or to change it, read
+[Reiya for developers](https://docs.shikanime.studio/products/reiya/).

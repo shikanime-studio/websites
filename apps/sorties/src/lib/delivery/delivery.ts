@@ -1,14 +1,19 @@
-import type { SentFile } from "@shikanime-studio/app/access/transfer";
+import type { SentFile } from "@shikanime-studio/sdk/transfer";
 import type { Delivery } from "../types";
 import type { DeliveredFile } from "./transfert";
-import { transferUrl } from "@shikanime-studio/app/access/transfer";
+import { transferUrl } from "@shikanime-studio/sdk/transfer";
+import {
+  NotAllowed,
+  NotConnected,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
-import { NotAllowed, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
 import { added, Database, standingOf } from "../database";
-import { maySend, permissionOf, sortieBy } from "./rights";
+import { sortieBy } from "../sortie/find";
+import { projectFor } from "./project";
+import { maySend, permissionOf } from "./rights";
 import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
 
@@ -71,8 +76,9 @@ export const listDeliveries = Effect.fnUntraced(function* (
     .filter(({ delivery }) => delivery.readyAt || delivery.sentBy === userId)
     .map(({ delivery, sender }): Delivery => ({
       id: delivery.id,
+      transfer: delivery.transferId,
       fileCount: delivery.fileCount,
-      size: delivery.size,
+      size: delivery.sizeBytes,
       sender,
       isMine: delivery.sentBy === userId,
       isReady: delivery.readyAt !== null,
@@ -80,7 +86,12 @@ export const listDeliveries = Effect.fnUntraced(function* (
       expiresAt: delivery.expiresAt,
       url: transferUrl(TRANSFERT_SITE, delivery.transferId),
     }));
-  return { canSend, isConnected: permission !== null, deliveries };
+  return {
+    canSend,
+    isConnected: permission !== null,
+    deliveries,
+    ...(yield* projectFor(sortie, userId)),
+  };
 });
 
 /** Opens a transfer for these files, in the name of who sends them. */
@@ -108,7 +119,7 @@ export const startDelivery = Effect.fnUntraced(function* (
         transferId: opened.id,
         sentBy: userId,
         fileCount: files.length,
-        size: files.reduce((sum, { size }) => sum + size, 0),
+        sizeBytes: files.reduce((sum, { size }) => sum + size, 0),
         createdAt: new Date(now),
         expiresAt: new Date(opened.expiresAt),
       })

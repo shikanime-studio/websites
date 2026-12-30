@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 
 const TITLES = {
   en: "Smile",
@@ -44,22 +45,14 @@ test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
   await page.goto("/shikanime/", { waitUntil: "networkidle" });
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Settings" })
-    .click();
-  await page.getByRole("link", { name: "Français" }).click();
+  await chooseInNavbar(page, "Français");
   await expect(page).toHaveURL("/fr/shikanime/");
 
   await page.goto("/shikanime/");
   await expect(page).toHaveURL("/fr/shikanime/");
 
   await page.waitForLoadState("networkidle");
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Réglages" })
-    .click();
-  await page.getByRole("link", { name: "English" }).click();
+  await chooseInNavbar(page, "English");
   await expect(page).toHaveURL("/shikanime/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
@@ -73,7 +66,7 @@ test("a page that does not exist says so in the reader's language", async ({
   expect(response?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(
-    page.getByRole("heading", { level: 1, name: "ポータルの調整ミス" }),
+    page.getByRole("heading", { level: 1, name: /ポータルの.?調整ミス/ }),
   ).toBeVisible();
   await context.close();
 });

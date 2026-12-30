@@ -2,48 +2,69 @@
 
 Develops photos in the browser. It gathers photos in projects, draws JPEG
 and Fujifilm RAW files on your graphics card, and exports the result. The photos
-stay on your computer, unless you sync a project or let an assistant see
-them.
+stay on your computer, unless you sync a project, open them on another device
+of yours, or let an assistant see them.
 
 **Live:** <https://fade.shikanime.studio>
 
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
 - Two places: a Library of all photos, and Edit with every tool in groups that
-  fold. On a phone the groups are tabs under the thumb.
+  fold. On a phone the groups are a row over the pages under the
+  thumb.
+- Panels as tabs that are dragged anywhere, and layouts to choose by their
+  picture: for color, retouching or sorting, and those saved under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
-  of colors, which can split in branches and blend again. With presets, and
-  copying from photo to photo.
+  of colors, which can split in branches and blend again. Every edit is a step,
+  the crop too, with a name to change and a preview of the photo up to there.
+  They can be copied from photo to photo.
+- Presets under the photo, each drawn on it. Pointing at one tries it, a press
+  keeps it, and what was edited can be saved as a preset.
 - Removing objects, covered with what is around them in the photo.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine, softer
-  lines, and blemishes that are found and covered.
+  lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
-- Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
+- The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
+- Whiter eyes and teeth, and makeup from lips to
+  eyeliner.
+- Another color for hair, clothes and eyes, also a much lighter one.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
-- A shoot is sorted on your own device: blur, closed eyes and photos that are
-  nearly the same are found, and the best are chosen. Photos can take the light
-  and colors of one of them.
+- A shoot is sorted on your own device: blur, closed eyes, copies and photos that
+  are nearly the same are found, each photo gets a quality, and the best are
+  suggested to edit first. Photos can take the light and colors of one of them.
+- Photos get stars and marks with one key or tap. The library is filtered,
+  ordered and chosen from by those, by name, by edits and by what was found.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
-- Every edit is a version. Go back to any of them, or fork from it.
-- Export one, several or all photos to JPEG, WebP or PNG, at full size or
-  smaller.
+- Every edit is a version. Go back to any of them, or fork from it. Pin those
+  that matter, and write notes on them.
+- Every export of a project is kept as a release, with the edits of that moment.
+  Look at it, export it again, or take its edits back.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
+- A folder of a computer can be opened on another device of the same person, such
+  as a phone, while Fade is open on both. The photos go straight from one to the
+  other.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
+- Troubleshooting, as a panel or in the settings: what went wrong, how smooth a
+  drag is, how long drawing takes, a restart of the photo engine, and a report
+  to copy that names no photo.
+- Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
+- A guide with pictures, in a tab of its own. It opens without a
+  connection. In English only.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.
 
@@ -55,6 +76,7 @@ pnpm dev        # http://localhost:3000
 pnpm lint
 pnpm test       # Vitest
 pnpm test:e2e   # Playwright
+pnpm pictures   # takes the pictures of the guide and of the news again
 ```
 
 It needs a browser with WebGPU. Where folders can't be opened, as in Safari and
@@ -63,7 +85,7 @@ Nothing has to be set up, except for signing in.
 
 ## Documentation
 
-- [Using Fade](../docs/docs/products/fade/index.md)
+- [Using Fade](./guide/index.md)
 - [Developing it](../docs/docs/products/fade/develop.md): settings, common
   changes, deploying
 - [Source map](../docs/docs/products/fade/source-map.md): where things are
@@ -77,7 +99,8 @@ Nothing has to be set up, except for signing in.
   photo
 - [`packages/plugins`](../../packages/plugins/README.md): starting and stopping
   what Fade is made of
+- [`packages/guide`](../../packages/guide/README.md): the guide inside Fade
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
   are
-- [`packages/fade-mcp`](../../packages/fade-mcp/README.md): the program that
-  connects an assistant
+- [`packages/mcp`](../../packages/mcp/README.md): the program that connects an
+  assistant to every app

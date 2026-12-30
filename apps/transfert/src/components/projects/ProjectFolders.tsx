@@ -1,11 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
-import { ACCOUNTS_SITE } from "../../lib/config";
+import { FADE_SITE } from "../../lib/config";
 import { projectsAtom } from "../../lib/drive/drive-atoms";
 import { messageOf } from "../../lib/drive/drive-message";
 import { ConnectProjects } from "./ConnectProjects";
@@ -33,7 +33,7 @@ export function ProjectFolders({ address = "/drive" }: { address?: string }) {
           </Text>
         </div>
         <Button
-          href={`${ACCOUNTS_SITE}/settings/projects`}
+          href={`${FADE_SITE}/shared`}
           label={t("projects.manage")}
           size="sm"
           variant="secondary"

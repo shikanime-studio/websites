@@ -1,7 +1,7 @@
 import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Exit } from "effect";
 import { Link2 } from "lucide-react";
 import { useReported } from "../../hooks/drive/useReported";

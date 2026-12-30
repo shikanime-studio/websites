@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -35,11 +35,14 @@ de votre nom, de votre adresse et de votre photo.
 Pour chaque appareil connecté, nous gardons son adresse IP, son navigateur et
 l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 
-Si vous partagez un projet, Accounts garde son nom, qui en fait partie et ce que
-chacun peut y faire, et les adresses e-mail que vous avez invitées, jusqu'à ce
-que vous le supprimiez. Ses membres voient le nom et la photo de profil des
-autres. Transfert, et une app à qui vous permettez de créer des projets, voient
-la même chose une fois que vous l'avez autorisé.
+Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
+figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
+appartient.
+
+Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
+Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
+les adresses e-mail invitées. Nous l'effaçons dès que nous savons que tout est
+arrivé.
 
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
@@ -56,6 +59,10 @@ Si vous activez les notifications sur un appareil, Accounts garde l'adresse que
 votre navigateur donne pour lui, les clés qui chiffrent les messages et votre
 langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
 
+Si vous activez les notifications par e-mail, Accounts garde depuis quand et la
+langue à utiliser. Il garde aussi le fait qu'un e-mail a été envoyé, sans son
+texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
@@ -64,21 +71,40 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
   d'une sortie voit sa date, son lieu, les noms et les photos.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
   sorties que vous avez déjà organisées. Personne d'autre ne les voit.
-- Si vous gardez les fichiers d'une sortie dans un dossier partagé : de quel
-  projet il s'agit, et qui Sorties y a mis, c'est-à-dire les participants qui ont
-  un compte. Les fichiers sont dans Transfert.
-- La page du photographe, si vous en créez une. Elle est publique.
+- La page du photographe, si vous en créez une, avec une copie de votre
+  identifiant. Elle est publique.
+- Si vous retouchez les photos d'une sortie dans Fade : de quel projet il s'agit,
+  et qu'il est à vous. Fade reçoit le titre de la sortie comme nom. Ce que vous
+  envoyez depuis ce projet apparaît sur la sortie, pour ses participants, avec
+  votre nom. Si la sortie avait un dossier partagé auparavant, aussi qui Sorties
+  y a mis.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute
-  personne qui a le lien la voit. Elle disparaît au plus tard cinq minutes après
-  l'arrêt, puis elle est effacée.
+  personne qui a le lien la voit, et les participants sont prévenus une fois que
+  vous la partagez, et une fois que vous êtes sur place. Elle n'est jamais
+  enregistrée. Elle disparaît quand vous arrêtez, ou au plus tard cinq minutes
+  après une perte de connexion.
 
 ### Transfert
 
 - Les fichiers que vous envoyez, leurs noms et tailles, et le nombre de
-  téléchargements. Un lien cesse de fonctionner après sept jours. Les fichiers
-  sont effacés au prochain envoi, par vous ou par quelqu'un d'autre.
+  téléchargements. Un lien cesse de fonctionner le jour que vous choisissez, au
+  plus 30 jours après votre dernier choix. Les fichiers sont effacés au prochain
+  envoi, par vous ou par quelqu'un d'autre.
+- Le nom et le message que vous donnez à un lien, jusque-là. Toute personne qui
+  peut ouvrir le lien les voit.
+- Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
+  lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
+  du lien, et rien sur les autres. Vous seul voyez la liste.
+- Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
+  compris.
+- Ce que vous demandez à d'autres avec un lien, et le message, jusqu'à la fin de
+  la demande. Les personnes qui ont le lien les voient, avec votre nom.
+- Les fichiers que d'autres vous envoient par un tel lien, avec le nom et le
+  message qu'ils donnent, pendant 30 jours ou jusqu'à ce que vous les supprimiez.
+  Vous seul les voyez. Aucun compte n'est nécessaire pour les envoyer, et nous ne
+  gardons rien d'autre sur ces personnes.
 - Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
   30 jours dans la corbeille.
 - Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
@@ -87,19 +113,71 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
   gardons leurs noms et l'autorisation que Google nous donne. Voir
   [Google](#google-agenda-et-drive).
 
+### Boites
+
+- Vos dossiers et vos fichiers, avec leurs noms, leurs tailles et la date de leur
+  dernière modification, jusqu'à ce que vous les supprimiez. Vous seul les voyez.
+- Ce que vous supprimez, pendant 30 jours dans la corbeille. Vous pouvez
+  l'effacer plus tôt.
+- Si vous connectez votre Google Drive, les nouveaux fichiers y sont conservés.
+  Nous gardons leurs noms et leurs dossiers, et l'autorisation que Google nous
+  donne. Voir [Google](#google-agenda-et-drive).
+
 ### Fade
 
+Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
+nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
+
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
-trois cas, et seulement si vous le lancez : quand vous synchronisez un projet
-avec votre drive, quand vous envoyez des photos terminées à un projet partagé,
-dont les membres les voient alors, et quand vous connectez un assistant, dont
-l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
+cinq cas, et seulement si vous le lancez : quand vous synchronisez un projet
+avec votre drive, quand vous ouvrez un dossier d'un de vos appareils sur un
+autre, quand vous envoyez des photos terminées à un projet partagé,
+dont les membres les voient alors, quand vous envoyez des photos avec un lien,
+que [Transfert](#transfert) garde alors, et quand vous connectez un assistant,
+dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
 les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
+
+Quand vous laissez entrer vos autres appareils, notre serveur sait, tant que Fade
+est ouvert, quel navigateur et quel système a chacun, et transmet les adresses
+réseau qui leur permettent de se trouver. Il n'en garde rien. Les photos vont
+directement d'un appareil à l'autre, chiffrées, et nous ne les recevons jamais.
+
+Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
+et le rôle de chaque membre. Tous les membres les voient, de même que les apps du
+studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
+projet. Quand quelqu'un est invité, Fade garde son adresse e-mail jusqu'à sa
+réponse, ou 14 jours au plus.
+
+Quand vous envoyez des photos d'un tel projet avec un lien, Fade garde aussi le
+lien, le nombre de photos, le nom que vous avez donné à la livraison, qui l'a
+envoyée et quand. Les mêmes personnes et les mêmes apps le voient. Il est effacé
+avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
 
 ### Reiya, le site, Links et Docs
 
 Reiya garde votre compte. Les autres ne gardent rien sur vous, à part
-l'enregistrement des visites que vous pouvez autoriser.
+l'enregistrement des visites que vous pouvez autoriser et les signalements
+ci-dessous.
+
+### Assistants
+
+Vous pouvez connecter un assistant comme Claude à une app, sur votre propre
+ordinateur. Il interroge alors l'onglet ouvert, et rien ne passe par nous. Ce
+qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
+photos dans Fade comme décrit plus haut, vos sorties et les noms des
+participants, les liens que vous avez envoyés avec Transfert, vos notifications,
+et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse
+e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
+réglages d'une app, et vous pouvez l'arrêter au même endroit.
+
+### Quand quelque chose casse
+
+Quand une page d'une app casse, votre navigateur indique à notre serveur le type
+d'erreur, l'endroit dans notre code et l'app concernée. Il donne aussi, comme à
+chaque demande, son nom, sa version et votre système, et nous les notons. Le
+signalement ne contient ni le texte de l'erreur, ni l'adresse de la page, ni
+votre adresse IP, ni qui vous êtes. Il nous sert à réparer les apps. Le site du
+studio et Docs ne le font pas.
 
 ### Sur votre appareil
 
@@ -127,6 +205,10 @@ projets ouvrent ou modifient ces fichiers. En chemin, les fichiers passent par
 nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
 
+Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
+les fichiers qu'il a créés, et se sert de l'autorisation quand vous les ouvrez ou
+les modifiez, et pour les effacer une fois sortis de la corbeille.
+
 Là où Fade propose lui-même Google Drive, il n'atteint que les fichiers qu'il
 y a créés. La clé reste dans l'onglet de votre navigateur, et nous ne la recevons
 jamais.
@@ -147,7 +229,8 @@ l'exige.
   position, le fait d'être trouvé par votre nom et l'enregistrement des visites.
   Vous pouvez retirer chaque accord quand vous voulez.
 - **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
-  les demandes répétées et journaux techniques. C'est notre intérêt légitime.
+  les demandes répétées, journaux techniques et signalements d'erreurs. C'est
+  notre intérêt légitime.
 - **Parce que la loi l'exige** : par exemple, pour répondre à un tribunal.
 
 ## Qui d'autre les reçoit
@@ -155,7 +238,8 @@ l'exige.
 - **Cloudflare** fait tourner nos serveurs et stocke les données. C'est une
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
-  Framework).
+  Framework). Elle achemine aussi nos e-mails&nbsp;: elle traite donc votre
+  adresse et leur contenu.
 - **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
   conserve les fichiers de votre drive si vous connectez votre Google Drive.
   Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
@@ -180,6 +264,8 @@ Nous ne vendons ni ne louons vos données à personne.
 Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
 
 - les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
+- `link-pass`, pour un lien avec mot de passe&nbsp;: que vous avez donné le bon,
+  jusqu'à l'expiration du lien
 - `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
   pendant un an.
 
@@ -198,8 +284,8 @@ vaut pour toutes.
 
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
-- **Les fichiers** : comme indiqué sous Transfert.
-- **Les journaux techniques** : jusqu'à sept jours.
+- **Les fichiers** : comme indiqué sous Transfert et Boites.
+- **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les enregistrements de visites** : 30 jours pour ce qui peut être rejoué, et
   jusqu'à cinq ans pour le reste.
 

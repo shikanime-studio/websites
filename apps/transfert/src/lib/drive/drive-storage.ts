@@ -1,4 +1,4 @@
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { forgetRead, forgetWaiting, waitingHere } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 
@@ -17,9 +17,10 @@ export const driveName = (owner: string, project: string | null): string =>
 const projectIn = (place: string): string | null => {
   try {
     return decodeURIComponent(place.slice(OfProject.length));
-  } catch {
+  } catch (error) {
     // Not something that was encoded.
-    return null;
+    if (error instanceof URIError) return null;
+    throw error;
   }
 };
 
@@ -56,9 +57,9 @@ export const driveChangesOf = (owner: string) => ({
 
 /** The copies of the app, with those of its drives. */
 export const copiesWithDrives = {
-  ...copies,
+  ...Copies.device,
   forgetAll: Effect.andThen(
-    copies.forgetAll,
+    Copies.device.forgetAll,
     forgetRead((name) => readDriveName(name) !== null),
   ),
 };

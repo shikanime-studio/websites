@@ -1,13 +1,21 @@
+import type { MouseEvent } from "react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useNearby } from "../../hooks/photos/useNearby";
+import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import {
+  howToPick,
+  isChoosingAtom,
+  opensOnTap,
+  pickAtom,
+} from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
 import { GridPhoto } from "./GridPhoto";
+import { PhotoMenu } from "./PhotoMenu";
 
 const FewestColumns = 3;
 
@@ -15,13 +23,15 @@ const FewestColumns = 3;
 const WidestPhoto = 220;
 
 /**
- * All photos of the folder, in rows. A tap chooses the one to work on, and two
- * of them open it, where there is something to open.
+ * All photos of the folder, in rows. A click or a tap chooses the one to work
+ * on. A double click opens it, and so does a tap on the marked one, where there
+ * is something to open.
  */
 export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenAtom);
+  const isChoosing = useAtomValue(isChoosingAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
@@ -51,53 +61,73 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
 
   // The keyboard goes to photos that are out of sight.
   useEffect(() => {
-    const isUnderPointer = document.activeElement?.ariaCurrent === "true";
+    const pressed = document.activeElement?.closest(`[${PhotoAttribute}]`);
+    const isUnderPointer = pressed?.querySelector("[aria-current=true]");
     if (isUnderPointer) return;
     virtualizer.scrollToIndex(Math.floor(selectedIndex / columns));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIndex]);
 
+  const select = (index: number, event: MouseEvent) => {
+    const { nativeEvent } = event;
+    const pointerType =
+      "pointerType" in nativeEvent &&
+      typeof nativeEvent.pointerType === "string"
+        ? nativeEvent.pointerType
+        : undefined;
+    const isSelected = index === selectedIndex;
+    if (
+      onOpen &&
+      opensOnTap({ pointerType, isSelected, isChoosing, chosen: chosen.size })
+    ) {
+      onOpen();
+    } else {
+      pick({ index, ...howToPick(event) });
+    }
+  };
+
   return (
-    <div
-      ref={ref}
-      role="group"
-      aria-label={t("photos.all")}
-      className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
-    >
+    <PhotoMenu onOpen={onOpen}>
       <div
-        className="relative w-full"
-        style={{ height: virtualizer.getTotalSize() }}
+        ref={ref}
+        role="group"
+        aria-label={t("photos.all")}
+        className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        {width > 0 &&
-          virtualizer.getVirtualItems().map(({ index, start }) => (
-            <div
-              key={index}
-              className="absolute grid w-full"
-              style={{
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                top: start,
-              }}
-            >
-              {files
-                .slice(index * columns, (index + 1) * columns)
-                .map((fileItem, i) => (
-                  <GridPhoto
-                    key={fileItem.name}
-                    fileItem={fileItem}
-                    isSelected={index * columns + i === selectedIndex}
-                    isChosen={chosen.has(fileItem.name)}
-                    onOpen={onOpen}
-                    onHold={() =>
-                      pick({ index: index * columns + i, more: "hold" })
-                    }
-                    onSelect={(event) =>
-                      pick({ index: index * columns + i, ...howToPick(event) })
-                    }
-                  />
-                ))}
-            </div>
-          ))}
+        <div
+          className="relative w-full"
+          style={{ height: virtualizer.getTotalSize() }}
+        >
+          {width > 0 &&
+            virtualizer.getVirtualItems().map(({ index, start }) => (
+              <div
+                key={index}
+                className="absolute grid w-full"
+                style={{
+                  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                  top: start,
+                }}
+              >
+                {files
+                  .slice(index * columns, (index + 1) * columns)
+                  .map((fileItem, i) => (
+                    <GridPhoto
+                      key={fileItem.name}
+                      fileItem={fileItem}
+                      isSelected={index * columns + i === selectedIndex}
+                      isChosen={chosen.has(fileItem.name)}
+                      onOpen={onOpen}
+                      isAlone={files.length < 2}
+                      onPick={(more) =>
+                        pick({ index: index * columns + i, more })
+                      }
+                      onSelect={(event) => select(index * columns + i, event)}
+                    />
+                  ))}
+              </div>
+            ))}
+        </div>
       </div>
-    </div>
+    </PhotoMenu>
   );
 }

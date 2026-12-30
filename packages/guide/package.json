@@ -1,0 +1,36 @@
+{
+  "name": "@shikanime-studio/guide",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#guide/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./pages": "./src/pages.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@shikanime-studio/markdown": "workspace:*",
+    "effect": "catalog:runtime",
+    "satteri": "catalog:build",
+    "sharp": "catalog:build"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

@@ -8,7 +8,6 @@ import {
   placeAt,
   searchOf,
 } from "../../lib/workspace/workspaces";
-import { useIsPhone } from "../useIsPhone";
 
 /**
  * The workspace in the address, so that a refresh and the back button keep to
@@ -18,33 +17,27 @@ export function useWorkspace() {
   const { workspace: address } = useSearch({ from: "/" });
   const places = useAtomValue(placesAtom);
   const navigate = useNavigate();
-  const isPhone = useIsPhone();
+  const place = placeAt(address, places);
 
-  const go = (
-    change:
-      | { readonly modal: "export" }
-      | { readonly workspace: string | undefined },
-  ) => {
+  const go = (workspace: string | undefined) => {
     void navigate({
       to: "/",
-      search: (prev: Record<string, unknown>) => ({ ...prev, ...change }),
+      search: (prev: Record<string, unknown>) => ({ ...prev, workspace }),
     });
   };
-  // Where there is a button for it, the photo stays as it is behind it.
-  const open = (next: Workspace | undefined) =>
-    go(next === "export" && !isPhone ? { modal: next } : { workspace: next });
-  const openPlace = (next: string) => go({ workspace: addressOf(next) });
+  const openPlace = (next: string) => go(addressOf(next));
+  const open = (next: Workspace | undefined) => go(next);
 
   return {
     workspace: isWorkspace(address) ? address : undefined,
-    place: placeAt(address, places),
+    place,
     open,
     openPlace,
   };
 }
 
-/** The settings, which lead back to this workspace. */
-export function useSettingsAddress(): string {
+/** The end of a link to a page that leads back to this workspace. */
+export function useWorkspaceSearch(): string {
   const { workspace } = useSearch({ from: "/" });
-  return `/settings${searchOf(workspace)}`;
+  return searchOf(workspace);
 }

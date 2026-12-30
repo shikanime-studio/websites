@@ -1,3 +1,5 @@
+import { Day } from "@shikanime-studio/std";
+import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -5,7 +7,6 @@ import {
   daysText,
   isConventionAddress,
   isOver,
-  readDay,
   readDays,
   readPoint,
   readSlug,
@@ -62,32 +63,14 @@ describe("readSlug", () => {
   });
 });
 
-describe("readDay", () => {
-  it("gives a day that reads as itself", async () => {
-    await fc.assert(
-      fc.property(moment, (text) => {
-        const day = readDay(text);
-        expect(day).toBe(text.slice(0, 10));
-        expect(readDay(day ?? "")).toBe(day);
-      }),
-    );
-  });
-
-  it("never throws, whatever the row holds", async () => {
-    await fc.assert(
-      fc.property(fc.string(), (text) => {
-        expect(readDay(text) ?? "0000-00-00").toMatch(/^\d{4}-\d\d-\d\d$/);
-      }),
-    );
-  });
-});
-
 describe("readDays", () => {
   it("never ends before it starts, and keeps the first day", async () => {
     await fc.assert(
       fc.property(moment, fc.oneof(moment, fc.string()), (start, end) => {
         const days = readDays(start, end);
-        expect(days?.from).toBe(readDay(start));
+        expect(Option.fromNullOr(days?.from ?? null)).toEqual(
+          Day.ofMoment(start),
+        );
         expect(days !== null && days.to >= days.from).toBe(true);
       }),
     );

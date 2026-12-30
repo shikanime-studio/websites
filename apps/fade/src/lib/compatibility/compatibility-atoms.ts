@@ -1,9 +1,11 @@
+import type { MessageKey } from "../../i18n/messages";
 import type { Feature, VitalFeature } from "./features";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
-import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { family, keepAlive, make } from "effect/reactivity/Atom";
+import { canOpenFolders } from "../photos/fs";
+import { hasNoGpuAtom } from "../photos/gallery-atoms";
 import { engineRuntime } from "../photos/photo-engine";
-import { settingActionAtom, settingsAtom } from "../settings";
 import { checks } from "./checks";
 import { VitalFeatures } from "./features";
 
@@ -26,22 +28,34 @@ export const findingAtom = family((feature: Feature) =>
   ),
 );
 
-/** What does not work and matters, as far as it is known by now. */
-const brokenAtom = make((get): readonly VitalFeature[] =>
-  VitalFeatures.filter((feature) => {
+/** What helps where a feature does not work, once that is known. */
+export const adviceAtom = family((feature: Feature) =>
+  make((get): MessageKey | null => {
     const finding = get(findingAtom(feature));
-    return isSuccess(finding) && !finding.value.isWorking;
+    return isSuccess(finding) && !finding.value.isWorking
+      ? finding.value.advice
+      : null;
   }),
 );
 
-/** Of that, what the user has not waved away. Writing waves all of it away. */
-export const warningsAtom = writable(
-  (get): readonly VitalFeature[] => {
-    const seen = get(settingsAtom).warningsSeen ?? [];
-    return get(brokenAtom).filter((feature) => !seen.includes(feature));
-  },
-  (ctx, _: void) => {
-    const value = [...ctx.get(brokenAtom)];
-    ctx.set(settingActionAtom, { _tag: "set", id: "warningsSeen", value });
-  },
+/** What a tool can need, and how the page knows at once that it is missing. */
+const missing = {
+  edits: hasNoGpuAtom,
+  folders: make(() => !canOpenFolders()),
+} as const;
+export type Need = keyof typeof missing;
+
+/**
+ * What helps where a tool lacks what it needs. Null where it does not, and then
+ * nothing is tried, as that would start the graphics card once more.
+ */
+export const lackAtom = family((need: Need) =>
+  make((get): MessageKey | null =>
+    get(missing[need]) ? (get(adviceAtom(need)) ?? "compat.checking") : null,
+  ),
+);
+
+/** What does not work and matters, as far as it is known by now. */
+export const brokenAtom = make((get): readonly VitalFeature[] =>
+  VitalFeatures.filter((feature) => get(adviceAtom(feature)) !== null),
 );

@@ -36,12 +36,9 @@
 }
 
 .studio-frame__page {
+  display: flex;
+  flex-direction: column;
   flex-grow: 1;
-}
-
-/* The board is drawn once. */
-.studio-frame .studio-hero {
-  background-image: none;
 }
 
 /* Vertical rhythm for a page that sits under the header. */
@@ -84,6 +81,17 @@
   gap: 0.75rem;
 }
 
+/* Several of them fill the width of a phone, where a thumb finds them. */
+@media (max-width: 639.98px) {
+  .studio-page__actions:has(> :nth-child(2)) {
+    width: 100%;
+  }
+
+  .studio-page__actions:has(> :nth-child(2)) > * {
+    flex-grow: 1;
+  }
+}
+
 .studio-page__lede {
   max-width: 40rem;
   margin: 0;
@@ -102,12 +110,32 @@
   color-scheme: dark;
 }
 
-/* The drawing board: hairlines every 48px. */
+/* The drawing board: hairlines every 48px, in the margins only. The column of
+   the page lies on it as a blank sheet, so that no line runs behind what is
+   read. A site with a wider column says so in `--studio-sheet`. */
+.studio-frame,
 .studio-blueprint {
+  --studio-margin: calc(50% - var(--studio-sheet, var(--studio-page)) / 2);
+
   background-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--studio-margin) - 3rem),
+      var(--studio-canvas) var(--studio-margin)
+        calc(100% - var(--studio-margin)),
+      transparent calc(100% - var(--studio-margin) + 3rem)
+    ),
     linear-gradient(to right, var(--studio-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--studio-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size:
+    auto,
+    48px 48px,
+    48px 48px;
+}
+
+/* The board is drawn once. */
+.studio-frame .studio-blueprint {
+  background-image: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -218,6 +246,27 @@
   position-try-fallbacks: flip-inline !important;
 }
 
+/* Astryx doesn't count the line around that list when it moves it up, so the
+   list ended a pixel below the window. The line takes no room here. */
+[popover] .astryx-selector-popup:not(:has(input)) {
+  border-width: 0 !important;
+  outline: 1px solid var(--studio-hairline);
+  outline-offset: -1px;
+}
+
+/* A menu that opens out of another one has no line around it in Astryx, and ends
+   after ten rows, which looks like all there is. */
+[popover="manual"] > .astryx-dropdown-menu {
+  max-height: clamp(12rem, 100dvh - 17rem, 33rem);
+  outline: 1px solid var(--studio-hairline);
+  outline-offset: -1px;
+}
+
+/* Choices that don't fit beside each other go on in the next line. */
+.astryx-segmented-control {
+  flex-wrap: wrap;
+}
+
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;
@@ -305,7 +354,7 @@
   }
 }
 
-/* The cubes, in the signal, on whatever is behind them. */
+/* A logo, in the signal, on whatever is behind them. */
 .studio-mark {
   display: block;
   flex-shrink: 0;
@@ -561,6 +610,13 @@ a.studio-cell:hover {
   .studio-header .studio-brand .studio-led {
     display: none;
   }
+
+  /* The keys keep the size of a finger, so the edges give way. */
+  .studio-header__bar {
+    gap: 0.25rem;
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+  }
 }
 
 .studio-header .studio-brand {
@@ -587,9 +643,49 @@ a.studio-cell:hover {
   margin-left: auto;
 }
 
+/* One size and one line for the icons, wherever they were drawn: those of
+   Lucide are on a square of 24. */
+.studio-header__links svg,
+.studio-header__actions :is(a, button) svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.studio-header :is(.studio-header__links, .studio-header__actions) .lucide {
+  stroke-width: 2.25;
+}
+
+/* The keys that belong together are closer to each other than to the rest. */
+.studio-header__group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .studio-header__actions {
+    gap: 0.75rem;
+  }
+}
+
+/* The way in, or who is in, is known a moment after the page. Its place is kept,
+   so that the bell and the settings stay where they are. */
+.studio-header__user {
+  display: flex;
+  justify-content: flex-end;
+  min-width: var(--size-element-sm, 1.75rem);
+}
+
+@media (min-width: 900px) {
+  .studio-header__user {
+    min-width: 7rem;
+  }
+}
+
 /* Keys that are easy to touch need all of the narrowest phones. */
 @media (max-width: 359.98px) {
-  .studio-header__actions {
+  .studio-header__actions,
+  .studio-header__group {
     gap: 0;
   }
 }
@@ -634,14 +730,7 @@ a.studio-cell:hover {
   }
 }
 
-/* An app whose links have icons has many of them, and other languages have
-   longer words. The studio's name goes first, then the words of the keys. */
-@media (max-width: 1399.98px) {
-  .studio-header:has(.studio-nav-link > svg) .studio-brand__studio {
-    display: none;
-  }
-}
-
+/* On a small tablet the links and the keys of an app leave no room for words. */
 @media (min-width: 768px) and (max-width: 899.98px) {
   .studio-header:has(.studio-nav-link > svg) .studio-on-phone {
     display: contents;
@@ -667,14 +756,20 @@ a.studio-cell:hover {
   transition: color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
+/* A wide window has words, as the site has. */
 .studio-nav-link > svg {
+  display: none;
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
 }
 
-/* Too narrow for an icon and a word each. The word is still read out. */
+/* A narrow one has icons, in every app. The word is still read out. */
 @media (max-width: 1239.98px) {
+  .studio-nav-link > svg {
+    display: block;
+  }
+
   .studio-nav-link > svg + .studio-nav-link__label {
     position: absolute;
     overflow: hidden;
@@ -685,8 +780,13 @@ a.studio-cell:hover {
   }
 }
 
-.studio-nav-link:hover {
+.studio-nav-link:not([aria-disabled]):hover {
   color: var(--studio-ink);
+}
+
+.studio-nav-link[aria-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 /* The page that is open has its light on. */
@@ -772,8 +872,8 @@ a.studio-cell:hover {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--size-element-sm, 2.5rem);
+  height: var(--size-element-sm, 2.5rem);
   padding: 0;
   border: 0;
   border-radius: var(--studio-radius);
@@ -959,9 +1059,8 @@ a.studio-cell:hover {
 
 .studio-apps__link {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.75rem 1rem;
   color: var(--studio-ink);
   font-size: 0.875rem;
@@ -977,12 +1076,51 @@ a.studio-cell:hover {
   background: var(--studio-surface);
 }
 
+/* The app's own pages, apart from the other apps. */
+.studio-apps__group + .studio-apps__group {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-apps__label {
+  display: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-surface);
+  color: var(--studio-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio-apps:has(.studio-apps__group--phone) .studio-apps__label {
+  display: block;
+}
+
+/* Where the header has room for tabs, they are there, and one part is left. */
+@media (min-width: 768px) {
+  .studio-apps__group--phone,
+  .studio-apps:has(.studio-apps__group--phone) .studio-apps__label {
+    display: none;
+  }
+}
+
+.studio-apps__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+}
+
 /* The app that is open has its light on. */
 .studio-apps__link[aria-current] {
   box-shadow: inset 2px 0 0 var(--studio-signal);
 }
 
 .studio-apps__purpose {
+  margin-left: auto;
+  text-align: right;
   color: var(--studio-muted);
   font-family: var(--studio-font-mono);
   font-size: 0.8125rem;
@@ -1029,6 +1167,8 @@ a.studio-cell:hover {
     1rem auto auto;
   width: 17rem;
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - var(--studio-header-height) - 1.5rem);
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   border: 1px solid var(--studio-hairline);
@@ -1045,6 +1185,44 @@ a.studio-cell:hover {
       position-area: bottom span-left;
     }
   }
+}
+
+/* The theme and the language: two keys, and on a phone two parts of the panel
+   that the settings open. */
+.studio-look-keys,
+.studio-settings-way {
+  display: none;
+}
+
+.studio-look-choices,
+.studio-settings-menu {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  .studio-look-keys,
+  .studio-settings-way {
+    display: contents;
+  }
+
+  .studio-look-choices,
+  .studio-settings-menu {
+    display: none;
+  }
+}
+
+.studio-look-choices + .studio-choices {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+@media (min-width: 768px) {
+  .studio-look-choices + .studio-choices {
+    border-top: 0;
+  }
+}
+
+.studio-choice--all {
+  border-top: 1px solid var(--studio-hairline);
 }
 
 .studio-choices {
@@ -1198,8 +1376,36 @@ a.studio-cell:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0.75rem 1.5rem;
+}
+
+/* Takes what the field leaves, and has a line of its own when that is little. */
+.studio-setting__words {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* A name alone is short, so a small field stays beside it on a phone. */
+.studio-setting__words:not(:has(> .studio-setting__hint)) {
+  flex-basis: 8rem;
+}
+
+.studio-setting__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.5rem;
+}
+
+.studio-setting__below {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+/* It waits there for what it has to say, and takes no room until then. */
+.studio-setting__below:has(> :empty:only-child) {
+  position: absolute;
 }
 
 .studio-setting__name {
@@ -1212,22 +1418,320 @@ a.studio-cell:hover {
   font-size: 0.8125rem;
 }
 
-.studio-legal {
+/* A frame around settings, with the ground of the page behind the words. */
+.studio-settings-rows {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+  list-style: none;
+}
+
+.studio-settings-rows > * + * {
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-settings-rows .studio-setting,
+.studio-settings-rows > section {
+  padding: 0.875rem 1rem;
+}
+
+/* A row that leads somewhere, all of it for the finger. */
+.studio-setting-way {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 1rem 0 0;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  color: var(--studio-ink);
+  text-decoration: none;
+}
+
+.studio-setting-way:hover {
+  background: var(--studio-surface);
+}
+
+.studio-setting-way:focus-visible {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-setting-way > svg {
+  flex-shrink: 0;
+  color: var(--studio-muted);
+}
+
+.studio-setting-way__icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.studio-setting-way__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The list of sections, and the one that is open: side by side where there is
+   room, and one in the place of the other on a phone. */
+.studio-settings-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.studio-settings-page > * {
+  min-width: 0;
+}
+
+.studio-settings-list,
+.studio-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.studio-settings-list__title {
+  margin: 0 0 0.5rem;
+}
+
+.studio-settings-section__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.studio-settings-section__lede {
+  max-width: 40rem;
+  margin: 0.5rem 0 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* The frame below draws the line. */
+.studio-settings-section .studio-settings__title {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.studio-settings-page__back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-block: -1rem -0.75rem;
+  color: var(--studio-muted);
+  text-decoration: none;
+}
+
+.studio-settings-page__back:hover {
+  color: var(--studio-ink);
+}
+
+@media (min-width: 900px) {
+  .studio-settings-page {
+    grid-template-columns: 18rem minmax(0, 44rem);
+    align-items: start;
+    column-gap: 3rem;
+    row-gap: 2rem;
+  }
+
+  .studio-settings-page > .studio-page__header {
+    grid-column: 1 / -1;
+  }
+
+  .studio-settings-page__back,
+  .studio-settings-list .studio-setting__hint {
+    display: none;
+  }
+
+  .studio-settings-list .studio-setting-way {
+    min-height: 2.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .studio-settings-list .studio-setting-way[aria-current] {
+    background: var(--studio-surface);
+    box-shadow: inset 3px 0 var(--studio-signal);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .studio-settings-page[data-shows="list"] > .studio-settings-section,
+  .studio-settings-page[data-shows="list"] > .studio-settings-page__back,
+  .studio-settings-page[data-shows="section"] > .studio-settings-list {
+    display: none;
+  }
+
+  /* The section has its own title. This one is still read out. */
+  .studio-settings-page[data-shows="section"] > .studio-page__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * What changed in an app, by day
+ * ------------------------------------------------------------------------- */
+
+.studio-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.studio-changes__day {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--studio-hairline);
+  font-weight: inherit;
+}
+
+.studio-changes__list {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.studio-legal a {
-  display: inline-block;
-  padding-block: 0.625rem;
+.studio-changes__list > li {
+  margin-top: 2rem;
+}
+
+/* Of any shape, whole, and with its room kept before it is there. */
+.studio-changes__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-top: 0.75rem;
+  border: 1px solid var(--studio-hairline);
+  background: var(--studio-surface);
+  object-fit: contain;
+}
+
+.studio-changes__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.studio-changes__text {
+  margin: 0.25rem 0 0;
+  color: var(--studio-muted);
+  line-height: 1.6;
+}
+
+/* The news, and beside them what is coming. */
+.studio-news-page__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.studio-news-page__way {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--studio-hairline);
   color: var(--studio-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--studio-outline);
-  text-underline-offset: 0.25em;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.studio-news-page__way:hover {
+  border-color: currentcolor;
+}
+
+.studio-news-page__side {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.studio-roadmap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+  scroll-margin-top: calc(var(--studio-header-height) + 1rem);
+}
+
+.studio-roadmap :is(h2, h3) {
+  margin: 0;
+}
+
+.studio-roadmap__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.studio-roadmap__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-roadmap__list > li {
+  margin-top: 0.75rem;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--studio-hairline);
+}
+
+.studio-roadmap section:first-of-type .studio-roadmap__list > li {
+  border-color: var(--studio-signal);
+}
+
+.studio-roadmap__name {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.studio-roadmap .studio-changes__text {
+  font-size: 0.875rem;
+}
+
+.studio-roadmap__note {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 1024px) {
+  .studio-news-page__ways {
+    display: none;
+  }
+
+  .studio-news-page {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) 18rem;
+    gap: 4rem;
+    justify-content: space-between;
+  }
+
+  .studio-news-page__side {
+    position: sticky;
+    top: calc(var(--studio-header-height) + 1.5rem);
+    align-self: start;
+    max-height: calc(100dvh - var(--studio-header-height) - 3rem);
+    margin-top: 2rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1270,6 +1774,12 @@ a.studio-cell:hover {
   .studio-measuring--app {
     bottom: calc(env(safe-area-inset-bottom) + 5rem);
   }
+
+  /* Room under the page, so that its end can be scrolled clear of the question
+     and pressed before anyone answers. */
+  :root:has(.studio-measuring--app) .studio-frame__page {
+    padding-bottom: 20rem;
+  }
 }
 
 .studio-measuring p {
@@ -1294,6 +1804,40 @@ a.studio-cell:hover {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Signing in with one tap
+ * ------------------------------------------------------------------------- */
+
+/* A phone has it at its foot, above the tabs: the title of the page stays in
+   sight, and the thumb is there. */
+.studio-one-tap {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + var(--studio-tabs-height) + 1rem);
+  left: 1rem;
+  z-index: 1000;
+  width: calc(100% - 2rem);
+  border: 0;
+  /* It lies over the page, which has the same colors. */
+  box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+}
+
+/* Under the header, where Google and the browsers show theirs. That is also
+   its place on a phone while the question about visits is at the foot. */
+:root:has(.studio-measuring--app) .studio-one-tap {
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1.5rem);
+  bottom: auto;
+}
+
+@media (min-width: 768px) {
+  .studio-one-tap {
+    top: 72px;
+    bottom: auto;
+    left: auto;
+    width: 400px;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1334,11 +1878,18 @@ a.studio-cell:hover {
   color: var(--studio-muted);
   cursor: pointer;
   font-family: var(--studio-font-mono);
-  /* Eight letters still fit a sixth of the narrowest phone. */
-  font-size: min(0.75rem, 3.4vw);
+  /* Eight letters still fit a fifth of the narrowest phone. */
+  font-size: 0.75rem;
+  text-align: center;
   text-decoration: none;
   text-transform: uppercase;
   user-select: none;
+}
+
+/* Six share the width by the length of their names, or the long ones would not
+   fit the narrowest phone. */
+.studio-tabs:has(> :nth-child(6)) {
+  grid-auto-columns: auto;
 }
 
 .studio-tab svg {
@@ -1355,13 +1906,12 @@ a.studio-cell:hover {
   outline-offset: -2px;
 }
 
-.studio-tab:disabled {
+.studio-tab[aria-disabled="true"] {
   opacity: 0.4;
 }
 
 /* The tab that is open has its light on, where the thumb does not cover it. */
-.studio-tab[aria-current="page"],
-.studio-tab[aria-expanded="true"] {
+.studio-tab[aria-current="page"] {
   box-shadow: inset 0 2px 0 var(--studio-signal);
   color: var(--studio-ink);
 }
@@ -1398,6 +1948,33 @@ a.studio-cell:hover {
     0.2s backwards;
 }
 
+/* Astryx only slows its ring down. The part that is lit says enough at rest. */
+@media (prefers-reduced-motion: reduce) {
+  .astryx-spinner svg {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * What a key without words does
+ * ------------------------------------------------------------------------- */
+
+/* As the tooltips of Astryx, for a site made without it. */
+.studio-bubble {
+  position: fixed;
+  inset: auto;
+  max-width: 18.75rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--studio-radius);
+  background: var(--studio-ink);
+  color: var(--studio-canvas);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: break-word;
+}
+
 /* ---------------------------------------------------------------------------
  * From one page to the next
  * ------------------------------------------------------------------------- */
@@ -1430,4 +2007,460 @@ a.studio-cell:hover {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Parts that every app had written for itself
+ * ------------------------------------------------------------------------- */
+
+/* A part of a page: its label, with its state across from it, and the rest. */
+.studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .studio-panel {
+    padding: 1.5rem;
+  }
+}
+
+.studio-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.studio-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.studio-panel__label > svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--studio-ink);
+}
+
+/* A light, and the word for it. */
+.studio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* What is wrong. The triangle is yellow everywhere. */
+.studio-warning-icon {
+  display: inline-flex;
+  color: var(--color-icon-yellow);
+}
+
+.studio-warning-icon path:first-child {
+  fill: var(--color-background-yellow);
+}
+
+.studio-trouble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.studio-trouble p {
+  margin: 0;
+}
+
+.studio-trouble__what {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.studio-trouble__help {
+  color: var(--studio-muted);
+}
+
+/* On a line of its own, high enough for a finger. */
+.studio-trouble > a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+.studio-trouble__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.studio-attention__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--studio-hairline);
+}
+
+.studio-attention__item > .studio-warning-icon {
+  margin-top: 0.25rem;
+}
+
+.studio-attention__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the app's name gives its room to the sign, and its logo stays. */
+@media (max-width: 479.98px) {
+  .studio-header:has(.studio-attention__key) .studio-brand {
+    gap: 0.25rem;
+  }
+
+  .studio-header:has(.studio-attention__key) .studio-apps__key {
+    padding: 0 0.25rem;
+  }
+
+  .studio-header:has(.studio-attention__key) .studio-apps__key > span {
+    display: none;
+  }
+}
+
+/* What can't be used now: greyed where it is, with a short label on why. */
+.studio-off {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.studio-off[data-one] {
+  height: auto;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.studio-off__label {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* Quiet, as the one warning sign is in the header. The whole height is for a
+   finger, and only the label is seen. */
+.studio-off__key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--studio-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-align: start;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.studio-off__key > span {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--studio-hairline);
+  border-radius: var(--studio-radius);
+}
+
+.studio-off__key:hover {
+  color: var(--studio-ink);
+}
+
+@media (pointer: fine) {
+  .studio-off__key {
+    min-height: 1.75rem;
+  }
+}
+
+.studio-off__content {
+  flex: 1;
+  min-height: 0;
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* The steps from a start to an end: in pairs on a phone, then in one line. */
+.studio-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.25rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.studio-steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.studio-steps > [data-state="upcoming"] {
+  color: var(--studio-muted);
+}
+
+@media (min-width: 640px) {
+  .studio-steps {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+/* Cells are a list for who listens to the page. */
+:is(ol, ul).studio-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-cell__title {
+  font-size: 1.25rem;
+}
+
+.studio-cell__body {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+}
+
+/* A name among facts keeps its own letters, and gives way to what is known. */
+.studio-readout .studio-readout__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  text-transform: none;
+}
+
+.studio-readout__name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-tab-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* The ways on from a page that has nothing to show. */
+.studio-page__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * The guide of an app: its pages beside the text, or behind a key above it
+ * ------------------------------------------------------------------------- */
+
+.studio-guide__side {
+  display: none;
+}
+
+.studio-guide__text {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  background: var(--studio-canvas);
+}
+
+.studio-guide__bar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
+  z-index: 40;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+}
+
+.studio-guide__key {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 1rem;
+  text-align: start;
+}
+
+.studio-guide__name {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.studio-guide__now {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-guide__list {
+  padding: 0.5rem 0.5rem 1.5rem;
+}
+
+.studio-guide__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-guide__group {
+  margin: 1rem 0 0.25rem;
+  padding-inline: 0.75rem;
+}
+
+.studio-guide__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border-inline-start: 2px solid transparent;
+  color: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.studio-guide__link:hover {
+  background: var(--studio-hairline);
+}
+
+.studio-guide__link[aria-current] {
+  border-color: var(--studio-signal);
+  font-weight: 600;
+}
+
+.studio-guide__around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-guide__next {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--studio-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-guide__next:hover {
+  border-color: currentcolor;
+}
+
+.studio-guide__next:last-child {
+  text-align: end;
+}
+
+/* Beside a mouse, the rows can be closer. */
+@media (min-width: 1024px) {
+  .studio-guide__bar {
+    display: none;
+  }
+
+  .studio-guide {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .studio-guide__side {
+    display: block;
+    position: sticky;
+    top: calc(var(--studio-header-height) + 1.5rem);
+    align-self: start;
+    max-height: calc(100dvh - var(--studio-header-height) - 3rem);
+    overflow-y: auto;
+    background: var(--studio-canvas);
+    scrollbar-width: thin;
+  }
+
+  .studio-guide__text {
+    margin-inline: 0;
+  }
+
+  .studio-guide__side .studio-guide__link {
+    min-height: 32px;
+    font-size: 0.875rem;
+  }
+}
+
+/* A text that can be changed in its place, and the field that takes it. */
+.studio-editable-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Two taps are a double click, and don't zoom. */
+  touch-action: manipulation;
+}
+
+.studio-inline-field {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.25rem;
+  border: 1px solid var(--color-accent);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  user-select: text;
+}
+
+/* Smaller, and a phone zooms in on it. */
+@media (pointer: coarse) {
+  .studio-inline-field {
+    font-size: 16px;
+  }
+}
+
+/* What a right click is for stays laid out as if nothing was around it. */
+.studio-context-menu {
+  display: contents;
+}
+
+[data-studio-filling] {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
 }

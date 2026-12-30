@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./format-bytes": "./src/format-bytes.ts",
+    "./byte-range": "./src/byte-range.ts",
+    "./file-headers": "./src/file-headers.ts",
     "./media-type": "./src/media-type.ts",
     "./styles.css": "./src/styles.css"
   },
@@ -17,18 +18,19 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astryxdesign/core": "catalog:",
-    "@effect/atom-react": "catalog:",
+    "@astryxdesign/core": "catalog:runtime",
+    "@effect/atom-react": "catalog:runtime",
+    "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
-    "@stylexjs/stylex": "catalog:",
-    "@tanstack/react-hotkeys": "catalog:",
-    "effect": "catalog:",
+    "@shikanime-studio/std": "workspace:*",
+    "@stylexjs/stylex": "catalog:runtime",
+    "@tanstack/react-hotkeys": "catalog:runtime",
+    "effect": "catalog:runtime",
     "lucide-react": "catalog:runtime",
     "react-dom": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
-    "@shikanime-studio/design": "workspace:*",
     "@testing-library/react": "catalog:test",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",

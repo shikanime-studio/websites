@@ -1,5 +1,6 @@
 import type { RenderPlugin } from "../plugin";
 import { backdrop } from "./backdrop";
+import { body } from "./body";
 import { channels } from "./channels";
 import { color } from "./color";
 import { colorTone } from "./color-tone";
@@ -14,6 +15,7 @@ import { mixer } from "./mixer";
 import { noise } from "./noise";
 import { pixelSort } from "./pixel-sort";
 import { presence } from "./presence";
+import { recolor } from "./recolor";
 import { saturation } from "./saturation";
 import { sharpen } from "./sharpen";
 import { skin } from "./skin";
@@ -23,6 +25,7 @@ import { whiten } from "./whiten";
 
 export {
   backdrop,
+  body,
   channels,
   color,
   colorTone,
@@ -37,6 +40,7 @@ export {
   noise,
   pixelSort,
   presence,
+  recolor,
   saturation,
   sharpen,
   skin,
@@ -47,18 +51,20 @@ export {
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export {
-  controlCurveAt,
   curveAt,
   CurveChannels,
   CurveKnots,
-  curveThrough,
+  toneCurveAt,
+  toneCurveOf,
 } from "./curve";
+export { levelCurveOf } from "./level-curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */
 export const builtinPlugins: readonly RenderPlugin[] = [
   crop,
   lens,
   face,
+  body,
   light,
   wheels,
   channels,
@@ -69,6 +75,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   colorTone,
   vignette,
   whiten,
+  recolor,
   makeup,
   skin,
   noise,

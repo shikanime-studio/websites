@@ -1,15 +1,21 @@
 import type { ThisDevice } from "../../lib/push/this-device";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { Off } from "@shikanime-studio/foundation/attention/off";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { useFailure } from "@shikanime-studio/foundation/use-failure";
+import { Effect, Exit, Fiber } from "effect";
 import { useEffect, useState } from "react";
+import { useWords } from "../../i18n/messages";
 import { readThisDevice, turnOff, turnOn } from "../../lib/push/this-device";
 
 /** Whether the phone or computer itself shows the news of every app. */
 export function DeviceNews() {
+  const t = useWords();
   const words = useStudioWords();
+  const failure = useFailure();
   const language = useLanguage();
   const toast = useToast();
   const user = useStudioUser();
@@ -18,31 +24,35 @@ export function DeviceNews() {
 
   useEffect(() => {
     if (userId === undefined) return;
-    let isLeft = false;
-    readThisDevice(language).then(
-      (found) => {
-        if (!isLeft) setState(found);
-      },
-      () => undefined,
+    // Without an answer the switch stays greyed, as nobody knows.
+    const reading = Effect.runFork(
+      readThisDevice(language).pipe(
+        Effect.tap((found) => Effect.sync(() => setState(found))),
+        Effect.ignore({ log: "Debug" }),
+      ),
     );
     return () => {
-      isLeft = true;
+      Effect.runFork(Fiber.interrupt(reading));
     };
   }, [language, userId]);
 
   const choose = async (isOn: boolean) => {
-    try {
-      setState(await (isOn ? turnOn(language) : turnOff()));
-    } catch {
-      toast({ body: words.newsNotSaved, type: "error" });
-    }
+    const exit = await Effect.runPromiseExit(
+      isOn ? turnOn(language) : turnOff(),
+    );
+    if (Exit.isSuccess(exit)) return setState(exit.value);
+    toast({
+      body: failure(exit.cause, () => t("preferences.pushFailed")),
+      type: "error",
+    });
   };
 
+  const isMissing = Boolean(user) && state === "missing";
   const reason =
     user === null
       ? words.newsSignIn
-      : state === "missing"
-        ? words.newsDeviceMissing
+      : isMissing
+        ? `${words.newsDeviceMissing} ${words.newsDeviceMissingHelp}`
         : state === "blocked"
           ? words.newsDeviceBlocked
           : undefined;
@@ -50,14 +60,30 @@ export function DeviceNews() {
 
   return (
     <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
-      <Switch
-        changeAction={choose}
-        {...(reason === undefined ? {} : { disabledMessage: reason })}
-        isDisabled={!canChoose}
-        isLabelHidden
-        label={words.newsDevice}
-        value={canChoose && state === "on"}
-      />
+      <Off
+        id="notifications"
+        reason={
+          isMissing
+            ? {
+                label: words.unsupported,
+                what: words.newsDeviceMissing,
+                help: words.newsDeviceMissingHelp,
+              }
+            : undefined
+        }
+      >
+        {/* The switch of Astryx takes the reason in words of its own. */}
+        {() => (
+          <Switch
+            changeAction={choose}
+            {...(reason === undefined ? {} : { disabledMessage: reason })}
+            isDisabled={!canChoose}
+            isLabelHidden
+            label={words.newsDevice}
+            value={canChoose && state === "on"}
+          />
+        )}
+      </Off>
     </StudioSetting>
   );
 }

@@ -1,7 +1,6 @@
 import type { DriveEffect } from "../../lib/drive/drive-effects";
 import type { Drive } from "../../lib/drive/drives";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
 import {
   useAtom,
@@ -9,9 +8,11 @@ import {
   useAtomSet,
   useAtomValue,
 } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Cloud, Trash2 } from "lucide-react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { connectedDriveAtom } from "../../lib/drive/drive-atoms";
 import {
@@ -84,6 +85,7 @@ function Offers({ drive }: { drive: Drive }) {
 
 function Offer({ offer }: { offer: DriveEffect }) {
   const t = useWords();
+  const why = useWhy();
   const dispatch = useAtomSet(effectActionAtom);
   const [removing, remove] = useAtom(removeOfferAtom);
   const name = offer.name || t("effects.unnamed");
@@ -97,7 +99,7 @@ function Offer({ offer }: { offer: DriveEffect }) {
           variant="secondary"
           onClick={() => dispatch({ _tag: "bring", theirs: offer })}
         />
-        <IconButton
+        <StudioIconButton
           icon={<Trash2 className="h-4 w-4" />}
           isDisabled={removing.waiting}
           label={t("plugins.removeFromDrive", { name })}
@@ -108,7 +110,7 @@ function Offer({ offer }: { offer: DriveEffect }) {
       </div>
       {!removing.waiting && AsyncResult.isFailure(removing) && (
         <p role="alert" className="studio-setting__hint">
-          {t("drive.noAnswer")}
+          {why(removing.cause)}
         </p>
       )}
     </li>

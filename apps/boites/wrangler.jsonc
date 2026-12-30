@@ -1,0 +1,70 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boites",
+  "compatibility_date": "2026-09-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.ts",
+  "routes": [
+    {
+      "pattern": "boites.shikanime.studio",
+      "custom_domain": true,
+      "zone_name": "shikanime.studio",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boites",
+      "database_id": "c85998b7-66d9-4686-ae9a-2b48a3db24f0",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "boites",
+    },
+  ],
+  // What everyone can keep together, 1 GiB. R2 is free up to 10 GB for all apps,
+  // so it grows to 8 GiB once the buckets of Transfert and Sorties are empty.
+  "vars": {
+    "STUDIO_ROOM_BYTES": 1073741824,
+    // The client of Google that Transfert has too, so that the files it made
+    // stay in reach. It is no secret.
+    "GOOGLE_CLIENT_ID": "822479462122-6u0orolqsqs6ok9vvpvjcag2jgadd9m5.apps.googleusercontent.com",
+  },
+  "flagship": [
+    {
+      "binding": "FLAGS",
+      "app_id": "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64",
+      "remote": false,
+    },
+  ],
+  // The daily clean-up, at the quietest hour in Europe.
+  "triggers": {
+    "crons": ["17 3 * * *"],
+  },
+  // How often one person, and one address of who is not signed in, may ask the
+  // APIs of this app in a minute. The same in every app.
+  "ratelimits": [
+    {
+      "name": "PEOPLE_PACE",
+      "namespace_id": "1002",
+      "simple": { "limit": 600, "period": 60 },
+    },
+    {
+      "name": "ADDRESS_PACE",
+      "namespace_id": "1003",
+      "simple": { "limit": 200, "period": 60 },
+    },
+  ],
+  "placement": { "mode": "smart" },
+}

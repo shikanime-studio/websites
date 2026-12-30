@@ -1,32 +1,32 @@
-import type {
-  Subject,
-  SubjectCard,
-} from "@shikanime-studio/app/access/subjects";
+import type { Subject, SubjectCard } from "@shikanime-studio/sdk/subjects";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
-  subjectApps,
-  subjectText,
-} from "@shikanime-studio/app/access/subjects";
-import { StudioLoading } from "@shikanime-studio/design";
+  StudioFact,
+  StudioFacts,
+  StudioLoading,
+  StudioPanel,
+} from "@shikanime-studio/design";
+import { subjectApps, subjectText } from "@shikanime-studio/sdk/subjects";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
+import { Tag } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { subjectAtom } from "../../lib/atoms";
 import { SUBJECT_SITES } from "../../lib/config";
 import { formatDays } from "../../lib/format";
-import { Panel } from "../pages/Panel";
+import { WhyText } from "../page/WhyText";
 
 /** What a sortie is about, as the apps that have it tell of it today. */
 export function SubjectPanel({ subjects }: { subjects: readonly Subject[] }) {
   const t = useWords();
   if (subjects.length === 0) return null;
   return (
-    <Panel label={t("subject.title")}>
+    <StudioPanel icon={<Tag />} label={t("subject.title")}>
       {subjects.map((subject) => (
         <About key={subjectText(subject)} subject={subject} />
       ))}
-    </Panel>
+    </StudioPanel>
   );
 }
 
@@ -47,9 +47,7 @@ function About({ subject }: { subject: Subject }) {
   if (isFailure(result)) {
     return (
       <>
-        <p className="text-secondary text-sm">
-          {t("subject.unavailable", { app })}
-        </p>
+        <WhyText cause={result.cause} />
         <div>
           <Button
             label={t("home.retry")}
@@ -102,14 +100,13 @@ function Card({ app, card }: { app: Subject["app"]; card: SubjectCard }) {
 function Facts({ facts }: Pick<SubjectCard, "facts">) {
   if (facts.length === 0) return null;
   return (
-    <dl className="studio-readout">
+    <StudioFacts>
       {facts.map(({ label, value }, at) => (
-        <div key={at}>
-          <dt className="truncate">{label}</dt>
-          <dd>{value}</dd>
-        </div>
+        <StudioFact key={at} name={label}>
+          {value}
+        </StudioFact>
       ))}
-    </dl>
+    </StudioFacts>
   );
 }
 

@@ -4,7 +4,7 @@ import type { Platform } from "./drive-fixture";
 import type { DriveUser } from "./drive-owner";
 import type { DriveServerOptions } from "./drive-server";
 import { Buffer } from "node:buffer";
-import { contentsOf, Vfs } from "@shikanime-studio/vfs";
+import { contentsOf, StudioFull, Vfs } from "@shikanime-studio/vfs";
 import {
   layerDrive,
   NotConnected,
@@ -24,8 +24,14 @@ import {
   it,
   vi,
 } from "vitest";
-import { emailOf, newPerson as somebody, startPlatform } from "./drive-fixture";
+import {
+  emailOf,
+  plenty,
+  newPerson as somebody,
+  startPlatform,
+} from "./drive-fixture";
 import { TransfertDriveApi } from "./drive-link";
+import { ownersIn } from "./drive-owner";
 import { driveHttp } from "./drive-server";
 
 // Each request goes to a real database, and the laws make hundreds.
@@ -64,9 +70,10 @@ function ask(
     db: drizzle<Schema>(platform.env.DB),
     bucket: platform.env.BUCKET,
     whoIs: () => Promise.resolve(user),
-    owners: user?.email,
+    owners: ownersIn(user?.email ?? ""),
     origins: [Site, Fade],
     projectsOf: () => Effect.fail(new NotConnected()),
+    ...plenty,
     ...options,
   });
 }
@@ -258,14 +265,16 @@ describe("whose drive it is", () => {
       fc.record({
         headers: fc.constant({ "x-person": id }),
         owners: fc.oneof(
-          fc.constantFrom(undefined, "", ","),
+          fc.constantFrom("", ","),
           fc.array(fc.emailAddress()).map((all) => all.join(",")),
         ),
       }),
     );
     await fc.assert(
       fc.asyncProperty(asked, strangers, async (what, { headers, owners }) => {
-        const answer = await ask(toRequest(what, headers), { owners });
+        const answer = await ask(toRequest(what, headers), {
+          owners: ownersIn(owners),
+        });
         expect(answer.status).toBe(403);
         expect(await answer.text()).not.toContain(id);
       }),
@@ -327,13 +336,18 @@ describe("whose drive it is", () => {
 });
 
 describe("links to files", () => {
-  const link = (person: string, files: readonly string[]) =>
+  const link = (
+    person: string,
+    files: readonly string[],
+    options?: Partial<DriveServerOptions>,
+  ) =>
     ask(
       new Request(`${Site}/api/drive/links`, {
         method: "POST",
         body: JSON.stringify({ files }),
         headers: { "x-person": person, "content-type": "application/json" },
       }),
+      options,
     );
   const add = (person: string, contents: readonly BlobPart[]) =>
     Effect.runPromise(
@@ -350,9 +364,9 @@ describe("links to files", () => {
   /** What is behind a link, by name. */
   const behind = async (url: string) => {
     const { results } = await platform.env.DB.prepare(
-      "select filename, object_key as key from transfer where id like ? order by position",
+      "select filename, object_key as key from transfer_file where transfer_id = ? order by position",
     )
-      .bind(`${url.slice("/t/".length)}/%`)
+      .bind(url.slice("/t/".length))
       .all<{ filename: string; key: string }>();
     return Promise.all(
       results.map(async ({ filename, key }) => {
@@ -407,6 +421,27 @@ describe("links to files", () => {
     expect(await rowsOf(theirs)).toBe(0);
   });
 
+  it("is made when the plan has room, and not too many at once", async () => {
+    const person = await newPerson();
+    const [file] = await add(person, ["1234"]);
+    const refused = fc.record({ most: fc.nat(8), isFast: fc.boolean() });
+    await fc.assert(
+      fc.asyncProperty(refused, async ({ most, isFast }) => {
+        await platform.env.DB.prepare("delete from transfer where user_id = ?")
+          .bind(person)
+          .run();
+        const { status } = await link(person, [file!.id], {
+          mostFor: () => Effect.succeed(most),
+          isTooFast: () => Effect.succeed(isFast),
+        });
+        const isMade = !isFast && most >= 4;
+        expect(status === 200).toBe(isMade);
+        expect(await rowsOf(person)).toBe(isMade ? 1 : 0);
+      }),
+      { numRuns: 20 },
+    );
+  });
+
   it("leaves nothing behind when a copy fails", async () => {
     const person = await newPerson();
     const [kept, lost] = await add(person, ["a", "b"]);
@@ -445,7 +480,8 @@ describe("what it keeps", () => {
     const person = await newPerson();
     const added = await Effect.runPromise(
       Effect.gen(function* () {
-        const vfs = yield* driveOf(person, { quota: 100 });
+        const quota = (id: string) => Effect.succeed(id === person ? 100 : 0);
+        const vfs = yield* driveOf(person, { quota });
         return yield* Effect.forEach(
           [0, 1, 2, 3, 4, 5],
           (index) =>
@@ -464,6 +500,22 @@ describe("what it keeps", () => {
       }),
     );
     expect(added.filter((result) => result === "kept")).toHaveLength(3);
+  });
+
+  it("says when it is everyone together who has no more room", async () => {
+    const person = await newPerson();
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const vfs = yield* driveOf(person, { mostOfAll: Effect.succeed(0) });
+        const error = yield* Effect.flip(
+          vfs.create({
+            ...{ folder: vfs.root, name: "a" },
+            ...contentsOf(new Blob(["a"])),
+          }),
+        );
+        expect(error).toBeInstanceOf(StudioFull);
+      }),
+    );
   });
 
   it("keeps the contents of files, and of nothing else", async () => {

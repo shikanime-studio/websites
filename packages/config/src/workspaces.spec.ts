@@ -4,14 +4,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { faultsOf, scripts } from "./workspaces";
+import { faultsOf, looseIn, scripts } from "./workspaces";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
-const kindOf = (path: string): Kind => {
-  if (path.startsWith("packages/")) return "package";
-  return existsSync(join(root, path, "astro.config.mjs")) ? "site" : "app";
-};
+const kindOf = (path: string): Kind =>
+  path.startsWith("packages/") ? "package" : "app";
+
+const manifestOf = (path: string) =>
+  JSON.parse(
+    readFileSync(join(root, path, "package.json"), "utf8"),
+  ) as Manifest;
 
 const workspaces = ["apps", "packages"]
   .flatMap((group) =>
@@ -21,10 +24,11 @@ const workspaces = ["apps", "packages"]
 
 describe("every workspace of the repository", () => {
   it.each(workspaces)("%s is set up like the others", (path) => {
-    const manifest = JSON.parse(
-      readFileSync(join(root, path, "package.json"), "utf8"),
-    ) as Manifest;
-    expect(faultsOf(kindOf(path), manifest)).toEqual([]);
+    expect(faultsOf(kindOf(path), manifestOf(path))).toEqual([]);
+  });
+
+  it("shares its catalogs with the root", () => {
+    expect(looseIn(manifestOf("."))).toEqual([]);
   });
 
   it.each(workspaces)("%s has the files that its tools read", (path) => {
@@ -62,18 +66,27 @@ describe("the faults of a workspace", () => {
     );
   });
 
-  it("takes versions only from the catalog and the repository", async () => {
+  it("takes versions only from named catalogs and the repository", async () => {
     await fc.assert(
-      fc.property(kind, fc.nat(), (of, major) => {
-        const versions = {
-          a: "catalog:",
-          b: "workspace:*",
-          c: `^${major}.0.0`,
-        };
-        expect(
-          faultsOf(of, { scripts: scripts[of], dependencies: versions }),
-        ).toEqual(['"c" has a version of its own']);
-      }),
+      fc.property(
+        kind,
+        fc.stringMatching(/^[a-z]+$/),
+        fc.nat(),
+        (of, name, major) => {
+          const versions = {
+            a: `catalog:${name}`,
+            b: "workspace:*",
+            c: `^${major}.0.0`,
+            d: "catalog:",
+          };
+          expect(
+            faultsOf(of, { scripts: scripts[of], dependencies: versions }),
+          ).toEqual([
+            '"c" is not from a named catalog',
+            '"d" is not from a named catalog',
+          ]);
+        },
+      ),
     );
   });
 });

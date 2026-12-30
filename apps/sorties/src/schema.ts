@@ -1,11 +1,11 @@
-import { SubjectAppSchema } from "@shikanime-studio/app/access/subjects";
 import {
   accounts,
   rateLimits,
   sessions,
   users,
   verifications,
-} from "@shikanime-studio/app/auth/tables";
+} from "@shikanime-studio/foundation/auth/tables";
+import { SubjectAppSchema } from "@shikanime-studio/sdk/subjects";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -41,41 +41,45 @@ export const sorties = sqliteTable(
     status: text("status", { enum: SORTIE_STATUSES })
       .notNull()
       .default("requested"),
-    photographerId: text("photographer_id")
+    /** Who leads it: the photographer of a shoot, or who plans an outing. */
+    ledBy: text("led_by")
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
-    clientId: text("client_id")
+    requestedBy: text("requested_by")
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
-    characterName: text("character_name"),
-    shootingDate: text("shooting_date"),
+    /** The characters in one line, as lists and searches show them. */
+    characterNames: text("character_names"),
+    /** A day, or a time on the clock of `timezone`: "YYYY-MM-DDTHH:mm". */
+    startsLocal: text("starts_local"),
     timezone: text("timezone").notNull().default("Europe/Paris"),
     locationName: text("location_name"),
-    locationQuery: text("location_query"),
+    locationAddress: text("location_address"),
     locationLat: real("location_lat"),
     locationLng: real("location_lng"),
     shareToken: text("share_token").notNull(),
-    invitees: text("invitees", { mode: "json" })
+    /** Who was invited by email, as `Guest` of the contract. */
+    guests: text("guests", { mode: "json" })
       .$type<unknown>()
       .notNull()
       .default([]),
     kind: text("kind", { enum: SORTIE_KINDS }).notNull().default("shoot"),
     /** First day to look for a date in, "YYYY-MM-DD". Null: nobody is asking. */
-    windowStart: text("window_start"),
+    windowStartsOn: text("window_starts_on"),
     windowDays: integer("window_days").notNull().default(14),
     durationMinutes: integer("duration_minutes").notNull().default(120),
     /** When the date was last chosen from the calendars. */
     dateChosenAt: integer("date_chosen_at", { mode: "timestamp" }),
     /** The Google Calendar event, once written. */
-    eventId: text("event_id"),
-    eventLink: text("event_link"),
+    googleEventId: text("google_event_id"),
+    googleEventUrl: text("google_event_url"),
     deliveryReadyAt: integer("delivery_ready_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (t) => [
-    index("sortie_photographer").on(t.photographerId),
-    index("sortie_client").on(t.clientId),
+    index("sortie_led_by").on(t.ledBy),
+    index("sortie_requested_by").on(t.requestedBy),
     uniqueIndex("sortie_share_token").on(t.shareToken),
   ],
 );
@@ -114,26 +118,6 @@ export const sortieAttendees = sqliteTable(
       .default(sql`(unixepoch())`),
   },
   (t) => [primaryKey({ columns: [t.sortieId, t.userId] })],
-);
-
-export const sortieLocations = sqliteTable(
-  "sortie_location",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    sortieId: text("sortie_id")
-      .notNull()
-      .references(() => sorties.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    lat: real("lat").notNull(),
-    lng: real("lng").notNull(),
-    accuracy: real("accuracy"),
-    createdAt: integer("created_at", { mode: "timestamp" })
-      .notNull()
-      .default(sql`(unixepoch())`),
-  },
-  (t) => [uniqueIndex("sortie_location_user").on(t.sortieId, t.userId)],
 );
 
 /** A franchise or work: "Genshin Impact", "Frieren". */
@@ -241,7 +225,7 @@ export const sortiePhotos = sqliteTable(
       .references(() => sorties.id, { onDelete: "cascade" }),
     objectKey: text("object_key").notNull(),
     contentType: text("content_type").notNull(),
-    size: integer("size").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
     uploadedBy: text("uploaded_by")
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
@@ -270,8 +254,8 @@ export const sortieCalendars = sqliteTable(
 );
 
 /** Busy times only, as Google free/busy reports them: never a title. */
-export const sortieBusy = sqliteTable(
-  "sortie_busy",
+export const sortieBusyTimes = sqliteTable(
+  "sortie_busy_time",
   {
     id: text("id").primaryKey().$defaultFn(newId),
     calendarId: text("calendar_id")
@@ -281,7 +265,7 @@ export const sortieBusy = sqliteTable(
     endsAt: integer("ends_at", { mode: "timestamp" }).notNull(),
     firstSeenAt: integer("first_seen_at", { mode: "timestamp" }).notNull(),
   },
-  (t) => [index("sortie_busy_calendar").on(t.calendarId)],
+  (t) => [index("sortie_busy_time_calendar").on(t.calendarId)],
 );
 
 /** The files of a sortie that were sent with Transfert, which keeps them. */
@@ -298,7 +282,7 @@ export const sortieDeliveries = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
     fileCount: integer("file_count").notNull(),
-    size: integer("size").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
     /** Since when all the files are there. Until then only the sender knows. */
@@ -310,39 +294,27 @@ export const sortieDeliveries = sqliteTable(
   ],
 );
 
-/** The project whose folder holds the files of a sortie, instead of transfers. */
-export const sortieFolders = sqliteTable("sortie_folder", {
+/**
+ * The project in Fade where the photos of a sortie last, made from files that
+ * someone sent. Those from before had a folder that everyone was put in.
+ */
+export const sortieProjects = sqliteTable("sortie_project", {
   sortieId: text("sortie_id")
     .primaryKey()
     .references(() => sorties.id, { onDelete: "cascade" }),
-  /** Its id in Accounts, and in Transfert. */
+  /** Its id in Fade, and in Transfert. */
   projectId: text("project_id").notNull(),
-  /** Who owns the project, in whose name its people are changed. */
-  madeBy: text("made_by")
+  /** Who owns the project. */
+  createdBy: text("created_by")
     .notNull()
     .references(() => users.id, { onDelete: "no action" }),
-  /** Who Sorties put in the project, and as what. See `src/lib/delivery/seats.ts`. */
-  seats: text("seats", { mode: "json" }).$type<unknown>().notNull().default([]),
+  /** Who Sorties put in the project, and as what, when it still did. */
+  members: text("members", { mode: "json" })
+    .$type<unknown>()
+    .notNull()
+    .default([]),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
-
-export const notifications = sqliteTable(
-  "notification",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: text("type").notNull(),
-    title: text("title").notNull(),
-    message: text("message").notNull(),
-    relatedId: text("related_id"),
-    relatedType: text("related_type"),
-    readAt: integer("read_at", { mode: "timestamp" }),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  },
-  (t) => [index("notification_user").on(t.userId)],
-);
 
 export const photographerProfiles = sqliteTable(
   "photographer_profile",
@@ -351,24 +323,25 @@ export const photographerProfiles = sqliteTable(
       .notNull()
       .primaryKey()
       .references(() => users.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull(),
+    /** A copy of the one in Accounts. Null until they choose one there. */
+    handle: text("handle"),
     headline: text("headline"),
     bio: text("bio"),
     location: text("location"),
-    instagram: text("instagram"),
+    instagramHandle: text("instagram_handle"),
     links: text("links", { mode: "json" })
       .$type<unknown>()
       .notNull()
       .default([]),
     /** Whether others can ask for a shoot. */
-    requests: text("requests", { enum: ["open", "closed"] })
+    requestPolicy: text("request_policy", { enum: ["open", "closed"] })
       .notNull()
       .default("open"),
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [uniqueIndex("photographer_profile_slug").on(t.slug)],
+  (t) => [uniqueIndex("photographer_profile_handle").on(t.handle)],
 );
 
 export interface Schema extends Record<string, unknown> {
@@ -379,7 +352,6 @@ export interface Schema extends Record<string, unknown> {
   sorties: typeof sorties;
   sortieSubjects: typeof sortieSubjects;
   sortieAttendees: typeof sortieAttendees;
-  sortieLocations: typeof sortieLocations;
   sortiePhotos: typeof sortiePhotos;
   series: typeof series;
   characters: typeof characters;
@@ -387,10 +359,9 @@ export interface Schema extends Record<string, unknown> {
   sortieCast: typeof sortieCast;
   sortieInvites: typeof sortieInvites;
   sortieCalendars: typeof sortieCalendars;
-  sortieBusy: typeof sortieBusy;
+  sortieBusyTimes: typeof sortieBusyTimes;
   sortieDeliveries: typeof sortieDeliveries;
-  sortieFolders: typeof sortieFolders;
-  notifications: typeof notifications;
+  sortieProjects: typeof sortieProjects;
   rateLimits: typeof rateLimits;
   photographerProfiles: typeof photographerProfiles;
 }

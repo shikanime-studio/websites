@@ -1,23 +1,14 @@
-import type {
-  Subject,
-  SubjectCard,
-} from "@shikanime-studio/app/access/subjects";
-import {
-  MostFacts,
-  MostPictures,
-  SubjectRpcs,
-} from "@shikanime-studio/app/access/subjects";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
-import { Effect, Schema } from "effect";
-import { FetchHttpClient } from "effect/http";
+import type { Subject, SubjectCard } from "@shikanime-studio/sdk/subjects";
+import { MostFacts, MostPictures } from "@shikanime-studio/sdk/subjects";
+import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
+import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { EMPTY_SORTIE, SortieDraftSchema } from "../draft";
 import { NewSortie, read } from "../inputs";
-import { MAX_WINDOW_DAYS } from "../planner/planner";
 import { dateRange } from "../planner/zone";
 import { readDraft } from "../sortie/request";
-import { daysLeft, draftFor, isOver, Subjects, subjectsAt } from "./subject";
+import { daysLeft, draftFor, isOver } from "./subject";
 
 const subject: fc.Arbitrary<Subject> = fc.record({
   app: fc.constant("reiya"),
@@ -74,7 +65,7 @@ describe("daysLeft", () => {
         const left = daysLeft({ days: open }, today);
         expect(left === null).toBe(isOver({ days: open }, today));
         if (left === null) return;
-        const asked = dateRange(left.windowStart, left.windowDays);
+        const asked = dateRange(left.windowStartsOn, left.windowDays);
         expect(left.windowDays).toBeGreaterThan(0);
         expect(left.windowDays).toBeLessThanOrEqual(MAX_WINDOW_DAYS);
         for (const date of asked) {
@@ -89,7 +80,7 @@ describe("daysLeft", () => {
 
 describe("draftFor", () => {
   const fallback = {
-    windowStart: "2027-01-01",
+    windowStartsOn: "2027-01-01",
     windowDays: 14,
     durationMinutes: 120,
   };
@@ -133,98 +124,6 @@ describe("draftFor", () => {
           });
         },
       ),
-    );
-  });
-});
-
-describe("subjectsAt", () => {
-  const site = "https://reiya.test";
-
-  /** What Sorties understands when the other app answers like this. */
-  const hear = (
-    about: Subject,
-    language: string,
-    answer: (request: Request) => Promise<Response>,
-  ) =>
-    Effect.flatMap(Subjects, (subjects) => subjects.card(about, language)).pipe(
-      Effect.provide(subjectsAt({ reiya: site })),
-      Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
-        answer(new Request(input, init)),
-      ),
-      Effect.match({
-        onFailure: ({ _tag }) => _tag,
-        onSuccess: (found) => found,
-      }),
-      Effect.runPromise,
-    );
-
-  it("asks the app for the card in the language of the reader", async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        subject,
-        fc.constantFrom("en", "fr-CA", "ja"),
-        fc.option(card),
-        async (about, language, known) => {
-          const asked: unknown[] = [];
-          const heard = await hear(about, language, (request) => {
-            // Anyone may read a card, so nobody is named.
-            expect(request.headers.has("authorization")).toBe(false);
-            expect(new URL(request.url).origin).toBe(site);
-            const handlers = SubjectRpcs.toLayer({
-              card: (payload) => {
-                asked.push(payload);
-                return Effect.succeed(known);
-              },
-            });
-            return answerRpc(SubjectRpcs, handlers, request);
-          });
-          expect(asked).toEqual([{ key: about.key, language }]);
-          expect(heard).toEqual(known);
-        },
-      ),
-      { numRuns: 25 },
-    );
-  });
-
-  it("does not take what is no card, nor wait for an app that is away", async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        subject,
-        card,
-        fc.constantFrom(
-          { path: "https://elsewhere.test" },
-          { days: { from: "soon", to: "later" } },
-          { point: { lat: 91, lng: 0 } },
-          { notes: null },
-        ),
-        async (about, known, wrong) => {
-          const heard = await hear(about, "en", async (request) => {
-            const [asked] = [JSON.parse(await request.text())].flat();
-            return Response.json([
-              {
-                _tag: "Exit",
-                requestId: asked.id,
-                exit: { _tag: "Success", value: { ...known, ...wrong } },
-              },
-            ]);
-          });
-          expect(heard).toBe("SubjectAway");
-        },
-      ),
-      { numRuns: 25 },
-    );
-    await fc.assert(
-      fc.asyncProperty(
-        subject,
-        fc.constantFrom(404, 500, 503),
-        async (about, status) => {
-          const heard = await hear(about, "en", () =>
-            Promise.resolve(new Response("", { status })),
-          );
-          expect(heard).toBe("SubjectAway");
-        },
-      ),
-      { numRuns: 25 },
     );
   });
 });

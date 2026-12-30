@@ -1,6 +1,6 @@
-import type { ConventionType } from "../rpc/contract";
-import { SubjectCardSchema } from "@shikanime-studio/app/access/subjects";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { languages } from "@shikanime-studio/design/i18n/languages";
+import { SubjectCardSchema } from "@shikanime-studio/sdk/subjects";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

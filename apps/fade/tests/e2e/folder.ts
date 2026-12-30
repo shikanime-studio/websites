@@ -2,6 +2,10 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
+import {
+  openSection,
+  openSettings as openSharedSettings,
+} from "@shikanime-studio/config/settings-page";
 
 /** What every test does first: make a project of a folder, and look at it. */
 
@@ -33,7 +37,7 @@ export const answerFolder = (
     })),
   });
 
-/** Give what was picked a name, and look at the project. */
+/** Give what was picked a name. The page under the question stays. */
 export async function createProject(page: Page, name?: string) {
   const dialog = page.getByRole("dialog", { name: "New project" });
   if (name !== undefined) {
@@ -43,6 +47,46 @@ export async function createProject(page: Page, name?: string) {
     .getByRole("button", { name: "Create project" })
     .click({ timeout: 20000 });
   await expect(dialog).toBeHidden();
+}
+
+const openAny = /^Open /;
+/** The projects that were made and not opened yet. */
+export const unopened = (page: Page) =>
+  page.getByRole("button", { name: openAny, description: "New" });
+
+/** Open the project that was just made, which shows all its photos. */
+export async function openMade(page: Page) {
+  await unopened(page).first().click();
+  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+}
+
+/** The pages of Fade, at the foot of a phone. */
+export const pageTab = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name });
+
+/** What has a tab of its own, and not one that several groups share. */
+const isPlace = (workspace: string) =>
+  workspace === "Library" || workspace === "Export";
+
+/** The library, the export, or a group of tools in Edit, on a phone. */
+export async function openOnPhone(page: Page, workspace: string) {
+  if (isPlace(workspace)) return pageTab(page, workspace).tap();
+  const tools = page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: workspace });
+  if (!(await tools.isVisible())) await pageTab(page, "Edit").tap();
+  await tools.tap();
+}
+
+/** Make a project of what was picked, and look at its first photo in Edit. */
+export async function startProject(page: Page, name?: string) {
+  await createProject(page, name);
+  await openMade(page);
+  const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
+  const pages = (await tabs.isVisible()) ? tabs : page.getByRole("banner");
+  await pages.getByRole("link", { name: "Edit", exact: true }).click();
 }
 
 /**
@@ -64,7 +108,7 @@ export async function openFolder(
     await page
       .getByRole("button", { name: "Choose a folder" })
       .click({ timeout: 20000 });
-    await createProject(page);
+    await startProject(page);
     if (address !== "/") await page.goto(address);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
   }).toPass({ timeout: 120000 });
@@ -109,18 +153,14 @@ export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 /** Go to other tools, in a window that is wide enough for panels. */
 export async function enter(page: Page, workspace: Workspace) {
   const header = page.getByRole("banner");
-  if (workspace === "Export") {
-    await header.getByRole("button", { name: workspace }).click();
-    return;
-  }
-  const isLibrary = workspace === "Library";
   const link = header.getByRole("link", {
-    name: isLibrary ? workspace : "Edit",
+    name: isPlace(workspace) ? workspace : "Edit",
     exact: true,
   });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
-  if (!isLibrary) await unfold(page, workspace);
+  if (isPlace(workspace)) return;
+  await unfold(page, workspace);
 }
 
 /** The button that folds and unfolds a group of tools in Edit. */
@@ -203,8 +243,7 @@ export async function press(
   key: "Home" | "End" | "ArrowLeft" | "ArrowRight",
   times = 1,
 ) {
-  // The edits of a photo that was just selected may still be loading. The
-  // export lies over the tools that say so.
+  // The edits of a photo that was just selected may still be loading.
   await expect(
     page.getByRole("group", { name: ToolsOfAny }).last(),
   ).toHaveAttribute("aria-busy", "false");
@@ -214,8 +253,44 @@ export async function press(
   return thumb;
 }
 
+/** A list that is opened to choose from, such as the format of an export. */
+export const list = (page: Page, name: string) =>
+  page.getByRole("combobox", { name, exact: true });
+
+/** Chooses one from a list, by its name without what is said of it below. */
+export async function choose(page: Page, name: string, option: string) {
+  await list(page, name).click();
+  await page
+    .getByRole("option")
+    .filter({ has: page.getByText(option, { exact: true }) })
+    .click();
+}
+
 export const versions = (page: Page) =>
-  page.getByRole("list", { name: "Versions" }).getByRole("listitem");
+  page
+    .getByRole("list", { name: "Versions", exact: true })
+    .getByRole("listitem");
+
+const Parts = [
+  ...["Linear gradient", "Radial gradient", "Brush", "People", "Color range"],
+];
+
+/** A step for a part of the photo, or a retouch, which is one press further. */
+export async function addStep(page: Page, name: string) {
+  const item = (label: string) =>
+    page.getByRole("menuitem", { name: label, exact: true });
+  await page.getByRole("button", { name: "Add step", exact: true }).click();
+  if (!Parts.includes(name)) {
+    await item("Retouch people").click();
+  }
+  await item(name).click();
+}
+
+/** What the menu on the chosen step does with it. */
+export async function changeStep(page: Page, name: string) {
+  await page.getByRole("button", { name: "Change steps", exact: true }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
 
 /** The logo, which leads there on every page and in every window. */
 export async function toProjects(page: Page) {
@@ -223,16 +298,20 @@ export async function toProjects(page: Page) {
     .getByRole("banner")
     .getByRole("link", { name: "Fade", exact: true })
     .click();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
 }
 
-/** The key in the header of the pages next to the photos. */
+/** In the header, and on a phone at the foot of every page. */
 export const backToPhotos = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: "Back to photos" });
+  page.getByRole("link", { name: "Edit", exact: true });
 
-export async function openSettings(page: Page) {
-  await page.getByRole("link", { name: "Settings" }).click();
+/** The list of them, or one of the sections by its id. */
+export async function openSettings(page: Page, section?: string) {
+  await openSharedSettings(page);
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  if (section !== undefined) await openSection(page, section);
 }
 
 export async function leaveSettings(page: Page) {
@@ -240,14 +319,13 @@ export async function leaveSettings(page: Page) {
   await expect(page.getByRole("heading", { name: "Settings" })).toBeHidden();
 }
 
-/** The settings have a group by the same name. */
 const pluginsTitle = (page: Page) =>
-  page.getByRole("heading", { name: "Plugins", level: 1 });
+  page.getByRole("heading", { name: "Modules", level: 1 });
 
 /** From the editor, by way of the settings. */
 export async function openPlugins(page: Page) {
   await openSettings(page);
-  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await page.getByRole("link", { name: "Modules", exact: true }).click();
   await expect(pluginsTitle(page)).toBeVisible();
 }
 

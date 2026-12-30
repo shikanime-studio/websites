@@ -1,0 +1,206 @@
+---
+position: 15
+group: Make a photo better
+---
+
+# Retouch people
+
+Fade can find the people in a photo and change only them, or only a part of
+them: brighter faces, calmer clothes, a darker backdrop. It can also put a new
+backdrop behind them. The photo doesn't leave your device for this.
+
+## Before you begin
+
+- Fade looks for people in each photo, which takes a few seconds. The first
+  time, it also downloads about 32 MB.
+- It finds up to eight people. It can be wrong, above all with wigs, face paint,
+  masks and people who hold each other. Check the edges up close.
+
+## Change one person or a part of them
+
+1. Press **Add step** beside the graph, then **People**.
+2. Under **Who**, choose everyone, or one person, counted from the left.
+3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
+   or the backdrop. **Of the face, more finely** has eyes, irises,
+   eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
+   below the cheekbones, lips, and teeth.
+4. Use any tool. It changes that part, and nothing else.
+
+A red veil shows the part until the step changes something. The same step on
+another photo looks for the people there, so you can
+[edit several photos](./edit-several-photos.md) with it.
+
+![The menu of Retouch people, from skin to the backdrop.](./images/retouch-people.webp)
+
+## Smooth skin
+
+1. Press **Add step** beside the graph, then **Retouch people** and **Add skin
+   retouch**. It adds a step for the face and body skin of everyone, which
+   smooths a little and evens out the tone.
+2. Optional: choose one person in the step, to treat each differently.
+3. Under **Skin** in **Effects**, adjust the sliders.
+
+| Slider             | What it does                                                          |
+| ------------------ | --------------------------------------------------------------------- |
+| **Smoothing**      | takes away blotches. Pores, freckles and lines stay                   |
+| **Softer lines**   | lightens wrinkles, and keeps the skin's texture over them             |
+| **Blotch size**    | how large blotches are. Raise it for a face that fills the photo, and lower it for one that's far away |
+| **Even tone**      | brings redness and patches closer to the color around them            |
+| **Less shine**     | takes the glare off a forehead or a nose                              |
+
+## Cover blemishes and lint
+
+1. In **Frame**, press **Heal spots**, then **Find blemishes** for skin, or
+   **Find lint** for clothes.
+2. Set **How much to find**, from only what stands out to faint marks too.
+3. Check what was covered. Move or remove each spot as you like.
+
+Fade can't tell a freckle, a mole or drawn makeup from a blemish, nor a button
+or a dotted pattern from lint. You can undo all spots in one step.
+
+## Change eyes, teeth and makeup
+
+1. Press **Add step** beside the graph, then **Retouch people**, and choose what
+   to add:
+
+   | Press                 | What it does                                              |
+   | --------------------- | --------------------------------------------------------- |
+   | Brighten eyes         | whiter whites, and clearer eyes                           |
+   | Whiten teeth          | less yellow, and brighter. Lips and gums keep their color |
+   | Soften under the eyes | lighter lines, and the color of the skin around           |
+   | Add lip color         | a color on the lips, with their light and shade           |
+   | Add blush             | the same on the cheeks, softly                            |
+   | Add eye shadow        | the same on the eyelids                                   |
+   | Fill in eyebrows      | a darker color where the eyebrows are                     |
+   | Add eyeliner          | a dark line along the upper lashes                        |
+   | Add contour           | a little shade below the cheekbones                       |
+   | Change eye color      | another color for the irises, as colored lenses do        |
+
+2. Optional: choose one person in the step.
+
+3. Adjust the sliders of **Whiten**, **Skin**, **Makeup** or **Recolor** in
+   **Effects**. For
+   makeup, the wheel chooses the color, **Depth** makes it darker, and
+   **Makeup** is how much of it there is.
+
+These tools work on any mask, also one that you paint. Finding a part of a face
+needs one that shows both eyes, more or less, and leaves hair over it alone. In
+a face that's far away, eyes are only a few pixels, so look up close.
+
+## Change the color of hair and clothes
+
+1. Press **Add step** beside the graph, then **Retouch people** and **Change
+   hair color** or **Change the color of clothes**.
+
+2. Optional: choose one person in the step.
+
+3. Under **Recolor** in **Effects**, choose the color on the wheel, and adjust
+   the sliders:
+
+   | Slider               | What it does                                           |
+   | -------------------- | ------------------------------------------------------ |
+   | **Recolor**          | how much of the new color covers the old one           |
+   | **Bleach or darken** | makes dark hair light enough for a color to show, or light clothes dark |
+
+Strands and folds stay. To change one garment and leave the others, limit the
+step to [a range of colors](./edit-photos.md#edit-only-some-colors). For gray hair among dark
+hair, choose the color of the dark hair.
+
+Wigs, long hair and figurines are the hardest to find, and sometimes only a part
+of the hair changes. Then paint over it instead: press **Add step** beside the
+graph, then **Brush**, and use **Recolor** there.
+
+## Change the shape of faces
+
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   shape of faces**. It adds a step for the faces of everyone, which changes
+   nothing yet.
+
+2. Optional: choose one person in the step.
+
+3. Under **Face shape** in **Effects**, move the sliders to the right for more,
+   and to the left for less:
+
+   | Slider          | What it changes                                   |
+   | --------------- | ------------------------------------------------- |
+   | **Face width**  | the cheeks, from the ears to the mouth            |
+   | **Jaw width**   | the jaw, and leaves the chin                      |
+   | **Chin length** | how far the chin is from the mouth                |
+   | **Eye size**    | both eyes, where they are                         |
+   | **Nose width**  | the nose, at its wings                            |
+   | **Mouth size**  | the whole mouth                                   |
+   | **Smile**       | lifts the corners of the mouth, or lowers them    |
+
+4. Look at what is right beside the face. It's bent along with it, so a straight
+   line there curves.
+
+The sliders stay small on purpose. For more, or for a wig, [change the shape by
+hand](./edit-photos.md#change-a-shape-by-hand). Fade needs a face that
+shows both eyes, more or less. It doesn't take the painted face of a figurine or
+a mask for one, and says so.
+
+## Change the shape of bodies
+
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   shape of bodies**. It adds a step for everyone, which changes nothing yet.
+
+2. Optional: choose one person in the step.
+
+3. Under **Body shape** in **Effects**, move the sliders to the right for wider,
+   and to the left for slimmer: **Shoulder width**, **Waist width**, **Hip
+   width**, **Arm width** and **Leg width**. The first time, Fade downloads about
+   10 MB more to find bodies.
+
+4. Look at what is right beside the body. It's bent along with it, so a door
+   frame or a tiled floor there curves.
+
+Fade needs the shoulders and the hips in the photo, and changes only the arms and
+legs that it sees. Where a coat, long hair or a prop hides the outline, it pushes
+where the body usually ends, so look closely there. It works on many figurines
+too. If it says that no body shows well enough, [change the shape by
+hand](./edit-photos.md#change-a-shape-by-hand).
+
+## Change the backdrop
+
+1. Press **Add step** beside the graph, then **Retouch people** and **Change the
+   backdrop**. It puts a plain backdrop behind everyone, with a light on it.
+
+2. Under **Backdrop** in **Effects**, choose its color with the wheel, and adjust
+   the sliders:
+
+   | Slider                   | What it does                                                    |
+   | ------------------------ | --------------------------------------------------------------- |
+   | **New backdrop**         | how much of the new one there is, over the old one              |
+   | **Backdrop brightness**  | from black to white                                             |
+   | **Backdrop light**       | a light in the middle, which leaves the corners darker          |
+   | **Darker below**         | gets darker towards the bottom, or towards the top              |
+   | **Keep what stands out** | brings back a prop, a wing or a base that went with the old one |
+
+3. Look at the edges up close, above all around hair.
+
+To put a photo of your own behind them:
+
+1. Under **Backdrop**, choose **Photo**, then press **Choose a photo**. It fills
+   the frame, whatever its shape.
+
+2. Set **Photo size** to come closer, and **Photo across** and **Photo down** to
+   choose which part shows.
+
+3. Under **Backdrop** beside **Photo**, set **Backdrop blur** to take it out of
+   focus. **Backdrop light** and **Darker below** work on it too.
+
+The photo is kept in this browser, at up to 4096 pixels along its longest side,
+and nowhere else. Edits that you sync only say which photo it is. On another
+device, Fade shows the plain backdrop in its place, doesn't export, and asks you
+to choose the photo again. The same file in the same browser is recognized.
+
+To keep the backdrop and only take it out of focus, press **Blur the backdrop**
+instead, and set **Backdrop blur**.
+
+Hair comes out best on a plain backdrop that differs from it. Where both have the
+same color, Fade can't tell them apart. **Keep what stands out** goes by color
+too: it's meant for a plain backdrop, and would keep the pattern of a wallpaper.
+
+## What's next
+
+- [Edit several photos](./edit-several-photos.md)

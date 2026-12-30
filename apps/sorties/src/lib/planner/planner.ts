@@ -15,7 +15,6 @@ const SLOT_MS = SLOT_MINUTES * 60_000;
 export const FIRST_HOUR = 8;
 export const LAST_HOUR = 23;
 
-export const MAX_WINDOW_DAYS = 28;
 export const DURATIONS = [60, 120, 180, 240, 360, 480] as const;
 
 export interface Interval {
@@ -179,7 +178,7 @@ export function isInWindow(
 
 /** The days to look for a date in, and how long it takes. */
 export interface WindowValue {
-  readonly windowStart: string;
+  readonly windowStartsOn: string;
   readonly windowDays: number;
   readonly durationMinutes: number;
 }
@@ -188,7 +187,7 @@ export interface WindowValue {
 export function firstWindow(timeZone: string, now: number): WindowValue {
   const today = wallTime(now, timeZone).slice(0, 10);
   return {
-    windowStart: dateRange(today, 2)[1] ?? today,
+    windowStartsOn: dateRange(today, 2)[1] ?? today,
     windowDays: 14,
     durationMinutes: 120,
   };
@@ -197,20 +196,20 @@ export function firstWindow(timeZone: string, now: number): WindowValue {
 /** Whether there is a date to find for them. Only who runs it can begin. */
 export const canPlan = ({
   viewer,
-  windowStart,
-}: Pick<Plan, "viewer" | "windowStart">): boolean =>
-  viewer === "owner" || (viewer === "member" && windowStart !== null);
+  windowStartsOn,
+}: Pick<Plan, "viewer" | "windowStartsOn">): boolean =>
+  viewer === "owner" || (viewer === "member" && windowStartsOn !== null);
 
 /** When the sortie is, once its date has a time too. */
 export function chosenInterval({
-  shootingDate,
+  startsLocal,
   timezone,
   durationMinutes,
 }: Pick<
   Plan,
-  "shootingDate" | "timezone" | "durationMinutes"
+  "startsLocal" | "timezone" | "durationMinutes"
 >): Interval | null {
-  if (!shootingDate?.includes("T")) return null;
-  const startsAt = instantAt(shootingDate, timezone);
+  if (!startsLocal?.includes("T")) return null;
+  const startsAt = instantAt(startsLocal, timezone);
   return { startsAt, endsAt: startsAt + durationMinutes * 60_000 };
 }

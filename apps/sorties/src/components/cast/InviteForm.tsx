@@ -4,9 +4,10 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { isSortieRole, SORTIE_ROLES } from "../../lib/cast";
 import { Client } from "../../rpc/client";
@@ -17,6 +18,7 @@ const DAY_OPTIONS = [0, 7, 30];
 /** Makes a link for a role, with a note of whom it is for. */
 export function InviteForm({ sortieId }: { sortieId: string }) {
   const t = useWords();
+  const why = useWhy();
   const onlineOnly = useOnlineOnly();
   const toast = useToast();
   const createInvite = useAtomSet(Client.mutation("createInvite"), {
@@ -35,7 +37,7 @@ export function InviteForm({ sortieId }: { sortieId: string }) {
     });
     setIsBusy(false);
     if (exit._tag === "Success") setLabel("");
-    else toast({ body: t("invite.createFailed"), type: "error" });
+    else toast({ body: why(exit.cause), type: "error" });
   }
 
   return (

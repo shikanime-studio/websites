@@ -11,7 +11,8 @@ One Worker serves the pages and an API that only reads.
 flowchart LR
   B[Browser] -->|Effect RPC| W[Worker: reiya]
   W --> D1[(D1: reiya)]
-  W -->|sign-in| ACC[Accounts Center]
+  W -->|sign-in| ACC[Accounts]
+  WD[Wikidata] -->|what changed, every hour| W
 ```
 
 ## A card for everything
@@ -41,30 +42,84 @@ The categories are read before the page is sent. The cards are loaded by the
 browser, with a loading state in their place. They are kept for five minutes
 after their page is left, so coming back shows them at once.
 
+## Sources
+
+Series and characters come from [Wikidata](https://www.wikidata.org/), whose data
+is [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing): anyone may use it for
+anything. A source is read as a stream of what changed since the last time.
+
+```mermaid
+sequenceDiagram
+  participant W as Worker
+  participant S as Source
+  participant D as D1
+  loop every hour, one page
+    W->>S: what changed after this cursor?
+    S-->>W: a page, and the next cursor
+    W->>D: what Reiya has of these
+    W->>D: the changes and the cursor, all or none
+  end
+```
+
+- **Goes on where it was.** A page is kept together with its cursor. When a
+  source is away, the next hour starts from the last page that was kept.
+- **Corrections stay.** `source_entry.content` holds what the source said. A
+  value that is no longer the same was changed by someone, and is left alone.
+  What someone deleted is not brought back.
+- **Origin.** Each character shows its source and license. `source_run` says how
+  each reading went, for three months.
+- **Slow at first.** One page of 200 an hour. All of Wikidata's series and
+  characters take about eight days, and then only changes come.
+  Series and characters take turns, so both arrive from the first hours. A
+  character that comes before its series is put in it later.
+- **Light on the database.** All our apps may share what a free Cloudflare
+  account gives: 5 million rows read and 100,000 written a day. With 38,000
+  things kept, a page reads some 31,000 rows and writes some 1,500.
+- **Found by words.** `character_name` and `series_name` are full-text tables
+  that triggers keep up to date, so a search reads what it finds. Drizzle does
+  not know them: a migration that makes `character` or `series` anew has to make
+  their triggers again.
+- **Not told.** Wikidata does not say what it deleted, so that stays in Reiya.
+- **No pictures.** Those on Wikidata each have a license of their own. A card
+  without a picture shows its name.
+
 ## The data
 
 ```mermaid
 erDiagram
   maker ||--o{ item : makes
-  item }o--o{ license : "is from"
+  item }o--o{ series : "is from"
+  character }o--o{ series : "is in"
+  source ||--o{ source_entry : "said"
+  source ||--o{ source_run : "was read"
+  source_entry }o--o| series : "is kept as"
+  source_entry }o--o| character : "is kept as"
   event }o--o{ maker : "has booths of"
   user }o--o{ maker : follows
-  user }o--o{ license : follows
+  user }o--o{ series : follows
   user }o--o{ character : follows
   user ||--o{ vote : casts
   item ||--o{ vote : receives
-  user ||--o{ notification : receives
+  category ||--o{ item : sorts
 ```
 
 An event has a name for addresses (`slug`), the days it is open, a time zone and
 a point on the map. The merch of a convention is what the makers with a booth
 there make.
 
-The tables for follows, votes and notifications exist, but no request reads or
-writes them yet. `category` stands alone. A drawing of the model is in
+The tables for follows and votes exist, but no request reads or writes them yet.
+A drawing of the model is in
 `apps/reiya/docs/data-model.excalidraw`.
+
+## Found by search engines
+
+The front page, Explore and the page of each convention may be shown by search
+engines, and `/sitemap.xml` lists them. A convention also says its days and its
+place in a form that they read as an event. The ratings on the cards are not
+real yet, so they are never part of it. All other pages are hidden, the results
+of a search too.
 
 ## Sign-in
 
-Reiya keeps no password. The Accounts Center says who someone is, and an account
+Reiya keeps no password. Accounts says who someone is, and an account
 with the same email is reused. Signing out ends Reiya's own session only.

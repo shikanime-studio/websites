@@ -1,10 +1,10 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import type { OpenList, Plugin } from "@shikanime-studio/plugins";
+import type { OpenList } from "@shikanime-studio/plugins";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import type { FileItem } from "../photos/fs";
 import type { EditGroup, Workspace } from "./workspaces";
-import { definePlugin } from "@shikanime-studio/plugins";
+import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { hasSteps } from "./workspaces";
@@ -20,6 +20,8 @@ export interface Tool {
   readonly order: number;
   /** Whether it is for an overlay, and has nothing to change in a split. */
   readonly isForLayer?: boolean;
+  /** Whether it is for a step with a mask, and the photo has it elsewhere. */
+  readonly isForMask?: boolean;
   /** Whether a wide window has a panel for it, and no need of it here. */
   readonly isForPhone?: boolean;
   /** The rendering module that it is no use without. */
@@ -38,12 +40,13 @@ export const ModuleOrder = 50;
 export const StepToolId = "step";
 
 /** The tools there are, besides the settings of the rendering modules. */
-export class ToolList extends Context.Service<ToolList, OpenList<Tool>>()(
-  "fade/ToolList",
-) {}
+export class ToolList extends Context.Service<
+  ToolList,
+  OpenList.OpenList<Tool>
+>()("fade/ToolList") {}
 
-export const toolPlugin = (tool: Tool): Plugin =>
-  definePlugin({
+export const toolPlugin = (tool: Tool): Plugin.Plugin =>
+  Plugin.make({
     id: `fade.tool.${tool.id}`,
     needs: [ToolList],
     start: Effect.gen(function* () {
@@ -60,6 +63,7 @@ export const ownToolsAtom = keepAlive(make<readonly Tool[]>([]));
 /** What there is to work with now. */
 export interface AtHand {
   readonly hasLayer: boolean;
+  readonly hasMask: boolean;
   readonly hasDrive: boolean;
   readonly isPhone: boolean;
 }
@@ -75,11 +79,12 @@ export const toolsOf = (
   workspace: Workspace,
   tools: readonly Tool[],
   fileItem: FileItem,
-  { hasLayer, hasDrive, isPhone }: AtHand,
+  { hasLayer, hasMask, hasDrive, isPhone }: AtHand,
 ): readonly Tool[] =>
   allToolsOf(workspace, tools).filter(
-    ({ isForLayer, isForDrive, isForPhone, isFor }) =>
+    ({ isForLayer, isForMask, isForDrive, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
+      (hasMask || !isForMask) &&
       (hasDrive || !isForDrive) &&
       (isPhone || !isForPhone) &&
       (isFor?.(fileItem) ?? true),

@@ -5,15 +5,13 @@ import { useWords } from "../../i18n/messages";
 export function EventLink({ href }: { href: string | null }) {
   const t = useWords();
   return href ? (
-    <div>
-      <Button
-        href={href}
-        label={t("plan.openEvent")}
-        rel="noopener noreferrer"
-        size="sm"
-        target="_blank"
-        variant="ghost"
-      />
-    </div>
+    <Button
+      href={href}
+      label={t("plan.openEvent")}
+      rel="noopener noreferrer"
+      size="sm"
+      target="_blank"
+      variant="secondary"
+    />
   ) : null;
 }

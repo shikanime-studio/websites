@@ -28,7 +28,7 @@ export async function someoneWith(
   const shareToken = createShareToken();
   const now = Math.floor(Date.now() / 1000);
   onServer(
-    `insert into sortie (id, title, location_name, photographer_id, client_id, share_token, created_at, updated_at)
+    `insert into sortie (id, title, location_name, led_by, requested_by, share_token, created_at, updated_at)
        values ('${randomUUID()}', ${text(title)}, ${text(place)}, '${id}', '${id}', '${shareToken}', ${now}, ${now});`,
   );
   return { name, shareToken };

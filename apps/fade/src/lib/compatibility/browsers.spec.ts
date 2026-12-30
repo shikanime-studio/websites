@@ -3,12 +3,30 @@ import type {
   Identifier,
   SimpleSupportStatement,
 } from "@mdn/browser-compat-data";
-import type { Browser, Support } from "./browsers";
 import type { Feature } from "./features";
+import { readFileSync } from "node:fs";
 import bcd from "@mdn/browser-compat-data" with { type: "json" };
 import { expect, it } from "vitest";
-import { Browsers, support } from "./browsers";
 import { Features } from "./features";
+
+const Browsers = [
+  "chrome",
+  "chromeAndroid",
+  "firefox",
+  "firefoxAndroid",
+  "safari",
+  "safariIos",
+] as const;
+type Browser = (typeof Browsers)[number];
+
+type Support =
+  | { readonly works: "no" }
+  | {
+      /** `some`: only on some computers. */
+      readonly works: "yes" | "some";
+      /** The first version that can. */
+      readonly since: number;
+    };
 
 /** What Fade calls for each feature. All of it has to be there. */
 const Calls: Readonly<Record<Feature, readonly string[]>> = {
@@ -24,6 +42,7 @@ const Calls: Readonly<Record<Feature, readonly string[]>> = {
     "OffscreenCanvas.convertToBlob",
     "HTMLCanvasElement.toBlob.type_parameter_webp",
   ],
+  asking: ["LanguageModel"],
 };
 
 type Known = keyof CompatStatement["support"];
@@ -67,6 +86,14 @@ function supportOf(call: string, browser: Known): Support {
   };
 }
 
+/** Chrome and Edge share a column: what only one of them can, works in part. */
+function togetherOf(all: readonly Support[]): Support {
+  const able = all.filter((one) => one.works !== "no");
+  if (able.length === 0) return { works: "no" };
+  const { works, since } = worstOf(able) as Exclude<Support, { works: "no" }>;
+  return { works: able.length < all.length ? "some" : works, since };
+}
+
 /** As good as the worst of them. */
 function worstOf(all: readonly Support[]): Support {
   let since = 0;
@@ -79,21 +106,53 @@ function worstOf(all: readonly Support[]): Support {
   return { works, since };
 }
 
-it("says of other browsers what MDN says", () => {
-  const known = Object.fromEntries(
+/** What each is called in the docs. */
+const Names: Readonly<Record<Feature, string>> = {
+  edits: "See and export edits",
+  folders: "Open a folder",
+  copies: "Add single photos",
+  projects: "Keep projects and edits",
+  saving: "Choose where an export goes",
+  webp: "Export as WebP",
+  asking: "Ask for an edit in words",
+};
+
+/** As it is written in a cell: `113`, `some 141` or `no`. */
+const written = (support: Support) =>
+  support.works === "no"
+    ? "no"
+    : `${support.works === "some" ? "some " : ""}${support.since}`;
+
+/** The rows of the first table on the page for who builds Fade. */
+const rowsInDocs = readFileSync(
+  "../docs/docs/products/fade/browsers.md",
+  "utf8",
+)
+  .split("\n## ")[0]!
+  .split("\n")
+  .filter((line) => line.startsWith("|"))
+  // Without the names of the browsers, and the line under them.
+  .slice(2)
+  .map((line) =>
+    line
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim()),
+  );
+
+it("says of other browsers in the docs what MDN says", () => {
+  expect(rowsInDocs).toEqual(
     Features.map((feature) => [
-      feature,
-      Object.fromEntries(
-        Browsers.map((browser) => [
-          browser,
+      Names[feature],
+      ...Browsers.map((browser) =>
+        written(
           worstOf(
-            Calls[feature].flatMap((call) =>
-              Columns[browser].map((one) => supportOf(call, one)),
+            Calls[feature].map((call) =>
+              togetherOf(Columns[browser].map((one) => supportOf(call, one))),
             ),
           ),
-        ]),
+        ),
       ),
     ]),
   );
-  expect(support).toEqual(known);
 });

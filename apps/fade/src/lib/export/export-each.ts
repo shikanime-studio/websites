@@ -15,13 +15,13 @@ export interface ExportProgress {
 }
 
 /**
- * Exports one after the other, as each fills the graphics card. One that fails
+ * Exports one after the other, counted from 1, as each fills the graphics card. One that fails
  * is counted and the next goes on, unless the reason `stops` them all. A photo
  * by itself fails with its reason.
  */
 export const exportEach = Effect.fnUntraced(function* <A, E, R>(
   items: readonly A[],
-  exportOne: (item: A) => Effect.Effect<string, E, R>,
+  exportOne: (item: A, number: number) => Effect.Effect<string, E, R>,
   {
     stops = () => false,
     onProgress = () => {},
@@ -34,7 +34,7 @@ export const exportEach = Effect.fnUntraced(function* <A, E, R>(
   let failed = 0;
   for (const [index, item] of items.entries()) {
     onProgress({ at: index + 1, of: items.length });
-    const name = yield* exportOne(item).pipe(
+    const name = yield* exportOne(item, index + 1).pipe(
       Effect.catchIf(
         (error) => items.length > 1 && !stops(error),
         (error) =>

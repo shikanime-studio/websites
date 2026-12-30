@@ -17,7 +17,7 @@ Accounts speaks OpenID Connect, and each app is a confidential client of it.
 | Reiya     | better-auth, generic OAuth with PKCE            | its D1 database      |
 | Sorties   | better-auth, generic OAuth with PKCE            | its D1 database      |
 | Transfert | better-auth, generic OAuth with PKCE            | its D1 database      |
-| Fade      | its own four routes, with PKCE                  | a signed cookie      |
+| Fade      | better-auth, generic OAuth with PKCE            | its D1 database      |
 
 The studio site, links and docs have no sign-in.
 
@@ -35,7 +35,7 @@ How signing in goes step by step, how long tokens last and what is stored are in
 
 ## What's next
 
-- [Sign in to an app](./accounts/guides/sign-in.md)
+- [Sign in to an app](https://accounts.shikanime.studio/guide/sign-in)
 - [Register an app](./accounts/guides/register-an-app.md)
 - [How sign-in works, step by
   step](./accounts/architecture.md#signing-in-to-an-app)

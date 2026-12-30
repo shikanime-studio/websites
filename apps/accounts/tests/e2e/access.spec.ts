@@ -36,7 +36,7 @@ test("the other devices can be signed out, and this one stays", async ({
   }
   await page.goto("/settings");
   await expect(
-    page.getByText("Accounts Center", { exact: true }),
+    page.getByRole("heading", { name: "Profiles and personal details" }),
   ).toBeVisible();
 });
 

@@ -6,6 +6,7 @@ export const Features = [
   "projects",
   "saving",
   "webp",
+  "asking",
 ] as const;
 export type Feature = (typeof Features)[number];
 

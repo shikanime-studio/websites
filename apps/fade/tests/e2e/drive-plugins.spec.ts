@@ -9,23 +9,30 @@ test.beforeEach(() => {
   test.setTimeout(180_000);
 });
 
+/** Those of the list that this device has from someone. */
 const added = (page: Page) =>
-  page.getByRole("list", { name: "Added by you" }).getByRole("listitem");
+  page
+    .getByRole("list", { name: "Modules" })
+    .getByRole("listitem")
+    .filter({ hasText: "Added by you" });
 const offers = (page: Page) =>
   page.getByRole("list", { name: "In your drive" }).getByRole("listitem");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
+/** What leads to the page of one that was added. */
+const pageOf = (of: Page, name: string) =>
+  added(of).getByRole("link", { name, exact: true });
 const keeps = (page: Page) =>
   page.getByRole("switch", { name: "Keep what I added in my drive" });
 
 async function start(context: BrowserContext, drive: FakeDrive) {
   await drive.serve(context);
   const page = await context.newPage();
-  await page.goto("/plugins");
+  await page.goto("/modules");
   await expect(keeps(page)).toBeDisabled();
-  await page.goto("/settings");
+  await page.goto("/settings?section=drive");
   await button(page, "Connect drive").click();
   await expect(button(page, "Disconnect drive")).toBeVisible();
-  await page.goto("/plugins");
+  await page.goto("/modules");
   await expect(keeps(page)).toBeEnabled();
   return page;
 }
@@ -41,10 +48,10 @@ test("an effect goes to another computer when both sides say so", async ({
 }) => {
   const drive = new FakeDrive();
   const mine = await start(await browser.newContext(), drive);
-  await mine.goto("/plugins?show=marketplace");
+  await mine.goto("/modules");
   await button(mine, "Add Pixelate").click();
   await expect(mine.getByText("Adding…")).toBeHidden({ timeout: 40_000 });
-  await mine.goto("/plugins");
+  await mine.goto("/modules");
   await expect(mine.getByText("The drive has nothing")).toBeVisible();
   expect(drive.files.size).toBe(0);
   await keeps(mine).click();
@@ -55,7 +62,8 @@ test("an effect goes to another computer when both sides say so", async ({
   const theirs = await start(await browser.newContext(), drive);
   await expect(offers(theirs)).toHaveCount(1);
   await expect(added(theirs)).toHaveCount(0);
-  await button(theirs, "Add Pixelate").click();
+  // The one of the marketplace is there to add as well, further up.
+  await offers(theirs).getByRole("button", { name: "Add Pixelate" }).click();
   await expect(added(theirs)).toHaveCount(1);
   await expect(offers(theirs)).toHaveCount(0);
   await expect(theirs.getByRole("switch", { name: "Pixelate" })).toBeChecked({
@@ -65,6 +73,7 @@ test("an effect goes to another computer when both sides say so", async ({
   // The other one changes its code, and this one is asked.
   drive.replace(path, Buffer.from(text.replaceAll("Pixelate", "Mosaic")));
   await theirs.reload();
+  await pageOf(theirs, "Pixelate").click();
   await expect(
     theirs.getByText("You changed Pixelate on another device."),
   ).toBeVisible();
@@ -76,6 +85,7 @@ test("an effect goes to another computer when both sides say so", async ({
 
   // On the first, its own can be kept, and goes to the drive again.
   await mine.reload();
+  await pageOf(mine, "Pixelate").click();
   await button(mine, "Keep this version of Pixelate").click();
   await expect
     .poll(() => fileOf(drive).text, { timeout: 20_000 })
@@ -87,6 +97,7 @@ test("an effect goes to another computer when both sides say so", async ({
     .getByRole("alertdialog")
     .getByRole("button", { name: "Delete Mosaic" })
     .click();
+  await theirs.goto("/modules");
   await expect(offers(theirs)).toHaveCount(1, { timeout: 20_000 });
   await button(theirs, "Remove Pixelate from the drive").click();
   await expect(offers(theirs)).toHaveCount(0);

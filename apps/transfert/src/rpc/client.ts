@@ -1,9 +1,12 @@
+import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
+import type { EmailLink } from "@shikanime-studio/sdk/recipients";
 import type { ForApi } from "effect/http-api/HttpApiClient";
 import type { TransferRow } from "./contract";
-import { Effect } from "effect";
+import { NoAnswer } from "@shikanime-studio/foundation/sending/failures";
+import { Effect, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
-import { TransfertApi } from "./contract";
+import { Refused, TransfertApi } from "./contract";
 
 export type { TransferRow };
 
@@ -31,34 +34,39 @@ const rpc = (): Promise<RawApi> =>
     ),
   ));
 
-function withClient<A>(
-  f: (rpc: RawApi) => Effect.Effect<A, unknown, never>,
-): Promise<A> {
-  return rpc().then((c) => Effect.runPromise(f(c)));
-}
+type Refusal = (typeof Refused)["Type"];
+const isRefused = Schema.is(Refused);
+const isRefusal = <E>(error: E): error is Extract<E, Refusal> =>
+  isRefused(error);
+
+/** What the server refused keeps its type. The rest is that it gave no answer. */
+const ask = <A, E>(
+  use: (api: RawApi) => Effect.Effect<A, E>,
+): Effect.Effect<A, Extract<E, Refusal> | NoAnswer> =>
+  Effect.flatMap(Effect.promise(rpc), use).pipe(
+    Effect.mapError((error) =>
+      isRefusal(error) ? error : new NoAnswer({ cause: error }),
+    ),
+  );
 
 export const client = {
   createTransfer: (input: {
     id: string;
     files: ReadonlyArray<{ readonly filename: string; readonly size: number }>;
-  }): Promise<{ url: string; arrived: ReadonlyArray<number> }> =>
-    withClient((rpc) => rpc.createTransfer({ payload: input })),
-  getTransferMeta: (input: {
-    id: string;
-  }): Promise<{
-    files: ReadonlyArray<{
-      readonly id: string;
-      readonly filename: string;
-      readonly size: number;
-    }>;
-    title: string;
-    live: boolean;
-  }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),
-  listMyTransfers: (): Promise<Array<TransferRow>> =>
-    withClient((rpc) => rpc.listMyTransfers()).then((rows) => [...rows]),
-  markSeen: (): Promise<void> => withClient((rpc) => rpc.markSeen()),
-  revokeTransfer: (id: string): Promise<void> =>
-    withClient((rpc) => rpc.revokeTransfer({ params: { id } })).then(
-      () => undefined,
-    ),
+    details?: Details | undefined;
+    recipients?: readonly string[] | undefined;
+  }) => ask((rpc) => rpc.createTransfer({ payload: input })),
+  getTransferMeta: (id: string) =>
+    ask((rpc) => rpc.getTransferMeta({ params: { id } })),
+  unlockTransfer: (id: string, password: string) =>
+    ask((rpc) => rpc.unlockTransfer({ params: { id }, payload: { password } })),
+  emailTransfer: (id: string, email: (typeof EmailLink)["Type"]) =>
+    ask((rpc) => rpc.emailTransfer({ params: { id }, payload: email })),
+  changeTransfer: (id: string, change: DetailsChange) =>
+    ask((rpc) => rpc.changeTransfer({ params: { id }, payload: change })),
+  listMyTransfers: ask((rpc) => rpc.listMyTransfers()),
+  markSeen: ask((rpc) => rpc.markSeen()),
+  /** Deletes a link of who is signed in, with its files. */
+  revokeTransfer: (id: string) =>
+    ask((rpc) => rpc.revokeTransfer({ params: { id } })),
 };

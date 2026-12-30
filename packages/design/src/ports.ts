@@ -4,8 +4,10 @@
  */
 export const developmentPorts = {
   accounts: 3101,
+  boites: 3108,
   docs: 3104,
   fade: 3000,
+  hakurei: 3109,
   links: 3105,
   reiya: 3103,
   sorties: 3107,

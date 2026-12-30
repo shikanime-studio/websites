@@ -17,8 +17,9 @@ for (const { path, label } of sections) {
   test(`${label} reads from its first page to its last, and back`, async ({
     page,
   }) => {
-    test.slow();
     const order = pagesIn(path);
+    // Every page is opened twice, and a section grows.
+    test.setTimeout(30_000 + order.length * 2_000);
     await page.goto(addressOf(path));
     for (const [index, step] of order.entries()) {
       await expect(page).toHaveURL(addressOf(step.path));
@@ -37,6 +38,11 @@ for (const { path, label } of sections) {
     for (const step of order.toReversed().slice(1)) {
       await page.locator("[rel=prev]").click();
       await expect(page).toHaveURL(addressOf(step.path));
+      // The address changes first, and until then the key is that of the page
+      // before.
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        step.title,
+      );
     }
     await expect(page.locator("[rel=prev]")).toHaveCount(0);
   });
@@ -62,7 +68,7 @@ test("a page leads to its own file, to change it", async ({ page }) => {
     page.getByRole("link", { name: "Edit this page" }),
   ).toHaveAttribute(
     "href",
-    `https://github.com/shikanime-studio/websites/edit/main/apps/docs/docs/${file}`,
+    `https://github.com/shikanime-studio/websites/edit/main/${file}`,
   );
 });
 

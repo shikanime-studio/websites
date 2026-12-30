@@ -1,26 +1,26 @@
-import type { FollowingTab } from "../lib/following";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import { useViewInAddress } from "@shikanime-studio/design/router";
+import * as Address from "@shikanime-studio/foundation/address";
 import { createFileRoute } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { Following as FollowingComponent } from "../components/following/Following";
 import { useWords } from "../i18n/messages";
-import { isFollowingTab } from "../lib/following";
+import { KINDS } from "../lib/kinds";
 
 export const Route = createFileRoute("/following")({
-  // What is wrong is named too: the router keeps whatever is left out.
-  validateSearch: (search: {
-    open?: unknown;
-    tab?: unknown;
-  }): { open?: string | undefined; tab?: FollowingTab | undefined } => ({
-    open: typeof search.open === "string" ? search.open : undefined,
-    tab: isFollowingTab(search.tab) ? search.tab : undefined,
-  }),
+  validateSearch: Schema.toStandardSchemaV1(
+    Schema.Struct({
+      open: Address.orNothing(Address.text),
+      tab: Address.orNothing(Schema.Literals(KINDS)),
+    }),
+  ),
   component: FollowingPage,
 });
 
 function FollowingPage() {
   const t = useWords();
   const { tab } = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const [, show] = useViewInAddress("tab");
   return (
     <PageShell>
       <StudioPageHeader
@@ -28,16 +28,7 @@ function FollowingPage() {
         lede={t("following.lead")}
         title={t("nav.following")}
       />
-      <FollowingComponent
-        onTab={(next) => {
-          void navigate({
-            search: { tab: next },
-            replace: true,
-            resetScroll: false,
-          });
-        }}
-        tab={tab}
-      />
+      <FollowingComponent onTab={show} tab={tab} />
     </PageShell>
   );
 }

@@ -1,24 +1,25 @@
 import type { Plan } from "../../lib/types";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useConnectGoogle } from "../../hooks/useConnectGoogle";
-import { useFreshPlan } from "../../hooks/useFreshPlan";
 import { useWords } from "../../i18n/messages";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../lib/scopes";
 
 /** What is not needed every time: reading again, and what the owner sets. */
 export function PlannerMenu({
+  isReading,
   plan,
-  token,
-  onChangeWindow,
+  onAsk,
+  onReadAgain,
 }: {
+  isReading: boolean;
   plan: Plan;
-  token: string;
-  onChangeWindow: () => void;
+  /** The days to look in, or a time to type. */
+  onAsk: (form: "days" | "time") => void;
+  onReadAgain: () => void;
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
-  const { isReading, readAgain } = useFreshPlan(token, plan);
   const connect = useConnectGoogle();
   const isOwner = plan.viewer === "owner";
   return (
@@ -28,12 +29,23 @@ export function PlannerMenu({
         {
           label: t(isReading ? "plan.reading" : "plan.refresh"),
           isDisabled: isReading || onlineOnly.isDisabled === true,
-          onClick: () => {
-            void readAgain();
-          },
+          onClick: onReadAgain,
         },
         ...(isOwner
-          ? [{ label: t("plan.changeWindow"), onClick: onChangeWindow }]
+          ? [
+              {
+                label: t("plan.changeWindow"),
+                onClick: () => {
+                  onAsk("days");
+                },
+              },
+              {
+                label: t("plan.type"),
+                onClick: () => {
+                  onAsk("time");
+                },
+              },
+            ]
           : []),
         ...(isOwner && !plan.canWriteEvent
           ? [

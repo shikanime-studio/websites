@@ -3,7 +3,7 @@
   "name": "sorties",
   "compatibility_date": "2026-09-07",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
   "routes": [
     {
       "pattern": "sorties.shikanime.studio",
@@ -40,6 +40,25 @@
     {
       "binding": "PHOTOS",
       "bucket_name": "sorties",
+    },
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "LIVE_POSITIONS", "class_name": "LivePositions" }],
+  },
+  // They store nothing, but this is the kind that every plan has.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LivePositions"] }],
+  // How often one person, and one address of who is not signed in, may ask the
+  // APIs of this app in a minute. The same in every app.
+  "ratelimits": [
+    {
+      "name": "PEOPLE_PACE",
+      "namespace_id": "1002",
+      "simple": { "limit": 600, "period": 60 },
+    },
+    {
+      "name": "ADDRESS_PACE",
+      "namespace_id": "1003",
+      "simple": { "limit": 200, "period": 60 },
     },
   ],
   "placement": { "mode": "smart" },

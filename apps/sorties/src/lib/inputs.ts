@@ -1,7 +1,20 @@
-import { readEach } from "@shikanime-studio/app/read-each";
-import { Effect, Schema, SchemaTransformation } from "effect";
-import { CreateSortieInput, ProfileLink, Role, Status } from "../rpc/contract";
-import { isInviteToken } from "./cast";
+import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
+import { readEach } from "@shikanime-studio/foundation/read-each";
+import {
+  CreateSortieInput,
+  ProfileLink,
+  Role,
+  Unfit,
+} from "@shikanime-studio/sorties-sdk/contract";
+import { Coordinates } from "@shikanime-studio/std";
+import {
+  DateTime,
+  Effect,
+  Option,
+  Schema,
+  SchemaIssue,
+  SchemaTransformation,
+} from "effect";
 
 /**
  * What the server takes from outside. The contract says which fields there are;
@@ -30,40 +43,25 @@ export const Id = Schema.String.check(
   isPattern(/^[\w-]{1,64}$/, { message: "Expected an id" }),
 );
 
-/** Free text is fine only while Intl can actually format with it. */
-function isTimeZone(value: string): boolean {
-  try {
-    return Boolean(Intl.DateTimeFormat("en-US", { timeZone: value }));
-  } catch {
-    return false;
-  }
-}
-
-export const Latitude = Schema.Finite.check(
-  isBetween({ minimum: -90, maximum: 90 }),
-);
-export const Longitude = Schema.Finite.check(
-  isBetween({ minimum: -180, maximum: 180 }),
-);
-
 export const ShareToken = Schema.String.check(
   isPattern(SHARE_TOKEN, { message: "Expected the end of a sortie's link" }),
 );
 
-export const Handle = lowered.check(
-  isPattern(/^[a-z0-9-]{2,48}$/, {
-    message: "Expected 2 to 48 letters, digits or dashes",
-  }),
-);
+/** What to know about a sortie. */
+export const Notes = line(2000);
+
+export const Guests = Schema.Array(
+  Schema.Struct({ name: line(80), email: Email }),
+).check(isMaxLength(20));
 
 export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,
   shareToken: Schema.optional(ShareToken),
   title: line(120).check(isMinLength(1)),
-  description: line(2000),
+  description: Notes,
   photographerEmail: Schema.optional(Email),
-  photographerHandle: Schema.optional(Handle),
-  shootingDate: Schema.optional(
+  photographerHandle: Schema.optional(HandleSchema),
+  startsLocal: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
         message: "Expected YYYY-MM-DD or YYYY-MM-DDTHH:mm",
@@ -71,15 +69,16 @@ export const NewSortie = Schema.Struct({
     ),
   ),
   locationName: line(200),
-  locationQuery: line(300),
-  locationLat: Schema.optional(Latitude),
-  locationLng: Schema.optional(Longitude),
+  locationAddress: line(300),
+  locationLat: Schema.optional(Coordinates.Latitude),
+  locationLng: Schema.optional(Coordinates.Longitude),
   timezone: line(64).check(
-    makeFilter((zone) => isTimeZone(zone) || "Unknown timezone"),
+    makeFilter(
+      (zone) =>
+        Option.isSome(DateTime.zoneMakeNamed(zone)) || "Unknown timezone",
+    ),
   ),
-  invitees: Schema.Array(Schema.Struct({ name: line(80), email: Email })).check(
-    isMaxLength(20),
-  ),
+  guests: Guests,
 });
 
 export const Shoot = Schema.Struct({
@@ -97,7 +96,6 @@ export const LinkUrl = line(300).check(
 );
 
 export const Profile = Schema.Struct({
-  slug: Handle,
   headline: line(120),
   bio: line(400),
   location: line(120),
@@ -116,9 +114,6 @@ export const Profile = Schema.Struct({
 export const parseLinks: (kept: unknown) => (typeof ProfileLink.Type)[] =
   readEach(ProfileLink);
 
-/** A handle someone typed in the address bar. */
-export const HandleText = line(48).check(isMinLength(2));
-
 /** Part of the name of a character. */
 export const CharacterQuery = line(80);
 
@@ -131,29 +126,6 @@ export const NewInvite = Schema.Struct({
     Schema.withDecodingDefaultType(Effect.succeed(0)),
   ),
 });
-
-export const RevokedInvite = Schema.Struct({ sortieId: Id, inviteId: Id });
-
-export const UsedInvite = Schema.Struct({
-  shareToken: ShareToken,
-  inviteToken: Schema.String.check(
-    makeFilter((token) => isInviteToken(token) || "Bad token"),
-  ),
-});
-
-export const NewStatus = Schema.Struct({ id: Id, status: Status });
-
-/** Where someone is, as their browser tells it. */
-export const Position = Schema.Struct({
-  lat: Latitude,
-  lng: Longitude,
-  accuracy: Schema.optional(
-    Schema.Finite.check(isBetween({ minimum: 0, maximum: 100_000 })),
-  ),
-});
-
-/** What a page sends as it closes, when it can only send a POST. */
-export const Stop = Schema.Struct({ stop: Schema.Literal(true) });
 
 /** "48.85,2.35" */
 export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
@@ -171,6 +143,32 @@ export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
 
 /** Part of the name of a place. */
 export const PlaceQuery = line(120).check(isMinLength(3));
+
+/** Which field the page has for what is wrong. */
+const FIELDS = new Map<unknown, typeof Unfit.Type.field>([
+  ["title", "title"],
+  ["description", "notes"],
+  ["photographerEmail", "email"],
+  ["photographerHandle", "handle"],
+  ["guests", "guests"],
+  ["links", "links"],
+  ["characters", "names"],
+  ["cast", "names"],
+]);
+
+const issuesOf = SchemaIssue.makeFormatterStandardSchemaV1();
+
+/** What someone filled in, or which field of it cannot be taken. */
+export const take = <S extends Schema.ConstraintDecoder<unknown>>(
+  schema: S,
+  input: unknown,
+): Effect.Effect<S["Type"], Unfit> =>
+  Schema.decodeUnknownEffect(schema)(input).pipe(
+    Effect.mapError(({ issue }) => {
+      const field = issuesOf(issue).issues[0]?.path?.[0];
+      return new Unfit({ field: FIELDS.get(field) ?? "other" });
+    }),
+  );
 
 /** What was asked, or an error that says what is wrong with it. */
 export const read = <S extends Schema.ConstraintDecoder<unknown>>(

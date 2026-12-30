@@ -52,9 +52,10 @@ export function formatDay(
 export function formatDays(
   { from, to }: { from: string; to: string },
   locale: string,
+  dateStyle: "long" | "medium" = "long",
 ): string {
   return new Intl.DateTimeFormat(intlLocale(locale), {
-    dateStyle: "long",
+    dateStyle,
     timeZone: "UTC",
   }).formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`));
 }
@@ -72,6 +73,20 @@ export function formatDuration(minutes: number, locale: string): string {
   return [part(Math.floor(minutes / 60), "hour"), part(minutes % 60, "minute")]
     .flat()
     .join(" ");
+}
+
+/** "350 m", or "1.2 km" when it is far, as the language of the reader puts it. */
+export function formatDistance(meters: number, locale: string): string {
+  const [value, unit] =
+    meters < 1000
+      ? [Math.round(meters / 10) * 10, "meter"]
+      : [meters / 1000, "kilometer"];
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: "unit",
+    unit,
+    unitDisplay: "short",
+    maximumSignificantDigits: value < 100 ? 2 : 3,
+  }).format(value);
 }
 
 /**

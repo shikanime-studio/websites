@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   enter,
   fixture,
   openFolder,
+  openOnPhone,
   photo,
   press,
   select,
@@ -18,6 +20,8 @@ const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const thumbnail = (page: Page, name: string) => button(page, `Select ${name}`);
+const tick = (page: Page, name: string) =>
+  page.getByRole("checkbox", { name: `Choose ${name}` });
 const bar = (page: Page) => page.getByRole("group", { name: "Chosen photos" });
 const result = (page: Page) =>
   page.getByRole("status", { name: "What was changed" });
@@ -32,6 +36,7 @@ test.describe("with a mouse and keys", () => {
     await expect(bar(page)).toHaveCount(0);
     await page.keyboard.press("Control+a");
     await expect(bar(page)).toContainText("3 photos chosen");
+    await expect(bar(page)).toContainText("Edits go to all of them");
     await expect(undo(page)).toBeDisabled();
 
     await press(page, "Exposure", "ArrowRight", 4);
@@ -60,11 +65,40 @@ test.describe("with a mouse and keys", () => {
     }
   });
 
+  test("photos are chosen by their ticks, and no others are", async ({
+    page,
+  }) => {
+    await openFolder(page, names.map(fixture));
+    await enter(page, "Library");
+    // The first is on screen, and was not ticked.
+    await tick(page, names[1]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await expect(tick(page, names[0])).not.toBeChecked();
+    await tick(page, names[2]).click();
+    await expect(bar(page)).toContainText("2 photos chosen");
+
+    // In the row, a press goes to a photo, and its tick takes it out.
+    await enter(page, "Color");
+    await thumbnail(page, names[1]).click();
+    await expect(photo(page, names[1])).toBeVisible();
+    await expect(bar(page)).toContainText("2 photos chosen");
+    await tick(page, names[1]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await tick(page, names[2]).click();
+    await expect(bar(page)).toHaveCount(0);
+
+    // There it shows for who points at a photo.
+    await thumbnail(page, names[0]).hover();
+    await expect(tick(page, names[0])).toHaveCSS("opacity", "1");
+    await tick(page, names[0]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
+  });
+
   test("a masked step goes along, and a crop does not", async ({ page }) => {
     await openFolder(page, names.map(fixture));
     await thumbnail(page, names[1]).click({ modifiers: ["Control"] });
     await expect(bar(page)).toContainText("2 photos chosen");
-    await button(page, "Add linear").click();
+    await addStep(page, "Linear gradient");
     await press(page, "Contrast", "End");
     await expect(result(page)).toHaveText("2 of 2 photos changed");
     await enter(page, "Frame");
@@ -87,12 +121,12 @@ test.describe("with a mouse and keys", () => {
     await expect(button(page, "Hide Linear 1")).toHaveCount(0);
   });
 
-  test("editing together can be switched off", async ({ page }) => {
+  test("once the choice ends, an edit is for one photo", async ({ page }) => {
     await openFolder(page, names.map(fixture));
     await page.keyboard.press("Control+a");
-    await page.getByRole("switch", { name: "Edit together" }).click();
+    await page.keyboard.press("Escape");
+    await expect(bar(page)).toHaveCount(0);
     await press(page, "Exposure", "ArrowRight", 4);
-    // The arrows go from one chosen photo to the next.
     await thumbnail(page, names[0]).focus();
     await page.keyboard.press("ArrowRight");
     await expect(photo(page, names[1])).toBeVisible();
@@ -100,8 +134,6 @@ test.describe("with a mouse and keys", () => {
       "aria-valuenow",
       "0",
     );
-    await page.keyboard.press("Escape");
-    await expect(bar(page)).toHaveCount(0);
   });
 });
 
@@ -112,26 +144,27 @@ test.describe("on a phone", () => {
     isMobile: true,
   });
 
-  const tab = (page: Page, name: string) =>
-    page
-      .getByRole("navigation", { name: "Workspaces" })
-      .getByRole("button", { name });
-
   test("photos are chosen with a finger, and edited as one", async ({
     page,
   }) => {
     await openFolder(page, names.map(fixture));
-    await tab(page, "Library").tap();
-    await button(page, "Choose several").tap();
+    await openOnPhone(page, "Library");
+    await tick(page, names[0]).tap();
     await expect(bar(page)).toContainText("1 photo chosen");
-    await thumbnail(page, names[2]).tap();
+    await tick(page, names[2]).tap();
     await expect(bar(page)).toContainText("2 photos chosen");
+    // The rest of the photo does the same from then on.
+    await thumbnail(page, names[1]).tap();
+    await expect(bar(page)).toContainText("3 photos chosen");
+    await tick(page, names[1]).tap();
+    await expect(bar(page)).toContainText("2 photos chosen");
+    await expect(tick(page, names[1])).not.toBeChecked();
     await expect(thumbnail(page, names[2])).toHaveAttribute(
       "aria-pressed",
       "true",
     );
 
-    await tab(page, "Color").tap();
+    await openOnPhone(page, "Color");
     await expect(bar(page)).toContainText("2 photos chosen");
     await press(page, "Exposure", "ArrowRight", 4);
     await expect(result(page)).toHaveText("2 of 2 photos changed");
@@ -141,15 +174,24 @@ test.describe("on a phone", () => {
       "aria-valuenow",
       "0",
     );
-    await button(page, "Done").tap();
+    await expect(button(page, "Done")).toHaveCount(0);
+    await button(page, "Unselect all").tap();
     await expect(bar(page)).toHaveCount(0);
+
+    // A tap on the last one that is ticked ends it too.
+    await openOnPhone(page, "Library");
+    await tick(page, names[0]).tap();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await thumbnail(page, names[0]).tap();
+    await expect(bar(page)).not.toContainText("chosen");
+    await expect(tick(page, names[0])).not.toBeChecked();
   });
 
   test("a finger that stays on a photo starts choosing there", async ({
     page,
   }) => {
     await openFolder(page, names.map(fixture));
-    await tab(page, "Library").tap();
+    await openOnPhone(page, "Library");
     const client = await page.context().newCDPSession(page);
     const hold = async (name: string) => {
       const { x, y, width, height } = (await thumbnail(

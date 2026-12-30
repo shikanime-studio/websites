@@ -1,5 +1,5 @@
-import type { Card } from "../../rpc/contract";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Image } from "@unpic/react";
 import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
@@ -27,12 +27,7 @@ export function CardPictures({
     >
       <div className="flex flex-col gap-4 p-4 md:p-8">
         {images.length === 0 && (
-          <NoPicture
-            title={title}
-            width={600}
-            height={400}
-            className="h-auto w-full"
-          />
+          <NoPicture title={title} className="aspect-3/2" />
         )}
         {images.map((image) => (
           <div
@@ -58,7 +53,7 @@ export function CardPictures({
             : "pointer-events-none translate-y-10 opacity-0"
         }`}
       >
-        <IconButton
+        <StudioIconButton
           icon={<ArrowUp className="h-5 w-5" />}
           isDisabled={!isFar}
           label={t("card.top")}

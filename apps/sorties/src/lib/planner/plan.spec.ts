@@ -1,6 +1,8 @@
 // @vitest-environment node
+import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
+import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
@@ -30,23 +32,32 @@ const at = (wall: string) => instantAt(wall, ZONE);
 interface World {
   /** What Google answers for someone, or null when it refuses. */
   busy: Map<string, readonly Interval[] | null>;
+  /** Why it refuses. */
+  trouble: CalendarTroubleType;
   reads: string[];
+  /** The linked accounts that were read. */
+  accounts: string[];
   told: Array<{ to: readonly string[]; key: string }>;
   events: Array<{ guests: readonly string[] } & Interval>;
 }
 
 const fakeCalendar = (world: World) =>
   Layer.succeed(Calendar, {
-    busy: ({ userId }: LinkedAccount) => {
+    busy: ({ id, userId }: LinkedAccount) => {
       world.reads.push(userId);
+      world.accounts.push(id);
       const busy = world.busy.get(userId);
       return busy
         ? Effect.succeed(busy)
-        : Effect.fail(new CalendarUnavailable({ cause: "refused" }));
+        : Effect.fail(
+            new CalendarUnavailable({ trouble: world.trouble, cause: "test" }),
+          );
     },
     create: ({ userId }: LinkedAccount, event) => {
       if (world.busy.get(userId) === null) {
-        return Effect.fail(new CalendarUnavailable({ cause: "refused" }));
+        return Effect.fail(
+          new CalendarUnavailable({ trouble: world.trouble, cause: "test" }),
+        );
       }
       world.events.push(event);
       return Effect.succeed({ id: "event", link: "https://calendar.test/1" });
@@ -85,13 +96,13 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     title: "Picnic",
     kind: "outing",
     status: "accepted",
-    photographerId: "owner",
-    clientId: "owner",
+    ledBy: "owner",
+    requestedBy: "owner",
     timezone: ZONE,
     shareToken: TOKEN,
-    windowStart: "2026-06-02",
+    windowStartsOn: "2026-06-02",
     windowDays: 3,
-    invitees: [
+    guests: [
       { name: "Aiko", email: "aiko@example.com" },
       { name: "", email: "guest@example.com" },
     ],
@@ -101,7 +112,14 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
   await db
     .insert(schema.sortieAttendees)
     .values({ sortieId: "1", userId: "guest", createdAt: now });
-  const world: World = { busy: new Map(), reads: [], events: [], told: [] };
+  const world: World = {
+    busy: new Map(),
+    trouble: "unreachable",
+    reads: [],
+    accounts: [],
+    events: [],
+    told: [],
+  };
   const run = <A, E>(
     effect: Effect.Effect<A, E, Calendar | Database | Teller>,
     when = NOW,
@@ -179,7 +197,7 @@ describe("who sees what", () => {
       ask: (who: string) =>
         setWindow(who, {
           token: TOKEN,
-          windowStart: "2026-06-05",
+          windowStartsOn: "2026-06-05",
           windowDays: 2,
           durationMinutes: 60,
         }),
@@ -218,7 +236,6 @@ describe("who sees what", () => {
         await db.select().from(schema.sorties),
         await db.select().from(schema.sortieAttendees),
         await db.select().from(schema.sortieCalendars),
-        await db.select().from(schema.notifications),
         world,
       ]);
     const before = await state();
@@ -242,14 +259,14 @@ describe("the place", () => {
     fc.option(fc.integer({ min: -most, max: most }), { nil: undefined });
   const place = fc.record({
     locationName: fc.string(),
-    locationQuery: fc.string(),
+    locationAddress: fc.string(),
     locationLat: degrees(90),
     locationLng: degrees(180),
   });
   const kept = async ({ db }: Awaited<ReturnType<typeof outing>>) => {
     const [sortie] = await db.select().from(schema.sorties);
-    const { locationName, locationQuery, locationLat, locationLng } = sortie!;
-    return { locationName, locationQuery, locationLat, locationLng };
+    const { locationName, locationAddress, locationLat, locationLng } = sortie!;
+    return { locationName, locationAddress, locationLat, locationLng };
   };
 
   it("is the last one the owner gave, with nothing of the one before", async () => {
@@ -259,7 +276,7 @@ describe("the place", () => {
         valueOf(await world.run(setPlace("owner", { token: TOKEN, ...next })));
         expect(await kept(world)).toEqual({
           locationName: next.locationName || null,
-          locationQuery: next.locationQuery || null,
+          locationAddress: next.locationAddress || null,
           locationLat: next.locationLat ?? null,
           locationLng: next.locationLng ?? null,
         });
@@ -297,6 +314,58 @@ describe("reading the calendars", () => {
       ["guest", "unshared"],
     ]);
     expect(world.reads).toEqual(["owner"]);
+  });
+
+  it("tells everyone what is wrong with their own calendar only", async () => {
+    const { run, world } = await outing(both);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom(...CalendarTrouble.literals),
+        fc.boolean(),
+        fc.boolean(),
+        async (trouble, ownerReads, guestReads) => {
+          world.trouble = trouble;
+          world.busy.set("owner", ownerReads ? [] : null);
+          world.busy.set("guest", guestReads ? [] : null);
+          const asks = [
+            ["owner", ownerReads],
+            ["guest", guestReads],
+          ] as const;
+          for (const [who, reads] of asks) {
+            expect(valueOf(await run(refreshPlan(TOKEN, who, true)))).toEqual({
+              trouble: reads ? null : trouble,
+            });
+          }
+        },
+      ),
+      someRuns,
+    );
+  });
+
+  it("reads the account that was connected last, of several", async () => {
+    const ages = fc.uniqueArray(fc.integer({ min: 1, max: 1000 }), {
+      minLength: 1,
+      maxLength: 5,
+    });
+    await fc.assert(
+      fc.asyncProperty(ages, async (all) => {
+        const { db, run, world } = await outing({ owner: ["read"] });
+        for (const age of all) {
+          await db.insert(schema.accounts).values({
+            id: `other-${String(age)}`,
+            accountId: `other-${String(age)}`,
+            providerId: "google",
+            userId: "owner",
+            scope: FREE_BUSY_SCOPE,
+            createdAt: new Date(NOW),
+            updatedAt: new Date(NOW + age * 1000),
+          });
+        }
+        await run(refreshPlan(TOKEN, "owner", true));
+        expect(world.accounts).toEqual([`other-${String(Math.max(...all))}`]);
+      }),
+      someRuns,
+    );
   });
 
   it("reads again only once what it knows is old, or when asked", async () => {
@@ -376,9 +445,9 @@ describe("choosing the date", () => {
     ).toEqual({ event: "written", leftEvent: false });
     const [sortie] = await db.select().from(schema.sorties);
     expect(sortie).toMatchObject({
-      shootingDate: "2026-06-03T14:30",
+      startsLocal: "2026-06-03T14:30",
       status: "scheduled",
-      eventId: "event",
+      googleEventId: "event",
     });
     expect(world.told).toEqual([{ to: ["guest"], key: "status/1" }]);
     // Everyone once, the owner not at all: the event is in their calendar.
@@ -400,12 +469,12 @@ describe("choosing the date", () => {
     ).toBe("failed");
     const [sortie] = await db.select().from(schema.sorties);
     expect(sortie).toMatchObject({
-      shootingDate: "2026-06-03T14:30",
-      eventId: null,
+      startsLocal: "2026-06-03T14:30",
+      googleEventId: null,
     });
   });
 
-  it("takes any time to come in the days asked about, and no other", async () => {
+  it("takes any time to come, and moves the days when it is not in them", async () => {
     await fc.assert(
       fc.asyncProperty(minutes, minutes, async (when, now) => {
         const { db, run } = await outing(both);
@@ -418,15 +487,35 @@ describe("choosing the date", () => {
           now,
         );
         const day = wallTime(when, ZONE).slice(0, 10);
-        const isOffered =
-          when >= now && day >= "2026-06-02" && day <= "2026-06-04";
+        const isOffered = when >= now;
+        const isInDays = day >= "2026-06-02" && day <= "2026-06-04";
         expect(Exit.isSuccess(exit)).toBe(isOffered);
         const [sortie] = await db.select().from(schema.sorties);
-        expect(sortie?.shootingDate).toBe(
+        expect(sortie?.startsLocal).toBe(
           isOffered ? wallTime(when, ZONE) : null,
+        );
+        expect(sortie?.windowStartsOn).toBe(
+          isOffered && !isInDays ? day : "2026-06-02",
         );
       }),
       { numRuns: 60 },
+    );
+  });
+
+  it("refuses a year that is a slip of the finger", async () => {
+    const { run } = await outing(both);
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 2029, max: 9000 }), async (year) => {
+        const exit = await run(
+          chooseDate("owner", {
+            token: TOKEN,
+            startsAt: at(`${String(year)}-06-03T14:30`),
+            writeEvent: false,
+          }),
+        );
+        expect(Exit.isFailure(exit)).toBe(true);
+      }),
+      { numRuns: 20 },
     );
   });
 
@@ -476,7 +565,7 @@ describe("leaving", () => {
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
     // The first answer may get lost, and the call is then made again.
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
-    expect(await db.select().from(schema.sortieBusy)).toEqual([]);
+    expect(await db.select().from(schema.sortieBusyTimes)).toEqual([]);
     expect(valueOf(await run(getPlan(TOKEN, "guest"))).viewer).toBe("visitor");
   });
 });

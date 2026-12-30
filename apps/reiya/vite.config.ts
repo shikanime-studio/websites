@@ -1,5 +1,10 @@
 import { studioApp } from "@shikanime-studio/config/vite";
-import { devtools } from "@tanstack/devtools-vite";
+import { guide } from "@shikanime-studio/guide/vite";
 import { defineConfig } from "vite";
 
-export default defineConfig({ plugins: [devtools(), studioApp("reiya")] });
+export default defineConfig({
+  plugins: [
+    studioApp({ app: "reiya" }),
+    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+  ],
+});

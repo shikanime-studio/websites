@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 interface StudioHeroProps {
+  /** The kicker, the title, a sentence and one key. */
   children: ReactNode;
   /** What stands beside the words, in place of the sight. */
   figure?: ReactNode;

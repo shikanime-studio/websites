@@ -1,9 +1,9 @@
-import type { StudioUser } from "@shikanime-studio/app/auth/session";
+import type { StudioUser } from "@shikanime-studio/sdk/session";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -32,7 +32,7 @@ export function ContinueCard({
               {user.email}
             </Text>
           </div>
-          <IconButton
+          <StudioIconButton
             icon={<X size={16} />}
             label={t("oneTap.close")}
             onClick={onClose}

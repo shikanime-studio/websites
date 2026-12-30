@@ -1,14 +1,26 @@
-import { siteOf } from "@shikanime-studio/app/site";
+import { siteConfig } from "@shikanime-studio/sdk/site";
+import { Settings } from "@shikanime-studio/std";
+import { Config, Effect } from "effect";
 
-export const SITE = siteOf("accounts", import.meta.env.VITE_SITE);
+const setting = Settings.from(import.meta.env);
+const siteOf = (...site: Parameters<typeof siteConfig>) =>
+  Effect.runSync(setting(siteConfig(...site)));
 
-/** Where the files of a project are. */
-export const TRANSFERT_SITE = siteOf(
-  "transfert",
-  import.meta.env.VITE_TRANSFERT_SITE,
-);
+export const SITE = siteOf("accounts", "VITE_SITE");
+
+/** Where the projects are that people share. */
+export const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");
+
+/** Where files are sent from, and drives are. */
+export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 // Workers builds do not inject Vite variables, so the client is written here.
-export const GOOGLE_CLIENT_ID =
-  import.meta.env.VITE_PUBLIC_GOOGLE_CLIENT_ID ??
-  "822479462122-o330keuviu3urhc4mvfq7k64oo9doser.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_ID = Effect.runSync(
+  setting(
+    Config.String("VITE_PUBLIC_GOOGLE_CLIENT_ID").pipe(
+      Config.withDefault(
+        "822479462122-o330keuviu3urhc4mvfq7k64oo9doser.apps.googleusercontent.com",
+      ),
+    ),
+  ),
+);

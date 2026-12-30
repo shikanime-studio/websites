@@ -1,28 +1,44 @@
 import type { ReactNode } from "react";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Fragment } from "react";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
-import { Icon } from "../icons/Icon";
 import { StudioMark } from "../icons/StudioMark";
+import { LookKeys } from "../settings/LookKeys";
+import { SettingsKey } from "../settings/SettingsKey";
 import { StudioApps } from "./StudioApps";
+import { StudioHelpLink } from "./StudioHelpLink";
+
+/** The first page of an app. It is called Home where the app gives no name. */
+export interface StudioHome {
+  href: string;
+  /** Whether that page is open. */
+  active: boolean;
+  /** What the app's first page is, such as its projects. */
+  label?: string;
+  icon?: ReactNode;
+}
 
 export interface StudioHeaderLink {
   href: string;
   label: string;
-  /**
-   * Before the label, and hidden from screen readers. Where the bar is too
-   * narrow for the words, it is all that shows.
-   */
-  icon?: ReactNode;
+  /** Stands in for the label where the bar is too narrow for words. */
+  icon: ReactNode;
   active?: boolean;
+  /** Why it leads nowhere for now, which greys it. */
+  disabledMessage?: string | undefined;
+}
+
+/** A page about the app, such as its guide, which isn't opened every day. */
+export interface StudioHelpPage extends StudioHeaderLink {
+  /** What it is for, in two or three words. */
+  purpose: string;
 }
 
 /** Lets each app keep its own router for internal navigation. */
 export interface RenderLinkProps {
   href: string;
   className?: string;
-  title?: string;
   children: ReactNode;
   "aria-label"?: string;
   "aria-current"?: "page";
@@ -39,19 +55,18 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 );
 
 export interface StudioHeaderProps {
-  brand: {
-    name: string;
-    /** The app's first page, behind the logo and the Home tab. */
-    href: string;
-    /** Whether that page is open. */
-    active: boolean;
-  };
+  /** The app, and its first page behind the logo and the first tab. */
+  brand: StudioHome & { name: string };
   /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
+  /** The last pages. Where there are no tabs they are behind the app's name. */
+  help?: readonly StudioHelpPage[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
   actions?: ReactNode;
+  /** The warning sign, there only while something is wrong. */
+  attention?: ReactNode;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
   /** The address of the app's `StudioSettings`, on a key before the user. */
@@ -63,17 +78,23 @@ export interface StudioHeaderProps {
   renderLink?: RenderLink;
 }
 
+/** Where `parts.css` leaves out the words of the tabs that have an icon. */
+const IconsOnly = "(max-width: 1239.98px)";
+
 /**
- * The bar on top of every app, in one order: the logo, which leads to the
- * app's first page, the app's name, which opens the list of apps, Home and the
- * app's other pages, what the app itself needs, the bell, the settings, and the
- * user in the corner.
+ * The bar on top of every app, in one order: the app's logo, which leads to
+ * its first page, the app's name, which opens the list of apps, Home and the
+ * app's other pages, then the keys in groups: what the app itself needs, what
+ * the studio has to tell, how it all looks and works, and the user in the
+ * corner.
  */
 export function StudioHeader({
   brand,
   links = [],
+  help = [],
   center,
   actions,
+  attention,
   news,
   settings,
   user,
@@ -81,45 +102,47 @@ export function StudioHeader({
   renderLink = anchor,
 }: StudioHeaderProps) {
   const words = useStudioWords();
+  const isNarrow = useMediaQuery(IconsOnly);
+  const { label: homeLabel = words.home, icon: homeIcon = <HomeIcon /> } =
+    brand;
   const tabs: StudioHeaderLink[] = [
-    {
-      href: brand.href,
-      label: words.home,
-      active: brand.active,
-      // Icons for all of them or for none.
-      ...(links.some(({ icon }) => icon) ? { icon: <HomeIcon /> } : {}),
-    },
+    { ...brand, label: homeLabel, icon: homeIcon },
     ...links,
+    ...help,
   ];
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          {renderLink({
-            href: brand.href,
-            className: "studio-brand__home",
-            children: <StudioMark size={24} />,
-            "aria-label": brand.name,
-          })}
-          <StudioApps current={brand.name} />
+          <Tooltip content={homeLabel}>
+            {renderLink({
+              href: brand.href,
+              className: "studio-brand__home",
+              children: <StudioMark app={brand.name} size={24} />,
+              "aria-label": brand.name,
+            })}
+          </Tooltip>
+          <StudioApps current={brand.name}>
+            {help.length > 0
+              ? help.map((page) => (
+                  <StudioHelpLink
+                    key={page.href}
+                    page={page}
+                    renderLink={renderLink}
+                  />
+                ))
+              : null}
+          </StudioApps>
         </div>
 
         <nav aria-label={brand.name} className="studio-header__links">
           {tabs.map((link) => (
-            <Fragment key={link.href}>
-              {renderLink({
-                href: link.href,
-                className: "studio-nav-link",
-                children: (
-                  <>
-                    {link.icon}
-                    <span className="studio-nav-link__label">{link.label}</span>
-                  </>
-                ),
-                ...(link.icon ? { title: link.label } : {}),
-                ...(link.active ? { "aria-current": "page" as const } : {}),
-              })}
-            </Fragment>
+            <HeaderLink
+              isNarrow={isNarrow}
+              key={link.href}
+              link={link}
+              renderLink={renderLink}
+            />
           ))}
         </nav>
 
@@ -129,25 +152,57 @@ export function StudioHeader({
 
         <div className="studio-header__actions">
           {actions}
-          {news}
-          {settings ? (
-            <IconButton
-              href={settings}
-              icon={
-                <Icon>
-                  <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" />
-                  <circle cx="10" cy="4.5" r="2" />
-                  <circle cx="6" cy="11.5" r="2" />
-                </Icon>
-              }
-              label={words.settings}
-              size="sm"
-              variant="ghost"
-            />
-          ) : null}
-          {user}
+          <div className="studio-header__group">
+            {attention}
+            {news}
+          </div>
+          <div className="studio-header__group">
+            <LookKeys />
+            {settings ? (
+              <SettingsKey href={settings} renderLink={renderLink} />
+            ) : null}
+          </div>
+          {user ? <div className="studio-header__user">{user}</div> : null}
         </div>
       </div>
     </header>
+  );
+}
+
+function HeaderLink({
+  isNarrow,
+  link: { href, label, icon, active, disabledMessage },
+  renderLink,
+}: {
+  isNarrow: boolean;
+  link: StudioHeaderLink;
+  renderLink: RenderLink;
+}) {
+  const children = (
+    <>
+      {icon}
+      <span className="studio-nav-link__label">{label}</span>
+    </>
+  );
+  return disabledMessage === undefined ? (
+    <Tooltip content={label} isEnabled={isNarrow}>
+      {renderLink({
+        href,
+        className: "studio-nav-link",
+        children,
+        ...(active ? { "aria-current": "page" as const } : {}),
+      })}
+    </Tooltip>
+  ) : (
+    <Tooltip content={`${label}: ${disabledMessage}`}>
+      <span
+        aria-disabled="true"
+        className="studio-nav-link"
+        role="link"
+        tabIndex={0}
+      >
+        {children}
+      </span>
+    </Tooltip>
   );
 }

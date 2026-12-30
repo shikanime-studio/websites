@@ -10,30 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CompatibilityRouteImport } from './routes/compatibility'
-import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as SignedInRouteImport } from './routes/signed-in'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as DotwellKnownOauthCimdRouteImport } from './routes/[.]well-known/oauth-cimd'
+import { Route as ApiFailuresRouteImport } from './routes/api/failures'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as ModulesIndexRouteImport } from './routes/modules/index'
+import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
+import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
+import { Route as RpcSendRouteImport } from './routes/rpc/send'
+import { Route as SharedIndexRouteImport } from './routes/shared/index'
+import { Route as SharedProjectRouteImport } from './routes/shared/$project'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
-import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
-import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
-import { Route as ApiStudioLogoutRouteImport } from './routes/api/studio/logout'
-import { Route as ApiStudioSessionRouteImport } from './routes/api/studio/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompatibilityRoute = CompatibilityRouteImport.update({
-  id: '/compatibility',
-  path: '/compatibility',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PluginsRoute = PluginsRouteImport.update({
-  id: '/plugins',
-  path: '/plugins',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -51,126 +48,220 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
   path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/signed-in',
+  path: '/signed-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownOauthCimdRoute = DotwellKnownOauthCimdRouteImport.update({
+  id: '/.well-known/oauth-cimd',
+  path: '/.well-known/oauth-cimd',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFailuresRoute = ApiFailuresRouteImport.update({
+  id: '/api/failures',
+  path: '/api/failures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesIndexRoute = ModulesIndexRouteImport.update({
+  id: '/modules/',
+  path: '/modules/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesModuleRoute = ModulesModuleRouteImport.update({
+  id: '/modules/$module',
+  path: '/modules/$module',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcIndexRoute = RpcIndexRouteImport.update({
+  id: '/rpc/',
+  path: '/rpc/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcProjectsRoute = RpcProjectsRouteImport.update({
+  id: '/rpc/projects',
+  path: '/rpc/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcSendRoute = RpcSendRouteImport.update({
+  id: '/rpc/send',
+  path: '/rpc/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedIndexRoute = SharedIndexRouteImport.update({
+  id: '/shared/',
+  path: '/shared/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedProjectRoute = SharedProjectRouteImport.update({
+  id: '/shared/$project',
+  path: '/shared/$project',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
   id: '/api/models/$id',
   path: '/api/models/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStudioCallbackRoute = ApiStudioCallbackRouteImport.update({
-  id: '/api/studio/callback',
-  path: '/api/studio/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioLoginRoute = ApiStudioLoginRouteImport.update({
-  id: '/api/studio/login',
-  path: '/api/studio/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioLogoutRoute = ApiStudioLogoutRouteImport.update({
-  id: '/api/studio/logout',
-  path: '/api/studio/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStudioSessionRoute = ApiStudioSessionRouteImport.update({
-  id: '/api/studio/session',
-  path: '/api/studio/session',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/signed-in': typeof SignedInRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
+  '/api/failures': typeof ApiFailuresRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
+  '/shared/$project': typeof SharedProjectRoute
+  '/modules/': typeof ModulesIndexRoute
+  '/rpc/': typeof RpcIndexRoute
+  '/shared/': typeof SharedIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/signed-in': typeof SignedInRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
+  '/api/failures': typeof ApiFailuresRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
+  '/shared/$project': typeof SharedProjectRoute
+  '/modules': typeof ModulesIndexRoute
+  '/rpc': typeof RpcIndexRoute
+  '/shared': typeof SharedIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
-  '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/signed-in': typeof SignedInRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
+  '/api/failures': typeof ApiFailuresRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/modules/$module': typeof ModulesModuleRoute
+  '/rpc/projects': typeof RpcProjectsRoute
+  '/rpc/send': typeof RpcSendRoute
+  '/shared/$project': typeof SharedProjectRoute
+  '/modules/': typeof ModulesIndexRoute
+  '/rpc/': typeof RpcIndexRoute
+  '/shared/': typeof SharedIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
-  '/api/studio/callback': typeof ApiStudioCallbackRoute
-  '/api/studio/login': typeof ApiStudioLoginRoute
-  '/api/studio/logout': typeof ApiStudioLogoutRoute
-  '/api/studio/session': typeof ApiStudioSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/compatibility'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/signed-in'
+    | '/whats-new'
+    | '/.well-known/oauth-cimd'
+    | '/api/failures'
+    | '/guide/$'
+    | '/modules/$module'
+    | '/rpc/projects'
+    | '/rpc/send'
+    | '/shared/$project'
+    | '/modules/'
+    | '/rpc/'
+    | '/shared/'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/compatibility'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/signed-in'
+    | '/whats-new'
+    | '/.well-known/oauth-cimd'
+    | '/api/failures'
+    | '/guide/$'
+    | '/modules/$module'
+    | '/rpc/projects'
+    | '/rpc/send'
+    | '/shared/$project'
+    | '/modules'
+    | '/rpc'
+    | '/shared'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   id:
     | '__root__'
     | '/'
-    | '/compatibility'
-    | '/plugins'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/signed-in'
+    | '/whats-new'
+    | '/.well-known/oauth-cimd'
+    | '/api/failures'
+    | '/guide/$'
+    | '/modules/$module'
+    | '/rpc/projects'
+    | '/rpc/send'
+    | '/shared/$project'
+    | '/modules/'
+    | '/rpc/'
+    | '/shared/'
+    | '/api/auth/$'
     | '/api/models/$id'
-    | '/api/studio/callback'
-    | '/api/studio/login'
-    | '/api/studio/logout'
-    | '/api/studio/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CompatibilityRoute: typeof CompatibilityRoute
-  PluginsRoute: typeof PluginsRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  SignedInRoute: typeof SignedInRoute
+  WhatsNewRoute: typeof WhatsNewRoute
+  DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute
+  ApiFailuresRoute: typeof ApiFailuresRoute
+  GuideSplatRoute: typeof GuideSplatRoute
+  ModulesModuleRoute: typeof ModulesModuleRoute
+  RpcProjectsRoute: typeof RpcProjectsRoute
+  RpcSendRoute: typeof RpcSendRoute
+  SharedProjectRoute: typeof SharedProjectRoute
+  ModulesIndexRoute: typeof ModulesIndexRoute
+  RpcIndexRoute: typeof RpcIndexRoute
+  SharedIndexRoute: typeof SharedIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiModelsIdRoute: typeof ApiModelsIdRoute
-  ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
-  ApiStudioLoginRoute: typeof ApiStudioLoginRoute
-  ApiStudioLogoutRoute: typeof ApiStudioLogoutRoute
-  ApiStudioSessionRoute: typeof ApiStudioSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -180,20 +271,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compatibility': {
-      id: '/compatibility'
-      path: '/compatibility'
-      fullPath: '/compatibility'
-      preLoaderRoute: typeof CompatibilityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plugins': {
-      id: '/plugins'
-      path: '/plugins'
-      fullPath: '/plugins'
-      preLoaderRoute: typeof PluginsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -217,6 +294,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signed-in': {
+      id: '/signed-in'
+      path: '/signed-in'
+      fullPath: '/signed-in'
+      preLoaderRoute: typeof SignedInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-cimd': {
+      id: '/.well-known/oauth-cimd'
+      path: '/.well-known/oauth-cimd'
+      fullPath: '/.well-known/oauth-cimd'
+      preLoaderRoute: typeof DotwellKnownOauthCimdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/failures': {
+      id: '/api/failures'
+      path: '/api/failures'
+      fullPath: '/api/failures'
+      preLoaderRoute: typeof ApiFailuresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/': {
+      id: '/modules/'
+      path: '/modules'
+      fullPath: '/modules/'
+      preLoaderRoute: typeof ModulesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/$module': {
+      id: '/modules/$module'
+      path: '/modules/$module'
+      fullPath: '/modules/$module'
+      preLoaderRoute: typeof ModulesModuleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/': {
+      id: '/rpc/'
+      path: '/rpc'
+      fullPath: '/rpc/'
+      preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/projects': {
+      id: '/rpc/projects'
+      path: '/rpc/projects'
+      fullPath: '/rpc/projects'
+      preLoaderRoute: typeof RpcProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/send': {
+      id: '/rpc/send'
+      path: '/rpc/send'
+      fullPath: '/rpc/send'
+      preLoaderRoute: typeof RpcSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared/': {
+      id: '/shared/'
+      path: '/shared'
+      fullPath: '/shared/'
+      preLoaderRoute: typeof SharedIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared/$project': {
+      id: '/shared/$project'
+      path: '/shared/$project'
+      fullPath: '/shared/$project'
+      preLoaderRoute: typeof SharedProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/models/$id': {
       id: '/api/models/$id'
       path: '/api/models/$id'
@@ -224,59 +392,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiModelsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/studio/callback': {
-      id: '/api/studio/callback'
-      path: '/api/studio/callback'
-      fullPath: '/api/studio/callback'
-      preLoaderRoute: typeof ApiStudioCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/login': {
-      id: '/api/studio/login'
-      path: '/api/studio/login'
-      fullPath: '/api/studio/login'
-      preLoaderRoute: typeof ApiStudioLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/logout': {
-      id: '/api/studio/logout'
-      path: '/api/studio/logout'
-      fullPath: '/api/studio/logout'
-      preLoaderRoute: typeof ApiStudioLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/studio/session': {
-      id: '/api/studio/session'
-      path: '/api/studio/session'
-      fullPath: '/api/studio/session'
-      preLoaderRoute: typeof ApiStudioSessionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CompatibilityRoute: CompatibilityRoute,
-  PluginsRoute: PluginsRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  SignedInRoute: SignedInRoute,
+  WhatsNewRoute: WhatsNewRoute,
+  DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
+  ApiFailuresRoute: ApiFailuresRoute,
+  GuideSplatRoute: GuideSplatRoute,
+  ModulesModuleRoute: ModulesModuleRoute,
+  RpcProjectsRoute: RpcProjectsRoute,
+  RpcSendRoute: RpcSendRoute,
+  SharedProjectRoute: SharedProjectRoute,
+  ModulesIndexRoute: ModulesIndexRoute,
+  RpcIndexRoute: RpcIndexRoute,
+  SharedIndexRoute: SharedIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
-  ApiStudioCallbackRoute: ApiStudioCallbackRoute,
-  ApiStudioLoginRoute: ApiStudioLoginRoute,
-  ApiStudioLogoutRoute: ApiStudioLogoutRoute,
-  ApiStudioSessionRoute: ApiStudioSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import {
   enter,
   fixture,
@@ -21,9 +22,8 @@ test("settings are a page, and the photos wait behind it", async ({ page }) => {
   await expect(page).toHaveURL(/\/settings/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
-  await page.getByRole("radio", { name: "Dark" }).click();
-  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await chooseInNavbar(page, "Dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await leaveSettings(page);
   await expect(photo(page, names[0])).toBeVisible();
@@ -40,11 +40,32 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   await openFolder(page, [fixture(names[0])]);
   await enter(page, "Library");
   await openSettings(page);
-  await expect(page.getByRole("heading", { level: 2 })).toContainText([
-    ...["Plugins", "Drive", "Assistant", "Compatibility"],
-  ]);
-  await page.getByRole("link", { name: "Manage plugins" }).click();
-  await expect(page).toHaveURL(/\/plugins.*workspace=library/);
+  const list = page.getByRole("navigation", { name: "Settings" });
+  await expect(
+    list.getByRole("list", { name: "Fade" }).getByRole("link"),
+  ).toContainText(["Modules", "Keyboard shortcuts", "Drive", "AI"]);
+  for (const name of ["Keyboard shortcuts", "Drive", "AI"]) {
+    await list.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    await expect(page).toHaveURL(/workspace=library/);
+  }
+  await list.getByRole("link", { name: "Modules" }).click();
+  await expect(page).toHaveURL(/\/modules.*workspace=library/);
+});
+
+test("connecting another app is found under AI, and leads back there", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/settings");
+  const list = page.getByRole("navigation", { name: "Settings" });
+  await expect(list.getByText(/Claude|ssistant/)).toHaveCount(0);
+  await list.getByRole("link", { name: "AI" }).click();
+  const way = page.getByRole("link", { name: "Connect Claude or another app" });
+  await way.click();
+  await expect(page.getByLabel("Code from the assistant")).toBeVisible();
+  await page.getByRole("link", { name: "AI", exact: true }).click();
+  await expect(way).toBeVisible();
 });
 
 test("a theme chosen before all apps shared one is kept", async ({ page }) => {
@@ -57,7 +78,7 @@ test("a theme chosen before all apps shared one is kept", async ({ page }) => {
   await expect(html).toHaveAttribute("data-theme", "dark");
   // What is chosen since is worth more.
   await page.goto("/settings");
-  await page.getByRole("radio", { name: "Light" }).click();
+  await chooseInNavbar(page, "Light");
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
 });
@@ -77,7 +98,7 @@ test("the browser's back button leads to the same workspace", async ({
   await page.keyboard.type("settings");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await leaveSettings(page);
+  await page.goBack();
   await expect(page).toHaveURL(/workspace=library/);
 });
 
@@ -90,7 +111,7 @@ test.describe("on a phone", () => {
 
   test("the settings fit, and lead back to the photo", async ({ page }) => {
     await openFolder(page, [fixture(names[0])]);
-    await openSettings(page);
+    await openSettings(page, "drive");
     await expect(
       page.getByRole("button", { name: "Connect drive" }),
     ).toBeVisible();
@@ -98,6 +119,10 @@ test.describe("on a phone", () => {
       () => document.documentElement.scrollWidth,
     );
     expect(width).toBe(320);
+    await page.getByRole("link", { name: "All settings" }).click();
+    await expect(
+      page.getByRole("navigation", { name: "Settings" }),
+    ).toBeVisible();
     await leaveSettings(page);
     await expect(photo(page, names[0])).toBeVisible();
   });

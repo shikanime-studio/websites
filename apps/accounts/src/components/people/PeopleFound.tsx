@@ -2,6 +2,8 @@ import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioContentLoading } from "@shikanime-studio/design";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { match } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { peopleAtom } from "../../lib/atoms";
@@ -14,7 +16,7 @@ export function PeopleFound({ search }: { search: string }) {
   const refresh = useAtomRefresh(found);
   return match(useAtomValue(found), {
     onInitial: () => <StudioContentLoading />,
-    onFailure: () => <Text role="alert">{t("people.unread")}</Text>,
+    onFailure: ({ cause }) => <FailureText cause={cause} own={nothingOwn} />,
     onSuccess: ({ value: { total, users } }) => (
       <>
         <Text size="sm" color="secondary">

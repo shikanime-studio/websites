@@ -5,10 +5,12 @@ import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useFormDraft } from "../../hooks/useFormDraft";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
-import { Panel } from "../pages/Panel";
 import { PlaceField } from "./PlaceField";
 
 /** Where it happens, for who runs it: most sorties begin without a place. */
@@ -22,12 +24,17 @@ export function PlaceEditor({
   onDone: () => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
   const savePlace = useAtomSet(Client.mutation("setPlace"), {
     mode: "promiseExit",
   });
-  const [place, setPlace] = useState(initial);
+  const {
+    value: place,
+    change,
+    forget,
+  } = useFormDraft(formDrafts.place(token), initial);
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event: React.FormEvent) {
@@ -39,28 +46,39 @@ export function PlaceEditor({
     });
     if (Exit.isFailure(exit)) {
       setIsSaving(false);
-      toast({ body: t("plan.failed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     // The page around has the place from its loader.
     await router.invalidate();
+    forget();
     onDone();
   }
 
   return (
-    <Panel label={t("place.label")}>
-      <form className="flex flex-col gap-4" onSubmit={save}>
-        <PlaceField onChange={setPlace} value={place} />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            isLoading={isSaving}
-            label={t("place.save")}
-            type="submit"
-            variant="primary"
-          />
-          <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
-        </div>
-      </form>
-    </Panel>
+    <form className="flex flex-col gap-4" onSubmit={save}>
+      <PlaceField
+        onChange={(next) => {
+          change(() => next);
+        }}
+        value={place}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          isLoading={isSaving}
+          label={t("place.save")}
+          type="submit"
+          variant="secondary"
+        />
+        <Button
+          label={t("place.cancel")}
+          onClick={() => {
+            forget();
+            onDone();
+          }}
+          variant="ghost"
+        />
+      </div>
+    </form>
   );
 }

@@ -1,6 +1,7 @@
 import type { SharedSortie } from "../../lib/types";
+import { StudioPanel } from "@shikanime-studio/design";
+import { Images } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 
 /** The photos of a sortie, once there are some. */
 export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
@@ -8,7 +9,8 @@ export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
   const { photos, shareToken } = sortie;
   if (photos.length === 0) return null;
   return (
-    <Panel
+    <StudioPanel
+      icon={<Images />}
       aside={<span className="studio-label">{photos.length}</span>}
       label={t("detail.photos")}
     >
@@ -27,6 +29,6 @@ export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
           );
         })}
       </div>
-    </Panel>
+    </StudioPanel>
   );
 }

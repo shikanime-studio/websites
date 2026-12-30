@@ -150,6 +150,27 @@ export function pushMoves(
   });
 }
 
+/**
+ * Pushes two places on both sides of something. One before the other would leave
+ * it lopsided, so the right is done between two halves of the left.
+ */
+export function pushBothMoves(
+  [left, right]: readonly [Pair, Pair],
+  [leftTo, rightTo]: readonly [Pair, Pair],
+  radius: number,
+  aspect: number,
+): Move[] {
+  const halfway = [
+    (left[0] + leftTo[0]) / 2,
+    (left[1] + leftTo[1]) / 2,
+  ] as const;
+  return [
+    ...pushMoves(left, halfway, radius, aspect),
+    ...pushMoves(right, rightTo, radius, aspect),
+    ...pushMoves(halfway, leftTo, radius, aspect),
+  ];
+}
+
 /** Makes the middle of a circle this much larger, or smaller below zero. */
 export function growMoves(at: Pair, growth: number, radius: number): Move[] {
   const count = Math.ceil(Math.abs(growth) / Growth);

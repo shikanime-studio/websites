@@ -1,7 +1,11 @@
 import type { Page } from "@playwright/test";
 import type { Color } from "./folder";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import {
+  addStep,
+  changeStep,
   colorsAt,
   enter,
   fixture,
@@ -85,31 +89,52 @@ test("color tone tints a gray photo", async ({ page }) => {
   );
 });
 
-test("a tone curve is bent by dragging its points", async ({ page }) => {
-  const plot = page.getByRole("img", { name: "Tone curve" });
-  const drag = async (knot: string, by: number) => {
-    const point = plot.locator(`[data-knot="${knot}"]`);
-    await point.scrollIntoViewIfNeeded();
-    const [{ x, y, width, height }, area] = [
-      (await point.boundingBox())!,
-      (await plot.boundingBox())!,
-    ];
-    await page.mouse.move(x + width / 2, y + height / 2);
-    await page.mouse.down();
-    // The plot has a margin, so that its outer points can be seen whole.
-    const full = area.height / 1.08;
-    await page.mouse.move(x + width / 2, y + height / 2 - by * full, {
-      steps: 5,
-    });
-    await page.mouse.up();
+/** The plot of the tone curve, by places from 0 to 1, up and across. */
+async function toneCurve(page: Page) {
+  const plot = page.getByRole("group", { name: "Tone curve", exact: true });
+  await plot.scrollIntoViewIfNeeded();
+  const box = (await plot.boundingBox())!;
+  // The plot has a margin, so that its outer points can be seen whole.
+  const spot = ([x, y]: Spot) =>
+    [
+      box.x + (box.width * (x * 100 + 4)) / 108,
+      box.y + (box.height * ((1 - y) * 100 + 4)) / 108,
+    ] as const;
+  return {
+    points: plot.getByRole("slider"),
+    drag: async (from: Spot, to: Spot) => {
+      await page.mouse.move(...spot(from));
+      await page.mouse.down();
+      await page.mouse.move(...spot(to), { steps: 5 });
+      await page.mouse.up();
+    },
+    twice: (at: Spot) => page.mouse.dblclick(...spot(at)),
   };
-  await drag("allMidtones", 0.2);
+}
+type Spot = readonly [x: number, y: number];
+
+/** Places that differ with each run, within these hundredths. */
+const spotIn = async (what: string, low: number, high: number) =>
+  (await generated(what, fc.integer({ min: low, max: high }))) / 100;
+
+test("a tone curve is bent by points put anywhere on it", async ({ page }) => {
+  const { points, drag, twice } = await toneCurve(page);
+  await expect(points).toHaveCount(2);
+
+  // Pressing the line puts a point there, which goes along up and sideways.
+  const from = await spotIn("pressed at", 40, 60);
+  const to: Spot = [await spotIn("across", 25, 45), await spotIn("up", 70, 85)];
+  await drag([from, from], to);
+  await expect(points).toHaveCount(3);
+  const said = (await points.nth(1).getAttribute("aria-valuetext"))!;
+  const [x, y] = said.match(/[\d.]+/g)!.map(Number);
+  expect(Math.abs(x! - to[0])).toBeLessThan(0.03);
+  expect(Math.abs(y! - to[1])).toBeLessThan(0.03);
   await shows(page, (now) => brightness(now) > brightness(original) + 20);
-  await expect(slider(page, "Curve midtones")).toHaveAttribute(
-    "aria-valuenow",
-    "0.2",
-  );
-  await plot.locator('[data-knot="allMidtones"]').dblclick();
+  await expect(versions(page).first()).toContainText("Curve");
+
+  await twice([x!, y!]);
+  await expect(points).toHaveCount(2);
   await shows(page, (now) => same(now, original));
 
   // Only red, and only where there is some.
@@ -117,7 +142,8 @@ test("a tone curve is bent by dragging its points", async ({ page }) => {
     .getByRole("radiogroup", { name: "Curve group", exact: true })
     .getByRole("radio", { name: "Red", exact: true })
     .click();
-  await drag("redShadows", -0.2);
+  const red = await toneCurve(page);
+  await red.drag([0.5, 0.5], [0.5, 0.25]);
   await shows(
     page,
     (now) =>
@@ -126,6 +152,136 @@ test("a tone curve is bent by dragging its points", async ({ page }) => {
         ([, g, b], i) => g === original[i]![1] && b === original[i]![2],
       ),
   );
+});
+
+test("the curve for brightness leaves how colorful the photo is", async ({
+  page,
+}) => {
+  await page
+    .getByRole("radiogroup", { name: "Curve group" })
+    .getByRole("radio", { name: "Brightness", exact: true })
+    .click();
+  const { points, drag } = await toneCurve(page);
+  const up = await spotIn("how far up", 8, 14);
+  await drag([0.5, 0.5], [0.5, 0.5 + up]);
+  await expect(points).toHaveCount(3);
+  await shows(page, (now) => brightness(now) > brightness(original) + 8);
+  // Far from white and black, what sets red, green and blue apart is the same.
+  const now = await settled(page);
+  const inside = now.flatMap((color, i) =>
+    color.every((value) => value > 0 && value < 255)
+      ? [[color, original[i]!] as const]
+      : [],
+  );
+  expect(inside.length).toBeGreaterThan(0);
+  for (const [[r, g, b], [red, green, blue]] of inside) {
+    expect(Math.abs(r - g - (red - green))).toBeLessThanOrEqual(2);
+    expect(Math.abs(b - g - (blue - green))).toBeLessThanOrEqual(2);
+  }
+});
+
+test("a tone curve is bent with the keyboard alone", async ({ page }) => {
+  const { points } = await toneCurve(page);
+  await page
+    .getByRole("group", { name: "Points: Tone curve", exact: true })
+    .getByRole("button", { name: "Add a point", exact: true })
+    .press("Enter");
+  await expect(points).toHaveCount(3);
+  const middle = points.nth(1);
+  await expect(middle).toHaveAttribute("aria-valuetext", "From 0.50 to 0.50");
+  const [across, up] = [
+    await generated("steps left", fc.integer({ min: 1, max: 9 })),
+    await generated("steps up", fc.integer({ min: 1, max: 4 })),
+  ];
+  for (let i = 0; i < across; i++) await middle.press("ArrowLeft");
+  for (let i = 0; i < up; i++) await middle.press("Shift+ArrowUp");
+  await expect(middle).toHaveAttribute(
+    "aria-valuetext",
+    `From ${(0.5 - across / 100).toFixed(2)} to ${(0.5 + up / 10).toFixed(2)}`,
+  );
+  await shows(page, (now) => brightness(now) > brightness(original) + 5);
+
+  await middle.press("Delete");
+  await expect(points).toHaveCount(2);
+  await shows(page, (now) => same(now, original));
+});
+
+test("a point stays under its slider, which moves the same curve", async ({
+  page,
+}) => {
+  const { points, drag } = await toneCurve(page);
+  await drag([0.5, 0.5], [0.5, 0.7]);
+  await press(page, "Curve midtones", "ArrowRight", 10);
+  await expect(points.nth(1)).toHaveAttribute("aria-valuenow", /^0\.(79|8)/);
+});
+
+test("a curve is made weaker, and white is held under a limit", async ({
+  page,
+}) => {
+  const { drag } = await toneCurve(page);
+  const plot = page.getByRole("group", { name: "Tone curve", exact: true });
+  await expect(plot.locator("[data-levels]")).toHaveAttribute("d", /^M0,100/);
+  await drag([0.5, 0.5], [0.5, await spotIn("up", 75, 85)]);
+  await shows(page, (now) => brightness(now) > brightness(original) + 20);
+  const out = plot.locator("[data-out]");
+  await expect(out).toHaveCount(0);
+
+  // What few photos need is folded away.
+  await expect(slider(page, "Curve strength")).toBeHidden();
+  await page
+    .getByRole("group", { name: /tools$/ })
+    .getByRole("button", { name: "More settings", exact: true })
+    .click();
+  await press(page, "Curve strength", "Home");
+  await shows(page, (now) => same(now, original));
+  await expect(out).toHaveCount(1);
+  await press(page, "Curve strength", "End");
+  await expect(out).toHaveCount(0);
+
+  await press(page, "White limit", "Home");
+  await shows(page, (now) => Math.max(...now.flat()) <= 129);
+  await expect(out).toHaveCount(1);
+});
+
+test("the curve of a channel stays in sight behind the others", async ({
+  page,
+}) => {
+  const choose = (name: string) =>
+    page
+      .getByRole("radiogroup", { name: "Curve group", exact: true })
+      .getByRole("radio", { name, exact: true })
+      .click();
+  const traces = page
+    .getByRole("group", { name: "Tone curve", exact: true })
+    .locator("[data-trace]");
+  const channel = await generated(
+    "channel",
+    fc.constantFrom("Red", "Green", "Blue"),
+  );
+  await choose(channel);
+  await expect(traces).toHaveCount(0);
+  const { drag } = await toneCurve(page);
+  await drag([0.5, 0.5], [0.5, 0.7]);
+  await expect(traces).toHaveCount(0);
+  await choose("All");
+  await expect(traces).toHaveCount(1);
+});
+
+test("sliders show the colors that they lead to", async ({ page }) => {
+  const trackOf = (label: string) =>
+    slider(page, label).evaluate((thumb) => {
+      const track = thumb.parentElement!.querySelector(".astryx-slider-track")!;
+      const colors =
+        getComputedStyle(track).backgroundImage.match(/rgb\([^)]*\)/g);
+      return (colors ?? []).map((color) => color.match(/\d+/g)!.map(Number));
+    });
+  const [cold, , warm] = await trackOf("Temperature");
+  expect(cold![2]!).toBeGreaterThan(cold![0]!);
+  expect(warm![0]!).toBeGreaterThan(warm![2]!);
+  const light = (await trackOf("Exposure")).map(([value]) => value!);
+  expect(light).toEqual([...light].sort((a, b) => a - b));
+  // One without a color to show stays as it is.
+  expect(await trackOf("Contrast")).toEqual([]);
 });
 
 test("the color mixer takes out one color and leaves the others", async ({
@@ -153,29 +309,26 @@ test("the color mixer takes out one color and leaves the others", async ({
   expect(original.some((color) => (hueOf(color) ?? 200) < 115)).toBe(true);
 });
 
-test("a preset can be saved, used on another overlay, and deleted", async ({
+test("a preset is used on a step with a mask, and saved from one", async ({
   page,
 }) => {
+  await addStep(page, "Linear gradient");
+  await press(page, "Softness", "Home");
   const presets = page.getByRole("list", { name: "Presets" });
   const apply = (label: string) =>
     presets.getByRole("button", { name: label, exact: true }).click();
+  const isHalfGray = (now: readonly Color[]) =>
+    strongest(now.filter(isTop)) < 2 &&
+    same(now.filter(isBottom), original.filter(isBottom));
   await apply("Black and white");
-  await shows(page, (now) => strongest(now) < 2);
+  await shows(page, isHalfGray);
 
   await page.getByRole("textbox", { name: "New preset" }).fill("Gray");
   await page.getByRole("button", { name: "Save as preset" }).click();
-  await page.getByRole("button", { name: "Original", exact: true }).click();
-  await shows(page, (now) => same(now, original));
-
-  await page.getByRole("button", { name: "Add linear" }).click();
-  await press(page, "Softness", "Home");
+  await apply("Golden hour");
+  await shows(page, (now) => strongest(now.filter(isTop)) > 20);
   await apply("Gray");
-  await shows(
-    page,
-    (now) =>
-      strongest(now.filter(isTop)) < 2 &&
-      same(now.filter(isBottom), original.filter(isBottom)),
-  );
+  await shows(page, isHalfGray);
   await page.getByRole("button", { name: "Delete preset Gray" }).click();
   await expect(presets.getByRole("button", { name: "Gray" })).toHaveCount(0);
 });
@@ -214,24 +367,27 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     const kept = brightness([now[middle]!]) - brightness([original[middle]!]);
     return lit > 5 && lit > kept + 5;
   });
-  // Another overlay has no lens of its own, and leaves this one be.
+  const lit = await settled(page);
+  // Another overlay has no lens of its own, and leaves this one be. What it covers
+  // is red until it changes something.
   await enter(page, "Color");
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   // Its name says it is not of the step, as that of the others does.
   await expect(
-    page.getByRole("button", { name: "Lens", exact: true }),
+    page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),
   ).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
-  const lit = await settled(page);
+  await shows(page, (now) => !same(now, lit));
+  const covered = await settled(page);
   await enter(page, "Frame");
   await expect(slider(page, "Dark corners")).toHaveAttribute(
     "aria-valuenow",
     "1",
   );
-  expect(await settled(page)).toEqual(lit);
+  expect(await settled(page)).toEqual(covered);
 });
 
 test("grain roughens the photo, as strong as its slider says", async ({
@@ -270,7 +426,7 @@ test("pixel sort orders the colors of each line", async ({ page }) => {
 test("a linear mask edits one half, and inverted the other", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add linear" }).click();
+  await addStep(page, "Linear gradient");
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 20);
   const [top, bottom] = [original.filter(isTop), original.filter(isBottom)];
@@ -292,7 +448,7 @@ test("a linear mask edits one half, and inverted the other", async ({
 test("an overlay hidden, transparent or removed leaves no trace", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add radial" }).click();
+  await addStep(page, "Radial gradient");
   await press(page, "Size", "End");
   await press(page, "Exposure", "ArrowRight", 20);
   const isEdited = (now: Color[]) => brightness(now) > brightness(original) + 5;
@@ -309,6 +465,6 @@ test("an overlay hidden, transparent or removed leaves no trace", async ({
   await press(page, "Opacity", "End");
   await shows(page, isEdited);
 
-  await page.getByRole("button", { name: "Remove Radial 1" }).click();
+  await changeStep(page, "Remove Radial 1");
   await shows(page, isOriginal);
 });

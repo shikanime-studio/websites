@@ -47,10 +47,10 @@ async function databaseWith(sorties: readonly Sortie[]) {
     await db.insert(schema.sorties).values({
       id: sortieId,
       title: "Picnic",
-      photographerId: each.photographer,
-      clientId: each.client,
+      ledBy: each.photographer,
+      requestedBy: each.client,
       shareToken: sortieId,
-      invitees: each.invited,
+      guests: each.invited,
       createdAt: now,
       updatedAt: now,
     });

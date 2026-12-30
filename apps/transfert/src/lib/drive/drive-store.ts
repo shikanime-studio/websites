@@ -17,6 +17,7 @@ import {
   isName,
   NameTaken,
   NotFound,
+  StudioFull,
   Unavailable,
   WrongSize,
 } from "@shikanime-studio/vfs";
@@ -29,6 +30,7 @@ import {
 import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
 import { driveEntries, driveParts, driveUploads } from "../../schema";
+import { studioHasRoom } from "../studio-room";
 import { attempt } from "./attempt";
 import { googleFolders } from "./google-folders";
 
@@ -84,8 +86,10 @@ export interface ProjectGuest {
 export interface DriveSpace {
   /** Whose files they are. */
   readonly id: string;
-  /** What they can keep in R2. */
-  readonly quota: number;
+  /** What they can keep in R2, asked only when it matters. */
+  readonly quota: Effect.Effect<number, Unavailable>;
+  /** What everyone can keep there together, links included. */
+  readonly mostOfAll: Effect.Effect<number>;
   /** Their Google Drive, where new files go for who connected one. */
   readonly google?: GoogleContents;
   /** Without it, this is about the owner's own drive. */
@@ -293,14 +297,16 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
             .resumeMultipartUpload(key, multipart)
             .abort()
             // It was finished, or R2 forgot it.
-            .catch(() => {});
+            .catch((cause: unknown) => {
+              console.warn("An upload could not be given up", cause);
+            });
         }
         await bucket.delete(key);
       }).pipe(
         Effect.andThen(
           googleId === null
             ? Effect.void
-            : Effect.ignore(discard(objectKey(id), googleId)),
+            : Effect.ignore(discard(objectKey(id), googleId), { log: true }),
         ),
       ),
     );
@@ -321,7 +327,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       if (needed) return;
       yield* attempt(() => bucket.delete(objectKey(id)));
       if (googleId !== null) yield* discard(objectKey(id), googleId);
-    }).pipe(Effect.ignore);
+    }).pipe(Effect.ignore({ log: true }));
 
   /** What was deleted long ago, and uploads that were given up. */
   const purge = Effect.gen(function* () {
@@ -356,7 +362,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       old,
       ({ kind, googleId }) =>
         kind === "file" && googleId !== null
-          ? Effect.ignore(discard("", googleId))
+          ? Effect.ignore(discard("", googleId), { log: true })
           : Effect.void,
       { concurrency: 4 },
     );
@@ -502,7 +508,9 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       );
       if (changed.meta.changes > 0) {
         // The file is already written, so this may fail.
-        yield* Effect.ignore(discard(objectKey(old.revision), old.googleId));
+        yield* Effect.ignore(discard(objectKey(old.revision), old.googleId), {
+          log: true,
+        });
         return yield* findFile(entry);
       }
       // Someone else was faster, or the upload is gone.
@@ -551,13 +559,10 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       ({ used, inside }) =>
         google
           ? googleUsage(google, inside)
-          : Effect.succeed(
+          : Effect.map(owner.quota, (quota) =>
               project
-                ? {
-                    used: inside,
-                    quota: inside + Math.max(0, owner.quota - used),
-                  }
-                : { used, quota: owner.quota },
+                ? { used: inside, quota: inside + Math.max(0, quota - used) }
+                : { used, quota },
             ),
     ),
 
@@ -639,7 +644,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         ({ google_id }) =>
           google_id === null
             ? Effect.void
-            : Effect.ignore(discard("", google_id)),
+            : Effect.ignore(discard("", google_id), { log: true }),
         { concurrency: 4 },
       );
     }),
@@ -654,7 +659,10 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         const body = yield* bytesOf(row, { offset, length });
         return Stream.fromReadableStream({
           evaluate: () => body,
-          onError: () => new Unavailable({ message: "The file was cut off." }),
+          onError: (cause) =>
+            new Unavailable({
+              message: `The file was cut off: ${String(cause)}`,
+            }),
         });
       });
       // It may have been replaced between the two questions.
@@ -675,7 +683,7 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
     begin: Effect.fnUntraced(function* (what: Upload) {
       yield* checkAdding;
       // It is tried again with the next upload.
-      yield* Effect.ignore(purge);
+      yield* Effect.ignore(purge, { log: true });
       const target =
         what.kind === "create"
           ? { entry: null, over: null, folder: what.folder, name: what.name }
@@ -700,10 +708,16 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
       if (google) {
         const { used, limit } = yield* google.room;
         if (limit !== null && used + size > limit) return yield* new Full();
+      } else {
+        const most = yield* owner.mostOfAll;
+        const files = { db, bucket };
+        if (!(yield* attempt(() => studioHasRoom(files, size, most)))) {
+          return yield* new StudioFull();
+        }
       }
       const fits = google
         ? sql`${stagedSql} + ${size} <= ${StagingBytes}`
-        : sql`${usedSql} + ${size} <= ${owner.quota}`;
+        : sql`${usedSql} + ${size} <= ${yield* owner.quota}`;
       const { meta } = yield* attempt(() =>
         db.run(sql`insert into ${driveUploads}
           (id, user_id, entry, over, folder, name, size, created_at,
@@ -777,7 +791,10 @@ export function makeDriveStore({ db, bucket }: DriveFiles, owner: DriveSpace) {
         );
         // Google has it now.
         if (there.googleId !== null) {
-          yield* Effect.ignore(attempt(() => bucket.delete(objectKey(id))));
+          yield* Effect.ignore(
+            attempt(() => bucket.delete(objectKey(id))),
+            { log: true },
+          );
         }
         return row;
       }).pipe(

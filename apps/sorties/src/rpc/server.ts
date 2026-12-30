@@ -1,22 +1,27 @@
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import * as Handles from "@shikanime-studio/accounts-sdk/handles";
+import * as People from "@shikanime-studio/accounts-sdk/people";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import * as Subjects from "@shikanime-studio/sdk/subjects";
+import { SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
   ACCOUNTS_SITE,
+  FADE_SITE,
   GOOGLE_API,
   SUBJECT_SITES,
   TRANSFERT_SITE,
 } from "../lib/config";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
-import { projectsAt } from "../lib/delivery/projects";
+import { fadeAt } from "../lib/delivery/fade";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
-import { studioPeopleAt } from "../lib/people/studio-people";
+import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
-import { subjectsAt } from "../lib/subject/subject";
-import { group } from "./contract";
+import { accountsClient } from "../lib/secrets";
+import { telemetry } from "../lib/telemetry";
 import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */
@@ -32,16 +37,24 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
-  projectsAt({ site: ACCOUNTS_SITE, tokenOf }),
-  studioPeopleAt({ site: ACCOUNTS_SITE, tokenOf }),
+  fadeAt({ site: FADE_SITE, tokenOf }),
+  studioPeople(tokenOf).pipe(
+    Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
+  ),
+  Handles.layer(accountsClient),
   Layer.sync(Database, () => createD1Database()),
-  subjectsAt(SUBJECT_SITES),
+  Subjects.layer(SUBJECT_SITES),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),
   ),
   identity.layer,
+  telemetry,
 );
 
 /** Answers one RPC request, whether it came over the network or from a loader. */
 export const handleRpc = (request: Request): Promise<Response> =>
-  answerRpc(group, handlersLayer.pipe(Layer.provideMerge(services)), request);
+  answerRpc(
+    SortiesRpcs,
+    handlersLayer.pipe(Layer.provideMerge(services)),
+    request,
+  );

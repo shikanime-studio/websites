@@ -1,23 +1,32 @@
+import type { ScopeId } from "../scopes/scopes";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
-  ChartColumn,
+  Bookmark,
+  Bug,
   CodeXml,
   GalleryHorizontal,
   History,
+  Image,
   Workflow,
   Wrench,
 } from "lucide-react";
 import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
+import { ExportPanel } from "../../components/export/ExportPanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
-import { ScopesPanel } from "../../components/scopes/ScopesPanel";
+import { PresetsPanel } from "../../components/presets/PresetsPanel";
+import { ScopePanel } from "../../components/scopes/ScopePanel";
+import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
 import { GroupPanel } from "../../components/workspace/GroupPanel";
+import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
-import { PlaceIcons, WorkspaceIcons } from "../icons";
+import { PlaceIcons, ScopeIcons, WorkspaceIcons } from "../icons";
+import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
+import { PreviewId } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
 const groupPanel = (group: EditGroup, order: number): Panel => ({
@@ -36,11 +45,40 @@ const groupPanel = (group: EditGroup, order: number): Panel => ({
   Show: () => <GroupPanel group={group} />,
 });
 
+/** One of the scopes, which were one panel before. */
+const scopePanel = (
+  id: ScopeId,
+  spot: Pick<Panel, "order" | "height" | "tabOf">,
+): Panel => ({
+  id,
+  title: `scope.${id}`,
+  icon: ScopeIcons[id],
+  was: "scopes",
+  side: "right",
+  places: ["edit"],
+  stretch: 10,
+  width: 280,
+  startsIn: "medium",
+  isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
+  Show: () => <ScopePanel id={id} />,
+  ...spot,
+});
+
 /**
  * The panels that Fade comes with. In the Library the photos have the middle,
  * and there is nothing to edit.
  */
 export const ownPanels: readonly Panel[] = [
+  {
+    id: PreviewId,
+    title: "panel.preview",
+    icon: Image,
+    names: { library: { title: "panel.photos", icon: GalleryHorizontal } },
+    // It is there from the start, and takes the room that is left.
+    ...{ side: "top", order: 0, stretch: 100, width: 280, height: 320 },
+    startsIn: "any",
+    Show: PreviewPanel,
+  },
   {
     id: "code",
     title: "effects.code",
@@ -54,6 +92,24 @@ export const ownPanels: readonly Panel[] = [
     startsIn: "any",
     isNeeded: isWritingAtom,
     Show: () => <EffectCode />,
+  },
+  {
+    id: "troubleshooting",
+    title: "trouble",
+    icon: Bug,
+    side: "left",
+    places: ["library", "edit"],
+    order: 8,
+    stretch: 50,
+    width: 300,
+    height: 320,
+    startsIn: "any",
+    isNeeded: isTroubleshootingAtom,
+    Show: () => (
+      <div className="p-3">
+        <Troubleshooting />
+      </div>
+    ),
   },
   {
     id: "versions",
@@ -85,32 +141,38 @@ export const ownPanels: readonly Panel[] = [
     startsIn: "medium",
     Show: ({ isWide }) => <StepGraph shape={isWide ? "wide" : "tall"} />,
   },
-  {
-    id: "scopes",
-    title: "panel.scopes",
-    icon: ChartColumn,
-    side: "right",
-    places: ["edit"],
-    order: 30,
-    stretch: 10,
-    width: 280,
-    height: 300,
-    startsIn: "medium",
-    isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
-    Show: () => <ScopesPanel className="h-full" />,
-  },
+  scopePanel("histogram", { order: 30, height: 140 }),
+  scopePanel("waveform", { order: 31, height: 140, tabOf: "histogram" }),
+  scopePanel("parade", { order: 32, height: 140, tabOf: "histogram" }),
+  // A circle needs more height than a strip.
+  scopePanel("vectorscope", { order: 33, height: 200 }),
   {
     id: "photos",
     title: "panel.photos",
     icon: GalleryHorizontal,
     side: "bottom",
-    places: ["edit"],
+    places: ["edit", "export"],
     order: 40,
     stretch: 30,
     width: 280,
     height: 96,
     startsIn: "medium",
     Show: ({ isWide }) => (isWide ? <Filmstrip /> : <PhotoGrid />),
+  },
+  {
+    id: "presets",
+    title: "presets",
+    icon: Bookmark,
+    tabOf: "photos",
+    side: "bottom",
+    places: ["edit"],
+    order: 42,
+    stretch: 30,
+    width: 280,
+    height: 120,
+    startsIn: "medium",
+    isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
+    Show: PresetsPanel,
   },
   {
     id: "tools",
@@ -128,6 +190,19 @@ export const ownPanels: readonly Panel[] = [
     height: 320,
     startsIn: "any",
     Show: ToolPanel,
+  },
+  {
+    id: "export",
+    title: "workspace.export",
+    icon: WorkspaceIcons.export,
+    side: "right",
+    places: ["export"],
+    order: 55,
+    stretch: 50,
+    width: 280,
+    height: 320,
+    startsIn: "any",
+    Show: () => <ExportPanel />,
   },
   groupPanel("frame", 60),
   groupPanel("effects", 70),

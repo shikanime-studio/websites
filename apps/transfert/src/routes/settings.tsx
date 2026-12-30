@@ -1,33 +1,38 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { AppSettings } from "@shikanime-studio/app/settings";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { StudioSettingsGroup } from "@shikanime-studio/design/settings";
+import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
-import { StorageChoice } from "../components/storage/StorageChoice";
+import { HardDrive } from "lucide-react";
+import { StorageSettings } from "../components/storage/StorageSettings";
+import { useAssistantSettings } from "../hooks/useAssistantSettings";
 import { useWords } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
+import { settingsSearch } from "../lib/settings-search";
 
 export const Route = createFileRoute("/settings")({
-  // How connecting a Google Drive went, which leads back here.
-  validateSearch: (search: { google?: unknown }): { google?: "refused" } =>
-    search.google === "refused" ? { google: "refused" } : {},
+  validateSearch: settingsSearch,
   component: SettingsPage,
 });
 
 function SettingsPage() {
   const t = useWords();
   const words = useStudioWords();
-  const user = useStudioUser();
+  const assistant = useAssistantSettings();
   return (
     <AppSettings
       above={[{ href: "/", label: words.home }]}
       accountsSite={ACCOUNTS_SITE}
-    >
-      {user ? (
-        <StudioSettingsGroup title={t("storage.title")}>
-          <StorageChoice address="/settings" />
-        </StudioSettingsGroup>
-      ) : null}
-    </AppSettings>
+      app="transfert"
+      assistant={assistant}
+      sections={[
+        {
+          id: "storage",
+          title: t("storage.section"),
+          hint: t("storage.title"),
+          icon: <HardDrive size={16} strokeWidth={1.5} />,
+          lede: t("storage.lead"),
+          content: <StorageSettings />,
+        },
+      ]}
+    />
   );
 }

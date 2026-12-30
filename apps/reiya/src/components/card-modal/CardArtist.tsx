@@ -1,7 +1,7 @@
-import type { Card } from "../../rpc/contract";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Image } from "@unpic/react";
-import { CheckCircle } from "lucide-react";
 import { useArtistName } from "../../hooks/useArtistName";
+import { VerifiedMark } from "../cards/VerifiedMark";
 
 const RE_WHITESPACE = /\s/g;
 
@@ -21,9 +21,7 @@ export function CardArtist({ artist }: Pick<Card, "artist">) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1 font-semibold text-primary">
           <span className="truncate">{name}</span>
-          {artist.verified && (
-            <CheckCircle className="text-accent h-3 w-3 shrink-0" />
-          )}
+          {artist.verified && <VerifiedMark />}
         </div>
         <div className="truncate text-sm text-secondary">
           @{name.replace(RE_WHITESPACE, "").toLowerCase()}

@@ -5,7 +5,12 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { useWords } from "../../i18n/messages";
 import { hookIn } from "../../i18n/testing";
-import { syncNotices, syncStatus, waitingNotice } from "./drive-message";
+import {
+  stoppedBy,
+  syncNotices,
+  syncStatus,
+  waitingNotice,
+} from "./drive-message";
 import { ownDrives } from "./drives";
 
 const [en, fr, ja] = languages.map(({ code }) => hookIn(code, useWords));
@@ -52,6 +57,29 @@ describe("waitingNotice", () => {
     expect(waitingNotice({ count: 2, stopped: away }, drive!, en!)).toBe(waits);
     expect(waitingNotice({ count: 2, stopped: new Full() }, drive!, en!)).toBe(
       `${waits} There is no room left in the drive.`,
+    );
+  });
+});
+
+describe("stoppedBy", () => {
+  it("tells of the drive, and never of a lack of network", async () => {
+    const problem = fc.constantFrom(
+      null,
+      new Unavailable({ message: "" }),
+      new Full(),
+    );
+    await fc.assert(
+      fc.property(problem, problem, problem, (photos, edits, waiting) => {
+        const state = {
+          photos: { ...settled.photos, stopped: photos },
+          edits: { ...settled.edits, stopped: edits },
+        } as unknown as SyncState;
+        const found = stoppedBy(state, { count: 1, stopped: waiting });
+        const isFull = [photos, edits, waiting].some(
+          (one) => one?._tag === "Full",
+        );
+        expect(found?._tag ?? null).toBe(isFull ? "Full" : null);
+      }),
     );
   });
 });

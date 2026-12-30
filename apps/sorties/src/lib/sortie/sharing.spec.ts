@@ -1,14 +1,13 @@
 import type { SortieStatus } from "../../schema";
-import type { CalendarInput, Invitee } from "./sharing";
+import type { CalendarInput, Guest } from "./sharing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { instantAt, wallTime } from "../planner/zone";
+import { wallTime } from "../planner/zone";
 import {
   authorsOf,
   buildIcs,
-  hasItsDayCome,
-  parseInviteeInput,
-  parseInvitees,
+  parseGuestInput,
+  parseGuests,
   progressStages,
   shareCalendarUrl,
   shootingInstant,
@@ -23,7 +22,7 @@ const emails = fc
   .tuple(lower, lower, fc.constantFrom("com", "studio", "co.jp"))
   .map(([who, host, end]) => `${who}@${host}.${end}`);
 const texts = fc.string({ unit: "binary", maxLength: 200 });
-const invitees: fc.Arbitrary<Invitee> = fc.record({
+const guests: fc.Arbitrary<Guest> = fc.record({
   name: fc.string({ unit: "grapheme", maxLength: 40 }),
   email: emails,
 });
@@ -46,14 +45,14 @@ const events = fc.record<CalendarInput>({
   title: texts,
   details: texts,
   location: texts,
-  shootingDate: moments.map(({ wall }) => wall),
+  startsLocal: moments.map(({ wall }) => wall),
   timeZone: zones,
   durationMinutes: fc.integer({ min: 15, max: 24 * 60 }),
-  invitees: fc.array(invitees, { maxLength: 4 }),
+  guests: fc.array(guests, { maxLength: 4 }),
   url: fc.webUrl(),
 });
 
-describe("invitee input", () => {
+describe("guest input", () => {
   /** How people type a guest: with or without a name, in any case. */
   const typed = (separator: string) =>
     fc
@@ -67,24 +66,23 @@ describe("invitee input", () => {
         const written = isLoud ? email.toUpperCase() : email;
         return {
           text: `${isNamed ? `${name} <${written}>` : ` ${written} `}${separator}`,
-          invitee: { name: isNamed ? name : "", email },
+          guest: { name: isNamed ? name : "", email },
         };
       });
-  const guests = fc.constantFrom(",", ";", "\n", " ,\n").chain(typed);
+  const typedGuests = fc.constantFrom(",", ";", "\n", " ,\n").chain(typed);
 
   it("finds everyone who was typed once, in order", async () => {
     await fc.assert(
-      fc.property(fc.array(guests), (people) => {
+      fc.property(fc.array(typedGuests), (people) => {
         const once = people.filter(
-          ({ invitee }, index) =>
-            people.findIndex(
-              (other) => other.invitee.email === invitee.email,
-            ) === index,
+          ({ guest }, index) =>
+            people.findIndex((other) => other.guest.email === guest.email) ===
+            index,
         );
         expect(
-          parseInviteeInput(people.map(({ text }) => text).join("")),
+          parseGuestInput(people.map(({ text }) => text).join("")),
         ).toEqual({
-          invitees: once.map(({ invitee }) => invitee),
+          guests: once.map(({ guest }) => guest),
           invalid: [],
         });
       }),
@@ -93,9 +91,9 @@ describe("invitee input", () => {
 
   it("hands back what is no address, as it was typed", async () => {
     await fc.assert(
-      fc.property(guests, lower, ({ text, invitee }, word) => {
-        expect(parseInviteeInput(`${text}${word}`)).toEqual({
-          invitees: [invitee],
+      fc.property(typedGuests, lower, ({ text, guest }, word) => {
+        expect(parseGuestInput(`${text}${word}`)).toEqual({
+          guests: [guest],
           invalid: [word],
         });
       }),
@@ -104,8 +102,8 @@ describe("invitee input", () => {
 
   it("is the same after it was stored", async () => {
     await fc.assert(
-      fc.property(fc.array(invitees), (people) => {
-        expect(parseInvitees(JSON.stringify(people))).toEqual(people);
+      fc.property(fc.array(guests), (people) => {
+        expect(parseGuests(JSON.stringify(people))).toEqual(people);
       }),
     );
   });
@@ -130,9 +128,9 @@ describe("invitee input", () => {
             .map((all) => JSON.stringify(all)),
         ),
         (stored) => {
-          for (const { name, email } of parseInvitees(stored)) {
+          for (const { name, email } of parseGuests(stored)) {
             expect(typeof name).toBe("string");
-            expect(parseInviteeInput(email).invalid).toEqual([]);
+            expect(parseGuestInput(email).invalid).toEqual([]);
           }
         },
       ),
@@ -190,7 +188,7 @@ const stamp = (instant: number) =>
 
 /** The instants that a calendar is told, by a reading of our own. */
 const rangeOf = (input: CalendarInput) => {
-  const start = shootingInstant(input.shootingDate, input.timeZone)!.getTime();
+  const start = shootingInstant(input.startsLocal, input.timeZone)!.getTime();
   return [stamp(start), stamp(start + input.durationMinutes * Minute)];
 };
 
@@ -215,7 +213,7 @@ describe("the link to Google Calendar", () => {
         expect(said.get("details")?.endsWith(event.url)).toBe(true);
         expect(said.get("dates")).toBe(rangeOf(event).join("/"));
         expect(said.get("add")).toBe(
-          event.invitees.map(({ email }) => email).join(",") || null,
+          event.guests.map(({ email }) => email).join(",") || null,
         );
       }),
     );
@@ -223,9 +221,9 @@ describe("the link to Google Calendar", () => {
 
   it("is that very day, wherever it is", async () => {
     await fc.assert(
-      fc.property(events, dates, (event, shootingDate) => {
-        expect(read({ ...event, shootingDate }).get("dates")).toBe(
-          wholeDay(shootingDate).join("/"),
+      fc.property(events, dates, (event, startsLocal) => {
+        expect(read({ ...event, startsLocal }).get("dates")).toBe(
+          wholeDay(startsLocal).join("/"),
         );
       }),
     );
@@ -266,9 +264,9 @@ describe("the calendar file", () => {
 
   it("is that very day, wherever it is", async () => {
     await fc.assert(
-      fc.property(events, dates, uids, (event, shootingDate, uid) => {
-        const lines = linesOf(buildIcs({ ...event, shootingDate }, uid));
-        const [start, end] = wholeDay(shootingDate);
+      fc.property(events, dates, uids, (event, startsLocal, uid) => {
+        const lines = linesOf(buildIcs({ ...event, startsLocal }, uid));
+        const [start, end] = wholeDay(startsLocal);
         expect(valueOf(lines, "DTSTART;VALUE=DATE")).toBe(start);
         expect(valueOf(lines, "DTEND;VALUE=DATE")).toBe(end);
       }),
@@ -294,7 +292,7 @@ describe("the calendar file", () => {
             };
           });
         expect(guests).toEqual(
-          event.invitees.map(({ name, email }) => ({
+          event.guests.map(({ name, email }) => ({
             name: kept(name || email),
             email,
           })),
@@ -310,10 +308,10 @@ describe("the calendar file", () => {
           title: "",
           details: "",
           location: "",
-          shootingDate: "2026-11-14T15:30",
+          startsLocal: "2026-11-14T15:30",
           timeZone: "UTC",
           durationMinutes: 60,
-          invitees: [],
+          guests: [],
           url: "",
         },
         "",
@@ -331,14 +329,14 @@ describe("the calendar file", () => {
               ...event,
               title: event.title + forged,
               location: event.location + forged,
-              invitees: event.invitees.map((guest) => ({
+              guests: event.guests.map((guest) => ({
                 ...guest,
                 name: guest.name + forged,
               })),
             },
             uid,
           );
-          expect(linesOf(file)).toHaveLength(plain + event.invitees.length);
+          expect(linesOf(file)).toHaveLength(plain + event.guests.length);
           expect(file.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
         },
       ),
@@ -376,7 +374,7 @@ const stagesOf = ({
   progressStages({
     status,
     photoCount,
-    shootingDate: away === null ? null : "a date",
+    startsLocal: away === null ? null : "a date",
     shootingInstant: away === null ? null : new Date(now + away),
     now: new Date(now),
   });
@@ -387,60 +385,17 @@ const doneIn = (recap: (typeof recaps)[number]) =>
       .map(({ key }) => key),
   );
 
-describe("who a sortie is from", () => {
+describe("who a shoot is by and for", () => {
   const names = fc.string({ minLength: 1, maxLength: 20 });
 
-  it("names each person once, and the client of a shoot alone", async () => {
+  it("names each person once", async () => {
     await fc.assert(
-      fc.property(
-        fc.constantFrom("shoot", "outing"),
-        names,
-        names,
-        (kind, photographerName, clientName) => {
-          const by = authorsOf({ kind, photographerName, clientName });
-          const named =
-            kind === "outing"
-              ? [photographerName]
-              : [...new Set([photographerName, clientName])];
-          expect(Object.values(by.names)).toEqual(named);
-        },
-      ),
-    );
-  });
-});
-
-describe("the day of a sortie", () => {
-  const planned = fc.constantFrom<SortieStatus>(
-    "requested",
-    "accepted",
-    "scheduled",
-  );
-
-  it("comes at midnight there, whatever the hour of the sortie", async () => {
-    await fc.assert(
-      fc.property(moments, planned, ({ wall, timeZone }, status) => {
-        const sortie = { status, shootingDate: wall, timezone: timeZone };
-        const starts = instantAt(`${wall.slice(0, 10)}T00:00`, timeZone);
-        expect(hasItsDayCome(sortie, starts)).toBe(true);
-        expect(hasItsDayCome(sortie, starts - 1)).toBe(false);
-        expect(hasItsDayCome(sortie, instantAt(wall, timeZone))).toBe(true);
+      fc.property(names, names, (photographerName, clientName) => {
+        const by = authorsOf({ photographerName, clientName });
+        expect(Object.values(by.names)).toEqual([
+          ...new Set([photographerName, clientName]),
+        ]);
       }),
-    );
-  });
-
-  it("has come once it is over, and never without a date", async () => {
-    await fc.assert(
-      fc.property(
-        fc.constantFrom(...SORTIE_STATUSES),
-        zones,
-        instants,
-        (status, timezone, now) => {
-          const isOver = status === "completed" || status === "delivered";
-          expect(
-            hasItsDayCome({ status, shootingDate: null, timezone }, now),
-          ).toBe(isOver);
-        },
-      ),
     );
   });
 });
@@ -464,7 +419,7 @@ describe("progress, in every state there is", () => {
       expect(done.has("booked")).toBe(true);
       expect(done.has("scheduled")).toBe(away !== null);
       expect(done.has("shoot")).toBe(isCompleted || (away ?? 0) < 0);
-      expect(done.has("processing")).toBe(isCompleted);
+      expect(done.has("processing")).toBe(isDelivered || photoCount > 0);
       expect(done.has("preview")).toBe(isDelivered || photoCount > 0);
       expect(done.has("delivered")).toBe(isDelivered);
     }

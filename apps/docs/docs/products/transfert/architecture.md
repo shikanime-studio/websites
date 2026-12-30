@@ -13,7 +13,7 @@ flowchart LR
   RECEIVER[Receiver] -->|link| W
   W -->|names, sizes, dates, downloads| D1[(D1: transfert)]
   W -->|contents| R2[(R2: transfert)]
-  W -->|who is it, first download| ACC[Accounts Center]
+  W -->|who is it, first download| ACC[Accounts]
 ```
 
 ## Sending
@@ -28,7 +28,7 @@ sequenceDiagram
   P->>W: an id, names and sizes
   W->>D: delete what expired
   W->>R: delete its contents
-  W->>D: check the quota, add one row per file
+  W->>D: check the quota, add the link and its files
   W-->>P: /t/id, and which contents are there
   loop each file that is not, one after the other
     P->>W: content
@@ -37,6 +37,10 @@ sequenceDiagram
   end
   P->>P: erase them from the device
 ```
+
+Everyone together has a limit too, for links and drives in one: the bucket is
+free up to 10 GB, and nothing at Cloudflare stops it there. It is read before
+the row is written, so requests at the same moment can go a little past it.
 
 The rows are written first, so the quota holds before anything is uploaded, and
 the size of each file must be the one that was announced.
@@ -72,26 +76,90 @@ sequenceDiagram
 The person is found by their account at Accounts. Who never opened Transfert
 gets an account there, the same as if they had signed in.
 
+Fade sends with the window that every app can show, `SendWindow` of
+[`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#sending-files-with-a-link).
+The files are in the browser there, so they don't pass by Fade's server:
+
+```mermaid
+sequenceDiagram
+  participant B as Fade in the browser
+  participant F as Fade's server
+  participant T as Transfert
+  B->>B: draw each photo
+  B->>F: open, with an id of its own
+  F->>T: open, with the person's token
+  T-->>B: id, end, upload key
+  loop each file that is not there
+    B->>T: content, with the upload key
+  end
+  B->>F: email, if there are addresses
+  F->>T: email
+```
+
+The upload key is signed with the server's secret for one link, and opens
+nothing else: it reads no file and makes no link.
+
 ## The data
 
-| Column                       | Holds                                               |
-| ---------------------------- | --------------------------------------------------- |
-| `id`                         | `<transfer>/<position>`: the files of a link share the first part |
-| `filename`, `size`, `position` | what the sender chose                             |
-| `object_key`                 | where the content is in R2                          |
-| `user_id`                    | who sent it                                         |
-| `sent_with`, `title`         | the app that sent it for them, and what it is about |
-| `downloads`, `download_seen` | how many, and how many the sender has seen          |
-| `created_at`, `expires_at`   | seven days apart                                    |
+| Table                | Holds                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `transfer`           | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
+| `transfer_file`      | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
+| `transfer_recipient` | who a link was emailed to, and how that went                                                                                                                       |
+| `file_request`       | a link where others send files: who asks, what for, a message, and when it ends                                                                                    |
+| `received_transfer`  | that a transfer came by a request: which one, what the sender calls themselves, and when it was whole                                                              |
+| `sent_email`         | which emails went out in the last 30 days, without an address: see `packages/email`                                                                                |
 
-There is no table for transfers: a transfer is the rows that share an id. The
-other tables belong to better-auth.
+The other tables belong to better-auth and to the drive.
+
+## Emailing a link
+
+The emails go after the files, so nobody opens a link that is not whole. Each
+person gets one of their own, through `@shikanime-studio/email`. What happened to
+each address is kept, and one that fails holds up neither the others nor the
+link:
+
+| Outcome       | Why                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `waiting`     | nobody tried, or the answer got lost                                                                                |
+| `sent`        | the service took it, which doesn't say that it arrived                                                              |
+| `refused`     | the address takes nothing from us                                                                                   |
+| `tooMany`     | the sender had 50 in 24 hours                                                                                       |
+| `unreachable` | the service is on its free plan, which only reaches addresses that are confirmed in the studio's Cloudflare account |
+| `unavailable` | the service did not answer                                                                                          |
+
+An email never has the password of the link, and says who had it sent.
+
+## Asking others for files
+
+What comes by a request is a transfer of who asked, so it takes their room and is
+opened, listed and deleted like any other. `received_transfer` says that someone
+else sent it, and changes who may do what:
+
+- **Only who asked can open it.** The sender knows the id, and could pass it on
+  otherwise: anyone could give out files in someone else's name and room.
+- **It shows once it is whole.** The page calls `finish` with the upload key when
+  the last file is there. The server looks for each file itself, tells who asked,
+  and takes no more changes.
+- **What is never finished ends after a day**, and gives the room back.
+- **An id that is there already is refused**, unless it came by the same request.
+  So nobody gets a key to the links that someone made.
+
+The calls are Effect RPC at `/rpc/requests`, in `src/rpc/requests.ts`. A page
+puts the contents at the same address as the other apps, with the same kind of
+key.
 
 ## The link is the key
 
 The id is 20 characters from a cryptographic source, on the device or on the
 server. Knowing it is all it takes
 to read the files, so it is never listed to anyone but the sender.
+
+A link can have a password as well. Who gives the right one gets a cookie that
+only the server can make: a signature over the id and the hash of the password.
+So each picture and each download is let through without a table of who came by,
+and a new password makes the old cookies worthless. Without the cookie the server
+says that the link is locked, and nothing of its files.
 
 A file on the page comes from a stranger. It is sent with its type fixed
 (`nosniff`), web pages as plain text, and with a policy that lets nothing run.
@@ -128,12 +196,12 @@ sequenceDiagram
 When two devices write the same file, the first wins. The second is told that
 the file changed, and can put both together.
 
-| Table          | Holds                                                    |
-| -------------- | -------------------------------------------------------- |
+| Table          | Holds                                                                         |
+| -------------- | ----------------------------------------------------------------------------- |
 | `drive_entry`  | files and folders: owner, project, who added it, folder, name, size, revision |
-| `drive_upload` | contents on their way, which count as used               |
-| `drive_part`   | the parts that have arrived                              |
-| `drive_home`   | the folders at the top of someone's Google Drive         |
+| `drive_upload` | contents on their way, which count as used                                    |
+| `drive_part`   | the parts that have arrived                                                   |
+| `drive_home`   | the folders at the top of someone's Google Drive                              |
 
 A deleted file keeps its room for 30 days. After that it goes, with uploads
 given up for two days, when the same person adds something.
@@ -146,11 +214,11 @@ and one that expires takes nothing out of the drive.
 The page asks `lib/drive/near-drive.ts`, which puts what this browser has in
 front of the drive, with `openNear` of `@shikanime-studio/vfs`:
 
-| Place in the browser's own storage | Holds                                     |
-| ---------------------------------- | ----------------------------------------- |
-| `drive-lists-…`                    | how folders were last seen                |
+| Place in the browser's own storage | Holds                                           |
+| ---------------------------------- | ----------------------------------------------- |
+| `drive-lists-…`                    | how folders were last seen                      |
 | `drive-copies-…`                   | files that were kept, up to 4 GB for each drive |
-| `drive-outbox-…`                   | files and folders that wait for the drive |
+| `drive-outbox-…`                   | files and folders that wait for the drive       |
 
 Each name ends in who is signed in and the project, so two people who share a
 browser don't see each other's. Before anything is sent, the server is asked who
@@ -220,7 +288,7 @@ such as Fade, can open one.
 sequenceDiagram
   participant P as Page, or Fade
   participant T as Transfert
-  participant A as Accounts
+  participant A as Fade, on its server
   P->>T: list the folder of this project
   opt not asked in the last 30 seconds
     T->>A: which projects is this person in, as what?
@@ -232,9 +300,9 @@ sequenceDiagram
 - The files are rows of the owner, whose room they take, with the project and who
   added them. Every statement names both the owner and the project, so neither
   the owner's drive nor another project can be reached from one.
-- An answer of Accounts counts for 30 seconds, as every photo on a page is a
-  request. When Accounts does not answer, nobody gets in.
-- Accounts does not tell when a project was deleted. Transfert finds out when the
+- An answer of Fade counts for 30 seconds, as every photo on a page is a
+  request. When Fade does not answer, nobody gets in.
+- Fade does not tell when a project was deleted. Transfert finds out when the
   owner lists their projects, and then deletes the files, which are kept for 30
   days like any other.
 

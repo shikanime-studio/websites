@@ -1,10 +1,13 @@
 // @vitest-environment node
-import { NobodyFound } from "@shikanime-studio/app/access/people";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
+import {
+  AccountsAway,
+  NotConnected,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { Cause, Effect, Exit, Layer } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { AccountsAway, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
@@ -59,10 +62,10 @@ async function databaseWith(people: readonly Person[], isConnected = true) {
     id: "1",
     title: "Picnic",
     kind: "outing",
-    photographerId: "me",
-    clientId: "me",
+    ledBy: "me",
+    requestedBy: "me",
     shareToken: "token",
-    invitees: people
+    guests: people
       .filter(({ tie }) => tie === "guest")
       .map((each) => ({ name: each.name, email: emailOf(each) })),
     ...dates,

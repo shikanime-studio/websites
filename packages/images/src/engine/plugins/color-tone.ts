@@ -2,8 +2,12 @@ import type { d } from "typegpu";
 import { std } from "typegpu";
 import { luma, tintOf } from "../color-math";
 import { defineColorPlugin } from "../plugin";
+import { hueTrack, purityTrack } from "../tracks";
 
-const hue = { default: 0, min: 0, max: 1, step: 0.01 } as const;
+const hue = {
+  ...{ default: 0, min: 0, max: 1, step: 0.01 },
+  track: () => hueTrack(0, 1),
+} as const;
 const amount = { default: 0, min: 0, max: 1, step: 0.01 } as const;
 
 /** A hue pushed into a range, without changing how bright it is. */
@@ -17,6 +21,7 @@ export const colorTone = defineColorPlugin({
   id: "colorTone",
   label: "Color tone",
   icon: "eclipse",
+  apart: true,
   workspace: "color",
   controls: [
     {
@@ -34,11 +39,20 @@ export const colorTone = defineColorPlugin({
   ],
   params: {
     shadowsHue: { label: "Shadows hue", ...hue },
-    shadowsAmount: { label: "Shadows amount", ...amount },
+    shadowsAmount: {
+      ...{ label: "Shadows amount", ...amount },
+      track: ({ shadowsHue = 0 }) => purityTrack(shadowsHue),
+    },
     midtonesHue: { label: "Midtones hue", ...hue },
-    midtonesAmount: { label: "Midtones amount", ...amount },
+    midtonesAmount: {
+      ...{ label: "Midtones amount", ...amount },
+      track: ({ midtonesHue = 0 }) => purityTrack(midtonesHue),
+    },
     highlightsHue: { label: "Highlights hue", ...hue },
-    highlightsAmount: { label: "Highlights amount", ...amount },
+    highlightsAmount: {
+      ...{ label: "Highlights amount", ...amount },
+      track: ({ highlightsHue = 0 }) => purityTrack(highlightsHue),
+    },
   },
   apply: (color, params) => {
     "use gpu";

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { createProject, fixture, photo } from "./folder";
+import { fixture, pageTab, photo, startProject } from "./folder";
 
 /** Browsers that cannot open a folder, as on an iPhone. */
 
@@ -27,7 +27,7 @@ async function choose(page: Page, button: string, names: readonly string[]) {
 const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
 
 async function openProjectTool(page: Page) {
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await pageTab(page, "Library").click();
   await page.getByRole("tab", { name: "Project" }).click();
 }
 
@@ -36,7 +36,7 @@ async function add(page: Page, names: readonly string[]) {
   await openProjectTool(page);
   await choose(page, "Choose photos", names);
   await expect(listed(page)).toHaveCount(2);
-  await page.getByRole("button", { name: "Color", exact: true }).click();
+  await pageTab(page, "Edit").click();
 }
 
 /** A new dev server may reload the page in the middle of the first load. */
@@ -44,7 +44,7 @@ async function start(page: Page, names: readonly string[]) {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", names);
-    await createProject(page, "Figures");
+    await startProject(page, "Figures");
     await expect(photo(page, names[0]!)).toBeVisible();
   }).toPass({ timeout: 120_000 });
 }
@@ -56,7 +56,7 @@ test("chosen photos open, and are there after a refresh", async ({ page }) => {
 
   await page.reload();
   await expect(photo(page, second)).toBeVisible();
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await pageTab(page, "Library").click();
   await expect(listed(page)).toHaveCount(2);
 });
 
@@ -87,7 +87,7 @@ test("a photo chosen twice is there twice", async ({ page }) => {
 
 test("a copy is removed only after a question", async ({ page }) => {
   await start(page, [first, second]);
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await pageTab(page, "Library").click();
   await expect(listed(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Remove from project" }).click();
   const question = page.getByRole("alertdialog");

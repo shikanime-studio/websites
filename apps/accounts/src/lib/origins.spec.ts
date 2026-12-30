@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { oneTapApps } from "@shikanime-studio/app/one-tap";
+import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { forStudioPages, isStudioOrigin } from "./origins";

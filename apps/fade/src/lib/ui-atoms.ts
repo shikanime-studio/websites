@@ -96,8 +96,5 @@ export const chosenAtom = writable(
   },
 );
 
-/** Whether an edit goes to all photos chosen together, and not to one. */
-export const isEditingTogetherAtom = keepAlive(make(true));
-
 /** How often edits were saved on this page, for who waits for the next. */
 export const editsSavedAtom = keepAlive(make(0));

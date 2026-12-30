@@ -4,7 +4,7 @@ import { developmentPorts, developmentSite } from "./ports";
 
 const names = Object.keys(developmentPorts) as AppName[];
 
-it("gives every app a port that no other app has", () => {
+it("gives every app a port that no other has", () => {
   expect(new Set(names.map(developmentSite)).size).toBe(names.length);
 });
 

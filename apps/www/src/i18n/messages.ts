@@ -1,7 +1,12 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n/catalogs";
+import { useLocale } from "@astryxdesign/core/i18n";
+import {
+  defaultLanguage,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
 
 const en = {
-  title: "Shikanime Studio",
+  title: "Shikanime Studio — Apps for photographers, cosplayers and fans",
   description:
     "We are proud dreamers. We make apps for photographers, cosplayers and fans, to make life fun again.",
   sections: "Sections",
@@ -56,8 +61,7 @@ const en = {
   "Reiya.description":
     "Browse merch, the artists who make it, and the conventions where they sell it.",
   "Transfert.audience": "Anyone with files to send",
-  "Transfert.description":
-    "Send files with a link. After seven days they are gone.",
+  "Transfert.description": "Send files with a link. You choose when it ends.",
   "Accounts.audience": "Everyone who uses our apps",
   "Accounts.description": "One account for all our apps, so you sign in once.",
   "Docs.audience": "The curious",
@@ -68,7 +72,8 @@ const en = {
 export const messages: Catalogs<keyof typeof en> = {
   en,
   fr: {
-    title: "Shikanime Studio",
+    title:
+      "Shikanime Studio — Des apps pour les photographes, cosplayeurs et fans",
     description:
       "Nous sommes de fiers rêveurs. Nous créons des apps pour les photographes, les cosplayeurs et les fans, pour redonner du fun à la vie.",
     sections: "Sections",
@@ -124,7 +129,7 @@ export const messages: Catalogs<keyof typeof en> = {
       "Parcourez le merch, les artistes qui le créent et les conventions où ils le vendent.",
     "Transfert.audience": "Tous ceux qui ont des fichiers à envoyer",
     "Transfert.description":
-      "Envoyez des fichiers avec un lien. Au bout de sept jours, ils disparaissent.",
+      "Envoyez des fichiers avec un lien. Vous choisissez quand il expire.",
     "Accounts.audience": "Tous ceux qui utilisent nos apps",
     "Accounts.description":
       "Un seul compte pour toutes nos apps : vous vous connectez une fois.",
@@ -133,7 +138,8 @@ export const messages: Catalogs<keyof typeof en> = {
       "Découvrez comment nos apps sont faites, et comment les utiliser.",
   },
   ja: {
-    title: "Shikanime Studio",
+    title:
+      "Shikanime Studio — フォトグラファー、コスプレイヤー、ファンのためのアプリ",
     description:
       "私たちは誇り高き夢想家です。フォトグラファー、コスプレイヤー、ファンのためのアプリで、人生をもう一度楽しくします。",
     sections: "セクション",
@@ -188,7 +194,8 @@ export const messages: Catalogs<keyof typeof en> = {
     "Reiya.description":
       "グッズと、それを作るアーティスト、販売されるイベントを見て回れます。",
     "Transfert.audience": "ファイルを送りたいすべての人",
-    "Transfert.description": "リンクでファイルを送信。7日後には消えます。",
+    "Transfert.description":
+      "リンクでファイルを送信。いつまで有効かを選べます。",
     "Accounts.audience": "私たちのアプリを使うすべての人",
     "Accounts.description":
       "すべてのアプリで使えるひとつのアカウント。ログインは一度だけ。",
@@ -196,3 +203,11 @@ export const messages: Catalogs<keyof typeof en> = {
     "Docs.description": "アプリの仕組みと使い方がわかります。",
   },
 };
+
+/**
+ * The words in the language of the page. The one blank in them is filled where
+ * it is shown, so this does without `defineCatalogs`, which brings the reader
+ * of ICU messages along.
+ */
+export const useWords = () =>
+  messages[languageOf(useLocale()) ?? defaultLanguage];

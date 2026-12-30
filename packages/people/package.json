@@ -5,8 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./model": "./src/model/models.ts",
-    "./worker": "./src/worker/entry.ts"
+    "./model": "./src/model.ts",
+    "./worker": "./src/people-worker.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -16,10 +16,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-browser": "catalog:",
+    "@effect/platform-browser": "catalog:runtime",
     "@litertjs/core": "catalog:runtime",
     "@shikanime-studio/images": "workspace:*",
-    "effect": "catalog:"
+    "@shikanime-studio/std": "workspace:*",
+    "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

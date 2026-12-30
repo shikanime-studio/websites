@@ -1,7 +1,9 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { cropAtom, cropRatioAtom } from "../../lib/crop/crop-atoms";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { PhotoCanvas } from "../photos/PhotoCanvas";
 import { CropFrame } from "./CropFrame";
 
@@ -15,6 +17,12 @@ export function CroppingPhoto({ fileItem, bitmap }: CroppingPhotoProps) {
   const crop = useAtomValue(cropAtom);
   const ratio = useAtomValue(cropRatioAtom);
   const dispatch = useAtomSet(editActionAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
+  useHotkey("Escape", () => holdFrameTool(null), {
+    ignoreInputs: true,
+    // Letting go of what is dragged takes the same key.
+    conflictBehavior: "allow",
+  });
   return (
     <div className="relative h-full w-full">
       <PhotoCanvas

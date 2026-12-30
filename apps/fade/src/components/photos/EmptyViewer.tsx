@@ -4,10 +4,12 @@ import { useAtomValue } from "@effect/atom-react";
 import { ImageOff } from "lucide-react";
 import { useLastFolder } from "../../hooks/projects/useLastFolder";
 import { useWords } from "../../i18n/messages";
+import { hiddenCountAtom } from "../../lib/library/shown-atoms";
 import { silentPlaceAtom } from "../../lib/photos/gallery-atoms";
 import { isInDrive } from "../../lib/projects/place";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
 import { SilentDrive } from "../drive/SilentDrive";
+import { NoneShown } from "../library/NoneShown";
 import { EmptyProject } from "../projects/EmptyProject";
 import { ReopenFolder } from "../projects/ReopenFolder";
 
@@ -17,9 +19,12 @@ export function EmptyViewer() {
   const last = useLastFolder();
   const silent = useAtomValue(silentPlaceAtom);
   const project = useAtomValue(openedProjectAtom);
+  const isFiltered = useAtomValue(hiddenCountAtom) > 0;
   return (
     <div className="bg-surface/50 relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-      {last ? (
+      {isFiltered ? (
+        <NoneShown />
+      ) : last ? (
         <ReopenFolder {...last} />
       ) : silent && isInDrive(silent.kept) ? (
         <SilentDrive place={silent} />

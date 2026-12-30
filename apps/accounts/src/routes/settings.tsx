@@ -3,10 +3,7 @@ import { isSignedIn } from "../lib/signed-in";
 
 export const Route = createFileRoute("/settings")({
   beforeLoad: async () => {
-    // Closed when in doubt.
-    const signedIn = await isSignedIn().catch(() => false);
-    if (!signedIn) {
-      throw redirect({ to: "/login" });
-    }
+    // Without an answer it stays closed, and the page says so.
+    if (!(await isSignedIn())) throw redirect({ to: "/login" });
   },
 });

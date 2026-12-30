@@ -42,7 +42,7 @@ export class EditsUnreadable extends Schema.TaggedError<EditsUnreadable>()(
   {},
 ) {}
 
-const KnownFormats = [1, 2, 3, 4, 5, 6];
+const KnownFormats = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const Marked = Schema.fromJsonString(Schema.Struct({ format: Schema.Finite }));
 const Written = Schema.fromJsonString(
   Schema.Struct({ format: Schema.Finite, edits: PhotoEditsSchema }),
@@ -269,7 +269,10 @@ export interface Problem {
 
 /** Without the drive there is no use in going on with the other photos. */
 const stopsAll = ({ _tag }: { readonly _tag: string }): boolean =>
-  _tag === "Denied" || _tag === "Unavailable" || _tag === "Full";
+  _tag === "Denied" ||
+  _tag === "Unavailable" ||
+  _tag === "Full" ||
+  _tag === "StudioFull";
 
 const isPhoto = ({ mimeType }: FileItem) => mimeType?.startsWith("image/");
 /** Each photo has edits of its own, also those that go with another. */

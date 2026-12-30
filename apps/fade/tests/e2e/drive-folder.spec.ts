@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import { createProject, fixture, photo, slider } from "./folder";
+import { fixture, pageTab, photo, slider, startProject } from "./folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 
@@ -44,7 +44,7 @@ async function openShoot(page: Page) {
   await expect(dialog.getByText("2 files")).toBeVisible();
   await open.click();
   await expect(dialog).toBeHidden();
-  await createProject(page);
+  await startProject(page);
   await expect(photo(page, first)).toBeVisible();
 }
 
@@ -75,7 +75,7 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
     [at(first), editsOf(first), at(second)].sort(),
   );
 
-  await page.getByRole("button", { name: "Library", exact: true }).click();
+  await pageTab(page, "Library").click();
   await page.getByRole("tab", { name: "Drive" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   await expect(
@@ -106,20 +106,20 @@ test("an export goes beside the photos, and replaces none", async ({
   const drive = shoot();
   await drive.serve(context);
   await openShoot(page);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
   const isJpeg = (name: string) =>
     drive.files
-      .get(at(`Exports/${name}`))!
-      .subarray(0, 2)
+      .get(at(`Exports/${name}`))
+      ?.subarray(0, 2)
       .toString("hex") === "ffd8";
   for (const name of ["_DSC0385.jpg", "_DSC0385 (2).jpg"]) {
     await save.click();
+    await expect.poll(() => isJpeg(name)).toBe(true);
     await expect(result).toHaveText(
-      `Saved in the drive as ${name}, under Exports`,
+      "Saved 1 photo in the drive, under Exports.",
     );
-    expect(isJpeg(name)).toBe(true);
   }
 
   drive.isOpen = false;
@@ -136,16 +136,16 @@ test("without a network, seen photos open and exports wait for the drive", async
   await openShoot(page);
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
-  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await pageTab(page, "Export").click();
   await save.click();
-  await expect(result).toContainText("Saved in the drive as _DSC0385.jpg");
+  await expect(result).toContainText("Saved 1 photo in the drive");
 
   drive.isReachable = false;
   await page.reload();
   await expect(photo(page, first)).toBeVisible();
   // It opens where it was left, which was at the export.
   await save.click();
-  await expect(result).toContainText("Kept in this browser");
+  await expect(result).toContainText("Kept 1 photo in this browser");
   const exported = at("Exports/_DSC0385 (2).jpg");
   expect(drive.files.has(exported)).toBe(false);
 
@@ -167,8 +167,8 @@ test("all photos are exported to the drive at once", async ({
   const drive = shoot();
   await drive.serve(context);
   await openShoot(page);
-  await page.getByRole("button", { name: "Export", exact: true }).click();
-  await page.getByRole("radio", { name: "All 2" }).click();
+  await page.keyboard.press("Control+a");
+  await pageTab(page, "Export").click();
   const save = page.getByRole("button", { name: "Save to drive" });
   const result = page.getByRole("status", { name: "Drive result" });
   await save.click();

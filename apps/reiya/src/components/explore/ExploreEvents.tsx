@@ -1,12 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Carousel } from "@astryxdesign/core/Carousel";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import * as stylex from "@stylexjs/stylex";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
-import { useCardResult } from "../../hooks/useCardResult";
 import { useWords } from "../../i18n/messages";
 import { eventsAtom } from "../../rpc/client";
 import { CardRowLoading } from "../cards/CardsLoading";
-import { EmptyState } from "../pages/EmptyState";
+import { CardsOf } from "../cards/CardsOf";
 import { EventCard } from "./EventCard";
 import { ExploreSection } from "./ExploreSection";
 
@@ -22,7 +21,7 @@ export function ExploreEvents() {
   return (
     <ExploreSection
       title={t("explore.events")}
-      href="/explore?type=events"
+      kind="events"
       more={t("explore.allEvents")}
     >
       <Carousel
@@ -47,20 +46,22 @@ export function ExploreEvents() {
 
 function Events() {
   const t = useWords();
-  const result = useCardResult(eventsAtom);
-  if (isInitial(result)) return <CardRowLoading />;
-
-  const events = getOrElse(result, () => []);
-  return events.length > 0 ? (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-      {events.map((event) => (
-        <EventCard key={event.id} event={event} />
-      ))}
-    </div>
-  ) : (
-    <EmptyState
-      title={t("explore.noEvents")}
-      description={t("explore.noEventsHint")}
-    />
+  return (
+    <CardsOf atom={eventsAtom} loading={<CardRowLoading />}>
+      {(events) =>
+        events.length > 0 ? (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title={t("explore.noEvents")}
+            description={t("explore.noEventsHint")}
+          />
+        )
+      }
+    </CardsOf>
   );
 }

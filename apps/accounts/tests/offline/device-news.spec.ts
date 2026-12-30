@@ -1,35 +1,12 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { createECDH, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { someoneNew, visit } from "@shikanime-studio/config/offline-tests";
+import { visit } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
-import offline from "../../playwright.offline.config";
-import { changeDatabase } from "../e2e/local-database";
-import { secret } from "./secret";
+import { baseURL, change, signedIn } from "./signed-in";
 
 // The smaller browser that tests use otherwise refuses every notification.
 test.use({ channel: "chromium" });
-
-/** Changes the database of the server, as someone else would. */
-const change = (sql: string) =>
-  changeDatabase("pnpm", [
-    ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
-    ...["--command", sql],
-  ]);
-
-const baseURL = offline.use?.baseURL ?? "";
-
-/** Someone new, who is signed in in this browser. */
-async function signedIn(context: BrowserContext) {
-  const statements: string[] = [];
-  const someone = await someoneNew(context, {
-    baseURL,
-    secret,
-    run: (sql) => void statements.push(sql),
-  });
-  await change(statements.join("\n"));
-  return someone;
-}
 
 /**
  * A browser of a test has no push service behind it. This one gives an address
@@ -121,7 +98,7 @@ for (const width of [320, 1280]) {
     await signedIn(context);
     await givePushService(context);
     await context.grantPermissions(["notifications"], { origin: baseURL });
-    await visit(page, "/preferences");
+    await visit(page, "/preferences?section=notifications");
     const choice = deviceSwitch(page);
     await expect(choice).toBeEnabled();
     await expect(choice).not.toBeChecked();
@@ -145,7 +122,7 @@ test("someone who signs in after another is not shown their news", async ({
   await signedIn(context);
   await givePushService(context);
   await context.grantPermissions(["notifications"], { origin: baseURL });
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   const choice = deviceSwitch(page);
   await press(page, "keepDevice");
   await expect(choice).toBeChecked();
@@ -163,7 +140,7 @@ test("the page to sign in ends the news of who was here before", async ({
   await signedIn(context);
   await givePushService(context);
   await context.grantPermissions(["notifications"], { origin: baseURL });
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   await press(page, "keepDevice");
   // A page of their own changes nothing.
   await page.goto("/settings");
@@ -181,7 +158,7 @@ test("without an answer the news goes on", async ({ context, page }) => {
   await signedIn(context);
   await givePushService(context);
   await context.grantPermissions(["notifications"], { origin: baseURL });
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   await press(page, "keepDevice");
   await context.route("**/rpc/", (route) => route.abort());
   const asked = page.waitForEvent("requestfailed", (request) =>
@@ -193,6 +170,27 @@ test("without an answer the news goes on", async ({ context, page }) => {
   expect(await isSubscribed(page)).toBe(true);
 });
 
+test("a browser without notifications says so beside the switch", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(globalThis, "PushManager");
+  });
+  await visit(page, "/preferences?section=notifications");
+  await expect(deviceSwitch(page)).toBeDisabled();
+  await expect(deviceSwitch(page)).toHaveAccessibleDescription(
+    /can't show notifications\. .*try another browser/,
+  );
+  await page.getByRole("button", { name: "Not in this browser" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "This browser can't show notifications." })
+      .getByText(/add the app to the Home Screen/),
+  ).toBeVisible();
+});
+
 test("a device that refused says how to allow it", async ({
   context,
   page,
@@ -201,7 +199,7 @@ test("a device that refused says how to allow it", async ({
   await context.addInitScript(() => {
     Object.defineProperty(Notification, "permission", { get: () => "denied" });
   });
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   const choice = deviceSwitch(page);
   await expect(choice).toBeDisabled();
   await expect(async () => {
@@ -229,12 +227,12 @@ test("news is shown by the device, and leads to its page, read", async ({
   const id = randomUUID();
   const now = String(Math.floor(Date.now() / 1000));
   await change(
-    `insert into news (id, user_id, app, key, words, path, told_at)
+    `insert into news (id, user_id, client_id, topic, words, path, told_at)
        values ('${id}', '${userId}', 'sorties', '${id}',
        '${JSON.stringify({ en: said, fr: said, ja: said })}', '/settings',
        ${now});`,
   );
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   await expect(
     page.getByRole("button", { name: "Notifications: 1" }),
   ).toBeVisible();

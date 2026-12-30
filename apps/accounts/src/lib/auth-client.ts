@@ -1,7 +1,11 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
-import { studioSession } from "@shikanime-studio/app/auth/client";
+import { studioSession } from "@shikanime-studio/foundation/auth/client";
 import { createAuthClient } from "better-auth/client";
-import { adminClient, oneTapClient } from "better-auth/client/plugins";
+import {
+  adminClient,
+  oneTapClient,
+  usernameClient,
+} from "better-auth/client/plugins";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { forgetDrafts } from "./draft";
 import { access, roles } from "./roles";
@@ -14,6 +18,7 @@ export const authClient = createAuthClient({
   plugins: [
     oauthProviderClient(),
     adminClient({ ac: access, roles }),
+    usernameClient({ displayUsername: false }),
     oneTapClient({
       clientId: GOOGLE_CLIENT_ID,
       // Asked once: who closes the prompt does not want it again.

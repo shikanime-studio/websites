@@ -22,9 +22,11 @@ import {
 import {
   emailOf,
   makeGoogles,
+  plenty,
   newPerson as somebody,
   startPlatform,
 } from "./drive-fixture";
+import { ownersIn } from "./drive-owner";
 import { driveHttp } from "./drive-server";
 import { HomeName } from "./google-folders";
 
@@ -75,6 +77,7 @@ const open = (
   };
   const fetchHere: typeof fetch = (input, init) =>
     driveHttp(new Request(input, init), {
+      ...plenty,
       db: drizzle<Schema>(platform.env.DB),
       bucket: platform.env.BUCKET,
       whoIs: () =>
@@ -83,7 +86,7 @@ const open = (
           email: emailOf(person),
           emailVerified: true,
         }),
-      owners,
+      owners: ownersIn(owners ?? ""),
       google: googles.google,
       origins: [Site],
       projectsOf: () =>

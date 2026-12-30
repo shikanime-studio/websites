@@ -1,7 +1,7 @@
 import type { DatabaseFailed } from "../database";
 import type { Drives } from "../drive/drives";
 import type { KeptPlace, Place } from "./place";
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
 import {
@@ -46,7 +46,7 @@ const Key = "last";
 const isKeptPlace = Schema.is(KeptPlaceSchema);
 
 /** Without a way to ask, a folder that was kept can simply be read. */
-const permissionOf = (
+export const permissionOf = (
   handle: FileSystemDirectoryHandle,
   how: keyof WithPermission,
 ): Effect.Effect<boolean> =>

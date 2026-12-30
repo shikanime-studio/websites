@@ -1,6 +1,6 @@
-import type { SiteName } from "@shikanime-studio/app/site";
-import { oneTapApps } from "@shikanime-studio/app/one-tap";
-import { siteOf } from "@shikanime-studio/app/site";
+import type { SiteName } from "@shikanime-studio/sdk/site";
+import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
 import { SITE } from "./config";
 

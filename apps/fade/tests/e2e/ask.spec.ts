@@ -1,0 +1,147 @@
+import type { Page } from "@playwright/test";
+import type { Answer } from "./browser-model";
+import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
+import { giveModel, takeModel } from "./browser-model";
+import {
+  fixture,
+  openFolder,
+  picture,
+  settled,
+  slider,
+  versions,
+} from "./folder";
+
+/** Asking for an edit in words, with a model that the test plays. */
+
+const camera = fixture("_DSC0385.JPG");
+const words = fc.stringMatching(/^[A-Z][a-z]{3,9}( [a-z]{3,9}){1,3}$/);
+/** Far enough from 0 to be seen, in the steps of the sliders. */
+const amount = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
+
+const bar = (page: Page) =>
+  page.getByRole("region", { name: "Ask for an edit" });
+const field = (page: Page) =>
+  bar(page).getByRole("textbox", { name: "Ask for an edit" });
+const open = (page: Page) =>
+  page
+    .getByRole("banner")
+    .getByRole("button", { name: "Ask for an edit" })
+    .click();
+
+const result = (page: Page) =>
+  bar(page).getByRole("status", { name: "Result" });
+
+async function ask(page: Page, text: string) {
+  await field(page).fill(text);
+  await field(page).press("Enter");
+}
+
+/** Two rounds of work, and what the model says of them. */
+const makeEdit = async () => {
+  const [exposure, warmth, said] = await generated(
+    "Edit",
+    fc.tuple(amount, amount, words),
+  );
+  const answers: Answer[] = [
+    { calls: [{ tool: "adjust_light", input: { exposure } }], say: "" },
+    {
+      calls: [{ tool: "adjust_color", input: { temperature: warmth } }],
+      say: "",
+    },
+    { calls: [], say: said },
+  ];
+  return { exposure, warmth, said, answers };
+};
+
+for (const [device, viewport] of [
+  ["computer", { width: 1280, height: 800 }],
+  ["phone", { width: 390, height: 700 }],
+] as const) {
+  test.describe(`on a ${device}`, () => {
+    test.use({ viewport, hasTouch: device === "phone" });
+
+    test("what is asked for is done, shown, and undone in one go", async ({
+      page,
+    }) => {
+      const { exposure, warmth, said, answers } = await makeEdit();
+      await giveModel(page, { state: "available", answers });
+      await openFolder(page, [camera]);
+      const before = await settled(page, camera.name);
+
+      await open(page);
+      await ask(page, await generated("Words", words));
+      await expect(result(page)).toHaveText(said);
+      await expect.poll(() => picture(page, camera.name)).not.toBe(before);
+
+      const steps = bar(page).getByRole("list", { name: "What was changed" });
+      await expect(steps.getByRole("listitem")).toHaveText([
+        `Light: Exposure ${exposure.toFixed(2)}`,
+        `Color: Temperature ${warmth.toFixed(2)}`,
+      ]);
+      await steps.getByRole("button", { name: "Light" }).click();
+      await expect(slider(page, "Exposure")).toBeFocused();
+      await expect(slider(page, "Exposure")).toHaveAttribute(
+        "aria-valuenow",
+        String(exposure),
+      );
+
+      await bar(page).getByRole("button", { name: "Undo" }).click();
+      await expect(steps).toHaveCount(0);
+      await expect.poll(() => picture(page, camera.name)).toBe(before);
+    });
+
+    test("without a model, the field is there and says why it is off", async ({
+      page,
+    }) => {
+      await takeModel(page);
+      await openFolder(page, [camera]);
+      await open(page);
+      await expect(field(page)).toBeDisabled();
+      await expect(
+        bar(page).getByText("This browser has no AI model"),
+      ).toBeVisible();
+      await expect(bar(page)).toBeInViewport({ ratio: 1 });
+      await bar(page).getByRole("button", { name: "Close" }).click();
+      await expect(bar(page)).toHaveCount(0);
+    });
+  });
+}
+
+test("a model that is not here yet is only downloaded when told to", async ({
+  page,
+}) => {
+  await giveModel(page, { state: "downloadable", answers: [] });
+  await openFolder(page, [camera]);
+  await open(page);
+  await expect(field(page)).toHaveCount(0);
+  await bar(page).getByRole("button", { name: "Download the model" }).click();
+  await expect(bar(page).getByRole("progressbar")).toBeVisible();
+  await expect(field(page)).toBeEnabled();
+});
+
+test("Stop ends it, and what was done until then can be undone", async ({
+  page,
+}) => {
+  const { answers } = await makeEdit();
+  await giveModel(page, { state: "available", answers: answers.slice(0, 1) });
+  await openFolder(page, [camera]);
+  const before = await settled(page, camera.name);
+  await open(page);
+  await ask(page, await generated("Words", words));
+  await expect(bar(page).getByRole("button", { name: "Light" })).toBeVisible();
+  await bar(page).getByRole("button", { name: "Stop" }).click();
+  await expect(result(page)).toHaveText("Stopped.");
+  await bar(page).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => picture(page, camera.name)).toBe(before);
+});
+
+test("its edits are versions with its name on them", async ({ page }) => {
+  const { answers } = await makeEdit();
+  await giveModel(page, { state: "available", answers });
+  await openFolder(page, [camera]);
+  await open(page);
+  await ask(page, await generated("Words", words));
+  await expect(versions(page).getByText(/^Assistant/)).toHaveCount(2);
+});

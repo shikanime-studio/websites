@@ -1,4 +1,5 @@
-import type { ConventionType } from "../../rpc/contract";
+import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioFact, StudioFacts } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { daysText } from "../../lib/conventions";
@@ -13,19 +14,16 @@ export function ConventionFacts({
   const language = formattingTag[useLanguage()];
   const { days, place, website } = convention;
   return (
-    <dl className="studio-readout w-full max-w-2xl">
-      <div>
-        <dt>{t("convention.when")}</dt>
-        <dd>{days ? daysText(days, language) : t("convention.daysTbd")}</dd>
-      </div>
-      <div>
-        <dt>{t("convention.where")}</dt>
-        <dd>{place ?? t("artist.online")}</dd>
-      </div>
-      {website ? (
-        <div>
-          <dt>{t("convention.website")}</dt>
-          <dd>
+    <div className="w-full max-w-2xl">
+      <StudioFacts>
+        <StudioFact label={t("convention.when")}>
+          {days ? daysText(days, language) : t("convention.daysTbd")}
+        </StudioFact>
+        <StudioFact label={t("convention.where")}>
+          {place ?? t("artist.online")}
+        </StudioFact>
+        {website ? (
+          <StudioFact label={t("convention.website")}>
             <a
               className="underline"
               href={website}
@@ -34,9 +32,9 @@ export function ConventionFacts({
             >
               {new URL(website).hostname}
             </a>
-          </dd>
-        </div>
-      ) : null}
-    </dl>
+          </StudioFact>
+        ) : null}
+      </StudioFacts>
+    </div>
   );
 }

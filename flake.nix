@@ -83,10 +83,7 @@
               "apps/fade/playwright-report"
               "apps/fade/test-results"
             ];
-            templates = [
-              "repo:shikanime-labs/gitignore/refs/heads/main/Astro.gitignore"
-              "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore"
-            ];
+            templates = [ "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore" ];
           };
           packages = with pkgs; [
             google-cloud-sdk
@@ -106,6 +103,8 @@
                   settings = {
                     files.extend-exclude = [
                       "apps/accounts/src/worker-configuration.d.ts"
+                      "apps/boites/src/worker-configuration.d.ts"
+                      "apps/hakurei/src/worker-configuration.d.ts"
                       "apps/links/src/worker-configuration.d.ts"
                       "apps/reiya/src/worker-configuration.d.ts"
                       "apps/transfert/src/worker-configuration.d.ts"
@@ -140,7 +139,7 @@
                 "packages/design/src/theme/studio.d.ts"
                 "packages/design/src/theme/studio.js"
                 "packages/design/src/theme/studio.variants.d.ts"
-                "packages/fade-mcp/src/commands.json"
+                "packages/mcp/src/apps/fade-commands.json"
                 "pnpm-lock.yaml"
               ];
             };

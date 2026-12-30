@@ -14,7 +14,7 @@ setup("the dev server compiles the app", async ({ browser }) => {
 
   const host = await person(browser, "Mika");
   const { page } = host;
-  for (const path of ["/", "/profile", "/new"]) {
+  for (const path of ["/", "/profile", `/s/${"0".repeat(24)}`]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
   await plan(host, { kind: "Shoot", title: "Warm-up" });

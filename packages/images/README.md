@@ -86,15 +86,17 @@ const overlay = {
 | `light` | exposure, contrast, highlights, shadows, whites, blacks |
 | `wheels` | lift, gamma, gain and offset, each with a hue and a brightness |
 | `channels` | red, green and blue as mixes of all three |
-| `curve` | tone curve through five points, for all channels or one |
+| `curve` | tone curve through points put anywhere, for all channels or one |
 | `color` | temperature, tint, vibrance, saturation, hue |
 | `mixer` | hue, saturation and brightness of eight ranges of color |
 | `saturation` | curves by brightness and by saturation |
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
-| `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `recolor` | another color for hair, clothes or irises, also a much lighter one, for a mask of people |
+| `makeup` | a color laid over lips, cheeks, eyelids or eyebrows, for a mask of people |
 | `face` | the shape of faces, for everyone or for the person of a mask |
+| `body` | the shape of bodies, in the same way |
 | `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `noise` | noise reduction, for brightness and color apart |
@@ -144,10 +146,11 @@ A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks
 are placed on the photo, not on the frame, so a crop does not move them.
 
-A shape plugin (`defineShapePlugin`) bends the photo around the faces that were
-found in it. It is given a face, in fractions of the photo, and answers with
-moves (`pushMoves`, `growMoves`). Its overlay's mask of people says whose face,
-and nothing else of the mask counts.
+A shape plugin bends the photo around the faces (`defineFacePlugin`) or the
+bodies (`defineBodyPlugin`) that were found in it. It is given one of them, in
+fractions of the photo, and answers with moves (`pushMoves`, `pushBothMoves`,
+`growMoves`). Its overlay's mask of people says whose, and nothing else of the
+mask counts.
 
 Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list; those with the same `group`
@@ -156,9 +159,18 @@ image alone, and a module this build does not know is skipped, not an error.
 
 `workspace` says whether it is among the tools for color or, by default, the
 effects. `controls` gives it something to drag, as data that names its
-parameters: a `wheel` for a hue and an amount, or a `curve` through points. A
-control only sets those parameters, so sliders, search and assistants know
-nothing of it. `controlCurveAt` is what a curve does at a place, to plot it.
+parameters: a `wheel` for a hue and an amount, a `curve` over the hues, tones or
+saturation, or `points` for a curve over the tones. A control only sets those
+parameters, so sliders, search and assistants know nothing of it. `levelCurveOf`
+and `toneCurveAt` are what a curve does at a place, to plot it. The places of
+`points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
+of either is what to show behind it: the color that each place leads to.
+
+A parameter whose `place` is `folded` is for few photos: it is shown once it is
+asked for. A parameter can have a `track`: the colors that it leads to, from its
+lowest value to its highest, for its slider to show. A color plugin that would
+work out the same for every pixel does it once in `prepared`, and its shader is
+given that in place of the parameters.
 
 `stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
 `effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
@@ -198,10 +210,11 @@ branch can split again. A plain list of overlays is a graph too.
 
 ### Masks
 
-A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`): strokes
-that paint or erase, kept as points and drawn on a texture as large as the
-photo, up to 4096 pixels. A stroke that grows is added to what is there. With
-`maskOf`, a frame shows the mask of one overlay as a red veil.
+A mask is a gradient (`linear`, `radial`) or painted by hand (`brush`). A radial
+one is a circle, unless `stretch` and `angle` make it an ellipse. A brush has
+strokes that paint or erase, kept as points and drawn on a texture as large as
+the photo, up to 4096 pixels. A stroke that grows is added to what is there.
+With `maskOf`, a frame shows the mask of one overlay as a red veil.
 
 A mask of `people` covers what the photo shows there: `parts` of one `person`, or
 of everyone with `null`. The engine does not look for them. Tell it who was
@@ -215,7 +228,7 @@ Until then such an overlay does nothing, inverted or not. The maps are much
 smaller than a photo, so the mask follows the edges that the photo itself has
 (`passes/people.ts`): each place takes after those around it with its color.
 
-A mask of the backdrop, or of all of someone, is finer still
+A mask of the backdrop, of hair, or of all of someone, is finer still
 (`passes/cut-out.ts`). Near its edge, a place is as much of the person as there
 is of their color in it, which finds single hairs. Where the person and the
 backdrop have the same color, it stays with the map.
@@ -258,7 +271,7 @@ An overlay can also have `reshape`: strokes that push what is under them along
 (`push`), or make it larger or smaller (`grow`, `shrink`). They bend the photo
 itself, whatever the mask, and each is painted on what the ones before it made.
 
-`framingOf` takes them in, after what shape plugins do to the faces it is given.
+`framingOf` takes them in, after what shape plugins do to who is in the photo.
 So `photoUvOf` says which place of the photo is seen somewhere in the frame, and
 `frameUvOf` where a place of the photo is seen, with the crop, the lens and the
 bends. No stroke folds or tears the photo, or takes its edges out of the frame.
@@ -279,10 +292,34 @@ color on the vectorscope.
 
 ### Exporting
 
-`photo.export(overlays, { type, quality, longEdge })` draws at full size, or as
-large as asked, and answers with a JPEG, WebP or PNG. A JPEG gets the camera,
-lens and exposure of the original. The rest of its EXIF is left out: its
-thumbnail would show what a crop removed, and its location is private.
+`photo.export(overlays, options)` draws at full size, or as large as `resize`
+says, and answers with a file, sharpened if asked. What each format can hold is
+in `output/formats.ts`, and `settleOptions` makes of any options what the format
+can do:
+
+| Format  | Bits                          | Colors                                             | Above white                        |
+| ------- | ----------------------------- | -------------------------------------------------- | ---------------------------------- |
+| JPEG    | 8                             | sRGB, Display P3, Adobe RGB                        | a gain map beside a usual photo    |
+| JPEG XL | 8 to 16, also without loss    | those, Rec. 2020 and ProPhoto RGB                  | PQ, 10 to 16 bits                  |
+| AVIF    | 8, 10, 12                     | sRGB, Display P3, Rec. 2020                        | PQ, 10 or 12 bits                  |
+| TIFF    | 8, 16, without loss           | sRGB, Display P3, Adobe RGB, Rec. 2020, ProPhoto RGB | linear light, 32 bits            |
+| PNG     | 8, 16, without loss           | the same                                           | PQ, 16 bits                        |
+| WebP    | 8                             | sRGB                                               | none                               |
+
+The picture is edited as fractions, which don't end at white or at the colors of
+sRGB. `engine/passes/deliver.ts` turns them into the numbers of the file on the
+GPU, and they are read back some rows at a time (`Drawing`), so nothing goes
+through a canvas and its 8 bits. JPEG and WebP are the exception: the browser
+encodes them. White is 203 nits where a file counts in nits.
+
+[`encoders`](../encoders) has the programs for JPEG XL and AVIF, which are only
+fetched for the first such export. PNG, TIFF, color profiles and gain maps are
+written here.
+
+Every format but WebP gets the camera, lens and exposure of the original, or as
+much of them as `notes` says, and how many pixels go to an inch. The
+rest of its EXIF is left out: its thumbnail would show what a crop removed, and
+its location is private.
 
 ### Demosaic
 

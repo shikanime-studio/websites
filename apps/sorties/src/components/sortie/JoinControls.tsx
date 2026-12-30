@@ -1,10 +1,13 @@
+import type { CallError } from "../../hooks/useWhy";
+import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 import { Client } from "../../rpc/client";
@@ -13,16 +16,19 @@ import { SignInButton } from "../sign-in/SignInButton";
 /** Joining a sortie by its link, or taking the role that an invitation gives. */
 export function JoinControls({
   invite,
+  isOver,
   isSignedIn,
+  sortie: { shareToken: token, startsLocal },
   standing,
-  token,
 }: {
   invite: string | undefined;
+  isOver: boolean;
   isSignedIn: boolean;
+  sortie: Pick<SharedSortie, "shareToken" | "startsLocal">;
   standing: "visitor" | "member" | "owner";
-  token: string;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
   const navigate = useNavigate();
@@ -32,13 +38,20 @@ export function JoinControls({
   });
   const perform = useChange();
   const onlineOnly = useOnlineOnly();
+  const hint = t(
+    invite
+      ? "join.inviteHint"
+      : isOver
+        ? "join.overHint"
+        : startsLocal
+          ? "join.datedHint"
+          : "join.hint",
+  );
 
   if (!isSignedIn) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-secondary text-sm">
-          {invite ? t("join.inviteHint") : t("join.hint")}
-        </p>
+        <p className="text-sm">{hint}</p>
         <SignInButton
           callbackURL={invite ? `/s/${token}?invite=${invite}` : `/s/${token}`}
           label={invite ? t("join.signInInvite") : t("join.signIn")}
@@ -48,15 +61,12 @@ export function JoinControls({
     );
   }
 
-  const settle = async (
-    call: Promise<Exit.Exit<unknown, unknown>>,
-    failure: "join.failed" | "join.inviteFailed" | "join.leaveFailed",
-  ) => {
+  const settle = async (call: Promise<Exit.Exit<unknown, CallError>>) => {
     setIsBusy(true);
     const exit = await call;
     setIsBusy(false);
     if (Exit.isFailure(exit)) {
-      toast({ body: t(failure), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     if (exit.value === "waiting") return;
@@ -70,7 +80,7 @@ export function JoinControls({
   if (invite) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-secondary text-sm">{t("join.inviteHint")}</p>
+        <p className="text-sm">{hint}</p>
         <Button
           isLoading={isBusy}
           label={t("join.accept")}
@@ -81,7 +91,6 @@ export function JoinControls({
                 payload: { shareToken: token, inviteToken: invite },
                 reactivityKeys: [{ plan: [token] }, "sorties"],
               }),
-              "join.inviteFailed",
             );
           }}
           variant="primary"
@@ -93,15 +102,12 @@ export function JoinControls({
   if (standing === "member") {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm">{t("join.in")}</p>
+        <p className="text-sm">{t(isOver ? "join.was" : "join.in")}</p>
         <Button
           isLoading={isBusy}
           label={t("join.leave")}
           onClick={() => {
-            void settle(
-              perform({ _tag: "leaveSortie", token }),
-              "join.leaveFailed",
-            );
+            void settle(perform({ _tag: "leaveSortie", token }));
           }}
           size="sm"
           variant="ghost"
@@ -111,15 +117,12 @@ export function JoinControls({
   }
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-secondary text-sm">{t("join.hint")}</p>
+      <p className="text-sm">{hint}</p>
       <Button
         isLoading={isBusy}
         label={t("join.cta")}
         onClick={() => {
-          void settle(
-            perform({ _tag: "joinSharedSortie", token }),
-            "join.failed",
-          );
+          void settle(perform({ _tag: "joinSharedSortie", token }));
         }}
         variant="primary"
       />

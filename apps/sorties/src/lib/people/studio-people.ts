@@ -1,15 +1,17 @@
-import type { FoundPerson } from "@shikanime-studio/app/access/people";
-import type { Permission } from "../delivery/transfert";
-import type { Invitee } from "../sortie/sharing";
-import { askApp } from "@shikanime-studio/app/access/ask";
-import {
+import type {
+  FoundPerson,
   NobodyFound,
-  peoplePath,
-  PeopleRpcs,
-} from "@shikanime-studio/app/access/people";
+} from "@shikanime-studio/accounts-sdk/people";
+import type { AppAway } from "@shikanime-studio/sdk/ask";
+import type { Permission } from "../delivery/transfert";
+import type { Guest } from "../sortie/sharing";
+import { People } from "@shikanime-studio/accounts-sdk/people";
+import {
+  AccountsAway,
+  NotConnected,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { AccountsAway, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
 import { permissionOf } from "../delivery/rights";
@@ -30,56 +32,41 @@ export class StudioPeople extends Context.Service<
     readonly invite: (
       permission: Permission,
       person: string,
-    ) => Effect.Effect<Invitee, Refusal | NobodyFound>;
+    ) => Effect.Effect<Guest, Refusal | NobodyFound>;
   }
 >()("@shikanime-studio/sorties/StudioPeople") {}
 
-/** Accounts at `site`, with its tokens that `tokenOf` finds. */
-export const studioPeopleAt = ({
-  site,
-  tokenOf,
-}: {
-  readonly site: string;
+/** Accounts, with its tokens that `tokenOf` finds. */
+export const studioPeople = (
   /** Fails when Accounts gives none, as after someone took it back. */
-  readonly tokenOf: (permission: Permission) => Promise<string>;
-}) => {
-  const url = `${site}${peoplePath}`;
-  const tokenFor = (permission: Permission) =>
-    Effect.tryPromise({
-      try: () => tokenOf(permission),
-      catch: () => new NotConnected(),
-    });
-
-  return Layer.succeed(StudioPeople, {
-    find: (permission, name) =>
-      Effect.flatMap(tokenFor(permission), (token) =>
-        // Someone is typing, and has the people they know meanwhile.
-        askApp(PeopleRpcs, { url, token, within: "3 seconds" }, (accounts) =>
-          accounts.find({ name }),
-        ),
-      ).pipe(
-        Effect.catchTag("NotAuthorized", () => new NotConnected()),
-        Effect.mapError((error) =>
-          error instanceof NotConnected
-            ? error
-            : new AccountsAway({ cause: error }),
-        ),
-      ),
-    invite: (permission, person) =>
-      Effect.flatMap(tokenFor(permission), (token) =>
-        askApp(PeopleRpcs, { url, token, within: "5 seconds" }, (accounts) =>
-          accounts.invite({ person }),
-        ),
-      ).pipe(
-        Effect.catchTag("NotAuthorized", () => new NotConnected()),
-        Effect.mapError((error) =>
-          error instanceof NotConnected || error instanceof NobodyFound
-            ? error
-            : new AccountsAway({ cause: error }),
-        ),
-      ),
-  });
-};
+  tokenOf: (permission: Permission) => Promise<string>,
+) =>
+  Layer.effect(
+    StudioPeople,
+    Effect.map(People, (people) => {
+      const tokenFor = (permission: Permission) =>
+        Effect.tryPromise({
+          try: () => tokenOf(permission),
+          catch: () => new NotConnected(),
+        });
+      const refused = {
+        NotAuthorized: () => Effect.fail(new NotConnected()),
+        AppAway: (cause: AppAway) => Effect.fail(new AccountsAway({ cause })),
+      };
+      return {
+        find: (permission, name) =>
+          tokenFor(permission).pipe(
+            Effect.flatMap((token) => people.find({ token, name })),
+            Effect.catchTags(refused),
+          ),
+        invite: (permission, person) =>
+          tokenFor(permission).pipe(
+            Effect.flatMap((token) => people.invite({ token, person })),
+            Effect.catchTags(refused),
+          ),
+      };
+    }),
+  );
 
 const permissionToFind = Effect.fnUntraced(function* (userId: string) {
   return (yield* permissionOf("people", userId)) ?? (yield* new NotConnected());

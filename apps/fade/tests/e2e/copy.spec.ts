@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
+  addStep,
   enter,
   fixture,
   openFolder,
@@ -24,7 +25,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
 }) => {
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
-  await button(page, "Add linear").click();
+  await addStep(page, "Linear gradient");
   await press(page, "Contrast", "End");
   await enter(page, "Frame");
   await button(page, "Turn right").click();
@@ -52,7 +53,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
     await expect(page.getByText("584 × 876")).toBeVisible();
     await enter(page, "Color");
     await expect(button(page, "Hide Linear 1")).toBeVisible();
-    await button(page, "Global").click();
+    await button(page, "Exposure").click();
     await expect(slider(page, "Exposure")).toHaveAttribute(
       "aria-valuenow",
       "0.2",

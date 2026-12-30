@@ -1,8 +1,11 @@
-import type { OneTapMessage } from "@shikanime-studio/app/one-tap";
-import type { SiteName } from "@shikanime-studio/app/site";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { oneTapApps, writeOneTapMessage } from "@shikanime-studio/app/one-tap";
-import { siteOf } from "@shikanime-studio/app/site";
+import type { OneTapMessage } from "@shikanime-studio/accounts-sdk/one-tap";
+import type { SiteName } from "@shikanime-studio/sdk/site";
+import {
+  oneTapApps,
+  writeOneTapMessage,
+} from "@shikanime-studio/accounts-sdk/one-tap";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { Struct } from "effect";
 import { useEffect, useRef, useState } from "react";

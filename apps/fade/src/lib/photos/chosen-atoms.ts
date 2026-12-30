@@ -1,16 +1,14 @@
 import type { FileItem } from "./fs";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { NoFilter } from "../library/filter";
+import { filterAtom, shownFilesAtom } from "../library/shown-atoms";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import {
-  galleryActionAtom,
-  galleryFilesAtom,
-  selectedItemAtom,
-} from "./gallery-atoms";
+import { galleryActionAtom, selectedItemAtom } from "./gallery-atoms";
+import { galleryFilesAtom } from "./gallery-files-atom";
 
 /** Choosing several photos, to change them together. */
 
-export const isPhoto = ({ mimeType }: FileItem): boolean =>
-  mimeType?.startsWith("image/") ?? false;
+export { isPhoto } from "./fs";
 
 /** The photos that were chosen together, if more than the one on screen. */
 export const chosenFilesAtom = make((get): readonly FileItem[] => {
@@ -20,7 +18,7 @@ export const chosenFilesAtom = make((get): readonly FileItem[] => {
 
 const choosingInAtom = keepAlive(make<object | null>(null));
 
-/** Whether a tap chooses one more, for who has no keys to hold. */
+/** Whether a tap chooses one more, since the first photo was ticked. */
 export const isChoosingAtom = writable(
   (get) => {
     const vfs = get(choosingInAtom);
@@ -38,9 +36,37 @@ export interface PickAction {
   /**
    * `one` more or less, or `all` from the photo on screen. `hold` is a finger
    * that stays on a photo: it starts choosing there, and then is for `all`.
+   * `tick` also starts there, and then is for `one`. `visit` goes to a photo
+   * that is chosen and keeps it, where a press would take it out.
    */
-  readonly more?: "one" | "all" | "hold" | undefined;
+  readonly more?: "one" | "all" | "hold" | "tick" | "visit" | undefined;
 }
+
+/** What a press does: `start` choosing, `leave` it, go to the photo, or choose. */
+const pressOf = (now: {
+  readonly more: PickAction["more"];
+  readonly isChoosing: boolean;
+  readonly hasSeveral: boolean;
+  readonly isShown: boolean;
+  readonly isChosen: boolean;
+}): "start" | "leave" | "show" | "one" | "all" => {
+  const isLast = now.isChoosing && !now.hasSeveral && now.isShown;
+  const oneMoreOrLess = isLast ? "leave" : "one";
+  switch (now.more) {
+    case "one":
+      return oneMoreOrLess;
+    case "all":
+      return "all";
+    case "hold":
+      return now.isChoosing ? "all" : "start";
+    case "tick":
+      return now.hasSeveral || now.isChoosing ? oneMoreOrLess : "start";
+    case "visit":
+      return now.isChoosing && !now.isChosen && !now.isShown ? "one" : "show";
+    case undefined:
+      return now.isChoosing ? oneMoreOrLess : "show";
+  }
+};
 
 /** As in a file manager: Control for one more or less, Shift for all between. */
 export const howToPick = (keys: {
@@ -52,6 +78,21 @@ export const howToPick = (keys: {
   return { more: keys.ctrlKey || keys.metaKey ? "one" : undefined };
 };
 
+/**
+ * Whether a tap opens the photo: a finger has no double click, so it is the tap
+ * on the one that is marked already. While several are chosen it is about those.
+ */
+export const opensOnTap = (tap: {
+  readonly pointerType: string | undefined;
+  readonly isSelected: boolean;
+  readonly isChoosing: boolean;
+  readonly chosen: number;
+}): boolean =>
+  tap.pointerType === "touch" &&
+  tap.isSelected &&
+  !tap.isChoosing &&
+  tap.chosen === 0;
+
 /** All from one place in a list to another, in either direction. */
 export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>
   list.slice(Math.min(from, to), Math.max(from, to) + 1);
@@ -60,21 +101,29 @@ export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>
 export const pickAtom = writable(
   () => null,
   (ctx, { index, more }: PickAction) => {
-    const files = ctx.get(galleryFilesAtom);
+    const files = ctx.get(shownFilesAtom);
     const shown = ctx.get(selectedItemAtom);
     const picked = files[index];
     if (!picked) return;
-    const isChoosing = ctx.get(isChoosingAtom);
-    const startsHere = more === "hold" && !isChoosing;
-    if (startsHere) ctx.set(isChoosingAtom, true);
-    const how =
-      more === "hold" ? "all" : (more ?? (isChoosing ? "one" : undefined));
-    if (startsHere || !how || !shown) {
+    const before = ctx.get(chosenAtom);
+    const how = pressOf({
+      more,
+      isChoosing: ctx.get(isChoosingAtom),
+      hasSeveral: before.size > 1,
+      isShown: picked.name === shown?.name,
+      isChosen: before.has(picked.name),
+    });
+    if (how === "leave") {
+      ctx.set(isChoosingAtom, false);
+      return;
+    }
+    if (how === "start" || more === "tick") ctx.set(isChoosingAtom, true);
+    if (how === "start" || how === "show" || !shown) {
       ctx.set(galleryActionAtom, { _tag: "select", index });
       return;
     }
 
-    const chosen = new Map(ctx.get(chosenAtom)).set(shown.name, shown);
+    const chosen = new Map(before).set(shown.name, shown);
     let next = shown;
     if (how === "all") {
       const range = rangeOf(files, files.indexOf(shown), index);
@@ -97,7 +146,7 @@ export const pickAtom = writable(
   },
 );
 
-/** Choose every photo, or go back to the one on screen. */
+/** Choose every photo that is shown, or go back to the one on screen. */
 export const chooseAtom = writable(
   () => null,
   (ctx, which: "all" | "none") => {
@@ -108,23 +157,45 @@ export const chooseAtom = writable(
     }
     const shown = ctx.get(selectedItemAtom);
     if (!shown) return;
-    const files = ctx.get(galleryFilesAtom);
+    const files = ctx.get(shownFilesAtom);
     ctx.set(chosenAtom, new Map(files.map((file) => [file.name, file])));
     ctx.set(selectedNameAtom, shown.name);
   },
 );
 
-/** Choose these photos, or go to the one there is. */
+/**
+ * Choose these photos, or go to the one there is. A filter that hides some of
+ * them ends.
+ */
 export const chooseFilesAtom = writable(
   () => null,
   (ctx, files: readonly FileItem[]) => {
     const [first] = files;
     if (!first) return;
+    const visible = new Set(ctx.get(shownFilesAtom).map(({ name }) => name));
+    if (!files.every(({ name }) => visible.has(name))) {
+      ctx.set(filterAtom, NoFilter);
+    }
     const shown = ctx.get(selectedItemAtom);
     // It stays on screen when it is one of them.
     const next = files.find(({ name }) => name === shown?.name) ?? first;
     const several = files.length > 1 ? files : [];
     ctx.set(chosenAtom, new Map(several.map((file) => [file.name, file])));
     ctx.set(selectedNameAtom, next.name);
+  },
+);
+
+/** Choose the photos that are shown and were not chosen, instead of those. */
+export const chooseOthersAtom = writable(
+  () => null,
+  (ctx, _: void) => {
+    const shown = ctx.get(selectedItemAtom);
+    const chosen = ctx.get(chosenAtom);
+    ctx.set(
+      chooseFilesAtom,
+      ctx
+        .get(shownFilesAtom)
+        .filter(({ name }) => !chosen.has(name) && name !== shown?.name),
+    );
   },
 );

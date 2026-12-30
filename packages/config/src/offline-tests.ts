@@ -1,6 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { trouble, troubleWith, warningSign } from "./attention";
 
 /** Opens a page, and waits until the app can do without a connection. */
 export async function visit(page: Page, path = "/"): Promise<void> {
@@ -19,6 +20,8 @@ export async function goOffline(context: BrowserContext): Promise<void> {
 export interface TestedServer {
   readonly baseURL: string;
   readonly secret: string;
+  /** How its cookies start, when it is not a build. */
+  readonly cookiePrefix?: string;
   /** Changes its database, as someone else would. */
   readonly run: (sql: string) => void;
 }
@@ -29,7 +32,7 @@ export interface TestedServer {
  */
 export async function someoneNew(
   context: BrowserContext,
-  { baseURL, secret, run }: TestedServer,
+  { baseURL, secret, cookiePrefix = "better-auth", run }: TestedServer,
 ): Promise<{ id: string; name: string }> {
   const id = randomUUID();
   const name = `Person ${id.slice(0, 8)}`;
@@ -44,7 +47,7 @@ export async function someoneNew(
   const signature = createHmac("sha256", secret).update(token).digest("base64");
   await context.addCookies([
     {
-      name: "better-auth.session_token",
+      name: `${cookiePrefix}.session_token`,
       value: encodeURIComponent(`${token}.${signature}`),
       url: baseURL,
       httpOnly: true,
@@ -76,7 +79,7 @@ export function opensOffline(
   }
 }
 
-/** A toast says that there is no connection, for as long as there is none. */
+/** The warning sign says it for as long as there is no connection. */
 export function saysWhenOffline(path = "/"): void {
   for (const width of [320, 1280]) {
     test(`a window of ${String(width)} says that the connection is gone`, async ({
@@ -85,24 +88,19 @@ export function saysWhenOffline(path = "/"): void {
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await visit(page, path);
-      const toast = page.locator("[data-toast-id]", {
-        hasText: "No connection.",
-      });
-      await expect(toast).toHaveCount(0);
+      // The sign may be there already, for what the browser can't do.
+      const gone = trouble(page, "No connection.");
+      await expect(gone).toHaveCount(0);
       await goOffline(context);
-      await expect(toast).toBeInViewport({ ratio: 1 });
-      // It keeps clear of the ways around the app.
-      const box = await toast.boundingBox();
-      const bars = page.locator(".studio-header, .studio-tabs:visible");
-      for (const bar of await bars.all()) {
-        const other = await bar.boundingBox();
-        if (!box || !other) throw new Error("Something is not on the screen.");
-        expect(
-          box.y >= other.y + other.height || box.y + box.height <= other.y,
-        ).toBe(true);
-      }
+      await expect(gone).toBeAttached();
+      await expect(warningSign(page)).toBeInViewport({ ratio: 1 });
+      // It pushes nothing of the header out of the window.
+      const user = page.locator(".studio-header__user");
+      await expect(user).toBeInViewport({ ratio: 1 });
+      await troubleWith(page, "No connection.");
+      await expect(gone).toBeInViewport({ ratio: 1 });
       await context.setOffline(false);
-      await expect(toast).toHaveCount(0, { timeout: 2000 });
+      await expect(gone).toHaveCount(0, { timeout: 2000 });
     });
   }
 }

@@ -1,5 +1,5 @@
 import type { MessageKey } from "../i18n/messages";
-import { accessScopes } from "@shikanime-studio/app/access/scopes";
+import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { Option, Schema } from "effect";
 
 const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
@@ -10,7 +10,10 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes.transfert]: "scope.transfert.send",
   [accessScopes.projects]: "scope.accounts.projects.read",
   [accessScopes["project-making"]]: "scope.accounts.projects.make",
+  [accessScopes["fade-projects"]]: "scope.fade.projects.read",
+  [accessScopes["fade-project-making"]]: "scope.fade.projects.make",
   [accessScopes.people]: "scope.accounts.people.find",
+  [accessScopes.files]: "scope.boites.files",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */

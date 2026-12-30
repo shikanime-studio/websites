@@ -4,6 +4,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { bitmapFile } from "./chart";
 import {
+  addStep,
   chooseFile,
   colorsAt,
   enter,
@@ -50,8 +51,7 @@ const openPhotoTab = (page: Page) =>
 
 async function addBackdrop(page: Page) {
   await openFolder(page, [plain], "/?workspace=effects");
-  await page.getByRole("button", { name: "Retouch people" }).click();
-  await page.getByRole("menuitem", { name: "Change the backdrop" }).click();
+  await addStep(page, "Change the backdrop");
   await openPhotoTab(page);
 }
 
@@ -128,8 +128,6 @@ test("the backdrop is there after a visit, and its absence is told", async ({
   await page.getByRole("button", { name: "Export photo" }).click();
   await expect(missing).toBeVisible();
 
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Export" })).toBeHidden();
   await enter(page, "Effects");
   await page.getByRole("button", { name: "Backdrop 1", exact: true }).click();
   await openPhotoTab(page);
@@ -161,8 +159,7 @@ test.describe("on a phone", () => {
 
   test("a photo is chosen with a thumb", async ({ page }) => {
     await openFolder(page, [plain], "/?workspace=effects");
-    await page.getByRole("button", { name: "Change steps" }).tap();
-    await page.getByRole("menuitem", { name: "Change the backdrop" }).tap();
+    await addStep(page, "Change the backdrop");
     await page.getByRole("radio", { name: "Photo", exact: true }).tap();
     await choose(page, "Choose a photo");
     await expect.poll(() => wall(page)).toEqual(Whole);

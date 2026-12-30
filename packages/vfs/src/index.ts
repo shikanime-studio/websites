@@ -16,6 +16,7 @@ export { onlyFor } from "./only-for";
 export { makeOutbox } from "./outbox";
 export type { Outbox, OutboxOptions } from "./outbox";
 export { isOwnId as isWaiting } from "./outbox-journal";
+export type { WaitingEntry } from "./outbox-journal";
 export { makeRemembered } from "./remembered";
 export { makeTiers, memoryTier, privateTier } from "./tiers";
 export type { Tier, Tiers } from "./tiers";

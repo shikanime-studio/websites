@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { trouble } from "@shikanime-studio/config/attention";
 import {
   goOffline,
   opensOffline,
@@ -10,7 +11,9 @@ opensOffline({
   "/": "Projects",
   "/projects": "Projects",
   "/settings": "Settings",
-  "/plugins": "Plugins",
+  "/modules": "Modules",
+  "/guide/find-your-way": "Find your way around",
+  "/whats-new": "What's new",
 });
 saysWhenOffline();
 
@@ -21,7 +24,7 @@ test("a project can be begun without a connection", async ({
   await visit(page);
   await goOffline(context);
   await page.reload();
-  await expect(page.getByText("No connection.").first()).toBeVisible();
+  await expect(trouble(page, "No connection.")).toBeAttached();
   await page.getByRole("button", { name: "New project" }).first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });

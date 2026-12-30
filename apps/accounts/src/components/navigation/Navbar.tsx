@@ -1,7 +1,4 @@
-import { SessionMenu, useStudioUser } from "@shikanime-studio/app/auth/client";
-import { NewsBell } from "@shikanime-studio/app/news/bell";
-import { StudioHeader } from "@shikanime-studio/design";
-import { RouterLink } from "@shikanime-studio/design/router";
+import { AppHeader } from "@shikanime-studio/foundation/header";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useOwnDevice } from "../../hooks/useOwnDevice";
 import { usePages } from "../../hooks/usePages";
@@ -11,24 +8,16 @@ export function Navbar() {
   useOwnDevice();
   const navigate = useNavigate();
   const { home, pages } = usePages();
-  const matchRoute = useMatchRoute();
-  const isSigningIn = !useStudioUser() && Boolean(matchRoute({ to: "/login" }));
-
+  const isSigningIn = Boolean(useMatchRoute()({ to: "/login" }));
   return (
-    <StudioHeader
-      brand={{ name: "Accounts", ...home }}
-      links={pages.map(({ href, label, active }) => ({ href, label, active }))}
-      news={<NewsBell accountsSite={SITE} app="accounts" />}
-      renderLink={RouterLink}
+    <AppHeader
+      accountsSite={SITE}
+      app="accounts"
+      home={home}
+      links={pages}
+      onAccount={() => void navigate({ to: "/settings" })}
       settings="/preferences"
-      user={
-        isSigningIn ? null : (
-          <SessionMenu
-            onAccount={() => void navigate({ to: "/settings" })}
-            signInPage="/login"
-          />
-        )
-      }
+      signInPage={isSigningIn ? null : "/login"}
     />
   );
 }

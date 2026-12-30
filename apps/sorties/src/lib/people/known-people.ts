@@ -1,9 +1,9 @@
-import type { KnownPerson } from "../../rpc/contract";
+import type { KnownPerson } from "@shikanime-studio/sorties-sdk/contract";
 import { and, desc, eq, ne, or } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
 import { added, Database } from "../database";
-import { parseInvitees } from "../sortie/sharing";
+import { parseGuests } from "../sortie/sharing";
 
 /** More sorties than anyone looks back on, and still one quick answer. */
 const SORTIES = 200;
@@ -16,14 +16,14 @@ const SORTIES = 200;
 export const knownPeople = Effect.fnUntraced(function* (userId: string) {
   const db = yield* Database;
   const isRunBy = or(
-    eq(schema.sorties.photographerId, userId),
-    eq(schema.sorties.clientId, userId),
+    eq(schema.sorties.ledBy, userId),
+    eq(schema.sorties.requestedBy, userId),
   );
   const person = { name: schema.users.name, email: schema.users.email };
   const isGuest = and(
     isRunBy,
-    ne(schema.users.id, schema.sorties.photographerId),
-    ne(schema.users.id, schema.sorties.clientId),
+    ne(schema.users.id, schema.sorties.ledBy),
+    ne(schema.users.id, schema.sorties.requestedBy),
   );
   const [[me], attendees, cast, invited] = yield* Effect.promise(() =>
     Promise.all([
@@ -54,7 +54,7 @@ export const knownPeople = Effect.fnUntraced(function* (userId: string) {
         .orderBy(desc(added(schema.sortieCast)))
         .limit(SORTIES),
       db
-        .select({ invitees: schema.sorties.invitees })
+        .select({ guests: schema.sorties.guests })
         .from(schema.sorties)
         .where(isRunBy)
         .orderBy(desc(added(schema.sorties)))
@@ -82,7 +82,7 @@ export const knownPeople = Effect.fnUntraced(function* (userId: string) {
   // The name of an account goes before one that was typed.
   add([...attendees, ...cast], true);
   add(
-    invited.flatMap(({ invitees }) => parseInvitees(invitees)),
+    invited.flatMap(({ guests }) => parseGuests(guests)),
     false,
   );
   return [...known.values()];

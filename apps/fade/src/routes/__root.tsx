@@ -1,25 +1,47 @@
 import type { ReactNode } from "react";
-import { studioHead } from "@shikanime-studio/app/head";
-import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
+import { studioHead } from "@shikanime-studio/foundation/head";
+import { hiddenPages } from "@shikanime-studio/foundation/public-page";
+import {
+  StudioDocument,
+  StudioSurface,
+} from "@shikanime-studio/foundation/root";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
+import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
-import { catalogs } from "../i18n/messages";
-import { ACCOUNTS_SITE } from "../lib/config";
+import { catalogs, wordIn } from "../i18n/messages";
+import { eraseOldKeys } from "../lib/ask/old-keys";
+import { session } from "../lib/auth-client";
+import { ACCOUNTS_SITE, MEASURING, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
-import { session } from "../lib/studio";
+import { recorder } from "../lib/troubleshooting/recorder";
+import { watchServices } from "../lib/troubleshooting/watch";
+import { watchPage } from "../lib/troubleshooting/watch-page";
 
 const AppName = "Fade";
 
+// Before the first atom starts a service.
+watchServices();
+
 export const Route = createRootRoute({
-  head: () =>
-    studioHead({
-      css: appCss,
+  head: () => {
+    const language = currentLanguage();
+    const app = {
+      name: AppName,
       title: AppName,
-    }),
+      description: wordIn(language, "app.description"),
+    };
+    return studioHead({
+      css: appCss,
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
+    });
+  },
   component: RootComponent,
   shellComponent: RootDocument,
 });
@@ -34,6 +56,8 @@ function RootComponent() {
 
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
+  useEffect(() => watchPage(recorder()), []);
+  useEffect(() => Effect.runSync(eraseOldKeys), []);
   useEffect(() => {
     const old = takeOldTheme();
     if (old && !themeInCookie(document.cookie)) chooseTheme(old);
@@ -44,12 +68,11 @@ function Surface() {
       oneTap={{ accountsSite: ACCOUNTS_SITE, app: "fade" }}
       session={session}
     >
-      <Outlet />
-      <Background />
-      <StudioMeasuringPrompt
-        host={import.meta.env.VITE_MIXPANEL_API_HOST}
-        token={import.meta.env.VITE_MIXPANEL_TOKEN}
-      />
+      <ShortcutsProvider>
+        <Outlet />
+        <Background />
+      </ShortcutsProvider>
+      <StudioMeasuringPrompt host={MEASURING.host} token={MEASURING.token} />
     </StudioSurface>
   );
 }

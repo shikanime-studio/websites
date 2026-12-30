@@ -9,7 +9,8 @@ import {
   Vfs,
   within,
 } from "@shikanime-studio/vfs";
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
+import { deviceDrive, deviceOfKind } from "../devices/device-drive";
 import {
   Drives,
   findDrive,
@@ -65,7 +66,10 @@ export const driveOf = (
   kept: Pick<DriveFolder, "kind" | "shared">,
 ): Drive | null =>
   kept.shared === undefined
-    ? findDrive(drives, kindOf(kept))
+    ? Option.match(deviceOfKind(kindOf(kept)), {
+        onNone: () => findDrive(drives, kindOf(kept)),
+        onSome: (device) => deviceDrive(device),
+      })
     : sharedDrive(kept.shared);
 
 /** What tells one place from another, for as long as Fade is open. */
@@ -184,4 +188,5 @@ export const addFiles = Effect.fnUntraced(function* (
 /** Ask the browser not to empty its storage by itself. It may say no. */
 export const keepStorage: Effect.Effect<void> = Effect.ignore(
   Effect.tryPromise(() => navigator.storage.persist()),
+  { log: true },
 );

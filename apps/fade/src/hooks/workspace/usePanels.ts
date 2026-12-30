@@ -1,14 +1,21 @@
-import type { Space } from "../../lib/workspace/grid";
+import type { Part, Space } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { panelsAtom } from "../../lib/plugins/plugin-atoms";
-import { frontOf, only, photoPart, spaceOf } from "../../lib/workspace/grid";
+import {
+  frontOf,
+  holdsPreview,
+  only,
+  previewPart,
+  spaceOf,
+} from "../../lib/workspace/grid";
 import { layoutAtom } from "../../lib/workspace/layout-atoms";
+import { isIn } from "../../lib/workspace/panels";
 import { useGallery } from "../photos/useGallery";
 import { useIsSmall, useIsWide } from "../useIsPhone";
 import { useWorkspace } from "./useWorkspace";
 
-/** The panels around the photo, where they are, and a way to change that. */
+/** The panels of the place, where they are, and a way to change that. */
 export function usePanels() {
   const all = useAtomValue(panelsAtom);
   const { place } = useWorkspace();
@@ -17,7 +24,7 @@ export function usePanels() {
   const isWide = useIsWide();
   const isSmall = useIsSmall();
 
-  const panels = all.filter(({ places }) => places.includes(place));
+  const panels = all.filter((one) => isIn(one, place));
   const panel = (id: string) => panels.find((one) => one.id === id);
 
   // Until one is folded by hand, the photo comes first.
@@ -26,18 +33,24 @@ export function usePanels() {
     medium: !isSmall,
     wide: isWide && !isSmall,
   };
+  const hasRoomFor = (startsIn: Panel["startsIn"]) => starts[startsIn];
   const isFolded = (space: Space): boolean =>
-    space.isFolded ??
-    !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]);
+    !holdsPreview(space) &&
+    (space.isFolded ??
+      !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]));
 
-  const grid = layouts[place] ?? photoPart;
+  const grid = layouts[place] ?? previewPart;
   const seen = panels.filter(({ isFor }) => isFor?.(selectedFile) ?? true);
-  /** What there is to see of the grid for this photo. */
-  const shown = only(grid, new Set(seen.map(({ id }) => id)));
+  /** What there is to see of a grid for this photo. */
+  const seenIn = (of: Part) => only(of, new Set(seen.map(({ id }) => id)));
+  const shown = seenIn(grid);
   const isShown = ({ id }: Panel): boolean => {
     const space = spaceOf(shown, id);
     return space !== undefined && frontOf(space) === id && !isFolded(space);
   };
 
-  return { place, panels, panel, grid, shown, isShown, isFolded, change };
+  return {
+    ...{ place, panels, panel, grid, shown, isShown, isFolded, change },
+    ...{ seenIn, hasRoomFor },
+  };
 }

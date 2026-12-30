@@ -16,7 +16,11 @@ import { Route as FollowingRouteImport } from './routes/following'
 import { Route as PrivacyNoticesRouteImport } from './routes/privacy-notices'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcSubjectsRouteImport } from './routes/rpc/subjects'
 import { Route as UserIndexRouteImport } from './routes/user/index'
@@ -57,9 +61,29 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
   path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFailuresRoute = ApiFailuresRouteImport.update({
+  id: '/api/failures',
+  path: '/api/failures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsSlugRoute = EventsSlugRouteImport.update({
   id: '/events/$slug',
   path: '/events/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
@@ -91,7 +115,11 @@ export interface FileRoutesByFullPath {
   '/privacy-notices': typeof PrivacyNoticesRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/guide/$': typeof GuideSplatRoute
   '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
@@ -105,7 +133,11 @@ export interface FileRoutesByTo {
   '/privacy-notices': typeof PrivacyNoticesRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/guide/$': typeof GuideSplatRoute
   '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc': typeof RpcIndexRoute
   '/user': typeof UserIndexRoute
@@ -120,7 +152,11 @@ export interface FileRoutesById {
   '/privacy-notices': typeof PrivacyNoticesRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/guide/$': typeof GuideSplatRoute
   '/rpc/subjects': typeof RpcSubjectsRoute
   '/rpc/': typeof RpcIndexRoute
   '/user/': typeof UserIndexRoute
@@ -136,7 +172,11 @@ export interface FileRouteTypes {
     | '/privacy-notices'
     | '/settings'
     | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/api/failures'
     | '/events/$slug'
+    | '/guide/$'
     | '/rpc/subjects'
     | '/rpc/'
     | '/user/'
@@ -150,7 +190,11 @@ export interface FileRouteTypes {
     | '/privacy-notices'
     | '/settings'
     | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/api/failures'
     | '/events/$slug'
+    | '/guide/$'
     | '/rpc/subjects'
     | '/rpc'
     | '/user'
@@ -164,7 +208,11 @@ export interface FileRouteTypes {
     | '/privacy-notices'
     | '/settings'
     | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/api/failures'
     | '/events/$slug'
+    | '/guide/$'
     | '/rpc/subjects'
     | '/rpc/'
     | '/user/'
@@ -179,7 +227,11 @@ export interface RootRouteChildren {
   PrivacyNoticesRoute: typeof PrivacyNoticesRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WhatsNewRoute: typeof WhatsNewRoute
+  ApiFailuresRoute: typeof ApiFailuresRoute
   EventsSlugRoute: typeof EventsSlugRoute
+  GuideSplatRoute: typeof GuideSplatRoute
   RpcSubjectsRoute: typeof RpcSubjectsRoute
   RpcIndexRoute: typeof RpcIndexRoute
   UserIndexRoute: typeof UserIndexRoute
@@ -237,11 +289,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/failures': {
+      id: '/api/failures'
+      path: '/api/failures'
+      fullPath: '/api/failures'
+      preLoaderRoute: typeof ApiFailuresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$slug': {
       id: '/events/$slug'
       path: '/events/$slug'
       fullPath: '/events/$slug'
       preLoaderRoute: typeof EventsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/': {
@@ -283,7 +363,11 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyNoticesRoute: PrivacyNoticesRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WhatsNewRoute: WhatsNewRoute,
+  ApiFailuresRoute: ApiFailuresRoute,
   EventsSlugRoute: EventsSlugRoute,
+  GuideSplatRoute: GuideSplatRoute,
   RpcSubjectsRoute: RpcSubjectsRoute,
   RpcIndexRoute: RpcIndexRoute,
   UserIndexRoute: UserIndexRoute,
@@ -294,10 +378,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

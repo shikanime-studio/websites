@@ -59,20 +59,25 @@ function gripOf([first, second = first]: readonly Point[]) {
   };
 }
 
-/** What pointers do to the zoom by going from some places to others. */
+/**
+ * What pointers do to the zoom by going from some places to others.
+ * `isWholeFree` is whether they also move a photo that shows whole.
+ */
 export function dragOf(
+  isWholeFree: boolean,
   before: readonly Point[],
   after: readonly Point[],
 ): ZoomAction[] {
   const [from, to] = [gripOf(before), gripOf(after)];
   if (!from || !to) return [];
-  const pan: ZoomAction = {
-    _tag: "pan",
+  const move: ZoomAction = {
+    _tag: "move",
+    isWholeFree,
     x: to.at.x - from.at.x,
     y: to.at.y - from.at.y,
   };
-  if (from.apart === 0 || to.apart === 0) return [pan];
-  return [pan, { _tag: "by", factor: to.apart / from.apart, at: to.at }];
+  if (from.apart === 0 || to.apart === 0) return [move];
+  return [move, { _tag: "by", factor: to.apart / from.apart, at: to.at }];
 }
 
 /** Which photo a finger asks for by sweeping over the one that shows. */

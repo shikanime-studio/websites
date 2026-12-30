@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { person, plan, SHARED, whenAlive } from "./people";
+import { makeQuickly, person, plan, whenAlive } from "./people";
 import { agreeToBeFound, allow, studioPerson } from "./studio-people";
 
 const PHONE = { width: 390, height: 844 };
@@ -25,9 +25,8 @@ test("someone who came along before is found by name, and anyone by address", as
 
   const { page } = host;
   await page.setViewportSize(PHONE);
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByLabel("Title").fill("Again");
+  await makeQuickly(page, "Again");
+  await page.getByRole("button", { name: "Invite people" }).click();
   const field = page.getByRole("combobox", { name: "Who to invite" });
   const chosen = page.getByRole("group", { name: "Who to invite" });
   await field.fill(friendName!.slice(0, 4).toLowerCase());
@@ -39,17 +38,19 @@ test("someone who came along before is found by name, and anyone by address", as
   await expect(
     page.getByText("Nobody by this name yet.").first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Create and get the link" }).click();
+  await page.getByRole("button", { name: "Save the guests" }).click();
   await expect(
     page.getByText("finish their email address: Nobody Yet").first(),
   ).toBeVisible();
-  await expect(page).toHaveURL("/new");
+  await expect(field).toBeVisible();
 
   await field.fill(outsider);
   await page.getByRole("option", { name: outsider }).click();
   await expect(chosen).toContainText(outsider);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
+  await page.getByRole("button", { name: "Save the guests" }).click();
+  await expect(field).toHaveCount(0);
+  // Not only on the screen: it is there again after a refresh.
+  await page.reload();
   for (const guest of [friendName!, outsider]) {
     await expect(page.getByText(guest).first()).toBeVisible();
   }
@@ -70,8 +71,8 @@ test("nobody learns of people from the sorties of others", async ({
   await friend.page.getByRole("button", { name: "Join", exact: true }).click();
   await expect(friend.page.getByText("You are coming.")).toBeVisible();
 
-  await friend.page.goto("/new");
-  await whenAlive(friend.page);
+  await makeQuickly(friend.page, "Mine");
+  await friend.page.getByRole("button", { name: "Invite people" }).click();
   const field = friend.page.getByRole("combobox", { name: "Who to invite" });
   for (const text of [host.name, "hana"]) {
     await field.fill(text);
@@ -82,18 +83,17 @@ test("nobody learns of people from the sorties of others", async ({
   }
 });
 
-test("an address that was typed and not confirmed survives a refresh", async ({
+test("an address that was typed and not confirmed is invited too", async ({
   browser,
 }) => {
   const { page } = await person(browser, await generated("host", word));
   const address = `${(await generated("guest", word)).toLowerCase()}@example.org`;
-  await page.goto("/new");
-  await whenAlive(page);
+  await makeQuickly(page, "Tea");
+  await page.getByRole("button", { name: "Invite people" }).click();
   await page.getByRole("combobox", { name: "Who to invite" }).fill(address);
+  await page.getByRole("button", { name: "Save the guests" }).click();
   await page.reload();
-  await expect(
-    page.getByRole("group", { name: "Who to invite" }),
-  ).toContainText(address);
+  await expect(page.getByText(address).first()).toBeVisible();
 });
 
 test("someone of the studio who agreed to it is found by name", async ({
@@ -109,21 +109,20 @@ test("someone of the studio who agreed to it is found by name", async ({
   await agreeToBeFound(agreed.page);
 
   const { page } = await studioPerson(browser, hostName!, { viewport: PHONE });
-  await page.goto("/new");
-  await whenAlive(page);
-  await page.getByLabel("Title").fill("Tea");
+  await makeQuickly(page, "Tea");
+  const link = page.url();
+  await page.getByRole("button", { name: "Invite people" }).click();
   const field = page.getByRole("combobox", { name: "Who to invite" });
   const chosen = page.getByRole("group", { name: "Who to invite" });
 
-  // Asked for only once it would help, and the form is as it was after it.
+  // Asked for only once it would help, and the field is open again after it.
   const connect = page.getByRole("button", { name: "Allow finding people" });
   await expect(connect).toHaveCount(0);
   await field.fill(agreedName!);
   await connect.click();
   await allow(page);
-  await expect(page).toHaveURL("/new");
+  await expect(page).toHaveURL(`${link}?open=guests`);
   await whenAlive(page);
-  await expect(page.getByLabel("Title")).toHaveValue("Tea");
 
   await field.fill(silentName!);
   await expect(
@@ -138,7 +137,7 @@ test("someone of the studio who agreed to it is found by name", async ({
   await expect(option).not.toContainText("@");
   await option.click();
   await expect(chosen).toContainText(agreedName!);
-  await page.getByRole("button", { name: "Create and get the link" }).click();
-  await page.waitForURL(SHARED);
+  await page.getByRole("button", { name: "Save the guests" }).click();
+  await expect(field).toHaveCount(0);
   await expect(page.getByText(agreedName!).first()).toBeVisible();
 });

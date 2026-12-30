@@ -7,6 +7,19 @@ export const luma = (color: d.v3f): number => {
   return std.dot(color, d.vec3f(0.2126, 0.7152, 0.0722));
 };
 
+/**
+ * A color made this bright. A color has no more to give than all of its
+ * strongest channel, so what is brighter turns paler, as a glint does.
+ */
+export const withLuma = (color: d.v3f, bright: number): d.v3f => {
+  "use gpu";
+  const even = color.mul(bright / std.max(luma(color), 0.00001));
+  const top = std.max(even.x, even.y, even.z);
+  const most = std.max(1, bright);
+  const over = std.saturate((top - most) / std.max(top - bright, 0.0001));
+  return std.mix(even, d.vec3f(bright), over);
+};
+
 /** The fully saturated color of a hue, in turns of the wheel. */
 export const hueColor = (hue: number): d.v3f => {
   "use gpu";
@@ -68,19 +81,29 @@ export const rotateHue = (color: d.v3f, turns: number): d.v3f => {
     .add(axis.mul(std.dot(axis, color) * (1 - std.cos(angle))));
 };
 
+/*
+ * A color that sRGB has no room for has a channel below 0. Both directions
+ * mirror the curve there, so that it is still that color when it is exported to
+ * a larger space. A screen gets it cut off, see `present`.
+ */
+
 export const decodeSrgb = (encoded: d.v3f): d.v3f => {
   "use gpu";
-  const color = std.max(encoded, d.vec3f(0));
+  const color = std.abs(encoded);
   const curve = std.pow(color.add(0.055).div(1.055), d.vec3f(2.4));
-  return std.select(curve, color.div(12.92), std.le(color, d.vec3f(0.04045)));
+  return std
+    .select(curve, color.div(12.92), std.le(color, d.vec3f(0.04045)))
+    .mul(std.sign(encoded));
 };
 
 export const encodeSrgb = (linear: d.v3f): d.v3f => {
   "use gpu";
-  const color = std.max(linear, d.vec3f(0));
+  const color = std.abs(linear);
   const curve = std
     .pow(color, d.vec3f(1 / 2.4))
     .mul(1.055)
     .sub(0.055);
-  return std.select(curve, color.mul(12.92), std.le(color, d.vec3f(0.0031308)));
+  return std
+    .select(curve, color.mul(12.92), std.le(color, d.vec3f(0.0031308)))
+    .mul(std.sign(linear));
 };

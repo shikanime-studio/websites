@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { troubleWith } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
+import { limits } from "@shikanime-studio/flags/plans";
 import * as fc from "fast-check";
 import { driveOwner, run } from "./people";
 
@@ -196,9 +198,7 @@ test("what waits is not sent to who signs in next, and goes with signing out", a
   // The first one still has it, and is told when the drive says no.
   await context.addCookies(before);
   await page.reload();
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
+  const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText(file.name);
   await page.goto("/");
   await page.getByRole("button", { name: `Person ${id.slice(0, 8)}` }).click();
@@ -233,14 +233,14 @@ test("what the drive has no room for can be given up", async ({
   // They filled it from another device.
   run(
     `insert into drive_entry (id, user_id, folder, kind, name, size, revision, modified_at)
-       values ('${id}', '${id}', 'root', 'file', 'large', ${String(10 ** 12)}, '${id}', 0);`,
+       values ('${id}', '${id}', 'root', 'file', 'large', ${String(limits.driveBytes.studio)}, '${id}', 0);`,
   );
   await context.setOffline(false);
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
+  const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText("not enough room left in the drive");
   await refused.getByRole("button", { name: "Discard" }).click();
   await expect(waitingIn(page)).toHaveCount(0);
   await expect(filesIn(page).getByText(file.name)).toHaveCount(0);
+  // It takes room from everyone.
+  run(`delete from drive_entry where id = '${id}';`);
 });

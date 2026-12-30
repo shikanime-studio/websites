@@ -1,26 +1,59 @@
-import type { ListedEffect } from "@shikanime-studio/effects/listed";
+import type {
+  ListedEffect,
+  ListedPlugin,
+  ListedPreset,
+} from "@shikanime-studio/effects/listed";
 import type { OwnEffect } from "../effects/own-effects";
-import { listedEffects } from "@shikanime-studio/effects/listed";
+import type { Preset } from "../presets/presets";
+import { listedPlugins } from "@shikanime-studio/effects/listed";
+import { Equal } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { aboutIn, searchListed, updateFor } from "./marketplace";
-import { plugins } from "./plugins";
+import {
+  aboutIn,
+  listedPresets,
+  presetUpdateFor,
+  updateFor,
+} from "./marketplace";
+import { findPlugin, plugins } from "./plugins";
 
 const line = fc.string({ minLength: 1, maxLength: 20 });
-const listed: fc.Arbitrary<ListedEffect> = fc.record({
-  ...{ id: line, source: fc.string(), name: line, author: line },
+const said = {
+  ...{ id: line, name: line, author: line },
+  tags: fc.constant([]),
   about: fc.record({ en: line, fr: line, ja: line }, { requiredKeys: ["en"] }),
+};
+const effect: fc.Arbitrary<ListedEffect> = fc.record({
+  ...said,
+  ...{ _tag: fc.constant("effect" as const), source: fc.string() },
 });
-const market = fc.uniqueArray(listed, { selector: ({ id }) => id });
+const modules = fc.dictionary(line, fc.dictionary(line, fc.integer()));
+const preset: fc.Arbitrary<ListedPreset> = fc.record({
+  ...said,
+  ...{ _tag: fc.constant("preset" as const), modules },
+});
+const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, preset);
+const byId = { selector: ({ id }: ListedPlugin) => id };
 const language = fc.constantFrom("en", "fr", "ja");
 
 describe("the marketplace", () => {
-  it.each(listedEffects)(
+  it.each(listedPlugins)(
     "has $id under an id that Fade does not use",
     (one) => {
       expect(plugins.map(({ id }) => id)).not.toContain(one.id);
     },
   );
+
+  it.each(listedPresets)("has $id, which moves sliders of Fade", (one) => {
+    for (const [id, values] of Object.entries(one.modules)) {
+      for (const [param, value] of Object.entries(values)) {
+        const spec = findPlugin(id)?.params[param];
+        expect(value).toBeGreaterThanOrEqual(spec!.min);
+        expect(value).toBeLessThanOrEqual(spec!.max);
+        expect(value).not.toBe(spec!.default);
+      }
+    }
+  });
 });
 
 describe("aboutIn", () => {
@@ -34,38 +67,10 @@ describe("aboutIn", () => {
   });
 });
 
-describe("searchListed", () => {
-  it("finds each by any part of what is said about it", async () => {
-    await fc.assert(
-      fc.property(
-        ...[market, language, fc.nat(), fc.nat()],
-        (all, language, from, length) => {
-          expect(searchListed(all, "", language)).toEqual(all);
-          for (const one of all) {
-            for (const said of [one.name, one.author, aboutIn(one, language)]) {
-              const start = from % said.length;
-              const part = said.slice(start, start + 1 + length);
-              expect(searchListed(all, part, language)).toContain(one);
-            }
-          }
-        },
-      ),
-    );
-  });
-
-  it("finds nothing for a word that nobody said", async () => {
-    await fc.assert(
-      fc.property(market, language, (all, language) => {
-        expect(searchListed(all, "x".repeat(200), language)).toEqual([]);
-      }),
-    );
-  });
-});
-
 describe("updateFor", () => {
   it("is there once the marketplace has another text of it", async () => {
     await fc.assert(
-      fc.property(market, fc.string(), (all, before) => {
+      fc.property(fc.uniqueArray(effect, byId), fc.string(), (all, before) => {
         for (const one of all) {
           const own: OwnEffect = {
             ...{ key: "", addedAt: 0, source: before },
@@ -78,6 +83,27 @@ describe("updateFor", () => {
           );
           const { origin: _, ...written } = own;
           expect(updateFor(written, all)).toBe(undefined);
+        }
+      }),
+    );
+  });
+});
+
+describe("presetUpdateFor", () => {
+  it("is there once the marketplace has other settings for it", async () => {
+    await fc.assert(
+      fc.property(fc.uniqueArray(preset, byId), modules, (all, before) => {
+        for (const one of all) {
+          const mine: Preset = { id: "", name: "", modules: before };
+          const isSame = Equal.equals(before, one.modules);
+          expect(presetUpdateFor({ ...mine, origin: one.id }, all)).toBe(
+            isSame ? undefined : one,
+          );
+          const taken = structuredClone(one.modules);
+          expect(
+            presetUpdateFor({ ...mine, origin: one.id, modules: taken }, all),
+          ).toBe(undefined);
+          expect(presetUpdateFor(mine, all)).toBe(undefined);
         }
       }),
     );

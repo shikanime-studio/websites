@@ -1,33 +1,13 @@
-import type { CreateSortieInputType } from "../../rpc/contract";
+import type { CreateSortieInputType } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieDraft } from "../draft";
 import type { PlaceType } from "../place/place";
 import { Data, Result } from "effect";
 
-const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
-
-/** Some fields cannot stay as they are: `faultyFields` says which. */
+/** It has no title, so there is nothing to make yet. */
 export class DraftFaulty extends Data.TaggedError("DraftFaulty") {}
 
-/** Who is asked for a shoot: by their page, or else by their address. */
-export function photographerOf(
-  draft: Pick<SortieDraft, "kind" | "photographer" | "photographerEmail">,
-) {
-  if (draft.kind !== "shoot") return {};
-  if (draft.photographer) {
-    return { photographerHandle: draft.photographer.handle };
-  }
-  const email = draft.photographerEmail.trim();
-  return email === "" ? {} : { photographerEmail: email };
-}
-
-/** The fields that cannot stay as they are. */
-export function faultyFields(draft: SortieDraft) {
-  const { photographerEmail: email } = photographerOf(draft);
-  return {
-    title: draft.title.trim() === "",
-    photographerEmail: email !== undefined && !EMAIL.test(email),
-  };
-}
+export const hasTitle = ({ title }: Pick<SortieDraft, "title">): boolean =>
+  title.trim() !== "";
 
 const NOWHERE: PlaceType = { label: "", lat: null, lon: null };
 
@@ -36,42 +16,31 @@ export const placeOf = (place: PlaceType | null) => {
   const { label, lat, lon } = place ?? NOWHERE;
   return {
     locationName: label,
-    locationQuery: label,
+    locationAddress: label,
     locationLat: lat ?? undefined,
     locationLng: lon ?? undefined,
   };
 };
 
-/** A date, to the minute, or days to find one in. */
-const whenOf = (
-  { knowsDate, date }: SortieDraft,
-  days: NonNullable<SortieDraft["days"]>,
-) =>
-  knowsDate
-    ? { shootingDate: date?.slice(0, 16) || undefined }
-    : { window: days };
-
-/** What to ask the server for, or that it needs correcting before that. */
+/** What to ask the server for. The rest is said on the page of the sortie. */
 export function readDraft(
   draft: SortieDraft,
-  days: NonNullable<SortieDraft["days"]>,
+  firstDays: NonNullable<SortieDraft["days"]>,
   timezone: string,
 ): Result.Result<CreateSortieInputType, DraftFaulty> {
-  const faults = faultyFields(draft);
-  if (faults.title || faults.photographerEmail) {
-    return Result.fail(new DraftFaulty());
-  }
+  if (!hasTitle(draft)) return Result.fail(new DraftFaulty());
+  const { kind, title, photographer, about, place, days } = draft;
   return Result.succeed({
-    kind: draft.kind,
-    title: draft.title,
-    description: draft.description,
-    ...photographerOf(draft),
-    ...whenOf(draft, days),
-    ...placeOf(draft.place),
-    timezone: draft.about?.timezone ?? timezone,
-    invitees: draft.guests,
-    subjects: draft.about
-      ? [{ app: draft.about.app, key: draft.about.key }]
-      : [],
+    kind,
+    title,
+    description: "",
+    ...(kind === "shoot" && photographer
+      ? { photographerHandle: photographer.handle }
+      : {}),
+    window: days ?? firstDays,
+    ...placeOf(place),
+    timezone: about?.timezone ?? timezone,
+    guests: [],
+    subjects: about ? [{ app: about.app, key: about.key }] : [],
   });
 }

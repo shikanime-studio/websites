@@ -1,62 +1,33 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  canTransition,
+  canAccept,
   isFinal,
   isSortieStatus,
   mapEmbedUrl,
   mapLinkUrl,
-  MAX_PHOTO_BYTES,
-  nextStatuses,
-  photoFault,
-  photoObjectKey,
   SORTIE_STATUSES,
   whereabouts,
 } from "./sortie";
 
 const kinds = fc.constantFrom("shoot", "outing");
 const statuses = fc.constantFrom(...SORTIE_STATUSES);
-const rank = (status: (typeof SORTIE_STATUSES)[number]) =>
-  SORTIE_STATUSES.indexOf(status);
 
 describe("the stages of a sortie", () => {
-  it("only ever move forward, and end where nothing follows", async () => {
+  it("wait for someone only while it is a request", async () => {
     await fc.assert(
-      fc.property(
-        kinds,
-        statuses,
-        fc.boolean(),
-        fc.array(fc.nat(), { minLength: 5, maxLength: 5 }),
-        (kind, start, isDated, picks) => {
-          let status = start;
-          for (const pick of picks) {
-            const next = nextStatuses(kind, status, isDated);
-            const to = next[pick % next.length];
-            if (!to) break;
-            expect(rank(to)).toBeGreaterThan(rank(status));
-            status = to;
-          }
-          expect(isFinal(kind, status)).toBe(true);
-        },
-      ),
-    );
-  });
-
-  it("say that the date is set only when there is one", async () => {
-    await fc.assert(
-      fc.property(kinds, statuses, (kind, from) => {
-        expect(canTransition(kind, from, "scheduled", false)).toBe(false);
+      fc.property(statuses, (status) => {
+        expect(canAccept(status)).toBe(status === "requested");
       }),
     );
-    expect(canTransition("shoot", "accepted", "scheduled", true)).toBe(true);
   });
 
-  it("deliver photos of a shoot, never of an outing", async () => {
+  it("end with the photos of a shoot, and with the day of an outing", async () => {
     await fc.assert(
-      fc.property(statuses, fc.boolean(), (from, isDated) => {
-        expect(canTransition("outing", from, "delivered", isDated)).toBe(false);
-        expect(canTransition("shoot", from, "delivered", isDated)).toBe(
-          from === "completed",
+      fc.property(kinds, statuses, (kind, status) => {
+        expect(isFinal(kind, status)).toBe(
+          status === "delivered" ||
+            (kind === "outing" && status === "completed"),
         );
       }),
     );
@@ -95,7 +66,7 @@ describe("whereabouts", () => {
       fc.property(words, words, degrees, degrees, (name, query, lat, lng) => {
         const found = whereabouts({
           locationName: name,
-          locationQuery: query,
+          locationAddress: query,
           locationLat: lat,
           locationLng: lng,
         });
@@ -104,35 +75,5 @@ describe("whereabouts", () => {
         if (isPinned) expect(found).toBe(`${String(lat)},${String(lng)}`);
       }),
     );
-  });
-});
-
-describe("photos", () => {
-  it("have a key of their own, that ends in their type", async () => {
-    const ids = fc.uuid();
-    await fc.assert(
-      fc.property(ids, ids, ids, ids, (sortie, photo, other, another) => {
-        const key = photoObjectKey(sortie, photo, "image/webp");
-        expect(key).toMatch(/^sorties\/.*\.webp$/);
-        expect(key === photoObjectKey(other, another, "image/webp")).toBe(
-          sortie === other && photo === another,
-        );
-      }),
-    );
-  });
-
-  it("are taken when browsers show them and they are not too large", async () => {
-    const type = fc.constantFrom("image/jpeg", "image/webp", "image/gif");
-    const size = fc.oneof(
-      fc.nat(2 * MAX_PHOTO_BYTES),
-      fc.constantFrom(MAX_PHOTO_BYTES, MAX_PHOTO_BYTES + 1),
-    );
-    await fc.assert(
-      fc.property(type, size, (type, size) => {
-        const isTaken = type !== "image/gif" && size <= MAX_PHOTO_BYTES;
-        expect(photoFault({ type, size }) === null).toBe(isTaken);
-      }),
-    );
-    expect(photoFault({ type: "image/svg+xml", size: 1 })).not.toBeNull();
   });
 });

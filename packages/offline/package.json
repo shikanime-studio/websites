@@ -3,11 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#build": "./src/build.ts",
+    "#files": "./src/files.ts"
+  },
   "exports": {
-    "./build": "./src/build.ts",
-    "./files": "./src/files.ts",
     "./register": "./src/register.ts",
-    "./shell": "./src/shell.ts"
+    "./shell": "./src/shell.ts",
+    "./vite": "./src/vite.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
@@ -22,7 +25,6 @@
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
     "@types/node": "catalog:types",
-    "astro": "catalog:build",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "typescript": "catalog:types",

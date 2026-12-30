@@ -1,4 +1,4 @@
-import type { SubjectCard } from "@shikanime-studio/app/access/subjects";
+import type { SubjectCard } from "@shikanime-studio/sdk/subjects";
 import type { Server } from "node:http";
 import { Buffer } from "node:buffer";
 import { createServer } from "node:http";

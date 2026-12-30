@@ -17,8 +17,6 @@ export const ScopeIds = [
 ] as const;
 export type ScopeId = (typeof ScopeIds)[number];
 
-export const initialScopes: readonly ScopeId[] = ["histogram", "vectorscope"];
-
 /** The ones that this Fade has, in the order of the list. */
 export const knownScopes = (ids: readonly string[]): readonly ScopeId[] =>
   ScopeIds.filter((id) => ids.includes(id));
@@ -30,13 +28,6 @@ export const kindsFor = (shown: readonly ScopeId[]): readonly ScopeKind[] => [
     : []),
   ...(shown.includes("vectorscope") ? (["vectorscope"] as const) : []),
 ];
-
-/** Shows or hides one of them, in the order of the list. */
-export const toggleScope = (
-  shown: readonly ScopeId[],
-  id: ScopeId,
-): readonly ScopeId[] =>
-  ScopeIds.filter((other) => shown.includes(other) !== (other === id));
 
 /** Where a color is on the vectorscope, from 0 to 1 and from the top left. */
 export function placeOnVectorscope(color: Rgb): { x: number; y: number } {

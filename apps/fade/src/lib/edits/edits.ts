@@ -3,18 +3,20 @@ import type {
   Mask,
   ModuleSettings,
   PeoplePart,
-  ReshapeStroke,
-  Spot,
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
 import {
   backdrop,
+  crop,
   everyColor,
+  lens,
   makeup,
   paramValues,
   PhotoParts,
   presence,
+  recolor,
   skin,
+  slidersOf,
   whiten,
 } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
@@ -24,11 +26,13 @@ import {
   filterSteps,
   GraphSchema,
   insertAfter,
+  isMasked,
   isSplit,
   layersIn,
   mapSteps,
   stepsIn,
 } from "./edit-graph";
+import { ExportMarkSchema, hasMarks, NoteSchema, PinSchema } from "./marks";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
@@ -70,17 +74,28 @@ export const PhotoEditsSchema = Schema.Struct({
   /** The version the draft is of, when that is not the fork's newest. */
   shown: Schema.optionalKey(Schema.String),
   draft: GraphSchema,
+  /** Which versions are pinned, or were. */
+  pins: Schema.optionalKey(Schema.Array(PinSchema)),
+  /** What is written on versions, or was. */
+  notes: Schema.optionalKey(Schema.Array(NoteSchema)),
+  /** Which versions were exported, and when they last were. */
+  exports: Schema.optionalKey(Schema.Array(ExportMarkSchema)),
 }).check(
-  Schema.makeFilter(({ versions, forks, fork, shown }) => {
-    const ids = new Set(versions.map(({ id }) => id));
-    return (
-      (forks.some(({ id }) => id === fork) &&
-        forks.every(({ head }) => ids.has(head)) &&
-        (shown === undefined || ids.has(shown)) &&
-        versions.every(({ parent }) => parent === null || ids.has(parent))) ||
-      "The history refers to something it does not contain"
-    );
-  }),
+  Schema.makeFilter(
+    ({ versions, forks, fork, shown, pins = [], notes = [], exports = [] }) => {
+      const ids = new Set(versions.map(({ id }) => id));
+      return (
+        (forks.some(({ id }) => id === fork) &&
+          forks.every(({ head }) => ids.has(head)) &&
+          (shown === undefined || ids.has(shown)) &&
+          [...pins, ...notes, ...exports].every(({ version }) =>
+            ids.has(version),
+          ) &&
+          versions.every(({ parent }) => parent === null || ids.has(parent))) ||
+        "The history refers to something it does not contain"
+      );
+    },
+  ),
 );
 
 export type Version = typeof VersionSchema.Type;
@@ -89,7 +104,7 @@ export type SplitPatch = Partial<
   Pick<Split, "name" | "visible" | "opacity" | "blend">
 >;
 export type LayerPatch = Partial<
-  Pick<Layer, "visible" | "opacity" | "mask">
+  Pick<Layer, "name" | "visible" | "opacity" | "mask">
 > & {
   /** Without one, it is for every color. */
   readonly range?: ColorRange | null;
@@ -143,14 +158,18 @@ const find = <A extends { id: string }>(items: readonly A[], id: string): A => {
   return item;
 };
 
-export const currentFork = (edits: PhotoEdits) => find(edits.forks, edits.fork);
+export const currentFork = (edits: Pick<PhotoEdits, "fork" | "forks">) =>
+  find(edits.forks, edits.fork);
 
 /** The version that is on screen, and that the next one comes from. */
-export const shownVersion = (edits: PhotoEdits): Version =>
+export const shownVersion = (edits: Omit<PhotoEdits, "draft">): Version =>
   find(edits.versions, edits.shown ?? currentFork(edits).head);
 
 /** A fork's versions, newest first. The current one unless it says. */
-export function history(edits: PhotoEdits, fork = edits.fork): Version[] {
+export function history(
+  edits: Omit<PhotoEdits, "draft">,
+  fork = edits.fork,
+): Version[] {
   const byId = new Map(edits.versions.map((version) => [version.id, version]));
   const result: Version[] = [];
   let version = byId.get(find(edits.forks, fork).head);
@@ -218,13 +237,24 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
     if (plugin.kind === "frame") {
       return changed.length > 0 ? [{ kind: "module", module }] : [];
     }
-    return changed.map((param) => ({
-      ...{ kind: "param", module, param, value: now![param]! },
-    }));
+    const slid = new Set(slidersOf(plugin).map(([param]) => param));
+    return [
+      // Nor do the places of points on a curve.
+      ...when(
+        changed.some((param) => !slid.has(param)),
+        { kind: "module", module },
+      ),
+      ...changed
+        .filter((param) => slid.has(param))
+        .map((param) => ({
+          ...({ kind: "param", module, param } as const),
+          value: now![param]!,
+        })),
+    ];
   });
 }
 
-/** Said with a change to an overlay, unless it is the one of the whole photo. */
+/** Said with a change to an overlay, unless it is for the whole photo. */
 interface Place {
   readonly in?: string;
 }
@@ -250,9 +280,20 @@ const changesOfSplit = (old: Split, now: Split, place: Place) => {
   ];
 };
 
+const isForPhoto = (step: Step): boolean => !isSplit(step) && !isMasked(step);
+
+/** What a step brings that was added: what it does to the whole photo. */
+function changesOfNew(step: Step): readonly Change[] {
+  const { id, name } = step;
+  const made = isForPhoto(step)
+    ? changesOf({ ...globalLayer, id, name }, step)
+    : [];
+  return made.length > 0 ? made : [{ kind: "add", name }];
+}
+
 /** What changed in an overlay, or in a split itself. */
 function changesOf(old: Step, now: Step): readonly Change[] {
-  const place = now.id === GlobalLayerId ? {} : { in: now.name };
+  const place = isForPhoto(now) ? {} : { in: now.name };
   const { name } = now;
   const layers = isSplit(old) || isSplit(now) ? null : { old, now };
   const splits = isSplit(old) && isSplit(now) ? { old, now } : null;
@@ -285,9 +326,7 @@ export function changesBetween(before: Graph, after: Graph): readonly Change[] {
   const lacks = (steps: readonly Step[]) => (step: Step) =>
     !steps.some(({ id }) => id === step.id);
   return [
-    ...now
-      .filter(lacks(old))
-      .map(({ name }) => ({ kind: "add", name }) as const),
+    ...now.filter(lacks(old)).flatMap(changesOfNew),
     ...old
       .filter(lacks(now))
       .map(({ name }) => ({ kind: "remove", name }) as const),
@@ -581,47 +620,29 @@ export const patchLayer = (
     return { ...patched, mask, ...(range && { range }) };
   });
 
-/** Heal these spots of the photo, and no others. */
-export const setSpots = (
-  edits: PhotoEdits,
-  spots: readonly Spot[],
-): PhotoEdits =>
-  updateLayer(edits, GlobalLayerId, ({ spots: _, ...layer }) =>
-    spots.length > 0 ? { ...layer, spots } : layer,
-  );
-
-/** Bend the photo with these strokes, and no others. */
-export const setReshape = (
-  edits: PhotoEdits,
-  strokes: readonly ReshapeStroke[],
-): PhotoEdits =>
-  updateLayer(edits, GlobalLayerId, ({ reshape: _, ...layer }) =>
-    strokes.length > 0 ? { ...layer, reshape: strokes } : layer,
-  );
-
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
-  "skin",
-  "eyes",
-  "teeth",
-  "undereyes",
-  "lips",
-  "blush",
-  "eyeshadow",
-  "faceshape",
-  "backdrop",
-  "blur",
+  ...(["skin", "undereyes", "blush", "contour"] as const),
+  ...(["eyes", "eyecolor", "eyeliner", "eyeshadow", "brows"] as const),
+  ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
+  ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
 ] as const;
 
-export const NewLayerKinds = [
+/** Those for a part of the photo that someone chooses. */
+export const PartKinds = [
   "linear",
   "radial",
   "brush",
   "people",
-  ...RetouchKinds,
   "range",
 ] as const;
+
+export const NewLayerKinds = [...PartKinds, ...RetouchKinds] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
+
+/** One for the whole photo is made by using a tool, not by asking for it. */
+export const AddedLayerKinds = [...NewLayerKinds, "whole"] as const;
+export type AddedLayerKind = (typeof AddedLayerKinds)[number];
 
 /** These parts of everyone. */
 const everyones = (...parts: PeoplePart[]): Mask => ({
@@ -655,18 +676,26 @@ const newMasks = {
   lips: everyones("lips"),
   blush: everyones("cheeks"),
   eyeshadow: everyones("lids"),
+  brows: everyones("brows"),
+  haircolor: everyones("hair"),
+  clothescolor: everyones("clothes"),
+  eyecolor: everyones("irises"),
+  eyeliner: everyones("lashLine"),
+  contour: everyones("hollows"),
   faceshape: everyones("face"),
+  bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
   blur: everyones("backdrop"),
   range: { kind: "all" },
-} satisfies Record<NewLayerKind, Mask>;
+  whole: { kind: "all" },
+} satisfies Record<AddedLayerKind, Mask>;
 
 /** The kind of mask that a kind of step has. */
-export const maskKindOf = (kind: NewLayerKind): Mask["kind"] =>
+export const maskKindOf = (kind: AddedLayerKind): Mask["kind"] =>
   newMasks[kind].kind;
 
 /** What a new step does from the start. Most do nothing yet. */
-const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
+const newModules: Partial<Record<AddedLayerKind, ModuleSettings>> = {
   skin: { [skin.id]: { smooth: 0.5, even: 0.3 } },
   eyes: {
     [whiten.id]: { whiten: 0.3, brighten: 0.4 },
@@ -681,23 +710,44 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   eyeshadow: {
     [makeup.id]: { amount: 0.4, hue: 0.06, richness: 0.45, depth: 0.5 },
   },
+  brows: {
+    [makeup.id]: { amount: 0.3, hue: 0.06, richness: 0.3, depth: 0.7 },
+  },
+  haircolor: { [recolor.id]: { amount: 0.6, hue: 0.03, lightness: 0.3 } },
+  eyecolor: { [recolor.id]: { amount: 0.6, hue: 0.55, lightness: 0.2 } },
+  eyeliner: {
+    [makeup.id]: { amount: 0.8, hue: 0.06, richness: 0.15, depth: 1 },
+  },
+  contour: {
+    [makeup.id]: { amount: 0.4, hue: 0.06, richness: 0.4, depth: 0.4 },
+  },
+  clothescolor: { [recolor.id]: { amount: 0.8, hue: 0.6 } },
   backdrop: { [backdrop.id]: { fill: 1, glow: 0.5 } },
   blur: { [backdrop.id]: { blur: 0.5 } },
 };
 
-/** A name that no step has: this one, or with the first number that is free. */
-function freeName(
-  edits: PhotoEdits,
-  kind: string,
-  wanted: string | undefined,
-): string {
-  const names = new Set(stepsIn(edits.draft).map(({ name }) => name));
-  if (wanted !== undefined && !names.has(wanted)) return wanted;
-  const base = wanted ?? title(kind);
-  let number = wanted === undefined ? 1 : 2;
+function numbered(graph: Graph, base: string, first: number): string {
+  const names = new Set(stepsIn(graph).map(({ name }) => name));
+  let number = first;
   while (names.has(`${base} ${number}`)) number++;
   return `${base} ${number}`;
 }
+
+/** A name that no step has: this one, or with the first number that is free. */
+export const freeName = (graph: Graph, wanted: string): string =>
+  stepsIn(graph).some(({ name }) => name === wanted)
+    ? numbered(graph, wanted, 2)
+    : wanted;
+
+/** The one that was asked for, or one after its kind. */
+const nameOfNew = (
+  { draft }: PhotoEdits,
+  kind: string,
+  wanted: string | undefined,
+): string =>
+  wanted === undefined
+    ? numbered(draft, title(kind), 1)
+    : freeName(draft, wanted);
 
 /** What a new step can be told to be, instead of the usual. */
 interface NewStep {
@@ -707,7 +757,7 @@ interface NewStep {
   readonly after?: string;
 }
 
-const addStep = (
+export const addStep = (
   edits: PhotoEdits,
   step: Step,
   after?: string,
@@ -724,7 +774,7 @@ export interface NewLayer extends NewStep {
 /** Add an overlay, neutral but for one that retouches. Its name is numbered if it is taken. */
 export function addLayer(
   edits: PhotoEdits,
-  kind: NewLayerKind,
+  kind: AddedLayerKind,
   stamp: Stamp,
   own: NewLayer = {},
 ): PhotoEdits {
@@ -732,7 +782,7 @@ export function addLayer(
   const layer: Layer = {
     ...globalLayer,
     id: own.id ?? stamp.id(),
-    name: freeName(edits, kind, own.name),
+    name: nameOfNew(edits, kind, own.name),
     mask: own.mask ?? newMasks[kind],
     modules: withoutDefaults(newModules[kind] ?? {}),
     ...(range && { range }),
@@ -756,7 +806,7 @@ export function addSplit(
   const ids = own.branches ?? [stamp.id(), stamp.id()];
   const split: Split = {
     id: own.id ?? stamp.id(),
-    name: freeName(edits, "split", own.name),
+    name: nameOfNew(edits, "split", own.name),
     visible: true,
     opacity: 1,
     blend: own.blend ?? "add",
@@ -845,18 +895,35 @@ export function moveStep(
 export const globalLayerOf = (graph: Graph): Layer =>
   layersIn(graph).find(({ id }) => id === GlobalLayerId) ?? globalLayer;
 
+/** Whether a mask has more to it than a circle. */
+const isEllipse = (mask: Mask) =>
+  mask.kind === "radial" &&
+  (mask.stretch !== undefined || mask.angle !== undefined);
+
+/** Whether something that a photo has one of is not in the global overlay. */
+const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
+  id !== GlobalLayerId &&
+  Boolean(modules[crop.id] ?? modules[lens.id] ?? spots ?? reshape);
+
 /**
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
  * those that know of pictures, 5 for those that know of removed objects, 6 for
- * those that can bend a photo. Others must leave them alone.
+ * those that can bend a photo, 7 for those that know of ellipses, 8 for those
+ * that know of pins and notes, 9 for those that look for the crop, the lens and
+ * what is healed or bent in steps of their own, 10 for those that know of what
+ * was exported. Others must leave them alone.
  */
-export function formatOf({
-  versions,
-  draft,
-}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 {
+export function formatOf(
+  edits: PhotoEdits,
+): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 {
+  const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (edits.exports) return 10;
+  if (layers.some(hasOwnPart)) return 9;
+  if (hasMarks(edits)) return 8;
+  if (layers.some(({ mask }) => isEllipse(mask))) return 7;
   if (layers.some(({ reshape }) => reshape)) return 6;
   if (layers.some(({ spots }) => spots?.some(({ fill }) => fill))) return 5;
   if (layers.some(({ picture }) => picture !== undefined)) return 4;

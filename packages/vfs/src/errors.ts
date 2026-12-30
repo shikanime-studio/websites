@@ -55,6 +55,16 @@ export class Full extends Schema.TaggedError<Full>()(
   { httpApiStatus: 507 },
 ) {}
 
+/**
+ * Whoever keeps the files takes no more from anyone. To delete some of one's
+ * own may not help, unlike with `Full`.
+ */
+export class StudioFull extends Schema.TaggedError<StudioFull>()(
+  "StudioFull",
+  {},
+  { httpApiStatus: 507 },
+) {}
+
 /** The contents were not as long as announced. Nothing was written. */
 export class WrongSize extends Schema.TaggedError<WrongSize>()(
   "WrongSize",
@@ -72,6 +82,13 @@ export class Unavailable extends Schema.TaggedError<Unavailable>()(
   { httpApiStatus: 503 },
 ) {}
 
+/** A folder can't go into itself, or into one that it holds. */
+export class InsideItself extends Schema.TaggedError<InsideItself>()(
+  "InsideItself",
+  { id: Schema.String },
+  { httpApiStatus: 409 },
+) {}
+
 export const ReadErrors = [Denied, NotFound, Unavailable] as const;
 export const WriteErrors = [
   ...ReadErrors,
@@ -79,6 +96,7 @@ export const WriteErrors = [
   Changed,
   Full,
   NameTaken,
+  StudioFull,
   WrongSize,
 ] as const;
 

@@ -1,3 +1,4 @@
+import type { Mask } from "@shikanime-studio/images";
 import type { Layer } from "./edit-graph";
 import type { PhotoEdits, Stamp } from "./edits";
 import { everyColor } from "@shikanime-studio/images";
@@ -28,12 +29,12 @@ import {
   removeStep,
   setModules,
   setParam,
-  setReshape,
-  setSpots,
   shownVersion,
   showVersion,
   switchFork,
 } from "./edits";
+import { markExported, pinVersion, writeNote } from "./marks";
+import { setPart } from "./photo-parts";
 
 function stamps(): Stamp {
   let count = 0;
@@ -57,6 +58,12 @@ const move = fc
       .map((value) => ({ module: id, param, value: value + 0 })),
   );
 
+const circle = {
+  kind: "radial",
+  ...{ x: 0.5, y: 0.5, size: 0.3 },
+  ...{ softness: 0.5, inverted: false },
+} as const;
+
 /** One thing a user can do. `pick` says to which overlay, version or fork. */
 const pick = fc.nat(20);
 const step = fc.oneof(
@@ -74,7 +81,9 @@ const step = fc.oneof(
       {
         visible: fc.boolean(),
         opacity: fc.constantFrom(0, 0.5, 1),
-        mask: fc.constant({ kind: "all" }),
+        mask: fc.constantFrom<Mask>({ kind: "all" }, circle, {
+          ...{ ...circle, stretch: 2, angle: 30 },
+        }),
         range: fc.constantFrom(null, everyColor),
         picture: fc.constantFrom(null, "0".repeat(32), "f".repeat(32)),
       },
@@ -116,6 +125,13 @@ const step = fc.oneof(
     kind: fc.constantFrom("remove", "commit", "show", "fork", "switch"),
     pick,
   }),
+  fc.record({
+    kind: fc.constant("pin"),
+    state: fc.constantFrom("pinned", "unpinned"),
+    pick,
+  }),
+  fc.record({ kind: fc.constant("note"), text: fc.string(), pick }),
+  fc.record({ kind: fc.constant("export"), pick }),
   {
     weight: 2,
     arbitrary: fc.record({
@@ -141,10 +157,15 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       const { id } = at(layersIn(edits.draft), action.pick);
       return setParam(edits, id, module, param, value);
     }
-    case "heal":
-      return setSpots(edits, action.spots);
-    case "reshape":
-      return setReshape(edits, action.strokes);
+    case "heal": {
+      const { spots } = action;
+      return setPart(edits, "heal", spots.length ? spots : undefined, stamp);
+    }
+    case "reshape": {
+      const { strokes } = action;
+      const value = strokes.length ? strokes : undefined;
+      return setPart(edits, "reshape", value, stamp);
+    }
     case "add":
       return addLayer(edits, action.shape, stamp);
     case "patch":
@@ -178,6 +199,18 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
       const moved = stepsIn(edits.draft).filter((s) => s.id === id);
       const to = at(placesIn(edits.draft), action.to);
       return placesIn(moved).includes(to) ? edits : moveStep(edits, id, to);
+    }
+    case "pin": {
+      const { id } = at(edits.versions, action.pick);
+      return pinVersion(edits, id, action.state, stamp);
+    }
+    case "note": {
+      const { id } = at(edits.versions, action.pick);
+      return writeNote(edits, id, action.text, stamp);
+    }
+    case "export": {
+      const { id } = at(edits.versions, action.pick);
+      return markExported(edits, id, stamp.now());
     }
     case "commit":
       return commit(edits, stamp);
@@ -271,6 +304,9 @@ describe("photoEditsSchema", () => {
           );
         refuses({ fork: "gone" });
         refuses({ shown: "gone" });
+        refuses({ pins: [{ version: "gone", at: 0, state: "pinned" }] });
+        refuses({ notes: [{ version: "gone", at: 0, text: "" }] });
+        refuses({ exports: [{ version: "gone", at: 0 }] });
         refuses({
           forks: edits.forks.map((f) =>
             f === fork ? { ...f, head: "gone" } : f,
@@ -470,7 +506,7 @@ describe("joinSplit", () => {
 });
 
 describe("formatOf", () => {
-  it("is that of older builds until something splits, or has a range, a picture, a removal or a bend, and stays so", async () => {
+  it("is that of older builds until something needs a newer one, such as a split, a range, a pin or a crop of its own, and stays so", async () => {
     await fc.assert(
       fc.property(reached, ({ edits, stamp }) => {
         const all = [
@@ -484,15 +520,32 @@ describe("formatOf", () => {
           (s) => "spots" in s && s.spots?.some((spot) => spot.fill),
         );
         const isBent = all.some((s) => "reshape" in s);
-        const least = isBent
-          ? 6
-          : hasFill
-            ? 5
-            : hasPicture
-              ? 4
-              : hasRange
-                ? 3
-                : 1;
+        const isEllipse = all.some(
+          (s) =>
+            "mask" in s &&
+            s.mask.kind === "radial" &&
+            (s.mask.stretch !== undefined || s.mask.angle !== undefined),
+        );
+        const hasOwnPart = all.some(
+          (s) =>
+            s.id !== GlobalLayerId &&
+            "modules" in s &&
+            ("crop" in s.modules ||
+              "lens" in s.modules ||
+              s.spots !== undefined ||
+              s.reshape !== undefined),
+        );
+        const needs: ReadonlyArray<readonly [boolean, number]> = [
+          [edits.exports !== undefined, 10],
+          [hasOwnPart, 9],
+          [Boolean(edits.pins ?? edits.notes), 8],
+          [isEllipse, 7],
+          [isBent, 6],
+          [hasFill, 5],
+          [hasPicture, 4],
+          [hasRange, 3],
+        ];
+        const least = needs.find(([isNeeded]) => isNeeded)?.[1] ?? 1;
         expect(formatOf(edits)).toBe(Math.max(least, hasSplit ? 2 : 1));
         const split = commit(addSplit(edits, stamp, { id: "s" }), stamp);
         expect(formatOf(removeStep(split, "s"))).toBe(Math.max(least, 2));
@@ -559,8 +612,10 @@ describe("describeChange, of a split", () => {
 });
 
 describe("describeChange", () => {
-  const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1" };
+  const mask = { kind: "brush", strokes: [], inverted: false } as const;
+  const radial: Layer = { ...globalLayer, id: "r", name: "Radial 1", mask };
   const lit = { light: { exposure: 0.2 } };
+  const whole = { ...globalLayer, id: "w", name: "Mine" };
 
   it("names what changed", () => {
     const cases: Array<[Layer[], Layer[], string]> = [
@@ -574,6 +629,14 @@ describe("describeChange", () => {
       ],
       [[radial], [{ ...radial, range: everyColor }], "Radial 1: Color range"],
       [[globalLayer], [globalLayer, radial], "Add Radial 1"],
+      // A step for the whole photo is what it does, and not its name.
+      [[globalLayer], [globalLayer, whole], "Add Mine"],
+      [
+        [globalLayer],
+        [globalLayer, { ...whole, modules: lit }],
+        "Exposure 0.20",
+      ],
+      [[whole], [{ ...whole, modules: lit }], "Exposure 0.20"],
       [[globalLayer, radial], [globalLayer], "Remove Radial 1"],
       [
         [radial],

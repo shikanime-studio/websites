@@ -1,8 +1,18 @@
-import type { CurveControl } from "../plugin";
+import type { PointsControl } from "../plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { measureColor } from "../color-math";
+import { paramValues } from "../plugin";
 import { anyColor, applyPlugin } from "../plugin-fixture";
-import { controlCurveAt, curve, CurveKnots, curveThrough } from "./curve";
+import {
+  curve,
+  CurveChannels,
+  CurveKnots,
+  curveThrough,
+  toneCurveAt,
+} from "./curve";
+
+const primaries = ["red", "green", "blue"] as const;
 
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 const heights = fc.tuple(level, level, level, level, level);
@@ -54,66 +64,246 @@ describe("curveThrough", () => {
   });
 });
 
-describe("controlCurveAt", () => {
-  /** A curve by any two or more places, with a value for each. */
-  const drawn = fc
-    .uniqueArray(fc.integer({ min: 0, max: 99 }), {
-      minLength: 2,
-      maxLength: 8,
-    })
-    .chain((places) => {
-      const sorted = [...places].sort((a, b) => a - b);
-      return fc.record({
-        points: fc.constant(
-          sorted.map((at) => ({ param: `p${at}`, at: at / 100 })),
-        ),
-        values: fc.array(level, {
-          minLength: sorted.length,
-          maxLength: sorted.length,
-        }),
-        axis: fc.constantFrom("hue" as const, "tone" as const),
-      });
-    });
+const controls = curve.controls as readonly PointsControl[];
+const all = controls[0]!;
+const valuesOf = (params: Readonly<Record<string, number>>) =>
+  paramValues(curve, { curve: params });
 
-  it("goes through its points, and stays between them", async () => {
+/** Points for a curve, well apart and in any of its places. */
+const placed = fc
+  .record({
+    ends: fc.tuple(level, level),
+    inner: fc.uniqueArray(
+      fc.record({ x: fc.integer({ min: 1, max: 24 }), y: level }),
+      { maxLength: 8, selector: ({ x }) => x },
+    ),
+  })
+  .map(({ ends, inner }) => [
+    { x: 0, y: ends[0] },
+    ...inner.map(({ x, y }) => ({ x: x / 25, y })),
+    { x: 1, y: ends[1] },
+  ]);
+type Placed = typeof placed extends fc.Arbitrary<infer A> ? A : never;
+
+/** The settings that put points there. The white point is the last one. */
+const putting = ({ points }: PointsControl, at: Placed) =>
+  Object.fromEntries(
+    at.flatMap(({ x, y }, i) => {
+      const place = i === at.length - 1 ? points.at(-1)! : points[i]!;
+      return [
+        [place.x, x],
+        [place.y, y],
+      ];
+    }),
+  );
+
+const slid = fc
+  .array(fc.double({ min: -0.5, max: 0.5, noNaN: true }), {
+    ...{ minLength: 5, maxLength: 5 },
+  })
+  .map((by) =>
+    Object.fromEntries(all.over.points.map(({ param }, i) => [param, by[i]!])),
+  );
+
+const limits = fc.record({
+  whiteLimit: fc.double({ min: 0.5, max: 1, noNaN: true }),
+  whiteSoftness: level,
+  blackLimit: fc.double({ min: 0, max: 0.5, noNaN: true }),
+  blackSoftness: level,
+});
+
+/** The limits when nothing is held. */
+const freed = {
+  ...{ whiteLimit: 1, whiteSoftness: 0 },
+  ...{ blackLimit: 0, blackSoftness: 0 },
+};
+
+describe("toneCurveAt", () => {
+  it("goes through every point, wherever it is", async () => {
     await fc.assert(
-      fc.property(drawn, level, ({ points, values, axis }, x) => {
-        const control: CurveControl = {
-          ...{ kind: "curve", label: "", from: "level", through: "linear" },
-          ...{ axis, points },
-        };
-        points.forEach(({ at }, i) => {
-          expect(controlCurveAt(control, values, at)).toBeCloseTo(
-            values[i]!,
-            6,
-          );
-        });
-        const value = controlCurveAt(control, values, x);
-        expect(value).toBeGreaterThanOrEqual(Math.min(...values) - 1e-6);
-        expect(value).toBeLessThanOrEqual(Math.max(...values) + 1e-6);
-        if (axis === "hue") {
-          expect(controlCurveAt(control, values, 0)).toBeCloseTo(
-            controlCurveAt(control, values, 1),
-            6,
-          );
+      fc.property(placed, (points) => {
+        const values = valuesOf(putting(all, points));
+        for (const { x, y } of points) {
+          expect(toneCurveAt(all, values, x).y).toBeCloseTo(y, 4);
         }
       }),
     );
   });
 
-  it("is what the module does to a tone", async () => {
-    const offsets = fc.array(fc.double({ min: -0.5, max: 0.5, noNaN: true }), {
-      minLength: 5,
-      maxLength: 5,
-    });
-    const control = curve.controls![0] as CurveControl;
+  it("never turns back when its points do not", async () => {
     await fc.assert(
-      fc.property(offsets, level, (by, tone) => {
-        const params = Object.fromEntries(
-          control.points.map(({ param }, i) => [param, by[i]!]),
+      fc.property(placed, level, level, (points, a, b) => {
+        const heights = points.map(({ y }) => y).sort((p, q) => p - q);
+        const rising = [...points]
+          .sort((p, q) => p.x - q.x)
+          .map(({ x }, i) => ({ x, y: heights[i]! }));
+        const values = valuesOf(putting(all, rising));
+        const [low, high] = [Math.min(a, b), Math.max(a, b)];
+        expect(toneCurveAt(all, values, high).y).toBeGreaterThanOrEqual(
+          toneCurveAt(all, values, low).y - 1e-5,
         );
-        const [bent] = applyPlugin(curve, params, [tone, tone, tone]);
-        expect(bent).toBeCloseTo(controlCurveAt(control, by, tone), 4);
+      }),
+    );
+  });
+
+  it("bends as a whole when one point is pulled", async () => {
+    const inside = fc.double({ min: 0.05, max: 0.95, noNaN: true });
+    await fc.assert(
+      fc.property(inside, inside, inside, (x, y, tone) => {
+        fc.pre(Math.abs(y - x) > 0.02);
+        const values = valuesOf(
+          putting(all, [
+            { x: 0, y: 0 },
+            { x, y },
+            { x: 1, y: 1 },
+          ]),
+        );
+        const by = toneCurveAt(all, values, tone).y - tone;
+        expect(Math.sign(by)).toBe(Math.sign(y - x));
+      }),
+    );
+  });
+
+  it("adds what the sliders do to what the points do", async () => {
+    await fc.assert(
+      fc.property(placed, slid, level, (points, sliders, tone) => {
+        const put = putting(all, points);
+        const { y, over } = toneCurveAt(
+          all,
+          valuesOf({ ...put, ...sliders }),
+          tone,
+        );
+        const alone = toneCurveAt(all, valuesOf(put), tone).y;
+        expect(y).toBeCloseTo(Math.min(1, Math.max(0, alone + over)), 4);
+        // Without points, it is what it was before there were any.
+        const values = valuesOf(sliders);
+        const by = all.over.points.map(({ param, at: from }) =>
+          Math.min(1, Math.max(0, from + values[param]!)),
+        );
+        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(at(by, tone), 5);
+      }),
+    );
+  });
+
+  it("is what the module does to a tone, for all colors or one", async () => {
+    await fc.assert(
+      fc.property(
+        placed,
+        slid,
+        level,
+        fc.nat(CurveChannels.length - 1),
+        level,
+        limits,
+        (points, sliders, tone, channel, strength, held) => {
+          const control = controls[channel]!;
+          const params = {
+            ...putting(control, points),
+            ...Object.fromEntries(
+              Object.values(sliders).map((by, i) => [
+                control.over.points[i]!.param,
+                by,
+              ]),
+            ),
+            ...{ [control.strength]: strength, ...held },
+          };
+          const values = valuesOf(params);
+          const { out } = toneCurveAt(control, values, tone);
+          // The limits are for all channels, bent or not.
+          const flat = toneCurveAt(control, valuesOf(held), tone).out;
+          const bent = applyPlugin(curve, params, [tone, tone, tone]);
+          bent.forEach((value, i) => {
+            const isBent = ["all", "brightness", primaries[i]].includes(
+              CurveChannels[channel],
+            );
+            expect(value).toBeCloseTo(isBent ? out : flat, 4);
+          });
+          // The colors behind the curve say what it does to a gray.
+          const { y } = toneCurveAt(control, values, tone);
+          const free = applyPlugin(
+            curve,
+            { ...params, ...freed, [control.strength]: 1 },
+            [tone, tone, tone],
+          );
+          free.forEach((value, i) => {
+            expect(value).toBeCloseTo(control.ground!(tone, y)[i]!, 4);
+          });
+        },
+      ),
+    );
+  });
+});
+
+describe("the strength and the limits of the curves", () => {
+  it("goes from the color as it was to what the curve makes of it", async () => {
+    await fc.assert(
+      fc.property(placed, anyColor, level, (points, color, strength) => {
+        const at = (by: number) =>
+          applyPlugin(
+            curve,
+            { ...putting(all, points), allStrength: by },
+            color,
+          );
+        const [none, full] = [at(0), at(1)];
+        at(strength).forEach((value, i) => {
+          expect(none[i]).toBeCloseTo(color[i]!, 5);
+          const share = color[i]! + (full[i]! - color[i]!) * strength;
+          expect(value).toBeCloseTo(share, 4);
+        });
+      }),
+    );
+  });
+
+  it("lets nothing out of the limits, whatever the curves do", async () => {
+    await fc.assert(
+      fc.property(placed, anyColor, limits, (points, color, held) => {
+        const made = applyPlugin(
+          curve,
+          { ...putting(all, points), ...held },
+          color.map((value) => value * 2) as [number, number, number],
+        );
+        for (const value of made) {
+          expect(value).toBeLessThanOrEqual(held.whiteLimit + 1e-3);
+          expect(value).toBeGreaterThanOrEqual(held.blackLimit - 1e-3);
+        }
+      }),
+    );
+  });
+});
+
+describe("the curve for brightness", () => {
+  const control = controls[CurveChannels.indexOf("brightness")]!;
+  const primary = fc.double({ min: 0, max: 1, noNaN: true });
+  const color = fc.tuple(primary, primary, primary);
+
+  it("gives a color the brightness it says, and keeps the rest", async () => {
+    await fc.assert(
+      fc.property(placed, color, level, (points, from, strength) => {
+        const params = {
+          ...putting(control, points),
+          ...{ brightnessStrength: strength },
+        };
+        const { brightness } = measureColor(from);
+        const { out } = toneCurveAt(control, valuesOf(params), brightness);
+        const made = applyPlugin(curve, params, from);
+        expect(measureColor(made).brightness).toBeCloseTo(out, 3);
+        made.forEach((value, i) => {
+          expect(value - made[0]).toBeCloseTo(from[i]! - from[0], 4);
+        });
+      }),
+    );
+  });
+
+  it("comes after the others, and before the limits", async () => {
+    await fc.assert(
+      fc.property(placed, placed, color, limits, (first, then, from, held) => {
+        const [whole, bright] = [putting(all, first), putting(control, then)];
+        const once = applyPlugin(curve, { ...whole, ...bright, ...held }, from);
+        const inTurn = applyPlugin(
+          curve,
+          { ...bright, ...held },
+          applyPlugin(curve, whole, from),
+        );
+        once.forEach((value, i) => expect(value).toBeCloseTo(inTurn[i]!, 4));
       }),
     );
   });

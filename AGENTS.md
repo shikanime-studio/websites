@@ -8,36 +8,54 @@ workspace monorepo.
 ## Structure
 
 - `apps/*` — One deployable app per folder. A change to an app also updates its
-  README and its pages in `apps/docs/docs/products/<app>`, in the shape
+  README, its guide for who uses it in `apps/<app>/guide`, and its technical
+  pages in `apps/docs/docs/products/<app>`, in the shape
   that `apps/docs/docs/contributing/documentation.md` gives:
   - `accounts` — Sign-in of every app (`https://accounts.shikanime.studio`)
   - `docs` — Documentation (`https://docs.shikanime.studio`)
   - `www` — Public-facing studio site (`https://shikanime.studio`)
   - `links` — Link hub / landing page (`https://links.shikanime.studio`)
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
+  - `hakurei` — Site of the game Hakurei, with a look of its own
+    (`https://hakurei.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)
+  - `boites` — Keeps people's files, for its page and the other apps. Not live yet
+    (`https://boites.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in
   `apps/www/src/content/legal`, in three languages. A change to what an app
   keeps about people, for how long, or who else gets it also updates the privacy
   page, and its date
+- What people notice in an app is also told on its page "What's new", in the
+  same pull request: a note in plain words, in three languages, with a picture,
+  and a roadmap without what is out. Follow the skill in
+  `.claude/skills/whats-new/SKILL.md`. What only developers see is not told
 - `packages/*` — What apps share. Set up a new app from `packages/config`
-  (build, lint, types, tests) and `packages/app` (sign-in, calls to the
-  server, addresses, page root), and change it there, not in one app
+  (build, lint, types, tests) and `packages/foundation` (sign-in, header,
+  settings, page root), and change it there, not in one app. How apps call each
+  other is in `packages/sdk`, and what each of them answers is in an SDK of its
+  own, `packages/<app>-sdk`
 - Every app is local first: it installs, opens without a connection, and shows
   what is on the device before it asks the server (`packages/offline`, and "The
-  device first" in `packages/app/README.md`)
+  device first" in `packages/foundation/README.md`)
+- A page is hidden from search engines unless its route uses `publicPage`. Keep
+  what belongs to someone, or opens with a link, that way ("Found by search
+  engines" in `packages/foundation/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
-  `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
+  `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
-- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler
+- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler,
+  except `hakurei`, which `alchemy.run.ts` deploys
+- Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
+  with another: a contract of schemas (`RpcGroup`) that both sides take their
+  types from, never a `postMessage` of its own
 
 ### Inside an app
 
-- `src/routes` or `src/pages` — One file per address. Pages below another go in
+- `src/routes` — One file per address. Pages below another go in
   its folder (`settings/profile.tsx`, not `settings.profile.tsx`)
 - `src/components` — Components, each in the folder of its subject:
   `components/crop/CropSection.tsx`. Tables, styles and lists of tools are not
@@ -45,7 +63,8 @@ workspace monorepo.
 - `src/hooks` — Hooks, `useName.ts`
 - `src/lib` — Everything without a page, `kebab-case.ts`. That includes what
   `src/rpc` calls
-- `src/rpc` — `contract.ts`, `client.ts`, `handlers.ts` and `server.ts`
+- `src/rpc` — How the app answers its SDK: `handlers.ts` does the work,
+  `server.ts` answers a request, and `client.ts` is how its own pages ask
 - `src/i18n` — The words of the app
 - `tests/e2e` — Playwright tests, with their helpers
 - `scripts` — What is run by hand
@@ -72,34 +91,204 @@ one. The same goes for `packages/*/src`.
 - **Named states** — In components and hooks, states that exclude each other are
   one value with names (`idle`, `saving`, `saved`, `failed`), not several
   booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Shared** — What a second app needs goes to `packages/design`, and gets an
+  example and a page in the design system of the docs
+  (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of
+  what is there
 - **Few branches** — A choice among more than two is a table or a `switch`, not
   conditions inside each other
 
 The linter refuses a component outside of a folder, a second exported one, a file
 of more than 150 lines, and a function with more than 12 ways through it.
 
+### What comes in
+
+Data from outside is parsed once, where it comes in, into a type that says all
+that was learned. From there on nobody checks it again. See
+[Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/).
+
+- **Outside** — A network, a store, a file, a worker, an address, a form, the
+  environment. Also our own servers and other apps
+- **Schema** — `Schema.decodeUnknownEffect` reads it, and the type is taken from
+  the schema (`typeof Photo.Type`), not written a second time
+- **Precise** — The type leaves out what cannot be. A text with a meaning is a
+  brand (`DriveId`), a list that is never empty is a `Schema.NonEmptyArray`, and
+  states that exclude each other are a union with a `_tag`
+- **No checks on the way** — A function takes the precise type. It does not take
+  a `string` and look whether it is right, and there is no `isValid` that returns
+  a boolean and forgets what it saw
+- **No way around** — No `as`, no `any`, no `!` on what came in
+
+### What the address says
+
+What someone looks at is in the address of the page. A refresh, the back button
+and a link sent to someone else then show the same.
+
+- **Path and search** — The path says which thing it is, and the search how it is
+  looked at: what is open over it, a tab, a filter, a search, an order, a week.
+  `new`, `open` and the like say what is done, and their value with what:
+  `?new=folder`, `?rename=<id>`
+- **Opened or changed** — What opens over the page adds to the history, so that
+  going back closes it: `useWindowInAddress`. Another tab or filter takes the
+  place of the one before: `useViewInAddress`. Both are in
+  `packages/design/src/router`
+- **Read once** — The route reads it with a Schema, in `validateSearch`, from
+  `orNothing` and `text` of `packages/foundation/src/address.ts`. What does not
+  fit, or is gone by now, is left out, and the page still opens. The usual view
+  is not written
+- **Ids, not names** — Servers write addresses down, and people send them on. So
+  an app never writes in them the name of a person or a file, an email address,
+  a message or a password. What is private and has to outlive a refresh goes in
+  the state of the history entry, as in `usePeopleSearch` of Accounts
+- **What is typed** — A search is in the address, with `useTypedText` of
+  `packages/design` for its field, unless it looks for people
+- **Not in it** — A draft, an open menu, what is loading, a choice that stays (a
+  setting), and the question before something is deleted
+
+### Settings and secrets
+
+What an app is told where it runs is read through the `Config` of Effect, once,
+and checked there:
+
+- **`src/lib/config.ts`** — What the build knows, from `import.meta.env`: the
+  addresses of the apps, with `siteConfig`
+- **`src/lib/secrets.ts`** — What only the Worker knows, from `env`. A secret is
+  a `Redacted`, so that no log shows it, and is opened only where it is used
+- **When it is needed** — A secret is a `Setting`, an Effect: a missing one fails
+  what needs it, with its name, and not the start of the Worker
+- **What is bound** — A database, a bucket or a limiter is no setting, and comes
+  from `env` as it is
+
+Lint refuses `import.meta.env.VITE_…`, `env.…_SECRET` and `process.env`
+elsewhere. The pages of Links and of shikanime.studio have no Effect, and leave
+it out to stay small.
+
+### What goes wrong
+
+Whoever is in front of the page learns what went wrong and what helps. So an
+error keeps its type from where it happens to the words on the screen.
+
+- **Typed** — An error is a `Schema.TaggedError`, one for each thing that went
+  wrong in its own way, in the type of the effect and in the `error` of its call.
+  What can't happen unless the code is wrong is a defect: `Effect.orDie`
+- **Words for each** — A feature has one `Match.typeTags<Refusal, string>()` with
+  the words for all its errors, so a new one without words does not compile. What
+  every call can meet (no connection, no answer, signed out, too fast) has its
+  words in `packages/foundation`. `useFailure` and `FailureText` take both
+- **What helps** — The words say what to do next: wait, sign in, choose another
+  name. Only a defect is just "something went wrong", and it is logged with its
+  cause
+- **Nothing dropped** — No `catch(() => {})`, and no `[]` or `null` in place of
+  an error. What may fail without anyone minding is
+  `Effect.ignore({ log: true })`
+- **Found again** — A Worker has `telemetry` of its `src/lib/telemetry.ts` in the
+  layer of what answers. A defect is then logged by itself, and the rest with
+  `Effect.logError` or `Effect.logWarning`: words of ours first, then the error.
+  Never the name of a person, a file or a plan. Its pages tell of what breaks in
+  them at `/api/failures`. See `packages/telemetry`
+
+`useChange` of Accounts is the example. `failureLint` refuses a failure that is
+caught and not looked at. A workspace adds it once it follows.
+
+### Packages
+
+A package feels native where it is used, as if the makers of that tool had
+written it. One that is used in several places has an entry for each, named after
+the tool, and nothing of one tool is in the entry of another.
+
+| Used in             | Looks like                                                                               | Entry                |
+| ------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| our own code        | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name  |
+| `vite.config.ts`    | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`             |
+| `eslint.config.ts`  | flat config: an object, or a function that takes more of them                            | `./eslint`           |
+| `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                            | `./vitest`, `./playwright` |
+| a page              | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name  |
+| a service worker    | the platform: events, `Request` and `Response`, and no library to download               | what registers it    |
+
+What only computes behind such an entry still follows the rules for our own
+code. Those are:
+
+- **Modules** — A module is one concept. `index.ts` exports each under its name,
+  `export * as OpenList from "./open-list"`, and nothing else. It is used as
+  `OpenList.make`, and its type is `OpenList.OpenList`
+- **Names** — A name does not repeat its module: `Runner.State`, not
+  `RunnerState`. The usual ones are `make`, `layer` or `layerMemory` for one of
+  several, `isRunner`, and `fromX` and `toX`
+- **Private** — A module that others may use has nothing else in it. The rest of
+  the package is in `src/internal`, in a folder per subject
+- **Services** — `class Vfs extends Context.Service<Vfs, {…}>()(id)`, with the
+  path as its id: `@shikanime-studio/vfs/Vfs`. `make` and `layer` stand beside the
+  class, not on it. What a service needs is in its layer, not in arguments that
+  are passed along
+- **Functions** — What waits, fails or changes something returns an `Effect`,
+  from `Effect.fn("Vfs.read")`, or `Effect.fnUntraced` where it runs often. What
+  only computes is a plain function. More than two arguments are one object
+- **Errors** — `Schema.TaggedError`, one for each thing that a caller can do
+  something about. They are in the type of the function
+- **Missing** — What a search may not find is an `Option`. `null` is only in what
+  is stored or sent
+- **Resources** — `Effect.acquireRelease` and a scope, not a `close` that someone
+  has to remember. Values over time are a `Stream`
+- **Promises** — They come in through `Effect.tryPromise`, and `Effect.run…` is
+  for apps. Only what another tool calls gives it what it wants: a Vite plugin,
+  a service worker, a React component
+- **Comments** — Each export says in a sentence what it is for
+
+`packageLint` checks what it can of this, in packages for our own code.
+
+A general helper is Effect's or the platform's. One that neither has goes in
+`packages/std` once two workspaces need it, and stays where it is used until
+then.
+
+### The SDK of an app
+
+What an app answers is in `packages/<app>-sdk`, so that nobody writes a contract
+a second time, or imports an app to call it. All have the same shape:
+
+- **`./contract`** — What the pages of the app ask its server, as one group with
+  the name of the app: `ReiyaRpcs`
+- **`./<subject>`** — What other apps may ask, one entry for each subject. It has
+  the schemas, the errors, the calls (`ConventionRpcs`), and a service with a
+  `layer` that takes the `site` to ask: `Conventions`
+- **Less for others** — Another app is published on another day. Its entry has
+  the fields that others need, and the page's contract spreads them and adds its
+  own
+- **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`, and
+  the lists of languages and ports of `packages/design`.
+  It has no React, no database, no words for people, and nothing of an app or of
+  `packages/foundation`
+- **How it is answered** — Stays in the app, in `src/rpc`
+
+`packages/reiya-sdk` is the example.
+
 ### Databases
 
 Every app names and stores things the same way in its database. The tables of
-Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
+Better Auth are Better Auth's, and come from
+`packages/foundation/src/auth/tables.ts`.
 
 - **Tables** — Singular and in `snake_case`, after one row: `drive_entry`. In the
   code the plural, `driveEntries`. Settings of a person are columns of one
   `user_settings`, with `user_id` as its key
 - **Ids** — `id`, a text that nobody can guess. A table that only links two
   others has both as its key
-- **Never `is_`** — What is stored or sent says when or which, not yes or no: a
-  time (`findable_since`, null until then) or a named state
-  (`visibility: hidden | findable`)
+- **Never `is_`** — Nor `has_` or `can_`. What is stored or sent says when or
+  which, not yes or no: a time (`findable_since`, null until then) or a named
+  state (`visibility: hidden | findable`)
 - **Times** — `integer` with `mode: "timestamp"`, in seconds. `_at` for what
   happened, `_since` for what holds from then on. A day is a text,
-  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place has that
-  place's `timezone` beside it
+  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place is a
+  text that ends in `_local`, with that place's `timezone` beside it
 - **Choices** — `text` with an `enum`, never a number
+- **Names** — A name says what it holds to who never saw the code. It says whose
+  id it is when another service made it (`google_event_id`), the unit of a
+  measure (`size_bytes`, `duration_minutes`), `_count` for how many, and `_url`
+  for an address. No `type`, `data` or `related_id`
 - **People** — `user_id` for whose it is, `<verb>_by` for who did it, as in
   `sent_by`. Both point at `user`
-- **References** — Say what happens when the other row goes: `cascade` for what
-  has no use without it, `set null` or `no action` otherwise
+- **References** — End in `_id`, or in `_by` for a person. Say what happens when
+  the other row goes: `cascade` for what has no use without it, `set null` or
+  `no action` otherwise
 - **Missing** — `null`, never an empty text. SQLite takes each null of a unique
   index for another value, so a second index covers those rows, as
   `drive_entry_name` does

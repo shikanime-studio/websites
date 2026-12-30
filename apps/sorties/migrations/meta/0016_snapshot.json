@@ -1,8 +1,6 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "da516bad-f881-4c8c-b2ee-c9c1793171a8",
-  "prevId": "3f4f4f83-a8fe-49c0-b835-5c493cc1e0c8",
   "tables": {
     "account": {
       "name": "account",
@@ -195,101 +193,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "notification": {
-      "name": "notification",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "message": {
-          "name": "message",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "related_id": {
-          "name": "related_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "related_type": {
-          "name": "related_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "read_at": {
-          "name": "read_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "notification_user": {
-          "name": "notification_user",
-          "columns": [
-            "user_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "notification_user_id_user_id_fk": {
-          "name": "notification_user_id_user_id_fk",
-          "tableFrom": "notification",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "photographer_profile": {
       "name": "photographer_profile",
       "columns": {
@@ -328,8 +231,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "instagram": {
-          "name": "instagram",
+        "instagram_handle": {
+          "name": "instagram_handle",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -343,8 +246,8 @@
           "autoincrement": false,
           "default": "'[]'"
         },
-        "requests": {
-          "name": "requests",
+        "request_policy": {
+          "name": "request_policy",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -620,8 +523,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "sortie_busy": {
-      "name": "sortie_busy",
+    "sortie_busy_time": {
+      "name": "sortie_busy_time",
       "columns": {
         "id": {
           "name": "id",
@@ -660,8 +563,8 @@
         }
       },
       "indexes": {
-        "sortie_busy_calendar": {
-          "name": "sortie_busy_calendar",
+        "sortie_busy_time_calendar": {
+          "name": "sortie_busy_time_calendar",
           "columns": [
             "calendar_id"
           ],
@@ -669,9 +572,9 @@
         }
       },
       "foreignKeys": {
-        "sortie_busy_calendar_id_sortie_calendar_id_fk": {
-          "name": "sortie_busy_calendar_id_sortie_calendar_id_fk",
-          "tableFrom": "sortie_busy",
+        "sortie_busy_time_calendar_id_sortie_calendar_id_fk": {
+          "name": "sortie_busy_time_calendar_id_sortie_calendar_id_fk",
+          "tableFrom": "sortie_busy_time",
           "tableTo": "sortie_calendar",
           "columnsFrom": [
             "calendar_id"
@@ -969,8 +872,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "size": {
-          "name": "size",
+        "size_bytes": {
+          "name": "size_bytes",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -1034,79 +937,6 @@
           "tableTo": "user",
           "columnsFrom": [
             "sent_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sortie_folder": {
-      "name": "sortie_folder",
-      "columns": {
-        "sortie_id": {
-          "name": "sortie_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "made_by": {
-          "name": "made_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "seats": {
-          "name": "seats",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "sortie_folder_sortie_id_sortie_id_fk": {
-          "name": "sortie_folder_sortie_id_sortie_id_fk",
-          "tableFrom": "sortie_folder",
-          "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "sortie_folder_made_by_user_id_fk": {
-          "name": "sortie_folder_made_by_user_id_fk",
-          "tableFrom": "sortie_folder",
-          "tableTo": "user",
-          "columnsFrom": [
-            "made_by"
           ],
           "columnsTo": [
             "id"
@@ -1234,102 +1064,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "sortie_location": {
-      "name": "sortie_location",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sortie_id": {
-          "name": "sortie_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "lat": {
-          "name": "lat",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "lng": {
-          "name": "lng",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "accuracy": {
-          "name": "accuracy",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch())"
-        }
-      },
-      "indexes": {
-        "sortie_location_user": {
-          "name": "sortie_location_user",
-          "columns": [
-            "sortie_id",
-            "user_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "sortie_location_sortie_id_sortie_id_fk": {
-          "name": "sortie_location_sortie_id_sortie_id_fk",
-          "tableFrom": "sortie_location",
-          "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "sortie_location_user_id_user_id_fk": {
-          "name": "sortie_location_user_id_user_id_fk",
-          "tableFrom": "sortie_location",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "sortie_photo": {
       "name": "sortie_photo",
       "columns": {
@@ -1361,8 +1095,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "size": {
-          "name": "size",
+        "size_bytes": {
+          "name": "size_bytes",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -1424,53 +1158,51 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "sortie_subject": {
-      "name": "sortie_subject",
+    "sortie_project": {
+      "name": "sortie_project",
       "columns": {
         "sortie_id": {
           "name": "sortie_id",
           "type": "text",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
-        "client_id": {
-          "name": "client_id",
+        "project_id": {
+          "name": "project_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "subject_key": {
-          "name": "subject_key",
+        "created_by": {
+          "name": "created_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "members": {
+          "name": "members",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
         },
         "created_at": {
           "name": "created_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "(unixepoch())"
+          "autoincrement": false
         }
       },
-      "indexes": {
-        "sortie_subject_key": {
-          "name": "sortie_subject_key",
-          "columns": [
-            "client_id",
-            "subject_key"
-          ],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "sortie_subject_sortie_id_sortie_id_fk": {
-          "name": "sortie_subject_sortie_id_sortie_id_fk",
-          "tableFrom": "sortie_subject",
+        "sortie_project_sortie_id_sortie_id_fk": {
+          "name": "sortie_project_sortie_id_sortie_id_fk",
+          "tableFrom": "sortie_project",
           "tableTo": "sortie",
           "columnsFrom": [
             "sortie_id"
@@ -1480,18 +1212,22 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "sortie_subject_sortie_id_client_id_subject_key_pk": {
-          "columns": [
-            "sortie_id",
-            "client_id",
-            "subject_key"
+        },
+        "sortie_project_created_by_user_id_fk": {
+          "name": "sortie_project_created_by_user_id_fk",
+          "tableFrom": "sortie_project",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
           ],
-          "name": "sortie_subject_sortie_id_client_id_subject_key_pk"
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -1527,29 +1263,29 @@
           "autoincrement": false,
           "default": "'requested'"
         },
-        "photographer_id": {
-          "name": "photographer_id",
+        "led_by": {
+          "name": "led_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "client_id": {
-          "name": "client_id",
+        "requested_by": {
+          "name": "requested_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "character_name": {
-          "name": "character_name",
+        "character_names": {
+          "name": "character_names",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "shooting_date": {
-          "name": "shooting_date",
+        "starts_local": {
+          "name": "starts_local",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1570,8 +1306,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "location_query": {
-          "name": "location_query",
+        "location_address": {
+          "name": "location_address",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1598,8 +1334,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "invitees": {
-          "name": "invitees",
+        "guests": {
+          "name": "guests",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -1614,8 +1350,8 @@
           "autoincrement": false,
           "default": "'shoot'"
         },
-        "window_start": {
-          "name": "window_start",
+        "window_starts_on": {
+          "name": "window_starts_on",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1644,15 +1380,22 @@
           "notNull": false,
           "autoincrement": false
         },
-        "event_id": {
-          "name": "event_id",
+        "google_event_id": {
+          "name": "google_event_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "event_link": {
-          "name": "event_link",
+        "google_event_url": {
+          "name": "google_event_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "convention_slug": {
+          "name": "convention_slug",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1681,17 +1424,17 @@
         }
       },
       "indexes": {
-        "sortie_photographer": {
-          "name": "sortie_photographer",
+        "sortie_led_by": {
+          "name": "sortie_led_by",
           "columns": [
-            "photographer_id"
+            "led_by"
           ],
           "isUnique": false
         },
-        "sortie_client": {
-          "name": "sortie_client",
+        "sortie_requested_by": {
+          "name": "sortie_requested_by",
           "columns": [
-            "client_id"
+            "requested_by"
           ],
           "isUnique": false
         },
@@ -1704,12 +1447,12 @@
         }
       },
       "foreignKeys": {
-        "sortie_photographer_id_user_id_fk": {
-          "name": "sortie_photographer_id_user_id_fk",
+        "sortie_led_by_user_id_fk": {
+          "name": "sortie_led_by_user_id_fk",
           "tableFrom": "sortie",
           "tableTo": "user",
           "columnsFrom": [
-            "photographer_id"
+            "led_by"
           ],
           "columnsTo": [
             "id"
@@ -1717,12 +1460,12 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "sortie_client_id_user_id_fk": {
-          "name": "sortie_client_id_user_id_fk",
+        "sortie_requested_by_user_id_fk": {
+          "name": "sortie_requested_by_user_id_fk",
           "tableFrom": "sortie",
           "tableTo": "user",
           "columnsFrom": [
-            "client_id"
+            "requested_by"
           ],
           "columnsTo": [
             "id"
@@ -1858,11 +1601,12 @@
   "views": {},
   "enums": {},
   "_meta": {
-    "schemas": {},
     "tables": {},
     "columns": {}
   },
   "internal": {
     "indexes": {}
-  }
+  },
+  "id": "ab7939ba-6d2c-4d52-aee2-ea4cc467f962",
+  "prevId": "fd6ea2bc-778c-4a39-8515-855f3da662f9"
 }

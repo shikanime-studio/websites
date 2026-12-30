@@ -1,6 +1,6 @@
 import type { NewSortie } from "../../lib/changes";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { WaitingNote } from "@shikanime-studio/app/waiting-note";
+import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useWords } from "../../i18n/messages";
 import { formatShootDate } from "../../lib/format";
 import { outbox } from "../../lib/outbox";
@@ -21,8 +21,8 @@ export function NewSortieRow({ sortie }: { sortie: NewSortie }) {
           </span>
         </span>
         <span className="text-secondary shrink-0 font-mono text-xs">
-          {sortie.shootingDate
-            ? formatShootDate(sortie.shootingDate, lang)
+          {sortie.startsLocal
+            ? formatShootDate(sortie.startsLocal, lang)
             : t(sortie.window ? "home.lookingForDate" : "home.dateTbd")}
         </span>
       </div>

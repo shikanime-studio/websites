@@ -4,23 +4,12 @@ import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  createEdits,
-  globalLayerOf,
-  history,
-  systemStamp,
-} from "../edits/edits";
-import {
-  farFrom,
-  lightOf,
-  matchLight,
-  moveTo,
-  placesIn,
-  withPlaces,
-} from "./match";
-import { anyTiles, drawPicture } from "./picture-fixture";
+import { createEdits, history, systemStamp } from "../edits/edits";
+import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
+import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
-const Side = 8;
+/** A pixel for each tile. More of the same change nothing but the time. */
+const Side = 4;
 type Tiles = (x: number, y: number) => readonly [number, number, number];
 
 /** What Fade's own plugins make of a picture, on the processor. */
@@ -54,6 +43,17 @@ const places = fc.tuple(
 );
 const start = [0, 0, 0, 0, 0];
 
+/** Dark with tint alone looks almost right here, and is not. */
+const stuck = tiled(
+  [
+    ...["000", "001", "111", "011", "110", "101", "000", "101"],
+    ...["110", "001", "001", "010", "010", "011", "111", "110"],
+  ].map((color) => {
+    const [r, g, b] = Array.from(color, (full) => Number(full) * 255);
+    return [r!, g!, b!];
+  }),
+);
+
 describe("matchLight", () => {
   it("makes a photo look like itself in another light", async () => {
     await fc.assert(
@@ -66,6 +66,20 @@ describe("matchLight", () => {
         expect(left).toBeLessThanOrEqual(Math.max(0.02, before * 0.25));
       }),
       { numRuns: 20 },
+    );
+  });
+
+  it("does so with full colors too, which hide what a slider does", async () => {
+    await fc.assert(
+      fc.asyncProperty(fullTiles, places, async (tiles, moved) => {
+        const wanted = drawn(tiles, moved);
+        const look = (at: Places) => Effect.sync(() => drawn(tiles, at));
+        const found = await Effect.runPromise(matchLight(start, wanted, look));
+        const before = farFrom(drawn(tiles, start), wanted);
+        const left = farFrom(drawn(tiles, found), wanted);
+        expect(left).toBeLessThanOrEqual(Math.max(0.03, before * 0.3));
+      }),
+      { numRuns: 60, examples: [[stuck, [-0.6, 0, 0, 0, 0]]] },
     );
   });
 
@@ -91,12 +105,15 @@ describe("moveTo", () => {
       fc.property(places, (to) => {
         const edits = createEdits(systemStamp);
         const moved = moveTo(edits, to, systemStamp);
-        const placed = placesIn(globalLayerOf(moved.draft).modules);
-        placed.forEach((place, i) => expect(place).toBeCloseTo(to[i]!, 6));
+        expect(placesOf(moved.draft)).toEqual(to.map((place) => place + 0));
+        // What a person did stays as it was, and the match goes over it.
+        expect(moved.draft[0]).toEqual(edits.draft[0]);
+        expect(moved.draft).toHaveLength(to.some((at) => at !== 0) ? 2 : 1);
         expect(history(moved)).toHaveLength(to.some((at) => at !== 0) ? 2 : 1);
         expect(moveTo(moved, to, systemStamp)).toEqual(moved);
-        const drawnThere = withPlaces(edits.draft, to);
-        expect(placesIn(globalLayerOf(drawnThere).modules)).toEqual(to);
+        // Another match changes that step, and none takes it away.
+        const back = moveTo(moved, start, systemStamp);
+        expect(back.draft).toEqual(edits.draft);
       }),
     );
   });

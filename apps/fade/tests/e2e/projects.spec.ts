@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { expectSameNavbar } from "@shikanime-studio/config/phone-page";
 import {
   answerFolder,
   backToPhotos,
@@ -13,7 +14,9 @@ import {
   press,
   select,
   slider,
+  startProject,
   toProjects,
+  unopened,
   versions,
 } from "./folder";
 
@@ -37,8 +40,25 @@ const sources = (page: Page) =>
 const exposure = (page: Page) =>
   slider(page, "Exposure").getAttribute("aria-valuenow");
 
-async function openCard(page: Page, name: string, on = first.name) {
+/** Opens a project in the Library, where the photo it was left on is marked. */
+async function openInLibrary(page: Page, name: string, on = first.name) {
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
+  return expectInLibrary(page, on);
+}
+
+async function expectInLibrary(page: Page, on: string) {
+  await expect(page).toHaveURL("/?workspace=library");
+  const marked = page
+    .getByRole("group", { name: "All photos" })
+    .getByRole("button", { name: `Select ${on}` });
+  await expect(marked).toHaveAttribute("aria-current", "true");
+  return marked;
+}
+
+/** And goes on to that photo, in Edit. */
+async function openCard(page: Page, name: string, on = first.name) {
+  await (await openInLibrary(page, name, on)).dblclick();
+  await expect(page).toHaveURL("/");
   await expect(photo(page, on)).toBeVisible();
 }
 
@@ -46,7 +66,7 @@ async function openCard(page: Page, name: string, on = first.name) {
 async function make(page: Page, name: string) {
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page, name);
+  await startProject(page, name);
   await expect(photo(page, first.name)).toBeVisible();
 }
 
@@ -57,6 +77,55 @@ async function brighten(page: Page, steps: number) {
   await expect(versions(page)).toHaveCount(before + 1);
   return exposure(page);
 }
+
+test("a new project waits on the page of projects, one press away", async ({
+  page,
+}) => {
+  await openFolder(page, [first]);
+  await toProjects(page);
+  await answerFolder(page, "second shoot", [second, third]);
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await createProject(page, "Portfolio");
+
+  await expect(page).toHaveURL("/projects");
+  const made = page.getByRole("article").first();
+  await expect(made).toHaveAccessibleName("Portfolio");
+  await expect(made.locator("img")).toHaveCount(2);
+  await expect(unopened(page)).toHaveCount(1);
+  await expect(unopened(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/?workspace=library");
+  await expect(listed(page)).toHaveCount(2);
+
+  await toProjects(page);
+  await expect(unopened(page)).toHaveCount(0);
+  await openInLibrary(page, "Portfolio", second.name);
+  await expect(listed(page)).toHaveCount(2);
+});
+
+test("a project leads from the projects to the Library, Edit and the export", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await toProjects(page);
+  await openInLibrary(page, "shoot");
+  await page.getByRole("button", { name: `Select ${second.name}` }).dblclick();
+  await expect(page).toHaveURL("/");
+  await expect(photo(page, second.name)).toBeVisible();
+
+  // The way back is the same.
+  await page.goBack();
+  await expect(page).toHaveURL("/?workspace=library");
+  await page.goBack();
+  await expect(page).toHaveURL("/projects");
+  await page.goForward();
+  await page.goForward();
+  await expect(photo(page, second.name)).toBeVisible();
+
+  await enter(page, "Export");
+  await expect(page.getByRole("group", { name: "Export tools" })).toBeVisible();
+});
 
 test("one photo looks another way in each project", async ({ page }) => {
   await openFolder(page, [first]);
@@ -149,7 +218,7 @@ test("a project that is left at once still knows its photo", async ({
     projects.click();
     (await find("[aria-label='Open shoot']")).click();
   }, third.name);
-  await expect(photo(page, first.name)).toBeVisible();
+  await expectInLibrary(page, first.name);
   await toProjects(page);
   await openCard(page, "Portfolio", third.name);
 });
@@ -186,9 +255,14 @@ test("some photos become a project of their own, with their edits", async ({
   await enter(page, "Library");
   await page.getByRole("button", { name: "New project of 2 photos" }).click();
   await createProject(page, "Best");
+  // The question is gone, and all photos are still there, with a way over.
+  await expect(listed(page)).toHaveCount(3);
+  // It is there a second time for screen readers.
+  await expect(
+    page.getByText("“Best” is with your projects.").first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
   await expect(listed(page)).toHaveCount(2);
-  await toProjects(page);
-  await openCard(page, "Best");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -203,12 +277,11 @@ test("a project is renamed, and deleted only after a question", async ({
   await toProjects(page);
   await page.getByRole("button", { name: "More for shoot" }).click();
   await page.getByRole("menuitem", { name: "Rename" }).click();
-  const dialog = page.getByRole("dialog", { name: "Rename project" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill("Autumn");
-  await dialog.getByRole("button", { name: "Rename" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Autumn");
+  await page.keyboard.press("Enter");
   await expect(card(page, "Autumn")).toBeVisible();
 
-  await page.getByRole("link", { name: "Back to photos" }).click();
+  await backToPhotos(page).click();
   await expect(photo(page, first.name)).toBeVisible();
   await toProjects(page);
   await page.getByRole("button", { name: "More for Autumn" }).click();
@@ -279,7 +352,10 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await enter(page, "Library");
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
+  // It took the place of the same photos, and is open.
+  await expect(sources(page)).toHaveText([/^old\s*1$/]);
   await toProjects(page);
+  await expect(unopened(page)).toHaveCount(0);
   await openCard(page, "old");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
@@ -289,12 +365,12 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await expect(versions(page)).toHaveCount(2);
 });
 
-test("Home leads to the projects, and the places back to the photos", async ({
+test("Projects comes first in the header, and the places back to the photos", async ({
   page,
 }) => {
   await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  const home = header.getByRole("link", { name: "Home", exact: true });
+  const home = header.getByRole("link", { name: "Projects", exact: true });
   await home.click();
   await expect(page).toHaveURL("/projects");
   await expect(home).toHaveAttribute("aria-current", "page");
@@ -302,23 +378,81 @@ test("Home leads to the projects, and the places back to the photos", async ({
   await expect(listed(page)).toHaveCount(1);
 });
 
-test("every page of a small phone leads back, without a line for it", async ({
+test("the navbar is the same on every page, with the places greyed until photos are open", async ({
+  page,
+}) => {
+  const header = page.getByRole("banner");
+  const library = header.getByRole("link", { name: "Library", exact: true });
+  await openFolder(page, [first]);
+  await expect(library).not.toHaveAttribute("aria-disabled");
+  const places = ["Library", "Export", "Guide", "Projects", "Edit"];
+  const others = ["/projects", "/settings", "/modules", "/whats-new"];
+  await expectSameNavbar(page, [
+    async () => undefined,
+    ...places.map((name) => async () => {
+      const link = header.getByRole("link", { name, exact: true });
+      await link.click();
+      await expect(link).toHaveAttribute("aria-current", "page");
+    }),
+    ...others.map((path) => () => page.goto(path)),
+  ]);
+
+  const visit = await page.context().browser()!.newPage();
+  await visit.goto(new URL("/projects", page.url()).href);
+  const place = visit
+    .getByRole("banner")
+    .getByRole("link", { name: "Library", exact: true });
+  await expect(place).toHaveAttribute("aria-disabled", "true");
+  await expect(place).toHaveAccessibleDescription(
+    "Library: Open a project first",
+  );
+  await expect(place).not.toHaveAttribute("href");
+  await visit.context().close();
+});
+
+test("every page of a small phone leads back to the photos", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  const pages = [openSettings, openPlugins, toProjects];
-  for (const open of pages) {
+  // Only a page below another one says so.
+  const pages = [
+    { open: openSettings, lines: 0 },
+    { open: openPlugins, lines: 1 },
+    { open: toProjects, lines: 0 },
+  ];
+  for (const { open, lines } of pages) {
     await open(page);
-    // The way there costs no row, and all of the header still fits.
+    // All of the header still fits.
     await expect(
       page.getByRole("navigation", { name: "Where this page is" }),
-    ).toHaveCount(0);
-    await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+    ).toHaveCount(lines);
+    await expect(
+      header.getByRole("button", { name: "Sign in" }),
+    ).toBeInViewport({
       ratio: 1,
     });
     await backToPhotos(page).click();
     await expect(photo(page, first.name)).toBeVisible();
   }
+});
+
+test("a project that can't be kept says why, and what helps", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await answerFolder(page, "shoot", [first]);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("No room", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "New project" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: "Choose a folder" }).click();
+  await form.getByRole("button", { name: "Create" }).click();
+  await expect(form.getByText("The project could not be made.")).toContainText(
+    "This browser could not read or save it. It may be full",
+  );
 });

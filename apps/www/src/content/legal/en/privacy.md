@@ -2,7 +2,7 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## In short
@@ -30,10 +30,12 @@ that you sign in to gets a copy of your name, email address and picture.
 For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
-If you share a project, Accounts keeps its name, who is in it and what each of
-them may do, and the email addresses that you invited, until you delete it.
-People in it see each other's name and picture. Transfert, and an app that you
-allow to make projects, see the same once you allow it.
+If you choose a handle, Accounts keeps it, and it is public: it is in the
+addresses of your pages. The studio's apps can look up whose it is.
+
+Shared projects were in Accounts before, and are in Fade now. Accounts still has
+the old copy: their names, who was in them, and the email addresses that were
+invited. We erase it once we know that everything arrived.
 
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
@@ -49,6 +51,10 @@ If you turn on notifications for a device, Accounts keeps the address that your
 browser gives for it, the keys that seal the messages, and your language, until
 you turn it off or sign out there.
 
+If you turn on notifications by email, Accounts keeps since when, and the language
+to write in. It also keeps that an email was sent, without its words, and erases
+that after 30 days, the next time that it sends one.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, characters, and the
@@ -57,20 +63,36 @@ you turn it off or sign out there.
   its date, place, names and photos.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.
-- If you keep the files of a plan in a shared folder: which project it is, and
-  who Sorties put in it. Those are the people of the plan who have an account.
-  The files are in Transfert.
-- The photographer's page, if you make one. It is public.
+- The photographer's page, if you make one, with a copy of your handle. It is
+  public.
+- If you edit the photos of a plan in Fade: which project it is, and that it's
+  yours. Fade gets the title of the plan as its name. What you send from that
+  project shows on the plan, for its people, with your name. If the plan had a
+  shared folder before, also who Sorties put in it.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link
-  sees it. It is hidden at most five minutes after you stop, and erased.
+  sees it, and the people of the plan are told once that you share it, and once
+  that you arrived. It is never stored. It goes when you stop, or at most five
+  minutes after your connection is lost.
 
 ### Transfert
 
 - The files that you send, their names and sizes, and how often they were
-  downloaded. A link stops working after seven days. The files are erased the
-  next time that someone sends some.
+  downloaded. A link stops working on the day that you choose, 30 days after you
+  last chose it at most. The files are erased the next time that someone sends
+  some.
+- The name and the message that you give a link, until then. Everyone who can
+  open the link sees them.
+- The email addresses that you have a link sent to, until the link is gone. Each
+  gets your name, your address, the name and the message of the link, and no word
+  of the others. Only you see the list.
+- The password of a link, scrambled so that nobody can read it, us included.
+- What you ask others for with a link, and the message, until its end. Who has the
+  link sees them, with your name.
+- The files that others send you by such a link, with the name and the message
+  that they give, for 30 days or until you delete them. Only you see them. Who
+  sends them needs no account, and we keep nothing else about them.
 - The files in your drive, if you have one. What you delete stays 30 days in the
   bin.
 - The files in the folder of a project, and who added each. The people in the
@@ -79,18 +101,66 @@ you turn it off or sign out there.
   names and the permission that Google gives us. See
   [Google](#google-calendar-and-drive).
 
+### Boites
+
+- Your folders and files, with their names, sizes and the time of their last
+  change, until you delete them. Only you see them.
+- What you delete, for 30 days in the bin. You can erase it earlier.
+- If you connect your Google Drive, new files are kept there. We keep their names
+  and folders, and the permission that Google gives us. See
+  [Google](#google-calendar-and-drive).
+
 ### Fade
 
-Photos and edits stay in your browser. They leave it in three cases, and only if
-you start it: when you sync a project with your drive, when you send finished
-photos to a shared project, whose people then see them, and when you connect an
-assistant, whose maker then gets the previews that it asks for. Finding faces
-and people in a photo happens on your device, and recognises nobody.
+Fade works without an account. If you sign in, it keeps the copy of your name,
+email address and picture, and where you are signed in.
+
+Photos and edits stay in your browser. They leave it in five cases, and only if
+you start it: when you sync a project with your drive, when you open a folder of
+one of your devices on another, when you send finished photos to a shared
+project, whose people then see them, when you send photos with a link, which
+[Transfert](#transfert) then keeps, and when you connect an assistant, whose
+maker then gets the previews that it asks for. Finding faces and people in a
+photo happens on your device, and recognises nobody.
+
+When you let your other devices in, our server knows, while Fade is open, which
+browser and system each one has, and passes on the network addresses with which
+they find each other. It keeps none of it. The photos go straight from one device
+to the other, encrypted, and we never get them.
+
+For a project that you share, Fade keeps its name, and the name, picture and role
+of each person in it. They all see that, and so do the apps of the studio that
+you allow. It goes when the owner deletes the project. When someone is invited,
+Fade keeps their email address until they answer, or for up to 14 days.
+
+When you send photos of such a project with a link, Fade also keeps the link, how
+many photos it has, the name that you gave the release, and who sent it when. The
+same people and apps see it. It goes with the project, or when photos are next
+sent from it after the link has ended.
 
 ### Reiya, the site, Links and Docs
 
 Reiya keeps your account. The others keep nothing about you, apart from the
-recording of visits that you can allow.
+recording of visits that you can allow, and the reports below.
+
+### Assistants
+
+You can connect an assistant such as Claude to an app, on your own computer. It
+then asks the tab that is open, and nothing of it passes through us. What it
+reads goes to the company that runs it, under that company's terms: photos in
+Fade as described above, your sorties and the names of who takes part, the
+links that you sent with Transfert, your notifications, and which apps use your
+account. It gets no passwords and no email addresses. Nothing is connected until
+you enter its code in the settings of an app, and you can stop it there.
+
+### When something breaks
+
+When a page of an app breaks, your browser tells our server what kind of error it
+was, where in our code, and in which app. Your browser says with it, as with
+every request, its name and version and your system, and we note those. The
+report leaves out what the error said, the address of the page, your IP address
+and who you are. We use it to repair the apps. The studio's site and
+Docs don't do it.
 
 ### On your device
 
@@ -117,6 +187,10 @@ it when you, Fade in your name, or the people of your projects open or change
 those files. On their way, the files pass through our servers. When you
 disconnect it, we erase the permission, and the files stay with you.
 
+Boites does the same with a Google Drive that you connect there: it only reaches
+the files that it made, and uses the permission when you open or change them, and
+to erase them once they are out of the bin.
+
 Where Fade itself offers Google Drive, it only reaches the files that it made
 there. The key stays in your browser tab, and we never get it.
 
@@ -133,14 +207,16 @@ the law requires it.
   being found by your name and the recording of visits. You can take each back
   whenever you like.
 - **To keep the apps safe and working**: IP addresses, limits on repeated
-  requests and technical logs. This is our legitimate interest.
+  requests, technical logs and reports of errors. This is our legitimate
+  interest.
 - **Because the law requires it**: for example, to answer a court.
 
 ## Who else gets it
 
 - **Cloudflare** runs our servers and stores the data. It is an American company
   with servers all over the world, certified under the EU-US Data Privacy
-  Framework.
+  Framework. It also delivers our emails, so it handles your address and what they
+  say.
 - **Google** signs you in, gives the calendar and the maps in Sorties, and keeps
   the files of your drive if you connect your Google Drive. When
   you look at a map, Google gets your IP address and the place that it shows. It
@@ -162,6 +238,8 @@ We don't sell or rent your data to anyone.
 These are needed, so we don't ask for them:
 
 - the cookies that keep you signed in, for up to seven days without a visit
+- `link-pass`, for a link with a password: that you gave the right one, until the
+  link ends
 - `studio-theme`, `studio-language` and `studio-measuring`, which keep your
   choices for a year.
 
@@ -177,8 +255,8 @@ answer in the settings of any app, and it holds for all of them.
 ## How long we keep it
 
 - **Your account and plans**: until you ask us to delete them.
-- **Files**: as said under Transfert.
-- **Technical logs**: up to seven days.
+- **Files**: as said under Transfert and Boites.
+- **Technical logs and reports of errors**: up to seven days.
 - **Recordings of visits**: 30 days for what can be played back, and up to five
   years for the rest.
 

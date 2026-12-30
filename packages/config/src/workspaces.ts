@@ -4,9 +4,10 @@ export interface Manifest {
   devDependencies?: Record<string, string>;
 }
 
-export type Kind = "app" | "package" | "site";
+export type Kind = "app" | "package";
 
-const shared = /^(?:catalog|workspace):/;
+/** A catalog is always named: a bare `catalog:` says nothing of its use. */
+const shared = /^(?:catalog:.|workspace:)/;
 
 const everywhere = {
   lint: "eslint .",
@@ -18,10 +19,18 @@ const everywhere = {
 const online = {
   ...everywhere,
   deploy: "wrangler deploy",
-  "test:e2e": "playwright test",
-  "test:offline": "playwright test -c playwright.offline.config.ts",
   types: "wrangler types src/worker-configuration.d.ts",
   upload: "pnpm run build && wrangler versions upload",
+  "test:e2e": "playwright test",
+  "test:offline": "playwright test -c playwright.offline.config.ts",
+};
+
+const onVite = {
+  build: "vite build",
+  check: "tsc --noEmit",
+  dev: "vite dev",
+  preview: "vite preview",
+  start: "vite dev",
 };
 
 /**
@@ -29,27 +38,22 @@ const online = {
  * the same in each. A workspace can have others of its own.
  */
 export const scripts: Record<Kind, Record<string, string>> = {
-  app: {
-    ...online,
-    build: "vite build",
-    check: "tsc --noEmit",
-    dev: "vite dev",
-    preview: "vite preview",
-    start: "vite dev",
-  },
-  site: {
-    ...online,
-    build: "astro build",
-    check: "astro check",
-    dev: "astro dev",
-    preview: "astro preview",
-    start: "astro dev",
-  },
+  app: { ...online, ...onVite },
   package: everywhere,
 };
 
 /** Ambiguous: it was the local database in one app and the live one in another. */
 const refused = ["db:migrate"];
+
+/** The dependencies whose version is not from a named catalog. */
+export function looseIn(manifest: Manifest): string[] {
+  return Object.entries({
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+  })
+    .filter(([, version]) => !shared.test(version))
+    .map(([name]) => `"${name}" is not from a named catalog`);
+}
 
 /** What sets a workspace apart from the others of its kind. */
 export function faultsOf(kind: Kind, manifest: Manifest): string[] {
@@ -60,11 +64,5 @@ export function faultsOf(kind: Kind, manifest: Manifest): string[] {
   const ambiguous = refused
     .filter((name) => name in own)
     .map((name) => `"${name}" does not say which database`);
-  const loose = Object.entries({
-    ...manifest.dependencies,
-    ...manifest.devDependencies,
-  })
-    .filter(([, version]) => !shared.test(version))
-    .map(([name]) => `"${name}" has a version of its own`);
-  return [...wrong, ...ambiguous, ...loose];
+  return [...wrong, ...ambiguous, ...looseIn(manifest)];
 }

@@ -6,8 +6,9 @@ import { ObjectFiller } from "@shikanime-studio/images/filler";
 import { Effect } from "effect";
 import { keepAlive, make, runtime } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
-import { globalLayer, globalLayerOf } from "../edits/edits";
+import { globalLayer } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import { partIn } from "../edits/photo-parts";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { pluginsAtom } from "../plugins/plugin-atoms";
@@ -44,13 +45,10 @@ export const removeObjectAtom = keepAlive(
         // As it was taken, but for the lens and what was healed before.
         const lenses = get(pluginsAtom).filter(({ kind }) => kind === "lens");
         const healed = get(spotsAtom);
-        const { modules } = globalLayerOf(active.edits.draft);
-        const isLens = (id: string) => lenses.some((lens) => lens.id === id);
+        const lens = partIn(active.edits.draft, "lens");
         const layer = {
           ...globalLayer,
-          modules: Object.fromEntries(
-            Object.entries(modules).filter(([id]) => isLens(id)),
-          ),
+          modules: lens ? { lens } : {},
           spots: healed,
         };
         const { bitmap, ...drawn } = yield* photo.render({

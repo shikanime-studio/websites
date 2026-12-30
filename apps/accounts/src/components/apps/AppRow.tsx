@@ -1,14 +1,16 @@
-import type { RegisteredApp } from "../../rpc/contract";
+import type { RegisteredApp } from "@shikanime-studio/accounts-sdk/contract";
 import type { Secret } from "./AppSecret";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { useToast } from "@astryxdesign/core/Toast";
+import { useAtomSet } from "@effect/atom-react";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { Effect } from "effect";
 import { useState } from "react";
+import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { renewSecret } from "../../lib/apps";
-import { run } from "../../rpc/client";
+import { Client } from "../../rpc/client";
 import { AskFirst } from "./AskFirst";
 
 /** An app: who made it, where it sends people back, and what can be changed. */
@@ -22,43 +24,30 @@ export function AppRow({
   onSecret: (secret: Secret) => void;
 }) {
   const t = useWords();
-  const toast = useToast();
+  const switchApp = useAtomSet(Client.mutation("switchApp"), {
+    mode: "promiseExit",
+  });
   const name = given ?? clientId;
   const [asking, setAsking] = useState<"secret" | "off" | null>(null);
-  const [isWorking, setIsWorking] = useState(false);
+  const { change, isChanging } = useChange();
 
-  const work = <A, E>(
-    task: Effect.Effect<A, E>,
-    failure: string,
-    done: (value: A) => void,
-  ) => {
-    setIsWorking(true);
-    void Effect.runPromise(
-      task.pipe(
-        Effect.match({
-          onFailure: () => {
-            toast({ body: failure, type: "error" });
-          },
-          onSuccess: done,
-        }),
-        Effect.ensuring(
-          Effect.sync(() => {
-            setIsWorking(false);
-            setAsking(null);
-          }),
-        ),
-      ),
+  const switchTo = async (isNextOn: boolean) => {
+    const isDone = await change(
+      () => switchApp({ payload: { clientId, isOn: isNextOn } }),
+      // Someone else took their role away, or the app, since the page opened.
+      () => t("apps.notAllowed"),
     );
+    setAsking(null);
+    if (isDone) onChanged();
   };
 
-  const switchTo = (next: boolean) =>
-    work(
-      Effect.tryPromise(() =>
-        run((client) => client("switchApp", { clientId, isOn: next })),
-      ),
-      t("apps.switchFailed"),
-      onChanged,
+  const renew = async () => {
+    const task = Effect.tap(renewSecret(name, clientId), (secret) =>
+      Effect.sync(() => onSecret(secret)),
     );
+    await change(() => Effect.runPromiseExit(task), nothingOwn);
+    setAsking(null);
+  };
 
   return (
     <li className="flex flex-col gap-3 px-4 py-4">
@@ -94,8 +83,8 @@ export function AppRow({
           label={t(isOn ? "apps.switchOff" : "apps.switchOn")}
           size="sm"
           variant="secondary"
-          isLoading={isWorking && asking === null}
-          onClick={() => (isOn ? setAsking("off") : switchTo(true))}
+          isLoading={isChanging && asking === null}
+          onClick={() => (isOn ? setAsking("off") : void switchTo(true))}
         />
       </div>
       <AskFirst
@@ -103,20 +92,18 @@ export function AppRow({
         title={t("apps.newSecretTitle", { name })}
         description={t("apps.newSecretBody")}
         action={t("apps.newSecret")}
-        isWorking={isWorking}
+        isWorking={isChanging}
         onCancel={() => setAsking(null)}
-        onAction={() =>
-          work(renewSecret(name, clientId), t("apps.newSecretFailed"), onSecret)
-        }
+        onAction={() => void renew()}
       />
       <AskFirst
         isOpen={asking === "off"}
         title={t("apps.switchOffTitle", { name })}
         description={t("apps.switchOffBody")}
         action={t("apps.switchOff")}
-        isWorking={isWorking}
+        isWorking={isChanging}
         onCancel={() => setAsking(null)}
-        onAction={() => switchTo(false)}
+        onAction={() => void switchTo(false)}
       />
     </li>
   );

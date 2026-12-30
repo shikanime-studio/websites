@@ -1,4 +1,8 @@
-import type { SendFilesType, TransferServer } from "./send-files";
+import type {
+  SendFilesType,
+  SendingProgress,
+  TransferServer,
+} from "./send-files";
 import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -31,6 +35,8 @@ const fates = fc.array(fc.constantFrom<Fate>("fine", "away", "answer lost"));
 function unreliable(fates: Fate[]) {
   const stored = new Map<string, string>();
   const links = new Set<string>();
+  /** How many files were there each time that people were told. */
+  const told: number[] = [];
   let uploads = 0;
   const request = <A>(take: () => Promise<A>) =>
     Effect.flatMap(
@@ -56,8 +62,12 @@ function unreliable(fates: Fate[]) {
         uploads += 1;
         stored.set(`${id}/${String(position)}`, await file.text());
       }),
+    tell: () =>
+      Effect.sync(() => {
+        told.push(stored.size);
+      }),
   };
-  return { server, stored, links, uploads: () => uploads };
+  return { server, stored, links, told, uploads: () => uploads };
 }
 
 describe("sendFiles", () => {
@@ -69,7 +79,9 @@ describe("sendFiles", () => {
         fates,
         async (id, files, fates) => {
           const tries = fates.length + 1;
-          const { server, stored, links, uploads } = unreliable([...fates]);
+          const { server, stored, links, told, uploads } = unreliable([
+            ...fates,
+          ]);
           const kept = files.map((text) => new Blob([text]));
           const send = sendFiles(server, () => Effect.succeed(kept));
           const transfer = transferOf(id, files);
@@ -81,6 +93,43 @@ describe("sendFiles", () => {
             files.map((text, at) => [`${id}/${String(at)}`, text]),
           );
           expect(uploads()).toBe(files.length);
+          // Nobody hears of a link before all of its files are there.
+          expect(told).toEqual([files.length]);
+        },
+      ),
+    );
+  });
+
+  it("tells how much has gone, up to all of it", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        ...[transferId, contents, fates],
+        async (id, files, fates) => {
+          const { server } = unreliable([...fates]);
+          const told: SendingProgress[] = [];
+          const kept = files.map((text) => new Blob([text]));
+          const send = sendFiles(
+            {
+              ...server,
+              store: (id, position, file, onSent) =>
+                Effect.tap(server.store(id, position, file, onSent), () =>
+                  // With what is around the file on its way.
+                  Effect.sync(() => onSent(file.size + 100)),
+                ),
+            },
+            () => Effect.succeed(kept),
+            (progress) => told.push(progress),
+          );
+          const total = kept.reduce((sum, { size }) => sum + size, 0);
+          await Effect.runPromise(
+            Effect.retry(send(transferOf(id, files)), {
+              times: fates.length + 1,
+            }),
+          );
+          for (const { sentBytes, totalBytes } of told) {
+            expect(totalBytes).toBe(total);
+            expect(sentBytes).toBeLessThanOrEqual(total);
+          }
         },
       ),
     );

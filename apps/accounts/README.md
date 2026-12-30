@@ -9,7 +9,6 @@ app asks it who someone is and keeps no password of its own.
 - Sign-in with one tap, on a prompt that every app shows over its own page.
 - Settings: name, active sessions, and the apps that use the account.
 - Roles: developers register apps, admins look after them all and give roles.
-- Projects, which the apps share: a name, its people, and what each may do.
 - Keeps the notifications of every app, which the bell in each of them shows.
 - Asks before an app may use an account for the first time.
 - In English, French and Japanese.
@@ -32,7 +31,7 @@ in with Google. `scripts/register-client.mjs` adds an app, and
 
 ## Documentation
 
-- [Using Accounts](../docs/docs/products/accounts/index.md)
+- [Using Accounts](./guide/index.md)
 - [Developing it](../docs/docs/products/accounts/develop.md): settings,
   where things are, deploying
 - [Registering an app](../docs/docs/products/accounts/guides/register-an-app.md)

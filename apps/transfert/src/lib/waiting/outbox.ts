@@ -1,11 +1,20 @@
-import type { SendFilesType, TransferServer } from "./send-files";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
-import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
-import { Effect, Layer } from "effect";
+import type {
+  SendFilesType,
+  SendingProgress,
+  TransferServer,
+} from "./send-files";
+import {
+  defaultLanguage,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
+import { ChangeLost } from "@shikanime-studio/foundation/failed-change";
+import { studioOutbox } from "@shikanime-studio/foundation/outbox-atoms";
+import { upload } from "@shikanime-studio/foundation/sending/upload";
+import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import { Effect, Layer, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { client } from "../../rpc/client";
-import { TransferRefused } from "../../rpc/contract";
 import { session } from "../auth-client";
 import { transfersKey } from "../transfers-atoms";
 import { eraseFiles, keptFiles } from "./kept-files";
@@ -20,8 +29,14 @@ const answeredIn = <A, E>(ask: Effect.Effect<A, E>, seconds: number) =>
     orElse: () => Effect.fail(new NoAnswer()),
   });
 
-const refusalIn = ({ ok, status }: Response): NoAnswer | FilesRefused | null =>
-  ok
+const formOf = (file: Blob) => {
+  const form = new FormData();
+  form.set("file", file);
+  return form;
+};
+
+const refusalIn = (status: number): NoAnswer | FilesRefused | null =>
+  status >= 200 && status < 300
     ? null
     : // Who has to sign in again keeps their files until then.
       status === 401 || status >= 500
@@ -30,36 +45,32 @@ const refusalIn = ({ ok, status }: Response): NoAnswer | FilesRefused | null =>
 
 /** The answer of the server, as far as it can be told from having none. */
 const server: TransferServer = {
-  reserve: ({ id, files }) =>
+  reserve: ({ id, files, details, recipients }) =>
     answeredIn(
       Effect.map(
-        Effect.tryPromise({
-          try: () => client.createTransfer({ id, files }),
-          catch: (error) =>
-            error instanceof TransferRefused
+        client.createTransfer({ id, files, details, recipients }).pipe(
+          Effect.mapError((error) =>
+            error._tag === "TransferRefused"
               ? new FilesRefused({ reason: error.reason })
-              : new NoAnswer(),
-        }),
+              : // Who has to sign in again keeps their files until then.
+                new NoAnswer(),
+          ),
+        ),
         ({ arrived }) => arrived,
       ),
       15,
     ),
   // File bodies cannot ride the JSON API envelope; each goes as a plain POST to
   // the bytes route, cookie-authenticated like everything else.
-  store: (id, position, file) =>
+  store: (id, position, file, onSent) =>
     answeredIn(
-      Effect.tryPromise({
-        try: (signal) => {
-          const body = new FormData();
-          body.set("file", file);
-          return fetch(`/api/t/${id}/${String(position)}`, {
-            method: "POST",
-            body,
-            signal,
-          });
-        },
-        catch: () => new NoAnswer(),
+      upload({
+        method: "POST",
+        address: `/api/t/${id}/${String(position)}`,
+        body: formOf(file),
+        onSent,
       }).pipe(
+        Effect.mapError(() => new NoAnswer()),
         Effect.map(refusalIn),
         Effect.flatMap((refusal) =>
           refusal ? Effect.fail(refusal) : Effect.void,
@@ -67,7 +78,25 @@ const server: TransferServer = {
       ),
       15 + Math.ceil(file.size / crawl),
     ),
+  tell: ({ id, recipients = [], language }) =>
+    recipients.length === 0
+      ? Effect.void
+      : client
+          .emailTransfer(id, {
+            addresses: addressesIn(recipients.join(" ")).addresses,
+            language: languageOf(language ?? "") ?? defaultLanguage,
+          })
+          .pipe(Effect.timeout("30 seconds"), Effect.ignore({ log: true })),
 };
+
+const sending = Effect.runSync(
+  SubscriptionRef.make<SendingProgress | null>(null),
+);
+const report = (progress: SendingProgress) =>
+  Effect.runSync(SubscriptionRef.set(sending, progress));
+
+/** How far the files are that were sent last, or null before any were. */
+export const progressAtom = Atom.subscriptionRef(sending);
 
 const runtime = Atom.runtime(Layer.empty);
 
@@ -75,8 +104,8 @@ const runtime = Atom.runtime(Layer.empty);
 export const outbox = studioOutbox({
   runtime,
   schema: SendFiles,
-  deliver: sendFiles(server, keptFiles),
-  refusalOf: (error) => (error._tag === "FilesRefused" ? error.reason : null),
+  deliver: sendFiles(server, keptFiles, report),
+  refusal: FilesRefused,
   touches: () => [transfersKey],
   release: ({ id }) => eraseFiles(id),
   // Each request has a time of its own, which goes by the size of the file.
@@ -89,13 +118,12 @@ export const sendNowAtom = runtime.fn<{
   transfer: SendFilesType;
   files: readonly Blob[];
 }>()(({ transfer, files }) =>
-  sendFiles(server, () => Effect.succeed(files))(transfer).pipe(
-    Effect.mapError(
-      (error) =>
-        new ChangeRefused({
-          reason: error._tag === "FilesRefused" ? error.reason : "",
-        }),
-    ),
+  sendFiles(
+    server,
+    () => Effect.succeed(files),
+    report,
+  )(transfer).pipe(
+    Effect.catchTag("NoAnswer", () => Effect.fail(new ChangeLost())),
     Effect.andThen(invalidate([transfersKey])),
     Effect.as("sent" as const),
   ),

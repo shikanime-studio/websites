@@ -143,6 +143,31 @@ test("an admin makes someone a developer, and takes it back", async ({
   }
 });
 
+test("whom an admin searched for is still there after a refresh, and not in the address", async ({
+  browser,
+}) => {
+  const { page, email } = await someone(browser, "admin");
+  await page.goto("/settings/people");
+  const search = page.getByRole("textbox", { name: "Search by email address" });
+  const rows = page.getByRole("main").getByRole("listitem");
+  await search.fill(email);
+  await expect(rows).toHaveCount(1);
+  const kept = () =>
+    page.evaluate(
+      (text) => JSON.stringify(history.state).includes(text),
+      email,
+    );
+  await expect.poll(kept).toBe(true);
+  await expect(page).toHaveURL(/\/settings\/people$/);
+
+  await page.reload();
+  await expect(search).toHaveValue(email);
+  await expect(rows).toHaveCount(1);
+  await page.goto("/settings/profile");
+  await page.goBack();
+  await expect(search).toHaveValue(email);
+});
+
 test("a developer looks after their own app, and an admin after all", async ({
   browser,
 }) => {
@@ -240,4 +265,22 @@ test("an app added by the script is the studio's, with all its addresses", async
       reference_id: "studio",
     });
   }
+});
+
+test("an admin's tabs fit the narrowest phone", async ({ browser }) => {
+  const { page } = await someone(browser, "admin");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/settings");
+  const tabs = page
+    .getByRole("navigation", { name: "Accounts on a phone" })
+    .getByRole("link");
+  await expect(tabs.filter({ hasText: "People" })).toBeVisible();
+  const boxes = await tabs.evaluateAll((all) =>
+    all.map((tab) => ({
+      tab: tab.clientWidth,
+      word: tab.querySelector("span")?.scrollWidth ?? 0,
+    })),
+  );
+  expect(boxes).toHaveLength(5);
+  for (const { tab, word } of boxes) expect(word).toBeLessThanOrEqual(tab);
 });

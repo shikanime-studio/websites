@@ -1,11 +1,11 @@
-import { studioScopes } from "@shikanime-studio/app/access/scopes";
+import { studioScopes } from "@shikanime-studio/sdk/scopes";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { catalogs } from "../i18n/messages";
 import { scopeWords } from "./scopes";
 
 describe("the words for a scope", () => {
-  it("are there for the ones the Accounts Center gives", () => {
+  it("are there for the ones that Accounts gives", () => {
     for (const scope of studioScopes) {
       for (const words of Object.values(catalogs)) {
         expect(words).toHaveProperty([scopeWords(scope) ?? "none"]);

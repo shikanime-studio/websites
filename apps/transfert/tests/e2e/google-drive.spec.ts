@@ -50,7 +50,7 @@ test("someone keeps their files in their own Google Drive", async ({
     .poll(() => google.paths())
     .toEqual(["/Transfert", "/Transfert/note.txt=hello"]);
 
-  await page.goto("/settings");
+  await page.goto("/settings?section=storage");
   await expect(
     page.getByText("New files go to your Google Drive."),
   ).toBeVisible();

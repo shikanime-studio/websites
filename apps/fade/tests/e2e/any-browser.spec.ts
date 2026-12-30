@@ -1,15 +1,18 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext, Locator, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
+import { answeredNo } from "@shikanime-studio/config/answered";
+import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "./drive";
-import { createProject, fixture, slider, toProjects } from "./folder";
+import { fixture, slider, startProject } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
- * WebGPU. This runs in Chromium, Firefox and WebKit, the engine of Safari.
+ * WebGPU. This runs in Chromium, Firefox and WebKit, the engine of Safari. Those
+ * with the tag `@phone` also run at the size of a phone.
  */
 
 const test = base.extend<{ context: BrowserContext }>({
@@ -23,6 +26,9 @@ const test = base.extend<{ context: BrowserContext }>({
       folder,
       { ...launchOptions, ...contextOptions, baseURL: baseURL! },
     );
+    // A context with a folder of its own takes no `storageState`, and on a phone
+    // the question about visits would lie over the project to open.
+    await context.addCookies(answeredNo("fade").cookies);
     await context.addInitScript(() => {
       Reflect.deleteProperty(window, "showDirectoryPicker");
       Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
@@ -93,24 +99,39 @@ test.beforeEach(async ({ page }) => {
   await expect(async () => {
     await page.goto("/projects?new=true");
     await choose(page, "Choose photos", [first, second]);
-    await createProject(page, "Figures");
+    await startProject(page, "Figures");
     await expect(picture(page, first)).toBeVisible();
   }).toPass({ timeout: 150_000 });
 });
 
-test("photos are chosen, looked at, and there after a refresh", async ({
-  page,
-}) => {
-  await isDrawn(page, first);
-  await expect(
-    page.getByText("Edits are not shown and zoom is off"),
-  ).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await isDrawn(page, second);
+/** What Fade says of edits in these browsers. */
+const broken = "Photos open, but their edits can't be shown or exported.";
 
-  await page.reload();
-  await isDrawn(page, second);
-});
+test(
+  "photos are chosen, looked at, and there after a refresh",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await isDrawn(page, first);
+    await expect(await troubleWith(page, broken)).toContainText("no WebGPU");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("ArrowRight");
+    await isDrawn(page, second);
+
+    await page.reload();
+    await isDrawn(page, second);
+  },
+);
+
+/** The label of what is greyed says more with a press: what, and what helps. */
+async function opensLabel(within: Locator, what: string, help: RegExp) {
+  await within.getByRole("button", { name: "Not in this browser" }).click();
+  const page = within.page();
+  const words = page.getByRole("dialog", { name: what });
+  await expect(words.getByText(what)).toBeVisible();
+  await expect(words.getByText(help)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(words).toBeHidden();
+}
 
 test("what this browser can't do is there, but off, with the reason", async ({
   page,
@@ -123,66 +144,57 @@ test("what this browser can't do is there, but off, with the reason", async ({
     await expect(button).toBeDisabled();
   }
 
-  const scopes = page.getByRole("group", { name: "Scopes" }).first();
-  await expect(scopes).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(scopes.getByRole("button", { name: "Waveform" })).toBeDisabled();
+  for (const name of ["Levels", "Vectorscope"])
+    await expect(page.getByRole("region", { name })).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Export" })
-    .click();
+  await page.getByRole("banner").getByRole("link", { name: "Export" }).click();
   const save = page.getByRole("button", { name: "Export photo" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);
+  await opensLabel(
+    page.getByRole("group", { name: "Export tools" }),
+    broken,
+    /use Chrome/,
+  );
 
   await page.goto("/projects?new=true");
   const folder = page.getByRole("button", { name: "Choose a folder" });
   await expect(folder).toBeDisabled();
-  await expect(folder).toHaveAccessibleDescription(/can't open folders/);
-  await expect(page.getByText("This browser can't open folders")).toBeVisible();
+  await expect(folder).toHaveAccessibleDescription(/can't be opened/);
+  await opensLabel(
+    page.getByRole("dialog", { name: "New project" }),
+    "Folders can't be opened.",
+    /use “Choose photos”/,
+  );
 });
 
-test("what won't work is said at the start, with what to do", async ({
+test("what won't work is said by one sign, with what to do", async ({
   page,
 }) => {
-  const notice = page.getByText("Fade does not fully work in this browser");
   await page.goto("/projects");
-  await expect(notice).toBeVisible();
-  await expect(
-    page.getByText("Photos open, but their edits can't be shown or exported."),
-  ).toBeVisible();
+  const told = await troubleWith(page, broken);
+  await expect(told).toContainText(/has no WebGPU.*use Chrome/);
+  // What works is not in the list, and nor is what has another way.
+  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
+  await page.keyboard.press("Escape");
+  await expect(told).toBeHidden();
 
-  await page.getByRole("link", { name: "See what works" }).click();
-  const here = page.getByRole("list", { name: "This browser" });
-  const edits = here.getByRole("listitem", { name: "See and export edits" });
-  await expect(edits.getByText("Doesn't work")).toBeVisible();
-  await expect(edits.getByText(/has no WebGPU/)).toBeVisible();
-  const folders = here.getByRole("listitem", { name: "Open a folder" });
-  await expect(folders.getByText("Doesn't work")).toBeVisible();
-  for (const name of ["Add single photos", "Keep projects and edits"]) {
-    const one = here.getByRole("listitem", { name });
-    await expect(one.getByText("Works", { exact: true })).toBeVisible();
-  }
-
-  // Once waved away, it stays away.
-  await page.goto("/projects");
-  await expect(notice).toBeVisible();
-  await page.getByRole("button", { name: /dismiss/i }).click();
-  await expect(notice).toBeHidden();
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
-  await page.goto("/compatibility");
-  await expect(edits.getByText("Doesn't work")).toBeVisible();
-  await toProjects(page);
-  await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
-  await expect(notice).toHaveCount(0);
-
-  // Next to the photo the way there is still open.
+  // It goes on for as long as it is so, once for all that is greyed.
   await page.goto("/");
   await isDrawn(page, first);
-  await page.getByRole("link", { name: "See what works" }).click();
-  await expect(edits).toBeVisible();
+  await expect(page.getByText("Not in this browser").first()).toBeVisible();
+  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
+
+  // For who helps, the report says it for every feature.
+  await page.goto("/settings?section=troubleshooting");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Copy report" }).click();
+    await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
+      /edits: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
+      { timeout: 1000 },
+    );
+  }).toPass();
 });
 
 test("the workspaces open, and the library knows the camera", async ({
@@ -199,53 +211,43 @@ test("the workspaces open, and the library knows the camera", async ({
     .getByRole("group", { name: "Effects" })
     .getByRole("button", { name: "Effects", exact: true })
     .click();
-  await expect(slider(page, "Dehaze")).toBeVisible();
-  await expect(slider(page, "Exposure")).toBeVisible();
-
-  // An edit is kept, for a browser that can show it.
-  await slider(page, "Exposure").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(slider(page, "Exposure")).toHaveAttribute(
-    "aria-valuenow",
-    "0.05",
-  );
-  const version = page.getByRole("button", {
-    name: "Exposure 0.05",
-    exact: true,
-  });
-  await expect(version).toBeVisible();
-  await page.reload();
-  await expect(version).toBeVisible();
-});
-
-test("photos of the drive that were seen open without a network", async ({
-  context,
-  page,
-}) => {
-  const drive = new FakeDrive();
-  for (const name of [first, second]) {
-    drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
+  // They are seen, and can't be moved, as nothing would show what they do.
+  for (const name of ["Dehaze", "Exposure"]) {
+    await expect(slider(page, name)).toBeVisible();
+    await slider(page, name).focus();
+    await expect(slider(page, name)).not.toBeFocused();
   }
-  await drive.serve(context);
-  await page.evaluate(() =>
-    localStorage.setItem("fade-drive-kind", `"studio"`),
-  );
-  await page.goto("/projects?new=true");
-  await page.getByRole("button", { name: "Choose from drive" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose from drive" });
-  await dialog.getByRole("button", { name: "shoot" }).click();
-  await dialog.getByRole("button", { name: "Choose this folder" }).click();
-  await expect(dialog).toBeHidden();
-  await createProject(page, "From the drive");
-  await isDrawn(page, first);
-  await page.keyboard.press("ArrowRight");
-  await isDrawn(page, second);
-
-  drive.isReachable = false;
-  await page.reload();
-  await isDrawn(page, second);
-  await page.keyboard.press("ArrowLeft");
-  await isDrawn(page, first);
-  expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
-  expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
 });
+
+test(
+  "photos of the drive that were seen open without a network",
+  { tag: "@phone" },
+  async ({ context, page }) => {
+    const drive = new FakeDrive();
+    for (const name of [first, second]) {
+      drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
+    }
+    await drive.serve(context);
+    await page.evaluate(() =>
+      localStorage.setItem("fade-drive-kind", `"studio"`),
+    );
+    await page.goto("/projects?new=true");
+    await page.getByRole("button", { name: "Choose from drive" }).click();
+    const dialog = page.getByRole("dialog", { name: "Choose from drive" });
+    await dialog.getByRole("button", { name: "shoot" }).click();
+    await dialog.getByRole("button", { name: "Choose this folder" }).click();
+    await expect(dialog).toBeHidden();
+    await startProject(page, "From the drive");
+    await isDrawn(page, first);
+    await page.keyboard.press("ArrowRight");
+    await isDrawn(page, second);
+
+    drive.isReachable = false;
+    await page.reload();
+    await isDrawn(page, second);
+    await page.keyboard.press("ArrowLeft");
+    await isDrawn(page, first);
+    expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
+    expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
+  },
+);

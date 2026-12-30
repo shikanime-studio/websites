@@ -1,4 +1,4 @@
-import { copies, deviceFirst } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { askStorage, forgetGoogle, StorageSchema } from "./storage-api";
@@ -8,8 +8,8 @@ const isUnavailable = ({ _tag }: { readonly _tag: string }) =>
 
 /** Where who is signed in keeps their files. */
 export const storageAtom = Atom.make(
-  deviceFirst({
-    copy: copies.of(["storage"], StorageSchema),
+  Copies.deviceFirst({
+    copy: Copies.device.of(["storage"], StorageSchema),
     ask: askStorage(),
     away: isUnavailable,
   }),

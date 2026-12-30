@@ -51,9 +51,24 @@ describe("the files that an app needs without a connection", () => {
     );
   });
 
+  it("leave out the slices of a large typeface", async () => {
+    await fc.assert(
+      fc.property(word, fc.nat(200), any, (name, slice, size) => {
+        const path = `assets/${name}-${String(slice)}-400-normal-Bx_1.woff2`;
+        expect(addressOf({ path, size })).toBeUndefined();
+      }),
+    );
+  });
+
   it("leave out what is not for a page", async () => {
     const other = fc.oneof(
-      fc.constantFrom("404.html", "sw.js", "_headers", "robots.txt"),
+      fc.constantFrom(
+        "404.html",
+        "sw.js",
+        "share.png",
+        "_headers",
+        "robots.txt",
+      ),
       word.map((name) => `.${name}`),
       word.map((name) => `.well-known/${name}.html`),
       word.map((name) => `${name}.map`),

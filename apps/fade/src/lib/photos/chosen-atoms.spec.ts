@@ -9,6 +9,7 @@ import {
   chooseAtom,
   chosenFilesAtom,
   isChoosingAtom,
+  opensOnTap,
   pickAtom,
   rangeOf,
 } from "./chosen-atoms";
@@ -57,7 +58,7 @@ async function open() {
 const step = fc.oneof(
   fc.record({
     index: fc.nat(Count - 1),
-    more: fc.constantFrom(undefined, "one", "all", "hold"),
+    more: fc.constantFrom(undefined, "one", "all", "hold", "tick", "visit"),
   }),
   fc.constantFrom("next", "previous", "all", "none"),
 );
@@ -101,6 +102,54 @@ describe("choosing photos", () => {
     expect(shown()).toBe("3.jpg");
   });
 
+  it("has just the photos that are ticked, in any order", async () => {
+    const ticks = fc.array(fc.nat(Count - 1), { maxLength: 12 });
+    await fc.assert(
+      fc.asyncProperty(fc.nat(Count - 1), ticks, async (start, indexes) => {
+        const { registry, names, shown, pick } = await open();
+        pick(start);
+        const ticked = new Set<string>();
+        for (const index of indexes) {
+          pick(index, "tick");
+          const name = `${index}.jpg`;
+          if (!ticked.delete(name)) ticked.add(name);
+          expect(registry.get(isChoosingAtom)).toBe(ticked.size > 0);
+          expect(names()).toEqual(ticked.size > 1 ? [...ticked].sort() : []);
+          if (ticked.size > 0) expect(ticked).toContain(shown());
+        }
+      }),
+      { numRuns: 50 },
+    );
+  });
+
+  it("ends with the last photo, by its tick or by a press on it", async () => {
+    const ways = fc.constantFrom("tick" as const, "one" as const, undefined);
+    const ticks = fc.uniqueArray(fc.nat(Count - 1), { minLength: 1 });
+    await fc.assert(
+      fc.asyncProperty(ticks, ways, async (indexes, more) => {
+        const { registry, names, pick } = await open();
+        for (const index of indexes) pick(index, "tick");
+        for (const index of indexes) {
+          expect(registry.get(isChoosingAtom)).toBe(true);
+          pick(index, more);
+        }
+        expect(registry.get(isChoosingAtom)).toBe(false);
+        expect(names()).toEqual([]);
+      }),
+      { numRuns: 50 },
+    );
+  });
+
+  it("goes to a ticked photo in the row, and takes in one that is not", async () => {
+    const { names, shown, pick } = await open();
+    for (const index of [1, 3]) pick(index, "tick");
+    pick(1, "visit");
+    expect(shown()).toBe("1.jpg");
+    expect(names()).toEqual(["1.jpg", "3.jpg"]);
+    pick(4, "visit");
+    expect(names()).toEqual(["1.jpg", "3.jpg", "4.jpg"]);
+  });
+
   it("shows one of them without leaving the others", async () => {
     const { names, shown, pick } = await open();
     pick(3, "all");
@@ -130,5 +179,41 @@ describe("rangeOf", () => {
         expect(range).toEqual(expect.arrayContaining([from, to]));
       }),
     );
+  });
+});
+
+describe("a tap on a photo", () => {
+  const tap = fc.record({
+    pointerType: fc.constantFrom("touch", "mouse", "pen", "", undefined),
+    isSelected: fc.boolean(),
+    isChoosing: fc.boolean(),
+    chosen: fc.nat(Count),
+  });
+
+  it("opens only the one that is marked, and only for a finger", async () => {
+    await fc.assert(
+      fc.property(tap, (made) => {
+        if (!opensOnTap(made)) return;
+        expect(made.isSelected).toBe(true);
+        expect(made.pointerType).toBe("touch");
+      }),
+    );
+  });
+
+  it("opens nothing while several are chosen", async () => {
+    await fc.assert(
+      fc.property(tap, fc.boolean(), (made, isChoosing) => {
+        const several = isChoosing
+          ? { ...made, isChoosing }
+          : { ...made, chosen: made.chosen + 1 };
+        expect(opensOnTap(several)).toBe(false);
+      }),
+    );
+  });
+
+  it("opens the marked one otherwise", async () => {
+    const pointerType = "touch";
+    const alone = { isSelected: true, isChoosing: false, chosen: 0 };
+    expect(opensOnTap({ pointerType, ...alone })).toBe(true);
   });
 });

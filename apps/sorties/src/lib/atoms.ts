@@ -1,25 +1,26 @@
-import type { Subject } from "@shikanime-studio/app/access/subjects";
-import { SubjectCardSchema } from "@shikanime-studio/app/access/subjects";
-import { copies } from "@shikanime-studio/app/kept";
+import type { Subject } from "@shikanime-studio/sdk/subjects";
+import * as Copies from "@shikanime-studio/sdk/copies";
+import { SubjectCardSchema } from "@shikanime-studio/sdk/subjects";
+import {
+  Deliveries,
+  Flags,
+  KnownPerson,
+  MyProfile,
+  Plan,
+  Release,
+  Sortie,
+  SortieDetail,
+} from "@shikanime-studio/sorties-sdk/contract";
 import { flow, Schema } from "effect";
 import {
   family,
+  refreshOnWindowFocus,
   setIdleTTL,
   swr,
   withReactivity,
   withServerValueInitial,
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../rpc/client";
-import {
-  Deliveries,
-  Flags,
-  Folder,
-  KnownPerson,
-  MyProfile,
-  Plan,
-  Sortie,
-  SortieDetail,
-} from "../rpc/contract";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -35,28 +36,33 @@ const revalidated = flow(
   withServerValueInitial,
 );
 
-export const flagsAtom = kept(copies.of(["getFlags"], Flags), (client) =>
+export const flagsAtom = kept(Copies.device.of(["getFlags"], Flags), (client) =>
   client("getFlags", undefined),
 ).pipe(withServerValueInitial);
 
 export const sortiesAtom = kept(
-  copies.of(["listSorties"], Schema.Array(Sortie)),
+  Copies.device.of(["listSorties"], Schema.Array(Sortie)),
   (client) => client("listSorties", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
 export const sortieAtom = family((id: string) =>
-  kept(copies.of(["getSortie", id], SortieDetail), (client) =>
+  kept(Copies.device.of(["getSortie", id], SortieDetail), (client) =>
     client("getSortie", { id }),
   ).pipe(withReactivity([{ sortie: [id] }]), revalidated),
 );
 
 export const myProfileAtom = kept(
-  copies.of(["getMyProfile"], MyProfile),
+  Copies.device.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
-).pipe(withReactivity(["myProfile"]), withServerValueInitial);
+).pipe(
+  withReactivity(["myProfile"]),
+  // They come back from Accounts, where they chose their handle.
+  refreshOnWindowFocus,
+  withServerValueInitial,
+);
 
 export const knownPeopleAtom = kept(
-  copies.of(["listKnownPeople"], Schema.Array(KnownPerson)),
+  Copies.device.of(["listKnownPeople"], Schema.Array(KnownPerson)),
   (client) => client("listKnownPeople", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
@@ -65,28 +71,30 @@ export const searchCharactersAtom = family((query: string) =>
 );
 
 export const planAtom = family((token: string) =>
-  kept(copies.of(["getPlan", token], Plan), (client) =>
+  kept(Copies.device.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
 );
 
-export const deliveriesAtom = family((token: string) =>
-  kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
-    client("listDeliveries", { token }),
+/** Asked apart from the files, which are not to wait for Fade. */
+export const releasesAtom = family((token: string) =>
+  kept(
+    Copies.device.of(["listReleases", token], Schema.Array(Release)),
+    (client) => client("listReleases", { token }),
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
-export const folderAtom = family((token: string) =>
-  kept(copies.of(["getFolder", token], Folder), (client) =>
-    client("getFolder", { token }),
-  ).pipe(withReactivity([{ folder: [token] }]), revalidated),
+export const deliveriesAtom = family((token: string) =>
+  kept(Copies.device.of(["listDeliveries", token], Deliveries), (client) =>
+    client("listDeliveries", { token }),
+  ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
 /** The card of what a sortie is about, in the language of who reads it. */
 const cardAtom = family(
   ({ app, key, language }: Subject & { language: string }) =>
     kept(
-      copies.of(
+      Copies.device.of(
         ["getSubject", app, key, language],
         Schema.NullOr(SubjectCardSchema),
       ),

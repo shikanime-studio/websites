@@ -164,11 +164,14 @@ export function openJournal(near: typeof Vfs.Service, turn: Turn) {
 }
 export type OpenJournal = ReturnType<typeof openJournal>;
 
+/** Something that waits, and the folder that it goes to. */
+export type WaitingEntry = Entry & { readonly folder: string };
+
 /** What waits in `near`, for who does not need the far place. */
 export const waitingIn = (
   near: typeof Vfs.Service,
   turn: Turn,
-): Effect.Effect<readonly Entry[], ReadError> =>
-  Effect.map(openJournal(near, turn).now, ({ waiting }) =>
-    waiting.map(entryOf),
+): Effect.Effect<readonly WaitingEntry[], ReadError> =>
+  Effect.map(openJournal(near, turn).now, ({ waiting, real }) =>
+    waiting.map((one) => ({ ...entryOf(one), folder: real(one.folder) })),
   );

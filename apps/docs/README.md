@@ -19,6 +19,7 @@ pnpm build               # fails on a broken link
 
 The pages are Markdown files in `docs/`, one folder for each section. Merging to
 `main` deploys them. A page that moves gets a line in `public/_redirects`.
+The pages of the libraries are the `README.md` of each package.
 
 ## Documentation
 
@@ -26,4 +27,5 @@ The pages are Markdown files in `docs/`, one folder for each section. Merging to
   page
 - [Writing documentation](docs/contributing/documentation.md)
 - [Developing it](docs/products/docs/develop.md): where things are, deploying
+- [Adding a component](docs/design/contribute.md) to the design system
 - [Architecture](docs/products/docs/architecture.md)

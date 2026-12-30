@@ -1,8 +1,10 @@
 import type { MessageKey } from "../../i18n/messages";
 import type { Feature } from "./features";
+import { BuiltInModel } from "@shikanime-studio/harness";
 import { NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
+import { readKept } from "../ask/accounts";
 import { canChooseDestination } from "../export/export";
 import { canOpenFolders } from "../photos/fs";
 import { listProjects } from "../projects/projects-store";
@@ -69,16 +71,20 @@ const checkCopies = Effect.acquireUseRelease(
       return (await file.getFile()).size === 1;
     }),
   ({ root, name }) =>
-    Effect.ignore(Effect.tryPromise(() => root.removeEntry(name))),
+    Effect.ignore(
+      Effect.tryPromise(() => root.removeEntry(name)),
+      { log: true },
+    ),
 ).pipe(
   Effect.orElseSucceed(() => false),
   Effect.map((isKept) => (isKept ? works : lacks("compat.copies.lacking"))),
 );
 
-const checkProjects = Effect.match(listProjects, {
-  onSuccess: () => works,
-  onFailure: () => lacks("compat.projects.lacking"),
-});
+const checkProjects = listProjects.pipe(
+  Effect.as(works),
+  Effect.tapError((error) => Effect.logWarning("No projects here", error)),
+  Effect.orElseSucceed(() => lacks("compat.projects.lacking")),
+);
 
 /** A browser that can't write a format makes a PNG instead. */
 const checkWebp = Effect.tryPromise(async () => {
@@ -91,6 +97,18 @@ const checkWebp = Effect.tryPromise(async () => {
   Effect.map((isWebp) => (isWebp ? works : lacks("compat.webp.lacking"))),
 );
 
+/** A key counts, and so does a model that is still to be downloaded. */
+const checkAsking = Effect.all([
+  BuiltInModel.availability({ languages: ["en"] }),
+  readKept,
+]).pipe(
+  Effect.map(([state, kept]) =>
+    state === "unavailable" && kept.accounts.length === 0
+      ? lacks("compat.asking.lacking")
+      : works,
+  ),
+);
+
 export const checks: Readonly<
   Record<Feature, Effect.Effect<Finding, never, PhotoEngine>>
 > = {
@@ -100,4 +118,5 @@ export const checks: Readonly<
   projects: checkProjects,
   saving: whether(canChooseDestination, "compat.saving.lacking"),
   webp: checkWebp,
+  asking: checkAsking,
 };
