@@ -488,6 +488,62 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   expect((await boxOf(page, "Vectorscope")).x).toBe(0);
 });
 
+test("panels give way in a small window, and are as before after it", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const space = (panels: readonly string[], size?: number) => ({
+      ...{ _tag: "space", panels, isFolded: false, size },
+    });
+    const scopes = [space(["vectorscope"]), space(["waveform"])];
+    const around = [
+      { _tag: "line", axis: "column", parts: scopes, size: 260 },
+      { _tag: "space", panels: ["preview"], isFolded: false },
+      space(["steps", "versions"], 280),
+    ];
+    const parts = [
+      { _tag: "line", axis: "row", parts: around },
+      space(["color", "effects", "tools", "export", "photos"], 320),
+    ];
+    const layouts = { edit: { _tag: "line", axis: "column", parts } };
+    localStorage.setItem("fade-settings", JSON.stringify({ layouts }));
+  });
+  await openFolder(page, [{ name, bytes }]);
+  await expect(panel(page, "Color")).toBeVisible();
+
+  const usual = { width: 1280, height: 720 };
+  const sizes = () =>
+    page.locator("[data-panel]").evaluateAll((panels) =>
+      panels.map((one) => {
+        const { width, height } = one.getBoundingClientRect();
+        return [Math.round(width), Math.round(height)];
+      }),
+    );
+  const before = await sizes();
+  const windows = await generated(
+    "smaller windows",
+    fc.array(
+      fc.record({
+        width: fc.integer({ min: 780, max: 1000 }),
+        height: fc.integer({ min: 360, max: 480 }),
+      }),
+      { minLength: 3, maxLength: 5 },
+    ),
+  );
+  for (const small of windows) {
+    await page.setViewportSize(small);
+    // The panel under the photo leaves a third of the window for it.
+    await expect
+      .poll(async () => (await boxOf(page, "Color")).width)
+      .toBe(small.width);
+    const low = (await boxOf(page, "Color")).height;
+    expect(low).toBeLessThan((small.height * 2) / 3);
+    await expect(panel(page, "Waveform")).toBeVisible();
+    await page.setViewportSize(usual);
+    await expect.poll(sizes).toEqual(before);
+  }
+});
+
 test("a group of tools is pulled out, and put back", async ({ page }) => {
   const isIn = (of: string, label: string) =>
     expect(panel(page, of).getByRole("slider", { name: label })).toHaveCount(1);
