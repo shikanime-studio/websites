@@ -1,5 +1,5 @@
 import type { Vfs } from "./vfs";
-import { Effect, Fiber, Stream } from "effect";
+import { Deferred, Effect, Fiber, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Full, Unavailable } from "./errors";
@@ -328,27 +328,27 @@ describe("makeOutbox", () => {
   it("sends what was written, or removed, while it was on its way", () =>
     Effect.gen(function* () {
       const [there, near] = [yield* makeMemory, yield* makeMemory];
-      let onTheirWay = 0;
-      let letGo = () => {};
-      const gate = new Promise<void>((resolve) => (letGo = resolve));
+      const isOnItsWay = yield* Deferred.make<void>();
+      const gate = yield* Deferred.make<void>();
       const far: Place = {
         ...there,
         create: (file) =>
           Effect.gen(function* () {
             const made = yield* there.create(file);
-            if (++onTheirWay <= 1) yield* Effect.promise(() => gate);
+            // Only the first waits: after that the gate is open.
+            yield* Deferred.succeed(isOnItsWay, undefined);
+            yield* Deferred.await(gate);
             return made;
           }),
       };
       const { vfs, send } = makeOutbox(far, near);
       const { id } = yield* add(vfs, vfs.root, "a", "one");
       const sending = yield* Effect.forkChild(send);
-      yield* Effect.sleep(20);
-      expect(onTheirWay).toBe(1);
+      yield* Deferred.await(isOnItsWay);
       yield* vfs.replace(id, contents("two"));
       const { id: gone } = yield* add(vfs, vfs.root, "b", "three");
       yield* vfs.remove(gone);
-      letGo();
+      yield* Deferred.succeed(gate, undefined);
       yield* Fiber.join(sending);
       expect(yield* filesOf(there)).toEqual([["/a", "two"]]);
     }).pipe(Effect.runPromise));
