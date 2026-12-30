@@ -7,7 +7,7 @@ sidebar_label: Develop
 
 Run Docs on your computer, change it, and deploy it. The code is in
 [`apps/docs`](https://github.com/shikanime-studio/websites/tree/main/apps/docs).
-It's on TanStack Start with Mermaid diagrams, [like the other
+It's on TanStack Start with diagrams written in Mermaid, [like the other
 apps](../shared-parts.md). To write a page, see
 [Write documentation](../../contributing/documentation.md).
 
@@ -52,7 +52,7 @@ An example is a React component without options, the default export of a file in
 | `src/components/drawings/`  | the drawings of the pages                         |
 | `src/components/reference/` | tables of options, libraries, and example frames  |
 | `src/routes/`               | the pages, the examples and the sitemap           |
-| `src/hooks/`                | diagrams, copying code, the part on show          |
+| `src/hooks/`                | copying code, the part on show                    |
 | `src/assets/site.css`       | how the lists around a page look                  |
 | `public/_redirects`         | where the pages that moved are now                |
 | `tests/e2e/reading.spec.ts` | what a reader does, tried on every page or on any |

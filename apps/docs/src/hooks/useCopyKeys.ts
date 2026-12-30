@@ -24,9 +24,7 @@ function copyKey(code: HTMLElement): HTMLButtonElement {
 export function useCopyKeys(textRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const pieces = Array.from(
-      textRef.current?.querySelectorAll<HTMLElement>(
-        "pre:not(:has(> .language-mermaid))",
-      ) ?? [],
+      textRef.current?.querySelectorAll<HTMLElement>("pre") ?? [],
       (code) => {
         const frame = document.createElement("div");
         frame.className = "code";

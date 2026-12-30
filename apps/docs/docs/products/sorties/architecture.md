@@ -12,8 +12,8 @@ connects the people who look for each other on the day.
 flowchart LR
   B[Browser] -->|Effect RPC, files| W[Worker: sorties]
   B <-->|positions, over a WebSocket| L[Durable Object: LivePositions]
-  L --> D1
-  W --> D1[(D1: sorties)]
+  L --> D1[(D1: sorties)]
+  W --> D1
   W --> R2[(R2: sorties)]
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]

@@ -48,6 +48,8 @@ export const isAccess = (name: string): name is Access =>
 export const ownScopes = {
   /** Open the boxes that it made, for whoever they are. */
   boxes: "boites.own",
+  /** Ask what someone is in the studio, for pages that only admins see. */
+  roles: "accounts.roles.read",
 } as const;
 
 export type OwnAccess = keyof typeof ownScopes;
@@ -55,6 +57,7 @@ export type OwnAccess = keyof typeof ownScopes;
 /** The app where each of them counts. */
 export const ownAccessApps = {
   boxes: "boites",
+  roles: "accounts",
 } as const satisfies Record<OwnAccess, SiteName>;
 
 export const isOwnAccess = (name: string): name is OwnAccess =>

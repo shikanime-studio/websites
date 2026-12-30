@@ -10,6 +10,7 @@ export * from "./graph/overlay";
 export * from "./graph/people";
 export * from "./graph/plan";
 export * from "./kernel-plugin";
+export * from "./module-settings";
 export * from "./part";
 export * from "./passes/color-range";
 export * from "./passes/framing";
