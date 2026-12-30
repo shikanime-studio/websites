@@ -1,6 +1,7 @@
 import type { OptionsConfig, TypedFlatConfigItem } from "@antfu/eslint-config";
 import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
+import { iconTooltip } from "./icon-tooltip";
 
 type Lint = ReturnType<typeof antfu>;
 
@@ -76,6 +77,13 @@ const components: TypedFlatConfigItem[] = [
   },
 ];
 
+/** An icon alone says too little: every key without words says what it does. */
+const bubbles: TypedFlatConfigItem = {
+  files: ["src/**/*.tsx"],
+  plugins: { studio: { rules: { "icon-tooltip": iconTooltip } } },
+  rules: { "studio/icon-tooltip": "error" },
+};
+
 const common: TypedFlatConfigItem[] = [
   { ignores: ignored },
   {
@@ -114,6 +122,7 @@ const common: TypedFlatConfigItem[] = [
   },
   ...named,
   ...components,
+  bubbles,
   {
     // It gives a promise: what fails later is not put down to its test.
     files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],

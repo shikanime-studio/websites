@@ -1,9 +1,9 @@
 import type { Version } from "../../lib/edits/edits";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
 import { Check, GitFork, Pin, StickyNote } from "lucide-react";
@@ -112,12 +112,11 @@ function RowActions({
     },
   ];
   return actions.map(({ id, name, icon, run }) => (
-    <IconButton
+    <StudioIconButton
       key={id}
       icon={icon}
       label={name}
       size="sm"
-      tooltip={name}
       variant="ghost"
       onClick={run}
     />

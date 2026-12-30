@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { CheckCheck, CircleCheck, Undo2 } from "lucide-react";
 import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -42,13 +42,12 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
         <>
           <RateControls />
           <div className="ml-auto">
-            <IconButton
+            <StudioIconButton
               icon={<CircleCheck aria-hidden className="h-4.5 w-4.5" />}
               isDisabled={files.length < 2}
               label={t("chosen.start")}
               onClick={() => setIsChoosing(true)}
               size="sm"
-              tooltip={t("chosen.start")}
               variant="secondary"
             />
           </div>
@@ -89,19 +88,17 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
         </div>
       </div>
       <div className="ml-auto flex items-center gap-1">
-        <IconButton
+        <StudioIconButton
           icon={<CheckCheck className="h-4.5 w-4.5" />}
           label={t("chosen.all")}
-          tooltip={t("chosen.all")}
           onClick={() => choose("all")}
           size="sm"
           variant="ghost"
         />
-        <IconButton
+        <StudioIconButton
           icon={<Undo2 className="h-4.5 w-4.5" />}
           isDisabled={!canUndo || isChanging}
           label={t("chosen.undoAll")}
-          tooltip={t("chosen.undoAll")}
           onClick={() => undo()}
           size="sm"
           variant="ghost"

@@ -55,6 +55,7 @@ function StarButton({ count }: { count: StarCount }) {
       isIconOnly
       isPressed={count === stars}
       label={t("rating.stars", { count })}
+      tooltip={t("rating.stars", { count })}
       onPressedChange={() => rate({ stars: starsAfterPress(stars, count) })}
       size="sm"
     />
@@ -65,12 +66,14 @@ function MarkButton({ flag, Icon }: (typeof Marks)[number]) {
   const t = useWords();
   const now = useAtomValue(shownRatingAtom).flag;
   const rate = useAtomSet(rateAtom);
+  const label = t(flag === "picked" ? "rating.pick" : "rating.reject");
   return (
     <ToggleButton
       icon={<Icon aria-hidden className="h-4 w-4" />}
       isIconOnly
       isPressed={now === flag}
-      label={t(flag === "picked" ? "rating.pick" : "rating.reject")}
+      label={label}
+      tooltip={label}
       onPressedChange={() => rate({ flag: flagAfterPress(now, flag) })}
       size="sm"
     />

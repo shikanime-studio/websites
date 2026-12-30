@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import type { NewsItem } from "../../news/news";
 import type { SiteName } from "../../site";
 import { useToast } from "@astryxdesign/core/Toast";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { BellIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Exit } from "effect";
@@ -29,6 +30,7 @@ export function NewsMenu({
   const { news, isFailed, outbox, perform, readBeforeLeaving, refresh } =
     useNews(accountsSite);
   const toast = useToast();
+  const keyRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -54,7 +56,7 @@ export function NewsMenu({
         }
         className="studio-news__key"
         popoverTarget="studio-news"
-        title={words.news}
+        ref={keyRef}
         type="button"
       >
         <BellIcon />
@@ -112,6 +114,7 @@ export function NewsMenu({
           <NewsMissing isFailed={isFailed} />
         )}
       </div>
+      <Tooltip anchorRef={keyRef} content={words.news} />
     </>
   );
 }

@@ -1,5 +1,5 @@
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { FunnelX } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { NoFilter } from "../../lib/library/filter";
@@ -14,12 +14,11 @@ export function FilterNotice() {
   const label = t("filter.showHidden", { count });
   return (
     <div className="bg-surface border-border flex shrink-0 items-center border-r px-1">
-      <IconButton
+      <StudioIconButton
         icon={<FunnelX aria-hidden className="h-4.5 w-4.5" />}
         label={label}
         onClick={() => setFilter(NoFilter)}
         size="sm"
-        tooltip={label}
         variant="ghost"
       />
     </div>

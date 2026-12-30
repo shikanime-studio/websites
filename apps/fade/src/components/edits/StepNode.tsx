@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { useScopeHint } from "../../hooks/masks/useScopeHint";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Eye, EyeOff } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -49,7 +49,7 @@ export function StepNode({
       >
         {children}
       </button>
-      <IconButton
+      <StudioIconButton
         icon={<EyeIcon className="h-4 w-4" />}
         label={t(visible ? "step.hide" : "step.show", { name })}
         size="sm"

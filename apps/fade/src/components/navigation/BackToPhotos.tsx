@@ -1,5 +1,5 @@
-import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { ArrowLeft } from "lucide-react";
 import { useIsWide } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
@@ -18,7 +18,7 @@ export function BackToPhotos({
   const waiting = useAtomValue(waitingFolderAtom);
   if (place === null && waiting === null) return null;
   return (
-    <Button
+    <StudioIconButton
       href={`/${search}`}
       icon={<ArrowLeft aria-hidden className="h-4 w-4" />}
       isIconOnly={!isWide}

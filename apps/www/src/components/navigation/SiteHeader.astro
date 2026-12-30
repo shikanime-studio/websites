@@ -24,7 +24,7 @@ const front = pathIn(language, Astro.url.pathname) === home ? '' : home
 <header class="studio-header">
   <div class="studio-shell studio-header__bar">
     <div class="studio-brand">
-      <a class="studio-brand__home" href={home} aria-label="Shikanime Studio">
+      <a class="studio-brand__home" href={home} aria-label="Shikanime Studio" data-bubble={studioWords[language].home}>
         <StudioMark />
       </a>
       <StudioApps current="Shikanime Studio" language={language}>

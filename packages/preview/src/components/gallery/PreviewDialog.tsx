@@ -99,6 +99,7 @@ function DialogButton({ label, onClick, icon: Icon }: DialogButtonProps) {
       icon={<Icon className="text-on-dark h-6 w-6" />}
       label={label}
       onClick={onClick}
+      tooltip={label}
       variant="ghost"
       xstyle={styles.button}
     />

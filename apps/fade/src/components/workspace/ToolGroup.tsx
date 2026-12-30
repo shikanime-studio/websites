@@ -2,7 +2,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import type { AtHand } from "../../lib/workspace/tools";
 import type { EditGroup } from "../../lib/workspace/workspaces";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { PanelRight } from "lucide-react";
 import { useRef } from "react";
 import { useEditGroups } from "../../hooks/workspace/useEditGroups";
@@ -73,10 +73,9 @@ function PullOut({ group, host }: { group: EditGroup; host: string }) {
   const label = t("panel.pullOut", { panel: t(`workspace.${group}`) });
   return (
     <div className="absolute top-0 right-9">
-      <IconButton
+      <StudioIconButton
         icon={<PanelRight className="h-3.5 w-3.5" />}
         label={label}
-        tooltip={label}
         onClick={() =>
           change({
             ...{ _tag: "move", place, ids: [group] },

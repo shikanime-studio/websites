@@ -1,5 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { Heart, Share } from "lucide-react";
 import { useWords } from "../../i18n/messages";
@@ -19,12 +19,12 @@ export function CardOrder() {
           variant="primary"
           xstyle={styles.request}
         />
-        <IconButton
+        <StudioIconButton
           icon={<Heart className="h-5 w-5" />}
           label={t("card.like")}
           variant="secondary"
         />
-        <IconButton
+        <StudioIconButton
           icon={<Share className="h-5 w-5" />}
           label={t("card.share")}
           variant="secondary"
