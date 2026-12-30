@@ -4,7 +4,12 @@ import { readEach } from "@shikanime-studio/app/read-each";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
+import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { readEmailNews } from "../lib/email/choice";
+import { mailer } from "../lib/email/mailer";
+import { chooseEmailNews } from "../lib/email/news-email";
+import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
 import {
   answerInvitation,
@@ -327,4 +332,16 @@ export const handlersLayer = group.toLayer({
     Effect.flatMap(signIn(headers), (owner) =>
       Effect.promise(() => forgetDevice(createD1Database(), owner, endpoint)),
     ),
+  getEmailNews: () =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      Effect.promise(() => readEmailNews(createD1Database(), id)),
+    ),
+  setEmailNews: (choice) =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      yield* chooseEmailNews(createD1Database(), id, choice, {
+        site: SITE,
+        unsubscribing: unsubscribing(),
+      });
+    }).pipe(Effect.provide(mailer())),
 });

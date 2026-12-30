@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -55,6 +55,10 @@ inviter.
 Si vous activez les notifications sur un appareil, Accounts garde l'adresse que
 votre navigateur donne pour lui, les clés qui chiffrent les messages et votre
 langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
+
+Si vous activez les notifications par e-mail, Accounts garde depuis quand et la
+langue à utiliser. Il garde aussi le fait qu'un e-mail a été envoyé, sans son
+texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 
 ### Sorties
 
@@ -155,7 +159,8 @@ l'exige.
 - **Cloudflare** fait tourner nos serveurs et stocke les données. C'est une
   entreprise américaine qui a des serveurs dans le monde entier, certifiée au
   titre du cadre de protection des données UE–États-Unis (Data Privacy
-  Framework).
+  Framework). Elle achemine aussi nos e-mails : elle traite donc votre adresse et
+  leur contenu.
 - **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
   conserve les fichiers de votre drive si vous connectez votre Google Drive.
   Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu

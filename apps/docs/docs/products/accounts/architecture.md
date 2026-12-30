@@ -205,6 +205,35 @@ sequenceDiagram
 - The app that tells has its answer before anything is sent, and never fails
   with it. A device that is off gets the message for a day.
 
+### By email
+
+Someone can also have news sent to the address of their account. It is off until
+they turn it on, and goes to an address only once it is verified.
+`packages/email` does the sending, and an app that tells news does nothing for
+it.
+
+[Cloudflare Email Service](https://developers.cloudflare.com/email-service/)
+sends them, through the binding `EMAIL`, from `news@shikanime.studio`. Its records
+are at `cf-bounce.shikanime.studio`, apart from those that receive the mail of the
+studio.
+
+- The studio is on the free plan, which only reaches addresses that are [confirmed
+  in Cloudflare](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
+  The paid plan of Workers reaches anyone, with no change in the code.
+- Turning it on sends a first email. If Cloudflare refuses the address, it stays
+  off, and the page says why.
+- The same news goes once a day at most, and someone gets 20 emails in 24 hours.
+  The rest stays in the bell.
+- An email leads to `/news/{id}`, which marks the news as read for who is signed
+  in. It has no pictures, so nobody can tell whether it was opened.
+- `/unsubscribe/{token}` ends them without a sign-in. The token holds the id of
+  the person, signed with a key that comes from `BETTER_AUTH_SECRET`. It can do
+  nothing else. Only a `POST` ends them, as mail programs open links by
+  themselves. Their own button does that `POST` ([RFC
+  8058](https://www.rfc-editor.org/rfc/rfc8058)).
+- `sent_email` holds a hash of what was sent for a month, never the words or the
+  address.
+
 ## The data
 
 | Tables                                                    | Hold                              |
@@ -217,6 +246,7 @@ sequenceDiagram
 | `jwks`                                                    | the keys that sign tokens         |
 | `news`, `muted_news`                                      | what the apps told, and who turned which off |
 | `push_device`                                             | the browsers that show news with no app open |
+| `sent_email`                                              | which emails went out, so that none goes twice |
 | `rate_limits`                                             | how often `/api/auth` was asked   |
 
 ## Why it is like this

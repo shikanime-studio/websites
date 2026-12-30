@@ -3,6 +3,24 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    "newsEmail.onTitle": "Notifications by email are on",
+    "newsEmail.onBody":
+      "From now on you also get the news of your apps at this address.",
+    "newsEmail.onOpen": "Open the settings",
+    "newsEmail.open": "Open in {app}",
+    "newsEmail.why":
+      "You get this because you turned on notifications by email in Accounts.",
+    "newsEmail.choose": "Choose what you get",
+    "newsEmail.stop": "Stop these emails",
+    "unsubscribe.title": "Stop notifications by email?",
+    "unsubscribe.body": "You still find them in the bell of every app.",
+    "unsubscribe.stop": "Stop these emails",
+    "unsubscribe.doneTitle": "No more notifications by email",
+    "unsubscribe.doneBody": "You can turn them on again in the settings.",
+    "unsubscribe.failedTitle": "This link doesn't work",
+    "unsubscribe.failedBody":
+      "Sign in and turn off notifications by email in the settings.",
+    "unsubscribe.settings": "Open the settings",
     "app.description": "One account for all of Shikanime Studio",
     center: "Accounts Center",
     backHome: "Go home",
@@ -229,6 +247,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.failed": "That did not work. Try again.",
   },
   fr: {
+    "newsEmail.onTitle": "Les notifications par e-mail sont activées",
+    "newsEmail.onBody":
+      "Vous recevez désormais aussi les nouvelles de vos apps à cette adresse.",
+    "newsEmail.onOpen": "Ouvrir les réglages",
+    "newsEmail.open": "Ouvrir dans {app}",
+    "newsEmail.why":
+      "Vous recevez cet e-mail car vous avez activé les notifications par e-mail dans Accounts.",
+    "newsEmail.choose": "Choisir ce que vous recevez",
+    "newsEmail.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.title": "Arrêter les notifications par e-mail ?",
+    "unsubscribe.body":
+      "Vous les retrouvez toujours dans la cloche de chaque app.",
+    "unsubscribe.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.doneTitle": "Plus de notifications par e-mail",
+    "unsubscribe.doneBody": "Vous pouvez les réactiver dans les réglages.",
+    "unsubscribe.failedTitle": "Ce lien ne fonctionne pas",
+    "unsubscribe.failedBody":
+      "Connectez-vous et désactivez les notifications par e-mail dans les réglages.",
+    "unsubscribe.settings": "Ouvrir les réglages",
     "app.description": "Un seul compte pour tout Shikanime Studio",
     center: "Espace compte",
     backHome: "Retour à l'accueil",
@@ -462,6 +499,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.failed": "Cela n'a pas marché. Réessayez.",
   },
   ja: {
+    "newsEmail.onTitle": "メール通知をオンにしました",
+    "newsEmail.onBody": "これからは、アプリの通知がこのアドレスにも届きます。",
+    "newsEmail.onOpen": "設定を開く",
+    "newsEmail.open": "{app} で開く",
+    "newsEmail.why":
+      "Accounts でメール通知をオンにしているため、このメールが届いています。",
+    "newsEmail.choose": "受け取る通知を選ぶ",
+    "newsEmail.stop": "メール通知を止める",
+    "unsubscribe.title": "メール通知を止めますか？",
+    "unsubscribe.body": "通知は各アプリのベルで引き続き確認できます。",
+    "unsubscribe.stop": "メール通知を止める",
+    "unsubscribe.doneTitle": "メール通知を止めました",
+    "unsubscribe.doneBody": "設定でもう一度オンにできます。",
+    "unsubscribe.failedTitle": "このリンクは使えません",
+    "unsubscribe.failedBody":
+      "ログインして、設定でメール通知をオフにしてください。",
+    "unsubscribe.settings": "設定を開く",
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
     center: "アカウントセンター",
     backHome: "ホームへ戻る",

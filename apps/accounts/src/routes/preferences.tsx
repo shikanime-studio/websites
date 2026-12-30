@@ -2,6 +2,7 @@ import { AppSettings } from "@shikanime-studio/app/settings";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { DeviceNews } from "../components/preferences/DeviceNews";
+import { EmailNews } from "../components/preferences/EmailNews";
 import { SITE } from "../lib/config";
 
 /** Not under `/settings`, which is the account, for who is signed in. */
@@ -15,7 +16,12 @@ function PreferencesPage() {
     <AppSettings
       above={[{ href: "/settings", label: words.home }]}
       accountsSite={SITE}
-      device={<DeviceNews />}
+      ownNews={
+        <>
+          <DeviceNews />
+          <EmailNews />
+        </>
+      }
     />
   );
 }
