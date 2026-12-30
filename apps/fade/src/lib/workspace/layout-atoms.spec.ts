@@ -192,7 +192,7 @@ describe("savedLayoutsAtom", () => {
             expect(gridIn(fade, at)).toEqual(kept);
             expect(elsewhere(fade, at)).toEqual(beside);
             expect(layoutsIn(fade, at).saved).toEqual([
-              { name: called, isUsed: true },
+              { name: called, grid: kept, isUsed: true },
             ]);
             for (const other of Places.filter((one) => one !== at))
               expect(layoutsIn(fade, other).saved).toEqual([]);
@@ -230,16 +230,47 @@ describe("savedLayoutsAtom", () => {
     );
   });
 
+  it("gives one another name, which no other one has", async () => {
+    const called = fc.constantFrom("a", "b", "c", "__proto__");
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.tuple(called, actions), { selector: ([n]) => n }),
+        ...[called, called],
+        (kept, from, to) => {
+          const registry = started();
+          for (const [name, before] of kept) {
+            for (const one of before) registry.set(layoutAtom, one);
+            registry.set(savedLayoutsAtom, {
+              _tag: "save",
+              place: "edit",
+              name,
+            });
+          }
+          const { saved: before } = layoutsIn(registry, "edit");
+          registry.set(savedLayoutsAtom, {
+            ...{ _tag: "rename", place: "edit", name: from, to },
+          });
+          const isTaken = kept.some(([name]) => name === to);
+          expect(layoutsIn(registry, "edit").saved).toEqual(
+            before.map((one) =>
+              one.name === from && !isTaken ? { ...one, name: to } : one,
+            ),
+          );
+        },
+      ),
+    );
+  });
+
   it("says whether the panels are where they started", async () => {
     await fc.assert(
       fc.property(actions, place, (before, at) => {
         const registry = started();
         const start = gridIn(registry, at);
         for (const one of before) registry.set(layoutAtom, one);
-        const { isOwn } = layoutsIn(registry, at);
-        if (isOwn) expect(gridIn(registry, at)).toEqual(start);
+        if (layoutsIn(registry, at).own.isUsed)
+          expect(gridIn(registry, at)).toEqual(start);
         registry.set(layoutAtom, { _tag: "reset", place: at });
-        expect(layoutsIn(registry, at).isOwn).toBe(true);
+        expect(layoutsIn(registry, at).own.isUsed).toBe(true);
       }),
     );
   });

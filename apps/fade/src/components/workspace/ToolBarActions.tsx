@@ -15,7 +15,7 @@ import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AskButton } from "../ask/AskButton";
 import { AssistantButton } from "../assistant/AssistantButton";
-import { LayoutsMenu } from "./LayoutsMenu";
+import { LayoutsButton } from "../layouts/LayoutsButton";
 
 /** The keys of the editor, as far as the window has room for them. */
 export function ToolBarActions({
@@ -56,7 +56,7 @@ export function ToolBarActions({
           variant="ghost"
         />
       )}
-      {!isPhone && <LayoutsMenu />}
+      {!isPhone && <LayoutsButton />}
       <AskButton />
       <AssistantButton href={`/settings${search}`} />
       {(isPhone || place === "library" || !hasVersions) && (

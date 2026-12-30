@@ -28,11 +28,13 @@ remembers how you arrange them, in the Library and in Edit each by itself.
 - **Pull out:** drag Frame, Color or Effects out of the tools by its name, or
   press the button beside it. It becomes a panel of its own. To undo this,
   drag it back onto the middle of the tools.
-- **Save:** press **Layouts** in the header, and give the panels as they are now
-  a name. The same name again saves over it. The Library and Edit have a list
-  each.
-- **Go back:** press a name under **Layouts**, or search for it. **Fade's own**
-  puts the panels back where they started.
+- **Choose a layout:** press **Layouts** in the header, and press the drawing of
+  one. Edit has Simple, Color, Retouching and Sorting, and the Library has Only
+  photos and Handing over. Only those your window has room for are there.
+  **Fade's own** puts the panels back where they started.
+- **Save your own:** in the same window, give the panels as they are now a name.
+  The same name again saves over it. The buttons beside it rename or delete it.
+  The Library and Edit have layouts of their own.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows
