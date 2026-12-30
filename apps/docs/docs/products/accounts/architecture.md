@@ -64,7 +64,7 @@ named after the app and what it lets others do.
 
 | Permission             | Lets an app                                          | Used by       |
 | ---------------------- | ---------------------------------------------------- | ------------- |
-| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
+| `transfert.send`       | send files, email their link, and revoke those       | Sorties       |
 | `boites.files`         | keep files, and open those                           | no app yet    |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert     |

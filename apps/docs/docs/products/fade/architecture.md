@@ -18,7 +18,7 @@ flowchart LR
   end
   subgraph worker["Web worker: packages/images"]
     RPC[Effect RPC]
-    CODEC[Codec: JPEG, TIFF, RAF]
+    CODEC[Codec: JPEG, TIFF, RAF, ARW]
     ENGINE[Render engine: TypeGPU]
   end
   subgraph finder["Web worker: packages/people"]
@@ -83,8 +83,10 @@ goes first, and a node is drawn again only when something before it changed. The
 versions have such pictures too, each drawn once it is scrolled to.
 
 `graph-view.ts` decides which part of the graph is in sight. A graph that fits
-is in the middle of its whole panel, buttons included, or as close to it as the
-buttons leave room for. Of a longer one, the chosen step is.
+is in the middle of its whole panel. Of a longer one, the chosen step is. After
+the last step, `graph-layout.ts` has a place for the next one, `AddStep`, which
+puts it there. An empty branch is such a place too. The search adds a step after
+the chosen one instead.
 
 The first node is the photo itself. `shownUpToAtom` shows the photo without its
 edits, or with those up to one step: `shownOverlaysAtom` has only these then,
@@ -204,12 +206,29 @@ window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
 There are three places: the Library, Edit and Export. Edit holds Frame, Color and
-Effects. A wide window shows those as groups that fold, in one panel, and a
-phone as a row of buttons over its pages. Which is which is in `workspaces.ts`.
+Effects. A wide window shows those as tabs in one panel, and a phone as a row of
+buttons over its pages. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
-group open unless it was folded by hand.
+group open.
+
+### Groups of tools
+
+In a wide window people group the tools of Color and Effects themselves, and
+`tool-groups.ts` has the rules. A group has an id, a name if it was given one,
+and the ids of its tools in order. The settings keep only that.
+
+- Whatever was stored, every tool is in one group, once. One that is new, such
+  as that of a plugin just added, is where it says it starts.
+- Color and Effects are always there, and a group that people made is gone with
+  its last tool. Frame takes no other tools and gives none away, as it is about
+  the whole photo.
+- A group that people made is a panel like any other (`group-atoms.ts`), which
+  starts within the tools. So a tool on its own is a group of one, without a
+  name, in a panel of its own, and the grid knows nothing of tools.
+- What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
+  scrolls, so there the window behind the plus does the same.
 
 ## Places are an open list too
 
@@ -335,9 +354,14 @@ in the files, even when someone edits during the export.
   that is hidden, is no change.
 - The number is the key of the record. Two tabs that export at once can't take
   the same one: the second looks again.
-- A link of Transfert that photos went out with is noted on their release, once
-  Transfert has all the files. The release keeps its address and its end, and
-  shows it until then. It never asks Transfert whether the link is still there.
+- Photos that go out with a link are handed over to Transfert's page, and are a
+  release from then on. `fade-handed-over` notes which one, until Transfert says
+  what became of it: see
+  [Files from an app in the same browser](../transfert/architecture.md#files-from-an-app-in-the-same-browser).
+  Fade asks when it opens, and when Transfert opens `/handed-over` out of sight.
+- The release then keeps the link's address and its end, and shows it until then.
+  It never asks again whether the link is still there. Of a shared project, the
+  server is told too, so that its people see the link.
 - An export doesn't fail because its release can't be kept. That is only logged.
 
 ## Large folders
@@ -359,11 +383,13 @@ there.
 ## Drawing
 
 A format only decides how its pixels reach the first texture. JPEG is decoded by
-the browser. A RAF has its sensor data read and demosaiced, for X-Trans and
-Bayer. Then every photo goes through the same plugins, in this order: crop,
-lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
-curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
-grain.
+the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
+demosaiced, for X-Trans and Bayer, with the colors and the lens correction of its
+camera. If those data are damaged or stored in an unknown way, the JPEG in the
+file stands in, and the warning sign says so. Then every photo goes through the
+same plugins, in this order: crop, lens, light, color wheels, RGB mixer, curve,
+color, color mixer, saturation curves, color tone, vignette, noise reduction,
+presence, sharpening, pixel sort, grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))

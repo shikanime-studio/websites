@@ -1,7 +1,7 @@
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
-import type { SensorImage } from "../../codec/raf/raf-sensor";
+import type { SensorImage } from "../../codec/sensor/sensor";
 import tgpu, { d, std } from "typegpu";
-import { Cfa } from "../../codec/raf/raf-sensor";
+import { Cfa } from "../../codec/sensor/sensor";
 import { encodeSrgb } from "../color-math";
 import { WorkingFormat } from "../plugin";
 

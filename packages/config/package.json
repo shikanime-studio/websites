@@ -16,6 +16,7 @@
     "./offline-tests": "./src/offline-tests.ts",
     "./own-browser": "./src/own-browser.ts",
     "./own-logo": "./src/own-logo.ts",
+    "./page-script": "./src/page-script.ts",
     "./phone-page": "./src/phone-page.ts",
     "./picture-run": "./src/picture-run.ts",
     "./pictures": "./src/pictures.ts",

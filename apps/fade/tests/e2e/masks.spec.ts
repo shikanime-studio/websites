@@ -6,6 +6,7 @@ import {
   addStep,
   changeStep,
   colorsAt,
+  EmptyBranch,
   openFolder,
   photo,
   press,
@@ -163,7 +164,7 @@ test("branches are blended as each blend mode says", async ({ page }) => {
   await changeStep(page, "Split");
   await button(page, "Linear 1").click();
   await changeStep(page, "Move earlier");
-  await expect(button(page, "Empty branch")).toHaveCount(0);
+  await expect(button(page, EmptyBranch)).toHaveCount(0);
   await button(page, "Split 1: Add").click();
 
   const Laws = [
@@ -196,7 +197,7 @@ test("branches are blended as each blend mode says", async ({ page }) => {
   await page.getByRole("combobox", { name: "Blend" }).click();
   await page.getByRole("option", { name: "Mix" }).click();
   await button(page, "Add branch").click();
-  await expect(button(page, "Empty branch")).toBeVisible();
+  await expect(button(page, EmptyBranch)).toBeVisible();
   await expect
     .poll(() => isLike(blended((p, a, b) => (p + a + b) / 3)))
     .toBeLessThanOrEqual(3);

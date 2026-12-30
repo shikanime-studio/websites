@@ -8,7 +8,7 @@ GPU, off the main thread.
 
 | Layer | Folder | What it owns |
 | --- | --- | --- |
-| Codec | `src/codec` | field model, decoding and encoding, RAF sensor data |
+| Codec | `src/codec` | field model, decoding and encoding, RAF and ARW sensor data |
 | Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram, scopes |
 | Filler | `src/filler` | the same boundary for finding what covers a removed object |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
@@ -55,7 +55,7 @@ photo takes the same path:
 ```text
 JPEG, PNG, WebP: decoded by the browser --+
                                           +-> scale -> graph of overlays -> bitmap
-RAF: sensor data -> demosaic -------------+
+RAF, ARW: sensor data -> demosaic --------+
 ```
 
 Shaders are TypeScript functions marked `'use gpu'`, compiled to WGSL by
@@ -328,10 +328,36 @@ follow from their difference to green; a median takes out specks of color. White
 balance and black level come from the file, and the color matrix from a table by
 camera model.
 
-Sensor data is read whether pixels take two bytes each or are packed. A RAF
-shows the JPEG the camera embedded when its data is compressed (lossless
-included), when its pixels sit on diagonals (SuperCCD), or when the sensor is
-larger than the GPU's textures or memory.
+Sensor data is read however the camera stores it:
+
+| File | Read | Shown by its JPEG |
+| --- | --- | --- |
+| RAF (Fujifilm) | plain, packed, compressed without and with loss | SuperCCD, whose pixels sit on diagonals |
+| ARW (Sony) | plain, 12 bits, compressed, compressed without loss | cameras before 2010, the small and medium sizes that hold colors, and "Compressed HQ" |
+
+A sensor larger than the GPU's textures or memory is shown by the JPEG too.
+`openRawImage` picks the reader by media type. Each of them ends in the same
+`SensorImage`, so nothing after it knows the camera.
+
+What a camera says of its lens (distortion, color fringes and less light in the
+corners) becomes a `LensProfile`, which the lens plugin undoes. The color
+matrices are those of LibRaw and, for the newest cameras, of RawSpeed.
+
+### Damaged files
+
+Nothing in a file is trusted. `readDirectory` in `src/codec/tiff-directory.ts`
+names every tag that leads out of the file. A reader refuses sensor data that is
+cut off, that has more bits than it should, or whose bits do not end where the
+data does. It also refuses a black level or a white balance that no camera would
+write. Sizes are compared with the data before memory is taken for them.
+
+`photo.shortfall` says when a photo is shown with less than its file holds:
+`damaged`, `unknown` (a way to store pixels that is not known here) and `large`
+stand for the camera's JPEG. With `lens`, only the correction is left out,
+because it makes no sense.
+
+Plain and compressed Sony files have no checksum, so a few wrong pixels in the
+middle of one can't be told from a photo.
 
 ## Worker
 
@@ -421,7 +447,7 @@ view.setField("model", "X-T5"); // writes that value's bytes, nothing else
 view.dirty; // the ranges a save has to copy
 ```
 
-`analyze` maps JPEG, TIFF and RAF. It only maps tags the file already has.
+`analyze` maps JPEG, TIFF, RAF and ARW. It only maps tags the file already has.
 
 ## Working copies
 
@@ -504,7 +530,7 @@ handle, a drag-and-drop item or a fetched blob all adapt to it in one line.
 ## What is not here yet
 
 - Adding a tag the file does not have.
-- Growing a value in a RAF, which would move the sensor data.
+- Growing a value in a RAF or an ARW, which would move the sensor data.
 - Writing PNG and WebP, which need checksums and chunk sizes recomputed.
-- Compressed RAF sensor data.
+- Sony's small and medium RAW, and its "Compressed HQ".
 - Exporting an edited photo at full size.

@@ -46,28 +46,12 @@ export const {
     "link.hint": "Anyone with this link can download until it expires.",
     "link.hintPassword":
       "Who has this link needs the password too. Send it apart.",
-    "sending.title": "Send with Transfert",
-    "sending.files": "{count, plural, one {# file} other {# files}}",
-    "sending.get": "Get a link",
-    "sending.send": "Send",
-    "sending.opening": "One moment…",
     "sending.preparing":
       "Preparing {count, plural, one {# file} other {# files}}…",
     "sending.uploading":
       "Sending {count, plural, one {# file} other {# files}}…",
     "sending.done": "{done} of {total}",
     "sending.stop": "Stop",
-    "sending.close": "Done",
-    "sending.allow": "Allow it",
-    "sending.allowHint":
-      "{app} needs your permission to send files with Transfert, once. It is asked in another tab. Then come back here.",
-    "sending.signIn": "Sign in",
-    "sending.signInHint":
-      "Sign in to send files with a link. It opens another tab. Then come back here.",
-    "sending.goOn": "I'm back, go on",
-    "sending.allowed": "All set. Close this tab and go back to where you were.",
-    "sending.notAllowed":
-      "Nothing was allowed. Close this tab and try again when you want.",
     "failure.FileUnread":
       "{name} could not be read. Try again, or leave it out.",
     "failure.TooManyFiles":
@@ -80,8 +64,8 @@ export const {
     "failure.FileNotStored":
       "{name} did not get through. Try again: it goes on from where it stopped.",
     "failure.NotSignedIn": "You are signed out. Sign in and try again.",
-    "failure.NotConnected":
-      "Transfert may not be used for you any more. Allow it again.",
+    "failure.NotKept":
+      "This browser has no room for these files. Free some space, or choose fewer.",
     "failure.NoRoom":
       "Your links hold as much as they can. Revoke one in Transfert, or wait for one to expire.",
     "failure.StudioFull":
@@ -92,8 +76,6 @@ export const {
     "failure.LinkGone": "This link has ended. Send the files again.",
     "failure.TransfertAway":
       "Transfert does not answer now. Try again in a while.",
-    "failure.NoTab":
-      "The browser did not open a tab. Allow it for this page and try again.",
   },
   fr: {
     "emails.to": "Envoyer par e-mail à",
@@ -131,29 +113,12 @@ export const {
       "Toute personne ayant ce lien peut télécharger jusqu'à son expiration.",
     "link.hintPassword":
       "Avec ce lien, il faut aussi le mot de passe. Envoyez-le séparément.",
-    "sending.title": "Envoyer avec Transfert",
-    "sending.files": "{count, plural, one {# fichier} other {# fichiers}}",
-    "sending.get": "Obtenir un lien",
-    "sending.send": "Envoyer",
-    "sending.opening": "Un instant…",
     "sending.preparing":
       "Préparation de {count, plural, one {# fichier} other {# fichiers}}…",
     "sending.uploading":
       "Envoi de {count, plural, one {# fichier} other {# fichiers}}…",
     "sending.done": "{done} sur {total}",
     "sending.stop": "Arrêter",
-    "sending.close": "Terminé",
-    "sending.allow": "Autoriser",
-    "sending.allowHint":
-      "{app} a besoin de votre accord, une seule fois, pour envoyer des fichiers avec Transfert. Il est demandé dans un autre onglet. Revenez ensuite ici.",
-    "sending.signIn": "Se connecter",
-    "sending.signInHint":
-      "Connectez-vous pour envoyer des fichiers avec un lien. Un autre onglet s'ouvre. Revenez ensuite ici.",
-    "sending.goOn": "Je suis de retour, continuer",
-    "sending.allowed":
-      "C'est fait. Fermez cet onglet et revenez où vous étiez.",
-    "sending.notAllowed":
-      "Rien n'a été autorisé. Fermez cet onglet et réessayez quand vous voulez.",
     "failure.FileUnread":
       "{name} n'a pas pu être lu. Réessayez, ou retirez-le.",
     "failure.TooManyFiles":
@@ -166,8 +131,8 @@ export const {
     "failure.FileNotStored":
       "{name} n'est pas arrivé. Réessayez : l'envoi reprend où il s'est arrêté.",
     "failure.NotSignedIn": "Vous êtes déconnecté. Connectez-vous et réessayez.",
-    "failure.NotConnected":
-      "Transfert ne peut plus être utilisé en votre nom. Autorisez-le de nouveau.",
+    "failure.NotKept":
+      "Ce navigateur n'a pas la place pour ces fichiers. Libérez de l'espace, ou choisissez-en moins.",
     "failure.NoRoom":
       "Vos liens sont pleins. Révoquez-en un dans Transfert, ou attendez qu'il expire.",
     "failure.StudioFull":
@@ -179,8 +144,6 @@ export const {
     "failure.LinkGone": "Ce lien a expiré. Envoyez de nouveau les fichiers.",
     "failure.TransfertAway":
       "Transfert ne répond pas pour le moment. Réessayez dans un instant.",
-    "failure.NoTab":
-      "Le navigateur n'a pas ouvert d'onglet. Autorisez-le pour cette page et réessayez.",
   },
   ja: {
     "emails.to": "メールの宛先",
@@ -218,27 +181,10 @@ export const {
       "期限が切れるまで、このリンクを知っている人は誰でもダウンロードできます。",
     "link.hintPassword":
       "ダウンロードにはパスワードも必要です。リンクとは別に伝えてください。",
-    "sending.title": "Transfert で送る",
-    "sending.files": "{count}ファイル",
-    "sending.get": "リンクを作る",
-    "sending.send": "送信",
-    "sending.opening": "お待ちください…",
     "sending.preparing": "{count}件のファイルを準備中…",
     "sending.uploading": "{count}件のファイルを送信中…",
     "sending.done": "{done} / {total}",
     "sending.stop": "中止",
-    "sending.close": "完了",
-    "sending.allow": "許可する",
-    "sending.allowHint":
-      "{app} が Transfert でファイルを送るには、一度だけ許可が必要です。別のタブで確認し、終わったらここに戻ってください。",
-    "sending.signIn": "サインイン",
-    "sending.signInHint":
-      "リンクでファイルを送るにはサインインしてください。別のタブが開きます。終わったらここに戻ってください。",
-    "sending.goOn": "戻ったので続ける",
-    "sending.allowed":
-      "完了しました。このタブを閉じて、元の画面に戻ってください。",
-    "sending.notAllowed":
-      "許可されませんでした。このタブを閉じて、必要なときにもう一度お試しください。",
     "failure.FileUnread":
       "{name} を読み込めませんでした。もう一度試すか、外してください。",
     "failure.TooManyFiles":
@@ -252,8 +198,8 @@ export const {
       "{name} を送信できませんでした。もう一度お試しください。途中から再開します。",
     "failure.NotSignedIn":
       "サインアウトしています。サインインして、もう一度お試しください。",
-    "failure.NotConnected":
-      "Transfert の利用が許可されていません。もう一度許可してください。",
+    "failure.NotKept":
+      "このブラウザにはこれらのファイルを置く空きがありません。空きを増やすか、ファイルを減らしてください。",
     "failure.NoRoom":
       "リンクの容量がいっぱいです。Transfert でどれかを無効にするか、期限が切れるまでお待ちください。",
     "failure.StudioFull":
@@ -266,8 +212,6 @@ export const {
       "このリンクは終了しています。ファイルを送り直してください。",
     "failure.TransfertAway":
       "Transfert が応答しません。しばらくしてからもう一度お試しください。",
-    "failure.NoTab":
-      "ブラウザがタブを開きませんでした。このページに許可して、もう一度お試しください。",
   },
 });
 export type SendingWordKey = WordKey<typeof useSendingWords>;

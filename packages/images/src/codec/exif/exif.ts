@@ -22,6 +22,7 @@ export type ExifType =
 
 export const MakeTagId = 0x010f;
 export const ModelTagId = 0x0110;
+export const OrientationTagId = 0x0112;
 export const ExifOffsetTagId = 0x8769;
 export const ExposureTimeTagId = 0x829a;
 export const FNumberTagId = 0x829d;

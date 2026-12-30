@@ -1,10 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...sendingWords.en,
     ...moduleMessages.en,
     ...explainMessages.en,
     guide: "Guide",
@@ -236,6 +238,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
     "release.takeBackFailed": "The edits could not be taken back.",
     "release.links": "Links of the release",
+    "release.noLink": "No link works at the moment",
+    "release.noLinkHint":
+      "Nobody can get these photos with a link now. Send them with one whenever you want.",
     "release.linkUntil": "Link works until {date}",
     "release.copy.rest": "Copy link",
     "release.copy.copied": "Copied!",
@@ -823,10 +828,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Blur {number}",
     "step.range": "Range {number}",
     "step.split": "Split {number}",
-    "step.emptyBranch": "Empty branch",
-    "step.empty": "Empty",
+    "step.emptyBranch": "Empty branch: Add step",
     "step.emptyHint":
-      "This branch is the photo as it was before the split. Add an overlay to change it.",
+      "This branch is the photo as it was before the split. Add a step to change it.",
     "step.opacity": "Opacity",
     "step.whole": "Whole {number}",
     "step.name": "Step name",
@@ -1032,6 +1036,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "Show {panel} as a tab of {host}",
     "panel.putBack": "Put {panel} back in {host}",
     "panel.reset": "Put the panels back where they started",
+    groups: "Groups of tools",
+    "groups.new": "New group of tools",
+    "groups.change": "Change this group",
+    "groups.putBack": "Put back in {group}",
+    "groups.name": "Name, for example Portraits",
+    "groups.delete": "Delete group",
+    "groups.save": "Save group",
     "panel.nothing": "Nothing to change here now",
     "panel.width": "Width of {panel}",
     "panel.move.top": "Move {panel} to the top",
@@ -1138,6 +1149,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
+    "raw.damaged": "The sensor data of {name} is damaged.",
+    "raw.unknown": "Fade can't read the way {name} stores its sensor data yet.",
+    "raw.large": "{name} is too large for this device's graphics.",
+    "raw.lens": "The lens correction in {name} is damaged.",
+    "raw.help":
+      "You see the JPEG that the camera put in the file. It can be edited, but with less room in light and color.",
+    "raw.lens.help":
+      "The photo is shown without it, so its edges may be bent or dark.",
     "plugins.off": "This photo uses {names}, switched off in Settings.",
     "plugins.switchOn": "Switch on",
     "plugins.unknown":
@@ -1293,6 +1312,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...sendingWords.fr,
     ...moduleMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
@@ -1540,6 +1560,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
     "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
     "release.links": "Liens de la livraison",
+    "release.noLink": "Aucun lien ne fonctionne pour le moment",
+    "release.noLinkHint":
+      "Personne ne peut obtenir ces photos par un lien pour l'instant. Envoyez-les avec un lien quand vous voulez.",
     "release.linkUntil": "Le lien marche jusqu'au {date}",
     "release.copy.rest": "Copier le lien",
     "release.copy.copied": "Copié !",
@@ -2143,10 +2166,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Flou {number}",
     "step.range": "Plage {number}",
     "step.split": "Division {number}",
-    "step.emptyBranch": "Branche vide",
-    "step.empty": "Vide",
+    "step.emptyBranch": "Branche vide : Ajouter une étape",
     "step.emptyHint":
-      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez un calque pour la modifier.",
+      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez une étape pour la modifier.",
     "step.opacity": "Opacité",
     "step.whole": "Tout {number}",
     "step.name": "Nom de l'étape",
@@ -2356,6 +2378,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "Afficher {panel} en onglet de {host}",
     "panel.putBack": "Remettre {panel} dans {host}",
     "panel.reset": "Remettre les panneaux à leur place de départ",
+    groups: "Groupes d'outils",
+    "groups.new": "Nouveau groupe d'outils",
+    "groups.change": "Modifier ce groupe",
+    "groups.putBack": "Remettre dans {group}",
+    "groups.name": "Nom, par exemple Portraits",
+    "groups.delete": "Supprimer le groupe",
+    "groups.save": "Enregistrer le groupe",
     "panel.nothing": "Rien à modifier ici pour le moment",
     "panel.width": "Largeur du panneau {panel}",
     "panel.move.top": "Déplacer le panneau {panel} en haut",
@@ -2465,6 +2494,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
+    "raw.damaged": "Les données du capteur de {name} sont abîmées.",
+    "raw.unknown":
+      "Fade ne sait pas encore lire les données du capteur de {name}.",
+    "raw.large":
+      "{name} est trop grande pour la puce graphique de cet appareil.",
+    "raw.lens": "La correction d'objectif de {name} est abîmée.",
+    "raw.help":
+      "Vous voyez le JPEG que l'appareil photo a mis dans le fichier. Il peut être retouché, mais avec moins de marge en lumière et en couleur.",
+    "raw.lens.help":
+      "La photo est affichée sans elle. Ses bords peuvent être courbés ou sombres.",
     "plugins.off":
       "Cette photo utilise {names}. C'est désactivé dans les Réglages.",
     "plugins.switchOn": "Activer",
@@ -2627,6 +2666,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...sendingWords.ja,
     ...moduleMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
@@ -2867,6 +2907,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
     "release.takeBackFailed": "編集を戻せませんでした。",
     "release.links": "リリースのリンク",
+    "release.noLink": "有効なリンクはありません",
+    "release.noLinkHint":
+      "今はリンクでこれらの写真を受け取れません。いつでもリンクで送れます。",
     "release.linkUntil": "リンクは{date}まで有効",
     "release.copy.rest": "リンクをコピー",
     "release.copy.copied": "コピーしました",
@@ -3444,10 +3487,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "ぼかし {number}",
     "step.range": "範囲 {number}",
     "step.split": "分岐 {number}",
-    "step.emptyBranch": "空のブランチ",
-    "step.empty": "空",
+    "step.emptyBranch": "空のブランチ：ステップを追加",
     "step.emptyHint":
-      "このブランチは分岐前の写真のままです。変更するにはレイヤーを追加してください。",
+      "このブランチは分岐前の写真のままです。変更するにはステップを追加してください。",
     "step.opacity": "不透明度",
     "step.whole": "写真全体 {number}",
     "step.name": "ステップの名前",
@@ -3654,6 +3696,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "{panel}を{host}のタブにする",
     "panel.putBack": "{panel}を{host}に戻す",
     "panel.reset": "パネルを最初の配置に戻す",
+    groups: "ツールのグループ",
+    "groups.new": "新しいツールのグループ",
+    "groups.change": "このグループを変更",
+    "groups.putBack": "{group}に戻す",
+    "groups.name": "名前（例: ポートレート）",
+    "groups.delete": "グループを削除",
+    "groups.save": "グループを保存",
     "panel.nothing": "ここで変更できるものはありません",
     "panel.width": "{panel}の幅",
     "panel.move.top": "{panel}を上へ移動",
@@ -3760,6 +3809,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
+    "raw.damaged": "{name}のセンサーデータが壊れています。",
+    "raw.unknown": "{name}のセンサーデータの形式は、まだ読み込めません。",
+    "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
+    "raw.lens": "{name}のレンズ補正データが壊れています。",
+    "raw.help":
+      "カメラがファイルに入れたJPEGを表示しています。編集はできますが、明るさや色の調整幅は狭くなります。",
+    "raw.lens.help":
+      "補正なしで表示しているため、周辺が歪んだり暗くなったりすることがあります。",
     "plugins.off": "この写真は、設定でオフになっている{names}を使っています。",
     "plugins.switchOn": "オンにする",
     "plugins.unknown":

@@ -1,0 +1,124 @@
+/* The drawings of a page, in the studio's lines and its one color. */
+.drawing {
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--studio-hairline);
+}
+
+.drawing svg {
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.drawing figcaption {
+  margin-top: 1rem;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.drawing text {
+  fill: var(--studio-ink);
+  font-size: 13px;
+}
+
+.drawing .drawing__note {
+  fill: var(--studio-muted);
+  font-size: 12px;
+}
+
+.drawing .drawing__on-core {
+  fill: var(--studio-on-signal);
+  font-weight: 600;
+}
+
+.drawing__core {
+  fill: var(--studio-signal);
+}
+
+.drawing__shape {
+  fill: var(--studio-canvas);
+  stroke: var(--studio-outline);
+}
+
+.drawing__area {
+  fill: var(--studio-surface);
+  stroke: var(--studio-hairline);
+}
+
+.drawing__line {
+  fill: none;
+  stroke: var(--studio-outline);
+}
+
+.cube {
+  stroke: var(--studio-canvas);
+  stroke-linejoin: round;
+}
+
+.cube__top {
+  fill: var(--studio-signal);
+}
+
+.cube__left {
+  fill: color-mix(in oklab, var(--studio-signal), black 18%);
+}
+
+.cube__right {
+  fill: color-mix(in oklab, var(--studio-signal), black 36%);
+}
+
+.cube[data-state="off"] {
+  stroke: var(--studio-outline);
+  stroke-dasharray: 3 3;
+}
+
+.cube[data-state="off"] path {
+  fill: none;
+}
+
+.prose .timeline {
+  padding: 0;
+  list-style: none;
+}
+
+.prose .timeline__step {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding-bottom: 1.75rem;
+}
+
+.prose .timeline__step:last-child {
+  padding-bottom: 0;
+}
+
+/* The line runs behind the logos, from one to the next. */
+.timeline__step:not(:last-child) {
+  background: linear-gradient(var(--studio-hairline), var(--studio-hairline))
+    calc(2rem - 0.5px) 4.5rem / 1px calc(100% - 5rem) no-repeat;
+}
+
+.prose .timeline__step p {
+  margin: 0;
+}
+
+.prose .timeline__name {
+  font-weight: 600;
+}
+
+.timeline__logo {
+  width: 4rem;
+  height: 4rem;
+}
+
+.timeline__logo path {
+  fill: var(--studio-signal);
+}
+
+.timeline__logo path[data-built="false"] {
+  fill: var(--studio-hairline);
+}

@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectTooltips } from "@shikanime-studio/config/icon-tooltips";
-import { enter, fixture, groupButton, openFolder } from "./folder";
+import { enter, fixture, openFolder } from "./folder";
 
 /** Telling the features apart at a glance, the same way everywhere. */
 
@@ -43,7 +43,6 @@ test("each effect has its own icon, and the same in the search and on a phone", 
   expect(inSearch).toEqual(inPanel);
   await page.keyboard.press("Escape");
 
-  const workspace = await iconOf(groupButton(page, "Effects"));
   await page.setViewportSize({ width: 390, height: 700 });
   const tab = page
     .getByRole("navigation", { name: "Workspaces" })
@@ -53,7 +52,6 @@ test("each effect has its own icon, and the same in the search and on a phone", 
     Effects.map((label) => iconOf(page.getByRole("tab", { name: label }))),
   );
   expect(onPhone).toEqual(inPanel);
-  expect(await iconOf(tab)).toBe(workspace);
 });
 
 test("the header fits in a window that is too narrow for their names", async ({

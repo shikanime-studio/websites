@@ -1,13 +1,15 @@
+import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { LensProfileSchema } from "../codec/raf/raf-lens";
+import { LensProfileSchema } from "../codec/sensor/lens-profile";
 import {
   AddedEffectSchema,
   FoundPeopleSchema,
   GraphSchema,
   PictureIdSchema,
   ScopeKindSchema,
+  Shortfalls,
   ViewSchema,
 } from "../engine";
 import {
@@ -25,7 +27,6 @@ import {
   UnreadablePhoto,
 } from "../errors";
 import { ExportOptionsSchema } from "../output";
-import { cloned, isObjectWith } from "./cloned";
 
 /** Everything the image worker can be asked, and what it answers with. */
 
@@ -101,6 +102,7 @@ export class ImageRpcs extends RpcGroup.make(
       width: Schema.Finite,
       height: Schema.Finite,
       lens: Schema.optional(LensProfileSchema),
+      shortfall: Schema.optional(Schema.Literals(Shortfalls)),
     }),
     error: DrawError,
   }),

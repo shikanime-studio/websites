@@ -67,9 +67,8 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **Assistants** such as Claude reach every app in the same way: through one
   program on the computer of the user, which asks the open tab. See
   [mcp](../../../../packages/mcp/README.md#add-a-tool).
-- **Sending files to anyone** is one window, `SendWindow` of
-  `packages/foundation`. It makes a link of Transfert, and the page stays where
-  it is.
+- **Sending files to anyone** is Transfert's own page. An app hands the files
+  over in the browser with `handOver` of `packages/foundation`, and goes there.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.

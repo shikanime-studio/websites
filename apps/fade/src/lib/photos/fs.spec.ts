@@ -18,7 +18,7 @@ const folderOf = (files: ReadonlyMap<string, boolean>) =>
   );
 
 const stem = fc.constantFrom("a", "b", "c.d", "e");
-const extension = fc.constantFrom(".png", ".raf", ".xmp", "");
+const extension = fc.constantFrom(".png", ".raf", ".arw", ".xmp", "");
 const files = fc
   .array(fc.tuple(stem, extension, fc.boolean()), { maxLength: 16 })
   .map((list) => new Map(list.map(([s, e, isPhoto]) => [s + e, isPhoto])));
@@ -55,6 +55,7 @@ describe("scanPlace, far away", () => {
     const { vfs } = await folderOf(
       new Map([
         ["a.raf", false],
+        ["a2.arw", false],
         ["b", true],
       ]),
     );
@@ -68,6 +69,7 @@ describe("scanPlace, far away", () => {
     );
     expect(items.map(({ mimeType }) => mimeType)).toEqual([
       "image/x-fujifilm-raf",
+      "image/x-sony-arw",
       undefined,
     ]);
   });

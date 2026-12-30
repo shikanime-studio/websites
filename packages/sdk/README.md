@@ -25,6 +25,7 @@ What one app answers is in its own SDK, such as
 | `./own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./subjects` | `SubjectRpcs`, `Subjects`: the card of what a sortie is about, in any app |
+| `./handover` | `HandoverRpcs`: how an app leaves files with Transfert, in the browser           |
 | `./transfer` | What a transfer is, and its limits. For pages too                               |
 | `./details` | `DetailsSchema`: what can be said of a link: its name, its end, its password |
 | `./recipients` | `Recipient`, `EmailLink`: whom a link is emailed to, and how that went |

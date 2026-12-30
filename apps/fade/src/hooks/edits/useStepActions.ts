@@ -20,6 +20,8 @@ import {
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
+import { useIsPhone } from "../useIsPhone";
+import { useToolGroups } from "../workspace/useToolGroups";
 import { useStepChanges } from "./useStepChanges";
 
 /** Where the sliders are of what a new step does, unless it does nothing yet. */
@@ -27,35 +29,42 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ skin: skin.id, undereyes: skin.id },
   ...{ eyes: whiten.id, teeth: whiten.id },
   ...{ lips: makeup.id, blush: makeup.id, eyeshadow: makeup.id },
-  ...{ brows: makeup.id, haircolor: recolor.id, clothescolor: recolor.id },
+  ...{ brows: makeup.id, eyeliner: makeup.id, contour: makeup.id },
+  ...{ haircolor: recolor.id, clothescolor: recolor.id, eyecolor: recolor.id },
   ...{ faceshape: face.id, bodyshape: body.id },
   ...{ backdrop: backdrop.id, blur: backdrop.id },
 };
 
-/** What makes a new step after the chosen one, with the full name of each. */
-function useAdd() {
+/** What makes a new step after another or the last, with the full name of each. */
+function useAdd(after: string | undefined) {
   const t = useWords();
   const isDisabled = useAtomValue(isLoadingEditsAtom);
-  const { id: chosen } = useAtomValue(chosenStepAtom);
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
   const showTool = useAtomSet(shownToolAtom);
+  const { showTool: showInGroup } = useToolGroups();
+  const isPhone = useIsPhone();
   return (kind: NewLayerKind): MenuAction => ({
     ...{ icon: LayerIcons[kind], isDisabled, label: t(`graph.${kind}`) },
     run: () => {
-      dispatch({ _tag: "addLayer", kind, after: chosen });
+      dispatch({ _tag: "addLayer", kind, ...(after && { after }) });
       if (kind === "range") pick("replace");
       // Where it goes comes before what it does.
       showTool({ workspace: "color", tool: "step" });
-      showTool({ workspace: "effects", tool: ToolOf[kind] ?? "step" });
+      const tool = ToolOf[kind];
+      showTool({ workspace: "effects", tool: tool ?? "step" });
+      if (tool !== undefined && !isPhone) showInGroup(tool);
     },
   });
 }
 
-/** The steps to add, for a menu that says above them what they are. */
-export function useAddedSteps() {
+/**
+ * The steps to add in a branch or after the last one, for a menu that says above
+ * them what they are.
+ */
+export function useAddedSteps(branch: string | undefined) {
   const t = useWords();
-  const add = useAdd();
+  const add = useAdd(branch);
   return {
     parts: PartKinds.map((kind) => ({
       ...add(kind),
@@ -67,7 +76,7 @@ export function useAddedSteps() {
 
 /** All that can be done where the graph is chosen, for the search. */
 export function useStepActions(): readonly MenuAction[] {
-  const add = useAdd();
+  const add = useAdd(useAtomValue(chosenStepAtom).id);
   const changes = useStepChanges();
   return [...NewLayerKinds.map(add), ...changes];
 }

@@ -1,7 +1,7 @@
+import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { cloned, isObjectWith } from "../worker/cloned";
 
 /** What the worker that covers removed objects can be asked. */
 

@@ -1,43 +1,34 @@
 import type { SendStep } from "./files";
-import type { SendServer } from "./send-server";
-import { usualDetails } from "@shikanime-studio/sdk/details";
-import { addressesIn } from "@shikanime-studio/sdk/recipients";
+import type { StoreFile } from "./store-file";
 import { NoRoom } from "@shikanime-studio/sdk/sending";
 import { MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  FileEmpty,
-  FileNotStored,
-  FileUnread,
-  NoAnswer,
-  TooManyFiles,
-} from "./failures";
-import { sendFiles } from "./files";
+import { FileEmpty, FileNotStored, FileUnread, TooManyFiles } from "./failures";
+import { putFiles } from "./files";
+
+const id = "a".repeat(20);
 
 /** Transfert as a page sees it, which keeps what it is given. */
-class Held implements SendServer {
+class Held {
   readonly stored = new Map<number, Blob>();
-  readonly emailed: number[] = [];
   opened = 0;
   /** Which files do not get through, however often it is tried. */
   lost: ReadonlySet<number> = new Set();
   isFull = false;
-  isMute = false;
 
-  readonly check = Effect.void;
-  readonly open: SendServer["open"] = ({ id = "" }) =>
+  readonly open = () =>
     Effect.suspend(() => {
       if (this.isFull) return Effect.fail(new NoRoom());
       this.opened += 1;
       return Effect.succeed({
         ...{ id, site: "https://transfert.test", uploadKey: "key" },
-        ...{ expiresAt: 1, arrived: [...this.stored.keys()] },
+        arrived: [...this.stored.keys()],
       });
     });
 
-  readonly store: SendServer["store"] = (_, position, { name, blob }, onSent) =>
+  readonly store: StoreFile = (_, position, { name, blob }, onSent) =>
     Effect.suspend(() => {
       if (this.lost.has(position)) {
         return Effect.fail(new FileNotStored({ name, status: 422 }));
@@ -46,17 +37,6 @@ class Held implements SendServer {
       this.stored.set(position, blob);
       return Effect.void;
     });
-
-  readonly email: SendServer["email"] = ({ addresses }) =>
-    Effect.suspend(() => {
-      if (this.isMute) return Effect.fail(new NoAnswer({ cause: "away" }));
-      this.emailed.push(this.stored.size);
-      return Effect.succeed(
-        addresses.map((email) => ({ email, outcome: "sent" as const })),
-      );
-    });
-
-  readonly revoke: SendServer["revoke"] = () => Effect.void;
 }
 
 const content = fc.record({
@@ -68,8 +48,6 @@ interface Content {
   readonly name: string;
   readonly bytes: Uint8Array;
 }
-
-const { addresses } = addressesIn("aya@example.com tom@example.com");
 
 /** The files of an app, which counts how often each is read. */
 const filesOf = (contents: readonly Content[]) => {
@@ -87,23 +65,13 @@ const filesOf = (contents: readonly Content[]) => {
 };
 
 const trial = (
-  server: SendServer,
-  files: Parameters<typeof sendFiles>[1]["files"],
-  read: Parameters<typeof sendFiles>[2] = new Map(),
+  held: Held,
+  files: Parameters<typeof putFiles>[2],
+  read: Parameters<typeof putFiles>[3] = new Map(),
   report: (step: SendStep) => void = () => {},
 ) =>
   Effect.runPromise(
-    Effect.result(
-      sendFiles(
-        server,
-        {
-          ...{ id: "a".repeat(20), files, addresses },
-          ...{ details: usualDetails, language: "en" },
-        },
-        read,
-        report,
-      ),
-    ),
+    Effect.result(putFiles(held, held.open, files, read, report)),
   );
 
 describe("files of an app that are sent with a link", () => {
@@ -117,12 +85,8 @@ describe("files of an app that are sent with a link", () => {
             steps.push(step),
           ),
         );
-        expect(sent).toMatchObject({
-          count: contents.length,
-          url: `https://transfert.test/t/${"a".repeat(20)}`,
-          recipients: addresses.map((email) => ({ email, outcome: "sent" })),
-        });
-        expect(held.emailed).toEqual([contents.length]);
+        expect(sent.id).toBe(id);
+        expect(held.stored.size).toBe(contents.length);
         for (const [at, { bytes }] of contents.entries()) {
           expect(
             new Uint8Array(await held.stored.get(at)!.arrayBuffer()),
@@ -151,7 +115,6 @@ describe("files of an app that are sent with a link", () => {
           ),
         );
         expect(held.stored.size).toBe(at);
-        expect(held.emailed).toEqual([]);
         held.lost = new Set();
         expect(Result.isSuccess(await trial(held, files, read))).toBe(true);
         expect(held.stored.size).toBe(contents.length);
@@ -208,21 +171,6 @@ describe("files of an app that are sent with a link", () => {
           expect(reads.every((times) => times === 0)).toBe(true);
         },
       ),
-    );
-  });
-
-  it("have their link even when nobody could be told", async () => {
-    await fc.assert(
-      fc.asyncProperty(contents, async (contents) => {
-        const held = new Held();
-        held.isMute = true;
-        const { recipients } = Result.getOrThrow(
-          await trial(held, filesOf(contents).files),
-        );
-        expect(recipients).toEqual(
-          addresses.map((email) => ({ email, outcome: "waiting" })),
-        );
-      }),
     );
   });
 

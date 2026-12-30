@@ -1,7 +1,9 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import editing from "../../guide/images/editing.webp";
+import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
+import group from "../../guide/images/group.webp";
 import library from "../../guide/images/library.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
@@ -13,6 +15,73 @@ import several from "../../guide/images/several.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Send photos with a link",
+        text: "Choose photos and press Export, then Send with a link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account, and Fade keeps the link with your photos.",
+      },
+      fr: {
+        title: "Envoyez des photos avec un lien",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte, et Fade garde le lien avec vos photos.",
+      },
+      ja: {
+        title: "写真をリンクで送る",
+        text: "写真を選び、書き出しから「リンクで送る」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要で、リンクは Fade の写真と一緒に残ります。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "The Export panel, with the button Send with a link",
+        fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
+        ja: "「リンクで送る」ボタンがある書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Group the tools your way",
+        text: "Frame, Color and Effects are now tabs on top of the tools, so the effects are always in sight. Drag any tool of Color or Effects by its name to have it on its own or in another group. The plus beside the tabs makes a group with a name of yours.",
+      },
+      fr: {
+        title: "Groupez les outils à votre façon",
+        text: "Cadrage, Couleur et Effets sont maintenant des onglets au-dessus des outils : les effets restent toujours visibles. Faites glisser un outil de Couleur ou d'Effets par son nom pour l'isoler ou le mettre dans un autre groupe. Le plus à côté des onglets crée un groupe qui porte le nom de votre choix.",
+      },
+      ja: {
+        title: "ツールを好きなグループに",
+        text: "構図、カラー、効果がツールの上のタブになり、効果がいつも見えるようになりました。カラーと効果のツールは、名前をドラッグして単独のパネルにしたり、別のグループに移したりできます。タブの横の「＋」で、好きな名前のグループを作れます。",
+      },
+    },
+    picture: {
+      src: group,
+      alt: {
+        en: "A new group: its name, and the tools of Color and Effects to tick",
+        fr: "Un nouveau groupe : son nom, et les outils de Couleur et d'Effets à cocher",
+        ja: "新しいグループの画面。名前と、カラーや効果のツールを選ぶ欄",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "RAW photos of Sony cameras, and more of Fujifilm",
+        text: "Fade now develops Sony RAW files (.ARW), and the compressed ones of Fujifilm. Each camera gets its own colors, and the lens correction in the file straightens lines, brightens corners and takes off color fringes. If a file is damaged, Fade tells you.",
+      },
+      fr: {
+        title: "Les RAW de Sony, et plus de ceux de Fujifilm",
+        text: "Fade développe maintenant les fichiers RAW de Sony (.ARW), et ceux de Fujifilm qui sont compressés. Chaque appareil a ses propres couleurs, et la correction d'objectif du fichier redresse les lignes, éclaircit les coins et enlève les franges de couleur. Si un fichier est abîmé, Fade vous le dit.",
+      },
+      ja: {
+        title: "ソニーのRAWと、富士フイルムの圧縮RAWに対応",
+        text: "ソニーのRAWファイル（.ARW）と、富士フイルムの圧縮RAWを現像できるようになりました。カメラごとの色を使い、ファイル内のレンズ補正で歪み、周辺の暗さ、色のにじみを直します。ファイルが壊れているときはお知らせします。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -135,23 +204,6 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Send photos with a link",
-        text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
-      },
-      fr: {
-        title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Qui reçoit le lien les voit et les télécharge sans compte, et la même fenêtre peut l'envoyer par e-mail.",
-      },
-      ja: {
-        title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「リンクで送る」を押してください。受け取った人はアカウントなしで写真を見て、ダウンロードできます。同じ画面からメールでも送れます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
         title: "Edits reach every chosen photo",
         text: "With several photos chosen, each edit goes to all of them. There is no switch to look for any more. Press Done to edit one photo again.",
       },
@@ -187,15 +239,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Simpler steps",
-        text: "One button, Add step, has all that can be added. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
+        text: "The next step is added where it goes, at the end of the graph: press Add step there. What can be done with a step is behind the three dots on it. A crop needs no Done any more, and a mouse that rests on a small picture shows that step or version on the photo.",
       },
       fr: {
         title: "Des étapes plus simples",
-        text: "Un seul bouton, Ajouter une étape, regroupe tout ce qu'on peut ajouter. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
+        text: "L'étape suivante s'ajoute là où elle va, au bout du graphe : appuyez-y sur Ajouter une étape. Ce qu'on peut faire d'une étape est derrière ses trois points. Un recadrage n'a plus besoin de Terminé, et la souris posée sur une petite image montre cette étape ou cette version sur la photo.",
       },
       ja: {
         title: "ステップがもっと簡単に",
-        text: "追加できるものは、すべて「ステップを追加」にまとまりました。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
+        text: "次のステップは、グラフの最後にある「ステップを追加」からその場所に追加できます。ステップの操作は、ステップの「…」から行えます。切り抜きに「完了」は要らなくなり、小さな写真にマウスを置くと、そのステップやバージョンが写真に表示されます。",
       },
     },
   },

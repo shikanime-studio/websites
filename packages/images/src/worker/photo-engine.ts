@@ -1,9 +1,15 @@
 import type { Result, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { ExifTagEntry } from "../codec/exif/exif";
-import type { LensProfile } from "../codec/raf/raf-lens";
+import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
-import type { AddedEffect, FoundPeople, Frame, Graph } from "../engine";
+import type {
+  AddedEffect,
+  FoundPeople,
+  Frame,
+  Graph,
+  Shortfall,
+} from "../engine";
 import type {
   AlreadyOpen,
   CopyDamaged,
@@ -41,6 +47,8 @@ export interface OpenPhoto {
   readonly height: number;
   /** What the lens did to it, if the camera says. */
   readonly lens?: LensProfile | undefined;
+  /** Why it is shown with less than its file holds, if it is. */
+  readonly shortfall?: Shortfall | undefined;
   readonly render: (
     drawing: Drawing,
   ) => Effect.Effect<Frame, DrawError | EffectTooSlow | WorkerGone>;
@@ -169,14 +177,14 @@ export class PhotoEngine extends Context.Service<
       tryEffect: (effect) => client.tryEffect({ effect }),
 
       open: Effect.fnUntraced(function* (source) {
-        const { photo, width, height, lens } = yield* Effect.acquireRelease(
-          client.load(source),
-          (loaded) => Effect.ignore(client.unload(loaded)),
-        );
+        const { photo, width, height, lens, shortfall } =
+          yield* Effect.acquireRelease(client.load(source), (loaded) =>
+            Effect.ignore(client.unload(loaded)),
+          );
         const render = (drawing: Drawing) =>
           client.render({ photo, ...drawing });
         return {
-          ...{ id: photo, width, height, lens },
+          ...{ id: photo, width, height, lens, shortfall },
           render: (drawing) => inTime(drawing, render(drawing)),
           setPeople: (found) => client.people({ photo, found }),
           export: (overlays, options) =>

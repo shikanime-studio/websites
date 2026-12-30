@@ -2,13 +2,14 @@ import type { RafFixture } from "./raf-fixture";
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { cameraToSrgb } from "./camera-color";
+import { Cfa } from "../sensor/sensor";
 import { RafDataView } from "./raf";
+import { rafToSrgb } from "./raf-color";
 import { buildRaf, XTrans } from "./raf-fixture";
-import { Cfa, readSensor, unpackPixels } from "./raf-sensor";
+import { readRafSensor } from "./raf-sensor";
 
 const read = (bytes: Uint8Array<ArrayBuffer>) =>
-  readSensor(new RafDataView(bytes.buffer, bytes.byteOffset));
+  readRafSensor(new RafDataView(bytes.buffer, bytes.byteOffset));
 
 /** What a camera writes about a lens, in ten thousandths. */
 const SomeLens: RafFixture["lens"] = [
@@ -91,7 +92,7 @@ const camera = fc
     }),
   );
 
-describe("readSensor", () => {
+describe("readRafSensor", () => {
   it("reads what a camera wrote", async () => {
     await fc.assert(
       fc.property(camera, fc.nat(1), ({ fixture, expected }, lead) => {
@@ -110,7 +111,8 @@ describe("readSensor", () => {
             black: fixture.black,
             white: 2 ** fixture.bits - 1,
             whiteBalance: [red / green, 1, blue / green],
-            colorMatrix: cameraToSrgb(fixture.model),
+            colorMatrix: rafToSrgb(fixture.model),
+            isLensDamaged: false,
             lens: fixture.lens && {
               distortion: [
                 [0, 0],
@@ -172,19 +174,5 @@ describe("readSensor", () => {
       }),
       { numRuns: 500 },
     );
-  });
-});
-
-describe("unpackPixels", () => {
-  it("reads bits in the order each generation of cameras wrote them", () => {
-    const bytes = (...values: number[]) =>
-      new DataView(new Uint8Array(values).buffer);
-    // The first bytes of an X-Pro1 and of an X-A5, with LibRaw's reading.
-    expect([
-      ...unpackPixels(bytes(67, 53, 84, 119, 178, 83, 53, 149), 5, 12, false),
-    ]).toEqual([1347, 1347, 631, 1339, 1333]);
-    expect([
-      ...unpackPixels(bytes(51, 101, 221, 49, 49, 65, 86, 29), 4, 14, true),
-    ]).toEqual([3191, 5715, 3189, 5697]);
   });
 });

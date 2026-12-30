@@ -8,7 +8,7 @@ const Types: Readonly<Record<string, string>> = {
   ...{ gif: "image/gif", webp: "image/webp", avif: "image/avif" },
   ...{ bmp: "image/bmp", ico: "image/x-icon", svg: "image/svg+xml" },
   ...{ heic: "image/heic", tif: "image/tiff", tiff: "image/tiff" },
-  raf: "image/x-fujifilm-raf",
+  ...{ raf: "image/x-fujifilm-raf", arw: "image/x-sony-arw" },
   ...{ mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm" },
   ...{ mov: "video/quicktime", mp3: "audio/mpeg", m4a: "audio/mp4" },
   ...{ wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac" },
@@ -40,6 +40,12 @@ export function mediaTypeOf(
   return Object.hasOwn(Types, extension) ? Types[extension] : undefined;
 }
 
+/** Photos from the sensor that have a JPEG in them which can be found. */
+const RawTypes: ReadonlySet<string> = new Set([
+  "image/x-fujifilm-raf",
+  "image/x-sony-arw",
+]);
+
 /** How a file can be shown. */
 export type PreviewKind =
   | "image"
@@ -55,13 +61,13 @@ export type PreviewKind =
 const Text =
   /^(?:text\/.+|application\/(?:.+\+)?(?:json|xml|yaml|toml|javascript))$/;
 
+/** The type itself: `text/plain; charset=utf-8` is `text/plain`. */
+export const essenceOf = (type: string | undefined): string =>
+  (type ?? "").toLowerCase().split(";", 1).join("").trim();
+
 export function kindOf(type: string | undefined): PreviewKind {
-  // `text/plain; charset=utf-8` is text too.
-  const [essence = ""] = (type ?? "")
-    .toLowerCase()
-    .split(";", 1)
-    .map((part) => part.trim());
-  if (essence === "image/x-fujifilm-raf") return "raw";
+  const essence = essenceOf(type);
+  if (RawTypes.has(essence)) return "raw";
   if (essence === "application/pdf") return "pdf";
   if (Text.test(essence)) return "text";
   const [family] = essence.split("/", 1);

@@ -80,5 +80,15 @@ bell and then **Switch on**.
 
 ## A RAW file looks like the camera's JPEG
 
-Fade shows some RAW files by the JPEG inside them. See
-[Files and limits](./reference.md#files-and-limits).
+Fade shows some RAW files by the JPEG inside them. The yellow triangle beside the
+bell says so, and why. You can edit such a photo, but dark and bright parts have
+less to bring back.
+
+- **The sensor data is damaged**: copy the file from the memory card again.
+- **Fade can't read how the data is stored yet**: see
+  [Files and limits](./reference.md#files-and-limits). On a Sony camera, choose
+  **Lossless Comp (L)**, **Compressed** or **Uncompressed** for the next photos.
+- **The photo is too large**: open it on a computer with a stronger graphics card.
+
+When only the lens correction in the file is damaged, Fade shows the photo
+without it. Correct the lens by eye with the sliders of **Lens**.
