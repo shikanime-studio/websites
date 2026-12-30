@@ -25,9 +25,12 @@ test("news of another app rings over the photos, on the narrowest phone", async 
   page,
 }) => {
   let state = "new";
-  await page.route("**/api/studio/session", (route) =>
+  await page.route("**/api/auth/get-session", (route) =>
     route.fulfill({
-      json: { user: { id: "1", name: "Aiko Tanaka", email, image: null } },
+      json: {
+        user: { id: "1", name: "Aiko Tanaka", email, image: null },
+        session: { id: "1", userId: "1" },
+      },
     }),
   );
   await page.route(`${developmentSite("accounts")}/rpc/news/`, (route) => {

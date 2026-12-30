@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@shikanime-studio/app/header";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
-import { signInPage } from "../../lib/studio";
 import { BackToPhotos } from "./BackToPhotos";
 
 /** The header of every app, on the editor and every other page of Fade. */
@@ -28,7 +27,6 @@ export function Navbar({
       home={{ href: "/projects", active: isHome }}
       links={usePlaceLinks(place)}
       settings={`/settings${search}`}
-      signInPage={signInPage}
     />
   );
 }

@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -88,6 +88,9 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
   [Google](#google-agenda-et-drive).
 
 ### Fade
+
+Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
+nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
 trois cas, et seulement si vous le lancez : quand vous synchronisez un projet

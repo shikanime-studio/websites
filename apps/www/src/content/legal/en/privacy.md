@@ -2,7 +2,7 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## In short
@@ -80,6 +80,9 @@ you turn it off or sign out there.
   [Google](#google-calendar-and-drive).
 
 ### Fade
+
+Fade works without an account. If you sign in, it keeps the copy of your name,
+email address and picture, and where you are signed in.
 
 Photos and edits stay in your browser. They leave it in three cases, and only if
 you start it: when you sync a project with your drive, when you send finished

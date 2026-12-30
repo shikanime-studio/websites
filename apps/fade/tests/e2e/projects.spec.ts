@@ -351,7 +351,9 @@ test("every page of a small phone leads back, without a line for it", async ({
     await expect(
       page.getByRole("navigation", { name: "Where this page is" }),
     ).toHaveCount(0);
-    await expect(header.getByRole("link", { name: "Sign in" })).toBeInViewport({
+    await expect(
+      header.getByRole("button", { name: "Sign in" }),
+    ).toBeInViewport({
       ratio: 1,
     });
     await backToPhotos(page).click();

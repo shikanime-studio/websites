@@ -2,7 +2,7 @@ import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
 
-// D1 databases consumed by the accounts/boites/reiya/sorties/transfert
+// D1 databases consumed by the accounts/boites/fade/reiya/sorties/transfert
 // wrangler configs — migrated from infra/*.tf. Custom domains and DNS records are
 // owned by each app's wrangler.jsonc routes (custom_domain: true creates and
 // manages the records); app deploys stay in wrangler too.
@@ -20,6 +20,10 @@ export default Alchemy.Stack(
       }),
       boites: yield* Cloudflare.D1.Database("boites", {
         name: "boites",
+        primaryLocationHint: "weur",
+      }),
+      fade: yield* Cloudflare.D1.Database("fade", {
+        name: "fade",
         primaryLocationHint: "weur",
       }),
       reiya: yield* Cloudflare.D1.Database("reiya", {
@@ -40,6 +44,7 @@ export default Alchemy.Stack(
       databaseIds: {
         accounts: databases.accounts.databaseId,
         boites: databases.boites.databaseId,
+        fade: databases.fade.databaseId,
         reiya: databases.reiya.databaseId,
         sorties: databases.sorties.databaseId,
         transfert: databases.transfert.databaseId,
