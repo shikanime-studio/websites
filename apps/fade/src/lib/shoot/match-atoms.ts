@@ -8,7 +8,7 @@ import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
-import { globalLayer, globalLayerOf, systemStamp } from "../edits/edits";
+import { globalLayer, systemStamp } from "../edits/edits";
 import { changeAll, settleEdits } from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
@@ -16,10 +16,13 @@ import { editsKeyOf } from "../photos/fs";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { pictureOf } from "../retouch/picture";
-import { lightOf, matchLight, moveTo, placesIn, withPlaces } from "./match";
+import { lightOf, matchLight, moveTo, placesOf, withPlaces } from "./match";
 
 /** Colors are the same in a small picture, and it is drawn many times. */
 const MatchLongEdge = 128;
+
+/** Of a step that is only drawn, and never kept. */
+const MatchStepId = "match";
 
 /** The photos that take the colors of the one on screen: the others chosen. */
 export const matchTargetsAtom = make((get): readonly FileItem[] => {
@@ -44,14 +47,14 @@ const openToMatch = Effect.fnUntraced(function* (
   const { photo } = yield* getResult(registry, opened);
   const drawn = Effect.fnUntraced(function* (places: Places) {
     const { bitmap } = yield* photo.render({
-      overlays: drawnGraph(withPlaces(graph, places)),
+      overlays: drawnGraph(withPlaces(graph, places, () => MatchStepId)),
       options: { longEdge: MatchLongEdge },
     });
     const picture = pictureOf(bitmap);
     bitmap.close();
     return lightOf(picture);
   });
-  return { key, start: placesIn(globalLayerOf(graph).modules), drawn };
+  return { key, start: placesOf(graph), drawn };
 });
 
 /**

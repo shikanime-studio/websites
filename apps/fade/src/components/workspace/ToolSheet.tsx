@@ -18,7 +18,7 @@ import {
   isFrameTool,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
-import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
+import { isEditGroup } from "../../lib/workspace/workspaces";
 import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
 import { OffNotice } from "./OffNotice";
@@ -50,7 +50,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
       aria-label={t(`workspace.${workspace}`)}
       className="bg-surface border-border animate-sheet-in flex max-h-[48dvh] shrink-0 flex-col border-t"
     >
-      {hasSteps(workspace) && <StepGraph />}
+      {isEditGroup(workspace) && <StepGraph />}
       {tools.length > 1 && (
         <div className="border-border flex shrink-0 items-center border-b px-2">
           <div className="min-w-0 flex-1">

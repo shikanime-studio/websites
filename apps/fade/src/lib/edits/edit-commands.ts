@@ -557,6 +557,11 @@ export interface BatchOptions {
   /** Names the version. By default it is named after what changed. */
   readonly label?: string;
   readonly author?: Author;
+  /** What each command comes to, on the steps that are there by then. */
+  readonly onSteps?: (
+    graph: Graph,
+    command: DraftCommand,
+  ) => readonly DraftCommand[];
 }
 
 /**
@@ -566,16 +571,18 @@ export interface BatchOptions {
 export function runAll(
   edits: PhotoEdits,
   commands: readonly DraftCommand[],
-  { label, author }: BatchOptions,
+  { label, author, onSteps = (_, command) => [command] }: BatchOptions,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, BatchRefusal> {
   let after = edits;
   for (const [index, command] of commands.entries()) {
-    const result = run(after, command, stamp);
-    if (Result.isFailure(result)) {
-      return Result.fail({ index, refusal: result.failure });
+    for (const one of onSteps(after.draft, command)) {
+      const result = run(after, one, stamp);
+      if (Result.isFailure(result)) {
+        return Result.fail({ index, refusal: result.failure });
+      }
+      after = result.success;
     }
-    after = result.success;
   }
   const name = label ?? describeChange(edits.draft, after.draft);
   return Result.succeed(replaceDraft(edits, after.draft, name, stamp, author));

@@ -8,7 +8,7 @@ import type { Graph, Layer } from "./edit-graph";
 import { paramsOf, paramValues } from "@shikanime-studio/images";
 import { Equal } from "effect";
 import { findPlugin } from "../plugins/plugins";
-import { isMasked, isSplit } from "./edit-graph";
+import { isMasked, isSplit, lastWhole } from "./edit-graph";
 import { GlobalLayerId, lookOf } from "./edits";
 
 /**
@@ -124,6 +124,65 @@ export function adjusting(
   return [
     { _tag: "addLayer", kind: "whole", id, name: piece.name, after: layer.id },
     adjust(id),
+  ];
+}
+
+/** The step where a slider of the whole photo is moved on, if it has one. */
+export const holderOf = (
+  graph: Graph,
+  plugin: RenderPlugin,
+  param: string,
+): Layer | undefined => {
+  const { params } = pieceOf(plugin, param);
+  return lastWhole(graph, ({ modules }) =>
+    params.some((one) => one in (modules[plugin.id] ?? {})),
+  );
+};
+
+/** Where a plugin's sliders are, for someone who names no step. */
+export const heldSettings = (
+  graph: Graph,
+  plugin: RenderPlugin,
+): Readonly<Record<string, number>> =>
+  Object.fromEntries(
+    Object.keys(plugin.params).flatMap((param) => {
+      const { [plugin.id]: held } =
+        holderOf(graph, plugin, param)?.modules ?? {};
+      const value = held?.[param];
+      return value === undefined ? [] : [[param, value]];
+    }),
+  );
+
+/**
+ * What someone who names no step does to the whole photo, as commands on steps.
+ * It changes the last step that has it, or adds one at the end. Back where it
+ * started, the step goes.
+ */
+export function onItsStep(
+  graph: Graph,
+  command: DraftCommand,
+  newId: () => string,
+): readonly DraftCommand[] {
+  if (command._tag !== "adjust" || command.layer !== GlobalLayerId) {
+    return [command];
+  }
+  const { module, param, value } = command;
+  const plugin = findPlugin(module);
+  const spec = plugin?.params[param];
+  const isOfPhoto = plugin?.kind === "lens" || plugin?.kind === "frame";
+  if (!plugin || !spec || isOfPhoto) return [command];
+  const holder = holderOf(graph, plugin, param);
+  if (holder) {
+    return isUndone(holder, command)
+      ? [{ _tag: "removeStep", id: holder.id }]
+      : [{ ...command, layer: holder.id }];
+  }
+  if (value === spec.default) return [command];
+  const id = newId();
+  const { name } = pieceOf(plugin, param);
+  return [
+    { _tag: "addLayer", kind: "whole", id, name },
+    { ...command, layer: id },
   ];
 }
 

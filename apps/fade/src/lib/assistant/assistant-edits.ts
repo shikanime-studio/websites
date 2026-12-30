@@ -17,6 +17,7 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
+import { onItsStep } from "../edits/transactions";
 import { exporterOf } from "../export/exporters";
 import { exportersAtom, pluginIdsAtom } from "../plugins/plugin-atoms";
 import { findPlugin } from "../plugins/plugins";
@@ -98,7 +99,11 @@ const runCommands = (
   runAll(
     edits,
     commands,
-    { author, ...(label !== undefined && { label }) },
+    {
+      author,
+      ...(label !== undefined && { label }),
+      onSteps: (graph, command) => onItsStep(graph, command, systemStamp.id),
+    },
     systemStamp,
   ).pipe(
     Result.mapError(({ index, refusal }) =>

@@ -65,6 +65,7 @@ const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
   ),
   ["Heal", (t: Say) => t("change.heal")] as const,
   ["Shape", (t: Say) => t("change.reshape")] as const,
+  [MatchLabel, (t: Say) => t("match")] as const,
 ]);
 const Numbered = /^(.+?)( \d+)?$/;
 

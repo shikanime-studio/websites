@@ -230,14 +230,10 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(
     page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
   ).toBeVisible();
-  // What it did to the whole photo is not mixed with what the user did.
+  // It asked for the same thing as the user, which is one step.
   const step = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await expect(slider(page, "Exposure")).toHaveAttribute(
-    "aria-valuenow",
-    "0.2",
-  );
-  await step("Global").click();
+  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
   const after = await call("view_photo", small);
   expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);
@@ -246,8 +242,6 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await page.getByRole("button", { name: "Undo Claude's edits" }).click();
   await expect(versions(page)).toHaveCount(3);
   await expect(versions(page).nth(1)).toHaveAttribute("aria-current", "true");
-  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
-  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",

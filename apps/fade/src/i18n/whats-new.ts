@@ -109,6 +109,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Matched colors are a step too",
+        text: "When a photo takes the colors of another, or an assistant edits it, the change is in a step that you can hide or remove. On a phone, Frame shows the steps too.",
+      },
+      fr: {
+        title: "Les couleurs harmonisées sont aussi une étape",
+        text: "Quand une photo prend les couleurs d'une autre, ou qu'un assistant la retouche, le changement est dans une étape que vous pouvez masquer ou retirer. Sur téléphone, Cadrage montre aussi les étapes.",
+      },
+      ja: {
+        title: "色合わせもステップに",
+        text: "ほかの写真に色を合わせたり、アシスタントが編集したりすると、その変更は隠したり消したりできるステップになります。スマートフォンでは「構図」にもステップが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Every edit is a step",
         text: "Each edit has a step of its own, with a name and a small picture. Hide, move or remove one without touching the others.",
       },
