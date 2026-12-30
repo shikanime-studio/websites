@@ -134,7 +134,9 @@ test("blemishes are found, covered, and brought back in one step", async ({
     .getByRole("button", { name: "Remove spot 1", exact: true })
     .click();
   await expect(list.getByRole("listitem")).toHaveCount(count - 1);
-  await versions(page).filter({ hasText: "Original" }).first().click();
+  await versions(page)
+    .getByRole("button", { name: "Original", exact: true })
+    .click();
   await expect.poll(() => picture(page, file.name)).toBe(plain);
 });
 

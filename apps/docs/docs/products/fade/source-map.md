@@ -16,6 +16,7 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edits/marks.ts`         | pins and notes on versions, and merging them. Pure  |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |

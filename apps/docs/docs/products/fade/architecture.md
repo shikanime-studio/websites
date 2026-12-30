@@ -68,6 +68,11 @@ named line of versions. Versions are never rewritten:
 
 So nothing that was saved can be lost by going back.
 
+Pins and notes are **marks** beside the versions, each with the id of its
+version and the time it was made. The latest mark of a version counts, on every
+device. Unpinning and emptying a note leave a mark too, so that a device which
+has not heard of it does not bring the old one back.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -541,7 +546,8 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all.
+  Versions never change, so merging keeps them all. Of pins and notes, which do
+  change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a folder is synced, so there is little
   to upload, pay for or leak. The other exception is an assistant that the user

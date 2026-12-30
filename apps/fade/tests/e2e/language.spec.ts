@@ -38,7 +38,7 @@ test("another language says the tools and the edits that were made", async ({
 
   await chooseInSettings(page, "Français");
   const history = page
-    .getByRole("list", { name: "Versions" })
+    .getByRole("list", { name: "Versions", exact: true })
     .getByRole("listitem");
   await expect(history.nth(0)).toContainText("Ajout de Radial 1");
   await expect(history.nth(1)).toContainText("Exposition 0,20");

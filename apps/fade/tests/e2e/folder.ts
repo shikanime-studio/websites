@@ -231,7 +231,9 @@ export async function choose(page: Page, name: string, option: string) {
 }
 
 export const versions = (page: Page) =>
-  page.getByRole("list", { name: "Versions" }).getByRole("listitem");
+  page
+    .getByRole("list", { name: "Versions", exact: true })
+    .getByRole("listitem");
 
 /** The logo, which leads there on every page and in every window. */
 export async function toProjects(page: Page) {
