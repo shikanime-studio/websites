@@ -30,6 +30,8 @@ export interface ParamSpec {
   readonly step: number;
   /** Parameters of one group are shown together, one group at a time. */
   readonly group?: string;
+  /** `folded` ones are for few photos, and shown once they are asked for. */
+  readonly place?: "folded";
   /**
    * The colors that it leads to, from its lowest value to its highest, for the
    * slider to show. It is given how all parameters are set.
@@ -142,6 +144,8 @@ export interface PointsControl {
   readonly ground?: Ground;
   /** What sliders do to the same tones, which is added to it. */
   readonly over: CurveControl;
+  /** Of how much it does, from nothing at 0 to all that is drawn at 1. */
+  readonly strength: string;
 }
 
 /** The parameters that a control sets. */
@@ -457,7 +461,10 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (!ParamName.test(name)) throw new Error(`${name} is not a valid name`);
     }
     for (const control of controls) {
-      const own = control.kind === "points" ? paramsOf(control.over) : [];
+      const own =
+        control.kind === "points"
+          ? [...paramsOf(control.over), control.strength]
+          : [];
       const unknown = [...paramsOf(control), ...own].find(
         (name) => !names.includes(name),
       );

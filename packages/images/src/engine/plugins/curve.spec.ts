@@ -151,6 +151,19 @@ const slid = fc
     Object.fromEntries(all.over.points.map(({ param }, i) => [param, by[i]!])),
   );
 
+const limits = fc.record({
+  whiteLimit: fc.double({ min: 0.5, max: 1, noNaN: true }),
+  whiteSoftness: level,
+  blackLimit: fc.double({ min: 0, max: 0.5, noNaN: true }),
+  blackSoftness: level,
+});
+
+/** The limits when nothing is held. */
+const freed = {
+  ...{ whiteLimit: 1, whiteSoftness: 0 },
+  ...{ blackLimit: 0, blackSoftness: 0 },
+};
+
 describe("toneCurveAt", () => {
   it("goes through every point, wherever it is", async () => {
     await fc.assert(
@@ -226,7 +239,9 @@ describe("toneCurveAt", () => {
         slid,
         level,
         fc.nat(CurveChannels.length - 1),
-        (points, sliders, tone, channel) => {
+        level,
+        limits,
+        (points, sliders, tone, channel, strength, held) => {
           const control = controls[channel]!;
           const params = {
             ...putting(control, points),
@@ -236,17 +251,66 @@ describe("toneCurveAt", () => {
                 by,
               ]),
             ),
+            ...{ [control.strength]: strength, ...held },
           };
-          const { y } = toneCurveAt(control, valuesOf(params), tone);
+          const values = valuesOf(params);
+          const { out } = toneCurveAt(control, values, tone);
+          // The limits are for all channels, bent or not.
+          const flat = toneCurveAt(control, valuesOf(held), tone).out;
           const bent = applyPlugin(curve, params, [tone, tone, tone]);
           bent.forEach((value, i) => {
             const isBent = channel === 0 || channel === i + 1;
-            expect(value).toBeCloseTo(isBent ? y : tone, 4);
-            // So the colors behind the curve say what it does to a gray.
+            expect(value).toBeCloseTo(isBent ? out : flat, 4);
+          });
+          // The colors behind the curve say what it does to a gray.
+          const { y } = toneCurveAt(control, values, tone);
+          const free = applyPlugin(
+            curve,
+            { ...params, ...freed, [control.strength]: 1 },
+            [tone, tone, tone],
+          );
+          free.forEach((value, i) => {
             expect(value).toBeCloseTo(control.ground!(tone, y)[i]!, 4);
           });
         },
       ),
+    );
+  });
+});
+
+describe("the strength and the limits of the curves", () => {
+  it("goes from the color as it was to what the curve makes of it", async () => {
+    await fc.assert(
+      fc.property(placed, anyColor, level, (points, color, strength) => {
+        const at = (by: number) =>
+          applyPlugin(
+            curve,
+            { ...putting(all, points), allStrength: by },
+            color,
+          );
+        const [none, full] = [at(0), at(1)];
+        at(strength).forEach((value, i) => {
+          expect(none[i]).toBeCloseTo(color[i]!, 5);
+          const share = color[i]! + (full[i]! - color[i]!) * strength;
+          expect(value).toBeCloseTo(share, 4);
+        });
+      }),
+    );
+  });
+
+  it("lets nothing out of the limits, whatever the curves do", async () => {
+    await fc.assert(
+      fc.property(placed, anyColor, limits, (points, color, held) => {
+        const made = applyPlugin(
+          curve,
+          { ...putting(all, points), ...held },
+          color.map((value) => value * 2) as [number, number, number],
+        );
+        for (const value of made) {
+          expect(value).toBeLessThanOrEqual(held.whiteLimit + 1e-3);
+          expect(value).toBeGreaterThanOrEqual(held.blackLimit - 1e-3);
+        }
+      }),
     );
   });
 });

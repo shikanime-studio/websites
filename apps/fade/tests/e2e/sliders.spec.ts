@@ -58,6 +58,10 @@ const Needs: Readonly<Record<string, string>> = {
   "Photo down": "Photo size",
   "Grain size": "Grain",
   "Grain roughness": "Grain",
+  "Curve strength": "Curve midtones",
+  "Red curve strength": "Red curve midtones",
+  "Green curve strength": "Green curve midtones",
+  "Blue curve strength": "Blue curve midtones",
 };
 
 /** A double click on the name of a slider puts it back. */
@@ -81,6 +85,11 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
       await tools
         .getByRole("radiogroup", { name: `${plugin.label} group` })
         .getByRole("radio", { name: group!, exact: true })
+        .click();
+    }
+    if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
+      await tools
+        .getByRole("button", { name: "More settings", exact: true })
         .click();
     }
     const pictured = pictureControlOf(plugin);
