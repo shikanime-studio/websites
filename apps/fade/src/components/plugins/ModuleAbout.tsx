@@ -2,6 +2,7 @@ import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Link } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
+import { SharedUpkeep } from "../market/SharedUpkeep";
 import { EffectState } from "./EffectState";
 import { ModuleReach } from "./ModuleReach";
 
@@ -13,11 +14,16 @@ interface ModuleAboutProps {
 /** What a module is for, whose it is, and its tags. */
 export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
   const t = useWords();
-  const { module, about, from, tags } = shown;
+  const { module, about, from, tags, stopped } = shown;
   const isNew = module._tag === "new";
   return (
     <>
       {module._tag === "effect" && <EffectState effect={module.effect} />}
+      {stopped !== undefined && (
+        <p className="m-0" role="status">
+          {t("market.stoppedFor", { reason: stopped })}
+        </p>
+      )}
       {about && <p className="m-0 whitespace-pre-line">{about}</p>}
       {from && <p className="studio-setting__hint m-0">{from}</p>}
       <ul
@@ -37,6 +43,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
         ))}
       </ul>
       {(isNew || module._tag === "effect") && <ModuleReach module={module} />}
+      <SharedUpkeep shown={shown} />
     </>
   );
 }

@@ -7,7 +7,8 @@ import { addedPluginsAtom } from "../effects/own-effect-atoms";
 import { slowEffectsAtom } from "../effects/slow-effects";
 import { usesPeople } from "../people/people";
 import { settingActionAtom } from "../settings";
-import { hasPeopleAtom, pluginIdsAtom, pluginsOffAtom } from "./plugin-atoms";
+import { pluginsOffAtom, switchedOffAtom } from "./off-atoms";
+import { hasPeopleAtom, pluginIdsAtom } from "./plugin-atoms";
 import { plugins } from "./plugins";
 
 /** Switching plugins on and off, and what that leaves out of the photo. */
@@ -16,7 +17,7 @@ import { plugins } from "./plugins";
 export const switchPluginAtom = writable(
   (get) => get(pluginsOffAtom),
   (ctx, { id, isOn }: { readonly id: string; readonly isOn: boolean }) => {
-    const others = ctx.get(pluginsOffAtom).filter((one) => one !== id);
+    const others = ctx.get(switchedOffAtom).filter((one) => one !== id);
     ctx.set(settingActionAtom, {
       _tag: "set",
       id: "pluginsOff",

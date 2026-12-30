@@ -36,7 +36,8 @@ What the code can use is in the README of
 
 ## Give an effect away
 
-Press **Save as a file**, and send the file. To take an effect away from here,
+Press **Save as a file**, and send the file. To let everyone add it,
+[share it](./modules.md#share-a-module-of-your-own). To take an effect away from here,
 press its **Delete** button. Your photos keep its settings.
 
 ## What an effect can do

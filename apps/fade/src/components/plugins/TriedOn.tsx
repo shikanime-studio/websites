@@ -15,7 +15,13 @@ export function TriedOn() {
   const t = useWords();
   const item = useAtomValue(triedOnAtom);
   const drawn = useAtomValue(untriedAtom(CardEdge));
-  if (!item) return null;
+  // Its place is kept until the photo is known, or the list would move down.
+  if (!item)
+    return (
+      <p className="studio-setting__hint invisible">
+        {t("plugins.shownOnSample")}
+      </p>
+    );
   const words = isFailure(drawn)
     ? t(...whyPlain(Cause.squash(drawn.cause)))
     : item === samplePhoto

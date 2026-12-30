@@ -23,6 +23,8 @@ import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
+import { Route as ModulesReviewRouteImport } from './routes/modules/review'
+import { Route as ModulesSendRouteImport } from './routes/modules/send'
 import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
@@ -102,6 +104,16 @@ const ModulesModuleRoute = ModulesModuleRouteImport.update({
   path: '/modules/$module',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModulesReviewRoute = ModulesReviewRouteImport.update({
+  id: '/modules/review',
+  path: '/modules/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModulesSendRoute = ModulesSendRouteImport.update({
+  id: '/modules/send',
+  path: '/modules/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectChar123ProjectChar125Route =
   ProjectChar123ProjectChar125RouteImport.update({
     id: '/project/{-$project}',
@@ -158,6 +170,8 @@ export interface FileRoutesByFullPath {
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/modules/review': typeof ModulesReviewRoute
+  '/modules/send': typeof ModulesSendRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
@@ -182,6 +196,8 @@ export interface FileRoutesByTo {
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/modules/review': typeof ModulesReviewRoute
+  '/modules/send': typeof ModulesSendRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
@@ -207,6 +223,8 @@ export interface FileRoutesById {
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
+  '/modules/review': typeof ModulesReviewRoute
+  '/modules/send': typeof ModulesSendRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
@@ -233,6 +251,8 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/legal/$page'
     | '/modules/$module'
+    | '/modules/review'
+    | '/modules/send'
     | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
@@ -257,6 +277,8 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/legal/$page'
     | '/modules/$module'
+    | '/modules/review'
+    | '/modules/send'
     | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
@@ -281,6 +303,8 @@ export interface FileRouteTypes {
     | '/guide/$'
     | '/legal/$page'
     | '/modules/$module'
+    | '/modules/review'
+    | '/modules/send'
     | '/project/{-$project}'
     | '/rpc/boites'
     | '/rpc/projects'
@@ -306,6 +330,8 @@ export interface RootRouteChildren {
   GuideSplatRoute: typeof GuideSplatRoute
   LegalPageRoute: typeof LegalPageRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
+  ModulesReviewRoute: typeof ModulesReviewRoute
+  ModulesSendRoute: typeof ModulesSendRoute
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
   RpcBoitesRoute: typeof RpcBoitesRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
@@ -417,6 +443,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModulesModuleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modules/review': {
+      id: '/modules/review'
+      path: '/modules/review'
+      fullPath: '/modules/review'
+      preLoaderRoute: typeof ModulesReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modules/send': {
+      id: '/modules/send'
+      path: '/modules/send'
+      fullPath: '/modules/send'
+      preLoaderRoute: typeof ModulesSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/project/{-$project}': {
       id: '/project/{-$project}'
       path: '/project/{-$project}'
@@ -490,6 +530,8 @@ const rootRouteChildren: RootRouteChildren = {
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
   ModulesModuleRoute: ModulesModuleRoute,
+  ModulesReviewRoute: ModulesReviewRoute,
+  ModulesSendRoute: ModulesSendRoute,
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
   RpcProjectsRoute: RpcProjectsRoute,

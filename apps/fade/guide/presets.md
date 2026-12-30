@@ -55,4 +55,5 @@ Fade or of the marketplace, a group, or your favorites. The heart makes a preset
 a favorite, and favorites come first in the row too. To rename one of yours,
 double-click its name. The bin deletes it. Photos that have it keep it.
 
-[**Modules**](./modules.md) has more presets to add.
+[**Modules**](./modules.md) has more presets to add. There you can also
+[share one of yours](./modules.md#share-a-module-of-your-own).

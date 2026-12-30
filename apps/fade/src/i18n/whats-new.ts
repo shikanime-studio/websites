@@ -46,6 +46,23 @@ export const changes: readonly Change[] = [
     },
   },
   {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Share your presets and effects",
+        text: "In Modules, press Share your own. Fade checks at once that it works for everyone. The studio looks at it, and then anyone can add it. Your photos are never sent.",
+      },
+      fr: {
+        title: "Partagez vos préréglages et vos effets",
+        text: "Dans Modules, appuyez sur Partager le vôtre. Fade vérifie tout de suite qu'il marche pour tout le monde. Le studio le regarde, puis chacun peut l'ajouter. Vos photos ne sont jamais envoyées.",
+      },
+      ja: {
+        title: "プリセットとエフェクトを共有",
+        text: "「モジュール」で「自作のものを共有」を押すと、だれでも使えるかを Fade がその場で確認します。スタジオの確認後、だれでも追加できるようになります。写真が送られることはありません。",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-30",
     words: {
       en: {

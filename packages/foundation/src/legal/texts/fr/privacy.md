@@ -152,6 +152,15 @@ lien, le nombre de photos, le nom que vous avez donné à la livraison, qui l'a
 envoyée et quand. Les mêmes personnes et les mêmes apps le voient. Il est effacé
 avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
 
+Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous en
+avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à vous. Les
+admins du studio le voient, et une fois accepté, tout le monde le voit, mais pas
+de quel compte il vient. Quand vous le retirez, plus personne ne peut l'ajouter.
+Nous le gardons jusqu'à ce que vous demandiez de l'effacer, car d'autres s'en
+servent peut-être encore. Nous comptons les ajouts, sans savoir de qui. Quand
+vous en signalez un, nous gardons ce que vous avez écrit, avec votre compte,
+jusqu'à ce qu'un admin l'ait regardé.
+
 ### Reiya, le site, Links et Docs
 
 Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
