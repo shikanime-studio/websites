@@ -6,9 +6,11 @@ builds them on Effect. In Fade each effect and color tool is one of these plugin
 (`apps/fade/src/lib/plugins/plugin-atoms.ts`), and the rest is to follow.
 
 ```ts
-class Panels extends Context.Service<Panels, OpenList<Panel>>()("fade/Panels") {}
+class Panels extends Context.Service<Panels, OpenList.OpenList<Panel>>()(
+  "fade/Panels",
+) {}
 
-const scopes = definePlugin({
+const scopes = Plugin.make({
   id: "fade.scopes",
   needs: [Panels, Histogram],
   start: Effect.gen(function* () {
@@ -18,8 +20,8 @@ const scopes = definePlugin({
 });
 
 const program = Effect.gen(function* () {
-  const panels = yield* makeOpenList<Panel>();
-  const runner = yield* makeRunner(Context.make(Panels, panels));
+  const panels = yield* OpenList.make.OpenList<Panel>();
+  const runner = yield* Runner.make(Context.make(Panels, panels));
   yield* runner.switchOn(scopes); // waits for a plugin that provides Histogram
   yield* runner.switchOn(histogram); // both run
   yield* runner.switchOff("fade.histogram"); // scopes stops first, then waits
@@ -61,7 +63,7 @@ an interface or an assistant can read:
   the other is blocked. To replace a plugin, switch it off.
 - **Two plugins add an entry with one id**: the list shows the one of the plugin
   whose id comes first, and the other if that one stops.
-- **One plugin adds an id twice**: it fails with `DuplicateEntry`.
+- **One plugin adds an id twice**: it fails with `OpenList.DuplicateEntry`.
 
 ## Limits
 

@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry          | Gives                                | For                                     |
 | -------------- | ------------------------------------ | --------------------------------------- |
-| `./eslint`     | `appLint`, `studioLint`, `reactLint` | `eslint.config.ts`                      |
+| `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint` | `eslint.config.ts`       |
 | `./tsconfig/*` | `app`, `site`, `library`             | `tsconfig.json`                         |
 | `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
 | `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
