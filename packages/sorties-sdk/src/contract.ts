@@ -3,7 +3,7 @@ import {
   NameSearch,
   NobodyFound,
 } from "@shikanime-studio/accounts-sdk/people";
-import { ProjectId } from "@shikanime-studio/sdk/projects";
+import { ProjectId } from "@shikanime-studio/fade-sdk/project";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import {
   SubjectAppSchema,

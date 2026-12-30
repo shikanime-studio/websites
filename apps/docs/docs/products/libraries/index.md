@@ -18,6 +18,7 @@ published: an app in it lists one as `workspace:*`.
 | [foundation](../../../../../packages/foundation/README.md) | sign people in, keep data on the device, start a page |
 | [sdk](../../../../../packages/sdk/README.md) | call our own services |
 | [accounts-sdk](../../../../../packages/accounts-sdk/README.md) | find people and handles in Accounts, and tell people something |
+| [fade-sdk](../../../../../packages/fade-sdk/README.md) | see the projects that people share in Fade |
 | [sorties-sdk](../../../../../packages/sorties-sdk/README.md) | see what the pages of Sorties ask its server |
 | [reiya-sdk](../../../../../packages/reiya-sdk/README.md) | ask Reiya about conventions |
 | [design](../../../../../packages/design/README.md)    | give it the studio's look, words and settings             |

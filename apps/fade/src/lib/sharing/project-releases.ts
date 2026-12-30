@@ -1,10 +1,10 @@
 import type {
   ProjectRelease,
   SentRelease,
-} from "@shikanime-studio/sdk/project-releases";
-import type { ProjectAction } from "@shikanime-studio/sdk/project-roles";
+} from "@shikanime-studio/fade-sdk/releases";
+import type { ProjectAction } from "@shikanime-studio/fade-sdk/roles";
 import type { Asker, Database } from "./shared-projects";
-import { TooMany } from "@shikanime-studio/sdk/projects";
+import { TooMany } from "@shikanime-studio/fade-sdk/project";
 import { and, desc, eq, gt, lt, lte, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { projectReleases, projects, users } from "../../schema";

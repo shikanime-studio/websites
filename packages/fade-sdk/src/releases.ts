@@ -1,5 +1,5 @@
+import { TransferId } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
-import { TransferId } from "./transfer";
 
 /**
  * Finished photos of a shared project that went out with a link of Transfert.

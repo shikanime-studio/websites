@@ -842,7 +842,7 @@ which it knows who gave the password of a link.
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
-- The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
+- The calls are in `packages/fade-sdk/src/projects.ts`, for both sides.
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
 - `releases` gives what was sent of a project and can still be had. `transferUrl`

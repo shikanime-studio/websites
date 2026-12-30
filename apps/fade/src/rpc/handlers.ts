@@ -1,3 +1,4 @@
+import { FadeRpcs } from "@shikanime-studio/fade-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
@@ -21,7 +22,6 @@ import {
   renameProject,
 } from "../lib/sharing/shared-projects";
 import { accounts } from "../schema";
-import { group } from "./contract";
 
 /** Who asks, by their id in Accounts too. Fade reaches all their projects. */
 const asking = Effect.gen(function* () {
@@ -41,7 +41,7 @@ const asking = Effect.gen(function* () {
   return { db, who: { user, name, image, person: account.person, app: null } };
 });
 
-export const handlersLayer = group.toLayer({
+export const handlersLayer = FadeRpcs.toLayer({
   listProjects: () =>
     Effect.flatMap(asking, ({ db, who }) => listProjects(db, who)),
   getProject: ({ project }) =>

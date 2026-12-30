@@ -1,4 +1,4 @@
-import type { ProjectAction, ProjectRole } from "./project-roles";
+import type { ProjectAction, ProjectRole } from "./roles";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,7 +8,7 @@ import {
   projectRoles,
   ProjectRoleSchema,
   rolesThatMay,
-} from "./project-roles";
+} from "./roles";
 
 /** Every single thing that can be done in a project. */
 const actions = Object.entries(projectAccess.statements).flatMap(

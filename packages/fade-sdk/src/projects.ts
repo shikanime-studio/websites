@@ -1,9 +1,10 @@
-import type { Caller } from "./caller";
-import { Context, Schema } from "effect";
+import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { Project } from "./project";
+import type { ProjectRelease } from "./releases";
+import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
+import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
-import { NotAuthorized } from "./not-authorized";
-import { ProjectReleaseSchema } from "./project-releases";
-import { GivenRoleSchema } from "./project-roles";
 import {
   NewProjectSchema,
   NotAllowedInProject,
@@ -15,7 +16,9 @@ import {
   ProjectSchema,
   ProjectWithPeopleSchema,
   TooMany,
-} from "./projects";
+} from "./project";
+import { ProjectReleaseSchema } from "./releases";
+import { GivenRoleSchema } from "./roles";
 
 /**
  * The projects that people share in Fade, for the other apps. Fade keeps their
@@ -31,13 +34,13 @@ import {
 export class ProjectCaller extends Context.Service<
   ProjectCaller,
   Caller & { readonly can: "read" | "make" }
->()("@shikanime-studio/sdk/ProjectCaller") {}
+>()("@shikanime-studio/fade-sdk/ProjectCaller") {}
 
 /** Refuses an app that nobody allowed to see or make projects. */
 export class ProjectAccess extends RpcMiddleware.Service<
   ProjectAccess,
   { provides: ProjectCaller }
->()("@shikanime-studio/sdk/ProjectAccess", { error: NotAuthorized }) {}
+>()("@shikanime-studio/fade-sdk/ProjectAccess", { error: NotAuthorized }) {}
 
 /** Where Fade answers the calls below. */
 export const projectsPath = "/rpc/projects";
@@ -92,3 +95,56 @@ export class ProjectRpcs extends RpcGroup.make(
     error: Schema.Union([...Change, PersonNotFound]),
   }),
 ).middleware(ProjectAccess) {}
+
+/** Who asks, by the token that Accounts gave for it. */
+interface Asking {
+  readonly token: string;
+}
+
+/** The projects of someone, for an app that they allowed to see them. */
+export class Projects extends Context.Service<
+  Projects,
+  {
+    readonly list: (
+      asked: Asking,
+    ) => Effect.Effect<readonly Project[], NotAuthorized | AppAway>;
+    /** Doing it again with the same id makes no second one. */
+    readonly make: (
+      asked: Asking & { readonly id: string; readonly name: string },
+    ) => Effect.Effect<
+      Project,
+      NotAuthorized | NotAllowedInProject | TooMany | AppAway
+    >;
+    /** What was sent from it and can still be had, the latest first. */
+    readonly releases: (
+      asked: Asking & { readonly project: string },
+    ) => Effect.Effect<
+      readonly ProjectRelease[],
+      NotAuthorized | ProjectNotFound | AppAway
+    >;
+  }
+>()("@shikanime-studio/fade-sdk/Projects") {}
+
+const away = (cause: unknown) => Effect.fail(new AppAway({ cause }));
+
+/** Asks Fade, which is at `site`. */
+export const layer = ({ site }: { readonly site: string }) => {
+  const url = `${site}${projectsPath}`;
+  return Layer.succeed(Projects, {
+    list: Effect.fn("Projects.list")(({ token }) =>
+      askApp(ProjectRpcs, { url, token, within: "10 seconds" }, (fade) =>
+        fade.list(),
+      ).pipe(Effect.catchTag("RpcClientError", away)),
+    ),
+    make: Effect.fn("Projects.make")(({ token, ...project }) =>
+      askApp(ProjectRpcs, { url, token, within: "5 seconds" }, (fade) =>
+        fade.make(project),
+      ).pipe(Effect.catchTag("RpcClientError", away)),
+    ),
+    releases: Effect.fn("Projects.releases")(({ token, project }) =>
+      askApp(ProjectRpcs, { url, token, within: "5 seconds" }, (fade) =>
+        fade.releases({ project }),
+      ).pipe(Effect.catchTag("RpcClientError", away)),
+    ),
+  });
+};
