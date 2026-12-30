@@ -3,12 +3,13 @@ import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openInNavbar } from "@shikanime-studio/config/settings-page";
 
-/** The pictures of the news that every app tells, taken from Fade. */
+/** The pictures of the news: those of every app, and Fade's own. */
 
 const News = new URL(
   "../../../../packages/foundation/src/whats-new/",
   import.meta.url,
 );
+const FadeNews = new URL("../../whats-new/", import.meta.url);
 const Wide = { width: 960, height: 600 };
 /** Has the header of a phone, in the shape that the news give a picture. */
 const Small = { width: 640, height: 400 };
@@ -51,4 +52,22 @@ test("the settings", async ({ page }) => {
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   await shoot(News, page, "settings");
+});
+
+test("what is wrong in Fade, and what helps", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await page.goto("/settings?section=troubleshooting");
+  await expect(
+    page.getByRole("region", { name: "Nothing is wrong" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("Only for the picture");
+    });
+  });
+  const wrong = page.getByRole("region", { name: "1 thing needs attention" });
+  await expect(wrong).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => scrollBy(0, 48));
+  await shoot(FadeNews, page, "troubleshooting");
 });
