@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import type { PickAction } from "../../lib/photos/chosen-atoms";
 import type { FileItem } from "../../lib/photos/fs";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useId } from "react";
@@ -7,7 +8,7 @@ import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useWords } from "../../i18n/messages";
 import { RatingMarks } from "../ratings/RatingMarks";
 import { FaultMarks } from "../shoot/FaultMarks";
-import { ChosenMark } from "./ChosenMark";
+import { PhotoTick } from "./PhotoTick";
 import { Thumbnail } from "./Thumbnail";
 
 /** One photo of the grid. */
@@ -16,7 +17,8 @@ export function GridPhoto({
   isSelected,
   isChosen,
   onOpen,
-  onHold,
+  isAlone,
+  onPick,
   onSelect,
 }: {
   fileItem: FileItem;
@@ -24,38 +26,51 @@ export function GridPhoto({
   /** Whether it is one of those chosen together. */
   isChosen: boolean;
   onOpen: (() => void) | undefined;
-  onHold: () => void;
+  /** Whether there is no other photo to choose with it. */
+  isAlone: boolean;
+  onPick: (more: PickAction["more"]) => void;
   onSelect: (event: MouseEvent) => void;
 }) {
   const t = useWords();
-  const hold = useHold(onHold);
+  const hold = useHold(() => onPick("hold"));
   const faults = useId();
   const rating = useId();
   return (
-    <button
-      {...hold}
+    <div
       {...{ [PhotoAttribute]: fileItem.name }}
-      type="button"
-      aria-label={t("photos.select", { name: fileItem.name })}
-      aria-current={isSelected}
-      aria-pressed={isChosen}
-      aria-describedby={`${rating} ${faults}`}
-      className={`bg-card relative aspect-square touch-manipulation select-none overflow-hidden border-2 p-0 ${
-        isSelected
-          ? "border-accent-bg"
-          : isChosen
-            ? "border-border-strong"
-            : "border-transparent"
-      }`}
-      onClick={onSelect}
-      onDoubleClick={onOpen}
+      className="relative aspect-square"
     >
-      <Suspense fallback={<StudioLoading />}>
-        <Thumbnail fileItem={fileItem} />
-      </Suspense>
-      <RatingMarks fileItem={fileItem} id={rating} />
-      <FaultMarks fileItem={fileItem} id={faults} />
-      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
-    </button>
+      <button
+        {...hold}
+        type="button"
+        aria-label={t("photos.select", { name: fileItem.name })}
+        aria-current={isSelected}
+        aria-pressed={isChosen}
+        aria-describedby={`${rating} ${faults}`}
+        className={`bg-card relative h-full w-full touch-manipulation select-none overflow-hidden border-2 p-0 ${
+          isSelected
+            ? "border-accent-bg"
+            : isChosen
+              ? "border-border-strong"
+              : "border-transparent"
+        }`}
+        onClick={onSelect}
+        onDoubleClick={onOpen}
+      >
+        <Suspense fallback={<StudioLoading />}>
+          <Thumbnail fileItem={fileItem} />
+        </Suspense>
+        <RatingMarks fileItem={fileItem} id={rating} />
+        <FaultMarks fileItem={fileItem} id={faults} />
+      </button>
+      {!isAlone && (
+        <PhotoTick
+          name={fileItem.name}
+          isSelected={isSelected}
+          isChosen={isChosen}
+          onPick={onPick}
+        />
+      )}
+    </div>
   );
 }

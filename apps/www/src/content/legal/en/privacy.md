@@ -123,6 +123,11 @@ of each person in it. They all see that, and so do the apps of the studio that
 you allow. It goes when the owner deletes the project. When someone is invited,
 Fade keeps their email address until they answer, or for up to 14 days.
 
+When you send photos of such a project with a link, Fade also keeps the link, how
+many photos it has, the name that you gave the release, and who sent it when. The
+same people and apps see it. It goes with the project, or when photos are next
+sent from it after the link has ended.
+
 ### Reiya, the site, Links and Docs
 
 Reiya keeps your account. The others keep nothing about you, apart from the

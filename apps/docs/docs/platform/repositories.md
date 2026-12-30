@@ -27,7 +27,6 @@ In [shikanime-labs](https://github.com/shikanime-labs), like all those below.
 | [manifests](https://github.com/shikanime-labs/manifests)                 | everything on the clusters: [Clusters](../infrastructure/clusters.md)     |
 | [tailnet](https://github.com/shikanime-labs/tailnet)                     | who may reach what on the [private network](../infrastructure/network.md) |
 | [dashboards](https://github.com/shikanime-labs/dashboards)               | Grafana dashboards: [Observability](../infrastructure/observability.md)   |
-| [identities](https://github.com/shikanime-labs/identities)               | names and signing keys for commits, encrypted                             |
 | [tailscale-gateway](https://github.com/shikanime-labs/tailscale-gateway) | a Kubernetes controller that opens a gateway on Tailscale                 |
 
 ## Tools

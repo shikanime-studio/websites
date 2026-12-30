@@ -137,6 +137,8 @@ All paths are in
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
+| `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
+| `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
 | `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
 | `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
 | `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |

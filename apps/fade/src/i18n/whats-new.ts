@@ -7,16 +7,50 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Tick the photos you want",
+        text: "Every photo in the library has a circle in its corner. Press it to choose the photo, on a computer and on a phone. The button Choose several is gone.",
+      },
+      fr: {
+        title: "Cochez les photos que vous voulez",
+        text: "Dans la bibliothèque, chaque photo a un rond dans son coin. Appuyez dessus pour choisir la photo, sur un ordinateur comme sur un téléphone. Le bouton En choisir plusieurs a disparu.",
+      },
+      ja: {
+        title: "写真にチェックを付けて選択",
+        text: "ライブラリの写真の角に丸が付きました。押すと写真を選べます。パソコンでもスマートフォンでも同じです。「複数選択」ボタンはなくなりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Bring in photos from a Transfert link",
+        text: "Another app can now lead you here with the photos of a link. Fade copies them into a project on this device, so they are still there when the link has ended.",
+      },
+      fr: {
+        title: "Importez les photos d'un lien Transfert",
+        text: "Une autre app peut maintenant vous amener ici avec les photos d'un lien. Fade les copie dans un projet sur cet appareil : elles y restent après la fin du lien.",
+      },
+      ja: {
+        title: "Transfert のリンクから写真を取り込む",
+        text: "ほかのアプリから、リンクの写真を持って Fade に来られるようになりました。写真はこの端末のプロジェクトにコピーされるので、リンクの期限が過ぎても残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Send a release with a link",
-        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, so you can copy it again.",
+        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, and so does the page of a shared project.",
       },
       fr: {
         title: "Envoyez une livraison avec un lien",
-        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, pour le copier à nouveau.",
+        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, tout comme la page d'un projet partagé.",
       },
       ja: {
         title: "リリースをリンクで送る",
-        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、もう一度コピーできます。",
+        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、共有プロジェクトのページにも表示されます。",
       },
     },
   },

@@ -117,13 +117,7 @@ export function StudioHeader({
             })}
           </Tooltip>
           <StudioApps current={brand.name}>
-            {guide && (
-              <StudioGuideLink
-                current={brand.name}
-                link={guide}
-                renderLink={renderLink}
-              />
-            )}
+            {guide && <StudioGuideLink link={guide} renderLink={renderLink} />}
           </StudioApps>
         </div>
 

@@ -16,12 +16,17 @@ import { TabBar } from "../navigation/TabBar";
 import { NewProject } from "./NewProject";
 import { OpenShared } from "./OpenShared";
 import { ProjectList } from "./ProjectList";
+import { TakeLink } from "./TakeLink";
 
 /** Where Fade begins: the projects, and making one. */
 export function ProjectsPage() {
   const t = useWords();
   const navigate = useNavigate();
-  const { new: isCreating = false, shared } = useSearch({ from: "/projects" });
+  const {
+    new: isCreating = false,
+    link,
+    shared,
+  } = useSearch({ from: "/projects" });
   const setIsArriving = useAtomSet(isArrivingAtom);
   useEffect(() => setIsArriving(false), [setIsArriving]);
   const setIsCreating = (next: boolean) =>
@@ -56,7 +61,12 @@ export function ProjectsPage() {
           }
         />
         <BrokenHere />
-        {shared !== undefined && <OpenShared key={shared} id={shared} />}
+        {link !== undefined && (
+          <TakeLink key={link} link={link} shared={shared ?? null} />
+        )}
+        {link === undefined && shared !== undefined && (
+          <OpenShared key={shared} id={shared} />
+        )}
         {/* Before the list: as it closes, it gives the focus back first. */}
         <NewProject
           isOpen={isCreating}

@@ -12,10 +12,12 @@ others.
 
 Choose photos in the **Library** or in the row of photos:
 
-- **By touch:** press **Choose several**, or hold a finger on a photo, and tap
-  the others. Hold a finger on another one to take all between them.
-- **With a mouse:** click with `Ctrl` (`Cmd` on a Mac) held for one more or
-  less, or with `Shift` held for all between. `Ctrl`+`A` chooses all.
+- **With ticks:** press the circle in the corner of each photo. Press it again to
+  take the photo out. In the row of photos it shows when you point at a photo.
+- **By touch:** you can also hold a finger on a photo, and tap the others. Hold a
+  finger on another one to take all between them.
+- **With keys:** click with `Ctrl` (`Cmd` on a Mac) held for one more or less, or
+  with `Shift` held for all between. `Ctrl`+`A` chooses all.
 
 To choose by stars, marks or edits, use **Choose** over the photos. See
 [Rate and filter photos](./choose-photos.md#choose-many-at-once).

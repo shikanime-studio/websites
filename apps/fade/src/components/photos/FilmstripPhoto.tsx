@@ -9,11 +9,11 @@ import { useWords } from "../../i18n/messages";
 import { howToPick } from "../../lib/photos/chosen-atoms";
 import { RatingMarks } from "../ratings/RatingMarks";
 import { FaultMarks } from "../shoot/FaultMarks";
-import { ChosenMark } from "./ChosenMark";
+import { PhotoTick } from "./PhotoTick";
 import { Thumbnail } from "./Thumbnail";
 
 const itemClass = (isSelected: boolean, isChosen: boolean) =>
-  `bg-card hover:border-secondary/50 absolute top-0.5 left-0 cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition ${
+  `bg-card hover:border-secondary/50 relative h-full w-full cursor-pointer touch-manipulation select-none overflow-hidden border-2 p-0 transition ${
     isSelected
       ? "border-accent-bg"
       : isChosen
@@ -26,12 +26,15 @@ export function FilmstripPhoto({
   fileItem,
   isSelected,
   isChosen,
+  isAlone,
   onPick,
   style,
 }: {
   fileItem: FileItem;
   isSelected: boolean;
   isChosen: boolean;
+  /** Whether there is no other photo to choose with it. */
+  isAlone: boolean;
   onPick: (more: PickAction["more"]) => void;
   style: CSSProperties;
 }) {
@@ -42,28 +45,40 @@ export function FilmstripPhoto({
   const rating = useId();
 
   return (
-    <button
-      {...hold}
+    <div
       {...{ [PhotoAttribute]: name }}
-      className={itemClass(isSelected, isChosen)}
+      className="group absolute top-0.5 left-0"
       style={style}
-      onClick={(event) => onPick(howToPick(event).more)}
-      aria-label={t("photos.select", { name })}
-      aria-current={isSelected ? "true" : "false"}
-      aria-pressed={isChosen}
-      aria-describedby={`${rating} ${faults}`}
     >
-      <Suspense fallback={<StudioLoading />}>
-        <Thumbnail fileItem={fileItem} />
-        <div
-          className={`pointer-events-none absolute inset-0 ${
-            isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
-          }`}
+      <button
+        {...hold}
+        className={itemClass(isSelected, isChosen)}
+        onClick={(event) => onPick(howToPick(event).more ?? "visit")}
+        aria-label={t("photos.select", { name })}
+        aria-current={isSelected ? "true" : "false"}
+        aria-pressed={isChosen}
+        aria-describedby={`${rating} ${faults}`}
+      >
+        <Suspense fallback={<StudioLoading />}>
+          <Thumbnail fileItem={fileItem} />
+          <div
+            className={`pointer-events-none absolute inset-0 ${
+              isSelected ? "" : "bg-linear-to-t from-black/30 to-transparent"
+            }`}
+          />
+        </Suspense>
+        <RatingMarks fileItem={fileItem} id={rating} />
+        <FaultMarks fileItem={fileItem} id={faults} />
+      </button>
+      {!isAlone && (
+        <PhotoTick
+          isSmall
+          name={name}
+          isSelected={isSelected}
+          isChosen={isChosen}
+          onPick={onPick}
         />
-      </Suspense>
-      <RatingMarks fileItem={fileItem} id={rating} />
-      <FaultMarks fileItem={fileItem} id={faults} />
-      <ChosenMark isSelected={isSelected} isChosen={isChosen} />
-    </button>
+      )}
+    </div>
   );
 }

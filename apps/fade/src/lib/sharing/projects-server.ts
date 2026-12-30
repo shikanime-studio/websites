@@ -8,6 +8,7 @@ import {
 } from "@shikanime-studio/sdk/project-calls";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Context, Effect, Layer } from "effect";
+import { listReleases } from "./project-releases";
 import {
   deleteProject,
   getProject,
@@ -93,6 +94,10 @@ const Handlers = ProjectRpcs.toLayer({
   get: ({ project }) =>
     Effect.gen(function* () {
       return yield* getProject(yield* database, yield* looking, project);
+    }),
+  releases: ({ project }) =>
+    Effect.gen(function* () {
+      return yield* listReleases(yield* database, yield* looking, project);
     }),
   make: (made) =>
     Effect.gen(function* () {

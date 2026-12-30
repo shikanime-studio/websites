@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { CheckCheck, CircleCheck, Undo2 } from "lucide-react";
+import { CheckCheck, Undo2 } from "lucide-react";
 import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
@@ -18,13 +18,13 @@ import { RateControls } from "../ratings/RateControls";
 
 /**
  * How many photos are chosen, which all get what is edited then. Among all
- * photos it is also where choosing starts, for who has no keys to hold.
+ * photos it also rates the one that is marked.
  */
 export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
   const t = useWords();
   const { files } = useGallery();
   const chosen = useAtomValue(chosenAtom);
-  const [isChoosing, setIsChoosing] = useAtom(isChoosingAtom);
+  const isChoosing = useAtomValue(isChoosingAtom);
   const hasSeveral = chosen.size > 1;
   if (files.length === 0) return null;
   if (!hasSeveral && !isChoosing && !isBrowsing) return null;
@@ -38,19 +38,7 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
       {hasSeveral || isChoosing ? (
         <Choice count={Math.max(1, chosen.size)} hasSeveral={hasSeveral} />
       ) : (
-        <>
-          <RateControls />
-          <div className="ml-auto">
-            <StudioIconButton
-              icon={<CircleCheck aria-hidden className="h-4 w-4" />}
-              isDisabled={files.length < 2}
-              label={t("chosen.start")}
-              onClick={() => setIsChoosing(true)}
-              size="sm"
-              variant="secondary"
-            />
-          </div>
-        </>
+        <RateControls />
       )}
     </div>
   );

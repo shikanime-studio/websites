@@ -15,7 +15,6 @@ import {
   photo,
   picture,
   press,
-  select,
   settled,
   slider,
   unopened,
@@ -110,8 +109,12 @@ test("the library", async ({ page }) => {
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library");
 
-  await page.getByRole("button", { name: "Choose several" }).click();
-  await select(page, vampire.name);
+  await page
+    .getByRole("group", { name: "All photos" })
+    .getByRole("checkbox")
+    .first()
+    .click();
+  await page.getByRole("checkbox", { name: `Choose ${vampire.name}` }).click();
   await rest(page);
   await shoot(Guide, page, "several", [
     page.getByRole("group", { name: "All photos" }),

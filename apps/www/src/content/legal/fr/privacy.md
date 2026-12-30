@@ -135,6 +135,11 @@ studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
 projet. Quand quelqu'un est invité, Fade garde son adresse e-mail jusqu'à sa
 réponse, ou 14 jours au plus.
 
+Quand vous envoyez des photos d'un tel projet avec un lien, Fade garde aussi le
+lien, le nombre de photos, le nom que vous avez donné à la livraison, qui l'a
+envoyée et quand. Les mêmes personnes et les mêmes apps le voient. Il est effacé
+avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
+
 ### Reiya, le site, Links et Docs
 
 Reiya garde votre compte. Les autres ne gardent rien sur vous, à part

@@ -37,6 +37,7 @@ StudioHeader
 - Every icon in it is 16 px, whatever size it was given.
 - It adds **Home** itself, so `links` never has the first page.
 - The name of the app opens the list of all apps, from
-  `packages/design/src/apps.ts`.
+  `packages/design/src/apps.ts`. On a phone it has two named parts: the app's
+  own pages that aren't in the tab bar, such as `guide`, and then the apps.
 - `renderLink` lets your router open the pages, without loading the app again.
 - On a phone the links go away. Give them to [the tab bar](./tab-bar.md).

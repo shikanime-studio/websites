@@ -96,6 +96,15 @@ If you used Fade before it had projects, your folder still opens with its edits.
 To continue in a project, press **Make a project** under **Project**. It takes a
 copy of the edits.
 
+## Come here with a link
+
+Another app can lead you to Fade with the photos of a Transfert link. They're
+copied to this device, into a project, so they stay when the link has ended.
+Coming back with the same link opens that project, and copies nothing again.
+
+When the link has a password, open it in Transfert first and give the password.
+Then press **Try again** in Fade.
+
 ## What's next
 
 - [Edit a photo](./edit-photos.md)

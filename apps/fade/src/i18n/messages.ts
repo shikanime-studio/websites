@@ -383,6 +383,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "Everyone loses access to it and to its files. This can't be undone.",
     "sharing.ownerOnly": "Only the owner of the project can do this.",
+    "sharing.releases": "Sent photos",
+    "sharing.noReleases":
+      "Photos of this project that someone sends from Fade with a link are here until the link ends.",
+    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "release.notShared":
+      "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
     "sharing.filesHint":
       "They are in Transfert, once the owner has a drive there.",
@@ -405,6 +411,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shared.notIn": "You are not in this project, or it has no folder.",
     "shared.empty": "There are no photos in this project yet.",
     "shared.failed": "The shared project could not be opened.",
+    "link.taking": "Taking in photo {number} of {total}",
+    "link.looking": "Looking at the link",
+    "link.gone": "This link has ended, or its sender took it back.",
+    "link.locked": "This link has a password. Open it in Transfert and give the password, then try again here.",
+    "link.private": "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+    "link.empty": "There are no photos behind this link.",
+    "link.silent": "Transfert did not send all the photos. Try again.",
+    "link.failed": "The photos could not be taken in.",
+    "link.open": "Open the link",
     "shared.goTo": "Open Transfert",
     "shared.opening": "Opening the shared project",
     "export.send": "Send to the project",
@@ -519,7 +534,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "Files",
     "info.grouped": "Grouped Files",
     chosen: "Chosen photos",
-    "chosen.start": "Choose several",
+    "chosen.tick": "Choose {name}",
     "chosen.count":
       "{count, plural, one {# photo chosen} other {# photos chosen}}",
     "chosen.forAll": "Edits go to all of them",
@@ -1672,6 +1687,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
     "sharing.ownerOnly": "Seul le propriétaire du projet peut le faire.",
+    "sharing.releases": "Photos envoyées",
+    "sharing.noReleases":
+      "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
+    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "release.notShared":
+      "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
     "sharing.filesHint":
       "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
@@ -1697,6 +1718,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Vous ne faites pas partie de ce projet, ou il n'a pas de dossier.",
     "shared.empty": "Il n'y a pas encore de photos dans ce projet.",
     "shared.failed": "Impossible d'ouvrir le projet partagé.",
+    "link.taking": "Import de la photo {number} sur {total}",
+    "link.looking": "Lecture du lien",
+    "link.gone": "Ce lien a expiré, ou son auteur l'a supprimé.",
+    "link.locked": "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
+    "link.private": "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+    "link.empty": "Il n'y a pas de photos derrière ce lien.",
+    "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
+    "link.failed": "Impossible d'importer les photos.",
+    "link.open": "Ouvrir le lien",
     "shared.goTo": "Ouvrir Transfert",
     "shared.opening": "Ouverture du projet partagé",
     "export.send": "Envoyer au projet",
@@ -1814,7 +1844,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "Fichiers",
     "info.grouped": "Fichiers groupés",
     chosen: "Photos choisies",
-    "chosen.start": "En choisir plusieurs",
+    "chosen.tick": "Choisir {name}",
     "chosen.count":
       "{count, plural, one {# photo choisie} other {# photos choisies}}",
     "chosen.forAll": "Retouches sur toutes",
@@ -2972,6 +3002,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.deleteBody":
       "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
     "sharing.ownerOnly": "プロジェクトのオーナーだけができます。",
+    "sharing.releases": "送った写真",
+    "sharing.noReleases":
+      "このプロジェクトの写真を Fade からリンクで送ると、期限までここに表示されます。",
+    "sharing.releaseOf": "写真{count}枚、{name}さんから",
+    "release.notShared":
+      "共有プロジェクトの人にはこのリンクが見えません。ご自分で送ってください。",
     "sharing.files": "ファイル",
     "sharing.filesHint":
       "オーナーがTransfertにドライブを持っていれば、そこにあります。",
@@ -2996,6 +3032,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このプロジェクトのメンバーではないか、フォルダーがありません。",
     "shared.empty": "このプロジェクトにはまだ写真がありません。",
     "shared.failed": "共有プロジェクトを開けませんでした。",
+    "link.taking": "写真を取り込んでいます（{number}/{total}）",
+    "link.looking": "リンクを確認しています",
+    "link.gone": "このリンクは期限が切れたか、送った人が取り消しました。",
+    "link.locked": "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
+    "link.private": "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+    "link.empty": "このリンクには写真がありません。",
+    "link.silent": "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
+    "link.failed": "写真を取り込めませんでした。",
+    "link.open": "リンクを開く",
     "shared.goTo": "Transfert を開く",
     "shared.opening": "共有プロジェクトを開いています",
     "export.send": "プロジェクトに送る",
@@ -3110,7 +3155,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "ファイル",
     "info.grouped": "まとめられたファイル",
     chosen: "選んだ写真",
-    "chosen.start": "複数選択",
+    "chosen.tick": "{name}にチェック",
     "chosen.count": "写真{count}枚を選択中",
     "chosen.forAll": "編集はすべてに反映",
     "chosen.all": "すべての写真を選択",

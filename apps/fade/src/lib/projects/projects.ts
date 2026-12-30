@@ -70,6 +70,10 @@ export const ProjectSchema = Schema.Struct({
   /** The name of the photo that was on screen. */
   shown: Schema.NullOr(Schema.String),
   exportOptions: Schema.optionalKey(ExportOptionsSchema),
+  /** The shared project that it is the photos of, by its id on the server. */
+  shared: Schema.optionalKey(Schema.String),
+  /** The links whose photos were taken in, by their id in Transfert. */
+  links: Schema.optionalKey(Schema.Array(Schema.String)),
 }).check(
   Schema.makeFilter(({ sources, photos }) => {
     const ids = new Set(sources.map(({ id }) => id));
@@ -251,6 +255,45 @@ export function destinationsOf({
       return to ? [[id, to] as const] : [];
     }),
   );
+}
+
+/**
+ * The one shared project that all of these photos are for, if there is one: that
+ * of the whole project, or the one where they all go.
+ */
+export function sharedProjectOf(
+  project: Pick<Project, "sources" | "photos" | "shared">,
+  photos: readonly string[],
+): string | null {
+  if (project.shared !== undefined) return project.shared;
+  const to = destinationsOf(project);
+  const all = new Set(photos.map((id) => to.get(id)?.shared));
+  const [only] = all;
+  return all.size === 1 ? (only ?? null) : null;
+}
+
+/** Notes that the photos of a link are in it, and which shared project it is. */
+export const withLink = (
+  project: Project,
+  { link, shared }: { readonly link: string; readonly shared: string | null },
+): Project => ({
+  ...project,
+  links: [...new Set([...(project.links ?? []), link])],
+  ...(shared !== null && { shared }),
+});
+
+/** The project that photos of a link are in already, or that they go in. */
+export function projectForLink(
+  projects: readonly Project[],
+  { link, shared }: { readonly link: string; readonly shared: string | null },
+): { readonly project: Project; readonly isTaken: boolean } | null {
+  const own = projects.filter(
+    (project) => shared === null || project.shared === shared,
+  );
+  const taken = own.find(({ links = [] }) => links.includes(link));
+  if (taken) return { project: taken, isTaken: true };
+  const [project] = shared === null ? [] : own;
+  return project ? { project, isTaken: false } : null;
 }
 
 /** Notes that a photo was sent. A file of another type stays where it is. */
