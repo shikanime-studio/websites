@@ -1,0 +1,26 @@
+import { WhatsNew } from "@shikanime-studio/app/whats-new";
+import { StudioFrame } from "@shikanime-studio/design";
+import { createFileRoute } from "@tanstack/react-router";
+import { Navbar } from "../components/navigation/Navbar";
+import { TabBar } from "../components/navigation/TabBar";
+import { changes } from "../i18n/whats-new";
+import { workspaceSearch } from "../lib/address";
+import { searchOf } from "../lib/workspace/workspaces";
+
+export const Route = createFileRoute("/whats-new")({
+  component: WhatsNewPage,
+  validateSearch: workspaceSearch,
+});
+
+/** The open photos stay open behind this page. */
+function WhatsNewPage() {
+  const { workspace } = Route.useSearch();
+  return (
+    <StudioFrame
+      header={<Navbar search={searchOf(workspace)} />}
+      tabs={<TabBar />}
+    >
+      <WhatsNew changes={changes} />
+    </StudioFrame>
+  );
+}

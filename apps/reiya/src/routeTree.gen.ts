@@ -17,6 +17,7 @@ import { Route as PrivacyNoticesRouteImport } from './routes/privacy-notices'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
@@ -63,6 +64,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsSlugRoute = EventsSlugRouteImport.update({
   id: '/events/$slug',
   path: '/events/$slug',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
   '/events/$slug': typeof EventsSlugRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc/': typeof RpcIndexRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
   '/events/$slug': typeof EventsSlugRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc': typeof RpcIndexRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
   '/events/$slug': typeof EventsSlugRoute
   '/guide/$': typeof GuideSplatRoute
   '/rpc/': typeof RpcIndexRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/sitemap.xml'
+    | '/whats-new'
     | '/events/$slug'
     | '/guide/$'
     | '/rpc/'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/sitemap.xml'
+    | '/whats-new'
     | '/events/$slug'
     | '/guide/$'
     | '/rpc'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/sitemap.xml'
+    | '/whats-new'
     | '/events/$slug'
     | '/guide/$'
     | '/rpc/'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WhatsNewRoute: typeof WhatsNewRoute
   EventsSlugRoute: typeof EventsSlugRoute
   GuideSplatRoute: typeof GuideSplatRoute
   RpcIndexRoute: typeof RpcIndexRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$slug': {
       id: '/events/$slug'
       path: '/events/$slug'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WhatsNewRoute: WhatsNewRoute,
   EventsSlugRoute: EventsSlugRoute,
   GuideSplatRoute: GuideSplatRoute,
   RpcIndexRoute: RpcIndexRoute,

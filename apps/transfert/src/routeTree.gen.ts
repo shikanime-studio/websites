@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiProjectsRouteImport } from './routes/api/projects'
 import { Route as DriveSplatRouteImport } from './routes/drive/$'
@@ -47,6 +48,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignInFailedRoute = SignInFailedRouteImport.update({
   id: '/sign-in-failed',
   path: '/sign-in-failed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -152,6 +159,7 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  WhatsNewRoute: typeof WhatsNewRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiProjectsRoute: typeof ApiProjectsRoute
   DriveSplatRoute: typeof DriveSplatRoute
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in-failed'
       fullPath: '/sign-in-failed'
       preLoaderRoute: typeof SignInFailedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/$': {
@@ -421,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  WhatsNewRoute: WhatsNewRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiProjectsRoute: ApiProjectsRoute,
   DriveSplatRoute: DriveSplatRoute,

@@ -14,7 +14,7 @@ import { DriveOwner, signIn } from "./people";
 
 test.use(phone());
 
-testOnPhones(["/", "/settings"]);
+testOnPhones(["/", "/settings", "/whats-new"]);
 
 test("the drive fits the narrowest phone", async ({ page }) => {
   await signIn(page, DriveOwner);

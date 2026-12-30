@@ -638,6 +638,7 @@ const RESERVED_SLUGS = new Set([
   "rpc",
   "sign-in-failed",
   "sorties",
+  "whats-new",
 ]);
 
 async function implSaveMyProfile(user: StudioUser, rawInput: unknown) {
