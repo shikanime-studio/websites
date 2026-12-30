@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Schema } from "effect";
 
 /**
  * Everything that can go wrong with a file, wherever it is. They are schemas,
@@ -48,16 +48,10 @@ export class Denied extends Schema.TaggedError<Denied>()(
   { httpApiStatus: 403 },
 ) {}
 
-/** There is no room left, for this person or for everyone together. */
+/** There is no room left. */
 export class Full extends Schema.TaggedError<Full>()(
   "Full",
-  {
-    room: Schema.Literals(["person", "everyone"]).pipe(
-      // Most places have only the room of a person, and don't say so.
-      Schema.withDecodingDefaultKey(Effect.succeed("person" as const)),
-      Schema.withConstructorDefault(Effect.succeed("person" as const)),
-    ),
-  },
+  {},
   { httpApiStatus: 507 },
 ) {}
 

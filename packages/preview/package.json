@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./byte-range": "./src/byte-range.ts",
+    "./file-headers": "./src/file-headers.ts",
     "./media-type": "./src/media-type.ts",
     "./styles.css": "./src/styles.css"
   },
@@ -18,6 +20,7 @@
   "dependencies": {
     "@astryxdesign/core": "catalog:",
     "@effect/atom-react": "catalog:",
+    "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@stylexjs/stylex": "catalog:",
@@ -28,7 +31,6 @@
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
-    "@shikanime-studio/design": "workspace:*",
     "@testing-library/react": "catalog:test",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",

@@ -1,3 +1,10 @@
+import {
+  accounts,
+  rateLimits,
+  sessions,
+  users,
+  verifications,
+} from "@shikanime-studio/foundation/auth/tables";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -10,8 +17,14 @@ import {
 
 const storages = ["studio", "google"] as const;
 
-/** People, whom this service knows by their id in Accounts and nothing else. */
-export const users = sqliteTable("user", {
+/** Who opens the page of Boites, as Better Auth keeps them. */
+export { accounts, rateLimits, sessions, users, verifications };
+
+/**
+ * People whose files are here, by their id in Accounts and nothing else. Apps
+ * keep files for them too, so most of them may never open the page.
+ */
+export const people = sqliteTable("person", {
   id: text("id").primaryKey(),
   /** Since when they can keep files in our storage. Null when they can't. */
   storageSince: integer("storage_since", { mode: "timestamp" }),
@@ -34,9 +47,9 @@ export const boxes = sqliteTable(
   {
     id: text("id").primaryKey(),
     /** Whose room its files take. */
-    userId: text("user_id")
+    personId: text("person_id")
       .notNull()
-      .references(() => users.id, { onDelete: "no action" }),
+      .references(() => people.id, { onDelete: "no action" }),
     /** `drive` is open to every app, and `app` to the one that made it. */
     kind: text("kind", { enum: ["drive", "app"] }).notNull(),
     /** The app that made it, as Accounts knows it. */
@@ -48,9 +61,9 @@ export const boxes = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
-    index("box_user").on(table.userId),
+    index("box_person").on(table.personId),
     uniqueIndex("box_drive")
-      .on(table.userId)
+      .on(table.personId)
       .where(sql`${table.kind} = 'drive'`),
   ],
 );
@@ -188,6 +201,11 @@ export const retentionContents = sqliteTable(
 
 export interface Schema extends Record<string, unknown> {
   users: typeof users;
+  sessions: typeof sessions;
+  accounts: typeof accounts;
+  verifications: typeof verifications;
+  rateLimits: typeof rateLimits;
+  people: typeof people;
   boxes: typeof boxes;
   entries: typeof entries;
   contents: typeof contents;

@@ -7,6 +7,7 @@ import {
   Full,
   NameTaken,
   NotFound,
+  StudioFull,
   Unavailable,
   WrongSize,
 } from "@shikanime-studio/vfs";
@@ -17,9 +18,9 @@ import {
   boxes,
   contents,
   entries,
+  people,
   uploadParts,
   uploads,
-  users,
 } from "../schema";
 import { attempt, attemptOnce } from "./attempt";
 import { quotaFor, usedBy, usedByAll } from "./boxes";
@@ -140,7 +141,10 @@ const goOn = Effect.fnUntraced(function* (
   box: OpenBox,
   row: UploadRow,
   what: Upload,
-): Effect.fn.Return<Begun, Changed | Full | NotFound | Unavailable> {
+): Effect.fn.Return<
+  Begun,
+  Changed | Full | NotFound | StudioFull | Unavailable
+> {
   const { id } = row;
   if (row.boxId !== box.id || !isSame(row, what)) {
     return yield* new Changed({ id });
@@ -233,9 +237,9 @@ export const begin = Effect.fnUntraced(function* (
         where ${known} or (${fits}
           and not exists (select 1 from content where id = ${id}))`),
       db
-        .update(users)
+        .update(people)
         .set({ usedBytes: sql`used_bytes + ${isCounted ? size : 0}` })
-        .where(and(eq(users.id, box.owner), known)),
+        .where(and(eq(people.id, box.owner), known)),
     ]),
   );
   const row = yield* lookUp(store, id);
@@ -246,7 +250,7 @@ export const begin = Effect.fnUntraced(function* (
   const { used } = yield* attempt(() =>
     db.get<{ used: number }>(sql`select ${usedBy(box.owner)} as used`),
   );
-  return yield* new Full({ room: used + size > quota ? "person" : "everyone" });
+  return yield* used + size > quota ? new Full() : new StudioFull();
 });
 
 /** Erases what a storage has of an upload that will not arrive. */
@@ -468,7 +472,7 @@ export const eraseGivenUp = Effect.fnUntraced(function* (
   const { db } = store;
   const gone = yield* attempt(() =>
     db
-      .select({ row: uploads, owner: boxes.userId })
+      .select({ row: uploads, owner: boxes.personId })
       .from(uploads)
       .innerJoin(boxes, eq(boxes.id, uploads.boxId))
       .where(
@@ -498,12 +502,12 @@ export const eraseGivenUp = Effect.fnUntraced(function* (
       db.batch([
         // Before it goes, and only when nobody else erased it just now.
         db
-          .update(users)
+          .update(people)
           .set({
             usedBytes: sql`used_bytes - ${kind === "studio" ? sizeBytes : 0}`,
           })
           .where(
-            sql`id = (select box.user_id from upload
+            sql`id = (select box.person_id from upload
               join box on box.id = upload.box_id where upload.id = ${row.id})`,
           ),
         db.delete(uploads).where(eq(uploads.id, row.id)),

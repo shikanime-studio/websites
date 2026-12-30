@@ -92,6 +92,7 @@ test("the language and the theme of one app are those of all", async ({
 /** Those that people sign in to. */
 const withPeople = [
   "accounts",
+  "boites",
   "fade",
   "reiya",
   "sorties",

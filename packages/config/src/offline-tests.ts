@@ -20,6 +20,8 @@ export async function goOffline(context: BrowserContext): Promise<void> {
 export interface TestedServer {
   readonly baseURL: string;
   readonly secret: string;
+  /** How its cookies start, when it is not a build. */
+  readonly cookiePrefix?: string;
   /** Changes its database, as someone else would. */
   readonly run: (sql: string) => void;
 }
@@ -30,7 +32,7 @@ export interface TestedServer {
  */
 export async function someoneNew(
   context: BrowserContext,
-  { baseURL, secret, run }: TestedServer,
+  { baseURL, secret, cookiePrefix = "better-auth", run }: TestedServer,
 ): Promise<{ id: string; name: string }> {
   const id = randomUUID();
   const name = `Person ${id.slice(0, 8)}`;
@@ -45,7 +47,7 @@ export async function someoneNew(
   const signature = createHmac("sha256", secret).update(token).digest("base64");
   await context.addCookies([
     {
-      name: "better-auth.session_token",
+      name: `${cookiePrefix}.session_token`,
       value: encodeURIComponent(`${token}.${signature}`),
       url: baseURL,
       httpOnly: true,

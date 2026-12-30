@@ -37,10 +37,12 @@ flowchart LR
     RE[event]
   end
   subgraph B["boites"]
-    BU[user]
+    BU[person]
+    BA[account]
     BB[box]
   end
   BU -->|id| AU
+  BA -->|account_id| AU
   BB -->|made_with| AC
   SA -->|account_id| AU
   TA -->|account_id| AU
@@ -87,8 +89,8 @@ which may be gone, so the code that reads it handles that.
 
 | Column                                     | Points at                      | When the other row is gone |
 | ------------------------------------------ | ------------------------------ | -------------------------- |
-| `account.account_id` in Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
-| `user.id` in Boites                        | `user.id` of Accounts          | the row and the files stay |
+| `account.account_id` in Boites, Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
+| `person.id` in Boites                      | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
 | `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads nowhere |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | not read anymore |
@@ -149,9 +151,7 @@ erDiagram
 
 ## The tables that every app has
 
-All but Boites have these, since these apps sign people in with Better Auth,
-which chose their names and columns. Boites signs nobody in: its `user` has the
-id of Accounts itself, and nothing else that says who it is.
+Better Auth signs people in, and chose these names and columns.
 
 | Table          | Holds                                     | Points at |
 | -------------- | ----------------------------------------- | --------- |
@@ -199,8 +199,8 @@ When a session ends, its tokens stay, and their `session_id` becomes empty. See
 
 | Table               | Holds                                   | Points at                        |
 | ------------------- | --------------------------------------- | -------------------------------- |
-| `user`              | a person, and since when they have room |                                  |
-| `box`               | files that belong together              | `user`                           |
+| `person`            | someone by their id in Accounts, and since when they have room | |
+| `box`               | files that belong together              | `person`                         |
 | `entry`             | a file or a folder                      | `box`                            |
 | `content`           | bytes in R2                             | `box`                            |
 | `upload`            | a file on its way                       | `box`                            |

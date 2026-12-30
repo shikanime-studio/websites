@@ -4,7 +4,7 @@ import type { OpenBox, Store } from "./store";
 import { NotFound } from "@shikanime-studio/vfs";
 import { and, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
-import { boxes, contents, users } from "../schema";
+import { boxes, contents, people } from "../schema";
 import { attempt } from "./attempt";
 import { findStorage, needStorage } from "./storages";
 
@@ -53,7 +53,7 @@ const findDropped = (
         id: contents.id,
         storage: contents.storage,
         storageName: contents.storageName,
-        owner: boxes.userId,
+        owner: boxes.personId,
       })
       .from(contents)
       .innerJoin(boxes, eq(boxes.id, contents.boxId))
@@ -79,16 +79,16 @@ const forget = ({ db }: Store, dropped: readonly Dropped[]) => {
     db.batch([
       // Before they go, and only for those that nobody else erased just now.
       db
-        .update(users)
+        .update(people)
         .set({
           usedBytes: sql`used_bytes - (
             select coalesce(sum(content.size_bytes), 0) from content
             join box on box.id = content.box_id
-            where box.user_id = user.id and content.storage = 'studio'
+            where box.person_id = person.id and content.storage = 'studio'
               and content.id in ${all})`,
         })
         .where(
-          sql`id in (select box.user_id from content
+          sql`id in (select box.person_id from content
             join box on box.id = content.box_id where content.id in ${all})`,
         ),
       db.delete(contents).where(sql`${contents.id} in ${all}`),

@@ -193,7 +193,7 @@ it("never goes over the quota, however many arrive at once", async () => {
 it("says whose room is full, and never goes over that of everyone", async () => {
   const usedByEveryone = async () =>
     (await platform.env.DB.prepare(
-      "select sum(used_bytes) as used from user",
+      "select sum(used_bytes) as used from person",
     ).first<number>("used")) ?? 0;
   await fc.assert(
     fc.asyncProperty(
@@ -218,15 +218,17 @@ it("says whose room is full, and never goes over that of everyone", async () => 
           const together = used.reduce((sum, size) => sum + size, 0);
           const full =
             own + some.length > quota
-              ? "person"
+              ? "Full"
               : together + some.length > more
-                ? "everyone"
+                ? "StudioFull"
                 : null;
           const what = create(crypto.randomUUID(), some.length);
           const answer = await run(
             send(store, box, what, some).pipe(
               Effect.as(null),
-              Effect.catchTag("Full", (error) => Effect.succeed(error.room)),
+              Effect.catchTag(["Full", "StudioFull"], ({ _tag }) =>
+                Effect.succeed(_tag),
+              ),
             ),
           );
           expect(answer).toBe(full);

@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1798596765091,
-      "tag": "0000_boxes",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1798604851303,
-      "tag": "0001_room",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1798605505082,
-      "tag": "0002_kept_for",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1798607147228,
-      "tag": "0003_own_storage",
+      "when": 1798640121076,
+      "tag": "0000_boites",
       "breakpoints": true
     }
   ]

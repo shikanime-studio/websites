@@ -503,34 +503,88 @@ importers:
 
   apps/boites:
     dependencies:
+      '@astryxdesign/core':
+        specifier: 'catalog:'
+        version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@effect/atom-react':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
+      '@shikanime-studio/guide':
+        specifier: workspace:*
+        version: link:../../packages/guide
+      '@shikanime-studio/preview':
+        specifier: workspace:*
+        version: link:../../packages/preview
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../../packages/vfs
+      '@stylexjs/stylex':
+        specifier: 'catalog:'
+        version: 0.19.2
+      '@tanstack/react-router':
+        specifier: catalog:runtime
+        version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@tanstack/react-start':
+        specifier: catalog:runtime
+        version: 1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      '@tanstack/router-plugin':
+        specifier: catalog:build
+        version: 1.168.35(@tanstack/react-router@1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      better-auth:
+        specifier: catalog:runtime
+        version: 1.7.16(@opentelemetry/api@1.9.0)(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.3.4)(rollup@4.63.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(solid-js@1.9.11)(vitest@4.1.12)
       drizzle-orm:
         specifier: catalog:runtime
         version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(@electric-sql/pglite@0.3.15)(@libsql/client@0.17.4)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)(kysely@0.29.5)(postgres@3.4.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.2
+      lucide-react:
+        specifier: catalog:runtime
+        version: 0.577.0(react@19.2.8)
+      react:
+        specifier: catalog:runtime
+        version: 19.2.8
+      react-dom:
+        specifier: catalog:runtime
+        version: 19.2.8(react@19.2.8)
+      tailwindcss:
+        specifier: catalog:runtime
+        version: 4.3.3
     devDependencies:
+      '@playwright/test':
+        specifier: catalog:test
+        version: 1.66.1
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
       '@types/node':
         specifier: catalog:types
         version: 22.20.1
+      '@types/react':
+        specifier: catalog:types
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: catalog:types
+        version: 19.2.5(@types/react@19.2.18)
       drizzle-kit:
         specifier: catalog:script
         version: 0.31.10
@@ -2161,6 +2215,9 @@ importers:
       '@effect/atom-react':
         specifier: 'catalog:'
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../design
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../images
@@ -2189,9 +2246,6 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
-      '@shikanime-studio/design':
-        specifier: workspace:*
-        version: link:../design
       '@testing-library/react':
         specifier: catalog:test
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

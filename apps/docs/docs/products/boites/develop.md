@@ -5,7 +5,8 @@ sidebar_label: Develop
 
 # Develop Boites
 
-Boites is a Worker without pages. It is in
+Boites is a TanStack Start app on Cloudflare Workers, which also answers the
+studio's other apps. It is in
 [`apps/boites`](https://github.com/shikanime-studio/websites/tree/main/apps/boites).
 
 ## Run it
@@ -15,12 +16,16 @@ pnpm db:migrate:local
 pnpm dev                 # http://localhost:3108
 ```
 
-It needs no secret. To answer an app, it needs
-[Accounts](../accounts/develop.md) on port 3101, and the person in its database:
+To sign in, it needs [Accounts](../accounts/develop.md) on port 3101, and two
+secrets in `.dev.vars`: `BETTER_AUTH_SECRET`, any long text, and
+`ACCOUNTS_CLIENT_SECRET`, which Accounts gives when you
+[register the app](../accounts/guides/register-an-app.md). To have room, a person
+has to be in its database:
 
 ```sh
-pnpm exec wrangler d1 execute boites --local \
-  --command "INSERT INTO user (id, storage_since) VALUES ('<id in Accounts>', unixepoch())"
+pnpm exec wrangler d1 execute boites --local --command \
+  "INSERT INTO person (id, storage_since)
+   VALUES ('<id in Accounts>', unixepoch())"
 ```
 
 ## Test it
@@ -29,11 +34,21 @@ pnpm exec wrangler d1 execute boites --local \
 same laws as for every other place for files are in
 `packages/vfs/src/laws-fixture.ts`.
 
+`pnpm test:e2e` goes through the page in a browser, and `pnpm test:offline`
+through a build of it without a connection. They sign people in by writing to the
+local database, so Accounts doesn't have to run.
+
 ## Where things are
 
 | Path                      | What                                           |
 | ------------------------- | ---------------------------------------------- |
-| `src/worker.ts`           | the settings, the calls and the daily clean-up |
+| `src/server.ts`           | the calls, the pages and the daily clean-up    |
+| `src/routes`              | the pages, and files for the browser itself    |
+| `src/components`          | what the pages are made of, by subject         |
+| `src/lib/files/`          | what this browser has of someone's files, and what waits |
+| `src/lib/bin/`            | what the page of the bin shows                 |
+| `src/lib/callers.ts`      | who asks: an app by its token, or the page by its cookie |
+| `src/lib/file-answer.ts`  | a file as the browser saves or shows it        |
 | `src/lib/server.ts`       | who may ask, and what answers each call        |
 | `src/lib/boxes.ts`        | opening a box, and the room of its owner       |
 | `src/lib/entries.ts`      | files and folders                              |
@@ -54,6 +69,12 @@ The contract and the client are in `packages/vfs/src/boites`.
 
 ## Known pitfalls
 
+- The cookie counts only for what comes from a page of Boites. The other apps are
+  of the same site for a browser, which sends it along with their calls too.
+- The page comes from the same address as other people's files. Send files only
+  with the headers of `packages/preview/src/file-headers.ts`.
+- `openBox` needs the id of a person in Accounts, which is `account.account_id`.
+  `user.id` is another one, which Better Auth gave them here.
 - Every call goes through `openBox`, and every statement names the box. Keep it
   so: ids come from the app.
 - What changes an entry is a batch that begins with `countChange`. Without it,
@@ -72,6 +93,10 @@ Merging to `main` does **not** deploy it. The first time:
 
 1. Create the D1 database and the R2 bucket, both named `boites`.
 2. Put the id of the database in `wrangler.jsonc`, as `database_id`.
+3. Register `boites` in Accounts, and set `ACCOUNTS_CLIENT_SECRET` and
+   `BETTER_AUTH_SECRET` with `wrangler secret put`.
+4. Add it to `studioApps` in `packages/design`, so that it is in the menu of
+   every app.
 
 Then, and after each merge, in `apps/boites`:
 

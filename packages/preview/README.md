@@ -19,4 +19,8 @@ A `FileSource` is where the bytes come from: a file of this computer, or an
 address. `mediaTypeOf` and `kindOf` say what a file is by its name and type. A
 server can import them alone, from `@shikanime-studio/preview/media-type`.
 
+A server that sends files takes their headers from
+`@shikanime-studio/preview/file-headers`, which let no file run as a page, and
+reads which part is asked for with `@shikanime-studio/preview/byte-range`.
+
 The app imports `@shikanime-studio/preview/styles.css` once.
