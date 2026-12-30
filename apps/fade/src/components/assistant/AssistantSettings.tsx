@@ -12,19 +12,27 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { readCode, showCode } from "@shikanime-studio/fade-mcp";
 import { useState } from "react";
 import { isMessageKey, useWords } from "../../i18n/messages";
+import { moduleWords } from "../../i18n/module-words";
 import {
   assistantCodeAtom,
   assistantStateAtom,
   isAssistantAllowedAtom,
   isAssistantEditingAtom,
 } from "../../lib/assistant/assistant-atoms";
+import { moduleOfTool } from "../../lib/assistant/module-tools";
+
+/** What the user knows a tool by: its own name, or that of its module. */
+function toolWord(name: string, t: Say): string {
+  const module = moduleOfTool(name);
+  if (module) return moduleWords(t).label(module);
+  const key = `assistant.tool.${name}`;
+  return isMessageKey(key) ? t(key) : name;
+}
 
 function statusOf({ connected, last }: AssistantState, t: Say): string {
   if (connected.size === 0) return t("assistant.waiting");
   if (!last) return t("assistant.isConnected");
-  const key = `assistant.tool.${last.tool}`;
-  const tool = isMessageKey(key) ? t(key) : last.tool;
-  return t("assistant.last", { name: last.by, tool });
+  return t("assistant.last", { name: last.by, tool: toolWord(last.tool, t) });
 }
 
 /** What the user reads and does before an assistant sees anything. */

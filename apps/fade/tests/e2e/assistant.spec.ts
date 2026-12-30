@@ -9,6 +9,8 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import {
   fixture,
   leavePlugins,
@@ -80,6 +82,14 @@ test.afterAll(() => {
 
 const call = (name: string, input: object = {}) =>
   request("tools/call", { name, arguments: input }) as Promise<Result>;
+
+/** The names of the tools that the assistant has now. */
+const offered = async () => {
+  const { tools } = (await request("tools/list", {})) as {
+    tools: Array<{ name: string }>;
+  };
+  return tools.map(({ name }) => name);
+};
 
 /** Tries to look, and enters the code that the assistant shows then. */
 async function connect(page: Page, may: "Look only" | "Look and edit") {
@@ -264,6 +274,42 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   expect(Object.keys(files)).toHaveLength(4);
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("an assistant moves the sliders of a module with its own tool", async ({
+  page,
+}) => {
+  const steps = await generated(
+    "how many steps brighter",
+    fc.integer({ min: 1, max: 20 }),
+  );
+  const value = steps / 20;
+  await openFolder(page, names.map(fixture));
+  await connect(page, "Look and edit");
+  await expect.poll(offered).toContain("adjust_light");
+
+  const edited = await call("adjust_light", {
+    photo: names[0],
+    settings: { exposure: value },
+  });
+  expect(edited.isError).toBe(false);
+  await expect(page.getByText("Connected. Claude: Light")).toBeVisible();
+
+  // One that is off is no longer offered, and says why when it is asked for.
+  await page.getByRole("link", { name: "Manage plugins" }).click();
+  const light = page.getByRole("switch", { name: "Light", exact: true });
+  await light.click();
+  await expect(light).not.toBeChecked();
+  await expect.poll(offered).not.toContain("adjust_light");
+  await light.click();
+  await expect.poll(offered).toContain("adjust_light");
+  await leavePlugins(page);
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    `${value}`,
+  );
+  await page.getByRole("button", { name: "Undo Claude's edits" }).click();
+  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
 });
 
 test("what is switched off is refused, until it is on again", async ({

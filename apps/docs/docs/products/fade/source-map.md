@@ -91,6 +91,8 @@ All paths are in
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
+| `src/lib/assistant/module-tools.ts` | the tool that each module has, made from its sliders |
+| `src/lib/assistant/ability-atoms.ts` | all that an assistant can ask for now            |
 | `src/lib/assistant/assistant-edits.ts` | how an assistant's edits are made and refused     |
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
