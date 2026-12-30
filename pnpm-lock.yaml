@@ -1261,6 +1261,9 @@ importers:
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../offline
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../telemetry
@@ -2089,6 +2092,9 @@ importers:
 
   packages/vfs:
     dependencies:
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: 'catalog:'
         version: 4.1.2

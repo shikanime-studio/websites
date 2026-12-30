@@ -2,6 +2,7 @@ import type { Duration } from "effect";
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import { layerIndexedDb } from "@effect/platform-browser/BrowserKeyValueStore";
 import { layerWindow } from "@effect/platform-browser/IndexedDb";
+import { BrowserLock } from "@shikanime-studio/std/browser";
 import { Clock, Effect, Layer, ManagedRuntime, Option, Schema } from "effect";
 import { KeyValueStore, toSchemaStore } from "effect/persistence/KeyValueStore";
 import { ChangeFailed, ChangeLost } from "./failed-change";
@@ -83,37 +84,11 @@ const newId = Effect.map(Clock.currentTimeMillis, (now) => {
   ].join("-");
 });
 
-/** Waits for the lock of all pages, and gives what lets go of it. */
-const hold = Effect.callback<() => void>((resume) => {
-  const waiting = new AbortController();
-  let letGo = () => {};
-  navigator.locks
-    .request(
-      "studio-changes",
-      { signal: waiting.signal },
-      () =>
-        new Promise<void>((resolve) => {
-          letGo = resolve;
-          resume(Effect.succeed(resolve));
-        }),
-    )
-    // Called off while it waited for its turn.
-    .catch(() => {});
-  return Effect.sync(() => {
-    waiting.abort();
-    letGo();
-  });
-});
-
 /** Every page of the app on this device, where the browser can tell. */
 const oneByOne: Turns = (step) =>
   typeof navigator === "undefined" || !("locks" in navigator)
     ? step
-    : Effect.acquireUseRelease(
-        Effect.interruptible(hold),
-        () => step,
-        (letGo) => Effect.sync(letGo),
-      );
+    : BrowserLock.withLock(navigator.locks, "studio-changes")(step);
 
 export interface Options<C, I, E, R, RI> extends Delivery<C, E, R, RI> {
   /** Where the changes wait. */
