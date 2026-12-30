@@ -6,6 +6,7 @@ import { developmentPorts, servicePorts } from "@shikanime-studio/design/ports";
 import { studioStylex } from "@shikanime-studio/design/vite";
 import offline from "@shikanime-studio/offline/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 
@@ -32,6 +33,7 @@ export interface StudioAppOptions {
  */
 export function studioApp({ app, worker }: StudioAppOptions) {
   return [
+    devtools(),
     onPort(developmentPorts[app]),
     cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
     tailwindcss(),

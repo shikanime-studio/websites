@@ -1,7 +1,6 @@
 import { studioApp } from "@shikanime-studio/config/vite";
-import { devtools } from "@tanstack/devtools-vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [devtools(), studioApp({ app: "reiya" })],
+  plugins: [studioApp({ app: "reiya" })],
 });

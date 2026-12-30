@@ -13,6 +13,9 @@ setup("the dev server compiles the app", async ({ page }) => {
       "/tests/e2e/harness.ts",
     );
   }).toPass();
-  await page.goto("/settings");
+  // A reload that is still under way would call this visit off.
+  await expect(async () => {
+    await page.goto("/settings");
+  }).toPass();
   await openFolder(page, [fixture("_DSC0385.JPG")]);
 });

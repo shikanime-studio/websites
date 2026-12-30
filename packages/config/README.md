@@ -34,7 +34,7 @@ export default appLint(studioWordsLint);
 
 // vite.config.ts: its own plugins go before or after
 export default defineConfig({
-  plugins: [devtools(), studioApp({ app: "reiya" })],
+  plugins: [studioApp({ app: "reiya" })],
 });
 
 // vitest.config.ts

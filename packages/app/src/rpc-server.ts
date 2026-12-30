@@ -1,4 +1,5 @@
 import type { Rpc, RpcGroup } from "effect/rpc";
+import { effectTracing } from "@shikanime-studio/devtools/effect";
 import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
@@ -23,6 +24,6 @@ export function answerRpc<Rpcs extends Rpc.Any, E>(
       services,
     );
     return yield* handle;
-  });
+  }).pipe(Effect.provide(effectTracing));
   return toWebHandler(answer)(request);
 }
