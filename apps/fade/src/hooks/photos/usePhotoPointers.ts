@@ -1,9 +1,10 @@
 import type { PointerEvent } from "react";
 import type { Point } from "../../lib/photos/zoom";
 import type { Stroke, Tool } from "./usePhotoTool";
-import { useAtomSet } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRef } from "react";
 import { dragOf, placesIn, pointIn } from "../../lib/photos/gestures";
+import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
 
 /**
@@ -12,6 +13,7 @@ import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
  */
 export function usePhotoPointers(tool: Tool) {
   const zoom = useAtomSet(zoomActionAtom);
+  const drag = useAtomValue(photoToolAtom) === "hand" ? "move" : "pan";
   const strokeRef = useRef<Stroke>(null);
   const pointersRef = useRef(new Map<number, Point>());
   const forget = ({ pointerId }: PointerEvent) => {
@@ -38,7 +40,7 @@ export function usePhotoPointers(tool: Tool) {
       pointers.set(pointerId, pointIn(currentTarget, event));
       const move = strokeRef.current?.move;
       if (move) move(event, placesIn(currentTarget, nativeEvent));
-      else dragOf(before, [...pointers.values()]).forEach(zoom);
+      else dragOf(drag, before, [...pointers.values()]).forEach(zoom);
     },
     onPointerUp: (event: PointerEvent) => {
       strokeRef.current?.end?.(event);

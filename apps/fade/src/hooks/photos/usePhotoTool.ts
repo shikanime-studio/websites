@@ -110,5 +110,9 @@ export function usePhotoTool(isClose: boolean): Tool {
   const paint = usePainting();
   const swipe = useSwiping();
   const tool = useAtomValue(photoToolAtom);
-  return tool ? { heal, reshape, pick, paint }[tool] : isClose ? move : swipe;
+  return tool
+    ? { hand: move, heal, reshape, pick, paint }[tool]
+    : isClose
+      ? move
+      : swipe;
 }

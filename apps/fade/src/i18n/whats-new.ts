@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "A hand to move the photo",
+        text: "Press the hand under the photo, or the key H, and drag the photo wherever you like, past its edges too. It works while you paint or heal, and holding Space lends it to you for a moment. Fit puts the photo back.",
+      },
+      fr: {
+        title: "Une main pour déplacer la photo",
+        text: "Appuyez sur la main sous la photo, ou sur la touche H, et faites glisser la photo où vous voulez, même au-delà de ses bords. Elle marche aussi pendant que vous peignez ou corrigez, et la barre d'espace vous la prête un instant. Ajuster remet la photo en place.",
+      },
+      ja: {
+        title: "写真を動かす「手のひら」",
+        text: "写真の下の「手のひら」か H キーを押すと、写真を端の外まで好きな位置に動かせます。ブラシや修正の途中でも使え、スペースキーを押している間だけ使うこともできます。「全体を表示」で元の位置に戻ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Find lint on clothes",
         text: "Fade looks for small spots on what people wear and covers them. In Retouch, press Heal spots, then Find lint. Check the result, as it can take a button for lint.",
       },
