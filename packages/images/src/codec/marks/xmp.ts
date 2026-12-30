@@ -216,12 +216,15 @@ function fullName(names: Names, name: string): string {
   return `${uri}${name.slice(colon + 1)}`;
 }
 
-const Room = /^[\s\0]*$/;
-const SkippedPattern = /<!--.*?-->|<\?.*?\?>/gs;
+const AroundPattern = /<!--.*?-->|<\?.*?\?>|[^\s\0]/gs;
 
 /** Around the one tag that holds all others there is room, and what is skipped. */
-const isRoom = (text: string): boolean =>
-  Room.test(text.replace(SkippedPattern, ""));
+function isRoom(text: string): boolean {
+  for (const [found] of text.matchAll(AroundPattern)) {
+    if (found.length === 1) return false;
+  }
+  return true;
+}
 
 interface Around {
   readonly tag: Tag;
