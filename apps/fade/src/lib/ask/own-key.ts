@@ -1,3 +1,4 @@
+import type { FnContext } from "effect/reactivity/Atom";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Effect, Option, Schema } from "effect";
 import { fn, keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -15,6 +16,7 @@ const Stored = Schema.Struct({
 });
 export type Kept = typeof Stored.Type;
 
+/** Where the browser keeps it. */
 const Place = "fade-own-key";
 const read = Schema.decodeUnknownOption(Schema.fromJsonString(Stored));
 const write = Schema.encodeEffect(Schema.fromJsonString(Stored));
@@ -28,8 +30,24 @@ export const readKept: Effect.Effect<Option.Option<Kept>> = storage.pipe(
   Effect.orElseSucceed(() => Option.none()),
 );
 
+const readNow = () => Option.getOrNull(Effect.runSync(readKept));
+
+/** Signing in ends in another tab, so this one looks again when that is done. */
 const keptNowAtom = keepAlive(
-  make<Kept | null>(Option.getOrNull(Effect.runSync(readKept))),
+  writable<Kept | null, Kept | null>(
+    (get) => {
+      if (typeof window !== "undefined") {
+        const look = ({ key }: StorageEvent) => {
+          // Without a name, all was erased.
+          if (key === Place || key === null) get.setSelf(readNow());
+        };
+        window.addEventListener("storage", look);
+        get.addFinalizer(() => window.removeEventListener("storage", look));
+      }
+      return readNow();
+    },
+    (ctx, kept) => ctx.setSelf(kept),
+  ),
 );
 
 /** The key that was added, or null. */
@@ -43,7 +61,14 @@ const keep = (kept: Kept) =>
     Effect.flatMap(([store, text]) =>
       Effect.try(() => store.setItem(Place, text)),
     ),
+    Effect.as(kept),
     Effect.mapError(() => new NotKept()),
+  );
+
+/** Keeps a key that its provider has taken, or has just made. */
+export const keepNew = (own: OwnKey.OwnKey, get: FnContext) =>
+  Effect.map(keep({ own, isFirst: false }), (kept) =>
+    get.set(keptNowAtom, kept),
   );
 
 /** Adds a key once its provider has taken it. What can't be a key fails too. */
@@ -51,9 +76,7 @@ export const addKeyAtom = fn(
   Effect.fnUntraced(function* (typed: typeof OwnKey.OwnKey.Encoded, get) {
     const own = yield* Schema.decodeEffect(OwnKey.OwnKey)(typed);
     yield* OwnKey.check(own);
-    const kept: Kept = { own, isFirst: false };
-    yield* keep(kept);
-    get.set(keptNowAtom, kept);
+    yield* keepNew(own, get);
   }),
 );
 

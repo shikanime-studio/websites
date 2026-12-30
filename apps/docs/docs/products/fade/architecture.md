@@ -596,7 +596,7 @@ holds the first two, so that other apps can have it as well.
 flowchart LR
   FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
   PI --> MODEL[Model of the browser]
-  PI -- key of the person --> PROVIDER[Anthropic or Google]
+  PI -- key of the person --> PROVIDER[Anthropic, Google or OpenRouter]
   PI -- MCP over ACP --> TOOLS[Tools of the modules]
   TOOLS --> EDITS[Edit commands]
 ```
@@ -608,12 +608,18 @@ flowchart LR
   instructions and holds the answer to a JSON Schema. It is not there in
   workers, so all of this runs in the page. The code is only loaded when the
   field opens.
-- **A key of the person** is the other way to a model. Pi then talks to Anthropic
-  or Google from the page, with the library of that provider, loaded when it is
-  needed. No server of ours takes part. The key is in `localStorage` under a name
-  of its own, `fade-own-key`, so that nothing that sends the settings takes it
-  along. Failures are told apart by their status, and the words of the provider
-  are dropped, as they could repeat the key.
+- **A key of the person** is the other way to a model. Pi then talks to
+  Anthropic, Google or OpenRouter from the page, with the library of that
+  provider, loaded when it is needed. No server of ours takes part. The key is
+  in `localStorage` under a name of its own, `fade-own-key`, so that nothing
+  that sends the settings takes it along. Failures are told apart by their
+  status, and the words of the provider are dropped, as they could repeat the
+  key.
+- **Signing in** at OpenRouter gives such a key without copying it. `SignIn` of
+  the harness does it, with OAuth and PKCE: the page `/signed-in` changes the
+  code in its address for the key. The server that sends that page can see the
+  code, which is worth nothing without the secret that stayed in the browser. Pi
+  has the same sign-in, but only for programs on a computer.
 - **The tools** are those of the modules, as above, without the photo and the
   version, which Fade fills in. It gets only modules with few sliders, and is
   told where the sliders are with each ask.

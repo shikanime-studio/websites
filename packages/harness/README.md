@@ -41,7 +41,8 @@ some 65 kB: load it with `import()` once it is needed.
 | `Tool`         | what a model can do in the app, and how it is refused     |
 | `Model`        | what answers: a function from what was said to a reply    |
 | `BuiltInModel` | the model of Chrome: is it there, get it, ask it          |
-| `OwnKey`       | a model of Claude or Gemini, with a key of the person     |
+| `OwnKey`       | a model at a provider, with a key of the person           |
+| `SignIn`       | getting such a key by signing in, with nothing to copy    |
 | `Conversation` | asks one thing after another, and tells what happens      |
 
 ## What holds everywhere
@@ -68,13 +69,30 @@ yield* OwnKey.check(own); // free: it asks about the model only
 const { ask } = yield* Conversation.make({ model: own, instructions, tools });
 ```
 
-The page talks to the provider itself, through Pi. Only Anthropic and Google are
-here, as both answer pages. The library of a provider is loaded with the first
+The page talks to the provider itself, through Pi. Anthropic, Google and OpenRouter
+are here, as they answer pages. The library of a provider is loaded with the first
 conversation. An `OwnKey` hides its key when it is printed or logged, but not when
 it is encoded, so take care where that goes.
 
 These models are told all of a conversation, not the last asks: they check that
 what they said before is unchanged.
+
+## Signing in for a key
+
+```ts
+const begun = yield* SignIn.begin; // keep it in the browser
+const address = yield* SignIn.addressOf(begun, "https://app.test/signed-in");
+// The person goes to `address`, and comes back to /signed-in?code=...
+const own = yield* SignIn.end(begun, location.search); // an OwnKey
+```
+
+OpenRouter has this, with no app to register and no secret of ours. Pi knows the
+same sign-in, but waits for the person with a server on their computer, which a
+page can't. The subscriptions of ChatGPT, Claude and Gemini can't be used from a
+page at all.
+
+`end` sends nothing unless the address is of the sign-in that was begun. An app
+takes the code out of the address before anything else reads that.
 
 ## Another model
 

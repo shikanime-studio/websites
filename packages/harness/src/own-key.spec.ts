@@ -2,6 +2,7 @@ import type { Call, Reply } from "./model";
 import type { Tool } from "./tool";
 import { ANTHROPIC_MODELS } from "@earendil-works/pi-ai/providers/anthropic.models";
 import { GOOGLE_MODELS } from "@earendil-works/pi-ai/providers/google.models";
+import { OPENROUTER_MODELS } from "@earendil-works/pi-ai/providers/openrouter.models";
 import { Effect, Redacted, Schema, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +13,12 @@ import { sent } from "./provider-fixture";
 const hosts = {
   anthropic: "api.anthropic.com",
   google: "generativelanguage.googleapis.com",
+  openrouter: "openrouter.ai",
+};
+const starts = {
+  anthropic: "sk-ant-api03-",
+  google: "",
+  openrouter: "sk-or-v1-",
 };
 
 const own: fc.Arbitrary<OwnKey.OwnKey> = fc
@@ -24,11 +31,7 @@ const own: fc.Arbitrary<OwnKey.OwnKey> = fc
       ),
       key: fc
         .stringMatching(/^[\w-]{30,60}$/)
-        .map((text) =>
-          Redacted.make(
-            provider === "anthropic" ? `sk-ant-api03-${text}` : text,
-          ),
-        ),
+        .map((text) => Redacted.make(starts[provider] + text)),
     }),
   );
 
@@ -117,7 +120,7 @@ afterEach(() => {
 
 describe("a model with a key", () => {
   it(
-    "does what the model asks for, at either provider",
+    "does what the model asks for, at any provider",
     () =>
       fc.assert(
         fc.asyncProperty(own, work, said, async (model, rounds, text) => {
@@ -197,7 +200,11 @@ describe("a model with a key", () => {
             for (const { address, headers, body } of asked) {
               expect(address.host).toBe(hosts[model.provider]);
               expect(address.href + body).not.toContain(key);
-              expect([...headers.values()]).toContain(key);
+              const shown = Array.from(headers.values(), (value) =>
+                value.replace("Bearer ", ""),
+              );
+              expect(shown).toContain(key);
+              expect([...headers.keys()].join()).not.toContain("stainless");
             }
           },
         ),
@@ -267,6 +274,7 @@ describe("a model with a key", () => {
     const known = {
       anthropic: Object.keys(ANTHROPIC_MODELS),
       google: Object.keys(GOOGLE_MODELS),
+      openrouter: Object.keys(OPENROUTER_MODELS),
     };
     for (const id of OwnKey.ProviderId.literals) {
       for (const { id: model } of OwnKey.providers[id].models) {

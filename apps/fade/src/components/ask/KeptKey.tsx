@@ -1,5 +1,6 @@
 import type { Kept } from "../../lib/ask/own-key";
 import { Button } from "@astryxdesign/core/Button";
+import { Link } from "@astryxdesign/core/Link";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet } from "@effect/atom-react";
@@ -13,14 +14,15 @@ export function KeptKey({ kept: { own, isFirst } }: { kept: Kept }) {
   const t = useWords();
   const change = useAtomSet(changeKeyAtom);
   const remove = useAtomSet(removeKeyAtom);
+  const { name, keysAt, hasSignIn } = OwnKey.providers[own.provider];
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Text role="status">
-          {t("ask.hasKey", { provider: OwnKey.providers[own.provider].name })}
+          {t(hasSignIn ? "ask.signedIn" : "ask.hasKey", { provider: name })}
         </Text>
         <Button
-          label={t("ask.removeKey")}
+          label={t(hasSignIn ? "ask.signOut" : "ask.removeKey")}
           onClick={() => remove()}
           size="sm"
           variant="secondary"
@@ -33,10 +35,20 @@ export function KeptKey({ kept: { own, isFirst } }: { kept: Kept }) {
       />
       <Switch
         description={t("ask.keyFirstWhy")}
-        label={t("ask.keyFirst")}
+        label={t("ask.keyFirst", { provider: name })}
         onChange={(value) => change({ isFirst: value })}
         value={isFirst}
       />
+      {hasSignIn && (
+        <Link
+          className="inline-flex min-h-10 items-center self-start"
+          href={keysAt}
+          isExternalLink
+          type="supporting"
+        >
+          {t("ask.account", { provider: name })}
+        </Link>
+      )}
     </>
   );
 }

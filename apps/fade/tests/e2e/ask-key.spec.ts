@@ -54,9 +54,7 @@ for (const [device, viewport] of [
       await openFolder(page, [camera]);
       const before = await settled(page, camera.name);
       await open(page);
-      await bar(page)
-        .getByRole("link", { name: "Use a key of your own" })
-        .click();
+      await bar(page).getByRole("link", { name: "Use another model" }).click();
       await addKey(page, "Gemini", key);
       await expect(
         page.getByText("Your key for Gemini is in this browser."),

@@ -1,4 +1,3 @@
-import type { MessageKey } from "../../i18n/messages";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
@@ -8,33 +7,19 @@ import {
 } from "@astryxdesign/core/SegmentedControl";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom } from "@effect/atom-react";
-import { Model, OwnKey } from "@shikanime-studio/harness";
-import { Cause, Option, Schema } from "effect";
+import { OwnKey } from "@shikanime-studio/harness";
+import { Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { addKeyAtom, NotKept } from "../../lib/ask/own-key";
+import { problemOf } from "../../lib/ask/key-problem";
+import { addKeyAtom } from "../../lib/ask/own-key";
 import { ModelChoice } from "./ModelChoice";
 
 const isProvider = Schema.is(OwnKey.ProviderId);
-
-const problemOf = (cause: Cause.Cause<unknown>): MessageKey => {
-  const failure = Option.getOrNull(Cause.findErrorOption(cause));
-  if (failure instanceof NotKept) return "ask.key.notKept";
-  if (Schema.isSchemaError(failure)) return "ask.key.wrong";
-  if (!(failure instanceof Model.ModelFailed)) return "ask.key.broken";
-  switch (failure.reason) {
-    case "refused":
-    case "unpaid":
-    case "busy":
-    case "away":
-      return `ask.ended.${failure.reason}`;
-    case "missing":
-      return "ask.key.missing";
-    default:
-      return "ask.key.broken";
-  }
-};
+const typed = OwnKey.ProviderId.literals.filter(
+  (id) => !OwnKey.providers[id].hasSignIn,
+);
 
 /** Asks the provider about the key before it is kept. */
 export function AddKey() {
@@ -62,7 +47,7 @@ export function AddKey() {
         }}
         value={provider}
       >
-        {OwnKey.ProviderId.literals.map((id) => (
+        {typed.map((id) => (
           <SegmentedControlItem
             key={id}
             label={OwnKey.providers[id].name}
