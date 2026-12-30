@@ -3,10 +3,8 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Schema } from "effect";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
@@ -60,12 +58,10 @@ export function ReshapeSection() {
 
 const isKind = Schema.is(Schema.Literals(ReshapeKinds));
 
-/** What the next stroke does, and how to use it. */
+/** What the next stroke does. */
 function ReshapeSettings() {
   const t = useWords();
   const [tool, setTool] = useAtom(reshapeToolAtom);
-  const isPhone = useIsPhone();
-  const move = t(isPhone ? "retouch.movePhone" : "retouch.move");
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -83,9 +79,6 @@ function ReshapeSettings() {
             />
           ))}
         </SegmentedControl>
-        <Text type="supporting">
-          {`${t(`reshape.how.${tool.kind}`)} ${move}`}
-        </Text>
       </div>
       <Slider
         label={t("reshape.size")}

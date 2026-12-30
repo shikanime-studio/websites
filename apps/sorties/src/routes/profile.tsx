@@ -18,7 +18,6 @@ function ProfileEditorPage() {
       <header className="flex flex-col gap-1.5">
         <p className="studio-label">{t("profile.kicker")}</p>
         <h1 className="studio-title">{t("profile.title")}</h1>
-        <p className="text-secondary text-sm">{t("profile.intro")}</p>
       </header>
       {user === null ? (
         <p className="text-secondary mt-6 text-sm">{t("profile.signIn")}</p>

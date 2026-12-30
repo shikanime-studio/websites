@@ -18,13 +18,13 @@ export function JoinControls({
   invite,
   isOver,
   isSignedIn,
-  sortie: { shareToken: token, startsLocal },
+  sortie: { shareToken: token },
   standing,
 }: {
   invite: string | undefined;
   isOver: boolean;
   isSignedIn: boolean;
-  sortie: Pick<SharedSortie, "shareToken" | "startsLocal">;
+  sortie: Pick<SharedSortie, "shareToken">;
   standing: "visitor" | "member" | "owner";
 }) {
   const t = useWords();
@@ -38,20 +38,10 @@ export function JoinControls({
   });
   const perform = useChange();
   const onlineOnly = useOnlineOnly();
-  const hint = t(
-    invite
-      ? "join.inviteHint"
-      : isOver
-        ? "join.overHint"
-        : startsLocal
-          ? "join.datedHint"
-          : "join.hint",
-  );
-
   if (!isSignedIn) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-sm">{hint}</p>
+        {invite ? <p className="text-sm">{t("join.inviteHint")}</p> : null}
         <SignInButton
           callbackURL={invite ? `/s/${token}?invite=${invite}` : `/s/${token}`}
           label={invite ? t("join.signInInvite") : t("join.signIn")}
@@ -80,7 +70,7 @@ export function JoinControls({
   if (invite) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-sm">{hint}</p>
+        <p className="text-sm">{t("join.inviteHint")}</p>
         <Button
           isLoading={isBusy}
           label={t("join.accept")}
@@ -117,7 +107,6 @@ export function JoinControls({
   }
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-sm">{hint}</p>
       <Button
         isLoading={isBusy}
         label={t("join.cta")}

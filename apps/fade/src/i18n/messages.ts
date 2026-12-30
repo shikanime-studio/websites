@@ -43,7 +43,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "Search",
     "fade.searchKeys": "Search ({keys})",
     shortcuts: "Keyboard shortcuts",
-    "shortcuts.hint": "The keys of every command",
     "shortcuts.move": "Look around",
     "shortcuts.rate": "Rate and choose",
     "shortcuts.edit": "Edit",
@@ -175,7 +174,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.details": "Technical details",
     "trouble.errors": "Errors",
     "trouble.errorsNone": "There are none.",
-    "trouble.hint": "When something is slow or goes wrong",
     "trouble.engine": "Photo engine",
     "trouble.reportName": "Report",
     "trouble.panel": "Show in the editor",
@@ -219,18 +217,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.folderFailed": "Failed to open that directory. Try a different one.",
     "add.failed": "The photos could not be added.",
     "reopen.title": "Pick up where you left off in “{name}”",
-    "reopen.why": "Your browser asks before Fade reads the photos again.",
     reopen: "Reopen",
     project: "Project",
     "project.new": "New project",
     "project.newOf":
       "{count, plural, one {New project of # photo} other {New project of # photos}}",
     "project.make": "Make a project",
-    "project.notYet":
-      "These photos are not in a project yet. A project starts with the edits they have.",
     "project.none": "No projects yet",
-    "project.noneWhy":
-      "A project keeps the photos of a shoot together, with their edits. Your photos stay on this device, unless you sync them.",
+    "project.noneWhy": "Your photos stay on this device, unless you sync them.",
     "project.listFailed": "Fade can't read projects in this browser.",
     "project.summary":
       "{count, plural, one {# photo} other {# photos}}, edited {date}",
@@ -253,8 +247,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.create": "Create project",
     "project.failed": "The project could not be made.",
     releases: "Releases",
-    "releases.none":
-      "Each export of this project is kept here, with the edits its photos have then.",
+    "releases.none": "Nothing was exported yet.",
     "releases.noProject":
       "Exports are kept as releases once the photos are in a project.",
     "releases.failed": "Fade can't read releases in this browser.",
@@ -263,7 +256,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.added": "{count} added",
     "release.leftOut": "{count} left out",
     "release.edited": "{count} edited again",
-    "release.kept": "Kept as release {number}. You find it in the Library.",
+    "release.kept": "Kept as release {number}.",
     "release.photos": "Photos of the release",
     "release.photoGone": "No longer in the project",
     "release.drawing": "Drawing",
@@ -276,7 +269,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.exportAgain": "Export again",
     "release.takeBack": "Take its edits back",
     "release.takenBack":
-      "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
+      "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again.",
     "release.takeBackFailed": "The edits could not be taken back.",
     "release.links": "Links of the release",
     "release.noLink": "No link works at the moment",
@@ -313,7 +306,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This is Fade's copy. The photo you chose it from stays where it is.",
     "remove.failed": "The photo could not be removed.",
     drive: "Drive",
-    "drive.hint": "Go on with your photos on another device",
     "drive.signedOut.boites": "Boites needs you to connect again.",
     "drive.silent.boites":
       "Check your connection, and that Boites is still connected.",
@@ -343,27 +335,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.syncPhotos": "Sync these photos",
     "drive.syncFolder": "Sync this folder",
     "drive.syncHint": "Uploads its photos and edits to {drive}.",
-    "drive.isThere":
-      "This folder is in your drive. Your edits are saved there.",
+    "drive.isThere": "Saved in your drive.",
     "drive.open": "Open the drive",
     "drive.moreNotices": "And {count} more like this",
-    "drive.connected":
-      "Your files are in Boites. In the Library, sync a project under Details, or add photos from the drive.",
+    "drive.connected": "Connected",
     "drive.disconnect": "Disconnect drive",
     "drive.why":
-      "Keep photos and edits in Boites, to go on with them on another device. In Boites you choose where that is, such as your own Google Drive.",
+      "Synced photos and edits go to Boites, where you can choose your own Google Drive.",
     "drive.connect": "Connect drive",
     "drive.connectNamed": "Connect {drive}",
     "drive.signIn": "Open Boites to choose where to keep files",
     "drive.connectFailed":
       "Boites is not connected. Allow Fade to use it in the window that opens, and choose in Boites where to keep files.",
     devices: "Your devices",
-    "devices.hint": "Open the folders of one on another",
     "devices.why":
-      "Photos on your computer can be opened on your other devices, while Fade is open on both. They go straight from one to the other, and we never have them.",
+      "Photos go straight from one device to the other, and we never have them.",
     "devices.letIn": "Let my other devices in",
     "devices.letInWhy":
-      "While Fade is open here, they can look at the folders of your projects, and change nothing in them.",
+      "While Fade is open here, they can look at your projects, and change nothing.",
     "devices.signIn": "Sign in with the same account on both devices.",
     "devices.closed": "Not connected. Fade keeps trying.",
     "devices.opening": "Connecting",
@@ -388,8 +377,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The shared project does not answer. You may be signed out of Transfert, or not in it any more. Their edits are safe.",
     shared: "Shared projects",
     "sharing.none": "No projects yet",
-    "sharing.noneHint":
-      "Make one here, or let an app make it when you share something.",
     "sharing.name": "Name of the project",
     "sharing.make": "Make a project",
     "sharing.makeFailed": "The project could not be made. Try again.",
@@ -409,7 +396,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.roleOf": "What {name} may do",
     "sharing.invite": "Invite someone",
     "sharing.inviteHint":
-      "They find the invitation here, in Shared projects, when they sign in with this address. Nothing is sent to them, so let them know.",
+      "Nothing is sent to them. Tell them to sign in here with this address.",
     "sharing.email": "Email address",
     "sharing.role": "What they may do",
     "sharing.sendInvitation": "Invite",
@@ -431,8 +418,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Everyone loses access to it and to its files. This can't be undone.",
     "sharing.ownerOnly": "Only the owner of the project can do this.",
     "sharing.releases": "Sent photos",
-    "sharing.noReleases":
-      "Photos of this project that someone sends from Fade with a link are here until the link ends.",
+    "sharing.noReleases": "Nothing was sent yet.",
     "sharing.releaseOf":
       "{count, plural, one {# photo} other {# photos}}, from {name}",
     "release.notShared":
@@ -443,8 +429,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Open in Transfert",
     "sharing.failed": "That did not work. Try again.",
     "sharing.title": "Shared projects",
-    "sharing.lead":
-      "A project that you share has a name, its people, and who may add photos.",
     "sharing.openPhotos": "Open its photos",
     "sharing.signIn": "Sign in to share projects and answer invitations.",
     "shared.none": "Nobody shares a project with files with you yet.",
@@ -515,8 +499,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.onlyOne": "{format} has only this one.",
     "export.lossless": "Lossless",
     "export.hdr": "HDR",
-    "export.hdrHint":
-      "Keeps what is brighter than white, for screens that can show it. Edits make it, like a higher exposure or brighter whites.",
     "export.noHdr": "{format} has no HDR.",
     "export.layers": "Layers",
     "export.layersHint":
@@ -540,8 +522,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.pixelUnit": "px",
     "export.more": "More options",
     "export.name": "File name",
-    "export.nameHint":
-      "{name} is the photo's name, {number} counts them and {date} is today.",
+    "export.nameHint": "{name}, {number} and {date} are filled in.",
     "export.nameLike": "Like {name}",
     "export.resolution": "Resolution",
     "export.ppi": "ppi",
@@ -670,8 +651,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "suggest.stars":
       "{count, plural, one {Give stars to # photo} other {Give stars to # photos}}",
     "suggest.takeBack": "Take back the stars ({count})",
-    "suggest.how":
-      "The photos to edit first are the best that have no edits yet. Your own stars and marks count for more than what Fade measures.",
     sort: "Sort",
     "sort.copies": "Exact copies ({count})",
     "sort.quality": "Quality: {quality} of 100",
@@ -682,9 +661,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.stop": "Stop checking",
     "sort.checking": "Checking photo {at} of {of}",
     "sort.how":
-      "Looks for blur, closed eyes, copies and photos that are nearly the same, and measures how good each is. The first time downloads about 32 MB. Your photos stay on this device.",
+      "The first time downloads about 32 MB. Your photos stay on this device.",
     "sort.howWithoutPeople":
-      "Looks for blur, copies and photos that are nearly the same, and measures how good each is, on this device. Closed eyes are left out: finding people is switched off in Settings.",
+      "Closed eyes are left out: finding people is switched off in Settings.",
     "sort.all": "All photos are checked.",
     "sort.none": "There are no photos to check.",
     "sort.failed":
@@ -696,8 +675,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Similar ({count}, in {sets, plural, one {# set} other {# sets}})",
     "sort.blurry": "Blurry ({count})",
     "sort.closed": "Eyes closed ({count})",
-    "sort.bestHow":
-      "The best are the one of the highest quality of each set and all others, without copies and those that are blurry or have closed eyes. Fade can be wrong, so look at them yourself.",
+    "sort.bestHow": "Fade can be wrong, so look at them yourself.",
     "sort.this": "This photo",
     "sort.mayBeBlurry": "It may be blurry.",
     "sort.mayBeClosed": "Someone's eyes may be closed.",
@@ -710,17 +688,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Match # other photo} other {Match # other photos}}",
     "match.stop": "Stop matching",
     "match.matching": "Matching photo {at} of {of}",
-    "match.how":
-      "Moves exposure, contrast, temperature, tint and saturation of the others until they look like the photo on screen. It works best when they show much the same.",
-    "match.chooseMore":
-      "Choose several photos. The others then take the light and colors of the one on screen.",
+    "match.chooseMore": "Choose several photos first.",
     "match.result": "Match result",
     "match.failed": "The colors could not be matched.",
     "match.done":
       "{count, plural, one {Matched # photo} other {Matched # photos}}",
     "match.doneSome":
       "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
-    "copy.severalByTouch": "Hold a finger on a photo to choose several.",
     copy: "Copy edits",
     "copy.title": "Copy to other photos",
     "copy.short": "Copy",
@@ -733,7 +707,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
     "copy.reshaping": "Paste shaping",
-    "copy.several": "Hold Ctrl, Command or Shift to choose several photos.",
     "copy.result": "Paste result",
     "copy.failed": "The edits could not be pasted.",
     "copy.done":
@@ -759,14 +732,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.kind.heal": "Heal",
     "retouch.kind.copy": "Copy",
     "retouch.kind.remove": "Remove",
-    "retouch.how.heal":
-      "Covers a spot with a clean place, matched to the colors around it. Drag either mark to move it.",
-    "retouch.how.copy":
-      "Covers a spot with another place as it is. Drag either mark to move it.",
-    "retouch.how.remove":
-      "Paint over all of an object: what is around it takes its place. Works best on a plain backdrop, floor or sky.",
-    "retouch.movePhone": "Two fingers move the photo.",
-    "retouch.move": "The wheel or two fingers move the photo.",
     "retouch.removal": "Removing",
     "retouch.removing": "Removing what you painted over…",
     "retouch.nothingAround":
@@ -775,8 +740,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.size": "Spot size",
     "retouch.find": "Find blemishes",
     "retouch.findLint": "Find lint",
-    "retouch.findHow":
-      "Covers small spots on skin, or on clothes. Check them: it can't tell a freckle from a blemish, nor a button from lint.",
     "retouch.sensitivity": "How much to find",
     "retouch.found":
       "{count, plural, =0 {No other blemishes found} one {# blemish covered} other {# blemishes covered}}",
@@ -793,10 +756,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "reshape.kind.push": "Push",
     "reshape.kind.grow": "Enlarge",
     "reshape.kind.shrink": "Shrink",
-    "reshape.how.push":
-      "Drag from an edge to push it in or out. What is around it follows, so lines right behind it bend too.",
-    "reshape.how.grow": "Tap or drag to make what is under the ring larger.",
-    "reshape.how.shrink": "Tap or drag to make what is under the ring smaller.",
     "reshape.size": "Ring size",
     "reshape.strength": "Strength",
     "reshape.clear": "Undo all shaping",
@@ -825,11 +784,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.more": "More for {name}",
     "presets.name": "Name",
     "presets.group": "Group",
-    "presets.groupHint":
-      "To find it with others like it. You can leave it empty.",
     "presets.what": "What goes in it",
-    "presets.leftOut":
-      "The crop, the lens, masks and retouching only fit this photo, so they stay out.",
+    "presets.leftOut": "Without the crop, the lens, masks and retouching.",
     "presets.others": "On your other photos",
     "presets.nothing":
       "There is nothing to save yet. Change the light or the colors of the whole photo first.",
@@ -841,9 +797,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "range.only": "Only a color range",
     "range.pick": "Pick",
     "range.add": "Add",
-    "range.hint":
-      "Click a color in the photo, or drag over several. Hold Shift to add to the range.",
-    "range.hintPhone": "Tap a color in the photo, or drag over several.",
     "range.hues": "Hues in the range",
     "range.hue": "Range hue",
     "range.hueWidth": "Hue width",
@@ -892,20 +845,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.range": "Range {number}",
     "step.split": "Split {number}",
     "step.emptyBranch": "Empty branch: Add step",
-    "step.emptyHint":
-      "This branch is the photo as it was before the split. Add a step to change it.",
+    "step.emptyHint": "Add a step to change it.",
     "step.opacity": "Opacity",
     "step.whole": "Whole {number}",
     "step.name": "Step name",
-    "step.forPhoto":
-      "A photo has one of these. It is for all of it, wherever the step is.",
+    "step.forPhoto": "This step is for the whole photo.",
     "step.blend": "Blend",
     "step.addBranch": "Add branch",
     "step.brushSize": "Brush size",
     "step.brushSoftness": "Brush softness",
     "step.erase": "Erase",
-    "step.paintPhone": "Drag over the photo to paint.",
-    "step.paint": "Drag over the photo to paint. Hold Alt to erase.",
     "step.angle": "Angle",
     "step.position": "Position",
     "step.centerX": "Center X",
@@ -1126,16 +1075,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.new": "Name this layout",
     "layout.save": "Save layout",
     "layout.simple": "Simple",
-    "layout.simpleHint": "A large photo with the tools beside it.",
     "layout.color": "Color",
-    "layout.colorHint":
-      "Versions, scopes and steps around the photo, color below it.",
     "layout.retouch": "Retouching",
-    "layout.retouchHint":
-      "Healing and shaping at hand, with the versions to compare.",
     "layout.sort": "Sorting",
-    "layout.sortHint": "The other photos in a wide column, no tools.",
-    "layout.ownHint": "Every panel where it starts.",
     "layout.saved": "Your layouts",
     "layout.rename": "Rename the layout {name}",
     "layout.more": "More for {name}",
@@ -1148,9 +1090,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "Edit",
     "search.inGroup": "{module}, {group}",
     plugins: "Modules",
-    "plugins.hint": "Switch tools off, and add new ones",
     "plugins.why":
-      "Everything Fade is made of, and more to add. One that is off is left out of the tools and of every photo. Your edits keep its settings.",
+      "One that is off is left out of every photo. Your edits keep its settings.",
     "plugins.by": "By {author}",
     "plugins.yours": "Your own",
     "plugins.rewritten": "By {author}, and you changed its code",
@@ -1234,8 +1175,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.unknown":
       "This photo uses {names}, which this Fade does not have. It is not shown, and stays in the edits.",
     "effects.own": "Your effects",
-    "effects.why":
-      "Write an effect of your own, or add one that someone gave you. Each is sealed off: all it can do is change how photos look.",
+    "effects.why": "All that an effect can do is change how photos look.",
     "effects.add": "Add effect",
     "effects.fromFile": "Open a file",
     "effects.example.halftone": "Example: halftone",
@@ -1274,15 +1214,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Text",
     "viewer.off": "{viewer}: switched off in Settings.",
     assistant: "Assistant",
-    "assistant.hint": "It can then see and edit the open photos",
     ask: "Ask for an edit",
     "ask.example": "For example: warmer, with softer shadows",
     "ask.send": "Ask",
     "ask.stop": "Stop",
     "ask.close": "Close",
     "ask.undo": "Undo",
-    "ask.about":
-      "The AI model runs on this device, and nothing is sent. It moves sliders of the whole photo, but can't see the photo.",
+    "ask.about": "The AI model runs on this device, and nothing is sent.",
     "ask.missing":
       "This browser has no AI model of its own. Chrome on a computer can have one.",
     "ask.toGet":
@@ -1297,13 +1235,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Nothing was changed.",
     "ask.aboutKey":
-      "{model} answers, through your account. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
+      "What you write and where the sliders are is sent to {company}, for {model}. The photo isn't sent.",
     "ask.useKey": "Use another model",
     ai: "AI",
-    "ai.hint": "Which model answers when you ask for an edit",
     "ai.why":
-      "Ask for an edit in words, and a model moves the sliders. The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
-    "ai.modelWhy": "This one answers when you ask for an edit.",
+      "The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
     "ai.here": "On this device",
     "ai.browser": "Model of this browser",
     "ai.browserToGet": "Has to be downloaded first",
@@ -1424,7 +1360,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "Rechercher",
     "fade.searchKeys": "Rechercher ({keys})",
     shortcuts: "Raccourcis clavier",
-    "shortcuts.hint": "Les touches de chaque commande",
     "shortcuts.move": "Parcourir",
     "shortcuts.rate": "Noter et choisir",
     "shortcuts.edit": "Retoucher",
@@ -1561,7 +1496,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.details": "Détails techniques",
     "trouble.errors": "Erreurs",
     "trouble.errorsNone": "Il n'y en a pas.",
-    "trouble.hint": "Si quelque chose est lent ou échoue",
     "trouble.engine": "Moteur photo",
     "trouble.reportName": "Rapport",
     "trouble.panel": "Afficher dans l'éditeur",
@@ -1607,19 +1541,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.folderFailed": "Impossible d'ouvrir ce dossier. Essayez-en un autre.",
     "add.failed": "Les photos n'ont pas pu être ajoutées.",
     "reopen.title": "Reprenez où vous en étiez dans « {name} »",
-    "reopen.why":
-      "Votre navigateur demande votre accord avant que Fade ne relise les photos.",
     reopen: "Rouvrir",
     project: "Projet",
     "project.new": "Nouveau projet",
     "project.newOf":
       "{count, plural, one {Nouveau projet avec # photo} other {Nouveau projet avec # photos}}",
     "project.make": "Créer un projet",
-    "project.notYet":
-      "Ces photos ne sont pas encore dans un projet. Un projet commence avec les retouches qu'elles ont déjà.",
     "project.none": "Aucun projet pour l'instant",
     "project.noneWhy":
-      "Un projet garde ensemble les photos d'une séance, avec leurs retouches. Vos photos restent sur cet appareil, sauf si vous les synchronisez.",
+      "Vos photos restent sur cet appareil, sauf si vous les synchronisez.",
     "project.listFailed":
       "Fade ne peut pas lire les projets dans ce navigateur.",
     "project.summary":
@@ -1643,8 +1573,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.create": "Créer le projet",
     "project.failed": "Le projet n'a pas pu être créé.",
     releases: "Livraisons",
-    "releases.none":
-      "Chaque export de ce projet est gardé ici, avec les retouches que ses photos ont à ce moment.",
+    "releases.none": "Rien n'a encore été exporté.",
     "releases.noProject":
       "Les exports sont gardés comme livraisons une fois les photos dans un projet.",
     "releases.failed":
@@ -1655,8 +1584,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.leftOut": "{count, plural, one {# retirée} other {# retirées}}",
     "release.edited":
       "{count, plural, one {# retouchée depuis} other {# retouchées depuis}}",
-    "release.kept":
-      "Gardé comme livraison {number}. Vous la trouvez dans la bibliothèque.",
+    "release.kept": "Gardé comme livraison {number}.",
     "release.photos": "Photos de la livraison",
     "release.photoGone": "N'est plus dans le projet",
     "release.drawing": "Rendu en cours",
@@ -1669,7 +1597,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.exportAgain": "Exporter à nouveau",
     "release.takeBack": "Reprendre ses retouches",
     "release.takenBack":
-      "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
+      "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}.",
     "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
     "release.links": "Liens de la livraison",
     "release.noLink": "Aucun lien ne fonctionne pour le moment",
@@ -1707,7 +1635,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est la copie de Fade. La photo d'origine reste où elle est.",
     "remove.failed": "La photo n'a pas pu être retirée.",
     drive: "Drive",
-    "drive.hint": "Continuer vos photos sur un autre appareil",
     "drive.signedOut.boites": "Boites vous demande de vous reconnecter.",
     "drive.silent.boites":
       "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
@@ -1737,27 +1664,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.syncPhotos": "Synchroniser ces photos",
     "drive.syncFolder": "Synchroniser ce dossier",
     "drive.syncHint": "Envoie ses photos et ses retouches sur {drive}.",
-    "drive.isThere":
-      "Ce dossier est dans votre drive. Vos retouches y sont enregistrées.",
+    "drive.isThere": "Enregistré dans votre drive.",
     "drive.open": "Ouvrir le drive",
     "drive.moreNotices": "Et {count} autres du même genre",
-    "drive.connected":
-      "Vos fichiers sont dans Boites. Dans la Galerie, synchronisez un projet sous Détails, ou ajoutez des photos depuis le drive.",
+    "drive.connected": "Connecté",
     "drive.disconnect": "Déconnecter le drive",
     "drive.why":
-      "Gardez photos et retouches dans Boites, pour continuer sur un autre appareil. Dans Boites, vous choisissez où, par exemple dans votre propre Google Drive.",
+      "Les photos et retouches synchronisées vont dans Boites, où vous pouvez choisir votre propre Google Drive.",
     "drive.connect": "Connecter le drive",
     "drive.connectNamed": "Connecter {drive}",
     "drive.signIn": "Ouvrir Boites pour choisir où conserver les fichiers",
     "drive.connectFailed":
       "Boites n'est pas connecté. Autorisez Fade à l'utiliser dans la fenêtre qui s'ouvre, et choisissez dans Boites où conserver vos fichiers.",
     devices: "Vos appareils",
-    "devices.hint": "Ouvrir les dossiers de l'un sur un autre",
     "devices.why":
-      "Les photos de votre ordinateur peuvent s'ouvrir sur vos autres appareils, tant que Fade est ouvert sur les deux. Elles vont directement de l'un à l'autre, et nous ne les avons jamais.",
+      "Les photos vont directement d'un appareil à l'autre, et nous ne les avons jamais.",
     "devices.letIn": "Laisser entrer mes autres appareils",
     "devices.letInWhy":
-      "Tant que Fade est ouvert ici, ils peuvent regarder les dossiers de vos projets, sans rien y changer.",
+      "Tant que Fade est ouvert ici, ils peuvent regarder vos projets, sans rien y changer.",
     "devices.signIn":
       "Connectez-vous avec le même compte sur les deux appareils.",
     "devices.closed": "Non connecté. Fade continue d'essayer.",
@@ -1783,8 +1707,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le projet partagé ne répond pas. Vous êtes peut-être déconnecté(e) de Transfert, ou n'en faites plus partie. Leurs retouches sont conservées.",
     shared: "Projets partagés",
     "sharing.none": "Aucun projet pour l'instant",
-    "sharing.noneHint":
-      "Créez-en un ici, ou laissez une app le faire quand vous partagez quelque chose.",
     "sharing.name": "Nom du projet",
     "sharing.make": "Créer un projet",
     "sharing.makeFailed": "Le projet n'a pas pu être créé. Réessayez.",
@@ -1805,7 +1727,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.roleOf": "Ce que {name} peut faire",
     "sharing.invite": "Inviter quelqu'un",
     "sharing.inviteHint":
-      "L'invitation apparaît ici, dans Projets partagés, à la connexion avec cette adresse. Rien n'est envoyé : prévenez la personne.",
+      "Rien n'est envoyé : dites à la personne de se connecter ici avec cette adresse.",
     "sharing.email": "Adresse e-mail",
     "sharing.role": "Ce que cette personne peut faire",
     "sharing.sendInvitation": "Inviter",
@@ -1827,8 +1749,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
     "sharing.ownerOnly": "Seul le propriétaire du projet peut le faire.",
     "sharing.releases": "Photos envoyées",
-    "sharing.noReleases":
-      "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
+    "sharing.noReleases": "Rien n'a encore été envoyé.",
     "sharing.releaseOf":
       "{count, plural, one {# photo} other {# photos}}, de {name}",
     "release.notShared":
@@ -1839,8 +1760,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Ouvrir dans Transfert",
     "sharing.failed": "Cela n'a pas marché. Réessayez.",
     "sharing.title": "Projets partagés",
-    "sharing.lead":
-      "Un projet partagé a un nom, des membres, et des personnes qui peuvent y ajouter des photos.",
     "sharing.openPhotos": "Ouvrir ses photos",
     "sharing.signIn":
       "Connectez-vous pour partager des projets et répondre aux invitations.",
@@ -1916,8 +1835,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.onlyOne": "{format} n'a que celui-ci.",
     "export.lossless": "Sans perte",
     "export.hdr": "HDR",
-    "export.hdrHint":
-      "Garde ce qui est plus clair que le blanc, pour les écrans qui savent l'afficher. Ce sont vos retouches qui le créent, comme une exposition plus forte ou des blancs plus clairs.",
     "export.noHdr": "{format} n'a pas de HDR.",
     "export.layers": "Calques",
     "export.layersHint":
@@ -1943,8 +1860,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.pixelUnit": "px",
     "export.more": "Plus d'options",
     "export.name": "Nom du fichier",
-    "export.nameHint":
-      "{name} est le nom de la photo, {number} les numérote et {date} est la date du jour.",
+    "export.nameHint": "{name}, {number} et {date} sont remplis pour vous.",
     "export.nameLike": "Par exemple {name}",
     "export.resolution": "Résolution",
     "export.ppi": "ppp",
@@ -2073,8 +1989,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "suggest.stars":
       "{count, plural, one {Donner des étoiles à # photo} other {Donner des étoiles à # photos}}",
     "suggest.takeBack": "Reprendre les étoiles ({count})",
-    "suggest.how":
-      "Les photos à retoucher d'abord sont les meilleures sans retouche. Vos étoiles et vos marques comptent plus que ce que Fade mesure.",
     sort: "Trier",
     "sort.copies": "Copies exactes ({count})",
     "sort.quality": "Qualité : {quality} sur 100",
@@ -2086,9 +2000,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.stop": "Arrêter la vérification",
     "sort.checking": "Vérification de la photo {at} sur {of}",
     "sort.how":
-      "Cherche le flou, les yeux fermés, les copies et les photos presque identiques, et mesure la qualité de chacune. La première fois, environ 32 Mo sont téléchargés. Vos photos restent sur cet appareil.",
+      "La première fois, environ 32 Mo sont téléchargés. Vos photos restent sur cet appareil.",
     "sort.howWithoutPeople":
-      "Cherche le flou, les copies et les photos presque identiques, et mesure la qualité de chacune, sur cet appareil. Les yeux fermés sont ignorés : la recherche de personnes est désactivée dans les Réglages.",
+      "Les yeux fermés sont ignorés : la recherche de personnes est désactivée dans les Réglages.",
     "sort.all": "Toutes les photos sont vérifiées.",
     "sort.none": "Il n'y a aucune photo à vérifier.",
     "sort.failed":
@@ -2100,8 +2014,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Semblables ({count}, en {sets, plural, one {# série} other {# séries}})",
     "sort.blurry": "Floues ({count})",
     "sort.closed": "Yeux fermés ({count})",
-    "sort.bestHow":
-      "Les meilleures sont celle de la plus haute qualité de chaque série et toutes les autres, sans les copies ni celles qui sont floues ou qui ont des yeux fermés. Fade peut se tromper : regardez-les vous-même.",
+    "sort.bestHow": "Fade peut se tromper : regardez-les vous-même.",
     "sort.this": "Cette photo",
     "sort.mayBeBlurry": "Elle est peut-être floue.",
     "sort.mayBeClosed": "Quelqu'un a peut-être les yeux fermés.",
@@ -2114,18 +2027,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Harmoniser # autre photo} other {Harmoniser # autres photos}}",
     "match.stop": "Arrêter l'harmonisation",
     "match.matching": "Harmonisation de la photo {at} sur {of}",
-    "match.how":
-      "Règle l'exposition, le contraste, la température, la teinte et la saturation des autres jusqu'à ce qu'elles ressemblent à la photo affichée. C'est plus juste quand elles montrent à peu près la même chose.",
-    "match.chooseMore":
-      "Choisissez plusieurs photos. Les autres prendront alors la lumière et les couleurs de celle qui est affichée.",
+    "match.chooseMore": "Choisissez d'abord plusieurs photos.",
     "match.result": "Résultat de l'harmonisation",
     "match.failed": "Les couleurs n'ont pas pu être harmonisées.",
     "match.done":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}",
     "match.doneSome":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
-    "copy.severalByTouch":
-      "Gardez le doigt sur une photo pour en choisir plusieurs.",
     copy: "Copier les retouches",
     "copy.title": "Copier sur d'autres photos",
     "copy.short": "Copier",
@@ -2138,8 +2046,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
     "copy.reshaping": "Coller le remodelage",
-    "copy.several":
-      "Maintenez Ctrl, Commande ou Maj pour choisir plusieurs photos.",
     "copy.result": "Résultat du collage",
     "copy.failed": "Les retouches n'ont pas pu être collées.",
     "copy.done":
@@ -2165,14 +2071,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.kind.heal": "Corriger",
     "retouch.kind.copy": "Copier",
     "retouch.kind.remove": "Effacer",
-    "retouch.how.heal":
-      "Couvre un défaut avec un endroit propre, adapté aux couleurs voisines. Faites glisser une marque pour la déplacer.",
-    "retouch.how.copy":
-      "Couvre un défaut avec un autre endroit, tel quel. Faites glisser une marque pour la déplacer.",
-    "retouch.how.remove":
-      "Peignez sur tout l'objet : ce qui l'entoure prend sa place. Idéal sur un fond, un sol ou un ciel uni.",
-    "retouch.movePhone": "Deux doigts déplacent la photo.",
-    "retouch.move": "La molette ou deux doigts déplacent la photo.",
     "retouch.removal": "Effacement",
     "retouch.removing": "Effacement de ce que vous avez peint…",
     "retouch.nothingAround":
@@ -2181,8 +2079,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.size": "Taille du point",
     "retouch.find": "Chercher les imperfections",
     "retouch.findLint": "Chercher les peluches",
-    "retouch.findHow":
-      "Couvre les petites taches de la peau ou des vêtements. Vérifiez-les : une tache de rousseur peut être prise pour une imperfection, et un bouton pour une peluche.",
     "retouch.sensitivity": "Quantité à trouver",
     "retouch.found":
       "{count, plural, =0 {Aucune autre imperfection trouvée} one {# imperfection couverte} other {# imperfections couvertes}}",
@@ -2199,12 +2095,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "reshape.kind.push": "Pousser",
     "reshape.kind.grow": "Agrandir",
     "reshape.kind.shrink": "Réduire",
-    "reshape.how.push":
-      "Faites glisser depuis un bord pour le pousser. Ce qui l'entoure suit : les lignes juste derrière se courbent aussi.",
-    "reshape.how.grow":
-      "Touchez ou faites glisser pour agrandir ce qui est sous l'anneau.",
-    "reshape.how.shrink":
-      "Touchez ou faites glisser pour réduire ce qui est sous l'anneau.",
     "reshape.size": "Taille de l'anneau",
     "reshape.strength": "Force",
     "reshape.clear": "Annuler tout le remodelage",
@@ -2233,11 +2123,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.more": "Actions pour {name}",
     "presets.name": "Nom",
     "presets.group": "Groupe",
-    "presets.groupHint":
-      "Pour le retrouver avec ceux qui lui ressemblent. Vous pouvez le laisser vide.",
     "presets.what": "Ce qu'il contient",
     "presets.leftOut":
-      "Le recadrage, l’objectif, les masques et les retouches ne conviennent qu’à cette photo. Ils n’en font pas partie.",
+      "Sans le recadrage, l’objectif, les masques et les retouches.",
     "presets.others": "Sur vos autres photos",
     "presets.nothing":
       "Il n’y a encore rien à enregistrer. Modifiez d’abord la lumière ou les couleurs de toute la photo.",
@@ -2249,10 +2137,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "range.only": "Seulement une plage de couleurs",
     "range.pick": "Prélever",
     "range.add": "Ajouter",
-    "range.hint":
-      "Cliquez sur une couleur de la photo, ou glissez sur plusieurs. Maintenez Maj pour ajouter à la plage.",
-    "range.hintPhone":
-      "Touchez une couleur de la photo, ou glissez sur plusieurs.",
     "range.hues": "Teintes de la plage",
     "range.hue": "Teinte de la plage",
     "range.hueWidth": "Étendue des teintes",
@@ -2301,21 +2185,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.range": "Plage {number}",
     "step.split": "Division {number}",
     "step.emptyBranch": "Branche vide : Ajouter une étape",
-    "step.emptyHint":
-      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez une étape pour la modifier.",
+    "step.emptyHint": "Ajoutez une étape pour la modifier.",
     "step.opacity": "Opacité",
     "step.whole": "Tout {number}",
     "step.name": "Nom de l'étape",
-    "step.forPhoto":
-      "Une photo n'en a qu'une. Elle vaut pour toute la photo, où que soit l'étape.",
+    "step.forPhoto": "Cette étape vaut pour toute la photo.",
     "step.blend": "Fusion",
     "step.addBranch": "Ajouter une branche",
     "step.brushSize": "Taille du pinceau",
     "step.brushSoftness": "Douceur du pinceau",
     "step.erase": "Effacer",
-    "step.paintPhone": "Glissez sur la photo pour peindre.",
-    "step.paint":
-      "Glissez sur la photo pour peindre. Maintenez Alt pour effacer.",
     "step.angle": "Angle",
     "step.position": "Position",
     "step.centerX": "Centre X",
@@ -2540,16 +2419,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.new": "Nom de cette disposition",
     "layout.save": "Enregistrer la disposition",
     "layout.simple": "Simple",
-    "layout.simpleHint": "Une grande photo, les outils à côté.",
     "layout.color": "Couleur",
-    "layout.colorHint":
-      "Versions, scopes et étapes autour de la photo, la couleur en dessous.",
     "layout.retouch": "Retouche",
-    "layout.retouchHint":
-      "Correction et remodelage à portée de main, avec les versions pour comparer.",
     "layout.sort": "Tri",
-    "layout.sortHint": "Les autres photos dans une large colonne, sans outils.",
-    "layout.ownHint": "Chaque panneau à sa place de départ.",
     "layout.saved": "Vos dispositions",
     "layout.rename": "Renommer la disposition {name}",
     "layout.more": "Actions pour {name}",
@@ -2562,9 +2434,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "Modifier",
     "search.inGroup": "{module}, {group}",
     plugins: "Modules",
-    "plugins.hint": "Désactiver des outils, en ajouter",
     "plugins.why":
-      "Tout ce dont Fade est fait, et de quoi en ajouter. Un module désactivé quitte les outils et toutes les photos. Vos retouches gardent ses réglages.",
+      "Un module désactivé quitte toutes les photos. Vos retouches gardent ses réglages.",
     "plugins.by": "Par {author}",
     "plugins.yours": "Le vôtre",
     "plugins.rewritten": "Par {author}, et vous avez changé son code",
@@ -2653,8 +2524,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.unknown":
       "Cette photo utilise {names}, que ce Fade n'a pas. Ce n'est pas affiché, et reste dans les modifications.",
     "effects.own": "Vos effets",
-    "effects.why":
-      "Écrivez votre propre effet, ou ajoutez celui qu'on vous a donné. Chacun est isolé : il ne peut que changer l'aspect des photos.",
+    "effects.why": "Un effet ne peut que changer l'aspect des photos.",
     "effects.add": "Ajouter un effet",
     "effects.fromFile": "Ouvrir un fichier",
     "effects.example.halftone": "Exemple : demi-teinte",
@@ -2694,7 +2564,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "Texte",
     "viewer.off": "{viewer} : désactivé dans les Réglages.",
     assistant: "Assistant",
-    "assistant.hint": "Il peut alors voir et retoucher les photos ouvertes",
     ask: "Demander une retouche",
     "ask.example": "Par exemple : plus chaud, avec des ombres plus douces",
     "ask.send": "Demander",
@@ -2702,7 +2571,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.close": "Fermer",
     "ask.undo": "Annuler",
     "ask.about":
-      "Le modèle d'IA fonctionne sur cet appareil, et rien n'est envoyé. Il règle les curseurs de la photo entière, mais ne voit pas la photo.",
+      "Le modèle d'IA fonctionne sur cet appareil, et rien n'est envoyé.",
     "ask.missing":
       "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
     "ask.toGet":
@@ -2717,13 +2586,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Rien n'a été changé.",
     "ask.aboutKey":
-      "{model} répond, avec votre compte. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
+      "Ce que vous écrivez et la position des curseurs sont envoyés à {company}, pour {model}. La photo n'est pas envoyée.",
     "ask.useKey": "Utiliser un autre modèle",
     ai: "IA",
-    "ai.hint": "Quel modèle répond quand vous demandez une retouche",
     "ai.why":
-      "Demandez une retouche avec des mots, et un modèle règle les curseurs. Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
-    "ai.modelWhy": "C'est lui qui répond quand vous demandez une retouche.",
+      "Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
     "ai.here": "Sur cet appareil",
     "ai.browser": "Modèle de ce navigateur",
     "ai.browserToGet": "À télécharger d'abord",
@@ -2852,7 +2719,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fade.search": "検索",
     "fade.searchKeys": "検索({keys})",
     shortcuts: "キーボードショートカット",
-    "shortcuts.hint": "各操作に使うキー",
     "shortcuts.move": "表示と移動",
     "shortcuts.rate": "評価と選択",
     "shortcuts.edit": "編集",
@@ -2983,7 +2849,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.details": "技術的な詳細",
     "trouble.errors": "エラー",
     "trouble.errorsNone": "エラーはありません。",
-    "trouble.hint": "遅いときや問題が起きたとき",
     "trouble.engine": "写真エンジン",
     "trouble.reportName": "レポート",
     "trouble.panel": "エディターに表示",
@@ -3028,17 +2893,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このフォルダーを開けませんでした。別のフォルダーをお試しください。",
     "add.failed": "写真を追加できませんでした。",
     "reopen.title": "「{name}」の続きから始めましょう",
-    "reopen.why": "Fade が写真をもう一度読み込む前に、ブラウザーが確認します。",
     reopen: "開き直す",
     project: "プロジェクト",
     "project.new": "新規プロジェクト",
     "project.newOf": "写真{count}枚で新規プロジェクト",
     "project.make": "プロジェクトを作成",
-    "project.notYet":
-      "これらの写真はまだプロジェクトに入っていません。プロジェクトには今の編集が引き継がれます。",
     "project.none": "プロジェクトはまだありません",
-    "project.noneWhy":
-      "プロジェクトは、撮影した写真とその編集をまとめて管理します。同期しないかぎり、写真はこの端末に残ります。",
+    "project.noneWhy": "同期しないかぎり、写真はこの端末に残ります。",
     "project.listFailed": "このブラウザーではプロジェクトを読み込めません。",
     "project.summary": "写真{count}枚、{date}に編集",
     "project.openFailed": "「{name}」を開けませんでした。",
@@ -3061,8 +2922,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.failed":
       "プロジェクトを作成できませんでした。もう一度お試しください。",
     releases: "リリース",
-    "releases.none":
-      "このプロジェクトの書き出しは、そのときの編集とともにここに残ります。",
+    "releases.none": "まだ何も書き出していません。",
     "releases.noProject":
       "写真をプロジェクトに入れると、書き出しがリリースとして残ります。",
     "releases.failed": "このブラウザーではリリースを読み込めません。",
@@ -3071,8 +2931,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.added": "{count}枚追加",
     "release.leftOut": "{count}枚除外",
     "release.edited": "{count}枚を再編集",
-    "release.kept":
-      "リリース{number}として保存しました。ライブラリで確認できます。",
+    "release.kept": "リリース{number}として保存しました。",
     "release.photos": "リリースの写真",
     "release.photoGone": "プロジェクトにありません",
     "release.drawing": "描画中",
@@ -3084,8 +2943,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.renameFailed": "名前を保存できませんでした。",
     "release.exportAgain": "もう一度書き出す",
     "release.takeBack": "編集を元に戻す",
-    "release.takenBack":
-      "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
+    "release.takenBack": "写真{count}枚が{name}の編集に戻りました。",
     "release.takeBackFailed": "編集を戻せませんでした。",
     "release.links": "リリースのリンク",
     "release.noLink": "有効なリンクはありません",
@@ -3120,7 +2978,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.copyWhy": "これは Fade のコピーです。元の写真はそのまま残ります。",
     "remove.failed": "写真を削除できませんでした。",
     drive: "ドライブ",
-    "drive.hint": "別の端末で写真の続きをする",
     "drive.signedOut.boites": "Boites にもう一度接続してください。",
     "drive.silent.boites":
       "通信状況と、Boites に接続していることを確認してください。",
@@ -3150,27 +3007,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.syncPhotos": "これらの写真を同期",
     "drive.syncFolder": "このフォルダーを同期",
     "drive.syncHint": "写真と編集を {drive} にアップロードします。",
-    "drive.isThere":
-      "このフォルダーはドライブにあり、編集もそこに保存されます。",
+    "drive.isThere": "ドライブに保存されています。",
     "drive.open": "ドライブを開く",
     "drive.moreNotices": "ほか{count}件",
-    "drive.connected":
-      "ファイルは Boites に保存されます。ライブラリの「詳細」でプロジェクトを同期したり、ドライブから写真を追加したりできます。",
+    "drive.connected": "接続しています",
     "drive.disconnect": "ドライブの接続を解除",
     "drive.why":
-      "写真と編集を Boites に保存すると、別の端末で続きができます。保存先は Boites で選べます。ご自身の Google ドライブも使えます。",
+      "同期した写真と編集は Boites に保存されます。保存先にはご自身の Google ドライブも選べます。",
     "drive.connect": "ドライブに接続",
     "drive.connectNamed": "{drive} に接続",
     "drive.signIn": "Boites を開いて保存先を選ぶ",
     "drive.connectFailed":
       "Boites に接続できていません。開いたウィンドウで Fade に許可し、Boites で保存先を選んでください。",
     devices: "自分の端末",
-    "devices.hint": "別の端末のフォルダーを開く",
     "devices.why":
-      "両方の端末で Fade を開いている間、パソコンにある写真を別の端末で開けます。写真は端末から端末へ直接送られ、私たちのサーバーには残りません。",
+      "写真は端末から端末へ直接送られ、私たちのサーバーには残りません。",
     "devices.letIn": "自分の別の端末に許可する",
     "devices.letInWhy":
-      "ここで Fade を開いている間、別の端末からプロジェクトのフォルダーを見ることができます。変更はできません。",
+      "ここで Fade を開いている間、プロジェクトを見ることができます。変更はできません。",
     "devices.signIn": "両方の端末で同じアカウントにログインしてください。",
     "devices.closed": "接続されていません。自動でもう一度試します。",
     "devices.opening": "接続中",
@@ -3196,7 +3050,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "共有プロジェクトが応答しません。Transfert からログアウトしているか、メンバーではなくなった可能性があります。編集内容は残っています。",
     shared: "共有プロジェクト",
     "sharing.none": "プロジェクトはまだありません",
-    "sharing.noneHint": "ここで作るか、何かを共有するときにアプリが作ります。",
     "sharing.name": "プロジェクト名",
     "sharing.make": "プロジェクトを作る",
     "sharing.makeFailed":
@@ -3217,7 +3070,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.roleOf": "{name}さんができること",
     "sharing.invite": "招待する",
     "sharing.inviteHint":
-      "このアドレスでログインすると、この「共有プロジェクト」に招待が表示されます。メールは送られないので、本人に知らせてください。",
+      "メールは送られません。このアドレスでここにログインするよう、本人に知らせてください。",
     "sharing.email": "メールアドレス",
     "sharing.role": "できること",
     "sharing.sendInvitation": "招待",
@@ -3239,8 +3092,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
     "sharing.ownerOnly": "プロジェクトのオーナーだけができます。",
     "sharing.releases": "送った写真",
-    "sharing.noReleases":
-      "このプロジェクトの写真を Fade からリンクで送ると、期限までここに表示されます。",
+    "sharing.noReleases": "まだ何も送られていません。",
     "sharing.releaseOf": "写真{count}枚、{name}さんから",
     "release.notShared":
       "共有プロジェクトの人にはこのリンクが見えません。ご自分で送ってください。",
@@ -3250,8 +3102,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.openFiles": "Transfertで開く",
     "sharing.failed": "うまくいきませんでした。もう一度お試しください。",
     "sharing.title": "共有プロジェクト",
-    "sharing.lead":
-      "共有プロジェクトでは、名前とメンバー、そして写真を追加できる人を決めます。",
     "sharing.openPhotos": "写真を開く",
     "sharing.signIn":
       "ログインすると、プロジェクトを共有したり、招待に答えたりできます。",
@@ -3327,8 +3177,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.onlyOne": "{format}ではこれだけです。",
     "export.lossless": "可逆圧縮",
     "export.hdr": "HDR",
-    "export.hdrHint":
-      "白より明るい部分を、対応する画面のために残します。露光量や白レベルを上げると生まれます。",
     "export.noHdr": "{format}はHDRに対応していません。",
     "export.layers": "レイヤー",
     "export.layersHint":
@@ -3354,8 +3202,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.pixelUnit": "px",
     "export.more": "その他のオプション",
     "export.name": "ファイル名",
-    "export.nameHint":
-      "{name}は写真の名前、{number}は番号、{date}は今日の日付です。",
+    "export.nameHint": "{name}、{number}、{date}は自動で入ります。",
     "export.nameLike": "例：{name}",
     "export.resolution": "解像度",
     "export.ppi": "ppi",
@@ -3475,8 +3322,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "suggest.edit": "編集する写真{count}枚を選択",
     "suggest.stars": "写真{count}枚に星を付ける",
     "suggest.takeBack": "星を取り消す（{count}枚）",
-    "suggest.how":
-      "先に編集する写真は、まだ編集していない中で最もよい写真です。ご自身の星とマークは、Fade の測定より優先されます。",
     sort: "選別",
     "sort.copies": "同じファイル（{count}枚）",
     "sort.quality": "品質：100点中{quality}点",
@@ -3486,9 +3331,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.stop": "確認を停止",
     "sort.checking": "{of}枚中{at}枚目を確認中",
     "sort.how":
-      "ぼけ、閉じた目、コピー、ほぼ同じ写真を探し、それぞれの品質を測ります。初回は約 32MB をダウンロードします。写真がこの端末から出ることはありません。",
+      "初回は約 32MB をダウンロードします。写真がこの端末から出ることはありません。",
     "sort.howWithoutPeople":
-      "ぼけ、コピー、ほぼ同じ写真をこの端末で探し、それぞれの品質を測ります。人物の検出が設定でオフのため、閉じた目は探しません。",
+      "人物の検出が設定でオフのため、閉じた目は探しません。",
     "sort.all": "すべての写真を確認しました。",
     "sort.none": "確認する写真がありません。",
     "sort.failed": "写真{count}枚を読み込めませんでした。",
@@ -3498,8 +3343,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.similar": "似た写真（{sets}組、{count}枚）",
     "sort.blurry": "ぼけ（{count}枚）",
     "sort.closed": "閉じた目（{count}枚）",
-    "sort.bestHow":
-      "ベストは、各組で最も品質の高い写真と、ほかのすべての写真です。コピー、ぼけた写真、目を閉じた写真は除きます。間違うこともあるので、ご自身で確かめてください。",
+    "sort.bestHow": "間違うこともあるので、ご自身で確かめてください。",
     "sort.this": "この写真",
     "sort.mayBeBlurry": "ぼけている可能性があります。",
     "sort.mayBeClosed": "目を閉じている人がいる可能性があります。",
@@ -3510,16 +3354,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.do": "ほかの写真{count}枚を合わせる",
     "match.stop": "停止",
     "match.matching": "{of}枚中{at}枚目を調整中",
-    "match.how":
-      "ほかの写真の露出、コントラスト、色温度、色かぶり、彩度を、表示中の写真に近づくように動かします。写っているものが似ているほど、うまく合います。",
-    "match.chooseMore":
-      "写真を複数選択してください。ほかの写真が、表示中の写真の明るさと色に合わせられます。",
+    "match.chooseMore": "先に写真を複数選択してください。",
     "match.result": "色合わせの結果",
     "match.failed": "色を合わせられませんでした。",
     "match.done": "写真{count}枚の色を合わせました",
     "match.doneSome":
       "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
-    "copy.severalByTouch": "写真を長押しすると、複数の写真を選択できます。",
     copy: "編集をコピー",
     "copy.title": "ほかの写真にコピー",
     "copy.short": "コピー",
@@ -3531,8 +3371,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",
     "copy.reshaping": "変形を貼り付け",
-    "copy.several":
-      "Ctrl、Command、Shift を押しながら選ぶと、複数の写真を選択できます。",
     "copy.result": "貼り付けの結果",
     "copy.failed": "編集を貼り付けられませんでした。",
     "copy.done": "写真{count}枚に貼り付けました",
@@ -3557,14 +3395,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.kind.heal": "修正",
     "retouch.kind.copy": "コピー",
     "retouch.kind.remove": "消去",
-    "retouch.how.heal":
-      "きれいな場所で覆い、周りの色に合わせます。印はドラッグで動かせます。",
-    "retouch.how.copy":
-      "別の場所をそのままコピーして覆います。印はドラッグで動かせます。",
-    "retouch.how.remove":
-      "消したい物全体を塗ると、周りの部分で埋めます。無地の背景、床、空に向いています。",
-    "retouch.movePhone": "写真は2本指で動かします。",
-    "retouch.move": "写真はホイールか2本指で動かします。",
     "retouch.removal": "消去",
     "retouch.removing": "塗った部分を消去しています…",
     "retouch.nothingAround":
@@ -3573,8 +3403,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.size": "スポットのサイズ",
     "retouch.find": "肌の気になる点を探す",
     "retouch.findLint": "服のほこりを探す",
-    "retouch.findHow":
-      "肌や服の小さな点を補正します。そばかすやボタンと区別できないため、結果を確認してください。",
     "retouch.sensitivity": "検出の強さ",
     "retouch.found":
       "{count, plural, =0 {ほかに気になる点は見つかりませんでした} other {#か所を補正しました}}",
@@ -3591,11 +3419,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "reshape.kind.push": "押す",
     "reshape.kind.grow": "拡大",
     "reshape.kind.shrink": "縮小",
-    "reshape.how.push":
-      "輪郭からドラッグして押します。周りも一緒に動くため、すぐ後ろの線も曲がります。",
-    "reshape.how.grow": "タップまたはドラッグで、円の下の部分を大きくします。",
-    "reshape.how.shrink":
-      "タップまたはドラッグで、円の下の部分を小さくします。",
     "reshape.size": "円のサイズ",
     "reshape.strength": "強さ",
     "reshape.clear": "すべての変形を取り消す",
@@ -3624,11 +3447,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.more": "「{name}」の操作",
     "presets.name": "名前",
     "presets.group": "グループ",
-    "presets.groupHint":
-      "似たプリセットとまとめて探せます。空欄でもかまいません。",
     "presets.what": "含める設定",
-    "presets.leftOut":
-      "切り抜き、レンズ、マスク、レタッチはこの写真専用なので含まれません。",
+    "presets.leftOut": "切り抜き、レンズ、マスク、レタッチは含まれません。",
     "presets.others": "ほかの写真では",
     "presets.nothing":
       "保存するものがまだありません。先に写真全体の明るさや色を変えてください。",
@@ -3640,10 +3460,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "range.only": "色の範囲のみ",
     "range.pick": "選ぶ",
     "range.add": "追加",
-    "range.hint":
-      "写真の色をクリックするか、ドラッグして複数の色を選びます。Shift を押している間は範囲に追加します。",
-    "range.hintPhone":
-      "写真の色をタップするか、ドラッグして複数の色を選びます。",
     "range.hues": "範囲の色相",
     "range.hue": "範囲の中心の色相",
     "range.hueWidth": "色相の幅",
@@ -3692,21 +3508,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.range": "範囲 {number}",
     "step.split": "分岐 {number}",
     "step.emptyBranch": "空のブランチ：ステップを追加",
-    "step.emptyHint":
-      "このブランチは分岐前の写真のままです。変更するにはステップを追加してください。",
+    "step.emptyHint": "変更するにはステップを追加してください。",
     "step.opacity": "不透明度",
     "step.whole": "写真全体 {number}",
     "step.name": "ステップの名前",
-    "step.forPhoto":
-      "写真に1つだけのステップです。どこにあっても写真全体に効きます。",
+    "step.forPhoto": "このステップは写真全体に効きます。",
     "step.blend": "合成",
     "step.addBranch": "ブランチを追加",
     "step.brushSize": "ブラシのサイズ",
     "step.brushSoftness": "ブラシのぼかし",
     "step.erase": "消去",
-    "step.paintPhone": "写真の上をドラッグして塗ります。",
-    "step.paint":
-      "写真の上をドラッグして塗ります。Alt を押している間は消去します。",
     "step.angle": "角度",
     "step.position": "位置",
     "step.centerX": "中心 X",
@@ -3928,15 +3739,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.new": "この配置の名前",
     "layout.save": "レイアウトを保存",
     "layout.simple": "シンプル",
-    "layout.simpleHint": "大きな写真と、その横にツール。",
     "layout.color": "カラー",
-    "layout.colorHint":
-      "写真のまわりにバージョン、スコープ、ステップ、下にカラー。",
     "layout.retouch": "レタッチ",
-    "layout.retouchHint": "修復と変形を手元に、比較用のバージョンも表示。",
     "layout.sort": "選別",
-    "layout.sortHint": "ほかの写真を広い列に表示し、ツールは隠します。",
-    "layout.ownHint": "すべてのパネルが最初の位置。",
     "layout.saved": "保存したレイアウト",
     "layout.rename": "レイアウト「{name}」の名前を変更",
     "layout.more": "「{name}」の操作",
@@ -3949,9 +3754,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.edit": "編集",
     "search.inGroup": "{module}、{group}",
     plugins: "モジュール",
-    "plugins.hint": "ツールのオフと追加",
     "plugins.why":
-      "Fade を作るすべての部品と、追加できるものです。オフにすると、ツールとすべての写真から外れます。設定は編集に残ります。",
+      "オフにすると、すべての写真から外れます。設定は編集に残ります。",
     "plugins.by": "作者：{author}",
     "plugins.yours": "自作",
     "plugins.rewritten": "作者：{author}（コードを変更済み）",
@@ -4036,8 +3840,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.unknown":
       "この写真は、このFadeにない{names}を使っています。表示はされませんが、編集内容には残ります。",
     "effects.own": "自作エフェクト",
-    "effects.why":
-      "自分でエフェクトを書くか、もらったものを追加できます。どれも隔離されていて、できるのは写真の見た目を変えることだけです。",
+    "effects.why": "エフェクトにできるのは、写真の見た目を変えることだけです。",
     "effects.add": "エフェクトを追加",
     "effects.fromFile": "ファイルを開く",
     "effects.example.halftone": "例：ハーフトーン",
@@ -4077,15 +3880,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.text": "テキスト",
     "viewer.off": "「{viewer}」は設定でオフになっています。",
     assistant: "アシスタント",
-    "assistant.hint": "開いている写真を見て編集できるようになります",
     ask: "言葉で編集",
     "ask.example": "例：暖かく、影をやわらかく",
     "ask.send": "頼む",
     "ask.stop": "停止",
     "ask.close": "閉じる",
     "ask.undo": "元に戻す",
-    "ask.about":
-      "AIモデルはこの端末で動き、何も送信されません。写真全体のスライダーを動かしますが、写真を見ることはできません。",
+    "ask.about": "AIモデルはこの端末で動き、何も送信されません。",
     "ask.missing":
       "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。",
     "ask.toGet":
@@ -4100,13 +3901,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "何も変更されませんでした。",
     "ask.aboutKey":
-      "あなたのアカウントで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
+      "入力した言葉とスライダーの位置が、{model}のために{company}に送信されます。写真は送信されません。",
     "ask.useKey": "別のモデルを使う",
     ai: "AI",
-    "ai.hint": "編集を頼んだときに答えるモデル",
     "ai.why":
-      "言葉で編集を頼むと、モデルがスライダーを動かします。ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",
-    "ai.modelWhy": "編集を頼むと、このモデルが答えます。",
+      "ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",
     "ai.here": "この端末",
     "ai.browser": "このブラウザーのモデル",
     "ai.browserToGet": "先にダウンロードが必要です",

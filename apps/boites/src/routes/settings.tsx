@@ -26,7 +26,6 @@ function SettingsPage() {
         {
           id: "storage",
           title: t("storage.section"),
-          hint: t("storage.title"),
           icon: <HardDrive size={16} strokeWidth={1.5} />,
           lede: t("storage.lead"),
           content: <StorageSettings />,

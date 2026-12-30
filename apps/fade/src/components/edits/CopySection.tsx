@@ -4,7 +4,6 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
@@ -30,7 +29,6 @@ export function CopySection() {
   const t = useWords();
   const why = useWhy();
   const active = useAtomValue(activeEditsAtom);
-  const isPhone = useIsPhone();
   const copy = useAtomSet(copiedEditsAtom);
   const [options, setOptions] = useAtom(pasteOptionsAtom);
   const targets = useAtomValue(pasteTargetsAtom);
@@ -75,9 +73,6 @@ export function CopySection() {
             onChange={(value) => setOptions({ ...options, [key]: value })}
           />
         ))}
-        <Text type="supporting">
-          {t(isPhone ? "copy.severalByTouch" : "copy.several")}
-        </Text>
         <div role="status" aria-label={t("copy.result")}>
           {!pasting.waiting &&
             AsyncResult.match(pasting, {

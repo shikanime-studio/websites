@@ -19,9 +19,9 @@ export function PlanSortie({ convention }: { convention: ConventionType }) {
         size="lg"
         variant="primary"
       />
-      <p className="text-secondary text-sm">
-        {t(isPast ? "convention.over" : "convention.planHint")}
-      </p>
+      {isPast ? (
+        <p className="text-secondary text-sm">{t("convention.over")}</p>
+      ) : null}
     </div>
   );
 }

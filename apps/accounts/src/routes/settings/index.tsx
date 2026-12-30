@@ -18,10 +18,7 @@ function OverviewPage() {
   const t = useWords();
   return (
     <PageShell>
-      <StudioPageHeader
-        lede={t("overview.lead")}
-        title={t("profilesAndDetails")}
-      />
+      <StudioPageHeader title={t("profilesAndDetails")} />
       <div className="flex max-w-3xl flex-col gap-6">
         <Suspense fallback={<StudioContentLoading />}>
           <Overview />

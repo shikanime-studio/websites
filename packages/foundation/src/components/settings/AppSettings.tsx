@@ -51,7 +51,6 @@ export function AppSettings({
         {
           id: AssistantSection,
           title: words.assistant,
-          hint: words.assistantHint,
           icon: <AssistantIcon />,
           lede: assistant.why,
           content: (
@@ -70,9 +69,7 @@ export function AppSettings({
         {
           id: "notifications",
           title: words.news,
-          hint: words.newsHint,
           icon: <BellIcon />,
-          lede: words.newsEverywhere,
           content: <NewsSettings accountsSite={accountsSite} own={ownNews} />,
         },
       ]}

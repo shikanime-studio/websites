@@ -3,17 +3,15 @@ import { SelectableCard } from "@astryxdesign/core/SelectableCard";
 import { Text } from "@astryxdesign/core/Text";
 import { LayoutDrawing } from "./LayoutDrawing";
 
-/** A layout to choose: how it looks, and what it is for. */
+/** A layout to choose: how it looks, under its name. */
 export function LayoutCard({
   name,
-  hint,
   grid,
   isUsed,
   isNamed = true,
   onChoose,
 }: {
   name: string;
-  hint?: string;
   grid: Part;
   isUsed: boolean;
   /** Whether its name shows on it, and not somewhere beside it. */
@@ -35,7 +33,6 @@ export function LayoutCard({
             <Text type="label">{name}</Text>
           </span>
         )}
-        {hint && <Text type="supporting">{hint}</Text>}
       </div>
     </SelectableCard>
   );

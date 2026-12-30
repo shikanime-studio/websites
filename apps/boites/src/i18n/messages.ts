@@ -66,16 +66,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.nothingTitle": "Nothing is called “{query}”",
     "search.nothingBody": "It looks at names only, in all your folders.",
     "apps.title": "Apps",
-    "apps.lead":
-      "These apps keep files for you. Open one to see them in its own way.",
     "apps.opening": "Opening your apps",
     "apps.open": "Open {name}",
     "apps.nothingTitle": "No app keeps files here yet",
-    "apps.nothingBody":
-      "Once you use an app that keeps files in Boites, it is here, with the room it takes.",
     "storage.section": "Storage",
     "storage.newFiles": "New files",
-    "storage.title": "Where your files are kept",
     "storage.lead":
       "Your files can be kept in your own Google Drive, in a folder named Boites.",
     "storage.limits":
@@ -112,7 +107,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "bin.emptyTitle": "Empty the bin?",
     "bin.emptyBody": "Everything in it is deleted for good.",
     "bin.nothingTitle": "The bin is empty",
-    "bin.nothingBody": "What you delete waits here before it goes.",
     "problem.badName": "“{name}” can't be a name. Try another one.",
     "problem.changed": "The file changed in the meantime. Look at it again.",
     "problem.denied": "You are signed out, or have no room in Boites.",
@@ -198,16 +192,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.nothingBody":
       "Seuls les noms sont regardés, dans tous vos dossiers.",
     "apps.title": "Applis",
-    "apps.lead":
-      "Ces applis gardent des fichiers pour vous. Ouvrez-en une pour les voir à sa façon.",
     "apps.opening": "Ouverture de vos applis",
     "apps.open": "Ouvrir {name}",
     "apps.nothingTitle": "Aucune appli ne garde encore de fichiers ici",
-    "apps.nothingBody":
-      "Dès que vous utilisez une appli qui garde des fichiers dans Boites, elle apparaît ici, avec la place qu'elle prend.",
     "storage.section": "Stockage",
     "storage.newFiles": "Nouveaux fichiers",
-    "storage.title": "Où vos fichiers sont conservés",
     "storage.lead":
       "Vos fichiers peuvent être conservés dans votre propre Google Drive, dans un dossier nommé Boites.",
     "storage.limits":
@@ -246,7 +235,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "bin.emptyTitle": "Vider la corbeille ?",
     "bin.emptyBody": "Tout son contenu est supprimé définitivement.",
     "bin.nothingTitle": "La corbeille est vide",
-    "bin.nothingBody": "Ce que vous supprimez attend ici avant de partir.",
     "problem.badName":
       "« {name} » ne peut pas servir de nom. Essayez-en un autre.",
     "problem.changed":
@@ -332,16 +320,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.nothingTitle": "「{query}」という名前のものはありません",
     "search.nothingBody": "すべてのフォルダの名前だけを検索します。",
     "apps.title": "アプリ",
-    "apps.lead":
-      "あなたのファイルを保存しているアプリです。アプリを開くと、それぞれの形で見られます。",
     "apps.opening": "アプリを開いています",
     "apps.open": "{name} を開く",
     "apps.nothingTitle": "ここにファイルを保存しているアプリはまだありません",
-    "apps.nothingBody":
-      "Boites にファイルを保存するアプリを使うと、使用量とともにここに表示されます。",
     "storage.section": "保存先",
     "storage.newFiles": "新しいファイル",
-    "storage.title": "ファイルの保存先",
     "storage.lead":
       "ファイルをご自身の Google ドライブの「Boites」フォルダに保存できます。",
     "storage.limits":
@@ -377,7 +360,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "bin.emptyTitle": "ゴミ箱を空にしますか？",
     "bin.emptyBody": "中身はすべて完全に削除されます。",
     "bin.nothingTitle": "ゴミ箱は空です",
-    "bin.nothingBody": "削除したものは、消える前にここに入ります。",
     "problem.badName":
       "「{name}」は名前に使えません。別の名前をお試しください。",
     "problem.changed":

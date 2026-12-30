@@ -16,11 +16,7 @@ export function SignInMethods() {
     credential: t("security.password"),
   };
   return (
-    <SecurityCard
-      icon={KeyRound}
-      title={t("security.methods")}
-      hint={t("security.methodsHint")}
-    >
+    <SecurityCard icon={KeyRound} title={t("security.methods")}>
       <div className="flex flex-wrap gap-2">
         {accounts.length === 0 ? (
           <Badge variant="neutral" label={GOOGLE} />

@@ -34,10 +34,7 @@ export function BinView({ items }: { items: readonly BinItem[] }) {
         title={t("bin.title")}
       />
       {isEmpty ? (
-        <EmptyState
-          description={t("bin.nothingBody")}
-          title={t("bin.nothingTitle")}
-        />
+        <EmptyState title={t("bin.nothingTitle")} />
       ) : (
         <ul
           aria-label={t("bin.items")}
