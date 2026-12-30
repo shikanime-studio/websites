@@ -18,7 +18,7 @@ export const chosenFilesAtom = make((get): readonly FileItem[] => {
 
 const choosingInAtom = keepAlive(make<object | null>(null));
 
-/** Whether a tap chooses one more, for who has no keys to hold. */
+/** Whether a tap chooses one more, since the first photo was ticked. */
 export const isChoosingAtom = writable(
   (get) => {
     const vfs = get(choosingInAtom);
@@ -36,9 +36,36 @@ export interface PickAction {
   /**
    * `one` more or less, or `all` from the photo on screen. `hold` is a finger
    * that stays on a photo: it starts choosing there, and then is for `all`.
+   * `tick` also starts there, and then is for `one`. `visit` goes to a photo
+   * that is chosen and keeps it, where a press would take it out.
    */
-  readonly more?: "one" | "all" | "hold" | undefined;
+  readonly more?: "one" | "all" | "hold" | "tick" | "visit" | undefined;
 }
+
+/** What a press does: `start` choosing, `leave` it, go to the photo, or choose. */
+const pressOf = (now: {
+  readonly more: PickAction["more"];
+  readonly isChoosing: boolean;
+  readonly hasSeveral: boolean;
+  readonly isShown: boolean;
+  readonly isChosen: boolean;
+}): "start" | "leave" | "show" | "one" | "all" => {
+  switch (now.more) {
+    case "one":
+    case "all":
+      return now.more;
+    case "hold":
+      return now.isChoosing ? "all" : "start";
+    case "tick":
+      if (now.hasSeveral) return "one";
+      if (!now.isChoosing) return "start";
+      return now.isShown ? "leave" : "one";
+    case "visit":
+      return now.isChoosing && !now.isChosen && !now.isShown ? "one" : "show";
+    case undefined:
+      return now.isChoosing ? "one" : "show";
+  }
+};
 
 /** As in a file manager: Control for one more or less, Shift for all between. */
 export const howToPick = (keys: {
@@ -77,17 +104,25 @@ export const pickAtom = writable(
     const shown = ctx.get(selectedItemAtom);
     const picked = files[index];
     if (!picked) return;
-    const isChoosing = ctx.get(isChoosingAtom);
-    const startsHere = more === "hold" && !isChoosing;
-    if (startsHere) ctx.set(isChoosingAtom, true);
-    const how =
-      more === "hold" ? "all" : (more ?? (isChoosing ? "one" : undefined));
-    if (startsHere || !how || !shown) {
+    const before = ctx.get(chosenAtom);
+    const how = pressOf({
+      more,
+      isChoosing: ctx.get(isChoosingAtom),
+      hasSeveral: before.size > 1,
+      isShown: picked.name === shown?.name,
+      isChosen: before.has(picked.name),
+    });
+    if (how === "leave") {
+      ctx.set(isChoosingAtom, false);
+      return;
+    }
+    if (how === "start" || more === "tick") ctx.set(isChoosingAtom, true);
+    if (how === "start" || how === "show" || !shown) {
       ctx.set(galleryActionAtom, { _tag: "select", index });
       return;
     }
 
-    const chosen = new Map(ctx.get(chosenAtom)).set(shown.name, shown);
+    const chosen = new Map(before).set(shown.name, shown);
     let next = shown;
     if (how === "all") {
       const range = rangeOf(files, files.indexOf(shown), index);

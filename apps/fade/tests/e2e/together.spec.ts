@@ -20,6 +20,8 @@ const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const thumbnail = (page: Page, name: string) => button(page, `Select ${name}`);
+const tick = (page: Page, name: string) =>
+  page.getByRole("checkbox", { name: `Choose ${name}` });
 const bar = (page: Page) => page.getByRole("group", { name: "Chosen photos" });
 const result = (page: Page) =>
   page.getByRole("status", { name: "What was changed" });
@@ -61,6 +63,35 @@ test.describe("with a mouse and keys", () => {
         "0",
       );
     }
+  });
+
+  test("photos are chosen by their ticks, and no others are", async ({
+    page,
+  }) => {
+    await openFolder(page, names.map(fixture));
+    await enter(page, "Library");
+    // The first is on screen, and was not ticked.
+    await tick(page, names[1]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await expect(tick(page, names[0])).not.toBeChecked();
+    await tick(page, names[2]).click();
+    await expect(bar(page)).toContainText("2 photos chosen");
+
+    // In the row, a press goes to a photo, and its tick takes it out.
+    await enter(page, "Color");
+    await thumbnail(page, names[1]).click();
+    await expect(photo(page, names[1])).toBeVisible();
+    await expect(bar(page)).toContainText("2 photos chosen");
+    await tick(page, names[1]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
+    await tick(page, names[2]).click();
+    await expect(bar(page)).toHaveCount(0);
+
+    // There it shows for who points at a photo.
+    await thumbnail(page, names[0]).hover();
+    await expect(tick(page, names[0])).toHaveCSS("opacity", "1");
+    await tick(page, names[0]).click();
+    await expect(bar(page)).toContainText("1 photo chosen");
   });
 
   test("a masked step goes along, and a crop does not", async ({ page }) => {
@@ -118,10 +149,16 @@ test.describe("on a phone", () => {
   }) => {
     await openFolder(page, names.map(fixture));
     await openOnPhone(page, "Library");
-    await button(page, "Choose several").tap();
+    await tick(page, names[0]).tap();
     await expect(bar(page)).toContainText("1 photo chosen");
-    await thumbnail(page, names[2]).tap();
+    await tick(page, names[2]).tap();
     await expect(bar(page)).toContainText("2 photos chosen");
+    // The rest of the photo does the same from then on.
+    await thumbnail(page, names[1]).tap();
+    await expect(bar(page)).toContainText("3 photos chosen");
+    await tick(page, names[1]).tap();
+    await expect(bar(page)).toContainText("2 photos chosen");
+    await expect(tick(page, names[1])).not.toBeChecked();
     await expect(thumbnail(page, names[2])).toHaveAttribute(
       "aria-pressed",
       "true",

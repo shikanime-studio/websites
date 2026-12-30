@@ -534,7 +534,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "Files",
     "info.grouped": "Grouped Files",
     chosen: "Chosen photos",
-    "chosen.start": "Choose several",
+    "chosen.tick": "Choose {name}",
     "chosen.count":
       "{count, plural, one {# photo chosen} other {# photos chosen}}",
     "chosen.forAll": "Edits go to all of them",
@@ -1861,7 +1861,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "Fichiers",
     "info.grouped": "Fichiers groupés",
     chosen: "Photos choisies",
-    "chosen.start": "En choisir plusieurs",
+    "chosen.tick": "Choisir {name}",
     "chosen.count":
       "{count, plural, one {# photo choisie} other {# photos choisies}}",
     "chosen.forAll": "Retouches sur toutes",
@@ -3189,7 +3189,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.files": "ファイル",
     "info.grouped": "まとめられたファイル",
     chosen: "選んだ写真",
-    "chosen.start": "複数選択",
+    "chosen.tick": "{name}にチェック",
     "chosen.count": "写真{count}枚を選択中",
     "chosen.forAll": "編集はすべてに反映",
     "chosen.all": "すべての写真を選択",

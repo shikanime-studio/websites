@@ -4,6 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useNearby } from "../../hooks/photos/useNearby";
+import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import {
@@ -60,7 +61,8 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
 
   // The keyboard goes to photos that are out of sight.
   useEffect(() => {
-    const isUnderPointer = document.activeElement?.ariaCurrent === "true";
+    const pressed = document.activeElement?.closest(`[${PhotoAttribute}]`);
+    const isUnderPointer = pressed?.querySelector("[aria-current=true]");
     if (isUnderPointer) return;
     virtualizer.scrollToIndex(Math.floor(selectedIndex / columns));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,8 +117,9 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
                       isSelected={index * columns + i === selectedIndex}
                       isChosen={chosen.has(fileItem.name)}
                       onOpen={onOpen}
-                      onHold={() =>
-                        pick({ index: index * columns + i, more: "hold" })
+                      isAlone={files.length < 2}
+                      onPick={(more) =>
+                        pick({ index: index * columns + i, more })
                       }
                       onSelect={(event) => select(index * columns + i, event)}
                     />
