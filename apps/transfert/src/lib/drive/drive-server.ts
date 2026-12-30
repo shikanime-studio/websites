@@ -1,5 +1,6 @@
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { ProjectsOf } from "../projects/project-folders";
+import type { SendingRules } from "../transfer-store";
 import type { Hosting } from "./drive-host";
 import type { DriveUser } from "./drive-owner";
 import type { DriveFiles, DriveSpace, DriveStore } from "./drive-store";
@@ -31,14 +32,9 @@ import { makeLink, TransfertDriveApi } from "./drive-link";
 import { hasDrive } from "./drive-owner";
 import { makeDriveStore } from "./drive-store";
 
-/** What one person can keep: 100 GB, as the page counts them. */
-export const DRIVE_QUOTA_BYTES = 100 * 1024 ** 3;
-
 export interface DriveServerOptions
-  extends DriveFiles, Pick<Hosting, "owners"> {
+  extends DriveFiles, SendingRules, Pick<Hosting, "owners" | "quota"> {
   readonly google?: Hosting["google"];
-  /** What each of the owners can keep in our storage. */
-  readonly quota?: number;
   /** Who is signed in, from the headers of a request. */
   readonly whoIs: (headers: Headers) => Promise<DriveUser | null>;
   /** The sites whose pages may use the drive. */
@@ -69,7 +65,7 @@ const requestOf = Effect.fnUntraced(function* (
   options: DriveServerOptions,
   project: string | undefined,
 ) {
-  const { owners, google, quota = DRIVE_QUOTA_BYTES } = options;
+  const { owners, google, quota } = options;
   const hosting: Hosting = { owners, google, quota };
   // Asked at the door and again behind it, but found once.
   const user = yield* Effect.cached(

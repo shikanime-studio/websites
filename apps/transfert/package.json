@@ -28,6 +28,7 @@
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:",

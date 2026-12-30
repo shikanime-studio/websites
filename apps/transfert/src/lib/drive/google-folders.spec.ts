@@ -22,6 +22,7 @@ import {
 import {
   emailOf,
   makeGoogles,
+  plenty,
   newPerson as somebody,
   startPlatform,
 } from "./drive-fixture";
@@ -75,6 +76,7 @@ const open = (
   };
   const fetchHere: typeof fetch = (input, init) =>
     driveHttp(new Request(input, init), {
+      ...plenty,
       db: drizzle<Schema>(platform.env.DB),
       bucket: platform.env.BUCKET,
       whoIs: () =>

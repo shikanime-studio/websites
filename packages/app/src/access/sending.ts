@@ -6,6 +6,7 @@ import {
   HttpApiMiddleware,
 } from "effect/http-api";
 import { NotAuthorized } from "./not-authorized";
+import { TooFast } from "./too-fast";
 import { NewTransfer, OpenedTransfer, TransferId } from "./transfer";
 
 /**
@@ -43,7 +44,7 @@ export class SendingGroup extends HttpApiGroup.make("sending", {
     HttpApiEndpoint.post("open", "/transfers", {
       payload: NewTransfer,
       success: OpenedTransfer,
-      error: NoRoom,
+      error: [NoRoom, TooFast],
     }),
     /** Nothing happens when it is gone already. */
     HttpApiEndpoint.delete("revoke", "/transfers/:id", {
