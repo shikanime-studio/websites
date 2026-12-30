@@ -1,5 +1,6 @@
 import type { PointsControl } from "@shikanime-studio/images";
-import { curve, paramValues } from "@shikanime-studio/images";
+import { curve, paramValues, toneCurveOf } from "@shikanime-studio/images";
+import * as Num from "effect/Number";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Apart } from "./plot-points";
@@ -15,7 +16,8 @@ const inside = fc
   .integer({ min: Apart * 100, max: 100 - Apart * 100 })
   .map((value) => value / 100);
 const height = fc.integer({ min: 0, max: 100 }).map((value) => value / 100);
-const by = fc.double({ min: -0.2, max: 0.2, noNaN: true });
+// Evenly drawn: most doubles are next to nothing, which would bend no curve.
+const by = fc.integer({ min: -2000, max: 2000 }).map((value) => value / 10_000);
 
 describe("toneCurve", () => {
   it("starts with its two ends, on a straight line", () => {
@@ -53,10 +55,11 @@ describe("toneCurve", () => {
           );
           const point = points.find((one) => one.slot === slot)!;
           expect(point.x).toBeCloseTo(x, 6);
-          // The point itself is from 0 to 1, and the sliders add to it.
-          if (y > 0.2 && y < 0.8) {
-            expect(Math.abs(point.y - y)).toBeLessThan(0.011);
-          }
+          // The point itself is from 0 to 1, in hundredths, and what the sliders
+          // add is on top. Between two sliders that is more than either.
+          const { over } = toneCurveOf(control, start)(x);
+          const nearest = Num.clamp(y, { minimum: over, maximum: 1 + over });
+          expect(Math.abs(point.y - nearest)).toBeLessThan(0.005 + 1e-6);
         },
       ),
     );
