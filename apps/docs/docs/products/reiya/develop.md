@@ -77,7 +77,7 @@ with its days, place, booths and merch, or with nothing.
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |
 | `src/components/gallery/OpenableCards.tsx` | cards, and the window that opens, in `?open=` |
 | `src/lib/search.ts` | what a search finds among the cards |
-| `src/lib/following.ts`             | the tabs of **Following**, in `?tab=`                     |
+| `src/lib/kinds.ts`                 | the kinds, in `?tab=` of **Following** and `?type=` of **Explore** |
 | `src/i18n/messages.ts`             | the texts in English, French and Japanese                 |
 | `scripts/seed.ts`                  | makes the made-up content                                 |
 

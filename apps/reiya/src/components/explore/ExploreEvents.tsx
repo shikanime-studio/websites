@@ -21,7 +21,7 @@ export function ExploreEvents() {
   return (
     <ExploreSection
       title={t("explore.events")}
-      href="/explore?type=events"
+      kind="events"
       more={t("explore.allEvents")}
     >
       <Carousel

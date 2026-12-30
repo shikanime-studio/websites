@@ -5,13 +5,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { Following as FollowingComponent } from "../components/following/Following";
 import { useWords } from "../i18n/messages";
-import { FOLLOWING_TABS } from "../lib/following";
+import { KINDS } from "../lib/kinds";
 
 export const Route = createFileRoute("/following")({
   validateSearch: Schema.toStandardSchemaV1(
     Schema.Struct({
       open: Address.orNothing(Address.text),
-      tab: Address.orNothing(Schema.Literals(FOLLOWING_TABS)),
+      tab: Address.orNothing(Schema.Literals(KINDS)),
     }),
   ),
   component: FollowingPage,

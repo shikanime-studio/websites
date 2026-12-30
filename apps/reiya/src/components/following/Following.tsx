@@ -1,28 +1,16 @@
-import type { FollowingTab } from "../../lib/following";
+import type { Kind } from "../../lib/kinds";
 import { StudioTabs } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { FOLLOWING_TABS } from "../../lib/following";
-import {
-  artistsAtom,
-  charactersAtom,
-  eventsAtom,
-  merchsAtom,
-} from "../../rpc/client";
+import { kindAtoms } from "../../lib/kind-atoms";
+import { KINDS } from "../../lib/kinds";
 import { Gallery } from "../gallery/Gallery";
-
-const ATOMS = {
-  merchs: merchsAtom,
-  events: eventsAtom,
-  artists: artistsAtom,
-  characters: charactersAtom,
-};
 
 export function Following({
   tab = "merchs",
   onTab,
 }: {
-  tab?: FollowingTab | undefined;
-  onTab: (tab: FollowingTab) => void;
+  tab?: Kind | undefined;
+  onTab: (tab: Kind) => void;
 }) {
   const t = useWords();
   return (
@@ -30,10 +18,10 @@ export function Following({
       defaultTab="merchs"
       onSelect={onTab}
       selected={tab}
-      tabs={FOLLOWING_TABS.map((value) => ({
+      tabs={KINDS.map((value) => ({
         value,
         label: t(`kind.${value}`),
-        content: <Gallery atom={ATOMS[value]} />,
+        content: <Gallery atom={kindAtoms[value]} />,
       }))}
     />
   );
