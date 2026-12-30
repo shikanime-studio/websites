@@ -11,7 +11,7 @@ const Length = Schema.Finite.pipe(
   Schema.withDecodingDefaultTypeKey(Effect.succeed(0)),
 );
 
-/** D1 returns `image_urls` as text when the row came from a raw SQL seed; rows
+/** D1 returns `images` as text when the row came from a raw SQL seed; rows
  *  written through drizzle come back parsed. Accept both, never trust either. */
 export const normalizeImages = readEach(
   Schema.Struct({ src: Schema.String, width: Length, height: Length }),
@@ -22,9 +22,8 @@ export function getItemsWithMakers(db: DrizzleD1Database<Tables>) {
     .select({
       id: items.id,
       name: items.name,
-      priceRange: items.priceRange,
-      imageUrls: items.imageUrls,
-      category: items.category,
+      price: items.price,
+      images: items.images,
       maker: {
         name: makers.name,
         avatarImageUrl: makers.avatarImageUrl,
@@ -42,10 +41,9 @@ export function getRecentItems(db: DrizzleD1Database<Tables>, limit = 10) {
     .select({
       id: items.id,
       name: items.name,
-      priceRange: items.priceRange,
-      imageUrls: items.imageUrls,
-      category: items.category,
-      availabilityStatus: items.availabilityStatus,
+      price: items.price,
+      images: items.images,
+      availability: items.availability,
       maker: {
         name: makers.name,
         avatarImageUrl: makers.avatarImageUrl,
@@ -97,9 +95,8 @@ export function getEventItems(db: DrizzleD1Database<Tables>, id: string) {
     .select({
       id: items.id,
       name: items.name,
-      priceRange: items.priceRange,
-      imageUrls: items.imageUrls,
-      category: items.category,
+      price: items.price,
+      images: items.images,
       makerId: makers.id,
       maker: {
         name: makers.name,
