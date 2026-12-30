@@ -1,6 +1,7 @@
 import { Card } from "@astryxdesign/core/Card";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useAtomSet, useAtomSuspense } from "@effect/atom-react";
+import { nothingOwn } from "@shikanime-studio/app/failure";
 import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { Findable, findableAtom } from "../../lib/atoms";
@@ -22,8 +23,10 @@ export function FindableCard() {
         isLoading={isChanging}
         label={t("profile.findable")}
         onChange={(next) =>
-          void change(() =>
-            set({ payload: { findable: next }, reactivityKeys: Findable }),
+          void change(
+            () =>
+              set({ payload: { findable: next }, reactivityKeys: Findable }),
+            nothingOwn,
           )
         }
         value={findable}

@@ -2,14 +2,19 @@ import type { ThisDevice } from "../../lib/push/this-device";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useFailure } from "@shikanime-studio/app/use-failure";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { Effect, Exit, Fiber } from "effect";
 import { useEffect, useState } from "react";
+import { useWords } from "../../i18n/messages";
 import { readThisDevice, turnOff, turnOn } from "../../lib/push/this-device";
 
 /** Whether the phone or computer itself shows the news of every app. */
 export function DeviceNews() {
+  const t = useWords();
   const words = useStudioWords();
+  const failure = useFailure();
   const language = useLanguage();
   const toast = useToast();
   const user = useStudioUser();
@@ -18,24 +23,27 @@ export function DeviceNews() {
 
   useEffect(() => {
     if (userId === undefined) return;
-    let isLeft = false;
-    readThisDevice(language).then(
-      (found) => {
-        if (!isLeft) setState(found);
-      },
-      () => undefined,
+    // Without an answer the switch stays greyed, as nobody knows.
+    const reading = Effect.runFork(
+      readThisDevice(language).pipe(
+        Effect.tap((found) => Effect.sync(() => setState(found))),
+        Effect.ignore({ log: "Debug" }),
+      ),
     );
     return () => {
-      isLeft = true;
+      Effect.runFork(Fiber.interrupt(reading));
     };
   }, [language, userId]);
 
   const choose = async (isOn: boolean) => {
-    try {
-      setState(await (isOn ? turnOn(language) : turnOff()));
-    } catch {
-      toast({ body: words.newsNotSaved, type: "error" });
-    }
+    const exit = await Effect.runPromiseExit(
+      isOn ? turnOn(language) : turnOff(),
+    );
+    if (Exit.isSuccess(exit)) return setState(exit.value);
+    toast({
+      body: failure(exit.cause, () => t("preferences.pushFailed")),
+      type: "error",
+    });
   };
 
   const reason =

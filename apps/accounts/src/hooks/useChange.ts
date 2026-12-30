@@ -1,32 +1,24 @@
-import type { MessageKey } from "../i18n/messages";
+import type { Common } from "@shikanime-studio/app/failure";
 import { useToast } from "@astryxdesign/core/Toast";
-import { Cause, Exit } from "effect";
+import { useFailure } from "@shikanime-studio/app/use-failure";
+import { Exit } from "effect";
 import { useState } from "react";
-import { useWords } from "../i18n/messages";
 
-/** What to say for some refusals, by their tag. */
-type Refusals = Readonly<Record<string, MessageKey>>;
-
-const tagOf = (error: unknown): string =>
-  error instanceof Object && "_tag" in error ? String(error._tag) : "";
-
-/** Runs one change at a time, and says so when it did not work. */
+/** Runs one change at a time, and says why when it did not work. */
 export function useChange() {
   const toast = useToast();
-  const t = useWords();
+  const failure = useFailure();
   const [isChanging, setIsChanging] = useState(false);
-  const change = async (
-    run: () => Promise<Exit.Exit<unknown, unknown>>,
-    refusals: Refusals = {},
-    otherwise: MessageKey = "project.failed",
+  const change = async <E>(
+    run: () => Promise<Exit.Exit<unknown, E | Common>>,
+    /** The words for each error that only this change has. */
+    own: (error: E) => string,
   ): Promise<boolean> => {
     setIsChanging(true);
     const exit = await run();
     setIsChanging(false);
     if (Exit.isSuccess(exit)) return true;
-    const tag = tagOf(Cause.squash(exit.cause));
-    const known = Object.hasOwn(refusals, tag) ? refusals[tag] : undefined;
-    toast({ body: t(known ?? otherwise), type: "error" });
+    toast({ body: failure(exit.cause, own), type: "error" });
     return false;
   };
   return { change, isChanging };

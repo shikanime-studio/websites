@@ -14,8 +14,8 @@ const ownUrl =
   typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
 
 /**
- * How an app's pages talk to its own server: `Client` for atoms, and `run` for
- * loaders, which are outside of them. What a page shows is read with `kept` and
+ * How an app's pages talk to its own server: `Client` for atoms, `call` for other
+ * effects, and `run` for loaders, which are outside of both. What a page shows is read with `kept` and
  * `runKept`, so that it is there without a connection too.
  *
  * A deployed Worker can't reach itself through its own address, so on the
@@ -52,14 +52,17 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
     protocol,
   });
 
-  const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
-    Effect.runPromise(
-      RpcClient.make(group, { flatten: true }).pipe(
-        Effect.flatMap((client) => use(client)),
-        Effect.provide(protocol),
-        Effect.scoped,
-      ),
+  const call = <A, E>(
+    use: (client: Calls) => Effect.Effect<A, E>,
+  ): Effect.Effect<A, E> =>
+    RpcClient.make(group, { flatten: true }).pipe(
+      Effect.flatMap((client) => use(client)),
+      Effect.provide(protocol),
+      Effect.scoped,
     );
+
+  const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
+    Effect.runPromise(call(use));
 
   /** An atom that shows the copy on the device, then what the server says. */
   const kept = <A, E>(
@@ -77,5 +80,5 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   ): Promise<A> =>
     run((client) => Copies.deviceLast({ copy, ask: ask(client) }));
 
-  return { Client, run, kept, runKept };
+  return { Client, call, run, kept, runKept };
 }

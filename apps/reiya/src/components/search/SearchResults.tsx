@@ -1,6 +1,14 @@
+import { nothingOwn } from "@shikanime-studio/app/failure";
+import { FailureText } from "@shikanime-studio/app/failure-text";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { Link } from "@tanstack/react-router";
-import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { Option } from "effect";
+import {
+  getOrElse,
+  isFailure,
+  isInitial,
+  value,
+} from "effect/reactivity/AsyncResult";
 import { useArtistName } from "../../hooks/useArtistName";
 import { useCardResult } from "../../hooks/useCardResult";
 import { useWords } from "../../i18n/messages";
@@ -21,15 +29,18 @@ import { SearchField } from "./SearchField";
 export function SearchResults({ query }: { query: string }) {
   const t = useWords();
   const artistName = useArtistName();
-  const failed = t("search.failed");
   const kinds = [
-    useCardResult(merchsAtom, failed),
-    useCardResult(showcasesAtom, failed),
-    useCardResult(artistsAtom, failed),
-    useCardResult(charactersAtom, failed),
-    useCardResult(eventsAtom, failed),
+    useCardResult(merchsAtom),
+    useCardResult(showcasesAtom),
+    useCardResult(artistsAtom),
+    useCardResult(charactersAtom),
+    useCardResult(eventsAtom),
   ];
   const isSearching = kinds.some(isInitial);
+  // Nobody knows what is missing, so nothing is counted.
+  const missing = kinds
+    .filter(isFailure)
+    .find((kind) => Option.isNone(value(kind)));
   const results = searchCards(
     kinds.flatMap((kind) => getOrElse(kind, () => [])),
     query,
@@ -53,10 +64,15 @@ export function SearchResults({ query }: { query: string }) {
         }
         kicker={t("search.kicker")}
         // None is only true once every kind has answered.
-        lede={isSearching ? null : t("search.count", { count: results.length })}
+        lede={
+          isSearching || missing
+            ? null
+            : t("search.count", { count: results.length })
+        }
         title={t("search.title", { query })}
       />
 
+      {missing && <FailureText cause={missing.cause} own={nothingOwn} />}
       <GalleryColumns>
         {isSearching && results.length === 0 ? (
           <GalleryLoading />

@@ -2,6 +2,7 @@ import type { OptionsConfig, TypedFlatConfigItem } from "@antfu/eslint-config";
 import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { iconTooltip } from "./icon-tooltip";
+import { namedFailure } from "./named-failure";
 
 type Lint = ReturnType<typeof antfu>;
 
@@ -82,6 +83,17 @@ const bubbles: TypedFlatConfigItem = {
   files: ["src/**/*.tsx"],
   plugins: { studio: { rules: { "icon-tooltip": iconTooltip } } },
   rules: { "studio/icon-tooltip": "error" },
+};
+
+/**
+ * What fails is never dropped unseen. A workspace takes this once it follows:
+ * see "What goes wrong" in `AGENTS.md`.
+ */
+export const failureLint: TypedFlatConfigItem = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
+  plugins: { failures: { rules: { "named-failure": namedFailure } } },
+  rules: { "failures/named-failure": "error" },
 };
 
 const common: TypedFlatConfigItem[] = [

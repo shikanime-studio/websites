@@ -1,5 +1,6 @@
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { Effect, Fiber } from "effect";
 import { useEffect } from "react";
 import { readThisDevice } from "../lib/push/this-device";
 
@@ -12,6 +13,11 @@ export function useOwnDevice(): void {
   useEffect(() => {
     if (userId === undefined) return;
     // Without an answer nothing changes, and the next page asks again.
-    readThisDevice(language).catch(() => undefined);
+    const reading = Effect.runFork(
+      Effect.ignore(readThisDevice(language), { log: "Debug" }),
+    );
+    return () => {
+      Effect.runFork(Fiber.interrupt(reading));
+    };
   }, [language, userId]);
 }

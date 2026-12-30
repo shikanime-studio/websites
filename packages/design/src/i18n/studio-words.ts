@@ -14,6 +14,14 @@ const en = {
   pageFailedBody: "The server did not answer. It may do so in a moment.",
   pageFailedOffline:
     "There is no connection, and this device has no copy of the page yet.",
+  failedOffline: "There is no connection. Try again once there is one.",
+  failedNoAnswer: "The server did not answer. Try again in a moment.",
+  failedTooOld:
+    "This page is older than the server. Reload it, then try again.",
+  failedNotSignedIn: "You are signed out. Sign in, then try again.",
+  failedNotAllowed: "You are not allowed to do this.",
+  failedTooFast: "That was too much at once. Wait a minute, then try again.",
+  failedUnknown: "Something went wrong on our side. It is not your doing.",
   tryAgain: "Try again",
   changesWaiting: "Waiting to be sent",
   changeKept: "Kept on this device. It is sent as soon as it can be.",
@@ -102,6 +110,18 @@ export const studioWords = {
       "Le serveur n'a pas répondu. Il le fera peut-être dans un instant.",
     pageFailedOffline:
       "Il n'y a pas de connexion, et cet appareil n'a pas encore de copie de la page.",
+    failedOffline:
+      "Il n'y a pas de connexion. Réessayez quand elle sera revenue.",
+    failedNoAnswer: "Le serveur n'a pas répondu. Réessayez dans un instant.",
+    failedTooOld:
+      "Cette page est plus ancienne que le serveur. Rechargez-la, puis réessayez.",
+    failedNotSignedIn:
+      "Votre session est terminée. Connectez-vous, puis réessayez.",
+    failedNotAllowed: "Vous n'avez pas le droit de faire cela.",
+    failedTooFast:
+      "C'était trop à la fois. Attendez une minute, puis réessayez.",
+    failedUnknown:
+      "Une erreur est survenue de notre côté. Vous n'y êtes pour rien.",
     tryAgain: "Réessayer",
     changesWaiting: "En attente d'envoi",
     changeKept: "Gardé sur cet appareil. L'envoi se fera dès que possible.",
@@ -188,6 +208,17 @@ export const studioWords = {
       "サーバーから応答がありません。少し待ってからもう一度お試しください。",
     pageFailedOffline:
       "接続がなく、この端末にはまだこのページの控えがありません。",
+    failedOffline: "接続がありません。つながってからもう一度お試しください。",
+    failedNoAnswer:
+      "サーバーから応答がありません。少し待ってからもう一度お試しください。",
+    failedTooOld:
+      "このページはサーバーより古いものです。再読み込みしてからもう一度お試しください。",
+    failedNotSignedIn:
+      "ログアウトしています。ログインしてからもう一度お試しください。",
+    failedNotAllowed: "この操作は許可されていません。",
+    failedTooFast:
+      "操作が多すぎます。1分ほど待ってからもう一度お試しください。",
+    failedUnknown: "こちら側で問題が起きました。あなたのせいではありません。",
     tryAgain: "もう一度試す",
     changesWaiting: "送信待ち",
     changeKept: "この端末に保存しました。接続が戻りしだい送信します。",

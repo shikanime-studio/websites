@@ -4,6 +4,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomSet } from "@effect/atom-react";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/atoms";
 import { Client } from "../../rpc/client";
@@ -15,6 +16,7 @@ export function ProjectName({ project }: { project: ProjectPage }) {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   const [draft, setDraft] = useState<string | null>(null);
   const name = draft ?? project.name;
   const isOwner = project.role === "owner";
@@ -22,11 +24,13 @@ export function ProjectName({ project }: { project: ProjectPage }) {
 
   const save = async () => {
     if (isSame || isChanging) return;
-    const isSaved = await change(() =>
-      rename({
-        payload: { project: project.id, name: name.trim() },
-        reactivityKeys: Projects,
-      }),
+    const isSaved = await change(
+      () =>
+        rename({
+          payload: { project: project.id, name: name.trim() },
+          reactivityKeys: Projects,
+        }),
+      refusals,
     );
     if (isSaved) setDraft(null);
   };
