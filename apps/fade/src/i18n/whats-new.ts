@@ -24,6 +24,40 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "A picture on every version",
+        text: "Each version now shows a small picture of the photo as it was, so you can find the one you want by eye.",
+      },
+      fr: {
+        title: "Une image pour chaque version",
+        text: "Chaque version montre maintenant une petite image de la photo telle qu'elle était, pour retrouver d'un coup d'œil celle que vous cherchez.",
+      },
+      ja: {
+        title: "バージョンごとの小さな写真",
+        text: "各バージョンに、そのときの写真が小さく表示されるようになりました。探しているバージョンが見てすぐわかります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See the photo without edits",
+        text: "Press Photo, the first step in the graph, to see the photo as it was taken. Press it again, or choose a step, and your edits are back.",
+      },
+      fr: {
+        title: "Voyez la photo sans retouches",
+        text: "Appuyez sur Photo, au début du graphe, pour voir la photo telle qu'elle a été prise. Appuyez encore, ou choisissez une étape, et vos retouches reviennent.",
+      },
+      ja: {
+        title: "編集前の写真を見る",
+        text: "グラフの最初にある「写真」を押すと、撮影したままの写真が見られます。もう一度押すか、ステップを選ぶと、編集が戻ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Find lint on clothes",
         text: "Fade looks for small spots on what people wear and covers them. In Retouch, press Heal spots, then Find lint. Check the result, as it can take a button for lint.",
       },

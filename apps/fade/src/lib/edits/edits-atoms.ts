@@ -146,6 +146,28 @@ export const isFramingAtom = make(
 export type PickMode = "replace" | "add" | CurveId;
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
 
+const isRawWantedAtom = keepAlive(make(false));
+
+/**
+ * Whether the photo is shown without its edits, which stay as they are. Any edit
+ * and any choice of a step ends that. A tool in hand needs them on the photo.
+ */
+export const isRawShownAtom = writable(
+  (get) =>
+    get(isRawWantedAtom) && !get(isFramingAtom) && get(pickModeAtom) === null,
+  (ctx, isShown: boolean) => {
+    if (isShown) ctx.set(pickModeAtom, null);
+    ctx.set(isRawWantedAtom, isShown);
+  },
+);
+
+/** The edits that are on the photo now. What is pointed at goes first. */
+export const shownOverlaysAtom = make((get) =>
+  get(isRawShownAtom) && get(pointedPresetAtom) === null
+    ? drawnGraph([])
+    : get(overlaysAtom),
+);
+
 /** The point of a curve that was last taken hold of. */
 export const chosenPointAtom = make<{
   readonly curve: CurveId;
@@ -184,7 +206,7 @@ const revealedLayerAtom = make((get): Layer | null => {
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
   const revealed = get(revealedLayerAtom);
-  if (!revealed || get(isFramingAtom)) return undefined;
+  if (!revealed || get(isFramingAtom) || get(isRawShownAtom)) return undefined;
   const { id } = revealed;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);
@@ -196,7 +218,7 @@ const shownMaskAtom = make((get): number | undefined => {
 export const shownEditsAtom = make((get) => {
   const active = get(activeEditsAtom);
   if (!active) return null;
-  const overlays = get(overlaysAtom);
+  const overlays = get(shownOverlaysAtom);
   return {
     key: active.key,
     maskOf: get(shownMaskAtom),
@@ -417,6 +439,7 @@ const runCommandAtom = writable(
 export const editActionAtom = writable(
   (get) => get(activeEditsAtom),
   (ctx, action: EditAction) => {
+    ctx.set(isRawShownAtom, false);
     if (action._tag === "select") {
       ctx.set(selectedIdAtom, action.id);
       ctx.set(triedStepAtom, null);

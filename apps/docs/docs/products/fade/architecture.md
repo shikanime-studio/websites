@@ -79,7 +79,16 @@ flowchart LR
 Each node shows the photo with all that leads to it. `step-preview-atoms.ts`
 draws the part of the graph up to there (`graphUpTo`), 160 pixels long, once the
 edits rest for a moment. It draws one at a time, so that the photo on screen
-goes first, and a node is drawn again only when something before it changed.
+goes first, and a node is drawn again only when something before it changed. The
+versions have such pictures too, each drawn once it is scrolled to.
+
+`graph-view.ts` decides which part of the graph is in sight. A graph that fits
+is in the middle of its whole panel, buttons included, or as close to it as the
+buttons leave room for. Of a longer one, the chosen step is.
+
+The first node is the photo itself. `isRawShownAtom` shows it without any edits:
+`shownOverlaysAtom` is empty then, while the graph and the chosen step stay as
+they are. Any edit, another photo, or choosing a step ends it.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:

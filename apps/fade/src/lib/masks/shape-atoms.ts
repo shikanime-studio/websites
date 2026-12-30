@@ -4,7 +4,11 @@ import type { ShapedMask } from "./shapes";
 import { Equal } from "effect";
 import { make, withEquality } from "effect/reactivity/Atom";
 import { filterSteps, layersIn } from "../edits/edit-graph";
-import { selectedLayerAtom, stackAtom } from "../edits/edits-atoms";
+import {
+  isRawShownAtom,
+  selectedLayerAtom,
+  stackAtom,
+} from "../edits/edits-atoms";
 import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { photoToolAtom } from "../photos/tool-atom";
@@ -25,9 +29,12 @@ export interface ShownShapes {
   readonly others: readonly ShapedStep[];
 }
 
-/** The shapes that lie over the photo, while no other tool works on it. */
+/** The shapes that lie over the photo, while its edits and no other tool do. */
 export const shownShapesAtom = make((get): ShownShapes => {
-  const isBusy = !hasSteps(get(workspaceAtom)) || get(photoToolAtom) !== null;
+  const isBusy =
+    !hasSteps(get(workspaceAtom)) ||
+    get(isRawShownAtom) ||
+    get(photoToolAtom) !== null;
   if (isBusy) return { chosen: null, others: [] };
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const steps = layersIn(visible).flatMap(({ id, name, mask }) =>

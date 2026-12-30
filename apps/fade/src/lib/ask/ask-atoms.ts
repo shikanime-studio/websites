@@ -8,7 +8,11 @@ import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { idOf } from "../assistant/assistant-photos";
 import { editsRuntime } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
-import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import {
+  activeEditsAtom,
+  editActionAtom,
+  isRawShownAtom,
+} from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
 import { answererAtom, optionsFor } from "./ask-model";
@@ -92,6 +96,8 @@ export const askAtom = editsRuntime.fn(
     if (edits !== active.edits)
       registry.set(activeEditsAtom, { ...active, edits });
     const { id: before } = shownVersion(edits);
+    // What it does is to be seen.
+    registry.set(isRawShownAtom, false);
 
     const photo = idOf(selectedFile);
     registry.set(workAtom, { photo, base: before, who: "assistant" });

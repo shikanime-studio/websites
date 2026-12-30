@@ -35,9 +35,10 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
-| `src/lib/photos/step-preview-atoms.ts` | the photo as it is at each step                |
+| `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
+| `src/lib/edits/graph-view.ts`    | which part of the graph its panel shows. Pure       |
 | `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
 | `src/hooks/edits/useGraphDrag.ts` | dragging the graph and its steps, by mouse or finger |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |

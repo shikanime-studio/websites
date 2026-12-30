@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
@@ -7,6 +7,7 @@ import {
   fixture,
   openFolder,
   photo,
+  picture,
   press,
   settled,
   slider,
@@ -40,31 +41,27 @@ const added = (page: Page) =>
           (a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x,
         )
         .map((node) => node.getAttribute("aria-label"))
-        .slice(1),
+        .slice(2),
     );
 const hasSteps = (page: Page, ...wanted: readonly string[]) =>
   expect.poll(() => added(page)).toEqual(wanted);
 
-/** The size of the small picture in each node, and how light it is. */
-const previews = (page: Page) =>
-  graph(page)
-    .locator("[data-step-preview] canvas")
-    .evaluateAll((canvases) =>
-      canvases
-        .filter((canvas) => canvas instanceof HTMLCanvasElement)
-        .sort(
-          (a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x,
-        )
-        .map((canvas) => {
-          const { width, height } = canvas;
-          const { data } = canvas
-            .getContext("2d")!
-            .getImageData(0, 0, width, height);
-          let sum = 0;
-          for (let i = 0; i < data.length; i += 4) sum += data[i + 1]!;
-          return { light: sum / (width * height), isWide: width > height };
-        }),
-    );
+/** The size of each small picture there, from the left, and how light it is. */
+const picturesIn = (place: Locator) =>
+  place.locator("canvas").evaluateAll((canvases) =>
+    canvases
+      .filter((canvas) => canvas instanceof HTMLCanvasElement)
+      .sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)
+      .map((canvas) => {
+        const { width, height } = canvas;
+        const { data } = canvas
+          .getContext("2d")!
+          .getImageData(0, 0, width, height);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += data[i + 1]!;
+        return { light: sum / (width * height), isWide: width > height };
+      }),
+  );
 
 test("each finished edit adds a step, and the same slider goes on in its own", async ({
   page,
@@ -183,7 +180,7 @@ test("each step shows the photo with all before it", async ({ page }) => {
   await hasSteps(page, "Exposure", "Crop", "Vignette");
   // The photo, the global step, and the three that were added.
   const seen = async () => {
-    const list = await previews(page);
+    const list = await picturesIn(graph(page));
     return list.length === 5 ? list : null;
   };
   await expect
@@ -214,6 +211,112 @@ test("each step shows the photo with all before it", async ({ page }) => {
     .toBe(true);
 });
 
+test("the first node shows the photo without edits, until something is done", async ({
+  page,
+}) => {
+  const [lit, more] = await generated(
+    "lights",
+    fc.tuple(fc.integer({ min: 8, max: 16 }), fc.integer({ min: 1, max: 4 })),
+  );
+  await openFolder(page, [camera]);
+  const raw = await settled(page, camera.name);
+  await press(page, "Exposure", "ArrowRight", lit);
+  await expect.poll(() => picture(page, camera.name)).not.toBe(raw);
+  const edited = await settled(page, camera.name);
+  const count = await versions(page).count();
+
+  const first = step(page, "Photo without edits");
+  const notice = button(page, "Show edits");
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => picture(page, camera.name)).toBe(raw);
+  await expect(notice).toBeVisible();
+  await first.press("Enter");
+  await expect(notice).toHaveCount(0);
+  await expect.poll(() => picture(page, camera.name)).toBe(edited);
+
+  await first.click();
+  await expect.poll(() => picture(page, camera.name)).toBe(raw);
+  await notice.click();
+  await expect.poll(() => picture(page, camera.name)).toBe(edited);
+  // Looking changed nothing.
+  await hasSteps(page, "Exposure");
+  await expect(versions(page)).toHaveCount(count);
+
+  await first.click();
+  await expect.poll(() => picture(page, camera.name)).toBe(raw);
+  await press(page, "Exposure", "ArrowRight", more);
+  await expect(notice).toHaveCount(0);
+  await expect(step(page, "Exposure")).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => picture(page, camera.name)).not.toBe(raw);
+});
+
+test("the steps are in the middle of their panel from the start", async ({
+  page,
+}) => {
+  const [first, second] = await generated(
+    "sizes of a window",
+    fc.uniqueArray(
+      fc.record({
+        // Narrower, the buttons beside it leave too little room.
+        width: fc.integer({ min: 1330, max: 1920 }),
+        height: fc.integer({ min: 760, max: 1080 }),
+      }),
+      { minLength: 2, maxLength: 2, selector: ({ width }) => width },
+    ),
+  );
+  /** How far the graph is from the middle of the panel and its buttons. */
+  const aside = async () => {
+    const panel = (await page
+      .getByRole("region", { name: "Steps" })
+      .filter({ has: graph(page) })
+      .last()
+      .boundingBox())!;
+    const [start, global] = await Promise.all(
+      ["Photo without edits", "Global"].map((name) =>
+        step(page, name).locator("xpath=ancestor::li").boundingBox(),
+      ),
+    );
+    const end = global!.x + global!.width;
+    return Math.abs((start!.x + end) / 2 - (panel.x + panel.width / 2));
+  };
+  await page.setViewportSize(first!);
+  await openFolder(page, [camera]);
+  await expect.poll(aside).toBeLessThan(2);
+  await page.setViewportSize(second!);
+  await expect.poll(aside).toBeLessThan(2);
+});
+
+test("each version shows the photo as it was in it", async ({ page }) => {
+  const lit = await generated("light", fc.integer({ min: 12, max: 24 }));
+  await openFolder(page, [camera]);
+  await press(page, "Exposure", "ArrowRight", lit);
+  await expect(versions(page)).toHaveCount(2);
+  await enter(page, "Frame");
+  await button(page, "Turn right").click();
+  await expect(versions(page)).toHaveCount(3);
+  const seen = async () => {
+    const [turned, light, original] = await Promise.all(
+      [0, 1, 2].map((at) => picturesIn(versions(page).nth(at))),
+    );
+    return [turned?.[0], light?.[0], original?.[0]] as const;
+  };
+  await expect
+    .poll(async () => (await seen()).map((one) => one?.isWide))
+    .toEqual([true, false, false]);
+  const isLighter = async () => {
+    const [, light, original] = await seen();
+    return light!.light > original!.light + 5;
+  };
+  await expect.poll(isLighter).toBe(true);
+
+  // The picture is part of what is pressed, and stays as it was.
+  await versions(page).last().locator("canvas").click();
+  await hasSteps(page);
+  await expect(versions(page).last()).toHaveAttribute("aria-current", "true");
+  await expect.poll(isLighter).toBe(true);
+});
+
 test.describe("on a phone", () => {
   test.use({
     viewport: { width: 390, height: 700 },
@@ -236,6 +339,28 @@ test.describe("on a phone", () => {
     await page.keyboard.press("Enter");
     await hasSteps(page, name);
     await expect(graph(page).locator("canvas")).toHaveCount(3);
+  });
+
+  test("a finger on the first node shows the photo without its crop", async ({
+    page,
+  }) => {
+    await openFolder(page, [camera]);
+    const tabs = page.getByRole("navigation", { name: "Workspaces" });
+    await tabs.getByRole("button", { name: "Frame" }).tap();
+    // Its place is wide on a phone, so this asks for the picture in it.
+    const isTall = () =>
+      photo(page, camera.name).evaluate(
+        (canvas) =>
+          canvas instanceof HTMLCanvasElement && canvas.height > canvas.width,
+      );
+    await expect.poll(isTall).toBe(true);
+    await button(page, "Turn right").tap();
+    await expect.poll(isTall).toBe(false);
+    await step(page, "Photo without edits").tap();
+    await expect.poll(isTall).toBe(true);
+    await expect(button(page, "Show edits")).toBeInViewport({ ratio: 1 });
+    await button(page, "Show edits").tap();
+    await expect.poll(isTall).toBe(false);
   });
 
   test("the crop is seen among the steps as it is made", async ({ page }) => {

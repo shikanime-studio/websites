@@ -14,6 +14,7 @@ import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { closeUpAtom, zoomActionAtom } from "../../lib/photos/zoom-atoms";
 import { CloseUp } from "./CloseUp";
 import { PhotoCanvas } from "./PhotoCanvas";
+import { RawNotice } from "./RawNotice";
 import { ToolMarks } from "./ToolMarks";
 import { ZoomControls } from "./ZoomControls";
 
@@ -79,6 +80,7 @@ export function ZoomablePhoto({
         )}
         <ToolMarks bitmap={bitmap} />
       </div>
+      <RawNotice />
       <ZoomControls />
     </div>
   );
