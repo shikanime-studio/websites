@@ -117,7 +117,7 @@ test("what is painted over is gone, and the light and the floor go on", async ({
 
   // It is a step like any other: one can go back to before it, and return.
   const step = (name: string) =>
-    versions(page).filter({ hasText: name }).first();
+    versions(page).getByRole("button", { name, exact: true }).first();
   await expect(step("Heal")).toBeVisible();
   await step("Original").click();
   await expect.poll(() => settled(page, name)).toBe(plain);

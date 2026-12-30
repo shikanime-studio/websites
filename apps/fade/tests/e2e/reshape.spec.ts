@@ -73,7 +73,7 @@ async function push(page: Page) {
 }
 
 const step = (page: Page, text: string) =>
-  versions(page).filter({ hasText: text }).first();
+  versions(page).getByRole("button", { name: text, exact: true }).first();
 
 test("what is pushed goes along, and the rest stays", async ({ page }) => {
   await openFolder(page, [map], "/?workspace=frame");

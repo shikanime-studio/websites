@@ -36,12 +36,10 @@ them.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
-- Every edit is a version. Go back to any of them, or fork from it.
+- Every edit is a version. Go back to any of them, or fork from it. Pin those
+  that matter, and write notes on them.
 - Every export of a project is kept as a release, with the edits of that moment.
   Look at it, export it again, or take its edits back.
-- Export one, several or all photos to JPEG, JPEG XL, AVIF, TIFF, PNG or WebP,
-  with up to 16 bits, in the color space you choose, or in HDR. Choose the size,
-  sharpening, camera data and file names.
 - After a refresh the same project and photo are open again. When the browser
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
