@@ -203,7 +203,7 @@ test("the calendar file says when and what, as the page does", async ({
 
   const saving = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add to calendar" }).click();
-  await page.getByRole("menuitem", { name: "Download .ics" }).click();
+  await page.getByRole("menuitem", { name: "Another calendar" }).click();
   const file = readFileSync(await (await saving).path(), "utf8").replaceAll(
     "\r\n ",
     "",

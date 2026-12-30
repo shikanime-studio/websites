@@ -1,4 +1,4 @@
-import type { SortieKind, SortieStatus } from "../../schema";
+import type { SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/app/read-each";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";
@@ -226,22 +226,14 @@ export const MORE_HASH = "#more";
 /** Opens the field to invite people, on the way back from Accounts. */
 export const GUESTS_HASH = "#guests";
 
-/** The words for who a sortie is from, and the names in them. */
+/** The words for who a shoot is by and for, and the names in them. */
 export function authorsOf({
-  kind,
   photographerName,
   clientName,
 }: {
-  kind: SortieKind;
   photographerName: string;
   clientName: string;
 }) {
-  if (kind === "outing") {
-    return {
-      key: "sortie.byOuting",
-      names: { name: photographerName },
-    } as const;
-  }
   return photographerName === clientName
     ? ({
         key: "sortie.bySelf",

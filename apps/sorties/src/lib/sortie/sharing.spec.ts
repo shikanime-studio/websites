@@ -385,24 +385,17 @@ const doneIn = (recap: (typeof recaps)[number]) =>
       .map(({ key }) => key),
   );
 
-describe("who a sortie is from", () => {
+describe("who a shoot is by and for", () => {
   const names = fc.string({ minLength: 1, maxLength: 20 });
 
-  it("names each person once, and the client of a shoot alone", async () => {
+  it("names each person once", async () => {
     await fc.assert(
-      fc.property(
-        fc.constantFrom("shoot", "outing"),
-        names,
-        names,
-        (kind, photographerName, clientName) => {
-          const by = authorsOf({ kind, photographerName, clientName });
-          const named =
-            kind === "outing"
-              ? [photographerName]
-              : [...new Set([photographerName, clientName])];
-          expect(Object.values(by.names)).toEqual(named);
-        },
-      ),
+      fc.property(names, names, (photographerName, clientName) => {
+        const by = authorsOf({ photographerName, clientName });
+        expect(Object.values(by.names)).toEqual([
+          ...new Set([photographerName, clientName]),
+        ]);
+      }),
     );
   });
 });

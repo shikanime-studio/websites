@@ -44,13 +44,18 @@ export const sharedParts = ({
   moment,
   hasFiles,
   standing,
+  isInvited = false,
 }: Given & {
   readonly standing: Plan["viewer"];
+  /** Whether a role waits for who came by this link. */
+  readonly isInvited?: boolean;
 }) => {
   const isOnIt = standing !== "visitor";
   const hasCome = moment !== "before";
   const isDay = moment === "day";
   return {
+    // Whether they come is all that is asked of a guest.
+    answer: placed(moment !== "after" && (isInvited || !isOnIt), true),
     files: placed(isOnIt, hasCome || hasFiles),
     // Whoever has the link can find the others, on the day alone.
     positions: placed((isOnIt && moment === "before") || isDay, isDay),
@@ -59,6 +64,7 @@ export const sharedParts = ({
 };
 
 export type PartName =
+  | "answer"
   | "brief"
   | "convention"
   | "files"
@@ -91,6 +97,7 @@ export function pageOrder({
   const isLinkNext = isUnsent && moment !== "after";
   return [
     ...(isAsked ? (["nextStep"] as const) : []),
+    "answer",
     ...(moment === "day" ? (["positions"] as const) : []),
     ...(isLinkNext ? (["link"] as const) : []),
     ...(moment === "after" ? files : []),

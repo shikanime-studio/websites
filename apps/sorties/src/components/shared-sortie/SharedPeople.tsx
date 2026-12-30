@@ -1,5 +1,4 @@
 import type { Plan, SharedSortie } from "../../lib/types";
-import { StudioLoading } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
 import { Panel } from "../pages/Panel";
@@ -12,7 +11,7 @@ export function SharedPeople({
   sortie,
   invite,
   plan,
-  isKnown,
+  isAnswered,
   isOver,
   isSignedIn,
 }: {
@@ -20,8 +19,8 @@ export function SharedPeople({
   invite: string | undefined;
   /** With who they are to this sortie. */
   plan: Plan | null;
-  /** Whether that is known yet. */
-  isKnown: boolean;
+  /** Whether they are not asked to come at the top of the page. */
+  isAnswered: boolean;
   /** Nobody is invited to what is over. */
   isOver: boolean;
   isSignedIn: boolean;
@@ -36,16 +35,15 @@ export function SharedPeople({
       ) : (
         <OutingPeople sortie={sortie} />
       )}
-      {isKnown ? (
+      {isAnswered ? (
         <JoinControls
-          invite={invite}
+          invite={isOver ? invite : undefined}
+          isOver={isOver}
           isSignedIn={isSignedIn}
+          sortie={sortie}
           standing={standing}
-          token={sortie.shareToken}
         />
-      ) : (
-        <StudioLoading />
-      )}
+      ) : null}
       {plan && standing === "owner" && !isOver ? (
         <InvitePeople
           guests={plan.guests}
