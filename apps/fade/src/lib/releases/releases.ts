@@ -22,6 +22,14 @@ const ReleasedPhotoSchema = Schema.Struct({
 });
 export type ReleasedPhoto = typeof ReleasedPhotoSchema.Type;
 
+/** A link that people get the photos of a release with, until it ends. */
+const ReleaseLinkSchema = Schema.Struct({
+  id: Schema.String,
+  url: Schema.String.check(Schema.isPattern(/^https?:\/\//)),
+  expiresAt: Schema.Finite,
+});
+export type ReleaseLink = typeof ReleaseLinkSchema.Type;
+
 export const ReleaseFormat = 1;
 
 const ReleaseSchema = Schema.Struct({
@@ -37,6 +45,8 @@ const ReleaseSchema = Schema.Struct({
   /** Every way that it was exported, the first one first. */
   exports: Schema.Array(ExportOptionsSchema).check(Schema.isMinLength(1)),
   photos: Schema.Array(ReleasedPhotoSchema).check(Schema.isMinLength(1)),
+  /** Every link that it was sent with, the first one first. */
+  links: Schema.optionalKey(Schema.Array(ReleaseLinkSchema)),
 });
 export type Release = typeof ReleaseSchema.Type;
 
@@ -96,10 +106,32 @@ export function isSameBatch(before: Photos, after: Photos): boolean {
 }
 
 /** Notes another way that it was exported, unless it is known. */
-export const withExport = (release: Release, options: ExportOptions): Release =>
+export const withExport = (
+  release: Release,
+  options: ExportOptions,
+): Release =>
   release.exports.some((known) => Equal.equals(known, options))
     ? release
     : { ...release, exports: [...release.exports, options] };
+
+/** Notes a link that it was sent with, once. */
+export const withLink = (
+  release: Release,
+  { id, url, expiresAt }: ReleaseLink,
+): Release => ({
+  ...release,
+  links: [
+    ...(release.links ?? []).filter((known) => known.id !== id),
+    { id, url, expiresAt },
+  ],
+});
+
+/** The links that still give the photos, the latest first. */
+export const openLinks = (
+  { links = [] }: Pick<Release, "links">,
+  now: number,
+): readonly ReleaseLink[] =>
+  links.filter(({ expiresAt }) => expiresAt > now).reverse();
 
 /** Without a name it goes by its number again. */
 export const renameRelease = (release: Release, name: string): Release => ({

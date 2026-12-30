@@ -239,6 +239,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.takenBack":
       "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
     "release.takeBackFailed": "The edits could not be taken back.",
+    "release.links": "Links of the release",
+    "release.linkUntil": "Link works until {date}",
+    "release.copy.rest": "Copy link",
+    "release.copy.copied": "Copied!",
+    "release.copy.refused": "Could not copy",
     source: "Photos from",
     "source.missing":
       "{count, plural, one {# photo not found. Their edits are safe.} other {# photos not found. Their edits are safe.}}",
@@ -1511,6 +1516,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.takenBack":
       "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
     "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
+    "release.links": "Liens de la livraison",
+    "release.linkUntil": "Le lien marche jusqu'au {date}",
+    "release.copy.rest": "Copier le lien",
+    "release.copy.copied": "Copié !",
+    "release.copy.refused": "Copie impossible",
     source: "Provenance des photos",
     "source.missing":
       "{count, plural, one {# photo introuvable. Ses retouches sont conservées.} other {# photos introuvables. Leurs retouches sont conservées.}}",
@@ -2803,6 +2813,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.takenBack":
       "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
     "release.takeBackFailed": "編集を戻せませんでした。",
+    "release.links": "リリースのリンク",
+    "release.linkUntil": "リンクは{date}まで有効",
+    "release.copy.rest": "リンクをコピー",
+    "release.copy.copied": "コピーしました",
+    "release.copy.refused": "コピーできませんでした",
     source: "写真の場所",
     "source.missing": "写真{count}枚が見つかりません。編集は残っています。",
     "source.drive":

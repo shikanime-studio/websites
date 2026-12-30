@@ -6,7 +6,7 @@ label: Return to an export
 
 # Return to what you exported
 
-Each export from a project is kept as a release: the photos you exported, with
+Each export from a project, and each link you send, is kept as a release: the photos you exported, with
 the edits they had then. You can edit on, and still see, export or continue from
 what you sent out before.
 
@@ -17,6 +17,8 @@ Releases are numbered from 1 in each project.
 
 - Exporting the same photos again, with nothing changed, adds no release. A new
   format or size is added to the one you have.
+- [Photos that you send with a link](./export.md#send-photos-with-a-link) are a
+  release too.
 - An export that you stop isn't kept. When some photos fail, the release has the
   others.
 
@@ -41,6 +43,14 @@ its name.
 Choose it, and press **Export again**. The photos are drawn as they were, in the
 format and size used last.
 
+## Send a release with a link
+
+Choose it, and press **Send with a link**. The photos go as they were, in the
+format and size used last. The release shows each link until it ends, so you can
+copy it again. The list says how long the newest one works.
+
+Deleting a link in Transfert doesn't take it off the release.
+
 ## Continue from a release
 
 Choose it, and press **Take its edits back**. Each photo gets the edits of the
@@ -49,8 +59,8 @@ return to those too.
 
 ## Where releases are kept
 
-Releases are in this browser, and aren't synced. They hold the edits, and not
-the exported files. Deleting a project deletes its releases.
+Releases are in this browser, and aren't synced. They hold the edits and the
+links, and not the exported files. Deleting a project deletes its releases.
 
 ## What's next
 

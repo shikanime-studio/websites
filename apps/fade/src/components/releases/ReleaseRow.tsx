@@ -1,4 +1,8 @@
-import type { Difference, Release } from "../../lib/releases/releases";
+import type {
+  Difference,
+  Release,
+  ReleaseLink,
+} from "../../lib/releases/releases";
 import { StudioContextMenu, StudioInlineField } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { Eye, PencilLine } from "lucide-react";
@@ -11,10 +15,13 @@ import { menuOf } from "../../lib/menu";
 /** One release: its name, when it was made, and what is new in it. */
 export function ReleaseRow({
   difference,
+  link,
   onOpen,
   release,
 }: {
   difference: Difference | null;
+  /** The latest one that still works. */
+  link: ReleaseLink | undefined;
   onOpen: () => void;
   release: Release;
 }) {
@@ -68,6 +75,9 @@ export function ReleaseRow({
             <span className="text-secondary text-xs">
               {words.difference(difference)}
             </span>
+          )}
+          {link && (
+            <span className="text-secondary text-xs">{words.until(link)}</span>
           )}
         </button>
       </StudioContextMenu>

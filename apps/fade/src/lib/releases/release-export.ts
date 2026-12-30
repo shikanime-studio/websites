@@ -3,7 +3,7 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DatabaseFailed } from "../database";
 import type { EditsStore } from "../edits/edits-store";
 import type { FileItem } from "../photos/fs";
-import type { Batch, Release, ReleasedPhoto } from "./releases";
+import type { Batch, Release, ReleasedPhoto, ReleaseLink } from "./releases";
 import { Effect, Option, Result } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { changeEdits } from "../edits/change-edits";
@@ -13,7 +13,7 @@ import { drawPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
-import { withExport } from "./releases";
+import { withExport, withLink } from "./releases";
 import { changeRelease, keepRelease } from "./releases-store";
 
 /** Exporting photos of a project, which keeps them as a release. */
@@ -74,7 +74,7 @@ export function asReleased(release: Release): ReleaseSource {
 /** Draws a photo as a file, and notes what it was drawn with. */
 export type Draw = (options: ExportOptions) => ReturnType<typeof drawWith>;
 
-const drawWith = Effect.fnUntraced(function* (
+export const drawWith = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   { graphOf }: ReleaseSource,
@@ -90,7 +90,7 @@ const drawWith = Effect.fnUntraced(function* (
   return file;
 });
 
-interface Drawn {
+export interface Drawn {
   readonly photo: ReleasedPhoto;
   readonly options: ExportOptions;
   /** When it had these steps. */
@@ -118,6 +118,35 @@ const markArrived = (
       Effect.logWarning("Could not mark what was exported:", error),
     ),
   );
+
+/**
+ * Keeps what was drawn as a release of a project. The photos have arrived by
+ * then, so when it can't be kept that is only logged.
+ */
+export const keepDrawn = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  project: string,
+  arrived: readonly Drawn[],
+  source: ReleaseSource,
+  link?: ReleaseLink,
+) {
+  const last = arrived.at(-1);
+  if (!last) return;
+  const photos = arrived.map(({ photo }) => photo);
+  const batch = { photos, options: last.options };
+  yield* source.keep(project, batch).pipe(
+    Effect.tap((release) =>
+      release && link
+        ? changeRelease(release, (now) => withLink(now, link))
+        : Effect.void,
+    ),
+    Effect.map((release) => registry.set(keptReleaseAtom, release)),
+    Effect.catch((error) =>
+      Effect.logWarning("Could not keep the release:", error),
+    ),
+  );
+  registry.update(releasesChangedAtom, (count) => count + 1);
+});
 
 /** Exports one photo, by way of what it is drawn with. */
 export type ExportOne = <A, E, R>(
@@ -153,17 +182,6 @@ export const releasing = <A, E, R>(
         });
       });
     const result = yield* run(exportOne);
-    const last = arrived.at(-1);
-    if (project && last) {
-      const photos = arrived.map(({ photo }) => photo);
-      const batch = { photos, options: last.options };
-      yield* source.keep(project.id, batch).pipe(
-        Effect.map((release) => registry.set(keptReleaseAtom, release)),
-        Effect.catch((error) =>
-          Effect.logWarning("Could not keep the release:", error),
-        ),
-      );
-      registry.update(releasesChangedAtom, (count) => count + 1);
-    }
+    if (project) yield* keepDrawn(registry, project.id, arrived, source);
     return result;
   });

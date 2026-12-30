@@ -122,9 +122,9 @@ export async function freeFileName(
         return free;
       }
       // A folder can have that name as well.
-      if (
-        !(cause instanceof DOMException && cause.name === "TypeMismatchError")
-      ) {
+      if (!(
+        cause instanceof DOMException && cause.name === "TypeMismatchError"
+      )) {
         throw cause;
       }
     }

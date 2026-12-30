@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Send a release with a link",
+        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, so you can copy it again.",
+      },
+      fr: {
+        title: "Envoyez une livraison avec un lien",
+        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, pour le copier à nouveau.",
+      },
+      ja: {
+        title: "リリースをリンクで送る",
+        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、もう一度コピーできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Send photos with a link",
         text: "Choose photos and press Export, then Send with a link. Whoever gets the link looks at them and downloads them without an account, and you can email it from the same window.",
       },

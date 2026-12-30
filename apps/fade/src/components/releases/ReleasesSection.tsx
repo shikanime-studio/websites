@@ -43,16 +43,17 @@ function ReleaseList() {
         aria-label={t("releases")}
         className="m-0 flex list-none flex-col gap-1 p-0"
       >
-        {releases.map(({ release, difference }) => (
+        {releases.map(({ release, difference, links }) => (
           <ReleaseRow
             key={release.id}
             difference={difference}
+            link={links[0]}
             release={release}
             onOpen={() => setOpened(release.number)}
           />
         ))}
       </ol>
-      <ReleaseDialog release={shown?.release} onClose={() => setOpened(null)} />
+      <ReleaseDialog listed={shown} onClose={() => setOpened(null)} />
     </>
   );
 }

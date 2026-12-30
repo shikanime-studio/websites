@@ -107,8 +107,8 @@ fails is counted, and the others go on.
 
 Anyone with the link can download the photos until it ends. It's a link of
 Transfert, where you can [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
-All the files of one link can be 100 MB together. A link is not a release, so
-export the photos too if you want to find them again in Fade.
+All the files of one link can be 100 MB together, and at most 50. Photos of a
+project that you send are also kept as a [release](./releases.md), with the link.
 
 ## Find an export again
 

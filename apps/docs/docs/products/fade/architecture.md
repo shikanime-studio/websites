@@ -303,6 +303,9 @@ in the files, even when someone edits during the export.
   that is hidden, is no change.
 - The number is the key of the record. Two tabs that export at once can't take
   the same one: the second looks again.
+- A link of Transfert that photos went out with is noted on their release, once
+  Transfert has all the files. The release keeps its address and its end, and
+  shows it until then. It never asks Transfert whether the link is still there.
 - An export doesn't fail because its release can't be kept. That is only logged.
 
 ## Large folders
