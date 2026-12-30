@@ -1,5 +1,7 @@
-/** The models that finding people needs, and where they come from. */
+import type { Option } from "effect";
+import { Array } from "effect";
 
+/** A model that finding people needs, and where it comes from. */
 export interface Model {
   readonly id: string;
   /** Who made it has it here. This version of it does not change. */
@@ -15,7 +17,7 @@ export interface Model {
  * side, how much each pixel is backdrop, hair, bare body, face, clothes or
  * something that someone has with them.
  */
-export const PartsModel: Model = {
+export const parts: Model = {
   id: "people-parts-1",
   source:
     "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite",
@@ -26,7 +28,7 @@ export const PartsModel: Model = {
  * MediaPipe's face landmarks (Apache 2.0): where 478 points of a face are, in a
  * picture of it of 256 pixels a side. It comes in an archive, uncompressed.
  */
-export const PointsModel: Model = {
+export const facePoints: Model = {
   id: "face-points-1",
   source:
     "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
@@ -34,4 +36,9 @@ export const PointsModel: Model = {
   within: { start: 229_860, length: 2_553_590 },
 };
 
-export const Models: readonly Model[] = [PartsModel, PointsModel];
+/** Every one that there is. */
+export const all: readonly Model[] = [parts, facePoints];
+
+/** The model with an id, if it is one of them. */
+export const find = (id: string): Option.Option<Model> =>
+  Array.findFirst(all, (model) => model.id === id);

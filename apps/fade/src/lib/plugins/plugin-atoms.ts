@@ -88,7 +88,7 @@ export class Effects extends Context.Service<
   OpenList.OpenList<RenderPlugin>
 >()("fade/Effects") {}
 
-type Finder = (typeof PeopleFinder)["Service"];
+type Finder = (typeof PeopleFinder.PeopleFinder)["Service"];
 
 /** What finds people in photos. The first of them is asked. */
 export class Finders extends Context.Service<

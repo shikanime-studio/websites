@@ -4,7 +4,7 @@ import { FoundPeopleSchema } from "@shikanime-studio/images/people";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { FindErrorSchema } from "../errors";
+import { PeopleError } from "../../people-error";
 
 /** What the worker that finds people can be asked. */
 
@@ -18,6 +18,6 @@ export class PeopleRpcs extends RpcGroup.make(
       photo: Transferable.schema(Bitmap, (photo) => [photo]),
     }),
     success: cloned((value): value is FoundPeople => isFound(value)),
-    error: FindErrorSchema,
+    error: PeopleError,
   }),
 ) {}

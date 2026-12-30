@@ -1,4 +1,4 @@
-import type { Picture } from "@shikanime-studio/people";
+import type { Blemish } from "@shikanime-studio/people";
 import * as fc from "fast-check";
 
 type Color = readonly [number, number, number];
@@ -8,7 +8,7 @@ export function drawPicture(
   width: number,
   height: number,
   colorAt: (x: number, y: number) => Color,
-): Picture {
+): Blemish.Picture {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
