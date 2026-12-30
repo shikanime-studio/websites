@@ -81,8 +81,8 @@ which may be gone, so the code that reads it handles that.
 | `account.account_id` in Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `user.id` in Boites                        | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
-| `sortie_project.project_id` in Sorties    | `project.id` of Accounts       | the row is deleted when Sorties next changes who is in the project |
-| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | that person is skipped |
+| `sortie_project.project_id` in Sorties    | `project.id` of Accounts       | the row stays, and the link leads nowhere |
+| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | not read anymore |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Accounts | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `project.made_with` in Accounts            | `oauth_client.client_id`, in the same database but without a foreign key | the project stays |
@@ -230,14 +230,14 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 | `sortie_cast`          | who is on the call sheet           | `sortie`, `user` when they have an account |
 | `sortie_invite`        | a link that gives a role           | `sortie`, `user`                           |
 | `sortie_location`      | a position that someone shares     | `sortie`, `user`                           |
-| `sortie_photo`         | photos that Sorties keeps itself   | `sortie`, `user`                           |
+| `sortie_photo`         | photos from before Transfert       | `sortie`, `user`                           |
 | `sortie_character`     | who is photographed                | `sortie`, `character`                      |
 | `character`            | a character                        | `series`, when it has one                  |
 | `series`               | the work that it comes from        |                                            |
 | `sortie_calendar`      | when a calendar was read           | goes with `sortie`; `user`                 |
 | `sortie_busy_time`     | a busy time                        | goes with `sortie_calendar`                |
 | `sortie_delivery`      | files sent with Transfert          | goes with `sortie`; `user`                 |
-| `sortie_project`       | the project that keeps its files   | goes with `sortie`; `user`                 |
+| `sortie_project`       | the project that had its files     | goes with `sortie`; `user`                 |
 | `photographer_profile` | the public page of a photographer  | `user`                                     |
 
 See [Sorties architecture](./sorties/architecture.md#the-data).

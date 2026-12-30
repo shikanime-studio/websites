@@ -9,14 +9,13 @@ One Worker serves the pages and the API.
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
+  B[Browser] -->|Effect RPC, files| W[Worker: sorties]
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|projects and people, in someone's name| ACC
-  B -->|files of a folder| T
+  W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
   W -->|conventions| RE[Reiya]
@@ -31,9 +30,9 @@ erDiagram
   sortie ||--o{ sortie_cast : "call sheet"
   sortie ||--o{ sortie_attendee : "joined by link"
   sortie ||--o{ sortie_invite : "links by role"
-  sortie ||--o{ sortie_photo : delivers
+  sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_project : "keeps its files in"
+  sortie ||--o| sortie_project : "had, from before"
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
@@ -52,7 +51,7 @@ stateDiagram-v2
   requested --> accepted
   accepted --> scheduled: has a date
   scheduled --> completed: its date has passed
-  completed --> delivered: photos or files came, shoots only
+  completed --> delivered: files came, shoots only
 ```
 
 Only a request waits for someone: its photographer accepts it. Everything after
@@ -129,33 +128,10 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
-### In a folder
-
-`sortie_project` says which project of Accounts keeps the files of a sortie, and
-who made it. The page then lists and adds files in Transfert itself, as who is
-signed in there: the server of Sorties never has them, and can't read them.
-
-```mermaid
-sequenceDiagram
-  participant P as Page
-  participant W as Worker
-  participant A as Accounts
-  participant T as Transfert
-  P->>W: make the folder
-  W->>A: make a project, put the people in it
-  P->>T: which projects have a folder?
-  P->>T: list and add files
-  P->>W: files were added
-  W->>W: tell the others
-```
-
-- `members` has who Sorties put in the project, and as what. Accounts is asked
-  only for what differs from who is on the sortie now, when someone joins or
-  leaves, and again when someone looks if that failed.
-- People whom the owner added or removed in Accounts are left alone.
-- A project has a folder only if its owner has a drive. Sorties can't know that
-  before, so it offers the way back to links.
-- Fade is only linked to. It finds the photos in Transfert.
+Files on a sortie are for a few days, so this is the only way to add one. Two
+older ways are only read. `sortie_project` says which project of Accounts had the
+files of a sortie, and the page links to it. `sortie_photo` and the bucket have
+the photos that shoots kept themselves.
 
 ## Changes without a connection
 

@@ -114,8 +114,8 @@
 /products/sorties/guides/public-page/ https://sorties.shikanime.studio/guide/public-page 301
 /products/sorties/guides/share-files https://sorties.shikanime.studio/guide/share-files 301
 /products/sorties/guides/share-files/ https://sorties.shikanime.studio/guide/share-files 301
-/products/sorties/guides/shared-folder https://sorties.shikanime.studio/guide/shared-folder 301
-/products/sorties/guides/shared-folder/ https://sorties.shikanime.studio/guide/shared-folder 301
+/products/sorties/guides/shared-folder https://sorties.shikanime.studio/guide/share-files 301
+/products/sorties/guides/shared-folder/ https://sorties.shikanime.studio/guide/share-files 301
 /products/transfert/get-started https://transfert.shikanime.studio/guide/get-started 301
 /products/transfert/get-started/ https://transfert.shikanime.studio/guide/get-started 301
 /products/transfert/guides/drive https://transfert.shikanime.studio/guide/drive 301

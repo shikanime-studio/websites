@@ -295,18 +295,21 @@ export const sortieDeliveries = sqliteTable(
   ],
 );
 
-/** The project whose folder holds the files of a sortie, instead of transfers. */
+/**
+ * The project whose folder held the files of a sortie, when it could have one.
+ * Nothing is added to it: its rows are only the way to those folders.
+ */
 export const sortieProjects = sqliteTable("sortie_project", {
   sortieId: text("sortie_id")
     .primaryKey()
     .references(() => sorties.id, { onDelete: "cascade" }),
   /** Its id in Accounts, and in Transfert. */
   projectId: text("project_id").notNull(),
-  /** Who owns the project, in whose name its people are changed. */
+  /** Who owns the project. */
   createdBy: text("created_by")
     .notNull()
     .references(() => users.id, { onDelete: "no action" }),
-  /** Who Sorties put in the project, and as what. See `src/lib/delivery/seats.ts`. */
+  /** Who Sorties put in the project, and as what. */
   members: text("members", { mode: "json" })
     .$type<unknown>()
     .notNull()

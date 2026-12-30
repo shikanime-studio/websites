@@ -60,7 +60,7 @@ found by name only, for example when the map costs too much.
 | --------- | ------------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | API       | Effect RPC at `/rpc`, and plain routes for files              |
-| Data      | D1 through Drizzle, R2 for the photos                         |
+| Data      | D1 through Drizzle, R2 for the photos from before             |
 | Sign-in   | better-auth, with Accounts                                    |
 | Calendar  | Google Calendar, linked to an account                         |
 | Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
@@ -83,7 +83,7 @@ found by name only, for example when the map costs too much.
 | Route                                                  | What it does                          |
 | ------------------------------------------------------ | ------------------------------------- |
 | `/api/places`                                          | finds places by name, or names a position |
-| `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
+| `/api/sorties/$id/photos/$photoId`                     | a photo, for who takes part           |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
 | `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
@@ -104,7 +104,7 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
-| `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |
+| `src/lib/delivery/`   | the files of a sortie: sent with Transfert                 |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |

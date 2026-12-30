@@ -241,24 +241,13 @@ const en = {
   "detail.nextStep": "Next step",
   "detail.more": "More",
   "detail.photos": "Photos",
-  "detail.noPhotos": "No photos yet.",
-  "detail.uploadCta": "Upload photos",
-  "detail.deliveryReady": "The photos are ready, and the client was told.",
   "detail.photoAlt": "Shoot {id}",
-  "detail.uploadHint":
-    "JPEG, PNG, WebP or AVIF, up to 25 MiB each. The first upload after the shoot marks it ready and tells the client.",
   "detail.signInToView": "Sign in to view this shoot.",
   "detail.notFoundBody":
     "It may have been removed, or the link may belong to another account.",
   "detail.statusChangeFailed": "Status change failed",
-  "detail.uploadFailed": "Upload failed",
-  "detail.noRoom.person":
-    "Your photos in Sorties take up all of your 1 GB. Send the others with a link from Transfert.",
-  "detail.noRoom.everyone":
-    "Sorties has no room for more photos at the moment. Send them with a link from Transfert.",
   "detail.errorTitle": "This sortie did not load",
   "detail.statusUpdated": "Status updated",
-  "detail.uploaded": "Photos uploaded",
   "files.title": "Files",
   "files.none": "No files yet.",
   "files.who": "Only the people on this sortie see them here.",
@@ -267,6 +256,7 @@ const en = {
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
   "files.open": "Open in Transfert",
+  "files.folder": "In a shared folder",
   "files.remove": "Remove",
   "files.removeFailed": "The files could not be removed. Try again.",
   "files.connect": "Allow sending with Transfert",
@@ -284,33 +274,6 @@ const en = {
   "files.full":
     "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
   "files.failed": "The files could not be sent. Try again.",
-  "folder.make": "Keep them in a shared folder",
-  "folder.makeHint":
-    "Instead of links that end after a week: the files stay, everyone on the sortie finds them here, and Fade opens the photos. They are kept in your drive in Transfert, such as your Google Drive once you connect it there.",
-  "folder.connectHint":
-    "To keep the files for longer than a week, a shared folder keeps them in your drive in Transfert, such as your Google Drive. Sorties asks once to make it in your name.",
-  "folder.connect": "Allow shared folders",
-  "folder.makeFailed": "The folder could not be made. Try again.",
-  "folder.tooMany":
-    "You have as many projects as there can be. Delete one in Accounts first.",
-  "folder.allow":
-    "Transfert keeps these files. Let it see your projects once, to find them here.",
-  "folder.goToTransfert": "Go to Transfert",
-  "folder.silent": "Transfert did not answer.",
-  "folder.again": "Try again",
-  "folder.missing":
-    "Transfert has no folder for this sortie. Connect your Google Drive there to have one. If the folder was there before, its project was deleted.",
-  "folder.drop": "Go back to weekly links",
-  "folder.dropFailed": "This did not work. Try again.",
-  "folder.files": "Files in the folder",
-  "folder.finished": "Finished photos",
-  "folder.before": "Sent before, for a week",
-  "folder.openInFade": "Open in Fade",
-  "folder.add": "Add files",
-  "folder.addHint":
-    "Any kind, RAW too. They stay until someone deletes them in Transfert.",
-  "folder.onlyLook": "The photographer adds the files.",
-  "folder.full": "The drive that keeps this folder is full.",
   "detail.invites": "Invitation links",
 
   "notif.sortie_requested": "New shoot request",
@@ -658,24 +621,13 @@ const fr: Record<keyof typeof en, string> = {
   "detail.nextStep": "Prochaine étape",
   "detail.more": "Plus",
   "detail.photos": "Photos",
-  "detail.noPhotos": "Pas encore de photos.",
-  "detail.uploadCta": "Envoyer des photos",
-  "detail.deliveryReady": "Les photos sont prêtes et le client est prévenu.",
   "detail.photoAlt": "Shooting {id}",
-  "detail.uploadHint":
-    "JPEG, PNG, WebP ou AVIF, jusqu'à 25 Mio. Le premier envoi après le shooting le marque prêt et prévient le client.",
   "detail.signInToView": "Connectez-vous pour voir ce shooting.",
   "detail.notFoundBody":
     "Elle a peut-être été supprimée, ou le lien appartient à un autre compte.",
   "detail.statusChangeFailed": "Échec du changement de statut",
-  "detail.uploadFailed": "Échec de l'envoi",
-  "detail.noRoom.person":
-    "Vos photos dans Sorties occupent tout votre espace de 1 Go. Envoyez les autres avec un lien Transfert.",
-  "detail.noRoom.everyone":
-    "Sorties n'a plus de place pour d'autres photos en ce moment. Envoyez-les avec un lien Transfert.",
   "detail.errorTitle": "Cette sortie n'a pas chargé",
   "detail.statusUpdated": "Statut mis à jour",
-  "detail.uploaded": "Photos envoyées",
   "files.title": "Fichiers",
   "files.none": "Pas encore de fichiers.",
   "files.who": "Seuls les participants à cette sortie les voient ici.",
@@ -685,6 +637,7 @@ const fr: Record<keyof typeof en, string> = {
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
   "files.open": "Ouvrir dans Transfert",
+  "files.folder": "Dans un dossier partagé",
   "files.remove": "Retirer",
   "files.removeFailed": "Les fichiers n'ont pas pu être retirés. Réessayez.",
   "files.connect": "Autoriser l'envoi avec Transfert",
@@ -701,33 +654,6 @@ const fr: Record<keyof typeof en, string> = {
   "files.full":
     "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
   "files.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
-  "folder.make": "Les garder dans un dossier partagé",
-  "folder.makeHint":
-    "Au lieu de liens qui expirent après une semaine : les fichiers restent, tous les participants les trouvent ici et Fade ouvre les photos. Ils sont gardés dans votre espace dans Transfert, comme votre Google Drive une fois que vous l'y avez connecté.",
-  "folder.connectHint":
-    "Pour garder les fichiers plus d'une semaine, un dossier partagé les garde dans votre espace dans Transfert, comme votre Google Drive. Sorties demande une seule fois à le créer en votre nom.",
-  "folder.connect": "Autoriser les dossiers partagés",
-  "folder.makeFailed": "Le dossier n'a pas pu être créé. Réessayez.",
-  "folder.tooMany":
-    "Vous avez atteint le nombre maximum de projets. Supprimez-en un dans Accounts.",
-  "folder.allow":
-    "Ces fichiers sont dans Transfert. Laissez-le voir vos projets une fois pour les retrouver ici.",
-  "folder.goToTransfert": "Aller sur Transfert",
-  "folder.silent": "Transfert n'a pas répondu.",
-  "folder.again": "Réessayer",
-  "folder.missing":
-    "Transfert n'a pas de dossier pour cette sortie. Connectez-y votre Google Drive pour en avoir un. Si le dossier existait avant, son projet a été supprimé.",
-  "folder.drop": "Revenir aux liens d'une semaine",
-  "folder.dropFailed": "Cela n'a pas fonctionné. Réessayez.",
-  "folder.files": "Fichiers du dossier",
-  "folder.finished": "Photos terminées",
-  "folder.before": "Envoyés avant, pour une semaine",
-  "folder.openInFade": "Ouvrir dans Fade",
-  "folder.add": "Ajouter des fichiers",
-  "folder.addHint":
-    "Tous les formats, RAW compris. Ils restent jusqu'à ce que quelqu'un les supprime dans Transfert.",
-  "folder.onlyLook": "C'est le photographe qui ajoute les fichiers.",
-  "folder.full": "L'espace qui contient ce dossier est plein.",
   "detail.invites": "Liens d'invitation",
 
   "notif.sortie_requested": "Nouvelle demande de shooting",
@@ -1072,23 +998,12 @@ const ja: Record<keyof typeof en, string> = {
   "detail.nextStep": "次のステップ",
   "detail.more": "その他",
   "detail.photos": "写真",
-  "detail.noPhotos": "まだ写真はありません。",
-  "detail.uploadCta": "写真をアップロード",
-  "detail.deliveryReady": "写真の準備ができ、依頼者に通知しました。",
   "detail.photoAlt": "撮影 {id}",
-  "detail.uploadHint":
-    "JPEG・PNG・WebP・AVIF、各 25MiB まで。撮影後の最初のアップロードで準備完了となり、依頼者に通知します。",
   "detail.signInToView": "この撮影を見るにはログインしてください。",
   "detail.notFoundBody": "削除されたか、別のアカウントのリンクかもしれません。",
   "detail.statusChangeFailed": "ステータス変更に失敗しました",
-  "detail.uploadFailed": "アップロードに失敗しました",
-  "detail.noRoom.person":
-    "Sorties に保存した写真が上限の 1GB に達しました。残りは Transfert のリンクで送ってください。",
-  "detail.noRoom.everyone":
-    "現在、Sorties に写真を保存する空きがありません。Transfert のリンクで送ってください。",
   "detail.errorTitle": "この依頼を読み込めませんでした",
   "detail.statusUpdated": "ステータスを更新しました",
-  "detail.uploaded": "写真をアップロードしました",
   "files.title": "ファイル",
   "files.none": "まだファイルはありません。",
   "files.who": "ここで見られるのは、この予定の参加者だけです。",
@@ -1098,6 +1013,7 @@ const ja: Record<keyof typeof en, string> = {
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
   "files.open": "Transfert で開く",
+  "files.folder": "共有フォルダーの中",
   "files.remove": "取り消す",
   "files.removeFailed":
     "ファイルを取り消せませんでした。もう一度お試しください。",
@@ -1116,33 +1032,6 @@ const ja: Record<keyof typeof en, string> = {
   "files.full":
     "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
   "files.failed": "ファイルを送信できませんでした。もう一度お試しください。",
-  "folder.make": "共有フォルダに保存する",
-  "folder.makeHint":
-    "1 週間で切れるリンクの代わりに、ファイルがそのまま残ります。参加者全員がここで見られ、写真は Fade で開けます。ファイルはあなたの Transfert のドライブに保存されます。Transfert で Google ドライブを接続すると使えます。",
-  "folder.connectHint":
-    "1 週間より長く残すには、あなたの Transfert のドライブ（接続した Google ドライブなど）に共有フォルダを作ります。Sorties があなたの名前で作る許可は、最初に一度だけ求められます。",
-  "folder.connect": "共有フォルダを許可",
-  "folder.makeFailed": "フォルダを作れませんでした。もう一度お試しください。",
-  "folder.tooMany":
-    "プロジェクトの数が上限に達しています。先に Accounts で 1 つ削除してください。",
-  "folder.allow":
-    "ファイルは Transfert にあります。ここで見るには、一度だけプロジェクトの表示を許可してください。",
-  "folder.goToTransfert": "Transfert へ",
-  "folder.silent": "Transfert から応答がありませんでした。",
-  "folder.again": "もう一度試す",
-  "folder.missing":
-    "この予定のフォルダが Transfert にありません。Transfert で Google ドライブを接続すると作られます。以前あった場合は、プロジェクトが削除されています。",
-  "folder.drop": "1 週間のリンクに戻す",
-  "folder.dropFailed": "うまくいきませんでした。もう一度お試しください。",
-  "folder.files": "フォルダのファイル",
-  "folder.finished": "仕上がった写真",
-  "folder.before": "以前に送ったもの（1 週間）",
-  "folder.openInFade": "Fade で開く",
-  "folder.add": "ファイルを追加",
-  "folder.addHint":
-    "RAW を含むすべての形式。誰かが Transfert で削除するまで残ります。",
-  "folder.onlyLook": "ファイルを追加するのは撮影者です。",
-  "folder.full": "このフォルダを保存しているドライブがいっぱいです。",
   "detail.invites": "招待リンク",
 
   "notif.sortie_requested": "新しい撮影依頼",

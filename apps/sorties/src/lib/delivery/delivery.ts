@@ -67,6 +67,12 @@ export const listDeliveries = Effect.fnUntraced(function* (
       .where(eq(schema.sortieDeliveries.sortieId, sortie.id))
       .orderBy(desc(added(schema.sortieDeliveries))),
   );
+  const [folder] = yield* Effect.promise(() =>
+    db
+      .select({ project: schema.sortieProjects.projectId })
+      .from(schema.sortieProjects)
+      .where(eq(schema.sortieProjects.sortieId, sortie.id)),
+  );
   const deliveries = rows
     .filter(({ delivery }) => delivery.readyAt || delivery.sentBy === userId)
     .map(({ delivery, sender }): Delivery => ({
@@ -80,7 +86,12 @@ export const listDeliveries = Effect.fnUntraced(function* (
       expiresAt: delivery.expiresAt,
       url: transferUrl(TRANSFERT_SITE, delivery.transferId),
     }));
-  return { canSend, isConnected: permission !== null, deliveries };
+  return {
+    canSend,
+    isConnected: permission !== null,
+    deliveries,
+    folder: folder?.project ?? null,
+  };
 });
 
 /** Opens a transfer for these files, in the name of who sends them. */

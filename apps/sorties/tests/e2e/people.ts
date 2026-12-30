@@ -136,16 +136,33 @@ export async function makeQuickly(
 const dayBefore = (days: number) =>
   new Date(Date.now() - days * 24 * 60 * 60_000).toISOString().slice(0, 10);
 
-/** The day is over: nobody can choose a date that has passed. */
-export function letItPass(title: string) {
+/** Puts in the database what no page can. */
+function write(statement: string) {
   execFileSync(
     "pnpm",
     [
       ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      "--command",
-      `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
+      ...["--command", statement],
     ],
     { stdio: "pipe" },
+  );
+}
+
+/** The day is over: nobody can choose a date that has passed. */
+export function letItPass(title: string) {
+  write(
+    `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
+  );
+}
+
+/** A photo and a folder, from when a sortie could have its own. */
+export function keepFromBefore(title: string, project: string) {
+  const sortie = `from sortie where title = '${title}'`;
+  write(
+    `insert into sortie_photo (id, sortie_id, object_key, content_type, size_bytes, uploaded_by, created_at) select '${randomUUID()}', id, 'gone', 'image/webp', 1, led_by, 1 ${sortie}`,
+  );
+  write(
+    `insert into sortie_project (sortie_id, project_id, created_by, created_at) select id, '${project}', led_by, 1 ${sortie}`,
   );
 }
 

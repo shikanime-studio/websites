@@ -58,17 +58,8 @@ const secrets = {
   sorties: register(
     "sorties",
     sorties,
-    [
-      "accounts",
-      accessProviderOf("transfert"),
-      accessProviderOf("project-making"),
-      accessProviderOf("people"),
-    ],
-    [
-      ...["--name", "Sorties"],
-      ...["--uses", "transfert", "--uses", "project-making"],
-      ...["--uses", "people"],
-    ],
+    ["accounts", accessProviderOf("transfert"), accessProviderOf("people")],
+    [...["--name", "Sorties"], ...["--uses", "transfert", "--uses", "people"]],
   ),
   transfert: register(
     "transfert",

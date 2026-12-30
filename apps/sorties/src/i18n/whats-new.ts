@@ -24,6 +24,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "One place for files",
+        text: "Photos and files of a sortie are now sent the same way, with Transfert, and are deleted after a week. Photos and folders from before are still on the page.",
+      },
+      fr: {
+        title: "Un seul endroit pour les fichiers",
+        text: "Les photos et les fichiers d'une sortie s'envoient maintenant de la même façon, avec Transfert, et sont supprimés après une semaine. Les photos et les dossiers d'avant restent sur la page.",
+      },
+      ja: {
+        title: "ファイルの場所をひとつに",
+        text: "おでかけの写真もファイルも、同じように Transfert で送れます。1週間後に削除されます。以前の写真とフォルダーは、ページに残っています。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "What matters now comes first",
         text: "The page of a sortie follows the moment: the link before anyone has joined, where everyone is on the day, and the photos and files after it.",
       },
