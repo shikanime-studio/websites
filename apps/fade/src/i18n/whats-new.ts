@@ -41,6 +41,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "The same bar at the foot of every page",
+        text: "On a phone, Projects, Library and Edit are always there. Frame, Color, Effects and Export are in a row above them while you edit. The guide is in the settings.",
+      },
+      fr: {
+        title: "La même barre en bas de chaque page",
+        text: "Sur téléphone, Projets, Galerie et Retouche sont toujours là. Cadrage, Couleur, Effets et Export sont sur une ligne au-dessus pendant la retouche. Le guide est dans les réglages.",
+      },
+      ja: {
+        title: "どのページでも同じ下のバー",
+        text: "スマートフォンでは、プロジェクト、ライブラリ、編集がいつも下に並びます。構図、カラー、効果、書き出しは、編集中にその上の列に出ます。ガイドは設定にあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Fade says why something failed",
         text: "When a photo can't be opened, saved or exported, Fade tells you the reason and what you can do about it.",
       },

@@ -182,10 +182,21 @@ function textOverLines(): string[] {
   return faults;
 }
 
+/** What is under the thumb, and where: each name with its left edge. */
+export const tabsOf = (page: Page) =>
+  page
+    .locator("nav.studio-tabs > *")
+    .evaluateAll((tabs) =>
+      tabs.map(
+        (tab) =>
+          `${tab.textContent.trim()} at ${tab.getBoundingClientRect().x.toFixed(0)}`,
+      ),
+    );
+
 /**
- * What the pages of every app have to do on a phone: stay within its width,
- * and be read and pressed without zooming. In a wide window, where the grid
- * shows, they keep their text off its lines.
+ * What the pages of every app have to do on a phone: stay within its width, be
+ * read and pressed without zooming, and keep the same pages under the thumb. In
+ * a wide window, where the grid shows, they keep their text off its lines.
  */
 export function testOnPhones(addresses: readonly string[]) {
   for (const address of addresses) {
@@ -214,4 +225,20 @@ export function testOnPhones(addresses: readonly string[]) {
         .toEqual([]);
     });
   }
+
+  // Where an app has no such bar, it has none on any page.
+  test("the same pages are under the thumb on every page", async ({ page }) => {
+    await page.setViewportSize({ width: narrowest, height: 640 });
+    const tabs: string[][] = [];
+    for (const address of addresses) {
+      await page.goto(address);
+      await expect(page.getByRole("banner")).toBeVisible();
+      tabs.push(await tabsOf(page));
+    }
+    for (const each of tabs) expect(each).toEqual(tabs[0]);
+    // Only what people open often: the guide is in the settings.
+    await expect(page.locator('nav.studio-tabs a[href="/guide"]')).toHaveCount(
+      0,
+    );
+  });
 }

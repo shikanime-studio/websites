@@ -90,12 +90,12 @@ describe("home", () => {
             tabs={others.map((page) => ({
               ...page,
               icon: <svg />,
-              isDisabled: true,
+              disabledMessage: "Not now",
             }))}
           />,
         );
         expect(drawn(html, "studio-tab")).toHaveLength(1);
-        expect(html.match(/<button[^>]* disabled=""/g) ?? []).toHaveLength(
+        expect(html.match(/<span aria-disabled="true"/g) ?? []).toHaveLength(
           others.length,
         );
       }),

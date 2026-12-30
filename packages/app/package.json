@@ -33,7 +33,6 @@
     "./guide/next": "./src/components/guide/GuideNext.tsx",
     "./guide/offer": "./src/components/guide/GuideOffer.tsx",
     "./guide/page": "./src/components/guide/GuidePage.tsx",
-    "./guide/tab": "./src/guide/use-guide-tab.tsx",
     "./guide/text": "./src/components/guide/GuideText.tsx",
     "./head": "./src/head.ts",
     "./header": "./src/components/navigation/AppHeader.tsx",

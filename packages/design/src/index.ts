@@ -18,10 +18,7 @@ export {
   StudioPath,
   type StudioPathLevel,
 } from "./components/navigation/StudioPath";
-export {
-  type StudioTab,
-  StudioTabBar,
-} from "./components/navigation/StudioTabBar";
+export { StudioTabBar } from "./components/navigation/StudioTabBar";
 export {
   type StudioTabItem,
   StudioTabs,

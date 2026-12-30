@@ -214,9 +214,10 @@ bright it is.
 
 ## Edit on a phone
 
-Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
-One opens under the photo, and shows one tool at a time. A second tap on its tab
-leaves only the photo. Swipe across the photo to go to the next or the previous
+**Projects**, **Library** and **Edit** are at the foot of the screen, on every
+page. In Edit there is a row above them: Frame, Color, Effects and Export. One
+opens under the photo, and shows one tool at a time. A second tap on it leaves
+only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
 In Color and Effects, **+** beside the graph adds, splits, moves, renames and

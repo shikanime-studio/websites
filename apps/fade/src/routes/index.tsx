@@ -15,15 +15,16 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
 import { AskBar } from "../components/ask/AskBar";
 import { LibraryBar } from "../components/library/LibraryBar";
+import { TabBar } from "../components/navigation/TabBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
 import { UnderPhoto } from "../components/presets/UnderPhoto";
+import { EditTabs } from "../components/workspace/EditTabs";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
 import { ToolSheet } from "../components/workspace/ToolSheet";
-import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/edits/useCopyKeys";
 import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
@@ -103,7 +104,7 @@ function GalleryContainer() {
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       {isPhone ? <PhoneLayout /> : <PanelArea />}
-      <WorkspaceTabs />
+      <TabBar place={place} />
       <SearchPalette />
     </div>
   );
@@ -138,6 +139,7 @@ function PhoneLayout() {
       {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
+      {workspace !== "library" && <EditTabs />}
     </>
   );
 }
