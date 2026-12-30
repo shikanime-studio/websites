@@ -8,7 +8,7 @@ sidebar_label: Develop the site
 Run the site of the game on your computer, change it, and deploy it. The code is
 in
 [`apps/hakurei`](https://github.com/shikanime-studio/websites/tree/main/apps/hakurei).
-It's an Astro site with Tailwind, like the [studio site](../www/develop.md).
+It's on TanStack Start with Tailwind, like the [studio site](../www/develop.md).
 The game has a [repository](https://github.com/shikanime-studio/hakurei) of its
 own.
 
@@ -30,6 +30,8 @@ pnpm build
 
 They are in `src/i18n/messages.ts`, in all three languages. The class `written`
 gives a name the font of the brush.
+
+The styles of each part are in `src/assets/parts`, under the class of that part.
 
 ## Change a picture
 
@@ -54,6 +56,7 @@ page.
 | `src/components/story/`    | the chapters                                  |
 | `src/components/terms/`    | what the game promises                        |
 | `src/components/closing/`  | the state of the game, and the notices        |
+| `src/assets/parts/`        | the styles of each of these                   |
 | `src/lib/danmaku.ts`       | the shapes and the paths of the bullets       |
 | `src/lib/duel.ts`          | the rules of the turn                         |
 

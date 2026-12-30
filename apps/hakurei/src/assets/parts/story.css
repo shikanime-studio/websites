@@ -1,0 +1,53 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  max-width: calc(80rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem) var(--gutter) clamp(4rem, 9vw, 7rem);
+
+  .head h2 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2.1rem, 4vw, 3.25rem);
+  }
+
+  .head p {
+    font-size: 1.125rem;
+  }
+
+  /* The ruled page of the ledger. */
+  ol {
+    border-block: 3px double var(--lacquer);
+  }
+
+  li {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: 1.4rem 1.6rem;
+  }
+
+  li + li {
+    border-top: 1px solid #d42a1c73;
+  }
+
+  li p {
+    max-width: 38rem;
+    color: var(--ink-soft);
+  }
+
+  h3 {
+    font-size: clamp(2.2rem, 4.5vw, 3.7rem);
+  }
+
+  /* The ink does not stay on this one. */
+  .blank h3 {
+    width: fit-content;
+    background: linear-gradient(90deg, var(--ink-soft), #948da8);
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (max-width: 52rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

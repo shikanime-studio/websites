@@ -1,4 +1,9 @@
 import type { Catalogs } from "@shikanime-studio/design/i18n/catalogs";
+import { useLocale } from "@astryxdesign/core/i18n";
+import {
+  defaultLanguage,
+  languageOf,
+} from "@shikanime-studio/design/i18n/languages";
 
 const en = {
   title: "Shikanime Studio — Apps for photographers, cosplayers and fans",
@@ -198,3 +203,11 @@ export const messages: Catalogs<keyof typeof en> = {
     "Docs.description": "アプリの仕組みと使い方がわかります。",
   },
 };
+
+/**
+ * The words in the language of the page. The one blank in them is filled where
+ * it is shown, so this does without `defineCatalogs`, which brings the reader
+ * of ICU messages along.
+ */
+export const useWords = () =>
+  messages[languageOf(useLocale()) ?? defaultLanguage];

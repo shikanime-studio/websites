@@ -108,7 +108,8 @@ export const Route = createFileRoute("/events/$slug")({
 - `testSearch` of `config/search-page` checks all of this in the browser tests.
 
 An app has one address for all languages, so search engines read it in English.
-The Astro sites have an address for each, with `StudioSearchHead.astro`.
+One whose pages are written when it is built has an address for each: its
+`writtenSite` knows them, for the sitemap and for `usePageLanguage`.
 
 ## The device first
 

@@ -2,8 +2,9 @@ import type { Plugin } from "vite";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { Script } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
-import { literal } from "#guide/internal/code";
+
 import { brokenLinks, pathOf } from "#guide/internal/links";
 import { introOf, renderPage, UnreadablePage } from "#guide/internal/markdown";
 import { readingOrder } from "#guide/internal/order";
@@ -83,7 +84,7 @@ const listCode = Effect.fnUntraced(function* (options: Options) {
   const pages = yield* readAll(options);
   const entries = pages.map(
     ({ path, title, label, group, file }) =>
-      `{ path: ${literal(path)}, title: ${literal(title)}, label: ${literal(label)}, group: ${group === undefined ? "undefined" : literal(group)}, load: () => import(${literal(Page + file)}) }`,
+      `{ path: ${Script.literal(path)}, title: ${Script.literal(title)}, label: ${Script.literal(label)}, group: ${group === undefined ? "undefined" : Script.literal(group)}, load: () => import(${Script.literal(Page + file)}) }`,
   );
   return `export default [${entries.join(",\n")}];`;
 });
@@ -94,11 +95,11 @@ const pageCode = Effect.fnUntraced(function* (options: Options, file: string) {
   const { pieces, pictures } = yield* page.text;
   const imports = pictures.map(
     (picture, index) =>
-      `import picture${index} from ${literal(`${picture}?url`)};`,
+      `import picture${index} from ${Script.literal(`${picture}?url`)};`,
   );
   const parts = pieces.flatMap((piece, index) => [
     ...(index > 0 ? [`picture${index - 1}`] : []),
-    literal(piece),
+    Script.literal(piece),
   ]);
   return `${imports.join("\n")}\nexport const html = [${parts.join(", ")}].join("");`;
 });

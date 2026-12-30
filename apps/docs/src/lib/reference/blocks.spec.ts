@@ -16,7 +16,7 @@ const block: fc.Arbitrary<Block> = fc.oneof(
 const code = (language: string, words: string) =>
   `<pre><code class="language-${language}">${words}\n</code></pre>`;
 
-/** What Astro makes of a page. */
+/** What the build makes of a page. */
 const written = (one: Block): string => {
   switch (one.kind) {
     case "text":

@@ -13,9 +13,8 @@ import { PanelKey } from "./PanelKey";
 
 /**
  * The end of the header of an app that has nothing of its own to set and whose
- * pages have an address in each language: the theme, the language, and the
- * settings, which open over the page. `StudioSettings` is the page of the
- * others.
+ * pages were written ahead of time: the theme, the language, and the settings,
+ * which open over the page. `StudioSettings` is the page of the others.
  */
 export function StudioSettingsPanel({
   language,
@@ -23,21 +22,27 @@ export function StudioSettingsPanel({
 }: {
   /** The language of the page. */
   language: Language;
-  /** The address of the page, in any language. */
-  page: string;
+  /**
+   * The address of the page, in any language. Left out by a site that is
+   * written in one.
+   */
+  page?: string;
 }) {
   const words = useStudioWords();
   const measuring = useMeasuring();
-  const inLanguages = { language, path: page };
+  const look =
+    page === undefined
+      ? { isTranslated: false }
+      : { page: { language, path: page } };
   return (
     <>
-      <LookKeys page={inLanguages} />
+      <LookKeys {...look} />
       <PanelKey
         icon={<SettingsIcon />}
         id="studio-settings"
         label={words.settings}
       >
-        <LookChoices page={inLanguages} />
+        <LookChoices {...look} />
         <Choices
           chosen={measuring === "yes" ? "yes" : "no"}
           labelOf={(value) => words[`measuring.${value}`]}

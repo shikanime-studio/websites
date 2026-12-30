@@ -1,17 +1,10 @@
-import type { SatteriMarkdownProcessorOptions } from "@astrojs/markdown-satteri";
+import type { HastPluginDefinition, MdastPluginDefinition } from "satteri";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
+import { Markdown } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
 import sharp from "sharp";
 import { resolveLink } from "#guide/internal/links";
-
-type MdastPlugin = NonNullable<
-  SatteriMarkdownProcessorOptions["mdastPlugins"]
->[number];
-type HastPlugin = NonNullable<
-  SatteriMarkdownProcessorOptions["hastPlugins"]
->[number];
 
 /** A page, or a picture in it, that can't be brought into the app as it is. */
 export class UnreadablePage extends Schema.TaggedError<UnreadablePage>()(
@@ -22,13 +15,9 @@ export class UnreadablePage extends Schema.TaggedError<UnreadablePage>()(
 const unreadable = (file: string) => (cause: unknown) =>
   new UnreadablePage({ file, cause });
 
-const front = /^---\n([\s\S]*?)\n---\n/;
-const heading = /^# (.+)$/m;
-const field = /^(\w+): (.+)$/gm;
-
 const Intro = Schema.Struct({
   title: Schema.String,
-  position: Schema.NumberFromString,
+  position: Schema.Number,
   label: Schema.optional(Schema.String),
   group: Schema.optional(Schema.String),
 });
@@ -38,10 +27,10 @@ export const introOf = Effect.fnUntraced(function* (
   file: string,
   text: string,
 ) {
-  const fields = (front.exec(text)?.[1] ?? "").matchAll(field);
+  const front = yield* Markdown.frontOf(file, text);
   const intro = yield* Schema.decodeUnknownEffect(Intro)({
-    ...Object.fromEntries(Array.from(fields, ([, key, value]) => [key, value])),
-    title: heading.exec(text)?.[1],
+    ...(typeof front === "object" ? front : {}),
+    title: Markdown.titleOf(text),
   }).pipe(Effect.mapError(unreadable(file)));
   return {
     position: intro.position,
@@ -84,7 +73,7 @@ interface Written {
 /** Gives links and pictures the addresses that they have in the app. */
 function addressing({ file, folder, base }: Omit<Written, "text">) {
   const pictures: string[] = [];
-  const plugin: MdastPlugin = {
+  const plugin: MdastPluginDefinition = {
     name: "guide-links",
     link(node, context) {
       context.setField(node, "url", resolveLink(base, file, node.url));
@@ -97,7 +86,7 @@ function addressing({ file, folder, base }: Omit<Written, "text">) {
   return { pictures, plugin };
 }
 
-const elements: HastPlugin = {
+const elements: HastPluginDefinition = {
   name: "guide-elements",
   element: [
     {
@@ -139,16 +128,10 @@ export const renderPage = Effect.fnUntraced(function* ({
   base,
 }: Written) {
   const { pictures, plugin } = addressing({ file, folder, base });
-  const { code } = yield* Effect.tryPromise({
-    try: () =>
-      createSatteriMarkdownProcessor({
-        syntaxHighlight: false,
-        smartypants: false,
-        mdastPlugins: [plugin],
-        hastPlugins: [elements],
-      }).then(({ render }) => render(text.replace(front, ""))),
-    catch: unreadable(file),
-  });
+  const { html: code } = yield* Markdown.render(file, text, {
+    mdast: [plugin],
+    hast: [elements],
+  }).pipe(Effect.mapError(unreadable(file)));
   const sizes = yield* Effect.forEach(pictures, sizeOf, {
     concurrency: "unbounded",
   });

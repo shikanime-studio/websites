@@ -30,11 +30,12 @@ test("each page names the others", async ({ page }) => {
 test("a language that was chosen stays, and can be left again", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "networkidle" });
   await chooseInNavbar(page, "Français");
   await expect(page).toHaveURL("/fr/");
   await page.goto("/");
   await expect(page).toHaveURL("/fr/");
+  await page.waitForLoadState("networkidle");
   await chooseInNavbar(page, "English");
   await expect(page).toHaveURL("/");
 });

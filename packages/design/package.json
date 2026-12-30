@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./apps": "./src/apps.ts",
-    "./astro/*": "./src/astro/*",
     "./bubbles": "./src/bubbles/bubbles.ts",
     "./eslint": "./src/eslint.ts",
     "./i18n": "./src/i18n/index.ts",
@@ -61,7 +60,6 @@
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "jsdom": "catalog:test",
-    "prettier-plugin-astro": "catalog:format",
     "react-dom": "catalog:runtime",
     "typescript": "catalog:types",
     "vitest": "catalog:test"

@@ -88,8 +88,8 @@ export default Alchemy.Stack(
         include: ["**/*", "../../packages/*/src/**"],
         lockfile: true,
       },
-      // Astro has bundled it already.
-      main: "apps/hakurei/dist/server/entry.mjs",
+      // Vite has bundled it already.
+      main: "apps/hakurei/dist/server/index.js",
       bundle: false,
       compatibility: { date: "2026-09-07", flags: ["nodejs_compat"] },
       observability: {

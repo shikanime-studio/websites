@@ -24,9 +24,8 @@ for (const width of [320, 1280]) {
     });
     await page.setViewportSize({ width, height: 720 });
     for (const name of examples) {
-      await page.goto(`/examples/${name}/`);
-      await expect(page.locator("astro-island:not([ssr])")).toHaveCount(1);
-      await expect(page.locator("[data-stage]")).not.toBeEmpty();
+      await page.goto(`/examples/${name}/`, { waitUntil: "networkidle" });
+      await expect(page.locator("[data-stage] > *").first()).toBeAttached();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         name,
@@ -49,7 +48,8 @@ test("an example works inside its page, and shows its code and options", async (
 
   const example = page.frameLocator("iframe[data-example]");
   const name = await generated("The tab", constantFrom("Events", "Artists"));
-  await expect(example.locator("astro-island:not([ssr])")).toHaveCount(1);
+  await expect(example.getByRole("tablist")).toBeVisible();
+  await page.waitForLoadState("networkidle");
   await example.getByRole("tab", { name }).click();
   await expect(
     example.getByRole("tab", { name, selected: true }),
@@ -63,7 +63,7 @@ test("an example works inside its page, and shows its code and options", async (
 });
 
 test("a link of an example leads nowhere", async ({ page }) => {
-  await page.goto("/design/components/path/");
+  await page.goto("/design/components/path/", { waitUntil: "networkidle" });
   const example = page.frameLocator("iframe[data-example]");
   await example.getByRole("link", { name: "Drive" }).click();
   await expect(example.getByRole("link", { name: "Drive" })).toBeVisible();
@@ -73,8 +73,7 @@ test("a link of an example leads nowhere", async ({ page }) => {
 test("a dialog gives the page back, with what was made in it", async ({
   page,
 }) => {
-  await page.goto("/examples/Dialogs/");
-  await expect(page.locator("astro-island:not([ssr])")).toHaveCount(1);
+  await page.goto("/examples/Dialogs/", { waitUntil: "networkidle" });
   const name = await generated("The name", stringMatching(/^[a-z]{1,20}$/));
   const key = page.getByRole("button", { name: "New project" });
   await key.click();
@@ -107,7 +106,7 @@ test("an example is as high as what is in it", async ({ page }) => {
 
 test("the examples follow the theme that is chosen", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/design/components/panel/");
+  await page.goto("/design/components/panel/", { waitUntil: "networkidle" });
   const body = page.frameLocator("iframe[data-example]").locator("body");
   const ground = () =>
     body.evaluate((node) => getComputedStyle(node).backgroundColor);

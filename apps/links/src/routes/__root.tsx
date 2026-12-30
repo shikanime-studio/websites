@@ -5,6 +5,7 @@ import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { StudioMeasuringNote } from "@shikanime-studio/design/measuring";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { studioHead } from "@shikanime-studio/foundation/head";
+import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
 import { registerWorker } from "@shikanime-studio/offline/register";
 import {
   createRootRoute,
@@ -17,8 +18,7 @@ import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { NotFound } from "../components/pages/NotFound";
-import { usePageLanguage } from "../hooks/usePageLanguage";
-import { pageAt, site } from "../lib/addresses";
+import { links } from "../lib/addresses";
 
 const APP_NAME = "Links";
 
@@ -30,7 +30,7 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const language = usePageLanguage();
+  const language = usePageLanguage(links);
   useEffect(registerWorker, []);
   useEffect(followBubbles, []);
   return (
@@ -53,12 +53,12 @@ function RootDocument({ children }: { children: ReactNode }) {
   const path = useLocation({ select: ({ pathname }) => pathname });
   return (
     // The browser puts the chosen theme on it before React is there.
-    <html lang={usePageLanguage()} suppressHydrationWarning>
+    <html lang={usePageLanguage(links)} suppressHydrationWarning>
       <head>
         <StudioWrittenHead
           name={APP_NAME}
-          page={pageAt(path) ? path : undefined}
-          site={site}
+          page={links.has(path) ? path : undefined}
+          site={links.site}
         />
         <HeadContent />
       </head>

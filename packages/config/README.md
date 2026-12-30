@@ -6,9 +6,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | Entry          | Gives                                | For                                     |
 | -------------- | ------------------------------------ | --------------------------------------- |
 | `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`       |
-| `./tsconfig/*` | `app`, `site`, `library`             | `tsconfig.json`                         |
+| `./tsconfig/*` | `app`, `library`                     | `tsconfig.json`                         |
 | `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
-| `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
 | `./settings-page` | `testSharedSettings`, `chooseInNavbar`, `openSettings` | `tests/e2e`                     |
@@ -71,7 +70,7 @@ How files are called, by their folder, is a rule of ESLint in `src/eslint.ts`.
 ## Without a connection
 
 Every app installs like an app of the phone and opens without a connection.
-`studioApp` and `studioSite` bring the service worker of
+`studioApp` brings the service worker of
 [`offline`](../offline). The app brings `public/site.webmanifest` and its icons,
 and `src/manifests.spec.ts` checks them.
 
@@ -85,8 +84,7 @@ there is no service worker in development, or it would hide what one just wrote.
 
 - The plugins of ESLint and Vite are dependencies here, so an app does not list
   them. It still lists the tools it runs: `eslint`, `typescript`, `vite`,
-  `vitest`, `wrangler`. A site also lists `prettier-plugin-astro`, which
-  Prettier looks for next to the file it formats.
+  `vitest`, `wrangler`.
 - Drizzle works on the local database. `REMOTE=true` is the only way to the one
   people use, and needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and
   `CLOUDFLARE_API_TOKEN`.

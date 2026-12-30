@@ -7,8 +7,8 @@ sidebar_label: Develop
 
 Run Docs on your computer, change it, and deploy it. The code is in
 [`apps/docs`](https://github.com/shikanime-studio/websites/tree/main/apps/docs).
-It's an Astro site with Mermaid diagrams, set up like the
-[studio site](../www/develop.md). To write a page, see
+It's on TanStack Start with Mermaid diagrams, [like the other
+apps](../shared-parts.md). To write a page, see
 [Write documentation](../../contributing/documentation.md).
 
 ## Before you begin
@@ -45,12 +45,14 @@ An example is a React component without options, the default export of a file in
 | `src/lib/navigation.ts`     | sidebar, breadcrumbs, previous and next           |
 | `src/lib/addresses.ts`      | the address of a page, and of a link              |
 | `src/lib/broken-links.ts`   | what stops the build                              |
+| `src/lib/text/`             | what the build makes of a Markdown file           |
+| `src/lib/written-addresses.ts` | every page that the build writes               |
 | `src/lib/reference/`        | what is read from the code of the packages        |
 | `src/components/examples/`  | the live examples of the design system            |
 | `src/components/reference/` | tables of options, libraries, and example frames  |
-| `src/pages/`                | the frame around a page, and the 404 page         |
-| `src/scripts/`              | diagrams, copying code, the part on show          |
-| `src/assets/prose.css`      | how Markdown looks                                |
+| `src/routes/`               | the pages, the examples and the sitemap           |
+| `src/hooks/`                | diagrams, copying code, the part on show          |
+| `src/assets/site.css`       | how the lists around a page look                  |
 | `public/_redirects`         | where the pages that moved are now                |
 | `tests/e2e/reading.spec.ts` | what a reader does, tried on every page or on any |
 

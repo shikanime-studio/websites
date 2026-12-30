@@ -6,9 +6,8 @@ sidebar_label: How apps are built
 # How the apps are built
 
 The web apps are one workspace, with a folder for each app and shared packages.
-The apps are put together the same way, with TanStack Start. Links is one of
-them, with its pages written when it's built. The studio site and Docs are static
-Astro sites.
+They're all put together the same way, with TanStack Start. The studio site,
+Links and Docs have their pages written when they're built.
 
 ```mermaid
 flowchart LR
@@ -30,7 +29,7 @@ flowchart LR
 
 | Package             | Gives                                                         | Used by                           |
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
-| `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
+| `packages/design`   | colors, header, the list of apps, links between pages | every app |
 | `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/accounts-sdk` | what Accounts answers, and how to ask it | all apps |

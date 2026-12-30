@@ -34,10 +34,8 @@ const sites = ["www", "links", "docs"].filter(wanted);
 
 // Nothing here is a secret: it only signs the sessions of this run.
 const secret = "only-for-the-browser-tests-0123456789";
-// Astro goes to the background when it sees an agent, and its server with it.
-const { AI_AGENT: _agent, CLAUDECODE: _claude, ...own } = process.env;
 // Wrangler asks before it migrates, unless nobody is there to answer.
-const env = { ...own, CI: "true" };
+const env = { ...process.env, CI: "true" };
 // Nine servers share one machine: each has to clean up before it grows.
 const { NODE_OPTIONS = "" } = process.env;
 const small = `${NODE_OPTIONS} --max-old-space-size=1024`.trim();

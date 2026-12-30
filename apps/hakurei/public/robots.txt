@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hakurei.shikanime.studio/sitemap-index.xml
