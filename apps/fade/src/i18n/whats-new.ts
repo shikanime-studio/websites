@@ -12,6 +12,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import boites from "../../whats-new/images/boites.webp";
 import layers from "../../whats-new/images/layers.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
@@ -21,16 +22,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Your photos and edits go to Boites",
+        title: "Keep your photos and edits in Boites",
         text: "Boites is the studio's new place for files, with folders, a search and a bin. In Settings, under Drive, connect it once: a window asks for your permission, and your photos stay open. Folders that you have in Transfert still open.",
       },
       fr: {
-        title: "Vos photos et retouches vont dans Boites",
+        title: "Gardez vos photos et retouches dans Boites",
         text: "Boites est le nouvel endroit du studio pour vos fichiers, avec des dossiers, une recherche et une corbeille. Dans les paramètres, sous Drive, connectez-le une fois : une fenêtre demande votre autorisation, et vos photos restent ouvertes. Les dossiers que vous avez dans Transfert s'ouvrent toujours.",
       },
       ja: {
-        title: "写真と編集の保存先が Boites に",
+        title: "写真と編集を Boites に保存",
         text: "Boites は、フォルダー、検索、ごみ箱を備えた、スタジオの新しいファイル置き場です。設定の「ドライブ」で一度接続してください。許可を求めるウィンドウが開き、写真は開いたままです。Transfert にあるフォルダーも、これまでどおり開けます。",
+      },
+    },
+    picture: {
+      src: boites,
+      alt: {
+        en: "The settings of Fade, with Boites connected as the drive",
+        fr: "Les paramètres de Fade, avec Boites connecté comme drive",
+        ja: "Fade の設定。ドライブとして Boites に接続済み",
       },
     },
   },
