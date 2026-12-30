@@ -596,19 +596,27 @@ holds the first two, so that other apps can have it as well.
 flowchart LR
   FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
   PI --> MODEL[Model of the browser]
+  PI -- key of the person --> PROVIDER[Anthropic or Google]
   PI -- MCP over ACP --> TOOLS[Tools of the modules]
   TOOLS --> EDITS[Edit commands]
 ```
 
 - **The loop** is Pi. It asks the model, runs the tools that it names, tells it
   what came of them, and stops after six rounds.
-- **The model** is the one that Chrome brings, through its Prompt API. That API
-  knows no tools, so the harness describes them in the instructions and holds
-  the answer to a JSON Schema. It is not there in workers, so all of this runs in
-  the page. The code is only loaded when the field opens.
+- **The model** is the one that Chrome brings, through its Prompt API, if there
+  is one. That API knows no tools, so the harness describes them in the
+  instructions and holds the answer to a JSON Schema. It is not there in
+  workers, so all of this runs in the page. The code is only loaded when the
+  field opens.
+- **A key of the person** is the other way to a model. Pi then talks to Anthropic
+  or Google from the page, with the library of that provider, loaded when it is
+  needed. No server of ours takes part. The key is in `localStorage` under a name
+  of its own, `fade-own-key`, so that nothing that sends the settings takes it
+  along. Failures are told apart by their status, and the words of the provider
+  are dropped, as they could repeat the key.
 - **The tools** are those of the modules, as above, without the photo and the
-  version, which Fade fills in. A model with little room gets only modules with
-  few sliders, and is told where the sliders are with each ask.
+  version, which Fade fills in. It gets only modules with few sliders, and is
+  told where the sliders are with each ask.
 
 Both sides talk over ACP though they share a page. The harness can then move to
 a server, or another agent can take its place, without a change in Fade.

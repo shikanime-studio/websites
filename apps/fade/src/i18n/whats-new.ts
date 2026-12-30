@@ -126,6 +126,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Ask for an edit without Chrome's model",
+        text: "Add a key of your own for Claude or Gemini in the settings, and ask for an edit on a phone too, wherever Fade can edit photos. The key stays in that browser, and your photos are not sent.",
+      },
+      fr: {
+        title: "Demandez une retouche sans le modèle de Chrome",
+        text: "Ajoutez votre propre clé pour Claude ou Gemini dans les paramètres, et demandez une retouche sur téléphone aussi, partout où Fade peut retoucher les photos. La clé reste dans ce navigateur, et vos photos ne sont pas envoyées.",
+      },
+      ja: {
+        title: "Chrome のモデルがなくても言葉で編集",
+        text: "設定で Claude か Gemini の自分のキーを追加すると、スマートフォンでも、Fade で写真を編集できるブラウザーなら言葉で編集できます。キーはそのブラウザーにだけ保存され、写真は送信されません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Say how a photo should change",
         text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
       },

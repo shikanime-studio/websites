@@ -4,8 +4,10 @@ import type {
   Stream,
 } from "@agentclientprotocol/sdk/unstable";
 import type { AgentEvent, AgentTool } from "@earendil-works/pi-agent-core";
+import type { ModelFailed } from "../../model";
 import type { Description } from "../../tool";
 import type { Run } from "../run";
+import type { Thinker } from "../thinker";
 import type { Options, Session } from "./session";
 import {
   agent,
@@ -118,8 +120,17 @@ const toolsOf = (server: Server, run: Run) =>
     Effect.map(({ tools }) => tools.map((tool) => piTool(server, tool, run))),
   );
 
+/** A failure in the words of ACP, which the app can read again. */
+const told = ({ reason, message }: ModelFailed) =>
+  RequestError.internalError({ reason }, message);
+
 /** Answers whoever is at the other end of `stream`, until that is closed. */
-export function serve(options: Options, stream: Stream, run: Run): void {
+export function serve(
+  options: Options,
+  think: Effect.Effect<Thinker, ModelFailed>,
+  stream: Stream,
+  run: Run,
+): void {
   const mcp = new McpOverAcpCaller({
     clientInfo: { name: "harness", version: "1" },
   });
@@ -143,8 +154,9 @@ export function serve(options: Options, stream: Stream, run: Run): void {
               : // Only the app itself has tools: nothing is asked elsewhere.
                 Effect.fail(RequestError.invalidParams()),
           );
+          const thinker = yield* Effect.mapError(think, told);
           const sessionId = crypto.randomUUID();
-          sessions.set(sessionId, makeSession(options, tools.flat(), run));
+          sessions.set(sessionId, makeSession(options, thinker, tools.flat()));
           return { sessionId };
         }),
       ),
@@ -167,11 +179,7 @@ export function serve(options: Options, stream: Stream, run: Run): void {
                 }),
               );
             }
-          }).pipe(
-            Effect.mapError(({ reason, message }) =>
-              RequestError.internalError({ reason }, message),
-            ),
-          );
+          }).pipe(Effect.mapError(told));
           yield* Effect.tryPromise(() => Promise.all(sent));
           return { stopReason };
         }),

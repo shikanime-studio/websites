@@ -41,7 +41,17 @@ export interface Reply {
 export class ModelFailed extends Schema.TaggedError<ModelFailed>()(
   "ModelFailed",
   {
-    reason: Schema.Literals(["missing", "tooLong", "unreadable", "broken"]),
+    /** The last four are of a provider: it doesn't take the key, or can't now. */
+    reason: Schema.Literals([
+      "missing",
+      "tooLong",
+      "unreadable",
+      "broken",
+      "refused",
+      "unpaid",
+      "busy",
+      "away",
+    ]),
     message: Schema.String,
   },
 ) {}

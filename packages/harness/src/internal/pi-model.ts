@@ -8,8 +8,10 @@ import type {
 } from "@earendil-works/pi-ai";
 import type { Model, Reply, Message as Said, Turn } from "../model";
 import type { Run } from "./run";
+import type { Thinker } from "./thinker";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
 import { Cause, Effect, Exit } from "effect";
+import { ModelFailed } from "../model";
 
 /** A model of ours, as Pi asks one. */
 
@@ -80,7 +82,7 @@ const NoUsage: AssistantMessage["usage"] = {
 };
 
 /** What Pi keeps of a model. It costs nothing, and has no address. */
-export const piModel = ({ id }: Model): PiModel<Api> => ({
+const piModel = ({ id }: Model): PiModel<Api> => ({
   ...{ id, name: id, api: "shikanime-harness", provider: "shikanime-studio" },
   ...{ baseUrl: "", reasoning: false, input: ["text"] },
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -97,7 +99,7 @@ const contentOf = ({ text, calls }: Reply): AssistantMessage["content"] => [
 ];
 
 /** Pi wants a stream that never fails: a failure is a message like others. */
-export const streamOf =
+const streamOf =
   (model: Model, run: Run): StreamFn =>
   (info, context, options) => {
     const stream = createAssistantMessageEventStream();
@@ -137,3 +139,21 @@ export const streamOf =
     ).catch(() => undefined);
     return stream;
   };
+
+/** A model of ours, for Pi to ask. */
+export function written(model: Model, run: Run): Thinker {
+  let failure = new ModelFailed({ reason: "broken", message: "No reply" });
+  const watched: Model = {
+    id: model.id,
+    reply: (turn) =>
+      Effect.tapError(model.reply(turn), (failed) =>
+        Effect.sync(() => {
+          failure = failed;
+        }),
+      ),
+  };
+  return {
+    ...{ info: piModel(model), streamFn: streamOf(watched, run) },
+    ...{ isForgetful: true, failure: () => failure },
+  };
+}

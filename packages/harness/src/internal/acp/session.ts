@@ -1,18 +1,16 @@
 import type { AgentEvent, AgentTool } from "@earendil-works/pi-agent-core";
-import type { Model, ModelFailed } from "../../model";
-import type { Run } from "../run";
+import type { ModelFailed } from "../../model";
+import type { Thinker } from "../thinker";
 import { Agent } from "@earendil-works/pi-agent-core";
-import { Effect, Option } from "effect";
-import { piModel, streamOf } from "../pi-model";
+import { Effect } from "effect";
 
 /** Pi, for one conversation with one app. */
 
 export interface Options {
-  readonly model: Model;
   readonly instructions: string;
   /** How often the model is asked for one ask of the person. */
   readonly mostRounds: number;
-  /** How many asks it remembers, the one at hand included. */
+  /** How many asks a model with little room is told, the last one included. */
   readonly remembers: number;
 }
 
@@ -41,26 +39,16 @@ export function lastAsks<M extends { readonly role: string }>(
 }
 
 export function makeSession(
-  { model, instructions, mostRounds, remembers }: Options,
+  { instructions, mostRounds, remembers }: Options,
+  { info, streamFn, isForgetful, failure }: Thinker,
   tools: Array<AgentTool<object, unknown>>,
-  run: Run,
 ): Session {
   let rounds = 0;
-  let failure = Option.none<ModelFailed>();
-  const watched: Model = {
-    id: model.id,
-    reply: (turn) =>
-      Effect.tapError(model.reply(turn), (failed) =>
-        Effect.sync(() => {
-          failure = Option.some(failed);
-        }),
-      ),
-  };
   const agent = new Agent({
-    initialState: { systemPrompt: instructions, model: piModel(model), tools },
-    streamFn: streamOf(watched, run),
+    initialState: { systemPrompt: instructions, model: info, tools },
+    streamFn,
     transformContext: (messages) =>
-      Promise.resolve(lastAsks(messages, remembers)),
+      Promise.resolve(isForgetful ? lastAsks(messages, remembers) : messages),
     finishTurn: () => {
       rounds += 1;
       return rounds >= mostRounds ? { action: "end" } : undefined;
@@ -74,25 +62,23 @@ export function makeSession(
     // Only when it is not let go on does it end on what a tool answered.
     return "max_turn_requests";
   };
-  const start = Effect.sync(() => {
-    rounds = 0;
-    failure = Option.none();
-  });
+  const hasFailed = () => {
+    const last = agent.state.messages.at(-1);
+    return last?.role === "assistant" && last.stopReason === "error";
+  };
   return {
     cancel: Effect.sync(() => agent.abort()),
     prompt: Effect.fnUntraced(function* (text, onEvent) {
       // What was stopped may still be on its way out.
       yield* Effect.promise(() => agent.waitForIdle());
-      yield* start;
+      rounds = 0;
       yield* Effect.acquireRelease(
         Effect.sync(() => agent.subscribe(onEvent)),
         (unsubscribe) => Effect.sync(unsubscribe),
       );
       yield* Effect.promise(() => agent.prompt(text));
-      return yield* Option.match(failure, {
-        onNone: () => Effect.sync(ending),
-        onSome: Effect.fail,
-      });
+      if (hasFailed()) return yield* Effect.fail(failure());
+      return ending();
     }, Effect.scoped),
   };
 }

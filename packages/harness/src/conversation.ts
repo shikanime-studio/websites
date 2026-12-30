@@ -4,11 +4,14 @@ import type {
 } from "@agentclientprotocol/sdk/unstable";
 import type { Scope } from "effect";
 import type { Model } from "./model";
+import type { OwnKey } from "./own-key";
 import type { Tool } from "./tool";
 import { Effect, FiberSet, Option, Queue, Schema, Stream } from "effect";
 import { connect } from "./internal/acp/app-side";
 import { serve } from "./internal/acp/harness-side";
 import { TextPart, Why } from "./internal/acp/messages";
+import { keyed } from "./internal/keyed-model";
+import { written } from "./internal/pi-model";
 import { ModelFailed } from "./model";
 
 /** What happens while an ask is being done, in order. */
@@ -44,13 +47,14 @@ export interface Conversation {
 }
 
 export interface Options {
-  readonly model: Model;
+  /** One that answers here, or a key to one at a provider. */
+  readonly model: Model | OwnKey;
   /** What it is here for, in every ask. */
   readonly instructions: string;
   readonly tools: ReadonlyArray<Tool>;
   /** How often the model is asked for one ask of the person. */
   readonly mostRounds?: number;
-  /** How many asks it remembers, the one at hand included. */
+  /** How many asks a small model remembers, the one at hand included. */
   readonly remembers?: number;
 }
 
@@ -101,15 +105,17 @@ const failed = (cause: unknown): ModelFailed => {
 export const make = Effect.fnUntraced(function* ({
   mostRounds = 6,
   remembers = 3,
+  model,
+  instructions,
   tools,
-  ...options
 }: Options): Effect.fn.Return<Conversation, ModelFailed, Scope.Scope> {
   const run = yield* FiberSet.makeRuntimePromise();
   const toHarness = new TransformStream<AnyMessage, AnyMessage>();
   const toApp = new TransformStream<AnyMessage, AnyMessage>();
   let onUpdate: (update: SessionUpdate) => void = () => undefined;
   serve(
-    { ...options, mostRounds, remembers },
+    { instructions, mostRounds, remembers },
+    "key" in model ? keyed(model, run) : Effect.sync(() => written(model, run)),
     { readable: toHarness.readable, writable: toApp.writable },
     run,
   );
