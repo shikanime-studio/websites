@@ -9,7 +9,10 @@ const type = fc.oneof(
   fc
     .tuple(
       fc.constantFrom("image", "video", "audio", "text", "application"),
-      fc.constantFrom("png", "x-fujifilm-raf", "pdf", "json", "zip", "plain"),
+      fc.constantFrom(
+        ...["png", "x-fujifilm-raf", "x-sony-arw", "pdf", "json", "zip"],
+        "plain",
+      ),
     )
     .map((parts) => parts.join("/")),
 );

@@ -1,7 +1,8 @@
-import type { LensCurve } from "./raf-lens";
+import type { LensCurve } from "../sensor/lens-profile";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { curveValue, LensTag, readLens } from "./raf-lens";
+import { curveValue, DamagedLens, NoLens } from "../sensor/lens-profile";
+import { LensTag, readLens } from "./raf-lens";
 
 const within = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true });
@@ -39,7 +40,7 @@ describe("readLens", () => {
   it("reads every number where the camera put it", async () => {
     await fc.assert(
       fc.property(recorded, (lens) => {
-        const profile = readLens(entriesOf(lens))!;
+        const profile = readLens(entriesOf(lens)).lens!;
         lens.at.forEach((at, i) => {
           const value = (curve: LensCurve) => curveValue(curve, at);
           expect(value(profile.distortion)).toBeCloseTo(
@@ -68,26 +69,12 @@ describe("readLens", () => {
           const count = lens.at.length * (tag === LensTag.fringe ? 3 : 2);
           numbers[1 + (index % count)] = value;
           if (isMissing) entries.delete(tag);
-          expect(readLens(entries)).toBeUndefined();
+          expect(readLens(entries)).toEqual(DamagedLens);
         },
       ),
     );
-    expect(readLens(new Map())).toBeUndefined();
-  });
-});
-
-describe("curveValue", () => {
-  it("stays between the values around a distance", async () => {
-    await fc.assert(
-      fc.property(recorded, within(0, 2), ({ at, distortion }, distance) => {
-        const curve = at.map((x, i) => [x, distortion[i]!] as const);
-        const before = curve.findLast(([x]) => x <= distance) ?? curve[0]!;
-        const after = curve.find(([x]) => x >= distance) ?? curve.at(-1)!;
-        const [low, high] = [before[1], after[1]].sort((a, b) => a - b);
-        const value = curveValue(curve, distance);
-        expect(value).toBeGreaterThanOrEqual(low! - 1e-9);
-        expect(value).toBeLessThanOrEqual(high! + 1e-9);
-      }),
-    );
+    const zeros = [LensTag.light, [0, 0, 0]] as const;
+    expect(readLens(new Map())).toEqual(NoLens);
+    expect(readLens(new Map([zeros]))).toEqual(NoLens);
   });
 });

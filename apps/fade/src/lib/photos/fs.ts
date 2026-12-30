@@ -23,11 +23,11 @@ export interface FileItem {
 }
 
 /**
- * Of cameras, but for the RAF that every app knows. Only here, where a preview
+ * Of cameras, but for the two that every app knows. Only here, where a preview
  * costs no download.
  */
 const RawTypes: Readonly<Record<string, string>> = {
-  ...{ arw: "image/x-sony-arw", nef: "image/x-nikon-nef" },
+  nef: "image/x-nikon-nef",
   ...{ cr2: "image/x-canon-cr2", cr3: "image/x-canon-cr3" },
   ...{ dng: "image/x-adobe-dng", orf: "image/x-olympus-orf" },
   rw2: "image/x-panasonic-rw2",
@@ -202,6 +202,6 @@ export const pickFiles = pick({ multiple: true });
 
 /** The same for one photo. A RAF is not among images for every browser. */
 export const pickFile: Effect.Effect<File | undefined> = Effect.map(
-  pick({ accept: "image/*,.raf" }),
+  pick({ accept: "image/*,.raf,.arw" }),
   ([file]) => file,
 );

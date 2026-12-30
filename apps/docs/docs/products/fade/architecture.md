@@ -18,7 +18,7 @@ flowchart LR
   end
   subgraph worker["Web worker: packages/images"]
     RPC[Effect RPC]
-    CODEC[Codec: JPEG, TIFF, RAF]
+    CODEC[Codec: JPEG, TIFF, RAF, ARW]
     ENGINE[Render engine: TypeGPU]
   end
   subgraph finder["Web worker: packages/people"]
@@ -359,11 +359,13 @@ there.
 ## Drawing
 
 A format only decides how its pixels reach the first texture. JPEG is decoded by
-the browser. A RAF has its sensor data read and demosaiced, for X-Trans and
-Bayer. Then every photo goes through the same plugins, in this order: crop,
-lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
-curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
-grain.
+the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
+demosaiced, for X-Trans and Bayer, with the colors and the lens correction of its
+camera. If those data are damaged or stored in an unknown way, the JPEG in the
+file stands in, and the warning sign says so. Then every photo goes through the
+same plugins, in this order: crop, lens, light, color wheels, RGB mixer, curve,
+color, color mixer, saturation curves, color tone, vignette, noise reduction,
+presence, sharpening, pixel sort, grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
