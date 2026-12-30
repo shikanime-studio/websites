@@ -250,7 +250,7 @@ test("news is shown by the device, and leads to its page, read", async ({
   const id = randomUUID();
   const now = String(Math.floor(Date.now() / 1000));
   await change(
-    `insert into news (id, user_id, app, key, words, path, told_at)
+    `insert into news (id, user_id, client_id, topic, words, path, told_at)
        values ('${id}', '${userId}', 'sorties', '${id}',
        '${JSON.stringify({ en: said, fr: said, ja: said })}', '/settings',
        ${now});`,
