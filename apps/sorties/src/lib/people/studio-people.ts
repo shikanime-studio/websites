@@ -1,11 +1,14 @@
 import type { FoundPerson } from "@shikanime-studio/app/access/people";
 import type { Permission } from "../delivery/transfert";
 import type { Invitee } from "../sortie/sharing";
-import { NobodyFound, PeopleApi } from "@shikanime-studio/app/access/people";
+import { askApp } from "@shikanime-studio/app/access/ask";
+import {
+  NobodyFound,
+  peoplePath,
+  PeopleRpcs,
+} from "@shikanime-studio/app/access/people";
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
 import { AccountsAway, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
@@ -40,29 +43,21 @@ export const studioPeopleAt = ({
   /** Fails when Accounts gives none, as after someone took it back. */
   readonly tokenOf: (permission: Permission) => Promise<string>;
 }) => {
-  const api = (permission: Permission) =>
+  const url = `${site}${peoplePath}`;
+  const tokenFor = (permission: Permission) =>
     Effect.tryPromise({
       try: () => tokenOf(permission),
       catch: () => new NotConnected(),
-    }).pipe(
-      Effect.flatMap((bearer) =>
-        HttpApiClient.make(PeopleApi, {
-          baseUrl: site,
-          transformClient: HttpClient.mapRequest(
-            HttpClientRequest.bearerToken(bearer),
-          ),
-        }),
-      ),
-      Effect.provide(FetchHttpClient.layer),
-    );
+    });
 
   return Layer.succeed(StudioPeople, {
     find: (permission, name) =>
-      Effect.flatMap(api(permission), (client) =>
-        client.find({ query: { name } }),
-      ).pipe(
+      Effect.flatMap(tokenFor(permission), (token) =>
         // Someone is typing, and has the people they know meanwhile.
-        Effect.timeout("3 seconds"),
+        askApp(PeopleRpcs, { url, token, within: "3 seconds" }, (accounts) =>
+          accounts.find({ name }),
+        ),
+      ).pipe(
         Effect.catchTag("NotAuthorized", () => new NotConnected()),
         Effect.mapError((error) =>
           error instanceof NotConnected
@@ -71,10 +66,11 @@ export const studioPeopleAt = ({
         ),
       ),
     invite: (permission, person) =>
-      Effect.flatMap(api(permission), (client) =>
-        client.invite({ params: { person } }),
+      Effect.flatMap(tokenFor(permission), (token) =>
+        askApp(PeopleRpcs, { url, token, within: "5 seconds" }, (accounts) =>
+          accounts.invite({ person }),
+        ),
       ).pipe(
-        Effect.timeout("5 seconds"),
         Effect.catchTag("NotAuthorized", () => new NotConnected()),
         Effect.mapError((error) =>
           error instanceof NotConnected || error instanceof NobodyFound

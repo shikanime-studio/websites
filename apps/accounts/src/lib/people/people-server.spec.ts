@@ -1,17 +1,22 @@
 // @vitest-environment node
+import type { RpcGroup } from "effect/rpc";
 import type { TestAccounts, TestPerson } from "../projects/projects-fixture";
+import { AppAway, askApp } from "@shikanime-studio/app/access/ask";
+import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
 import {
   FewestLetters,
-  FoundPersonSchema,
-  InvitedPersonSchema,
+  NobodyFound,
+  peoplePath,
+  PeopleRpcs,
 } from "@shikanime-studio/app/access/people";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
-import { Effect, Schema } from "effect";
+import { Effect, Result } from "effect";
+import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openAccounts } from "../projects/projects-fixture";
 import { MostFound, readFindableSince, setFindable } from "./people";
-import { peopleHttp } from "./people-server";
+import { answerPeople } from "./people-server";
 
 // Each request goes to a real database, and there are hundreds.
 vi.setConfig({ testTimeout: 120_000 });
@@ -36,22 +41,35 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => accounts.dispose());
 
-const ask = (path: string, person = asker.id) =>
-  peopleHttp(new Request(`https://accounts.test/api/people${path}`), {
-    db: accounts.store.db,
-    caller: () =>
-      Promise.resolve(
-        person ? { app: "sorties", subject: person, token: "token" } : null,
-      ),
-  });
-const find = async (name: string) => {
-  const response = await ask(`?${new URLSearchParams({ name }).toString()}`);
-  expect(response.status).toBe(200);
-  return (await response.json()) as unknown;
-};
-const readFound = Schema.decodeUnknownSync(Schema.Array(FoundPersonSchema), {
-  onExcessProperty: "error",
-});
+/** Another app, whose requests go straight to the server that is tested. */
+const ask = <A, E>(
+  use: Parameters<typeof askApp<PeopleCalls, A, E>>[2],
+  person = asker.id,
+) =>
+  askApp(
+    PeopleRpcs,
+    { url: `https://accounts.test${peoplePath}`, token: "token", within: 9000 },
+    use,
+  ).pipe(
+    Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
+      answerPeople(new Request(input, init), {
+        db: accounts.store.db,
+        caller: () =>
+          Promise.resolve(
+            person ? { app: "sorties", subject: person, token: "token" } : null,
+          ),
+      }),
+    ),
+    Effect.result,
+    Effect.runPromise,
+  );
+type PeopleCalls = RpcGroup.Rpcs<typeof PeopleRpcs>;
+
+const search = (name: string, person?: string) =>
+  ask((accounts) => accounts.find({ name }), person);
+const invite = (person: string) =>
+  ask((accounts) => accounts.invite({ person }));
+const find = async (name: string) => Result.getOrThrow(await search(name));
 
 interface Someone {
   name: string;
@@ -99,7 +117,7 @@ describe("finding people by their name", () => {
           for (const [at, is] of all.entries()) await become(people[at]!, is);
           await become(asker, me);
           const text = all[wanted]!.name;
-          const found = readFound(await find(text));
+          const found = await find(text);
           const ids = found.map(({ id }) => id);
 
           expect(ids).not.toContain(asker.id);
@@ -109,14 +127,11 @@ describe("finding people by their name", () => {
             if (!canBeFound) expect(ids).not.toContain(id);
             else if (is.name.includes(text)) expect(ids).toContain(id);
 
-            const invited = await ask(`/${id}`);
-            expect(invited.status).toBe(canBeFound ? 200 : 404);
-            const answer: unknown = await invited.json();
-            if (canBeFound) {
-              expect(
-                Schema.decodeUnknownSync(InvitedPersonSchema)(answer),
-              ).toEqual({ name: is.name, email: people[at]!.email });
-            }
+            expect(await invite(id)).toEqual(
+              canBeFound
+                ? Result.succeed({ name: is.name, email: people[at]!.email })
+                : Result.fail(new NobodyFound()),
+            );
           }
           for (const person of found) {
             expect(person.name.toLowerCase()).toContain(text.toLowerCase());
@@ -137,9 +152,7 @@ describe("finding people by their name", () => {
         banned: false,
       });
       for (const typed of ["élodie", "Élodie", "ÉLODIE MARTIN", "mart"]) {
-        expect(readFound(await find(typed)).map(({ id }) => id)).toContain(
-          who.id,
-        );
+        expect((await find(typed)).map(({ id }) => id)).toContain(who.id);
       }
     }
   });
@@ -153,29 +166,32 @@ describe("finding people by their name", () => {
         banned: false,
       });
     }
-    expect(readFound(await find("Crowd"))).toHaveLength(MostFound);
+    expect(await find("Crowd")).toHaveLength(MostFound);
     await fc.assert(
       fc.asyncProperty(
         fc.string({ maxLength: FewestLetters - 1 }),
         async (short) => {
-          const query = new URLSearchParams({ name: ` ${short} ` });
-          expect((await ask(`?${query.toString()}`)).status).toBe(400);
+          const answer = await search(` ${short} `);
+          expect(Result.isFailure(answer) && answer.failure).toBeInstanceOf(
+            AppAway,
+          );
         },
       ),
     );
   });
 
   it("is refused to an app that they did not allow, or no more", async () => {
-    const [other] = people;
-    expect((await ask("?name=Crowd", "")).status).toBe(401);
-    expect((await ask("?name=Crowd", other!.id)).status).toBe(401);
-    await accounts.allow(other!.id, "sorties", [accessScopes.projects]);
-    expect((await ask("?name=Crowd", other!.id)).status).toBe(401);
-    await accounts.disallow(other!.id, "sorties");
-    await accounts.allow(other!.id, "sorties", [accessScopes.people]);
-    expect((await ask("?name=Crowd", other!.id)).status).toBe(200);
-    await accounts.disallow(other!.id, "sorties");
-    expect((await ask("?name=Crowd", other!.id)).status).toBe(401);
+    const refused = Result.fail(new NotAuthorized());
+    const { id } = people[1]!;
+    expect(await search("Crowd", "")).toEqual(refused);
+    expect(await search("Crowd", id)).toEqual(refused);
+    await accounts.allow(id, "sorties", [accessScopes.projects]);
+    expect(await search("Crowd", id)).toEqual(refused);
+    await accounts.disallow(id, "sorties");
+    await accounts.allow(id, "sorties", [accessScopes.people]);
+    expect(Result.isSuccess(await search("Crowd", id))).toBe(true);
+    await accounts.disallow(id, "sorties");
+    expect(await search("Crowd", id)).toEqual(refused);
   });
 });
 

@@ -1,10 +1,5 @@
 import { Context, Schema } from "effect";
-import {
-  HttpApi,
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiMiddleware,
-} from "effect/http-api";
+import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { NotAuthorized } from "./not-authorized";
 
 /**
@@ -46,7 +41,6 @@ export type InvitedPerson = typeof InvitedPersonSchema.Type;
 export class NobodyFound extends Schema.TaggedError<NobodyFound>()(
   "NobodyFound",
   {},
-  { httpApiStatus: 404 },
 ) {}
 
 /** Who asks. They never find themselves. */
@@ -56,28 +50,23 @@ export class PeopleCaller extends Context.Service<
 >()("@shikanime-studio/app/PeopleCaller") {}
 
 /** Refuses an app that nobody allowed to look for people. */
-export class PeopleAccess extends HttpApiMiddleware.Service<
+export class PeopleAccess extends RpcMiddleware.Service<
   PeopleAccess,
   { provides: PeopleCaller }
 >()("@shikanime-studio/app/PeopleAccess", { error: NotAuthorized }) {}
 
-export class PeopleGroup extends HttpApiGroup.make("people", {
-  topLevel: true,
-})
-  .add(
-    HttpApiEndpoint.get("find", "/people", {
-      query: { name: NameSearch },
-      success: Schema.Array(FoundPersonSchema),
-    }),
-    /** Their address, for who invites them. */
-    HttpApiEndpoint.get("invite", "/people/:person", {
-      params: { person: PersonId },
-      success: InvitedPersonSchema,
-      error: NobodyFound,
-    }),
-  )
-  .middleware(PeopleAccess) {}
+/** Where Accounts answers the calls below. */
+export const peoplePath = "/rpc/people";
 
-export class PeopleApi extends HttpApi.make("people")
-  .add(PeopleGroup)
-  .prefix("/api") {}
+export class PeopleRpcs extends RpcGroup.make(
+  Rpc.make("find", {
+    payload: { name: NameSearch },
+    success: Schema.Array(FoundPersonSchema),
+  }),
+  /** Their address, for who invites them. */
+  Rpc.make("invite", {
+    payload: { person: PersonId },
+    success: InvitedPersonSchema,
+    error: NobodyFound,
+  }),
+).middleware(PeopleAccess) {}
