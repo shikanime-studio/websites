@@ -1,5 +1,6 @@
 ---
-position: 20
+position: 41
+group: Make Fade yours
 ---
 
 # Customize Fade
@@ -11,9 +12,9 @@ the theme. To switch off the tools you don't need, see
 ## Arrange the panels
 
 **Edit** is made of panels: **Preview** with the photo, **Versions**, **Steps**,
-**Photos**, the scopes, the tools, **Export** and **Guide**. Each has a tab with
-its name, and panels that share a space are tabs beside each other. Fade
-remembers how you arrange them, in the Library and in Edit each by itself.
+**Photos**, the scopes and the tools. Each has a tab with its name, and panels
+that share a space are tabs beside each other. Fade remembers how you arrange
+them, in the Library, in Edit and in Export each by itself.
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
   another panel, or along a whole side. The preview moves like the others.
@@ -28,11 +29,14 @@ remembers how you arrange them, in the Library and in Edit each by itself.
 - **Pull out:** drag Frame, Color or Effects out of the tools by its name, or
   press the button beside it. It becomes a panel of its own. To undo this,
   drag it back onto the middle of the tools.
-- **Save:** press **Layouts** in the header, and give the panels as they are now
-  a name. The same name again saves over it. The Library and Edit have a list
-  each.
-- **Go back:** press a name under **Layouts**, or search for it. **Fade's own**
-  puts the panels back where they started.
+- **Choose a layout:** press **Layouts** in the header, and press the drawing of
+  one. Edit has Simple, Color, Retouching and Sorting, and the Library has Only
+  photos. Only those your window has room for are there.
+  **Fade's own** puts the panels back where they started.
+- **Save your own:** in the same window, give the panels as they are now a name.
+  The same name again saves over it. The buttons beside it rename or delete it,
+  and a double click on its name renames it too. The Library, Edit and Export
+  have layouts of their own.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows

@@ -1,5 +1,5 @@
 ---
-position: 13
+position: 14
 ---
 
 # Share files
@@ -31,4 +31,12 @@ the sortie doesn't.
 Files are deleted after seven days. The list says when. You can remove what you
 sent before that. Your live files can hold 512 MiB in all.
 
-To keep them for longer, use a [shared folder](./shared-folder.md).
+Sorties doesn't keep files for longer. Download what you want to keep, or put it
+in your [drive](https://transfert.shikanime.studio/guide/drive).
+
+## Open what was there before
+
+- A sortie that has a shared folder keeps a link to it in **Files**. Nothing in
+  it is deleted. Sorties doesn't change who's in it anymore: whoever made it does
+  that [in Accounts](https://accounts.shikanime.studio/guide/share-projects).
+- Photos that were uploaded to a shoot stay on its page, under **Photos**.

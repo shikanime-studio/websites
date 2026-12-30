@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import type { SearchEntry } from "../../lib/workspace/search";
-import type { Sought } from "../../lib/workspace/sought-atoms";
-import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { GuideAddress } from "@shikanime-studio/app/guide";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -25,21 +25,22 @@ import {
   Stethoscope,
   Store,
   Undo2,
+  WandSparkles,
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import {
   canPasteAtom,
   copiedEditsAtom,
   pasteAtom,
 } from "../../lib/edits/copied-atoms";
 import { stepsIn } from "../../lib/edits/edit-graph";
-import { GlobalLayerId, history, shownVersion } from "../../lib/edits/edits";
+import { history, shownVersion } from "../../lib/edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
-  selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
 import { noteOn, pinnedVersions } from "../../lib/edits/marks";
@@ -58,7 +59,6 @@ import {
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
 import { allToolsOf } from "../../lib/workspace/tools";
-import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import {
   isEditGroup,
   isWorkspace,
@@ -68,10 +68,10 @@ import {
   Workspaces,
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
-import { useOpenGuide } from "../guide/useOpenGuide";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
+import { useGoToTool } from "./useGoToTool";
 import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
 import { useTools } from "./useTools";
@@ -87,9 +87,8 @@ function useToolEntries(): readonly SearchEntry[] {
   const { change } = usePanels();
   const { files } = useGallery();
   const isPhone = useIsPhone();
-  const showTool = useAtomSet(shownToolAtom);
   const seek = useAtomSet(soughtAtom);
-  const layer = useAtomValue(selectedLayerAtom);
+  const goTo = useGoToTool();
   const dispatch = useAtomSet(editActionAtom);
   const plugins = useAtomValue(pluginsAtom);
   const allPlaces = useAtomValue(placesAtom);
@@ -117,24 +116,6 @@ function useToolEntries(): readonly SearchEntry[] {
     }));
   if (files.length === 0) return [...places, ...workspaces];
 
-  const goTo = (workspace: Workspace, sought: Sought) => {
-    // A split has no settings. The whole photo always does.
-    if (!layer) dispatch({ _tag: "select", id: GlobalLayerId });
-    open(workspace);
-    // It is all there is to see there.
-    if (workspace === "export") return;
-    if (isEditGroup(workspace)) setOpen(workspace, true);
-    // The step is with the tools, also when all groups are pulled out.
-    const isInGroup = isEditGroup(workspace) && sought.tool !== "step";
-    change({
-      _tag: "reveal",
-      place: placeOf(workspace),
-      id: isInGroup ? workspace : "tools",
-    });
-    showTool({ workspace, tool: sought.tool });
-    // A phone shows one tool at a time, so it is on screen already.
-    if (!isPhone || sought.param !== undefined) seek(sought);
-  };
   const tools = Workspaces.flatMap((workspace) =>
     allToolsOf(workspace, allTools)
       .filter(({ isForPhone }) => isPhone || !isForPhone)
@@ -189,6 +170,7 @@ function useEditEntries(): readonly SearchEntry[] {
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
+  const openAsk = useAtomSet(isAskOpenAtom);
   const choose = useAtomSet(chooseAtom);
   const undoAll = useAtomSet(undoAllAtom);
   const canUndoAll = useAtomValue(lastSharedChangeAtom) !== null;
@@ -213,6 +195,7 @@ function useEditEntries(): readonly SearchEntry[] {
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
       does(label, icon, run, !isDisabled),
     ),
+    ...does(t("ask"), WandSparkles, () => openAsk(true)),
     ...does(t("copy"), toolIcon("copy"), copy),
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
     ...does(t("chosen.all"), CheckCheck, () => choose("all")),
@@ -244,9 +227,9 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { place, panels, isShown, grid, change } = usePanels();
+  const { place, panels, isShown, grid, change, hasRoomFor } = usePanels();
   const actionsOf = usePanelActions();
-  const saved = useAtomValue(savedLayoutsAtom)[place]?.saved ?? [];
+  const layouts = useAtomValue(savedLayoutsAtom)[place];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");
@@ -290,7 +273,15 @@ function usePanelEntries(): readonly SearchEntry[] {
       ...{ label: t("layouts"), isSearchedOnly: true },
       run: () => choose(true),
     },
-    ...saved.map(({ name }) => ({
+    ...(layouts?.ready ?? [])
+      .filter(({ startsIn }) => hasRoomFor(startsIn))
+      .map(({ id, title }) => ({
+        ...{ id: `readyLayout:${id}`, group, icon: LayoutDashboard },
+        label: t("layout.use", { name: t(title) }),
+        isSearchedOnly: true,
+        run: () => change({ _tag: "ready", place, id }),
+      })),
+    ...(layouts?.saved ?? []).map(({ name }) => ({
       ...{ id: `layout:${name}`, group, icon: LayoutDashboard },
       ...{ label: t("layout.use", { name }), isSearchedOnly: true },
       run: () => change({ _tag: "use", place, name }),
@@ -301,12 +292,12 @@ function usePanelEntries(): readonly SearchEntry[] {
 /** The pages of the guide, by what they are about. */
 function useGuideEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const open = useOpenGuide();
+  const navigate = useNavigate();
   return Pages.all.map(({ path, title }) => ({
     id: `guide:${path}`,
     ...{ group: t("guide"), label: title, isSearchedOnly: true },
     icon: BookOpen,
-    run: () => open({ path }),
+    run: () => void navigate({ href: Spot.toAddress(GuideAddress, { path }) }),
   }));
 }
 

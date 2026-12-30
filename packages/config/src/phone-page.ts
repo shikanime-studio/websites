@@ -124,9 +124,79 @@ export const expectFitForPhone = (page: Page) =>
     )
     .toEqual([]);
 
+/** A window whose margins show the grid. */
+const wide = fc.integer({ min: 1500, max: 2560 });
+
 /**
- * What the pages of every app have to do on a phone: stay within its width,
- * and be read and pressed without zooming.
+ * What a page writes over the lines of its background, which are only drawn
+ * beside its column. It runs in the page, so it uses nothing from outside.
+ */
+function textOverLines(): string[] {
+  const lengthOf = (name: string) => {
+    const probe = document.createElement("div");
+    probe.style.cssText = `position:absolute;width:${name}`;
+    document.body.insertAdjacentElement("beforeend", probe);
+    const { width } = probe.getBoundingClientRect();
+    probe.remove();
+    return width;
+  };
+  const column = lengthOf("var(--studio-sheet, var(--studio-page))");
+  const middle = document.documentElement.clientWidth / 2;
+  /** A bar or a panel hides the lines behind it. */
+  const isCovered = (element: Element | null): boolean =>
+    element !== null &&
+    !element.matches(".studio-frame, .studio-blueprint, body") &&
+    (getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)" ||
+      isCovered(element.parentElement));
+  /** Where an element shows, without what a box around it cuts off. */
+  const seenOf = (
+    element: Element | null,
+    { left, right }: { left: number; right: number },
+  ): { left: number; right: number } => {
+    if (!element) return { left, right };
+    const box = element.getBoundingClientRect();
+    const cuts = getComputedStyle(element).overflowX !== "visible";
+    return seenOf(element.parentElement, {
+      left: cuts ? Math.max(left, box.left) : left,
+      right: cuts ? Math.min(right, box.right) : right,
+    });
+  };
+
+  const faults: string[] = [];
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { currentNode: text } = texts;
+    const element = text.parentElement;
+    if (!element?.checkVisibility() || !text.textContent?.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const { left, right } = seenOf(element, range.getBoundingClientRect());
+    // What only a screen reader gets is one pixel wide.
+    if (right - left <= 1 || isCovered(element)) continue;
+    // Half a pixel is lost to rounding.
+    const reach = Math.max(middle - left, right - middle);
+    if (reach > column / 2 + 0.5) {
+      faults.push(text.textContent.trim().slice(0, 40));
+    }
+  }
+  return faults;
+}
+
+/** What is under the thumb, and where: each name with its left edge. */
+export const tabsOf = (page: Page) =>
+  page
+    .locator("nav.studio-tabs > *")
+    .evaluateAll((tabs) =>
+      tabs.map(
+        (tab) =>
+          `${tab.textContent.trim()} at ${tab.getBoundingClientRect().x.toFixed(0)}`,
+      ),
+    );
+
+/**
+ * What the pages of every app have to do on a phone: stay within its width, be
+ * read and pressed without zooming, and keep the same pages under the thumb. In
+ * a wide window, where the grid shows, they keep their text off its lines.
  */
 export function testOnPhones(addresses: readonly string[]) {
   for (const address of addresses) {
@@ -142,5 +212,33 @@ export function testOnPhones(addresses: readonly string[]) {
         await expectFitForPhone(page);
       }
     });
+
+    test(`${address} keeps its text off the grid`, async ({ page }) => {
+      const width = await generated("The width of the window", wide);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(address);
+      await expect(page.getByRole("banner")).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(textOverLines).catch(() => ["loading"]), {
+          timeout: 10_000,
+        })
+        .toEqual([]);
+    });
   }
+
+  // Where an app has no such bar, it has none on any page.
+  test("the same pages are under the thumb on every page", async ({ page }) => {
+    await page.setViewportSize({ width: narrowest, height: 640 });
+    const tabs: string[][] = [];
+    for (const address of addresses) {
+      await page.goto(address);
+      await expect(page.getByRole("banner")).toBeVisible();
+      tabs.push(await tabsOf(page));
+    }
+    for (const each of tabs) expect(each).toEqual(tabs[0]);
+    // Only what people open often: the guide is in the settings.
+    await expect(page.locator('nav.studio-tabs a[href="/guide"]')).toHaveCount(
+      0,
+    );
+  });
 }

@@ -17,6 +17,7 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
+import { onItsStep } from "../edits/transactions";
 import { exporterOf } from "../export/exporters";
 import { exportersAtom, pluginIdsAtom } from "../plugins/plugin-atoms";
 import { findPlugin } from "../plugins/plugins";
@@ -53,6 +54,7 @@ function modulesIn(command: DraftCommand): readonly string[] {
     case "crop":
       return [crop.id];
     case "applyModules":
+    case "applyPreset":
       return Object.keys(command.modules);
     default:
       return [];
@@ -98,7 +100,11 @@ const runCommands = (
   runAll(
     edits,
     commands,
-    { author, ...(label !== undefined && { label }) },
+    {
+      author,
+      ...(label !== undefined && { label }),
+      onSteps: (graph, command) => onItsStep(graph, command, systemStamp.id),
+    },
     systemStamp,
   ).pipe(
     Result.mapError(({ index, refusal }) =>

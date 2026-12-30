@@ -56,20 +56,33 @@ export async function openMade(page: Page) {
   await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
 }
 
+/** The pages of Fade, at the foot of a phone. */
+export const pageTab = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name });
+
+/** What has a tab of its own, and not one that several groups share. */
+const isPlace = (workspace: string) =>
+  workspace === "Library" || workspace === "Export";
+
+/** The library, the export, or a group of tools in Edit, on a phone. */
+export async function openOnPhone(page: Page, workspace: string) {
+  if (isPlace(workspace)) return pageTab(page, workspace).tap();
+  const tools = page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: workspace });
+  if (!(await tools.isVisible())) await pageTab(page, "Edit").tap();
+  await tools.tap();
+}
+
 /** Make a project of what was picked, and look at its first photo in Edit. */
 export async function startProject(page: Page, name?: string) {
   await createProject(page, name);
   await openMade(page);
-  const tabs = page.getByRole("navigation", { name: "Workspaces" });
-  if (await tabs.isVisible()) {
-    // A second tap leaves only the photo.
-    const library = tabs.getByRole("button", { name: "Library" });
-    const edit = tabs.getByRole("button", { name: "Edit", exact: true });
-    await library.or(edit).last().click();
-    return;
-  }
-  const header = page.getByRole("banner");
-  await header.getByRole("link", { name: "Edit", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
+  const pages = (await tabs.isVisible()) ? tabs : page.getByRole("banner");
+  await pages.getByRole("link", { name: "Edit", exact: true }).click();
 }
 
 /**
@@ -136,21 +149,13 @@ export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 /** Go to other tools, in a window that is wide enough for panels. */
 export async function enter(page: Page, workspace: Workspace) {
   const header = page.getByRole("banner");
-  if (workspace === "Export") {
-    await header.getByRole("button", { name: workspace }).click();
-    return;
-  }
-  const isLibrary = workspace === "Library";
   const link = header.getByRole("link", {
-    name: isLibrary ? workspace : "Edit",
+    name: isPlace(workspace) ? workspace : "Edit",
     exact: true,
   });
   await link.click();
   await expect(link).toHaveAttribute("aria-current", "page");
-  if (isLibrary) return;
-  // The export may be in front of the tools.
-  const tools = page.getByRole("tab", { name: "Edit", exact: true });
-  if (await tools.isVisible()) await tools.click();
+  if (isPlace(workspace)) return;
   await unfold(page, workspace);
 }
 

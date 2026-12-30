@@ -4,6 +4,7 @@ import {
   enter,
   fixture,
   openFolder,
+  openOnPhone,
   photo,
   press,
   select,
@@ -112,16 +113,11 @@ test.describe("on a phone", () => {
     isMobile: true,
   });
 
-  const tab = (page: Page, name: string) =>
-    page
-      .getByRole("navigation", { name: "Workspaces" })
-      .getByRole("button", { name });
-
   test("photos are chosen with a finger, and edited as one", async ({
     page,
   }) => {
     await openFolder(page, names.map(fixture));
-    await tab(page, "Library").tap();
+    await openOnPhone(page, "Library");
     await button(page, "Choose several").tap();
     await expect(bar(page)).toContainText("1 photo chosen");
     await thumbnail(page, names[2]).tap();
@@ -131,7 +127,7 @@ test.describe("on a phone", () => {
       "true",
     );
 
-    await tab(page, "Color").tap();
+    await openOnPhone(page, "Color");
     await expect(bar(page)).toContainText("2 photos chosen");
     await press(page, "Exposure", "ArrowRight", 4);
     await expect(result(page)).toHaveText("2 of 2 photos changed");
@@ -149,7 +145,7 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await openFolder(page, names.map(fixture));
-    await tab(page, "Library").tap();
+    await openOnPhone(page, "Library");
     const client = await page.context().newCDPSession(page);
     const hold = async (name: string) => {
       const { x, y, width, height } = (await thumbnail(

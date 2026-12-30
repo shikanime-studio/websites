@@ -1,3 +1,4 @@
+import type { Access } from "../rpc/contract";
 import { MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { Data } from "effect";
 
@@ -25,43 +26,60 @@ export function refusalOf(
   return total > maxBytes ? { reason: "tooLarge" } : null;
 }
 
-/** One upload-flow phase. */
+/** Where someone is on the way from files to a link. */
 export type Phase = Data.TaggedEnum<{
   // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
   Idle: {};
+  /** Files are chosen, and wait for who chose them to send them. */
+  Chosen: {
+    /** Why they can't be sent as they are, or were not the last time. */
+    readonly problem: Refusal | null;
+  };
   // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
   Uploading: {};
-  Done: { readonly url: string };
-  Error: Refusal;
+  Done: { readonly url: string; readonly access: Access };
 }>;
 
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Phase = Data.taggedEnum<Phase>();
 
-const phaseError = Phase.Error;
-
 export type PhaseEvent =
   | {
       readonly _tag: "pick";
+      /** All that are chosen now. */
       readonly files: readonly Picked[];
       readonly maxBytes: number;
     }
-  | { readonly _tag: "linkReady"; readonly url: string }
+  | { readonly _tag: "send" }
+  | {
+      readonly _tag: "linkReady";
+      readonly url: string;
+      readonly access: Access;
+    }
   | { readonly _tag: "fail"; readonly reason: Problem }
   | { readonly _tag: "wait" }
   | { readonly _tag: "reset" };
 
+/** What is wrong with the files themselves, and stays so until they change. */
+const lasting: ReadonlySet<Problem> = new Set(["tooMany", "empty", "tooLarge"]);
+
+export const canSend = (phase: Phase): boolean =>
+  phase._tag === "Chosen" &&
+  (phase.problem === null || !lasting.has(phase.problem.reason));
+
 /** Pure phase machine: every UI event maps to the next phase. */
-export function reduce(_phase: Phase, event: PhaseEvent): Phase {
+export function reduce(phase: Phase, event: PhaseEvent): Phase {
   switch (event._tag) {
-    case "pick": {
-      const refusal = refusalOf(event.files, event.maxBytes);
-      return refusal ? phaseError(refusal) : Phase.Uploading();
-    }
+    case "pick":
+      return event.files.length === 0
+        ? Phase.Idle()
+        : Phase.Chosen({ problem: refusalOf(event.files, event.maxBytes) });
+    case "send":
+      return canSend(phase) ? Phase.Uploading() : phase;
     case "linkReady":
-      return Phase.Done({ url: event.url });
+      return Phase.Done({ url: event.url, access: event.access });
     case "fail":
-      return phaseError({ reason: event.reason });
+      return Phase.Chosen({ problem: { reason: event.reason } });
     // They are on the device, so others can be chosen in the meantime.
     case "wait":
     case "reset":

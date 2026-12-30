@@ -7,6 +7,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
   connectedDriveAtom,
@@ -38,6 +39,7 @@ const labelOf = ({ kept, isOwn }: Place): MessageKey => {
 /** Syncs the open photos with the drive, for who connected one. */
 export function DriveSection() {
   const t = useWords();
+  const why = useWhy();
   const connected = useAtomValue(connectedDriveAtom);
   const place = useAtomValue(openPlaceAtom);
   const folder = useAtomValue(driveFolderAtom);
@@ -69,7 +71,7 @@ export function DriveSection() {
         {folder && <SyncProgress drive={drive} />}
         {kept !== null && <Text type="supporting">{kept}</Text>}
         {AsyncResult.isFailure(setting) && !setting.waiting && (
-          <Banner status="error" title={t("drive.noAnswer")} />
+          <Banner status="error" title={why(setting.cause)} />
         )}
         {folder && <SyncTroubles drive={drive} />}
       </div>

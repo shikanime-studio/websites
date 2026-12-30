@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
   canPasteAtom,
@@ -27,6 +28,7 @@ const Options = [
 /** Takes the edits of the photo on screen to others. */
 export function CopySection() {
   const t = useWords();
+  const why = useWhy();
   const active = useAtomValue(activeEditsAtom);
   const isPhone = useIsPhone();
   const copy = useAtomSet(copiedEditsAtom);
@@ -80,8 +82,8 @@ export function CopySection() {
           {!pasting.waiting &&
             AsyncResult.match(pasting, {
               onInitial: () => null,
-              onFailure: () => (
-                <Text type="supporting">{t("copy.failed")}</Text>
+              onFailure: ({ cause }) => (
+                <Text type="supporting">{why(cause, t("copy.failed"))}</Text>
               ),
               onSuccess: ({ value: { pasted, failed } }) => (
                 <Text type="supporting">

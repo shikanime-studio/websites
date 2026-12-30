@@ -186,8 +186,11 @@ client-only editor or a server-rendered app.
   `StudioFrame` its `tabs`: a `StudioTabBar`, at the foot of the screen, with
   `home` first and the places people go most, five at most, and six only when
   their names are short in every language: try 320px. It replaces the
-  header's links there. `<StudioHead name="…" />` in the document's head lets
-  the app fill the screen and open from the home screen; it needs
+  header's links there. It is the same on every page, and holds no tools: an
+  editor has those in a row of its own above it. A page that needs an account is
+  greyed until someone signs in, with `disabledMessage`.
+  `<StudioHead name="…" />` in the document's head lets the app fill the screen
+  and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
   icons. What sticks to an edge adds `env(safe-area-inset-*)`.
 - **A finger and an eye need room.** Under 768px the type scale is a step
@@ -213,7 +216,12 @@ client-only editor or a server-rendered app.
   is greyed with the reason. `useIsOnline()` tells a component.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
-- **The page** is one column, `--studio-page` wide, on the faint grid. It opens
+- **The grid stays in the margins.** Every `.studio-frame` draws it, and the
+  column of the page covers it, so no line runs behind what is read. In a window
+  no wider than the column there is none. Astro pages without a frame take
+  `.studio-blueprint`. A site with a wider column gives its width as
+  `--studio-sheet`, as Docs does. `testOnPhones` checks it in wide windows too.
+- **The page** is one column, `--studio-page` wide, in a `.studio-shell`. It opens
   with a label, one title, and a line of text, over a hairline.
 - **No numbers** on labels, sections or cells, unless they count something real.
 - `src/apps.ts` is the one list of apps. An app joins it when it is online.

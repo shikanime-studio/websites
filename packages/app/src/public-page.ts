@@ -7,7 +7,9 @@ import {
 import {
   canonicalAddress,
   foundPage,
+  hiddenPage,
   pageTags,
+  sharedTags,
 } from "@shikanime-studio/design/search/page-tags";
 
 /**
@@ -31,6 +33,15 @@ export function publicPage(
   };
 }
 
-/** The same for the front page of an app, which also names the app. */
+/**
+ * The `meta` of the root of an app: no page may be found until it says so, and
+ * a link to any of them, sent to a friend, shows which app it opens.
+ */
+export const hiddenPages = (app: Omit<PublicPage, "path">) => [
+  hiddenPage,
+  ...sharedTags(app),
+];
+
+/** `publicPage` for the front page of an app, which also names the app. */
 export const publicHome = (page: Omit<PublicPage, "path">) =>
   publicPage({ ...page, path: "/", data: [siteData(page)] });

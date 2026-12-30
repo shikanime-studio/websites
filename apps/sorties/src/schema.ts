@@ -101,26 +101,6 @@ export const sortieAttendees = sqliteTable(
   (t) => [primaryKey({ columns: [t.sortieId, t.userId] })],
 );
 
-export const sortieLocations = sqliteTable(
-  "sortie_location",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    sortieId: text("sortie_id")
-      .notNull()
-      .references(() => sorties.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    lat: real("lat").notNull(),
-    lng: real("lng").notNull(),
-    accuracyMeters: real("accuracy_meters"),
-    createdAt: integer("created_at", { mode: "timestamp" })
-      .notNull()
-      .default(sql`(unixepoch())`),
-  },
-  (t) => [uniqueIndex("sortie_location_user").on(t.sortieId, t.userId)],
-);
-
 /** A franchise or work: "Genshin Impact", "Frieren". */
 export const series = sqliteTable(
   "series",
@@ -295,18 +275,21 @@ export const sortieDeliveries = sqliteTable(
   ],
 );
 
-/** The project whose folder holds the files of a sortie, instead of transfers. */
+/**
+ * The project whose folder held the files of a sortie, when it could have one.
+ * Nothing is added to it: its rows are only the way to those folders.
+ */
 export const sortieProjects = sqliteTable("sortie_project", {
   sortieId: text("sortie_id")
     .primaryKey()
     .references(() => sorties.id, { onDelete: "cascade" }),
   /** Its id in Accounts, and in Transfert. */
   projectId: text("project_id").notNull(),
-  /** Who owns the project, in whose name its people are changed. */
+  /** Who owns the project. */
   createdBy: text("created_by")
     .notNull()
     .references(() => users.id, { onDelete: "no action" }),
-  /** Who Sorties put in the project, and as what. See `src/lib/delivery/seats.ts`. */
+  /** Who Sorties put in the project, and as what. */
   members: text("members", { mode: "json" })
     .$type<unknown>()
     .notNull()
@@ -321,7 +304,8 @@ export const photographerProfiles = sqliteTable(
       .notNull()
       .primaryKey()
       .references(() => users.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull(),
+    /** A copy of the one in Accounts. Null until they choose one there. */
+    handle: text("handle"),
     headline: text("headline"),
     bio: text("bio"),
     location: text("location"),
@@ -338,7 +322,7 @@ export const photographerProfiles = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [uniqueIndex("photographer_profile_slug").on(t.slug)],
+  (t) => [uniqueIndex("photographer_profile_handle").on(t.handle)],
 );
 
 export interface Schema extends Record<string, unknown> {
@@ -348,7 +332,6 @@ export interface Schema extends Record<string, unknown> {
   verifications: typeof verifications;
   sorties: typeof sorties;
   sortieAttendees: typeof sortieAttendees;
-  sortieLocations: typeof sortieLocations;
   sortiePhotos: typeof sortiePhotos;
   series: typeof series;
   characters: typeof characters;

@@ -10,7 +10,11 @@ import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
-import { hasLayerAtom, isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import {
+  hasLayerAtom,
+  hasMaskAtom,
+  isLoadingEditsAtom,
+} from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { phoneToolOf, toolsOf } from "../../lib/workspace/tools";
 import {
@@ -18,7 +22,7 @@ import {
   isFrameTool,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
-import { hasSteps, isEditGroup } from "../../lib/workspace/workspaces";
+import { isEditGroup } from "../../lib/workspace/workspaces";
 import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
 import { OffNotice } from "./OffNotice";
@@ -30,13 +34,14 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
+  const hasMask = useAtomValue(hasMaskAtom);
   const hasDrive = useAtomValue(isDriveConnectedAtom);
   const [taken, take] = useAtom(shownToolAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   const all = useTools();
   if (!selectedFile) return null;
 
-  const atHand = { hasLayer, hasDrive, isPhone: true };
+  const atHand = { hasLayer, hasMask, hasDrive, isPhone: true };
   const tools = toolsOf(workspace, all, selectedFile, atHand);
   const wanted = phoneToolOf(workspace, all, taken[workspace])?.id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0];
@@ -50,7 +55,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
       aria-label={t(`workspace.${workspace}`)}
       className="bg-surface border-border animate-sheet-in flex max-h-[48dvh] shrink-0 flex-col border-t"
     >
-      {hasSteps(workspace) && <StepGraph />}
+      {isEditGroup(workspace) && <StepGraph />}
       {tools.length > 1 && (
         <div className="border-border flex shrink-0 items-center border-b px-2">
           <div className="min-w-0 flex-1">

@@ -1,4 +1,6 @@
+import type { ModuleSettings } from "@shikanime-studio/images";
 import type { Chosen } from "../ui-atoms";
+import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
@@ -34,6 +36,7 @@ import {
   systemStamp,
 } from "./edits";
 import { holderOf, isPhotoPart } from "./photo-parts";
+import { presetStepOf, withPreset } from "./preset-step";
 import { isForAll, withIds } from "./together";
 import { adjusting, applying } from "./transactions";
 
@@ -55,7 +58,11 @@ export const stackAtom = make(
 
 /** Whether the sliders for the whole photo can say what a step does. */
 const isForPhoto = (step: Step): boolean =>
-  !isSplit(step) && !isMasked(step) && !isPhotoPart(step);
+  !isSplit(step) &&
+  !isMasked(step) &&
+  !isPhotoPart(step) &&
+  // What is moved by hand stays once another preset takes its place.
+  step.preset === undefined;
 
 /** Where edits of the whole photo go on: its last step that is for all of it. */
 const lastForPhoto = (graph: Graph): Step =>
@@ -101,7 +108,22 @@ export const moduleLayerAtom = family((module: string) =>
   }).pipe(withEquality(Equal.equals)),
 );
 
-export const overlaysAtom = make((get) => drawnGraph(get(stackAtom)));
+/** The step of the photo's preset, if it has one. */
+export const presetStepAtom = make(
+  (get): Layer | null => presetStepOf(get(stackAtom)) ?? null,
+);
+
+/** What a pointer rests on, to see it on the photo: a preset, or none of them. */
+export const pointedPresetAtom = make<
+  { readonly modules: ModuleSettings } | "none" | null
+>(null);
+
+export const overlaysAtom = make((get) => {
+  const pointed = get(pointedPresetAtom);
+  const graph = get(stackAtom);
+  if (pointed === null) return drawnGraph(graph);
+  return drawnGraph(withPreset(graph, pointed === "none" ? null : pointed));
+});
 
 /** Whether the photo is shown with what is cut off, to change that. */
 export const isCroppingAtom = keepAlive(make(false));
@@ -117,9 +139,40 @@ export const isFramingAtom = make(
   (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
-/** What picking a color from the photo does to the range, while it is on. */
-export type PickMode = "replace" | "add";
+/**
+ * What picking a color from the photo does, while it is on: it is for the range
+ * of the step, or a point for this curve.
+ */
+export type PickMode = "replace" | "add" | CurveId;
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
+
+const isRawWantedAtom = keepAlive(make(false));
+
+/**
+ * Whether the photo is shown without its edits, which stay as they are. Any edit
+ * and any choice of a step ends that. A tool in hand needs them on the photo.
+ */
+export const isRawShownAtom = writable(
+  (get) =>
+    get(isRawWantedAtom) && !get(isFramingAtom) && get(pickModeAtom) === null,
+  (ctx, isShown: boolean) => {
+    if (isShown) ctx.set(pickModeAtom, null);
+    ctx.set(isRawWantedAtom, isShown);
+  },
+);
+
+/** The edits that are on the photo now. What is pointed at goes first. */
+export const shownOverlaysAtom = make((get) =>
+  get(isRawShownAtom) && get(pointedPresetAtom) === null
+    ? drawnGraph([])
+    : get(overlaysAtom),
+);
+
+/** The point of a curve that was last taken hold of. */
+export const chosenPointAtom = make<{
+  readonly curve: CurveId;
+  readonly slot: number;
+} | null>(null);
 
 /** Whether the photo shows what the selected overlay covers. */
 export const isMaskShownAtom = keepAlive(make(false));
@@ -129,6 +182,12 @@ export const pointedStepAtom = make<string | null>(null);
 
 /** The step that was changed since it was chosen, also if to nothing again. */
 const triedStepAtom = keepAlive(make<string | null>(null));
+
+/** Whether a step is chosen that changes a part of the photo. */
+export const hasMaskAtom = make((get) => {
+  const layer = get(selectedLayerAtom);
+  return layer !== null && isMasked(layer);
+});
 
 /** The overlay whose mask is asked for. The one that is pointed at goes first. */
 const revealedLayerAtom = make((get): Layer | null => {
@@ -147,7 +206,7 @@ const revealedLayerAtom = make((get): Layer | null => {
 /** Which of the overlays that are drawn to show the mask of. */
 const shownMaskAtom = make((get): number | undefined => {
   const revealed = get(revealedLayerAtom);
-  if (!revealed || get(isFramingAtom)) return undefined;
+  if (!revealed || get(isFramingAtom) || get(isRawShownAtom)) return undefined;
   const { id } = revealed;
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const drawn = layersIn(visible);
@@ -159,7 +218,7 @@ const shownMaskAtom = make((get): number | undefined => {
 export const shownEditsAtom = make((get) => {
   const active = get(activeEditsAtom);
   if (!active) return null;
-  const overlays = get(overlaysAtom);
+  const overlays = get(shownOverlaysAtom);
   return {
     key: active.key,
     maskOf: get(shownMaskAtom),
@@ -327,11 +386,15 @@ function noteForOthers(
   };
 }
 
-/** Those that show other edits, rather than change them. */
-const ShowsOthers: ReadonlySet<EditAction["_tag"]> = new Set([
+/**
+ * Those that show other edits, rather than change them. A preset is not chosen
+ * either: what is moved next would go with it once another takes its place.
+ */
+const KeepsChosen: ReadonlySet<EditAction["_tag"]> = new Set([
   "showVersion",
   "fork",
   "switchFork",
+  "applyPreset",
 ]);
 
 const samePlaces = (before: Graph, after: Graph): boolean =>
@@ -366,7 +429,7 @@ const runCommandAtom = writable(
     ctx.set(activeEditsAtom, { ...active, edits });
     if (command._tag === "adjust") ctx.set(triedStepAtom, command.layer);
     const { draft } = active.edits;
-    if (ShowsOthers.has(command._tag) || samePlaces(draft, edits.draft)) return;
+    if (KeepsChosen.has(command._tag) || samePlaces(draft, edits.draft)) return;
     ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));
     ctx.set(pickModeAtom, null);
   },
@@ -376,6 +439,7 @@ const runCommandAtom = writable(
 export const editActionAtom = writable(
   (get) => get(activeEditsAtom),
   (ctx, action: EditAction) => {
+    ctx.set(isRawShownAtom, false);
     if (action._tag === "select") {
       ctx.set(selectedIdAtom, action.id);
       ctx.set(triedStepAtom, null);

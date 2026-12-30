@@ -59,15 +59,19 @@ function gripOf([first, second = first]: readonly Point[]) {
   };
 }
 
-/** What pointers do to the zoom by going from some places to others. */
+/**
+ * What pointers do to the zoom by going from some places to others: the hand
+ * moves the photo further than they do without it.
+ */
 export function dragOf(
+  _tag: "pan" | "move",
   before: readonly Point[],
   after: readonly Point[],
 ): ZoomAction[] {
   const [from, to] = [gripOf(before), gripOf(after)];
   if (!from || !to) return [];
   const pan: ZoomAction = {
-    _tag: "pan",
+    _tag,
     x: to.at.x - from.at.x,
     y: to.at.y - from.at.y,
   };

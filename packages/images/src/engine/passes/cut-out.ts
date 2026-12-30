@@ -33,11 +33,18 @@ const Both = 0.1;
 
 const OtherParts = PhotoParts.filter((part) => part !== "backdrop");
 
-/** Whether a mask of these parts ends where the backdrop starts. */
-export const isCutOut = (parts: readonly PeoplePart[]): boolean => {
-  const others = OtherParts.filter((part) => parts.includes(part)).length;
-  return others === (parts.includes("backdrop") ? 0 : OtherParts.length);
-};
+/** The masks that end where the backdrop starts, or in single hairs. */
+const FineMasks: ReadonlyArray<readonly PeoplePart[]> = [
+  ["backdrop"],
+  ["hair"],
+  OtherParts,
+];
+
+/** Whether a mask of these parts has an edge that is worth to be this fine. */
+export const isCutOut = (parts: readonly PeoplePart[]): boolean =>
+  FineMasks.some((fine) =>
+    PhotoParts.every((part) => fine.includes(part) === parts.includes(part)),
+  );
 
 /**
  * What a cell says, without its doubts. A model gives a plain wall a little less

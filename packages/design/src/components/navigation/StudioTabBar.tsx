@@ -1,21 +1,8 @@
-import type { ReactNode } from "react";
-import type { RenderLink, StudioHome } from "./StudioHeader";
+import type { RenderLink, StudioHeaderLink, StudioHome } from "./StudioHeader";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { Fragment } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
-
-interface StudioTabShared {
-  label: string;
-  /** About 20 pixels wide, and hidden from screen readers. */
-  icon: ReactNode;
-  active?: boolean;
-  /** Greys it, and keeps it from leading anywhere. */
-  isDisabled?: boolean;
-}
-
-/** A tab leads to a page of the app, or opens one of its tools. */
-export type StudioTab = StudioTabShared &
-  ({ href: string; onSelect?: never } | { onSelect: () => void; href?: never });
 
 const anchor: RenderLink = ({ href, className, children, ...rest }) => (
   <a className={className} href={href} {...rest}>
@@ -24,8 +11,9 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 );
 
 /**
- * What an app does most, under the thumb: a bar at the foot of a phone, above
- * its home bar. It starts with the app's first page. A wider window has the header's links instead.
+ * The pages that people open most, under the thumb: a bar at the foot of a phone,
+ * above its home bar. It starts with the app's first page, and is the same on
+ * every page, so it holds no tools. A wider window has the header's links.
  */
 export function StudioTabBar({
   label,
@@ -38,45 +26,42 @@ export function StudioTabBar({
   /** The app's first page, which is always the first tab. */
   home?: StudioHome;
   /** The app's other pages, after Home. */
-  tabs: readonly StudioTab[];
+  tabs: readonly StudioHeaderLink[];
   renderLink?: RenderLink;
 }) {
   const words = useStudioWords();
-  const all: readonly StudioTab[] = home
+  const all: readonly StudioHeaderLink[] = home
     ? [{ label: words.home, icon: <HomeIcon />, ...home }, ...tabs]
     : tabs;
   return (
     <nav aria-label={label} className="studio-tabs">
-      {all.map((tab) => {
-        const content = (
+      {all.map(({ href, label: name, icon, active, disabledMessage }) => {
+        const children = (
           <>
-            {tab.icon}
-            <span>{tab.label}</span>
+            {icon}
+            <span>{name}</span>
           </>
         );
-        return (
-          <Fragment key={tab.label}>
-            {tab.href === undefined || tab.isDisabled ? (
-              <button
-                aria-expanded={
-                  tab.href === undefined ? (tab.active ?? false) : undefined
-                }
-                className="studio-tab"
-                disabled={tab.isDisabled}
-                onClick={tab.onSelect}
-                type="button"
-              >
-                {content}
-              </button>
-            ) : (
-              renderLink({
-                href: tab.href,
-                className: "studio-tab",
-                children: content,
-                ...(tab.active ? { "aria-current": "page" as const } : {}),
-              })
-            )}
+        return disabledMessage === undefined ? (
+          <Fragment key={href}>
+            {renderLink({
+              href,
+              className: "studio-tab",
+              children,
+              ...(active ? { "aria-current": "page" as const } : {}),
+            })}
           </Fragment>
+        ) : (
+          <Tooltip content={`${name}: ${disabledMessage}`} key={href}>
+            <span
+              aria-disabled="true"
+              className="studio-tab"
+              role="link"
+              tabIndex={0}
+            >
+              {children}
+            </span>
+          </Tooltip>
         );
       })}
     </nav>

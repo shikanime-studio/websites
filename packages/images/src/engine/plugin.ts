@@ -105,56 +105,63 @@ export type Control =
   | CurveControl
   | PointsControl;
 
+/** Points of a curve that stay at their place from left to right, 0 to 1. */
+export type FixedPoints = ReadonlyArray<{
+  readonly param: string;
+  readonly at: number;
+}>;
+
+/**
+ * Points that go anywhere: where each is from left to right, and up. One whose
+ * `x` is below 0 is not there. These parameters have no sliders: see
+ * `slidersOf`.
+ */
+export type FreePoints = ReadonlyArray<{
+  readonly x: string;
+  readonly y: string;
+}>;
+
+/** A curve that bends away from a level line, up to 1 and down to -1. */
 export interface CurveControl {
   readonly kind: "curve";
   readonly label: string;
   readonly group?: string;
   /** What goes from left to right. Hues begin again where they end. */
   readonly axis: "tone" | "saturation" | "hue";
-  /** Whether the points are moved from a diagonal, or from a level line. */
-  readonly from: "diagonal" | "level";
-  /**
-   * `smooth` is `curveAt`, through five points at even distances. `linear` is
-   * a straight line from each point to the next.
-   */
-  readonly through: "smooth" | "linear";
   /** What to show behind it. */
   readonly ground?: Ground;
-  /** From left to right, with the place of each from 0 to 1. */
-  readonly points: ReadonlyArray<{
-    readonly param: string;
-    readonly at: number;
-  }>;
+  /** Those with a slider. They keep what is done to one place near it. */
+  readonly points: FixedPoints;
+  readonly added: FreePoints;
 }
 
-/**
- * A curve over the tones through points that go anywhere, which are added and
- * taken away. These parameters have no sliders: see `slidersOf`.
- */
+/** A curve over the tones that starts as a diagonal, all of whose points move. */
 export interface PointsControl {
   readonly kind: "points";
   readonly label: string;
   readonly group: string;
-  /**
-   * Where each point is from left to right, and from the bottom up. One whose
-   * `x` is below 0 is not there. One that is there by default always is.
-   */
-  readonly points: ReadonlyArray<{ readonly x: string; readonly y: string }>;
+  /** One that is there by default always is. */
+  readonly points: FreePoints;
   /** What to show behind it. */
   readonly ground?: Ground;
   /** What sliders do to the same tones, which is added to it. */
-  readonly over: CurveControl;
+  readonly over: { readonly points: FixedPoints };
   /** Of how much it does, from nothing at 0 to all that is drawn at 1. */
   readonly strength: string;
 }
+
+const placesOf = (points: FreePoints) => points.flatMap(({ x, y }) => [x, y]);
 
 /** The parameters that a control sets. */
 export function paramsOf(control: Control): readonly string[] {
   switch (control.kind) {
     case "curve":
-      return control.points.map(({ param }) => param);
+      return [
+        ...control.points.map(({ param }) => param),
+        ...placesOf(control.added),
+      ];
     case "points":
-      return control.points.flatMap(({ x, y }) => [x, y]);
+      return placesOf(control.points);
     case "picture":
       return [control.amount, ...(control.cleared ?? [])];
     case "wheel":
@@ -171,9 +178,10 @@ export function slidersOf({
   controls = [],
 }: PluginBase<Params>): ReadonlyArray<readonly [string, ParamSpec]> {
   const placed = new Set(
-    controls.flatMap((control) =>
-      control.kind === "points" ? paramsOf(control) : [],
-    ),
+    controls.flatMap((control) => {
+      if (control.kind === "points") return placesOf(control.points);
+      return control.kind === "curve" ? placesOf(control.added) : [];
+    }),
   );
   return Object.entries(params).filter(([param]) => !placed.has(param));
 }
@@ -461,13 +469,11 @@ export function isActive(
 /** What a module or a parameter can be called, since shaders name them too. */
 export const ParamName = /^[a-z][a-z0-9]*$/i;
 
-function checkCurve(id: string, { points, through }: CurveControl): void {
+function checkFixed(id: string, points: FixedPoints): void {
   const isRising = points.every(
     ({ at }, i) => at >= 0 && at <= 1 && (i === 0 || at > points[i - 1]!.at),
   );
-  const isEven =
-    points.length === 5 && points.every(({ at }, i) => at === i / 4);
-  if (points.length < 2 || !isRising || (through === "smooth" && !isEven)) {
+  if (points.length < 2 || !isRising) {
     throw new Error(`${id} has a curve whose points are not in place`);
   }
 }
@@ -486,7 +492,7 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
     for (const control of controls) {
       const own =
         control.kind === "points"
-          ? [...paramsOf(control.over), control.strength]
+          ? [...control.over.points.map(({ param }) => param), control.strength]
           : [];
       const unknown = [...paramsOf(control), ...own].find(
         (name) => !names.includes(name),
@@ -494,8 +500,8 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (unknown !== undefined) {
         throw new Error(`${id} has a control for ${unknown}, which it has not`);
       }
-      if (control.kind === "curve") checkCurve(id, control);
-      if (control.kind === "points") checkCurve(id, control.over);
+      if (control.kind === "curve") checkFixed(id, control.points);
+      if (control.kind === "points") checkFixed(id, control.over.points);
     }
   }
 }

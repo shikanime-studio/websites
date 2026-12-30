@@ -83,11 +83,21 @@ test("the window", async ({ page }) => {
     panel(page, "Photos"),
     panel(page, "Steps"),
     page.getByRole("tab", { name: "Edit", exact: true }),
-    page.getByRole("tab", { name: "Guide", exact: true }),
+    page.getByRole("banner").getByRole("link", { name: "Guide" }),
     button(page, "Search"),
   ];
   await number(page, marked);
   await shoot(Guide, page, "window");
+});
+
+test("presets under the photo", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await page.getByRole("tab", { name: "Presets", exact: true }).click();
+  await button(page, "Golden hour").click();
+  await rest(page);
+  // Each is drawn once nothing else is.
+  await page.waitForTimeout(12_000);
+  await shoot(Guide, page, "presets", [panel(page, "Presets")]);
 });
 
 test("the library", async ({ page }) => {
@@ -130,13 +140,23 @@ test("a phone", async ({ page }) => {
     await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
   }).toPass({ timeout: 120_000 });
   const shots = [];
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Edit" })
+    .click();
   await button(page, "Color").click();
   await settled(page, dancer.name);
   shots.push(await page.screenshot());
-  await button(page, "Library").click();
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Library" })
+    .click();
   await page.waitForTimeout(1500);
   shots.push(await page.screenshot());
-  await button(page, "Export").click();
+  await page
+    .getByRole("navigation", { name: "Fade on a phone" })
+    .getByRole("link", { name: "Export" })
+    .click();
   await page.waitForTimeout(800);
   shots.push(await page.screenshot());
   await saveBeside("phone", shots);
@@ -303,18 +323,11 @@ test("the search", async ({ page }) => {
   ]);
 });
 
-test("the guide beside a photo", async ({ page }) => {
+test("a photo in Edit", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
   await expect(groupButton(page, "Color")).toBeVisible();
-  await page.getByRole("tab", { name: "Guide", exact: true }).click();
-  await page
-    .getByRole("article")
-    .getByRole("link", { name: "Fix a photo", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Fix a photo", level: 1 }),
-  ).toBeVisible();
+  await rest(page);
   await page.waitForTimeout(800);
-  await save(Guide, "guide-tab", await page.screenshot());
+  await save(Guide, "editing", await page.screenshot());
 });

@@ -20,9 +20,11 @@ export function MoreSliders({ wanted, children }: MoreSlidersProps) {
       isOpen={isOpen}
       onOpenChange={setIsOpen}
       trigger={
-        <Text type="label" color="secondary">
-          {t("step.more")}
-        </Text>
+        <span className="flex items-center pointer-coarse:min-h-10">
+          <Text type="label" color="secondary">
+            {t("step.more")}
+          </Text>
+        </span>
       }
     >
       <div className="flex flex-col gap-2 pt-2 max-md:portrait:gap-4">

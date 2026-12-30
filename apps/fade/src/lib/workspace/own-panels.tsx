@@ -2,7 +2,7 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
 import {
-  BookOpen,
+  Bookmark,
   Bug,
   CodeXml,
   GalleryHorizontal,
@@ -15,9 +15,9 @@ import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
-import { GuidePanel } from "../../components/guide/GuidePanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
+import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
 import { GroupPanel } from "../../components/workspace/GroupPanel";
@@ -151,13 +151,28 @@ export const ownPanels: readonly Panel[] = [
     title: "panel.photos",
     icon: GalleryHorizontal,
     side: "bottom",
-    places: ["edit"],
+    places: ["edit", "export"],
     order: 40,
     stretch: 30,
     width: 280,
     height: 96,
     startsIn: "medium",
     Show: ({ isWide }) => (isWide ? <Filmstrip /> : <PhotoGrid />),
+  },
+  {
+    id: "presets",
+    title: "presets",
+    icon: Bookmark,
+    tabOf: "photos",
+    side: "bottom",
+    places: ["edit"],
+    order: 42,
+    stretch: 30,
+    width: 280,
+    height: 120,
+    startsIn: "medium",
+    isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
+    Show: PresetsPanel,
   },
   {
     id: "tools",
@@ -180,28 +195,14 @@ export const ownPanels: readonly Panel[] = [
     id: "export",
     title: "workspace.export",
     icon: WorkspaceIcons.export,
-    tabOf: "tools",
     side: "right",
-    places: ["library", "edit"],
+    places: ["export"],
     order: 55,
     stretch: 50,
     width: 280,
     height: 320,
     startsIn: "any",
     Show: () => <ExportPanel />,
-  },
-  {
-    id: "guide",
-    title: "guide",
-    icon: BookOpen,
-    tabOf: "tools",
-    side: "right",
-    order: 57,
-    stretch: 50,
-    width: 280,
-    height: 320,
-    startsIn: "any",
-    Show: () => <GuidePanel />,
   },
   groupPanel("frame", 60),
   groupPanel("effects", 70),

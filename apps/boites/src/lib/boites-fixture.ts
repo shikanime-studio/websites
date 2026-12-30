@@ -1,6 +1,7 @@
 import type { Vfs } from "@shikanime-studio/vfs";
 import type { Schema } from "../schema";
 import type { BoitesOptions } from "./server";
+import type { Storages } from "./storages";
 import type { OpenBox, Store } from "./store";
 import { readdirSync, readFileSync } from "node:fs";
 import { contentsOf } from "@shikanime-studio/vfs";
@@ -40,14 +41,20 @@ interface Room {
   /** For each person. */
   readonly quota?: number;
   readonly mostOfAll?: number;
+  /** What they brought. */
+  readonly ownOf?: Storages["ownOf"];
 }
 
 export const storeOf = (
   { env }: Platform,
-  { quota = Quota, mostOfAll = Number.MAX_SAFE_INTEGER }: Room = {},
+  {
+    quota = Quota,
+    mostOfAll = Number.MAX_SAFE_INTEGER,
+    ownOf = () => Effect.succeed(null),
+  }: Room = {},
 ): Store => ({
   db: drizzle<Schema>(env.DB),
-  storage: r2Storage(env.BUCKET),
+  storages: { studio: r2Storage(env.BUCKET), ownOf },
   quotaOf: () => Effect.succeed(quota),
   mostOfAll,
 });
@@ -75,7 +82,7 @@ export async function newBox(platform: Platform, room?: Room) {
   return { store, box, person };
 }
 
-const Bearer = /^Bearer ([^/]+)\/([^/]+)$/;
+const Bearer = /^Bearer ([^/]+)\/([^/]*)$/;
 
 /** Who asks is said in the open. What Accounts signs is tested in `app`. */
 export const ask = (
@@ -87,9 +94,9 @@ export const ask = (
     ...storeOf(platform),
     pages: [Fade],
     callerOf: (headers) => {
-      const [, app, subject] =
+      const [, app, person] =
         Bearer.exec(headers.get("authorization") ?? "") ?? [];
-      return Promise.resolve(app && subject ? { app, subject } : null);
+      return Promise.resolve(app ? { app, person: person || null } : null);
     },
     ...options,
   });
@@ -114,7 +121,7 @@ export const tokenOf = (person: string, app = "fade") =>
 /** A client works until its scope closes: here, as long as the tests run. */
 export const lasting = Effect.provideService(Scope.Scope, Scope.makeUnsafe());
 
-/** The service, as an app asks it for someone. */
+/** The service, as an app asks it for someone, or for no one with "". */
 export const apiOf = (person: string, app?: string) =>
   boitesApi({ url: Site, token: tokenOf(person, app) }).pipe(
     Effect.provide(FetchHttpClient.layer),
@@ -146,7 +153,9 @@ export async function needed({ env: { DB } }: Platform) {
   const { results } = await DB.prepare(
     `select 'contents/' || id as key from (
        select content_id as id from entry where content_id is not null
-       union select content_id from retention_content) order by key`,
+       union select content_id from retention_content)
+     where id not in (select id from content where storage <> 'studio')
+     order by key`,
   ).all<{ key: string }>();
   return results.map(({ key }) => key);
 }
@@ -159,9 +168,9 @@ export async function miscounted({ env: { DB } }: Platform) {
   const { results } = await DB.prepare(
     `select id, used_bytes, (
        select coalesce(sum(size_bytes), 0) from (
-         select box_id, size_bytes from content
+         select box_id, size_bytes from content where storage = 'studio'
          union all select box_id, size_bytes from upload
-           where finished_at is null)
+           where finished_at is null and storage = 'studio')
        join box on box.id = box_id where box.user_id = user.id) as added
      from user where used_bytes <> added`,
   ).all();

@@ -22,7 +22,7 @@ export function TrySliders({ listed }: { listed: ListedPlugin }) {
         <Slider
           key={name}
           {...{ min, max, step }}
-          label={listed._tag === "look" ? t("plugins.strength") : label}
+          label={listed._tag === "preset" ? t("plugins.strength") : label}
           value={values[name] ?? min}
           onChange={(value) => move({ [name]: value })}
           onDoubleClick={() => move({ [name]: start[name] ?? min })}

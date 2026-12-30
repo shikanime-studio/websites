@@ -1,6 +1,6 @@
 ---
 position: 0
-label: Fade
+label: Overview
 ---
 
 # Fade
@@ -11,9 +11,10 @@ Fujifilm RAW files. Your photos stay on your device, unless you choose to share
 them.
 
 Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio). This guide is
-always there: press the tab **Guide** beside your photo.
+always there: press **Guide** at the top of the window. On a phone, it is
+behind the name **Fade**.
 
-![Fade with a photo open, its steps under it and the tools beside it.](./images/guide-tab.webp)
+![Fade with a photo open, its steps under it and the tools beside it.](./images/editing.webp)
 
 ## What you can do
 
@@ -31,7 +32,9 @@ always there: press the tab **Guide** beside your photo.
   crooked
 - [Edit a photo](./edit-photos.md): every way to change light and color,
   in all of it or a part
-- [Retouch people](./retouch-people.md): skin, eyes, teeth, makeup, faces,
+- [Use presets](./presets.md): try many styles on your photo, or save your own
+- [Ask for an edit](./ask.md): say what you want, and have the sliders moved
+- [Retouch people](./retouch-people.md): skin, eyes, teeth, makeup, hair, faces,
   the shape of bodies, and what is behind them
 - [Remove an object](./edit-photos.md#remove-an-object), such as a cable
   or a passer-by
@@ -54,6 +57,8 @@ always there: press the tab **Guide** beside your photo.
 ### Work with others and on other devices
 
 - [Sync with a drive](./sync-drive.md) to continue elsewhere
+- [Share a project](./share-projects.md): invite people, and choose what they
+  may do
 - [Work on a shared project](./shared-projects.md) with others
 - [Connect an assistant](./assistant.md) such as Claude, to look at your
   photos or edit them
@@ -70,13 +75,13 @@ always there: press the tab **Guide** beside your photo.
 Editing needs a browser with WebGPU. Without it, you can still look at a photo.
 The numbers are the first version that works.
 
-| Browser                           | Edit photos            | Open and save to folders | Export as WebP |
-| --------------------------------- | ---------------------- | ------------------------ | -------------- |
-| Chrome and Edge on a computer     | 113                    | 86                       | 79             |
-| Chrome on Android                 | 121                    | 132                      | 69             |
-| Safari, and any browser on an iPhone | 26                  | no                       | no             |
-| Firefox on a computer             | 141, on some computers | no                       | 105            |
-| Firefox on Android                | no                     | no                       | 105            |
+| Browser                              | Edit photos            | Open and save to folders | Export as WebP |
+| ------------------------------------ | ---------------------- | ------------------------ | -------------- |
+| Chrome and Edge on a computer        | 113                    | 86                       | 79             |
+| Chrome on Android                    | 121                    | 132                      | 69             |
+| Safari, and any browser on an iPhone | 26                     | no                       | no             |
+| Firefox on a computer                | 141, on some computers | no                       | 105            |
+| Firefox on Android                   | no                     | no                       | 105            |
 
 Without folders, you [choose photos](./projects.md#work-without-folders)
 one by one or several at once, and exports go to your downloads.
@@ -93,11 +98,15 @@ yours, see
 - **Nothing is uploaded by default.** Photos leave your computer only when you
   [sync a project](./sync-drive.md),
   [send them to a shared one](./shared-projects.md) or
-  [connect an assistant](./assistant.md).
+  [connect an assistant](./assistant.md). If you
+  [ask for an edit](./ask.md) through OpenRouter or with a key of your own, your
+  words and where the sliders are go to the provider, and the photo does not.
 - **Signing in is optional.** It shows your name and picture, and nothing else.
 - **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
   and you can change your answer in **Settings**. Your photos, and all texts on
   the page, are left out.
+- **When a page breaks, we are told.** The kind of the error, where in our code
+  and your browser are sent, and nothing about your photos.
 
 ## Learn more
 

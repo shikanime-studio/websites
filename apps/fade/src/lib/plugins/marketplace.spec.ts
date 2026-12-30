@@ -1,10 +1,10 @@
 import type {
   ListedEffect,
-  ListedLook,
   ListedPlugin,
+  ListedPreset,
 } from "@shikanime-studio/effects/listed";
-import type { Preset } from "../edits/presets";
 import type { OwnEffect } from "../effects/own-effects";
+import type { Preset } from "../presets/presets";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
 import { Equal } from "effect";
 import * as fc from "fast-check";
@@ -12,8 +12,8 @@ import { describe, expect, it } from "vitest";
 import {
   aboutIn,
   Kinds,
-  listedLooks,
-  lookUpdateFor,
+  listedPresets,
+  presetUpdateFor,
   searchListed,
   updateFor,
 } from "./marketplace";
@@ -29,11 +29,11 @@ const effect: fc.Arbitrary<ListedEffect> = fc.record({
   ...{ _tag: fc.constant("effect" as const), source: fc.string() },
 });
 const modules = fc.dictionary(line, fc.dictionary(line, fc.integer()));
-const look: fc.Arbitrary<ListedLook> = fc.record({
+const preset: fc.Arbitrary<ListedPreset> = fc.record({
   ...said,
-  ...{ _tag: fc.constant("look" as const), modules },
+  ...{ _tag: fc.constant("preset" as const), modules },
 });
-const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, look);
+const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, preset);
 const byId = { selector: ({ id }: ListedPlugin) => id };
 const market = fc.uniqueArray(listed, byId);
 const kind = fc.constantFrom(...Kinds);
@@ -48,7 +48,7 @@ describe("the marketplace", () => {
     },
   );
 
-  it.each(listedLooks)("has $id, which moves sliders of Fade", (one) => {
+  it.each(listedPresets)("has $id, which moves sliders of Fade", (one) => {
     for (const [id, values] of Object.entries(one.modules)) {
       for (const [param, value] of Object.entries(values)) {
         const spec = findPlugin(id)?.params[param];
@@ -133,21 +133,21 @@ describe("updateFor", () => {
   });
 });
 
-describe("lookUpdateFor", () => {
+describe("presetUpdateFor", () => {
   it("is there once the marketplace has other settings for it", async () => {
     await fc.assert(
-      fc.property(fc.uniqueArray(look, byId), modules, (all, before) => {
+      fc.property(fc.uniqueArray(preset, byId), modules, (all, before) => {
         for (const one of all) {
           const mine: Preset = { id: "", name: "", modules: before };
           const isSame = Equal.equals(before, one.modules);
-          expect(lookUpdateFor({ ...mine, origin: one.id }, all)).toBe(
+          expect(presetUpdateFor({ ...mine, origin: one.id }, all)).toBe(
             isSame ? undefined : one,
           );
           const taken = structuredClone(one.modules);
           expect(
-            lookUpdateFor({ ...mine, origin: one.id, modules: taken }, all),
+            presetUpdateFor({ ...mine, origin: one.id, modules: taken }, all),
           ).toBe(undefined);
-          expect(lookUpdateFor(mine, all)).toBe(undefined);
+          expect(presetUpdateFor(mine, all)).toBe(undefined);
         }
       }),
     );

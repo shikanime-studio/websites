@@ -18,9 +18,11 @@ import { Route as PreferencesRouteImport } from './routes/preferences'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
 import { Route as RpcPeopleRouteImport } from './routes/rpc/people'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -28,10 +30,9 @@ import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
 import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
+import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiProjectsSplatRouteImport } from './routes/api/projects/$'
-import { Route as SettingsProjectsIndexRouteImport } from './routes/settings/projects/index'
-import { Route as SettingsProjectsProjectRouteImport } from './routes/settings/projects/$project'
+import { Route as SettingsProjectsSplatRouteImport } from './routes/settings/projects/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,6 +79,11 @@ const WhatsNewRoute = WhatsNewRouteImport.update({
   path: '/whats-new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFailuresRoute = ApiFailuresRouteImport.update({
+  id: '/api/failures',
+  path: '/api/failures',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuideSplatRoute = GuideSplatRouteImport.update({
   id: '/guide/$',
   path: '/guide/$',
@@ -91,6 +97,11 @@ const NewsIdRoute = NewsIdRouteImport.update({
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcHandlesRoute = RpcHandlesRouteImport.update({
+  id: '/rpc/handles',
+  path: '/rpc/handles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcNewsRoute = RpcNewsRouteImport.update({
@@ -128,24 +139,19 @@ const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => SettingsRoute,
 } as any)
+const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
+  id: '/unsubscribe/$token',
+  path: '/unsubscribe/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectsSplatRoute = ApiProjectsSplatRouteImport.update({
-  id: '/api/projects/$',
-  path: '/api/projects/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsProjectsIndexRoute = SettingsProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
-  getParentRoute: () => SettingsRoute,
-} as any)
-const SettingsProjectsProjectRoute = SettingsProjectsProjectRouteImport.update({
-  id: '/projects/$project',
-  path: '/projects/$project',
+const SettingsProjectsSplatRoute = SettingsProjectsSplatRouteImport.update({
+  id: '/projects/$',
+  path: '/projects/$',
   getParentRoute: () => SettingsRoute,
 } as any)
 
@@ -159,20 +165,21 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/projects/$': typeof ApiProjectsSplatRoute
-  '/settings/projects/$project': typeof SettingsProjectsProjectRoute
-  '/settings/projects/': typeof SettingsProjectsIndexRoute
+  '/settings/projects/$': typeof SettingsProjectsSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -183,20 +190,21 @@ export interface FileRoutesByTo {
   '/preferences': typeof PreferencesRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc': typeof RpcIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/projects/$': typeof ApiProjectsSplatRoute
-  '/settings/projects/$project': typeof SettingsProjectsProjectRoute
-  '/settings/projects': typeof SettingsProjectsIndexRoute
+  '/settings/projects/$': typeof SettingsProjectsSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -209,20 +217,21 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
+  '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
   '/settings/people': typeof SettingsPeopleRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/security': typeof SettingsSecurityRoute
+  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/rpc/': typeof RpcIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/projects/$': typeof ApiProjectsSplatRoute
-  '/settings/projects/$project': typeof SettingsProjectsProjectRoute
-  '/settings/projects/': typeof SettingsProjectsIndexRoute
+  '/settings/projects/$': typeof SettingsProjectsSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -236,20 +245,21 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
+    | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
     | '/api/auth/$'
-    | '/api/projects/$'
-    | '/settings/projects/$project'
-    | '/settings/projects/'
+    | '/settings/projects/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -260,20 +270,21 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/sign-in-failed'
     | '/whats-new'
+    | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc'
     | '/settings'
     | '/api/auth/$'
-    | '/api/projects/$'
-    | '/settings/projects/$project'
-    | '/settings/projects'
+    | '/settings/projects/$'
   id:
     | '__root__'
     | '/'
@@ -285,20 +296,21 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
+    | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
     | '/settings/people'
     | '/settings/profile'
     | '/settings/security'
+    | '/unsubscribe/$token'
     | '/rpc/'
     | '/settings/'
     | '/api/auth/$'
-    | '/api/projects/$'
-    | '/settings/projects/$project'
-    | '/settings/projects/'
+    | '/settings/projects/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -311,13 +323,15 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRouteWithChildren
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
+  ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   NewsIdRoute: typeof NewsIdRoute
+  RpcHandlesRoute: typeof RpcHandlesRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
+  UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiProjectsSplatRoute: typeof ApiProjectsSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -385,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhatsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/failures': {
+      id: '/api/failures'
+      path: '/api/failures'
+      fullPath: '/api/failures'
+      preLoaderRoute: typeof ApiFailuresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guide/$': {
       id: '/guide/$'
       path: '/guide/$'
@@ -404,6 +425,13 @@ declare module '@tanstack/react-router' {
       path: '/rpc'
       fullPath: '/rpc/'
       preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/handles': {
+      id: '/rpc/handles'
+      path: '/rpc/handles'
+      fullPath: '/rpc/handles'
+      preLoaderRoute: typeof RpcHandlesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/news': {
@@ -455,6 +483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsSecurityRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/unsubscribe/$token': {
+      id: '/unsubscribe/$token'
+      path: '/unsubscribe/$token'
+      fullPath: '/unsubscribe/$token'
+      preLoaderRoute: typeof UnsubscribeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -462,25 +497,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/projects/$': {
-      id: '/api/projects/$'
-      path: '/api/projects/$'
-      fullPath: '/api/projects/$'
-      preLoaderRoute: typeof ApiProjectsSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings/projects/': {
-      id: '/settings/projects/'
-      path: '/projects'
-      fullPath: '/settings/projects/'
-      preLoaderRoute: typeof SettingsProjectsIndexRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/projects/$project': {
-      id: '/settings/projects/$project'
-      path: '/projects/$project'
-      fullPath: '/settings/projects/$project'
-      preLoaderRoute: typeof SettingsProjectsProjectRouteImport
+    '/settings/projects/$': {
+      id: '/settings/projects/$'
+      path: '/projects/$'
+      fullPath: '/settings/projects/$'
+      preLoaderRoute: typeof SettingsProjectsSplatRouteImport
       parentRoute: typeof SettingsRoute
     }
   }
@@ -492,8 +513,7 @@ interface SettingsRouteChildren {
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
-  SettingsProjectsProjectRoute: typeof SettingsProjectsProjectRoute
-  SettingsProjectsIndexRoute: typeof SettingsProjectsIndexRoute
+  SettingsProjectsSplatRoute: typeof SettingsProjectsSplatRoute
 }
 
 const SettingsRouteChildren: SettingsRouteChildren = {
@@ -502,8 +522,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   SettingsIndexRoute: SettingsIndexRoute,
-  SettingsProjectsProjectRoute: SettingsProjectsProjectRoute,
-  SettingsProjectsIndexRoute: SettingsProjectsIndexRoute,
+  SettingsProjectsSplatRoute: SettingsProjectsSplatRoute,
 }
 
 const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
@@ -520,13 +539,15 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRouteWithChildren,
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
+  ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   NewsIdRoute: NewsIdRoute,
+  RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
+  UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  ApiProjectsSplatRoute: ApiProjectsSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

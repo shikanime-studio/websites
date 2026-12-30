@@ -101,7 +101,7 @@ export const openPhotoAtom = family((item: FileItem) =>
         ...loaded,
         render: Effect.fnUntraced(function* ({ overlays, options }) {
           // Without them it is drawn as it is on screen until they are found.
-          yield* Effect.ignore(knowing(overlays));
+          yield* Effect.ignore(knowing(overlays), { log: true });
           const pictures = yield* awaitPictures(get.registry, overlays).pipe(
             Effect.orElseSucceed(() => ({})),
           );

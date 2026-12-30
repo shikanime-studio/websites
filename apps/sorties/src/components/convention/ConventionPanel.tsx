@@ -13,6 +13,7 @@ import { useWords } from "../../i18n/messages";
 import { conventionAtom } from "../../lib/atoms";
 import { REIYA_SITE } from "../../lib/config";
 import { formatDays } from "../../lib/format";
+import { WhyText } from "../page/WhyText";
 
 const FEW_BOOTHS = 5;
 const FEW_PIECES = 6;
@@ -34,9 +35,7 @@ export function ConventionPanel({ slug }: { slug: string }) {
         )
       ) : isFailure(result) ? (
         <>
-          <p className="text-secondary text-sm">
-            {t("convention.unavailable")}
-          </p>
+          <WhyText cause={result.cause} />
           <div>
             <Button
               label={t("home.retry")}

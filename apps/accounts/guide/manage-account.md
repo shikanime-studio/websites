@@ -5,19 +5,32 @@ position: 12
 # Manage your account
 
 In every studio app, your name in the header opens **Home** in Accounts, which
-sums up your account. **Home**, **Profile**, **Projects** and **Security** are in
-the header, and at the foot of the screen on a phone.
+sums up your account. **Home**, **Profile** and **Security** are in the
+header, and at the foot of the screen on a phone.
 
 | To                                                      | Open                                                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------- |
 | see your profile, and open the studio's other apps      | [`/settings`](https://accounts.shikanime.studio/settings)             |
 | change your name                                        | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
+| choose your handle                                      | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | let people find you by your name, or not                | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | see where you're signed in, and sign out everywhere else | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
-| [share a project](./share-projects.md) with others      | [`/settings/projects`](https://accounts.shikanime.studio/settings/projects) |
 | choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
 | choose the language and the theme, signed in or not     | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
+
+## Choose your handle
+
+Your handle is the one name that the studio's apps use for you in public
+addresses. In Sorties, your page is at
+`https://sorties.shikanime.studio/<your-handle>`.
+
+In **Profile**, under **Handle**, type one and press **Save handle**. It has 2 to
+48 letters without accents, numbers or dashes. Capitals become small letters.
+Each handle belongs to one person, and a few are kept for the apps' own pages.
+
+If you change it, the links to the old one stop working, and someone else can
+take it.
 
 ## Be found by your name
 
@@ -78,6 +91,23 @@ If the switch is grey, point at it to see why:
 
 A computer shows them while the browser runs. On Android, the browser can be
 closed.
+
+### Get them by email
+
+1. Open [Settings in Accounts](https://accounts.shikanime.studio/preferences),
+   and sign in.
+2. Under **Notifications**, turn on **By email**. A first email says that it is
+   on.
+
+For now we can only write to a few addresses, that the studio confirmed. For any
+other, the switch turns grey and says so.
+
+They go to the address of your account, in the language of these settings, and
+only from the apps that you left on. You get 20 a day at most, and the same news
+once a day. The rest is in the bell.
+
+To end them, turn the switch off, or press **Stop these emails** under an email.
+You don't have to sign in for that.
 
 ## Change the language and the theme
 

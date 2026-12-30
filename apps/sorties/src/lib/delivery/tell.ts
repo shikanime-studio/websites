@@ -6,8 +6,8 @@ import { sortieNews, Teller } from "../news/news";
 import { isFirstDelivery } from "../sortie/moment";
 
 /**
- * Tells everyone else on a sortie that there are files. As with photos, the
- * first ones after a shoot mark it ready.
+ * Tells everyone else on a sortie that there are files. The first ones after a
+ * shoot mark it ready.
  */
 export const tellOthers = Effect.fnUntraced(function* (
   sortieId: string,

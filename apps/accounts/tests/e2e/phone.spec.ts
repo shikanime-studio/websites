@@ -17,7 +17,7 @@ testOnPhones(["/", "/login", "/preferences", "/whats-new"]);
 
 test("the pages of the account fit the narrowest phone", async ({ page }) => {
   await signIn(page);
-  for (const part of ["", "/profile", "/security", "/projects"]) {
+  for (const part of ["", "/profile", "/security"]) {
     await page.goto(`/settings${part}`);
     await expectFitForPhone(page);
   }

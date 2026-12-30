@@ -101,7 +101,7 @@ test("a sign-in that was called off says so, in the reader's language", async ({
   const page = await context.newPage();
   // A new dev server may reload the page while it compiles the app.
   await expect(async () => {
-    await page.goto("/api/studio/callback?error=access_denied&state=none");
+    await page.goto("/sign-in-failed?error=access_denied");
     await expect(
       page.getByRole("heading", { level: 1, name: "Connexion annulée" }),
     ).toBeVisible({ timeout: 10_000 });

@@ -1,15 +1,13 @@
+import type { CallError } from "../useWhy";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Effect, Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { faultOf, FileNotSent, sendFiles } from "../../lib/delivery/send";
+import { faultOf, sendFiles } from "../../lib/delivery/send";
+import { isRefused } from "../../lib/failures";
 import { Client } from "../../rpc/client";
-import { NotConnected, TransfertFull } from "../../rpc/contract";
-
-const isRefusal = (error: unknown) =>
-  error instanceof NotConnected ||
-  (error instanceof FileNotSent && error.status === 403);
+import { useWhy } from "../useWhy";
 
 /** Begins a delivery, sends each file, and says that they are all there. */
 export function useSendFiles({
@@ -25,17 +23,43 @@ export function useSendFiles({
   onRefused: () => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const [sending, setSending] = useState<{
     done: number;
     total: number;
   } | null>(null);
   const start = useAtomSet(Client.mutation("startDelivery"), {
-    mode: "promise",
+    mode: "promiseExit",
   });
   const finish = useAtomSet(Client.mutation("finishDelivery"), {
-    mode: "promise",
+    mode: "promiseExit",
   });
+
+  const deliver = async (
+    files: readonly File[],
+  ): Promise<Exit.Exit<void, CallError>> => {
+    const deliveries = { deliveries: [token] };
+    const begun = await start({
+      payload: {
+        token,
+        files: files.map(({ name, size }) => ({ name, size })),
+      },
+      reactivityKeys: [deliveries],
+    });
+    if (Exit.isFailure(begun)) return begun;
+    const { id } = begun.value;
+    const sent = await Effect.runPromiseExit(
+      sendFiles(id, files, (position) => {
+        setSending({ done: position + 1, total: files.length });
+      }),
+    );
+    if (Exit.isFailure(sent)) return sent;
+    return finish({
+      payload: { id },
+      reactivityKeys: [deliveries, { sortie: [String(sortieId)] }, "sorties"],
+    });
+  };
 
   async function send(input: File | File[] | null) {
     const files = [input ?? []].flat();
@@ -48,36 +72,15 @@ export function useSendFiles({
       });
       return;
     }
-    const total = files.length;
-    setSending({ done: 1, total });
-    const deliveries = { deliveries: [token] };
-    try {
-      const { id } = await start({
-        payload: {
-          token,
-          files: files.map(({ name, size }) => ({ name, size })),
-        },
-        reactivityKeys: [deliveries],
-      });
-      await Effect.runPromise(
-        sendFiles(id, files, (position) => {
-          setSending({ done: position + 1, total });
-        }),
-      );
-      await finish({
-        payload: { id },
-        reactivityKeys: [deliveries, { sortie: [String(sortieId)] }, "sorties"],
-      });
+    setSending({ done: 1, total: files.length });
+    const exit = await deliver(files);
+    setSending(null);
+    if (Exit.isSuccess(exit)) {
       toast({ body: t("files.sent"), type: "info" });
-    } catch (error) {
-      if (isRefusal(error)) onRefused();
-      toast({
-        body: t(error instanceof TransfertFull ? "files.full" : "files.failed"),
-        type: "error",
-      });
-    } finally {
-      setSending(null);
+      return;
     }
+    if (isRefused(exit.cause)) onRefused();
+    toast({ body: why(exit.cause), type: "error" });
   }
 
   return { sending, send };

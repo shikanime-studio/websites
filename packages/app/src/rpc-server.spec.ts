@@ -29,7 +29,10 @@ it("tells the reporter in the layer what a call died of", async () => {
           ),
         Layer.empty,
       );
-      await expect(run((client) => client("break", why))).rejects.toThrow();
+      // The page hears that it broke, and never of what.
+      await expect(run((client) => client("break", why))).rejects.toThrow(
+        /^Something went wrong on the server$/,
+      );
       expect(told).toEqual([new Error(why)]);
     }),
   );

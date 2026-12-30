@@ -1,5 +1,6 @@
 ---
 position: 12
+group: Make a photo better
 ---
 
 # Edit a photo
@@ -18,11 +19,11 @@ The window has two places, named at its top:
 The tools are in three groups. Fold away those you don't use, and Fade remembers
 it.
 
-| Group       | What it's for                                                 |
-| ----------- | ------------------------------------------------------------- |
+| Group       | What it's for                                                           |
+| ----------- | ----------------------------------------------------------------------- |
 | **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
-| **Color**   | light, wheels, curves, color, mixers, color tone, presets      |
-| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain      |
+| **Color**   | light, wheels, curves, color, mixers, color tone                        |
+| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain                |
 
 What each tool does is in the [reference](./reference.md#tools).
 
@@ -31,11 +32,11 @@ What each tool does is in the [reference](./reference.md#tools).
 To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. Enter takes
 the first result.
 
-| Type                                                       | To                                       |
-| ---------------------------------------------------------- | ---------------------------------------- |
-| `exposure`                                                 | go to the slider, ready for the arrow keys |
-| `exposure 0.5`                                             | set it. In French, `exposition 0,5` works too |
-| `add radial`, `hide versions`, `move photos to the left`   | do what they say                         |
+| Type                                                     | To                                            |
+| -------------------------------------------------------- | --------------------------------------------- |
+| `exposure`                                               | go to the slider, ready for the arrow keys    |
+| `exposure 0.5`                                           | set it. In French, `exposition 0,5` works too |
+| `add radial`, `hide versions`, `move photos to the left` | do what they say                              |
 
 ## Edit the whole photo
 
@@ -47,14 +48,21 @@ picture on a step is the photo with that step and all before it.
   sliders show what the chosen step does. Another slider starts another step,
   after the chosen one.
 - **To take a change back**, remove its step, or put its slider back.
-- **Presets** are steps too. Try several, and each takes the place of the one
-  before.
+- **To see the photo without edits**, press **Photo**, at the start of the graph.
+  Press it again, or choose a step, to have your edits back. Nothing is lost.
+- **Presets** are steps too, and are in a row under the photo. Try several: each
+  takes the place of the one before, and what you change by hand stays in steps
+  of its own. See [Use presets](./presets.md).
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
 - **Tone curve:** press the curve to add a point, up to eight, and drag it any
   way. The two ends move too. The buttons under the curve add a point, or take
   away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
   makes the steps larger, and `Delete` takes it away.
+- **One curve or five:** **All** bends the three colors together, which also makes
+  them stronger or paler. **Brightness** makes tones lighter or darker and
+  leaves how colorful they are. **Red**, **Green** and **Blue** are for one
+  color each.
 - **Around the tone curve:** behind it are the levels of the photo as it is now,
   and the curves of the other channels, if they are bent. **More settings** has
   the strength of each curve, and limits for the brightest white and the darkest
@@ -62,11 +70,18 @@ picture on a step is the photo with that step and all before it.
   being cut off. A dashed line then shows what comes out.
 - **Colors behind a curve:** they show where a point leads. For red, the photo
   gets redder above the diagonal and more cyan below it.
-- **Other curves:** drag the points up and down. While you point at the photo, a
+- **Curves over hues and saturation:** drag their points up and down, or press
+  anywhere else on the curve to add a point there, up to eight. What you do to
+  one place stays between the points beside it. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
+- **Pick from the photo:** press the pipette under a curve, then a color in the
+  photo, and the curve gets a point there. Drag that point to change the color.
+  On a curve over hues it gets a point on each side too, which keeps other
+  colors as they are.
 - **Sliders in color:** the track shows the color or the brightness that the
   slider leads to, such as blue to yellow for the temperature.
+- **To type a value**, double-click the number of a slider.
 - **To reset** a wheel, a point or a slider, double-click it. A point that you
   added to the tone curve goes away.
 
@@ -93,16 +108,16 @@ that there is one mask to change.
 The shape of the chosen step lies over the photo. Drag it with the mouse or a
 finger. The sliders of the step do the same.
 
-| Shape  | Drag                     | To                                    |
-| ------ | ------------------------ | ------------------------------------- |
-| Radial | the dot in the middle    | move it                               |
-|        | the dots on the edge     | make it wider or higher               |
-|        | the edge between them    | make all of it larger or smaller      |
-|        | the dashed line          | set where it starts to fade           |
-|        | the dot on the stem      | turn it                               |
-| Linear | the line in the middle   | move it                               |
-|        | the dashed lines         | set how softly it fades               |
-|        | a dot beside the middle  | turn it                               |
+| Shape  | Drag                    | To                               |
+| ------ | ----------------------- | -------------------------------- |
+| Radial | the dot in the middle   | move it                          |
+|        | the dots on the edge    | make it wider or higher          |
+|        | the edge between them   | make all of it larger or smaller |
+|        | the dashed line         | set where it starts to fade      |
+|        | the dot on the stem     | turn it                          |
+| Linear | the line in the middle  | move it                          |
+|        | the dashed lines        | set how softly it fades          |
+|        | a dot beside the middle | turn it                          |
 
 The other gradients show as a dot in a ring. Click one to choose its step.
 
@@ -118,6 +133,7 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 ### Arrange steps
 
 - To give a step another name, double-click it, or press `F2` or **Rename**.
+- Right-click a step to rename, move, split or remove it.
   Enter keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it
@@ -202,9 +218,10 @@ bright it is.
 
 ## Edit on a phone
 
-Library, Frame, Color, Effects and Export are tabs at the foot of the screen.
-One opens under the photo, and shows one tool at a time. A second tap on its tab
-leaves only the photo. Swipe across the photo to go to the next or the previous
+**Projects**, **Library**, **Edit** and **Export** are at the foot of the screen,
+on every page. In Edit there is a row above them: Frame, Color and Effects. One
+opens under the photo, and shows one tool at a time. A second tap on it leaves
+only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
 In Color and Effects, **+** beside the graph adds, splits, moves, renames and
@@ -214,8 +231,8 @@ for a moment first. The versions are behind the clock at the top.
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
 
-On a phone, **Scopes** is a tool of the Color workspace, where you switch on as
-many as you like.
+On a phone, each scope is a tool of the Color workspace, and lies under the photo
+while you look at it.
 
 ## What's next
 

@@ -1,0 +1,234 @@
+// @vitest-environment node
+import { Equal } from "effect";
+import { make } from "effect/reactivity/AtomRegistry";
+import * as fc from "fast-check";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { moduleToolId } from "../assistant/module-tools";
+import { layersIn } from "../edits/edit-graph";
+import { editSessionAtom } from "../edits/edit-session";
+import { commit, shownVersion, systemStamp } from "../edits/edits";
+import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import { findPlugin, plugins } from "../plugins/plugins";
+import { lookOfPhoto } from "../presets/look-of-photo";
+import { memoryPlace } from "../projects/place-fixture";
+import { openPlaceAtom } from "../ui-atoms";
+import {
+  askAtom,
+  askedAtom,
+  canUndoAskAtom,
+  conversationAtom,
+  undoAskAtom,
+} from "./ask-atoms";
+import { askable } from "./ask-words";
+
+/** Enough of a JPEG to be told by its first bytes. */
+const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
+
+interface Move {
+  readonly tool: string;
+  readonly module: string;
+  readonly param: string;
+  readonly value: number;
+}
+
+/** A slider, and somewhere on it or past its ends. */
+const move: fc.Arbitrary<Move> = fc
+  .constantFrom(...askable(plugins))
+  .chain((module) =>
+    fc
+      .constantFrom(...Object.entries(module.params))
+      .chain(([param, { min, max, step }]) =>
+        fc
+          .oneof(
+            fc.double({ min: min - 0.2, max: max + 0.2, noNaN: true }),
+            fc.integer({ min: -1, max: 1 }).map((at) => min + (at + 1) * step),
+          )
+          .map((value): Move => ({
+            ...{
+              tool: moduleToolId(module),
+              module: module.id,
+              param,
+              value: value + 0,
+            },
+          })),
+      ),
+  );
+const moves = fc.array(move, { minLength: 1, maxLength: 4 });
+
+/** What the browser has for a model: it does these moves, one by one. */
+function browser(script: ReadonlyArray<Move>, onAnswer = (_: number) => {}) {
+  let round = 0;
+  const prompt = () => {
+    const next = script[round];
+    onAnswer(round);
+    round += 1;
+    const calls = next
+      ? [{ tool: next.tool, input: { [next.param]: next.value } }]
+      : [];
+    return Promise.resolve(
+      JSON.stringify({ calls, say: next ? "" : "There." }),
+    );
+  };
+  vi.stubGlobal("LanguageModel", {
+    availability: () => Promise.resolve("available"),
+    create: () => Promise.resolve({ prompt, destroy: () => {} }),
+  });
+}
+
+/** Many tests at once leave little of the processor for each. */
+const Patience = 20_000;
+
+async function openPhoto() {
+  // A photo that is left is saved, and node has no page to leave.
+  vi.stubGlobal("window", new EventTarget());
+  const registry = make();
+  registry.set(openPlaceAtom, await memoryPlace([["a.jpg", jpeg]]));
+  registry.mount(editSessionAtom);
+  registry.mount(conversationAtom("en"));
+  registry.mount(askAtom);
+  await vi.waitFor(
+    () => expect(registry.get(activeEditsAtom)).not.toBeNull(),
+    Patience,
+  );
+  const edits = () => registry.get(activeEditsAtom)!.edits;
+  const ask = async (text: string) => {
+    registry.set(askAtom, { text, language: "en" });
+    await vi.waitFor(
+      () => expect(registry.get(askedAtom)._tag).toBe("Ended"),
+      Patience,
+    );
+    return registry.get(askedAtom);
+  };
+  return { registry, edits, ask };
+}
+
+const specOf = ({ module, param }: Move) => findPlugin(module)!.params[param]!;
+const isWithin = (move: Move) =>
+  move.value >= specOf(move).min && move.value <= specOf(move).max;
+const isBetween = (move: Move) =>
+  specOf(move).step === 1 && !Number.isInteger(move.value);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("an ask", { timeout: 60_000 }, () => {
+  it("never takes a slider past its ends, and tells what it did", () =>
+    fc.assert(
+      fc.asyncProperty(moves, async (script) => {
+        browser(script);
+        const { edits, ask } = await openPhoto();
+        const asked = await ask("Nicer");
+        // A photo has one crop and one lens, and all else has a step for each thing.
+        const modules: Record<string, Record<string, number>> = {};
+        for (const layer of layersIn(edits().draft)) {
+          for (const [id, settings] of Object.entries(layer.modules)) {
+            modules[id] = { ...modules[id], ...settings };
+          }
+        }
+        for (const [id, settings] of Object.entries(modules)) {
+          const { params } = findPlugin(id)!;
+          for (const [param, value] of Object.entries(settings)) {
+            expect(value).toBeGreaterThanOrEqual(params[param]!.min);
+            expect(value).toBeLessThanOrEqual(params[param]!.max);
+          }
+        }
+        if (asked._tag !== "Ended") throw new Error("It did not end");
+        expect(asked).toMatchObject({ ending: "done", said: "There." });
+        expect(asked.steps.map(({ tool }) => tool)).toEqual(
+          script.map(({ tool }) => tool),
+        );
+        for (const [at, { state, sliders }] of asked.steps.entries()) {
+          const one = script[at]!;
+          // Between the ends of a switch it may take one of them, or refuse.
+          if (isBetween(one)) {
+            expect(Object.values(sliders).every(Number.isInteger)).toBe(
+              state === "done",
+            );
+            continue;
+          }
+          expect(state).toBe(isWithin(one) ? "done" : "refused");
+          expect(sliders).toEqual({ [one.param]: one.value });
+        }
+        // What the steps say is where the sliders are now.
+        const last = new Map(
+          asked.steps
+            .filter(({ state }) => state === "done")
+            .flatMap(({ tool, sliders }) =>
+              Object.entries(sliders).map(
+                ([param, value]) => [`${tool}.${param}`, value] as const,
+              ),
+            ),
+        );
+        for (const [name, value] of last) {
+          const [tool = "", param = ""] = name.split(".");
+          const module = tool.replace("adjust_", "");
+          const now =
+            modules[module]?.[param] ??
+            findPlugin(module)!.params[param]!.default;
+          // -0 is 0 to everyone else.
+          expect(now + 0).toBe(value + 0);
+        }
+      }),
+      { numRuns: 25 },
+    ));
+
+  it("is undone as a whole, back to just what was there", () =>
+    fc.assert(
+      fc.asyncProperty(moves, move, async (script, own) => {
+        const { registry, edits, ask } = await openPhoto();
+        if (isWithin(own) && !isBetween(own)) {
+          const { module, param, value } = own;
+          registry.set(editActionAtom, {
+            ...{ _tag: "adjust", layer: "global" },
+            ...{ module, param, value },
+          });
+        }
+        const before = edits().draft;
+        browser(script);
+        await ask("Nicer");
+        const isSame = Equal.equals(edits().draft, before);
+        expect(isSame || registry.get(canUndoAskAtom)).toBe(true);
+        registry.set(undoAskAtom, undefined);
+        expect(edits().draft).toEqual(before);
+      }),
+      { numRuns: 25 },
+    ));
+
+  it("stops as soon as the person edits the photo, and keeps that edit", () =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 0, max: 3 }),
+        fc.integer({ min: 10, max: 400 }).map((cents) => cents / 100),
+        async (at, value) => {
+          const { registry, edits, ask } = await openPhoto();
+          const others = ["temperature", "tint", "vibrance", "hue"];
+          browser(
+            others.map((param) => ({
+              ...{ tool: "adjust_color", module: "color", param, value: 0.1 },
+            })),
+            (round) => {
+              if (round !== at) return;
+              registry.set(editActionAtom, {
+                ...{ _tag: "adjust", layer: "global" },
+                ...{ module: "light", param: "exposure", value },
+              });
+              // At rest for long enough, it becomes a version.
+              registry.update(activeEditsAtom, (active) => ({
+                ...active!,
+                edits: commit(active!.edits, systemStamp),
+              }));
+            },
+          );
+          const asked = await ask("Nicer");
+          expect(asked).toMatchObject({ ending: "overtaken" });
+          const { light, color = {} } = lookOfPhoto(edits().draft);
+          expect(light).toEqual({ exposure: value });
+          expect(Object.keys(color)).toHaveLength(at);
+          expect(registry.get(canUndoAskAtom)).toBe(false);
+          expect(shownVersion(edits()).author).toBeUndefined();
+        },
+      ),
+      { numRuns: 12 },
+    ));
+});

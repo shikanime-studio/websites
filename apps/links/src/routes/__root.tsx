@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { studioHead } from "@shikanime-studio/app/head";
-import { StudioWrittenHead } from "@shikanime-studio/design";
+import { StudioFrame, StudioWrittenHead } from "@shikanime-studio/design";
 import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { StudioMeasuringNote } from "@shikanime-studio/design/measuring";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
@@ -35,12 +35,11 @@ function RootComponent() {
   useEffect(followBubbles, []);
   return (
     <InternationalizationProvider locale={language}>
-      <Navbar language={language} name={APP_NAME} />
-      <main className="studio-blueprint grid min-h-[calc(100dvh-var(--studio-header-height)-1px)] place-items-center py-8">
-        <div className="studio-shell studio-shell--narrow flex flex-col gap-6">
+      <StudioFrame header={<Navbar language={language} name={APP_NAME} />}>
+        <div className="studio-shell studio-shell--narrow my-auto flex flex-col gap-6 py-8">
           <Outlet />
         </div>
-      </main>
+      </StudioFrame>
       <StudioMeasuringNote
         host={import.meta.env.PUBLIC_MIXPANEL_API_HOST}
         language={language}

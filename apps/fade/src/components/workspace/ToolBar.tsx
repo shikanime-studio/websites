@@ -10,7 +10,7 @@ import { ToolBarActions } from "./ToolBarActions";
 /** The header that every app shares, with the editor's own keys in it. */
 export function ToolBar() {
   const { setModal } = useModal();
-  const { place, open } = useWorkspace();
+  const { place } = useWorkspace();
   const search = useWorkspaceSearch();
 
   return (
@@ -18,9 +18,6 @@ export function ToolBar() {
       <Navbar
         actions={
           <ToolBarActions
-            onExportClick={() => {
-              open("export");
-            }}
             onVersionsClick={() => {
               setModal("versions");
             }}

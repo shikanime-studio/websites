@@ -10,8 +10,8 @@ import { useWords } from "../../i18n/messages";
 import { isMasked } from "../../lib/edits/edit-graph";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
+import { PhotoNode } from "./PhotoNode";
 import { StepNode } from "./StepNode";
-import { StepPreview } from "./StepPreview";
 
 interface GraphNodeProps {
   readonly node: PlacedNode;
@@ -44,8 +44,9 @@ function isSame(before: GraphNodeProps, after: GraphNodeProps): boolean {
 }
 
 /**
- * One place in the graph. All but the photo itself can be chosen. A slider that
- * is dragged changes the graph many times, and draws none of them anew.
+ * One place in the graph, to choose. The photo itself is no step: it is only
+ * looked at. A slider that is dragged changes the graph many times, and draws
+ * none of them anew.
  */
 export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   const dispatch = useAtomSet(editActionAtom);
@@ -56,7 +57,7 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   };
   switch (node.kind) {
     case "photo":
-      return <PhotoNode id={id} />;
+      return <PhotoNode id={id} isSelected={isSelected} />;
     case "branch":
       return <BranchNode {...choice} />;
     case "layer":
@@ -81,16 +82,6 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
       );
   }
 }, isSame);
-
-function PhotoNode({ id }: { id: string }) {
-  const t = useWords();
-  return (
-    <div className="border-border studio-label flex h-full items-center gap-2 border">
-      <StepPreview id={id} />
-      {t("photos.view")}
-    </div>
-  );
-}
 
 /** A branch without a step. */
 function BranchNode({ isSelected, onChoose }: Choice) {

@@ -24,12 +24,15 @@ and this package puts the rest around it:
 | `./access/caller`  | `callersOf`: who allowed the app that calls, from its token                     |
 | `./access/ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
 | `./access/people`  | `PeopleRpcs`: finding people, in Accounts                                       |
+| `./access/handle`  | What a handle looks like, and which ones nobody can take                        |
+| `./access/handles` | `HandlesRpcs`: who has a handle, in Accounts                                    |
+| `./access/own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./access/sending` | `SendingRpcs`: sending files with Transfert                                     |
 | `./access/transfer` | What a transfer is, and its limits. For pages too                               |
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
-| `./public-page`  | `publicPage`, `publicHome`: the head of a page that search engines may show     |
+| `./public-page`  | `publicPage`, `publicHome`, `hiddenPages`: what search engines may show         |
 | `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
@@ -37,6 +40,7 @@ and this package puts the rest around it:
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
+| `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |
@@ -79,10 +83,10 @@ window, and on a phone below the header, away from the tabs. An app adds no
 
 ## Found by search engines
 
-Every page is hidden until its route says otherwise. The root of an app puts
-`hiddenPage` of `design/search/page-tags` in its `meta`, so a page behind a
-sign-in, a link that is the key to something, or a page that nobody thought
-about stays out of search results. A page that people may find says so:
+Every page is hidden until its route says otherwise. The root of an app has
+`hiddenPages` as its `meta`, so a page behind a sign-in, a link that is the key
+to something, or a page that nobody thought about stays out of search results. A
+page that people may find says so:
 
 ```tsx
 export const Route = createFileRoute("/events/$slug")({
@@ -102,6 +106,8 @@ export const Route = createFileRoute("/events/$slug")({
 });
 ```
 
+- A link to any page, hidden or not, shows `share.png` of the app when it is
+  shared. `pnpm draw` in `packages/icons` makes it.
 - The front page of an app uses `publicHome`, which also names the app.
 - `path` is the one address of the page. A filter or an open window in the
   address makes no other page of it.
@@ -319,7 +325,9 @@ export const handlersLayer = group.toLayer({
 ## What's new
 
 An app tells the people who use it what changed, at `/whats-new`. It is the last
-page in the list of the guide, in the same frame and under the same tab.
+page in the list of the guide, in the same frame. `AppHeader` leads to the guide
+after the pages of an app. On a phone `AppSettings` does, under "Help", as the
+tabs hold only what people open often.
 
 ```tsx
 <WhatsNew changes={changes} />
@@ -329,6 +337,38 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 `./whats-new/everywhere`, which every app has. `changeFaults`, from
 `./whats-new/faults`, is what the test beside them asks. They are part of the
 build, so a version never tells of what it does not have.
+
+## Limits on the APIs
+
+Nobody can ask an app too often. There are two limits, and an app declares
+neither by itself:
+
+- **Signing in** — Better Auth counts what it answers, below `/api/auth`, by
+  address, in the table `rate_limits`. `signInLimits` in `src/auth/server.ts` has
+  the rules: 100 a minute for each path, and 3 in 10 seconds for signing in
+- **All other APIs** — `limitApi` stands in front of each app, in its
+  `src/server.ts`, and counts every address with `/api` or `/rpc` in it. So a new
+  route has a limit without a line of its own. Someone who is signed in, or an app
+  that asks for them, has 600 calls a minute, and anyone else 200 for each
+  address
+
+```ts
+export default {
+  fetch: (request) => limitApi(limit, request, () => start.fetch(request)),
+} satisfies ExportedHandler<Env>;
+```
+
+`askers` says how an app knows who asks: `bySession` reads the cookie that Better
+Auth signed, without the database, and `byToken` the token of another app. What
+can't be checked counts by address, or making up a cookie would be a way around.
+
+Whoever asks too often gets a 429. `Retry-After` says in how many seconds to try
+again. Cloudflare counts in each of its places apart, and roughly: these limits
+stop bursts. What a plan allows is counted in `packages/flags`.
+
+A new app copies `ratelimits` from the `wrangler.jsonc` of another one, with the
+same `namespace_id`: each app is counted apart all the same. `vite dev` has no
+address, and no limit on signing in, or tests could not make people.
 
 ## One header
 
@@ -383,7 +423,7 @@ tell(userIds, {
   for what people can't do without.
 - Accounts leaves out who does not use the app, and who turned it off.
 - Accounts also shows it on the devices where someone turned that on, with no app
-  open. An app has nothing to do for it.
+  open, and by email to who asked for that. An app has nothing to do for either.
 - The list is kept on the device, so the bell opens without a connection. What is
   read or turned off then is sent later, as other changes are.
 

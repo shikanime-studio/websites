@@ -26,7 +26,7 @@ const Listed =
 export function TryPlugin({ listed }: { listed: ListedPlugin }) {
   const t = useWords();
   const { id, name, author } = listed;
-  const isLook = listed._tag === "look";
+  const isPreset = listed._tag === "preset";
   return (
     <article
       aria-label={name}
@@ -38,7 +38,7 @@ export function TryPlugin({ listed }: { listed: ListedPlugin }) {
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="m-0 text-2xl font-medium">{name}</h2>
             <span className="studio-label">
-              {t(isLook ? "plugins.isLook" : "plugins.isEffect")}
+              {t(isPreset ? "plugins.isPreset" : "plugins.isEffect")}
             </span>
           </div>
           <p className="m-0">{aboutIn(listed, useLanguage())}</p>
@@ -51,12 +51,12 @@ export function TryPlugin({ listed }: { listed: ListedPlugin }) {
         <section className="border-border flex flex-col gap-1 border p-3">
           <h3 className="studio-label m-0">{t("plugins.reach")}</h3>
           <p className="m-0 text-sm">
-            {t(isLook ? "plugins.reachLook" : "plugins.reachEffect")}
+            {t(isPreset ? "plugins.reachPreset" : "plugins.reachEffect")}
           </p>
           <p className="studio-setting__hint">{t("plugins.reachNot")}</p>
         </section>
         <Link hasUnderline href={`${Listed}/${id}`} size="sm">
-          {t(isLook ? "plugins.settings" : "plugins.code")}
+          {t(isPreset ? "plugins.settings" : "plugins.code")}
         </Link>
       </div>
     </article>

@@ -1,0 +1,112 @@
+import {
+  GivenRoleSchema,
+  ProjectRoleSchema,
+} from "@shikanime-studio/app/access/project-roles";
+import {
+  NewProjectSchema,
+  NotAllowedInProject,
+  PersonNotFound,
+  ProjectId,
+  ProjectName,
+  ProjectNotFound,
+  ProjectSchema,
+  ProjectWithPeopleSchema,
+  TooMany,
+} from "@shikanime-studio/app/access/projects";
+import { SignedIn } from "@shikanime-studio/app/auth/session";
+import { Schema } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
+import { AlreadyInProject, InvitationNotFound } from "../lib/sharing/refusals";
+
+/** What looks like an address. Whether it is one shows when they sign in. */
+export const EmailSchema = Schema.Trim.check(
+  Schema.isPattern(/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/, {
+    message: "Expected an email address",
+  }),
+  Schema.isMaxLength(254),
+);
+
+/** Someone who was invited to a project and did not answer yet. */
+const InvitedSchema = Schema.Struct({
+  id: Schema.String,
+  email: Schema.String,
+  role: GivenRoleSchema,
+});
+
+/** An invitation, for who got it. */
+const InvitationSchema = Schema.Struct({
+  id: Schema.String,
+  project: Schema.String,
+  role: GivenRoleSchema,
+  inviter: Schema.String,
+});
+
+/** A project on its page. `invited` is for its owner, and empty otherwise. */
+const ProjectPageSchema = Schema.Struct({
+  ...ProjectWithPeopleSchema.fields,
+  role: ProjectRoleSchema,
+  invited: Schema.Array(InvitedSchema),
+  /** Which of its people is asking. */
+  you: Schema.String,
+});
+export type ProjectPage = typeof ProjectPageSchema.Type;
+
+const inProject = { project: ProjectId };
+const person = { ...inProject, person: Schema.NonEmptyString };
+const invitation = Schema.Struct({ invitation: Schema.NonEmptyString });
+const ChangeError = Schema.Union([ProjectNotFound, NotAllowedInProject]);
+const PersonError = Schema.Union([ChangeError, PersonNotFound]);
+
+/** What the pages of Fade ask its server, for who is signed in. */
+export const group = RpcGroup.make(
+  Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
+  Rpc.make("getProject", {
+    payload: Schema.Struct(inProject),
+    success: ProjectPageSchema,
+    error: ProjectNotFound,
+  }),
+  Rpc.make("makeProject", {
+    payload: NewProjectSchema,
+    success: ProjectSchema,
+    error: Schema.Union([NotAllowedInProject, TooMany]),
+  }),
+  Rpc.make("renameProject", {
+    payload: Schema.Struct({ ...inProject, name: ProjectName }),
+    error: ChangeError,
+  }),
+  Rpc.make("deleteProject", {
+    payload: Schema.Struct(inProject),
+    error: ChangeError,
+  }),
+  Rpc.make("changeRole", {
+    payload: Schema.Struct({ ...person, role: GivenRoleSchema }),
+    error: PersonError,
+  }),
+  Rpc.make("removePerson", {
+    payload: Schema.Struct(person),
+    error: PersonError,
+  }),
+  Rpc.make("leaveProject", {
+    payload: Schema.Struct(inProject),
+    error: PersonError,
+  }),
+  Rpc.make("invite", {
+    payload: Schema.Struct({
+      ...{ ...inProject, email: EmailSchema, role: GivenRoleSchema },
+    }),
+    error: Schema.Union([ChangeError, AlreadyInProject, TooMany]),
+  }),
+  Rpc.make("cancelInvitation", {
+    payload: invitation,
+    error: InvitationNotFound,
+  }),
+  Rpc.make("listInvitations", { success: Schema.Array(InvitationSchema) }),
+  Rpc.make("acceptInvitation", {
+    payload: invitation,
+    error: Schema.Union([InvitationNotFound, TooMany]),
+  }),
+  Rpc.make("declineInvitation", {
+    payload: invitation,
+    error: InvitationNotFound,
+  }),
+).middleware(SignedIn);

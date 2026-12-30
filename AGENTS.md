@@ -136,7 +136,8 @@ error keeps its type from where it happens to the words on the screen.
 - **Found again** — A Worker has `telemetry` of its `src/lib/telemetry.ts` in the
   layer of what answers. A defect is then logged by itself, and the rest with
   `Effect.logError` or `Effect.logWarning`: words of ours first, then the error.
-  Never the name of a person, a file or a plan. See `packages/telemetry`
+  Never the name of a person, a file or a plan. Its pages tell of what breaks in
+  them at `/api/failures`. See `packages/telemetry`
 
 `useChange` of Accounts is the example. `failureLint` refuses a failure that is
 caught and not looked at. A workspace adds it once it follows.

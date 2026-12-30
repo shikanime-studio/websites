@@ -5,18 +5,20 @@ sidebar_label: Architecture
 
 # Sorties architecture
 
-One Worker serves the pages and the API.
+One Worker serves the pages and the API. One object for each sortie, `LivePositions`,
+connects the people who look for each other on the day.
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|Effect RPC, photos| W[Worker: sorties]
+  B[Browser] -->|Effect RPC, files| W[Worker: sorties]
+  B <-->|positions, over a WebSocket| L[Durable Object: LivePositions]
+  L --> D1
   W --> D1[(D1: sorties)]
   W --> R2[(R2: sorties)]
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|projects and people, in someone's name| ACC
-  B -->|files of a folder| T
+  W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
   W -->|conventions| RE[Reiya]
@@ -31,13 +33,12 @@ erDiagram
   sortie ||--o{ sortie_cast : "call sheet"
   sortie ||--o{ sortie_attendee : "joined by link"
   sortie ||--o{ sortie_invite : "links by role"
-  sortie ||--o{ sortie_photo : delivers
+  sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_project : "keeps its files in"
+  sortie ||--o| sortie_project : "had, from before"
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
-  sortie ||--o{ sortie_location : "shared positions"
   sortie ||--o{ sortie_calendar : "read for"
   sortie_calendar ||--o{ sortie_busy_time : contains
   user ||--o| photographer_profile : has
@@ -52,7 +53,7 @@ stateDiagram-v2
   requested --> accepted
   accepted --> scheduled: has a date
   scheduled --> completed: its date has passed
-  completed --> delivered: photos or files came, shoots only
+  completed --> delivered: files came, shoots only
 ```
 
 Only a request waits for someone: its photographer accepts it. Everything after
@@ -117,6 +118,14 @@ sequenceDiagram
 - Without an answer in three seconds, or without a connection, the people from
   earlier sorties are offered alone.
 
+## A photographer's page
+
+The page is at the handle that its photographer has in Accounts. Sorties asks
+Accounts whose handle it is, in its own name, and shows the profile of that
+person. `photographer_profile` keeps a copy of the handle: it counts while
+Accounts doesn't answer, and for someone who has no handle there yet. The rule
+is in `src/lib/people/handles.ts`.
+
 ## Files
 
 The files are in Transfert, and `sortie_delivery` only keeps which transfers
@@ -129,33 +138,43 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
-### In a folder
+Files on a sortie are for a few days, so this is the only way to add one. Two
+older ways are only read. `sortie_project` says which project of Accounts had the
+files of a sortie, and the page links to it. `sortie_photo` and the bucket have
+the photos that shoots kept themselves.
 
-`sortie_project` says which project of Accounts keeps the files of a sortie, and
-who made it. The page then lists and adds files in Transfert itself, as who is
-signed in there: the server of Sorties never has them, and can't read them.
+## Where people are
 
 ```mermaid
 sequenceDiagram
-  participant P as Page
+  participant A as Someone who shares
   participant W as Worker
-  participant A as Accounts
-  participant T as Transfert
-  P->>W: make the folder
-  W->>A: make a project, put the people in it
-  P->>T: which projects have a folder?
-  P->>T: list and add files
-  P->>W: files were added
-  W->>W: tell the others
+  participant L as LivePositions
+  participant B as Everyone who looks
+  participant C as Accounts
+  B->>W: open a socket for this link
+  W->>L: the object of this sortie
+  L-->>B: everyone who shares
+  A->>L: a position, every two seconds at most
+  L-->>B: everyone who shares
+  L->>C: tell the others, once
+  A--xL: the socket closes
+  L-->>B: everyone who still shares
 ```
 
-- `members` has who Sorties put in the project, and as what. Accounts is asked
-  only for what differs from who is on the sortie now, when someone joins or
-  leaves, and again when someone looks if that failed.
-- People whom the owner added or removed in Accounts are left alone.
-- A project has a folder only if its owner has a drive. Sorties can't know that
-  before, so it offers the way back to links.
-- Fade is only linked to. It finds the photos in Transfert.
+- Positions are only in the memory of the object. Nothing writes them down, so
+  nothing has to be deleted later.
+- Page and object speak Effect RPC (`src/lib/live/live-calls.ts`). The pages of
+  another site can't open the socket.
+- Closing the socket takes the position away. A connection that is lost never
+  says so: that position goes after five minutes. A page sends its own again
+  each minute, so that who stands still stays.
+- Who only has the link can look. To share, someone has to be on the sortie,
+  which is read again after a minute.
+- A page is connected only while its map was seen and the tab is in front, or
+  while it shares.
+- Each kind of news has one key for each person and sortie. Accounts leaves out
+  what it was told before.
 
 ## Changes without a connection
 

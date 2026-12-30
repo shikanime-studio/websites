@@ -1,16 +1,18 @@
-import type { CurveControl, PointsControl } from "../plugin";
+import type { PointsControl } from "../plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { measureColor } from "../color-math";
 import { paramValues } from "../plugin";
 import { anyColor, applyPlugin } from "../plugin-fixture";
 import {
-  controlCurveAt,
   curve,
   CurveChannels,
   CurveKnots,
   curveThrough,
   toneCurveAt,
 } from "./curve";
+
+const primaries = ["red", "green", "blue"] as const;
 
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 const heights = fc.tuple(level, level, level, level, level);
@@ -57,54 +59,6 @@ describe("curveThrough", () => {
         expect(Math.abs(at(points, x + 1e-4) - at(points, x))).toBeLessThan(
           0.002,
         );
-      }),
-    );
-  });
-});
-
-describe("controlCurveAt", () => {
-  /** A curve by any two or more places, with a value for each. */
-  const drawn = fc
-    .uniqueArray(fc.integer({ min: 0, max: 99 }), {
-      minLength: 2,
-      maxLength: 8,
-    })
-    .chain((places) => {
-      const sorted = [...places].sort((a, b) => a - b);
-      return fc.record({
-        points: fc.constant(
-          sorted.map((at) => ({ param: `p${at}`, at: at / 100 })),
-        ),
-        values: fc.array(level, {
-          minLength: sorted.length,
-          maxLength: sorted.length,
-        }),
-        axis: fc.constantFrom("hue" as const, "tone" as const),
-      });
-    });
-
-  it("goes through its points, and stays between them", async () => {
-    await fc.assert(
-      fc.property(drawn, level, ({ points, values, axis }, x) => {
-        const control: CurveControl = {
-          ...{ kind: "curve", label: "", from: "level", through: "linear" },
-          ...{ axis, points },
-        };
-        points.forEach(({ at }, i) => {
-          expect(controlCurveAt(control, values, at)).toBeCloseTo(
-            values[i]!,
-            6,
-          );
-        });
-        const value = controlCurveAt(control, values, x);
-        expect(value).toBeGreaterThanOrEqual(Math.min(...values) - 1e-6);
-        expect(value).toBeLessThanOrEqual(Math.max(...values) + 1e-6);
-        if (axis === "hue") {
-          expect(controlCurveAt(control, values, 0)).toBeCloseTo(
-            controlCurveAt(control, values, 1),
-            6,
-          );
-        }
       }),
     );
   });
@@ -223,11 +177,10 @@ describe("toneCurveAt", () => {
         expect(y).toBeCloseTo(Math.min(1, Math.max(0, alone + over)), 4);
         // Without points, it is what it was before there were any.
         const values = valuesOf(sliders);
-        const by = all.over.points.map(({ param }) => values[param]!);
-        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(
-          controlCurveAt(all.over, by, tone),
-          5,
+        const by = all.over.points.map(({ param, at: from }) =>
+          Math.min(1, Math.max(0, from + values[param]!)),
         );
+        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(at(by, tone), 5);
       }),
     );
   });
@@ -259,7 +212,9 @@ describe("toneCurveAt", () => {
           const flat = toneCurveAt(control, valuesOf(held), tone).out;
           const bent = applyPlugin(curve, params, [tone, tone, tone]);
           bent.forEach((value, i) => {
-            const isBent = channel === 0 || channel === i + 1;
+            const isBent = ["all", "brightness", primaries[i]].includes(
+              CurveChannels[channel],
+            );
             expect(value).toBeCloseTo(isBent ? out : flat, 4);
           });
           // The colors behind the curve say what it does to a gray.
@@ -310,6 +265,45 @@ describe("the strength and the limits of the curves", () => {
           expect(value).toBeLessThanOrEqual(held.whiteLimit + 1e-3);
           expect(value).toBeGreaterThanOrEqual(held.blackLimit - 1e-3);
         }
+      }),
+    );
+  });
+});
+
+describe("the curve for brightness", () => {
+  const control = controls[CurveChannels.indexOf("brightness")]!;
+  const primary = fc.double({ min: 0, max: 1, noNaN: true });
+  const color = fc.tuple(primary, primary, primary);
+
+  it("gives a color the brightness it says, and keeps the rest", async () => {
+    await fc.assert(
+      fc.property(placed, color, level, (points, from, strength) => {
+        const params = {
+          ...putting(control, points),
+          ...{ brightnessStrength: strength },
+        };
+        const { brightness } = measureColor(from);
+        const { out } = toneCurveAt(control, valuesOf(params), brightness);
+        const made = applyPlugin(curve, params, from);
+        expect(measureColor(made).brightness).toBeCloseTo(out, 3);
+        made.forEach((value, i) => {
+          expect(value - made[0]).toBeCloseTo(from[i]! - from[0], 4);
+        });
+      }),
+    );
+  });
+
+  it("comes after the others, and before the limits", async () => {
+    await fc.assert(
+      fc.property(placed, placed, color, limits, (first, then, from, held) => {
+        const [whole, bright] = [putting(all, first), putting(control, then)];
+        const once = applyPlugin(curve, { ...whole, ...bright, ...held }, from);
+        const inTurn = applyPlugin(
+          curve,
+          { ...bright, ...held },
+          applyPlugin(curve, whole, from),
+        );
+        once.forEach((value, i) => expect(value).toBeCloseTo(inTurn[i]!, 4));
       }),
     );
   });

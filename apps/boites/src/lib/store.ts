@@ -1,15 +1,16 @@
 import type { Unavailable } from "@shikanime-studio/vfs";
+import type { StorageKind } from "@shikanime-studio/vfs/boites";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
 import type { Schema } from "../schema";
-import type { Storage } from "./storage";
+import type { Storages } from "./storages";
 import { eq, sql } from "drizzle-orm";
 import { boxes, entries } from "../schema";
 
-/** Where Boites keeps everything: names in D1, contents in a storage. */
+/** Where Boites keeps everything: names in D1, contents in storages. */
 export interface Store {
   readonly db: DrizzleD1Database<Schema>;
-  readonly storage: Storage;
+  readonly storages: Storages;
   /** The bytes that someone with room can keep in all their boxes. */
   readonly quotaOf: (person: string) => Effect.Effect<number, Unavailable>;
   /** The bytes that everyone can keep together. */
@@ -21,7 +22,9 @@ export interface OpenBox {
   readonly id: string;
   /** Whose room its files take. */
   readonly owner: string;
-  /** Whether they have room in our storage. Without it, files only leave. */
+  /** Where its new files go. */
+  readonly storage: StorageKind;
+  /** Whether they have room there. Without it, files only leave. */
   readonly room: "none" | "some";
 }
 

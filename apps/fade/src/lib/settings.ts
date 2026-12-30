@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { attempt } from "./attempt";
 import { OrderSchema } from "./library/order";
 import { PartSchema } from "./workspace/grid";
 
@@ -28,8 +29,10 @@ export const SettingsSchema = Schema.Struct({
   arrangement: Schema.optional(Arranged),
   /** In which order the photos of every place are. */
   libraryOrder: Schema.optional(OrderSchema),
-  /** Ids of the scopes that are shown. Another Fade may know others. */
-  scopes: Schema.optional(Schema.Array(Schema.String)),
+  /** What a phone has under the photo: the others, or the presets. */
+  underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
+  /** Ids of the presets to have first. */
+  favoritePresets: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
   sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedReleases: Flag,
@@ -142,11 +145,8 @@ export function takeOldTheme(): "light" | "dark" | undefined {
 export function persist(key: string, value: unknown): void {
   const store = storage();
   if (!store) return;
-  try {
-    store.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage can be full or blocked; losing a preference is not worth a crash.
-  }
+  // Storage can be full or blocked; losing a preference is not worth a crash.
+  attempt(() => store.setItem(key, JSON.stringify(value)), undefined);
 }
 
 export const settingsAtom = make<Settings>(readSettings());

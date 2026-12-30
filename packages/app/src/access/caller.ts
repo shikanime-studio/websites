@@ -1,7 +1,7 @@
-import type { Access } from "./scopes";
+import type { Access, OwnAccess } from "./scopes";
 import { verifyJwsAccessToken } from "better-auth/oauth2";
 import { Option, Schema } from "effect";
-import { accessScopes } from "./scopes";
+import { accessScopes, ownScopes } from "./scopes";
 
 /** An app that asks for something in someone's name. */
 export interface Caller {
@@ -24,6 +24,16 @@ const readClaims = Schema.decodeUnknownOption(
   }),
 );
 
+/**
+ * How a signed token starts. Better Auth breaks on one that starts otherwise,
+ * with an error that looks like one of our own.
+ */
+const readHeader = Schema.decodeUnknownOption(
+  Schema.StringFromBase64Url.pipe(
+    Schema.decodeTo(Schema.fromJsonString(Schema.Struct({ alg: Text }))),
+  ),
+);
+
 const Bearer = /^Bearer ([\w.~+/-]+=*)$/i;
 
 /** What is wrong with the token itself, and not with asking for the keys. */
@@ -42,46 +52,97 @@ const isRefusal = Schema.is(
   }),
 );
 
-type Keys = Parameters<typeof verifyJwsAccessToken>[1]["jwksFetch"];
+export type TokenKeys = Parameters<typeof verifyJwsAccessToken>[1]["jwksFetch"];
 
-/**
- * Finds who asks this app for something, from the token that Accounts gave the
- * other app. `null` for a token that is missing, old, made for another app or
- * that does not allow this. It throws when Accounts can't be asked for its
- * keys, which says nothing about the token.
- */
-export function callersOf({
-  accountsSite,
-  access,
-  site,
-  keys = `${accountsSite}/api/auth/jwks`,
-}: {
+/** Where tokens come from, and where they count. */
+interface Tokens {
   accountsSite: string;
-  /** What the token has to allow. */
-  access: Access;
   /** Where this app lives, which its tokens name. */
   site: string;
   /** The keys of Accounts, for Accounts itself: it can't call its address. */
-  keys?: Keys;
-}) {
+  keys?: TokenKeys;
+}
+
+/**
+ * Reads the token that Accounts gave another app for this one. `null` for one
+ * that is missing, old or made for another app. It throws when Accounts can't
+ * be asked for its keys, which says nothing about the token.
+ */
+export function tokensOf({
+  accountsSite,
+  site,
+  keys = `${accountsSite}/api/auth/jwks`,
+}: Tokens) {
   const options = {
     jwksFetch: keys,
     verifyOptions: { issuer: `${accountsSite}/api/auth`, audience: site },
   };
-  return async (headers: Headers): Promise<Caller | null> => {
+  return async (
+    headers: Headers,
+  ): Promise<(Caller & { readonly scopes: readonly string[] }) | null> => {
     const [, token] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
+    const [header, ...rest] = token?.split(".") ?? [];
     // A token that is not signed has not even the form of one that is.
-    if (token?.split(".").length !== 3) return null;
+    if (!token || rest.length !== 2) return null;
+    if (Option.isNone(readHeader(header))) return null;
     try {
       const claims = readClaims(await verifyJwsAccessToken(token, options));
       if (Option.isNone(claims)) return null;
       const { sub, client_id, scope } = claims.value;
-      return scope.split(" ").includes(accessScopes[access])
-        ? { app: client_id, subject: sub, token }
-        : null;
+      return { app: client_id, subject: sub, token, scopes: scope.split(" ") };
     } catch (error) {
       if (isRefusal(error)) return null;
       throw error;
     }
+  };
+}
+
+/** What a token that allows this says, or `null` for any other one. */
+const signedFor = (tokens: Tokens, scope: string) => {
+  const read = tokensOf(tokens);
+  return async (headers: Headers): Promise<Caller | null> => {
+    const shown = await read(headers);
+    if (!shown?.scopes.includes(scope)) return null;
+    const { app, subject, token } = shown;
+    return { app, subject, token };
+  };
+};
+
+/** Accounts gives an app its own token as if the app were the person. */
+const isOwn = ({ app, subject }: Caller) => app === subject;
+
+/**
+ * Finds who asks this app for something, from the token that Accounts gave the
+ * other app: `null` when nobody allowed it. It throws while Accounts is away.
+ */
+export function callersOf({
+  access,
+  ...tokens
+}: Tokens & {
+  /** What the token has to allow. */
+  access: Access;
+}) {
+  const read = signedFor(tokens, accessScopes[access]);
+  return async (headers: Headers): Promise<Caller | null> => {
+    const caller = await read(headers);
+    return caller && !isOwn(caller) ? caller : null;
+  };
+}
+
+/**
+ * Finds which app asks in its own name, for nobody in particular. A token that
+ * a person gave the app does not do, whatever it allows.
+ */
+export function appsOf({
+  access,
+  ...tokens
+}: Tokens & {
+  /** What the token has to allow. */
+  access: OwnAccess;
+}) {
+  const read = signedFor(tokens, ownScopes[access]);
+  return async (headers: Headers): Promise<string | null> => {
+    const caller = await read(headers);
+    return caller && isOwn(caller) ? caller.app : null;
   };
 }

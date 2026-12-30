@@ -3,6 +3,26 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    "newsEmail.unavailable":
+      "No email could be sent just now, so this stays off. Try again later.",
+    "newsEmail.onTitle": "Notifications by email are on",
+    "newsEmail.onBody":
+      "From now on you also get the news of your apps at this address.",
+    "newsEmail.onOpen": "Open the settings",
+    "newsEmail.open": "Open in {app}",
+    "newsEmail.why":
+      "You get this because you turned on notifications by email in Accounts.",
+    "newsEmail.choose": "Choose what you get",
+    "newsEmail.stop": "Stop these emails",
+    "unsubscribe.title": "Stop notifications by email?",
+    "unsubscribe.body": "You still find them in the bell of every app.",
+    "unsubscribe.stop": "Stop these emails",
+    "unsubscribe.doneTitle": "No more notifications by email",
+    "unsubscribe.doneBody": "You can turn them on again in the settings.",
+    "unsubscribe.failedTitle": "This link doesn't work",
+    "unsubscribe.failedBody":
+      "Sign in and turn off notifications by email in the settings.",
+    "unsubscribe.settings": "Open the settings",
     "app.description": "One account for all of Shikanime Studio",
     "login.title": "Welcome back",
     "login.body": "Sign in to your Shikanime Studio account.",
@@ -97,6 +117,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "Contact info",
     "overview.addEmail": "Add your email",
     "overview.name": "Name",
+    "overview.chooseHandle": "Choose your handle",
+    "profile.handle": "Handle",
+    "profile.handleHint":
+      "One name for you in every app. Your public page in Sorties is at this name.",
+    "profile.handleRule":
+      "2 to 48 letters, digits or dashes. Capitals make no difference.",
+    "profile.handleRefused":
+      "This one can't be used. Use 2 to 48 letters, digits or dashes, and no name of the studio or its pages.",
+    "profile.handleChange":
+      "Someone else can take your old handle, and links to it stop working.",
+    "profile.handleTaken": "This handle is taken.",
     "overview.signIn": "Sign-in and security",
     "overview.signInHint": "How you sign in to your account",
     "overview.devicesHint": "Devices and active sessions",
@@ -109,7 +140,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "Display name",
     "profile.saved": "Saved",
     "profile.saving": "Saving…",
-    "profile.save": "Save",
+    "profile.saveName": "Save name",
+    "profile.saveHandle": "Save handle",
     "profile.email": "Email",
     "profile.verified": "Verified",
     "profile.notVerified": "Not verified",
@@ -159,64 +191,38 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "See the projects you are in, and who is in them",
     "scope.accounts.projects.make":
       "Make projects for you, and choose who is in them",
+    "scope.fade.projects.read":
+      "See the projects you share in Fade, and who is in them",
+    "scope.fade.projects.make":
+      "Make shared projects in Fade for you, and choose who is in them",
     "scope.accounts.people.find":
       "Find people who agreed to it by their name, to invite them",
     "scope.boites.files": "Keep your files, and open them",
-    projects: "Projects",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
-    "projects.lead":
-      "A project is shared by the apps of the studio: a name, its people, and who may add files.",
-    "projects.none": "No projects yet",
-    "projects.noneHint":
-      "Make one here, or let an app make it when you share something.",
-    "projects.name": "Name of the project",
-    "projects.make": "Make a project",
-    "projects.tooMany": "There can't be any more of them.",
-    "projects.invitedTo": "{name} invites you to {project}",
-    "projects.join": "Join",
-    "projects.decline": "Decline",
-    "projects.invitationGone": "This invitation is not there any more.",
-    "project.owner": "Owner",
-    "project.editor": "Can add files",
-    "project.viewer": "Can look",
-    "project.ofOwner": "By {name}",
-    "project.notOpen": "This project did not open",
-    "project.notFound": "There is no such project",
-    "project.notFoundHint": "It was deleted, or you are not in it.",
-    "project.people": "People",
-    "project.you": "{name} (you)",
-    "project.roleOf": "What {name} may do",
-    "project.invite": "Invite someone",
-    "project.inviteHint":
-      "They find the invitation here, in Projects, when they sign in with this address. Nothing is sent to them, so let them know.",
-    "project.email": "Email address",
-    "project.role": "What they may do",
-    "project.sendInvitation": "Invite",
-    "project.invited": "Invited",
-    "project.invitedAs": "{role}, not joined yet",
-    "project.cancel": "Take back the invitation for {email}",
-    "project.alreadyIn": "This person is in the project already.",
-    "project.personGone": "This person is not in the project any more.",
-    "project.badEmail": "This is not an email address.",
-    "project.removePerson": "Remove {name}",
-    "project.removePersonBody":
-      "They lose access to the files of the project within a minute.",
-    "project.remove": "Remove",
-    "project.rename": "Rename",
-    "project.leave": "Leave the project",
-    "project.leaveBody":
-      "You lose access to its files. The owner can invite you again.",
-    "project.delete": "Delete the project",
-    "project.deleteBody":
-      "Everyone loses access to it and to its files. This can't be undone.",
-    "project.ownerOnly": "Only the owner of the project can do this.",
-    "project.files": "Its files",
-    "project.filesHint":
-      "They are in Transfert, once the owner has a drive there.",
-    "project.openFiles": "Open in Transfert",
   },
   fr: {
+    "newsEmail.unavailable":
+      "Aucun e-mail n'a pu être envoyé pour l'instant, donc ceci reste désactivé. Réessayez plus tard.",
+    "newsEmail.onTitle": "Les notifications par e-mail sont activées",
+    "newsEmail.onBody":
+      "Vous recevez désormais aussi les nouvelles de vos apps à cette adresse.",
+    "newsEmail.onOpen": "Ouvrir les réglages",
+    "newsEmail.open": "Ouvrir dans {app}",
+    "newsEmail.why":
+      "Vous recevez cet e-mail car vous avez activé les notifications par e-mail dans Accounts.",
+    "newsEmail.choose": "Choisir ce que vous recevez",
+    "newsEmail.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.title": "Arrêter les notifications par e-mail ?",
+    "unsubscribe.body":
+      "Vous les retrouvez toujours dans la cloche de chaque app.",
+    "unsubscribe.stop": "Ne plus recevoir ces e-mails",
+    "unsubscribe.doneTitle": "Plus de notifications par e-mail",
+    "unsubscribe.doneBody": "Vous pouvez les réactiver dans les réglages.",
+    "unsubscribe.failedTitle": "Ce lien ne fonctionne pas",
+    "unsubscribe.failedBody":
+      "Connectez-vous et désactivez les notifications par e-mail dans les réglages.",
+    "unsubscribe.settings": "Ouvrir les réglages",
     "app.description": "Un seul compte pour tout Shikanime Studio",
     "login.title": "Bon retour",
     "login.body": "Connectez-vous à votre compte Shikanime Studio.",
@@ -311,6 +317,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "Coordonnées",
     "overview.addEmail": "Ajoutez votre e-mail",
     "overview.name": "Nom",
+    "overview.chooseHandle": "Choisissez votre identifiant",
+    "profile.handle": "Identifiant",
+    "profile.handleHint":
+      "Un seul nom pour vous dans toutes les apps. Votre page publique dans Sorties est à ce nom.",
+    "profile.handleRule":
+      "De 2 à 48 lettres, chiffres ou tirets. Les majuscules ne comptent pas.",
+    "profile.handleRefused":
+      "Celui-ci n'est pas possible. Utilisez de 2 à 48 lettres, chiffres ou tirets, et pas un nom du studio ou de ses pages.",
+    "profile.handleChange":
+      "Quelqu'un d'autre pourra prendre votre ancien identifiant, et les liens vers lui ne marcheront plus.",
+    "profile.handleTaken": "Cet identifiant est déjà pris.",
     "overview.signIn": "Connexion et sécurité",
     "overview.signInHint": "Comment vous vous connectez à votre compte",
     "overview.devicesHint": "Appareils et sessions actives",
@@ -325,7 +342,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "Nom affiché",
     "profile.saved": "Enregistré",
     "profile.saving": "Enregistrement…",
-    "profile.save": "Enregistrer",
+    "profile.saveName": "Enregistrer le nom",
+    "profile.saveHandle": "Enregistrer l'identifiant",
     "profile.email": "E-mail",
     "profile.verified": "Vérifié",
     "profile.notVerified": "Non vérifié",
@@ -378,65 +396,36 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.projects.read": "Voir vos projets, et qui en fait partie",
     "scope.accounts.projects.make":
       "Créer des projets pour vous, et choisir qui en fait partie",
+    "scope.fade.projects.read":
+      "Voir vos projets partagés dans Fade, et qui en fait partie",
+    "scope.fade.projects.make":
+      "Créer des projets partagés dans Fade pour vous, et choisir qui en fait partie",
     "scope.accounts.people.find":
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
-    projects: "Projets",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
-    "projects.lead":
-      "Un projet est partagé par les apps du studio : un nom, ses membres, et qui peut ajouter des fichiers.",
-    "projects.none": "Aucun projet pour l'instant",
-    "projects.noneHint":
-      "Créez-en un ici, ou laissez une app le faire quand vous partagez quelque chose.",
-    "projects.name": "Nom du projet",
-    "projects.make": "Créer un projet",
-    "projects.tooMany": "Il ne peut pas y en avoir plus.",
-    "projects.invitedTo": "{name} vous invite dans {project}",
-    "projects.join": "Rejoindre",
-    "projects.decline": "Refuser",
-    "projects.invitationGone": "Cette invitation n'existe plus.",
-    "project.owner": "Propriétaire",
-    "project.editor": "Peut ajouter des fichiers",
-    "project.viewer": "Peut regarder",
-    "project.ofOwner": "Par {name}",
-    "project.notOpen": "Ce projet ne s'est pas ouvert",
-    "project.notFound": "Ce projet n'existe pas",
-    "project.notFoundHint":
-      "Il a été supprimé, ou vous n'en faites pas partie.",
-    "project.people": "Membres",
-    "project.you": "{name} (vous)",
-    "project.roleOf": "Ce que {name} peut faire",
-    "project.invite": "Inviter quelqu'un",
-    "project.inviteHint":
-      "L'invitation apparaît ici, dans Projets, à la connexion avec cette adresse. Rien n'est envoyé : prévenez la personne.",
-    "project.email": "Adresse e-mail",
-    "project.role": "Ce que cette personne peut faire",
-    "project.sendInvitation": "Inviter",
-    "project.invited": "Invitations",
-    "project.invitedAs": "{role}, pas encore dans le projet",
-    "project.cancel": "Retirer l'invitation de {email}",
-    "project.alreadyIn": "Cette personne fait déjà partie du projet.",
-    "project.personGone": "Cette personne n'est plus dans le projet.",
-    "project.badEmail": "Ce n'est pas une adresse e-mail.",
-    "project.removePerson": "Retirer {name}",
-    "project.removePersonBody":
-      "Cette personne perd l'accès aux fichiers du projet en moins d'une minute.",
-    "project.remove": "Retirer",
-    "project.rename": "Renommer",
-    "project.leave": "Quitter le projet",
-    "project.leaveBody":
-      "Vous perdez l'accès à ses fichiers. Le ou la propriétaire peut vous inviter à nouveau.",
-    "project.delete": "Supprimer le projet",
-    "project.deleteBody":
-      "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
-    "project.ownerOnly": "Seul le propriétaire du projet peut le faire.",
-    "project.files": "Ses fichiers",
-    "project.filesHint":
-      "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
-    "project.openFiles": "Ouvrir dans Transfert",
   },
   ja: {
+    "newsEmail.unavailable":
+      "今はメールを送信できないため、オフのままです。しばらくしてからもう一度お試しください。",
+    "newsEmail.onTitle": "メール通知をオンにしました",
+    "newsEmail.onBody": "これからは、アプリの通知がこのアドレスにも届きます。",
+    "newsEmail.onOpen": "設定を開く",
+    "newsEmail.open": "{app} で開く",
+    "newsEmail.why":
+      "Accounts でメール通知をオンにしているため、このメールが届いています。",
+    "newsEmail.choose": "受け取る通知を選ぶ",
+    "newsEmail.stop": "メール通知を止める",
+    "unsubscribe.title": "メール通知を止めますか？",
+    "unsubscribe.body": "通知は各アプリのベルで引き続き確認できます。",
+    "unsubscribe.stop": "メール通知を止める",
+    "unsubscribe.doneTitle": "メール通知を止めました",
+    "unsubscribe.doneBody": "設定でもう一度オンにできます。",
+    "unsubscribe.failedTitle": "このリンクは使えません",
+    "unsubscribe.failedBody":
+      "ログインして、設定でメール通知をオフにしてください。",
+    "unsubscribe.settings": "設定を開く",
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
     "login.title": "おかえりなさい",
     "login.body": "Shikanime Studio のアカウントにログインしてください。",
@@ -529,6 +518,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "連絡先",
     "overview.addEmail": "メールアドレスを追加",
     "overview.name": "名前",
+    "overview.chooseHandle": "ユーザー名を決める",
+    "profile.handle": "ユーザー名",
+    "profile.handleHint":
+      "すべてのアプリで使う、あなただけの名前です。Sorties の公開ページのアドレスになります。",
+    "profile.handleRule":
+      "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
+    "profile.handleRefused":
+      "この名前は使えません。半角の英字、数字、ハイフンで2〜48文字にしてください。スタジオやページの名前は使えません。",
+    "profile.handleChange":
+      "前のユーザー名はほかの人が使えるようになり、そのリンクは開けなくなります。",
+    "profile.handleTaken": "このユーザー名はすでに使われています。",
     "overview.signIn": "ログインとセキュリティ",
     "overview.signInHint": "アカウントへのログイン方法",
     "overview.devicesHint": "端末と有効なセッション",
@@ -540,7 +540,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "表示名",
     "profile.saved": "保存しました",
     "profile.saving": "保存中…",
-    "profile.save": "保存",
+    "profile.saveName": "名前を保存",
+    "profile.saveHandle": "ユーザー名を保存",
     "profile.email": "メールアドレス",
     "profile.verified": "確認済み",
     "profile.notVerified": "未確認",
@@ -591,60 +592,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "参加しているプロジェクトとそのメンバーを見る",
     "scope.accounts.projects.make":
       "あなたの代わりにプロジェクトを作り、メンバーを決める",
+    "scope.fade.projects.read":
+      "Fadeで共有しているプロジェクトとそのメンバーを見る",
+    "scope.fade.projects.make":
+      "あなたの代わりにFadeで共有プロジェクトを作り、メンバーを決める",
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
     "scope.boites.files": "あなたのファイルを保管し、開く",
-    projects: "プロジェクト",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",
-    "projects.lead":
-      "プロジェクトはスタジオのアプリで共有されます。名前とメンバー、そしてファイルを追加できる人を決めます。",
-    "projects.none": "プロジェクトはまだありません",
-    "projects.noneHint": "ここで作るか、何かを共有するときにアプリが作ります。",
-    "projects.name": "プロジェクト名",
-    "projects.make": "プロジェクトを作る",
-    "projects.tooMany": "これ以上は増やせません。",
-    "projects.invitedTo": "{name}さんから「{project}」への招待",
-    "projects.join": "参加する",
-    "projects.decline": "辞退する",
-    "projects.invitationGone": "この招待はもうありません。",
-    "project.owner": "オーナー",
-    "project.editor": "ファイルを追加できる",
-    "project.viewer": "見るだけ",
-    "project.ofOwner": "作成者：{name}",
-    "project.notOpen": "プロジェクトを開けませんでした",
-    "project.notFound": "プロジェクトが見つかりません",
-    "project.notFoundHint": "削除されたか、あなたは参加していません。",
-    "project.people": "メンバー",
-    "project.you": "{name}（あなた）",
-    "project.roleOf": "{name}さんができること",
-    "project.invite": "招待する",
-    "project.inviteHint":
-      "このアドレスでログインすると、この「プロジェクト」に招待が表示されます。メールは送られないので、本人に知らせてください。",
-    "project.email": "メールアドレス",
-    "project.role": "できること",
-    "project.sendInvitation": "招待",
-    "project.invited": "招待中",
-    "project.invitedAs": "{role}（未参加）",
-    "project.cancel": "{email} への招待を取り消す",
-    "project.alreadyIn": "この人はすでに参加しています。",
-    "project.personGone": "この人はもうプロジェクトにいません。",
-    "project.badEmail": "メールアドレスではありません。",
-    "project.removePerson": "{name}さんを外す",
-    "project.removePersonBody":
-      "1分以内に、プロジェクトのファイルを見られなくなります。",
-    "project.remove": "外す",
-    "project.rename": "名前を変更",
-    "project.leave": "プロジェクトを抜ける",
-    "project.leaveBody":
-      "ファイルを見られなくなります。オーナーはもう一度招待できます。",
-    "project.delete": "プロジェクトを削除",
-    "project.deleteBody":
-      "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
-    "project.ownerOnly": "プロジェクトのオーナーだけができます。",
-    "project.files": "ファイル",
-    "project.filesHint":
-      "オーナーがTransfertにドライブを持っていれば、そこにあります。",
-    "project.openFiles": "Transfertで開く",
   },
 });
 

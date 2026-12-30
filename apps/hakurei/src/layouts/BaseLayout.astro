@@ -18,7 +18,6 @@ interface Props {
 const { language, isHidden = false, data = [] } = Astro.props
 const words = messages[language]
 const { title = words.title } = Astro.props
-const picture = new URL('/share.jpg', Astro.site).href
 ---
 
 <!doctype html>
@@ -35,7 +34,6 @@ const picture = new URL('/share.jpg', Astro.site).href
       data={data}
     />
     <meta name="theme-color" content="#120d24" />
-    <meta property="og:image" content={picture} />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

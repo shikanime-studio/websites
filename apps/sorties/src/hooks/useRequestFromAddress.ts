@@ -23,7 +23,7 @@ export function useRequestFromAddress(
       ...current,
       kind: asked ? "shoot" : (kind ?? current.kind),
       ...(handle
-        ? { photographer: asked && { handle: asked.slug, name: asked.name } }
+        ? { photographer: asked && { handle: asked.handle, name: asked.name } }
         : {}),
     }));
     if (handle && !asked) {

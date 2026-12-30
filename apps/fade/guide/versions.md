@@ -1,5 +1,6 @@
 ---
 position: 16
+group: Make a photo better
 label: Go back to a version
 ---
 
@@ -13,7 +14,8 @@ have.
 
 ## See an earlier version
 
-In **Versions**, choose one. It's highlighted and shown, and nothing is added.
+In **Versions**, choose one. The small picture on each is the photo as it was in
+that version. The one you choose is highlighted and shown, and nothing is added.
 
 ## Continue from an earlier version
 
@@ -34,7 +36,8 @@ versions stay.
    saved as you go, and shows under the version.
 
 Choose the pin again to take it off the list. The version and its note stay. A
-version can have a note without being pinned. To remove a note, empty it.
+version can have a note without being pinned. To change a note,
+double-click it, and to remove it, empty it.
 
 Pins and notes go with your edits to a [synced folder](./sync-drive.md).
 

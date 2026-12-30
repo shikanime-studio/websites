@@ -1,3 +1,4 @@
+import type { Atom } from "effect/reactivity/Atom";
 import type { FileItem } from "./fs";
 import { Effect, Equal, Semaphore } from "effect";
 import { family, make, withEquality } from "effect/reactivity/Atom";
@@ -10,7 +11,7 @@ import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { openPhotoAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 
-/** What the photo looks like at each step of its graph, with all before it. */
+/** What the photo looks like at each step of its graph, and in each version. */
 
 /** The node that the graph starts from, which is no step of the edits. */
 export const PhotoNodeId = "photo";
@@ -26,6 +27,8 @@ const oneAtATime = Semaphore.makeUnsafe(1);
 
 const activeKeyAtom = make((get) => get(activeEditsAtom)?.key ?? null);
 
+type Drawn = ReturnType<typeof drawnGraph>;
+
 /** What is drawn at a node. It stays the same while later steps change. */
 const drawnUpToAtom = family((id: string) =>
   make((get) => {
@@ -34,12 +37,30 @@ const drawnUpToAtom = family((id: string) =>
   }).pipe(withEquality(Equal.equals)),
 );
 
+/** The same while a slider moves, which only changes the draft. */
+const versionsAtom = make((get) => get(activeEditsAtom)?.edits.versions ?? []);
+
+const stacksAtom = make(
+  (get) => new Map(get(versionsAtom).map(({ id, stack }) => [id, stack])),
+);
+
+/** What is drawn for a version, which never changes. */
+const drawnVersionAtom = family((id: string) =>
+  make((get) => {
+    const graph = get(stacksAtom).get(id);
+    return graph ? drawnGraph(graph) : null;
+  }).pipe(withEquality(Equal.equals)),
+);
+
 /** Nothing where it can't be drawn. */
-const previewsOf = (item: FileItem) =>
+const previewsOf = (
+  item: FileItem,
+  drawnAtom: (id: string) => Atom<Drawn | null>,
+) =>
   family((id: string) =>
     engineRuntime.atom((get) =>
       Effect.gen(function* () {
-        const overlays = get(drawnUpToAtom(id));
+        const overlays = get(drawnAtom(id));
         const activeKey = get(activeKeyAtom);
         const options = { longEdge: LongEdge, ...get(drawnWithAtom) };
         const { photo, key } = yield* get.result(openPhotoAtom(item));
@@ -48,7 +69,9 @@ const previewsOf = (item: FileItem) =>
         yield* Effect.sleep(Rest);
         if (usesPeople(overlays)) {
           // Finding them takes long, and the other steps don't wait for it.
-          yield* Effect.ignore(getResult(get.registry, knownPeopleAtom(item)));
+          yield* Effect.ignore(getResult(get.registry, knownPeopleAtom(item)), {
+            log: true,
+          });
         }
         const { bitmap } = yield* Semaphore.withPermit(
           oneAtATime,
@@ -57,7 +80,7 @@ const previewsOf = (item: FileItem) =>
         return bitmap;
       }).pipe(
         Effect.tapError((error) =>
-          Effect.logWarning("Could not draw the preview of a step:", error),
+          Effect.logWarning("Could not draw a preview:", error),
         ),
         Effect.orElseSucceed(() => null),
       ),
@@ -68,11 +91,23 @@ const previewsOf = (item: FileItem) =>
  * A family only holds its atoms weakly. One in another would be gone now and
  * then, and with it all previews, so each photo keeps its own.
  */
-const previews = new WeakMap<FileItem, ReturnType<typeof previewsOf>>();
+const previews = new WeakMap<FileItem, ReturnType<typeof ofPhoto>>();
+
+const ofPhoto = (item: FileItem) => ({
+  steps: previewsOf(item, drawnUpToAtom),
+  versions: previewsOf(item, drawnVersionAtom),
+});
+
+function knownOf(item: FileItem) {
+  const known = previews.get(item) ?? ofPhoto(item);
+  previews.set(item, known);
+  return known;
+}
 
 /** For a photo and a node of its graph. */
-export function stepPreviewAtom(item: FileItem, id: string) {
-  const known = previews.get(item) ?? previewsOf(item);
-  previews.set(item, known);
-  return known(id);
-}
+export const stepPreviewAtom = (item: FileItem, id: string) =>
+  knownOf(item).steps(id);
+
+/** For a photo and one of its versions. */
+export const versionPreviewAtom = (item: FileItem, id: string) =>
+  knownOf(item).versions(id);

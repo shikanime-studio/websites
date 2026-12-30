@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
+import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
-import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -11,9 +11,9 @@ import appCss from "../assets/global.css?url";
 import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
 import { catalogs, wordIn } from "../i18n/messages";
-import { ACCOUNTS_SITE } from "../lib/config";
+import { session } from "../lib/auth-client";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
-import { session } from "../lib/studio";
 import { recorder } from "../lib/troubleshooting/recorder";
 import { watchServices } from "../lib/troubleshooting/watch";
 import { watchPage } from "../lib/troubleshooting/watch-page";
@@ -24,13 +24,19 @@ const AppName = "Fade";
 watchServices();
 
 export const Route = createRootRoute({
-  head: () =>
-    studioHead({
-      css: appCss,
+  head: () => {
+    const language = currentLanguage();
+    const app = {
+      name: AppName,
       title: AppName,
-      description: wordIn(currentLanguage(), "app.description"),
-      meta: [hiddenPage],
-    }),
+      description: wordIn(language, "app.description"),
+    };
+    return studioHead({
+      css: appCss,
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
+    });
+  },
   component: RootComponent,
   shellComponent: RootDocument,
 });

@@ -28,12 +28,12 @@ worker starts with the first photo, and goes when it has been idle for a minute.
 1. The model tells the parts of the whole photo, scaled to a square of 256 pixels.
 2. It looks again, closer, at each person that this shows, and then at each head.
    What it sees is laid over the map, which is at most 1024 cells long.
-3. Each head with a face is a person, and what is joined to it is theirs. A large
-   part of someone without a face is a person too. There are at most eight, from
-   left to right.
+3. Each head with a face is a person, and what is joined to it is theirs. A
+   large part of someone without a face is a person too. There are at most
+   eight, from left to right.
 4. In each face, a second model tells where 478 points are, from which come the
-   outlines of eyes, brows, eyelids, cheeks, lips and teeth, and where the
-   eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
+   outlines of eyes, irises, brows, eyelids, lashes, cheeks, lips and teeth, and
+   where the eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
    needs a face upright and in the middle, so it looks once to see how the face
    is turned, and once more with that undone. A face that is not upright enough
    for the first look is tried on its sides and upside down.
@@ -58,13 +58,14 @@ In a portrait from close up, the model takes a face for a whole body. So a body
 counts only if its nose is where the face has it, and if it goes down from there,
 further than the face is long.
 
-## Blemishes
+## Blemishes and lint
 
 `Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
 are darker or redder than the skin on every side of them. There is no model in
 it. A line, an edge or a shadow goes on in some direction, so it is none. It
 can't tell a freckle from a blemish: show what it found, and let people take
-spots away.
+spots away. With `on: "clothes"` it looks at what people wear, for lighter spots
+as well as darker ones.
 
 ## What holds everywhere
 

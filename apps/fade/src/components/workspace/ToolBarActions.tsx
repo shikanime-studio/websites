@@ -2,8 +2,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
-import { useGallery } from "../../hooks/photos/useGallery";
-import { useIsPhone, useIsWide } from "../../hooks/useIsPhone";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import {
   useWorkspace,
@@ -11,17 +10,15 @@ import {
 } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
-import { WorkspaceIcons } from "../../lib/icons";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
+import { AskButton } from "../ask/AskButton";
 import { AssistantButton } from "../assistant/AssistantButton";
-import { LayoutsMenu } from "./LayoutsMenu";
+import { LayoutsButton } from "../layouts/LayoutsButton";
 
 /** The keys of the editor, as far as the window has room for them. */
 export function ToolBarActions({
-  onExportClick,
   onVersionsClick,
 }: {
-  onExportClick: () => void;
   onVersionsClick: () => void;
 }) {
   const t = useWords();
@@ -29,8 +26,6 @@ export function ToolBarActions({
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
-  const { selectedFile } = useGallery();
-  const isWide = useIsWide();
   const { panels, isShown } = usePanels();
   const hasVersions = panels.some(
     (panel) => panel.id === "versions" && isShown(panel),
@@ -40,7 +35,7 @@ export function ToolBarActions({
   const format = useFormatForDisplay();
 
   return (
-    <div className="flex items-center gap-1 sm:gap-2">
+    <div className="flex items-center sm:gap-2">
       {!isPhone && (
         <StudioIconButton
           icon={<Search className="h-4.5 w-4.5" />}
@@ -55,7 +50,8 @@ export function ToolBarActions({
           variant="ghost"
         />
       )}
-      {!isPhone && <LayoutsMenu />}
+      {!isPhone && <LayoutsButton />}
+      <AskButton />
       <AssistantButton href={`/settings${search}`} />
       {(isPhone || place === "library" || !hasVersions) && (
         <StudioIconButton
@@ -65,17 +61,6 @@ export function ToolBarActions({
           onClick={onVersionsClick}
           size="sm"
           variant="ghost"
-        />
-      )}
-      {!isPhone && (
-        <StudioIconButton
-          icon={<WorkspaceIcons.export aria-hidden className="h-4 w-4" />}
-          isDisabled={!selectedFile}
-          isIconOnly={!isWide}
-          label={t("export")}
-          onClick={onExportClick}
-          size="sm"
-          variant="secondary"
         />
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { Begun } from "@shikanime-studio/vfs/boites";
 import type { Upload } from "@shikanime-studio/vfs/drive";
+import type { Held, Storage } from "./storage";
 import type { OpenBox, Store } from "./store";
 import {
   Changed,
@@ -12,7 +13,14 @@ import {
 import { partCount, partLength } from "@shikanime-studio/vfs/drive";
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { contents, entries, uploadParts, uploads, users } from "../schema";
+import {
+  boxes,
+  contents,
+  entries,
+  uploadParts,
+  uploads,
+  users,
+} from "../schema";
 import { attempt, attemptOnce } from "./attempt";
 import { quotaFor, usedBy, usedByAll } from "./boxes";
 import { eraseDropped } from "./contents";
@@ -25,6 +33,7 @@ import {
   isFolderOf,
   toFile,
 } from "./entries";
+import { findStorage, needStorage } from "./storages";
 import { asKept, countChange, thisChange } from "./store";
 
 /**
@@ -81,21 +90,34 @@ const arrived = (store: Store, box: OpenBox, { id, entryId }: UploadRow) =>
 const incoming = ({
   id,
   sizeBytes: size,
+  name,
   multipartId: session,
 }: UploadRow) => ({
   id,
   size,
+  name: name ?? id,
   session,
 });
 
+/** The storage that it goes to, which its owner may have left since. */
+const storageOf = (store: Store, { owner }: OpenBox, { storage }: UploadRow) =>
+  needStorage(store, { owner, storage });
+
 /** Gets the storage ready for it, once. */
 const openAtStorage = Effect.fnUntraced(function* (
-  { db, storage }: Store,
+  store: Store,
+  box: OpenBox,
   row: UploadRow,
+  storage: Storage,
 ) {
   if (row.multipartId !== null) return;
-  const { id, size } = incoming(row);
-  const session = yield* storage.open({ id, size });
+  const { db } = store;
+  const { id } = row;
+  // Another content of a file is called what the file is.
+  const name =
+    row.name ?? (yield* findFile(store, box, row.entryId ?? id)).name;
+  const file = { ...incoming(row), name };
+  const session = yield* storage.open(file);
   if (session === null) return;
   const { meta } = yield* attempt(() =>
     db
@@ -110,7 +132,7 @@ const openAtStorage = Effect.fnUntraced(function* (
       ),
   );
   // Asked twice at once and the other was first, or it was given up.
-  if (meta.changes === 0) yield* storage.giveUp({ id, size, session });
+  if (meta.changes === 0) yield* storage.giveUp({ ...file, session });
 });
 
 const goOn = Effect.fnUntraced(function* (
@@ -118,7 +140,7 @@ const goOn = Effect.fnUntraced(function* (
   box: OpenBox,
   row: UploadRow,
   what: Upload,
-): Effect.fn.Return<Begun, Changed | NotFound | Unavailable> {
+): Effect.fn.Return<Begun, Changed | Full | NotFound | Unavailable> {
   const { id } = row;
   if (row.boxId !== box.id || !isSame(row, what)) {
     return yield* new Changed({ id });
@@ -129,7 +151,8 @@ const goOn = Effect.fnUntraced(function* (
   if (row.finishedAt !== null) {
     return { kind: "done", file: yield* arrived(store, box, row) };
   }
-  yield* openAtStorage(store, row);
+  const storage = yield* storageOf(store, box, row);
+  yield* openAtStorage(store, box, row, storage);
   const parts = yield* attempt(() =>
     store.db
       .select({ part: uploadParts.partNumber })
@@ -137,7 +160,8 @@ const goOn = Effect.fnUntraced(function* (
       .where(eq(uploadParts.uploadId, id))
       .orderBy(asc(uploadParts.partNumber)),
   );
-  return { kind: "open", arrived: parts.map(({ part }) => part) };
+  const { together } = storage;
+  return { kind: "open", together, arrived: parts.map(({ part }) => part) };
 });
 
 /** Better now than after the whole upload. */
@@ -146,7 +170,8 @@ const check = Effect.fnUntraced(function* (
   box: OpenBox,
   what: Upload,
 ) {
-  if (what.size > store.storage.largest) return yield* new Full();
+  const { largest } = yield* needStorage(store, box);
+  if (what.size > largest) return yield* new Full();
   if (what.kind === "create") return yield* checkFree(store, box, what);
   const { contentId: revision } = yield* findFile(store, box, what.id);
   if (what.over !== undefined && what.over !== revision) {
@@ -189,7 +214,13 @@ export const begin = Effect.fnUntraced(function* (
     what.kind === "create"
       ? [null, null, what.folder, what.name]
       : [what.id, what.over ?? null, null, null];
-  const quota = yield* quotaFor(store, box);
+  // Another storage says by itself when it is full.
+  const isCounted = box.storage === "studio";
+  const quota = isCounted ? yield* quotaFor(store, box) : 0;
+  const fits = isCounted
+    ? sql`${usedBy(box.owner)} + ${size} <= ${quota}
+        and ${usedByAll} + ${size} <= ${store.mostOfAll}`
+    : sql`true`;
   const known = sql`exists (select 1 from upload where id = ${id})`;
   const result = yield* attemptOnce(() =>
     db.batch([
@@ -197,14 +228,13 @@ export const begin = Effect.fnUntraced(function* (
       // Every column, in the order of the schema.
       db.insert(uploads).select(sql`select
           ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
-          ${size}, null, ${asKept(Date.now())}, null, null
-        where ${known} or (
-          ${usedBy(box.owner)} + ${size} <= ${quota}
-          and ${usedByAll} + ${size} <= ${store.mostOfAll}
+          ${size}, null, ${asKept(Date.now())}, null, null,
+          ${box.storage}
+        where ${known} or (${fits}
           and not exists (select 1 from content where id = ${id}))`),
       db
         .update(users)
-        .set({ usedBytes: sql`used_bytes + ${size}` })
+        .set({ usedBytes: sql`used_bytes + ${isCounted ? size : 0}` })
         .where(and(eq(users.id, box.owner), known)),
     ]),
   );
@@ -219,19 +249,26 @@ export const begin = Effect.fnUntraced(function* (
   return yield* new Full({ room: used + size > quota ? "person" : "everyone" });
 });
 
+/** Erases what a storage has of an upload that will not arrive. */
+const eraseIncoming = (storage: Storage, row: UploadRow) =>
+  Effect.andThen(
+    storage.giveUp(incoming(row)),
+    storage.erase([{ id: row.id, storageName: null }]),
+  );
+
 /**
  * Erases bytes that arrived after their upload was given up. No file can come
  * to point at them any more.
  */
-const forgetStray = ({ db, storage }: Store, id: string) =>
+const forgetStray = ({ db }: Store, storage: Storage, row: UploadRow) =>
   attempt(() =>
     db.get<{ needed: number }>(sql`select
       exists (
-        select 1 from upload where id = ${id} and cancelled_at is null)
-      or exists (select 1 from content where id = ${id}) as needed`),
+        select 1 from upload where id = ${row.id} and cancelled_at is null)
+      or exists (select 1 from content where id = ${row.id}) as needed`),
   ).pipe(
     Effect.flatMap(({ needed }) =>
-      needed ? Effect.void : storage.erase([id]),
+      needed ? Effect.void : eraseIncoming(storage, row),
     ),
     Effect.ignore,
   );
@@ -248,7 +285,8 @@ export const fill = Effect.fnUntraced(function* (
     return yield* new WrongSize({ expected, actual: bytes.length });
   }
   if (row.finishedAt !== null) return;
-  const { db, storage } = store;
+  const { db } = store;
+  const storage = yield* storageOf(store, box, row);
   yield* storage.fill(incoming(row), part, bytes).pipe(
     Effect.flatMap((etag) =>
       attempt(() =>
@@ -266,13 +304,14 @@ export const fill = Effect.fnUntraced(function* (
     Effect.flatMap(({ meta }) =>
       meta.changes > 0 ? Effect.void : findUpload(store, box, id),
     ),
-    Effect.tapError(() => forgetStray(store, id)),
+    Effect.tapError(() => forgetStray(store, storage, row)),
   );
 });
 
-/** Puts the content together, once every part is there. */
+/** Puts the content together, once every part is there. Answers its name. */
 const assemble = Effect.fnUntraced(function* (
-  { db, storage }: Store,
+  { db }: Store,
+  storage: Storage,
   row: UploadRow,
 ) {
   const { id, sizeBytes: size } = row;
@@ -290,18 +329,22 @@ const assemble = Effect.fnUntraced(function* (
     );
     return yield* new WrongSize({ expected: size, actual });
   }
-  yield* storage.finish(
+  return yield* storage.finish(
     incoming(row),
     parts.map(({ etag }) => etag),
   );
 });
 
+/** An upload whose bytes are all there, and what they are called there. */
+type Arrived = Pick<Held, "storageName"> & UploadRow;
+
 /** What follows once a file has the content, in the same batch as that. */
-const settle = ({ db }: Store, box: OpenBox, row: UploadRow, entry: string) =>
+const settle = ({ db }: Store, box: OpenBox, row: Arrived, entry: string) =>
   [
     // Every column, in the order of the schema.
     db.insert(contents).select(sql`select
-        ${row.id}, ${box.id}, ${row.sizeBytes}, ${asKept(Date.now())}, null
+        ${row.id}, ${box.id}, ${row.sizeBytes}, ${asKept(Date.now())}, null,
+        ${row.storage}, ${row.storageName}
       where ${isPlaced(row.id)} and ${isOpen(row.id)}`),
     db
       .update(uploads)
@@ -312,7 +355,7 @@ const settle = ({ db }: Store, box: OpenBox, row: UploadRow, entry: string) =>
 const placeNew = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
-  row: UploadRow,
+  row: Arrived,
 ) {
   const { db } = store;
   const { id, sizeBytes: size } = row;
@@ -339,7 +382,7 @@ const placeNew = Effect.fnUntraced(function* (
 const placeOver = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
-  row: UploadRow,
+  row: Arrived,
   entry: string,
 ) {
   const { db } = store;
@@ -389,55 +432,76 @@ const placeOver = Effect.fnUntraced(function* (
   }
 });
 
-export const finish = Effect.fnUntraced(
-  function* (store: Store, box: OpenBox, id: string) {
-    const row = yield* findUpload(store, box, id);
-    if (row.finishedAt !== null) return yield* arrived(store, box, row);
-    yield* assemble(store, row).pipe(
+export const finish = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string,
+) {
+  const row = yield* findUpload(store, box, id);
+  if (row.finishedAt !== null) return yield* arrived(store, box, row);
+  const storage = yield* storageOf(store, box, row);
+  const place = Effect.gen(function* () {
+    const storageName = yield* assemble(store, storage, row).pipe(
       // Asked twice at once, and the other one was first.
       Effect.catchTag("WrongSize", (error) =>
         Effect.flatMap(findUpload(store, box, id), ({ finishedAt }) =>
-          finishedAt === null ? Effect.fail(error) : Effect.void,
+          finishedAt === null ? Effect.fail(error) : Effect.succeed(null),
         ),
       ),
     );
+    const all: Arrived = { ...row, storageName };
     return yield* row.entryId === null
-      ? placeNew(store, box, row)
-      : placeOver(store, box, row, row.entryId);
-  },
-  (answer, store, _box, id) =>
-    Effect.tapError(answer, () => forgetStray(store, id)),
-);
+      ? placeNew(store, box, all)
+      : placeOver(store, box, all, row.entryId);
+  });
+  return yield* Effect.tapError(place, () => forgetStray(store, storage, row));
+});
 
 /** How many are given up in one go. Each is asked of the storage by itself. */
 const Together = 50;
 
 /** Erases what was given up, and answers how many that were. */
 export const eraseGivenUp = Effect.fnUntraced(function* (
-  { db, storage }: Store,
+  store: Store,
   box?: string,
 ) {
+  const { db } = store;
   const gone = yield* attempt(() =>
     db
-      .select()
+      .select({ row: uploads, owner: boxes.userId })
       .from(uploads)
+      .innerJoin(boxes, eq(boxes.id, uploads.boxId))
       .where(
         and(
           isNotNull(uploads.cancelledAt),
           box === undefined ? undefined : eq(uploads.boxId, box),
         ),
       )
+      // A storage that is away should not keep the others waiting each time.
+      .orderBy(sql`random()`)
       .limit(Together),
   );
-  for (const row of gone) {
-    yield* storage.giveUp(incoming(row));
-    yield* storage.erase([row.id]);
+  let count = 0;
+  for (const { row, owner } of gone) {
+    const { storage: kind, sizeBytes } = row;
+    const erased = Effect.gen(function* () {
+      const storage = yield* findStorage(store, { owner, storage: kind });
+      if (storage) yield* eraseIncoming(storage, row);
+      return true;
+    });
+    const isErased = yield* kind === "studio"
+      ? erased
+      : Effect.orElseSucceed(erased, () => false);
+    if (!isErased) continue;
+    count++;
     yield* attempt(() =>
       db.batch([
         // Before it goes, and only when nobody else erased it just now.
         db
           .update(users)
-          .set({ usedBytes: sql`used_bytes - ${row.sizeBytes}` })
+          .set({
+            usedBytes: sql`used_bytes - ${kind === "studio" ? sizeBytes : 0}`,
+          })
           .where(
             sql`id = (select box.user_id from upload
               join box on box.id = upload.box_id where upload.id = ${row.id})`,
@@ -446,7 +510,7 @@ export const eraseGivenUp = Effect.fnUntraced(function* (
       ]),
     );
   }
-  return gone.length;
+  return count;
 });
 
 export const cancel = Effect.fnUntraced(function* (

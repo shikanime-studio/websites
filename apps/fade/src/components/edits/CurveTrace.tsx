@@ -12,7 +12,7 @@ interface CurveTraceProps {
 /** Everything that its line depends on. */
 const drawnBy = (control: PointsControl) => [
   ...paramsOf(control),
-  ...paramsOf(control.over),
+  ...control.over.points.map(({ param }) => param),
 ];
 
 /**

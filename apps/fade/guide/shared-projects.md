@@ -1,11 +1,12 @@
 ---
-position: 18
+position: 32
+group: Share and sync
 label: Work on a shared project
 ---
 
 # Work on a shared project
 
-People who [share a project](https://accounts.shikanime.studio/guide/share-projects) have a
+People who [share a project](./share-projects.md) have a
 folder for it in Transfert. Edit its photos in Fade, and send the finished ones
 back to everyone.
 
@@ -22,8 +23,7 @@ back to everyone.
 2. Press **Choose from a shared project**.
 3. Choose the project, and the folder in it.
 
-**Open in Fade**, in Transfert and on the page of a sortie, does the same in one
-step.
+**Open in Fade**, in Transfert, does the same in one step.
 
 ## Send the finished photos
 
@@ -47,4 +47,4 @@ put there.
 ## What's next
 
 - [Export photos](./export.md)
-- [Share a project](https://accounts.shikanime.studio/guide/share-projects)
+- [Share a project](./share-projects.md)

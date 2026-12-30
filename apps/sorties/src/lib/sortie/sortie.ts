@@ -63,31 +63,3 @@ export function whereabouts(place: PlaceShown): string {
 export function mapLinkUrl(locationAddress: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationAddress)}`;
 }
-
-const IMAGE_TYPES: ReadonlySet<string> = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
-
-export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
-
-/** Why a photo is not taken in; `null` for one that is. */
-export function photoFault(file: {
-  type: string;
-  size: number;
-}): string | null {
-  if (!IMAGE_TYPES.has(file.type)) return "Unsupported image type";
-  if (file.size > MAX_PHOTO_BYTES) return "Photo exceeds 25 MiB";
-  return null;
-}
-
-export function photoObjectKey(
-  sortieId: string,
-  photoId: string,
-  contentType: string,
-): string {
-  const extension = contentType.split("/")[1] ?? "bin";
-  return `sorties/${sortieId}/${photoId}.${extension}`;
-}

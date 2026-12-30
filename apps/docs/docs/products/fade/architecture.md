@@ -79,7 +79,16 @@ flowchart LR
 Each node shows the photo with all that leads to it. `step-preview-atoms.ts`
 draws the part of the graph up to there (`graphUpTo`), 160 pixels long, once the
 edits rest for a moment. It draws one at a time, so that the photo on screen
-goes first, and a node is drawn again only when something before it changed.
+goes first, and a node is drawn again only when something before it changed. The
+versions have such pictures too, each drawn once it is scrolled to.
+
+`graph-view.ts` decides which part of the graph is in sight. A graph that fits
+is in the middle of its whole panel, buttons included, or as close to it as the
+buttons leave room for. Of a longer one, the chosen step is.
+
+The first node is the photo itself. `isRawShownAtom` shows it without any edits:
+`shownOverlaysAtom` is empty then, while the graph and the chosen step stay as
+they are. Any edit, another photo, or choosing a step ends it.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -152,9 +161,9 @@ itself to a list, and says in which workspaces it is and in which order. A wide
 window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
-A phone shows the workspaces as tabs. A wide window has only two places, the
-Library and Edit. Edit shows Frame, Color and Effects as groups that fold, in
-one panel, and Export is a tab beside them. Which is which is in `workspaces.ts`.
+There are three places: the Library, Edit and Export. Edit holds Frame, Color and
+Effects. A wide window shows those as groups that fold, in one panel, and a
+phone as a row of buttons over its pages. Which is which is in `workspaces.ts`.
 
 The workspace is in the address, so a refresh and the back button keep to it. A
 wide window reads the same addresses: `?workspace=effects` is Edit, with that
@@ -162,7 +171,7 @@ group open unless it was folded by hand.
 
 ## Places are an open list too
 
-The Library and Edit are plugins. A place has a name, an icon and what its
+The Library, Edit and Export are plugins. A place has a name, an icon and what its
 preview shows, which is the chosen photo unless it says something else. It gets
 a link in the header, an entry in the search, panels where people put them and
 saved layouts of its own. A panel says in which places it is, by their ids.
@@ -171,8 +180,8 @@ saved layouts of its own. A panel says in which places it is, by their ids.
   not there now opens Edit.
 - Links to the places are on every page, so what draws a place is only loaded
   with the editor: `places.ts` has the names, and `own-places.tsx` the rest.
-- They can't be switched off, and phones don't show them. Those have the
-  workspaces.
+- Fade's own can't be switched off. Phones show only those, as the others are
+  made of panels.
 
 ## Panels are an open list, in a grid
 
@@ -220,8 +229,23 @@ that is loaded when it's opened. So the guide always belongs to the version of
 Fade that it's in, and needs no connection. A link that leads nowhere stops the
 build.
 
-The panel **Guide** shows it beside the photo. The address `/guide` has the same
-pages for phones, and for who has no photos yet.
+It is at the address `/guide`, a tab in the header. On a phone, that is in the
+list behind the name of the app. Going back to Edit shows the same photo.
+
+## A preset is a step
+
+The preset of a photo is a step for all of it, right after the global one, which
+says which preset it is. So it can be swapped or taken away without a trace, what
+was moved by hand stays on top, and its strength is the opacity of that step.
+
+- `withPreset` says what a photo would be with a preset. The row under the photo,
+  pointing at a preset and pressing it all go by that, so what is shown is what
+  one gets.
+- The pictures in the row are 400 pixels large. They're drawn one at a time, only
+  once they're on screen, and only when no slider moved for 300 ms, so the photo
+  itself always goes first.
+- What is saved is what was done to the whole photo, added up over its steps.
+  Steps with a mask, the crop, the lens and what was healed stay out.
 
 ## Viewers are an open list too
 
@@ -349,8 +373,8 @@ without a connection. It is no less sealed. An effect remembers the text that it
 came with. By that Fade knows an update from a change that someone made, and
 nobody has to count versions.
 
-A listed plugin is an effect, or a look: settings for the modules of Fade, with
-no code. A look that someone adds is a preset that remembers where it is from.
+A listed plugin is an effect, or a preset: settings for the modules of Fade,
+with no code. One that someone adds remembers where it is from.
 Each is shown on the open photo before anyone adds it. An effect is made and
 tried for that as if it were added, and its picture has a graph of its own, so
 the edits are not touched. Without an open photo there is one that Fade draws.
@@ -393,11 +417,11 @@ sequenceDiagram
   with it.
 - It is a plugin, `fade.people`, that can be switched off in Settings.
 
-A mask that ends at the backdrop is drawn finer than what the models say. Near
-its edge, the colors of both sides are averaged, and a pixel is as much of the
-person as there is of their color in it. That finds single hairs on a plain
-backdrop without a larger model. A new backdrop then takes the old color out of
-those pixels, so that no rim of it is left.
+A mask of hair, or one that ends at the backdrop, is drawn finer than what the
+models say. Near its edge, the colors of both sides are averaged, and a pixel is
+as much of the person as there is of their color in it. That finds single hairs
+on a plain backdrop without a larger model. A new backdrop then takes the old
+color out of those pixels, so that no rim of it is left.
 
 A photo as the backdrop isn't in the edits. A step has a `picture`, which is the
 start of the SHA-256 of the kept file, and the file is in IndexedDB under that
@@ -496,6 +520,19 @@ is at. It knows nothing of the screen.
 - The veil over what a step covers is drawn by the engine, with the coverage that
   the step itself has (`maskOf`).
 
+## Moving the photo
+
+`apps/fade/src/lib/photos/zoom.ts` says where the photo lies. The wheel, the
+keys and a pointer without a tool stop at its edges. The hand moves it until an
+edge is in the middle, also when all of it shows, and it then stays that free
+until it is fitted again.
+
+- The hand lies over the tool in use, in `tool-atom.ts`. That tool waits, and
+  its marks go, so that nothing on the photo catches the pointer.
+- Taking another tool puts the hand away.
+- Space presses the control that the keyboard is on. It only lends the hand once
+  the pointer goes over the photo, or while no control has the focus.
+
 ## Sorting a shoot
 
 Sorting looks at each photo once, in the small picture that the camera put in
@@ -571,12 +608,75 @@ The page tells the program which there are, again after each switch, and the
 program offers those and no others. It runs the same commands as `edit_photo`,
 and the page checks the range of each slider before anything changes.
 
+## Asking for an edit
+
+The field under the photo is an assistant that lives in the page. It has three
+parts, and [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
+holds the first two, so that other apps can have it as well.
+
+```mermaid
+flowchart LR
+  FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
+  PI --> MODEL[Model of the browser]
+  PI -- key of the person --> PROVIDER[Anthropic, Google or OpenRouter]
+  PI -- MCP over ACP --> TOOLS[Tools of the modules]
+  TOOLS --> EDITS[Edit commands]
+```
+
+- **The loop** is Pi. It asks the model, runs the tools that it names, tells it
+  what came of them, and stops after six rounds.
+- **The model** is the one that Chrome brings, through its Prompt API, if there
+  is one. That API knows no tools, so the harness describes them in the
+  instructions and holds the answer to a JSON Schema. It is not there in
+  workers, so all of this runs in the page. The code is only loaded when the
+  field opens.
+- **A key of the person** is the other way to a model. Pi then talks to
+  Anthropic, Google or OpenRouter from the page, with the library of that
+  provider, loaded when it is needed. No server of ours takes part. The key is
+  in `localStorage` under a name of its own, `fade-own-key`, so that nothing
+  that sends the settings takes it along. Failures are told apart by their
+  status, and the words of the provider are dropped, as they could repeat the
+  key.
+- **Signing in** at OpenRouter gives such a key without copying it. `SignIn` of
+  the harness does it, with OAuth and PKCE: the page `/signed-in` changes the
+  code in its address for the key. The server that sends that page can see the
+  code, which is worth nothing without the secret that stayed in the browser. Pi
+  has the same sign-in, but only for programs on a computer.
+- **The tools** are those of the modules, as above, without the photo and the
+  version, which Fade fills in. It gets only modules with few sliders, and is
+  told where the sliders are with each ask.
+
+Both sides talk over ACP though they share a page. The harness can then move to
+a server, or another agent can take its place, without a change in Fade.
+
+Every edit names the version that the one before it left. When the user edits the
+photo meanwhile, the next one is refused, and the ask ends there. Undo goes back
+to the version from before the ask.
+
 ## The server
 
-The server only sends the page and handles signing in. There is no database. The
-callback exchanges the code with Accounts and keeps the name, email
-and picture in a cookie that the Worker signs. A sign-in that fails, or that is
-called off, ends on `/sign-in-failed`, in the language of the reader.
+The server only sends the page and signs people in, with Better Auth and a small
+D1 database, as every app does. See [Sign-in](../identity-mesh.md). A sign-in
+that fails, or that is called off, ends on `/sign-in-failed`, in the language of
+the reader. Photos and edits never go there.
+
+It also keeps **shared projects**: their name, who is in them and in which role.
+The pages at `/shared` show them, make them and invite people, and ask the server
+at `/rpc`. The calls are in `src/rpc/contract.ts`.
+
+An invitation is for an email address. Only who signs in with it finds it, once
+Accounts has checked it, and an answer removes the row. It ends after 14 days.
+
+The other apps reach projects with Effect RPC
+at `/rpc/projects`, for someone who allowed it in Accounts:
+
+- The calls are in `packages/app/src/access/project-calls.ts`, for both sides.
+- `fade.projects.read` lets an app see every project of the person.
+  `fade.projects.make` lets it make projects, and see and change only those.
+- People are known by their id in Accounts, so someone who never opened Fade can
+  be in a project. They have the name that the app gave, until they sign in.
+- A project has one owner, which the database checks. Making it again with the
+  same id gives the one that is there.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
@@ -585,10 +685,10 @@ called off, ends on `/sign-in-failed`, in the language of the reader.
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/api/studio/login`    | goes to Accounts, with PKCE                    |
-| `/api/studio/callback` | exchanges the code, sets the cookie for 30 days |
-| `/api/studio/session`  | who is signed in, or `null`                    |
-| `/api/studio/logout`   | clears the cookie                              |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/rpc`                 | what these pages ask, for who is signed in     |
+| `/rpc/projects`        | shared projects, for the other apps            |
+| `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
 ## Why it is like this
 

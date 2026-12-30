@@ -2,7 +2,14 @@ import type { Stage, Zoom, ZoomAction } from "./zoom";
 import { clampArea, scaleSize } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fitScale, LargestScale, placeOf, reduceZoom, viewOf } from "./zoom";
+import {
+  fitScale,
+  isWhole,
+  LargestScale,
+  placeOf,
+  reduceZoom,
+  viewOf,
+} from "./zoom";
 
 const side = fc.integer({ min: 50, max: 9000 });
 const room = fc.integer({ min: 100, max: 4000 });
@@ -106,6 +113,67 @@ describe("reduceZoom", () => {
         expect(zoom.scale).toBe(1);
         const { width, height } = placeOf(zoom, stage);
         expect({ width, height }).toEqual(stage.size);
+      }),
+    );
+  });
+});
+
+describe("the hand", () => {
+  const moves: fc.Arbitrary<ZoomAction> = fc.record({
+    ...{ _tag: fc.constant("move" as const), x: distance, y: distance },
+  });
+  /** Moved by hand after any actions, and any actions after that. */
+  const byHand = fc.tuple(
+    ...([stages, fc.array(actions, { maxLength: 4 }), moves] as const),
+    fc.array(fc.oneof(actions, moves), { maxLength: 4 }),
+  );
+
+  it("brings any part of a photo to the middle, also of a whole one", async () => {
+    await fc.assert(
+      fc.property(
+        ...([stages, fc.array(actions), fraction, fraction] as const),
+        (stage, before, x, y) => {
+          const zoom = run(stage, before);
+          const scale = zoom?.scale ?? fitScale(stage);
+          const from = zoom ?? { x: 0.5, y: 0.5 };
+          const by = {
+            x: (from.x - x) * stage.size.width * scale,
+            y: (from.y - y) * stage.size.height * scale,
+          };
+          const moved = reduceZoom(zoom, { _tag: "move", ...by }, stage)!;
+          expect(moved.scale).toBe(scale);
+          expect(moved.x).toBeCloseTo(x, 6);
+          expect(moved.y).toBeCloseTo(y, 6);
+          expect(isWhole(moved, stage)).toBe(false);
+        },
+      ),
+    );
+  });
+
+  it("never loses the photo, whatever comes after", async () => {
+    await fc.assert(
+      fc.property(byHand, ([stage, before, move, after]) => {
+        const zoom = run(stage, [...before, move, ...after]);
+        fc.pre(zoom !== null);
+        const { left, top, width, height } = placeOf(zoom, stage);
+        const { viewport } = stage;
+        expect(left).toBeLessThanOrEqual(viewport.width / 2 + 1);
+        expect(left + width).toBeGreaterThanOrEqual(viewport.width / 2 - 1);
+        expect(top).toBeLessThanOrEqual(viewport.height / 2 + 1);
+        expect(top + height).toBeGreaterThanOrEqual(viewport.height / 2 - 1);
+      }),
+    );
+  });
+
+  it("keeps a moved photo where it is while fingers zoom out", async () => {
+    const factor = fc.double({ min: 0.1, max: 1, noNaN: true });
+    await fc.assert(
+      fc.property(byHand, factor, ([stage, before, move], by) => {
+        const zoom = run(stage, [...before, move]);
+        const at = { x: stage.viewport.width / 2, y: 0 };
+        const next = reduceZoom(zoom, { _tag: "by", factor: by, at }, stage);
+        expect(next?.scale).toBeGreaterThanOrEqual(fitScale(stage));
+        expect(reduceZoom(next, { _tag: "toggle" }, stage)).toBeNull();
       }),
     );
   });

@@ -93,7 +93,8 @@ const overlay = {
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
 | `whiten` | whiter eyes and teeth, for a mask of people |
-| `makeup` | a color laid over lips, cheeks or eyelids, for a mask of people |
+| `recolor` | another color for hair, clothes or irises, also a much lighter one, for a mask of people |
+| `makeup` | a color laid over lips, cheeks, eyelids or eyebrows, for a mask of people |
 | `face` | the shape of faces, for everyone or for the person of a mask |
 | `body` | the shape of bodies, in the same way |
 | `backdrop` | a color, a picture or a blur behind people      |
@@ -158,10 +159,10 @@ image alone, and a module this build does not know is skipped, not an error.
 
 `workspace` says whether it is among the tools for color or, by default, the
 effects. `controls` gives it something to drag, as data that names its
-parameters: a `wheel` for a hue and an amount, a `curve` through points at fixed
-places, or `points` that go anywhere. A control only sets those parameters, so
-sliders, search and assistants know nothing of it. `controlCurveAt` and
-`toneCurveAt` are what a curve does at a place, to plot it. The places of
+parameters: a `wheel` for a hue and an amount, a `curve` over the hues, tones or
+saturation, or `points` for a curve over the tones. A control only sets those
+parameters, so sliders, search and assistants know nothing of it. `levelCurveOf`
+and `toneCurveAt` are what a curve does at a place, to plot it. The places of
 `points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
 of either is what to show behind it: the color that each place leads to.
 
@@ -227,7 +228,7 @@ Until then such an overlay does nothing, inverted or not. The maps are much
 smaller than a photo, so the mask follows the edges that the photo itself has
 (`passes/people.ts`): each place takes after those around it with its color.
 
-A mask of the backdrop, or of all of someone, is finer still
+A mask of the backdrop, of hair, or of all of someone, is finer still
 (`passes/cut-out.ts`). Near its edge, a place is as much of the person as there
 is of their color in it, which finds single hairs. Where the person and the
 backdrop have the same color, it stays with the map.

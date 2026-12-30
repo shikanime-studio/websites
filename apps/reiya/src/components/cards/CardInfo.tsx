@@ -28,7 +28,9 @@ export function CardInfo({
 
       <div className="flex items-center justify-between">
         <CardMaker artist={artist} />
-        <CardRating rating={rating} reviewCount={reviewCount} />
+        {reviewCount > 0 && (
+          <CardRating rating={rating} reviewCount={reviewCount} />
+        )}
       </div>
     </div>
   );

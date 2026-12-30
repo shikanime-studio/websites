@@ -17,7 +17,7 @@ const keptUnder = ({ db }: Store, box: OpenBox, id: string) =>
   attempt(async () => {
     const [found, kept] = await db.batch([
       db
-        .select({ boxId: retentions.boxId })
+        .select({ boxId: retentions.boxId, readWith: retentions.readWith })
         .from(retentions)
         .where(eq(retentions.id, id)),
       db
@@ -27,14 +27,31 @@ const keptUnder = ({ db }: Store, box: OpenBox, id: string) =>
     ]);
     const [keep] = found;
     if (!keep) return null;
-    return new Set(keep.boxId === box.id ? kept.map(({ id }) => id) : []);
+    return {
+      reader: keep.readWith,
+      revisions: new Set(keep.boxId === box.id ? kept.map(({ id }) => id) : []),
+    };
   });
+
+/** Whether anything is kept under this id, in any box. */
+export const isKept = ({ db }: Store, id: string) =>
+  Effect.map(
+    attempt(() =>
+      db
+        .select({ id: retentions.id })
+        .from(retentions)
+        .where(eq(retentions.id, id))
+        .limit(1),
+    ),
+    ({ length }) => length > 0,
+  );
 
 export const keep = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
   id: string,
   revisions: readonly string[],
+  reader: string | null = null,
 ) {
   const { db } = store;
   const wanted = new Set(revisions);
@@ -48,7 +65,7 @@ export const keep = Effect.fnUntraced(function* (
     // An id that is used already stops both, so it retentions what it has.
     db.batch([
       db.insert(retentions).select(sql`select
-          ${id}, ${box.id}, ${asKept(Date.now())}
+          ${id}, ${box.id}, ${reader}, ${asKept(Date.now())}
         where ${areThere}`),
       db.insert(retentionContents).select(sql`select ${id}, value
         from json_each(${all})
@@ -58,7 +75,9 @@ export const keep = Effect.fnUntraced(function* (
   const kept = yield* keptUnder(store, box, id);
   if (!kept) return yield* new NotFound({ id });
   const isSame =
-    kept.size === wanted.size && revisions.every((one) => kept.has(one));
+    kept.reader === reader &&
+    kept.revisions.size === wanted.size &&
+    revisions.every((one) => kept.revisions.has(one));
   if (!isSame) return yield* new Changed({ id });
 });
 

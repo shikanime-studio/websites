@@ -24,6 +24,7 @@ const Calls: Readonly<Record<Feature, readonly string[]>> = {
     "OffscreenCanvas.convertToBlob",
     "HTMLCanvasElement.toBlob.type_parameter_webp",
   ],
+  asking: ["LanguageModel"],
 };
 
 type Known = keyof CompatStatement["support"];
@@ -67,6 +68,14 @@ function supportOf(call: string, browser: Known): Support {
   };
 }
 
+/** Chrome and Edge share a column: what only one of them can, works in part. */
+function togetherOf(all: readonly Support[]): Support {
+  const able = all.filter((one) => one.works !== "no");
+  if (able.length === 0) return { works: "no" };
+  const { works, since } = worstOf(able) as Exclude<Support, { works: "no" }>;
+  return { works: able.length < all.length ? "some" : works, since };
+}
+
 /** As good as the worst of them. */
 function worstOf(all: readonly Support[]): Support {
   let since = 0;
@@ -87,8 +96,8 @@ it("says of other browsers what MDN says", () => {
         Browsers.map((browser) => [
           browser,
           worstOf(
-            Calls[feature].flatMap((call) =>
-              Columns[browser].map((one) => supportOf(call, one)),
+            Calls[feature].map((call) =>
+              togetherOf(Columns[browser].map((one) => supportOf(call, one))),
             ),
           ),
         ]),

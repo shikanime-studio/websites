@@ -7,6 +7,108 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Your page uses your studio handle",
+        text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
+      },
+      fr: {
+        title: "Votre page utilise votre identifiant du studio",
+        text: "L'identifiant de votre page est maintenant celui de votre compte, le même dans toutes les apps. Votre page reste à la même adresse tant que vous ne le changez pas dans Accounts.",
+      },
+      ja: {
+        title: "ページのアドレスがアカウントのユーザー名に",
+        text: "ページのユーザー名は、すべてのアプリ共通のアカウントのユーザー名になりました。Accounts で変更するまで、ページのアドレスは変わりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Press a time on the agenda",
+        text: "The agenda is there as soon as you make a sortie. Go to any week, and press a time: that sets the date. To type one instead, open the menu with three dots.",
+      },
+      fr: {
+        title: "Appuyez sur une heure dans l'agenda",
+        text: "L'agenda s'affiche dès que vous créez une sortie. Allez à la semaine voulue et appuyez sur une heure\u00A0: la date est fixée. Pour la saisir vous-même, ouvrez le menu à trois points.",
+      },
+      ja: {
+        title: "予定表で時間を押すだけ",
+        text: "予定を作るとすぐに予定表が表示されます。好きな週に移動して時間を押すと、日程が決まります。自分で入力するには、三点メニューを開いてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Know why something did not work",
+        text: "When Sorties can't do what you ask, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
+      },
+      fr: {
+        title: "Sachez pourquoi quelque chose n'a pas marché",
+        text: "Quand Sorties ne peut pas faire ce que vous demandez, l'application dit maintenant pourquoi et quoi faire\u00A0: un identifiant déjà pris, une demande qui a déjà sa réponse, une invitation terminée ou un champ à corriger.",
+      },
+      ja: {
+        title: "うまくいかない理由がわかるように",
+        text: "Sorties が操作を行えないとき、その理由と対処を表示します。使用中のハンドル、回答済みのリクエスト、終了した招待、直すべき入力欄などです。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Find each other on a live map",
+        text: "On the day, one map shows the place and everyone who shares where they are, as they move. The bell tells the others when someone starts sharing and when they arrive.",
+      },
+      fr: {
+        title: "Retrouvez-vous sur une carte en direct",
+        text: "Le jour J, une carte montre le lieu et tous ceux qui partagent leur position, à mesure qu'ils bougent. La cloche prévient les autres quand quelqu'un commence à partager et quand il arrive.",
+      },
+      ja: {
+        title: "ライブ地図で合流",
+        text: "当日は、待ち合わせ場所と、現在地を共有している人の動きがひとつの地図に出ます。共有を始めたときと到着したときは、ベルでほかの人に知らせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Know when a link wasn't copied",
+        text: "When your browser refuses to copy a link, Sorties now says so.",
+      },
+      fr: {
+        title: "Sachez quand un lien n'est pas copié",
+        text: "Quand votre navigateur refuse de copier un lien, Sorties vous le dit maintenant.",
+      },
+      ja: {
+        title: "リンクをコピーできないときにお知らせ",
+        text: "ブラウザーがリンクのコピーを拒んだとき、Sorties がそのことをお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "One place for files",
+        text: "Photos and files of a sortie are now sent the same way, with Transfert, and are deleted after a week. Photos and folders from before are still on the page.",
+      },
+      fr: {
+        title: "Un seul endroit pour les fichiers",
+        text: "Les photos et les fichiers d'une sortie s'envoient maintenant de la même façon, avec Transfert, et sont supprimés après une semaine. Les photos et les dossiers d'avant restent sur la page.",
+      },
+      ja: {
+        title: "ファイルの場所をひとつに",
+        text: "おでかけの写真もファイルも、同じように Transfert で送れます。1週間後に削除されます。以前の写真とフォルダーは、ページに残っています。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "What matters now comes first",
         text: "The page of a sortie follows the moment: the link before anyone has joined, where everyone is on the day, and the photos and files after it.",
       },

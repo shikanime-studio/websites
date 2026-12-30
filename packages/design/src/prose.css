@@ -187,6 +187,13 @@
   font-size: 0.75rem;
 }
 
+/* A finger covers more than a pointer does. */
+@media (pointer: coarse) {
+  .code__copy {
+    min-height: 2.5rem;
+  }
+}
+
 /* A pointer finds it on the code. A finger, or the keyboard, always sees it. */
 @media (hover: hover) {
   .code:not(:hover) .code__copy:not(:focus-visible) {
@@ -203,44 +210,4 @@
 .diagram svg {
   height: auto;
   margin-inline: auto;
-}
-
-/* In a panel beside something else, where the text has little room. */
-.prose--beside {
-  font-size: 0.8125rem;
-  line-height: 1.6;
-}
-
-.prose--beside > * + * {
-  margin-top: 0.875rem;
-}
-
-.prose--beside h1 {
-  font-size: 1.25rem;
-}
-
-.prose--beside h2 {
-  margin-top: 1.75rem;
-  font-size: 1.0625rem;
-}
-
-.prose--beside h3 {
-  margin-top: 1.25rem;
-  font-size: 0.9375rem;
-}
-
-.prose--beside :is(h2, h3) {
-  scroll-margin-top: 0.75rem;
-}
-
-.prose--beside table {
-  font-size: 0.75rem;
-}
-
-.prose--beside :is(th, td) {
-  padding: 0.375rem 0.5rem;
-}
-
-.prose--beside th {
-  font-size: 0.6875rem;
 }

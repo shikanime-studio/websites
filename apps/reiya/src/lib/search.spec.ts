@@ -40,6 +40,20 @@ describe("a search among the cards", () => {
     );
   });
 
+  it("adds what the server found, once and as it is", async () => {
+    await fc.assert(
+      fc.property(cards, cards, fc.string(), (all, byServer, query) => {
+        const own = searchCards(all, query, nameOf);
+        const found = searchCards(all, query, nameOf, byServer);
+        expect(found.slice(0, own.length)).toEqual(own);
+        expect(new Set(found.map(({ href }) => href))).toEqual(
+          new Set([...own, ...byServer].map(({ href }) => href)),
+        );
+        expect(new Set(found.map(({ href }) => href)).size).toBe(found.length);
+      }),
+    );
+  });
+
   it("finds each address once, in order, and nothing that does not match", async () => {
     await fc.assert(
       fc.property(cards, fc.string({ maxLength: 2 }), (all, query) => {

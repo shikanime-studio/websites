@@ -9,7 +9,7 @@ the apps ask it for the people who allowed them.
 - Files as large as the room that is left, sent in parts that can be sent again.
 - What changed since a device last asked.
 - Versions that an app keeps, whatever happens to the files.
-- What is deleted can be had back for 30 days.
+- Folders, names that can be changed, and a bin that keeps things for 30 days.
 - Typed calls, with Effect RPC.
 
 ## Run it

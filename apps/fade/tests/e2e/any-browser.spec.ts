@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
+import { answeredNo } from "@shikanime-studio/config/answered";
 import { FakeDrive } from "./drive";
 import { fixture, slider, startProject, toProjects } from "./folder";
 
@@ -24,6 +25,9 @@ const test = base.extend<{ context: BrowserContext }>({
       folder,
       { ...launchOptions, ...contextOptions, baseURL: baseURL! },
     );
+    // A context with a folder of its own takes no `storageState`, and on a phone
+    // the question about visits would lie over the project to open.
+    await context.addCookies(answeredNo("fade").cookies);
     await context.addInitScript(() => {
       Reflect.deleteProperty(window, "showDirectoryPicker");
       Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
@@ -137,7 +141,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await isDrawn(page, first);
   const zoom = page.getByRole("group", { name: "Zoom" });
   await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(zoom.getByRole("button")).toHaveCount(3);
+  await expect(zoom.getByRole("button")).toHaveCount(4);
   for (const button of await zoom.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }
@@ -146,10 +150,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
     await expect(page.getByRole("region", { name })).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Export" })
-    .click();
+  await page.getByRole("banner").getByRole("link", { name: "Export" }).click();
   const save = page.getByRole("button", { name: "Export photo" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);

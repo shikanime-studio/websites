@@ -47,7 +47,6 @@ const en = {
   "invitePeople.save": "Save the guests",
 
   "convention.title": "Convention",
-  "convention.unavailable": "Reiya did not answer. Try again in a moment.",
   "convention.unknown": "Reiya does not know this convention.",
   "convention.over": "This convention is over.",
   "convention.daysTbd": "Dates to be announced",
@@ -64,8 +63,6 @@ const en = {
   "home.noResultsTitle": "No sortie matches this search.",
   "home.clearSearch": "Clear search",
   "home.errorTitle": "The board did not load",
-  "home.errorBody":
-    "The server did not answer. Check your connection and try again.",
   "home.retry": "Try again",
   "home.lookingForDate": "Finding a date",
 
@@ -81,6 +78,7 @@ const en = {
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copy link",
   "sortie.copied": "Copied",
+  "sortie.notCopied": "Could not copy",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join. Send it to the people who are coming.",
@@ -120,13 +118,9 @@ const en = {
     "There is a role for you on this shoot. Accept it to be on the call sheet.",
   "join.cta": "Join",
   "join.accept": "Accept the invitation",
-  "join.failed": "Joining did not work. Try again in a moment.",
-  "join.inviteFailed":
-    "This invitation is no longer valid. Ask for a new link.",
   "join.in": "You are coming.",
   "join.was": "You were there.",
   "join.leave": "Leave",
-  "join.leaveFailed": "Leaving did not work. Try again in a moment.",
 
   "plan.change": "Change the date",
   "plan.look": "See who is free",
@@ -153,7 +147,6 @@ const en = {
   "plan.trouble.closed":
     "Google does not let Sorties read calendars at the moment. This is on our side: connecting again will not help.",
   "plan.trouble.unreachable": "Google did not answer. Try again in a moment.",
-  "plan.connectFailed": "Google could not be reached. Try again in a moment.",
   "plan.state.read": "Calendar read",
   "plan.state.waiting": "Not read yet",
   "plan.state.failed": "Could not be read",
@@ -161,13 +154,15 @@ const en = {
   "plan.state.invited": "Invited, has not joined",
   "plan.readCount": "{read} of {total} calendars read",
   "plan.noneRead": "Free times show here once someone connects a calendar.",
-  "plan.openings": "Free for everyone whose calendar was read",
   "plan.noOpening":
     "No time in these days suits everyone. Try other days, or a shorter sortie.",
-  "plan.freeUntil": "free until {time}",
-  "plan.choose": "Choose",
-  "plan.chosen": "Chosen",
-  "plan.own": "Or set a time yourself",
+  "plan.press": "Press a time to set the date.",
+  "plan.agenda": "The agenda",
+  "plan.weekBefore": "The week before",
+  "plan.weekAfter": "The week after",
+  "plan.slot": "{when}, {free} of {total} free",
+  "plan.type": "Type a day and a time",
+  "plan.own": "Day and time",
   "plan.setOwn": "Set this time",
   "plan.writeEvent":
     "Write it in my Google Calendar, and invite everyone by email",
@@ -178,20 +173,18 @@ const en = {
     "The date is set, but the event could not be written in your calendar",
   "plan.leftEvent":
     "The event for the earlier date is still in your calendar. Delete it there.",
-  "plan.notOffered": "Choose a time in these days that has not passed",
-  "plan.failed": "That did not work. Try again in a moment.",
   "plan.clashTitle": "Someone is no longer free",
   "plan.clash": "{name} is now busy {time}",
   "plan.openEvent": "Open the event",
   "plan.legendFree": "Everyone free",
   "plan.legendBusy": "Nobody free",
+  "plan.legendUnread": "Not read",
   "plan.legendChosen": "The date",
-  "plan.gridLabel":
-    "Free times by day and hour. The list below has the times that suit everyone.",
+  "plan.gridLabel": "Agenda by day and hour",
 
   "live.title": "On the day",
   "live.hint":
-    "Everyone with the link sees where you are, until you stop or close this page.",
+    "Everyone with the link sees where you are, until you stop or leave this page. Keep it open on your screen.",
   "live.start": "Share where I am",
   "live.stop": "Stop sharing",
   "live.none": "Nobody is sharing where they are.",
@@ -200,7 +193,15 @@ const en = {
   "live.unsupportedHelp":
     "Open this page in another browser, such as Firefox or Chrome.",
   "live.denied": "The browser was not allowed to tell where you are.",
-  "live.failed": "Your position could not be sent.",
+  "live.lost": "No connection. This is where people were last seen.",
+  "live.refused":
+    "Only people who are on this sortie can share where they are.",
+  "live.mapLabel": "Map of everyone who shares",
+  "live.me": "{name} (you)",
+  "live.there": "There",
+  "live.away": "{distance} away",
+  "live.sharing": "You share where you are",
+  "live.place": "The place",
 
   "form.title": "New sortie",
   "form.fieldTitle": "Title",
@@ -210,7 +211,6 @@ const en = {
   "form.fieldNotesPlaceholder": "What to bring, where to meet…",
   "form.fieldRequired": "This field is required.",
   "form.sending": "Creating…",
-  "form.createFailed": "The sortie could not be created",
   "form.guests": "Who to invite",
   "form.guestsHint":
     "Someone from an earlier sortie, or any email address. Nothing is sent now: they are invited if you write the date in your Google Calendar.",
@@ -224,7 +224,6 @@ const en = {
   "guest.studio": "Shikanime Studio account",
   "guest.gone":
     "{name} can't be found by name anymore. Type their email address.",
-  "guest.addFailed": "{name} could not be added. Try again.",
   "guest.connect": "Allow finding people",
   "guest.connectHint":
     "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. Accounts asks you once.",
@@ -240,24 +239,10 @@ const en = {
   "detail.nextStep": "Next step",
   "detail.more": "More",
   "detail.photos": "Photos",
-  "detail.noPhotos": "No photos yet.",
-  "detail.uploadCta": "Upload photos",
-  "detail.deliveryReady": "The photos are ready, and the client was told.",
   "detail.photoAlt": "Shoot {id}",
-  "detail.uploadHint":
-    "JPEG, PNG, WebP or AVIF, up to 25 MiB each. The first upload after the shoot marks it ready and tells the client.",
   "detail.signInToView": "Sign in to view this shoot.",
-  "detail.notFoundBody":
-    "It may have been removed, or the link may belong to another account.",
-  "detail.statusChangeFailed": "Status change failed",
-  "detail.uploadFailed": "Upload failed",
-  "detail.noRoom.person":
-    "Your photos in Sorties take up all of your 1 GB. Send the others with a link from Transfert.",
-  "detail.noRoom.everyone":
-    "Sorties has no room for more photos at the moment. Send them with a link from Transfert.",
   "detail.errorTitle": "This sortie did not load",
   "detail.statusUpdated": "Status updated",
-  "detail.uploaded": "Photos uploaded",
   "files.title": "Files",
   "files.none": "No files yet.",
   "files.who": "Only the people on this sortie see them here.",
@@ -266,13 +251,11 @@ const en = {
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
   "files.open": "Open in Transfert",
+  "files.folder": "In a shared folder",
   "files.remove": "Remove",
-  "files.removeFailed": "The files could not be removed. Try again.",
   "files.connect": "Allow sending with Transfert",
   "files.connectHint":
     "Share your photos and files with everyone on this sortie. Sorties asks once to use Transfert in your name.",
-  "files.connectFailed":
-    "Accounts could not be reached. Try again in a moment.",
   "files.send": "Send files",
   "files.sendHint":
     "Any kind, RAW too. Up to {count} files at a time, {size} each. They are deleted after a week.",
@@ -280,36 +263,6 @@ const en = {
   "files.sent": "Files sent",
   "files.tooMany": "Choose up to {count} files at a time.",
   "files.wrongSize": "{name} is empty or larger than {size}.",
-  "files.full":
-    "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
-  "files.failed": "The files could not be sent. Try again.",
-  "folder.make": "Keep them in a shared folder",
-  "folder.makeHint":
-    "Instead of links that end after a week: the files stay, everyone on the sortie finds them here, and Fade opens the photos. They are kept in your drive in Transfert, such as your Google Drive once you connect it there.",
-  "folder.connectHint":
-    "To keep the files for longer than a week, a shared folder keeps them in your drive in Transfert, such as your Google Drive. Sorties asks once to make it in your name.",
-  "folder.connect": "Allow shared folders",
-  "folder.makeFailed": "The folder could not be made. Try again.",
-  "folder.tooMany":
-    "You have as many projects as there can be. Delete one in Accounts first.",
-  "folder.allow":
-    "Transfert keeps these files. Let it see your projects once, to find them here.",
-  "folder.goToTransfert": "Go to Transfert",
-  "folder.silent": "Transfert did not answer.",
-  "folder.again": "Try again",
-  "folder.missing":
-    "Transfert has no folder for this sortie. Connect your Google Drive there to have one. If the folder was there before, its project was deleted.",
-  "folder.drop": "Go back to weekly links",
-  "folder.dropFailed": "This did not work. Try again.",
-  "folder.files": "Files in the folder",
-  "folder.finished": "Finished photos",
-  "folder.before": "Sent before, for a week",
-  "folder.openInFade": "Open in Fade",
-  "folder.add": "Add files",
-  "folder.addHint":
-    "Any kind, RAW too. They stay until someone deletes them in Transfert.",
-  "folder.onlyLook": "The photographer adds the files.",
-  "folder.full": "The drive that keeps this folder is full.",
   "detail.invites": "Invitation links",
 
   "notif.sortie_requested": "New shoot request",
@@ -318,6 +271,8 @@ const en = {
   "notif.photos_added": "New photos",
   "notif.photos_ready": "Photos ready",
   "notif.files_ready": "Files ready",
+  "notif.position_shared": "Sharing where they are",
+  "notif.arrived": "Arrived",
 
   "error.title": "Something went wrong.",
   "error.body":
@@ -358,8 +313,6 @@ const en = {
   "invite.revoke": "Revoke",
   "invite.none":
     "No active links. Anyone with the recap link can still view the shoot, but only a link created here adds them to the cast.",
-  "invite.createFailed": "Could not create the link",
-  "invite.revokeFailed": "Could not revoke the link",
 
   "place.add": "Add a place",
   "place.change": "Change the place",
@@ -391,7 +344,11 @@ const en = {
     "One link for everything: who you are, what is coming up, and the work you have delivered.",
   "profile.signIn": "Sign in to edit your public profile.",
   "profile.handle": "Handle",
-  "profile.handleHint": "Your page lives at /<handle>",
+  "profile.handleHint":
+    "Your page is at this name. It is the same in every app, and kept in Accounts.",
+  "profile.noHandle": "None yet",
+  "profile.chooseHandle": "Choose it in Accounts",
+  "profile.changeHandle": "Change it in Accounts",
   "profile.open": "Open your page",
   "profile.headline": "Headline",
   "profile.headlinePlaceholder": "Cosplay & portrait photographer — Paris",
@@ -408,7 +365,45 @@ const en = {
   "profile.addLink": "Add link",
   "profile.save": "Save profile",
   "profile.saved": "Saved.",
-  "profile.saveFailed": "Could not save. Try again.",
+
+  "failed.accountsAway": "Accounts did not answer. Try again in a moment.",
+  "failed.alreadyAnswered":
+    "This request was answered already. Reload the page to see how.",
+  "failed.fileNotSent":
+    "The files did not get through. Check your connection and try again.",
+  "failed.inviteOver":
+    "This invitation is no longer valid. Ask for a new link.",
+  "failed.nobodyFound":
+    "This person can't be found by name anymore. Type their email address.",
+  "failed.noPhotographer.email":
+    "No photographer uses this email address in Sorties. Ask them for the link of their page.",
+  "failed.noPhotographer.handle":
+    "No photographer has this page. Check the link they gave you.",
+  "failed.notAllowed": "You can't do this on this sortie. Ask who runs it.",
+  "failed.notConnected":
+    "Sorties may not do this in your name yet. Allow it, then try again.",
+  "failed.notOffered": "Choose a time in these days that has not passed",
+  "failed.notTakingRequests":
+    "This photographer is not taking requests at the moment.",
+  "failed.reiyaAway": "Reiya did not answer. Try again in a moment.",
+  "failed.sortieNotFound":
+    "This sortie is gone, or it belongs to another account.",
+  "failed.transfertAway": "Transfert did not answer. Try again in a moment.",
+  "failed.transfertFull":
+    "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
+  "failed.unfit.email": "This is not an email address. Check it for a mistake.",
+  "failed.unfit.guests":
+    "Invite at most 20 people, each with a full email address.",
+  "failed.unfit.handle": "Use 2 to 48 letters, digits or dashes for a handle.",
+  "failed.unfit.links":
+    "Give at most 8 links, each with a full address, such as https://example.com.",
+  "failed.unfit.names":
+    "Add at most 8 characters and 12 people, with names of up to 80 letters.",
+  "failed.unfit.notes":
+    "These notes are too long. Keep them under 2,000 letters.",
+  "failed.unfit.other":
+    "Something you filled in can't be saved as it is. Shorten it and try again.",
+  "failed.unfit.title": "Give the sortie a title of 1 to 120 letters.",
 } as const;
 
 const fr: Record<keyof typeof en, string> = {
@@ -457,7 +452,6 @@ const fr: Record<keyof typeof en, string> = {
   "invitePeople.save": "Enregistrer les invités",
 
   "convention.title": "Convention",
-  "convention.unavailable": "Reiya n'a pas répondu. Réessayez dans un instant.",
   "convention.unknown": "Reiya ne connaît pas cette convention.",
   "convention.over": "Cette convention est terminée.",
   "convention.daysTbd": "Dates à venir",
@@ -474,8 +468,6 @@ const fr: Record<keyof typeof en, string> = {
   "home.noResultsTitle": "Aucune sortie ne correspond à cette recherche.",
   "home.clearSearch": "Effacer la recherche",
   "home.errorTitle": "Le tableau n'a pas chargé",
-  "home.errorBody":
-    "Le serveur n'a pas répondu. Vérifiez la connexion et réessayez.",
   "home.retry": "Réessayer",
   "home.lookingForDate": "Date en recherche",
 
@@ -491,6 +483,7 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copier le lien",
   "sortie.copied": "Copié",
+  "sortie.notCopied": "Copie impossible",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie. Envoyez-le à ceux qui viennent.",
@@ -532,14 +525,9 @@ const fr: Record<keyof typeof en, string> = {
     "Un rôle vous attend sur ce shooting. Acceptez-le pour rejoindre l'équipe.",
   "join.cta": "Rejoindre",
   "join.accept": "Accepter l'invitation",
-  "join.failed": "Impossible de rejoindre. Réessayez dans un instant.",
-  "join.inviteFailed":
-    "Cette invitation n'est plus valable. Demandez un nouveau lien.",
   "join.in": "Vous venez.",
   "join.was": "Vous y étiez.",
   "join.leave": "Quitter",
-  "join.leaveFailed":
-    "Impossible de quitter la sortie. Réessayez dans un instant.",
 
   "plan.change": "Changer la date",
   "plan.look": "Voir qui est libre",
@@ -567,7 +555,6 @@ const fr: Record<keyof typeof en, string> = {
     "Google ne laisse pas Sorties lire les agendas en ce moment. Cela vient de nous : reconnecter n'y changera rien.",
   "plan.trouble.unreachable":
     "Google n'a pas répondu. Réessayez dans un instant.",
-  "plan.connectFailed": "Google est injoignable. Réessayez dans un instant.",
   "plan.state.read": "Agenda lu",
   "plan.state.waiting": "Pas encore lu",
   "plan.state.failed": "Lecture impossible",
@@ -576,13 +563,15 @@ const fr: Record<keyof typeof en, string> = {
   "plan.readCount": "{read} agendas lus sur {total}",
   "plan.noneRead":
     "Les moments libres s'affichent ici dès qu'un agenda est connecté.",
-  "plan.openings": "Libre pour tous ceux dont l'agenda a été lu",
   "plan.noOpening":
     "Aucun moment ne convient à tous. Essayez d'autres jours ou une sortie plus courte.",
-  "plan.freeUntil": "libre jusqu'à {time}",
-  "plan.choose": "Choisir",
-  "plan.chosen": "Choisi",
-  "plan.own": "Ou fixez l'heure vous-même",
+  "plan.press": "Appuyez sur une heure pour fixer la date.",
+  "plan.agenda": "L'agenda",
+  "plan.weekBefore": "La semaine précédente",
+  "plan.weekAfter": "La semaine suivante",
+  "plan.slot": "{when}, {free} libres sur {total}",
+  "plan.type": "Saisir un jour et une heure",
+  "plan.own": "Jour et heure",
   "plan.setOwn": "Fixer cette heure",
   "plan.writeEvent":
     "L'écrire dans mon agenda Google et inviter tout le monde par e-mail",
@@ -593,20 +582,18 @@ const fr: Record<keyof typeof en, string> = {
     "La date est fixée, mais l'événement n'a pas pu être créé dans votre agenda",
   "plan.leftEvent":
     "L'événement de l'ancienne date est encore dans votre agenda. Supprimez-le là-bas.",
-  "plan.notOffered": "Choisissez un moment à venir dans ces jours",
-  "plan.failed": "Cela n'a pas fonctionné. Réessayez dans un instant.",
   "plan.clashTitle": "Quelqu'un n'est plus libre",
   "plan.clash": "{name} est maintenant occupé(e) {time}",
   "plan.openEvent": "Ouvrir l'événement",
   "plan.legendFree": "Tout le monde libre",
   "plan.legendBusy": "Personne de libre",
+  "plan.legendUnread": "Pas lu",
   "plan.legendChosen": "La date",
-  "plan.gridLabel":
-    "Moments libres par jour et par heure. La liste ci-dessous donne ceux qui conviennent à tous.",
+  "plan.gridLabel": "Agenda par jour et par heure",
 
   "live.title": "Le jour J",
   "live.hint":
-    "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez ou fermiez cette page.",
+    "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez ou quittiez cette page. Gardez-la ouverte à l'écran.",
   "live.start": "Partager ma position",
   "live.stop": "Arrêter le partage",
   "live.none": "Personne ne partage sa position.",
@@ -615,7 +602,15 @@ const fr: Record<keyof typeof en, string> = {
   "live.unsupportedHelp":
     "Ouvrez cette page dans un autre navigateur, comme Firefox ou Chrome.",
   "live.denied": "Le navigateur n'a pas été autorisé à donner votre position.",
-  "live.failed": "Votre position n'a pas pu être envoyée.",
+  "live.lost": "Pas de connexion. Voici où chacun a été vu en dernier.",
+  "live.refused":
+    "Seules les personnes qui participent à cette sortie peuvent partager leur position.",
+  "live.mapLabel": "Carte de ceux qui partagent leur position",
+  "live.me": "{name} (vous)",
+  "live.there": "Sur place",
+  "live.away": "à {distance}",
+  "live.sharing": "Vous partagez votre position",
+  "live.place": "Le lieu",
 
   "form.title": "Nouvelle sortie",
   "form.fieldTitle": "Titre",
@@ -625,7 +620,6 @@ const fr: Record<keyof typeof en, string> = {
   "form.fieldNotesPlaceholder": "Quoi apporter, où se retrouver…",
   "form.fieldRequired": "Ce champ est obligatoire.",
   "form.sending": "Création…",
-  "form.createFailed": "La sortie n'a pas pu être créée",
   "form.guests": "Qui inviter",
   "form.guestsHint":
     "Quelqu'un d'une sortie précédente, ou n'importe quelle adresse e-mail. Rien n'est envoyé maintenant : ils sont invités si vous inscrivez la date dans votre agenda Google.",
@@ -640,7 +634,6 @@ const fr: Record<keyof typeof en, string> = {
   "guest.studio": "Compte Shikanime Studio",
   "guest.gone":
     "{name} n'est plus trouvable par son nom. Écrivez son adresse e-mail.",
-  "guest.addFailed": "Impossible d'ajouter {name}. Réessayez.",
   "guest.connect": "Autoriser la recherche",
   "guest.connectHint":
     "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Accounts vous le demande une seule fois.",
@@ -656,24 +649,10 @@ const fr: Record<keyof typeof en, string> = {
   "detail.nextStep": "Prochaine étape",
   "detail.more": "Plus",
   "detail.photos": "Photos",
-  "detail.noPhotos": "Pas encore de photos.",
-  "detail.uploadCta": "Envoyer des photos",
-  "detail.deliveryReady": "Les photos sont prêtes et le client est prévenu.",
   "detail.photoAlt": "Shooting {id}",
-  "detail.uploadHint":
-    "JPEG, PNG, WebP ou AVIF, jusqu'à 25 Mio. Le premier envoi après le shooting le marque prêt et prévient le client.",
   "detail.signInToView": "Connectez-vous pour voir ce shooting.",
-  "detail.notFoundBody":
-    "Elle a peut-être été supprimée, ou le lien appartient à un autre compte.",
-  "detail.statusChangeFailed": "Échec du changement de statut",
-  "detail.uploadFailed": "Échec de l'envoi",
-  "detail.noRoom.person":
-    "Vos photos dans Sorties occupent tout votre espace de 1 Go. Envoyez les autres avec un lien Transfert.",
-  "detail.noRoom.everyone":
-    "Sorties n'a plus de place pour d'autres photos en ce moment. Envoyez-les avec un lien Transfert.",
   "detail.errorTitle": "Cette sortie n'a pas chargé",
   "detail.statusUpdated": "Statut mis à jour",
-  "detail.uploaded": "Photos envoyées",
   "files.title": "Fichiers",
   "files.none": "Pas encore de fichiers.",
   "files.who": "Seuls les participants à cette sortie les voient ici.",
@@ -683,12 +662,11 @@ const fr: Record<keyof typeof en, string> = {
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
   "files.open": "Ouvrir dans Transfert",
+  "files.folder": "Dans un dossier partagé",
   "files.remove": "Retirer",
-  "files.removeFailed": "Les fichiers n'ont pas pu être retirés. Réessayez.",
   "files.connect": "Autoriser l'envoi avec Transfert",
   "files.connectHint":
     "Partagez vos photos et vos fichiers avec tous les participants. Sorties demande une seule fois à utiliser Transfert en votre nom.",
-  "files.connectFailed": "Accounts est injoignable. Réessayez dans un instant.",
   "files.send": "Envoyer des fichiers",
   "files.sendHint":
     "Tous les formats, RAW compris. Jusqu'à {count} fichiers à la fois, de {size} chacun. Ils sont supprimés après une semaine.",
@@ -696,36 +674,6 @@ const fr: Record<keyof typeof en, string> = {
   "files.sent": "Fichiers envoyés",
   "files.tooMany": "Choisissez {count} fichiers au plus à la fois.",
   "files.wrongSize": "{name} est vide ou dépasse {size}.",
-  "files.full":
-    "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
-  "files.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
-  "folder.make": "Les garder dans un dossier partagé",
-  "folder.makeHint":
-    "Au lieu de liens qui expirent après une semaine : les fichiers restent, tous les participants les trouvent ici et Fade ouvre les photos. Ils sont gardés dans votre espace dans Transfert, comme votre Google Drive une fois que vous l'y avez connecté.",
-  "folder.connectHint":
-    "Pour garder les fichiers plus d'une semaine, un dossier partagé les garde dans votre espace dans Transfert, comme votre Google Drive. Sorties demande une seule fois à le créer en votre nom.",
-  "folder.connect": "Autoriser les dossiers partagés",
-  "folder.makeFailed": "Le dossier n'a pas pu être créé. Réessayez.",
-  "folder.tooMany":
-    "Vous avez atteint le nombre maximum de projets. Supprimez-en un dans Accounts.",
-  "folder.allow":
-    "Ces fichiers sont dans Transfert. Laissez-le voir vos projets une fois pour les retrouver ici.",
-  "folder.goToTransfert": "Aller sur Transfert",
-  "folder.silent": "Transfert n'a pas répondu.",
-  "folder.again": "Réessayer",
-  "folder.missing":
-    "Transfert n'a pas de dossier pour cette sortie. Connectez-y votre Google Drive pour en avoir un. Si le dossier existait avant, son projet a été supprimé.",
-  "folder.drop": "Revenir aux liens d'une semaine",
-  "folder.dropFailed": "Cela n'a pas fonctionné. Réessayez.",
-  "folder.files": "Fichiers du dossier",
-  "folder.finished": "Photos terminées",
-  "folder.before": "Envoyés avant, pour une semaine",
-  "folder.openInFade": "Ouvrir dans Fade",
-  "folder.add": "Ajouter des fichiers",
-  "folder.addHint":
-    "Tous les formats, RAW compris. Ils restent jusqu'à ce que quelqu'un les supprime dans Transfert.",
-  "folder.onlyLook": "C'est le photographe qui ajoute les fichiers.",
-  "folder.full": "L'espace qui contient ce dossier est plein.",
   "detail.invites": "Liens d'invitation",
 
   "notif.sortie_requested": "Nouvelle demande de shooting",
@@ -734,6 +682,8 @@ const fr: Record<keyof typeof en, string> = {
   "notif.photos_added": "Nouvelles photos",
   "notif.photos_ready": "Photos prêtes",
   "notif.files_ready": "Fichiers prêts",
+  "notif.position_shared": "Position partagée",
+  "notif.arrived": "Arrivée sur place",
 
   "error.title": "Quelque chose a cassé.",
   "error.body":
@@ -774,8 +724,6 @@ const fr: Record<keyof typeof en, string> = {
   "invite.revoke": "Révoquer",
   "invite.none":
     "Aucun lien actif. Toute personne ayant le lien du récapitulatif peut voir le shooting, mais seul un lien créé ici l'ajoute à l'équipe.",
-  "invite.createFailed": "Le lien n'a pas pu être créé",
-  "invite.revokeFailed": "Le lien n'a pas pu être révoqué",
 
   "place.add": "Ajouter un lieu",
   "place.change": "Changer le lieu",
@@ -808,7 +756,11 @@ const fr: Record<keyof typeof en, string> = {
     "Un seul lien pour tout : qui vous êtes, ce qui arrive, et le travail que vous avez livré.",
   "profile.signIn": "Connectez-vous pour modifier votre profil public.",
   "profile.handle": "Identifiant",
-  "profile.handleHint": "Votre page se trouve à /<identifiant>",
+  "profile.handleHint":
+    "Votre page est à ce nom. Il est le même dans toutes les apps, et gardé par Accounts.",
+  "profile.noHandle": "Aucun pour l'instant",
+  "profile.chooseHandle": "Le choisir dans Accounts",
+  "profile.changeHandle": "Le changer dans Accounts",
   "profile.open": "Ouvrir votre page",
   "profile.headline": "Accroche",
   "profile.headlinePlaceholder": "Photographe cosplay et portrait — Paris",
@@ -826,7 +778,49 @@ const fr: Record<keyof typeof en, string> = {
   "profile.addLink": "Ajouter un lien",
   "profile.save": "Enregistrer le profil",
   "profile.saved": "Enregistré.",
-  "profile.saveFailed": "L'enregistrement a échoué. Réessayez.",
+
+  "failed.accountsAway": "Accounts n'a pas répondu. Réessayez dans un instant.",
+  "failed.alreadyAnswered":
+    "Cette demande a déjà reçu une réponse. Rechargez la page pour la voir.",
+  "failed.fileNotSent":
+    "Les fichiers ne sont pas passés. Vérifiez la connexion et réessayez.",
+  "failed.inviteOver":
+    "Cette invitation n'est plus valable. Demandez un nouveau lien.",
+  "failed.nobodyFound":
+    "Cette personne n'est plus trouvable par son nom. Écrivez son adresse e-mail.",
+  "failed.noPhotographer.email":
+    "Aucun photographe n'utilise cette adresse e-mail dans Sorties. Demandez-lui le lien de sa page.",
+  "failed.noPhotographer.handle":
+    "Aucun photographe n'a cette page. Vérifiez le lien reçu.",
+  "failed.notAllowed":
+    "Vous ne pouvez pas faire cela sur cette sortie. Demandez à la personne qui l'organise.",
+  "failed.notConnected":
+    "Sorties n'a pas encore le droit de faire cela en votre nom. Autorisez-le, puis réessayez.",
+  "failed.notOffered": "Choisissez un moment à venir dans ces jours",
+  "failed.notTakingRequests":
+    "Ce photographe n'accepte pas de demandes en ce moment.",
+  "failed.reiyaAway": "Reiya n'a pas répondu. Réessayez dans un instant.",
+  "failed.sortieNotFound":
+    "Cette sortie n'existe plus, ou appartient à un autre compte.",
+  "failed.transfertAway":
+    "Transfert n'a pas répondu. Réessayez dans un instant.",
+  "failed.transfertFull":
+    "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
+  "failed.unfit.email":
+    "Ceci n'est pas une adresse e-mail. Cherchez une faute de frappe.",
+  "failed.unfit.guests":
+    "Invitez 20 personnes au plus, chacune avec une adresse e-mail complète.",
+  "failed.unfit.handle":
+    "Un identifiant a de 2 à 48 lettres sans accent, chiffres ou tirets.",
+  "failed.unfit.links":
+    "Donnez 8 liens au plus, chacun avec une adresse complète, comme https://example.com.",
+  "failed.unfit.names":
+    "Ajoutez 8 personnages et 12 personnes au plus, avec des noms de 80 lettres maximum.",
+  "failed.unfit.notes":
+    "Ces notes sont trop longues. Restez sous 2 000 caractères.",
+  "failed.unfit.other":
+    "Un champ ne peut pas être enregistré tel quel. Raccourcissez-le et réessayez.",
+  "failed.unfit.title": "Donnez à la sortie un titre de 1 à 120 caractères.",
 };
 
 const ja: Record<keyof typeof en, string> = {
@@ -874,8 +868,6 @@ const ja: Record<keyof typeof en, string> = {
   "invitePeople.save": "招待する人を保存",
 
   "convention.title": "イベント",
-  "convention.unavailable":
-    "Reiyaから応答がありません。しばらくしてからもう一度お試しください。",
   "convention.unknown": "このイベントはReiyaにありません。",
   "convention.over": "このイベントは終了しました。",
   "convention.daysTbd": "日程は未発表です",
@@ -892,8 +884,6 @@ const ja: Record<keyof typeof en, string> = {
   "home.noResultsTitle": "この検索に一致する予定はありません。",
   "home.clearSearch": "検索をクリア",
   "home.errorTitle": "ボードを読み込めませんでした",
-  "home.errorBody":
-    "サーバーから応答がありません。接続を確認して、もう一度お試しください。",
   "home.retry": "再試行",
   "home.lookingForDate": "日程調整中",
 
@@ -909,6 +899,7 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.google": "Google カレンダー",
   "sortie.copyLink": "リンクをコピー",
   "sortie.copied": "コピーしました",
+  "sortie.notCopied": "コピーできません",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。来る人に送ってください。",
@@ -948,13 +939,9 @@ const ja: Record<keyof typeof en, string> = {
     "この撮影での役割が用意されています。承諾すると参加者一覧に載ります。",
   "join.cta": "参加する",
   "join.accept": "招待を承諾",
-  "join.failed": "参加できませんでした。少し後でもう一度お試しください。",
-  "join.inviteFailed": "この招待は無効です。新しいリンクを依頼してください。",
   "join.in": "参加しています。",
   "join.was": "参加しました。",
   "join.leave": "参加をやめる",
-  "join.leaveFailed":
-    "参加をやめられませんでした。少し後でもう一度お試しください。",
 
   "plan.change": "日程を変更",
   "plan.look": "空いている人を見る",
@@ -982,8 +969,6 @@ const ja: Record<keyof typeof en, string> = {
     "現在、Google が Sorties にカレンダーの読み取りを許可していません。こちら側の問題のため、つなぎ直しても解決しません。",
   "plan.trouble.unreachable":
     "Google から応答がありませんでした。少し後でもう一度お試しください。",
-  "plan.connectFailed":
-    "Google に接続できませんでした。少し後でもう一度お試しください。",
   "plan.state.read": "カレンダー読み取り済み",
   "plan.state.waiting": "まだ読み取っていません",
   "plan.state.failed": "読み取れませんでした",
@@ -991,13 +976,15 @@ const ja: Record<keyof typeof en, string> = {
   "plan.state.invited": "招待済み・未参加",
   "plan.readCount": "{total} 人中 {read} 人のカレンダーを読み取り済み",
   "plan.noneRead": "誰かがカレンダーをつなぐと、空き時間がここに表示されます。",
-  "plan.openings": "読み取った全員が空いている時間",
   "plan.noOpening":
     "全員に合う時間がありません。別の日や短い時間でお試しください。",
-  "plan.freeUntil": "{time} まで空き",
-  "plan.choose": "選ぶ",
-  "plan.chosen": "決定",
-  "plan.own": "または自分で日時を決める",
+  "plan.press": "時間を押すと、日程が決まります。",
+  "plan.agenda": "予定表",
+  "plan.weekBefore": "前の週",
+  "plan.weekAfter": "次の週",
+  "plan.slot": "{when}、{total} 人中 {free} 人が空き",
+  "plan.type": "日時を入力する",
+  "plan.own": "日時",
   "plan.setOwn": "この日時にする",
   "plan.writeEvent": "自分の Google カレンダーに登録し、全員をメールで招待する",
   "plan.allowEvent": "カレンダーへの登録を許可する",
@@ -1006,19 +993,18 @@ const ja: Record<keyof typeof en, string> = {
   "plan.doneNoEvent": "日程は決まりましたが、カレンダーに登録できませんでした",
   "plan.leftEvent":
     "以前の日程の予定がカレンダーに残っています。カレンダー側で削除してください。",
-  "plan.notOffered": "期間内の、まだ過ぎていない日時を選んでください",
-  "plan.failed": "うまくいきませんでした。少し後でもう一度お試しください。",
   "plan.clashTitle": "予定が重なりました",
   "plan.clash": "{name} さんに {time} の予定が入りました",
   "plan.openEvent": "カレンダーの予定を開く",
   "plan.legendFree": "全員空き",
   "plan.legendBusy": "空きなし",
+  "plan.legendUnread": "未読み取り",
   "plan.legendChosen": "決定した日時",
-  "plan.gridLabel": "日と時間ごとの空き。全員に合う時間は下の一覧にあります。",
+  "plan.gridLabel": "日と 1 時間ごとの予定表",
 
   "live.title": "当日",
   "live.hint":
-    "停止するかこのページを閉じるまで、リンクを持つ全員に現在地が見えます。",
+    "停止するかこのページを離れるまで、リンクを持つ全員に現在地が見えます。画面に開いたままにしてください。",
   "live.start": "現在地を共有",
   "live.stop": "共有を停止",
   "live.none": "現在地を共有している人はいません。",
@@ -1027,7 +1013,14 @@ const ja: Record<keyof typeof en, string> = {
   "live.unsupportedHelp":
     "Firefox や Chrome など、別のブラウザーでこのページを開いてください。",
   "live.denied": "現在地の取得が許可されませんでした。",
-  "live.failed": "現在地を送信できませんでした。",
+  "live.lost": "接続がありません。最後に確認できた場所を表示しています。",
+  "live.refused": "このお出かけの参加者だけが現在地を共有できます。",
+  "live.mapLabel": "現在地を共有している人の地図",
+  "live.me": "{name}（あなた）",
+  "live.there": "到着",
+  "live.away": "あと{distance}",
+  "live.sharing": "現在地を共有しています",
+  "live.place": "集合場所",
 
   "form.title": "新しい予定",
   "form.fieldTitle": "タイトル",
@@ -1037,7 +1030,6 @@ const ja: Record<keyof typeof en, string> = {
   "form.fieldNotesPlaceholder": "持ち物、集合場所など…",
   "form.fieldRequired": "この項目は必須です。",
   "form.sending": "作成中…",
-  "form.createFailed": "予定を作成できませんでした",
   "form.guests": "招待する人",
   "form.guestsHint":
     "以前の参加者、またはメールアドレスを入力してください。今は送信されません。決まった日程を Google カレンダーに登録すると招待されます。",
@@ -1052,8 +1044,6 @@ const ja: Record<keyof typeof en, string> = {
   "guest.studio": "Shikanime Studio アカウント",
   "guest.gone":
     "{name} さんは名前で見つけられなくなりました。メールアドレスを入力してください。",
-  "guest.addFailed":
-    "{name} さんを追加できませんでした。もう一度お試しください。",
   "guest.connect": "人の検索を許可",
   "guest.connectHint":
     "Shikanime Studio アカウントを持つほかの人を探していますか？ 同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
@@ -1069,23 +1059,10 @@ const ja: Record<keyof typeof en, string> = {
   "detail.nextStep": "次のステップ",
   "detail.more": "その他",
   "detail.photos": "写真",
-  "detail.noPhotos": "まだ写真はありません。",
-  "detail.uploadCta": "写真をアップロード",
-  "detail.deliveryReady": "写真の準備ができ、依頼者に通知しました。",
   "detail.photoAlt": "撮影 {id}",
-  "detail.uploadHint":
-    "JPEG・PNG・WebP・AVIF、各 25MiB まで。撮影後の最初のアップロードで準備完了となり、依頼者に通知します。",
   "detail.signInToView": "この撮影を見るにはログインしてください。",
-  "detail.notFoundBody": "削除されたか、別のアカウントのリンクかもしれません。",
-  "detail.statusChangeFailed": "ステータス変更に失敗しました",
-  "detail.uploadFailed": "アップロードに失敗しました",
-  "detail.noRoom.person":
-    "Sorties に保存した写真が上限の 1GB に達しました。残りは Transfert のリンクで送ってください。",
-  "detail.noRoom.everyone":
-    "現在、Sorties に写真を保存する空きがありません。Transfert のリンクで送ってください。",
   "detail.errorTitle": "この依頼を読み込めませんでした",
   "detail.statusUpdated": "ステータスを更新しました",
-  "detail.uploaded": "写真をアップロードしました",
   "files.title": "ファイル",
   "files.none": "まだファイルはありません。",
   "files.who": "ここで見られるのは、この予定の参加者だけです。",
@@ -1095,14 +1072,11 @@ const ja: Record<keyof typeof en, string> = {
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
   "files.open": "Transfert で開く",
+  "files.folder": "共有フォルダーの中",
   "files.remove": "取り消す",
-  "files.removeFailed":
-    "ファイルを取り消せませんでした。もう一度お試しください。",
   "files.connect": "Transfert での送信を許可",
   "files.connectHint":
     "写真やファイルを参加者全員と共有できます。Sorties があなたの名前で Transfert を使う許可は、最初に一度だけ求められます。",
-  "files.connectFailed":
-    "Accounts に接続できませんでした。少し後でもう一度お試しください。",
   "files.send": "ファイルを送る",
   "files.sendHint":
     "RAW を含むすべての形式。一度に {count}件まで、各 {size} まで。1週間後に削除されます。",
@@ -1110,36 +1084,6 @@ const ja: Record<keyof typeof en, string> = {
   "files.sent": "ファイルを送信しました",
   "files.tooMany": "一度に選べるのは {count}件までです。",
   "files.wrongSize": "{name} は空か、{size} を超えています。",
-  "files.full":
-    "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
-  "files.failed": "ファイルを送信できませんでした。もう一度お試しください。",
-  "folder.make": "共有フォルダに保存する",
-  "folder.makeHint":
-    "1 週間で切れるリンクの代わりに、ファイルがそのまま残ります。参加者全員がここで見られ、写真は Fade で開けます。ファイルはあなたの Transfert のドライブに保存されます。Transfert で Google ドライブを接続すると使えます。",
-  "folder.connectHint":
-    "1 週間より長く残すには、あなたの Transfert のドライブ（接続した Google ドライブなど）に共有フォルダを作ります。Sorties があなたの名前で作る許可は、最初に一度だけ求められます。",
-  "folder.connect": "共有フォルダを許可",
-  "folder.makeFailed": "フォルダを作れませんでした。もう一度お試しください。",
-  "folder.tooMany":
-    "プロジェクトの数が上限に達しています。先に Accounts で 1 つ削除してください。",
-  "folder.allow":
-    "ファイルは Transfert にあります。ここで見るには、一度だけプロジェクトの表示を許可してください。",
-  "folder.goToTransfert": "Transfert へ",
-  "folder.silent": "Transfert から応答がありませんでした。",
-  "folder.again": "もう一度試す",
-  "folder.missing":
-    "この予定のフォルダが Transfert にありません。Transfert で Google ドライブを接続すると作られます。以前あった場合は、プロジェクトが削除されています。",
-  "folder.drop": "1 週間のリンクに戻す",
-  "folder.dropFailed": "うまくいきませんでした。もう一度お試しください。",
-  "folder.files": "フォルダのファイル",
-  "folder.finished": "仕上がった写真",
-  "folder.before": "以前に送ったもの（1 週間）",
-  "folder.openInFade": "Fade で開く",
-  "folder.add": "ファイルを追加",
-  "folder.addHint":
-    "RAW を含むすべての形式。誰かが Transfert で削除するまで残ります。",
-  "folder.onlyLook": "ファイルを追加するのは撮影者です。",
-  "folder.full": "このフォルダを保存しているドライブがいっぱいです。",
   "detail.invites": "招待リンク",
 
   "notif.sortie_requested": "新しい撮影依頼",
@@ -1148,6 +1092,8 @@ const ja: Record<keyof typeof en, string> = {
   "notif.photos_added": "新しい写真",
   "notif.photos_ready": "写真の準備ができました",
   "notif.files_ready": "ファイルの準備ができました",
+  "notif.position_shared": "現在地の共有が始まりました",
+  "notif.arrived": "到着しました",
 
   "error.title": "問題が発生しました。",
   "error.body": "予期しないエラーが起きました。予定は保存されています。",
@@ -1187,8 +1133,6 @@ const ja: Record<keyof typeof en, string> = {
   "invite.revoke": "無効にする",
   "invite.none":
     "有効なリンクはありません。共有リンクを知っている人は撮影を見られますが、メンバーに加わるにはここで作ったリンクが必要です。",
-  "invite.createFailed": "リンクを作成できませんでした",
-  "invite.revokeFailed": "リンクを無効にできませんでした",
 
   "place.add": "場所を追加",
   "place.change": "場所を変更",
@@ -1220,7 +1164,11 @@ const ja: Record<keyof typeof en, string> = {
     "自己紹介、これからの予定、納品した作品を、ひとつのリンクにまとめます。",
   "profile.signIn": "公開プロフィールを編集するにはログインしてください。",
   "profile.handle": "ユーザー名",
-  "profile.handleHint": "ページのアドレスは /<ユーザー名> です",
+  "profile.handleHint":
+    "ページのアドレスになる名前です。すべてのアプリで共通で、Accounts で管理します。",
+  "profile.noHandle": "まだありません",
+  "profile.chooseHandle": "Accounts で決める",
+  "profile.changeHandle": "Accounts で変更する",
   "profile.open": "ページを開く",
   "profile.headline": "肩書き",
   "profile.headlinePlaceholder": "コスプレ・ポートレート撮影 — パリ",
@@ -1238,7 +1186,48 @@ const ja: Record<keyof typeof en, string> = {
   "profile.addLink": "リンクを追加",
   "profile.save": "プロフィールを保存",
   "profile.saved": "保存しました。",
-  "profile.saveFailed": "保存できませんでした。もう一度お試しください。",
+
+  "failed.accountsAway":
+    "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
+  "failed.alreadyAnswered":
+    "このリクエストにはすでに回答があります。ページを再読み込みしてご確認ください。",
+  "failed.fileNotSent":
+    "ファイルを送信できませんでした。接続を確認して、もう一度お試しください。",
+  "failed.inviteOver": "この招待は無効です。新しいリンクを依頼してください。",
+  "failed.nobodyFound":
+    "この人は名前で見つけられなくなりました。メールアドレスを入力してください。",
+  "failed.noPhotographer.email":
+    "このメールアドレスのフォトグラファーはSortiesにいません。本人にページのリンクを聞いてください。",
+  "failed.noPhotographer.handle":
+    "このページのフォトグラファーはいません。受け取ったリンクを確認してください。",
+  "failed.notAllowed":
+    "この予定ではこの操作はできません。主催者に頼んでください。",
+  "failed.notConnected":
+    "Sortiesはまだあなたの代わりにこれを行えません。許可してから、もう一度お試しください。",
+  "failed.notOffered": "期間内の、まだ過ぎていない日時を選んでください",
+  "failed.notTakingRequests":
+    "このフォトグラファーは現在リクエストを受け付けていません。",
+  "failed.reiyaAway":
+    "Reiyaから応答がありません。しばらくしてからもう一度お試しください。",
+  "failed.sortieNotFound": "この予定は削除されたか、別のアカウントのものです。",
+  "failed.transfertAway":
+    "Transfertから応答がありません。しばらくしてからもう一度お試しください。",
+  "failed.transfertFull":
+    "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
+  "failed.unfit.email":
+    "メールアドレスとして正しくありません。入力をご確認ください。",
+  "failed.unfit.guests":
+    "招待は20人までです。それぞれ正しいメールアドレスを入力してください。",
+  "failed.unfit.handle":
+    "ハンドルは2〜48文字の英字、数字、ハイフンにしてください。",
+  "failed.unfit.links":
+    "リンクは8件までです。https://example.com のように完全なアドレスを入力してください。",
+  "failed.unfit.names":
+    "キャラクターは8人、参加者は12人までです。名前は80文字までにしてください。",
+  "failed.unfit.notes": "メモが長すぎます。2,000文字以内にしてください。",
+  "failed.unfit.other":
+    "入力内容をそのまま保存できません。短くして、もう一度お試しください。",
+  "failed.unfit.title": "予定のタイトルを1〜120文字で入力してください。",
 };
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({ en, fr, ja });

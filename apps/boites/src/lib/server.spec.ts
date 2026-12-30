@@ -95,6 +95,8 @@ const requests = (
     create: api.begin({ ...fresh(), what: create }),
     replace: api.begin({ ...fresh(), what: replace }),
     keep: api.keep({ ...fresh(), revisions: [file] }),
+    move: api.move({ box, id: file, ...make }),
+    putBack: api.putBack({ box, id: file }),
     remove: api.remove({ box, id: file }),
   };
 };
@@ -205,6 +207,141 @@ describe("who may open a box", () => {
         yield* vfs.remove(id);
         expect(yield* vfs.list(vfs.root)).toEqual([]);
       }),
+    ));
+});
+
+describe("an app that asks in its own name", () => {
+  const denied = { _tag: "Denied" };
+
+  it("opens the boxes that it made for anyone, and no others", () =>
+    run(
+      Effect.gen(function* () {
+        const person = yield* Effect.promise(() => newPerson(platform));
+        const drive = yield* Effect.flatMap(apiOf(person, "sorties"), (api) =>
+          api.box({ box: "drive" }),
+        );
+        const box = crypto.randomUUID();
+        const sorties = yield* apiOf("", "sorties");
+        const made = yield* sorties.makeBox({ box, owner: person });
+        expect(made.quota).toBe(drive.quota);
+        expect(yield* sorties.makeBox({ box, owner: person })).toEqual(made);
+        const files = yield* filesOf("", box, "sorties");
+        const { id: file } = yield* textFile(files, "a", "x");
+        // It takes the room of that person, who sees it in this app.
+        const theirs = yield* filesOf(person, box, "sorties");
+        expect(yield* theirs.list(theirs.root)).toMatchObject([{ id: file }]);
+        const { used } = yield* sorties.box({ box });
+        expect(used).toBe(drive.used + 1);
+
+        const there = { file, folder: "root" };
+        const fade = yield* apiOf("", "fade");
+        for (const request of [
+          ...Object.values(requests(fade, box, there)),
+          ...Object.values(requests(sorties, drive.id, there)),
+          ...Object.values(requests(sorties, "drive", there)),
+          fade.makeBox({ box, owner: person }),
+        ]) {
+          expect(yield* Effect.flip(request)).toMatchObject(denied);
+        }
+      }),
+    ));
+
+  it("makes a box only for someone with room, whom it names", () =>
+    run(
+      Effect.gen(function* () {
+        const [mine, theirs, without] = yield* Effect.promise(() =>
+          Promise.all([
+            newPerson(platform),
+            newPerson(platform),
+            newPerson(platform, "none"),
+          ]),
+        );
+        const own = yield* apiOf("", "sorties");
+        const me = yield* apiOf(mine, "sorties");
+        const box = crypto.randomUUID();
+        yield* own.makeBox({ box, owner: mine });
+        const fresh = () => ({ box: crypto.randomUUID() });
+        for (const request of [
+          own.makeBox(fresh()),
+          own.makeBox({ ...fresh(), owner: without }),
+          own.makeBox({ ...fresh(), owner: "nobody" }),
+          own.makeBox({ box, owner: theirs }),
+          me.makeBox({ ...fresh(), owner: theirs }),
+        ]) {
+          expect(yield* Effect.flip(request)).toMatchObject(denied);
+        }
+      }),
+    ));
+
+  it("reads what was kept for it until it lets go, and nothing else", () =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.constantFrom("transfert", "sorties", undefined), {
+          minLength: 1,
+          maxLength: 4,
+        }),
+        (readers) =>
+          run(
+            Effect.gen(function* () {
+              const person = yield* Effect.promise(() => newPerson(platform));
+              const api = yield* apiOf(person);
+              const files = yield* filesOf(person);
+              const { id: box } = yield* api.box({ box: "drive" });
+              const all = [];
+              for (const reader of readers) {
+                const id = crypto.randomUUID();
+                const { revision } = yield* textFile(files, id, id);
+                const what = {
+                  ...{ box, id, revisions: [revision] },
+                  ...(reader && { reader }),
+                };
+                yield* api.keep(what);
+                yield* api.keep(what);
+                expect(
+                  yield* Effect.flip(api.keep({ ...what, reader: "reiya" })),
+                ).toMatchObject({ _tag: "Changed" });
+                all.push({ id, revision, reader });
+              }
+              const transfert = yield* apiOf("", "transfert");
+              const someone = yield* apiOf(person, "transfert");
+              const stranger = yield* apiOf("person-of-nobody", "transfert");
+              for (const { id, revision, reader } of all) {
+                const asked = { box, id: revision };
+                const read = collect(transfert.readRevision(asked));
+                if (reader === "transfert") {
+                  expect(yield* read).toEqual([
+                    ...new TextEncoder().encode(id),
+                  ]);
+                } else {
+                  expect(yield* Effect.flip(read)).toMatchObject(denied);
+                  expect(
+                    yield* Effect.flip(transfert.letGo({ box, id })),
+                  ).toMatchObject(denied);
+                }
+                expect(
+                  yield* Effect.flip(collect(stranger.readRevision(asked))),
+                ).toMatchObject(denied);
+                // Kept for it or not, the box itself stays shut.
+                const there = { file: revision, folder: "root" };
+                const others = requests(transfert, box, there);
+                for (const [name, request] of Object.entries(others)) {
+                  if (name === "readRevision") continue;
+                  expect(yield* Effect.flip(request)).toMatchObject(denied);
+                }
+                if (reader === "transfert") {
+                  yield* transfert.letGo({ box, id });
+                  yield* transfert.letGo({ box, id });
+                  expect(yield* Effect.flip(read)).toMatchObject(denied);
+                }
+                // The file is still that of its owner.
+                expect(yield* collect(someone.readRevision(asked))).toEqual([
+                  ...new TextEncoder().encode(id),
+                ]);
+              }
+            }),
+          ),
+      ),
+      { numRuns: 6 },
     ));
 });
 

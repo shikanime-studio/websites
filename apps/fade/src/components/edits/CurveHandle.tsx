@@ -1,10 +1,12 @@
 import type { KeyboardEvent } from "react";
-import type { Place, TonePoint } from "../../lib/edits/tone-points";
-import { useAmount } from "../../i18n/amounts";
+import type { Place, PlotPoint, Said } from "../../lib/edits/plot-points";
 import { useWords } from "../../i18n/messages";
 
 interface CurveHandleProps {
-  point: TonePoint;
+  point: PlotPoint;
+  said: Said;
+  /** Of the plot, which is 100 wide. */
+  height: number;
   /** Among those that are there, from left to right, and how many there are. */
   number: number;
   count: number;
@@ -25,6 +27,8 @@ const Steps: Readonly<Record<string, readonly [number, number]>> = {
 /** A point on the plot of a tone curve. The plot itself is what is dragged. */
 export function CurveHandle({
   point,
+  said,
+  height,
   number,
   count,
   color,
@@ -34,8 +38,8 @@ export function CurveHandle({
   onRemove,
 }: CurveHandleProps) {
   const t = useWords();
-  const amount = useAmount();
-  const { slot, x, y } = point;
+  const { slot, x, y, kind, param } = point;
+  const top = (1 - y) * height;
 
   const press = (event: KeyboardEvent) => {
     const step = Steps[event.key];
@@ -53,18 +57,19 @@ export function CurveHandle({
       role="slider"
       tabIndex={0}
       data-point={slot}
+      data-knot={param}
       aria-label={t("curve.point", { number, count })}
-      aria-valuemin={0}
+      aria-valuemin={said.least}
       aria-valuemax={1}
-      aria-valuenow={Math.round(y * 100) / 100}
-      aria-valuetext={t("curve.at", { from: amount(x), to: amount(y) })}
-      className="group cursor-move outline-none"
+      aria-valuenow={said.now}
+      aria-valuetext={said.text}
+      className={`group outline-none ${kind === "fixed" ? "cursor-ns-resize" : "cursor-move"}`}
       onFocus={onChoose}
       onKeyDown={press}
     >
       <circle
         cx={x * 100}
-        cy={(1 - y) * 100}
+        cy={top}
         r={6}
         fill="none"
         stroke="white"
@@ -77,7 +82,7 @@ export function CurveHandle({
       />
       <circle
         cx={x * 100}
-        cy={(1 - y) * 100}
+        cy={top}
         r={3.5}
         fill={color}
         stroke="black"

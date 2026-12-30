@@ -130,6 +130,7 @@ describe("useEditWords", () => {
     expect(fr!.step("Global")).toBe("Global");
     expect(ja!.step("Whole 2")).toBe("写真全体 2");
     expect(ja!.step("Exposure 3")).toBe("露光量 3");
+    expect(fr!.step("Match colors")).not.toBe("Match colors");
     expect(ja!.step("Faceshape 1")).not.toBe("Faceshape 1");
     expect(ja!.step("Brush 12")).toBe("ブラシ 12");
     const { forks } = forkFrom(lit, first.versions[0]!.id, stamp);

@@ -32,7 +32,6 @@ export function createAuth() {
         clientSecret: env.ACCOUNTS_CLIENT_SECRET,
         uses: {
           transfert: TRANSFERT_SITE,
-          "project-making": ACCOUNTS_SITE,
           people: ACCOUNTS_SITE,
         },
       },

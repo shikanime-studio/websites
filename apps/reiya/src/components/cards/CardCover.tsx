@@ -24,12 +24,7 @@ export function CardCover({
           {first ? (
             <CardPicture title={title} image={first} number={1} />
           ) : (
-            <NoPicture
-              title={title}
-              width={600}
-              height={400}
-              className="h-auto w-full"
-            />
+            <NoPicture title={title} className="aspect-3/2" />
           )}
           {images.length > 1 && <Count of={images.length} />}
         </div>

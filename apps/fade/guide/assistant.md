@@ -1,5 +1,6 @@
 ---
-position: 19
+position: 33
+group: Share and sync
 ---
 
 # Connect an assistant

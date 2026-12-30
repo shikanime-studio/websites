@@ -1,5 +1,6 @@
 ---
-position: 11
+position: 3
+group: Begin
 label: Organize photos
 ---
 
@@ -63,7 +64,9 @@ you're in, and **Open** in the message takes you to the new one.
 
 ## Rename or delete a project
 
-Press the dots on its card. Deleting a project deletes its edits and
+Double-click its name, type another one, and press `Enter`. The dots on its card
+rename and delete it too, and so does a right click. On a phone, use the dots, or
+hold a finger on the card. Deleting a project deletes its edits and
 [releases](./releases.md), and never the photos.
 
 ## Work without folders

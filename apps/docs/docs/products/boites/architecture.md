@@ -5,7 +5,8 @@ sidebar_label: Architecture
 
 # Boites architecture
 
-Boites is one Worker, with names in a D1 database and contents in an R2 bucket.
+Boites is one Worker, with names in a D1 database and contents in an R2
+bucket, or in the storage that a person brought.
 
 ```mermaid
 flowchart LR
@@ -28,6 +29,10 @@ A call names a box:
 | ------------------- | ------------------------------------------- |
 | `drive`             | its owner, in every app that they allowed   |
 | one that an app made | its owner, in the app that made it         |
+
+An app can also ask in its own name, with the permission `boites.own`, for when
+nobody is signed in. It then opens the boxes that it made, whoever they are for,
+and no drive. It has to check itself who may see what is in them.
 
 A box of someone else is refused like one that does not exist. A box has one
 owner, whose room its files take. Boites does not know projects.
@@ -67,7 +72,7 @@ makes no second file, and gives the same answer.
 
 ## Room
 
-There are two limits, and `Full` says which one is reached:
+Our own storage has two limits, and `Full` says which one is reached:
 
 - **For each person**, `boxBytes` of the
   [usage plans](https://github.com/shikanime-studio/websites/tree/main/packages/flags),
@@ -84,12 +89,49 @@ erased. So files in the bin count, and versions that are kept too.
 Adding up all contents for each new file would read more rows than D1 gives for
 free.
 
-## The storage
+## The storages
 
 Contents are in a `Storage`: something that takes a file in parts, gives some of
-its bytes, and erases. It knows no names, people or boxes. The bucket of the
-studio is the only one so far, and people's own storage is to come. The tests in
+its bytes, and erases. It knows no folders, people or boxes. The tests in
 `storage.spec.ts` hold for each of them, and for one in memory.
+
+| Storage  | Whose            | Parts at once | Who counts the room |
+| -------- | ---------------- | ------------- | ------------------- |
+| `studio` | ours, in R2      | 3             | Boites              |
+| `google` | someone's own    | 1, in order   | Google              |
+
+Each person has one for their new files, in `chosen_storage`. Each content
+remembers where it is, so what is in another storage stays there and is still
+read. Apps don't see the difference.
+
+In Google Drive, all files are in one folder, Boites, under the names that they
+were added with. Google gives the ids there, which are in `storage_name`. If a
+person takes the permission back, their files stay in their drive.
+
+A storage that is away stops nobody else. What is to be erased from it waits for
+another day.
+
+Nobody can bring their Google Drive yet: it takes a page to sign in at Google.
+That page is to ask for the files that Boites makes, and no others.
+
+## Keeping a file for another app
+
+A link to a file has to work while its owner goes on changing it, and for guests.
+So the app that has the file keeps its revision, and names who may read it:
+
+```mermaid
+sequenceDiagram
+  participant F as Fade, for a person
+  participant B as Boites
+  participant T as Transfert, in its own name
+  F->>B: keep, with the revisions, reader "transfert"
+  F->>T: the box, the revisions, and the id of what is kept
+  T->>B: readRevision, for each guest
+  T->>B: letGo, when the link ends
+```
+
+The reader can do these two things and nothing else in the box. Nothing is
+copied, and the owner's room is used until it lets go.
 
 ## What changed
 
@@ -97,6 +139,19 @@ Each change of a box has a number, and an entry has the number of its last one.
 A device asks for what came after the number that it knows. Deleted files are
 told too, until they are forgotten after 30 days. A device that was away for
 longer is told to start again.
+
+## The bin
+
+All that is deleted at once has the number of the same change. So a folder comes
+back with what it held then, and what was deleted from it before stays in the
+bin. If its name is taken, it gets another one, such as `a (2).jpg`. If its
+folder is gone, it goes to the top.
+
+What is in the bin takes room. Erasing it early forgets it before all devices
+heard that it was deleted, so those that did not are told to start again.
+
+There is no call to search. A device knows all names from `changes`, so it can
+search them itself, also without a connection.
 
 ## Erasing
 

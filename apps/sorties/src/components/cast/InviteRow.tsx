@@ -9,14 +9,11 @@ import {
   useLanguage,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
-import { Check } from "lucide-react";
-import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { inviteUrl } from "../../lib/cast";
 import { Client } from "../../rpc/client";
-
-/** How long a copied link says so. */
-const COPIED_MS = 1600;
+import { CopyButton } from "../sortie/CopyButton";
 
 /** One link: whom it is for, until when, and what to do with it. */
 export function InviteRow({
@@ -29,25 +26,17 @@ export function InviteRow({
   sortieId: string;
 }) {
   const t = useWords();
+  const why = useWhy();
   const language = useLanguage();
   const onlineOnly = useOnlineOnly();
   const toast = useToast();
   const revokeInvite = useAtomSet(Client.mutation("revokeInvite"), {
     mode: "promiseExit",
   });
-  const [isCopied, setIsCopied] = useState(false);
   const { share: shareWord } = useStudioWords();
   const share = useShareSheet();
   const url = inviteUrl(shareToken, invite.token);
   const title = invite.label || t(`role.${invite.role}`);
-
-  async function copy() {
-    await navigator.clipboard.writeText(`${window.location.origin}${url}`);
-    setIsCopied(true);
-    window.setTimeout(() => {
-      setIsCopied(false);
-    }, COPIED_MS);
-  }
 
   async function revoke() {
     const exit = await revokeInvite({
@@ -55,7 +44,7 @@ export function InviteRow({
       reactivityKeys: [{ sortie: [String(sortieId)] }],
     });
     if (exit._tag === "Failure") {
-      toast({ body: t("invite.revokeFailed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
     }
   }
 
@@ -84,15 +73,7 @@ export function InviteRow({
           variant="secondary"
         />
       ) : null}
-      <Button
-        icon={isCopied ? <Check size={20} /> : undefined}
-        label={t(isCopied ? "sortie.copied" : "sortie.copyLink")}
-        onClick={() => {
-          void copy();
-        }}
-        size="sm"
-        variant="secondary"
-      />
+      <CopyButton size="sm" url={url} variant="secondary" />
       <Button
         label={t("invite.revoke")}
         onClick={() => {

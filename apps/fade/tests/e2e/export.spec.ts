@@ -10,6 +10,7 @@ import {
   fixture,
   list,
   openFolder,
+  openOnPhone,
   photo,
   press,
   slider,
@@ -464,11 +465,10 @@ test.describe("several photos on a phone", () => {
     });
     const downloads: string[] = [];
     page.on("download", (file) => downloads.push(file.suggestedFilename()));
-    const tabs = page.getByRole("navigation", { name: "Workspaces" });
-    await tabs.getByRole("button", { name: "Library" }).tap();
+    await openOnPhone(page, "Library");
     await page.getByRole("button", { name: "Choose several" }).tap();
     await page.getByRole("button", { name: "Choose all" }).tap();
-    await tabs.getByRole("button", { name: "Export" }).tap();
+    await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });
     await tools.getByRole("button", { name: "Export 2 photos" }).tap();
     await expect(

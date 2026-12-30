@@ -23,7 +23,7 @@ export function YourSorties() {
         <ul>
           <WaitingSorties sorties={waiting} />
         </ul>
-        <BoardFailed onRetry={retry} />
+        <BoardFailed cause={result.cause} onRetry={retry} />
       </>
     );
   }

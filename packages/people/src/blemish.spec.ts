@@ -12,12 +12,15 @@ const To = 140;
 const isFace = (x: number, y: number) =>
   x >= From && x < To && y >= From && y < To;
 
-function peopleWith(part: "face" | "hair"): FoundPeople {
+function peopleWith(part: "face" | "hair" | "clothes"): FoundPeople {
   const count = Side * Side;
   const parts = new Uint8Array(count * PhotoParts.length);
   for (let at = 0; at < count; at++) {
     const isIn = isFace(at % Side, Math.floor(at / Side));
-    const index = PhotoParts.indexOf(isIn ? part : "backdrop");
+    // Lint is as large as a face lets expect, so whoever wears clothes has one.
+    const isBeside = part === "clothes" && at % Side < From / 2;
+    const other = isBeside ? "face" : "backdrop";
+    const index = PhotoParts.indexOf(isIn ? part : other);
     parts[index * count + at] = Full;
   }
   return {
@@ -30,6 +33,7 @@ function peopleWith(part: "face" | "hair"): FoundPeople {
   };
 }
 const someone = peopleWith("face");
+const dressed = peopleWith("clothes");
 
 type Rgb = readonly [number, number, number];
 const draw = (colorAt: (x: number, y: number) => Rgb): Picture => {
@@ -90,6 +94,29 @@ describe("blemish.find", () => {
           expect(near!.size * Side).toBeGreaterThanOrEqual(spot.radius);
           expect(near!.size * Side).toBeLessThan(spot.radius * 4);
         }
+      }),
+      { numRuns: 40 },
+    );
+  });
+
+  it("finds lint on clothes of any color, be it lighter or darker", async () => {
+    const level = fc.integer({ min: 0, max: 255 });
+    const cloth = fc.tuple(level, level, level);
+    const lint = fc.integer({ min: 100, max: 255 });
+    await fc.assert(
+      fc.property(cloth, spots, lint, (tone, list, by) => {
+        const [red, green, blue] = tone;
+        // To the side where there is room for it.
+        const other = green < 128 ? green + by / 2 : green - by / 2;
+        const picture = draw((x, y) =>
+          list.some((one) => Math.hypot(x - one.x, y - one.y) <= one.radius)
+            ? [red, other, blue]
+            : tone,
+        );
+        const look = (on: Blemish.On) =>
+          Blemish.find(picture, { people: dressed, sensitivity: 0.5, on });
+        expect(look("clothes")).toHaveLength(list.length);
+        expect(look("skin")).toEqual([]);
       }),
       { numRuns: 40 },
     );

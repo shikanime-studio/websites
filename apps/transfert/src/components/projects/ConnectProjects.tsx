@@ -14,7 +14,7 @@ export function ConnectProjects({ address }: { address: string }) {
   const connect = async () => {
     setIsBusy(true);
     const { error } = await authClient.linkSocial({
-      provider: accessProviderOf("projects"),
+      provider: accessProviderOf("fade-projects"),
       callbackURL: address,
       errorCallbackURL: address,
     });

@@ -152,9 +152,36 @@ test("a tone curve is bent by points put anywhere on it", async ({ page }) => {
   );
 });
 
+test("the curve for brightness leaves how colorful the photo is", async ({
+  page,
+}) => {
+  await page
+    .getByRole("radiogroup", { name: "Curve group" })
+    .getByRole("radio", { name: "Brightness", exact: true })
+    .click();
+  const { points, drag } = await toneCurve(page);
+  const up = await spotIn("how far up", 8, 14);
+  await drag([0.5, 0.5], [0.5, 0.5 + up]);
+  await expect(points).toHaveCount(3);
+  await shows(page, (now) => brightness(now) > brightness(original) + 8);
+  // Far from white and black, what sets red, green and blue apart is the same.
+  const now = await settled(page);
+  const inside = now.flatMap((color, i) =>
+    color.every((value) => value > 0 && value < 255)
+      ? [[color, original[i]!] as const]
+      : [],
+  );
+  expect(inside.length).toBeGreaterThan(0);
+  for (const [[r, g, b], [red, green, blue]] of inside) {
+    expect(Math.abs(r - g - (red - green))).toBeLessThanOrEqual(2);
+    expect(Math.abs(b - g - (blue - green))).toBeLessThanOrEqual(2);
+  }
+});
+
 test("a tone curve is bent with the keyboard alone", async ({ page }) => {
   const { points } = await toneCurve(page);
   await page
+    .getByRole("group", { name: "Points: Tone curve", exact: true })
     .getByRole("button", { name: "Add a point", exact: true })
     .press("Enter");
   await expect(points).toHaveCount(3);
@@ -280,29 +307,26 @@ test("the color mixer takes out one color and leaves the others", async ({
   expect(original.some((color) => (hueOf(color) ?? 200) < 115)).toBe(true);
 });
 
-test("a preset can be saved, used on another overlay, and deleted", async ({
+test("a preset is used on a step with a mask, and saved from one", async ({
   page,
 }) => {
+  await page.getByRole("button", { name: "Add linear" }).click();
+  await press(page, "Softness", "Home");
   const presets = page.getByRole("list", { name: "Presets" });
   const apply = (label: string) =>
     presets.getByRole("button", { name: label, exact: true }).click();
+  const isHalfGray = (now: readonly Color[]) =>
+    strongest(now.filter(isTop)) < 2 &&
+    same(now.filter(isBottom), original.filter(isBottom));
   await apply("Black and white");
-  await shows(page, (now) => strongest(now) < 2);
+  await shows(page, isHalfGray);
 
   await page.getByRole("textbox", { name: "New preset" }).fill("Gray");
   await page.getByRole("button", { name: "Save as preset" }).click();
-  await page.getByRole("button", { name: "Original", exact: true }).click();
-  await shows(page, (now) => same(now, original));
-
-  await page.getByRole("button", { name: "Add linear" }).click();
-  await press(page, "Softness", "Home");
+  await apply("Golden hour");
+  await shows(page, (now) => strongest(now.filter(isTop)) > 20);
   await apply("Gray");
-  await shows(
-    page,
-    (now) =>
-      strongest(now.filter(isTop)) < 2 &&
-      same(now.filter(isBottom), original.filter(isBottom)),
-  );
+  await shows(page, isHalfGray);
   await page.getByRole("button", { name: "Delete preset Gray" }).click();
   await expect(presets.getByRole("button", { name: "Gray" })).toHaveCount(0);
 });

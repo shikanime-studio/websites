@@ -28,7 +28,8 @@ import { storedPlaceOf } from "./retouch";
  * place takes after those around it that have its color. Each mask has a layer
  * of a texture that lies over the whole photo, as those of the brush do.
  *
- * A mask that ends where the backdrop starts is finer still: see `cut-out.ts`.
+ * A mask of hair, or one that ends where the backdrop starts, is finer still:
+ * see `cut-out.ts`.
  *
  * Eyes and lips are too small for the maps. They come as outlines, which are
  * drawn over what the maps say, where no hair or hand is in front of them.

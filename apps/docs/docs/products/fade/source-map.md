@@ -21,6 +21,11 @@ All paths are in
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
+| `src/lib/edits/preset-step.ts`   | the preset of a photo, as one of its steps. Pure    |
+| `src/lib/presets/presets.ts`     | the presets of Fade, and those that are saved       |
+| `src/lib/presets/preset-list.ts` | their order, favorites, groups and filters. Pure    |
+| `src/lib/presets/look-of-photo.ts` | what a preset of a photo would hold. Pure         |
+| `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
@@ -30,9 +35,10 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
-| `src/lib/photos/step-preview-atoms.ts` | the photo as it is at each step                |
+| `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
+| `src/lib/edits/graph-view.ts`    | which part of the graph its panel shows. Pure       |
 | `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
 | `src/hooks/edits/useGraphDrag.ts` | dragging the graph and its steps, by mouse or finger |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
@@ -59,6 +65,9 @@ All paths are in
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/file-name.ts` | what an exported file is called, by a pattern. Pure |
 | `src/lib/export/export-each.ts`  | one photo after the other, and which failed. Pure   |
+| `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
+| `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
+| `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
 | `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
@@ -104,6 +113,14 @@ All paths are in
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
+| `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
+| `src/lib/ask/ask-model.ts` | who answers: the model of the browser, or a key |
+| `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
+| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/own-key.ts` | the key of the person: added, kept in this browser, removed |
+| `src/lib/ask/sign-in.ts` | signing in at OpenRouter for such a key, from one tab to another |
+| `src/lib/ask/key-problem.ts` | what to say when there is no key |
+| `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.ts` | what other browsers can do, compared with MDN's data by a test |
@@ -112,7 +129,12 @@ All paths are in
 | `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
 | `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
-| `src/lib/studio-session.ts` | the signed cookie                                  |
+| `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
+| `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
+| `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
+| `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
+| `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |
+| `src/schema.ts`            | the tables of its database                          |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
@@ -129,6 +151,7 @@ All paths are in
 | `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |

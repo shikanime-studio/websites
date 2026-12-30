@@ -2,31 +2,54 @@ import type { BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { OpenBox, Store } from "./store";
 import { Denied } from "@shikanime-studio/vfs";
 import { DriveBox } from "@shikanime-studio/vfs/boites";
-import { and, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { boxes, users } from "../schema";
+import { boxes, retentions, users } from "../schema";
 import { attempt } from "./attempt";
+import { needStorage } from "./storages";
 import { asKept } from "./store";
 
 type Caller = (typeof BoxCaller)["Service"];
 
-/** The box, when this app may open it for this person. */
+const columns = {
+  id: boxes.id,
+  owner: boxes.userId,
+  storageSince: users.storageSince,
+  storage: users.chosenStorage,
+};
+
+/** A box that was found, as what opens it needs it. */
+const opened = ({
+  storageSince,
+  ...box
+}: Omit<OpenBox, "room"> & { storageSince: Date | null }): OpenBox => ({
+  ...box,
+  room: box.storage === "studio" && storageSince === null ? "none" : "some",
+});
+
+/**
+ * The box, when this app may open it: for this person, or in its own name, and
+ * then only what it made itself.
+ */
 const find = ({ db }: Store, { app, person }: Caller, id: string) =>
   attempt(async () => {
+    const isMadeWith = eq(boxes.madeWith, app);
     const [box] = await db
-      .select({ id: boxes.id, storageSince: users.storageSince })
+      .select(columns)
       .from(boxes)
       .innerJoin(users, eq(users.id, boxes.userId))
       .where(
-        and(
-          eq(boxes.userId, person),
-          id === DriveBox
-            ? eq(boxes.kind, "drive")
-            : and(
-                eq(boxes.id, id),
-                or(eq(boxes.kind, "drive"), eq(boxes.madeWith, app)),
-              ),
-        ),
+        person === null
+          ? and(eq(boxes.id, id), eq(boxes.kind, "app"), isMadeWith)
+          : and(
+              eq(boxes.userId, person),
+              id === DriveBox
+                ? eq(boxes.kind, "drive")
+                : and(
+                    eq(boxes.id, id),
+                    or(eq(boxes.kind, "drive"), isMadeWith),
+                  ),
+            ),
       )
       .limit(1);
     return box;
@@ -35,8 +58,12 @@ const find = ({ db }: Store, { app, person }: Caller, id: string) =>
 /** Makes one for who has room, unless it is there. */
 const add = (
   { db }: Store,
-  { app, person }: Caller,
-  { id, kind }: Pick<typeof boxes.$inferSelect, "id" | "kind">,
+  app: string,
+  {
+    id,
+    kind,
+    userId,
+  }: Pick<typeof boxes.$inferSelect, "id" | "kind" | "userId">,
 ) =>
   attempt(() =>
     db
@@ -54,7 +81,15 @@ const add = (
             createdAt: sql<Date>`${asKept(Date.now())}`.as("created_at"),
           })
           .from(users)
-          .where(and(eq(users.id, person), isNotNull(users.storageSince))),
+          .where(
+            and(
+              eq(users.id, userId),
+              or(
+                isNotNull(users.storageSince),
+                ne(users.chosenStorage, "studio"),
+              ),
+            ),
+          ),
       )
       .onConflictDoNothing(),
   );
@@ -67,28 +102,75 @@ export const openBox = Effect.fnUntraced(function* (
   store: Store,
   caller: Caller,
   id: string,
-  make: "make" | "open" = id === DriveBox ? "make" : "open",
 ) {
   let box = yield* find(store, caller, id);
-  if (!box && make === "make") {
-    yield* add(
-      store,
-      caller,
-      id === DriveBox
-        ? { id: crypto.randomUUID(), kind: "drive" }
-        : { id, kind: "app" },
-    );
+  if (!box && id === DriveBox && caller.person !== null) {
+    yield* add(store, caller.app, {
+      id: crypto.randomUUID(),
+      kind: "drive",
+      userId: caller.person,
+    });
     box = yield* find(store, caller, id);
   }
-  if (!box) return yield* new Denied();
-  return {
-    id: box.id,
-    owner: caller.person,
-    room: box.storageSince === null ? "none" : "some",
-  } satisfies OpenBox;
+  return box ? opened(box) : yield* new Denied();
 });
 
-/** Bytes in all boxes of someone, with those that are coming. */
+/**
+ * Makes a box for an app, unless it is there. A person can only make one for
+ * themselves, and an app that asks in its own name says for whom.
+ */
+export const makeBox = Effect.fnUntraced(function* (
+  store: Store,
+  caller: Caller,
+  id: string,
+  owner = caller.person,
+) {
+  if (owner === null || (caller.person ?? owner) !== owner) {
+    return yield* new Denied();
+  }
+  yield* add(store, caller.app, { id, kind: "app", userId: owner });
+  const box = yield* openBox(store, caller, id);
+  // The id is of a box that it made for someone else.
+  return box.owner === owner ? box : yield* new Denied();
+});
+
+/** What another app kept for the one that asks. */
+type Kept = { readonly id: string } | { readonly revision: string };
+
+/**
+ * Opens a box for an app that others kept something for in it, which it says.
+ * That is all it may use, so whoever calls this looks at nothing else.
+ */
+export const openKept = Effect.fnUntraced(function* (
+  { db }: Store,
+  { app, person }: Caller,
+  id: string,
+  kept: Kept,
+) {
+  if (person !== null) return yield* new Denied();
+  const [box] = yield* attempt(() =>
+    db
+      .select(columns)
+      .from(retentions)
+      .innerJoin(boxes, eq(boxes.id, retentions.boxId))
+      .innerJoin(users, eq(users.id, boxes.userId))
+      .where(
+        and(
+          eq(boxes.id, id),
+          eq(retentions.readWith, app),
+          "id" in kept
+            ? eq(retentions.id, kept.id)
+            : sql`exists (select 1 from retention_content
+                where retention_id = ${retentions.id}
+                and content_id = ${kept.revision})`,
+        ),
+      )
+      .limit(1),
+  );
+  return box ? opened(box) : yield* new Denied();
+});
+
+/** Bytes that someone has in our storage, with those that are coming. */
 export const usedBy = (owner: string) =>
   sql<number>`(select used_bytes from user where id = ${owner})`;
 
@@ -96,7 +178,7 @@ export const usedBy = (owner: string) =>
 export const usedByAll = sql<number>`(
   select coalesce(sum(used_bytes), 0) from user)`;
 
-/** What the owner of a box can keep in all of theirs. */
+/** What the owner of a box can keep in our storage, in all of theirs. */
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>
   room === "none" ? Effect.succeed(0) : quotaOf(owner);
 
@@ -105,8 +187,11 @@ export const describeBox = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
 ) {
+  const { id, storage } = box;
+  const { room } = yield* needStorage(store, box);
+  if (room) return { id, storage, ...(yield* room) };
   const { used } = yield* attempt(() =>
     store.db.get<{ used: number }>(sql`select ${usedBy(box.owner)} as used`),
   );
-  return { id: box.id, used, quota: yield* quotaFor(store, box) };
+  return { id, storage, used, quota: yield* quotaFor(store, box) };
 });

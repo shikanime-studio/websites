@@ -1,21 +1,23 @@
-import { Image } from "@unpic/react";
-
 interface NoPictureProps {
   title: string;
-  width: number;
-  height: number;
+  /** How tall it is beside its width. */
   className: string;
 }
 
 /** Stands in for the picture of a card that has none: its title. */
-export function NoPicture({ title, width, height, className }: NoPictureProps) {
+export function NoPicture({ title, className }: NoPictureProps) {
   return (
-    <Image
-      src={`https://placehold.co/${width}x${height}/ffe4e6/be123c?text=${encodeURIComponent(title)}`}
-      alt={title}
-      width={width}
-      height={height}
-      className={className}
-    />
+    <div
+      aria-label={title}
+      className={`flex w-full items-end overflow-hidden border border-border bg-surface p-4 ${className}`}
+      role="img"
+    >
+      <span
+        aria-hidden="true"
+        className="studio-heading line-clamp-3 text-2xl break-words text-primary"
+      >
+        {title}
+      </span>
+    </div>
   );
 }

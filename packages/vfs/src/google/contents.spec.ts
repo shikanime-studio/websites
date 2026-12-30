@@ -50,6 +50,85 @@ describe("contents in Google Drive", () => {
     );
   });
 
+  it("arrive in parts, each sent as often as it takes", async () => {
+    const faults = fc.array(
+      fc.constantFrom<Fault>("none", "lost", "half", "unanswered", "busy"),
+      { maxLength: 6 },
+    );
+    const cuts = fc.array(fc.nat(64), { maxLength: 3 });
+    await fc.assert(
+      fc.asyncProperty(bytes, cuts, faults, async (all, cuts, faults) => {
+        const server = makeGoogleServer();
+        const google = connect(server);
+        const size = all.length;
+        const marks = [0, ...cuts.filter((cut) => cut < size), size];
+        const sorted = [...new Set(marks)].sort((one, two) => one - two);
+        const parts =
+          size === 0
+            ? [{ from: 0, bytes: all }]
+            : sorted.slice(1).map((end, at) => {
+                const from = sorted[at] ?? 0;
+                return { from, bytes: all.slice(from, end) };
+              });
+        await Effect.runPromise(
+          Effect.gen(function* () {
+            const id = yield* google.newId;
+            const file = { id, folder: Root, name: "a", size };
+            const session = (yield* google.begin(file)) ?? "";
+            const [, second] = parts;
+            if (second) {
+              const early = google.sendPart(session, size, second);
+              expect(yield* outcome(early)).toBe("Unavailable");
+            }
+            server.faults.push(...faults);
+            for (const part of parts) {
+              const sent = Effect.retry(google.sendPart(session, size, part), {
+                times: faults.length,
+              });
+              yield* sent;
+              yield* sent;
+            }
+            expect(server.paths()).toEqual([
+              `/a=${new TextDecoder().decode(all)}`,
+            ]);
+            // It is whole, so this ends nothing.
+            yield* google.forget(session);
+            expect(yield* google.isThere(id)).toBe(true);
+            expect(yield* google.begin(file)).toBeNull();
+          }),
+        );
+      }),
+    );
+  });
+
+  it("leave nothing when their upload is forgotten", async () => {
+    await fc.assert(
+      fc.asyncProperty(bytes, fc.nat(64), async (all, some) => {
+        const server = makeGoogleServer();
+        const google = connect(server);
+        // One more than ever arrives.
+        const size = all.length + 1;
+        const part = { from: 0, bytes: all.slice(0, some) };
+        await Effect.runPromise(
+          Effect.gen(function* () {
+            const id = yield* google.newId;
+            const session =
+              (yield* google.begin({ id, folder: Root, name: "a", size })) ??
+              "";
+            if (part.bytes.length > 0) {
+              yield* google.sendPart(session, size, part);
+            }
+            yield* google.forget(session);
+            yield* google.forget(session);
+            const late = google.sendPart(session, size, part);
+            expect(yield* outcome(late)).toBe("Unavailable");
+            expect(server.names()).toEqual([]);
+          }),
+        );
+      }),
+    );
+  });
+
   it("are read in any part, until they are in the bin", async () => {
     await fc.assert(
       fc.asyncProperty(

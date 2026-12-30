@@ -7,8 +7,8 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
-import { builtinPresets } from "../lib/edits/presets";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
+import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabel } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
@@ -35,6 +35,12 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Lips", "step.lips"],
   ["Blush", "step.blush"],
   ["Eyeshadow", "step.eyeshadow"],
+  ["Brows", "step.brows"],
+  ["Haircolor", "step.haircolor"],
+  ["Clothescolor", "step.clothescolor"],
+  ["Eyecolor", "step.eyecolor"],
+  ["Eyeliner", "step.eyeliner"],
+  ["Contour", "step.contour"],
   ["Faceshape", "step.faceshape"],
   ["Bodyshape", "step.bodyshape"],
   ["Backdrop", "step.backdrop"],
@@ -65,6 +71,7 @@ const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
   ),
   ["Heal", (t: Say) => t("change.heal")] as const,
   ["Shape", (t: Say) => t("change.reshape")] as const,
+  [MatchLabel, (t: Say) => t("match")] as const,
 ]);
 const Numbered = /^(.+?)( \d+)?$/;
 

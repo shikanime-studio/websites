@@ -109,7 +109,7 @@ export const assistantLinkAtom = editsRuntime.atom((get) => {
         ),
       ),
       // Nothing listens there, or it stopped.
-      Effect.ignore,
+      Effect.ignore({ log: true }),
       Effect.ensuring(setConnected(port, false)),
       Effect.andThen(Effect.sleep(RetryDelay)),
       Effect.forever,

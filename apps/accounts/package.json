@@ -32,6 +32,7 @@
     "@effect/atom-react": "catalog:",
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
+    "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",

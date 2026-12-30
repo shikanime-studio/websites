@@ -14,6 +14,15 @@ export default defineConfig({
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {
     include: [
+      "@shikanime-studio/harness > @agentclientprotocol/sdk/unstable",
+      "@shikanime-studio/harness > @earendil-works/pi-agent-core",
+      "@shikanime-studio/harness > @earendil-works/pi-ai",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/api/anthropic-messages.lazy",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/api/google-generative-ai.lazy",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/api/openai-completions.lazy",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/providers/anthropic.models",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/providers/google.models",
+      "@shikanime-studio/harness > @earendil-works/pi-ai/providers/openrouter.models",
       "@shikanime-studio/people > @litertjs/core",
       "@shikanime-studio/people > @litertjs/core/wasm/litert_wasm_compat_internal.js",
     ],

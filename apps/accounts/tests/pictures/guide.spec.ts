@@ -134,27 +134,16 @@ test("planning a sortie", async ({ browser }) => {
   await pressUntil(join, () => expect(join).toHaveCount(0));
 
   await page.reload();
-  const day = page.getByRole("combobox", {
-    name: "Or set a time yourself",
-    exact: true,
+  const agenda = page.getByRole("grid", { name: /Agenda/ });
+  const time = agenda.getByRole("button", { name: /, 14:00$/ }).nth(2);
+  await page.getByText("Press a time to set the date.").evaluate((line) => {
+    line.scrollIntoView({ block: "start", behavior: "instant" });
+    window.scrollBy({ top: -90, behavior: "instant" });
   });
-  await day.fill("4 January 2027");
-  await day.press("Enter");
-  const time = page.getByRole("textbox", {
-    name: "Or set a time yourself time",
-  });
-  await time.fill("14:30");
-  await time.press("Enter");
-  await page
-    .getByRole("button", { name: "Set this time" })
-    .scrollIntoViewIfNeeded();
-  // With some room under it, and the whole step in view.
-  await page.evaluate(() => {
-    window.scrollBy({ top: 40, behavior: "instant" });
-  });
+  await time.hover();
   await take(sorties, page, "choose-date");
-  await page.getByRole("button", { name: "Set this time" }).click();
-  await expect(page.getByText(/at 14:30/).first()).toBeVisible();
+  await time.click();
+  await expect(page.getByText(/at 14:00/).first()).toBeVisible();
   await expect(page.getByText("The date is set").first()).toBeVisible();
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -176,6 +165,13 @@ test("sending files", async ({ browser, page: visitor }) => {
   await take(transfert, page, "choose-files");
 
   await page.locator("input[type=file]").first().setInputFiles(photos);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(Title);
+  await page
+    .getByRole("textbox", { name: "Message", exact: true })
+    .fill("Here is what I took. Tell me which one you like!");
+  await expect(page.locator("main img").nth(2)).toBeVisible();
+  await take(transfert, page, "say-more");
+  await page.getByRole("button", { name: "Get a link" }).click();
   await expect(page.getByText("Link ready")).toBeVisible();
   const link = await page.getByText(/\/t\/\w+$/).textContent();
   await expect(page.locator("main img").nth(2)).toBeVisible();

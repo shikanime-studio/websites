@@ -10,7 +10,7 @@ type Axis = CurveControl["axis"];
 interface PlotFrameProps extends ComponentProps<"svg"> {
   axis: Axis;
   /** What a curve that does nothing is: a diagonal, or a level line. */
-  from: CurveControl["from"];
+  from: "diagonal" | "level";
   /** It is 100 wide. */
   height: number;
   /** The colors behind it. */

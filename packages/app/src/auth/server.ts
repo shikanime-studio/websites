@@ -16,6 +16,8 @@ import {
   signInScopes,
 } from "../access/scopes";
 import { signInFailedPage } from "../failure-code";
+import { ipAddress } from "../limits/address";
+import { cookiePrefixOf } from "./cookie-prefix";
 import {
   CurrentUser,
   NotSignedIn,
@@ -120,6 +122,40 @@ const testSignIn = import.meta.env.DEV
   : {};
 
 /**
+ * How often one address may ask for each path below `/api/auth`. Better Auth
+ * has stricter rules of its own for `/sign-in` and the like: 3 in 10 seconds.
+ */
+export const signInLimits = {
+  // It would look at NODE_ENV, which a Worker does not have, and stay off.
+  enabled: import.meta.env.PROD,
+  window: 60,
+  max: 100,
+  storage: "database" as const,
+  customRules: {
+    // Every page asks, and it is no way to guess anything.
+    "/get-session": false as const,
+    // The same for everyone, and asked for by the servers of all apps.
+    "/jwks": false as const,
+    "/.well-known/*": false as const,
+    // A sign-in too, though its path does not say so.
+    "/one-tap/callback": { window: 10, max: 3 },
+    // The servers of the apps ask, each for everyone who uses it, and have to
+    // show a secret or a token.
+    "/oauth2/token": { window: 60, max: 600 },
+    "/oauth2/userinfo": { window: 60, max: 600 },
+  },
+};
+
+/** Better Auth says when to try again in a header that only it knows. */
+function withRetryAfter(answer: Response): Response {
+  const seconds = answer.headers.get("x-retry-after");
+  if (answer.status !== 429 || seconds === null) return answer;
+  const headers = new Headers(answer.headers);
+  headers.set("retry-after", seconds);
+  return new Response(answer.body, { status: 429, headers });
+}
+
+/**
  * What a sign-in server of the studio is told, whichever way people sign in.
  * With `accounts`, they come in with their account of the Accounts Center.
  */
@@ -162,22 +198,10 @@ export function studioAuth<
     // is `SignInFailed`.
     onAPIError: { errorURL: `${site}${signInFailedPage}` },
     advanced: {
-      // In development every app is on localhost, whose ports share their
-      // cookies: signing in to one would sign out of Accounts.
-      ...(import.meta.env.DEV
-        ? { cookiePrefix: `studio-${new URL(site).port}` }
-        : {}),
-      ipAddress: {
-        ipAddressHeaders: ["cf-connecting-ip"],
-      },
+      cookiePrefix: cookiePrefixOf(site),
+      ipAddress,
     },
-    rateLimit: {
-      window: 60,
-      max: 100,
-      storage: "database" as const,
-      // Every page asks, and it is no way to guess anything.
-      customRules: { "/get-session": false as const },
-    },
+    rateLimit: signInLimits,
   };
 }
 
@@ -196,8 +220,8 @@ export interface AuthServer {
  * for each request, as a Worker has its database only while it answers one.
  */
 export function studioIdentity(connect: () => AuthServer) {
-  const answer = ({ request }: { request: Request }) =>
-    connect().handler(request);
+  const answer = async ({ request }: { request: Request }) =>
+    withRetryAfter(await connect().handler(request));
 
   /** Who sent these headers, or null for someone who is not signed in. */
   const userOf = async (headers: Headers): Promise<StudioUser | null> => {

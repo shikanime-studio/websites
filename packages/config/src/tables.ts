@@ -11,7 +11,7 @@ import {
 
 /** Better Auth chose the names and columns of these. */
 const fromBetterAuth =
-  /^(?:user|session|account|verification|rate_limits|jwks|oauth_.+|project|project_member|project_invitation)$/;
+  /^(?:user|session|account|verification|rate_limits|jwks|oauth_.+)$/;
 
 /** Words that are the same for one and for many. */
 const alsoSingular = /(?:^|_)(?:news|series|settings)$/;

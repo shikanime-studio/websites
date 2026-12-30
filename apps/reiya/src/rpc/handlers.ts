@@ -10,9 +10,10 @@ import {
 } from "../lib/conventions";
 import { createD1Database } from "../lib/db";
 import {
-  getAllCharacters,
+  findCharacters,
   getAllEvents,
   getAllMakers,
+  getBestKnownCharacters,
   getEvent,
   getEventItems,
   getEventMakers,
@@ -28,7 +29,7 @@ type Card = (typeof CardData)["Type"];
 type ItemWithMaker = Awaited<ReturnType<typeof getItemsWithMakers>>[number];
 type Maker = Awaited<ReturnType<typeof getAllMakers>>[number];
 type Event = Awaited<ReturnType<typeof getAllEvents>>[number];
-type Character = Awaited<ReturnType<typeof getAllCharacters>>[number];
+type Character = Awaited<ReturnType<typeof getBestKnownCharacters>>[number];
 type RecentItem = Awaited<ReturnType<typeof getRecentItems>>[number];
 
 const fallbackAvatar = (label: string) => ({
@@ -60,7 +61,7 @@ const named = (
 const merchCard = (item: ItemWithMaker): Card => ({
   id: item.id,
   title: item.name,
-  images: normalizeImages(item.imageUrls),
+  images: normalizeImages(item.images),
   artist: {
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
@@ -68,7 +69,7 @@ const merchCard = (item: ItemWithMaker): Card => ({
   rating: 5,
   reviewCount: 12,
   status: "OPEN",
-  price: readPrice(item.priceRange) ?? undefined,
+  price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
 });
 
@@ -108,7 +109,7 @@ const eventCard = (event: Event): Card => ({
       ]
     : [],
   artist: {
-    ...named(event.location, "online"),
+    ...named(event.locationName, "online"),
     avatar: {
       src: "https://placehold.co/100x100/e2e8f0/64748b?text=EV",
       width: 100,
@@ -123,37 +124,44 @@ const eventCard = (event: Event): Card => ({
   href: conventionAddress(event.slug),
 });
 
+const readSource = ({
+  name,
+  url,
+  licenseName,
+  licenseUrl,
+}: Character["source"]) =>
+  name && url && licenseName && licenseUrl
+    ? { name, url, licenseName, licenseUrl }
+    : undefined;
+
 const characterCard = (char: Character): Card => ({
   id: char.id,
   title: char.name,
-  images: [
-    char.imageUrl
-      ? {
+  images: char.imageUrl
+    ? [
+        {
           src: char.imageUrl,
-          width: char.imageWidth || 0,
-          height: char.imageHeight || 0,
-        }
-      : wideFallback(char.name, "ffe4e6/be123c"),
-  ],
+          width: char.imageWidth,
+          height: char.imageHeight,
+        },
+      ]
+    : [],
   artist: {
-    ...named(undefined, "original"),
-    avatar: {
-      src: "https://placehold.co/100x100/e2e8f0/64748b?text=OC",
-      width: 100,
-      height: 100,
-    },
-    verified: true,
+    ...named(char.seriesName, char.source.name ? "series" : "original"),
+    avatar: fallbackAvatar(char.seriesName?.slice(0, 2) ?? "OC"),
   },
-  rating: 5,
-  reviewCount: Math.floor(Math.random() * 200) + 10,
+  rating: 0,
+  reviewCount: 0,
   status: "OPEN",
+  about: char.description ?? undefined,
+  source: readSource(char.source),
   href: `/characters/${char.id}`,
 });
 
 const showcaseCard = (item: RecentItem): Card => ({
   id: item.id,
   title: item.name,
-  images: normalizeImages(item.imageUrls),
+  images: normalizeImages(item.images),
   artist: {
     ...named(item.maker?.name, "unknown"),
     avatar: makerAvatar(item.maker),
@@ -162,9 +170,8 @@ const showcaseCard = (item: RecentItem): Card => ({
   },
   rating: Number.parseFloat((Math.random() * 2 + 3).toFixed(1)),
   reviewCount: Math.floor(Math.random() * 100),
-  status:
-    item.availabilityStatus?.toUpperCase() === "AVAILABLE" ? "OPEN" : "CLOSED",
-  price: readPrice(item.priceRange) ?? undefined,
+  status: item.availability === "available" ? "OPEN" : "CLOSED",
+  price: readPrice(item.price) ?? undefined,
   href: `/items/${item.id}`,
 });
 
@@ -198,7 +205,7 @@ export const getConvention = async (
     name: event.name,
     description: event.description,
     days: readDays(event.startsOn, event.endsOn),
-    place: event.location || null,
+    place: event.locationName || null,
     timezone: readTimeZone(event.timezone),
     point: readPoint(event.locationLat, event.locationLng),
     website: readWebsite(event.websiteUrl),
@@ -212,7 +219,9 @@ export const getConvention = async (
   };
 };
 export const getCharacterCards = async () =>
-  (await getAllCharacters(createD1Database())).map(characterCard);
+  (await getBestKnownCharacters(createD1Database())).map(characterCard);
+export const findCharacterCards = async (words: string) =>
+  (await findCharacters(createD1Database(), words)).map(characterCard);
 export const getShowcaseCards = async () =>
   (await getRecentItems(createD1Database(), 20)).map(showcaseCard);
 
@@ -223,5 +232,7 @@ export const handlersLayer = group.toLayer({
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
   getCharacters: () => Effect.promise(getCharacterCards),
+  findCharacters: ({ words }) =>
+    Effect.promise(() => findCharacterCards(words)),
   getShowcases: () => Effect.promise(getShowcaseCards),
 });

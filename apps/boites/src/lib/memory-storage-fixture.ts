@@ -11,6 +11,8 @@ export function memoryStorage() {
 
   const storage: Storage = {
     largest: 4 * PartSize,
+    together: 3,
+    room: null,
     open: () =>
       Effect.sync(() => {
         const session = String(last++);
@@ -26,25 +28,26 @@ export function memoryStorage() {
     finish: ({ id, session }, parts) =>
       Effect.sync(() => {
         const arrived = sessions.get(session ?? "");
-        if (!arrived) return;
+        if (!arrived) return null;
         sessions.delete(session ?? "");
         const all = parts.map((name) => arrived.get(name) ?? new Uint8Array());
         contents.set(id, new Uint8Array(Buffer.concat(all)));
+        return null;
       }),
     giveUp: ({ session }) =>
       Effect.sync(() => {
         sessions.delete(session ?? "");
       }),
-    read: (id, { offset, length }) =>
+    read: ({ id }, { offset, length }) =>
       Effect.sync(() => {
         const bytes = contents.get(id);
         return bytes
           ? Stream.succeed(bytes.slice(offset, offset + length))
           : null;
       }),
-    erase: (ids) =>
+    erase: (gone) =>
       Effect.sync(() => {
-        for (const id of ids) contents.delete(id);
+        for (const { id } of gone) contents.delete(id);
       }),
   };
   return storage;

@@ -10,13 +10,14 @@ import { plugins } from "../plugins/plugins";
 import { run } from "./edit-commands";
 import { layersIn } from "./edit-graph";
 import { createEdits, globalLayer, GlobalLayerId, systemStamp } from "./edits";
+import { presetStepOf } from "./preset-step";
 import {
   adjusting,
   applying,
+  heldSettings,
   hosting,
-  lookOfPhoto,
+  onItsStep,
   pieceOf,
-  tryingLook,
 } from "./transactions";
 
 const { id: newId } = systemStamp;
@@ -81,6 +82,97 @@ describe("pieceOf", () => {
     const { params } = pieceOf(curve, "whiteSoftness");
     expect(params).toContain("whiteLimit");
     expect(params).not.toContain("allStrength");
+  });
+});
+
+describe("onItsStep", () => {
+  it("has one step for each thing that is moved, whatever else is moved", async () => {
+    await fc.assert(
+      fc.property(fc.array(setting, { minLength: 1 }), (settings) => {
+        let edits = start();
+        for (const { plugin, param, value } of settings) {
+          const command = {
+            ...({ _tag: "adjust", layer: GlobalLayerId } as const),
+            ...{ module: plugin.id, param, value },
+          };
+          edits = runEach(edits, onItsStep(edits.draft, command, newId));
+        }
+        const pieces = settings.map(
+          ({ plugin, param }) =>
+            `${plugin.id} ${pieceOf(plugin, param).params.join()}`,
+        );
+        expect(edits.draft[0]).toEqual(globalLayer);
+        expect(edits.draft).toHaveLength(1 + new Set(pieces).size);
+        // Of each parameter, what was asked last is what there is.
+        const asked = new Map(
+          settings.map(
+            (one) => [`${one.plugin.id} ${one.param}`, one] as const,
+          ),
+        );
+        for (const { plugin, param, value } of asked.values()) {
+          const found = layersIn(edits.draft).flatMap(({ modules }) => {
+            const there = modules[plugin.id]?.[param];
+            return there === undefined ? [] : [there];
+          });
+          expect(found).toEqual([value]);
+        }
+      }),
+    );
+  });
+
+  it("goes on in an edit of an earlier Fade, which is in the first step", () => {
+    const before = runEach(start(), [
+      {
+        ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
+        ...{ param: "exposure", value: 1 },
+      },
+    ]);
+    const command = {
+      ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
+      ...{ param: "exposure", value: 2 },
+    };
+    expect(onItsStep(before.draft, command, newId)).toEqual([command]);
+  });
+});
+
+describe("a photo with a preset", () => {
+  it("keeps it as it is, whatever is moved without naming a step", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(setting, { minLength: 1, maxLength: 6 }),
+        fc.array(setting, { minLength: 1, maxLength: 6 }),
+        (ofPreset, moves) => {
+          const modules: Record<string, Record<string, number>> = {};
+          for (const { plugin, param, value } of ofPreset) {
+            modules[plugin.id] = { ...modules[plugin.id], [param]: value };
+          }
+          const given = runEach(start(), [
+            { _tag: "applyPreset", preset: "own", name: "Own", modules },
+          ]);
+          const preset = presetStepOf(given.draft);
+          expect(preset).toBeDefined();
+          let edits = given;
+          for (const { plugin, param, value } of moves) {
+            // Where the slider is, as told to who names no step.
+            const { [param]: held } = heldSettings(edits.draft, plugin);
+            const own = layersIn(edits.draft).filter((step) => step !== preset);
+            const isMoved = own.some(
+              (step) => step.modules[plugin.id]?.[param] !== undefined,
+            );
+            expect(held !== undefined).toBe(isMoved);
+            const command: DraftCommand = {
+              _tag: "adjust",
+              layer: GlobalLayerId,
+              module: plugin.id,
+              param,
+              value,
+            };
+            edits = runEach(edits, onItsStep(edits.draft, command, newId));
+            expect(presetStepOf(edits.draft)).toEqual(preset);
+          }
+        },
+      ),
+    );
   });
 });
 
@@ -188,42 +280,8 @@ const looks = fc
     })),
   );
 
-describe("lookOfPhoto", () => {
-  it("puts together what the steps for the whole photo do", async () => {
-    await fc.assert(
-      fc.property(looks, (settings) => {
-        const steps = settings.map((modules, index): Layer => ({
-          ...globalLayer,
-          ...{ id: `${index}`, name: `${index}`, modules },
-        }));
-        const hidden = steps.map((step) => ({ ...step, visible: false }));
-        const look = lookOfPhoto([globalLayer, ...steps, ...hidden]);
-        const said = Object.entries(look).flatMap(([module, params]) =>
-          Object.entries(params).map(([param, value]) => [
-            ...[`${module}.${param}`, value],
-          ]),
-        );
-        const wanted = settings.flatMap((modules) =>
-          Object.entries(modules).flatMap(([module, params]) =>
-            Object.entries(params).map(([param, value]) => [
-              ...[`${module}.${param}`, value],
-            ]),
-          ),
-        );
-        expect(new Set(said.map(([name]) => name))).toEqual(
-          new Set(wanted.map(([name]) => name)),
-        );
-        for (const [name, value] of wanted) {
-          const found = said.find(([other]) => other === name)?.[1];
-          expect(found).toBeCloseTo(Number(value), 6);
-        }
-      }),
-    );
-  });
-});
-
-describe("applying and tryingLook", () => {
-  it("adds a look as a step, which another look can replace", async () => {
+describe("applying", () => {
+  it("adds a look as a step", async () => {
     await fc.assert(
       fc.property(looks, (settings) => {
         const modules: ModuleSettings = Object.assign({}, ...settings);
@@ -234,9 +292,6 @@ describe("applying and tryingLook", () => {
         );
         expect(looked.draft).toHaveLength(2);
         expect(last(looked)).toMatchObject({ name: "Look", modules });
-        expect(tryingLook(last(looked), [{ modules }])).toBe(true);
-        expect(tryingLook(last(looked), [])).toBe(false);
-        expect(tryingLook(globalLayer, [{ modules: {} }])).toBe(false);
       }),
     );
   });

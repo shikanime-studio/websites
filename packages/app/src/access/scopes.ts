@@ -12,6 +12,10 @@ export const accessScopes = {
   projects: "accounts.projects.read",
   /** Make projects, and say who is in those that this app made. */
   "project-making": "accounts.projects.make",
+  /** See which shared projects of Fade someone is in, and with whom. */
+  "fade-projects": "fade.projects.read",
+  /** Make shared projects in Fade, and say who is in those it made. */
+  "fade-project-making": "fade.projects.make",
   /** Find people who agreed to it by their name, to invite them. */
   people: "accounts.people.find",
   /** Keep files in someone's boxes, and read them. */
@@ -26,12 +30,33 @@ export const accessApps = {
   transfert: "transfert",
   projects: "accounts",
   "project-making": "accounts",
+  "fade-projects": "fade",
+  "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
 } as const satisfies Record<Access, SiteName | ServiceName>;
 
 export const isAccess = (name: string): name is Access =>
   Object.hasOwn(accessScopes, name);
+
+/**
+ * What an app can do in another one in its own name, with nobody signed in. No
+ * person is asked for these: the studio gives them when it registers the app.
+ */
+export const ownScopes = {
+  /** Open the boxes that it made, for whoever they are. */
+  boxes: "boites.own",
+} as const;
+
+export type OwnAccess = keyof typeof ownScopes;
+
+/** The app or the service where each of them counts. */
+export const ownAccessApps = {
+  boxes: "boites",
+} as const satisfies Record<OwnAccess, SiteName | ServiceName>;
+
+export const isOwnAccess = (name: string): name is OwnAccess =>
+  Object.hasOwn(ownScopes, name);
 
 /** What an app asks Accounts for, to know someone and stay connected. */
 export const signInScopes = [
@@ -41,7 +66,7 @@ export const signInScopes = [
   "offline_access",
 ] as const;
 
-/** Everything that Accounts can allow. */
+/** Everything that a person can allow in Accounts. */
 export const studioScopes: readonly string[] = [
   ...signInScopes,
   ...Object.values(accessScopes),

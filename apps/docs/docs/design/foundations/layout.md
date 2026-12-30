@@ -4,8 +4,8 @@ sidebar_position: 3
 
 # Layout
 
-A page is one column on a faint grid, below a header that runs from edge to
-edge. Parts are divided by lines of one pixel.
+A page is one plain column with a faint grid in its margins, below a header that
+runs from edge to edge. Parts are divided by lines of one pixel.
 
 | Variable                 | What it is                                       | Value   |
 | ------------------------ | ------------------------------------------------ | ------- |

@@ -62,6 +62,32 @@ export const sortieNews = (
   replaces: true,
 });
 
+/** What people are told about someone who shares where they are. */
+const aboutPosition = {
+  position_shared: "notif.position_shared",
+  arrived: "notif.arrived",
+} as const satisfies Record<string, MessageKey>;
+
+export type PositionNewsKind = keyof typeof aboutPosition;
+
+/**
+ * Said once about each person on a sortie, and never again: someone who goes
+ * in and out of a tunnel is not news. It does not say where they are.
+ */
+export const positionNews = (
+  kind: PositionNewsKind,
+  { id, title }: Pick<NewsSortie, "id" | "title">,
+  person: { readonly id: string; readonly name: string },
+): ToldNews => ({
+  words: newsWords((language) => ({
+    title: wordIn(language, aboutPosition[kind]),
+    body: `${person.name} · ${title}`,
+  })),
+  path: `/sorties/${id}`,
+  key: `${kind}/${id}/${person.id}`,
+  replaces: false,
+});
+
 /** Tells people, by their ids here. Nothing waits for it, nor fails with it. */
 export class Teller extends Context.Service<
   Teller,

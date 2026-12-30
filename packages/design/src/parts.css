@@ -36,12 +36,9 @@
 }
 
 .studio-frame__page {
+  display: flex;
+  flex-direction: column;
   flex-grow: 1;
-}
-
-/* The board is drawn once. */
-.studio-frame .studio-hero {
-  background-image: none;
 }
 
 /* Vertical rhythm for a page that sits under the header. */
@@ -113,12 +110,32 @@
   color-scheme: dark;
 }
 
-/* The drawing board: hairlines every 48px. */
+/* The drawing board: hairlines every 48px, in the margins only. The column of
+   the page lies on it as a blank sheet, so that no line runs behind what is
+   read. A site with a wider column says so in `--studio-sheet`. */
+.studio-frame,
 .studio-blueprint {
+  --studio-margin: calc(50% - var(--studio-sheet, var(--studio-page)) / 2);
+
   background-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--studio-margin) - 3rem),
+      var(--studio-canvas) var(--studio-margin)
+        calc(100% - var(--studio-margin)),
+      transparent calc(100% - var(--studio-margin) + 3rem)
+    ),
     linear-gradient(to right, var(--studio-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--studio-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size:
+    auto,
+    48px 48px,
+    48px 48px;
+}
+
+/* The board is drawn once. */
+.studio-frame .studio-blueprint {
+  background-image: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -585,6 +602,13 @@ a.studio-cell:hover {
   .studio-header .studio-brand .studio-led {
     display: none;
   }
+
+  /* The keys keep the size of a finger, so the edges give way. */
+  .studio-header__bar {
+    gap: 0.25rem;
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+  }
 }
 
 .studio-header .studio-brand {
@@ -1016,6 +1040,24 @@ a.studio-cell:hover {
 
 .studio-apps__link:hover {
   background: var(--studio-surface);
+}
+
+/* The guide is a tab where the header has room for tabs. */
+.studio-apps__guide {
+  border-bottom: 1px solid var(--studio-hairline);
+}
+
+@media (min-width: 768px) {
+  .studio-apps__guide {
+    display: none;
+  }
+}
+
+.studio-apps__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
 }
 
 /* The app that is open has its light on. */
@@ -1479,13 +1521,12 @@ a.studio-cell:hover {
   outline-offset: -2px;
 }
 
-.studio-tab:disabled {
+.studio-tab[aria-disabled="true"] {
   opacity: 0.4;
 }
 
 /* The tab that is open has its light on, where the thumb does not cover it. */
-.studio-tab[aria-current="page"],
-.studio-tab[aria-expanded="true"] {
+.studio-tab[aria-current="page"] {
   box-shadow: inset 0 2px 0 var(--studio-signal);
   color: var(--studio-ink);
 }
@@ -1716,4 +1757,197 @@ a.studio-cell:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * The guide of an app: its pages beside the text, or behind a key above it
+ * ------------------------------------------------------------------------- */
+
+.studio-guide__side {
+  display: none;
+}
+
+.studio-guide__text {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  background: var(--studio-canvas);
+}
+
+.studio-guide__bar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
+  z-index: 40;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+}
+
+.studio-guide__key {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 1rem;
+  text-align: start;
+}
+
+.studio-guide__name {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.studio-guide__now {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-guide__list {
+  padding: 0.5rem 0.5rem 1.5rem;
+}
+
+.studio-guide__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-guide__group {
+  margin: 1rem 0 0.25rem;
+  padding-inline: 0.75rem;
+}
+
+.studio-guide__last {
+  margin-top: 1rem;
+}
+
+.studio-guide__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border-inline-start: 2px solid transparent;
+  color: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.studio-guide__link:hover {
+  background: var(--studio-hairline);
+}
+
+.studio-guide__link[aria-current] {
+  border-color: var(--studio-signal);
+  font-weight: 600;
+}
+
+.studio-guide__around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--studio-hairline);
+}
+
+.studio-guide__next {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--studio-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-guide__next:hover {
+  border-color: currentcolor;
+}
+
+.studio-guide__next:last-child {
+  text-align: end;
+}
+
+/* Beside a mouse, the rows can be closer. */
+@media (min-width: 1024px) {
+  .studio-guide__bar {
+    display: none;
+  }
+
+  .studio-guide {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .studio-guide__side {
+    display: block;
+    position: sticky;
+    top: calc(var(--studio-header-height) + 1.5rem);
+    align-self: start;
+    max-height: calc(100dvh - var(--studio-header-height) - 3rem);
+    overflow-y: auto;
+    background: var(--studio-canvas);
+    scrollbar-width: thin;
+  }
+
+  .studio-guide__text {
+    margin-inline: 0;
+  }
+
+  .studio-guide__side .studio-guide__link {
+    min-height: 32px;
+    font-size: 0.875rem;
+  }
+}
+
+/* A text that can be changed in its place, and the field that takes it. */
+.studio-editable-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Two taps are a double click, and don't zoom. */
+  touch-action: manipulation;
+}
+
+.studio-inline-field {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.25rem;
+  border: 1px solid var(--color-accent);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  user-select: text;
+}
+
+/* Smaller, and a phone zooms in on it. */
+@media (pointer: coarse) {
+  .studio-inline-field {
+    font-size: 16px;
+  }
+}
+
+/* What a right click is for stays laid out as if nothing was around it. */
+.studio-context-menu {
+  display: contents;
+}
+
+[data-studio-filling] {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
 }

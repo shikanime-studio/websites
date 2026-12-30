@@ -2,7 +2,7 @@ import process from "node:process";
 import { devices } from "@playwright/test";
 import { answeredNo } from "@shikanime-studio/config/answered";
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
-import { DriveOwner } from "./tests/studio/drive-owner";
+import { DriveOwners } from "./tests/studio/drive-owner";
 
 const { CI } = process.env;
 
@@ -27,7 +27,7 @@ const use = {
 const studio = studioBrowserTests({
   app: "accounts",
   command: "node scripts/start-studio.mjs",
-  env: { DRIVE_OWNERS: DriveOwner },
+  env: { DRIVE_OWNERS: Object.values(DriveOwners).join(",") },
   testDir: "./tests/studio",
   outputDir: "./test-results/studio",
   // Every app runs here at once, and compiles what is asked of it.

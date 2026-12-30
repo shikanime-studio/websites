@@ -2,6 +2,7 @@ import type { StudioHeaderProps, StudioHome } from "@shikanime-studio/design";
 import type { SiteName } from "../../site";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
+import { useGuideLink } from "../../guide/use-guide-link";
 import { oneTapApps } from "../../one-tap";
 import { SessionMenu } from "../auth/SessionMenu";
 import { NewsBell } from "../news/NewsBell";
@@ -24,21 +25,26 @@ export interface AppHeaderProps extends Pick<
 /**
  * The header of every app that people sign in to. The bell, the settings and
  * the user are always there and always the same: an app only says what its own
- * pages and keys are.
+ * pages and keys are. The guide comes after those, and not under the thumb: on
+ * a phone it is behind the name of the app, and in the settings.
  */
 export function AppHeader({
   accountsSite,
   app,
   home,
+  links = [],
   onAccount,
   settings = "/settings",
   signInPage,
   ...own
 }: AppHeaderProps) {
+  const guide = useGuideLink();
   return (
     <StudioHeader
       {...own}
       brand={{ name: oneTapApps[app], ...home }}
+      guide={guide}
+      links={links}
       news={
         <NewsBell
           accountsSite={accountsSite}

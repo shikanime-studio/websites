@@ -1,11 +1,24 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
 import {
   expectFitForPhone,
+  tabsOf,
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
-import { chooseInSettings } from "@shikanime-studio/config/settings-page";
-import { fixture, openFolder, photo, slider } from "./folder";
+import {
+  chooseInSettings,
+  settingsKey,
+} from "@shikanime-studio/config/settings-page";
+import * as fc from "fast-check";
+import {
+  fixture,
+  openFolder,
+  openOnPhone,
+  pageTab,
+  photo,
+  slider,
+} from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
 
@@ -89,19 +102,49 @@ test("a workspace opens under the photo, and a second tap closes it", async ({
   ];
   expect(above.y + above.height).toBeLessThanOrEqual(tools.y);
   expect(tools.width).toBe(width);
-  expect(tabs.y + tabs.height).toBeCloseTo(bottom, 0);
+  const pages = (await pageTab(page, "Edit").boundingBox())!;
+  // A line of one pixel is between them.
+  expect(tabs.y + tabs.height).toBeCloseTo(pages.y - 1, 0);
+  expect(pages.y + pages.height).toBeCloseTo(bottom, 0);
   const small = await height();
 
-  await tool(page, "Presets").tap();
+  await tool(page, "Curve").tap();
   await expect(slider(page, "Exposure")).toHaveCount(0);
-  await expect(button(page, "Punchy")).toBeVisible();
+  await expect(slider(page, "Curve midtones")).toBeVisible();
 
   await tab(page, "Color").tap();
   await expect(sheet).toHaveCount(0);
   await expect.poll(height).toBeGreaterThan(small + 50);
   // Back is the way back, and the tool in hand is still there.
   await page.goBack();
-  await expect(button(page, "Punchy")).toBeVisible();
+  await expect(slider(page, "Curve midtones")).toBeVisible();
+});
+
+test("a finger with the hand moves the photo, and turns to no other", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  const shown = photo(page, camera.name);
+  const start = (await shown.boundingBox())!;
+  const from = {
+    x: start.x + start.width / 2,
+    y: start.y + start.height / 2,
+  };
+  await button(page, "Hand").tap();
+  await swipe(page, from, { x: -100, y: 40 });
+  await expect
+    .poll(async () => {
+      const now = (await shown.boundingBox())!;
+      return Math.hypot(now.x - start.x + 100, now.y - start.y - 40);
+    })
+    .toBeLessThan(2);
+  await button(page, "Hand").tap();
+  await button(page, "Fit").tap();
+  await expect
+    .poll(async () => (await shown.boundingBox())!.x)
+    .toBeCloseTo(start.x, 0);
+  await swipe(page, from, { x: -100, y: 0 });
+  await expect(photo(page, other.name)).toBeVisible();
 });
 
 test("the Frame tab starts cropping, and leaving it ends that", async ({
@@ -156,12 +199,12 @@ test("the library shows all photos, and a tap chooses one", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
-  await tab(page, "Library").tap();
+  await pageTab(page, "Library").tap();
   await button(page, `Select ${other.name}`).tap();
   await expect(
     page.getByRole("group", { name: "Library tools" }),
   ).toContainText(other.name);
-  await tab(page, "Color").tap();
+  await openOnPhone(page, "Color");
   await expect(photo(page, other.name)).toBeVisible();
 });
 
@@ -234,14 +277,17 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Color mixer": "Red hue",
       "Saturation curves": "Blacks saturation",
       "Color tone": "Midtones hue",
-      Presets: "Punchy",
-      Scopes: "H",
+      Levels: "R",
+      Waveform: "R",
+      Parade: "R",
+      Vectorscope: "H",
     },
     Effects: {
       Step: "Opacity",
       Vignette: "Vignette size",
       Skin: "Softer lines",
       Whiten: "Brighten",
+      Recolor: "New hue",
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
       "Body shape": "Hip width",
@@ -256,7 +302,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
     Export: { "": "Size" },
   };
   for (const [workspace, tools] of Object.entries(Tools)) {
-    await tab(page, workspace).tap();
+    await openOnPhone(page, workspace);
     const sheet = page.getByRole("region", { name: workspace, exact: true });
     const names = Object.keys(tools).filter(Boolean);
     await expect(sheet.getByRole("tab")).toHaveCount(names.length);
@@ -267,6 +313,35 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
         group.getByText(inside, { exact: true }).first(),
       ).toBeVisible();
     }
+  }
+});
+
+test("each scope is a tool of its own, one at a time", async ({ page }) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  const pictures: Readonly<Record<string, string>> = {
+    Levels: "Histogram",
+    Waveform: "Waveform",
+    Parade: "RGB parade",
+    Vectorscope: "Vectorscope",
+  };
+  const names = Object.keys(pictures);
+  const order = await generated(
+    "the order they are tapped in",
+    fc.shuffledSubarray(names, { minLength: names.length }),
+  );
+  for (const name of order) {
+    await tool(page, name).tap();
+    // Not all of it: a bar that scrolls can stop at half a pixel.
+    await expect(tool(page, name)).toBeInViewport({ ratio: 0.99 });
+    for (const [other, picture] of Object.entries(pictures)) {
+      const drawn = page.getByRole("img", { name: picture, exact: true });
+      if (other === name) await expect(drawn).toBeInViewport({ ratio: 1 });
+      else await expect(drawn).toHaveCount(0);
+    }
+    // The photo that they are about is still in sight.
+    const photoBox = await photo(page, camera.name).boundingBox();
+    expect(photoBox!.height).toBeGreaterThan(100);
   }
 });
 
@@ -349,15 +424,75 @@ test("a finger bends the tone curve, and a button takes the point away", async (
   await expect(points).toHaveCount(2);
 });
 
+test("a finger picks a brightness from the photo for the curve", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const points = page
+    .getByRole("group", { name: "Tone curve", exact: true })
+    .getByRole("slider");
+  await button(page, "Pick from the photo").tap();
+  await expect(page.getByText("Press a color in the photo")).toBeVisible();
+  await photo(page, camera.name).tap();
+  await expect(points).toHaveCount(3);
+  // It is on the line, so the photo is as it was.
+  const said = await points.nth(1).getAttribute("aria-valuetext");
+  const [, from, to] = /^From ([\d.]+) to ([\d.]+)$/.exec(said ?? "") ?? [];
+  expect(Math.abs(Number(from) - Number(to))).toBeLessThan(0.02);
+});
+
 test("the tools fit the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [camera]);
   await expectFitForPhone(page);
-  for (const workspace of ["Library", "Frame", "Color", "Effects", "Export"]) {
+  for (const place of ["Library", "Export"]) {
+    await pageTab(page, place).tap();
+    await expect(pageTab(page, place)).toHaveAttribute("aria-current", "page");
+    await expectFitForPhone(page);
+  }
+  await pageTab(page, "Edit").tap();
+  for (const workspace of ["Frame", "Color", "Effects"]) {
     await tab(page, workspace).tap();
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     await expectFitForPhone(page);
   }
+  // The most choices that a tool has.
+  await tab(page, "Color").tap();
+  await tool(page, "Curve").tap();
+  const last = page.getByRole("radio", { name: "Blue", exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expectFitForPhone(page);
+});
+
+test("the pages under the thumb stay the same, in the editor and out of it", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const own = await tabsOf(page);
+  expect(own).toHaveLength(4);
+  await expect(pageTab(page, "Edit")).toHaveAttribute("aria-current", "page");
+  for (const workspace of ["Frame", "Color", "Effects"]) {
+    await tab(page, workspace).tap();
+    await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
+    expect(await tabsOf(page)).toEqual(own);
+  }
+  // Edit again leaves only the photo.
+  await pageTab(page, "Edit").tap();
+  await expect(tab(page, "Effects")).toHaveAttribute("aria-expanded", "false");
+  for (const place of ["Library", "Export"]) {
+    await pageTab(page, place).tap();
+    await expect(tab(page, "Color")).toHaveCount(0);
+    expect(await tabsOf(page)).toEqual(own);
+  }
+  await settingsKey(page).tap();
+  await expect(page).toHaveURL(/\/settings/);
+  expect(await tabsOf(page)).toEqual(own);
+  // From there it leads right back to the photo.
+  await pageTab(page, "Edit").tap();
+  await expect(photo(page, camera.name)).toBeVisible();
 });
 
 for (const [language, projects] of [
@@ -374,19 +509,18 @@ for (const [language, projects] of [
     const bar = page.locator("nav.studio-tabs");
     const first = bar.locator(":scope > *").first();
     await expect(first).toHaveText(projects);
-    // The projects, and the five workspaces.
-    await expect(bar.locator(":scope > *")).toHaveCount(6);
+    // The projects, the library, the editor and the export.
+    await expect(bar.locator(":scope > *")).toHaveCount(4);
     const names = bar.locator(".studio-tab span");
-    const { ends, starts } = await names.evaluateAll((all) => {
-      const boxes = all.map((name) => name.getBoundingClientRect());
-      return {
-        starts: boxes.slice(1).map(({ left }) => left),
-        ends: boxes.slice(0, -1).map(({ right }) => right),
-      };
-    });
-    for (const [index, start] of starts.entries()) {
-      expect(start - ends[index]!).toBeGreaterThan(2);
-    }
+    // The bar may still give way to that of the next page, and be nowhere.
+    const gaps = () =>
+      names.evaluateAll((all) => {
+        const boxes = all.map((name) => name.getBoundingClientRect());
+        return boxes.slice(1).map(({ left }, at) => left - boxes[at]!.right);
+      });
+    await expect
+      .poll(async () => (await gaps()).every((gap) => gap > 2))
+      .toBe(true);
     await expectFitForPhone(page);
 
     await first.tap();
@@ -402,14 +536,15 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
   await page.goto("/projects");
   const bar = page.getByRole("navigation", { name: "Fade on a phone" });
   await expect(bar.getByRole("link", { name: "Projects" })).toBeVisible();
-  await expect(bar.getByRole("button", { name: "Library" })).toBeDisabled();
-  await expect(bar.getByRole("button", { name: "Edit" })).toBeDisabled();
+  await expect(bar.getByRole("link", { name: "Library" })).toBeDisabled();
+  await expect(bar.getByRole("link", { name: "Edit" })).toBeDisabled();
 
   await openFolder(page, [camera]);
-  await page
-    .getByRole("navigation", { name: "Workspaces" })
-    .getByRole("link", { name: "Projects" })
-    .tap();
+  await bar.getByRole("link", { name: "Projects" }).tap();
   await bar.getByRole("link", { name: "Library" }).tap();
-  await expect(tab(page, "Library")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  await expect(pageTab(page, "Library")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });

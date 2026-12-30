@@ -36,8 +36,10 @@ async function newFiles(): Promise<Chosen[]> {
   }));
 }
 
-const choose = (page: Page, files: Chosen[]) =>
-  page.locator('input[type="file"]').setInputFiles(files);
+async function choose(page: Page, files: Chosen[]) {
+  await page.locator('input[type="file"]').setInputFiles(files);
+  await page.getByRole("button", { name: "Get a link" }).click();
+}
 
 const waitingIn = (page: Page) =>
   page.getByRole("region", { name: "Not sent yet" });
@@ -189,8 +191,10 @@ test("files that there is no room for can be sent once there is", async ({
   // They sent others from another device.
   const now = Math.floor(Date.now() / 1000);
   run(
-    `insert into transfer (id, object_key, filename, size, user_id, created_at, expires_at)
-       values ('${id}', '${id}', 'other', ${String(limits.transferBytes.standard)}, '${id}', ${String(now)}, ${String(now + 86_400)});`,
+    `insert into transfer (id, user_id, created_at, expires_at)
+       values ('${id}', '${id}', ${String(now)}, ${String(now + 86_400)});
+     insert into transfer_file (transfer_id, position, filename, size_bytes, object_key)
+       values ('${id}', 0, 'other', ${String(limits.transferBytes.standard)}, '${id}');`,
   );
   await context.setOffline(false);
   const refused = page.locator("[data-toast-id]", {

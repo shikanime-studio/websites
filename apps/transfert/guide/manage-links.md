@@ -2,14 +2,17 @@
 position: 11
 ---
 
-# Follow and revoke links
+# Follow and change links
 
-**Your live transfers** lists each link that you sent, with its number of
-downloads. New downloads are marked. The bell in every app also tells you when
-someone first downloads a link of yours. To turn it off, see
+**Your live transfers** lists each link that you sent, with the day it ends and
+its number of downloads. New downloads are marked. The bell in every app also
+tells you when someone first downloads a link of yours. To turn it off, see
 [Choose your notifications](https://accounts.shikanime.studio/guide/manage-account#choose-your-notifications).
 
 - **To copy a link again**, press the chain icon.
+- **To change a link**, press the pencil. You can change its name, its message
+  and its password, or give it more days, counted from today. The link stays the
+  same, and who had the old password needs the new one.
 - **To revoke a link**, press the bin icon. Its files are deleted at once.
 
 ## Transfers sent by Sorties

@@ -1,0 +1,205 @@
+import type { NewsApp } from "@shikanime-studio/app/news";
+import type { Language } from "@shikanime-studio/design/i18n/languages";
+import type { MessageKey } from "../../i18n/messages";
+import type { Arrived, Db } from "../news";
+import type { EmailNewsChoice } from "./choice-schema";
+import type { Unsubscribing } from "./unsubscribe-link";
+import { oneTapApps } from "@shikanime-studio/app/one-tap";
+import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { Array, Clock, Effect, Schema } from "effect";
+import { wordIn } from "../../i18n/messages";
+import { users, userSettings } from "../../schema";
+import { readEmailNews, setEmailNews } from "./choice";
+import { AddressRefused, EmailUnavailable } from "./choice-schema";
+
+/** How many emails someone gets in 24 hours. The rest is in the bell. */
+export const mostEmails = 20;
+
+const toAddress = Schema.decodeUnknownEffect(Email.Address);
+
+/** Who the emails are from. Answers go where the studio reads its mail. */
+const from = {
+  name: "Shikanime Studio",
+  email: Schema.decodeUnknownSync(Email.Address)("news@shikanime.studio"),
+};
+
+export interface Links {
+  /** Where Accounts is. */
+  readonly site: string;
+  readonly unsubscribing: Unsubscribing;
+}
+
+const notesOf = (
+  say: (key: MessageKey) => string,
+  site: string,
+  unsubscribe: string,
+): Letter.Note[] => [
+  { text: say("newsEmail.why") },
+  { text: say("newsEmail.choose"), url: `${site}/preferences` },
+  { text: say("newsEmail.stop"), url: unsubscribe },
+];
+
+const unsubscribeAt = ({ site, unsubscribing }: Links, person: string) =>
+  `${site}/unsubscribe/${unsubscribing.tokenOf(person)}`;
+
+const letterOf = (
+  app: NewsApp,
+  { id, words }: Arrived,
+  language: Language,
+  site: string,
+  unsubscribe: string,
+): Letter.Letter => {
+  const say = (key: MessageKey) =>
+    wordIn(language, key).replace("{app}", oneTapApps[app]);
+  const { title, body } = words[language];
+  return {
+    language,
+    app: oneTapApps[app],
+    title,
+    paragraphs: [body],
+    action: { label: say("newsEmail.open"), url: `${site}/news/${id}` },
+    notes: notesOf(say, site, unsubscribe),
+  };
+};
+
+/** Those of these people who asked for emails, at an address that is theirs. */
+const readers = (db: Db, people: readonly string[]) =>
+  Effect.forEach(
+    // D1 takes 100 values in a statement.
+    Array.chunksOf(people, 90),
+    (some) =>
+      Effect.tryPromise(() =>
+        db
+          .select({
+            id: users.id,
+            email: users.email,
+            language: userSettings.emailNewsLanguage,
+          })
+          .from(users)
+          .innerJoin(userSettings, eq(userSettings.userId, users.id))
+          .where(
+            and(
+              inArray(users.id, some),
+              isNotNull(userSettings.emailNewsSince),
+              eq(users.emailVerified, true),
+            ),
+          ),
+      ),
+  ).pipe(Effect.map(Array.flatten));
+
+/**
+ * Sends people what `app` told them, when they asked for emails. The same news
+ * goes once a day at most, however often it is told again. It never fails: the
+ * news is in the bell anyway.
+ */
+export const emailNews = Effect.fnUntraced(
+  function* (db: Db, app: NewsApp, arrived: readonly Arrived[], links: Links) {
+    const news = new Map(arrived.map((one) => [one.userId, one]));
+    if (news.size === 0) return;
+    const mailer = yield* Mailer.Mailer;
+    const day = new Date(yield* Clock.currentTimeMillis)
+      .toISOString()
+      .slice(0, 10);
+    yield* Effect.forEach(
+      yield* readers(db, [...news.keys()]),
+      ({ id: person, email, language }) =>
+        Effect.gen(function* () {
+          const one = news.get(person);
+          if (!one) return;
+          const to = yield* toAddress(email);
+          const unsubscribe = unsubscribeAt(links, person);
+          const letter = letterOf(
+            app,
+            one,
+            language ?? "en",
+            links.site,
+            unsubscribe,
+          );
+          yield* Outgoing.once(
+            db,
+            { key: `news/${one.id}/${day}`, person, most: mostEmails },
+            mailer.send({
+              to,
+              from,
+              subject: `${letter.app}: ${letter.title}`,
+              ...Letter.make(letter),
+              unsubscribe,
+            }),
+          );
+        }).pipe(
+          Effect.catchTag(["AlreadySent", "TooMany"], () => Effect.void),
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Someone got no email", cause),
+          ),
+        ),
+      { concurrency: 5, discard: true },
+    );
+  },
+  Effect.catchCause((cause) => Effect.logWarning("No email was sent", cause)),
+);
+
+/** The email that says it is on, which also shows whether one gets there. */
+const welcome = Effect.fnUntraced(function* (
+  db: Db,
+  person: string,
+  language: Language,
+  links: Links,
+) {
+  const [found] = yield* Effect.promise(() =>
+    db.select({ email: users.email }).from(users).where(eq(users.id, person)),
+  );
+  const to = yield* toAddress(found?.email);
+  const mailer = yield* Mailer.Mailer;
+  const say = (key: MessageKey) => wordIn(language, key);
+  const unsubscribe = unsubscribeAt(links, person);
+  const title = say("newsEmail.onTitle");
+  yield* Outgoing.once(
+    db,
+    {
+      key: `on/${person}/${yield* Clock.currentTimeMillis}`,
+      person,
+      most: mostEmails,
+    },
+    mailer.send({
+      to,
+      from,
+      subject: title,
+      ...Letter.make({
+        language,
+        app: from.name,
+        title,
+        paragraphs: [say("newsEmail.onBody")],
+        action: {
+          label: say("newsEmail.onOpen"),
+          url: `${links.site}/preferences`,
+        },
+        notes: notesOf(say, links.site, unsubscribe),
+      }),
+      unsubscribe,
+    }),
+  );
+});
+
+/** What someone chooses. It turns on only once a first email went out. */
+export const chooseEmailNews = Effect.fnUntraced(function* (
+  db: Db,
+  person: string,
+  choice: EmailNewsChoice,
+  links: Links,
+) {
+  const before = yield* Effect.promise(() => readEmailNews(db, person));
+  if (choice.state === "on" && before.state === "off") {
+    if (before.address === "unverified") return yield* new AddressRefused();
+    yield* welcome(db, person, choice.language, links).pipe(
+      Effect.tapError((error) => Effect.logWarning("No first email", error)),
+      Effect.mapError(({ _tag }) =>
+        _tag === "Refused" || _tag === "SchemaError"
+          ? new AddressRefused()
+          : new EmailUnavailable(),
+      ),
+    );
+  }
+  const now = new Date(yield* Clock.currentTimeMillis);
+  yield* Effect.promise(() => setEmailNews(db, person, choice, now));
+});

@@ -18,21 +18,19 @@ export const explainMessages = {
     "explain.crop":
       "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.",
     "explain.heal":
-      "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.",
+      "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.\nWhere people show, it can also find blemishes on skin and lint on clothes.",
     "explain.reshape":
       "Pushes a shape in or out, or makes it larger or smaller, like clay.\nMany small pushes with a large ring look more natural than a long one with a small ring.",
     "explain.step":
       "A step is one layer of the edit. Here you say how strongly it shows, and in which part of the photo.\nTurn down the opacity when an effect is right but too strong.",
     "explain.presets":
-      "A look that sets many sliders at once.\nStart from one, then change what you like. You can save your own to use it on other photos.",
+      "Sets many sliders at once.\nRest the mouse on one to see it on the photo, or press it to keep it. Another one takes its place, and what you changed by hand stays.",
     "explain.ownEffects":
       "Effects that you write yourself in TypeScript, with sliders of their own.\nOpen an example to see how one is made.",
     "explain.steps":
       "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.",
     "explain.versions":
       "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
-    "explain.scopes":
-      "Scopes measure the colors of the photo, so that you don't have to trust your screen.\nLevels: dark on the left, bright on the right. A pile at either end means lost detail.\nWaveform: the brightness at each place, from left to right in the photo.\nParade: the same for red, green and blue. Whites and grays should be as high in all three.\nVectorscope: which colors there are. Gray is in the middle, strong colors are far out, and skin lies along the line.",
     "explain.releases":
       "Each export of a project is kept as a release, with the edits its photos had then.\nOpen one to see its photos, to export them again, or to take those edits back.",
     "explain.histogram":
@@ -77,7 +75,9 @@ export const explainMessages = {
     "explain.whiten":
       "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Retouch people beside the steps, so that it changes nothing else.",
     "explain.makeup":
-      "Lays a color over lips, cheeks or eyelids, and keeps their light and shade.\nAdd it with Retouch people beside the steps, then choose the color on the wheel.",
+      "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Retouch people beside the steps, then choose the color on the wheel.",
+    "explain.recolor":
+      "Gives hair, clothes or eyes another color, and keeps their light and shade.\nAdd it with Retouch people beside the steps. A light color shows on dark hair only once you bleach it, as in real life.",
     "explain.backdrop":
       "Puts a color or a photo behind people, or blurs what is there.\nAdd it with Retouch people beside the steps, and look at the hair up close.",
     "explain.face":
@@ -100,21 +100,19 @@ export const explainMessages = {
     "explain.crop":
       "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.",
     "explain.heal":
-      "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.",
+      "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.\nS'il y a des personnes, il cherche aussi les imperfections de la peau et les peluches des vêtements.",
     "explain.reshape":
       "Pousse une forme vers l'intérieur ou l'extérieur, l'agrandit ou la réduit, comme de l'argile.\nPlusieurs petites poussées avec un grand cercle sont plus naturelles qu'une longue avec un petit.",
     "explain.step":
       "Une étape est une couche de la retouche. Ici, vous dites avec quelle force elle se voit, et dans quelle partie de la photo.\nBaissez l'opacité quand un effet est juste, mais trop fort.",
     "explain.presets":
-      "Un style qui règle plusieurs curseurs d'un coup.\nPartez de l'un d'eux, puis changez ce que vous voulez. Vous pouvez enregistrer les vôtres pour d'autres photos.",
+      "Règle plusieurs curseurs d'un coup.\nLaissez la souris sur l'un d'eux pour le voir sur la photo, ou appuyez pour le garder. Un autre prend sa place, et vos propres réglages restent.",
     "explain.ownEffects":
       "Des effets que vous écrivez vous-même en TypeScript, avec leurs propres curseurs.\nOuvrez un exemple pour voir comment c'est fait.",
     "explain.steps":
       "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.",
     "explain.versions":
       "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
-    "explain.scopes":
-      "Ces mesures montrent les couleurs de la photo, sans dépendre de votre écran.\nNiveaux : le sombre à gauche, le clair à droite. Un amas à un bout signale des détails perdus.\nForme d'onde : la luminosité à chaque endroit, de gauche à droite dans la photo.\nParade : la même chose pour le rouge, le vert et le bleu. Les blancs et les gris doivent y être à la même hauteur.\nVecteurscope : quelles couleurs sont là. Le gris est au milieu, les couleurs vives sont loin du centre, et la peau suit la ligne.",
     "explain.releases":
       "Chaque export d'un projet est gardé comme livraison, avec les retouches que ses photos avaient alors.\nOuvrez-en une pour voir ses photos, les exporter de nouveau ou reprendre ces retouches.",
     "explain.histogram":
@@ -159,7 +157,9 @@ export const explainMessages = {
     "explain.whiten":
       "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, pour ne rien changer d'autre.",
     "explain.makeup":
-      "Pose une couleur sur les lèvres, les joues ou les paupières, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, puis choisissez la couleur sur la roue.",
+      "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, puis choisissez la couleur sur la roue.",
+    "explain.recolor":
+      "Donne une autre couleur aux cheveux, aux vêtements ou aux yeux, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Retoucher les personnes, à côté des étapes. Sur des cheveux foncés, une couleur claire ne se voit qu'après les avoir décolorés, comme en vrai.",
     "explain.backdrop":
       "Met une couleur ou une photo derrière les personnes, ou rend flou ce qui s'y trouve.\nAjoutez-le avec Retoucher les personnes, à côté des étapes, et regardez les cheveux de près.",
     "explain.face":
@@ -182,21 +182,19 @@ export const explainMessages = {
     "explain.crop":
       "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。",
     "explain.heal":
-      "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。",
+      "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。\n人物がいる写真では、肌の気になる点や服のほこりも探せます。",
     "explain.reshape":
       "粘土のように、形を押したり、大きくしたり、小さくしたりします。\n小さな円で長く動かすより、大きな円で少しずつ何度も押すほうが自然です。",
     "explain.step":
       "ステップは編集の1つの層です。ここでは、その強さと、写真のどこに効くかを決めます。\n効果はよいのに強すぎるときは、不透明度を下げてください。",
     "explain.presets":
-      "多くのスライダーを一度に設定する仕上がりです。\nここから始めて、好みに調整してください。自分の設定も保存して、ほかの写真に使えます。",
+      "多くのスライダーを一度に設定します。\nマウスを重ねると写真で試せて、押すと適用されます。別のものを選ぶと入れ替わり、自分で変えた設定はそのまま残ります。",
     "explain.ownEffects":
       "TypeScriptで自分で書く効果です。専用のスライダーも付けられます。\n例を開くと、作り方がわかります。",
     "explain.steps":
       "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。",
     "explain.versions":
       "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
-    "explain.scopes":
-      "画面の見え方に頼らず、写真の色を測ります。\nレベル：左が暗く、右が明るい部分です。端に山が寄っていると、細部が失われています。\n波形：写真の左から右へ、場所ごとの明るさです。\nパレード：赤、緑、青に分けた波形です。白やグレーは3つとも同じ高さになります。\nベクトルスコープ：どんな色があるかです。中心がグレー、外側ほど鮮やかで、肌の色は線の上に並びます。",
     "explain.releases":
       "プロジェクトの書き出しは、そのときの編集とともにリリースとして残ります。\n開くと、写真を見たり、もう一度書き出したり、そのときの編集に戻したりできます。",
     "explain.histogram":
@@ -241,7 +239,9 @@ export const explainMessages = {
     "explain.whiten":
       "歯の黄ばみや目の赤みを取ります。\nステップの横にある「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.makeup":
-      "光と影を残したまま、唇、頬、まぶたに色をのせます。\nステップの横にある「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+      "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\nステップの横にある「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+    "explain.recolor":
+      "光と影を残したまま、髪、服、目の色を変えます。\nステップの横にある「人物をレタッチ」から追加してください。暗い髪に明るい色をのせるには、本物の髪と同じように、先に脱色が必要です。",
     "explain.backdrop":
       "人物の後ろに色や写真を置いたり、背景をぼかしたりします。\nステップの横にある「人物をレタッチ」から追加し、髪の周りを近くで確認してください。",
     "explain.face":

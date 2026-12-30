@@ -15,6 +15,7 @@ import { mixer } from "./mixer";
 import { noise } from "./noise";
 import { pixelSort } from "./pixel-sort";
 import { presence } from "./presence";
+import { recolor } from "./recolor";
 import { saturation } from "./saturation";
 import { sharpen } from "./sharpen";
 import { skin } from "./skin";
@@ -39,6 +40,7 @@ export {
   noise,
   pixelSort,
   presence,
+  recolor,
   saturation,
   sharpen,
   skin,
@@ -49,14 +51,13 @@ export {
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export {
-  controlCurveAt,
   curveAt,
   CurveChannels,
   CurveKnots,
-  curveThrough,
   toneCurveAt,
   toneCurveOf,
 } from "./curve";
+export { levelCurveOf } from "./level-curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */
 export const builtinPlugins: readonly RenderPlugin[] = [
@@ -74,6 +75,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   colorTone,
   vignette,
   whiten,
+  recolor,
   makeup,
   skin,
   noise,

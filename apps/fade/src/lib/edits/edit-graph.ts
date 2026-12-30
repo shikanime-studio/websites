@@ -14,7 +14,12 @@ const step = {
   visible: Schema.Boolean,
 };
 
-const LayerSchema = Schema.Struct({ ...step, ...OverlaySchema.fields });
+const LayerSchema = Schema.Struct({
+  ...step,
+  ...OverlaySchema.fields,
+  /** Which preset it is, if it was put there as one. */
+  preset: Schema.optionalKey(Schema.String),
+});
 
 /** One overlay of a graph. */
 export type Layer = typeof LayerSchema.Type;
@@ -66,6 +71,22 @@ export const isSplit = (step: Step): step is Split => "branches" in step;
 /** Whether an overlay is for a part of the photo, or for some of its colors. */
 export const isMasked = ({ mask, range }: Layer): boolean =>
   mask.kind !== "all" || range !== undefined;
+
+/**
+ * The last step for all of the photo, and in no split, that is such a one. The
+ * preset is never it: what is moved after it is not a part of it.
+ */
+export const lastWhole = (
+  graph: Graph,
+  isWanted: (layer: Layer) => boolean,
+): Layer | undefined =>
+  graph
+    .filter(
+      (step): step is Layer =>
+        !isSplit(step) && !isMasked(step) && step.preset === undefined,
+    )
+    .reverse()
+    .find(isWanted);
 
 /** Every step, in the order they are drawn, a split before what is in it. */
 export const stepsIn = (graph: Graph): readonly Step[] =>

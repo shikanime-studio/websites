@@ -14,6 +14,8 @@ choose a date that everyone has free.
   in [Accounts](../accounts/README.md). Anyone else by email address.
 - Finds a time that is free in everyone's Google Calendar. Only busy times are
   read, never what they are for.
+- Shows on one map where everyone is on the day, as they move, for who chooses to
+  share it. Positions are never stored.
 - Tells people what is new, in the bell of every studio app.
 - Anyone with the link can follow, without an account.
 
@@ -49,9 +51,8 @@ before Sorties is:
 callback=https://sorties.shikanime.studio/api/auth/callback
 node scripts/register-client.mjs --id sorties --name Sorties \
   --redirect "$callback/accounts" --redirect "$callback/accounts-transfert" \
-  --redirect "$callback/accounts-project-making" \
   --redirect "$callback/accounts-people" \
-  --uses transfert --uses project-making --uses people
+  --uses transfert --uses people
 ```
 
 Sorties keeps its secret. Until then, only these two do not work.

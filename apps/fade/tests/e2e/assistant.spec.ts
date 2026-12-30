@@ -230,14 +230,10 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await expect(
     page.getByRole("button", { name: `Claude: ${label}`, exact: true }),
   ).toBeVisible();
-  // What it did to the whole photo is not mixed with what the user did.
+  // It asked for the same thing as the user, which is one step.
   const step = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await expect(slider(page, "Exposure")).toHaveAttribute(
-    "aria-valuenow",
-    "0.2",
-  );
-  await step("Global").click();
+  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
   const after = await call("view_photo", small);
   expect(after.content[0]!.data).not.toBe(plain.content[0]!.data);
@@ -246,8 +242,6 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   await page.getByRole("button", { name: "Undo Claude's edits" }).click();
   await expect(versions(page)).toHaveCount(3);
   await expect(versions(page).nth(1)).toHaveAttribute("aria-current", "true");
-  await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
-  await step("Exposure").click();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",
@@ -361,6 +355,27 @@ test("stopping an assistant is not undone by the same press", async ({
     page.getByRole("button", { name: "Connect", exact: true }),
   ).toBeVisible();
   expect((await call("list_photos")).isError).toBe(true);
+});
+
+test("on a narrow phone, a connected assistant takes the place of asking", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(names[0])]);
+  await connect(page, "Look only");
+  await call("list_photos");
+  await leaveSettings(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const header = page.getByRole("banner");
+  await expect(
+    header.getByRole("link", { name: "Assistant connected" }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("button", { name: "Ask for an edit" }),
+  ).toHaveCount(0);
+  await expect(header.getByRole("button", { name: "Versions" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
 });
 
 test("another code connects nothing, and the user is told", async ({

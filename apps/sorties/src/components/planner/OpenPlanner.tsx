@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useFreshPlan } from "../../hooks/useFreshPlan";
 import { usePlanCalls } from "../../hooks/usePlanCalls";
 import { useWords } from "../../i18n/messages";
+import { Agenda } from "./Agenda";
 import { CalendarsRead } from "./CalendarsRead";
 import { ConnectCalendar } from "./ConnectCalendar";
-import { Openings } from "./Openings";
 import { OwnDate } from "./OwnDate";
 import { PlannerMenu } from "./PlannerMenu";
 import { WindowForm } from "./WindowForm";
@@ -29,7 +29,7 @@ export function OpenPlanner({
   const onReadAgain = () => {
     void readAgain();
   };
-  const [isChanging, setIsChanging] = useState(false);
+  const [asked, setAsked] = useState<"days" | "time" | null>(null);
   const [writeEvent, setWriteEvent] = useState(false);
   const { windowDays, durationMinutes } = plan;
   const days = { windowStartsOn, windowDays, durationMinutes };
@@ -42,21 +42,24 @@ export function OpenPlanner({
         <WindowLine value={days} />
         <PlannerMenu
           isReading={isReading}
-          onChangeWindow={() => {
-            setIsChanging((current) => !current);
+          onAsk={(form) => {
+            setAsked((current) => (current === form ? null : form));
           }}
           onReadAgain={onReadAgain}
           plan={plan}
         />
       </div>
-      {isChanging ? (
+      {asked === "days" ? (
         <WindowForm
           initial={days}
           onSaved={() => {
-            setIsChanging(false);
+            setAsked(null);
           }}
           token={token}
         />
+      ) : null}
+      {asked === "time" ? (
+        <OwnDate isBusy={isBusy} onChoose={onChoose} timeZone={plan.timezone} />
       ) : null}
       <CalendarsRead plan={plan} />
       <ConnectCalendar
@@ -65,15 +68,6 @@ export function OpenPlanner({
         plan={plan}
         trouble={trouble}
       />
-      <Openings
-        isBusy={isBusy}
-        onChoose={onChoose}
-        plan={plan}
-        windowStartsOn={windowStartsOn}
-      />
-      {isOwner ? (
-        <OwnDate isBusy={isBusy} onChoose={onChoose} timeZone={plan.timezone} />
-      ) : null}
       {isOwner && plan.canWriteEvent ? (
         <CheckboxInput
           label={t("plan.writeEvent")}
@@ -81,6 +75,13 @@ export function OpenPlanner({
           value={writeEvent}
         />
       ) : null}
+      <Agenda
+        isBusy={isBusy}
+        key={windowStartsOn}
+        onChoose={onChoose}
+        plan={plan}
+        windowStartsOn={windowStartsOn}
+      />
     </div>
   );
 }

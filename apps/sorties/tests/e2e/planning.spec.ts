@@ -5,16 +5,20 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
 import { startGoogle, tokenBusy, tokenNo } from "./google";
 import {
   dayFromNow,
+  freeSlots,
   letItPass,
   linkCalendar,
   makeQuickly,
   openMore,
+  openOption,
   person,
   plan,
+  publish,
   setOwnDate,
   whenAlive,
 } from "./people";
@@ -53,14 +57,7 @@ function setToken({ email }: Person, token: string) {
   );
 }
 
-const options = async ({ page }: Person, choice: string) => {
-  await page.getByRole("button", { name: "Options for the date" }).click();
-  await page.getByRole("menuitem", { name: choice }).click();
-};
-const openings = ({ page }: Person) =>
-  page.getByRole("listitem").filter({
-    has: page.getByRole("button", { name: "Choose" }),
-  });
+const options = ({ page }: Person, choice: string) => openOption(page, choice);
 
 async function join(guest: Person, link: string) {
   await guest.page.goto(link);
@@ -81,9 +78,16 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   linkCalendar(guest, "13-22");
   await host.page.reload();
   await whenAlive(host.page);
-  await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  const slot = freeSlots(host.page, 2).first();
+  const name = await slot.getAttribute("aria-label");
+  await slot.click();
   await host.page.getByRole("button", { name: "Change the date" }).click();
-  await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
+  // It is where it was pressed, for as long as the sortie lasts.
+  const pressed = host.page.getByRole("button", { pressed: true });
+  await expect(pressed).toHaveCount(2);
+  await expect(pressed.first()).toHaveAccessibleName(
+    name!.replace(/, \d of \d free$/, ""),
+  );
   const clash = "Someone is no longer free";
   await expect(host.page.getByText(clash)).toHaveCount(0);
 
@@ -107,6 +111,51 @@ const noes = [
   { reason: "notACalendarUser", says: "no Google Calendar", again: true },
   { reason: "accessNotConfigured", says: "on our side", again: false },
 ];
+
+test("a time on any week is set by pressing it on the agenda", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, await generated("Who", word), phone());
+  await makeQuickly(page, `Walk ${randomUUID()}`);
+  await whenAlive(page);
+  const weeks = await generated("Weeks on", fc.integer({ min: 0, max: 5 }));
+  for (let week = 0; week < weeks; week++) {
+    await page.getByRole("button", { name: "The week after" }).tap();
+  }
+  const agenda = page.getByRole("grid", { name: /Agenda/ });
+  const hour = await generated("Hour", fc.integer({ min: 9, max: 22 }));
+  const time = `${String(hour).padStart(2, "0")}:00`;
+  const slot = agenda
+    .getByRole("button", { name: new RegExp(`, ${time}$`) })
+    .nth(await generated("Day", fc.integer({ min: 0, max: 6 })));
+  const name = await slot.getAttribute("aria-label");
+  // Tall enough for a thumb, and no wider than the phone.
+  await expectFitForPhone(page);
+  await slot.tap();
+  await expect(page.getByText("Date set").first()).toBeVisible();
+  await expect(page.getByText(`at ${time}`).first()).toBeVisible();
+
+  // The agenda opens again where the date is.
+  await page.getByRole("button", { name: "Change the date" }).tap();
+  await expect(
+    agenda.getByRole("button", { name: name!, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the agenda is walked through with the arrow keys", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, await generated("Who", word));
+  await makeQuickly(page, `Walk ${randomUUID()}`);
+  await whenAlive(page);
+  const times = page.getByRole("grid", { name: /Agenda/ }).getByRole("button");
+  const from = await generated("From", fc.integer({ min: 7, max: 97 }));
+  await times.nth(from).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(times.nth(from + 7)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Date set").first()).toBeVisible();
+});
 
 test("whose calendar cannot be read is told why, and what helps", async ({
   browser,
@@ -146,12 +195,13 @@ test("the days and the length can be changed, and the times follow", async ({
   const days = await generated("How many days", fc.integer({ min: 1, max: 3 }));
   await host.page.reload();
   await whenAlive(host.page);
-  await expect(openings(host).first()).toBeVisible();
+  await expect(freeSlots(host.page, 1).first()).toBeVisible();
 
   await options(host, "Change the days");
   await host.page.getByLabel("Number of days").fill(String(days));
   await host.page.getByRole("button", { name: "Look in these days" }).click();
-  await expect(openings(host)).toHaveCount(days);
+  // Two hours on each of the days, and nothing is said of the others.
+  await expect(freeSlots(host.page, 1)).toHaveCount(days * 2);
 
   await options(host, "Change the days");
   await host.page.getByRole("combobox", { name: "How long" }).click();
@@ -160,7 +210,6 @@ test("the days and the length can be changed, and the times follow", async ({
   await expect(
     host.page.getByText("No time in these days suits everyone."),
   ).toBeVisible();
-  await expect(openings(host)).toHaveCount(0);
 
   // Only who runs it chooses the days.
   const guest = await person(browser, "Guest");
@@ -195,7 +244,7 @@ test("who leaves takes their calendar along", async ({ browser }) => {
     guest.page.getByRole("button", { name: "Join", exact: true }),
   ).toBeVisible();
   await host.page.reload();
-  await expect(openings(host).first()).toBeVisible();
+  await expect(freeSlots(host.page, 1).first()).toBeVisible();
   await expect(host.page.getByText(guestName!)).toHaveCount(0);
 });
 
@@ -236,14 +285,8 @@ test("a list that got long can be searched by title and by status", async ({
 
 test("an outing is never on the page of who runs it", async ({ browser }) => {
   const host = await person(browser, await generated("Who", word));
-  const { page } = host;
   const [title, name] = [`Outing ${randomUUID()}`, `Shoot ${randomUUID()}`];
-  const handle = randomUUID().slice(0, 13);
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByRole("textbox", { name: /^Handle/ }).fill(handle);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  const handle = await publish(host);
   await plan(host, { kind: "Outing", title });
   // One they shoot themselves has nobody to accept it.
   await plan(host, { kind: "Shoot", title: name });

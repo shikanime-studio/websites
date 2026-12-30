@@ -54,32 +54,25 @@ export function CardCarousel({
         className="relative block h-full w-full"
         {...(onOpen && { onClick: onOpen })}
       >
-        <Carousel
-          hasSnap
-          hasLoop
-          hasButtons={false}
-          hasEdgeFade={false}
-          aria-label={title}
-          handleRef={carouselRef}
-          xstyle={styles.pictures}
-        >
-          {images.length > 0 ? (
-            images.map((image, index) => (
+        {images.length === 0 ? (
+          <NoPicture title={title} className="h-full" />
+        ) : (
+          <Carousel
+            hasSnap
+            hasLoop
+            hasButtons={false}
+            hasEdgeFade={false}
+            aria-label={title}
+            handleRef={carouselRef}
+            xstyle={styles.pictures}
+          >
+            {images.map((image, index) => (
               <div key={image.src} className="h-full w-full">
                 <CardPicture title={title} image={image} number={index + 1} />
               </div>
-            ))
-          ) : (
-            <div className="h-full w-full">
-              <NoPicture
-                title={title}
-                width={600}
-                height={800}
-                className="h-full w-full object-contain"
-              />
-            </div>
-          )}
-        </Carousel>
+            ))}
+          </Carousel>
+        )}
       </RouterLink>
 
       {children}

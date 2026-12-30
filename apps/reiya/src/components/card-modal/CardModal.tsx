@@ -4,6 +4,8 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
+import { isOffered } from "../../lib/card";
+import { CardAbout } from "./CardAbout";
 import { CardActions } from "./CardActions";
 import { CardDetails } from "./CardDetails";
 import { CardOrder } from "./CardOrder";
@@ -48,8 +50,14 @@ export function CardModal({ card, onClose }: CardModalProps) {
           <div className="sticky top-0 z-10 hidden justify-end gap-2 p-4 md:flex">
             <CardActions variant="ghost" />
           </div>
-          <CardDetails card={card} />
-          <CardOrder />
+          {isOffered(card) ? (
+            <>
+              <CardDetails card={card} />
+              <CardOrder />
+            </>
+          ) : (
+            <CardAbout card={card} />
+          )}
         </div>
       </div>
     </Dialog>

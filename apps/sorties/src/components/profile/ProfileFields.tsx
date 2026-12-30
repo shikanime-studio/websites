@@ -10,20 +10,14 @@ const SAMPLE = { handle: "shikanime", location: "Paris" };
 
 /** What the page says of someone, and whether they can be asked. */
 export function ProfileFields({
-  form: { profile, change },
+  form: { handle, profile, change },
 }: {
   form: ProfileForm;
 }) {
   const t = useWords();
   return (
     <div className="flex flex-col gap-5">
-      <HandleField
-        onChange={(slug) => {
-          change({ slug });
-        }}
-        placeholder={SAMPLE.handle}
-        value={profile.slug}
-      />
+      <HandleField handle={handle} />
       <TextInput
         isOptional
         label={t("profile.headline")}

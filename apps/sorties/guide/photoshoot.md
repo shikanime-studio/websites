@@ -28,16 +28,11 @@ invitation link.
 1. The photographer presses **Accept the request**. Nothing else has to be said.
 2. Once a [date](./find-a-date.md) is chosen, the shoot has its date set.
 3. Once that day has passed, the shoot is completed.
-4. The first photos or files that come from that day on make it delivered.
+4. The first files that come from that day on make it delivered.
 
 ## Deliver the photos
 
-From the day of the shoot on, its page has **Photos**. The photographer uploads
-them there: JPEG, PNG, WebP or AVIF files of up to 25 MiB each. The client is
-told about them in the app. Before that day, **Photos** is under **More**.
-
-Sorties keeps up to 1 GB of photos for each person, and 3 GB for everyone
-together. When one of the two is full, it says so and keeps what is there.
-
-For the rest, and for other files such as RAW, see
-[Share files](./share-files.md).
+From the day of the shoot on, its page has **Files**. The photographer sends the
+photos there, of any kind, RAW too, with [Transfert](https://transfert.shikanime.studio/guide).
+The others are told about them in the app. Before that day, **Files** is under
+**More**. See [Share files](./share-files.md).

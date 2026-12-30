@@ -1,8 +1,8 @@
 // @vitest-environment node
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { callersOf } from "./caller";
-import { accessScopes, isAccess } from "./scopes";
+import { appsOf, callersOf } from "./caller";
+import { accessScopes, isAccess, ownScopes } from "./scopes";
 
 const access = fc.constantFrom(...Object.keys(accessScopes).filter(isAccess));
 const site = fc.webUrl({ validSchemes: ["https"] });
@@ -115,6 +115,38 @@ describe("who asks an app for something", () => {
     );
   });
 
+  it("is an app in its own name only with a token of its own", async () => {
+    await fc.assert(
+      fc.asyncProperty(request, async (asked) => {
+        fc.pre(!asked.others.includes(ownScopes.boxes));
+        const { accountsSite, site, client, person } = asked;
+        const appOf = appsOf({ accountsSite, site, access: "boxes" });
+        const scope = [...asked.others, ownScopes.boxes].join(" ");
+        const read = async (claims: object) => {
+          const headers = bearing(
+            await signed({ ...claimsOf(asked), ...claims }),
+          );
+          return [
+            await appOf(headers),
+            (await callersOf(asked)(headers))?.subject ?? null,
+          ];
+        };
+        const both = `${scope} ${accessScopes[asked.access]}`;
+        expect(await read({ sub: client, scope })).toEqual([client, null]);
+        // It is for nobody, whatever else it allows.
+        expect(await read({ sub: client, scope: both })).toEqual([
+          client,
+          null,
+        ]);
+        expect(await read({ sub: person, scope: both })).toEqual([
+          null,
+          person,
+        ]);
+        expect(await read({ sub: client })).toEqual([null, null]);
+      }),
+    );
+  });
+
   it("is found with keys that are at hand, asking nobody", async () => {
     const key = await crypto.subtle.exportKey("jwk", ours.publicKey);
     const keys = () =>
@@ -143,6 +175,19 @@ describe("who asks an app for something", () => {
           expect(await callerOf(bearing(token))).toBeNull();
         }
         expect(await callerOf(new Headers())).toBeNull();
+      }),
+    );
+  });
+
+  it("is nobody with something that only looks like a token", async () => {
+    const part = fc.stringMatching(/^[\w-]{0,12}$/);
+    const header = fc.oneof(part, fc.jsonValue().map(encoded));
+    const token = fc.tuple(header, part, part).map((parts) => parts.join("."));
+    await fc.assert(
+      fc.asyncProperty(request, token, async (asked, token) => {
+        // Nobody has to be asked to see that.
+        const away = { ...asked, accountsSite: "https://unreachable.test" };
+        expect(await callersOf(away)(bearing(token))).toBeNull();
       }),
     );
   });

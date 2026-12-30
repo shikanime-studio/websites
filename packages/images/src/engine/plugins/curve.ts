@@ -1,12 +1,28 @@
-import type { CurveControl, PointsControl } from "../plugin";
+import type { PointsControl } from "../plugin";
 import type { Ground, Track } from "../tracks";
 import { d, std } from "typegpu";
+import { luma } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
 import { inOrder, withSlopes } from "./curve-points";
 import { RollOff, rollOff } from "./roll-off";
 
-/** What a curve bends: all colors together, or one of the primaries. */
-export const CurveChannels = ["all", "red", "green", "blue"] as const;
+/**
+ * What a curve bends: all colors together, how bright they are, or one of the
+ * primaries. Only the one for brightness leaves how colorful they are.
+ */
+export const CurveChannels = [
+  "all",
+  "brightness",
+  "red",
+  "green",
+  "blue",
+] as const;
+
+/** Whether a curve moves this primary of a gray. */
+const moves = (
+  channel: (typeof CurveChannels)[number],
+  primary: "red" | "green" | "blue",
+) => channel === "all" || channel === "brightness" || channel === primary;
 
 /** The points of a curve, at even distances from black to white. */
 export const CurveKnots = [
@@ -60,39 +76,6 @@ export function curveThrough(heights: readonly number[], x: number): number {
   return curveAt(d.vec4f(a, b, c, e), last, x);
 }
 
-/**
- * What a curve control does at a place from 0 to 1, as the shader has it.
- * `values` are those of its points.
- */
-export function controlCurveAt(
-  { points, axis, from, through }: CurveControl,
-  values: readonly number[],
-  x: number,
-): number {
-  if (through === "smooth") {
-    const heights = values.map((value, i) =>
-      from === "level" ? value : Math.min(1, Math.max(0, i / 4 + value)),
-    );
-    return curveThrough(heights, x);
-  }
-  const known = points.map(({ at }, i) => [at, values[i]!] as const);
-  const [first, last] = [known[0]!, known.at(-1)!];
-  const placed =
-    axis === "hue"
-      ? [
-          [last[0] - 1, last[1]] as const,
-          ...known,
-          [first[0] + 1, first[1]] as const,
-        ]
-      : known;
-  const next = placed.findIndex(([at]) => at >= x);
-  const base = from === "level" ? 0 : x;
-  if (next === 0) return base + placed[0]![1];
-  if (next < 0) return base + placed.at(-1)![1];
-  const [[before, low], [after, high]] = [placed[next - 1]!, placed[next]!];
-  return base + low + ((high - low) * (x - before)) / (after - before);
-}
-
 const groupOf = (channel: (typeof CurveChannels)[number]) =>
   channel[0]!.toUpperCase() + channel.slice(1);
 
@@ -114,10 +97,8 @@ const trackOf = (
   tone: number,
 ): Track =>
   [-0.5, 0, 0.5].map((by) => {
-    const of = (own: (typeof CurveChannels)[number]) =>
-      channel === "all" || channel === own
-        ? Math.min(1, Math.max(0, tone + by))
-        : tone;
+    const of = (own: "red" | "green" | "blue") =>
+      moves(channel, own) ? Math.min(1, Math.max(0, tone + by)) : tone;
     return [of("red"), of("green"), of("blue")];
   });
 
@@ -125,8 +106,7 @@ const trackOf = (
 const groundOf =
   (channel: (typeof CurveChannels)[number]): Ground =>
   (x, y) => {
-    const of = (own: (typeof CurveChannels)[number]) =>
-      channel === "all" || channel === own ? y : x;
+    const of = (own: "red" | "green" | "blue") => (moves(channel, own) ? y : x);
     return [of("red"), of("green"), of("blue")];
   };
 
@@ -204,8 +184,6 @@ const controls = CurveChannels.map((channel): PointsControl => {
     })),
     strength: `${channel}Strength`,
     over: {
-      ...{ kind: "curve", ...named },
-      ...{ axis: "tone", from: "diagonal", through: "smooth" },
       points: CurveKnots.map((knot, i) => ({
         ...{ param: `${channel}${knot}`, at: i / 4 },
       })),
@@ -226,7 +204,22 @@ const placedPoints = (
 
 const Count = Points.length;
 
-/** What the shader is given: a part of each vector is for one curve. */
+/** The curve for brightness, which most photos do without. */
+const LightCurve = d.struct({
+  /** 0 if it changes nothing. */
+  used: d.u32,
+  x: d.arrayOf(d.f32, Count),
+  y: d.arrayOf(d.f32, Count),
+  slope: d.arrayOf(d.f32, Count),
+  heights: d.vec4f,
+  whites: d.f32,
+  strength: d.f32,
+});
+
+/**
+ * What the shader is given: a part of each vector is for one curve, of all
+ * colors and of each primary.
+ */
 const Curves = d.struct({
   /** 1 if there are points to go through, which takes the most time. */
   bent: d.u32,
@@ -234,9 +227,10 @@ const Curves = d.struct({
   y: d.arrayOf(d.vec4f, Count),
   slope: d.arrayOf(d.vec4f, Count),
   /** The heights that the sliders give each curve: four, and the last. */
-  heights: d.arrayOf(d.vec4f, CurveChannels.length),
+  heights: d.arrayOf(d.vec4f, 4),
   whites: d.vec4f,
   strength: d.vec4f,
+  light: LightCurve,
   /** 1 if there are limits. Without them, what is over white stays there. */
   held: d.u32,
   white: RollOff,
@@ -270,36 +264,59 @@ const limitsOf = ({
   };
 };
 
-function toShaderCurves(values: Values): d.Infer<typeof Curves> {
-  const curves = controls.map((control) =>
-    withSlopes(placedPoints(control, values)),
-  );
+/** The points of a curve for the shader, as many as there can be. */
+const rowsOf = (control: PointsControl, values: Values) => {
+  const points = withSlopes(placedPoints(control, values));
   // Those past the last stand on it, and are never reached.
-  const row = (i: number, of: "x" | "y" | "slope") => {
-    const [all, red, green, blue] = curves.map(
-      (points) => (points[i] ?? points.at(-1)!)[of],
-    );
-    return d.vec4f(all!, red!, green!, blue!);
+  return Array.from({ length: Count }, (_, i) => points[i] ?? points.at(-1)!);
+};
+type Rows = ReturnType<typeof rowsOf>;
+
+const isLine = (rows: Rows) =>
+  rows.every(({ x, y }) => x === y) && rows[0]!.x === 0 && rows.at(-1)!.x === 1;
+
+function lightOf(
+  control: PointsControl,
+  values: Values,
+): d.Infer<typeof LightCurve> {
+  const rows = rowsOf(control, values);
+  const [a, b, c, e, last] = heightsOf(control, values);
+  const isSlid = control.over.points.some(({ param }) => values[param] !== 0);
+  return {
+    used: isLine(rows) && !isSlid ? 0 : 1,
+    x: rows.map(({ x }) => x),
+    y: rows.map(({ y }) => y),
+    slope: rows.map(({ slope }) => slope),
+    heights: d.vec4f(a!, b!, c!, e!),
+    whites: last!,
+    strength: values[control.strength]!,
   };
+}
+
+const [light, ...colors] = [
+  controls[CurveChannels.indexOf("brightness")]!,
+  ...controls.filter((_, i) => CurveChannels[i] !== "brightness"),
+];
+
+function toShaderCurves(values: Values): d.Infer<typeof Curves> {
+  const curves = colors.map((control) => rowsOf(control, values));
   const rows = (of: "x" | "y" | "slope") =>
-    Array.from({ length: Count }, (_, i) => row(i, of));
-  const heights = controls.map((control) => heightsOf(control, values));
+    Array.from({ length: Count }, (_, i) => {
+      const [all, red, green, blue] = curves.map((points) => points[i]![of]);
+      return d.vec4f(all!, red!, green!, blue!);
+    });
+  const heights = colors.map((control) => heightsOf(control, values));
   const [all, red, green, blue] = heights.map((of) => of.at(-1));
-  const [one, two, three, four] = controls.map(
+  const [one, two, three, four] = colors.map(
     ({ strength }) => values[strength]!,
   );
-  const isLine = curves.every(
-    (points) =>
-      points.every(({ x, y }) => x === y) &&
-      points[0]!.x === 0 &&
-      points.at(-1)!.x === 1,
-  );
   return {
-    ...{ bent: isLine ? 0 : 1, x: rows("x"), y: rows("y") },
+    ...{ bent: curves.every(isLine) ? 0 : 1, x: rows("x"), y: rows("y") },
     slope: rows("slope"),
     heights: heights.map(([a, b, c, e]) => d.vec4f(a!, b!, c!, e!)),
     whites: d.vec4f(all!, red!, green!, blue!),
     strength: d.vec4f(one!, two!, three!, four!),
+    light: lightOf(light, values),
     ...limitsOf(values),
   };
 }
@@ -327,6 +344,28 @@ const both = (tone: d.v3f, through: d.v3f, over: d.v3f): d.v3f => {
   "use gpu";
   const past = tone.sub(std.saturate(tone));
   return std.saturate(through.add(over.sub(tone))).add(past);
+};
+
+/** How much brighter or darker the curve for brightness makes a color. */
+const lighterBy = (from: number, p: d.Infer<typeof LightCurve>): number => {
+  "use gpu";
+  const inside = std.saturate(from);
+  let through = d.vec3f(p.y[0]!);
+  for (let i = 1; i < Count; i++) {
+    const start = KnotSchema({
+      x: d.vec3f(p.x[i - 1]!),
+      y: d.vec3f(p.y[i - 1]!),
+      slope: d.vec3f(p.slope[i - 1]!),
+    });
+    const end = KnotSchema({
+      x: d.vec3f(p.x[i]!),
+      y: d.vec3f(p.y[i]!),
+      slope: d.vec3f(p.slope[i]!),
+    });
+    through = goOn(d.vec3f(inside), through, start, end);
+  }
+  const over = d.vec3f(curveAt(p.heights, p.whites, from));
+  return (both(d.vec3f(from), through, over).x - from) * p.strength;
 };
 
 /** Between the limits, both of which can be soft. */
@@ -384,7 +423,7 @@ export const toneCurveAt = (
   tone: number,
 ): CurvedTone => toneCurveOf(control, values)(tone);
 
-/** Tone curves for all colors, and for each primary. */
+/** Tone curves for all colors, for how bright they are, and each primary. */
 export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
@@ -452,7 +491,11 @@ export const curve = defineColorPlugin({
         curveAt(p.heights[3]!, p.whites.w, all.z),
       ),
     );
-    const made = all.add(each.sub(all).mul(p.strength.yzw));
+    let made = all.add(each.sub(all).mul(p.strength.yzw));
+    if (p.light.used === 1) {
+      // The same for all three, so what sets them apart stays.
+      made = made.add(lighterBy(luma(made), p.light));
+    }
     if (p.held === 0) {
       return made;
     }

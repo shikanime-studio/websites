@@ -7,23 +7,17 @@ import { Spot } from "@shikanime-studio/guide";
 import { Option } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { GuideAddress } from "../../guide/guide";
-
-/** With one of these, a link opens as the browser would have it. */
-const isPlain = (event: MouseEvent) =>
-  event.button === 0 &&
-  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+import { isPlain } from "../../guide/press";
 
 interface GuideTextProps {
   /** Null when there is no such page. */
   html: string | null;
   spot: Spot.Spot;
   onOpen: (spot: Spot.Spot) => void;
-  /** Whether it is in a panel, with little room. */
-  isBeside?: boolean;
 }
 
 /** A page of the guide, from the heading that was asked for. */
-export function GuideText({ html, spot, onOpen, isBeside }: GuideTextProps) {
+export function GuideText({ html, spot, onOpen }: GuideTextProps) {
   const words = useStudioWords();
   const textRef = useRef<HTMLElement>(null);
   const [picture, setPicture] = useState<LightboxMedia>();
@@ -60,7 +54,7 @@ export function GuideText({ html, spot, onOpen, isBeside }: GuideTextProps) {
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
       <article
         ref={textRef}
-        className={isBeside ? "prose prose--beside" : "prose scroll-mt-40"}
+        className="prose scroll-mt-40"
         lang="en"
         onClick={follow}
         // Written by us, and made into HTML when Fade is built.

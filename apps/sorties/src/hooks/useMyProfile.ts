@@ -1,14 +1,12 @@
 import type { ProfileDraft } from "../lib/draft";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { Cause } from "effect";
 import { getOrElse, isInitial, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { useWords } from "../i18n/messages";
 import { myProfileAtom } from "../lib/atoms";
 import { profileWith } from "../lib/changes";
 import { EMPTY_PROFILE, profileDraftAtom } from "../lib/draft";
 import { useChange, useChanges } from "../lib/outbox";
-import { ApiError } from "../rpc/contract";
+import { useWhy } from "./useWhy";
 
 const AT_PREFIX = /^@/;
 
@@ -19,7 +17,7 @@ type Saving =
 
 /** One's own page: as it was saved, with what is typed on top. */
 export function useMyProfile() {
-  const t = useWords();
+  const why = useWhy();
   const [saving, setSaving] = useState<Saving>({ state: "rest" });
   const read = useAtomValue(myProfileAtom);
   const changes = useChanges();
@@ -40,10 +38,9 @@ export function useMyProfile() {
 
   async function save() {
     setSaving({ state: "saving" });
-    const { slug, headline, bio, location, acceptRequests } = profile;
+    const { headline, bio, location, acceptRequests } = profile;
     const exit = await perform({
       _tag: "saveMyProfile",
-      slug,
       headline,
       bio,
       location,
@@ -57,16 +54,13 @@ export function useMyProfile() {
       setDraft(null);
       return;
     }
-    const error = Cause.squash(exit.cause);
-    setSaving({
-      state: "failed",
-      reason:
-        (error instanceof ApiError && error.message) || t("profile.saveFailed"),
-    });
+    setSaving({ state: "failed", reason: why(exit.cause) });
   }
 
   return {
     profile,
+    /** The one in Accounts. Null until they choose one there. */
+    handle: known?.handle ?? null,
     /** False while an empty form would be saved over what is not read yet. */
     isKnown: draft !== null || !isInitial(read),
     change,

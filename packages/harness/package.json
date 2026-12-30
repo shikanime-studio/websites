@@ -1,0 +1,30 @@
+{
+  "name": "@shikanime-studio/harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./conversation": "./src/conversation.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "catalog:runtime",
+    "@earendil-works/pi-agent-core": "catalog:runtime",
+    "@earendil-works/pi-ai": "catalog:runtime",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test"
+  }
+}

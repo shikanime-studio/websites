@@ -8,13 +8,7 @@ import { Tool } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DraftCommandSchema } from "../edits/edit-commands";
-import {
-  createEdits,
-  currentFork,
-  globalLayerOf,
-  history,
-  systemStamp,
-} from "../edits/edits";
+import { createEdits, currentFork, history, systemStamp } from "../edits/edits";
 import { EditsStore } from "../edits/edits-store";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
@@ -100,8 +94,12 @@ describe("edit_photo", () => {
           base = version.id;
         }
         const edits = editsOf("a.jpg")!;
-        const { light } = globalLayerOf(edits.draft).modules;
-        expect(light).toEqual({ exposure: values.at(-1) });
+        // Asked for again and again, it is still one step.
+        expect(edits.draft).toHaveLength(2);
+        expect(edits.draft[1]).toMatchObject({
+          name: "Exposure",
+          modules: { light: { exposure: values.at(-1) } },
+        });
         const authors = history(edits).map(({ author }) => author?.name);
         expect(authors).toEqual([...values.map(() => "Claude"), undefined]);
       }),
@@ -238,8 +236,9 @@ describe("the other tools that edit", () => {
     });
     for (const name of ["b.jpg", "c.jpg"]) {
       const edits = editsOf(name)!;
-      const { light } = globalLayerOf(edits.draft).modules;
-      expect(light).toEqual({ exposure: 0.4 });
+      expect(edits.draft[1]).toMatchObject({
+        modules: { light: { exposure: 0.4 } },
+      });
       expect(history(edits)[0]?.author?.name).toBe("Claude");
     }
   });

@@ -1,11 +1,13 @@
 import type { Browser, Page } from "@playwright/test";
+import type { Said } from "./sending";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { unzipSync } from "fflate";
-import { expireTransfer, signIn } from "./people";
+import { expireTransfer } from "./people";
+import { sendAsSomeoneNew } from "./sending";
 
 /** Files from one person to another, with nothing made up in between. */
 
@@ -35,26 +37,16 @@ const received = (page: Page) => page.getByRole("heading", { level: 1 });
 const sent = (page: Page, { name }: Files[number]) =>
   page.getByText(name, { exact: true }).last();
 
-/** Sends the files as someone new would, and gives the link to hand over. */
-async function send(page: Page, chosen: Files): Promise<string> {
-  await signIn(page);
-  await expect(async () => {
-    await page.goto("/");
-    await expect(
-      page.getByRole("button", { name: "Choose files" }),
-    ).toBeVisible({ timeout: 10_000 });
-  }).toPass({ timeout: 60_000 });
-  await page.locator('input[type="file"]').setInputFiles(
+const send = (page: Page, chosen: Files, said?: Said): Promise<string> =>
+  sendAsSomeoneNew(
+    page,
     chosen.map(({ name, bytes }) => ({
       name,
       mimeType: "application/octet-stream",
       buffer: Buffer.from(bytes),
     })),
+    said,
   );
-  await expect(page.getByText("Link ready")).toBeVisible();
-  const link = await page.getByText(/\/t\/[a-z0-9]+$/).textContent();
-  return new URL(link ?? "").pathname;
-}
 
 /** Someone else, who only has the link. */
 const receiver = async (browser: Browser) =>
@@ -121,7 +113,7 @@ test("a link that was revoked gives nothing any more", async ({
   await expect(revoke).toHaveCount(0);
 });
 
-test("a link gives nothing once its week is over", async ({
+test("a link gives nothing once its time is over", async ({
   browser,
   page,
 }) => {

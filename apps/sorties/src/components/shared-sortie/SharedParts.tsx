@@ -116,11 +116,7 @@ export function SharedParts({
           spot: spots.positions,
           label: t("live.title"),
           content: (
-            <LiveLocations
-              canShare={standing !== "visitor"}
-              myName={user?.name ?? null}
-              token={token}
-            />
+            <LiveLocations canShare={standing !== "visitor"} sortie={sortie} />
           ),
         },
       }}

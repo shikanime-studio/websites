@@ -7,6 +7,57 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose your handle",
+        text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
+      },
+      fr: {
+        title: "Choisissez votre identifiant",
+        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil. Votre page publique dans Sorties est à ce nom.",
+      },
+      ja: {
+        title: "ユーザー名を決める",
+        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。Sorties の公開ページのアドレスになります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Shared projects are in Fade now",
+        text: "Your projects, their people and your invitations moved to Fade, where the photos are. Old addresses here take you there.",
+      },
+      fr: {
+        title: "Les projets partagés sont maintenant dans Fade",
+        text: "Vos projets, leurs membres et vos invitations sont passés dans Fade, là où sont les photos. Les anciennes adresses d'ici vous y mènent.",
+      },
+      ja: {
+        title: "共有プロジェクトは Fade に移りました",
+        text: "プロジェクト、メンバー、招待は、写真のある Fade に移りました。ここの以前のアドレスを開くと Fade に移動します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Notifications by email",
+        text: "Turn on By email in the settings, and what the apps tell you also comes to the address of your account. For now it reaches only a few addresses, and says so when it can't reach yours.",
+      },
+      fr: {
+        title: "Les notifications par e-mail",
+        text: "Activez Par e-mail dans les réglages, et ce que les apps vous disent arrive aussi à l'adresse de votre compte. Pour l'instant, seules quelques adresses en reçoivent, et le réglage vous dit si la vôtre n'en fait pas partie.",
+      },
+      ja: {
+        title: "メールでの通知",
+        text: "設定で「メール」をオンにすると、アプリの通知がアカウントのアドレスにも届きます。今のところ届くアドレスは限られていて、送信できない場合はその場で表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Errors say what helps",
         text: "When something doesn't work, the app tells you why and what you can do, such as sign in again or wait for a connection.",
       },

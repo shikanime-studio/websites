@@ -59,6 +59,38 @@ export function linkCalendar(
   );
 }
 
+/** Saves the public page of someone. */
+export async function savePage({ page }: Person, headline: string) {
+  await page.goto("/profile");
+  await whenAlive(page);
+  await page.getByLabel("Headline").fill(headline);
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+}
+
+/**
+ * Saves a page at a handle, which it returns. These people are not in Accounts,
+ * so theirs is as those from before Accounts kept handles.
+ */
+export async function publish(
+  someone: Person,
+  headline = "Portraits",
+): Promise<string> {
+  await savePage(someone, headline);
+  const handle = randomUUID().slice(0, 13);
+  execFileSync(
+    "pnpm",
+    [
+      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
+      "--command",
+      `UPDATE photographer_profile SET handle = '${handle}'
+       WHERE user_id = (SELECT id FROM user WHERE email = '${someone.email}')`,
+    ],
+    { stdio: "pipe" },
+  );
+  return handle;
+}
+
 /** The part that is closed at first, by how its name begins. */
 const MORE = /^More\b/;
 
@@ -108,8 +140,6 @@ export async function whenAlive(page: Page) {
     .toBe(true);
 }
 
-const HANDLE = /^Handle/;
-
 /** Where the page of a sortie is, for whoever has its link. */
 export const SHARED = /\/s\/[0-9a-f]{24}$/;
 
@@ -136,39 +166,58 @@ export async function makeQuickly(
 const dayBefore = (days: number) =>
   new Date(Date.now() - days * 24 * 60 * 60_000).toISOString().slice(0, 10);
 
-/** The day is over: nobody can choose a date that has passed. */
-export function letItPass(title: string) {
+/** Puts in the database what no page can. */
+function write(statement: string) {
   execFileSync(
     "pnpm",
     [
       ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      "--command",
-      `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
+      ...["--command", statement],
     ],
     { stdio: "pipe" },
   );
 }
 
-/** Settles on a date, whatever the calendars say. */
+/** The day is over: nobody can choose a date that has passed. */
+export function letItPass(title: string) {
+  write(
+    `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
+  );
+}
+
+/** A photo and a folder, from when a sortie could have its own. */
+export function keepFromBefore(title: string, project: string) {
+  const sortie = `from sortie where title = '${title}'`;
+  write(
+    `insert into sortie_photo (id, sortie_id, object_key, content_type, size_bytes, uploaded_by, created_at) select '${randomUUID()}', id, 'gone', 'image/webp', 1, led_by, 1 ${sortie}`,
+  );
+  write(
+    `insert into sortie_project (sortie_id, project_id, created_by, created_at) select id, '${project}', led_by, 1 ${sortie}`,
+  );
+}
+
+/** Opens what is in the menu of the planner, by its name. */
+export async function openOption(page: Page, name: string) {
+  await page.getByRole("button", { name: "Options for the date" }).click();
+  await page.getByRole("menuitem", { name }).click();
+}
+
+/** The hours that everyone whose calendar was read is free in. */
+export const freeSlots = (page: Page, people: number) =>
+  page.getByRole("button", {
+    name: new RegExp(`, ${String(people)} of ${String(people)} free$`),
+  });
+
+/** Types a date instead of pressing it, which can be at any minute. */
 export async function setOwnDate(page: Page, day: string, time: string) {
-  const name = "Or set a time yourself";
+  const name = "Day and time";
+  await openOption(page, "Type a day and a time");
   await page.getByRole("combobox", { name, exact: true }).fill(day);
   await page.keyboard.press("Tab");
   await page.getByRole("textbox", { name: `${name} time` }).fill(time);
   await page.keyboard.press("Tab");
   await page.getByRole("button", { name: "Set this time" }).click();
   await expect(page.getByText("Date set").first()).toBeVisible();
-}
-
-/** Saves a page of theirs, and returns the end of its address. */
-export async function publish({ page }: Person): Promise<string> {
-  const handle = randomUUID().slice(0, 13);
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByRole("textbox", { name: HANDLE }).fill(handle);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
-  return handle;
 }
 
 /** Makes a sortie as someone would, and returns the link to send around. */

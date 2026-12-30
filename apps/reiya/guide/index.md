@@ -1,6 +1,6 @@
 ---
 position: 0
-label: Reiya
+label: Overview
 ---
 
 # Reiya
@@ -22,9 +22,13 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
 
+Characters come from open data. Open one to see what it is from, and who says so.
+A character without a picture shows its name instead.
+
 ## Search and share
 
-The search field in the header looks through titles and makers' names. A search
+The search field in the header looks through titles and makers' names. Characters
+are also found by their Japanese name and by their series. A search
 is in the address of the page, so you can share it. The open tab and the
 open item are in the address too, and are still there after a refresh.
 

@@ -87,7 +87,14 @@ export const choosesFirstAtom = keepAlive(
       const isRefresh = sessionStorage.getItem(VisitKey) !== null;
       sessionStorage.setItem(VisitKey, "");
       return !isRefresh && (yield* listProjects).length > 0;
-    }).pipe(Effect.catchCause(() => Effect.succeed(false))),
+    }).pipe(
+      Effect.catchCause((cause) =>
+        Effect.as(
+          Effect.logWarning("Could not look for projects", cause),
+          false,
+        ),
+      ),
+    ),
   ),
 );
 /** Until the first page is shown. */
@@ -173,7 +180,9 @@ export const copiesOf = Effect.fnUntraced(function* (files: readonly File[]) {
   const names = new Set<string>();
   yield* addFiles(place, files, (name) => names.add(name)).pipe(
     Effect.tapError(() =>
-      Effect.forEach(names, (name) => Effect.ignore(place.vfs.remove(name))),
+      Effect.forEach(names, (name) =>
+        Effect.ignore(place.vfs.remove(name), { log: true }),
+      ),
     ),
   );
   const copies = (yield* wantedFiles(place)).filter(({ name }) =>
@@ -591,7 +600,9 @@ const dropCopies = Effect.fnUntraced(function* (before: Project) {
   const place = yield* Effect.option(openBrowserPlace);
   if (Option.isNone(place)) return;
   const { vfs } = place.value;
-  yield* Effect.forEach(unused, (file) => Effect.ignore(vfs.remove(file)));
+  yield* Effect.forEach(unused, (file) =>
+    Effect.ignore(vfs.remove(file), { log: true }),
+  );
 });
 
 const dropEdits = (project: Project, photos: Iterable<string>) =>

@@ -59,13 +59,15 @@ export default defineConfig({
     })),
   ],
   webServer: {
-    command: "pnpm dev",
+    command: "pnpm db:migrate:local && pnpm dev",
     url,
     reuseExistingServer: !isCI,
     env: {
+      // Wrangler asks before it migrates, unless nobody is there to answer.
+      CI: "true",
       CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
       ACCOUNTS_CLIENT_SECRET: randomUUID(),
-      STUDIO_SESSION_SECRET: randomUUID(),
+      BETTER_AUTH_SECRET: randomUUID(),
       VITE_MIXPANEL_TOKEN: "test",
       // Nobody answers there: a test does not wait for the network.
       VITE_MIXPANEL_API_HOST: "http://localhost:9",

@@ -5,6 +5,8 @@ export interface Page {
   readonly title: string;
   /** Its name in a list, which is often shorter. */
   readonly label: string;
+  /** What the pages around it are about too, in a long guide. */
+  readonly group?: string | undefined;
   /** Written by the bundler. `Pages.read` is what an app calls. */
   readonly load: () => Promise<{ readonly html: string }>;
 }

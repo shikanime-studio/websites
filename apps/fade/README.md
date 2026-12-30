@@ -10,23 +10,30 @@ them.
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
 - Two places: a Library of all photos, and Edit with every tool in groups that
-  fold. On a phone the groups are tabs under the thumb.
+  fold. On a phone the groups are a row over the pages under the
+  thumb.
+- Panels as tabs that are dragged anywhere, and layouts to choose by their
+  picture: for color, retouching or sorting, and those saved under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
   of colors, which can split in branches and blend again. Every edit is a step,
   the crop too, with a name to change and a preview of the photo up to there.
-  With presets, and copying from photo to photo.
+  They can be copied from photo to photo.
+- Presets under the photo, each drawn on it. Pointing at one tries it, a press
+  keeps it, and what was edited can be saved as a preset.
 - Removing objects, covered with what is around them in the photo.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine, softer
-  lines, and blemishes that are found and covered.
+  lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
 - The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
-- Whiter eyes and teeth, and makeup for lips, cheeks and eyelids.
+- Whiter eyes and teeth, and makeup from lips to
+  eyeliner.
+- Another color for hair, clothes and eyes, also a much lighter one.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
 - A shoot is sorted on your own device: blur, closed eyes, copies and photos that
@@ -53,7 +60,7 @@ them.
   to copy that names no photo.
 - Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
-- A guide with pictures, in a tab beside the photo. It opens without a
+- A guide with pictures, in a tab of its own. It opens without a
   connection. In English only.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.

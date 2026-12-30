@@ -152,9 +152,9 @@ test("each plugin is shown on the open photo, before anyone adds it", async ({
   await expect(page.getByText("Nothing yet.")).toBeVisible();
 });
 
-for (const isLook of [true, false]) {
+for (const isPreset of [true, false]) {
   const { name: label, id } = listedPlugins.find(
-    (one) => one.isLook === isLook,
+    (one) => one.isPreset === isPreset,
   )!;
   test(`${label} is tried with its sliders, and only then added`, async ({
     page,
@@ -192,25 +192,27 @@ for (const isLook of [true, false]) {
   });
 }
 
-test("a look is added to the presets, used, and deleted", async ({ page }) => {
+test("a preset is added to the presets, used, and deleted", async ({
+  page,
+}) => {
   await openFolder(page, [camera]);
   const original = await settled(page, name);
   await search(page, "marketplace");
-  await tab(page, "Looks").click();
-  const looks = listedPlugins.filter(({ isLook }) => isLook);
+  await tab(page, "Presets").click();
+  const presets = listedPlugins.filter(({ isPreset }) => isPreset);
   await expect(
     page.getByRole("list", { name: "Marketplace" }).getByRole("listitem"),
-  ).toHaveCount(looks.length);
-  const label = looks[0]!.name;
+  ).toHaveCount(presets.length);
+  const label = presets[0]!.name;
   await install(page, label);
   await leavePlugins(page);
-  await enter(page, "Color");
+  await page.getByRole("tab", { name: "Presets", exact: true }).click();
   await page
     .getByRole("list", { name: "Presets" })
     .getByRole("button", { name: label, exact: true })
     .click();
   await expect.poll(() => picture(page, name)).not.toBe(original);
-  const looked = await settled(page, name);
+  const given = await settled(page, name);
 
   await openPlugins(page);
   await page.getByRole("button", { name: `Delete ${label}` }).click();
@@ -221,7 +223,7 @@ test("a look is added to the presets, used, and deleted", async ({ page }) => {
   await expect(added(page)).toHaveCount(0);
   await leavePlugins(page);
   // The photo keeps it.
-  expect(await settled(page, name)).toBe(looked);
+  expect(await settled(page, name)).toBe(given);
 });
 
 test("without a photo they are shown on a sample", async ({ page }) => {

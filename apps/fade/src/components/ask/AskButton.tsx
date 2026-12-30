@@ -1,0 +1,32 @@
+import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioIconButton } from "@shikanime-studio/design";
+import { WandSparkles } from "lucide-react";
+import { useIsPhone } from "../../hooks/useIsPhone";
+import { useWords } from "../../i18n/messages";
+import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
+import { assistantStateAtom } from "../../lib/assistant/assistant-atoms";
+import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+
+/**
+ * Opens the field to ask for an edit in, and closes it again. A phone has no
+ * room for it beside the sign of a connected assistant, which can edit as well.
+ */
+export function AskButton() {
+  const t = useWords();
+  const [isOpen, setIsOpen] = useAtom(isAskOpenAtom);
+  const hasEdits = !useAtomValue(isLoadingEditsAtom);
+  const isPhone = useIsPhone();
+  const { connected } = useAtomValue(assistantStateAtom);
+  if (isPhone && connected.size > 0) return null;
+  return (
+    <StudioIconButton
+      aria-expanded={isOpen}
+      icon={<WandSparkles className="h-4.5 w-4.5" />}
+      isDisabled={!hasEdits}
+      label={t("ask")}
+      onClick={() => setIsOpen(!isOpen)}
+      size="sm"
+      variant="ghost"
+    />
+  );
+}

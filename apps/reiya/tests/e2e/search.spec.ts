@@ -51,10 +51,24 @@ test("a search finds all that has the words in its title or its maker's name", a
 
   await search(page, words);
   const main = page.getByRole("main");
-  await expect(
-    main.getByText(new RegExp(`^${String(found.length)} match(es)? across`)),
-  ).toBeVisible();
-  expect(inOrder(await shownCards(main))).toEqual(inOrder(found));
+  const count = main.getByText(/^\d+ match(es)? across/);
+  await expect(count).toBeVisible();
+  const shown = await shownCards(main);
+  await expect(count).toHaveText(new RegExp(`^${String(shown.length)} `));
+  const isFound = ({ href }: ShownCard) =>
+    found.some((card) => card.href === href);
+  expect(inOrder(shown.filter(isFound))).toEqual(inOrder(found));
+  // Characters are also found by how the words of any of their names begin.
+  const starts = needle.match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+  for (const { href, title, maker } of shown.filter((one) => !isFound(one))) {
+    expect(href).toMatch(/^\/characters\//);
+    const names = `${title} ${maker}`
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}\p{M}]+/u);
+    expect(
+      starts.every((start) => names.some((name) => name.startsWith(start))),
+    ).toBe(true);
+  }
 });
 
 test("what a search found opens, and leaves the search as it was", async ({

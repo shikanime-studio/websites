@@ -24,6 +24,9 @@ published: an app in it lists one as `workspace:*`.
 | [std](../../../../../packages/std/README.md) | write a file's size, sort names, take a digest |
 | [devtools](../../../../../packages/devtools/README.md) | look inside it while you develop |
 | [guide](../../../../../packages/guide/README.md) | give it a guide that opens without a connection |
+| [email](../../../../../packages/email/README.md) | write an email and send it once |
+| [telemetry](../../../../../packages/telemetry/README.md) | log what goes wrong in a Worker, without private data |
+| [harness](../../../../../packages/harness/README.md) | let a model work with the tools of an app |
 
 The [design system](../../design/index.md) shows every component of `design`.
 

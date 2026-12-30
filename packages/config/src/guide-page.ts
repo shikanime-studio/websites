@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
-import { chooseInSettings } from "./settings-page";
+import { chooseInSettings, settingsKey } from "./settings-page";
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
@@ -17,6 +17,9 @@ const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
+const [nextPage, previousPage] = [/^Next/, /^Previous/];
+const pagesKey = /^Pages of the guide/;
+const [appsKey, guideLink] = [/: change app$/, /^Guide/];
 
 const whatsNew = [
   { language: "English", title: "What's new" },
@@ -26,14 +29,9 @@ const whatsNew = [
 
 const article = (page: Page) => page.getByRole("article");
 
-/** The way to the guide, wherever the app has its pages. */
+/** The way to the guide in the header of a wide window. */
 const tab = (page: Page) =>
-  page
-    .getByRole("navigation")
-    .getByRole("link", { name: "Guide", exact: true })
-    .filter({ visible: true })
-    // Until its styles are there, a page shows those of a phone too.
-    .first();
+  page.getByRole("banner").getByRole("link", { name: "Guide", exact: true });
 
 async function openFromTab(page: Page, from: string) {
   await page.goto(from);
@@ -50,7 +48,7 @@ async function openFromTab(page: Page, from: string) {
 export function testGuide(from: string, folder: URL) {
   const addresses = pagesIn(folder);
 
-  test("the guide is a tab of the app, and starts with the first steps", async ({
+  test("the guide is in the header, and starts with the first steps", async ({
     page,
   }) => {
     await openFromTab(page, from);
@@ -96,10 +94,11 @@ export function testGuide(from: string, folder: URL) {
       await chooseInSettings(page, language);
       const heading = page.getByRole("heading", { level: 1, name: title });
       await expect(async () => {
-        if (await heading.isVisible()) return;
-        // Its key has the name of the page that is open.
-        await page.getByRole("main").getByRole("button").first().click();
-        await page.getByRole("menuitemradio").last().click({ timeout: 2000 });
+        await page
+          .getByRole("main")
+          .getByRole("link", { name: title, exact: true })
+          .first()
+          .click({ timeout: 2000 });
         await expect(heading).toBeVisible({ timeout: 2000 });
       }).toPass();
       await expect(page).toHaveURL(changesPage);
@@ -122,17 +121,80 @@ export function testGuide(from: string, folder: URL) {
     });
   }
 
+  test("the guide is read from one page to the next, and back", async ({
+    page,
+  }) => {
+    test.skip(addresses.length < 2, "It has a single page.");
+    const next = page.getByRole("link", { name: nextPage });
+    const previous = page.getByRole("link", { name: previousPage });
+    await page.goto("/guide");
+    await expect(previous).toHaveCount(0);
+    await expect(async () => {
+      await next.click({ timeout: 2000 });
+      await expect(page).not.toHaveURL(guide, { timeout: 2000 });
+    }).toPass();
+    await previous.click();
+    await expect(page).toHaveURL(guide);
+  });
+
   test.describe("on a phone", () => {
     test.use(phone());
 
-    test("the guide is under the thumb, and fits", async ({ page }) => {
+    test("the pages are behind a key that stays in reach", async ({ page }) => {
+      const address = await generated(
+        "a page to open",
+        fc.constantFrom(...addresses),
+      );
+      await page.goto("/guide");
+      const key = page.getByRole("button", { name: pagesKey });
+      const list = page.getByRole("dialog", { name: "Pages of the guide" });
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(key).toBeInViewport({ ratio: 1 });
+      await expect(async () => {
+        await key.click({ timeout: 2000 });
+        await expect(list).toBeVisible({ timeout: 2000 });
+      }).toPass();
+      await list.locator(`a[href="${address}"]`).click();
+      await expect(list).toBeHidden();
+      await expect(page).toHaveURL(new RegExp(`${address}$`));
+      await expect(key).toBeVisible();
+    });
+
+    test("the name of the app opens the way to the guide", async ({ page }) => {
+      await page.goto(from);
+      await expect(async () => {
+        await page.getByRole("button", { name: appsKey }).tap();
+        const way = page
+          .getByRole("banner")
+          .getByRole("link", { name: guideLink });
+        await way.tap({ timeout: 2000 });
+        await expect(page).toHaveURL(guide, { timeout: 2000 });
+        await expect(way).toBeHidden();
+      }).toPass();
+    });
+
+    test("the settings lead to the guide and what is new, and it fits", async ({
+      page,
+    }) => {
       const width = await generated(
         "the width of a phone",
         fc.integer({ min: 320, max: 430 }),
       );
       await page.setViewportSize({ width, height: 760 });
-      await openFromTab(page, from);
-      await expect(tab(page)).toBeInViewport({ ratio: 1 });
+      await page.goto(from);
+      for (const [name, address] of [
+        ["Open the guide", guide],
+        ["See what's new", changesPage],
+      ] as const) {
+        await expect(async () => {
+          await settingsKey(page).tap();
+          await page.getByRole("link", { name }).tap({ timeout: 2000 });
+          await expect(page).toHaveURL(address, { timeout: 2000 });
+        }).toPass();
+        await expect(
+          page.getByRole("heading", { level: 1 }).first(),
+        ).toBeVisible();
+      }
       await page.goto(await generated("a page", fc.constantFrom(...addresses)));
       await expectFitForPhone(page);
     });

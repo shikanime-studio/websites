@@ -67,6 +67,7 @@ const picked = (handle: FileSystemFileHandle): Destination => ({
       if ((await handle.getFile()).size > 0) return;
       await handle.remove?.();
     }),
+    { log: true },
   ),
 });
 

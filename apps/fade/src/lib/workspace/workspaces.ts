@@ -3,7 +3,7 @@ import { Schema } from "effect";
 
 /**
  * One kind of work each, in the order of work. A phone shows them one at a
- * time. A window with room for more has two places, of which Edit holds several.
+ * time. A window with room for more has places, of which Edit holds several.
  */
 export const Workspaces = [
   "library",
@@ -17,7 +17,7 @@ export type Workspace = (typeof Workspaces)[number];
 export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
 
 /** The places that Fade comes with. Plugins can add more, see `places.ts`. */
-export const OwnPlaces = ["library", "edit"] as const;
+export const OwnPlaces = ["library", "edit", "export"] as const;
 export type OwnPlace = (typeof OwnPlaces)[number];
 export const isOwnPlace = Schema.is(Schema.Literals(OwnPlaces));
 
@@ -33,7 +33,7 @@ export const isEditGroup = Schema.is(Schema.Literals(EditGroups));
 
 /** Where the tools of a workspace are. */
 export const placeOf = (workspace: Workspace | undefined): OwnPlace =>
-  workspace === "library" ? "library" : "edit";
+  workspace === "library" || workspace === "export" ? workspace : "edit";
 
 /**
  * Where an address leads, of the places there are. One that is not there now,

@@ -2,8 +2,14 @@ import * as Copies from "@shikanime-studio/app/copies";
 import { studioRpc } from "@shikanime-studio/app/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
-import { setIdleTTL, swr } from "effect/reactivity/Atom";
-import { CardData, Category, Convention, group } from "./contract";
+import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
+import {
+  CardData,
+  Category,
+  Convention,
+  group,
+  LONGEST_WORDS,
+} from "./contract";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -13,7 +19,12 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-const { kept, runKept } = studioRpc("reiya/Rpc", group, send, Layer.empty);
+const { Client, kept, runKept } = studioRpc(
+  "reiya/Rpc",
+  group,
+  send,
+  Layer.empty,
+);
 
 const cards = (name: string) =>
   Copies.device.of([name], Schema.Array(CardData));
@@ -43,6 +54,15 @@ export const eventsAtom = revalidated(
 );
 export const charactersAtom = revalidated(
   kept(cards("getCharacters"), (client) => client("getCharacters", undefined)),
+);
+/**
+ * Characters by name, also those that are not among the best known. Not kept:
+ * the device would fill with what people once looked for.
+ */
+export const foundCharactersAtom = family((query: string) =>
+  revalidated(
+    Client.query("findCharacters", { words: query.slice(0, LONGEST_WORDS) }),
+  ),
 );
 export const showcasesAtom = revalidated(
   kept(cards("getShowcases"), (client) => client("getShowcases", undefined)),

@@ -1,0 +1,24 @@
+import type { Point } from "../place/place";
+import type { LivePosition } from "./live-calls";
+
+const EARTH = 6_371_000;
+/** Near enough to look around for each other. */
+export const THERE_METERS = 150;
+
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** How far apart two points are, along the ground. */
+export function metersBetween(one: Point, other: Point): number {
+  const half = (a: number, b: number) => Math.sin(radians(b - a) / 2) ** 2;
+  const part =
+    half(one.lat, other.lat) +
+    Math.cos(radians(one.lat)) *
+      Math.cos(radians(other.lat)) *
+      half(one.lng, other.lng);
+  return 2 * EARTH * Math.asin(Math.sqrt(Math.min(1, part)));
+}
+
+/** A position that may be a street away does not say that someone is there. */
+export const isThere = (position: LivePosition, place: Point): boolean =>
+  position.accuracy <= THERE_METERS &&
+  metersBetween(position, place) <= THERE_METERS;

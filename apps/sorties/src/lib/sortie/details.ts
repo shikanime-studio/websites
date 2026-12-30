@@ -1,19 +1,15 @@
-import type { ConstraintDecoder } from "effect/Schema";
 import type { SortieRow } from "../database";
 import { eq } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
-import { ApiError } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { Database } from "../database";
-import { Guests, Notes } from "../inputs";
+import { Guests, Notes, take } from "../inputs";
 import { asOwner } from "../planner/plan";
 
 /** What is said of a sortie once it exists, by who runs it. */
 
-const tidy = <S extends ConstraintDecoder<unknown>>(shape: S, input: unknown) =>
-  Schema.decodeUnknownEffect(shape)(input).pipe(
-    Effect.mapError(({ message }) => new ApiError({ message })),
-  );
+const NotesField = Schema.Struct({ description: Notes });
+const GuestsField = Schema.Struct({ guests: Guests });
 
 const update = Effect.fnUntraced(function* (
   sortie: SortieRow,
@@ -35,7 +31,9 @@ export const setNotes = Effect.fnUntraced(function* (
   { token, notes }: { token: string; notes: string },
 ) {
   const { sortie } = yield* asOwner(token, viewerId);
-  const description = yield* tidy(Notes, notes);
+  const { description } = yield* take(NotesField, {
+    description: notes,
+  });
   yield* update(sortie, { description: description || null });
 });
 
@@ -45,6 +43,6 @@ export const setGuests = Effect.fnUntraced(function* (
   { token, guests: asked }: { token: string; guests: unknown },
 ) {
   const { sortie } = yield* asOwner(token, viewerId);
-  const guests = yield* tidy(Guests, asked);
+  const { guests } = yield* take(GuestsField, { guests: asked });
   yield* update(sortie, { guests: [...guests] });
 });

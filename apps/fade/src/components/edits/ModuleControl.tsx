@@ -1,21 +1,16 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
-import type { LevelsOf } from "./PlotLevels";
 import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
+import { channelOf } from "../../lib/edits/curve-picks";
 import { ColorWheel } from "./ColorWheel";
-import { CurvePlot } from "./CurvePlot";
+import { LevelCurve } from "./LevelCurve";
 import { ToneCurve } from "./ToneCurve";
 
 const CurveColors: Readonly<Record<string, string>> = {
+  Brightness: "#facc15",
   Red: "#ff5c5c",
   Green: "#4ade80",
   Blue: "#60a5fa",
-};
-
-const LevelsOfGroup: Readonly<Record<string, LevelsOf>> = {
-  Red: "r",
-  Green: "g",
-  Blue: "b",
 };
 
 interface ModuleControlsProps {
@@ -52,6 +47,11 @@ export function ModuleControl({
   );
   const colorOf = (of: string) => CurveColors[of] ?? "white";
   const color = colorOf(group);
+  const onSet = (changes: Readonly<Record<string, number>>) => {
+    for (const [param, value] of Object.entries(changes)) {
+      if (values[param] !== value) onChange(param, value);
+    }
+  };
   return (
     <>
       {wheels.length > 0 && (
@@ -87,24 +87,22 @@ export function ModuleControl({
               key={`${label} ${group}`}
               label={words.control(control)}
               defaults={valuesOf(plugin.params)}
-              levels={LevelsOfGroup[group] ?? "all"}
+              levels={channelOf(group)}
               others={controls.flatMap((other) =>
                 other.kind === "points" && other !== control
                   ? { control: other, color: colorOf(other.group) }
                   : [],
               )}
-              {...{ control, values, color, onChange }}
+              {...{ module: plugin.id, control, values, color, onSet }}
             />
           );
         }
         if (kind !== "curve") return null;
         return (
-          <CurvePlot
+          <LevelCurve
             key={label}
             label={words.control(control)}
-            values={control.points.map(({ param }) => values[param]!)}
-            limit={plugin.params[control.points[0]!.param]!.max}
-            {...{ control, color, onChange }}
+            {...{ module: plugin.id, control, values, color, onSet }}
           />
         );
       })}

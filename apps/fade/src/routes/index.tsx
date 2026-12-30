@@ -9,25 +9,27 @@ import {
 import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
+import { AskBar } from "../components/ask/AskBar";
 import { LibraryBar } from "../components/library/LibraryBar";
+import { TabBar } from "../components/navigation/TabBar";
 import { ChosenBar } from "../components/photos/ChosenBar";
-import { Filmstrip } from "../components/photos/Filmstrip";
 import { MainViewer } from "../components/photos/MainViewer";
 import { PhotoGrid } from "../components/photos/PhotoGrid";
+import { UnderPhoto } from "../components/presets/UnderPhoto";
+import { EditTabs } from "../components/workspace/EditTabs";
 import { PanelArea } from "../components/workspace/PanelArea";
 import { SearchPalette } from "../components/workspace/SearchPalette";
 import { ToolBar } from "../components/workspace/ToolBar";
 import { ToolSheet } from "../components/workspace/ToolSheet";
-import { WorkspaceTabs } from "../components/workspace/WorkspaceTabs";
 import { useCopyKeys } from "../hooks/edits/useCopyKeys";
 import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
 import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
-import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { wordIn } from "../i18n/messages";
 import { editorSearch } from "../lib/address";
@@ -48,6 +50,7 @@ import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
 import { ownPlacesAtom } from "../lib/workspace/places";
 import { ownToolsAtom } from "../lib/workspace/tools";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
+import { placeOf } from "../lib/workspace/workspaces";
 
 const APP_NAME = "Fade";
 
@@ -59,7 +62,7 @@ export const Route = createFileRoute("/")({
     return publicHome({
       site: SITE,
       name: APP_NAME,
-      title: APP_NAME,
+      title: `${APP_NAME} — ${studioWords[language]["purpose.Fade"]}`,
       description: wordIn(language, "app.description"),
       language,
     });
@@ -70,7 +73,6 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   useChoiceKeys();
-  useExportAddress();
   useRatingKeys();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
@@ -101,7 +103,7 @@ function GalleryContainer() {
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       {isPhone ? <PhoneLayout /> : <PanelArea />}
-      <WorkspaceTabs />
+      <TabBar place={place} />
       <SearchPalette />
     </div>
   );
@@ -133,14 +135,10 @@ function PhoneLayout() {
     <>
       {workspace === "library" && <LibraryBar />}
       {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
-      {workspace ? (
-        <ToolSheet workspace={workspace} />
-      ) : (
-        <div className="border-border flex h-20 shrink-0 border-t">
-          <Filmstrip />
-        </div>
-      )}
+      {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
+      {placeOf(workspace) === "edit" && <EditTabs />}
     </>
   );
 }

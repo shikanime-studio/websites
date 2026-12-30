@@ -2,6 +2,7 @@ import * as Copies from "@shikanime-studio/app/copies";
 import { flow, Schema } from "effect";
 import {
   family,
+  refreshOnWindowFocus,
   setIdleTTL,
   swr,
   withReactivity,
@@ -11,7 +12,6 @@ import { Client, kept } from "../rpc/client";
 import {
   Deliveries,
   Flags,
-  Folder,
   KnownPerson,
   MyProfile,
   Plan,
@@ -52,7 +52,12 @@ export const sortieAtom = family((id: string) =>
 export const myProfileAtom = kept(
   Copies.device.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
-).pipe(withReactivity(["myProfile"]), withServerValueInitial);
+).pipe(
+  withReactivity(["myProfile"]),
+  // They come back from Accounts, where they chose their handle.
+  refreshOnWindowFocus,
+  withServerValueInitial,
+);
 
 export const knownPeopleAtom = kept(
   Copies.device.of(["listKnownPeople"], Schema.Array(KnownPerson)),
@@ -73,12 +78,6 @@ export const deliveriesAtom = family((token: string) =>
   kept(Copies.device.of(["listDeliveries", token], Deliveries), (client) =>
     client("listDeliveries", { token }),
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
-);
-
-export const folderAtom = family((token: string) =>
-  kept(Copies.device.of(["getFolder", token], Folder), (client) =>
-    client("getFolder", { token }),
-  ).pipe(withReactivity([{ folder: [token] }]), revalidated),
 );
 
 export const conventionAtom = family((slug: string) =>

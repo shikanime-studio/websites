@@ -1,184 +1,65 @@
 import type { PointsControl } from "@shikanime-studio/images";
-import { curve, paramValues } from "@shikanime-studio/images";
+import { curve, paramValues, toneCurveOf } from "@shikanime-studio/images";
+import * as Num from "effect/Number";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  addPoint,
-  Apart,
-  movePoint,
-  nearestPoint,
-  removePoint,
-  tonePoints,
-  widestGap,
-} from "./tone-points";
+import { Apart } from "./plot-points";
+import { toneCurve } from "./tone-points";
+
+/** What all curves do is in `plot-points.spec.ts`. */
 
 const controls = (curve.controls ?? []).filter(
   (control): control is PointsControl => control.kind === "points",
 );
 const defaults = paramValues(curve, {});
-const hundredth = fc.integer({ min: 0, max: 100 }).map((value) => value / 100);
-const place = fc.record({ x: hundredth, y: hundredth });
+const inside = fc
+  .integer({ min: Apart * 100, max: 100 - Apart * 100 })
+  .map((value) => value / 100);
+const height = fc.integer({ min: 0, max: 100 }).map((value) => value / 100);
+// Evenly drawn: most doubles are next to nothing, which would bend no curve.
+const by = fc.integer({ min: -2000, max: 2000 }).map((value) => value / 10_000);
 
-/** A curve as it is after points were added, moved and taken away. */
-const reached = fc
-  .record({
-    control: fc.constantFrom(...controls),
-    steps: fc.array(
-      fc.record({
-        doing: fc.constantFrom("add", "add", "move", "remove"),
-        slot: fc.nat(controls[0]!.points.length - 1),
-        to: place,
-      }),
-      { maxLength: 20 },
-    ),
-    slid: fc.array(fc.double({ min: -0.5, max: 0.5, noNaN: true }), {
-      ...{ minLength: 5, maxLength: 5 },
-    }),
-  })
-  .map(({ control, steps, slid }) => {
-    const start: Record<string, number> = {
-      ...defaults,
-      ...Object.fromEntries(
-        control.over.points.map(({ param }, i) => [param, slid[i]!]),
-      ),
-    };
-    const values = steps.reduce((now, { doing, slot, to }) => {
-      const changes = {
-        add: () => addPoint(control, now, to.x)?.changes,
-        move: () => movePoint(control, now, slot, to),
-        remove: () => removePoint(control, defaults, slot),
-      }[doing]();
-      return { ...now, ...changes };
-    }, start);
-    return { control, values };
-  });
-
-describe("tonePoints", () => {
-  it("has both ends whatever was done, and all in range", async () => {
-    await fc.assert(
-      fc.property(reached, ({ control, values }) => {
-        const points = tonePoints(control, values);
-        expect(points.filter(({ kind }) => kind === "end")).toHaveLength(2);
-        for (const { x, y } of points) {
-          expect(x).toBeGreaterThanOrEqual(0);
-          expect(x).toBeLessThanOrEqual(1);
-          expect(y).toBeGreaterThanOrEqual(0);
-          expect(y).toBeLessThanOrEqual(1);
-        }
-        for (const [param, { min, max }] of Object.entries(curve.params)) {
-          expect(values[param]).toBeGreaterThanOrEqual(min);
-          expect(values[param]).toBeLessThanOrEqual(max);
-        }
-      }),
-    );
-  });
-});
-
-describe("addPoint", () => {
-  it("adds one where it is asked for, and leaves the others", async () => {
-    await fc.assert(
-      fc.property(reached, hundredth, ({ control, values }, x) => {
-        const before = tonePoints(control, values);
-        const added = addPoint(control, values, x);
-        if (!added) return;
-        const after = tonePoints(control, { ...values, ...added.changes });
-        expect(after).toHaveLength(before.length + 1);
-        expect(after.find(({ slot }) => slot === added.slot)?.x).toBe(x);
-        const others = after.filter(({ slot }) => slot !== added.slot);
-        expect(others.map(({ slot, x }) => [slot, x])).toEqual(
-          before.map(({ slot, x }) => [slot, x]),
-        );
-      }),
-    );
-  });
-
-  it("finds room in the widest gap of a new curve until all are there", () => {
+describe("toneCurve", () => {
+  it("starts with its two ends, on a straight line", () => {
     for (const control of controls) {
-      let values = defaults;
-      for (let i = 2; i < control.points.length; i++) {
-        const middle = widestGap(tonePoints(control, values));
-        const added = addPoint(control, values, middle);
-        expect(added).not.toBeNull();
-        values = { ...values, ...added!.changes };
-      }
-      expect(tonePoints(control, values)).toHaveLength(control.points.length);
-      expect(addPoint(control, values, 0.33)).toBeNull();
+      const { points } = toneCurve(control, defaults, defaults);
+      expect(points.map(({ kind, x, y }) => [kind, x, y])).toEqual([
+        ["end", 0, 0],
+        ["end", 1, 1],
+      ]);
     }
   });
-});
 
-describe("movePoint", () => {
-  it("never takes a point past another", async () => {
+  it("puts a point under the pointer, also where sliders bend it", async () => {
     await fc.assert(
       fc.property(
-        reached,
-        fc.nat(9),
-        place,
-        ({ control, values }, slot, to) => {
-          const before = tonePoints(control, values);
-          const changes = movePoint(control, values, slot, to);
-          const after = tonePoints(control, { ...values, ...changes });
-          expect(after.map((point) => point.slot)).toEqual(
-            before.map((point) => point.slot),
+        ...[fc.constantFrom(...controls), inside, height, by],
+        (control, x, y, slid) => {
+          const start = {
+            ...defaults,
+            ...Object.fromEntries(
+              control.over.points.map(({ param }) => [param, slid]),
+            ),
+          };
+          const { slot, changes } = toneCurve(control, start, defaults).add(
+            0.5,
+          )!;
+          const values = { ...start, ...changes };
+          const moved = toneCurve(control, values, defaults).move(slot, {
+            ...{ x, y },
+          });
+          const { points } = toneCurve(
+            control,
+            { ...values, ...moved },
+            defaults,
           );
-        },
-      ),
-    );
-  });
-
-  it("puts a point where it is asked to where there is room", async () => {
-    await fc.assert(
-      fc.property(fc.constantFrom(...controls), place, ({ ...control }, to) => {
-        fc.pre(to.x >= Apart && to.x <= 1 - Apart);
-        const { slot, changes } = addPoint(control, defaults, 0.5)!;
-        const values = { ...defaults, ...changes };
-        const moved = {
-          ...values,
-          ...movePoint(control, values, slot, to),
-        };
-        const point = tonePoints(control, moved).find(
-          (one) => one.slot === slot,
-        )!;
-        expect(point.x).toBeCloseTo(to.x, 6);
-        expect(point.y).toBeCloseTo(to.y, 4);
-      }),
-    );
-  });
-});
-
-describe("removePoint", () => {
-  it("leaves the straight line once all are gone", async () => {
-    await fc.assert(
-      fc.property(reached, ({ control, values }) => {
-        const bare = control.points.reduce(
-          (now, _, slot) => ({
-            ...now,
-            ...removePoint(control, defaults, slot),
-          }),
-          values,
-        );
-        for (const { x, y } of control.points) {
-          expect([bare[x], bare[y]]).toEqual([defaults[x], defaults[y]]);
-        }
-      }),
-    );
-  });
-});
-
-describe("nearestPoint", () => {
-  it("is within reach, and none is closer", async () => {
-    await fc.assert(
-      fc.property(
-        reached,
-        place,
-        fc.double({ min: 0, max: 0.3, noNaN: true }),
-        ({ control, values }, at, reach) => {
-          const points = tonePoints(control, values);
-          const away = points.map(({ x, y }) => Math.hypot(x - at.x, y - at.y));
-          const near = nearestPoint(points, at, reach);
-          const closest = Math.min(...away);
-          expect(near !== undefined).toBe(closest <= reach);
-          if (near) expect(away[points.indexOf(near)]).toBe(closest);
+          const point = points.find((one) => one.slot === slot)!;
+          expect(point.x).toBeCloseTo(x, 6);
+          // The point itself is from 0 to 1, in hundredths, and what the sliders
+          // add is on top. Between two sliders that is more than either.
+          const { over } = toneCurveOf(control, start)(x);
+          const nearest = Num.clamp(y, { minimum: over, maximum: 1 + over });
+          expect(Math.abs(point.y - nearest)).toBeLessThan(0.005 + 1e-6);
         },
       ),
     );

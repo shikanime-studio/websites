@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
+import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
-import { StudioNotFound } from "@shikanime-studio/design";
+import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
-import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import {
   createRootRoute,
   Outlet,
@@ -15,7 +15,7 @@ import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
-import { ACCOUNTS_SITE } from "../lib/config";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { usageAtom } from "../lib/drive/drive-atoms";
 import { messageOf } from "../lib/drive/drive-message";
 import { driveOutbox } from "../lib/drive/drive-outbox";
@@ -24,13 +24,19 @@ import { outbox } from "../lib/waiting/outbox";
 const APP_NAME = "Transfert";
 
 export const Route = createRootRoute({
-  head: () =>
-    studioHead({
-      css: appCss,
+  head: () => {
+    const language = currentLanguage();
+    const app = {
+      name: APP_NAME,
       title: APP_NAME,
-      description: wordIn(currentLanguage(), "app.description"),
-      meta: [hiddenPage],
-    }),
+      description: wordIn(language, "app.description"),
+    };
+    return studioHead({
+      css: appCss,
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
+    });
+  },
   component: RootComponent,
   notFoundComponent: () => <StudioNotFound />,
   shellComponent: RootDocument,
@@ -60,13 +66,9 @@ function RootComponent() {
     >
       <SendWaiting />
       <SendToDrives />
-      <div className="studio-frame">
-        <Navbar />
-        <main className="studio-blueprint flex grow flex-col justify-center">
-          <Outlet />
-        </main>
-        <TabBar />
-      </div>
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+        <Outlet />
+      </StudioFrame>
     </StudioRoot>
   );
 }

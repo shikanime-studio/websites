@@ -1,5 +1,6 @@
 import type { GraphLayout, Place, Point } from "../../lib/edits/graph-layout";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { middleOfSight } from "../../lib/edits/graph-view";
 
 const middleOf = ({ x, y, width, height }: Place): Point => ({
   x: x + width / 2,
@@ -20,11 +21,13 @@ const isWithin = (a: Place, b: Place): boolean =>
 
 /**
  * What the graph is seen through. As the graph grows, it keeps all of it in the
- * middle, or the chosen step of one that is larger. Else, and once it was moved
+ * middle of the panel, or the chosen step of one that is larger. Else, and once it was moved
  * by hand, it stays there, unless a step is chosen that is out of sight.
  */
 export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   const { width, height } = layout;
+  /** With the buttons beside the graph. */
+  const panelRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<HTMLDivElement>(null);
   const middleRef = useRef<Point>(null);
@@ -37,12 +40,13 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
     const { left, top } = graphRef.current!.getBoundingClientRect();
     return { x: x - left, y: y - top };
   };
-  /** The part of the graph that is in sight. */
-  const seen = (): Place => {
-    const { left, top, width, height } =
-      viewRef.current!.getBoundingClientRect();
+  /** Where something on the screen is in the graph. */
+  const placeOf = (element: Element): Place => {
+    const { left, top, width, height } = element.getBoundingClientRect();
     return { ...pointOf({ x: left, y: top }), width, height };
   };
+  /** The part of the graph that is in sight. */
+  const seen = (): Place => placeOf(viewRef.current!);
   /** "auto" is smooth, for who wants things to move. */
   const show = (to: Point, behavior: ScrollBehavior) => {
     const { x, y } = middleOf(seen());
@@ -50,10 +54,17 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   };
   const fit = (behavior: ScrollBehavior) => {
     const view = seen();
-    const all = middleOf({ x: 0, y: 0, width, height });
-    const at = chosen ? middleOf(chosen) : all;
-    const x = width <= view.width ? all.x : at.x;
-    show({ x, y: height <= view.height ? all.y : at.y }, behavior);
+    const panel = middleOf(placeOf(panelRef.current!));
+    const at = middleOf(chosen ?? { x: 0, y: 0, width, height });
+    const x = middleOfSight({
+      ...{ graph: width, chosen: at.x, view: view.width },
+      aside: panel.x - middleOf(view).x,
+    });
+    const y = middleOfSight({
+      ...{ graph: height, chosen: at.y, view: view.height },
+      aside: panel.y - middleOf(view).y,
+    });
+    show({ x, y }, behavior);
   };
 
   const follow = useEffectEvent(() => {
@@ -77,7 +88,8 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   }, [layout]);
 
   // The page takes the graph away before it stops telling of its size.
-  const isGone = () => !graphRef.current || !viewRef.current;
+  const isGone = () =>
+    !graphRef.current || !viewRef.current || !panelRef.current;
   const resize = useEffectEvent(() => {
     if (isGone()) return;
     const middle = middleRef.current;
@@ -91,7 +103,7 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   }, []);
 
   return {
-    ...{ viewRef, graphRef, pointOf },
+    ...{ panelRef, viewRef, graphRef, pointOf },
     /** Someone moves it by hand. */
     moved: () => {
       wasMovedRef.current = true;

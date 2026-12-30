@@ -41,8 +41,12 @@ const Query = new RegExp(
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const problem = (status: number, reason: string) =>
   json({ error: { code: status, errors: [{ reason }] } }, status);
-const joined = (...all: readonly Bytes[]): Bytes =>
-  new Uint8Array(all.flatMap((bytes) => [...bytes]));
+const joined = (one: Bytes, other: Bytes): Bytes => {
+  const both = new Uint8Array(one.length + other.length);
+  both.set(one);
+  both.set(other, one.length);
+  return both;
+};
 
 export interface GoogleServer {
   readonly fetch: typeof globalThis.fetch;
@@ -213,6 +217,10 @@ export const makeGoogleServer = ({
         return problem(server.refuse.status, server.refuse.reason);
       }
       const session = sessions.get(url.searchParams.get("upload_id") ?? "");
+      if (session && request.method === "DELETE") {
+        sessions.delete(url.searchParams.get("upload_id") ?? "");
+        return new Response(null, { status: 499 });
+      }
       if (session) return receive(session, request, body);
       if (request.headers.get("Authorization") !== `Bearer ${token}`) {
         return problem(401, "authError");

@@ -50,6 +50,7 @@ import {
 } from "./edits";
 import { PinSchema, pinVersion, writeNote } from "./marks";
 import { holderOf, partIn, setPart } from "./photo-parts";
+import { givePreset, presetStepOf, takePreset } from "./preset-step";
 
 /**
  * Everything that can be done to the edits of a photo, as data. The interface
@@ -102,10 +103,24 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    */
   applyModules: { layer: Schema.String, modules: ModuleSettingsSchema },
   /**
+   * Give the whole photo a preset, as a step under all that was done to it. It
+   * takes the place of the one that is there, as a photo has one at a time.
+   */
+  applyPreset: {
+    preset: Text,
+    name: Text,
+    modules: ModuleSettingsSchema,
+    id: Schema.optionalKey(Text),
+  },
+  /** How much of its preset the photo has, from 0 to 1. */
+  setPresetStrength: { strength: Schema.Finite },
+  removePreset: {},
+  /**
    * A mask must be of the same kind. An overlay of the kind "range" is for
    * colors of the whole photo, and any other can have a range too. "skin",
-   * "eyes", "teeth", "undereyes", "lips", "blush" and "eyeshadow" have a mask of
-   * people, and retouch from the start. So do "backdrop", which puts a color
+   * "eyes", "teeth", "undereyes", "lips", "blush", "eyeshadow", "brows",
+   * "haircolor", "clothescolor", "eyecolor", "eyeliner" and "contour" have a mask of people, and retouch from the
+   * start. So do "backdrop", which puts a color
    * behind them, and "blur", which blurs what is there. "faceshape" has one of
    * faces, and changes nothing until the module "face" is set. "bodyshape" is the
    * same for bodies, with the module "body". One of the kind "whole" is for the
@@ -370,6 +385,9 @@ type CommandOf<T extends Tag> = {
 }[T];
 type Rules = { readonly [T in Tag]: Rule<CommandOf<T>> };
 
+const checkPreset = (draft: Graph): Refusal | null =>
+  refuseIf(!presetStepOf(draft), "The photo has no preset");
+
 const splitsIn = (draft: Graph) => stepsIn(draft).filter(isSplit);
 
 /** Every command there is, one entry each. */
@@ -419,6 +437,25 @@ const rules: Rules = {
     refuse: ({ draft }, { layer, modules }) =>
       checkId("overlay", layersIn(draft), layer) ?? checkModules(modules),
     perform: (edits, { layer, modules }) => setModules(edits, layer, modules),
+  },
+  applyPreset: {
+    refuse: (edits, { id, modules }) =>
+      checkModules(modules) ??
+      (presetStepOf(edits.draft) ? null : checkNew(edits, [id])),
+    perform: (edits, { id, preset, name, modules }, stamp) =>
+      givePreset(edits, { id: preset, name, modules }, id ?? stamp.id()),
+  },
+  setPresetStrength: {
+    refuse: ({ draft }, { strength }) =>
+      checkPreset(draft) ?? checkOpacity(strength),
+    perform: (edits, { strength }) => {
+      const step = presetStepOf(edits.draft);
+      return step ? patchLayer(edits, step.id, { opacity: strength }) : edits;
+    },
+  },
+  removePreset: {
+    refuse: ({ draft }) => checkPreset(draft),
+    perform: (edits) => takePreset(edits),
   },
   addLayer: {
     refuse: (edits, { kind, id, mask, range, after }) =>
@@ -557,6 +594,11 @@ export interface BatchOptions {
   /** Names the version. By default it is named after what changed. */
   readonly label?: string;
   readonly author?: Author;
+  /** What each command comes to, on the steps that are there by then. */
+  readonly onSteps?: (
+    graph: Graph,
+    command: DraftCommand,
+  ) => readonly DraftCommand[];
 }
 
 /**
@@ -566,16 +608,18 @@ export interface BatchOptions {
 export function runAll(
   edits: PhotoEdits,
   commands: readonly DraftCommand[],
-  { label, author }: BatchOptions,
+  { label, author, onSteps = (_, command) => [command] }: BatchOptions,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, BatchRefusal> {
   let after = edits;
   for (const [index, command] of commands.entries()) {
-    const result = run(after, command, stamp);
-    if (Result.isFailure(result)) {
-      return Result.fail({ index, refusal: result.failure });
+    for (const one of onSteps(after.draft, command)) {
+      const result = run(after, one, stamp);
+      if (Result.isFailure(result)) {
+        return Result.fail({ index, refusal: result.failure });
+      }
+      after = result.success;
     }
-    after = result.success;
   }
   const name = label ?? describeChange(edits.draft, after.draft);
   return Result.succeed(replaceDraft(edits, after.draft, name, stamp, author));

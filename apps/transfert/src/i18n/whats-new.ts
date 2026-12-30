@@ -7,6 +7,40 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Say more with a link, and choose when it ends",
+        text: "Give a link a name, a message and a password, and let it last 1, 3, 7 or 30 days. All of it can be changed after you sent it. You can also drop files and folders on the page.",
+      },
+      fr: {
+        title: "Un lien en dit plus, et finit quand vous voulez",
+        text: "Donnez au lien un nom, un message et un mot de passe, et choisissez s'il dure 1, 3, 7 ou 30 jours. Tout se modifie après l'envoi. Vous pouvez aussi déposer des fichiers et des dossiers sur la page.",
+      },
+      ja: {
+        title: "リンクに名前や期限をつける",
+        text: "リンクに名前、メッセージ、パスワードをつけ、期限を1日、3日、7日、30日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Your drive no longer stands still",
+        text: "Files that you added could stay at “Waiting to be sent” after you loaded the page again. They now go on being sent at once.",
+      },
+      fr: {
+        title: "Votre espace ne se bloque plus",
+        text: "Des fichiers ajoutés pouvaient rester à « En attente d'envoi » après un rechargement de la page. Leur envoi reprend maintenant aussitôt.",
+      },
+      ja: {
+        title: "ドライブが止まらなくなりました",
+        text: "ページを読み込み直すと、追加したファイルが送信待ちのままになることがありました。これからはすぐに送信が続きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Your files stay out of search engines",
         text: "Transfert now tells search engines to leave out the files and links you send.",
       },

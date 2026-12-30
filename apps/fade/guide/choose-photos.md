@@ -1,5 +1,6 @@
 ---
-position: 14
+position: 23
+group: Work through a shoot
 ---
 
 # Rate and filter photos

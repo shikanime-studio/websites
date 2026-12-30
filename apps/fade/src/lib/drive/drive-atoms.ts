@@ -237,7 +237,7 @@ export const exportToDriveAtom = driveRuntime.fn(
           ),
         ),
       );
-      yield* Effect.ignore(send);
+      yield* Effect.ignore(send, { log: true });
       const left = yield* Effect.orElseSucceed(waiting, () => []);
       const isWaiting = left.some(({ id }) =>
         kept.some((one) => one.id === id),

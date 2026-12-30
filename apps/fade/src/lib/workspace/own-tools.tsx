@@ -1,4 +1,5 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { ScopeId } from "../scopes/scopes";
 import type { Tool } from "./tools";
 import { crop } from "@shikanime-studio/images";
 import { CropSection } from "../../components/crop/CropSection";
@@ -16,9 +17,10 @@ import { ProjectSection } from "../../components/projects/ProjectSection";
 import { ReleasesSection } from "../../components/releases/ReleasesSection";
 import { ReshapeSection } from "../../components/reshape/ReshapeSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
-import { ScopesPanel } from "../../components/scopes/ScopesPanel";
+import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { MatchSection } from "../../components/shoot/MatchSection";
 import { SortSection } from "../../components/shoot/SortSection";
+import { ScopeIds } from "../scopes/scopes";
 import { ModuleOrder, StepToolId } from "./tools";
 import { workspaceOf } from "./workspaces";
 
@@ -35,6 +37,17 @@ export const moduleTools = (
       isForLayer: module.kind !== "lens",
       render: () => <ModuleSection plugin={module} />,
     }));
+
+/** One of the scopes. A wide window has a panel for each instead. */
+const scopeTool = (id: ScopeId, index: number): Tool => ({
+  ...{ id, label: `scope.${id}`, workspaces: ["color"] },
+  ...{ order: 70 + index, isForPhone: true },
+  render: () => (
+    <div className="h-64">
+      <ScopePanel id={id} />
+    </div>
+  ),
+});
 
 /** The tools that Fade comes with, each a plugin that adds one. */
 export const ownTools: readonly Tool[] = [
@@ -98,14 +111,10 @@ export const ownTools: readonly Tool[] = [
   },
   {
     ...{ id: "presets", label: "presets", workspaces: ["color"], order: 60 },
-    isForLayer: true,
+    isForMask: true,
     render: () => <PresetsSection />,
   },
-  {
-    ...{ id: "scopes", label: "panel.scopes", workspaces: ["color"] },
-    ...{ order: 70, isForPhone: true },
-    render: () => <ScopesPanel />,
-  },
+  ...ScopeIds.map(scopeTool),
   {
     ...{ id: "ownEffects", label: "effects.own", workspaces: ["effects"] },
     order: 60,

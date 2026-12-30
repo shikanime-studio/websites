@@ -1,10 +1,14 @@
+import * as QuietRpc from "@shikanime-studio/std/rpc";
 import { Context, Schema } from "effect";
-import { Rpc, RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
+import { RpcGroup, RpcMiddleware, RpcSerialization } from "effect/rpc";
 import { PartSize, UploadSchema } from "../drive/contract";
 import { EntrySchema, FileSchema, FolderSchema } from "../entry";
 import {
+  BadName,
   Changed,
   Denied,
+  InsideItself,
+  NameTaken,
   ReadErrors,
   Unavailable,
   WriteErrors,
@@ -27,14 +31,24 @@ export const MostKept = 5000;
 const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
 export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+/** An id in Accounts. */
+const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+/** An app, as Accounts knows it. */
+const App = Person;
 const NewId = Schema.String.check(Schema.isUUID());
+
+/** Where contents can be: the storage of the studio, or someone's own. */
+export const StorageSchema = Schema.Literals(["studio", "google"]);
+export type StorageKind = typeof StorageSchema.Type;
 
 export const BoxSchema = Schema.Struct({
   id: BoxId,
-  /** Bytes in all boxes of its owner. */
+  /** Where new files go: our storage, or the one of its owner. */
+  storage: StorageSchema,
+  /** Bytes in all boxes of its owner, or in all of their own storage. */
   used: Count,
-  /** What they can hold together. */
-  quota: Count,
+  /** What it can hold together. Null when there is no end to it. */
+  quota: Schema.NullOr(Count),
 });
 export type Box = typeof BoxSchema.Type;
 
@@ -44,19 +58,41 @@ export const BegunSchema = Schema.Union([
     kind: Schema.Literal("open"),
     /** The parts that are here already. */
     arrived: Schema.Array(Count),
+    /** How many can be sent at once. With 1, they go in order. */
+    together: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
   }),
   Schema.Struct({ kind: Schema.Literal("done"), file: FileSchema }),
 ]);
 export type Begun = typeof BegunSchema.Type;
+
+/** Something in a box, and the folder that it is in. */
+export const PlacedSchema = Schema.Struct({
+  folder: Schema.String,
+  entry: EntrySchema,
+});
+export type Placed = typeof PlacedSchema.Type;
+
+/** What was deleted from a box and can be had back, the last one first. */
+export const BinSchema = Schema.Struct({
+  /** A folder stands for all that was deleted with it. */
+  items: Schema.Array(
+    Schema.Struct({
+      ...PlacedSchema.fields,
+      /** In milliseconds. */
+      deletedAt: Schema.Finite,
+    }),
+  ),
+  /** To ask for what was deleted before these. Null when there is no more. */
+  next: Schema.NullOr(Count),
+});
+export type Bin = typeof BinSchema.Type;
 
 /** What happened in a box since someone last asked. */
 export const ChangesSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("changes"),
     /** What is new or different, and the folder that it is in. */
-    changed: Schema.Array(
-      Schema.Struct({ folder: Schema.String, entry: EntrySchema }),
-    ),
+    changed: Schema.Array(PlacedSchema),
     removed: Schema.Array(Schema.String),
     /** To ask from here the next time. */
     next: Schema.String,
@@ -68,10 +104,13 @@ export const ChangesSchema = Schema.Union([
 ]);
 export type Changes = typeof ChangesSchema.Type;
 
-/** The app that asks, and the person it asks for, as Accounts knows them. */
+/**
+ * The app that asks, and the person it asks for, as Accounts knows them. Null
+ * for an app that asks in its own name, with nobody signed in.
+ */
 export class BoxCaller extends Context.Service<
   BoxCaller,
-  { readonly app: string; readonly person: string }
+  { readonly app: string; readonly person: string | null }
 >()("@shikanime-studio/vfs/BoxCaller") {}
 
 /** Refuses an app that nobody allowed to keep files. */
@@ -102,72 +141,114 @@ const some = {
 };
 
 export const boxGroup = RpcGroup.make(
-  Rpc.make("box", { payload: inBox, success: BoxSchema, error: ReadError }),
-  /** A box that only the app that made it opens, for this person. */
-  Rpc.make("makeBox", {
-    payload: { box: NewId },
+  QuietRpc.make("box", {
+    payload: inBox,
     success: BoxSchema,
     error: ReadError,
   }),
-  Rpc.make("changes", {
+  /**
+   * A box that only the app that made it opens, for this person or in its own
+   * name. In its own name it says whose room the files take.
+   */
+  QuietRpc.make("makeBox", {
+    payload: { box: NewId, owner: Schema.optional(Person) },
+    success: BoxSchema,
+    error: ReadError,
+  }),
+  QuietRpc.make("changes", {
     payload: { ...inBox, since: Schema.optional(Schema.String) },
     success: ChangesSchema,
     error: ReadError,
   }),
-  Rpc.make("list", {
+  QuietRpc.make("list", {
     payload: byId,
     success: Schema.Array(EntrySchema),
     error: ReadError,
   }),
-  Rpc.make("makeFolder", {
+  QuietRpc.make("makeFolder", {
     payload: { ...byNewId, folder: Schema.String, name: Schema.String },
     success: FolderSchema,
     error: WriteError,
   }),
-  Rpc.make("stat", { payload: byId, success: EntrySchema, error: ReadError }),
-  Rpc.make("remove", { payload: byId, error: ReadError }),
-  Rpc.make("read", {
+  QuietRpc.make("stat", {
+    payload: byId,
+    success: EntrySchema,
+    error: ReadError,
+  }),
+  /** Into the bin, with all it holds. */
+  QuietRpc.make("remove", { payload: byId, error: ReadError }),
+  /** Another name, another folder, or both. A folder goes with all it holds. */
+  QuietRpc.make("move", {
+    payload: { ...byId, folder: Schema.String, name: Schema.String },
+    success: EntrySchema,
+    error: Schema.Union([...ReadErrors, BadName, InsideItself, NameTaken]),
+  }),
+  QuietRpc.make("bin", {
+    payload: { ...inBox, before: Schema.optional(Count) },
+    success: BinSchema,
+    error: ReadError,
+  }),
+  /**
+   * Out of the bin, with all that was deleted with it. It gets another name if
+   * its own is taken, and goes to the top if its folder is gone.
+   */
+  QuietRpc.make("putBack", {
+    payload: byId,
+    success: PlacedSchema,
+    error: ReadError,
+  }),
+  /**
+   * Erases something in the bin for good, or all of it when nothing is said.
+   * What an app keeps stays until it lets go.
+   */
+  QuietRpc.make("erase", {
+    payload: { ...inBox, id: Schema.optional(Schema.String) },
+    error: ReadError,
+  }),
+  QuietRpc.make("read", {
     payload: { ...byId, ...some },
     success: Schema.Uint8Array,
     error: ReadError,
     stream: true,
   }),
   /** `Changed` when this id is of something else already. */
-  Rpc.make("begin", {
+  QuietRpc.make("begin", {
     payload: { ...byNewId, what: UploadSchema },
     success: BegunSchema,
     error: WriteError,
   }),
-  Rpc.make("fill", {
+  QuietRpc.make("fill", {
     payload: { ...byNewId, part: Count, bytes: PartSchema },
     error: WriteError,
   }),
-  Rpc.make("finish", {
+  QuietRpc.make("finish", {
     payload: byNewId,
     success: FileSchema,
     error: WriteError,
   }),
-  Rpc.make("cancel", { payload: byNewId, error: ReadError }),
+  QuietRpc.make("cancel", { payload: byNewId, error: ReadError }),
   /**
    * Keeps these revisions of files, even once the files have another one or
-   * are gone, until `letGo`. All of them, or none and `NotFound`.
+   * are gone, until `letGo`. All of them, or none and `NotFound`. The app that
+   * is the `reader` can then `readRevision` them and `letGo`, in its own name.
    */
-  Rpc.make("keep", {
+  QuietRpc.make("keep", {
     payload: {
       ...byNewId,
       revisions: Schema.Array(Schema.String).check(
         Schema.isMinLength(1),
         Schema.isMaxLength(MostKept),
       ),
+      reader: Schema.optional(App),
     },
     error: Schema.Union([...ReadErrors, Changed]),
   }),
-  Rpc.make("letGo", { payload: byNewId, error: ReadError }),
+  QuietRpc.make("letGo", { payload: byNewId, error: ReadError }),
   /**
    * The bytes of a revision that a file has, or that is kept. A file that was
    * deleted has its last one for as long as it can be had back.
    */
-  Rpc.make("readRevision", {
+  QuietRpc.make("readRevision", {
     payload: { ...byId, ...some },
     success: Schema.Uint8Array,
     error: ReadError,

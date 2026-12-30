@@ -15,11 +15,11 @@ const folder = mkdtempSync(join(tmpdir(), "transfert-"));
 const expiresAt = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
 
 const rows = samples.map(({ name, buffer }, position) => {
-  const id = `${SampleId}/${String(position)}`;
+  const key = `${SampleId}/${String(position)}`;
   const path = join(folder, String(position));
   writeFileSync(path, buffer);
-  wrangler("r2", "object", "put", `transfert/${id}`, "--file", path);
-  return `('${id}', '${name}', ${String(buffer.length)}, ${String(position)}, '${id}', 'sample', 0, ${String(expiresAt)})`;
+  wrangler("r2", "object", "put", `transfert/${key}`, "--file", path);
+  return `('${SampleId}', ${String(position)}, '${name}', ${String(buffer.length)}, '${key}')`;
 });
 
 const sql = join(folder, "seed.sql");
@@ -28,7 +28,9 @@ writeFileSync(
   `insert or replace into user (id, name, email, email_verified, created_at, updated_at)
   values ('sample', 'Sample', 'sample@example.com', 1, 0, 0);
 delete from transfer where user_id = 'sample';
-insert into transfer (id, filename, size, position, object_key, user_id, created_at, expires_at)
+insert into transfer (id, user_id, created_at, expires_at)
+  values ('${SampleId}', 'sample', 0, ${String(expiresAt)});
+insert into transfer_file (transfer_id, position, filename, size_bytes, object_key)
   values ${rows.join(", ")};`,
 );
 wrangler("d1", "execute", "transfert", "--yes", "--file", sql);

@@ -12,6 +12,9 @@
 // redirect of that permission too, which ends in
 // `/api/auth/callback/accounts-transfert`.
 //
+// With `--own boxes`, the app can do that in its own name, with nobody signed in.
+// `ownScopes` has all there is. No person is asked, so give only what it needs.
+//
 // The provider stores only a SHA-256 hash of the secret; the plaintext is
 // written once to --out so it can be installed as a Worker secret. Without
 // --out, an app that is registered keeps the secret it has, and only what it
@@ -20,11 +23,15 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import process from "node:process";
+import { handlesScope } from "@shikanime-studio/app/access/handles-scope";
 import {
   accessApps,
   accessProviderOf,
   accessScopes,
   isAccess,
+  isOwnAccess,
+  ownAccessApps,
+  ownScopes,
   signInScopes,
 } from "@shikanime-studio/app/access/scopes";
 import { newsScope } from "@shikanime-studio/app/news/scope";
@@ -42,12 +49,13 @@ const clientId = read("--id");
 const name = read("--name") ?? clientId;
 const redirects = readAll("--redirect").filter(Boolean);
 const uses = readAll("--uses");
+const own = readAll("--own");
 const out = read("--out");
 const scope = args.includes("--local") ? "--local" : "--remote";
 
 if (!clientId || redirects.length === 0) {
   console.error(
-    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <access>...] [--out <file>] [--local|--remote]",
+    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <access>...] [--own <access>...] [--out <file>] [--local|--remote]",
   );
   process.exit(1);
 }
@@ -64,6 +72,13 @@ for (const access of uses) {
   }
 }
 
+for (const access of own) {
+  if (!isOwnAccess(access)) {
+    console.error(`${access} is nothing that an app can do in its own name`);
+    process.exit(1);
+  }
+}
+
 const secret = randomBytes(32).toString("base64url");
 const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
@@ -71,7 +86,11 @@ const postLogout = redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
 const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
 /** What an app does in its own name, with nobody signed in. */
-const ownScopes = [newsScope];
+const scopesInOwnName = [
+  newsScope,
+  handlesScope,
+  ...own.map((access) => ownScopes[access]),
+];
 const grants = ["authorization_code", "refresh_token", "client_credentials"];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
@@ -80,7 +99,10 @@ const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
  * Its tokens are short, as an app can't tell when one is taken back.
  */
 const resources = [
-  ...new Set(uses.map((access) => accessApps[access])),
+  ...new Set([
+    ...uses.map((access) => accessApps[access]),
+    ...own.map((access) => ownAccessApps[access]),
+  ]),
 ].flatMap((app) => {
   const site = siteOf(app, undefined, scope === "--local");
   // All that this app offers: what each client may ask is said by the client.
@@ -88,6 +110,9 @@ const resources = [
     ...signInScopes,
     ...Object.entries(accessScopes)
       .filter(([access]) => accessApps[access] === app)
+      .map(([, name]) => name),
+    ...Object.entries(ownScopes)
+      .filter(([access]) => ownAccessApps[access] === app)
       .map(([, name]) => name),
   ]);
   return [
@@ -110,7 +135,7 @@ VALUES (
 const change = `
 UPDATE oauth_client SET
   scopes = ${json(scopes)},
-  client_credentials_scopes = ${json(ownScopes)},
+  client_credentials_scopes = ${json(scopesInOwnName)},
   grant_types = ${json(grants)},
   redirect_uris = ${json(redirects)},
   post_logout_redirect_uris = ${json(postLogout)},
@@ -126,7 +151,7 @@ INSERT INTO oauth_client (
   response_types, require_pkce, enable_end_session
 ) VALUES (
   ${text(`client-${clientId}`)}, ${text(clientId)}, ${text(hashed)}, 0, 0,
-  ${text("public")}, ${json(scopes)}, ${json(ownScopes)},
+  ${text("public")}, ${json(scopes)}, ${json(scopesInOwnName)},
   ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
   ${text(`https://${clientId}.shikanime.studio`)}, ${text("web")},
   ${text("client_secret_post")},

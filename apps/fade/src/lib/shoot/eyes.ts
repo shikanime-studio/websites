@@ -67,7 +67,9 @@ export function openEyesOf({ outlines }: Faces, size: Size): number[] {
 /** Where the eyes and mouths are, with what is between: that has to be sharp. */
 export function faceAreasOf({ outlines }: Faces, size: Size): Area[] {
   const places = new Map<number, Place[]>();
-  for (const { person, loops } of outlines) {
+  for (const { person, part, loops } of outlines) {
+    // Those go to the side of the face, and past it.
+    if (part === "hollows") continue;
     const all = places.get(person) ?? [];
     all.push(...loops.flatMap((loop) => inPixels(loop, size)));
     places.set(person, all);

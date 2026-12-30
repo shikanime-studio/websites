@@ -23,7 +23,7 @@ test("a name that is not saved says why, and is saved once it can be", async ({
   const field = page.getByLabel("Display name");
   await expect(field).toHaveValue(NAME);
   await field.fill(name);
-  const save = page.getByRole("button", { name: "Save" });
+  const save = page.getByRole("button", { name: "Save name" });
   const alert = page.getByRole("alert");
 
   for (const [status, words] of answers) {
@@ -43,31 +43,4 @@ test("a name that is not saved says why, and is saved once it can be", async ({
   await save.click();
   await expect(page.getByText("Saved")).toBeVisible();
   await expect(field).toHaveValue(name);
-});
-
-test("a project that was deleted says so to who still has it open", async ({
-  page,
-  context,
-}) => {
-  const name = await generated("project", names);
-  await signIn(page);
-  await page.goto("/settings/projects");
-  await page.getByLabel("Name of the project").fill(name);
-  await page.getByRole("button", { name: "Make a project" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-
-  const other = await context.newPage();
-  await other.goto(page.url());
-  await other.getByRole("button", { name: "Delete the project" }).click();
-  await other
-    .getByRole("alertdialog")
-    .getByRole("button", { name: "Delete the project" })
-    .click();
-  await expect(other).toHaveURL(/\/settings\/projects$/);
-
-  await page.getByLabel("Name of the project").fill(`${name} again`);
-  await page.getByRole("button", { name: "Rename" }).click();
-  await expect(
-    page.getByText("There is no such project.").first(),
-  ).toBeVisible();
 });

@@ -13,22 +13,29 @@ const tabRuntime = runtime(
     : layerStorage(() => window.sessionStorage),
 );
 
-const NAME_KEY = "accounts:draft:name";
+const Keys = {
+  name: "accounts:draft:name",
+  handle: "accounts:draft:handle",
+} as const;
 
-/** A display name typed and not saved yet, kept as long as the tab. */
-export const nameDraftAtom = kvs({
-  runtime: tabRuntime,
-  key: NAME_KEY,
-  schema: Schema.NullOr(Schema.String),
-  defaultValue: () => null,
-  // The server has no drafts, so the page starts from what it sent.
-  // Released and read again soon after, it would store its default instead.
-}).pipe(
-  withServerValue(() => null),
-  keepAlive,
-);
+/** Something typed and not saved yet, kept as long as the tab. */
+const draftAtom = (key: string) =>
+  kvs({
+    runtime: tabRuntime,
+    key,
+    schema: Schema.NullOr(Schema.String),
+    defaultValue: () => null,
+    // The server has no drafts, so the page starts from what it sent.
+    // Released and read again soon after, it would store its default instead.
+  }).pipe(
+    withServerValue(() => null),
+    keepAlive,
+  );
+
+export const nameDraftAtom = draftAtom(Keys.name);
+export const handleDraftAtom = draftAtom(Keys.handle);
 
 /** For whoever signs out: the next person must not find it. */
 export function forgetDrafts(storage: Storage): void {
-  storage.removeItem(NAME_KEY);
+  for (const key of Object.values(Keys)) storage.removeItem(key);
 }

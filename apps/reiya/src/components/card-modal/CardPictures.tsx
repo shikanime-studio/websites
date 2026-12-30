@@ -27,12 +27,7 @@ export function CardPictures({
     >
       <div className="flex flex-col gap-4 p-4 md:p-8">
         {images.length === 0 && (
-          <NoPicture
-            title={title}
-            width={600}
-            height={400}
-            className="h-auto w-full"
-          />
+          <NoPicture title={title} className="aspect-3/2" />
         )}
         {images.map((image) => (
           <div

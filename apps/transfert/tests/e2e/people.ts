@@ -54,9 +54,9 @@ export function connectGoogle(email: string, token: string) {
   );
 }
 
-/** As if the link had been sent more than a week ago. */
+/** As if the time of the link had passed. */
 export function expireTransfer(id: string) {
-  change(`update transfer set expires_at = 1 where id like '${id}/%'`);
+  change(`update transfer set expires_at = 1 where id = '${id}'`);
 }
 
 export const openDrive = (page: Page, title: string) =>

@@ -90,12 +90,12 @@ describe("home", () => {
             tabs={others.map((page) => ({
               ...page,
               icon: <svg />,
-              isDisabled: true,
+              disabledMessage: "Not now",
             }))}
           />,
         );
         expect(drawn(html, "studio-tab")).toHaveLength(1);
-        expect(html.match(/<button[^>]* disabled=""/g) ?? []).toHaveLength(
+        expect(html.match(/<span aria-disabled="true"/g) ?? []).toHaveLength(
           others.length,
         );
       }),
@@ -121,6 +121,26 @@ describe("home", () => {
         );
         expect(greyed).toHaveLength(pages.others.length);
         for (const link of greyed) expect(link).not.toContain("href");
+      }),
+    );
+  });
+
+  it("has the guide as its last tab, and behind the name of the app", async () => {
+    await fc.assert(
+      fc.property(app, href, ({ home, others }, address) => {
+        const guide = { href: address, label: "Guide", icon: <svg /> };
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", href: home.href, active: home.active }}
+            guide={guide}
+            links={others.map((page) => ({ ...page, icon: <svg /> }))}
+          />,
+        );
+        expect(drawn(html, "studio-nav-link").at(-1)?.href).toBe(address);
+        const [first] = html.matchAll(
+          /<a[^>]*class="studio-apps__link"[^>]*>/g,
+        );
+        expect(first?.[0]).toContain(`href="${address}"`);
       }),
     );
   });

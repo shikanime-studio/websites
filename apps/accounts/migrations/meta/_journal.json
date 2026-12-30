@@ -50,6 +50,27 @@
       "when": 1798494973076,
       "tag": "0007_push",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798596807645,
+      "tag": "0008_clear_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798616808311,
+      "tag": "0009_email_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798641856920,
+      "tag": "0010_username",
+      "breakpoints": true
     }
   ]
 }

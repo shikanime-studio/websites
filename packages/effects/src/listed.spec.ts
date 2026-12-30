@@ -1,4 +1,4 @@
-import type { About, ListedEffect, ListedLook } from "./listed";
+import type { About, ListedEffect, ListedPreset } from "./listed";
 import { EffectDeclarationSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
@@ -59,7 +59,7 @@ describe("listPlugins", () => {
   const does = fc.oneof(
     fc.record({ _tag: fc.constant("effect" as const), source: fc.string() }),
     fc.record({
-      _tag: fc.constant("look" as const),
+      _tag: fc.constant("preset" as const),
       modules: fc.dictionary(id, fc.dictionary(id, number)),
     }),
   );
@@ -83,19 +83,21 @@ describe("listPlugins", () => {
             ? [[fileOf(id, "effect.ts"), does.source]]
             : [],
         );
-        const looks = all.flatMap(({ id, does }) =>
-          does._tag === "look" ? [[fileOf(id, "look.json"), does.modules]] : [],
+        const presets = all.flatMap(({ id, does }) =>
+          does._tag === "preset"
+            ? [[fileOf(id, "preset.json"), does.modules]]
+            : [],
         );
         const expected = [...all]
           .sort((a, b) => (a.id < b.id ? -1 : 1))
-          .map(({ id, about, does }): ListedEffect | ListedLook => ({
+          .map(({ id, about, does }): ListedEffect | ListedPreset => ({
             ...{ id, ...about, ...does },
           }));
         expect(
           listPlugins({
             abouts: Object.fromEntries(abouts),
             effects: Object.fromEntries(effects),
-            looks: Object.fromEntries(looks),
+            presets: Object.fromEntries(presets),
           }),
         ).toEqual(expected);
       }),
@@ -110,14 +112,14 @@ describe("listPlugins", () => {
       fc.property(id, noSettings, about, (id, anything, about) => {
         const path = fileOf(id, "about.json");
         const effects = { [fileOf(id, "effect.ts")]: "" };
-        const looks = { [fileOf(id, "look.json")]: anything };
+        const presets = { [fileOf(id, "preset.json")]: anything };
         const abouts = { [path]: about };
         const no = {};
         expect(
-          listPlugins({ abouts: { [path]: anything }, effects, looks: no }),
+          listPlugins({ abouts: { [path]: anything }, effects, presets: no }),
         ).toEqual([]);
-        expect(listPlugins({ abouts, effects: no, looks: no })).toEqual([]);
-        expect(listPlugins({ abouts, effects: no, looks })).toEqual([]);
+        expect(listPlugins({ abouts, effects: no, presets: no })).toEqual([]);
+        expect(listPlugins({ abouts, effects: no, presets })).toEqual([]);
       }),
     );
   });

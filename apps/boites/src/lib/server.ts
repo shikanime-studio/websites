@@ -10,18 +10,19 @@ import {
 } from "@shikanime-studio/vfs/boites";
 import { PartSize } from "@shikanime-studio/vfs/drive";
 import { Effect, Layer, Stream } from "effect";
-import { describeBox, openBox } from "./boxes";
+import { erase, listBin, putBack } from "./bin";
+import { describeBox, makeBox, openBox, openKept } from "./boxes";
 import { changesSince } from "./changes";
 import { readRevision } from "./contents";
-import { list, makeFolder, read, remove, stat } from "./entries";
-import { keep, letGo } from "./keeps";
+import { list, makeFolder, move, read, remove, stat } from "./entries";
+import { isKept, keep, letGo } from "./keeps";
 import { begin, cancel, fill, finish } from "./uploads";
 
 export interface BoitesOptions extends Store {
-  /** Which app asks and for whom, or null for what Accounts did not sign. */
+  /** Which app asks, and for whom if anyone. Null for what Accounts did not sign. */
   readonly callerOf: (
     headers: Headers,
-  ) => Promise<{ readonly app: string; readonly subject: string } | null>;
+  ) => Promise<(typeof BoxCaller)["Service"] | null>;
   /** The sites whose pages may ask. */
   readonly pages: readonly string[];
   /** Where its logs and traces go. */
@@ -40,12 +41,25 @@ const handlersOf = (store: Store) => {
     Effect.flatMap(BoxCaller, (caller) =>
       Effect.flatMap(openBox(store, caller, id), use),
     );
+  /** The same, also for an app that this was kept for. */
+  const inKept = <A, E, R>(
+    id: string,
+    kept: Parameters<typeof openKept>[3],
+    use: (box: OpenBox) => Effect.Effect<A, E, R>,
+  ) =>
+    Effect.flatMap(BoxCaller, (caller) =>
+      openBox(store, caller, id).pipe(
+        Effect.catchTag("Denied", () => openKept(store, caller, id, kept)),
+        Effect.flatMap(use),
+      ),
+    );
 
   return boxGroup.toLayer({
     box: ({ box }) => inBox(box, (open) => describeBox(store, open)),
-    makeBox: ({ box }) =>
+    makeBox: ({ box, owner }) =>
       Effect.gen(function* () {
-        const made = yield* openBox(store, yield* BoxCaller, box, "make");
+        const caller = yield* BoxCaller;
+        const made = yield* makeBox(store, caller, box, owner);
         return yield* describeBox(store, made);
       }),
     changes: ({ box, since }) =>
@@ -55,6 +69,12 @@ const handlersOf = (store: Store) => {
       inBox(box, (open) => makeFolder(store, open, id, what)),
     stat: ({ box, id }) => inBox(box, (open) => stat(store, open, id)),
     remove: ({ box, id }) => inBox(box, (open) => remove(store, open, id)),
+    move: ({ box, id, ...where }) =>
+      inBox(box, (open) => move(store, open, id, where)),
+    bin: ({ box, before }) =>
+      inBox(box, (open) => listBin(store, open, before)),
+    putBack: ({ box, id }) => inBox(box, (open) => putBack(store, open, id)),
+    erase: ({ box, id }) => inBox(box, (open) => erase(store, open, id)),
     read: ({ box, id, ...part }) =>
       Stream.unwrap(inBox(box, (open) => read(store, open, id, part))),
     begin: ({ box, id, what }) =>
@@ -63,11 +83,25 @@ const handlersOf = (store: Store) => {
       inBox(box, (open) => fill(store, open, { id, part }, bytes)),
     finish: ({ box, id }) => inBox(box, (open) => finish(store, open, id)),
     cancel: ({ box, id }) => inBox(box, (open) => cancel(store, open, id)),
-    keep: ({ box, id, revisions }) =>
-      inBox(box, (open) => keep(store, open, id, revisions)),
-    letGo: ({ box, id }) => inBox(box, (open) => letGo(store, open, id)),
+    keep: ({ box, id, revisions, reader }) =>
+      inBox(box, (open) => keep(store, open, id, revisions, reader)),
+    letGo: ({ box, id }) =>
+      inKept(box, { id }, (open) => letGo(store, open, id)).pipe(
+        // It let them go before, and heard no answer.
+        Effect.catchTag("Denied", (denied) =>
+          Effect.flatMap(BoxCaller, ({ person }) =>
+            Effect.flatMap(isKept(store, id), (kept) =>
+              person === null && !kept ? Effect.void : Effect.fail(denied),
+            ),
+          ),
+        ),
+      ),
     readRevision: ({ box, id, ...part }) =>
-      Stream.unwrap(inBox(box, (open) => readRevision(store, open, id, part))),
+      Stream.unwrap(
+        inKept(box, { revision: id }, (open) =>
+          readRevision(store, open, id, part),
+        ),
+      ),
   });
 };
 
@@ -79,8 +113,7 @@ const accessOf = ({ callerOf }: BoitesOptions) =>
         catch: () => new Unavailable({ message: "Accounts did not answer." }),
       });
       if (!caller) return yield* new Denied();
-      const { app, subject: person } = caller;
-      return yield* Effect.provideService(call, BoxCaller, { app, person });
+      return yield* Effect.provideService(call, BoxCaller, caller);
     }),
   );
 

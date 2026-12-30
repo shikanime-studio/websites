@@ -1,4 +1,5 @@
 import type { SettingsSection } from "./settings-sections";
+import { AskSettings } from "../components/ask/AskSettings";
 import { AssistantSettings } from "../components/assistant/AssistantSettings";
 import { CompatibilitySettings } from "../components/compatibility/CompatibilitySettings";
 import { DriveSettings } from "../components/drive/DriveSettings";
@@ -19,6 +20,10 @@ export const ownSettingsSections: readonly SettingsSection[] = [
   {
     ...{ id: "drive", title: "drive", order: 20 },
     render: () => <DriveSettings />,
+  },
+  {
+    ...{ id: "ask", title: "ask", order: 25 },
+    render: () => <AskSettings />,
   },
   {
     ...{ id: "assistant", title: "assistant", order: 30 },

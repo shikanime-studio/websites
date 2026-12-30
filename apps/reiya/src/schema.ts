@@ -7,6 +7,8 @@ import {
 } from "@shikanime-studio/app/auth/tables";
 import { relations, sql } from "drizzle-orm";
 import {
+  check,
+  index,
   integer,
   primaryKey,
   real,
@@ -70,50 +72,63 @@ export const userMakersRelations = relations(userMakers, ({ one }) => ({
   }),
 }));
 
-export const licenses = sqliteTable("license", {
+/** A work that merch and characters are from: an anime, a game, a book. */
+export const series = sqliteTable("series", {
   id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url").notNull(),
+  /** As it is written in Japan. */
+  japaneseName: text("japanese_name"),
+  description: text("description"),
+  imageUrl: text("image_url"),
   imageWidth: integer("image_width").notNull().default(0),
   imageHeight: integer("image_height").notNull().default(0),
+  /** How many encyclopedias write about it: the best known come first. */
+  articleCount: integer("article_count").notNull().default(0),
 });
 
-export const userLicenses = sqliteTable(
-  "user_license",
+export const userSeries = sqliteTable(
+  "user_series",
   {
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    licenseId: text("license_id")
+    seriesId: text("series_id")
       .notNull()
-      .references(() => licenses.id, { onDelete: "cascade" }),
+      .references(() => series.id, { onDelete: "cascade" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.licenseId] })],
+  (t) => [primaryKey({ columns: [t.userId, t.seriesId] })],
 );
 
-export const userLicensesRelations = relations(userLicenses, ({ one }) => ({
+export const userSeriesRelations = relations(userSeries, ({ one }) => ({
   user: one(users, {
-    fields: [userLicenses.userId],
+    fields: [userSeries.userId],
     references: [users.id],
   }),
-  license: one(licenses, {
-    fields: [userLicenses.licenseId],
-    references: [licenses.id],
+  series: one(series, {
+    fields: [userSeries.seriesId],
+    references: [series.id],
   }),
 }));
 
-export const characters = sqliteTable("character", {
-  id: text("id").primaryKey().$defaultFn(newId),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url").notNull(),
-  imageWidth: integer("image_width").notNull().default(0),
-  imageHeight: integer("image_height").notNull().default(0),
-});
+export const characters = sqliteTable(
+  "character",
+  {
+    id: text("id").primaryKey().$defaultFn(newId),
+    name: text("name").notNull(),
+    /** As it is written in Japan. */
+    japaneseName: text("japanese_name"),
+    description: text("description"),
+    imageUrl: text("image_url"),
+    imageWidth: integer("image_width").notNull().default(0),
+    imageHeight: integer("image_height").notNull().default(0),
+    /** How many encyclopedias write about it: the best known come first. */
+    articleCount: integer("article_count").notNull().default(0),
+  },
+  (t) => [index("character_best_known").on(t.articleCount, t.id)],
+);
 
 export const userCharacters = sqliteTable(
   "user_character",
@@ -154,12 +169,13 @@ export const events = sqliteTable("event", {
   /** The first and last days it is open, "YYYY-MM-DD", in its own zone. */
   startsOn: text("starts_on").notNull(),
   endsOn: text("ends_on").notNull(),
-  location: text("location"),
+  /** The hall, or the city. Null when it is only online. */
+  locationName: text("location_name"),
   /** An IANA name, "Europe/Paris". Null when it is not known. */
   timezone: text("timezone"),
   locationLat: real("location_lat"),
   locationLng: real("location_lng"),
-  eventType: text("event_type"),
+  kind: text("kind"),
   websiteUrl: text("website_url"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
@@ -193,14 +209,18 @@ export const items = sqliteTable("item", {
   id: text("id").primaryKey().$defaultFn(newId),
   name: text("name").notNull(),
   description: text("description"),
-  imageUrls: text("image_urls", { mode: "json" })
+  images: text("images", { mode: "json" })
     .notNull()
     .$type<Array<{ src: string; width: number; height: number }>>()
     .default(sql`'[]'`),
-  category: text("category"),
+  categoryId: text("category_id").references(() => categories.id, {
+    onDelete: "set null",
+  }),
   /** "JPY 1500", or "JPY 1500-3000": see lib/price.ts. */
-  priceRange: text("price_range"),
-  availabilityStatus: text("availability_status").default("available"),
+  price: text("price"),
+  availability: text("availability", { enum: ["available", "unavailable"] })
+    .notNull()
+    .default("available"),
   makerId: text("maker_id").references(() => makers.id, {
     onDelete: "set null",
   }),
@@ -208,27 +228,27 @@ export const items = sqliteTable("item", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
 
-export const itemLicenses = sqliteTable(
-  "item_license",
+export const itemSeries = sqliteTable(
+  "item_series",
   {
     itemId: text("item_id")
       .notNull()
       .references(() => items.id, { onDelete: "cascade" }),
-    licenseId: text("license_id")
+    seriesId: text("series_id")
       .notNull()
-      .references(() => licenses.id, { onDelete: "cascade" }),
+      .references(() => series.id, { onDelete: "cascade" }),
   },
-  (t) => [primaryKey({ columns: [t.itemId, t.licenseId] })],
+  (t) => [primaryKey({ columns: [t.itemId, t.seriesId] })],
 );
 
-export const itemLicensesRelations = relations(itemLicenses, ({ one }) => ({
+export const itemSeriesRelations = relations(itemSeries, ({ one }) => ({
   item: one(items, {
-    fields: [itemLicenses.itemId],
+    fields: [itemSeries.itemId],
     references: [items.id],
   }),
-  license: one(licenses, {
-    fields: [itemLicenses.licenseId],
-    references: [licenses.id],
+  series: one(series, {
+    fields: [itemSeries.seriesId],
+    references: [series.id],
   }),
 }));
 
@@ -240,7 +260,7 @@ export const votes = sqliteTable("vote", {
   itemId: text("item_id")
     .notNull()
     .references(() => items.id, { onDelete: "cascade" }),
-  type: text("type", { enum: ["upvote", "downvote"] }).notNull(),
+  direction: text("direction", { enum: ["up", "down"] }).notNull(),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -260,22 +280,6 @@ export const votesRelations = relations(votes, ({ one }) => ({
   }),
 }));
 
-export const notifications = sqliteTable("notification", {
-  id: text("id").primaryKey().$defaultFn(newId),
-  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
-  type: text("type").notNull(),
-  title: text("title").notNull(),
-  message: text("message").notNull(),
-  relatedId: text("related_id"),
-  relatedType: text("related_type"),
-  readAt: integer("read_at", { mode: "timestamp" }),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-});
-
-export const licenseRelations = relations(licenses, ({ many }) => ({
-  characters: many(characters),
-}));
-
 export const makersRelations = relations(makers, ({ many }) => ({
   items: many(items),
   events: many(eventMakers),
@@ -286,7 +290,7 @@ export const itemsRelations = relations(items, ({ one, many }) => ({
     fields: [items.makerId],
     references: [makers.id],
   }),
-  licenses: many(itemLicenses),
+  series: many(itemSeries),
   votes: many(votes),
 }));
 
@@ -294,9 +298,89 @@ export const eventsRelations = relations(events, ({ many }) => ({
   makers: many(eventMakers),
 }));
 
-export const charactersRelations = relations(characters, ({ many }) => ({
-  licenses: many(licenses),
-}));
+/** The series that a character is in. */
+export const characterSeries = sqliteTable(
+  "character_series",
+  {
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    seriesId: text("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.characterId, t.seriesId] }),
+    index("character_series_characters").on(t.seriesId),
+  ],
+);
+
+/** Somewhere that series and characters come from: see lib/sources. */
+export const sources = sqliteTable("source", {
+  /** Its name in the code, "wikidata", as there is one of each. */
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  websiteUrl: text("website_url").notNull(),
+  /** What allows its data to be used here. */
+  licenseName: text("license_name").notNull(),
+  licenseUrl: text("license_url").notNull(),
+  /** Where to go on reading. Only the source knows what it says. */
+  cursor: text("cursor"),
+});
+
+/** What a source said of something in Reiya. */
+export const sourceEntries = sqliteTable(
+  "source_entry",
+  {
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** Its name at the source: "Q1046742". */
+    externalId: text("external_id").notNull(),
+    /** Its page at the source. */
+    sourceUrl: text("source_url").notNull(),
+    /**
+     * What it became, in one of these. All are null once someone took that out
+     * of Reiya, so that it is not brought back.
+     */
+    seriesId: text("series_id").references(() => series.id, {
+      onDelete: "set null",
+    }),
+    characterId: text("character_id").references(() => characters.id, {
+      onDelete: "set null",
+    }),
+    /** All of it, to tell what the source changed from what someone did. */
+    content: text("content", { mode: "json" }).notNull().$type<unknown>(),
+    changedAt: integer("changed_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.externalId] }),
+    index("source_entry_series").on(t.seriesId),
+    index("source_entry_character").on(t.characterId),
+    check(
+      "source_entry_one_thing",
+      sql`${t.seriesId} IS NULL OR ${t.characterId} IS NULL`,
+    ),
+  ],
+);
+
+/** Each time that a source was read, for three months. */
+export const sourceRuns = sqliteTable(
+  "source_run",
+  {
+    id: text("id").primaryKey().$defaultFn(newId),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp" }),
+    state: text("state", { enum: ["running", "finished", "failed"] }).notNull(),
+    addedCount: integer("added_count").notNull().default(0),
+    changedCount: integer("changed_count").notNull().default(0),
+    errorMessage: text("error_message"),
+  },
+  (t) => [index("source_run_latest").on(t.sourceId, t.startedAt)],
+);
 
 export interface Schema extends Record<string, unknown> {
   categories: typeof categories;
@@ -306,26 +390,27 @@ export interface Schema extends Record<string, unknown> {
   verifications: typeof verifications;
   userMakers: typeof userMakers;
   userMakersRelations: typeof userMakersRelations;
-  userLicenses: typeof userLicenses;
-  userLicensesRelations: typeof userLicensesRelations;
+  userSeries: typeof userSeries;
+  userSeriesRelations: typeof userSeriesRelations;
   userCharacters: typeof userCharacters;
   userCharactersRelations: typeof userCharactersRelations;
   events: typeof events;
   eventMakers: typeof eventMakers;
   eventMakersRelations: typeof eventMakersRelations;
-  licenses: typeof licenses;
-  licenseRelations: typeof licenseRelations;
+  series: typeof series;
   characters: typeof characters;
   makers: typeof makers;
   items: typeof items;
-  itemLicenses: typeof itemLicenses;
-  itemLicensesRelations: typeof itemLicensesRelations;
+  itemSeries: typeof itemSeries;
+  itemSeriesRelations: typeof itemSeriesRelations;
   votes: typeof votes;
   votesRelations: typeof votesRelations;
-  notifications: typeof notifications;
+  characterSeries: typeof characterSeries;
+  sources: typeof sources;
+  sourceEntries: typeof sourceEntries;
+  sourceRuns: typeof sourceRuns;
   rateLimits: typeof rateLimits;
   makersRelations: typeof makersRelations;
   itemsRelations: typeof itemsRelations;
   eventsRelations: typeof eventsRelations;
-  charactersRelations: typeof charactersRelations;
 }

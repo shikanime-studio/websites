@@ -20,7 +20,7 @@ flowchart LR
 
 | App                               | Built with     | Database    | Files       | On a merge to `main` |
 | --------------------------------- | -------------- | ----------- | ----------- | -------------------- |
-| [Fade](./fade/index.md)           | TanStack Start | none        | none        | deployed             |
+| [Fade](./fade/index.md)           | TanStack Start | `fade`      | none        | deployed             |
 | [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | by hand              |
 | [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
@@ -78,5 +78,16 @@ tokens and file names are not in them. How an app logs is in the README of
 [`packages/telemetry`](https://github.com/shikanime-studio/websites/tree/main/packages/telemetry).
 
 Fade and Links have little to do in their Workers, so there is little to read.
-The studio site and Docs only log which addresses were asked for. What goes
-wrong in a browser is not logged yet.
+The studio site and Docs only log which addresses were asked for.
+
+### What breaks in a browser
+
+The pages of an app tell its Worker, at `/api/failures`, of an error that nothing
+caught, or that a page was replaced for. Its line in the log has the message
+`Something failed in a browser`, the kind of the error, the places in the code
+and `user_agent.name`, `user_agent.version` and `user_agent.os.name`. What the
+error said is never sent, as it can name a person or a file. The
+[privacy page](https://shikanime.studio/privacy) says so.
+
+A place is one in the built file. To read it, build the app at the commit that
+is deployed with `pnpm exec vite build --sourcemap`.

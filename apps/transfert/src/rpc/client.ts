@@ -1,5 +1,6 @@
 import type { ForApi } from "effect/http-api/HttpApiClient";
-import type { TransferRow } from "./contract";
+import type { Details, DetailsChange } from "../lib/transfert";
+import type { TransferMeta, TransferRow } from "./contract";
 import { Effect } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
@@ -41,19 +42,19 @@ export const client = {
   createTransfer: (input: {
     id: string;
     files: ReadonlyArray<{ readonly filename: string; readonly size: number }>;
+    details?: Details | undefined;
   }): Promise<{ url: string; arrived: ReadonlyArray<number> }> =>
     withClient((rpc) => rpc.createTransfer({ payload: input })),
-  getTransferMeta: (input: {
-    id: string;
-  }): Promise<{
-    files: ReadonlyArray<{
-      readonly id: string;
-      readonly filename: string;
-      readonly size: number;
-    }>;
-    title: string;
-    live: boolean;
-  }> => withClient((rpc) => rpc.getTransferMeta({ params: input })),
+  getTransferMeta: (input: { id: string }): Promise<TransferMeta> =>
+    withClient((rpc) => rpc.getTransferMeta({ params: input })),
+  unlockTransfer: (id: string, password: string): Promise<void> =>
+    withClient((rpc) =>
+      rpc.unlockTransfer({ params: { id }, payload: { password } }),
+    ),
+  changeTransfer: (id: string, change: DetailsChange): Promise<void> =>
+    withClient((rpc) =>
+      rpc.changeTransfer({ params: { id }, payload: change }),
+    ),
   listMyTransfers: (): Promise<Array<TransferRow>> =>
     withClient((rpc) => rpc.listMyTransfers()).then((rows) => [...rows]),
   markSeen: (): Promise<void> => withClient((rpc) => rpc.markSeen()),

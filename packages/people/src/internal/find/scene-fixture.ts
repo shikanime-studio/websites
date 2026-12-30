@@ -61,8 +61,43 @@ export const lookAt =
 /** As many as MediaPipe tells of a face. */
 export const FacePointCount = 478;
 
-/** Those that say how a face is turned, and how large it is. */
+/** An open eye: both lids, the crease above, and the sides of the iris. */
+const eyeMarks = (
+  middle: number,
+  out: number,
+  [upper, lower, crease, iris]: ReadonlyArray<readonly number[]>,
+): Array<readonly [number, Place]> => {
+  const line = (points: readonly number[], away: number) =>
+    points.map((point, index): readonly [number, Place] => {
+      const share = (index + 1) / (points.length + 1);
+      const across = middle + out * 0.075 * (1 - 2 * share);
+      return [point, [across, -0.1 + away * Math.sin(share * Math.PI)]];
+    });
+  const [right, top, left, bottom] = iris!;
+  return [
+    ...[...line(upper!, -0.03), ...line(lower!, 0.02), ...line(crease!, -0.06)],
+    // Not on a point of a lid, where it would take rounding to tell its side.
+    [right!, [middle + 0.031, -0.099]],
+    [top!, [middle + 0.002, -0.127]],
+    [left!, [middle - 0.027, -0.099]],
+    [bottom!, [middle + 0.002, -0.071]],
+  ];
+};
+
+/** Those that say how a face is turned, how large it is, and where it looks. */
 const Marks = new Map<number, Place>([
+  ...eyeMarks(-0.175, -1, [
+    [246, 161, 160, 159, 158, 157, 173],
+    [7, 163, 144, 145, 153, 154, 155],
+    [113, 225, 224, 223, 222, 221],
+    [469, 470, 471, 472],
+  ]),
+  ...eyeMarks(0.175, 1, [
+    [466, 388, 387, 386, 385, 384, 398],
+    [249, 390, 373, 374, 380, 381, 382],
+    [342, 445, 444, 443, 442, 441],
+    [474, 475, 476, 477],
+  ]),
   [33, [-0.25, -0.1]],
   [133, [-0.1, -0.1]],
   [362, [0.1, -0.1]],

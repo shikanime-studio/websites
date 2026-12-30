@@ -51,8 +51,9 @@ The Google Cloud project of the client needs the **Google Calendar API** turned
 on. Without it people can connect, but every read fails, and the log says
 `closed`.
 
-One flag: `place-pin`, the Google map to choose a place on. Off, places are
-found by name only, for example when the map costs too much.
+One flag: `place-pin`, the Google map to choose a place on and to find each other
+on. Off, places are found by name only, and people are a list, for example when
+the map costs too much.
 
 ## Stack
 
@@ -60,8 +61,9 @@ found by name only, for example when the map costs too much.
 | --------- | ------------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | API       | Effect RPC at `/rpc`, and plain routes for files              |
-| Data      | D1 through Drizzle, R2 for the photos                         |
+| Data      | D1 through Drizzle, R2 for the photos from before             |
 | Sign-in   | better-auth, with Accounts                                    |
+| Live      | a Durable Object for each sortie, over a WebSocket            |
 | Calendar  | Google Calendar, linked to an account                         |
 | Flags     | Cloudflare Flagship, through `@shikanime-studio/flags`        |
 
@@ -83,11 +85,11 @@ found by name only, for example when the map costs too much.
 | Route                                                  | What it does                          |
 | ------------------------------------------------------ | ------------------------------------- |
 | `/api/places`                                          | finds places by name, or names a position |
-| `/api/sorties/$id/photos`, `/api/sorties/$id/photos/$photoId` | photos, for who takes part     |
+| `/api/sorties/$id/photos/$photoId`                     | a photo, for who takes part           |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
 | `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
-| `/api/share/$token/location`                           | positions that people share           |
+| `/api/share/$token/live`                               | a WebSocket with the positions that people share. `src/server.ts` answers it |
 
 Everything else is an RPC, listed in `src/rpc/contract.ts`.
 
@@ -104,11 +106,17 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
-| `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |
+| `src/lib/delivery/`   | the files of a sortie: sent with Transfert                 |
+| `src/lib/sortie/new-sortie.ts` | making a sortie, and asking a photographer |
+| `src/lib/sortie/one-sortie.ts` | a sortie for who is on it, and the answer to a request |
+| `src/lib/sortie/joining.ts` | links and invitations |
+| `src/lib/profile/save-profile.ts` | the page of a photographer |
+| `src/lib/failures.ts` | the words for each error that the server can give |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |
 | `src/lib/place/`      | finding a place, and the Google map                        |
+| `src/lib/live/`       | where people are on the day: the object, its calls, and the page's end |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/news/`       | what people are told, and telling it through Accounts      |
 | `src/lib/draft.ts`    | what was typed and not sent, for one tab                   |
@@ -121,7 +129,8 @@ The map is Google's, and the names are from OpenStreetMap.
 
 - Google bills each map that is opened, after the free ones of the month. So it
   is loaded when someone presses **Choose on the map**, and not before. That
-  also keeps Google from learning of everyone who adds a place.
+  also keeps Google from learning of everyone who adds a place. The map of **On
+  the day** is loaded once somebody shares, and moving people on it is free.
 - Names and addresses from Google may not be shown beside a map by a customer in
   the [European Economic Area](https://developers.google.com/maps/comms/eea/places),
   and its positions may not be kept for more than 30 days. A sortie keeps its
@@ -138,9 +147,14 @@ Browsers see the key, so this is what protects it. Set
 
 ## Known pitfalls
 
+- The first deployment with `LivePositions` has to be `wrangler deploy`:
+  `wrangler versions upload` can't make a new Durable Object. Going back to a
+  version from before it isn't possible either.
+- Each deployment closes the sockets of `LivePositions`. The pages connect again
+  by themselves.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
-- A new page at the top level needs its name in `RESERVED_SLUGS`, or a
+- A new page at the top level needs its name in `reservedHandles`, or a
   photographer can take it as a handle.
 - Nothing reads or writes the table `notification`. Sorties tells people through
   Accounts (`src/lib/news/`).

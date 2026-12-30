@@ -41,7 +41,7 @@ export interface DriveServerOptions
   readonly origins: readonly string[];
   /** Those whose pages may use the folders of projects, and no own drive. */
   readonly projectOrigins?: readonly string[];
-  /** The projects of someone, from Accounts. */
+  /** The projects of someone, from Fade. */
   readonly projectsOf: ProjectsOf;
   /** Where its logs and traces go. */
   readonly telemetry?: Layer.Layer<never>;

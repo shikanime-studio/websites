@@ -21,11 +21,10 @@ const shared = fc.record({
 });
 
 describe("shootParts", () => {
-  it("has photos and files on the page from the day on", async () => {
+  it("has files on the page from the day on", async () => {
     await fc.assert(
       fc.property(shoot, come, (of, now) => {
         expect(shootParts({ ...of, moment: now })).toMatchObject({
-          photos: "page",
           files: "page",
         });
       }),
@@ -36,11 +35,12 @@ describe("shootParts", () => {
     await fc.assert(
       fc.property(shoot, (of) => {
         const { photos, files, nextStep } = shootParts(of);
-        if (of.photoCount > 0) expect(photos).toBe("page");
+        // Sorties takes no photos itself: it has them, or it never will.
+        expect(photos).toBe(of.photoCount > 0 ? "page" : "nowhere");
         if (of.hasFiles) expect(files).toBe("page");
         // Only a request waits for someone.
         expect(nextStep).toBe(of.status === "requested" ? "page" : "nowhere");
-        expect([photos, files]).not.toContain("nowhere");
+        expect(files).not.toBe("nowhere");
       }),
     );
   });

@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
-    "draw": "node scripts/draw-icons.ts",
+    "draw": "node scripts/draw-icons.ts && node scripts/draw-sharing.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "sharp": "catalog:build"
   },

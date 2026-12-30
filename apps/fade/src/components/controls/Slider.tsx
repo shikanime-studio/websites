@@ -1,15 +1,9 @@
 import type { CSSProperties } from "react";
 import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
-import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
-import * as stylex from "@stylexjs/stylex";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
-import { useAmount } from "../../i18n/amounts";
-
-const styles = stylex.create({
-  value: { fontFamily: typographyVars["--font-family-code"] },
-});
+import { SliderValue } from "./SliderValue";
 
 const tint = (
   gradient: string,
@@ -48,7 +42,6 @@ export function Slider({
   /** Where it does nothing, marked on a track of colors. */
   usual?: number;
 }) {
-  const amount = useAmount();
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, tool, param);
   return (
@@ -66,14 +59,10 @@ export function Slider({
         <Text type="label" color="secondary">
           {label}
         </Text>
-        <Text
-          type="label"
-          color="secondary"
-          hasTabularNumbers
-          xstyle={styles.value}
-        >
-          {amount(value)}
-        </Text>
+        <SliderValue
+          {...{ label, value, min, max, onChange }}
+          isDisabled={whyNot !== undefined}
+        />
       </div>
       <AstryxSlider
         label={label}

@@ -29,10 +29,10 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
-import { builtinPresets, presetsAtom } from "../edits/presets";
 import { galleryActionAtom } from "../photos/gallery-atoms";
 import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
+import { builtinPresets, presetsAtom } from "../presets/presets";
 import { abilitiesAtom } from "./ability-atoms";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
