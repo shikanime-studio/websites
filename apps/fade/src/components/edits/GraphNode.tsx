@@ -12,6 +12,7 @@ import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { isCropStep } from "../../lib/edits/photo-parts";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
+import { AddStep } from "./AddStep";
 import { PhotoNode } from "./PhotoNode";
 import { StepMore } from "./StepMore";
 import { StepNode } from "./StepNode";
@@ -63,7 +64,7 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
     case "photo":
       return <PhotoNode id={id} isSelected={isSelected} />;
     case "branch":
-      return <BranchNode {...choice} />;
+      return <BranchNode {...choice} id={id} />;
     case "layer":
       return (
         <LayerNode
@@ -92,24 +93,16 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   }
 }, isSame);
 
-/** A branch without a step. */
-function BranchNode({ isSelected, onChoose }: Choice) {
-  const t = useWords();
+/** A branch without a step: a slider fills it, or what its menu adds. */
+function BranchNode({ id, ...choice }: Choice & { id: string }) {
+  const { isSelected } = choice;
   return (
     <div
       className={`flex h-full items-center border border-dashed ${
         isSelected ? "border-accent-bg" : "border-border"
       }`}
     >
-      <button
-        type="button"
-        aria-label={t("step.emptyBranch")}
-        aria-pressed={isSelected}
-        className="studio-label h-full min-w-0 flex-1 cursor-pointer"
-        onClick={onChoose}
-      >
-        {t("step.empty")}
-      </button>
+      <AddStep branch={{ id, ...choice }} />
       {isSelected && <StepMore />}
     </div>
   );

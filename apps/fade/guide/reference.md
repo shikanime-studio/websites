@@ -111,8 +111,10 @@ a project, a version, a release, a preset or a layout to open its menu.
 
 | What               | Value                                                             |
 | ------------------ | ----------------------------------------------------------------- |
-| Photos to edit     | JPEG, Fujifilm RAW (`.RAF`)                                       |
-| RAW shown by the JPEG inside | compressed files, SuperCCD sensors, and files too large for the graphics card |
+| Photos to edit     | JPEG, Sony RAW (`.ARW`), Fujifilm RAW (`.RAF`)                    |
+| Sony RAW shown by the JPEG inside | sizes M and S, "Compressed HQ", and cameras from before 2010 |
+| Fujifilm RAW shown by the JPEG inside | cameras with a SuperCCD sensor |
+| Any RAW shown by the JPEG inside | damaged files, and files too large for the graphics card |
 | Files to look at   | videos, sounds, PDF files, texts                                  |
 | Export             | JPEG, JPEG XL, AVIF, TIFF, PNG, WebP, at full size or smaller |
 | Largest AVIF       | about 40 million pixels; from about 30 its colors are less sharp  |

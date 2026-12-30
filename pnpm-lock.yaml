@@ -2118,6 +2118,9 @@ importers:
       '@shikanime-studio/encoders':
         specifier: workspace:*
         version: link:../encoders
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2

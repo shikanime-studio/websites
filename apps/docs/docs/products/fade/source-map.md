@@ -71,11 +71,12 @@ All paths are in
 | `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
-| `src/lib/export/send-link.ts`    | the chosen photos or a release as files, for a link of Transfert |
+| `src/lib/export/send-link.ts`    | handing the chosen photos or a release over to Transfert |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
 | `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
 | `src/lib/releases/release-export.ts` | noting what an export drew, and keeping it as a release |
+| `src/lib/releases/handed-over.ts` | the releases that went to Transfert, and the links that come back |
 | `src/lib/releases/release-atoms.ts` | the list of releases, their pictures, exporting again and taking edits back |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
@@ -137,6 +138,7 @@ All paths are in
 | `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
 | `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
 | `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/signs.ts` | what is wrong, from those notes, and what helps. A new `logError` text needs a kind there. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
@@ -187,6 +189,7 @@ All paths are in
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
 | `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
 | `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
+| `fade-handed-over`       | IndexedDB      | which releases wait for their link from Transfert |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-ratings`           | IndexedDB      | stars and marks of each photo, for each project    |

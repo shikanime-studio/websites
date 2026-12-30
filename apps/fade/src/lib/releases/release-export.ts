@@ -3,7 +3,7 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DatabaseFailed } from "../database";
 import type { EditsStore } from "../edits/edits-store";
 import type { FileItem } from "../photos/fs";
-import type { Batch, Release, ReleasedPhoto, ReleaseLink } from "./releases";
+import type { Batch, Release, ReleasedPhoto } from "./releases";
 import { Effect, Option, Result } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { changeEdits } from "../edits/change-edits";
@@ -13,7 +13,7 @@ import { drawPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
-import { withExport, withLink } from "./releases";
+import { withExport } from "./releases";
 import { changeRelease, keepRelease } from "./releases-store";
 
 /** Exporting photos of a project, which keeps them as a release. */
@@ -128,22 +128,21 @@ export const keepDrawn = Effect.fnUntraced(function* (
   project: string,
   arrived: readonly Drawn[],
   source: ReleaseSource,
-  link?: ReleaseLink,
 ) {
   const last = arrived.at(-1);
   if (!last) return null;
   const photos = arrived.map(({ photo }) => photo);
   const batch = { photos, options: last.options };
-  const kept = yield* source.keep(project, batch).pipe(
-    Effect.tap((release) =>
-      release && link
-        ? changeRelease(release, (now) => withLink(now, link))
-        : Effect.void,
-    ),
-    Effect.catch((error) =>
-      Effect.as(Effect.logWarning("Could not keep the release:", error), null),
-    ),
-  );
+  const kept = yield* source
+    .keep(project, batch)
+    .pipe(
+      Effect.catch((error) =>
+        Effect.as(
+          Effect.logWarning("Could not keep the release:", error),
+          null,
+        ),
+      ),
+    );
   registry.set(keptReleaseAtom, kept);
   registry.update(releasesChangedAtom, (count) => count + 1);
   return kept;

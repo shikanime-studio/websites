@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
-import { useModuleWords } from "../../i18n/module-words";
+import { useTitles } from "../../i18n/titles";
 import { AloneContext } from "../../lib/alone-context";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import {
@@ -30,7 +30,7 @@ import { StepGraph } from "../edits/StepGraph";
 /** The tools of a workspace on a phone: one at a time, under the photo. */
 export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const t = useWords();
-  const modules = useModuleWords();
+  const titleOf = useTitles();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
   const hasLayer = useAtomValue(hasLayerAtom);
@@ -46,8 +46,7 @@ export function ToolSheet({ workspace }: { workspace: Workspace }) {
   const wanted = phoneToolOf(workspace, all, taken[workspace])?.id;
   const tool = tools.find(({ id }) => id === wanted) ?? tools[0];
   if (!tool) return null;
-  const nameOf = ({ label }: Tool) =>
-    typeof label === "string" ? t(label) : modules.label(label);
+  const nameOf = ({ label }: Tool) => titleOf(label);
 
   return (
     <section

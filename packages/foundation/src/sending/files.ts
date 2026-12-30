@@ -1,13 +1,6 @@
-import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { Details } from "@shikanime-studio/sdk/details";
-import type { Addresses, Recipient } from "@shikanime-studio/sdk/recipients";
-import type { FileNotStored, SendFailure } from "./failures";
-import type { SendServer } from "./send-server";
-import {
-  MaxFileBytes,
-  MaxFiles,
-  transferUrl,
-} from "@shikanime-studio/sdk/transfer";
+import type { FileNotStored } from "./failures";
+import type { StoreFile } from "./store-file";
+import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
 import { Data, Effect, Schedule } from "effect";
 import { FileEmpty, FilesTooLarge, FileUnread, TooManyFiles } from "./failures";
 
@@ -16,27 +9,6 @@ export interface FileToSend {
   readonly name: string;
   /** Its contents. Asked for one file at a time, and once unless it fails. */
   readonly read: Effect.Effect<Blob, unknown>;
-}
-
-export interface SendRequest {
-  /** Made here, so that trying again goes on with the same link. */
-  readonly id: string;
-  readonly files: readonly FileToSend[];
-  readonly details: Details;
-  readonly addresses: (typeof Addresses)["Type"] | readonly [];
-  readonly language: Language;
-}
-
-/** The link that was sent, for the app that asked for it. */
-export interface SentLink {
-  readonly id: string;
-  /** Where people get the files. */
-  readonly url: string;
-  /** In milliseconds. Nobody can get the files after it. */
-  readonly expiresAt: number;
-  /** How many files are behind it. */
-  readonly count: number;
-  readonly recipients: readonly Recipient[];
 }
 
 export type SendStep = Data.TaggedEnum<{
@@ -51,7 +23,8 @@ export const SendStep = Data.taggedEnum<SendStep>();
 /** The contents that were read already, so that trying again is short. */
 export type ReadFiles = Map<FileToSend, Blob>;
 
-const readAll = Effect.fnUntraced(function* (
+/** Reads all of them, unless a link can't hold them. */
+export const readFiles = Effect.fnUntraced(function* (
   files: readonly FileToSend[],
   read: ReadFiles,
   report: (step: SendStep) => void,
@@ -83,7 +56,7 @@ const readAll = Effect.fnUntraced(function* (
 const mayPass = ({ status }: FileNotStored) => status === null || status >= 500;
 
 /** What it takes to put files behind a link. */
-type OpenLink = Parameters<SendServer["store"]>[0] & {
+type OpenLink = Parameters<StoreFile>[0] & {
   readonly arrived: readonly number[];
 };
 
@@ -92,7 +65,7 @@ type OpenLink = Parameters<SendServer["store"]>[0] & {
  * Those that are there already don't go again.
  */
 export const putFiles = <Link extends OpenLink, E>(
-  { store }: Pick<SendServer, "store">,
+  { store }: { readonly store: StoreFile },
   open: (
     files: readonly { readonly name: string; readonly size: number }[],
   ) => Effect.Effect<Link, E>,
@@ -101,7 +74,7 @@ export const putFiles = <Link extends OpenLink, E>(
   report: (step: SendStep) => void,
 ) =>
   Effect.gen(function* () {
-    const ready = yield* readAll(files, read, report);
+    const ready = yield* readFiles(files, read, report);
     const link = yield* open(
       ready.map(({ name, blob }) => ({ name, size: blob.size })),
     );
@@ -129,44 +102,4 @@ export const putFiles = <Link extends OpenLink, E>(
       before += blob.size;
     }
     return link;
-  });
-
-/**
- * Reads files, opens a link for them, puts them behind it, and emails it. The
- * emails come last, so that nobody gets a link that is not whole, and one that
- * does not go out is told in the result: the link is there all the same.
- */
-export const sendFiles = (
-  server: SendServer,
-  { id, files, details, addresses, language }: SendRequest,
-  read: ReadFiles,
-  report: (step: SendStep) => void,
-): Effect.Effect<SentLink, SendFailure> =>
-  Effect.gen(function* () {
-    const { title, ...others } = details;
-    const link = yield* putFiles(
-      server,
-      (files) => server.open({ id, title, files, details: others }),
-      files,
-      read,
-      report,
-    );
-    const recipients =
-      addresses.length === 0
-        ? []
-        : yield* server.email({ id: link.id, addresses, language }).pipe(
-            Effect.orElseSucceed(() =>
-              addresses.map((email) => ({
-                email,
-                outcome: "waiting" as const,
-              })),
-            ),
-          );
-    return {
-      id: link.id,
-      url: transferUrl(link.site, link.id),
-      expiresAt: link.expiresAt,
-      count: files.length,
-      recipients,
-    };
   });

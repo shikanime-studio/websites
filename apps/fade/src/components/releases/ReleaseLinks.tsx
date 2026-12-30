@@ -1,5 +1,6 @@
 import type { ReleaseLink } from "../../lib/releases/releases";
 import { Button } from "@astryxdesign/core/Button";
+import { Text } from "@astryxdesign/core/Text";
 import { StudioLeaving } from "@shikanime-studio/design";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { useReleaseWords } from "../../hooks/releases/useReleaseWords";
@@ -10,7 +11,9 @@ const Protocol = /^https?:\/\//;
 /** The links that a release was sent with, for as long as they work. */
 export function ReleaseLinks({ links }: { links: readonly ReleaseLink[] }) {
   const t = useWords();
-  if (links.length === 0) return null;
+  if (links.length === 0) {
+    return <Text type="supporting">{t("release.noLinkHint")}</Text>;
+  }
   return (
     <ul
       aria-label={t("release.links")}

@@ -455,52 +455,34 @@ tell(userIds, {
 
 ## Sending files with a link
 
-Any app can let people send files with a link of Transfert, without leaving the
-page. The app uses `transfert` (see [Signing in](#signing-in)), answers the
-window's calls at `/rpc/send`, and shows the window:
+An app doesn't send files itself. It hands them over to Transfert, in the same
+browser, and the person goes there with everything in place:
 
 ```ts
-// src/routes/rpc/send.ts
-const handlers = {
-  GET: ({ request }) => answerBack(request),
-  POST: ({ request }) =>
-    answerSend(request, {
-      site: TRANSFERT_SITE,
-      identity: identity.layer,
-      auth: createAuth,
-      db: createD1Database,
-      accounts,
-    }),
-};
+const { id, url } = yield* handOver(
+  { site: TRANSFERT_SITE, app: "fade", files, title, message, back: "/" },
+  ({ done, total }) => show(done, total),
+);
+yield* remember(id);
+window.location.assign(url);
 ```
 
-```tsx
-<SendWindow
-  app="Fade"
-  files={files}
-  isOpen={isOpen}
-  onClose={close}
-  onSent={({ id, url, expiresAt, count }) => keep(id)}
-  title={project.name}
-/>
-```
-
-- A file is a name and an Effect that gives its contents. The window asks for one
-  at a time, and opens the link once it has them all.
-- The browser puts the files straight at Transfert, with a key for that link
-  alone. The app's server only opens the link, emails it or takes it back.
-- Trying again goes on with the same link. Files that arrived don't go twice.
-- Closing the window before the link is ready takes the link back.
-- Who is signed out, or never allowed it, does so in another tab. The page and
-  what is open in it stay as they were.
+- An app that may do so is in `handingApps` of `packages/sdk/src/handover.ts`.
+- A file is a name and an Effect that gives its contents. They are asked for one
+  at a time, once Transfert has answered.
+- It takes no sign-in and no permission. The person signs in at Transfert if they
+  have to, and the files wait.
+- `back` is the path that **Back to Fade** leads to.
+- `askOutcomes` says what became of an id: not sent yet, sent with which link, or
+  gone. Ask when the app opens. Transfert also opens `/handed-over` of the app out
+  of sight once a link is made: that page asks too.
 - What goes wrong keeps its type up to the page. `failureWords` has words for
   each error in `./sending/failures`, and one without words does not compile.
 
-| Entry              | Gives                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| `./sending/window` | `SendWindow`                                                   |
-| `./sending/server` | `answerSend`, `answerBack`: the app's side of it               |
-| `./sending/files`  | `FileToSend`, `SentLink`, `sendFiles`: the same without a page |
+| Entry               | Gives                                                 |
+| ------------------- | ----------------------------------------------------- |
+| `./handover`        | `handOver`, `askOutcomes`: for the app with the files |
+| `./handover/answer` | `answerApp`: for the page of Transfert that takes them |
 
 ## Calls from pages and loaders
 

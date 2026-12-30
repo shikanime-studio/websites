@@ -106,6 +106,7 @@ of the studio:
 | `src/lib/drive/drive-atoms.ts`    | what the drive page shows, through the `Vfs`         |
 | `src/lib/requests/`               | asking others for files, and answering               |
 | `src/lib/sending/`                | what the studio's other apps may ask                 |
+| `src/lib/handover/`               | files that another app left here to be sent          |
 | `src/lib/news.ts`                 | what the sender is told of a first download          |
 | `src/lib/zip.ts`                  | the zip of a transfer, made while it is sent         |
 | `src/schema.ts`                   | the tables                                           |

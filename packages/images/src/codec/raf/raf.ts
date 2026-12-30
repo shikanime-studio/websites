@@ -1,4 +1,6 @@
+import type { ExifDataView } from "../exif/exif";
 import type { ByteRange } from "../file-view";
+import type { ImageDataView } from "../img";
 import { JpegDataView } from "../img";
 
 export const JpegImageOffset = 84;
@@ -422,7 +424,15 @@ export class RafCfaHeaderDataView<
   }
 }
 
-export class RafDataView<T extends ArrayBufferLike> extends DataView<T> {
+export class RafDataView<T extends ArrayBufferLike>
+  extends DataView<T>
+  implements ImageDataView
+{
+  /** It is inside the embedded JPEG. */
+  getExif(): ExifDataView<T> | null {
+    return this.getJpegImage()?.getExif() ?? null;
+  }
+
   /** Where the header says the JPEG is, which may be past the end. */
   getJpegRange(): ByteRange | null {
     const start = this.getUint32(JpegImageOffset, false);

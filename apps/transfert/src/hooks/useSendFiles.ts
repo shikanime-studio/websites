@@ -5,6 +5,7 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { usePerform } from "@shikanime-studio/foundation/outbox-atoms";
 import { Cause, Effect, Exit, Schema } from "effect";
+import { dropContents, noteSentAs } from "../lib/handover/handovers";
 import { randomTransferId, UploadIntentSchema } from "../lib/transfert";
 import { eraseFiles, keepFiles } from "../lib/waiting/kept-files";
 import { outbox, sendNowAtom } from "../lib/waiting/outbox";
@@ -24,6 +25,8 @@ export function useSendFiles() {
     files: readonly File[],
     details: Details,
     recipients: readonly string[],
+    /** What another app handed over, when the files are from it. */
+    handover: string | null,
   ): Promise<PhaseEvent> => {
     const transfer = SendFiles.make({
       id: randomTransferId(),
@@ -35,10 +38,17 @@ export function useSendFiles() {
     const { id } = transfer;
     // Before they are sent, so that closing the page loses nothing.
     const kept = await Effect.runPromiseExit(keepFiles(id, user.id, files));
+    const note = (sentAs: string | null) =>
+      Effect.runPromise(
+        handover === null ? Effect.void : noteSentAs(handover, sentAs),
+      );
+    // Before as well: the app may ask what became of it at any time.
+    await note(id);
     const exit = Exit.isSuccess(kept)
       ? await perform(transfer)
       : await sendNow({ transfer, files });
     if (Exit.isSuccess(exit)) {
+      if (handover !== null) await Effect.runPromise(dropContents(handover));
       return exit.value === "waiting"
         ? { _tag: "wait" }
         : {
@@ -47,7 +57,7 @@ export function useSendFiles() {
             access: details.password === null ? "link" : "password",
           };
     }
-    await Effect.runPromise(eraseFiles(id));
+    await Promise.all([note(null), Effect.runPromise(eraseFiles(id))]);
     const error = Cause.squash(exit.cause);
     if (!(error instanceof FilesRefused)) return failed;
     const { reason } = error;

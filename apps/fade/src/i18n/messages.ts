@@ -1,10 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...sendingWords.en,
     ...moduleMessages.en,
     ...explainMessages.en,
     guide: "Guide",
@@ -126,14 +128,59 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
     trouble: "Troubleshooting",
+    "trouble.fine": "Nothing is wrong",
+    "trouble.attention":
+      "{count, plural, one {# thing needs attention} other {# things need attention}}",
+    "trouble.at": "At {time}.",
+    "trouble.timesAt": "{count} times, last at {time}.",
+    "trouble.since": "Since {time}.",
+    "trouble.stuck": "The photo engine is stuck",
+    "trouble.stuckWhy":
+      "It has been drawing one photo for a long time. Restart it below: your edits stay as they are.",
+    "trouble.slow": "Sliders move slowly",
+    "trouble.slowWhy":
+      "Close other tabs and apps, or turn off modules that you do not need.",
+    "trouble.draw": "A photo was not drawn",
+    "trouble.drawWhy":
+      "If it still does not show, restart the photo engine below. Your edits stay as they are.",
+    "trouble.change": "A change was not made",
+    "trouble.changeWhy":
+      "Your photo is as it was before. Try the change again.",
+    "trouble.save": "Something was not saved",
+    "trouble.saveWhy":
+      "The storage may be full. Free some space on this device, then make the change again.",
+    "trouble.load": "Edits were not read",
+    "trouble.loadWhy":
+      "They may not show on the photo. Reload the page to read them again.",
+    "trouble.folder": "A folder was not read",
+    "trouble.folderWhy":
+      "Check that it is still there and connected, then open it again.",
+    "trouble.export": "A photo was not exported",
+    "trouble.exportWhy":
+      "The others were. Export it again, or make it smaller.",
+    "trouble.find": "A photo was not looked through",
+    "trouble.findWhy":
+      "Fade could not find the people in it, or check it. Open it again to try once more.",
+    "trouble.assistant": "The assistant got no answer",
+    "trouble.assistantWhy": "Ask it again.",
+    "trouble.ended": "Fade closed while it was working",
+    "trouble.endedWhy":
+      "The device may have run out of memory. Close other tabs and apps.",
+    "trouble.unexpected": "Something unexpected happened",
+    "trouble.unexpectedWhy":
+      "If something does not respond, reload the page. Your edits are kept.",
+    "trouble.reload": "Reload the page",
+    "trouble.dismiss": "Dismiss",
+    "trouble.help": "If it goes on",
+    "trouble.guide": "What to do about common problems",
+    "trouble.details": "Technical details",
+    "trouble.errors": "Errors",
+    "trouble.errorsNone": "There are none.",
     "trouble.hint": "When something is slow or goes wrong",
     "trouble.engine": "Photo engine",
     "trouble.reportName": "Report",
     "trouble.panel": "Show in the editor",
-    "trouble.panelWhy":
-      "A panel next to the photo, to watch how Fade is doing while you edit.",
-    "trouble.panelPhone":
-      "It needs a wider window. The same is below, also after you edited.",
+    "trouble.panelPhone": "It needs a wider window.",
     "trouble.pace": "While you drag",
     "trouble.paceNone":
       "Drag a slider in the editor, and this says how smooth it was.",
@@ -146,17 +193,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.workSlowest": "{time} at most",
     "trouble.workFailed": "{count} failed ({name})",
     "trouble.running": "Working on {name} since {time}",
-    "trouble.wrong": "What went wrong",
-    "trouble.wrongNone": "Nothing went wrong since you opened Fade.",
     "trouble.times": "{count} times",
     "trouble.restart": "Restart the photo engine",
-    "trouble.restartWhy":
-      "For when photos stop being drawn. Your edits stay as they are.",
+    "trouble.restartWhy": "Your edits stay as they are.",
     "trouble.restarted": "The photo engine was restarted",
     "trouble.clear": "Clear the list",
     "trouble.report": "Copy report",
     "trouble.reportWhy":
-      "For when you ask for help. It has all of this and what your browser can do, and not what your photos show or are called.",
+      "It leaves out what your photos show and what they are called.",
     "trouble.copied": "Copied",
     "trouble.notCopied": "The report could not be copied. Select it below.",
     "trouble.reportText": "The report",
@@ -236,6 +280,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo has} other {# photos have}} the edits of {name} again. Later versions are still there.",
     "release.takeBackFailed": "The edits could not be taken back.",
     "release.links": "Links of the release",
+    "release.noLink": "No link works at the moment",
+    "release.noLinkHint":
+      "Nobody can get these photos with a link now. Send them with one whenever you want.",
     "release.linkUntil": "Link works until {date}",
     "release.copy.rest": "Copy link",
     "release.copy.copied": "Copied!",
@@ -823,10 +870,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Blur {number}",
     "step.range": "Range {number}",
     "step.split": "Split {number}",
-    "step.emptyBranch": "Empty branch",
-    "step.empty": "Empty",
+    "step.emptyBranch": "Empty branch: Add step",
     "step.emptyHint":
-      "This branch is the photo as it was before the split. Add an overlay to change it.",
+      "This branch is the photo as it was before the split. Add a step to change it.",
     "step.opacity": "Opacity",
     "step.whole": "Whole {number}",
     "step.name": "Step name",
@@ -1032,6 +1078,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "Show {panel} as a tab of {host}",
     "panel.putBack": "Put {panel} back in {host}",
     "panel.reset": "Put the panels back where they started",
+    groups: "Groups of tools",
+    "groups.new": "New group of tools",
+    "groups.change": "Change this group",
+    "groups.putBack": "Put back in {group}",
+    "groups.name": "Name, for example Portraits",
+    "groups.delete": "Delete group",
+    "groups.save": "Save group",
     "panel.nothing": "Nothing to change here now",
     "panel.width": "Width of {panel}",
     "panel.move.top": "Move {panel} to the top",
@@ -1138,6 +1191,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
+    "raw.damaged": "The sensor data of {name} is damaged.",
+    "raw.unknown": "Fade can't read the way {name} stores its sensor data yet.",
+    "raw.large": "{name} is too large for this device's graphics.",
+    "raw.lens": "The lens correction in {name} is damaged.",
+    "raw.help":
+      "You see the JPEG that the camera put in the file. It can be edited, but with less room in light and color.",
+    "raw.lens.help":
+      "The photo is shown without it, so its edges may be bent or dark.",
     "plugins.off": "This photo uses {names}, switched off in Settings.",
     "plugins.switchOn": "Switch on",
     "plugins.unknown":
@@ -1293,6 +1354,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...sendingWords.fr,
     ...moduleMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
@@ -1423,14 +1485,58 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
     trouble: "Dépannage",
+    "trouble.fine": "Tout va bien",
+    "trouble.attention":
+      "{count, plural, one {# point à vérifier} other {# points à vérifier}}",
+    "trouble.at": "À {time}.",
+    "trouble.timesAt": "{count} fois, la dernière à {time}.",
+    "trouble.since": "Depuis {time}.",
+    "trouble.stuck": "Le moteur photo est bloqué",
+    "trouble.stuckWhy":
+      "Il travaille depuis longtemps sur une seule photo. Redémarrez-le ci-dessous : vos retouches ne changent pas.",
+    "trouble.slow": "Les curseurs sont lents",
+    "trouble.slowWhy":
+      "Fermez d'autres onglets et applications, ou désactivez les modules inutiles.",
+    "trouble.draw": "Une photo ne s'est pas affichée",
+    "trouble.drawWhy":
+      "Si elle manque toujours, redémarrez le moteur photo ci-dessous. Vos retouches ne changent pas.",
+    "trouble.change": "Une modification n'a pas été faite",
+    "trouble.changeWhy": "Votre photo est comme avant. Réessayez.",
+    "trouble.save": "Quelque chose n'a pas été enregistré",
+    "trouble.saveWhy":
+      "Le stockage est peut-être plein. Libérez de l'espace sur cet appareil, puis refaites la modification.",
+    "trouble.load": "Des retouches n'ont pas été lues",
+    "trouble.loadWhy":
+      "Elles peuvent manquer sur la photo. Rechargez la page pour les relire.",
+    "trouble.folder": "Un dossier n'a pas été lu",
+    "trouble.folderWhy":
+      "Vérifiez qu'il existe toujours et qu'il est connecté, puis rouvrez-le.",
+    "trouble.export": "Une photo n'a pas été exportée",
+    "trouble.exportWhy":
+      "Les autres l'ont été. Exportez-la à nouveau, ou en plus petit.",
+    "trouble.find": "Une photo n'a pas été analysée",
+    "trouble.findWhy":
+      "Fade n'a pas pu y trouver les personnes, ou la vérifier. Rouvrez-la pour réessayer.",
+    "trouble.assistant": "L'assistant n'a pas eu de réponse",
+    "trouble.assistantWhy": "Refaites votre demande.",
+    "trouble.ended": "Fade s'est fermé en plein travail",
+    "trouble.endedWhy":
+      "L'appareil a peut-être manqué de mémoire. Fermez d'autres onglets et applications.",
+    "trouble.unexpected": "Un imprévu s'est produit",
+    "trouble.unexpectedWhy":
+      "Si quelque chose ne répond plus, rechargez la page. Vos retouches sont conservées.",
+    "trouble.reload": "Recharger la page",
+    "trouble.dismiss": "Ignorer",
+    "trouble.help": "Si cela continue",
+    "trouble.guide": "Que faire face aux problèmes courants",
+    "trouble.details": "Détails techniques",
+    "trouble.errors": "Erreurs",
+    "trouble.errorsNone": "Il n'y en a pas.",
     "trouble.hint": "Si quelque chose est lent ou échoue",
     "trouble.engine": "Moteur photo",
     "trouble.reportName": "Rapport",
     "trouble.panel": "Afficher dans l'éditeur",
-    "trouble.panelWhy":
-      "Un panneau à côté de la photo, pour suivre l'état de Fade pendant vos retouches.",
-    "trouble.panelPhone":
-      "Il faut une fenêtre plus large. Tout est aussi ci-dessous, même après vos retouches.",
+    "trouble.panelPhone": "Il faut une fenêtre plus large.",
     "trouble.pace": "Pendant que vous faites glisser",
     "trouble.paceNone":
       "Faites glisser un curseur dans l'éditeur pour savoir si c'était fluide.",
@@ -1444,17 +1550,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.workFailed":
       "{count, plural, one {# échec} other {# échecs}} ({name})",
     "trouble.running": "{name} en cours depuis {time}",
-    "trouble.wrong": "Problèmes",
-    "trouble.wrongNone": "Aucun problème depuis l'ouverture de Fade.",
     "trouble.times": "{count} fois",
     "trouble.restart": "Redémarrer le moteur photo",
-    "trouble.restartWhy":
-      "Si les photos ne s'affichent plus. Vos retouches ne changent pas.",
+    "trouble.restartWhy": "Vos retouches ne changent pas.",
     "trouble.restarted": "Le moteur photo a redémarré",
     "trouble.clear": "Vider la liste",
     "trouble.report": "Copier le rapport",
     "trouble.reportWhy":
-      "Pour demander de l'aide. Il contient tout ceci et ce que votre navigateur sait faire, mais ni le contenu ni le nom de vos photos.",
+      "Il ne dit ni ce que montrent vos photos, ni leur nom.",
     "trouble.copied": "Copié",
     "trouble.notCopied":
       "Le rapport n'a pas pu être copié. Sélectionnez-le ci-dessous.",
@@ -1540,6 +1643,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo a} other {# photos ont}} à nouveau les retouches de {name}. Les versions suivantes sont toujours là.",
     "release.takeBackFailed": "Les retouches n'ont pas pu être reprises.",
     "release.links": "Liens de la livraison",
+    "release.noLink": "Aucun lien ne fonctionne pour le moment",
+    "release.noLinkHint":
+      "Personne ne peut obtenir ces photos par un lien pour l'instant. Envoyez-les avec un lien quand vous voulez.",
     "release.linkUntil": "Le lien marche jusqu'au {date}",
     "release.copy.rest": "Copier le lien",
     "release.copy.copied": "Copié !",
@@ -2143,10 +2249,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "Flou {number}",
     "step.range": "Plage {number}",
     "step.split": "Division {number}",
-    "step.emptyBranch": "Branche vide",
-    "step.empty": "Vide",
+    "step.emptyBranch": "Branche vide : Ajouter une étape",
     "step.emptyHint":
-      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez un calque pour la modifier.",
+      "Cette branche est la photo telle qu'elle était avant la division. Ajoutez une étape pour la modifier.",
     "step.opacity": "Opacité",
     "step.whole": "Tout {number}",
     "step.name": "Nom de l'étape",
@@ -2356,6 +2461,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "Afficher {panel} en onglet de {host}",
     "panel.putBack": "Remettre {panel} dans {host}",
     "panel.reset": "Remettre les panneaux à leur place de départ",
+    groups: "Groupes d'outils",
+    "groups.new": "Nouveau groupe d'outils",
+    "groups.change": "Modifier ce groupe",
+    "groups.putBack": "Remettre dans {group}",
+    "groups.name": "Nom, par exemple Portraits",
+    "groups.delete": "Supprimer le groupe",
+    "groups.save": "Enregistrer le groupe",
     "panel.nothing": "Rien à modifier ici pour le moment",
     "panel.width": "Largeur du panneau {panel}",
     "panel.move.top": "Déplacer le panneau {panel} en haut",
@@ -2465,6 +2577,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
+    "raw.damaged": "Les données du capteur de {name} sont abîmées.",
+    "raw.unknown":
+      "Fade ne sait pas encore lire les données du capteur de {name}.",
+    "raw.large":
+      "{name} est trop grande pour la puce graphique de cet appareil.",
+    "raw.lens": "La correction d'objectif de {name} est abîmée.",
+    "raw.help":
+      "Vous voyez le JPEG que l'appareil photo a mis dans le fichier. Il peut être retouché, mais avec moins de marge en lumière et en couleur.",
+    "raw.lens.help":
+      "La photo est affichée sans elle. Ses bords peuvent être courbés ou sombres.",
     "plugins.off":
       "Cette photo utilise {names}. C'est désactivé dans les Réglages.",
     "plugins.switchOn": "Activer",
@@ -2627,6 +2749,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...sendingWords.ja,
     ...moduleMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
@@ -2755,14 +2878,57 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.noAnswer":
       "応答がありませんでした。ページを再読み込みしてください。",
     trouble: "トラブルシューティング",
+    "trouble.fine": "問題はありません",
+    "trouble.attention": "確認が必要な項目：{count} 件",
+    "trouble.at": "{time} に発生。",
+    "trouble.timesAt": "{count} 回発生、最後は {time}。",
+    "trouble.since": "{time} から。",
+    "trouble.stuck": "写真エンジンが止まっています",
+    "trouble.stuckWhy":
+      "1 枚の写真の処理が長く続いています。下で再起動してください。編集内容は変わりません。",
+    "trouble.slow": "スライダーの動きが遅くなっています",
+    "trouble.slowWhy":
+      "ほかのタブやアプリを閉じるか、使わないモジュールをオフにしてください。",
+    "trouble.draw": "写真が表示されませんでした",
+    "trouble.drawWhy":
+      "まだ表示されない場合は、下で写真エンジンを再起動してください。編集内容は変わりません。",
+    "trouble.change": "変更できませんでした",
+    "trouble.changeWhy": "写真は変更前のままです。もう一度お試しください。",
+    "trouble.save": "保存できなかったものがあります",
+    "trouble.saveWhy":
+      "空き容量が足りない可能性があります。空きを増やしてから、もう一度変更してください。",
+    "trouble.load": "編集内容を読み込めませんでした",
+    "trouble.loadWhy":
+      "写真に反映されていない場合があります。ページを再読み込みしてください。",
+    "trouble.folder": "フォルダーを読み込めませんでした",
+    "trouble.folderWhy":
+      "フォルダーがあり、接続されていることを確認して、もう一度開いてください。",
+    "trouble.export": "書き出せなかった写真があります",
+    "trouble.exportWhy":
+      "ほかの写真は書き出されています。もう一度書き出すか、サイズを小さくしてください。",
+    "trouble.find": "写真を解析できませんでした",
+    "trouble.findWhy":
+      "人物の検出か写真の確認ができませんでした。写真を開き直してください。",
+    "trouble.assistant": "アシスタントに応答できませんでした",
+    "trouble.assistantWhy": "もう一度依頼してください。",
+    "trouble.ended": "処理の途中で Fade が終了しました",
+    "trouble.endedWhy":
+      "端末のメモリーが不足した可能性があります。ほかのタブやアプリを閉じてください。",
+    "trouble.unexpected": "予期しない問題が起きました",
+    "trouble.unexpectedWhy":
+      "反応しない場合は、ページを再読み込みしてください。編集内容は残ります。",
+    "trouble.reload": "ページを再読み込み",
+    "trouble.dismiss": "閉じる",
+    "trouble.help": "問題が続くとき",
+    "trouble.guide": "よくある問題の対処方法",
+    "trouble.details": "技術的な詳細",
+    "trouble.errors": "エラー",
+    "trouble.errorsNone": "エラーはありません。",
     "trouble.hint": "遅いときや問題が起きたとき",
     "trouble.engine": "写真エンジン",
     "trouble.reportName": "レポート",
     "trouble.panel": "エディターに表示",
-    "trouble.panelWhy":
-      "写真の横のパネルで、編集中の Fade の状態を確認できます。",
-    "trouble.panelPhone":
-      "より広いウィンドウが必要です。同じ内容は下にあり、編集した後でも確認できます。",
+    "trouble.panelPhone": "より広いウィンドウが必要です。",
     "trouble.pace": "ドラッグ中の動き",
     "trouble.paceNone":
       "エディターでスライダーをドラッグすると、滑らかさが表示されます。",
@@ -2775,17 +2941,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.workSlowest": "最長 {time}",
     "trouble.workFailed": "失敗 {count} 回（{name}）",
     "trouble.running": "{name} を処理中（{time}）",
-    "trouble.wrong": "発生した問題",
-    "trouble.wrongNone": "Fade を開いてから問題は起きていません。",
     "trouble.times": "{count} 回",
     "trouble.restart": "写真エンジンを再起動",
-    "trouble.restartWhy":
-      "写真が描画されなくなったときに使います。編集内容は変わりません。",
+    "trouble.restartWhy": "編集内容は変わりません。",
     "trouble.restarted": "写真エンジンを再起動しました",
     "trouble.clear": "一覧を消去",
     "trouble.report": "レポートをコピー",
-    "trouble.reportWhy":
-      "サポートを受けるときに使います。ここの内容とブラウザーの対応状況が含まれ、写真の中身や名前は含まれません。",
+    "trouble.reportWhy": "写真の中身や名前は含まれません。",
     "trouble.copied": "コピーしました",
     "trouble.notCopied":
       "レポートをコピーできませんでした。下から選択してください。",
@@ -2867,6 +3029,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "写真{count}枚が{name}の編集に戻りました。その後のバージョンも残っています。",
     "release.takeBackFailed": "編集を戻せませんでした。",
     "release.links": "リリースのリンク",
+    "release.noLink": "有効なリンクはありません",
+    "release.noLinkHint":
+      "今はリンクでこれらの写真を受け取れません。いつでもリンクで送れます。",
     "release.linkUntil": "リンクは{date}まで有効",
     "release.copy.rest": "リンクをコピー",
     "release.copy.copied": "コピーしました",
@@ -3444,10 +3609,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.blur": "ぼかし {number}",
     "step.range": "範囲 {number}",
     "step.split": "分岐 {number}",
-    "step.emptyBranch": "空のブランチ",
-    "step.empty": "空",
+    "step.emptyBranch": "空のブランチ：ステップを追加",
     "step.emptyHint":
-      "このブランチは分岐前の写真のままです。変更するにはレイヤーを追加してください。",
+      "このブランチは分岐前の写真のままです。変更するにはステップを追加してください。",
     "step.opacity": "不透明度",
     "step.whole": "写真全体 {number}",
     "step.name": "ステップの名前",
@@ -3654,6 +3818,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.join": "{panel}を{host}のタブにする",
     "panel.putBack": "{panel}を{host}に戻す",
     "panel.reset": "パネルを最初の配置に戻す",
+    groups: "ツールのグループ",
+    "groups.new": "新しいツールのグループ",
+    "groups.change": "このグループを変更",
+    "groups.putBack": "{group}に戻す",
+    "groups.name": "名前（例: ポートレート）",
+    "groups.delete": "グループを削除",
+    "groups.save": "グループを保存",
     "panel.nothing": "ここで変更できるものはありません",
     "panel.width": "{panel}の幅",
     "panel.move.top": "{panel}を上へ移動",
@@ -3760,6 +3931,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
+    "raw.damaged": "{name}のセンサーデータが壊れています。",
+    "raw.unknown": "{name}のセンサーデータの形式は、まだ読み込めません。",
+    "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
+    "raw.lens": "{name}のレンズ補正データが壊れています。",
+    "raw.help":
+      "カメラがファイルに入れたJPEGを表示しています。編集はできますが、明るさや色の調整幅は狭くなります。",
+    "raw.lens.help":
+      "補正なしで表示しているため、周辺が歪んだり暗くなったりすることがあります。",
     "plugins.off": "この写真は、設定でオフになっている{names}を使っています。",
     "plugins.switchOn": "オンにする",
     "plugins.unknown":

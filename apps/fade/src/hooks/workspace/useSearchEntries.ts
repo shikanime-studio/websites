@@ -29,6 +29,7 @@ import {
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
+import { useTitles } from "../../i18n/titles";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import {
   canPasteAtom,
@@ -47,32 +48,39 @@ import {
   lastSharedChangeAtom,
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
-import { LayerIcons, toolIcon, WorkspaceIcons } from "../../lib/icons";
+import {
+  groupIcon,
+  LayerIcons,
+  toolIcon,
+  WorkspaceIcons,
+} from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
+import { askedGroupAtom } from "../../lib/workspace/group-atoms";
 import {
   isChoosingLayoutAtom,
   savedLayoutsAtom,
 } from "../../lib/workspace/layout-atoms";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
+import { canChange, isOwnGroup } from "../../lib/workspace/tool-groups";
 import { allToolsOf } from "../../lib/workspace/tools";
 import {
   isEditGroup,
   isWorkspace,
   modulesOf,
-  placeOf,
   workspaceOf,
   Workspaces,
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
-import { useEditGroups } from "./useEditGroups";
 import { useGoToTool } from "./useGoToTool";
+import { useGroupTitle } from "./useGroupTitle";
 import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
+import { useToolGroups } from "./useToolGroups";
 import { useTools } from "./useTools";
 import { useTroubleshoot } from "./useTroubleshoot";
 import { useWorkspace } from "./useWorkspace";
@@ -82,8 +90,8 @@ function useToolEntries(): readonly SearchEntry[] {
   const t = useWords();
   const modules = useModuleWords();
   const { open, openPlace } = useWorkspace();
-  const { setOpen } = useEditGroups();
-  const { change } = usePanels();
+  const titleOf = useTitles();
+  const { show } = useToolGroups();
   const { files } = useGallery();
   const isPhone = useIsPhone();
   const seek = useAtomSet(soughtAtom);
@@ -98,10 +106,11 @@ function useToolEntries(): readonly SearchEntry[] {
     ...{ group: t("workspaces"), label: t(`workspace.${id}`) },
     icon: WorkspaceIcons[id],
     run: () => {
-      open(id);
-      if (isPhone || !isEditGroup(id)) return;
-      setOpen(id, true);
-      change({ _tag: "reveal", place: placeOf(id), id });
+      if (isPhone || !isEditGroup(id)) {
+        open(id);
+        return;
+      }
+      show(id);
       seek({ tool: soughtGroup(id) });
     },
   }));
@@ -121,7 +130,7 @@ function useToolEntries(): readonly SearchEntry[] {
       .map(({ id, label }) => ({
         id: `tool:${workspace}.${id}`,
         ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
-        label: typeof label === "string" ? t(label) : modules.label(label),
+        label: titleOf(label),
         icon: toolIcon(id),
         run: () => goTo(workspace, { tool: id }),
       })),
@@ -156,6 +165,58 @@ function useToolEntries(): readonly SearchEntry[] {
       })),
   );
   return [...places, ...workspaces, ...tools, ...sliders];
+}
+
+/** The groups that people made, and what makes more of them. A phone has none. */
+function useGroupEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const titleOf = useTitles();
+  const groupTitle = useGroupTitle();
+  const { groups, inside, show, standAlone } = useToolGroups();
+  const { change } = usePanels();
+  const ask = useAtomSet(askedGroupAtom);
+  const seek = useAtomSet(soughtAtom);
+  const tools = useTools();
+  const { files } = useGallery();
+  if (useIsPhone() || files.length === 0) return [];
+  const group = t("groups");
+  return [
+    ...groups
+      .filter(({ id }) => !isOwnGroup(id))
+      .map((own) => ({
+        ...{ id: `group:${own.id}`, group, label: groupTitle(own) },
+        icon: groupIcon(own),
+        run: () => {
+          show(own.id);
+          seek({ tool: soughtGroup(own.id) });
+        },
+      })),
+    {
+      ...{ id: "groups:new", group, label: t("groups.new"), icon: Plus },
+      run: () => ask({ isNew: true, tools: [] }),
+    },
+    // What a drag does with a mouse.
+    ...inside.map((one) => ({
+      ...{ id: `out:${one.id}`, group, icon: groupIcon(one) },
+      label: t("panel.pullOut", { panel: groupTitle(one) }),
+      isSearchedOnly: true,
+      run: () =>
+        change({
+          ...{ _tag: "move", place: "edit", ids: [one.id] },
+          spot: { _tag: "beside", panel: "tools", side: "bottom" },
+        }),
+    })),
+    ...groups
+      .filter(({ id, tools: held }) => canChange(id) && held.length > 1)
+      .flatMap(({ tools: held }) => tools.filter(({ id }) => held.includes(id)))
+      .map(({ id, label }) => ({
+        ...{ id: `alone:${id}`, group, icon: toolIcon(id) },
+        label: t("panel.pullOut", { panel: titleOf(label) }),
+        isSearchedOnly: true,
+        run: () =>
+          standAlone(id, { _tag: "beside", panel: "tools", side: "bottom" }),
+      })),
+  ];
 }
 
 /** What is in the edit: its steps, its versions, and what can be done to it. */
@@ -226,6 +287,7 @@ function useEditEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
+  const titleOf = useTitles();
   const { place, panels, isShown, grid, change, hasRoomFor } = usePanels();
   const actionsOf = usePanelActions();
   const layouts = useAtomValue(savedLayoutsAtom)[place];
@@ -237,7 +299,7 @@ function usePanelEntries(): readonly SearchEntry[] {
       const { id } = panel;
       const { title, icon } = nameIn(panel, place);
       const isOpen = isShown(panel);
-      const name = { panel: t(title) };
+      const name = { panel: titleOf(title) };
       const space = spaceOf(grid, id);
       // Within another panel, it is not there to be hidden by itself, and next
       // to the preview it can't be.
@@ -310,6 +372,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
+    ...useGroupEntries(),
     ...useEditEntries(),
     ...usePanelEntries(),
     ...useGuideEntries(),

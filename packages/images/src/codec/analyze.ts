@@ -179,16 +179,24 @@ export function analyzeJpeg(view: DataReader): Analysis {
 }
 
 /** A TIFF is its own container: a value that grows goes to the end of the file. */
-export function analyzeTiff(view: DataReader): Analysis {
+export const analyzeTiff = (view: DataReader): Analysis =>
+  analyzeWhole(view, true);
+
+/**
+ * An ARW is a TIFF whose values can be rewritten but not grown: Sony's own tags
+ * hold offsets that this package does not know about.
+ */
+export const analyzeArw = (view: DataReader): Analysis =>
+  analyzeWhole(view, false);
+
+function analyzeWhole(view: DataReader, growable: boolean): Analysis {
   const fields = tiffFields(view, 0, view.byteLength, "file");
   return {
     format: "tiff",
     byteLength: view.byteLength,
     endian: fields[0]?.endian ?? "le",
     fields: toMap(fields),
-    segments: [
-      { id: "file", start: 0, length: view.byteLength, growable: true },
-    ],
+    segments: [{ id: "file", start: 0, length: view.byteLength, growable }],
   };
 }
 
@@ -226,6 +234,8 @@ export function analyze(
       return analyzeJpeg(view);
     case "image/tiff":
       return analyzeTiff(view);
+    case "image/x-sony-arw":
+      return analyzeArw(view);
     case "image/x-fujifilm-raf":
       return analyzeRaf(view);
     default:

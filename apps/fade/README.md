@@ -1,8 +1,8 @@
 # Fade
 
-Develops photos in the browser. It gathers photos in projects, draws JPEG
-and Fujifilm RAW files on your graphics card, and exports the result. The photos
-stay on your computer, unless you sync a project, open them on another device
+Develops photos in the browser. It gathers photos in projects, draws JPEG,
+Sony RAW and Fujifilm RAW files on your graphics card, and exports the result. The
+photos stay on your computer, unless you sync a project, open them on another device
 of yours, or let an assistant see them.
 
 **Live:** <https://fade.shikanime.studio>
@@ -58,9 +58,9 @@ of yours, or let an assistant see them.
   other.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
-- Troubleshooting, as a panel or in the settings: what went wrong, how smooth a
-  drag is, how long drawing takes, a restart of the photo engine, and a report
-  to copy that names no photo.
+- Troubleshooting, as a panel or in the settings: whether something is wrong and
+  what helps, a restart of the photo engine, and a report to copy that names no
+  photo. How smooth a drag is and how long drawing takes are one step further.
 - Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
 - A guide with pictures, in a tab of its own. It opens without a

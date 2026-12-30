@@ -84,6 +84,8 @@ that after 30 days, the next time that it sends one.
   some.
 - The name and the message that you give a link, until then. Everyone who can
   open the link sees them.
+- Photos that you bring from Fade to send, in your browser alone, until you send
+  them or for a day. After that they are erased the next time you open Transfert.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
