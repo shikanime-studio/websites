@@ -10,6 +10,15 @@ import { useFileMenu } from "../../hooks/files/useFileMenu";
 import { useWords } from "../../i18n/messages";
 import { FileState } from "./FileState";
 
+export interface ShownFileProps {
+  file: ShownFile;
+  /** What this device has of it. */
+  held: File | undefined;
+  preview: PreviewFile;
+  onDo: (doing: Doing) => void;
+  onOpen: () => void;
+}
+
 /** One file: its picture, which opens it, and what can be done with it. */
 export function FileTile({
   file,
@@ -17,14 +26,7 @@ export function FileTile({
   preview,
   onDo,
   onOpen,
-}: {
-  file: ShownFile;
-  /** What this device has of it. */
-  held: File | undefined;
-  preview: PreviewFile;
-  onDo: (doing: Doing) => void;
-  onOpen: () => void;
-}) {
+}: ShownFileProps) {
   const t = useWords();
   const language = useLanguage();
   const ofFile = useFileMenu(file, held);

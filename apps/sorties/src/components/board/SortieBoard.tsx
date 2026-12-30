@@ -1,7 +1,7 @@
 import type { NewSortie } from "../../lib/changes";
 import type { SortieList } from "../../lib/types";
+import { useTypedText } from "@shikanime-studio/design";
 import { useBoardSearch } from "../../hooks/useBoardSearch";
-import { useTypedText } from "../../hooks/useTypedText";
 import { useWords } from "../../i18n/messages";
 import { findSorties, needsSearch } from "../../lib/sortie/board";
 import { SortieRow } from "../sortie/SortieRow";

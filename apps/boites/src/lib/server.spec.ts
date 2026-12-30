@@ -423,3 +423,49 @@ describe("who may ask", () => {
     expect(statuses).toEqual([405, 404, 413]);
   });
 });
+
+describe("the apps that keep files for someone", () => {
+  it("are told to the page of Boites, with the room each takes", () =>
+    run(
+      Effect.gen(function* () {
+        const person = yield* Effect.promise(() => newPerson(platform));
+        const page = yield* apiOf(person, "boites");
+        expect(yield* page.apps()).toEqual([]);
+        // What is in the drive is of no app, whoever put it there.
+        yield* textFile(yield* filesOf(person), "mine", "in my drive");
+        const kept = { fade: ["a", "bcd"], transfert: ["", "efg"] };
+        for (const [app, texts] of Object.entries(kept)) {
+          const api = yield* apiOf(person, app);
+          for (const [at, text] of texts.entries()) {
+            const box = crypto.randomUUID();
+            yield* api.makeBox({ box });
+            const files = yield* filesOf(person, box, app);
+            yield* textFile(files, `file ${String(at)}`, text);
+          }
+        }
+        expect(yield* page.apps()).toEqual([
+          { app: "fade", used: 4 },
+          { app: "transfert", used: 3 },
+        ]);
+      }),
+    ));
+
+  it("are told to no app, nor to anyone else", () =>
+    run(
+      Effect.gen(function* () {
+        const [person, other] = yield* Effect.promise(() =>
+          Promise.all([newPerson(platform), newPerson(platform)]),
+        );
+        const fade = yield* apiOf(person, "fade");
+        yield* fade.makeBox({ box: crypto.randomUUID() });
+        for (const asked of [person, ""]) {
+          const api = yield* apiOf(asked, "fade");
+          expect(yield* Effect.flip(api.apps())).toMatchObject({
+            _tag: "Denied",
+          });
+        }
+        const page = yield* apiOf(other, "boites");
+        expect(yield* page.apps()).toEqual([]);
+      }),
+    ));
+});

@@ -4,7 +4,8 @@ position: 11
 
 # Work without a connection
 
-Folders that you opened before still show what was in them.
+Folders that you opened before still show what was in them, and
+[the search](./find-files.md) still finds all names.
 
 ## Add files
 

@@ -9,7 +9,7 @@ import { act, filesIn, makeFolder, openFiles, signInWithRoom } from "./people";
 
 test.use(phone());
 
-testOnPhones(["/", "/settings", "/whats-new"]);
+testOnPhones(["/", "/apps", "/settings", "/whats-new"]);
 
 test("folders, windows and the bin fit the narrowest phone", async ({
   context,
@@ -25,6 +25,14 @@ test("folders, windows and the bin fit the narrowest phone", async ({
   await add(page, await newFiles(2));
   await expect(filesIn(page)).toHaveCount(2);
   await expectFitForPhone(page);
+  await page.getByRole("button", { name: "Show as a list" }).tap();
+  await expectFitForPhone(page);
+  await page.getByLabel("Search your files").fill(folder);
+  await expect(
+    page.getByRole("list", { name: "Found" }).getByRole("listitem"),
+  ).toHaveCount(1);
+  await expectFitForPhone(page);
+  await page.getByLabel("Search your files").fill("");
   for (const action of ["Rename", "Move to"]) {
     await act(page, folder, action);
     await expect(page.getByRole("dialog")).toBeVisible();

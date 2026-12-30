@@ -13,6 +13,7 @@ on. Only you can see them.
 | Task                                      | Guide                                       |
 | ----------------------------------------- | ------------------------------------------- |
 | Add your first files                      | [Get started](./get-started.md)             |
+| Search, and see files as a list           | [Find a file](./find-files.md)              |
 | Rename, move and sort files               | [Sort your files](./sort-files.md)          |
 | Open and add files without a connection   | [Work without a connection](./offline.md)   |
 | Take back what you deleted                | [Use the bin](./bin.md)                     |

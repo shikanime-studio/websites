@@ -5,6 +5,7 @@ import { useWords } from "../../i18n/messages";
 import { folderAddress, wayOf } from "../../lib/files/addresses";
 import { folderAtom } from "../../lib/files/files-atoms";
 import { CannotOpen } from "../navigation/CannotOpen";
+import { FolderSearch } from "../search/FolderSearch";
 import { FolderTrail } from "./FolderTrail";
 import { FolderView } from "./FolderView";
 
@@ -26,7 +27,9 @@ export function FolderPage({ path }: { path: string }) {
             <CannotOpen address={folderAddress(wayOf(path))} cause={cause} />
           ),
           onSuccess: ({ value }) => (
-            <FolderView address={path} folder={value} />
+            <FolderSearch key={path}>
+              <FolderView address={path} folder={value} />
+            </FolderSearch>
           ),
         })}
       </PageShell>

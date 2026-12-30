@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FolderPage } from "../components/files/FolderPage";
-import { openInAddress } from "../lib/files/open-in-address";
+import { shownInAddress } from "../lib/files/shown-in-address";
 
 /** The top folder. Who is not signed in reads what Boites is. */
 export const Route = createFileRoute("/")({
-  validateSearch: openInAddress,
+  validateSearch: shownInAddress,
   ssr: false,
   component: FilesRoute,
 });
