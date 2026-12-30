@@ -14,6 +14,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
 | `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
+| `./phone-page` | `testOnPhones`, `expectFitForPhone`, `phone` | `tests/e2e/phone.spec.ts`         |
+| `./share-sheet` | `answerShareSheet`                  | tests that send a link                  |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 | `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |
 | `./migrations` | `migrated`, `faultsOfMigrations`     | `src/schema.spec.ts` of a database      |
@@ -44,6 +46,14 @@ browser tests and the other apps all take it from there.
 A test with several people opens a browser for each with `ownBrowser`, from
 `@shikanime-studio/config/own-browser`. It closes those of earlier tests, which
 would go on in the background and slow down every test after them.
+
+## On a phone
+
+`testOnPhones` opens the pages it is given at 320px and at a width drawn up to
+430px. Each has to fit without moving sideways, have no text under 12px and no
+key under 40px, and nothing that can be pressed while it can't be seen. Every
+app has a `tests/e2e/phone.spec.ts` with its pages: add a new page to it.
+`expectFitForPhone` checks a page that takes steps to reach.
 
 ## The same everywhere
 

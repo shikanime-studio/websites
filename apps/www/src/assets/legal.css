@@ -63,7 +63,11 @@
 .legal-pages {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.25rem 1.5rem;
+}
+
+.legal-pages a {
+  min-height: 2.5rem;
 }
 
 .legal-pages [aria-current] {

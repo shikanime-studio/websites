@@ -21,7 +21,7 @@ export function HomePage(props: ComponentProps<typeof BrowseCategories>) {
         <ForArtists />
         <GoExplore />
         <a
-          className="text-secondary hover:text-primary w-fit text-sm underline"
+          className="text-secondary hover:text-primary flex min-h-10 w-fit items-center text-sm underline"
           href={legalAddress("privacy", language)}
         >
           {t("user.privacy")}

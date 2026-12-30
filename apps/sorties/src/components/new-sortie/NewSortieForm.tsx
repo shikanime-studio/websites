@@ -33,7 +33,7 @@ export function NewSortieForm() {
         picked={picked}
         unfinished={unfinished}
       />
-      <div>
+      <div className="flex flex-col sm:items-start">
         <Button
           isLoading={form.isSubmitting || isAdding}
           label={t(form.isSubmitting ? "form.sending" : "form.submit")}

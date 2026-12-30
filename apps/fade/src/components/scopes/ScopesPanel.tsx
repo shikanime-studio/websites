@@ -116,7 +116,7 @@ function Readout() {
   return (
     <dl
       aria-label={t("scope.pointed")}
-      className="border-border text-secondary m-0 flex h-6 shrink-0 items-center gap-2 border-t px-2 font-mono text-[10px] tabular-nums"
+      className="border-border text-secondary m-0 flex h-6 shrink-0 items-center gap-2 border-t px-2 font-mono text-xs tabular-nums"
     >
       <span
         className="border-border h-3 w-3 shrink-0 border"

@@ -14,7 +14,7 @@ export function SaveProfile({
   const t = useWords();
   const isSaving = saving.state === "saving";
   return (
-    <div className="mt-5 flex items-center gap-3">
+    <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
       <Button
         isDisabled={isSaving || profile.slug.trim().length < SHORTEST}
         isLoading={isSaving}

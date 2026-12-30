@@ -13,9 +13,13 @@ export interface Person {
 }
 
 /** Someone with an account, in a browser of their own. */
-export async function person(browser: Browser, name: string): Promise<Person> {
+export async function person(
+  browser: Browser,
+  name: string,
+  options?: Parameters<Browser["newContext"]>[0],
+): Promise<Person> {
   const { baseURL = "" } = test.info().project.use;
-  const context = await ownBrowser(browser);
+  const context = await ownBrowser(browser, options);
   const page = await context.newPage();
   const email = `${randomUUID()}@example.com`;
   // The Accounts Center is another site. In development only, an account can

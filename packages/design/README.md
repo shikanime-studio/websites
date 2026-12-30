@@ -166,8 +166,18 @@ client-only editor or a server-rendered app.
   header's links there. `<StudioHead name="…" />` in the document's head lets
   the app fill the screen and open from the home screen; it needs
   `public/site.webmanifest`, `public/apple-touch-icon.png` and the manifest's
-  icons. Astryx's keys grow for a finger by themselves (`styles.css`). What
-  sticks to an edge adds `env(safe-area-inset-*)`.
+  icons. What sticks to an edge adds `env(safe-area-inset-*)`.
+- **A finger and an eye need room.** Under 768px the type scale is a step
+  larger: 12, 14, 16 and 18px for `xs` to `lg`, and no text is smaller than
+  12px. For a finger, Astryx's keys are 40, 44 and 48px high. `styles.css` does
+  both, so write `text-xs` and `size="sm"`, never sizes in pixels. A link that
+  stands alone gets `min-h-10`. What only shows under a mouse, such as arrows
+  over a row, stays away on a phone (`pointer-fine:`).
+- **A phone sends links its own way.** `useShareSheet()` gives a function that
+  opens the phone's share sheet, or `null` where there is none or a mouse is in
+  use. Sharing is then the first key, and copying the link the second.
+- **`testOnPhones` of `packages/config`** holds every app to this, from 320px
+  up.
 - **A line leads back** from every page below those that the header leads to. The
   page puts a `StudioPath` before its `PageShell`: the pages above it, each a
   link, then its own name. It stays under the header while the page moves, and a
