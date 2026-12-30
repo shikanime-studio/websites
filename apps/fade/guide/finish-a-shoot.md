@@ -1,0 +1,65 @@
+---
+position: 4
+---
+
+# Finish a shoot
+
+From a full memory card to photos you can send: this is a way through a whole
+shoot, with the guides for each part of it.
+
+## Bring the photos in
+
+1. Copy the photos from the card to a folder on your computer.
+2. In Fade, press **New project**, and choose the folder.
+
+![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
+
+The photos stay in the folder, so a large shoot takes no more room. On a phone,
+or in Safari and Firefox, press **Choose photos** instead.
+
+## Keep only the good ones
+
+![The Library, with all photos of a project and what is known of the chosen one.](./images/library.webp)
+
+1. In the **Library**, under **Sort**, press **Check photos**. Fade finds what is
+   blurry, has closed eyes or is there twice.
+2. Go through the rest with the arrow keys. Press `P` to pick a photo, `X` to
+   reject it, or `1` to `5` to give it stars.
+3. Press **Filter**, and choose **Picked**.
+
+Nothing is deleted. More about it is in [Sort a shoot](./sort-a-shoot.md).
+
+## Edit one, then the others like it
+
+1. Open the photo that says most about the shoot, and
+   [make it look right](./fix-a-photo.md).
+2. Press `Ctrl`+`Shift`+`C` to copy its edits.
+3. Choose the photos that were taken in the same light.
+4. Press `Ctrl`+`Shift`+`V` to give them the same edits.
+
+![Two of three photos are chosen in the Library, and a bar says so.](./images/several.webp)
+
+If the light changed in between, let Fade
+[match the colors](./edit-several-photos.md#match-the-colors-of-photos) to your
+best photo.
+
+## Give the best ones more time
+
+Open each of your favorites by itself: [crop it](./fix-a-photo.md#it-isnt-straight-or-theres-too-much-around-it),
+[remove what disturbs](./fix-a-photo.md#something-is-in-the-way), or
+[retouch the people](./retouch-people.md) in it.
+
+## Send them
+
+1. Choose the photos that are finished.
+2. Press **Export**, and choose JPEG for sending or posting.
+3. Export them to a folder of their own.
+
+When others [share a project with you](./shared-projects.md), **Send to the
+project** in the export brings the photos to them.
+
+## What's next
+
+- [Export photos](./export.md)
+- [Continue on another device](./sync-drive.md)
+- [Go back to a version](./versions.md)

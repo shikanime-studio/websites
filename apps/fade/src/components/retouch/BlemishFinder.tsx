@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { PeopleError } from "@shikanime-studio/people";
 import { Cause } from "effect";
@@ -13,6 +12,7 @@ import {
   sensitivityAtom,
 } from "../../lib/retouch/blemish-atoms";
 import { Slider } from "../controls/Slider";
+import { PeopleMessage } from "../people/PeopleMessage";
 
 /** Finds what there is to heal on skin, to be checked by who pressed it. */
 export function BlemishFinder() {
@@ -50,9 +50,7 @@ export function BlemishFinder() {
         aria-describedby={status}
         onClick={() => cover(sensitivity)}
       />
-      <Text type="supporting" id={status} role="status">
-        {said()}
-      </Text>
+      <PeopleMessage id={status} message={said()} />
       <Slider
         label={t("retouch.sensitivity")}
         min={0}

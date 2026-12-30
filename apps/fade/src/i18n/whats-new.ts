@@ -1,0 +1,534 @@
+import type { Change } from "@shikanime-studio/app/whats-new/change";
+import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+
+/** What changed in Fade, the newest first, in the words of who uses it. */
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Every edit is a step",
+        text: "Each edit has a step of its own, with a name and a small picture. Hide, move or remove one without touching the others.",
+      },
+      fr: {
+        title: "Chaque retouche est une étape",
+        text: "Chaque retouche a sa propre étape, avec un nom et une petite image. Masquez, déplacez ou retirez-en une sans toucher aux autres.",
+      },
+      ja: {
+        title: "編集ごとにひとつのステップ",
+        text: "編集はそれぞれ、名前と小さな画像の付いたステップになります。ほかの編集はそのままで、隠す、動かす、消すことができます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Try a plugin on your own photo",
+        text: "The marketplace shows each plugin on your open photo, before and after. It now has looks too, which become presets when you add them.",
+      },
+      fr: {
+        title: "Essayez un plugin sur votre photo",
+        text: "Le catalogue montre chaque plugin sur votre photo ouverte, avant et après. Il propose aussi des styles, qui deviennent des préréglages quand vous les ajoutez.",
+      },
+      ja: {
+        title: "プラグインを自分の写真で試す",
+        text: "マーケットプレイスでは、開いている写真で各プラグインの効果を前後で比べられます。追加するとプリセットになるルックも加わりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Change the shape of bodies",
+        text: "Sliders for the shoulders, waist, hips, arms and legs, for everyone in the photo or for one person.",
+      },
+      fr: {
+        title: "Modifiez la forme du corps",
+        text: "Des curseurs pour les épaules, la taille, les hanches, les bras et les jambes, pour tout le monde ou pour une seule personne.",
+      },
+      ja: {
+        title: "体の形を調整",
+        text: "肩、ウエスト、腰、腕、脚をスライダーで調整できます。写真の全員にも、一人だけにも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See where a curve leads",
+        text: "The colors behind a curve show what a point does. You can also weaken a tone curve, or hold its white and black.",
+      },
+      fr: {
+        title: "Voyez où mène une courbe",
+        text: "Les couleurs derrière une courbe montrent l'effet d'un point. Vous pouvez aussi atténuer une courbe de tons, ou limiter son blanc et son noir.",
+      },
+      ja: {
+        title: "カーブの効果が見える",
+        text: "カーブの背景の色で、点を動かした結果がわかります。トーンカーブを弱めたり、白と黒の範囲を抑えたりもできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Projects come first",
+        text: "Projects is now the first tab, on a phone too. A new project waits at the top of the page, marked as new, until you open it.",
+      },
+      fr: {
+        title: "Les projets d'abord",
+        text: "Projets est maintenant le premier onglet, sur téléphone aussi. Un nouveau projet vous attend en haut de la page, marqué comme nouveau, jusqu'à ce que vous l'ouvriez.",
+      },
+      ja: {
+        title: "プロジェクトが最初のタブに",
+        text: "スマートフォンでも「プロジェクト」が最初のタブになりました。新しいプロジェクトは、開くまで「新規」の印付きでページの一番上に表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Give photos stars and marks",
+        text: "Rate a photo with a key or a tap, then show, order or choose photos by their stars. Sorting a shoot suggests stars, and which photos to edit first.",
+      },
+      fr: {
+        title: "Donnez des étoiles et des marques à vos photos",
+        text: "Notez une photo d'une touche ou d'un geste, puis affichez, classez ou choisissez les photos selon leurs étoiles. Le tri d'une séance propose des étoiles, et les photos à retoucher d'abord.",
+      },
+      ja: {
+        title: "写真に星とマークをつける",
+        text: "キーやタップで写真を評価し、星の数で絞り込み、並べ替え、選択ができます。撮影の仕分けでは、星の数と、先に編集するとよい写真も提案されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Arrange panels as tabs",
+        text: "Drag the tab of a panel onto another to join them, or out of it to stand alone. Each scope, Export and the photo itself are panels too.",
+      },
+      fr: {
+        title: "Rangez les panneaux en onglets",
+        text: "Glissez l'onglet d'un panneau sur un autre pour les réunir, ou dehors pour le séparer. Chaque scope, l'export et la photo elle-même sont aussi des panneaux.",
+      },
+      ja: {
+        title: "パネルをタブで整理",
+        text: "パネルのタブを別のパネルにドラッグするとまとめられ、外に出すと独立します。各スコープ、書き出し、写真もパネルになりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Pin a version and write a note",
+        text: "Pinned versions of a photo come first in the list, whichever fork you're in. Any version can have a note.",
+      },
+      fr: {
+        title: "Épinglez une version et ajoutez une note",
+        text: "Les versions épinglées d'une photo passent en tête de la liste, quelle que soit la variante ouverte. Chaque version peut avoir une note.",
+      },
+      ja: {
+        title: "バージョンの固定とメモ",
+        text: "固定したバージョンは、どのバリエーションを開いていてもリストの先頭に表示されます。どのバージョンにもメモを書けます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Go back to what you exported",
+        text: "Each export of a project is kept as a release, with the edits of that day. See what changed since, export it again, or take its edits back.",
+      },
+      fr: {
+        title: "Retrouvez ce que vous avez exporté",
+        text: "Chaque export d'un projet est gardé comme une livraison, avec les retouches du jour. Voyez ce qui a changé depuis, exportez-la à nouveau, ou reprenez ses retouches.",
+      },
+      ja: {
+        title: "書き出した状態に戻る",
+        text: "プロジェクトを書き出すたびに、そのときの編集がリリースとして残ります。その後の変更を確認したり、もう一度書き出したり、編集を元に戻したりできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Export for print, web and HDR screens",
+        text: "JPEG XL, AVIF and TIFF join the formats, with wider colors and HDR. You can also choose the size, the file names and which camera data to keep.",
+      },
+      fr: {
+        title: "Exportez pour l'impression, le web et les écrans HDR",
+        text: "JPEG XL, AVIF et TIFF rejoignent les formats, avec des couleurs plus étendues et le HDR. Vous choisissez aussi la taille, le nom des fichiers et les données de l'appareil à garder.",
+      },
+      ja: {
+        title: "印刷、ウェブ、HDR 画面向けの書き出し",
+        text: "JPEG XL、AVIF、TIFF に対応し、より広い色域と HDR で書き出せます。サイズ、ファイル名、残すカメラ情報も選べます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Place masks on the photo itself",
+        text: "Move, enlarge, turn and soften a gradient or an ellipse where it is. While you choose a step, the photo shows what it covers.",
+      },
+      fr: {
+        title: "Placez les masques sur la photo",
+        text: "Déplacez, agrandissez, tournez et adoucissez un dégradé ou une ellipse directement sur l'image. Quand vous choisissez une étape, la photo montre ce qu'elle couvre.",
+      },
+      ja: {
+        title: "写真の上でマスクを動かす",
+        text: "グラデーションや楕円を写真の上で直接、移動、拡大、回転、ぼかしできます。ステップを選ぶと、影響する範囲が写真に表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Bend the tone curve freely",
+        text: "Put points anywhere on the curve, for light or for each color. Sliders for a color now show where they lead.",
+      },
+      fr: {
+        title: "Courbez librement les tons",
+        text: "Posez des points où vous voulez sur la courbe, pour la lumière ou pour chaque couleur. Les curseurs de couleur montrent maintenant où ils mènent.",
+      },
+      ja: {
+        title: "トーンカーブを自由に",
+        text: "明るさや各色のカーブの好きな位置に点を置けます。色のスライダーには、動かす先の色が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Change the shape of faces",
+        text: "Sliders for the face, jaw, chin, eyes, nose and mouth, for everyone in the photo or for one person.",
+      },
+      fr: {
+        title: "Modifiez la forme des visages",
+        text: "Des curseurs pour le visage, la mâchoire, le menton, les yeux, le nez et la bouche, pour tout le monde ou pour une seule personne.",
+      },
+      ja: {
+        title: "顔の形を調整",
+        text: "顔、あご、目、鼻、口をスライダーで調整できます。写真の全員にも、一人だけにも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "An explanation beside each tool",
+        text: "Press the question mark beside a tool or a panel to read what it does and how to use it.",
+      },
+      fr: {
+        title: "Une explication à côté de chaque outil",
+        text: "Appuyez sur le point d'interrogation d'un outil ou d'un panneau pour lire à quoi il sert et comment l'utiliser.",
+      },
+      ja: {
+        title: "ツールごとの説明",
+        text: "ツールやパネルの横にある「？」を押すと、できることと使い方を読めます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Your own keyboard shortcuts",
+        text: "Change any shortcut in the settings. Fade tells you when the keys are already taken.",
+      },
+      fr: {
+        title: "Vos propres raccourcis clavier",
+        text: "Changez n'importe quel raccourci dans les réglages. Fade vous prévient quand les touches sont déjà prises.",
+      },
+      ja: {
+        title: "キーボードショートカットを変更",
+        text: "設定でどのショートカットも変更できます。すでに使われているキーは、Fade が知らせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Smoother sliders, and help when Fade is slow",
+        text: "Sliders stay quick on photos with many edits. Troubleshooting, in the settings, shows what is slow or went wrong.",
+      },
+      fr: {
+        title: "Des curseurs plus fluides, et de l'aide quand Fade ralentit",
+        text: "Les curseurs restent rapides sur les photos très retouchées. Le dépannage, dans les réglages, montre ce qui est lent ou n'a pas marché.",
+      },
+      ja: {
+        title: "なめらかなスライダーと、遅いときの手がかり",
+        text: "編集の多い写真でも、スライダーがすばやく動きます。設定のトラブルシューティングで、遅い処理や起きた問題を確認できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "Remove an object",
+        text: "Paint over a stand, a cable or a passer-by, and Fade fills the place with what is around it.",
+      },
+      fr: {
+        title: "Effacez un objet",
+        text: "Peignez sur un pied, un câble ou un passant, et Fade remplit l'endroit avec ce qui l'entoure.",
+      },
+      ja: {
+        title: "不要なものを消す",
+        text: "スタンドやケーブル、通行人を塗ると、まわりに合わせて埋められます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "Change a shape by hand",
+        text: "Push, enlarge or shrink a sleeve, a wig or a prop, with the mouse or a finger.",
+      },
+      fr: {
+        title: "Modifiez une forme à la main",
+        text: "Poussez, agrandissez ou réduisez une manche, une perruque ou un accessoire, à la souris ou au doigt.",
+      },
+      ja: {
+        title: "形を手で直す",
+        text: "袖、ウィッグ、小道具などを、マウスや指で押したり、大きくしたり、小さくしたりできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-29",
+    words: {
+      en: {
+        title: "Drag the steps of an edit",
+        text: "In the graph, drag a step to another place, into a branch or out of it. Drag the background to look around.",
+      },
+      fr: {
+        title: "Déplacez les étapes d'une retouche",
+        text: "Dans le graphe, glissez une étape ailleurs, dans une branche ou hors d'elle. Glissez le fond pour vous déplacer.",
+      },
+      ja: {
+        title: "編集のステップをドラッグ",
+        text: "グラフでステップをドラッグして、別の場所や分岐の中、外へ動かせます。背景をドラッグすると表示位置が動きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Retouch people",
+        text: "Fade finds the people in a photo, so you can work on their skin, eyes, teeth, makeup, hair or clothes without painting a mask.",
+      },
+      fr: {
+        title: "Retouchez les personnes",
+        text: "Fade trouve les personnes d'une photo : travaillez leur peau, leurs yeux, leurs dents, leur maquillage, leurs cheveux ou leurs vêtements sans peindre de masque.",
+      },
+      ja: {
+        title: "人物のレタッチ",
+        text: "写真の人物を見つけるので、マスクを塗らずに、肌、目、歯、メイク、髪、服を編集できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Change the backdrop",
+        text: "Blur what is behind people, or replace it with a color or a photo of your own.",
+      },
+      fr: {
+        title: "Changez l'arrière-plan",
+        text: "Floutez ce qui est derrière les personnes, ou remplacez-le par une couleur ou une photo à vous.",
+      },
+      ja: {
+        title: "背景を変える",
+        text: "人物の後ろをぼかしたり、好きな色や自分の写真に置き換えたりできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Sort a shoot",
+        text: "Fade points out photos with closed eyes or little sharpness, and gives the others the colors of one photo you like.",
+      },
+      fr: {
+        title: "Triez une séance",
+        text: "Fade signale les photos aux yeux fermés ou peu nettes, et donne aux autres les couleurs d'une photo qui vous plaît.",
+      },
+      ja: {
+        title: "撮影した写真の仕分け",
+        text: "目を閉じている写真やピントの甘い写真を知らせます。気に入った一枚の色に、ほかの写真を合わせることもできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Open the photos of a sortie",
+        text: "Open the shared folder of a sortie in Fade, and send the finished photos back to it.",
+      },
+      fr: {
+        title: "Ouvrez les photos d'une sortie",
+        text: "Ouvrez dans Fade le dossier partagé d'une sortie, et renvoyez-y les photos terminées.",
+      },
+      ja: {
+        title: "おでかけの写真を開く",
+        text: "Sorties の共有フォルダーを Fade で開き、仕上げた写真を戻せます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Add effects, or write your own",
+        text: "Find new effects in the marketplace. If you write code, make one yourself and see it on your photo as you type.",
+      },
+      fr: {
+        title: "Ajoutez des effets, ou écrivez les vôtres",
+        text: "Trouvez de nouveaux effets dans le catalogue. Si vous écrivez du code, créez le vôtre et voyez-le sur votre photo pendant que vous tapez.",
+      },
+      ja: {
+        title: "エフェクトを追加、または自作",
+        text: "マーケットプレイスで新しいエフェクトを見つけられます。コードを書く方は、写真で確かめながら自分で作れます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Export many photos at once",
+        text: "Export the photo on screen, the ones you chose, or all of them, in one go.",
+      },
+      fr: {
+        title: "Exportez plusieurs photos à la fois",
+        text: "Exportez la photo affichée, celles que vous avez choisies, ou toutes, en une seule fois.",
+      },
+      ja: {
+        title: "まとめて書き出し",
+        text: "表示中の写真、選んだ写真、またはすべての写真を一度に書き出せます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Edit several photos together",
+        text: "Choose photos in the library. What you change on the one on screen goes to all of them.",
+      },
+      fr: {
+        title: "Retouchez plusieurs photos ensemble",
+        text: "Choisissez des photos dans la bibliothèque. Ce que vous changez sur celle affichée s'applique à toutes.",
+      },
+      ja: {
+        title: "複数の写真をまとめて編集",
+        text: "ライブラリで写真を選ぶと、表示中の写真への変更がすべてに反映されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Keep a shoot together in a project",
+        text: "A project gathers the photos of a shoot, and opens where you left it.",
+      },
+      fr: {
+        title: "Rassemblez une séance dans un projet",
+        text: "Un projet réunit les photos d'une séance, et se rouvre là où vous l'avez laissé.",
+      },
+      ja: {
+        title: "プロジェクトで撮影をまとめる",
+        text: "撮影の写真をプロジェクトにまとめ、前回の続きから開けます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Color wheels, scopes and color ranges",
+        text: "Grade shadows, midtones and highlights with wheels, check them on scopes, and limit an edit to one range of colors.",
+      },
+      fr: {
+        title: "Roues de couleur, scopes et plages de couleurs",
+        text: "Réglez les ombres, les tons moyens et les hautes lumières avec des roues, vérifiez-les sur les scopes, et limitez une retouche à une plage de couleurs.",
+      },
+      ja: {
+        title: "カラーホイール、スコープ、色域の指定",
+        text: "シャドウ、中間調、ハイライトをホイールで調整し、スコープで確認できます。編集を特定の色だけに絞ることもできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Find anything by its name",
+        text: "Open the search and type the name of a tool, a panel or an action.",
+      },
+      fr: {
+        title: "Trouvez tout par son nom",
+        text: "Ouvrez la recherche et tapez le nom d'un outil, d'un panneau ou d'une action.",
+      },
+      ja: {
+        title: "名前で何でも検索",
+        text: "検索を開き、ツール、パネル、操作の名前を入力してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-26",
+    words: {
+      en: {
+        title: "Let an assistant edit with you",
+        text: "Connect an AI assistant that you use, and it can look at the open photos and edit them. You see and undo each change.",
+      },
+      fr: {
+        title: "Laissez un assistant retoucher avec vous",
+        text: "Connectez un assistant IA que vous utilisez : il peut regarder les photos ouvertes et les retoucher. Vous voyez chaque changement et pouvez l'annuler.",
+      },
+      ja: {
+        title: "アシスタントと一緒に編集",
+        text: "お使いの AI アシスタントをつなぐと、開いている写真を見て編集できます。変更はすべて確認でき、取り消せます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-24",
+    words: {
+      en: {
+        title: "A new editor",
+        text: "Crop, curves, a color mixer, sharpening, masks, healing and presets. Every edit is a version you can return to or fork, and your original stays as it was.",
+      },
+      fr: {
+        title: "Un nouvel éditeur",
+        text: "Recadrage, courbes, mélangeur de couleurs, netteté, masques, correction et préréglages. Chaque retouche est une version à laquelle revenir ou d'où partir, et votre original reste intact.",
+      },
+      ja: {
+        title: "新しいエディター",
+        text: "切り抜き、カーブ、カラーミキサー、シャープ、マスク、修復、プリセットを使えます。編集はすべてバージョンとして残り、戻ることも、バリエーションを作ることもできます。元の写真は変わりません。",
+      },
+    },
+  },
+  ...everywhere,
+];

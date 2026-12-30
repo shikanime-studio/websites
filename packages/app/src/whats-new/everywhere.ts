@@ -1,0 +1,158 @@
+import type { Change } from "./change";
+
+/** What changed in every app that people sign in to. */
+export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Why something doesn't work here",
+        text: "When your browser or device can't do something, its button stays in place, greyed. The yellow triangle beside it says why, and what helps.",
+      },
+      fr: {
+        title: "Pourquoi quelque chose ne marche pas ici",
+        text: "Quand votre navigateur ou votre appareil ne sait pas faire une chose, son bouton reste en place, grisé. Le triangle jaune à côté dit pourquoi, et ce qui aide.",
+      },
+      ja: {
+        title: "ここで使えない理由がわかる",
+        text: "ブラウザーや端末が対応していない機能は、ボタンがグレーで表示されます。横の黄色い三角を押すと、理由と対処方法を読めます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Each app has its own logo",
+        text: "The header and the list of apps show the logo of each app, so you see at once where you are.",
+      },
+      fr: {
+        title: "Chaque app a son logo",
+        text: "L'en-tête et la liste des apps montrent le logo de chacune. Vous voyez tout de suite où vous êtes.",
+      },
+      ja: {
+        title: "アプリごとのロゴ",
+        text: "ヘッダーとアプリの一覧に各アプリのロゴが表示され、どのアプリを開いているかすぐにわかります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "A guide in every app",
+        text: "Open Guide, the last of the app's pages, to learn it step by step. What's new is at the end of its list. The guide itself is only in English for now.",
+      },
+      fr: {
+        title: "Un guide dans chaque app",
+        text: "Ouvrez Guide, la dernière des pages de l'app, pour la découvrir pas à pas. Les nouveautés sont à la fin de sa liste. Le guide lui-même n'existe qu'en anglais pour le moment.",
+      },
+      ja: {
+        title: "すべてのアプリにガイド",
+        text: "アプリの最後のページ「ガイド」で、使い方を順番に学べます。新着情報はその一覧の最後にあります。ガイドの本文は今のところ英語のみです。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Easier on a phone",
+        text: "Text is larger, and every button has room for a finger. Links go out through the share sheet of your phone.",
+      },
+      fr: {
+        title: "Plus facile sur téléphone",
+        text: "Le texte est plus grand, et chaque bouton laisse la place au doigt. Les liens partent par le menu de partage de votre téléphone.",
+      },
+      ja: {
+        title: "スマートフォンで使いやすく",
+        text: "文字が大きくなり、どのボタンも指で押しやすくなりました。リンクはスマートフォンの共有メニューから送れます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Every icon says what it does",
+        text: "Rest the mouse on an icon, or reach it with the keyboard, to read its name.",
+      },
+      fr: {
+        title: "Chaque icône dit ce qu'elle fait",
+        text: "Laissez la souris sur une icône, ou atteignez-la au clavier, pour lire son nom.",
+      },
+      ja: {
+        title: "アイコンの名前を表示",
+        text: "アイコンにマウスを合わせるか、キーボードで選ぶと、名前が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "One bell for all your apps",
+        text: "The bell tells you what happened in every Shikanime Studio app. In the settings, choose which apps may tell you something, and whether your device shows it while no app is open.",
+      },
+      fr: {
+        title: "Une seule cloche pour toutes vos apps",
+        text: "La cloche vous dit ce qui s'est passé dans toutes les apps de Shikanime Studio. Dans les réglages, choisissez lesquelles peuvent vous prévenir, et si votre appareil l'affiche quand aucune app n'est ouverte.",
+      },
+      ja: {
+        title: "すべてのアプリの通知がひとつに",
+        text: "ベルを開くと、Shikanime Studio のすべてのアプリの通知を見られます。どのアプリから受け取るか、アプリを開いていないときも端末に表示するかは、設定で選べます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Opens without a connection",
+        text: "Install the app from the menu of your browser. It opens anywhere, and shows what it last read.",
+      },
+      fr: {
+        title: "S'ouvre sans connexion",
+        text: "Installez l'app depuis le menu de votre navigateur. Elle s'ouvre partout, et montre ce qu'elle a lu en dernier.",
+      },
+      ja: {
+        title: "オフラインでも開けます",
+        text: "ブラウザのメニューからアプリをインストールできます。どこでも開けて、最後に読み込んだ内容が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "One language and one theme everywhere",
+        text: "Choose the language and a light or dark look in the settings. The other apps follow.",
+      },
+      fr: {
+        title: "Une langue et un thème partout",
+        text: "Choisissez la langue et l'affichage clair ou sombre dans les réglages. Les autres apps suivent.",
+      },
+      ja: {
+        title: "言語とテーマを共通に",
+        text: "設定で言語と、ライトまたはダークの表示を選ぶと、ほかのアプリにも反映されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-27",
+    words: {
+      en: {
+        title: "Sign in with one tap",
+        text: "If you're signed in to your studio account, a small card offers to let you in without leaving the page.",
+      },
+      fr: {
+        title: "Se connecter d'un geste",
+        text: "Si vous avez ouvert votre compte du studio, une petite carte vous propose d'entrer sans quitter la page.",
+      },
+      ja: {
+        title: "ワンタップでログイン",
+        text: "スタジオのアカウントにログインしていれば、小さなカードから、ページを離れずにログインできます。",
+      },
+    },
+  },
+];

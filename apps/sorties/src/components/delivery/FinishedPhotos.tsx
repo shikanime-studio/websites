@@ -1,7 +1,7 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { pictureUrl } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../pages/Panel";
 
 /** What came back from Fade, to look at. */
 export function FinishedPhotos({
@@ -13,7 +13,7 @@ export function FinishedPhotos({
 }) {
   const t = useWords();
   return (
-    <Panel
+    <StudioPanel
       aside={<span className="studio-label">{files.length}</span>}
       label={t("folder.finished")}
     >
@@ -34,6 +34,6 @@ export function FinishedPhotos({
           </a>
         ))}
       </div>
-    </Panel>
+    </StudioPanel>
   );
 }

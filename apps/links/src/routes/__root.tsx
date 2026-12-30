@@ -4,6 +4,7 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { StudioWrittenHead } from "@shikanime-studio/design";
 import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { StudioMeasuringNote } from "@shikanime-studio/design/measuring";
+import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { registerWorker } from "@shikanime-studio/offline/register";
 import {
   createRootRoute,
@@ -22,7 +23,7 @@ import { pageAt, site } from "../lib/addresses";
 const APP_NAME = "Links";
 
 export const Route = createRootRoute({
-  head: () => studioHead({ css: appCss }),
+  head: () => studioHead({ css: appCss, meta: [hiddenPage] }),
   component: RootComponent,
   notFoundComponent: NotFound,
   shellComponent: RootDocument,

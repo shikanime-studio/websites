@@ -1,9 +1,9 @@
 import type { SortieDetail } from "../../lib/types";
 import { Banner } from "@astryxdesign/core/Banner";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { formatTimestamp } from "../../lib/format";
-import { Panel } from "../pages/Panel";
 import { UploadPhotos } from "./UploadPhotos";
 
 /** The photos that Sorties keeps. The photographer adds to them. */
@@ -12,7 +12,7 @@ export function ShootPhotos({ sortie }: { sortie: SortieDetail }) {
   const lang = useLocale();
   const { photos } = sortie;
   return (
-    <Panel
+    <StudioPanel
       aside={<span className="studio-label">{photos.length}</span>}
       label={t("detail.photos")}
     >
@@ -39,6 +39,6 @@ export function ShootPhotos({ sortie }: { sortie: SortieDetail }) {
         </div>
       )}
       {sortie.isPhotographer ? <UploadPhotos sortieId={sortie.id} /> : null}
-    </Panel>
+    </StudioPanel>
   );
 }

@@ -2,13 +2,17 @@ import type { ConventionType } from "../../lib/convention/convention";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import {
+  StudioFact,
+  StudioFacts,
+  StudioLoading,
+  StudioPanel,
+} from "@shikanime-studio/design";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { conventionAtom } from "../../lib/atoms";
 import { REIYA_SITE } from "../../lib/config";
 import { formatDays } from "../../lib/format";
-import { Panel } from "../pages/Panel";
 
 const FEW_BOOTHS = 5;
 const FEW_PIECES = 6;
@@ -21,7 +25,7 @@ export function ConventionPanel({ slug }: { slug: string }) {
   const retry = useAtomRefresh(atom);
 
   return (
-    <Panel label={t("convention.title")}>
+    <StudioPanel label={t("convention.title")}>
       {isSuccess(result) ? (
         result.value === null ? (
           <p className="text-secondary text-sm">{t("convention.unknown")}</p>
@@ -45,7 +49,7 @@ export function ConventionPanel({ slug }: { slug: string }) {
       ) : (
         <StudioLoading size="sm" />
       )}
-    </Panel>
+    </StudioPanel>
   );
 }
 
@@ -62,14 +66,13 @@ function Known({ convention }: { convention: ConventionType }) {
         </p>
       </div>
       {booths.length > 0 ? (
-        <dl className="studio-readout">
+        <StudioFacts>
           {booths.slice(0, FEW_BOOTHS).map((booth) => (
-            <div key={booth.id}>
-              <dt className="truncate">{booth.name}</dt>
-              <dd>{t("convention.items", { count: booth.itemCount })}</dd>
-            </div>
+            <StudioFact key={booth.id} name={booth.name}>
+              {t("convention.items", { count: booth.itemCount })}
+            </StudioFact>
           ))}
-        </dl>
+        </StudioFacts>
       ) : (
         <p className="text-secondary text-sm">{t("convention.noBooths")}</p>
       )}

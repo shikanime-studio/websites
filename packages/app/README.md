@@ -29,19 +29,23 @@ and this package puts the rest around it:
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
+| `./public-page`  | `publicPage`, `publicHome`: the head of a page that search engines may show     |
+| `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
+| `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
-| `./outbox`         | `Outbox.ChangeRefused`: why a change could not be made                          |
+| `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |
 | `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
 | `./send-changes`   | `SendChanges`: sends what waits, and says what was refused                      |
 | `./waiting-note`   | `WaitingNote`: says what is not sent yet, and takes it back                     |
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
+| `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
@@ -72,6 +76,44 @@ An app whose state is read outside of its pages too, such as Fade, takes
 Both also hold the place where `useToast` shows its messages: at the foot of the
 window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## Found by search engines
+
+Every page is hidden until its route says otherwise. The root of an app puts
+`hiddenPage` of `design/search/page-tags` in its `meta`, so a page behind a
+sign-in, a link that is the key to something, or a page that nobody thought
+about stays out of search results. A page that people may find says so:
+
+```tsx
+export const Route = createFileRoute("/events/$slug")({
+  loader: ({ params }) => getConvention(params.slug),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const language = currentLanguage();
+    return publicPage({
+      site: SITE,
+      path: `/events/${loaderData.slug}`,
+      name: "Reiya",
+      title: `${loaderData.name} — Reiya`,
+      description: loaderData.description,
+      language,
+    });
+  },
+});
+```
+
+- The front page of an app uses `publicHome`, which also names the app.
+- `path` is the one address of the page. A filter or an open window in the
+  address makes no other page of it.
+- `data` says what the page is about, in the words of schema.org. It holds what
+  the page shows, and nothing that is made up.
+- A file that is not for everyone is sent with `hiddenFile` in its headers.
+- A hidden page is not in `robots.txt`: what may not be read can't say that it
+  is hidden.
+- `testSearch` of `config/search-page` checks all of this in the browser tests.
+
+An app has one address for all languages, so search engines read it in English.
+The Astro sites have an address for each, with `StudioSearchHead.astro`.
 
 ## The device first
 
@@ -124,7 +166,7 @@ const outbox = studioOutbox({
   runtime: Client.runtime,
   schema: Change, // a union of what can be changed
   deliver, // sends one change
-  refusalOf, // why the server will not have it, or null without an answer
+  refusal: Refusal, // a union of the errors that mean no
   touches, // what to read again after it
   session,
 });
@@ -273,6 +315,20 @@ export const handlersLayer = group.toLayer({
 
 `SignedIn` refuses with `NotSignedIn`, also when the session can't be read.
 `Visited` lets anyone through, with `null` for who is not signed in.
+
+## What's new
+
+An app tells the people who use it what changed, at `/whats-new`. It is the last
+page in the list of the guide, in the same frame and under the same tab.
+
+```tsx
+<WhatsNew changes={changes} />
+```
+
+The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
+`./whats-new/everywhere`, which every app has. `changeFaults`, from
+`./whats-new/faults`, is what the test beside them asks. They are part of the
+build, so a version never tells of what it does not have.
 
 ## One header
 

@@ -24,22 +24,41 @@ and the style follows that of [Google](https://developers.google.com/style).
 
 When a page has two jobs, split it, and link one to the other.
 
-## Pages of an app
+## Choose where it goes
 
-An app is a folder in `docs/products`. It has the pages that it needs, in this
-order:
+| For                                                  | Write it in                                      |
+| ---------------------------------------------------- | ------------------------------------------------ |
+| people who use an app                                | `apps/<app>/guide`, which the app shows itself   |
+| people who build it, run it, or call it from a program | `apps/docs/docs`, which is this site           |
 
-| Page                     | Kind                            | Needed                           |
-| ------------------------ | ------------------------------- | -------------------------------- |
-| `index.md`               | overview                        | always                           |
-| `get-started.md`         | get started                     | when a first result takes steps  |
-| `guides/`                | guides                          | when there is more than one task |
-| `reference.md`, `api.md` | reference                       | when there are values to look up |
-| `troubleshooting.md`     | troubleshooting                 | when people get stuck            |
-| `architecture.md`        | concept                         | always                           |
-| `develop.md`             | guide, for who changes the code | always                           |
+Don't explain the same thing in both. Link from one to the other.
 
-A change to an app changes its pages in the same pull request.
+### The guide of an app
+
+| Page                 | Kind            | Needed                           |
+| -------------------- | --------------- | -------------------------------- |
+| `index.md`           | overview        | always                           |
+| `get-started.md`     | get started     | when a first result takes steps  |
+| one for each task    | guide           | when there is more than one task |
+| `reference.md`       | reference       | when there are values to look up |
+| `troubleshooting.md` | troubleshooting | when people get stuck            |
+
+### An app on this site
+
+An app is a folder in `docs/products`:
+
+| Page              | Kind                            | Needed                       |
+| ----------------- | ------------------------------- | ---------------------------- |
+| `index.md`        | overview, for who builds it     | always                       |
+| `api.md`          | reference                       | when programs can call it    |
+| `architecture.md` | concept                         | always                       |
+| `develop.md`      | guide, for who changes the code | always                       |
+
+A change to an app changes its pages, in both places, in the same pull request.
+
+A package has its `README.md`, which is also its page in
+[Libraries](../products/libraries/index.md). The reference below it comes from the
+code: each export needs a comment that says what it's for.
 
 ## Shape of a page
 
@@ -47,7 +66,8 @@ A change to an app changes its pages in the same pull request.
 
 1. One paragraph: what it is, and who it's for
 2. The address, or how to get it
-3. **What you can do**: a table of tasks, each with a link to its guide
+3. **What you can do**: the tasks, each with a link to its guide. A table, or
+   lists under what the reader wants when there are more than about ten
 4. Limits, and what happens to the reader's data
 5. **Learn more**
 
@@ -105,7 +125,36 @@ and what to do.
 > **Caution:** The site is public. Leave out secrets, addresses inside the
 > network, private details of the home, and security problems that aren't fixed.
 
-## Add a page
+## Add a page to a guide
+
+1. Add a `.md` file to `apps/<app>/guide`. It begins with its place in the list
+   and a title:
+
+   ```md
+   ---
+   position: 3
+   label: Short name
+   ---
+
+   # Title of the page
+   ```
+
+2. Link to other pages of the guide by their file, such as `./export.md`, and to
+   anything else by its whole address.
+
+3. Show each step that's hard to find in words with a picture: a part of the
+   app, or a photo before and after. Keep it in `images`, as WebP under 100 KB,
+   and say in its alt text what it shows. Nobody's real face, name or address is
+   on it.
+
+4. Take pictures of an app with its script, so that they can be taken again when
+   the app changes: add them to `tests/pictures`, and run `pnpm pictures`.
+   Fade has its own. Accounts has those of Accounts, Sorties and Transfert,
+   which need a sign-in.
+
+5. Look at it in the app, at `/guide`. The build fails on a broken link.
+
+## Add a page to this site
 
 1. Add a `.md` file to a folder of `apps/docs/docs`. A new folder needs an
    `index.md`, which opens it.
@@ -130,7 +179,10 @@ and what to do.
 
 4. Draw with a `mermaid` code block.
 
-5. Look at it with `pnpm dev`, then run `pnpm build`, which fails on a broken
+5. Show a component live with an `example` block, and its options with a `props`
+   block. See [Add a component](../design/contribute.md).
+
+6. Look at it with `pnpm dev`, then run `pnpm build`, which fails on a broken
    link.
 
 When a page moves, add its old address to `apps/docs/public/_redirects`, with

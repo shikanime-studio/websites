@@ -1,0 +1,44 @@
+---
+position: 16
+label: Go back to a version
+---
+
+# Go back to a version
+
+Every edit becomes a version once you rest for half a second. Versions are never
+overwritten, so you can always go back, or try something else beside what you
+have.
+
+![Three versions of a photo, of which one is pinned.](./images/versions.webp)
+
+## See an earlier version
+
+In **Versions**, choose one. It's highlighted and shown, and nothing is added.
+
+## Continue from an earlier version
+
+Choose the version, and edit the photo. This starts a fork there, and the newer
+versions stay.
+
+## Keep two edits of one photo
+
+1. In **Versions**, choose the fork icon of a version. This starts a separate
+   line of edits from it.
+2. Switch between the lines with the **Fork** list.
+
+## Keep the versions that matter in view
+
+1. In **Versions**, choose the pin of a version. It's then listed first, under
+   **Pinned versions**, whichever fork you are on.
+2. Choose the note beside the pin to write why it matters. What you type is
+   saved as you go, and shows under the version.
+
+Choose the pin again to take it off the list. The version and its note stay. A
+version can have a note without being pinned. To remove a note, empty it.
+
+Pins and notes go with your edits to a [synced folder](./sync-drive.md).
+
+## What's next
+
+- [Export photos](./export.md)
+- [Return to what you exported](./releases.md)

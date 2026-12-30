@@ -31,6 +31,14 @@ body:has(.work-area) {
   white-space: normal;
 }
 
+/* Behind a window the page is only dimmed. A blur is made again each time that
+   something moves in the window, and takes the graphics card from the photos
+   that are drawn for it. */
+dialog::backdrop {
+  /* The components say it with seven ids, to win from any other style. */
+  backdrop-filter: none !important;
+}
+
 /* Scrollbar styling */
 .scrollbar-thin {
   scrollbar-width: thin;

@@ -27,6 +27,8 @@ type FindCaller = (headers: Headers) => Promise<Caller | null>;
 export interface ProjectsServerOptions extends ProjectStore {
   /** Which app asks and for whom, with each of the two permissions. */
   readonly callers: { readonly read: FindCaller; readonly make: FindCaller };
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
 }
 
 class ProjectsServer extends Context.Service<
@@ -148,4 +150,5 @@ export const projectsHttp = (
     Effect.flatten(HttpRouter.toHttpEffect(Api)).pipe(
       Effect.provideService(ProjectsServer, options),
     ),
+    options.telemetry,
   );

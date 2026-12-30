@@ -3,9 +3,12 @@ import type { SearchEntry } from "../../lib/workspace/search";
 import type { Sought } from "../../lib/workspace/sought-atoms";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
+import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  BookOpen,
   Bug,
   CheckCheck,
   ClipboardPaste,
@@ -13,6 +16,7 @@ import {
   Image,
   Keyboard,
   LayoutDashboard,
+  Megaphone,
   Plus,
   Puzzle,
   RotateCcw,
@@ -64,6 +68,7 @@ import {
   Workspaces,
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
+import { useOpenGuide } from "../guide/useOpenGuide";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
@@ -293,17 +298,31 @@ function usePanelEntries(): readonly SearchEntry[] {
   ];
 }
 
+/** The pages of the guide, by what they are about. */
+function useGuideEntries(): readonly SearchEntry[] {
+  const t = useWords();
+  const open = useOpenGuide();
+  return Pages.all.map(({ path, title }) => ({
+    id: `guide:${path}`,
+    ...{ group: t("guide"), label: title, isSearchedOnly: true },
+    icon: BookOpen,
+    run: () => open({ path }),
+  }));
+}
+
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/" });
   const navigate = useNavigate();
+  const words = useStudioWords();
   const troubleshoot = useTroubleshoot();
   return [
     ...useToolEntries(),
     ...useEditEntries(),
     ...usePanelEntries(),
+    ...useGuideEntries(),
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
       ...{ group: t("photos"), label: name, isSearchedOnly: true },
@@ -358,6 +377,11 @@ export function useSearchEntries(): readonly SearchEntry[] {
           search: { workspace },
           hash: "shortcuts",
         }),
+    },
+    {
+      ...{ id: "whats-new", group: "Fade", label: words.whatsNew },
+      icon: Megaphone,
+      run: () => void navigate({ to: "/whats-new", search: { workspace } }),
     },
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },

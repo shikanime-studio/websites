@@ -39,15 +39,17 @@ flowchart LR
 | `packages/images`   | reads, edits and draws photos                                 | Fade                              |
 | `packages/effects` | turns effects that people write into shaders, sealed off | Fade |
 | `packages/people`   | finds the people in a photo, and what of them is where        | Fade                              |
+| `packages/guide`    | brings the guide of an app into it, from Markdown             | Accounts, Fade, Reiya, Sorties, Transfert                           |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |
+| `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/fade-mcp` | lets an assistant look at the photos open in Fade             | Fade                              |
 
-Each package has a README in
-[`packages`](https://github.com/shikanime-studio/websites/tree/main/packages).
+Each has a page in [Libraries](./libraries/index.md), and the
+[design system](../design/index.md) shows every component.
 
 ## Conventions
 

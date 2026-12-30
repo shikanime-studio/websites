@@ -5,11 +5,11 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWaiting } from "../../outbox-atoms";
 
 /** Says of something on the page that it is not sent yet, and takes it back. */
-export function WaitingNote<C, E>({
+export function WaitingNote<C, R, E>({
   outbox,
   isAbout,
 }: {
-  outbox: Pick<StudioOutbox<C, E>, "dropAtom" | "waitingAtom">;
+  outbox: Pick<StudioOutbox<C, R, E>, "dropAtom" | "waitingAtom">;
   /** Which changes belong to what it stands next to. */
   isAbout: (change: C) => boolean;
 }) {

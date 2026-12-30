@@ -6,7 +6,7 @@ import type {
 import type { AccountsClient } from "../auth/server";
 import type { ToldNews } from "./news";
 import { and, eq, inArray } from "drizzle-orm";
-import { Array, Effect, Schema } from "effect";
+import { Array, Effect, Layer, Schema } from "effect";
 import { newsSender } from "./sender";
 
 /** The part of an app's database that says who someone is in Accounts. */
@@ -57,6 +57,7 @@ export function newsTeller({
   connect,
   table,
   waitUntil,
+  telemetry = Layer.empty,
   send,
 }: {
   accounts: AccountsClient;
@@ -64,6 +65,8 @@ export function newsTeller({
   connect: () => Db;
   table: LinkedAccounts;
   waitUntil: (work: Promise<unknown>) => void;
+  /** Where the log goes when nobody could be told. */
+  telemetry?: Layer.Layer<never>;
   send?: typeof fetch;
 }) {
   const tell = newsSender(accounts, send);
@@ -76,6 +79,7 @@ export function newsTeller({
           Effect.catchCause((cause) =>
             Effect.logWarning("Nobody was told", news.key, cause),
           ),
+          Effect.provide(telemetry),
         ),
       ),
     );

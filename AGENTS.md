@@ -8,7 +8,8 @@ workspace monorepo.
 ## Structure
 
 - `apps/*` — One deployable app per folder. A change to an app also updates its
-  README and its pages in `apps/docs/docs/products/<app>`, in the shape
+  README, its guide for who uses it in `apps/<app>/guide`, and its technical
+  pages in `apps/docs/docs/products/<app>`, in the shape
   that `apps/docs/docs/contributing/documentation.md` gives:
   - `accounts` — Sign-in of every app (`https://accounts.shikanime.studio`)
   - `docs` — Documentation (`https://docs.shikanime.studio`)
@@ -28,12 +29,19 @@ workspace monorepo.
   `apps/www/src/content/legal`, in three languages. A change to what an app
   keeps about people, for how long, or who else gets it also updates the privacy
   page, and its date
+- What people notice in an app is also told on its page "What's new": a change
+  adds an entry to `src/i18n/whats-new.ts` of the app, or to
+  `packages/app/src/whats-new/everywhere.ts` when every app has it. It says what
+  it gives them, in three languages. What only developers see is not told
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/app` (sign-in, calls to the
   server, addresses, page root), and change it there, not in one app
 - Every app is local first: it installs, opens without a connection, and shows
   what is on the device before it asks the server (`packages/offline`, and "The
   device first" in `packages/app/README.md`)
+- A page is hidden from search engines unless its route uses `publicPage`. Keep
+  what belongs to someone, or opens with a link, that way ("Found by search
+  engines" in `packages/app/README.md`)
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from the catalog, and a
   `README.md` that says how to run it
@@ -79,6 +87,10 @@ one. The same goes for `packages/*/src`.
 - **Named states** — In components and hooks, states that exclude each other are
   one value with names (`idle`, `saving`, `saved`, `failed`), not several
   booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Shared** — What a second app needs goes to `packages/design`, and gets an
+  example and a page in the design system of the docs
+  (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of
+  what is there
 - **Few branches** — A choice among more than two is a table or a `switch`, not
   conditions inside each other
 
@@ -121,6 +133,10 @@ error keeps its type from where it happens to the words on the screen.
 - **Nothing dropped** — No `catch(() => {})`, and no `[]` or `null` in place of
   an error. What may fail without anyone minding is
   `Effect.ignore({ log: true })`
+- **Found again** — A Worker has `telemetry` of its `src/lib/telemetry.ts` in the
+  layer of what answers. A defect is then logged by itself, and the rest with
+  `Effect.logError` or `Effect.logWarning`: words of ours first, then the error.
+  Never the name of a person, a file or a plan. See `packages/telemetry`
 
 `useChange` of Accounts is the example. `failureLint` refuses a failure that is
 caught and not looked at. A workspace adds it once it follows.

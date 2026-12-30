@@ -24,6 +24,7 @@
     "@shikanime-studio/app": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
+    "@shikanime-studio/telemetry": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
     "react": "catalog:runtime",

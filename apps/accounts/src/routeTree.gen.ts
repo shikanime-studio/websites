@@ -17,6 +17,8 @@ import { Route as OneTapRouteImport } from './routes/one-tap'
 import { Route as PreferencesRouteImport } from './routes/preferences'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
@@ -69,6 +71,16 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignInFailedRoute = SignInFailedRouteImport.update({
   id: '/sign-in-failed',
   path: '/sign-in-failed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsIdRoute = NewsIdRouteImport.update({
@@ -146,6 +158,8 @@ export interface FileRoutesByFullPath {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
@@ -168,6 +182,8 @@ export interface FileRoutesByTo {
   '/one-tap': typeof OneTapRoute
   '/preferences': typeof PreferencesRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
@@ -192,6 +208,8 @@ export interface FileRoutesById {
   '/preferences': typeof PreferencesRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
@@ -217,6 +235,8 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/news/$id'
     | '/rpc/news'
     | '/rpc/people'
@@ -239,6 +259,8 @@ export interface FileRouteTypes {
     | '/one-tap'
     | '/preferences'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/news/$id'
     | '/rpc/news'
     | '/rpc/people'
@@ -262,6 +284,8 @@ export interface FileRouteTypes {
     | '/preferences'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/news/$id'
     | '/rpc/news'
     | '/rpc/people'
@@ -286,6 +310,8 @@ export interface RootRouteChildren {
   PreferencesRoute: typeof PreferencesRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SignInFailedRoute: typeof SignInFailedRoute
+  WhatsNewRoute: typeof WhatsNewRoute
+  GuideSplatRoute: typeof GuideSplatRoute
   NewsIdRoute: typeof NewsIdRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
@@ -350,6 +376,20 @@ declare module '@tanstack/react-router' {
       path: '/sign-in-failed'
       fullPath: '/sign-in-failed'
       preLoaderRoute: typeof SignInFailedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news/$id': {
@@ -479,6 +519,8 @@ const rootRouteChildren: RootRouteChildren = {
   PreferencesRoute: PreferencesRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SignInFailedRoute: SignInFailedRoute,
+  WhatsNewRoute: WhatsNewRoute,
+  GuideSplatRoute: GuideSplatRoute,
   NewsIdRoute: NewsIdRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
@@ -491,10 +533,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

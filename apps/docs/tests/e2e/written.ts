@@ -2,7 +2,7 @@ import type { Page as DocsPage } from "../../src/lib/navigation";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { constantFrom } from "fast-check";
-import { pathOf } from "../../src/lib/addresses";
+import { libraryId, pathOf } from "../../src/lib/addresses";
 import { readingOrder } from "../../src/lib/navigation";
 
 /** A page as its file in `docs/` has it, to compare the site with. */
@@ -19,6 +19,9 @@ const sidebarPosition = /^sidebar_position: (.+)$/m;
 const anything = /^/;
 
 const docs = fileURLToPath(new URL("../../docs/", import.meta.url));
+const packages = fileURLToPath(
+  new URL("../../../../packages/", import.meta.url),
+);
 
 function valueOf(pattern: RegExp, text: string, file: string): string {
   const value = pattern.exec(text)?.[1];
@@ -26,7 +29,7 @@ function valueOf(pattern: RegExp, text: string, file: string): string {
   return value;
 }
 
-export const written: readonly WrittenPage[] = readdirSync(docs, {
+const inDocs: readonly WrittenPage[] = readdirSync(docs, {
   recursive: true,
   encoding: "utf8",
 })
@@ -35,7 +38,7 @@ export const written: readonly WrittenPage[] = readdirSync(docs, {
     const text = readFileSync(`${docs}${file}`, "utf8");
     const title = valueOf(heading, text, file);
     return {
-      file,
+      file: `apps/docs/docs/${file}`,
       title,
       text,
       path: pathOf(file.replace(extension, "")),
@@ -43,6 +46,24 @@ export const written: readonly WrittenPage[] = readdirSync(docs, {
       position: Number(valueOf(sidebarPosition, text, file)),
     };
   });
+
+/** A package has its README as its page. */
+const inPackages: readonly WrittenPage[] = readdirSync(packages).map(
+  (library) => {
+    const file = `${library}/README.md`;
+    const text = readFileSync(`${packages}${file}`, "utf8");
+    return {
+      file: `packages/${file}`,
+      title: valueOf(heading, text, file),
+      text,
+      path: libraryId(library),
+      label: library,
+      position: 2,
+    };
+  },
+);
+
+export const written: readonly WrittenPage[] = [...inDocs, ...inPackages];
 
 /** Any page of the site, or any that has something in its text. */
 export const anyPage = (having = anything) =>

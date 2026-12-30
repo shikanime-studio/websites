@@ -18,7 +18,13 @@ test.use({
   isMobile: true,
 });
 
-testOnPhones(["/projects", "/settings", "/plugins", "/compatibility"]);
+testOnPhones([
+  "/projects",
+  "/settings",
+  "/plugins",
+  "/whats-new",
+  "/compatibility",
+]);
 
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
 async function swipe(

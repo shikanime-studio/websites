@@ -1,0 +1,211 @@
+import type { Change } from "@shikanime-studio/app/whats-new/change";
+import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+
+/** What changed in Sorties, the newest first, in the words of who uses it. */
+export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "What matters now comes first",
+        text: "The page of a sortie follows the moment: the link before anyone has joined, where everyone is on the day, and the photos and files after it.",
+      },
+      fr: {
+        title: "L'essentiel du moment en premier",
+        text: "La page d'une sortie suit le moment : le lien tant que personne n'a rejoint, où se trouve chacun le jour même, puis les photos et les fichiers.",
+      },
+      ja: {
+        title: "今必要なものが最初に",
+        text: "おでかけのページは時期に合わせて並びます。誰も参加していないうちはリンク、当日はみんなの居場所、終わったあとは写真とファイルが最初に出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "A sortie ends by itself",
+        text: "Once its day has passed, a sortie is over. There is nothing left to press.",
+      },
+      fr: {
+        title: "Une sortie se termine toute seule",
+        text: "Une fois le jour passé, la sortie est terminée. Vous n'avez plus rien à toucher.",
+      },
+      ja: {
+        title: "おでかけは自動で終了",
+        text: "その日が過ぎると、おでかけは終了になります。ボタンを押す必要はありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Guests see what to do",
+        text: "Whoever opens your link first reads who invites them, with one button to join.",
+      },
+      fr: {
+        title: "Vos invités savent quoi faire",
+        text: "Qui ouvre votre lien lit d'abord qui l'invite, avec un seul bouton pour rejoindre.",
+      },
+      ja: {
+        title: "招待された人にもわかりやすく",
+        text: "リンクを開くと、誰からの招待かが最初に表示され、ボタンひとつで参加できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Choose the place on a map",
+        text: "Tap the place on a map, look for it by name, or just write it down.",
+      },
+      fr: {
+        title: "Choisissez le lieu sur une carte",
+        text: "Touchez le lieu sur une carte, cherchez-le par son nom, ou écrivez-le simplement.",
+      },
+      ja: {
+        title: "地図で場所を選ぶ",
+        text: "地図をタップするか、名前で検索するか、そのまま入力できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Invite people by their name",
+        text: "Sorties suggests who came along before, and people with a studio account who agreed to be found.",
+      },
+      fr: {
+        title: "Invitez les gens par leur nom",
+        text: "Sorties propose ceux qui sont déjà venus, et les personnes avec un compte du studio qui acceptent qu'on les trouve.",
+      },
+      ja: {
+        title: "名前で招待",
+        text: "以前一緒に出かけた人と、検索されることに同意したスタジオアカウントの人が候補に表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Go to a convention together",
+        text: "Plan a sortie from the page of a convention in Reiya. The days, the place and the booths come along.",
+      },
+      fr: {
+        title: "Allez ensemble à une convention",
+        text: "Préparez une sortie depuis la page d'une convention dans Reiya. Les jours, le lieu et les stands suivent.",
+      },
+      ja: {
+        title: "一緒にイベントへ",
+        text: "Reiya のイベントページから計画できます。日程、場所、ブースの情報も引き継がれます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "A shared folder for the photos",
+        text: "Keep the photos of a sortie in a folder that stays. Open them in Fade, and the finished ones come back to it.",
+      },
+      fr: {
+        title: "Un dossier partagé pour les photos",
+        text: "Gardez les photos d'une sortie dans un dossier qui reste. Ouvrez-les dans Fade, et les photos terminées y reviennent.",
+      },
+      ja: {
+        title: "写真の共有フォルダー",
+        text: "写真を期限のないフォルダーに保存できます。Fade で開いて編集すると、仕上がった写真が戻ってきます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Send any file to everyone who came",
+        text: "Share RAW files, video or a zip on the page of a sortie, sent with Transfert.",
+      },
+      fr: {
+        title: "Envoyez tous types de fichiers aux participants",
+        text: "Partagez des RAW, des vidéos ou un zip sur la page d'une sortie, envoyés avec Transfert.",
+      },
+      ja: {
+        title: "参加者にどんなファイルも送れる",
+        text: "RAW、動画、zip などを Transfert を通して共有できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Plan without a connection",
+        text: "Plan, change, join or leave in the metro. It's sent when you're back online, and you can take it back until then.",
+      },
+      fr: {
+        title: "Préparez une sortie sans connexion",
+        text: "Créez, modifiez, rejoignez ou quittez une sortie dans le métro. Tout part quand la connexion revient, et vous pouvez l'annuler d'ici là.",
+      },
+      ja: {
+        title: "オフラインで計画",
+        text: "地下鉄の中でも、作成、変更、参加、退出ができます。接続が戻ると送信され、それまでは取り消せます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Start with one question",
+        text: "Say what the sortie is and get its link. The rest can wait, and buttons appear when you need them.",
+      },
+      fr: {
+        title: "Commencez par une seule question",
+        text: "Dites ce qu'est la sortie et obtenez son lien. Le reste peut attendre, et les boutons apparaissent quand vous en avez besoin.",
+      },
+      ja: {
+        title: "ひとつの質問から始める",
+        text: "何をするかを入力するだけでリンクができます。残りは後からでもよく、ボタンは必要なときに表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-28",
+    words: {
+      en: {
+        title: "Ask a photographer for a shoot",
+        text: "Request a shoot on the page of a photographer, and it goes straight to them.",
+      },
+      fr: {
+        title: "Demandez une séance à un photographe",
+        text: "Demandez une séance sur la page d'un photographe, et elle lui arrive directement.",
+      },
+      ja: {
+        title: "カメラマンに撮影を依頼",
+        text: "カメラマンのページから撮影を依頼すると、本人に直接届きます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-26",
+    words: {
+      en: {
+        title: "Hikari is now Sorties",
+        text: "Photoshoots are still here, and there is room for dinners, museums and walks with friends.",
+      },
+      fr: {
+        title: "Hikari devient Sorties",
+        text: "Les séances photo sont toujours là, avec une place pour les dîners, les musées et les balades entre amis.",
+      },
+      ja: {
+        title: "Hikari は Sorties になりました",
+        text: "撮影の計画はこれまでどおり、友だちとの食事や美術館、散歩にも使えます。",
+      },
+    },
+  },
+  ...everywhere,
+];

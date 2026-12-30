@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiProjectsRouteImport } from './routes/api/projects'
 import { Route as DriveSplatRouteImport } from './routes/drive/$'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
@@ -48,6 +50,11 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
   path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
@@ -61,6 +68,11 @@ const ApiProjectsRoute = ApiProjectsRouteImport.update({
 const DriveSplatRoute = DriveSplatRouteImport.update({
   id: '/drive/$',
   path: '/drive/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
@@ -125,9 +137,11 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
@@ -145,9 +159,11 @@ export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
@@ -166,9 +182,11 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
   '/api/$': typeof ApiSplatRoute
   '/api/projects': typeof ApiProjectsRoute
   '/drive/$': typeof DriveSplatRoute
+  '/guide/$': typeof GuideSplatRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/rpc/sending': typeof RpcSendingRoute
   '/t/$id': typeof TIdRoute
@@ -188,9 +206,11 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
+    | '/guide/$'
     | '/projects/$'
     | '/rpc/sending'
     | '/t/$id'
@@ -208,9 +228,11 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
+    | '/guide/$'
     | '/projects/$'
     | '/rpc/sending'
     | '/t/$id'
@@ -228,9 +250,11 @@ export interface FileRouteTypes {
     | '/404'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
     | '/api/$'
     | '/api/projects'
     | '/drive/$'
+    | '/guide/$'
     | '/projects/$'
     | '/rpc/sending'
     | '/t/$id'
@@ -249,9 +273,11 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  WhatsNewRoute: typeof WhatsNewRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiProjectsRoute: typeof ApiProjectsRoute
   DriveSplatRoute: typeof DriveSplatRoute
+  GuideSplatRoute: typeof GuideSplatRoute
   ProjectsSplatRoute: typeof ProjectsSplatRoute
   RpcSendingRoute: typeof RpcSendingRoute
   TIdRoute: typeof TIdRoute
@@ -295,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/$': {
       id: '/api/$'
       path: '/api/$'
@@ -314,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/drive/$'
       fullPath: '/drive/$'
       preLoaderRoute: typeof DriveSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/': {
@@ -401,9 +441,11 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  WhatsNewRoute: WhatsNewRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiProjectsRoute: ApiProjectsRoute,
   DriveSplatRoute: DriveSplatRoute,
+  GuideSplatRoute: GuideSplatRoute,
   ProjectsSplatRoute: ProjectsSplatRoute,
   RpcSendingRoute: RpcSendingRoute,
   TIdRoute: TIdRoute,
@@ -421,10 +463,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

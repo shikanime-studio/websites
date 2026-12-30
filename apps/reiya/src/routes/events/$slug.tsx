@@ -1,7 +1,12 @@
+import { publicPage } from "@shikanime-studio/app/public-page";
 import { useKeep } from "@shikanime-studio/app/use-keep";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ConventionPage } from "../../components/convention/ConventionPage";
-import { readSlug } from "../../lib/conventions";
+import { SITE } from "../../lib/config";
+import { conventionData, conventionSummary } from "../../lib/convention-data";
+import { conventionAddress, readSlug } from "../../lib/conventions";
 import { conventionCopy, getConvention } from "../../rpc/client";
 
 export const Route = createFileRoute("/events/$slug")({
@@ -13,9 +18,19 @@ export const Route = createFileRoute("/events/$slug")({
     if (convention === null) throw notFound();
     return convention;
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData ? [{ title: `${loaderData.name} — Reiya` }] : [],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const language = currentLanguage();
+    return publicPage({
+      site: SITE,
+      path: conventionAddress(loaderData.slug),
+      name: "Reiya",
+      title: `${loaderData.name} — Reiya`,
+      description: conventionSummary(loaderData, formattingTag[language]),
+      language,
+      data: conventionData(SITE, loaderData),
+    });
+  },
   component: RouteConvention,
 });
 

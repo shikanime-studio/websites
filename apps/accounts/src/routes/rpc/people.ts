@@ -4,6 +4,7 @@ import { createAuth } from "../../lib/auth";
 import { SITE } from "../../lib/config";
 import { createD1Database } from "../../lib/db";
 import { answerPeople } from "../../lib/people/people-server";
+import { telemetry } from "../../lib/telemetry";
 
 const caller = callersOf({
   accountsSite: SITE,
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/rpc/people")({
   server: {
     handlers: {
       POST: ({ request }) =>
-        answerPeople(request, { db: createD1Database(), caller }),
+        answerPeople(request, { db: createD1Database(), caller, telemetry }),
     },
   },
 });

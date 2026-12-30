@@ -1,4 +1,9 @@
-import { StudioHero, StudioKicker } from "@shikanime-studio/design";
+import { GuideOffer } from "@shikanime-studio/app/guide/offer";
+import {
+  StudioCells,
+  StudioHero,
+  StudioKicker,
+} from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { SignInButton } from "../sign-in/SignInButton";
 
@@ -15,6 +20,7 @@ export function LandingPage() {
         <h1 className="studio-display max-w-4xl">{t("landing.title")}</h1>
         <p className="studio-lede">{t("landing.body")}</p>
         <SignInButton />
+        <GuideOffer />
       </StudioHero>
 
       <section className="studio-shell flex flex-col gap-8 py-16 md:py-24">
@@ -22,19 +28,13 @@ export function LandingPage() {
           <StudioKicker>{t("landing.howTitle")}</StudioKicker>
           <h2 className="studio-title">{t("landing.howHeading")}</h2>
         </div>
-        <ol className="studio-grid">
-          {STEPS.map((step, index) => (
-            <li className="studio-cell" key={step}>
-              <span className="studio-label">{index + 1}</span>
-              <h3 className="text-lg font-semibold">
-                {t(`landing.${step}Title`)}
-              </h3>
-              <p className="text-secondary text-sm">
-                {t(`landing.${step}Body`)}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <StudioCells
+          cells={STEPS.map((step) => ({
+            title: t(`landing.${step}Title`),
+            body: t(`landing.${step}Body`),
+          }))}
+          isOrdered
+        />
       </section>
 
       <section className="border-border border-t">
@@ -43,16 +43,12 @@ export function LandingPage() {
             <StudioKicker>{t("landing.kindsTitle")}</StudioKicker>
             <h2 className="studio-title">{t("landing.kindsHeading")}</h2>
           </div>
-          <ul className="studio-grid">
-            {KINDS.map((kind) => (
-              <li className="studio-cell" key={kind}>
-                <h3 className="text-lg font-semibold">{t(`kind.${kind}`)}</h3>
-                <p className="text-secondary text-sm">
-                  {t(`landing.${kind}Body`)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <StudioCells
+            cells={KINDS.map((kind) => ({
+              title: t(`kind.${kind}`),
+              body: t(`landing.${kind}Body`),
+            }))}
+          />
         </div>
       </section>
     </>

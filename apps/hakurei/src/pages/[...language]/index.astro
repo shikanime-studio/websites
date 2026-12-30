@@ -1,6 +1,7 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
 import { languagePages } from '@shikanime-studio/design/i18n/paths'
+import { siteData } from '@shikanime-studio/design/search/linked-data'
 import Cards from '../../components/cards/Cards.astro'
 import Closing from '../../components/closing/Closing.astro'
 import Duel from '../../components/duel/Duel.astro'
@@ -9,6 +10,7 @@ import Land from '../../components/land/Land.astro'
 import Beam from '../../components/navigation/Beam.astro'
 import Story from '../../components/story/Story.astro'
 import Terms from '../../components/terms/Terms.astro'
+import { messages } from '../../i18n/messages'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
 export const prerender = true
@@ -20,9 +22,11 @@ interface Props {
 }
 
 const { language } = Astro.props
+const { description } = messages[language]
+const data = [siteData({ site: Astro.site!.href, name: 'Hakurei', description, language })]
 ---
 
-<BaseLayout language={language}>
+<BaseLayout language={language} data={data}>
   <Beam language={language} />
   <main>
     <Gate language={language} />

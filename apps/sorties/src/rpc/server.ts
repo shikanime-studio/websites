@@ -16,6 +16,7 @@ import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { studioPeopleAt } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
+import { telemetry } from "../lib/telemetry";
 import { group } from "./contract";
 import { handlersLayer } from "./handlers";
 
@@ -40,6 +41,7 @@ export const services = Layer.mergeAll(
     Effect.sync(() => tell(userIds, news)),
   ),
   identity.layer,
+  telemetry,
 );
 
 /** Answers one RPC request, whether it came over the network or from a loader. */

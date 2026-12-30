@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { NotAuthorized } from "./access/not-authorized";
 import { TooFast } from "./access/too-fast";
 import { NotSignedIn } from "./auth/session";
+import { ChangeLost } from "./failed-change";
 import { askAuth, AuthAway, AuthRefused, toWords } from "./failure";
 
 class NameTaken extends Schema.TaggedError<NameTaken>()("NameTaken", {
@@ -51,12 +52,16 @@ describe("toWords", () => {
         const old = new RpcClientError({
           reason: new RpcClientDefect({ message, cause: message }),
         });
-        const away = new AuthAway({ cause: message });
-        const say = (error: AuthAway | RpcClientError) =>
+        const say = (error: AuthAway | ChangeLost | RpcClientError) =>
           toWords(Cause.fail(error), own, at);
-        expect(say(away)).toBe(
-          isOnline ? words.failedNoAnswer : words.failedOffline,
-        );
+        for (const away of [
+          new AuthAway({ cause: message }),
+          new ChangeLost(),
+        ]) {
+          expect(say(away)).toBe(
+            isOnline ? words.failedNoAnswer : words.failedOffline,
+          );
+        }
         expect(say(old)).toBe(
           isOnline ? words.failedTooOld : words.failedOffline,
         );

@@ -33,9 +33,11 @@ export function StudioTabBar({
   tabs,
   renderLink = anchor,
 }: {
+  /** What screen readers call the bar. */
   label: string;
   /** The app's first page, which is always the first tab. */
   home?: StudioHome;
+  /** The app's other pages, after Home. */
   tabs: readonly StudioTab[];
   renderLink?: RenderLink;
 }) {

@@ -9,8 +9,11 @@ export function StudioFrame({
   tabs,
   children,
 }: {
+  /** The bar on top, most often `StudioHeader`. */
   header: ReactNode;
+  /** The bar at the foot of a phone, most often `StudioTabBar`. */
   tabs?: ReactNode;
+  /** The open page. */
   children: ReactNode;
 }) {
   return (

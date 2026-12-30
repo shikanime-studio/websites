@@ -1,4 +1,4 @@
-import { Effect, Layer } from "effect";
+import { Effect, ErrorReporter, Layer } from "effect";
 import {
   HttpRouter,
   HttpServer,
@@ -6,6 +6,7 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import { telemetry } from "../lib/telemetry";
 import { TransfertApi } from "./contract";
 import { TransfertHandlers } from "./handlers";
 
@@ -34,8 +35,9 @@ export const apiHttp = (request: Request): Promise<Response> =>
       Effect.provideService(HttpServerRequest.HttpServerRequest, serverRequest),
     );
   }).pipe(
+    Effect.tapCause(ErrorReporter.report),
     Effect.map(HttpServerResponse.toWeb),
     Effect.scoped,
-    Effect.provide(HttpServer.layerServices),
+    Effect.provide(Layer.merge(HttpServer.layerServices, telemetry)),
     Effect.runPromise,
   );

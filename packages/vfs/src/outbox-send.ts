@@ -187,7 +187,7 @@ export function makeSend({ far, near, listNow, journal, discard }: Sending) {
 
   const drop = (waiting: WaitingFile) =>
     Effect.andThen(
-      Effect.logError("The bytes of a file are gone:", waiting.name),
+      Effect.logError("The bytes of a file are gone"),
       journal.change((before) =>
         Effect.succeed([
           undefined,

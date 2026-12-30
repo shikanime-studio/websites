@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
+import { useGuideTab } from "@shikanime-studio/app/guide/tab";
 import { useRouterState } from "@tanstack/react-router";
 import { Compass, Heart } from "lucide-react";
 import { useWords } from "../i18n/messages";
@@ -8,6 +9,7 @@ import { useWords } from "../i18n/messages";
 export function usePages() {
   const t = useWords();
   const user = useStudioUser();
+  const guide = useGuideTab();
   const pathname = useRouterState({
     select: ({ location }) => location.pathname,
   });
@@ -22,6 +24,7 @@ export function usePages() {
     pages: [
       page("/explore", t("nav.explore"), Compass),
       ...(user ? [page("/following", t("nav.following"), Heart)] : []),
+      guide,
     ],
   };
 }

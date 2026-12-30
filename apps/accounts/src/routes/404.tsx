@@ -1,6 +1,6 @@
+import { StudioNotFound } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { NotFound } from "../components/pages/NotFound";
 
 export const Route = createFileRoute("/404")({
-  component: NotFound,
+  component: StudioNotFound,
 });

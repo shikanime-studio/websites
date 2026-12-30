@@ -8,10 +8,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.drive": "Drive",
     "nav.phone": "Transfert on a phone",
     signIn: "Sign in",
-    "notFound.title": "This page doesn't exist",
-    "notFound.body":
-      "The page you're looking for may have moved or never existed.",
-    "notFound.home": "Go home",
     "home.label": "Send files",
     "home.lead":
       "Send files with a link. After {days, plural, one {# day} other {# days}} they are gone.",
@@ -155,10 +151,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.drive": "Drive",
     "nav.phone": "Transfert sur téléphone",
     signIn: "Se connecter",
-    "notFound.title": "Cette page n'existe pas",
-    "notFound.body":
-      "La page que vous cherchez a peut-être été déplacée, ou n'a jamais existé.",
-    "notFound.home": "Retour à l'accueil",
     "home.label": "Envoyer des fichiers",
     "home.lead":
       "Envoyez des fichiers avec un lien. Après {days, plural, one {# jour} other {# jours}}, ils disparaissent.",
@@ -314,10 +306,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.drive": "ドライブ",
     "nav.phone": "スマートフォン版 Transfert",
     signIn: "ログイン",
-    "notFound.title": "このページは存在しません",
-    "notFound.body":
-      "お探しのページは移動したか、もともと存在しない可能性があります。",
-    "notFound.home": "ホームへ戻る",
     "home.label": "ファイルを送る",
     "home.lead": "リンクでファイルを送れます。{days}日後に消えます。",
     "home.signIn":

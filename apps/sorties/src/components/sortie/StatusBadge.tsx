@@ -1,4 +1,5 @@
 import type { SortieKind, SortieStatus } from "../../lib/sortie/sortie";
+import { StudioStatus } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { isFinal, statusKey } from "../../lib/sortie/sortie";
 
@@ -13,9 +14,8 @@ export function StatusBadge({
   const t = useWords();
   const isOver = isFinal(kind, status);
   return (
-    <span className="studio-label inline-flex items-center gap-2">
-      <span className={isOver ? "studio-led studio-led--off" : "studio-led"} />
+    <StudioStatus light={isOver ? "off" : "on"}>
       {t(statusKey(kind, status))}
-    </span>
+    </StudioStatus>
   );
 }

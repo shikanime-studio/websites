@@ -4,7 +4,6 @@ import {
   CheckboxListItem,
 } from "@astryxdesign/core/CheckboxList";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { FaceParts, PeopleParts, PhotoParts } from "@shikanime-studio/images";
 import { Schema } from "effect";
@@ -18,6 +17,7 @@ import {
 } from "../../lib/photos/gallery-atoms";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { FindAgain } from "./FindAgain";
+import { PeopleMessage } from "./PeopleMessage";
 
 const Everyone = "everyone";
 
@@ -49,11 +49,7 @@ export function PeopleControls({
       aria-describedby={message === null ? undefined : status}
       className="flex flex-col gap-3 max-md:portrait:gap-4"
     >
-      {message !== null && (
-        <Text type="supporting" id={status} role="status">
-          {message}
-        </Text>
-      )}
+      {message !== null && <PeopleMessage id={status} message={message} />}
       {!isDisabled && <FindAgain />}
       <Selector
         label={t("people.who")}

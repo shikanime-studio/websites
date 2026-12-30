@@ -13,6 +13,7 @@ import {
   matchProgressAtom,
   matchTargetsAtom,
 } from "../../lib/shoot/match-atoms";
+import { Lacking } from "../compatibility/Lacking";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** Gives the chosen photos the light and colors of the one on screen. */
@@ -27,7 +28,6 @@ export function MatchSection() {
 
   const said = () => {
     if (progress) return t("match.matching", { ...progress });
-    if (hasNoGpu) return t("match.noGpu");
     if (targets.length === 0) return t("match.chooseMore");
     return t("match.how");
   };
@@ -61,9 +61,13 @@ export function MatchSection() {
             onClick={() => match()}
           />
         )}
-        <Text type="supporting" id={status}>
-          {said()}
-        </Text>
+        {hasNoGpu ? (
+          <Lacking feature="edits" id={status} what={t("match.noGpu")} />
+        ) : (
+          <Text type="supporting" id={status}>
+            {said()}
+          </Text>
+        )}
         <div role="status" aria-label={t("match.result")}>
           {last &&
             AsyncResult.match(last, {

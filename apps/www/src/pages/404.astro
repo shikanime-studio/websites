@@ -10,7 +10,7 @@ const language = requestLanguage(Astro.url.pathname, Astro.request.headers)
 const words = messages[language]
 ---
 
-<BaseLayout language={language} title={words['lost.title']}>
+<BaseLayout language={language} title={words['lost.title']} isHidden>
   <main class="studio-blueprint lost">
     <p class="studio-label studio-kicker">
       <span class="studio-kicker__index">404</span>

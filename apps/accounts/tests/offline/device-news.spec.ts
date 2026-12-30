@@ -193,6 +193,27 @@ test("without an answer the news goes on", async ({ context, page }) => {
   expect(await isSubscribed(page)).toBe(true);
 });
 
+test("a browser without notifications says so beside the switch", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.addInitScript(() => {
+    Reflect.deleteProperty(globalThis, "PushManager");
+  });
+  await visit(page, "/preferences");
+  await expect(deviceSwitch(page)).toBeDisabled();
+  await expect(deviceSwitch(page)).toHaveAccessibleDescription(
+    /can't show notifications\. .*try another browser/,
+  );
+  await page.getByRole("button", { name: "Doesn't work here" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "This browser can't show notifications." })
+      .getByText(/add the app to the Home Screen/),
+  ).toBeVisible();
+});
+
 test("a device that refused says how to allow it", async ({
   context,
   page,

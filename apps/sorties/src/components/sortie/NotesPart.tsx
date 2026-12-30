@@ -1,10 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useState } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 
 /** What to bring or where to meet, written by who runs the sortie. */
 export function NotesPart({
@@ -21,7 +21,7 @@ export function NotesPart({
   const { isBusy, saveNotes } = useDetailCalls({ id, token });
   const [text, setText] = useState(notes ?? "");
   return (
-    <Panel label={t("form.fieldNotes")}>
+    <StudioPanel label={t("form.fieldNotes")}>
       <form
         className="flex flex-col items-start gap-4"
         onSubmit={(event) => {
@@ -46,6 +46,6 @@ export function NotesPart({
           {...onlineOnly}
         />
       </form>
-    </Panel>
+    </StudioPanel>
   );
 }

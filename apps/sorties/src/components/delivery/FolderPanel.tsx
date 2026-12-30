@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioLoading, StudioPanel } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { sharedFoldersAtom } from "../../lib/delivery/folder-atoms";
-import { Panel } from "../pages/Panel";
 import { FolderFiles } from "./FolderFiles";
 import { FolderMissing } from "./FolderMissing";
 import { FolderNotAllowed } from "./FolderNotAllowed";
@@ -31,9 +30,9 @@ export function FolderPanel({
   const again = useAtomRefresh(sharedFoldersAtom);
   return AsyncResult.matchWithError(useAtomValue(sharedFoldersAtom), {
     onInitial: () => (
-      <Panel label={t("files.title")}>
+      <StudioPanel label={t("files.title")}>
         <StudioLoading />
-      </Panel>
+      </StudioPanel>
     ),
     onDefect: () => <FolderSilent onAgain={again} />,
     onError: ({ _tag }) =>

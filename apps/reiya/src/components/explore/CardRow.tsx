@@ -1,12 +1,12 @@
 import type { showcasesAtom } from "../../rpc/client";
 import { Carousel } from "@astryxdesign/core/Carousel";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useWords } from "../../i18n/messages";
 import { CardRowLoading } from "../cards/CardsLoading";
 import { CardsOf } from "../cards/CardsOf";
 import { ItemCard } from "../gallery/ItemCard";
-import { EmptyState } from "../pages/EmptyState";
 
 const styles = stylex.create({
   // Runs out of a phone's screen, so that the next card can be seen.

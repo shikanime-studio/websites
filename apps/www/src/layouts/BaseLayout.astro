@@ -1,7 +1,9 @@
 ---
 import type { Language } from '@shikanime-studio/design/i18n/languages'
+import type { LinkedData } from '@shikanime-studio/design/search/linked-data'
 import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
 import StudioMeasuring from '@shikanime-studio/design/astro/StudioMeasuring.astro'
+import StudioSearchHead from '@shikanime-studio/design/astro/StudioSearchHead.astro'
 import StudioThemeHead from '@shikanime-studio/design/astro/StudioThemeHead.astro'
 import { messages } from '../i18n/messages'
 import '../assets/global.css'
@@ -10,9 +12,12 @@ interface Props {
   language: Language
   title?: string
   description?: string
+  /** For a page that says there is none. */
+  isHidden?: boolean
+  data?: readonly LinkedData[]
 }
 
-const { language } = Astro.props
+const { language, isHidden = false, data = [] } = Astro.props
 const { title = messages[language].title, description = messages[language].description } = Astro.props
 ---
 
@@ -26,8 +31,15 @@ const { title = messages[language].title, description = messages[language].descr
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#ff4d00" />
     <meta name="msapplication-TileColor" content="#141413" />
     <meta name="viewport" content="width=device-width" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <StudioSearchHead
+      name="Shikanime Studio"
+      title={title}
+      description={description}
+      language={language}
+      isHidden={isHidden}
+      data={data}
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     {Astro.isPrerendered && <StudioLanguageHead />}
     <StudioThemeHead />
   </head>

@@ -15,6 +15,8 @@ import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 import { Route as ApiStudioCallbackRouteImport } from './routes/api/studio/callback'
 import { Route as ApiStudioLoginRouteImport } from './routes/api/studio/login'
@@ -51,6 +53,16 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
   path: '/sign-in-failed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
   id: '/api/models/$id',
   path: '/api/models/$id',
@@ -84,6 +96,8 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
@@ -97,6 +111,8 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
@@ -111,6 +127,8 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/guide/$': typeof GuideSplatRoute
   '/api/models/$id': typeof ApiModelsIdRoute
   '/api/studio/callback': typeof ApiStudioCallbackRoute
   '/api/studio/login': typeof ApiStudioLoginRoute
@@ -126,6 +144,8 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
@@ -139,6 +159,8 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
@@ -152,6 +174,8 @@ export interface FileRouteTypes {
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
+    | '/whats-new'
+    | '/guide/$'
     | '/api/models/$id'
     | '/api/studio/callback'
     | '/api/studio/login'
@@ -166,6 +190,8 @@ export interface RootRouteChildren {
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
+  WhatsNewRoute: typeof WhatsNewRoute
+  GuideSplatRoute: typeof GuideSplatRoute
   ApiModelsIdRoute: typeof ApiModelsIdRoute
   ApiStudioCallbackRoute: typeof ApiStudioCallbackRoute
   ApiStudioLoginRoute: typeof ApiStudioLoginRoute
@@ -217,6 +243,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInFailedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/models/$id': {
       id: '/api/models/$id'
       path: '/api/models/$id'
@@ -262,6 +302,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  WhatsNewRoute: WhatsNewRoute,
+  GuideSplatRoute: GuideSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
   ApiStudioCallbackRoute: ApiStudioCallbackRoute,
   ApiStudioLoginRoute: ApiStudioLoginRoute,
@@ -273,10 +315,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

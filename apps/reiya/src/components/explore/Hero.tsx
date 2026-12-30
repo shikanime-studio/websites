@@ -1,4 +1,4 @@
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioCells, StudioPageHeader } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 
 const PANELS = [
@@ -23,14 +23,13 @@ export function Hero() {
     <div className="flex flex-col gap-6">
       <StudioPageHeader kicker={t("nav.explore")} title={t("hero.title")} />
 
-      <div className="studio-grid">
-        {PANELS.map((panel) => (
-          <div className="studio-cell" key={panel.title}>
-            <h2 className="studio-heading text-xl">{t(panel.title)}</h2>
-            <p className="text-secondary text-sm">{t(panel.body)}</p>
-          </div>
-        ))}
-      </div>
+      <StudioCells
+        cells={PANELS.map(({ title, body }) => ({
+          title: t(title),
+          body: t(body),
+        }))}
+        level={2}
+      />
     </div>
   );
 }

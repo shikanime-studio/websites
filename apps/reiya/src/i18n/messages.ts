@@ -10,14 +10,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "gallery.image": "{title}, image {number}",
     "gallery.noShowcases": "No showcases found",
     "gallery.noShowcasesHint": "Check back later for new findings.",
-    "empty.title": "No items found",
-    "empty.body": "We couldn't find anything matching your criteria.",
     "notFound.title": "This page is currently in the oven.",
     "notFound.body":
       "We couldn't find the page you're looking for. It might have been eaten by our mascot or it's still being baked!",
-    "notFound.home": "Take Me Home",
     "notFound.explore": "Explore Merch",
-    "notFound.code": "Error code: 404 • Not Found",
     "hero.title": "Find your favourite merch at your conventions",
     "hero.trackTitle": "Track merch",
     "hero.trackBody":
@@ -167,14 +163,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "gallery.noShowcases": "Aucune trouvaille",
     "gallery.noShowcasesHint":
       "Revenez plus tard pour de nouvelles trouvailles.",
-    "empty.title": "Aucun article trouvé",
-    "empty.body": "Rien ne correspond à vos critères.",
     "notFound.title": "Cette page est encore au four.",
     "notFound.body":
       "Nous n'avons pas trouvé la page que vous cherchez. Notre mascotte l'a peut-être mangée, ou elle est encore en train de cuire !",
-    "notFound.home": "Retour à l'accueil",
     "notFound.explore": "Explorer le merch",
-    "notFound.code": "Code d'erreur : 404 • Page introuvable",
     "hero.title": "Trouvez votre merch préféré dans vos conventions",
     "hero.trackTitle": "Suivre le merch",
     "hero.trackBody":
@@ -326,14 +318,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "gallery.image": "{title}の画像 {number}",
     "gallery.noShowcases": "まだ何もありません",
     "gallery.noShowcasesHint": "新しい発見を、また後でのぞいてみてください。",
-    "empty.title": "アイテムが見つかりません",
-    "empty.body": "条件に合うものが見つかりませんでした。",
     "notFound.title": "このページはまだオーブンの中です。",
     "notFound.body":
       "お探しのページが見つかりませんでした。マスコットが食べてしまったか、まだ焼いている途中かもしれません。",
-    "notFound.home": "ホームへ戻る",
     "notFound.explore": "グッズを探す",
-    "notFound.code": "エラーコード: 404 • ページが見つかりません",
     "hero.title": "好きなグッズを、いつものイベントで見つけよう",
     "hero.trackTitle": "グッズを追いかける",
     "hero.trackBody":

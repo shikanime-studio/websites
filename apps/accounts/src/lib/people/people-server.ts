@@ -17,6 +17,8 @@ export interface PeopleServerOptions {
   readonly db: DrizzleD1Database<Schema>;
   /** Which app asks and for whom, if it may look for people. */
   readonly caller: (headers: Headers) => Promise<Caller | null>;
+  /** Where its logs and traces go. */
+  readonly telemetry?: Layer.Layer<never>;
 }
 
 class PeopleServer extends Context.Service<PeopleServer, PeopleServerOptions>()(
@@ -63,7 +65,7 @@ export const answerPeople = (
 ): Promise<Response> =>
   answerRpc(
     PeopleRpcs,
-    Layer.merge(Handlers, Access).pipe(
+    Layer.mergeAll(Handlers, Access, options.telemetry ?? Layer.empty).pipe(
       Layer.provideMerge(Layer.succeed(PeopleServer, options)),
     ),
     request,

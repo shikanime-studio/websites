@@ -4,7 +4,10 @@ import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
-/** Answers one RPC request, whether it came over the network or from a loader. */
+/**
+ * Answers one RPC request, whether it came over the network or from a loader.
+ * What the handlers' layer says of logs and traces holds for all of it.
+ */
 export function answerRpc<Rpcs extends Rpc.Any, E>(
   group: RpcGroup.RpcGroup<Rpcs>,
   handlers: Layer.Layer<
@@ -18,12 +21,14 @@ export function answerRpc<Rpcs extends Rpc.Any, E>(
   const answer = Effect.gen(function* () {
     // What answers lives until the last byte is sent, and not only until the
     // first: a file goes out while it is read.
-    const services = yield* Layer.build(Layer.merge(handlers, serialization));
-    const handle = yield* Effect.provide(
-      RpcServer.toHttpEffect(group, {}),
+    // The devtools come last: when asked for, they show what the handlers do.
+    const services = yield* Layer.build(
+      Layer.mergeAll(handlers, serialization, effectTracing),
+    );
+    return yield* Effect.provide(
+      Effect.flatten(RpcServer.toHttpEffect(group, {})),
       services,
     );
-    return yield* handle;
-  }).pipe(Effect.provide(effectTracing));
+  });
   return toWebHandler(answer)(request);
 }

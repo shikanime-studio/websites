@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "noUncheckedIndexedAccess": true,
+    "types": []
+  },
+  "extends": "@shikanime-studio/config/tsconfig/library.json"
+}

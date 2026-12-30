@@ -14,6 +14,11 @@ export const sections = [
     icon: "M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z",
   },
   {
+    path: "design",
+    label: "Design",
+    icon: "M2.5 2.5h7v7h-7zM9.5 6.5h4v7h-7v-4",
+  },
+  {
     path: "infrastructure",
     label: "Infrastructure",
     short: "Infra",

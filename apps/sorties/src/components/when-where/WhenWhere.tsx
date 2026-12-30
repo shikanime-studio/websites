@@ -2,10 +2,10 @@ import type { Plan } from "../../lib/types";
 import type { Dated } from "../sortie/AddToCalendar";
 import type { FactsShown } from "./Facts";
 import { Button } from "@astryxdesign/core/Button";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { canPlan } from "../../lib/planner/planner";
-import { Panel } from "../pages/Panel";
 import { PlaceButton } from "../place/PlaceButton";
 import { ClashBanner } from "../planner/ClashBanner";
 import { EventLink } from "../planner/EventLink";
@@ -30,7 +30,7 @@ export function WhenWhere({
   const [isAsked, setIsAsked] = useState(false);
   const isOpen = isAsked || sortie.startsLocal === null;
   return (
-    <Panel label={t("sortie.whenWhere")}>
+    <StudioPanel label={t("sortie.whenWhere")}>
       <Facts sortie={sortie} />
       {plan ? <ClashBanner plan={plan} /> : null}
       <div className="flex flex-wrap gap-2 empty:hidden">
@@ -50,7 +50,7 @@ export function WhenWhere({
       {plan && isOpen ? (
         <Planner plan={plan} token={sortie.shareToken} />
       ) : null}
-    </Panel>
+    </StudioPanel>
   );
 }
 

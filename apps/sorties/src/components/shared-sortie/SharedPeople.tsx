@@ -1,7 +1,7 @@
 import type { Plan, SharedSortie } from "../../lib/types";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { CallSheet } from "../cast/CallSheet";
-import { Panel } from "../pages/Panel";
 import { InvitePeople } from "../people/InvitePeople";
 import { JoinControls } from "../sortie/JoinControls";
 import { OutingPeople } from "./OutingPeople";
@@ -29,7 +29,7 @@ export function SharedPeople({
   const standing = plan?.viewer ?? "visitor";
   const isShoot = sortie.kind === "shoot";
   return (
-    <Panel label={isShoot ? t("people.cast") : t("people.title")}>
+    <StudioPanel label={isShoot ? t("people.cast") : t("people.title")}>
       {isShoot ? (
         <CallSheet cast={sortie.cast} joined={sortie.attendees} />
       ) : (
@@ -51,6 +51,6 @@ export function SharedPeople({
           token={sortie.shareToken}
         />
       ) : null}
-    </Panel>
+    </StudioPanel>
   );
 }

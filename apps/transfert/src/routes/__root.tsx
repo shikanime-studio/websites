@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
+import { StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
+import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import {
   createRootRoute,
   Outlet,
@@ -11,7 +13,6 @@ import {
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { TabBar } from "../components/navigation/TabBar";
-import { NotFound } from "../components/pages/NotFound";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE } from "../lib/config";
@@ -28,9 +29,10 @@ export const Route = createRootRoute({
       css: appCss,
       title: APP_NAME,
       description: wordIn(currentLanguage(), "app.description"),
+      meta: [hiddenPage],
     }),
   component: RootComponent,
-  notFoundComponent: NotFound,
+  notFoundComponent: () => <StudioNotFound />,
   shellComponent: RootDocument,
 });
 

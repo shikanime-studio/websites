@@ -54,10 +54,6 @@ export function useLiveLocations(token: string, myName: string | null) {
   }
 
   function start() {
-    if (!("geolocation" in navigator)) {
-      setError(t("live.unsupported"));
-      return;
-    }
     setError(null);
     endRef.current = shareLive({
       geolocation: navigator.geolocation,

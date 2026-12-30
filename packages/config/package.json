@@ -9,13 +9,16 @@
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",
+    "./guide-page": "./src/guide-page.ts",
     "./icon-tooltips": "./src/icon-tooltips.ts",
     "./migrations": "./src/migrations.ts",
     "./offline-tests": "./src/offline-tests.ts",
     "./own-browser": "./src/own-browser.ts",
     "./own-logo": "./src/own-logo.ts",
     "./phone-page": "./src/phone-page.ts",
+    "./pictures": "./src/pictures.ts",
     "./playwright": "./src/playwright.ts",
+    "./search-page": "./src/search-page.ts",
     "./settings-page": "./src/settings-page.ts",
     "./share-sheet": "./src/share-sheet.ts",
     "./tables": "./src/tables.ts",
@@ -65,7 +68,8 @@
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
     "fast-check": "catalog:test",
-    "prettier-plugin-astro": "catalog:format"
+    "prettier-plugin-astro": "catalog:format",
+    "sharp": "catalog:build"
   },
   "devDependencies": {
     "@types/node": "catalog:types",

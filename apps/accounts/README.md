@@ -32,7 +32,7 @@ in with Google. `scripts/register-client.mjs` adds an app, and
 
 ## Documentation
 
-- [Using Accounts](../docs/docs/products/accounts/index.md)
+- [Using Accounts](./guide/index.md)
 - [Developing it](../docs/docs/products/accounts/develop.md): settings,
   where things are, deploying
 - [Registering an app](../docs/docs/products/accounts/guides/register-an-app.md)

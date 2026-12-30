@@ -1,0 +1,112 @@
+---
+position: 17
+---
+
+# Export photos
+
+Exporting draws a photo with its edits as a new file. The original isn't
+changed.
+
+## Export one photo
+
+1. Press the tab **Export**, beside the tools, or **Export** at the top of the
+   window. The tab **Edit** or **Library** brings the tools back.
+2. Choose the [format](#choose-a-format).
+3. Choose the [size](#choose-the-size), or leave it full.
+4. Export the photo.
+
+The file keeps the camera, the lens and the exposure, except in a WebP. It leaves
+out where the photo was taken.
+
+## Choose a format
+
+| Format  | Good for                                                  | Bits         | HDR |
+| ------- | --------------------------------------------------------- | ------------ | --- |
+| JPEG    | sending and posting: it opens everywhere                  | 8            | yes |
+| JPEG XL | keeping: small files, or **Lossless**                     | 8 to 16      | yes |
+| AVIF    | new browsers and phones: the smallest files               | 8 to 12      | yes |
+| TIFF    | print, and going on in another editor                     | 8, 16 or 32  | yes |
+| PNG     | a copy that loses nothing and opens everywhere            | 8 or 16      | yes |
+| WebP    | websites                                                  | 8            | no  |
+
+Many programs can't open JPEG XL yet. When a photo has too many pixels for an
+AVIF, Fade says so.
+
+What a format can't do is greyed out. Your choice comes back with a format that
+can do it.
+
+## Choose the size
+
+A photo can be made smaller by its longest or shortest side, by megapixels, or to
+a percentage. It is never made larger than it is. The panel says how many pixels
+it will have.
+
+## Choose the colors
+
+**Color space** says which colors the file has room for. **sRGB** is right for
+the web and for whatever you are not sure of. **Display P3** has the stronger
+colors of new screens and phones. **Adobe RGB** is what many printers ask for.
+**Rec. 2020** and **ProPhoto RGB** have the most room, for more editing: take 16
+bits with them, or skies get steps.
+
+The strongest colors are only there when the photo has them. A Fujifilm RAW file
+does, and a JPEG doesn't.
+
+## Export in HDR
+
+**HDR** keeps what is brighter than white, for screens that can show it.
+
+1. Make parts of the photo brighter than white: raise the exposure or the whites
+   until they look burnt out on your screen.
+2. Press **Export**, and turn on **HDR**.
+3. Choose the **room above white**. Each stop is twice as bright. Two are enough
+   for most photos.
+
+A photo with nothing above white looks the same with HDR and without. Fade's own
+preview stops at white, so look at the file on an HDR screen.
+
+A JPEG in HDR is a usual photo with a second one inside, which says how bright
+each place is. A program that doesn't know of it shows the usual photo.
+
+## More options
+
+- **File name:** write what you like. `{name}` is the name of the photo,
+  `{number}` counts the photos of one export, and `{date}` is today. The panel
+  shows what the first file will be called. Several photos are numbered if
+  nothing else tells them apart. Photos sent to a shared project keep their own
+  name.
+- **Sharpening** makes edges clearer in the file. Use **Low** or **Standard** for
+  screens, and **High** for print. The preview doesn't show it.
+- **Resolution** tells a print program how large the photo is on paper. It
+  changes no pixel.
+- **Camera data** can be kept, cut down to the photographer and the copyright, or
+  left out.
+
+Fade remembers all of it for the next export.
+
+## Export several photos
+
+1. [Choose the photos](./edit-several-photos.md#choose-the-photos). `Ctrl`+`A`
+   chooses all. Only those you chose are exported.
+2. Press **Export**. The button says how many photos it is for.
+3. Choose the format and the size, and export.
+4. Choose a folder. You do this once, and no file in it is replaced.
+
+A browser that can't open folders downloads the photos one by one. A photo that
+fails is counted, and the others go on.
+
+## Find an export again
+
+What you export from a project is also kept as a
+[release](./releases.md), with the edits of that moment. You find it in the
+**Library**, under **Releases**.
+
+## Export to your drive
+
+With a [drive](./sync-drive.md) connected, press **Save to drive**. The photo
+goes in a folder **Exports**: beside the photos when their folder is in the
+drive, and in `Fade/Exports` when it isn't. It never replaces an earlier export.
+
+When the drive doesn't answer, the export is kept in this browser, and Fade
+sends it once the drive is back and Fade is open. Until then, don't clear the
+site's data. A folder that Fade never saw needs the drive the first time.

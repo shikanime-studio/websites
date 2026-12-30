@@ -1,0 +1,320 @@
+import type { Page } from "@playwright/test";
+import type { Sharp } from "sharp";
+import type { FolderFile } from "../e2e/folder";
+import { Buffer } from "node:buffer";
+import { expect, test } from "@playwright/test";
+import { number, save, shoot } from "@shikanime-studio/config/pictures";
+import sharp from "sharp";
+import {
+  enter,
+  fixture,
+  groupButton,
+  openFolder,
+  photo,
+  picture,
+  press,
+  select,
+  settled,
+  slider,
+  unopened,
+} from "../e2e/folder";
+import { drawn, Guide, saveBeside } from "./picture";
+
+/** Every picture of the guide, each taken from Fade itself. */
+
+const [dancer, vampire, singer] = [
+  "_DSC0385.JPG",
+  "_DSC0455.JPG",
+  "_DSC0466.JPG",
+].map(fixture) as [FolderFile, FolderFile, FolderFile];
+const shootOfThree = [dancer, vampire, singer];
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const panel = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true }).first();
+
+/** The same photo, as it would be if something had gone wrong. */
+const spoiled = async (
+  { name, bytes }: FolderFile,
+  spoil: (image: Sharp) => Sharp,
+): Promise<FolderFile> => ({
+  name,
+  bytes: await spoil(sharp(bytes).autoOrient())
+    .jpeg({ quality: 95 })
+    .toBuffer(),
+});
+
+/** Where a cable hangs into the photo, as fractions of its sides. */
+const Cable = [
+  [0.004, 0.16],
+  [0.08, 0.17],
+  [0.16, 0.15],
+  [0.23, 0.1],
+  [0.28, 0.004],
+] as const;
+const [CableWidth, CableHeight] = [584, 876];
+const cable = Buffer.from(
+  `<svg width="${CableWidth}" height="${CableHeight}"><polyline points="${Cable.map(
+    ([x, y]) => `${x * CableWidth},${y * CableHeight}`,
+  ).join(" ")}" fill="none" stroke="#222" stroke-width="6"
+  stroke-linejoin="round" stroke-linecap="square"/></svg>`,
+);
+
+/** A place on the photo, as fractions of its sides. */
+async function placeOf(
+  page: Page,
+  name: string,
+  [x, y]: readonly [number, number],
+) {
+  const box = (await photo(page, name).boundingBox())!;
+  return [box.x + x * box.width, box.y + y * box.height] as const;
+}
+
+/** Without the pointer, which would light up what is under it. */
+const rest = (page: Page) => page.mouse.move(0, 0);
+
+test("the window", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await settled(page, dancer.name);
+  const marked = [
+    page.getByRole("banner").getByRole("link", { name: "Library" }),
+    page.getByRole("group", { name: /^Photo/ }).first(),
+    panel(page, "Photos"),
+    panel(page, "Steps"),
+    page.getByRole("tab", { name: "Edit", exact: true }),
+    page.getByRole("tab", { name: "Guide", exact: true }),
+    button(page, "Search"),
+  ];
+  await number(page, marked);
+  await shoot(Guide, page, "window");
+});
+
+test("the library", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await enter(page, "Library");
+  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  await expect(page.getByText("85mm").first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  await shoot(Guide, page, "library");
+
+  await page.getByRole("button", { name: "Choose several" }).click();
+  await select(page, vampire.name);
+  await rest(page);
+  await shoot(Guide, page, "several", [
+    page.getByRole("group", { name: "All photos" }),
+    page.getByRole("group", { name: "Chosen photos" }),
+  ]);
+});
+
+test("a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, "showDirectoryPicker");
+  });
+  await expect(async () => {
+    await page.goto("/projects?new=true");
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser", { timeout: 20_000 }),
+      button(page, "Choose photos").click(),
+    ]);
+    await chooser.setFiles(
+      shootOfThree.map(({ name, bytes }) => ({
+        name,
+        mimeType: "image/jpeg",
+        buffer: Buffer.from(bytes),
+      })),
+    );
+    await button(page, "Create project").click();
+    await unopened(page).first().click();
+    await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  }).toPass({ timeout: 120_000 });
+  const shots = [];
+  await button(page, "Color").click();
+  await settled(page, dancer.name);
+  shots.push(await page.screenshot());
+  await button(page, "Library").click();
+  await page.waitForTimeout(1500);
+  shots.push(await page.screenshot());
+  await button(page, "Export").click();
+  await page.waitForTimeout(800);
+  shots.push(await page.screenshot());
+  await saveBeside("phone", shots);
+});
+
+test("a new project", async ({ page }) => {
+  await page.goto("/projects?new=true");
+  const dialog = page.getByRole("dialog", { name: "New project" });
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Figures");
+  await rest(page);
+  await page.waitForTimeout(500);
+  await shoot(Guide, page, "new-project", [dialog]);
+});
+
+test("too dark, and flat", async ({ page }) => {
+  const dark = await spoiled(vampire, (image) => image.linear(0.4, 0));
+  await openFolder(page, [dark]);
+  await settled(page, dark.name);
+  const before = await drawn(page, dark.name);
+  await press(page, "Exposure", "ArrowRight", 44);
+  await settled(page, dark.name);
+  await rest(page);
+  await shoot(Guide, page, "light", [
+    page.getByRole("group", { name: "Color", exact: true }),
+  ]);
+  // A step of its own, whose sliders all start at nothing.
+  await press(page, "Contrast", "ArrowRight", 12);
+  await settled(page, dark.name);
+  await saveBeside("too-dark", [before, await drawn(page, dark.name)]);
+});
+
+test("a wrong color", async ({ page }) => {
+  const yellow = await spoiled(singer, (image) =>
+    image.linear([1.06, 1, 0.8], [0, 0, 0]),
+  );
+  await openFolder(page, [yellow]);
+  await settled(page, yellow.name);
+  const before = await drawn(page, yellow.name);
+  await press(page, "Temperature", "ArrowLeft", 45);
+  await press(page, "Tint", "ArrowRight", 25);
+  await settled(page, yellow.name);
+  await saveBeside("wrong-color", [before, await drawn(page, yellow.name)]);
+  await rest(page);
+  await shoot(Guide, page, "scopes", [
+    panel(page, "Levels"),
+    panel(page, "Vectorscope"),
+  ]);
+});
+
+test("a part of the photo", async ({ page }) => {
+  await openFolder(page, [singer]);
+  await settled(page, singer.name);
+  const before = await drawn(page, singer.name);
+  await button(page, "Add radial").click();
+  await rest(page);
+  await page.waitForTimeout(1000);
+  await shoot(Guide, page, "gradient", [
+    panel(page, "Preview"),
+    panel(page, "Steps"),
+  ]);
+  await page.getByRole("switch", { name: "Invert mask" }).click();
+  await press(page, "Exposure", "ArrowLeft", 24);
+  await settled(page, singer.name);
+  await saveBeside("one-part", [before, await drawn(page, singer.name)]);
+});
+
+test("steps and versions", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await press(page, "Exposure", "ArrowRight", 6);
+  // Changes that follow at once would become one version.
+  await expect(button(page, "Pin Exposure 0.30")).toBeVisible();
+  await button(page, "Add radial").click();
+  await press(page, "Contrast", "ArrowRight", 10);
+  await settled(page, dancer.name);
+  await button(page, "Split").click();
+  // Higher, so that both branches have room.
+  const { x, y, width } = (await panel(page, "Steps").boundingBox())!;
+  await page.mouse.move(x + width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2, y - 60, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(1000);
+  await rest(page);
+  await shoot(Guide, page, "steps", [panel(page, "Steps")]);
+  await button(page, "Pin Exposure 0.30").click();
+  await rest(page);
+  await shoot(Guide, page, "versions", [
+    page.getByRole("tab", { name: "Versions" }),
+    page.getByRole("list", { name: "Pinned versions" }),
+    page.getByRole("list", { name: "Versions", exact: true }),
+  ]);
+});
+
+test("cropping", async ({ page }) => {
+  await openFolder(page, [vampire]);
+  await enter(page, "Frame");
+  await button(page, "Crop photo").click();
+  await expect(page.getByRole("img", { name: "Crop frame" })).toBeVisible();
+  await press(page, "Straighten", "ArrowRight", 30);
+  await settled(page, vampire.name);
+  await rest(page);
+  await shoot(Guide, page, "crop");
+});
+
+test("an object that goes", async ({ page }) => {
+  const name = "_CABLE.JPG";
+  // Which nobody wants in the photo.
+  const spoilt = await spoiled(singer, (image) =>
+    image.composite([{ input: cable }]),
+  );
+  await openFolder(page, [{ ...spoilt, name }]);
+  const plain = await settled(page, name);
+  const before = await drawn(page, name);
+  await enter(page, "Frame");
+  await button(page, "Heal spots").click();
+  await page.getByRole("radio", { name: "Remove", exact: true }).click();
+  await press(page, "Spot size", "ArrowRight", 2);
+  const [start, ...path] = Cable;
+  await page.mouse.move(...(await placeOf(page, name, start)));
+  await page.mouse.down();
+  for (const at of path) {
+    await page.mouse.move(...(await placeOf(page, name, at)), { steps: 8 });
+  }
+  await page.mouse.up();
+  await expect.poll(() => picture(page, name)).not.toBe(plain);
+  await settled(page, name);
+  await saveBeside("removed", [before, await drawn(page, name)]);
+});
+
+test("retouching people", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await button(page, "Retouch people").click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await rest(page);
+  await page.waitForTimeout(500);
+  await shoot(Guide, page, "retouch-people", [
+    page.getByRole("menu"),
+    panel(page, "Steps"),
+  ]);
+});
+
+test("the export", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await settled(page, dancer.name);
+  await enter(page, "Export");
+  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await rest(page);
+  await page.waitForTimeout(800);
+  await shoot(Guide, page, "export", [panel(page, "Export")]);
+});
+
+test("the search", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").last().pressSequentially("exposure 0.5");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.waitForTimeout(400);
+  await shoot(Guide, page, "search", [
+    page.getByRole("dialog", { name: "Search" }),
+  ]);
+});
+
+test("the guide beside a photo", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await settled(page, dancer.name);
+  await expect(groupButton(page, "Color")).toBeVisible();
+  await page.getByRole("tab", { name: "Guide", exact: true }).click();
+  await page
+    .getByRole("article")
+    .getByRole("link", { name: "Fix a photo", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Fix a photo", level: 1 }),
+  ).toBeVisible();
+  await page.waitForTimeout(800);
+  await save(Guide, "guide-tab", await page.screenshot());
+});

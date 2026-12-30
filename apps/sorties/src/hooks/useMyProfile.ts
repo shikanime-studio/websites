@@ -1,6 +1,5 @@
 import type { ProfileDraft } from "../lib/draft";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import * as Outbox from "@shikanime-studio/app/outbox";
 import { Cause } from "effect";
 import { getOrElse, isInitial, isWaiting } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { myProfileAtom } from "../lib/atoms";
 import { profileWith } from "../lib/changes";
 import { EMPTY_PROFILE, profileDraftAtom } from "../lib/draft";
 import { useChange, useChanges } from "../lib/outbox";
+import { ApiError } from "../rpc/contract";
 
 const AT_PREFIX = /^@/;
 
@@ -61,8 +61,7 @@ export function useMyProfile() {
     setSaving({
       state: "failed",
       reason:
-        (error instanceof Outbox.ChangeRefused && error.reason) ||
-        t("profile.saveFailed"),
+        (error instanceof ApiError && error.message) || t("profile.saveFailed"),
     });
   }
 

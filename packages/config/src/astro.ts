@@ -14,13 +14,20 @@ export interface StudioSiteOptions {
   readonly app: AppName;
   /** Where people find it. */
   readonly site: string;
+  /** Picks the pages that search engines are told of, by their address. */
+  readonly isListed?: (address: string) => boolean;
 }
 
 /** How a site made of Astro pages is built for Cloudflare. */
-export function studioSite({ app, site }: StudioSiteOptions): AstroUserConfig {
+export function studioSite({
+  app,
+  site,
+  isListed = () => true,
+}: StudioSiteOptions): AstroUserConfig {
   return {
     integrations: [
       sitemap({
+        filter: isListed,
         i18n: {
           defaultLocale: defaultLanguage,
           locales: Object.fromEntries(

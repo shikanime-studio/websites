@@ -1,8 +1,10 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
+import { libraryId } from "./lib/addresses";
 
 const ending = /\.md$/;
+const readme = /\/README\.md$/;
 
 const docs = defineCollection({
   loader: glob({
@@ -19,4 +21,14 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { docs };
+/** The packages that the apps share, each written about in its own README. */
+const libraries = defineCollection({
+  loader: glob({
+    base: "../../packages",
+    pattern: "*/README.md",
+    generateId: ({ entry }) => libraryId(entry.replace(readme, "")),
+  }),
+  schema: z.strictObject({}),
+});
+
+export const collections = { docs, libraries };

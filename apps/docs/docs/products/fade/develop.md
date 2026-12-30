@@ -139,6 +139,13 @@ Fade among the JavaScript origins of the client.
   sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
+- **A new page of the guide:** add it to `apps/fade/guide`, as
+  [Write documentation](../../contributing/documentation.md#add-a-page-to-a-guide)
+  says. It's then in the list, in Fade's search, and there without a connection.
+- **After changing how Fade looks:** take the pictures of the guide again with
+  `pnpm pictures`, or one of them with `pnpm pictures -g "name of the test"`.
+  They are taken from Fade itself, by `tests/pictures/guide.spec.ts`. Look at
+  each that changed. Set `CHROMIUM` to use a browser other than Playwright's.
 - **Another model:** add it to `models.ts` in `packages/people`, with an address
   that never changes and its hash. Check that its license allows commercial use.
 

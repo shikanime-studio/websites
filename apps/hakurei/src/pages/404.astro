@@ -11,7 +11,7 @@ const language = requestLanguage(Astro.url.pathname, Astro.request.headers)
 const words = messages[language]
 ---
 
-<BaseLayout language={language} title={words['lost.title']}>
+<BaseLayout language={language} title={words['lost.title']} isHidden>
   <Beam language={language} />
   <main>
     <h1>{words['lost.title']}</h1>

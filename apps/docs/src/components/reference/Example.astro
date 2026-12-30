@@ -1,0 +1,63 @@
+---
+import type { Frame } from '../../lib/reference/blocks'
+import { Code } from 'astro:components'
+import { exampleSources } from '../../lib/example-sources'
+
+interface Props {
+  name: string
+  frame: Frame
+}
+
+const { name, frame } = Astro.props
+const source = exampleSources.get(name)
+if (!source) throw new Error(`There is no example ${name}`)
+---
+
+<figure class="example" data-frame={frame}>
+  <div class="example__stage">
+    <iframe src={`/examples/${name}/`} title={`Example: ${name}`} loading="lazy" data-example></iframe>
+  </div>
+  <figcaption class="example__foot">
+    <span class="studio-label">Example</span>
+    <a href={`/examples/${name}/`}>Open on its own page</a>
+  </figcaption>
+</figure>
+<Code code={source} lang="tsx" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={'light-dark()'} />
+
+<style>
+  .example {
+    border: 1px solid var(--studio-hairline);
+  }
+
+  .example__stage {
+    background: var(--studio-surface);
+  }
+
+  .example__stage iframe {
+    display: block;
+    width: 100%;
+    height: 14rem;
+    border: 0;
+    background: var(--studio-canvas);
+  }
+
+  .example[data-frame='tall'] iframe {
+    min-height: 26rem;
+  }
+
+  .example[data-frame='phone'] iframe {
+    width: min(100%, 24rem);
+    height: 36rem;
+    margin-inline: auto;
+  }
+
+  .example__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--studio-hairline);
+    font-size: 0.8125rem;
+  }
+</style>

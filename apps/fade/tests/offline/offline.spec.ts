@@ -11,6 +11,8 @@ opensOffline({
   "/projects": "Projects",
   "/settings": "Settings",
   "/plugins": "Plugins",
+  "/guide/find-your-way": "Find your way around",
+  "/whats-new": "What's new",
 });
 saysWhenOffline();
 

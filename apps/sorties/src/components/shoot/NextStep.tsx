@@ -1,13 +1,13 @@
 import type { SortieDetail } from "../../lib/types";
+import { StudioPanel } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 import { AcceptRequest } from "./AcceptRequest";
 
 /** A request waits for its photographer, and everyone else for the answer. */
 export function NextStep({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   return (
-    <Panel label={t("detail.nextStep")}>
+    <StudioPanel label={t("detail.nextStep")}>
       {sortie.isPhotographer ? (
         <AcceptRequest id={sortie.id} />
       ) : (
@@ -15,6 +15,6 @@ export function NextStep({ sortie }: { sortie: SortieDetail }) {
           {t("status.waitForPhotographer")}
         </p>
       )}
-    </Panel>
+    </StudioPanel>
   );
 }

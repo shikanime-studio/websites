@@ -1,4 +1,3 @@
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { usePeopleStatus } from "../../hooks/people/usePeopleStatus";
@@ -8,6 +7,7 @@ import {
   selectedPeopleAtom,
 } from "../../lib/photos/gallery-atoms";
 import { FindAgain } from "./FindAgain";
+import { PeopleMessage } from "./PeopleMessage";
 
 const NoneOf = { faces: "people.noFace", bodies: "people.noBody" } as const;
 
@@ -24,9 +24,7 @@ export function ShapeStatus({ of }: { of: keyof typeof NoneOf }) {
   if (message === null) return null;
   return (
     <>
-      <Text type="supporting" role="status">
-        {message}
-      </Text>
+      <PeopleMessage message={message} />
       <FindAgain withBodies={withBodies} />
     </>
   );

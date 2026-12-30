@@ -2,12 +2,13 @@ import type { Schema } from "./schema";
 import { callersOf } from "@shikanime-studio/app/access/caller";
 import { limitOf } from "@shikanime-studio/flags/server";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect } from "effect";
+import { Effect, ErrorReporter } from "effect";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
 import { r2Storage } from "./lib/r2-storage";
 import { boitesHttp } from "./lib/server";
 import { studioRoom } from "./lib/studio-room";
+import { telemetry } from "./lib/telemetry";
 
 const callerOf = callersOf({
   accountsSite: ACCOUNTS_SITE,
@@ -25,12 +26,15 @@ const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
 
 export default {
   fetch: (request, env) =>
-    boitesHttp(request, { ...storeOf(env), callerOf, pages: PAGES }),
+    boitesHttp(request, { ...storeOf(env), callerOf, pages: PAGES, telemetry }),
   scheduled: (_controller, env, context) => {
     context.waitUntil(
       Effect.runPromise(
         Effect.tap(clean(storeOf(env)), (erased) =>
           Effect.logInfo("Cleaned up:", erased),
+        ).pipe(
+          Effect.tapCause(ErrorReporter.report),
+          Effect.provide(telemetry),
         ),
       ),
     );

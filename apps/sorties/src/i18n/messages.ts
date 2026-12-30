@@ -197,6 +197,8 @@ const en = {
   "live.none": "Nobody is sharing where they are.",
   "live.map": "Map",
   "live.unsupported": "This browser cannot tell where you are.",
+  "live.unsupportedHelp":
+    "Open this page in another browser, such as Firefox or Chrome.",
   "live.denied": "The browser was not allowed to tell where you are.",
   "live.failed": "Your position could not be sent.",
 
@@ -323,9 +325,7 @@ const en = {
   "error.retry": "Try again",
   "error.reload": "Reload the page",
 
-  "notFound.title": "This page does not exist.",
   "notFound.body": "The link may be wrong, or the sortie is gone.",
-  "notFound.home": "Back to Sorties",
   "app.title": "Sorties — go out, together",
   "app.description":
     "Plan to go out with one link: what, where, and a date everyone has free. Photoshoots too.",
@@ -375,6 +375,8 @@ const en = {
   "place.locate": "Use my location",
   "place.locating": "Locating…",
   "place.unsupported": "This browser has no location access.",
+  "place.unsupportedHelp":
+    "Search for the place by name, or use another browser.",
   "place.denied": "Location permission was declined.",
 
   "public.request": "Request a shoot",
@@ -610,6 +612,8 @@ const fr: Record<keyof typeof en, string> = {
   "live.none": "Personne ne partage sa position.",
   "live.map": "Carte",
   "live.unsupported": "Ce navigateur ne peut pas donner votre position.",
+  "live.unsupportedHelp":
+    "Ouvrez cette page dans un autre navigateur, comme Firefox ou Chrome.",
   "live.denied": "Le navigateur n'a pas été autorisé à donner votre position.",
   "live.failed": "Votre position n'a pas pu être envoyée.",
 
@@ -737,9 +741,7 @@ const fr: Record<keyof typeof en, string> = {
   "error.retry": "Réessayer",
   "error.reload": "Recharger la page",
 
-  "notFound.title": "Cette page n'existe pas.",
   "notFound.body": "Le lien est peut-être faux, ou la sortie n'existe plus.",
-  "notFound.home": "Retour à Sorties",
   "app.title": "Sorties — sortir, ensemble",
   "app.description":
     "Organisez une sortie avec un seul lien : quoi, où, et une date libre pour tout le monde. Les shootings aussi.",
@@ -790,6 +792,8 @@ const fr: Record<keyof typeof en, string> = {
   "place.locate": "Utiliser ma position",
   "place.locating": "Localisation…",
   "place.unsupported": "Ce navigateur ne donne pas accès à la position.",
+  "place.unsupportedHelp":
+    "Cherchez le lieu par son nom, ou utilisez un autre navigateur.",
   "place.denied": "L'accès à la position a été refusé.",
 
   "public.request": "Demander un shooting",
@@ -1020,6 +1024,8 @@ const ja: Record<keyof typeof en, string> = {
   "live.none": "現在地を共有している人はいません。",
   "live.map": "地図",
   "live.unsupported": "このブラウザーでは現在地を取得できません。",
+  "live.unsupportedHelp":
+    "Firefox や Chrome など、別のブラウザーでこのページを開いてください。",
   "live.denied": "現在地の取得が許可されませんでした。",
   "live.failed": "現在地を送信できませんでした。",
 
@@ -1148,9 +1154,7 @@ const ja: Record<keyof typeof en, string> = {
   "error.retry": "再試行",
   "error.reload": "ページを再読み込み",
 
-  "notFound.title": "このページは存在しません。",
   "notFound.body": "リンクが間違っているか、予定がなくなっています。",
-  "notFound.home": "Sorties に戻る",
   "app.title": "Sorties — みんなで、おでかけ",
   "app.description":
     "リンクひとつでおでかけの計画を。何をするか、どこへ行くか、みんなが空いている日。撮影にも。",
@@ -1200,6 +1204,8 @@ const ja: Record<keyof typeof en, string> = {
   "place.locate": "現在地を使う",
   "place.locating": "現在地を取得中…",
   "place.unsupported": "このブラウザでは位置情報を使えません。",
+  "place.unsupportedHelp":
+    "場所を名前で検索するか、別のブラウザーを使ってください。",
   "place.denied": "位置情報の使用が許可されませんでした。",
 
   "public.request": "撮影を依頼する",

@@ -53,6 +53,8 @@ them.
   to copy that names no photo.
 - Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
+- A guide with pictures, in a tab beside the photo. It opens without a
+  connection. In English only.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.
 
@@ -64,6 +66,7 @@ pnpm dev        # http://localhost:3000
 pnpm lint
 pnpm test       # Vitest
 pnpm test:e2e   # Playwright
+pnpm pictures   # takes the pictures of the guide again
 ```
 
 It needs a browser with WebGPU. Where folders can't be opened, as in Safari and
@@ -72,7 +75,7 @@ Nothing has to be set up, except for signing in.
 
 ## Documentation
 
-- [Using Fade](../docs/docs/products/fade/index.md)
+- [Using Fade](./guide/index.md)
 - [Developing it](../docs/docs/products/fade/develop.md): settings, common
   changes, deploying
 - [Source map](../docs/docs/products/fade/source-map.md): where things are
@@ -86,6 +89,7 @@ Nothing has to be set up, except for signing in.
   photo
 - [`packages/plugins`](../../packages/plugins/README.md): starting and stopping
   what Fade is made of
+- [`packages/guide`](../../packages/guide/README.md): the guide inside Fade
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
   are
 - [`packages/fade-mcp`](../../packages/fade-mcp/README.md): the program that

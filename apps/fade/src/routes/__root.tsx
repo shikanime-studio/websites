@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
+import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { ShortcutsProvider } from "../components/shortcuts/ShortcutsProvider";
 import { Background } from "../components/workspace/Background";
-import { catalogs } from "../i18n/messages";
+import { catalogs, wordIn } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
 import { session } from "../lib/studio";
@@ -26,6 +28,8 @@ export const Route = createRootRoute({
     studioHead({
       css: appCss,
       title: AppName,
+      description: wordIn(currentLanguage(), "app.description"),
+      meta: [hiddenPage],
     }),
   component: RootComponent,
   shellComponent: RootDocument,

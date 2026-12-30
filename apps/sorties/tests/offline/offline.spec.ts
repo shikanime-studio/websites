@@ -30,7 +30,11 @@ const server = {
   secret: "only-for-the-browser-tests-0123456789",
 };
 
-opensOffline({ "/": "A date everyone has free." });
+opensOffline({
+  "/": "A date everyone has free.",
+  "/guide/get-started": "Get started with Sorties",
+  "/whats-new": "What's new",
+});
 saysWhenOffline();
 
 test("a sortie opened by its link is still there on the day, without a connection", async ({

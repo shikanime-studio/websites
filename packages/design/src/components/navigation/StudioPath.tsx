@@ -16,6 +16,7 @@ export function StudioPath({
   levels,
   current,
 }: {
+  /** The pages above this one, the first page first. */
   levels: readonly StudioPathLevel[];
   /** The page itself. Left out until its name is known. */
   current?: string | undefined;

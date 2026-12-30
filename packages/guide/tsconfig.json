@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "noUncheckedIndexedAccess": true, "types": ["node"] },
+  "extends": "@shikanime-studio/config/tsconfig/library.json"
+}

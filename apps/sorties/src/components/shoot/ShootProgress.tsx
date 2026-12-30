@@ -1,14 +1,14 @@
 import type { SortieStatus } from "../../lib/types";
+import { StudioSteps } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { statusKey } from "../../lib/sortie/sortie";
 import { stepsTo } from "../../lib/sortie/steps";
-import { Track } from "../sortie/Track";
 
 /** How far the shoot is, from its request to its photos. */
 export function ShootProgress({ status }: { status: SortieStatus }) {
   const t = useWords();
   return (
-    <Track
+    <StudioSteps
       label={t("detail.progress")}
       steps={stepsTo(status).map((step) => ({
         ...step,

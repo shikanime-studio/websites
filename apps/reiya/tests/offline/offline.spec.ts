@@ -6,7 +6,13 @@ import {
   visit,
 } from "@shikanime-studio/config/offline-tests";
 
-opensOffline({ "/": /./, "/following": "Following", "/settings": "Settings" });
+opensOffline({
+  "/": /./,
+  "/following": "Following",
+  "/settings": "Settings",
+  "/guide": "Reiya",
+  "/whats-new": "What's new",
+});
 saysWhenOffline();
 
 test("what was explored is still there without a connection", async ({
