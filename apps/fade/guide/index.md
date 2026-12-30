@@ -82,7 +82,7 @@ once, and exports go to your downloads.
 
 What your browser can't do is greyed out, with the reason next to it. More
 on that is under
-[A button is greyed](./troubleshooting.md#a-button-is-greyed).
+[A button is greyed](./troubleshooting.md#see-what-needs-attention).
 
 ## Your photos and your data
 

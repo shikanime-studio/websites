@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { troubleWith } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
@@ -196,9 +197,7 @@ test("what waits is not sent to who signs in next, and goes with signing out", a
   // The first one still has it, and is told when the drive says no.
   await context.addCookies(before);
   await page.reload();
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
+  const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText(file.name);
   await page.goto("/");
   await page.getByRole("button", { name: `Person ${id.slice(0, 8)}` }).click();
@@ -236,9 +235,7 @@ test("what the drive has no room for can be given up", async ({
        values ('${id}', '${id}', 'root', 'file', 'large', ${String(10 ** 12)}, '${id}', 0);`,
   );
   await context.setOffline(false);
-  const refused = page.locator("[data-toast-id]", {
-    hasText: "The server refused this change.",
-  });
+  const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText("not enough room left in the drive");
   await refused.getByRole("button", { name: "Discard" }).click();
   await expect(waitingIn(page)).toHaveCount(0);

@@ -23,8 +23,8 @@ Actions
 - Put rare actions in Astryx's `MoreMenu`.
 - When an action can't be done now, grey it and say why, with the `tooltip` of a
   button or the `disabledMessage` of a field. Don't hide it.
-- When it's the browser or the device that can't, put the sign
-  [Doesn't work here](../components/unsupported.md) beside it.
+- When it lacks something, such as a feature of the browser, name that need with
+  [`Off`](../components/off.md): it greys the action, and says why.
 - Show the work of a button on the button: `clickAction` does that by itself.
 - Ask before something that can't be undone, with `AlertDialog`. Name what is
   lost, and give the key the verb: "Delete the folder", not "OK".

@@ -5,9 +5,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { Cause, Effect, Exit, Option } from "effect";
-import { useId } from "react";
 import { useWords } from "../../i18n/messages";
-import { canOpenFolders, pickDirectory } from "../../lib/photos/fs";
+import { pickDirectory } from "../../lib/photos/fs";
 import { folderPlace } from "../../lib/projects/place";
 import {
   askAgainAtom,
@@ -15,7 +14,7 @@ import {
   sourcesAtom,
 } from "../../lib/projects/project-atoms";
 import { countPhotos, photosOf } from "../../lib/projects/projects";
-import { Lacking } from "../compatibility/Lacking";
+import { Needing } from "../attention/Needing";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
 
@@ -85,8 +84,6 @@ function FindFolder({ source, name }: { source: string; name: string }) {
   const t = useWords();
   const [moving, move] = useAtom(moveSourceAtom, { mode: "promiseExit" });
   const toast = useToast();
-  const noFolders = useId();
-  const hasFolders = canOpenFolders();
   const find = async () => {
     const picked = await Effect.runPromise(Effect.option(pickDirectory));
     if (Option.isNone(picked)) return;
@@ -101,19 +98,19 @@ function FindFolder({ source, name }: { source: string; name: string }) {
   };
   return (
     <>
-      <Button
-        aria-describedby={hasFolders ? undefined : noFolders}
-        aria-label={t("source.findOf", { name })}
-        isDisabled={!hasFolders}
-        isLoading={moving.waiting}
-        label={t("source.find")}
-        onClick={() => void find()}
-        size="sm"
-        variant="secondary"
-      />
-      {!hasFolders && (
-        <Lacking feature="folders" id={noFolders} what={t("add.noFolders")} />
-      )}
+      <Needing of="folders">
+        {(off) => (
+          <Button
+            {...off}
+            aria-label={t("source.findOf", { name })}
+            isLoading={moving.waiting}
+            label={t("source.find")}
+            onClick={() => void find()}
+            size="sm"
+            variant="secondary"
+          />
+        )}
+      </Needing>
     </>
   );
 }

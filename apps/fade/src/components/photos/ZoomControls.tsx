@@ -25,7 +25,7 @@ const Line = () => (
 
 interface ZoomControlsProps {
   /** The id of the words that say why it can't zoom, where it can't. */
-  offBecause?: string;
+  offBecause?: string | undefined;
 }
 
 /** How large the photo is shown, and buttons to change that. */

@@ -183,7 +183,7 @@ test("a browser without notifications says so beside the switch", async ({
   await expect(deviceSwitch(page)).toHaveAccessibleDescription(
     /can't show notifications\. .*try another browser/,
   );
-  await page.getByRole("button", { name: "Doesn't work here" }).click();
+  await page.getByRole("button", { name: "Not in this browser" }).click();
   await expect(
     page
       .getByRole("dialog", { name: "This browser can't show notifications." })

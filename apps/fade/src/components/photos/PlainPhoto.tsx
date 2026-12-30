@@ -4,14 +4,13 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { sectionAddress } from "@shikanime-studio/design/settings";
 import { NoPreview } from "@shikanime-studio/preview";
-import { useId } from "react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
-import { Lacking } from "../compatibility/Lacking";
+import { Needing } from "../attention/Needing";
 import { ZoomControls } from "./ZoomControls";
 
 interface PlainPhotoProps {
@@ -26,10 +25,9 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const search = useWorkspaceSearch();
-  const reason = useId();
   // On a phone with a tool open, the photo needs the room more.
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
-  const isSmall = useIsPhone() && hasTool;
+  const hasZoom = !(useIsPhone() && hasTool) && hasNoGpu;
   if (!url) return <NoPreview type={fileItem.mimeType} />;
 
   return (
@@ -39,22 +37,22 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         alt={fileItem.name}
         className="min-h-0 max-w-full object-contain"
       />
-      {hasNoGpu && <ZoomControls offBecause={reason} />}
-      <figcaption className="max-w-md">
-        {hasNoGpu ? (
-          <Lacking feature="edits" id={reason} isNotice={!isSmall} what={why} />
-        ) : (
-          <div className="text-center">
-            <Text type="label">{why}</Text>{" "}
-            <Link
-              href={sectionAddress("/settings", search, "troubleshooting")}
-              type="label"
-            >
-              {t("trouble")}
-            </Link>
-          </div>
-        )}
-      </figcaption>
+      {hasZoom && (
+        <Needing of="edits">
+          {(off) => <ZoomControls offBecause={off["aria-describedby"]} />}
+        </Needing>
+      )}
+      {!hasNoGpu && (
+        <figcaption className="max-w-md text-center">
+          <Text type="label">{why}</Text>{" "}
+          <Link
+            href={sectionAddress("/settings", search, "troubleshooting")}
+            type="label"
+          >
+            {t("trouble")}
+          </Link>
+        </figcaption>
+      )}
     </figure>
   );
 }

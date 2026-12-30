@@ -143,7 +143,6 @@ export function usePerform<C, R, E>({
   return async (change: C) => {
     const exit = await perform(change);
     if (Exit.isSuccess(exit) && exit.value === "waiting") {
-      // It takes the place of the one that says there is no connection.
       toast({ body: words.changeKept, uniqueID: CONNECTION_TOAST });
     }
     return exit;

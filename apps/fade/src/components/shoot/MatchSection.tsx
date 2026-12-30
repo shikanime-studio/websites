@@ -8,13 +8,12 @@ import { useId } from "react";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
-import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import {
   matchAtom,
   matchProgressAtom,
   matchTargetsAtom,
 } from "../../lib/shoot/match-atoms";
-import { Lacking } from "../compatibility/Lacking";
+import { Needing } from "../attention/Needing";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 
 /** Gives the chosen photos the light and colors of the one on screen. */
@@ -25,7 +24,6 @@ export function MatchSection() {
   const [result, match] = useAtom(matchAtom);
   const progress = useAtomValue(matchProgressAtom);
   const targets = useAtomValue(matchTargetsAtom);
-  const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const last = result.waiting ? null : result;
 
   const said = () => {
@@ -50,26 +48,26 @@ export function MatchSection() {
             onClick={() => match(Interrupt)}
           />
         ) : (
-          <Button
-            label={
-              targets.length > 0
-                ? t("match.do", { count: targets.length })
-                : t("match.others")
-            }
-            size="sm"
-            variant="secondary"
-            isDisabled={targets.length === 0 || hasNoGpu}
-            aria-describedby={status}
-            onClick={() => match()}
-          />
+          <Needing of="edits">
+            {(off) => (
+              <Button
+                label={
+                  targets.length > 0
+                    ? t("match.do", { count: targets.length })
+                    : t("match.others")
+                }
+                size="sm"
+                variant="secondary"
+                isDisabled={targets.length === 0 || off.isDisabled === true}
+                aria-describedby={off["aria-describedby"] ?? status}
+                onClick={() => match()}
+              />
+            )}
+          </Needing>
         )}
-        {hasNoGpu ? (
-          <Lacking feature="edits" id={status} what={t("match.noGpu")} />
-        ) : (
-          <Text type="supporting" id={status}>
-            {said()}
-          </Text>
-        )}
+        <Text type="supporting" id={status}>
+          {said()}
+        </Text>
         <div role="status" aria-label={t("match.result")}>
           {last &&
             AsyncResult.match(last, {

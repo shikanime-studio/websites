@@ -1,9 +1,9 @@
 import type { ThisDevice } from "../../lib/push/this-device";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
-import { StudioUnsupported } from "@shikanime-studio/design";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { Off } from "@shikanime-studio/foundation/attention/off";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Effect, Exit, Fiber } from "effect";
@@ -60,20 +60,30 @@ export function DeviceNews() {
 
   return (
     <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
-      {isMissing ? (
-        <StudioUnsupported
-          help={words.newsDeviceMissingHelp}
-          what={words.newsDeviceMissing}
-        />
-      ) : null}
-      <Switch
-        changeAction={choose}
-        {...(reason === undefined ? {} : { disabledMessage: reason })}
-        isDisabled={!canChoose}
-        isLabelHidden
-        label={words.newsDevice}
-        value={canChoose && state === "on"}
-      />
+      <Off
+        id="notifications"
+        reason={
+          isMissing
+            ? {
+                label: words.unsupported,
+                what: words.newsDeviceMissing,
+                help: words.newsDeviceMissingHelp,
+              }
+            : undefined
+        }
+      >
+        {/* The switch of Astryx takes the reason in words of its own. */}
+        {() => (
+          <Switch
+            changeAction={choose}
+            {...(reason === undefined ? {} : { disabledMessage: reason })}
+            isDisabled={!canChoose}
+            isLabelHidden
+            label={words.newsDevice}
+            value={canChoose && state === "on"}
+          />
+        )}
+      </Off>
     </StudioSetting>
   );
 }

@@ -106,7 +106,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.said":
       "Edits are not shown: the photo could not be drawn ({said}).",
     "noEdits.draw": "Edits are not shown: the photo could not be drawn.",
-    "compat.notice": "Fade does not fully work in this browser",
     "compat.checking": "Checking",
     "compat.edits.broken":
       "Photos open, but their edits can't be shown or exported.",
@@ -599,7 +598,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Moves exposure, contrast, temperature, tint and saturation of the others until they look like the photo on screen. It works best when they show much the same.",
     "match.chooseMore":
       "Choose several photos. The others then take the light and colors of the one on screen.",
-    "match.noGpu": "Colors can't be matched.",
     "match.result": "Match result",
     "match.failed": "The colors could not be matched.",
     "match.done":
@@ -749,7 +747,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.parade.plot": "RGB parade",
     "scope.vectorscope": "Vectorscope",
     "scope.loading": "Loading scope",
-    "scope.noGpu": "Scopes can't measure the colors.",
     "scope.pointed": "Color under the pointer",
     "scope.closer": "Closer to gray",
     "scope.closerHint": "Closer to gray, where most photos are",
@@ -1361,7 +1358,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée ({said}).",
     "noEdits.draw":
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée.",
-    "compat.notice": "Fade ne fonctionne pas entièrement dans ce navigateur",
     "compat.checking": "Vérification",
     "compat.edits.broken":
       "Les photos s'ouvrent, mais leurs retouches ne peuvent être ni affichées ni exportées.",
@@ -1873,7 +1869,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Règle l'exposition, le contraste, la température, la teinte et la saturation des autres jusqu'à ce qu'elles ressemblent à la photo affichée. C'est plus juste quand elles montrent à peu près la même chose.",
     "match.chooseMore":
       "Choisissez plusieurs photos. Les autres prendront alors la lumière et les couleurs de celle qui est affichée.",
-    "match.noGpu": "Les couleurs ne peuvent pas être harmonisées.",
     "match.result": "Résultat de l'harmonisation",
     "match.failed": "Les couleurs n'ont pas pu être harmonisées.",
     "match.done":
@@ -2028,7 +2023,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.parade.plot": "Parade RVB",
     "scope.vectorscope": "Vecteurscope",
     "scope.loading": "Chargement du scope",
-    "scope.noGpu": "Les scopes ne peuvent pas mesurer les couleurs.",
     "scope.pointed": "Couleur sous le pointeur",
     "scope.closer": "Plus près du gris",
     "scope.closerHint": "Plus près du gris, où sont la plupart des photos",
@@ -2651,7 +2645,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.said":
       "編集は表示されません。写真を描画できませんでした({said})。",
     "noEdits.draw": "編集は表示されません。写真を描画できませんでした。",
-    "compat.notice": "このブラウザーでは Fade の一部が動きません",
     "compat.checking": "確認中",
     "compat.edits.broken":
       "写真は開けますが、編集の表示と書き出しはできません。",
@@ -3136,7 +3129,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ほかの写真の露出、コントラスト、色温度、色かぶり、彩度を、表示中の写真に近づくように動かします。写っているものが似ているほど、うまく合います。",
     "match.chooseMore":
       "写真を複数選択してください。ほかの写真が、表示中の写真の明るさと色に合わせられます。",
-    "match.noGpu": "色を合わせられません。",
     "match.result": "色合わせの結果",
     "match.failed": "色を合わせられませんでした。",
     "match.done": "写真{count}枚の色を合わせました",
@@ -3286,7 +3278,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.parade.plot": "RGB パレード",
     "scope.vectorscope": "ベクトルスコープ",
     "scope.loading": "スコープを読み込み中",
-    "scope.noGpu": "スコープで色を測定できません。",
     "scope.pointed": "ポインターの下の色",
     "scope.closer": "グレー付近を拡大",
     "scope.closerHint": "多くの写真の色があるグレー付近を拡大します",

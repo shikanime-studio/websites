@@ -12,10 +12,12 @@ import {
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
 import { AssistantExport } from "../assistant/AssistantExport";
+import { DriveStopped } from "../attention/DriveStopped";
+import { LeftOutEffects } from "../attention/LeftOutEffects";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the
- * drive, and an assistant with what it asks.
+ * drive, and an assistant with what it asks. It tells the warning sign as well.
  */
 export function Background() {
   useAtomInitialValues([[ownAssistantToolsAtom, ownAssistantTools]]);
@@ -28,5 +30,11 @@ export function Background() {
   useAtomMount(rememberProjectAtom);
   useAtomMount(makeCoverAtom);
   useAtomMount(makeMadeCoverAtom);
-  return <AssistantExport />;
+  return (
+    <>
+      <AssistantExport />
+      <DriveStopped />
+      <LeftOutEffects />
+    </>
+  );
 }

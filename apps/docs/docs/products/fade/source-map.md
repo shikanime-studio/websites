@@ -193,7 +193,7 @@ All paths are in
 | `fade-visit`             | `sessionStorage` | that this tab has been here, so a refresh does not go to the projects |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
-| `fade-settings`          | `localStorage` | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which warnings were closed, and the order of the photos |
+| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |
 | `fade-keymaps`           | `localStorage` | shortcuts that differ from Fade's own |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

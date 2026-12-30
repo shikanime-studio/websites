@@ -67,6 +67,18 @@ export function waitingNotice(
   ].join(" ");
 }
 
+/**
+ * What keeps edits or exports from the drive. A lack of network is not of the
+ * drive, and goes by itself.
+ */
+export function stoppedBy(
+  { photos, edits }: SyncState,
+  waiting: WaitingState,
+): DriveProblem | null {
+  const all = [photos.stopped, edits.stopped, waiting.stopped];
+  return all.find((one) => one && one._tag !== "Unavailable") ?? null;
+}
+
 /** Whether connecting again would help. */
 export const isSignedOut = ({ photos, edits }: SyncState): boolean =>
   (photos.stopped ?? edits.stopped)?._tag === "Denied";

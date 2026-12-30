@@ -54,13 +54,20 @@ export {
 export { StudioFacts } from "./components/panel/StudioFacts";
 export { StudioPanel } from "./components/panel/StudioPanel";
 export {
+  StudioAttention,
+  type Trouble,
+} from "./components/state/StudioAttention";
+export {
   StudioLight,
   type StudioLightState,
 } from "./components/state/StudioLight";
+export {
+  type OffProps,
+  type OffReason,
+  StudioOff,
+} from "./components/state/StudioOff";
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
-export { StudioUnsupported } from "./components/state/StudioUnsupported";
-export { StudioUnsupportedNotice } from "./components/state/StudioUnsupportedNotice";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
 export { type SignIn, wayIn } from "./way-in";

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { trouble } from "@shikanime-studio/config/attention";
 import {
   goOffline,
   opensOffline,
@@ -25,7 +26,7 @@ test("what was explored is still there without a connection", async ({
   const seen = await cards.allInnerTexts();
   await goOffline(context);
   await page.reload();
-  await expect(page.getByText("No connection.").first()).toBeVisible();
+  await expect(trouble(page, "No connection.")).toBeAttached();
   await expect.poll(() => cards.allInnerTexts()).toEqual(seen);
 });
 

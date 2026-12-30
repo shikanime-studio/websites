@@ -2,12 +2,11 @@ import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
 import { Cloud, FolderOpen, ImagePlus, Users } from "lucide-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { usePhotoPicker } from "../../hooks/projects/usePhotoPicker";
 import { useWords } from "../../i18n/messages";
 import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
-import { canOpenFolders } from "../../lib/photos/fs";
-import { Lacking } from "../compatibility/Lacking";
+import { Needing } from "../attention/Needing";
 import { DriveBrowser } from "../drive/DriveBrowser";
 import { SharedBrowser } from "../drive/SharedBrowser";
 
@@ -27,22 +26,21 @@ export function AddPhotos({
   const [isBrowsing, setIsBrowsing] = useState(false);
   const [isInShared, setIsInShared] = useState(false);
   const { pickFolder, pickPhotos, pickDrive } = usePhotoPicker(onPick);
-  const noFolders = useId();
-  const hasFolders = canOpenFolders();
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        aria-describedby={hasFolders ? undefined : noFolders}
-        icon={<FolderOpen className="h-4 w-4" />}
-        isDisabled={isDisabled || !hasFolders}
-        label={t("add.folder")}
-        onClick={() => void pickFolder()}
-        size="sm"
-        variant="secondary"
-      />
-      {!hasFolders && (
-        <Lacking feature="folders" id={noFolders} what={t("add.noFolders")} />
-      )}
+      <Needing of="folders">
+        {(off) => (
+          <Button
+            {...off}
+            icon={<FolderOpen className="h-4 w-4" />}
+            isDisabled={isDisabled || off.isDisabled === true}
+            label={t("add.folder")}
+            onClick={() => void pickFolder()}
+            size="sm"
+            variant="secondary"
+          />
+        )}
+      </Needing>
       <Button
         icon={<ImagePlus className="h-4 w-4" />}
         isDisabled={isDisabled}

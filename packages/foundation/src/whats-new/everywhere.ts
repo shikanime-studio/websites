@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "One warning sign",
+        text: "A yellow triangle beside the bell shows when something is wrong. It lists what, and what helps. What can't be used now is greyed, with a label that says why.",
+      },
+      fr: {
+        title: "Un seul signe d'alerte",
+        text: "Un triangle jaune près de la cloche apparaît quand quelque chose ne va pas. Il dit quoi, et quoi faire. Ce qui est indisponible est grisé, avec une étiquette qui dit pourquoi.",
+      },
+      ja: {
+        title: "警告をひとつに",
+        text: "問題があるときだけ、ベルの横に黄色い三角が出ます。何が起きているか、どうすればよいかを確認できます。今使えないものは灰色になり、理由がラベルで表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Settings you can find your way in",
         text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen. The guide and what's new are in the list too.",
       },

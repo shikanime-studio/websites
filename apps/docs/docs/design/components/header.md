@@ -5,7 +5,8 @@ sidebar_position: 2
 # Header
 
 The bar on top of every app has one order: the logo, the name of the app, its
-pages, its own keys, the bell, the settings, and who is signed in.
+pages, its own keys, [the warning sign](./attention.md) while something is wrong,
+the bell, the settings, and who is signed in.
 
 ```example
 StudioHeader

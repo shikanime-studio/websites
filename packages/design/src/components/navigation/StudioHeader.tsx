@@ -59,6 +59,8 @@ export interface StudioHeaderProps {
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
   actions?: ReactNode;
+  /** The warning sign, there only while something is wrong. */
+  attention?: ReactNode;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
   /** The address of the app's `StudioSettings`, on a key before the user. */
@@ -76,8 +78,8 @@ const IconsOnly = "(max-width: 1239.98px)";
 /**
  * The bar on top of every app, in one order: the app's logo, which leads to
  * its first page, the app's name, which opens the list of apps, Home and the
- * app's other pages, what the app itself needs, the bell, the settings, and the
- * user in the corner.
+ * app's other pages, what the app itself needs, the warning sign, the bell, the
+ * settings, and the user in the corner.
  */
 export function StudioHeader({
   brand,
@@ -85,6 +87,7 @@ export function StudioHeader({
   guide,
   center,
   actions,
+  attention,
   news,
   settings,
   user,
@@ -140,6 +143,7 @@ export function StudioHeader({
 
         <div className="studio-header__actions">
           {actions}
+          {attention}
           {news}
           {settings ? (
             <StudioIconButton

@@ -21,7 +21,6 @@ import { ClientOnly, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { SessionContext } from "./auth/use-session";
 import { OneTapPrompt } from "./components/auth/OneTapPrompt";
-import { ConnectionToast } from "./components/connection/ConnectionToast";
 import { isShell } from "./shell";
 
 export interface StudioSurfaceProps {
@@ -66,7 +65,6 @@ export function StudioSurface({
             <Messages>
               {isShell() ? <ClientOnly>{children}</ClientOnly> : children}
               {oneTap && <OneTapPrompt {...oneTap} />}
-              <ConnectionToast />
               <StudioDevtools />
             </Messages>
           </SessionContext>

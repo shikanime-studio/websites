@@ -327,9 +327,6 @@ const en = {
   "place.label": "Location",
   "place.locate": "Use my location",
   "place.locating": "Locating…",
-  "place.unsupported": "This browser has no location access.",
-  "place.unsupportedHelp":
-    "Search for the place by name, or use another browser.",
   "place.denied": "Location permission was declined.",
 
   "public.request": "Request a shoot",
@@ -739,9 +736,6 @@ const fr: Record<keyof typeof en, string> = {
   "place.label": "Lieu",
   "place.locate": "Utiliser ma position",
   "place.locating": "Localisation…",
-  "place.unsupported": "Ce navigateur ne donne pas accès à la position.",
-  "place.unsupportedHelp":
-    "Cherchez le lieu par son nom, ou utilisez un autre navigateur.",
   "place.denied": "L'accès à la position a été refusé.",
 
   "public.request": "Demander un shooting",
@@ -1147,9 +1141,6 @@ const ja: Record<keyof typeof en, string> = {
   "place.label": "場所",
   "place.locate": "現在地を使う",
   "place.locating": "現在地を取得中…",
-  "place.unsupported": "このブラウザでは位置情報を使えません。",
-  "place.unsupportedHelp":
-    "場所を名前で検索するか、別のブラウザーを使ってください。",
   "place.denied": "位置情報の使用が許可されませんでした。",
 
   "public.request": "撮影を依頼する",

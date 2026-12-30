@@ -287,7 +287,7 @@ test("a browser that knows no position says so beside the key", async ({
   const share = host.page.getByRole("button", { name: "Share where I am" });
   await expect(share).toBeDisabled();
   await expect(share).toHaveAccessibleDescription(/cannot tell where you are/);
-  await host.page.getByRole("button", { name: "Doesn't work here" }).click();
+  await host.page.getByRole("button", { name: "Not in this browser" }).click();
   await expect(
     host.page
       .getByRole("dialog", { name: "This browser cannot tell where you are." })

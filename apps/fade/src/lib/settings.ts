@@ -53,7 +53,6 @@ export const SettingsSchema = Schema.Struct({
   /** Ids of the rendering modules whose section is closed. */
   collapsedModules: Schema.optional(Schema.Array(Schema.String)),
   /** What the user knows by now that this browser can't do, by id. */
-  warningsSeen: Schema.optional(Schema.Array(Schema.String)),
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
   /** Whether the editor has a panel that says how Fade is doing. */

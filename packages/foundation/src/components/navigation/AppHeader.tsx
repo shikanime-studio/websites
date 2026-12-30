@@ -4,6 +4,7 @@ import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useGuideLink } from "../../guide/use-guide-link";
 import { oneTapApps } from "../../one-tap";
+import { Attention } from "../attention/Attention";
 import { SessionMenu } from "../auth/SessionMenu";
 import { NewsBell } from "../news/NewsBell";
 
@@ -42,6 +43,7 @@ export function AppHeader({
   return (
     <StudioHeader
       {...own}
+      attention={<Attention />}
       brand={{ name: oneTapApps[app], ...home }}
       guide={guide}
       links={links}

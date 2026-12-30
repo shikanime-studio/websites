@@ -37,4 +37,5 @@ check in your own.
 
 A key for something that can't be done now stays in its place, greyed, and says
 why when it's pressed or pointed at. See [Actions](../patterns/actions.md). What
-the browser can't do has [one sign](../components/unsupported.md) in every app.
+lacks something has [a label](../components/off.md) that looks the same in every
+app.

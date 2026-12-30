@@ -14,6 +14,7 @@ import { useWords } from "../../i18n/messages";
 import { WorkspaceIcons } from "../../lib/icons";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
 import { toolsInGroup } from "../../lib/workspace/tools";
+import { Needing } from "../attention/Needing";
 import { ToolList } from "./ToolList";
 
 /** The tools of one kind of work, which fold away together. */
@@ -59,7 +60,11 @@ export function ToolGroup({
           </div>
         }
       >
-        {isOpen(group) && <ToolList fileItem={fileItem} tools={tools} />}
+        {isOpen(group) && (
+          <Needing of="edits">
+            <ToolList fileItem={fileItem} tools={tools} />
+          </Needing>
+        )}
       </Collapsible>
       {host !== undefined && <PullOut group={group} host={host} />}
     </div>

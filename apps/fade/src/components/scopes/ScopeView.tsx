@@ -4,7 +4,10 @@ import type { ScopeId } from "../../lib/scopes/scopes";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { selectedDrawingAtom } from "../../lib/photos/gallery-atoms";
+import {
+  hasNoGpuAtom,
+  selectedDrawingAtom,
+} from "../../lib/photos/gallery-atoms";
 import { Histogram } from "./Histogram";
 import { Vectorscope } from "./Vectorscope";
 import { Waveform } from "./Waveform";
@@ -26,14 +29,16 @@ function pictureOf(id: ScopeId, { histogram, scopes }: Drawing): ReactNode {
 export function ScopeView({ id }: { id: ScopeId }) {
   const t = useWords();
   const drawing = useAtomValue(selectedDrawingAtom);
+  const hasNoGpu = useAtomValue(hasNoGpuAtom);
   return (
     <div
       // A circle needs more height than a strip.
       className={`relative min-h-0 overflow-hidden bg-black ${id === "vectorscope" ? "flex-2" : "flex-1"}`}
     >
-      {(drawing && pictureOf(id, drawing)) ?? (
-        <StudioLoading label={t("scope.loading")} shade="onMedia" />
-      )}
+      {(drawing && pictureOf(id, drawing)) ??
+        (!hasNoGpu && (
+          <StudioLoading label={t("scope.loading")} shade="onMedia" />
+        ))}
     </div>
   );
 }
