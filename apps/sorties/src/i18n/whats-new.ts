@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Edit the photos of a sortie in Fade",
+        text: "Press Edit in Fade beside the photos you sent. They go in a project where they stay after the link has ended. Finished photos that you send from there show in Files, for everyone on the sortie.",
+      },
+      fr: {
+        title: "Retouchez les photos d'une sortie dans Fade",
+        text: "Appuyez sur Retoucher dans Fade à côté des photos que vous avez envoyées. Elles vont dans un projet où elles restent après la fin du lien. Les photos finies que vous envoyez de là apparaissent dans Fichiers, pour tous les participants.",
+      },
+      ja: {
+        title: "予定の写真を Fade で編集",
+        text: "送った写真の横にある「Fade で編集」を押すと、写真がプロジェクトに入り、リンクの期限が過ぎても残ります。そこから送った完成写真は「ファイル」に表示され、参加者全員が見られます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Your page uses your studio handle",
         text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
       },

@@ -376,7 +376,7 @@ test("a photographer runs a shoot until it is over", async ({ browser }) => {
   ).toHaveCount(0);
 });
 
-test("a shoot keeps the photos and the folder from before", async ({
+test("a shoot keeps the photos and the project from before", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Mika");
@@ -395,10 +395,10 @@ test("a shoot keeps the photos and the folder from before", async ({
   // Before the day, as with any file.
   const files = page.getByRole("region", { name: "Files" });
   if (!(await files.isVisible())) await openMore(page);
-  await expect(files).toContainText("In a shared folder");
+  await expect(files).toContainText("Project in Fade");
   await expect(
-    files.getByRole("link", { name: "Open in Transfert" }),
-  ).toHaveAttribute("href", new RegExp(`/projects/${project}$`));
+    files.getByRole("link", { name: "Open in Fade" }),
+  ).toHaveAttribute("href", new RegExp(`/projects\\?shared=${project}$`));
 });
 
 test("a request shows on the photographer's page once it is accepted", async ({

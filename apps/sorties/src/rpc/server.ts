@@ -8,12 +8,14 @@ import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
   ACCOUNTS_SITE,
+  FADE_SITE,
   GOOGLE_API,
   REIYA_SITE,
   TRANSFERT_SITE,
 } from "../lib/config";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
+import { fadeAt } from "../lib/delivery/fade";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
@@ -35,6 +37,7 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
+  fadeAt({ site: FADE_SITE, tokenOf }),
   studioPeople(tokenOf).pipe(
     Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
   ),

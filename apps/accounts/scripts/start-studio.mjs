@@ -20,7 +20,7 @@ const known = {
   boites: {},
   transfert: { uses: ["fade-projects"] },
   sorties: {
-    uses: ["transfert", "people"],
+    uses: ["transfert", "people", "fade-project-making"],
     // Without Cloudflare's own services, which need an account there.
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },

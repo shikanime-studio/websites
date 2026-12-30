@@ -185,7 +185,7 @@ export function letItPass(title: string) {
   );
 }
 
-/** A photo and a folder, from when a sortie could have its own. */
+/** A photo and a project, from when a sortie could keep files itself. */
 export function keepFromBefore(title: string, project: string) {
   const sortie = `from sortie where title = '${title}'`;
   write(

@@ -80,7 +80,7 @@ export class NotOffered extends Schema.TaggedError<NotOffered>()(
   {},
 ) {}
 
-/** Nobody allowed Sorties to send with Transfert, or it was taken back. */
+/** Nobody allowed Sorties to do this in another app, or it was taken back. */
 export class NotConnected extends Schema.TaggedError<NotConnected>()(
   "NotConnected",
   {},
@@ -103,6 +103,14 @@ export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
   "TransfertAway",
   { cause: Schema.Defect() },
 ) {}
+
+/** Fade did not answer, or not in a way that makes sense. */
+export class FadeAway extends Schema.TaggedError<FadeAway>()("FadeAway", {
+  cause: Schema.Defect(),
+}) {}
+
+/** This person is in as many projects of Fade as they can be. */
+export class FadeFull extends Schema.TaggedError<FadeFull>()("FadeFull", {}) {}
 
 export const Kind = Schema.Literals(["shoot", "outing"]);
 export const Role = Schema.Literals(["photographer", "cosplayer", "assistant"]);
@@ -342,6 +350,8 @@ export type PlanType = (typeof Plan)["Type"];
 /** Files of a sortie, all behind one link of Transfert. */
 export const Delivery = Schema.Struct({
   id: Schema.String,
+  /** Its name in Transfert. */
+  transfer: Schema.String,
   fileCount: Schema.Number,
   size: Schema.Number,
   sender: Schema.String,
@@ -355,13 +365,31 @@ export const Delivery = Schema.Struct({
 });
 export type DeliveryType = (typeof Delivery)["Type"];
 
+/** Whether someone can make the project of a sortie, or has to allow it first. */
+export const Making = Schema.Literals(["ready", "unconnected", "none"]);
+export type MakingType = (typeof Making)["Type"];
+
 export const Deliveries = Schema.Struct({
   canSend: Schema.Boolean,
   isConnected: Schema.Boolean,
   deliveries: Schema.Array(Delivery),
-  /** The project with its files, if one was made when sorties had folders. */
-  folder: Schema.NullOr(ProjectId),
+  /** The project in Fade with its photos, for who is in it. */
+  project: Schema.NullOr(ProjectId),
+  making: Making,
 });
+
+/** Finished photos that were sent from the project, behind one link. */
+export const Release = Schema.Struct({
+  /** Of the transfer. */
+  id: Schema.String,
+  number: Schema.Number,
+  name: Schema.NullOr(Schema.String),
+  photos: Schema.Number,
+  sender: Schema.String,
+  expiresAt: Schema.Date,
+  url: Schema.String,
+});
+export type ReleaseType = (typeof Release)["Type"];
 
 /** Accounts did not answer, or not in a way that makes sense. */
 export class AccountsAway extends Schema.TaggedError<AccountsAway>()(
@@ -548,6 +576,18 @@ const mine = RpcGroup.make(
   Rpc.make("removeDelivery", {
     payload: Schema.Struct({ id: Schema.String }),
     error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
+  }),
+  /** Makes the project in Fade for files that were sent, if there is none. */
+  Rpc.make("makeProject", {
+    payload: Schema.Struct({ delivery: Schema.String }),
+    success: Schema.Struct({ project: ProjectId }),
+    error: Schema.Union([NotAllowed, NotConnected, FadeFull, FadeAway]),
+  }),
+  /** The latest first. */
+  Rpc.make("listReleases", {
+    payload: TokenInput,
+    success: Schema.Array(Release),
+    error: Schema.Union([SortieNotFound, NotAllowed, FadeAway]),
   }),
   Rpc.make("listKnownPeople", { success: Schema.Array(KnownPerson) }),
   Rpc.make("findPeople", {

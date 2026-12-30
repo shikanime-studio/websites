@@ -6,6 +6,7 @@ import {
   KnownPerson,
   MyProfile,
   Plan,
+  Release,
   Sortie,
   SortieDetail,
 } from "@shikanime-studio/sorties-sdk/contract";
@@ -72,6 +73,14 @@ export const planAtom = family((token: string) =>
   kept(Copies.device.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
+);
+
+/** Asked apart from the files, which are not to wait for Fade. */
+export const releasesAtom = family((token: string) =>
+  kept(
+    Copies.device.of(["listReleases", token], Schema.Array(Release)),
+    (client) => client("listReleases", { token }),
+  ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
 export const deliveriesAtom = family((token: string) =>

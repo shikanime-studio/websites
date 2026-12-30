@@ -63,11 +63,12 @@ that after 30 days, the next time that it sends one.
   its date, place, names and photos.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.
-- If you keep the files of a plan in a shared folder: which project it is, and
-  who Sorties put in it. Those are the people of the plan who have an account.
-  The files are in Transfert.
 - The photographer's page, if you make one, with a copy of your handle. It is
   public.
+- If you edit the photos of a plan in Fade: which project it is, and that it's
+  yours. Fade gets the title of the plan as its name. What you send from that
+  project shows on the plan, for its people, with your name. If the plan had a
+  shared folder before, also who Sorties put in it.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link

@@ -2,6 +2,8 @@ import type { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import type {
   AccountsAway,
   AlreadyAnswered,
+  FadeAway,
+  FadeFull,
   InviteOver,
   NoPhotographer,
   NotAllowed,
@@ -23,6 +25,8 @@ import { FileNotSent } from "./delivery/send";
 export type Failure =
   | AccountsAway
   | AlreadyAnswered
+  | FadeAway
+  | FadeFull
   | FileNotSent
   | InviteOver
   | NobodyFound
@@ -45,6 +49,8 @@ export type Failure =
 export const failureOf = Match.typeTags<Failure, MessageKey>()({
   AccountsAway: () => "failed.accountsAway",
   AlreadyAnswered: () => "failed.alreadyAnswered",
+  FadeAway: () => "failed.fadeAway",
+  FadeFull: () => "failed.fadeFull",
   FileNotSent: () => "failed.fileNotSent",
   InviteOver: () => "failed.inviteOver",
   NobodyFound: () => "failed.nobodyFound",

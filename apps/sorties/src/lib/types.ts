@@ -3,9 +3,11 @@ import type {
   CharacterRefType,
   DeliveryType,
   InviteLinkType,
+  MakingType,
   PlanPersonType,
   PlanType,
   PublicProfileType,
+  ReleaseType,
   SharedSortieType,
   SortieDetailType,
   SortieType,
@@ -22,6 +24,8 @@ export type InviteLink = InviteLinkType;
 export type SortieDetail = SortieDetailType;
 export type PublicProfile = PublicProfileType;
 export type Delivery = DeliveryType;
+export type Making = MakingType;
+export type Release = ReleaseType;
 export type Plan = PlanType;
 export type PlanPerson = PlanPersonType;
 export type SharedSortie = SharedSortieType;

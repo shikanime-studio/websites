@@ -18,6 +18,7 @@ flowchart LR
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
+  W -->|projects, in someone's name| FA[Fade]
   W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
@@ -35,7 +36,7 @@ erDiagram
   sortie ||--o{ sortie_invite : "links by role"
   sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_project : "had, from before"
+  sortie ||--o| sortie_project : "has in Fade"
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
@@ -138,10 +139,23 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
-Files on a sortie are for a few days, so this is the only way to add one. Two
-older ways are only read. `sortie_project` says which project of Accounts had the
-files of a sortie, and the page links to it. `sortie_photo` and the bucket have
-the photos that shoots kept themselves.
+Files on a sortie are for a few days, so this is the only way to add one. Photos
+that shoots kept themselves, in `sortie_photo` and the bucket, are only read.
+
+### The project in Fade
+
+Photos that are to last go in a project of Fade. `sortie_project` says which one.
+
+- Whoever sent files can make it, from those files. Sorties notes the project
+  first, then asks Fade to `make` it with that id, in their name. When Fade
+  doesn't, the note is taken back, and it can be tried again.
+- The page then leads to Fade, to `/projects?link=…&shared=…`, and Fade copies
+  the photos from Transfert itself. Fade knows nothing of sorties.
+- Nobody else on the sortie is put in the project. Sorties asks Fade for its
+  `releases` in the name of its owner, and shows their links to everyone on the
+  sortie. That is a call of its own, so the files don't wait for Fade.
+- A project from when sorties had folders has the people whom Sorties put in it
+  in `members`. Only they and its owner see the way to it.
 
 ## Where people are
 

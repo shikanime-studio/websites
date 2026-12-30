@@ -12,6 +12,7 @@ import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
 import { added, Database, standingOf } from "../database";
 import { sortieBy } from "../sortie/find";
+import { projectFor } from "./project";
 import { maySend, permissionOf } from "./rights";
 import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
@@ -71,16 +72,11 @@ export const listDeliveries = Effect.fnUntraced(function* (
       .where(eq(schema.sortieDeliveries.sortieId, sortie.id))
       .orderBy(desc(added(schema.sortieDeliveries))),
   );
-  const [folder] = yield* Effect.promise(() =>
-    db
-      .select({ project: schema.sortieProjects.projectId })
-      .from(schema.sortieProjects)
-      .where(eq(schema.sortieProjects.sortieId, sortie.id)),
-  );
   const deliveries = rows
     .filter(({ delivery }) => delivery.readyAt || delivery.sentBy === userId)
     .map(({ delivery, sender }): Delivery => ({
       id: delivery.id,
+      transfer: delivery.transferId,
       fileCount: delivery.fileCount,
       size: delivery.sizeBytes,
       sender,
@@ -94,7 +90,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
     canSend,
     isConnected: permission !== null,
     deliveries,
-    folder: folder?.project ?? null,
+    ...(yield* projectFor(sortie, userId)),
   };
 });
 

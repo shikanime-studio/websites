@@ -54,12 +54,14 @@ run("node", ["scripts/ensure-dev-vars.mjs"], "../accounts");
 for (const app of ["../accounts", "../transfert", "."]) {
   run("pnpm", ["db:migrate:local"], app);
 }
+/** What Sorties may do in the other apps. Fade itself is not started here. */
+const sortiesUses = ["transfert", "people", "fade-project-making"];
 const secrets = {
   sorties: register(
     "sorties",
     sorties,
-    ["accounts", accessProviderOf("transfert"), accessProviderOf("people")],
-    [...["--name", "Sorties"], ...["--uses", "transfert", "--uses", "people"]],
+    ["accounts", ...sortiesUses.map(accessProviderOf)],
+    ["--name", "Sorties", ...sortiesUses.flatMap((use) => ["--uses", use])],
   ),
   transfert: register(
     "transfert",

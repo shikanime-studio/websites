@@ -94,8 +94,8 @@ which may be gone, so the code that reads it handles that.
 | `account.account_id` in Boites, Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `person.id` in Boites                      | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
-| `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads nowhere |
-| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | not read anymore |
+| `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
+| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Fade | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
 | `project_release.sender_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
@@ -266,7 +266,7 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 | `sortie_calendar`      | when a calendar was read          | goes with `sortie`; `user`                 |
 | `sortie_busy_time`     | a busy time                       | goes with `sortie_calendar`                |
 | `sortie_delivery`      | files sent with Transfert         | goes with `sortie`; `user`                 |
-| `sortie_project`       | the project that had its files    | goes with `sortie`; `user`                 |
+| `sortie_project`       | its project in Fade               | goes with `sortie`; `user`                 |
 | `photographer_profile` | the public page of a photographer | `user`                                     |
 
 See [Sorties architecture](./sorties/architecture.md#the-data).
