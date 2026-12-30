@@ -1,5 +1,5 @@
 import { RegistryContext, useAtomMount } from "@effect/atom-react";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { use, useMemo, useState } from "react";
@@ -25,18 +25,31 @@ export function useGuestSource() {
       // The copy on the device may miss who joined since.
       getResult(registry, knownPeopleAtom, { suspendOnWaiting: true }).pipe(
         Effect.timeout("2 seconds"),
-        Effect.catch(() => onDevice),
+        Effect.catch((error) =>
+          Effect.andThen(
+            Effect.logDebug("The people are those of the device", error),
+            onDevice,
+          ),
+        ),
       ),
       (name) =>
-        Effect.tryPromise(() => findPeople(name)).pipe(
-          Effect.map((found) => {
-            setIsRefused(
-              Result.isFailure(found) && found.failure instanceof NotConnected,
-            );
-            return Result.getOrElse(found, () => []);
-          }),
-          // Without a connection.
-          Effect.orElseSucceed(() => []),
+        findPeople(name).pipe(
+          Effect.tap(() =>
+            Effect.sync(() => {
+              setIsRefused(false);
+            }),
+          ),
+          // An address can be typed all the same.
+          Effect.catch((error) =>
+            Effect.logDebug("Nobody was looked for", error).pipe(
+              Effect.andThen(
+                Effect.sync(() => {
+                  setIsRefused(error instanceof NotConnected);
+                  return [];
+                }),
+              ),
+            ),
+          ),
         ),
     );
   }, [registry]);

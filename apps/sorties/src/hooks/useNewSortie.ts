@@ -2,7 +2,7 @@ import type { SortieDraft } from "../lib/draft";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { Cause, Exit, Result } from "effect";
+import { Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
 import { useWords } from "../i18n/messages";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
@@ -10,7 +10,7 @@ import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
 import { hasTitle, readDraft } from "../lib/sortie/request";
 import { createShareToken } from "../lib/sortie/sharing";
-import { ApiError } from "../rpc/contract";
+import { useWhy } from "./useWhy";
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -27,6 +27,7 @@ function useTimeZone(): string {
 /** The sortie someone is making on the start page. */
 export function useNewSortie() {
   const t = useWords();
+  const why = useWhy();
   const navigate = useNavigate();
   const toast = useToast();
   const perform = useChange();
@@ -49,9 +50,6 @@ export function useNewSortie() {
           },
         }
       : {};
-  const refuse = (body: string) => {
-    toast({ body, type: "error" });
-  };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -68,10 +66,7 @@ export function useNewSortie() {
     });
     setIsSubmitting(false);
     if (Exit.isFailure(exit)) {
-      const error = Cause.squash(exit.cause);
-      refuse(
-        (error instanceof ApiError && error.message) || t("form.createFailed"),
-      );
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     setDraft(EMPTY_SORTIE);

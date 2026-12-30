@@ -7,6 +7,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { Client } from "../../rpc/client";
 import { CastEditor } from "./CastEditor";
@@ -21,6 +22,7 @@ export function ShootEditor({
   onDone: () => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const onlineOnly = useOnlineOnly();
   const saveShoot = useAtomSet(Client.mutation("setShoot"), {
@@ -52,7 +54,7 @@ export function ShootEditor({
     });
     setIsSaving(false);
     if (Exit.isFailure(exit)) {
-      toast({ body: t("plan.failed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     onDone();

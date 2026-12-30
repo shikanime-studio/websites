@@ -107,6 +107,11 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie: sent with Transfert                 |
+| `src/lib/sortie/new-sortie.ts` | making a sortie, and asking a photographer |
+| `src/lib/sortie/one-sortie.ts` | a sortie for who is on it, and the answer to a request |
+| `src/lib/sortie/joining.ts` | links and invitations |
+| `src/lib/profile/save-profile.ts` | the page of a photographer |
+| `src/lib/failures.ts` | the words for each error that the server can give |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/convention/convention.ts` | what Reiya says of a convention, checked, and the sortie it starts |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |

@@ -3,9 +3,10 @@ import type { Guest } from "../../lib/sortie/sharing";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Tokenizer } from "@astryxdesign/core/Tokenizer";
 import { NobodyFound } from "@shikanime-studio/app/access/people";
-import { Result } from "effect";
+import { Cause, Exit, Option } from "effect";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useGuestSource } from "../../hooks/useGuestSource";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { guestItem, guestsOf, withGuests } from "../../lib/people/guests";
 import { GUESTS_HASH, parseGuestInput } from "../../lib/sortie/sharing";
@@ -35,6 +36,7 @@ export function GuestField({
   onPicked: (next: (picked: readonly GuestItem[]) => GuestItem[]) => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const { source, isRefused } = useGuestSource();
   const connectRef = useRef<HTMLDivElement>(null);
@@ -58,13 +60,16 @@ export function GuestField({
     const { id: person, name } = item.auxiliaryData.person;
     const answer = await invitePerson(person);
     onPicked((all) => all.filter((each) => each !== item));
-    if (Result.isSuccess(answer)) {
-      onChange((now) => withGuests(now, [answer.success]).slice(0, MOST));
+    if (Exit.isSuccess(answer)) {
+      onChange((now) => withGuests(now, [answer.value]).slice(0, MOST));
       return;
     }
-    const isGone = answer.failure instanceof NobodyFound;
+    const isGone = Option.exists(
+      Cause.findErrorOption(answer.cause),
+      (error) => error instanceof NobodyFound,
+    );
     toast({
-      body: t(isGone ? "guest.gone" : "guest.addFailed", { name }),
+      body: isGone ? t("guest.gone", { name }) : why(answer.cause),
       type: "error",
     });
   }

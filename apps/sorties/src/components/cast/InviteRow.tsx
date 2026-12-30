@@ -9,6 +9,7 @@ import {
   useLanguage,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { inviteUrl } from "../../lib/cast";
 import { Client } from "../../rpc/client";
@@ -25,6 +26,7 @@ export function InviteRow({
   sortieId: string;
 }) {
   const t = useWords();
+  const why = useWhy();
   const language = useLanguage();
   const onlineOnly = useOnlineOnly();
   const toast = useToast();
@@ -42,7 +44,7 @@ export function InviteRow({
       reactivityKeys: [{ sortie: [String(sortieId)] }],
     });
     if (exit._tag === "Failure") {
-      toast({ body: t("invite.revokeFailed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
     }
   }
 

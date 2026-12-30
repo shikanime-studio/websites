@@ -12,7 +12,7 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, kept, run, runKept } = studioRpc(
+export const { call, Client, kept, runKept } = studioRpc(
   "sorties/Rpc",
   group,
   send,
@@ -36,8 +36,8 @@ export const getSharedSortie = (token: string) =>
 
 /** For who types a name: fails with `NotConnected` until they allow it. */
 export const findPeople = (name: string) =>
-  run((client) => Effect.result(client("findPeople", { name })));
+  call((client) => client("findPeople", { name }));
 
 /** The address of someone who was found. */
 export const invitePerson = (person: string) =>
-  run((client) => Effect.result(client("invitePerson", { person })));
+  Effect.runPromiseExit(call((client) => client("invitePerson", { person })));

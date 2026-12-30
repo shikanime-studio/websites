@@ -9,6 +9,7 @@ import { conventionAtom } from "../lib/atoms";
 import { draftFor, isOver } from "../lib/convention/convention";
 import { sortieDraftAtom } from "../lib/draft";
 import { wallTime } from "../lib/planner/zone";
+import { useWhy } from "./useWhy";
 
 /**
  * Fills in the new sortie from the convention that an address names, once: it
@@ -16,6 +17,7 @@ import { wallTime } from "../lib/planner/zone";
  */
 export function useConventionFromAddress(slug: string) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const navigate = useNavigate();
   const setDraft = useAtomSet(sortieDraftAtom);
@@ -29,7 +31,7 @@ export function useConventionFromAddress(slug: string) {
       toast({ body, type: "error" });
     };
     if (isFailure(result)) {
-      say(t("convention.unavailable"));
+      say(why(result.cause));
     } else if (convention === null) {
       say(t("convention.unknown"));
     } else {

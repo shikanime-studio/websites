@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Know why something did not work",
+        text: "When Sorties can't do what you ask, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
+      },
+      fr: {
+        title: "Sachez pourquoi quelque chose n'a pas marché",
+        text: "Quand Sorties ne peut pas faire ce que vous demandez, l'application dit maintenant pourquoi et quoi faire\u00A0: un identifiant déjà pris, une demande qui a déjà sa réponse, une invitation terminée ou un champ à corriger.",
+      },
+      ja: {
+        title: "うまくいかない理由がわかるように",
+        text: "Sorties が操作を行えないとき、その理由と対処を表示します。使用中のハンドル、回答済みのリクエスト、終了した招待、直すべき入力欄などです。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Find each other on a live map",
         text: "On the day, one map shows the place and everyone who shares where they are, as they move. The bell tells the others when someone starts sharing and when they arrive.",
       },

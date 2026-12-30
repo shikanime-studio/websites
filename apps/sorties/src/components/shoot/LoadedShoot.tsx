@@ -12,7 +12,9 @@ export function LoadedShoot({ id }: { id: string }) {
   const refresh = useAtomRefresh(sortieAtom(id));
   const result = useAtomSuspense(sortieAtom(id), { includeFailure: true });
   const changes = useChanges();
-  if (isFailure(result)) return <ShootFailed onRetry={refresh} />;
+  if (isFailure(result)) {
+    return <ShootFailed cause={result.cause} onRetry={refresh} />;
+  }
   const sortie = result.value;
   // An outing has a single page, the one that everyone sees.
   return sortie.kind === "outing" ? (

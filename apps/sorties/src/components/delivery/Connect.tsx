@@ -2,9 +2,11 @@ import type { Access } from "@shikanime-studio/app/access/scopes";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { askAuth, nothingOwn } from "@shikanime-studio/app/failure";
+import { useFailure } from "@shikanime-studio/app/use-failure";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { Effect, Exit } from "effect";
 import { useState } from "react";
-import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
 import { MORE_HASH } from "../../lib/sortie/sharing";
 
@@ -21,22 +23,26 @@ export function Connect({
   /** The part of the page to come back to. */
   section?: string;
 }) {
-  const t = useWords();
+  const failure = useFailure();
   const toast = useToast();
   const onlineOnly = useOnlineOnly();
   const [isBusy, setIsBusy] = useState(false);
 
   async function connect() {
     setIsBusy(true);
-    const { error } = await authClient.linkSocial({
-      provider: accessProviderOf(access),
-      callbackURL: `${window.location.pathname}${section}`,
-      errorCallbackURL: window.location.pathname,
-    });
-    // Otherwise the page is on its way to Accounts.
-    if (!error) return;
+    const exit = await Effect.runPromiseExit(
+      askAuth(() =>
+        authClient.linkSocial({
+          provider: accessProviderOf(access),
+          callbackURL: `${window.location.pathname}${section}`,
+          errorCallbackURL: window.location.pathname,
+        }),
+      ),
+    );
+    // The page is on its way to Accounts.
+    if (Exit.isSuccess(exit)) return;
     setIsBusy(false);
-    toast({ body: t("files.connectFailed"), type: "error" });
+    toast({ body: failure(exit.cause, nothingOwn), type: "error" });
   }
 
   return (

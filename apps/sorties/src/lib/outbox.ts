@@ -9,12 +9,28 @@ import {
 } from "@shikanime-studio/app/outbox-atoms";
 import { Effect, Match, Schema } from "effect";
 import { Client } from "../rpc/client";
-import { ApiError, NotAllowed, SortieNotFound } from "../rpc/contract";
+import {
+  AlreadyAnswered,
+  HandleTaken,
+  NoPhotographer,
+  NotAllowed,
+  NotTakingRequests,
+  SortieNotFound,
+  Unfit,
+} from "../rpc/contract";
 import { session } from "./auth-client";
 import { Change, touchedBy } from "./changes";
 
 /** What the server answers to a change that it will not have. */
-const Refusal = Schema.Union([ApiError, NotAllowed, SortieNotFound]);
+const Refusal = Schema.Union([
+  AlreadyAnswered,
+  HandleTaken,
+  NoPhotographer,
+  NotAllowed,
+  NotTakingRequests,
+  SortieNotFound,
+  Unfit,
+]);
 
 /**
  * What means that it has to be sent again: who has to sign in keeps what they

@@ -5,6 +5,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
@@ -21,6 +22,7 @@ export function PlaceEditor({
   onDone: () => void;
 }) {
   const t = useWords();
+  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
   const savePlace = useAtomSet(Client.mutation("setPlace"), {
@@ -38,7 +40,7 @@ export function PlaceEditor({
     });
     if (Exit.isFailure(exit)) {
       setIsSaving(false);
-      toast({ body: t("plan.failed"), type: "error" });
+      toast({ body: why(exit.cause), type: "error" });
       return;
     }
     // The page around has the place from its loader.

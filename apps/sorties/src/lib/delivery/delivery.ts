@@ -8,7 +8,8 @@ import { NotAllowed, NotConnected } from "../../rpc/contract";
 import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
 import { added, Database, standingOf } from "../database";
-import { maySend, permissionOf, sortieBy } from "./rights";
+import { sortieBy } from "../sortie/find";
+import { maySend, permissionOf } from "./rights";
 import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
 
