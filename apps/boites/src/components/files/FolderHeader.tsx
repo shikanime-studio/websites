@@ -1,6 +1,7 @@
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { AddFiles } from "./AddFiles";
 import { NewFolder } from "./NewFolder";
+import { ViewSwitch } from "./ViewSwitch";
 
 /** The name of a folder, and what can be done in it. */
 export function FolderHeader({
@@ -16,6 +17,7 @@ export function FolderHeader({
     <StudioPageHeader
       actions={
         <>
+          <ViewSwitch />
           <NewFolder folder={folder} />
           <AddFiles onPick={onPick} />
         </>

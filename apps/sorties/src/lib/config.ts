@@ -12,7 +12,7 @@ export const TRANSFERT_SITE = siteOf(
   import.meta.env.VITE_TRANSFERT_SITE,
 );
 
-/** Only linked to: Fade finds the photos in Transfert by itself. */
+/** It makes projects, and takes the photos from Transfert by itself. */
 export const FADE_SITE = siteOf("fade", import.meta.env.VITE_FADE_SITE);
 export const REIYA_SITE = siteOf("reiya", import.meta.env.VITE_REIYA_SITE);
 

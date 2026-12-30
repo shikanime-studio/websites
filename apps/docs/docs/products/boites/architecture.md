@@ -27,7 +27,7 @@ Boites answers only the pages of Fade, Sorties and Transfert.
 Its own page makes the same calls, with the cookie of its sign-in in place of a
 token. The cookie counts only when the browser says that the call comes from a
 page of Boites. It can open the drive of who is signed in, and nothing that an
-app keeps for itself.
+app keeps for itself. It only hears which apps keep something, and how much.
 
 The browser itself asks for a file at `GET /api/files/<id>`, to save it, or with
 `?preview` to show it. That answers a `Range`, so a video can start in the
@@ -172,8 +172,9 @@ folder is gone, it goes to the top.
 What is in the bin takes room. Erasing it early forgets it before all devices
 heard that it was deleted, so those that did not are told to start again.
 
-There is no call to search. A device knows all names from `changes`, so it can
-search them itself, also without a connection.
+There is no call to search. The page keeps all names on the device, asks
+`changes` for what is new since, and looks through them itself. So a search costs
+no request, and works without a connection.
 
 ## Erasing
 

@@ -126,7 +126,6 @@ const en = {
   "plan.look": "See who is free",
   "plan.menu": "Options for the date",
   "plan.start": "Find a date together",
-  "plan.window": "{from} to {to}, for {duration}",
   "plan.changeWindow": "Change the days",
   "plan.saveWindow": "Look in these days",
   "plan.from": "From",
@@ -228,7 +227,6 @@ const en = {
   "guest.connectHint":
     "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. Accounts asks you once.",
 
-  "detail.brief": "Brief",
   "detail.location": "Location",
   "detail.locationTbd": "No place yet",
   "detail.openMaps": "Open in Google Maps",
@@ -237,7 +235,6 @@ const en = {
   "detail.status": "Status",
   "detail.progress": "Progress",
   "detail.nextStep": "Next step",
-  "detail.more": "More",
   "detail.photos": "Photos",
   "detail.photoAlt": "Shoot {id}",
   "detail.signInToView": "Sign in to view this shoot.",
@@ -251,7 +248,17 @@ const en = {
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
   "files.open": "Open in Transfert",
-  "files.folder": "In a shared folder",
+  "files.project": "Project in Fade",
+  "files.projectHint": "Photos last there after the links have ended.",
+  "files.openProject": "Open in Fade",
+  "files.edit": "Edit in Fade",
+  "files.editHint":
+    "Edit in Fade makes a project there and copies the photos into it. Finished photos that you send from it show here.",
+  "files.release":
+    "{count, plural, one {# finished photo} other {# finished photos}} · {name}",
+  "files.releaseNumber": "Release {number}",
+  "files.releasesAway":
+    "Fade did not answer, so finished photos sent from there may be missing here.",
   "files.remove": "Remove",
   "files.connect": "Allow sending with Transfert",
   "files.connectHint":
@@ -363,6 +370,9 @@ const en = {
   "profile.save": "Save profile",
   "profile.saved": "Saved.",
 
+  "failed.fadeAway": "Fade did not answer. Try again in a moment.",
+  "failed.fadeFull":
+    "You are in as many projects in Fade as you can be. Leave or delete one there, then try again.",
   "failed.accountsAway": "Accounts did not answer. Try again in a moment.",
   "failed.alreadyAnswered":
     "This request was answered already. Reload the page to see how.",
@@ -540,7 +550,6 @@ const fr: Record<keyof typeof en, string> = {
   "plan.look": "Voir qui est libre",
   "plan.menu": "Options pour la date",
   "plan.start": "Trouver une date ensemble",
-  "plan.window": "Du {from} au {to}, pour {duration}",
   "plan.changeWindow": "Changer les jours",
   "plan.saveWindow": "Chercher dans ces jours",
   "plan.from": "À partir du",
@@ -645,7 +654,6 @@ const fr: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Accounts vous le demande une seule fois.",
 
-  "detail.brief": "Brief",
   "detail.location": "Lieu",
   "detail.locationTbd": "Lieu à définir",
   "detail.openMaps": "Ouvrir dans Google Maps",
@@ -654,7 +662,6 @@ const fr: Record<keyof typeof en, string> = {
   "detail.status": "Statut",
   "detail.progress": "Progression",
   "detail.nextStep": "Prochaine étape",
-  "detail.more": "Plus",
   "detail.photos": "Photos",
   "detail.photoAlt": "Shooting {id}",
   "detail.signInToView": "Connectez-vous pour voir ce shooting.",
@@ -669,7 +676,17 @@ const fr: Record<keyof typeof en, string> = {
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
   "files.open": "Ouvrir dans Transfert",
-  "files.folder": "Dans un dossier partagé",
+  "files.project": "Projet dans Fade",
+  "files.projectHint": "Les photos y restent après la fin des liens.",
+  "files.openProject": "Ouvrir dans Fade",
+  "files.edit": "Retoucher dans Fade",
+  "files.editHint":
+    "Retoucher dans Fade y crée un projet et y copie les photos. Les photos finies que vous envoyez depuis ce projet apparaissent ici.",
+  "files.release":
+    "{count, plural, one {# photo finie} other {# photos finies}} · {name}",
+  "files.releaseNumber": "Livraison {number}",
+  "files.releasesAway":
+    "Fade n'a pas répondu : des photos finies envoyées de là manquent peut-être ici.",
   "files.remove": "Retirer",
   "files.connect": "Autoriser l'envoi avec Transfert",
   "files.connectHint":
@@ -783,6 +800,9 @@ const fr: Record<keyof typeof en, string> = {
   "profile.save": "Enregistrer le profil",
   "profile.saved": "Enregistré.",
 
+  "failed.fadeAway": "Fade n'a pas répondu. Réessayez dans un instant.",
+  "failed.fadeFull":
+    "Vous êtes dans autant de projets de Fade que possible. Quittez-en ou supprimez-en un, puis réessayez.",
   "failed.accountsAway": "Accounts n'a pas répondu. Réessayez dans un instant.",
   "failed.alreadyAnswered":
     "Cette demande a déjà reçu une réponse. Rechargez la page pour la voir.",
@@ -961,7 +981,6 @@ const ja: Record<keyof typeof en, string> = {
   "plan.look": "空いている人を見る",
   "plan.menu": "日程のオプション",
   "plan.start": "みんなで日程を探す",
-  "plan.window": "{from}〜{to}、{duration}",
   "plan.changeWindow": "候補の日を変更",
   "plan.saveWindow": "この期間で探す",
   "plan.from": "開始日",
@@ -1062,7 +1081,6 @@ const ja: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Shikanime Studio アカウントを持つほかの人を探していますか？ 同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
 
-  "detail.brief": "概要",
   "detail.location": "場所",
   "detail.locationTbd": "場所未定",
   "detail.openMaps": "Google マップで開く",
@@ -1071,7 +1089,6 @@ const ja: Record<keyof typeof en, string> = {
   "detail.status": "ステータス",
   "detail.progress": "進捗",
   "detail.nextStep": "次のステップ",
-  "detail.more": "その他",
   "detail.photos": "写真",
   "detail.photoAlt": "撮影 {id}",
   "detail.signInToView": "この撮影を見るにはログインしてください。",
@@ -1086,7 +1103,16 @@ const ja: Record<keyof typeof en, string> = {
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
   "files.open": "Transfert で開く",
-  "files.folder": "共有フォルダーの中",
+  "files.project": "Fade のプロジェクト",
+  "files.projectHint": "リンクの期限が過ぎても、写真はそこに残ります。",
+  "files.openProject": "Fade で開く",
+  "files.edit": "Fade で編集",
+  "files.editHint":
+    "「Fade で編集」を押すと、Fade にプロジェクトができ、写真がコピーされます。そこから送った完成写真はここに表示されます。",
+  "files.release": "完成写真 {count}枚 · {name}",
+  "files.releaseNumber": "リリース{number}",
+  "files.releasesAway":
+    "Fade から応答がないため、そこから送られた完成写真がここにない場合があります。",
   "files.remove": "取り消す",
   "files.connect": "Transfert での送信を許可",
   "files.connectHint":
@@ -1198,6 +1224,10 @@ const ja: Record<keyof typeof en, string> = {
   "profile.save": "プロフィールを保存",
   "profile.saved": "保存しました。",
 
+  "failed.fadeAway":
+    "Fade から応答がありません。しばらくしてからもう一度お試しください。",
+  "failed.fadeFull":
+    "参加できる Fade のプロジェクト数の上限に達しています。退出するか削除してから、もう一度お試しください。",
   "failed.accountsAway":
     "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
   "failed.alreadyAnswered":

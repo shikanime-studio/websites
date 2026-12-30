@@ -1,4 +1,5 @@
 import type { PreviewFile } from "@shikanime-studio/preview";
+import type { Found } from "../search/names";
 import type { ShownFile } from "./folder";
 import { isWaiting } from "@shikanime-studio/vfs";
 
@@ -18,6 +19,14 @@ export const fileAddress = ({
 /** The page of a folder, found by the ids on the way to it. */
 export const folderAddress = (way: readonly string[]): string =>
   way.length === 0 ? "/" : `/folders/${way.join("/")}`;
+
+/** Where something that was found is shown: a file, over its folder. */
+export const foundAddress = ({ entry, path }: Found): string => {
+  const way = path.map(({ id }) => id);
+  return entry.kind === "folder"
+    ? folderAddress([...way, entry.id])
+    : `${folderAddress(way)}?${new URLSearchParams({ open: entry.id })}`;
+};
 
 /** The ids in an address, from the top down. */
 export const wayOf = (path: string): string[] =>

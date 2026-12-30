@@ -34,12 +34,13 @@ in Accounts with `--uses files` first: see
 
 ## Calls
 
-Each one takes `box`, which is `drive` or the id of a box.
+Each one but `apps` takes `box`, which is `drive` or the id of a box.
 
 | Call           | Takes                     | What it does                        |
 | -------------- | ------------------------- | ----------------------------------- |
 | `box`          |                           | which storage, bytes used, and the limit, which can be null |
 | `makeBox`      | `owner`                   | makes a box for this app. In its own name, it says whose room it takes |
+| `apps`         |                           | the apps with files for this person, and the bytes of each. Only for the page of Boites |
 | `changes`      | `since`                   | what changed, 500 at a time         |
 | `list`         | `id`                      | what a folder holds. The top is `root` |
 | `stat`         | `id`                      | one file or folder                  |

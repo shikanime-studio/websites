@@ -1,5 +1,6 @@
 import type { SortieDetail } from "../../lib/types";
 import { StudioPanel } from "@shikanime-studio/design";
+import { ListChecks } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { AcceptRequest } from "./AcceptRequest";
 
@@ -7,7 +8,7 @@ import { AcceptRequest } from "./AcceptRequest";
 export function NextStep({ sortie }: { sortie: SortieDetail }) {
   const t = useWords();
   return (
-    <StudioPanel label={t("detail.nextStep")}>
+    <StudioPanel icon={<ListChecks />} label={t("detail.nextStep")}>
       {sortie.isPhotographer ? (
         <AcceptRequest id={sortie.id} />
       ) : (

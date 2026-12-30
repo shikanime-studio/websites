@@ -7,6 +7,40 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Edit the photos of a sortie in Fade",
+        text: "Press Edit in Fade beside the photos you sent. They go in a project where they stay after the link has ended. Finished photos that you send from there show in Files, for everyone on the sortie.",
+      },
+      fr: {
+        title: "Retouchez les photos d'une sortie dans Fade",
+        text: "Appuyez sur Retoucher dans Fade à côté des photos que vous avez envoyées. Elles vont dans un projet où elles restent après la fin du lien. Les photos finies que vous envoyez de là apparaissent dans Fichiers, pour tous les participants.",
+      },
+      ja: {
+        title: "予定の写真を Fade で編集",
+        text: "送った写真の横にある「Fade で編集」を押すと、写真がプロジェクトに入り、リンクの期限が過ぎても残ります。そこから送った完成写真は「ファイル」に表示され、参加者全員が見られます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Everything on the page of a sortie",
+        text: "Files, notes and finding each other are no longer folded away under More. Each part has an icon, and the agenda comes first when you look for a date.",
+      },
+      fr: {
+        title: "Tout est sur la page de la sortie",
+        text: "Les fichiers, les notes et la carte du jour J ne sont plus cachés sous Plus. Chaque partie a son icône, et l'agenda vient en premier quand vous cherchez une date.",
+      },
+      ja: {
+        title: "予定のページにすべてを表示",
+        text: "ファイル、メモ、当日の地図は「その他」の中ではなく、ページにそのまま表示されます。項目ごとにアイコンがつき、日程を探すときは予定表が最初に出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Your page uses your studio handle",
         text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
       },

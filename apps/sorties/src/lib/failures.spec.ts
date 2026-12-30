@@ -2,6 +2,8 @@ import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import {
   AccountsAway,
   AlreadyAnswered,
+  FadeAway,
+  FadeFull,
   Field,
   InviteOver,
   NoPhotographer,
@@ -28,6 +30,8 @@ const failures = fc.oneof(
   fc.constantFrom(
     new AccountsAway({ cause: "down" }),
     new AlreadyAnswered(),
+    new FadeAway({ cause: "down" }),
+    new FadeFull(),
     new InviteOver(),
     new NobodyFound(),
     new NotAllowed(),

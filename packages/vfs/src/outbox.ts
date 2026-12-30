@@ -3,6 +3,7 @@ import type { ReadError, WriteError } from "./errors";
 import type {
   Journal,
   Waiting,
+  WaitingEntry,
   WaitingFile,
   WaitingFolder,
 } from "./outbox-journal";
@@ -55,7 +56,7 @@ export interface Outbox {
   /** Takes what waits to the far place. A failure leaves it for the next time. */
   readonly send: Effect.Effect<void, WriteError>;
   /** The files and folders that the far place does not have yet. */
-  readonly waiting: Effect.Effect<readonly Entry[], ReadError>;
+  readonly waiting: Effect.Effect<readonly WaitingEntry[], ReadError>;
   /**
    * The id that the far place knows a thing by, for what asks it without this
    * outbox, such as an address. One that waits keeps the id it has.

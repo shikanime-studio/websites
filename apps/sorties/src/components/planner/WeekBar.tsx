@@ -33,7 +33,7 @@ export function WeekBar({
         variant="secondary"
       />
       <span aria-live="polite" className="text-center text-sm font-medium">
-        {from && to ? formatDays({ from, to }, lang) : null}
+        {from && to ? formatDays({ from, to }, lang, "medium") : null}
       </span>
       <StudioIconButton
         icon={<ChevronRight size={20} />}

@@ -12,7 +12,6 @@ import {
   letItPass,
   linkCalendar,
   makeQuickly,
-  openMore,
   openOption,
   openShoot,
   person,
@@ -175,15 +174,19 @@ test("an outing gets its notes on its page", async ({ browser }) => {
     fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/),
   );
   await makeQuickly(page, "Lanterns");
-  await openMore(page);
+  const save = page.getByRole("button", { name: "Save the notes" });
+  // There is nothing to save until something is written.
+  await expect(save).toHaveCount(0);
   await page.getByRole("textbox", { name: "Notes" }).fill(notes);
-  await page.getByRole("button", { name: "Save the notes" }).click();
-  await expect(page.getByRole("region", { name: "Brief" })).toContainText(
-    notes,
-  );
+  await save.click();
+  await expect(page.getByText("The notes are saved.").first()).toBeVisible();
+  await expect(save).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Notes" })).toHaveCount(1);
 
   await guest.page.goto(page.url());
-  await expect(guest.page.getByText(notes)).toBeVisible();
+  await expect(guest.page.getByRole("region", { name: "Notes" })).toContainText(
+    notes,
+  );
   await expect(
     guest.page.getByRole("button", { name: "Invite people" }),
   ).toHaveCount(0);
@@ -283,7 +286,6 @@ test("a browser that knows no position says so beside the key", async ({
   });
   await host.page.goto(link);
   await whenAlive(host.page);
-  await openMore(host.page);
   const share = host.page.getByRole("button", { name: "Share where I am" });
   await expect(share).toBeDisabled();
   await expect(share).toHaveAccessibleDescription(/cannot tell where you are/);
@@ -295,24 +297,30 @@ test("a browser that knows no position says so beside the key", async ({
   ).toBeVisible();
 });
 
-test("files wait for the day of a shoot", async ({ browser }) => {
+test("every part of a sortie is on its page, whatever the day", async ({
+  browser,
+}) => {
   const { page } = await person(browser, "Mika");
   const days = await generated(
     "In how many days",
     fc.integer({ min: 1, max: 300 }),
   );
-  for (const day of [days, 0]) {
-    await makeQuickly(page, `Shoot in ${String(day)} days`, "Shoot");
-    await setOwnDate(page, dayFromNow(day), "23:45");
-    await openShoot(page);
-    const more = page.getByRole("button", { name: /^More/ });
-    await expect(more).toBeVisible();
-
-    const part = page.getByRole("region", { name: "Files" });
-    if (day === 0) await expect(part).toBeVisible();
-    else {
-      await expect(part).toBeHidden();
-      await expect(more).toContainText("Files");
+  const part = (name: string) => page.getByRole("region", { name });
+  for (const kind of ["Outing", "Shoot"] as const) {
+    for (const day of [days, 0]) {
+      await makeQuickly(page, `${kind} in ${String(day)} days`, kind);
+      await setOwnDate(page, dayFromNow(day), "23:45");
+      if (kind === "Outing") await expect(part("Notes")).toBeVisible();
+      else await openShoot(page);
+      for (const name of ["Files", "On the day"]) {
+        await expect(part(name)).toBeVisible();
+      }
+      await expect(page.getByRole("button", { name: /^More/ })).toHaveCount(0);
+      // Each has its own drawing, which is not read out.
+      const heads = page.getByRole("main").locator(".studio-panel__label");
+      await expect(heads.filter({ hasNot: page.locator("svg") })).toHaveCount(
+        0,
+      );
     }
   }
 });
@@ -345,7 +353,6 @@ test("a photographer runs a shoot until it is over", async ({ browser }) => {
   await expect(photographer.page.getByText(/at 14:30/).first()).toBeVisible();
 
   // The cosplayer takes a place on the call sheet by an invitation link.
-  await openMore(photographer.page);
   await photographer.page.getByRole("button", { name: "Create link" }).click();
   await expect(
     photographer.page.getByRole("button", { name: "Revoke" }),
@@ -376,7 +383,7 @@ test("a photographer runs a shoot until it is over", async ({ browser }) => {
   ).toHaveCount(0);
 });
 
-test("a shoot keeps the photos and the folder from before", async ({
+test("a shoot keeps the photos and the project from before", async ({
   browser,
 }) => {
   const { page } = await person(browser, "Mika");
@@ -392,13 +399,11 @@ test("a shoot keeps the photos and the folder from before", async ({
       .getByRole("region", { name: "Photos" })
       .getByRole("img", { name: /^Shoot [\da-f]/ }),
   ).toBeAttached();
-  // Before the day, as with any file.
   const files = page.getByRole("region", { name: "Files" });
-  if (!(await files.isVisible())) await openMore(page);
-  await expect(files).toContainText("In a shared folder");
+  await expect(files).toContainText("Project in Fade");
   await expect(
-    files.getByRole("link", { name: "Open in Transfert" }),
-  ).toHaveAttribute("href", new RegExp(`/projects/${project}$`));
+    files.getByRole("link", { name: "Open in Fade" }),
+  ).toHaveAttribute("href", new RegExp(`/projects\\?shared=${project}$`));
 });
 
 test("a request shows on the photographer's page once it is accepted", async ({
@@ -512,7 +517,14 @@ test("the page has its parts in the order of the moment", async ({
   // The link is there once it is known whose sortie it is.
   await expect
     .poll(parts)
-    .toEqual(["The link", "When and where", "Who is coming"]);
+    .toEqual([
+      "The link",
+      "When and where",
+      "Who is coming",
+      "Notes",
+      "Files",
+      "On the day",
+    ]);
 
   await setOwnDate(page, dayFromNow(0), "23:45");
   await page.reload();

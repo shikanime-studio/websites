@@ -1,15 +1,18 @@
-import type { BoxCaller } from "@shikanime-studio/vfs/boites";
+import type { Apps, BoxCaller } from "@shikanime-studio/vfs/boites";
 import type { OpenBox, Store } from "./store";
 import { Denied } from "@shikanime-studio/vfs";
 import { DriveBox } from "@shikanime-studio/vfs/boites";
 import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { boxes, people, retentions } from "../schema";
+import { boxes, contents, people, retentions } from "../schema";
 import { attempt } from "./attempt";
 import { needStorage } from "./storages";
 import { asKept } from "./store";
 
 type Caller = (typeof BoxCaller)["Service"];
+
+/** What Boites is called where it says which app made something. */
+export const Self = "boites";
 
 const columns = {
   id: boxes.id,
@@ -168,6 +171,29 @@ export const openKept = Effect.fnUntraced(function* (
       .limit(1),
   );
   return box ? opened(box) : yield* new Denied();
+});
+
+/**
+ * The apps that made boxes for who asks, and the bytes in them. Only the page
+ * of Boites hears it, as an app has no business with the others.
+ */
+export const listApps = Effect.fnUntraced(function* (
+  { db }: Store,
+  { app, person }: Caller,
+): Effect.fn.Return<Apps, Denied | Effect.Error<ReturnType<typeof attempt>>> {
+  if (app !== Self || person === null) return yield* new Denied();
+  return yield* attempt(() =>
+    db
+      .select({
+        app: boxes.madeWith,
+        used: sql<number>`coalesce(sum(${contents.sizeBytes}), 0)`,
+      })
+      .from(boxes)
+      .leftJoin(contents, eq(contents.boxId, boxes.id))
+      .where(and(eq(boxes.personId, person), eq(boxes.kind, "app")))
+      .groupBy(boxes.madeWith)
+      .orderBy(boxes.madeWith),
+  );
 });
 
 /** Bytes that someone has in our storage, with those that are coming. */

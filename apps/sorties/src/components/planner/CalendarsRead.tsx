@@ -5,6 +5,10 @@ import { useWords } from "../../i18n/messages";
 /** Who takes part, and whether their calendar could be read. */
 export function CalendarsRead({ plan }: { plan: Plan }) {
   const t = useWords();
+  // Alone and without a calendar, there is nothing to tell them of themselves.
+  const isAlone = plan.people.length + plan.guests.length < 2;
+  if (isAlone && plan.people.every(({ calendar }) => calendar === "unshared"))
+    return null;
   return (
     <StudioFacts>
       {plan.people.map((person) => (

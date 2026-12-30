@@ -1,6 +1,7 @@
 import type { BoitesOptions } from "./server";
 import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
 import { identity } from "./auth";
+import { Self } from "./boxes";
 import { ACCOUNTS_SITE, SITE } from "./config";
 import { createD1Database } from "./db";
 import { findPerson } from "./person";
@@ -8,9 +9,6 @@ import { findPerson } from "./person";
 const asked = { accountsSite: ACCOUNTS_SITE, site: SITE };
 const personOf = callersOf({ ...asked, access: "files" });
 const appOf = appsOf({ ...asked, access: "boxes" });
-
-/** What Boites is called where it says which app made something. */
-const Self = "boites";
 
 /** Someone on a page of Boites itself, by their cookie. */
 export async function visitorOf(headers: Headers) {

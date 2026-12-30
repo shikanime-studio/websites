@@ -91,20 +91,10 @@ export async function publish(
   return handle;
 }
 
-/** The part that is closed at first, by how its name begins. */
-const MORE = /^More\b/;
-
-/** Opens what a sortie keeps aside until it is needed. */
-export async function openMore(page: Page) {
-  const more = page.getByRole("main").getByRole("button", { name: MORE });
-  await whenAlive(page);
-  if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
-}
-
 /**
  * From the page behind the link to the page of the shoot. The first one stays
  * on screen until the other is there, so its link has to be gone: both pages
- * have a "More" to press.
+ * have the same parts.
  */
 export async function openShoot(page: Page) {
   const open = page.getByRole("link", { name: "Open the shoot" });
@@ -185,7 +175,7 @@ export function letItPass(title: string) {
   );
 }
 
-/** A photo and a folder, from when a sortie could have its own. */
+/** A photo and a project, from when a sortie could keep files itself. */
 export function keepFromBefore(title: string, project: string) {
   const sortie = `from sortie where title = '${title}'`;
   write(

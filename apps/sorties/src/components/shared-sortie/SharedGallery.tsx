@@ -1,5 +1,6 @@
 import type { SharedSortie } from "../../lib/types";
 import { StudioPanel } from "@shikanime-studio/design";
+import { Images } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
 /** The photos of a sortie, once there are some. */
@@ -9,6 +10,7 @@ export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
   if (photos.length === 0) return null;
   return (
     <StudioPanel
+      icon={<Images />}
       aside={<span className="studio-label">{photos.length}</span>}
       label={t("detail.photos")}
     >

@@ -1,5 +1,6 @@
 import type { Sortie } from "../../lib/types";
 import { StudioLight, StudioPanel } from "@shikanime-studio/design";
+import { Navigation } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useHasMap } from "../../hooks/useHasMap";
 import { useLivePositions } from "../../hooks/useLivePositions";
@@ -14,10 +15,13 @@ import { SharingStrip } from "../live/SharingStrip";
 /** Where people are on the day, as they move: each one's own choice. */
 export function LiveLocations({
   canShare,
+  isDay,
   sortie: { shareToken, locationLat: lat, locationLng: lng },
 }: {
   /** Only who is on the sortie. Anyone with the link can look. */
   canShare: boolean;
+  /** Whether finding each other is what there is to do now. */
+  isDay: boolean;
   sortie: Pick<Sortie, "locationLat" | "locationLng" | "shareToken">;
 }) {
   const t = useWords();
@@ -39,6 +43,7 @@ export function LiveLocations({
   return (
     <div ref={hostRef}>
       <StudioPanel
+        icon={<Navigation />}
         aside={isSharing ? <StudioLight state="running" /> : null}
         label={t("live.title")}
       >
@@ -47,14 +52,22 @@ export function LiveLocations({
         {hasMap && people.length > 0 ? (
           <LiveMap now={now} people={people} place={place} />
         ) : null}
-        <PeopleList now={now} people={people} place={place} />
+        {/* Before the day, nobody expects anyone to be there. */}
+        {isDay || people.length > 0 ? (
+          <PeopleList now={now} people={people} place={place} />
+        ) : null}
         {link === "lost" ? (
           <p className="text-secondary text-sm" role="status">
             {t("live.lost")}
           </p>
         ) : null}
         {canShare ? (
-          <ShareLocation onStart={start} onStop={stop} sharing={sharing} />
+          <ShareLocation
+            isNext={isDay}
+            onStart={start}
+            onStop={stop}
+            sharing={sharing}
+          />
         ) : null}
       </StudioPanel>
       {isSharing && onScreen === "away" ? <SharingStrip onStop={stop} /> : null}

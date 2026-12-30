@@ -26,7 +26,7 @@ calendar was read is free. Days
 with stripes were not read. Someone whose calendar wasn't read is shown as such,
 never as free.
 
-The button with three dots, beside the days, has the rest:
+The button with three dots, above the agenda, has the rest:
 
 - To compare the calendars on other days, or to change how long the sortie lasts,
   press **Change the days**.

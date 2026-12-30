@@ -9,6 +9,7 @@ import {
   StudioPanel,
 } from "@shikanime-studio/design";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
+import { Ticket } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { conventionAtom } from "../../lib/atoms";
 import { REIYA_SITE } from "../../lib/config";
@@ -26,7 +27,7 @@ export function ConventionPanel({ slug }: { slug: string }) {
   const retry = useAtomRefresh(atom);
 
   return (
-    <StudioPanel label={t("convention.title")}>
+    <StudioPanel icon={<Ticket />} label={t("convention.title")}>
       {isSuccess(result) ? (
         result.value === null ? (
           <p className="text-secondary text-sm">{t("convention.unknown")}</p>

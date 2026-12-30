@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { makeQuickly, openMore, whenAlive } from "./people";
+import { makeQuickly, whenAlive } from "./people";
 import { allow, studioPerson } from "./studio-people";
 
 /**
@@ -37,12 +37,6 @@ const list = (page: Page) =>
   page.getByRole("dialog", { name: "Notifications" });
 
 const files = (page: Page) => page.getByRole("region", { name: "Files" });
-
-/** Files are kept aside before the day, while nothing was sent. */
-async function showFiles(page: Page) {
-  if (!(await files(page).isVisible())) await openMore(page);
-  await expect(files(page)).toBeVisible();
-}
 
 /** Comes back to the page until the bell says how much is new. */
 async function rings(page: Page, count: number) {
@@ -78,13 +72,13 @@ async function outing(browser: Browser) {
 
 /** The first time, Transfert has to be allowed. */
 async function send(page: Page, isFirst: boolean) {
-  await showFiles(page);
+  await expect(files(page)).toBeVisible();
   if (isFirst) {
     await files(page)
       .getByRole("button", { name: "Allow sending with Transfert" })
       .click();
     await allow(page);
-    await showFiles(page);
+    await expect(files(page)).toBeVisible();
   }
   const removing = files(page).getByRole("button", { name: "Remove" });
   const before = await removing.count();
