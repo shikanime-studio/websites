@@ -111,7 +111,7 @@ describe("checkPlugins", () => {
         const points = ats.map((at) => ({ param, at: at / 100 }));
         const curve: Control = {
           ...{ kind: "curve", label: "Curve", axis: "tone", points },
-          ...{ from: "level", through: "linear" },
+          added: [],
         };
         const check = () => checkPlugins([{ ...defined, controls: [curve] }]);
         const isRising = ats.every((at, i) => i === 0 || at > ats[i - 1]!);

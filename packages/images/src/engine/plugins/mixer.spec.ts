@@ -1,10 +1,10 @@
-import type { CurveControl } from "../plugin";
 import * as fc from "fast-check";
 import { d, std } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { hueColor, hueOf, luma } from "../color-math";
+import { paramValues, slidersOf } from "../plugin";
 import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
-import { controlCurveAt } from "./curve";
+import { levelCurveOf, LevelSteps } from "./level-curve";
 import { mixer } from "./mixer";
 
 const Centers = {
@@ -28,6 +28,10 @@ const closeTo = (a: Rgb, b: Rgb) =>
 const settings = fc.record(
   Object.fromEntries(Object.keys(mixer.params).map((key) => [key, unit])),
 );
+/** Without any points of one's own. */
+const slid = fc.record(
+  Object.fromEntries(slidersOf(mixer).map(([key]) => [key, unit])),
+);
 
 describe("mixer", () => {
   it("leaves grays alone, whatever is set", async () => {
@@ -41,7 +45,7 @@ describe("mixer", () => {
 
   it("changes a color by the sliders of its own range only", async () => {
     await fc.assert(
-      fc.property(range, settings, (name, params) => {
+      fc.property(range, slid, (name, params) => {
         const color = colorOf(Centers[name]);
         const own = Object.fromEntries(
           Object.entries(params).filter(([key]) => key.startsWith(name)),
@@ -73,24 +77,26 @@ describe("mixer", () => {
 
   it("does to a hue what its curve shows", async () => {
     const control = mixer.controls!.find(
-      ({ group }) => group === "Saturation",
-    ) as CurveControl;
+      (one) => one.kind === "curve" && one.group === "Saturation",
+    );
     await fc.assert(
-      fc.property(
-        fc.double({ min: 0, max: 1, noNaN: true }),
-        fc.array(unit, { minLength: 8, maxLength: 8 }),
-        (hue, values) => {
-          const params = Object.fromEntries(
-            control.points.map(({ param }, i) => [param, values[i]!]),
-          );
-          const color = colorOf(hue);
-          const tone = lumaOf(color);
-          const share = 1 + controlCurveAt(control, values, hue);
-          applyPlugin(mixer, params, color).forEach((value, i) => {
-            expect(value).toBeCloseTo(tone + (color[i]! - tone) * share, 3);
-          });
-        },
-      ),
+      fc.property(anyLevel, settings, (hue, all) => {
+        const params = Object.fromEntries(
+          Object.entries(all).filter(([key]) => /saturation/i.test(key)),
+        );
+        const color = colorOf(hue);
+        if (control?.kind !== "curve") throw new Error("There is no curve");
+        const at = levelCurveOf(control, paramValues(mixer, { mixer: params }));
+        // Between two entries of its table, the shader takes a straight line.
+        const near = [-1, 0, 1].map((step) =>
+          at((hue + step / LevelSteps + 1) % 1),
+        );
+        const strength = (rgb: Rgb) => Math.max(...rgb) - Math.min(...rgb);
+        const share =
+          strength(applyPlugin(mixer, params, color)) / strength(color);
+        expect(share).toBeGreaterThan(1 + Math.min(...near) - 0.02);
+        expect(share).toBeLessThan(1 + Math.max(...near) + 0.02);
+      }),
     );
   });
 
@@ -98,7 +104,7 @@ describe("mixer", () => {
     await fc.assert(
       fc.property(anyColor, settings, (color, params) => {
         const kept = Object.fromEntries(
-          Object.entries(params).filter(([key]) => !key.endsWith("Brightness")),
+          Object.entries(params).filter(([key]) => !/brightness/i.test(key)),
         );
         expect(lumaOf(applyPlugin(mixer, kept, color))).toBeCloseTo(
           lumaOf(color),

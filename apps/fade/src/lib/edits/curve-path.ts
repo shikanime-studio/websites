@@ -1,12 +1,12 @@
-/** How a curve is drawn: 100 wide and high, from the bottom left corner. */
+/** How a curve is drawn, 100 wide, from the bottom left corner. */
 
 const Steps = 128;
 
 /** The line of a curve, and whether it is just the diagonal. */
-export function curvePath(at: (x: number) => number) {
+export function curvePath(at: (x: number) => number, high = 100) {
   const heights = Array.from({ length: Steps + 1 }, (_, i) => at(i / Steps));
   const places = heights.map(
-    (y, i) => `${(i / Steps) * 100},${((1 - y) * 100).toFixed(2)}`,
+    (y, i) => `${(i / Steps) * 100},${((1 - y) * high).toFixed(2)}`,
   );
   return {
     path: `M${places.join(" L")}`,

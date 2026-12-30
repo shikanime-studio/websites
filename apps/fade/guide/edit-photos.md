@@ -62,7 +62,9 @@ picture on a step is the photo with that step and all before it.
   being cut off. A dashed line then shows what comes out.
 - **Colors behind a curve:** they show where a point leads. For red, the photo
   gets redder above the diagonal and more cyan below it.
-- **Other curves:** drag the points up and down. While you point at the photo, a
+- **Curves over hues and saturation:** drag their points up and down, or press
+  anywhere else on the curve to add a point there, up to eight. What you do to
+  one place stays between the points beside it. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
 - **Sliders in color:** the track shows the color or the brightness that the

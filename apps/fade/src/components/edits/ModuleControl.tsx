@@ -3,7 +3,7 @@ import type { LevelsOf } from "./PlotLevels";
 import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
 import { ColorWheel } from "./ColorWheel";
-import { CurvePlot } from "./CurvePlot";
+import { LevelCurve } from "./LevelCurve";
 import { ToneCurve } from "./ToneCurve";
 
 const CurveColors: Readonly<Record<string, string>> = {
@@ -52,6 +52,11 @@ export function ModuleControl({
   );
   const colorOf = (of: string) => CurveColors[of] ?? "white";
   const color = colorOf(group);
+  const onSet = (changes: Readonly<Record<string, number>>) => {
+    for (const [param, value] of Object.entries(changes)) {
+      if (values[param] !== value) onChange(param, value);
+    }
+  };
   return (
     <>
       {wheels.length > 0 && (
@@ -93,18 +98,16 @@ export function ModuleControl({
                   ? { control: other, color: colorOf(other.group) }
                   : [],
               )}
-              {...{ control, values, color, onChange }}
+              {...{ control, values, color, onSet }}
             />
           );
         }
         if (kind !== "curve") return null;
         return (
-          <CurvePlot
+          <LevelCurve
             key={label}
             label={words.control(control)}
-            values={control.points.map(({ param }) => values[param]!)}
-            limit={plugin.params[control.points[0]!.param]!.max}
-            {...{ control, color, onChange }}
+            {...{ control, values, color, onSet }}
           />
         );
       })}

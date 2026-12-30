@@ -1,73 +1,63 @@
-import type { PointsControl } from "@shikanime-studio/images";
 import type { MouseEvent, PointerEvent } from "react";
-import type { Changes, Place } from "../../lib/edits/tone-points";
+import type { Changes, Place, PlotCurve } from "../../lib/edits/plot-points";
 import { useRef } from "react";
-import {
-  addPoint,
-  movePoint,
-  nearestPoint,
-  tonePoints,
-} from "../../lib/edits/tone-points";
+import { nearestPoint } from "../../lib/edits/plot-points";
 
 interface CurveDrag {
-  control: PointsControl;
-  values: Readonly<Record<string, number>>;
+  curve: PlotCurve;
+  /** How high the plot is, when it is 100 wide. */
+  height: number;
   onSet: (changes: Changes) => void;
   onChoose: (slot: number | null) => void;
   onRemove: (slot: number) => void;
 }
 
 /** How far from a point it can still be taken hold of, in pixels. */
-const Reach = { mouse: 14, touch: 26 };
-
-/** Where in the plot this is, whose margin is 4 of its 108 on each side. */
-function placeOf({ currentTarget, clientX, clientY }: MouseEvent): Place {
-  const box = currentTarget.getBoundingClientRect();
-  const share = (at: number, size: number) => ((at / size) * 108 - 4) / 100;
-  return {
-    x: share(clientX - box.left, box.width),
-    y: 1 - share(clientY - box.top, box.height),
-  };
-}
-
-/** The same in parts of the plot, for this pointer or finger. */
-const reachOf = (event: MouseEvent, kind: keyof typeof Reach) =>
-  (Reach[kind] / event.currentTarget.getBoundingClientRect().width) * 1.08;
+const Reach = { mouse: 9, touch: 26 };
 
 /**
- * Pulling at a tone curve: at a point that is there, or anywhere else at a new
- * one. It moves as far as the pointer does, so it is not lost under a finger.
+ * Pulling at a curve: at a point that is there, or anywhere else at a new one.
+ * It moves as far as the pointer does, so it is not lost under a finger.
  */
 export function useCurveDrag({
-  control,
-  values,
+  curve,
+  height,
   onSet,
   onChoose,
   onRemove,
 }: CurveDrag) {
   const heldRef = useRef<{ slot: number; from: Place; at: Place }>(null);
-  const points = tonePoints(control, values);
+
+  /** Where in the plot this is, which has a margin of 4 on each side. */
+  const placeOf = ({ currentTarget, clientX, clientY }: MouseEvent): Place => {
+    const box = currentTarget.getBoundingClientRect();
+    const scale = 108 / box.width;
+    return {
+      x: ((clientX - box.left) * scale - 4) / 100,
+      y: 1 - ((clientY - box.top) * scale - 4) / height,
+    };
+  };
+
+  /** The point under this pointer or finger. */
+  const pointAt = (event: MouseEvent, kind: keyof typeof Reach) => {
+    const { width } = event.currentTarget.getBoundingClientRect();
+    const reach = (Reach[kind] / width) * 1.08;
+    return nearestPoint(curve.points, placeOf(event), reach, height / 100);
+  };
 
   const take = (event: PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const at = placeOf(event);
-    const kind = event.pointerType === "touch" ? "touch" : "mouse";
-    const near = nearestPoint(points, at, reachOf(event, kind));
-    const added = near ? null : addPoint(control, values, at.x);
-    const slot = near?.slot ?? added?.slot;
-    if (slot === undefined) return onChoose(null);
+    const near = pointAt(
+      event,
+      event.pointerType === "touch" ? "touch" : "mouse",
+    );
+    const added = near ? null : curve.add(at.x);
+    const held = near ?? added;
     if (added) onSet(added.changes);
-    const from = near ?? {
-      ...{
-        x: at.x,
-        y: tonePoints(control, { ...values, ...added!.changes }).find(
-          (point) => point.slot === slot,
-        )!.y,
-      },
-    };
-    heldRef.current = { slot, from, at };
-    onChoose(slot);
+    if (held) heldRef.current = { slot: held.slot, from: held, at };
+    onChoose(held?.slot ?? null);
   };
 
   const pull = (event: PointerEvent<SVGSVGElement>) => {
@@ -75,8 +65,7 @@ export function useCurveDrag({
     if (!held) return;
     const { slot, from, at } = held;
     const { x, y } = placeOf(event);
-    const to = { x: from.x + x - at.x, y: from.y + y - at.y };
-    onSet(movePoint(control, values, slot, to));
+    onSet(curve.move(slot, { x: from.x + x - at.x, y: from.y + y - at.y }));
   };
 
   const letGo = () => {
@@ -89,11 +78,7 @@ export function useCurveDrag({
     onPointerUp: letGo,
     onPointerCancel: letGo,
     onDoubleClick: (event: MouseEvent<SVGSVGElement>) => {
-      const point = nearestPoint(
-        points,
-        placeOf(event),
-        reachOf(event, "mouse"),
-      );
+      const point = pointAt(event, "mouse");
       if (point) onRemove(point.slot);
     },
   };

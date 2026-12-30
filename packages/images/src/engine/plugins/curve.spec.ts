@@ -1,10 +1,9 @@
-import type { CurveControl, PointsControl } from "../plugin";
+import type { PointsControl } from "../plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { paramValues } from "../plugin";
 import { anyColor, applyPlugin } from "../plugin-fixture";
 import {
-  controlCurveAt,
   curve,
   CurveChannels,
   CurveKnots,
@@ -57,54 +56,6 @@ describe("curveThrough", () => {
         expect(Math.abs(at(points, x + 1e-4) - at(points, x))).toBeLessThan(
           0.002,
         );
-      }),
-    );
-  });
-});
-
-describe("controlCurveAt", () => {
-  /** A curve by any two or more places, with a value for each. */
-  const drawn = fc
-    .uniqueArray(fc.integer({ min: 0, max: 99 }), {
-      minLength: 2,
-      maxLength: 8,
-    })
-    .chain((places) => {
-      const sorted = [...places].sort((a, b) => a - b);
-      return fc.record({
-        points: fc.constant(
-          sorted.map((at) => ({ param: `p${at}`, at: at / 100 })),
-        ),
-        values: fc.array(level, {
-          minLength: sorted.length,
-          maxLength: sorted.length,
-        }),
-        axis: fc.constantFrom("hue" as const, "tone" as const),
-      });
-    });
-
-  it("goes through its points, and stays between them", async () => {
-    await fc.assert(
-      fc.property(drawn, level, ({ points, values, axis }, x) => {
-        const control: CurveControl = {
-          ...{ kind: "curve", label: "", from: "level", through: "linear" },
-          ...{ axis, points },
-        };
-        points.forEach(({ at }, i) => {
-          expect(controlCurveAt(control, values, at)).toBeCloseTo(
-            values[i]!,
-            6,
-          );
-        });
-        const value = controlCurveAt(control, values, x);
-        expect(value).toBeGreaterThanOrEqual(Math.min(...values) - 1e-6);
-        expect(value).toBeLessThanOrEqual(Math.max(...values) + 1e-6);
-        if (axis === "hue") {
-          expect(controlCurveAt(control, values, 0)).toBeCloseTo(
-            controlCurveAt(control, values, 1),
-            6,
-          );
-        }
       }),
     );
   });
@@ -223,11 +174,10 @@ describe("toneCurveAt", () => {
         expect(y).toBeCloseTo(Math.min(1, Math.max(0, alone + over)), 4);
         // Without points, it is what it was before there were any.
         const values = valuesOf(sliders);
-        const by = all.over.points.map(({ param }) => values[param]!);
-        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(
-          controlCurveAt(all.over, by, tone),
-          5,
+        const by = all.over.points.map(({ param, at: from }) =>
+          Math.min(1, Math.max(0, from + values[param]!)),
         );
+        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(at(by, tone), 5);
       }),
     );
   });

@@ -158,10 +158,10 @@ image alone, and a module this build does not know is skipped, not an error.
 
 `workspace` says whether it is among the tools for color or, by default, the
 effects. `controls` gives it something to drag, as data that names its
-parameters: a `wheel` for a hue and an amount, a `curve` through points at fixed
-places, or `points` that go anywhere. A control only sets those parameters, so
-sliders, search and assistants know nothing of it. `controlCurveAt` and
-`toneCurveAt` are what a curve does at a place, to plot it. The places of
+parameters: a `wheel` for a hue and an amount, a `curve` over the hues, tones or
+saturation, or `points` for a curve over the tones. A control only sets those
+parameters, so sliders, search and assistants know nothing of it. `levelCurveOf`
+and `toneCurveAt` are what a curve does at a place, to plot it. The places of
 `points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
 of either is what to show behind it: the color that each place leads to.
 
