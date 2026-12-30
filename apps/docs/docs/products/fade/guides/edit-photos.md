@@ -46,6 +46,11 @@ the first result.
   way. The two ends move too. The buttons under the curve add a point, or take
   away the one you chose. With the keyboard, the arrow keys move a point, `Shift`
   makes the steps larger, and `Delete` takes it away.
+- **Around the tone curve:** behind it are the levels of the photo as it is now,
+  and the curves of the other channels, if they are bent. **More settings** has
+  the strength of each curve, and limits for the brightest white and the darkest
+  black. With some softness, tones are pressed together near a limit instead of
+  being cut off. A dashed line then shows what comes out.
 - **Colors behind a curve:** they show where a point leads. For red, the photo
   gets redder above the diagonal and more cyan below it.
 - **Other curves:** drag the points up and down. While you point at the photo, a

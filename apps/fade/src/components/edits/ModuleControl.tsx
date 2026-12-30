@@ -1,4 +1,5 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import type { LevelsOf } from "./PlotLevels";
 import { valuesOf } from "@shikanime-studio/images";
 import { useModuleWords } from "../../i18n/module-words";
 import { ColorWheel } from "./ColorWheel";
@@ -9,6 +10,12 @@ const CurveColors: Readonly<Record<string, string>> = {
   Red: "#ff5c5c",
   Green: "#4ade80",
   Blue: "#60a5fa",
+};
+
+const LevelsOfGroup: Readonly<Record<string, LevelsOf>> = {
+  Red: "r",
+  Green: "g",
+  Blue: "b",
 };
 
 interface ModuleControlsProps {
@@ -43,7 +50,8 @@ export function ModuleControl({
   const shown = controls.filter(
     (control) => (control.group ?? group) === group,
   );
-  const color = CurveColors[group] ?? "white";
+  const colorOf = (of: string) => CurveColors[of] ?? "white";
+  const color = colorOf(group);
   return (
     <>
       {wheels.length > 0 && (
@@ -79,6 +87,12 @@ export function ModuleControl({
               key={`${label} ${group}`}
               label={words.control(control)}
               defaults={valuesOf(plugin.params)}
+              levels={LevelsOfGroup[group] ?? "all"}
+              others={controls.flatMap((other) =>
+                other.kind === "points" && other !== control
+                  ? { control: other, color: colorOf(other.group) }
+                  : [],
+              )}
               {...{ control, values, color, onChange }}
             />
           );

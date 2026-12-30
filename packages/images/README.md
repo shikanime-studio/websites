@@ -163,10 +163,11 @@ sliders, search and assistants know nothing of it. `controlCurveAt` and
 `points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
 of either is what to show behind it: the color that each place leads to.
 
-A parameter can have a `track`: the colors that it leads to, from its lowest
-value to its highest, for its slider to show. A color plugin that would work out
-the same for every pixel does it once in `prepared`, and its shader is given
-that in place of the parameters.
+A parameter whose `place` is `folded` is for few photos: it is shown once it is
+asked for. A parameter can have a `track`: the colors that it leads to, from its
+lowest value to its highest, for its slider to show. A color plugin that would
+work out the same for every pixel does it once in `prepared`, and its shader is
+given that in place of the parameters.
 
 `stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
 `effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
