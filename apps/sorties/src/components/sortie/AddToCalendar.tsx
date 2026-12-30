@@ -5,7 +5,7 @@ import { useWords } from "../../i18n/messages";
 import { SITE } from "../../lib/config";
 import { shareCalendarUrl } from "../../lib/sortie/sharing";
 
-type Dated = Pick<
+export type Dated = Pick<
   SharedSortie,
   | "title"
   | "description"

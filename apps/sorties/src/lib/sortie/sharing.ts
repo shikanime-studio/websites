@@ -226,23 +226,6 @@ export const MORE_HASH = "#more";
 /** Opens the field to invite people, on the way back from Accounts. */
 export const GUESTS_HASH = "#guests";
 
-/**
- * Whether it is the day of a sortie, or past it, on the clocks there. Photos,
- * files and where everyone is are for then, and not for who still plans it.
- */
-export function hasItsDayCome(
-  {
-    status,
-    startsLocal,
-    timezone,
-  }: { status: SortieStatus; startsLocal: string | null; timezone: string },
-  now: number,
-): boolean {
-  if (status === "completed" || status === "delivered") return true;
-  const day = startsLocal?.slice(0, 10) ?? "";
-  return isDate(day) && instantAt(`${day}T00:00`, timezone) <= now;
-}
-
 /** The words for who a sortie is from, and the names in them. */
 export function authorsOf({
   kind,

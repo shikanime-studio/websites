@@ -79,6 +79,7 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   await host.page.reload();
   await whenAlive(host.page);
   await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  await host.page.getByRole("button", { name: "Change the date" }).click();
   await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
   const clash = "Someone is no longer free";
   await expect(host.page.getByText(clash)).toHaveCount(0);
@@ -266,6 +267,7 @@ test("an outing is done once its host says so", async ({ browser }) => {
   await host.page.reload();
   await whenAlive(host.page);
   await openings(host).first().getByRole("button", { name: "Choose" }).click();
+  await host.page.getByRole("button", { name: "Change the date" }).click();
   await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
   await openMore(host.page);
   await host.page.getByRole("button", { name: "Move to Done" }).click();

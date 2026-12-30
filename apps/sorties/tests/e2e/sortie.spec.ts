@@ -64,7 +64,15 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await expect(link).toBeInViewport();
   const top = async (name: string) =>
     (await page.getByRole("region", { name }).boundingBox())!.y;
-  expect(await top("The link")).toBeLessThan(await top("Find a date"));
+  expect(await top("The link")).toBeLessThan(await top("When and where"));
+
+  // The date and the place are one step, and who comes is after it.
+  const step = page.getByRole("region", { name: "When and where" });
+  await expect(step.getByRole("button", { name: "Add a place" })).toBeVisible();
+  await expect(
+    step.getByRole("button", { name: "Connect my Google Calendar" }),
+  ).toBeVisible();
+  expect(await top("When and where")).toBeLessThan(await top("Who is coming"));
 
   // Once someone has joined, finding the date comes first.
   await guest.page.goto(page.url());
@@ -73,7 +81,7 @@ test("one question makes a sortie, and its link is the next thing to send", asyn
   await expect(guest.page.getByText("You are coming.")).toBeVisible();
   await page.reload();
   await expect(link).toBeVisible();
-  expect(await top("The link")).toBeGreaterThan(await top("Find a date"));
+  expect(await top("The link")).toBeGreaterThan(await top("When and where"));
 });
 
 test("a place can be added after the link is made, by who runs it", async ({
@@ -172,7 +180,7 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   await guest.page.goto(link);
   await expect(guest.page.getByText("Organised by Aiko")).toBeVisible();
   await expect(
-    guest.page.getByRole("heading", { name: "Find a date" }),
+    guest.page.getByRole("button", { name: "Connect my Google Calendar" }),
   ).toHaveCount(0);
   expect(await guest.page.content()).not.toContain("@example.com");
 
@@ -199,11 +207,16 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
     host.page.getByText("Google has sent the invitations").first(),
   ).toBeVisible();
   await expect(host.page.getByText("Date set").first()).toBeVisible();
+  // The planner gives way to the date, and is a press away.
+  await expect(host.page.getByText("2 of 3 calendars read")).toHaveCount(0);
+  await host.page.getByRole("button", { name: "Change the date" }).click();
   await expect(host.page.getByText("Chosen", { exact: true })).toBeVisible();
 
   // The guest sees the date, and cannot change it.
   await guest.page.reload();
   await expect(guest.page.getByText("Date set").first()).toBeVisible();
+  await whenAlive(guest.page);
+  await guest.page.getByRole("button", { name: "See who is free" }).click();
   await expect(guest.page.getByText("2 of 3 calendars read")).toBeVisible();
   await expect(guest.page.getByRole("button", { name: "Choose" })).toHaveCount(
     0,
@@ -520,3 +533,35 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("the page has its parts in the order of the moment", async ({
+  browser,
+}) => {
+  const { page } = await person(browser, "Mei");
+  await page.setViewportSize({ width: 390, height: 844 });
+  /** The parts on the page, as someone who listens to it hears them. */
+  const parts = () =>
+    page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+  await makeQuickly(page, "Lanterns");
+  // The link is there once it is known whose sortie it is.
+  await expect
+    .poll(parts)
+    .toEqual(["The link", "When and where", "Who is coming"]);
+
+  await setOwnDate(page, dayFromNow(0), "23:45");
+  await page.reload();
+  await whenAlive(page);
+  await expect
+    .poll(async () => (await parts()).slice(0, 4))
+    .toEqual(["On the day", "The link", "When and where", "Who is coming"]);
+  // A wide screen has the same one below the other.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const boxes = await Promise.all(
+    ["On the day", "The link", "When and where", "Who is coming"].map((name) =>
+      page.getByRole("region", { name, exact: true }).boundingBox(),
+    ),
+  );
+  const tops = boxes.map((box) => box!.y);
+  expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+  expect(new Set(boxes.map((box) => box!.x)).size).toBe(1);
+});

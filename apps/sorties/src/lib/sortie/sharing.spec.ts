@@ -2,11 +2,10 @@ import type { SortieStatus } from "../../schema";
 import type { CalendarInput, Guest } from "./sharing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { instantAt, wallTime } from "../planner/zone";
+import { wallTime } from "../planner/zone";
 import {
   authorsOf,
   buildIcs,
-  hasItsDayCome,
   parseGuestInput,
   parseGuests,
   progressStages,
@@ -402,42 +401,6 @@ describe("who a sortie is from", () => {
               ? [photographerName]
               : [...new Set([photographerName, clientName])];
           expect(Object.values(by.names)).toEqual(named);
-        },
-      ),
-    );
-  });
-});
-
-describe("the day of a sortie", () => {
-  const planned = fc.constantFrom<SortieStatus>(
-    "requested",
-    "accepted",
-    "scheduled",
-  );
-
-  it("comes at midnight there, whatever the hour of the sortie", async () => {
-    await fc.assert(
-      fc.property(moments, planned, ({ wall, timeZone }, status) => {
-        const sortie = { status, startsLocal: wall, timezone: timeZone };
-        const starts = instantAt(`${wall.slice(0, 10)}T00:00`, timeZone);
-        expect(hasItsDayCome(sortie, starts)).toBe(true);
-        expect(hasItsDayCome(sortie, starts - 1)).toBe(false);
-        expect(hasItsDayCome(sortie, instantAt(wall, timeZone))).toBe(true);
-      }),
-    );
-  });
-
-  it("has come once it is over, and never without a date", async () => {
-    await fc.assert(
-      fc.property(
-        fc.constantFrom(...SORTIE_STATUSES),
-        zones,
-        instants,
-        (status, timezone, now) => {
-          const isOver = status === "completed" || status === "delivered";
-          expect(
-            hasItsDayCome({ status, startsLocal: null, timezone }, now),
-          ).toBe(isOver);
         },
       ),
     );

@@ -1,21 +1,22 @@
-import type { Plan, SharedSortie } from "../../lib/types";
+import type { SharedSortie } from "../../lib/types";
+import { Button } from "@astryxdesign/core/Button";
 import { StudioKicker } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { authorsOf } from "../../lib/sortie/sharing";
 import { StatusBadge } from "../sortie/StatusBadge";
-import { SharedActions } from "./SharedActions";
-import { SharedFacts } from "./SharedFacts";
+import { SharedProgress } from "./SharedProgress";
 
-/** What the sortie is and who it is from. Who runs it can set the place. */
+/** What the sortie is, who it is from, and how far it is. */
 export function SharedHeader({
   sortie,
-  plan,
+  isOnIt,
 }: {
   sortie: SharedSortie;
-  plan: Plan | null;
+  isOnIt: boolean;
 }) {
   const t = useWords();
   const { key, names } = authorsOf(sortie);
+  const isShoot = sortie.kind === "shoot";
   return (
     <header className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -26,8 +27,17 @@ export function SharedHeader({
         <h1 className="studio-title">{sortie.title}</h1>
         <p className="text-secondary">{t(key, names)}</p>
       </div>
-      <SharedFacts sortie={sortie} />
-      <SharedActions plan={plan} sortie={sortie} />
+      {isShoot && isOnIt ? (
+        <div>
+          <Button
+            href={`/sorties/${String(sortie.id)}`}
+            label={t("sortie.open")}
+            size="sm"
+            variant="secondary"
+          />
+        </div>
+      ) : null}
+      {isShoot ? <SharedProgress sortie={sortie} /> : null}
     </header>
   );
 }

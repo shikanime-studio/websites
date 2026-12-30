@@ -69,6 +69,7 @@ const en = {
   "home.retry": "Try again",
   "home.lookingForDate": "Finding a date",
 
+  "sortie.whenWhere": "When and where",
   "sortie.when": "When",
   "sortie.where": "Where",
   "sortie.character": "Character",
@@ -126,7 +127,8 @@ const en = {
   "join.leave": "Leave",
   "join.leaveFailed": "Leaving did not work. Try again in a moment.",
 
-  "plan.title": "Find a date",
+  "plan.change": "Change the date",
+  "plan.look": "See who is free",
   "plan.menu": "Options for the date",
   "plan.start": "Find a date together",
   "plan.window": "{from} to {to}, for {duration}",
@@ -476,6 +478,7 @@ const fr: Record<keyof typeof en, string> = {
   "home.retry": "Réessayer",
   "home.lookingForDate": "Date en recherche",
 
+  "sortie.whenWhere": "Quand et où",
   "sortie.when": "Quand",
   "sortie.where": "Où",
   "sortie.character": "Personnage",
@@ -536,7 +539,8 @@ const fr: Record<keyof typeof en, string> = {
   "join.leaveFailed":
     "Impossible de quitter la sortie. Réessayez dans un instant.",
 
-  "plan.title": "Trouver une date",
+  "plan.change": "Changer la date",
+  "plan.look": "Voir qui est libre",
   "plan.menu": "Options pour la date",
   "plan.start": "Trouver une date ensemble",
   "plan.window": "Du {from} au {to}, pour {duration}",
@@ -891,6 +895,7 @@ const ja: Record<keyof typeof en, string> = {
   "home.retry": "再試行",
   "home.lookingForDate": "日程調整中",
 
+  "sortie.whenWhere": "日時と場所",
   "sortie.when": "日時",
   "sortie.where": "場所",
   "sortie.character": "キャラクター",
@@ -948,7 +953,8 @@ const ja: Record<keyof typeof en, string> = {
   "join.leaveFailed":
     "参加をやめられませんでした。少し後でもう一度お試しください。",
 
-  "plan.title": "日程を探す",
+  "plan.change": "日程を変更",
+  "plan.look": "空いている人を見る",
   "plan.menu": "日程のオプション",
   "plan.start": "みんなで日程を探す",
   "plan.window": "{from}〜{to}、{duration}",
