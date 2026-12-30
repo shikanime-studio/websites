@@ -325,9 +325,10 @@ export const news = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    app: text("app").notNull().$type<NewsApp>(),
+    /** The app that told it. */
+    clientId: text("client_id").notNull().$type<NewsApp>(),
     /** What it is about, for an app that tells it again. */
-    key: text("key").notNull(),
+    topic: text("topic").notNull(),
     /** In every language. */
     words: text("words", { mode: "json" }).notNull().$type<NewsWords>(),
     path: text("path").notNull(),
@@ -335,21 +336,21 @@ export const news = sqliteTable(
     readAt: integer("read_at", { mode: "timestamp" }),
   },
   (table) => [
-    uniqueIndex("news_key").on(table.userId, table.app, table.key),
+    uniqueIndex("news_topic").on(table.userId, table.clientId, table.topic),
     index("news_told").on(table.userId, table.toldAt),
   ],
 );
 
 /** The apps that someone does not want to hear from. */
-export const mutedNews = sqliteTable(
-  "muted_news",
+export const mutedApps = sqliteTable(
+  "muted_app",
   {
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    app: text("app").notNull().$type<NewsApp>(),
+    clientId: text("client_id").notNull().$type<NewsApp>(),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.app] })],
+  (table) => [primaryKey({ columns: [table.userId, table.clientId] })],
 );
 
 /**
@@ -367,10 +368,12 @@ export const pushDevices = sqliteTable(
       .notNull()
       .references(() => sessions.id, { onDelete: "cascade" }),
     /** Where the browser's own push service takes messages for it. */
-    endpoint: text("endpoint").notNull().unique("push_device_endpoint"),
-    /** With `auth`, what only this browser can read a message with. */
+    endpointUrl: text("endpoint_url")
+      .notNull()
+      .unique("push_device_endpoint_url"),
+    /** With `authSecret`, what only this browser can read a message with. */
     publicKey: text("public_key").notNull(),
-    auth: text("auth").notNull(),
+    authSecret: text("auth_secret").notNull(),
     language: text("language", { enum: ["en", "fr", "ja"] }).notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
@@ -418,7 +421,7 @@ export interface Schema extends Record<string, unknown> {
   oauthResources: typeof oauthResources;
   oauthClientResources: typeof oauthClientResources;
   news: typeof news;
-  mutedNews: typeof mutedNews;
+  mutedApps: typeof mutedApps;
   usersRelations: typeof usersRelations;
   sessionsRelations: typeof sessionsRelations;
   accountsRelations: typeof accountsRelations;
