@@ -6,7 +6,7 @@ import type { ReleaseSource } from "../releases/release-export";
 import type { ExportProgress } from "./export-each";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ExportOptionsSchema, settleOptions } from "@shikanime-studio/images";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   keepAlive,
@@ -25,6 +25,7 @@ import { releasing } from "../releases/release-export";
 import { chooseDestination, chooseFolder, exportPhoto } from "./export";
 import { exportEach } from "./export-each";
 import { formatAmong } from "./exporters";
+import { UsualPattern } from "./file-name";
 
 /**
  * How photos are exported, remembered from one to the next. Kept for as long as
@@ -36,6 +37,16 @@ export const exportOptionsAtom = keepAlive(
     key: "fade-export",
     schema: ExportOptionsSchema,
     defaultValue: (): ExportOptions => ({ type: "image/jpeg", quality: 0.92 }),
+  }),
+);
+
+/** What exported files are called, remembered as the options are. */
+export const exportPatternAtom = keepAlive(
+  kvs({
+    runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
+    key: "fade-export-name",
+    schema: Schema.String,
+    defaultValue: () => UsualPattern,
   }),
 );
 
@@ -101,13 +112,14 @@ export const saveItems = (
 ) =>
   Effect.gen(function* () {
     const choose = items.length > 1 ? yield* chooseFolder : chooseDestination;
+    const pattern = registry.get(exportPatternAtom);
     return yield* releasing(
       registry,
       (exportOne) =>
         showingProgress(registry, (onProgress) =>
           exportEach(
             items,
-            (item) =>
+            (item, number) =>
               exportOne(item, (draw) =>
                 exportPhoto(
                   item.name,
@@ -116,6 +128,7 @@ export const saveItems = (
                     // Edits may still be on their way to the chosen photos.
                     Effect.andThen(settleEdits(registry), draw(wanted)),
                   choose,
+                  { pattern, number, of: items.length },
                 ),
               ),
             { onProgress, stops: ({ _tag }) => _tag === "PickCancelled" },

@@ -239,7 +239,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Grain: "Grain roughness",
       "Your effects": "Add effect",
     },
-    Export: { "": "Longest side" },
+    Export: { "": "Size" },
   };
   for (const [workspace, tools] of Object.entries(Tools)) {
     await tab(page, workspace).tap();

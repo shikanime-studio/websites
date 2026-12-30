@@ -1,6 +1,6 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { fitSize } from "@shikanime-studio/images";
+import { fitSize, longEdgeOf } from "@shikanime-studio/images";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
@@ -8,7 +8,7 @@ import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasDestinationAtom } from "../../lib/drive/shared-atoms";
 import {
   exportedItemsAtom,
-  usedOptionsAtom,
+  settledOptionsAtom,
 } from "../../lib/export/export-atoms";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { OffNotice } from "../workspace/OffNotice";
@@ -18,6 +18,7 @@ import { ExportStatus } from "./ExportStatus";
 import { FormatChoice } from "./FormatChoice";
 import { KeptRelease } from "./KeptRelease";
 import { LightChoice } from "./LightChoice";
+import { MoreChoices } from "./MoreChoices";
 import { QualityChoice } from "./QualityChoice";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
@@ -27,9 +28,10 @@ import { SizeChoice } from "./SizeChoice";
 /** Photos with their edits, each as a file of its own. */
 export function ExportSection() {
   const t = useWords();
-  const { longEdge } = useAtomValue(usedOptionsAtom);
+  const { resize } = useAtomValue(settledOptionsAtom);
   const size = useAtomValue(editedSizeAtom);
-  const final = size && fitSize(size.width, size.height, longEdge ?? Infinity);
+  const final =
+    size && fitSize(size.width, size.height, longEdgeOf(size, resize));
   const isAlone = useAtomValue(exportedItemsAtom).length === 1;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const hasDestination = useAtomValue(hasDestinationAtom);
@@ -52,6 +54,7 @@ export function ExportSection() {
           {t("export.size", { width: final.width, height: final.height })}
         </Text>
       )}
+      <MoreChoices />
       {hasDestination && <SendBack {...save} />}
       <SaveHere {...save} variant={hasDestination ? "secondary" : "primary"} />
       {isDriveConnected && <SaveToDrive {...save} />}

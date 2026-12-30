@@ -9,7 +9,11 @@ import type { Drawing } from "./drawing";
 import type { ExportFormat, SettledOptions } from "./formats";
 import type { Channels } from "./pixels";
 import { Effect, Stream } from "effect";
-import { writeExif } from "../codec/exif/exif-write";
+import {
+  resolutionTags,
+  rightsTags,
+  writeExif,
+} from "../codec/exif/exif-write";
 import { WhiteNits } from "../engine/passes/deliver";
 import { DrawFailed, messageOf } from "../errors";
 import { withAvifNotes } from "./avif-notes";
@@ -20,6 +24,22 @@ import { exifSegment, profileSegment, withSegments } from "./jpeg";
 import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodePng } from "./png";
 import { encodeTiff } from "./tiff";
+
+/** What of the camera's data goes in the file, and what the file adds. */
+export function notesOf(
+  tags: readonly ExifTagEntry[],
+  { notes, resolution }: Pick<SettledOptions, "notes" | "resolution">,
+): ExifTagEntry[] {
+  const added = resolutionTags(resolution);
+  // That of the original says nothing about the new file.
+  const replaced = new Set(added.map(({ tagId }) => tagId));
+  const kept = tags.filter(
+    ({ tagId }) =>
+      (notes === "all" && !replaced.has(tagId)) ||
+      (notes === "rights" && rightsTags.has(tagId)),
+  );
+  return [...kept, ...added];
+}
 
 /** What a file is made of besides the pixels. */
 export interface Taken {
@@ -59,11 +79,13 @@ const codesOf = ({ space, range }: SettledOptions): ColorCodes | null => {
   return code === undefined ? null : [code, CurveCodes[range]];
 };
 
+const sharpnessOf = { none: 0, low: 0.3, standard: 0.6, high: 1 } as const;
+
 const lookOf = (
-  { space, range, headroom }: SettledOptions,
+  { space, range, headroom, sharpening }: SettledOptions,
   high: Look["encoding"],
 ): Look => ({
-  ...{ space, headroom },
+  ...{ space, headroom, sharpness: sharpnessOf[sharpening] },
   encoding: range === "high" ? high : "standard",
 });
 
@@ -145,7 +167,7 @@ const mapSize = ({ width, height }: Drawing) => ({
 const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, { tags }) {
   const { quality, space, range, headroom } = options;
   const encoded = { type: "image/jpeg", quality } as const;
-  const look: Look = { space, headroom, encoding: "standard" };
+  const look: Look = { ...lookOf(options, "gain"), encoding: "standard" };
   const photo = yield* Effect.flatMap(
     throughCanvas(drawing, look, drawing, encoded),
     bytesOf,
@@ -187,7 +209,7 @@ const fileRows = (
 
 const png: Encode = (drawing, options, taken) => {
   const { width, height } = drawing;
-  const { depth, space, range } = options;
+  const { depth, space, range, resolution } = options;
   const channels = channelsOf(taken);
   return encodePng({
     ...{ width, height, channels, depth: depth === 8 ? 8 : 16 },
@@ -202,6 +224,7 @@ const png: Encode = (drawing, options, taken) => {
             bytes: iccProfile(colorSpaces[space]),
           },
     exif: writeExif(taken.tags),
+    resolution,
   });
 };
 
@@ -299,4 +322,7 @@ const encoders: Readonly<Record<ExportFormat, Encode>> = {
 
 /** A drawn photo as a file, which says what its colors are and how it was taken. */
 export const encodeDrawing: Encode = (drawing, options, taken) =>
-  encoders[options.type](drawing, options, taken);
+  encoders[options.type](drawing, options, {
+    ...taken,
+    tags: notesOf(taken.tags, options),
+  });

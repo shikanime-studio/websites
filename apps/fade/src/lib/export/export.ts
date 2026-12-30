@@ -2,12 +2,29 @@ import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
 import { Effect, Schema } from "effect";
 import { PickCancelled } from "../photos/fs";
 import { exporterOf } from "./exporters";
+import { fileNameOf, UsualPattern } from "./file-name";
 
 const Extension = /\.[^.]*$/;
 
-/** The name of the photo, with the extension of what it becomes. */
-export const exportName = (name: string, type: ExportFormat): string =>
-  `${name.replace(Extension, "") || "photo"}.${exporterOf(type).extension}`;
+/** Which one of several it is, and what they are to be called. */
+export interface Named {
+  readonly pattern: string;
+  readonly number: number;
+  readonly of: number;
+}
+
+const Alone: Named = { pattern: UsualPattern, number: 1, of: 1 };
+
+/** The name of the photo or by a pattern, with the extension it becomes. */
+export const exportName = (
+  photo: string,
+  type: ExportFormat,
+  { pattern, ...place }: Named = Alone,
+): string => {
+  const name = photo.replace(Extension, "") || "photo";
+  const file = fileNameOf(pattern, { ...place, name, day: new Date() });
+  return `${file}.${exporterOf(type).extension}`;
+};
 
 /** The file could not be written: the disk is full, or access was refused. */
 export class ExportFailed extends Schema.TaggedError<ExportFailed>()(
@@ -159,9 +176,10 @@ export const exportPhoto = <E, R = never>(
   options: ExportOptions,
   draw: (options: ExportOptions) => Effect.Effect<Blob, E, R>,
   choose = chooseDestination,
+  named?: Named,
 ): Effect.Effect<string, E | PickCancelled | ExportFailed, R> =>
   Effect.gen(function* () {
-    const file = exportName(name, options.type);
+    const file = exportName(name, options.type, named);
     const { write, abandon } = yield* choose(file, options.type);
     yield* draw(options).pipe(
       Effect.flatMap(write),

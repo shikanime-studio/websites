@@ -4,7 +4,14 @@ import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { ColorSpaceIdSchema } from "../../output/color-space";
-import { GainOffset, lookOf, rowsAtATime, toShaderLook } from "./deliver";
+import { luma } from "../color-math";
+import {
+  GainOffset,
+  lookOf,
+  rowsAtATime,
+  sharpen,
+  toShaderLook,
+} from "./deliver";
 
 const space = fc.constantFrom(...ColorSpaceIdSchema.literals);
 const headroom = fc.double({ min: 1, max: 4, noNaN: true });
@@ -14,7 +21,7 @@ const edited = fc.double({ min: -0.5, max: 3, noNaN: true });
 const shown = fc.double({ min: 0, max: 1, noNaN: true });
 
 const look = (id: ColorSpaceId, kind: Encoding, stops: number) =>
-  toShaderLook({ space: id, encoding: kind, headroom: stops });
+  toShaderLook({ space: id, encoding: kind, headroom: stops, sharpness: 0 });
 
 describe("lookOf", () => {
   it("is a number that the file can have, for any color", async () => {
@@ -72,6 +79,25 @@ describe("lookOf", () => {
         expect(Math.abs(gained - GainOffset - light)).toBeLessThan(
           0.03 * light + 1e-4,
         );
+      }),
+    );
+  });
+});
+
+describe("sharpen", () => {
+  it("moves a color away from those around it, a little, and only in light", async () => {
+    const rgb = fc.tuple(edited, edited, edited);
+    await fc.assert(
+      fc.property(rgb, rgb, shown, (color, around, sharpness) => {
+        const [from, others] = [d.vec3f(...color), d.vec3f(...around)];
+        const { x, y, z } = sharpen(from, others, sharpness).sub(from);
+        const apart = luma(from.sub(others));
+        expect(Math.abs(x - y)).toBeLessThan(1e-5);
+        expect(Math.abs(x - z)).toBeLessThan(1e-5);
+        expect(x * apart).toBeGreaterThanOrEqual(-1e-6);
+        expect(Math.abs(x)).toBeLessThanOrEqual(0.1001);
+        const same = sharpen(from, from, sharpness).sub(from);
+        expect(Math.hypot(...same)).toBe(0);
       }),
     );
   });

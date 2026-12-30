@@ -2,6 +2,7 @@ import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/raf/raf-lens";
 import type { Drawing } from "../output/drawing";
+import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
@@ -28,6 +29,7 @@ import {
   NoGpu,
   OutOfGpuMemory,
 } from "../errors";
+import { longEdgeOf } from "../output/resize";
 import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { inputOf, overlaysOf } from "./graph/graph";
@@ -81,7 +83,7 @@ export interface RenderEngine {
   deliver: (
     photo: LoadedPhoto,
     graph: Graph,
-    options: DrawnWith & Pick<RenderOptions, "longEdge">,
+    options: DeliverOptions,
   ) => Effect.Effect<Drawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   /**
    * Draw a small picture with an effect, at both ends of its sliders. It takes
@@ -117,6 +119,11 @@ export interface DrawnWith {
   readonly plugins?: readonly string[] | undefined;
   /** Effects to draw with besides those that the engine was made with. */
   readonly added?: readonly AddedEffect[] | undefined;
+}
+
+/** How a photo is drawn for a file. */
+export interface DeliverOptions extends DrawnWith {
+  readonly resize: Resize;
 }
 
 export interface RenderOptions extends DrawnWith {
@@ -536,8 +543,10 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   function plan(
     photo: LoadedPhoto,
     asked: Graph,
-    { longEdge, view, ...options }: RenderOptions,
+    options: DrawnWith & Pick<RenderOptions, "view">,
+    longEdgeFor: (size: Size) => number,
   ) {
+    const { view } = options;
     const added = (options.added ?? [])
       .filter((effect) => !isInstalled(effect))
       .map(pluginOf);
@@ -550,7 +559,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       : fitSize(
           frame.size.width,
           frame.size.height,
-          Math.min(longEdge, largestSide),
+          Math.min(longEdgeFor(frame.size), largestSide),
         );
     const area = clampArea(view ?? { left: 0, top: 0, ...whole }, whole);
     const scale = whole.width / frame.size.width;
@@ -578,8 +587,11 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     asked: Graph,
     options: RenderOptions,
   ): Promise<Frame> {
-    const { histogram, scopes = [], maskOf } = options;
-    const { chosen, area, placement } = plan(photo, asked, options);
+    const { longEdge, histogram, scopes = [], maskOf } = options;
+    const { chosen, area, placement } = plan(
+      ...([photo, asked, options] as const),
+      () => longEdge,
+    );
     const { graph, plugins } = chosen;
     const { whole, area: drawn } = placement;
     const { width, height } = area;
@@ -633,9 +645,11 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   async function drawKept(
     photo: LoadedPhoto,
     asked: Graph,
-    options: RenderOptions,
+    { resize, ...options }: DeliverOptions,
   ) {
-    const { chosen, placement } = plan(photo, asked, options);
+    const { chosen, placement } = plan(photo, asked, options, (size) =>
+      longEdgeOf(size, resize),
+    );
     pool.resize(placement.whole.width, placement.whole.height);
     const image = draw(photo, chosen, placement);
     // Nothing is drawn at this size again, and it is a large one.

@@ -25,12 +25,20 @@ import {
 
 type Directory = ReadonlyMap<number, ExifType>;
 
+const [XResolution, YResolution, ResolutionUnit] = [282, 283, 296] as const;
+
 const Main: Directory = new Map<number, ExifType>([
   [MakeTagId, AsciiExifType],
   [ModelTagId, AsciiExifType],
+  [XResolution, RationalExifType],
+  [YResolution, RationalExifType],
+  [ResolutionUnit, ShortExifType],
   [0x013b /* Artist */, AsciiExifType],
   [0x8298 /* Copyright */, AsciiExifType],
 ]);
+
+/** By whom it was taken, and who may use it. */
+export const rightsTags: ReadonlySet<number> = new Set([0x013b, 0x8298]);
 
 const Details: Directory = new Map<number, ExifType>([
   [ExposureTimeTagId, RationalExifType],
@@ -45,7 +53,16 @@ const Details: Directory = new Map<number, ExifType>([
   [LensModelTagId, AsciiExifType],
 ]);
 
-/** The tags an exported photo keeps. */
+const Inches = 2;
+
+/** So many pixels to an inch. */
+export const resolutionTags = (value: number): ExifTagEntry[] => [
+  { tagId: XResolution, value },
+  { tagId: YResolution, value },
+  { tagId: ResolutionUnit, value: Inches },
+];
+
+/** The tags an exported photo has. */
 export const keptTags: ReadonlyMap<number, ExifType> = new Map([
   ...Main,
   ...Details,

@@ -21,7 +21,11 @@ import { toStream } from "effect/reactivity/AtomRegistry";
 import { EditsStore } from "../edits/edits-store";
 import { settleEdits } from "../edits/together-atoms";
 import { exportName } from "../export/export";
-import { exportedItemsAtom, showingProgress } from "../export/export-atoms";
+import {
+  exportedItemsAtom,
+  exportPatternAtom,
+  showingProgress,
+} from "../export/export-atoms";
 import { exportEach } from "../export/export-each";
 import { EditsEnding } from "../photos/fs";
 import { galleryAtom } from "../photos/photo-atoms";
@@ -203,6 +207,7 @@ export const exportToDriveAtom = driveRuntime.fn(
       const beside = get(driveFolderAtom);
       const drive = beside?.drive ?? connected;
       if (items.length === 0 || !drive) return null;
+      const pattern = get(exportPatternAtom);
       yield* settleEdits(get.registry);
       // Firefox asks the user, and an export does not wait for the answer.
       yield* Effect.forkDetach(keepStorage);
@@ -213,12 +218,14 @@ export const exportToDriveAtom = driveRuntime.fn(
         showingProgress(get.registry, (onProgress) =>
           exportEach(
             items,
-            (item) =>
+            (item, number) =>
               exportOne(
                 item,
                 Effect.fnUntraced(function* (draw) {
                   const file = yield* draw(options);
-                  const name = exportName(item.name, options.type);
+                  const name = exportName(item.name, options.type, {
+                    ...{ pattern, number, of: items.length },
+                  });
                   const saved = yield* saveExport(vfs, folder, name, file);
                   kept.push(saved);
                   // It can be on its way while the next one is drawn.
