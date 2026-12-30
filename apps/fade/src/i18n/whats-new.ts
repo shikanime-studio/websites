@@ -12,6 +12,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -96,6 +97,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "AI モデルを一つの一覧から選ぶ",
         text: "設定の「AI」にまとまりました。ブラウザーのモデルもアカウントのモデルも同じ一覧にあり、選んだモデルが答えます。写真のすぐ下から Hugging Face でもログインでき、ウィンドウは自動で閉じます。貼り付けた Claude と Gemini のキーは使えなくなり、このブラウザーから消去しました。不要なキーは提供元で削除してください。ログイン情報は端末内で暗号化されるようになったため、もう一度ログインしてください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See at once whether something is wrong",
+        text: "Settings, then Troubleshooting, now starts with the answer: all is well, or what needs attention and what helps. The numbers and errors behind it are under Technical details.",
+      },
+      fr: {
+        title: "Voyez tout de suite si quelque chose ne va pas",
+        text: "Dans les réglages, Dépannage commence maintenant par la réponse : tout va bien, ou bien ce qui est à vérifier et ce qui aide. Les chiffres et les erreurs sont sous Détails techniques.",
+      },
+      ja: {
+        title: "問題があるか、ひと目でわかる",
+        text: "設定の「トラブルシューティング」で、最初に答えが見えます。問題がないか、あれば何を確認し、どうすればよいかを表示します。数値やエラーは「技術的な詳細」にあります。",
+      },
+    },
+    picture: {
+      src: troubleshooting,
+      alt: {
+        en: "Troubleshooting, with one thing that needs attention and a button that helps",
+        fr: "Dépannage, avec un point à vérifier et un bouton qui aide",
+        ja: "確認が必要な項目と、対処するボタンが表示された「トラブルシューティング」",
       },
     },
   },
