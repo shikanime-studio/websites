@@ -4,11 +4,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { useIsOnline } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
-import {
-  formatBytes,
-  PreviewGallery,
-  PreviewLightbox,
-} from "@shikanime-studio/preview";
+import { PreviewGallery, PreviewLightbox } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
@@ -72,7 +69,7 @@ function DownloadPage() {
                 meta.files.length === 1
                   ? (meta.files[0]?.filename ?? "")
                   : t("receive.files", { count: meta.files.length }),
-              size: formatBytes(totalSize, language),
+              size: FileSize.format(totalSize, language),
               days: TRANSFER_TTL_DAYS,
             })}
           </Text>
@@ -82,7 +79,7 @@ function DownloadPage() {
               href={`/api/t/${id}`}
               isDisabled={!isOnline}
               label={t("receive.downloadAll", {
-                size: formatBytes(totalSize, language),
+                size: FileSize.format(totalSize, language),
               })}
               variant="primary"
               width="100%"

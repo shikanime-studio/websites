@@ -2,7 +2,7 @@ import type { Delivery } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { formatBytes } from "@shikanime-studio/preview/format-bytes";
+import { FileSize } from "@shikanime-studio/std";
 import { useRemoveDelivery } from "../../hooks/delivery/useRemoveDelivery";
 import { useWords } from "../../i18n/messages";
 import { formatTimestamp } from "../../lib/format";
@@ -34,7 +34,7 @@ export function DeliveryRow({
         <span className="text-sm">
           {t("files.count", {
             count: delivery.fileCount,
-            size: formatBytes(delivery.size, lang),
+            size: FileSize.format(delivery.size, lang),
           })}
         </span>
         <span className="text-secondary text-xs">

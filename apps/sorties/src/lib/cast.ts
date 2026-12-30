@@ -1,5 +1,6 @@
 import type { SortieRole } from "../schema";
 import type { CharacterRef } from "./types";
+import { Token } from "@shikanime-studio/std";
 import { Schema } from "effect";
 
 export const SORTIE_ROLES = ["photographer", "cosplayer", "assistant"] as const;
@@ -117,12 +118,7 @@ export function parseCharacterInput(raw: string): CharacterEntry | null {
 
 const INVITE_TOKEN_PATTERN = /^[a-f0-9]{32}$/;
 
-export function createInviteToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
+export const createInviteToken = (): string => Token.make(16);
 
 export function isInviteToken(value: string): boolean {
   return INVITE_TOKEN_PATTERN.test(value);

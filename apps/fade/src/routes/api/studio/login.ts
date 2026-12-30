@@ -1,20 +1,12 @@
+import { Digest, Token } from "@shikanime-studio/std";
 import { createFileRoute } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { Base64Url } from "effect/encoding";
 import { ACCOUNTS_SITE, CALLBACK_PATH, SITE } from "../../../lib/config";
 import { FLOW_COOKIE, writeFlow } from "../../../lib/studio-flow";
 
-const randomToken = (bytes: number) =>
-  Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-
-async function challenge(verifier: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(verifier),
-  );
-  return Base64Url.encode(new Uint8Array(digest));
-}
+const challenge = (verifier: string) =>
+  Effect.runPromise(Effect.map(Digest.sha256(verifier), Base64Url.encode));
 
 export const Route = createFileRoute("/api/studio/login")({
   server: {
@@ -22,8 +14,8 @@ export const Route = createFileRoute("/api/studio/login")({
       GET: async ({ request }) => {
         // Asked from behind a page of Fade, which needs no second Fade.
         const isQuiet = new URL(request.url).searchParams.has("quietly");
-        const state = randomToken(16);
-        const verifier = randomToken(32);
+        const state = Token.make(16);
+        const verifier = Token.make(32);
         const redirectUri = `${SITE}${CALLBACK_PATH}`;
         const url = new URL(`${ACCOUNTS_SITE}/api/auth/oauth2/authorize`);
         url.searchParams.set("response_type", "code");

@@ -1,7 +1,7 @@
 import { useLocale } from "@astryxdesign/core/i18n";
 import { MaxFileBytes, MaxFiles } from "@shikanime-studio/app/access/transfer";
 import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
-import { formatBytes } from "@shikanime-studio/preview/format-bytes";
+import { FileSize } from "@shikanime-studio/std";
 import { useSendFiles } from "../../hooks/delivery/useSendFiles";
 import { useWords } from "../../i18n/messages";
 import { FileDrop } from "./FileDrop";
@@ -19,7 +19,7 @@ export function SendFiles({
   const t = useWords();
   const lang = useLocale();
   const onlineOnly = useOnlineOnly();
-  const limits = { count: MaxFiles, size: formatBytes(MaxFileBytes, lang) };
+  const limits = { count: MaxFiles, size: FileSize.format(MaxFileBytes, lang) };
   const { sending, send } = useSendFiles({
     sortieId,
     token,

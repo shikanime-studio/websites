@@ -3,7 +3,8 @@ import type { Entry } from "@shikanime-studio/vfs";
 import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { FileThumbnail, formatBytes } from "@shikanime-studio/preview";
+import { FileThumbnail } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import { useFileMenu } from "../../hooks/drive/useFileMenu";
 import { useWords } from "../../i18n/messages";
 import { EntryMenu } from "./EntryMenu";
@@ -51,7 +52,7 @@ export function FileTile({
         <span className="flex min-w-0 grow flex-col">
           <span className="truncate text-sm">{file.name}</span>
           <span className="text-secondary font-mono text-xs">
-            {formatBytes(file.size, language)}
+            {FileSize.format(file.size, language)}
           </span>
         </span>
         <EntryMenu entry={file} items={items} onRemove={onRemove} />

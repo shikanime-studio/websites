@@ -1,4 +1,5 @@
 import type { ExportFormat, ExportOptions } from "@shikanime-studio/images";
+import { Download } from "@shikanime-studio/std/browser";
 import { Effect, Schema } from "effect";
 import { PickCancelled } from "../photos/fs";
 import { exporterOf } from "./exporters";
@@ -69,21 +70,11 @@ const picked = (handle: FileSystemFileHandle): Destination => ({
   ),
 });
 
-function saveBlob(name: string, file: Blob): void {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  // The browser reads it after the click.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 export const saveText = (name: string, text: string): void =>
-  saveBlob(name, new Blob([text], { type: "text/plain" }));
+  Effect.runSync(Download.save(new Blob([text], { type: "text/plain" }), name));
 
 const download = (name: string): Destination => ({
-  write: (file) => Effect.sync(() => saveBlob(name, file)),
+  write: (file) => Download.save(file, name),
   abandon: Effect.void,
 });
 

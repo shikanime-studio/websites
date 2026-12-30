@@ -2,7 +2,7 @@ import type { ShownFile } from "../../lib/drive/drive-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { formatBytes } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { LinkReady } from "../links/LinkReady";
@@ -34,7 +34,7 @@ export function ChosenFiles({
           <span className="text-sm">
             {t("drive.chosen", {
               count: files.length,
-              size: formatBytes(size, language),
+              size: FileSize.format(size, language),
             })}
           </span>
           <span className="flex gap-2">

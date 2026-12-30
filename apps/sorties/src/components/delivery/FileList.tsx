@@ -1,6 +1,6 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { formatBytes } from "@shikanime-studio/preview/format-bytes";
+import { FileSize } from "@shikanime-studio/std";
 import { useWords } from "../../i18n/messages";
 
 /** The names of files, and their sizes. */
@@ -19,7 +19,7 @@ export function FileList({ files }: { files: readonly FileEntry[] }) {
         >
           <span className="min-w-0 truncate text-sm">{name}</span>
           <span className="text-secondary shrink-0 font-mono text-xs">
-            {formatBytes(size, lang)}
+            {FileSize.format(size, lang)}
           </span>
         </li>
       ))}

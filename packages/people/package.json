@@ -19,6 +19,7 @@
     "@effect/platform-browser": "catalog:",
     "@litertjs/core": "catalog:runtime",
     "@shikanime-studio/images": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

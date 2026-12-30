@@ -5,7 +5,7 @@ import {
 } from "@astryxdesign/core/MetadataList";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { formatBytes } from "@shikanime-studio/preview";
+import { FileSize } from "@shikanime-studio/std";
 import { useWords } from "../../i18n/messages";
 import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import { toolIcon } from "../../lib/icons";
@@ -46,7 +46,7 @@ export function GeneralSection({ fileItem }: { fileItem: FileItem }) {
 
         <MetadataListItem label={t("info.size")}>
           <span className="text-sm font-medium">
-            {formatBytes(file.size, formattingTag[language])}
+            {FileSize.format(file.size, formattingTag[language])}
           </span>
         </MetadataListItem>
       </MetadataList>

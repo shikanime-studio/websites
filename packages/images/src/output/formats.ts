@@ -1,6 +1,7 @@
 import type { ColorSpaceId } from "./color-space";
 import type { Resize } from "./resize";
 import { Schema } from "effect";
+import * as Num from "effect/Number";
 import { ColorSpaceIdSchema } from "./color-space";
 import { FullSize, ResizeSchema } from "./resize";
 
@@ -150,9 +151,6 @@ export const choicesFor = (type: ExportFormat, range: LightRange): Choices => {
   return range === "high" && high ? high : standard;
 };
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
 const byLongEdge = (to: number): Resize => ({ by: "long", to });
 const SmallestResize = 0.01;
 
@@ -171,19 +169,19 @@ export function settleOptions(options: ExportOptions): SettledOptions {
     ...{ type, range },
     // Someone may be typing a number that is no size yet.
     resize: { by, to: Math.max(SmallestResize, to) },
-    resolution: clamp(
-      Math.round(resolution ?? UsualResolution),
-      ...([1, MostResolution] as const),
-    ),
+    resolution: Num.clamp(Math.round(resolution ?? UsualResolution), {
+      minimum: 1,
+      maximum: MostResolution,
+    }),
     notes: notes ?? "all",
     sharpening: sharpening ?? "none",
-    quality: clamp(quality, 0, 1),
+    quality: Num.clamp(quality, { minimum: 0, maximum: 1 }),
     depth: among(depths, options.depth),
     space: among(spaces, options.space),
-    headroom: clamp(
-      options.headroom ?? UsualHeadroom,
-      ...([Headrooms[0], 4] as const),
-    ),
+    headroom: Num.clamp(options.headroom ?? UsualHeadroom, {
+      minimum: Headrooms[0],
+      maximum: 4,
+    }),
     loss: among(losses, options.loss),
   };
 }
