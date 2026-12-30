@@ -1,8 +1,10 @@
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
+import * as Address from "@shikanime-studio/foundation/address";
 import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { ConventionPage } from "../../components/convention/ConventionPage";
 import { SITE } from "../../lib/config";
 import { conventionData, conventionSummary } from "../../lib/convention-data";
@@ -10,8 +12,9 @@ import { conventionAddress, readSlug } from "../../lib/conventions";
 import { conventionCopy, getConvention } from "../../rpc/client";
 
 export const Route = createFileRoute("/events/$slug")({
-  validateSearch: (search: { open?: unknown }): { open?: string } =>
-    typeof search.open === "string" ? { open: search.open } : {},
+  validateSearch: Schema.toStandardSchemaV1(
+    Schema.Struct({ open: Address.orNothing(Address.text) }),
+  ),
   loader: async ({ params }) => {
     const slug = readSlug(params.slug);
     const convention = slug === null ? null : await getConvention(slug);

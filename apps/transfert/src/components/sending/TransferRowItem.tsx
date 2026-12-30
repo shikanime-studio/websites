@@ -1,11 +1,11 @@
 import type { TransferRow } from "../../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { copyLabel } from "@shikanime-studio/foundation/sending/words";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { missedOf } from "@shikanime-studio/sdk/recipients";
 import { Check, Link2, Mail, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
 import { EmailLink } from "../emailing/EmailLink";
@@ -29,8 +29,8 @@ export function TransferRowItem({
   const t = useWords();
   const name = row.title || row.filename;
   const { state, copy } = useCopy();
-  const [isChanging, setIsChanging] = useState(false);
-  const [isEmailing, setIsEmailing] = useState(false);
+  const [changed, change] = useWindowInAddress("change");
+  const [emailed, email] = useWindowInAddress("email");
   const missed = missedOf(row.recipients).length;
   const day = useDay();
   const Icon = state === "copied" ? Check : Link2;
@@ -69,7 +69,7 @@ export function TransferRowItem({
           <StudioIconButton
             icon={<Mail className="h-4 w-4" />}
             label={t("emails.open", { name })}
-            onClick={() => setIsEmailing(true)}
+            onClick={() => email(row.id)}
             size="sm"
             tooltip={t("emails.title")}
             variant="ghost"
@@ -77,7 +77,7 @@ export function TransferRowItem({
           <StudioIconButton
             icon={<Pencil className="h-4 w-4" />}
             label={t("change.open", { name })}
-            onClick={() => setIsChanging(true)}
+            onClick={() => change(row.id)}
             size="sm"
             tooltip={t("change.title")}
             variant="ghost"
@@ -102,14 +102,14 @@ export function TransferRowItem({
       }
     >
       <EmailLink
-        isOpen={isEmailing}
-        onClose={() => setIsEmailing(false)}
+        isOpen={emailed === row.id}
+        onClose={() => email(null)}
         row={row}
       />
       <ChangeLink
-        isOpen={isChanging}
+        isOpen={changed === row.id}
         onChanged={onChanged}
-        onClose={() => setIsChanging(false)}
+        onClose={() => change(null)}
         row={row}
       />
     </LinkRow>

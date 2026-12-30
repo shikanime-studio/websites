@@ -8,6 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomRefresh } from "@effect/atom-react";
+import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { FailureNote } from "@shikanime-studio/foundation/sending/failure-note";
 import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
@@ -27,13 +28,16 @@ import { requestsClient } from "../../lib/requests/requests-client";
 /** Makes a link where anyone can send files to who asks. */
 export function AskForFiles() {
   const t = useWords();
-  const [isOpen, setIsOpen] = useState(false);
+  const [made, open] = useWindowInAddress("new");
+  const isOpen = made === "request";
+  const onOpenChange = (isNowOpen: boolean) =>
+    open(isNowOpen ? "request" : null);
   const title = t("ask.title");
   return (
     <>
       <Button
         label={t("ask.open")}
-        onClick={() => setIsOpen(true)}
+        onClick={() => open("request")}
         variant="secondary"
         width="100%"
         {...useOnlineOnly()}
@@ -41,17 +45,17 @@ export function AskForFiles() {
       <Dialog
         aria-label={title}
         isOpen={isOpen}
-        onOpenChange={setIsOpen}
+        onOpenChange={onOpenChange}
         width={440}
       >
         {isOpen ? (
           <Layout
             content={
               <LayoutContent>
-                <AskForm onClose={() => setIsOpen(false)} />
+                <AskForm onClose={() => open(null)} />
               </LayoutContent>
             }
-            header={<DialogHeader onOpenChange={setIsOpen} title={title} />}
+            header={<DialogHeader onOpenChange={onOpenChange} title={title} />}
           />
         ) : null}
       </Dialog>

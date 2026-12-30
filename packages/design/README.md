@@ -394,6 +394,10 @@ A window over the page belongs in the address too, so that the back button of a
 phone closes it instead of leaving. `useWindowInAddress("open")` does that, for
 a route whose `validateSearch` lets `open` through.
 
+So does how a page is looked at: its tab, filter or order. `useViewInAddress`
+keeps one of these, and a change takes the place of the one before, so going back
+leaves the page. "What the address says" in `AGENTS.md` has the rules.
+
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
 

@@ -1,7 +1,6 @@
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
-import { Schema } from "effect";
 import { HardDrive } from "lucide-react";
 import { StorageSettings } from "../components/storage/StorageSettings";
 import { useWords } from "../i18n/messages";
@@ -9,7 +8,7 @@ import { ACCOUNTS_SITE } from "../lib/config";
 import { settingsSearch } from "../lib/settings-search";
 
 export const Route = createFileRoute("/settings")({
-  validateSearch: Schema.toStandardSchemaV1(settingsSearch),
+  validateSearch: settingsSearch,
   component: SettingsPage,
 });
 

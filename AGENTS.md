@@ -120,6 +120,32 @@ that was learned. From there on nobody checks it again. See
   a boolean and forgets what it saw
 - **No way around** — No `as`, no `any`, no `!` on what came in
 
+### What the address says
+
+What someone looks at is in the address of the page. A refresh, the back button
+and a link sent to someone else then show the same.
+
+- **Path and search** — The path says which thing it is, and the search how it is
+  looked at: what is open over it, a tab, a filter, a search, an order, a week.
+  `new`, `open` and the like say what is done, and their value with what:
+  `?new=folder`, `?rename=<id>`
+- **Opened or changed** — What opens over the page adds to the history, so that
+  going back closes it: `useWindowInAddress`. Another tab or filter takes the
+  place of the one before: `useViewInAddress`. Both are in
+  `packages/design/src/router`
+- **Read once** — The route reads it with a Schema, in `validateSearch`, from
+  `orNothing` and `text` of `packages/foundation/src/address.ts`. What does not
+  fit, or is gone by now, is left out, and the page still opens. The usual view
+  is not written
+- **Ids, not names** — Servers write addresses down, and people send them on. So
+  an app never writes in them the name of a person or a file, an email address,
+  a message or a password. What is private and has to outlive a refresh goes in
+  the state of the history entry, as in `usePeopleSearch` of Accounts
+- **What is typed** — A search is in the address, with `useTypedText` of
+  `packages/design` for its field, unless it looks for people
+- **Not in it** — A draft, an open menu, what is loading, a choice that stays (a
+  setting), and the question before something is deleted
+
 ### What goes wrong
 
 Whoever is in front of the page learns what went wrong and what helps. So an

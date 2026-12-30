@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./address": "./src/address.ts",
     "./attention": "./src/attention/use-attention.ts",
     "./attention/needing": "./src/attention/needing.ts",
     "./attention/off": "./src/components/attention/Off.tsx",

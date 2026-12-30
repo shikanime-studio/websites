@@ -1,9 +1,9 @@
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { ClosedPage } from "../../components/pages/ClosedPage";
 import { PeopleFound } from "../../components/people/PeopleFound";
+import { usePeopleSearch } from "../../hooks/usePeopleSearch";
 import { useRole } from "../../hooks/useRole";
 import { useWords } from "../../i18n/messages";
 import { may } from "../../lib/roles";
@@ -20,7 +20,7 @@ function PeoplePage() {
 
 function People() {
   const t = useWords();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = usePeopleSearch();
   return (
     <PageShell>
       <StudioPageHeader lede={t("people.lead")} title={t("people.title")} />

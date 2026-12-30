@@ -11,6 +11,7 @@ and this package puts the rest around it:
 
 | Entry              | Gives                                                                           |
 | ------------------ | ------------------------------------------------------------------------------- |
+| `./address`        | `orNothing`, `text`: what the address of a page can say, for `validateSearch`   |
 | `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
 | `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |

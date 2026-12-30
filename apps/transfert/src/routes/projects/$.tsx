@@ -7,12 +7,12 @@ import { DrivePage } from "../../components/drive/DrivePage";
 import { useWords, wordIn } from "../../i18n/messages";
 import { projectsAtom } from "../../lib/drive/drive-atoms";
 import { projectPlace } from "../../lib/drive/drive-place";
+import { folderSearch } from "../../lib/drive/drive-search";
 
 /** The folder of a project. The address is its id, then every folder in it. */
 export const Route = createFileRoute("/projects/$")({
   // It shows private files only, which are asked for by the page itself.
-  validateSearch: (search: { open?: unknown }): { open?: string } =>
-    search.open === undefined ? {} : { open: String(search.open) },
+  validateSearch: folderSearch,
   ssr: false,
   head: () => ({
     meta: [
