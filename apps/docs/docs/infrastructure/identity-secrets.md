@@ -49,5 +49,5 @@ To change one, see [Change a secret](./guides/change-a-secret.md).
 ## Signed commits
 
 `main` takes only signed commits. The
-[identities](https://github.com/shikanime-labs/identities) module gives Git the
-right name and signing key for each repository.
+[identities](https://github.com/shikanime-labs/machines/blob/main/docs/identities.md)
+modules in machines give Git the right name and signing key for each repository.
