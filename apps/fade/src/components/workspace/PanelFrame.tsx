@@ -35,7 +35,7 @@ export function PanelFrame({ space, box }: { space: Space; box: Box }) {
         {front.within === undefined && <Explain id={front.id} name={title} />}
         {!holdsPreview(space) && (
           <StudioIconButton
-            icon={<Minus className="h-3.5 w-3.5" />}
+            icon={<Minus className="h-4 w-4" />}
             label={t("panel.hide", { panel: title })}
             size="sm"
             variant="ghost"

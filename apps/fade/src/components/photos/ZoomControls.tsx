@@ -18,6 +18,11 @@ import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 const percentOf = (scale: number | null) =>
   scale === null ? "–" : `${Math.round(scale * 100)}%`;
 
+/** Between what moves the photo, what zooms it, and what does so at once. */
+const Line = () => (
+  <span aria-hidden className="border-border -my-1 self-stretch border-l" />
+);
+
 interface ZoomControlsProps {
   /** The id of the words that say why it can't zoom, where it can't. */
   offBecause?: string;
@@ -51,6 +56,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
       className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : "absolute bottom-2 left-1/2 -translate-x-1/2"}`}
     >
       <HandButton isOff={isOff} />
+      <Line />
       {!isPhone && (
         <StudioIconButton
           icon={<Minus className="h-4 w-4" />}
@@ -78,6 +84,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
           onClick={closer}
         />
       )}
+      <Line />
       <Button
         label={t(isClose ? "zoom.fit" : "zoom.full")}
         size="sm"
