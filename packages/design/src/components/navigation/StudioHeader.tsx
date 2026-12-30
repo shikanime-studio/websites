@@ -151,7 +151,7 @@ export function StudioHeader({
         {center ? <div className="studio-header__center">{center}</div> : null}
 
         <div className="studio-header__actions">
-          {actions}
+          <div className="studio-header__own">{actions}</div>
           <div className="studio-header__group">
             {attention ? (
               <div className="studio-attention">{attention}</div>
