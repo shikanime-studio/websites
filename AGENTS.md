@@ -103,10 +103,46 @@ that was learned. From there on nobody checks it again. See
   a boolean and forgets what it saw
 - **No way around** — No `as`, no `any`, no `!` on what came in
 
+### What goes wrong
+
+Whoever is in front of the page learns what went wrong and what helps. So an
+error keeps its type from where it happens to the words on the screen.
+
+- **Typed** — An error is a `Schema.TaggedError`, one for each thing that went
+  wrong in its own way, in the type of the effect and in the `error` of its call.
+  What can't happen unless the code is wrong is a defect: `Effect.orDie`
+- **Words for each** — A feature has one `Match.typeTags<Refusal, string>()` with
+  the words for all its errors, so a new one without words does not compile. What
+  every call can meet (no connection, no answer, signed out, too fast) has its
+  words in `packages/app`. `useFailure` and `FailureText` take both
+- **What helps** — The words say what to do next: wait, sign in, choose another
+  name. Only a defect is just "something went wrong", and it is logged with its
+  cause
+- **Nothing dropped** — No `catch(() => {})`, and no `[]` or `null` in place of
+  an error. What may fail without anyone minding is
+  `Effect.ignore({ log: true })`
+
+`useChange` of Accounts is the example. `failureLint` refuses a failure that is
+caught and not looked at. A workspace adds it once it follows.
+
 ### Packages
 
-A package is written like the packages of Effect, so that whoever knows one
-knows all. `packages/plugins` is the example.
+A package feels native where it is used, as if the makers of that tool had
+written it. One that is used in several places has an entry for each, named after
+the tool, and nothing of one tool is in the entry of another.
+
+| Used in             | Looks like                                                                               | Entry                |
+| ------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| our own code        | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name  |
+| `vite.config.ts`    | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`             |
+| `astro.config.mjs`  | an Astro integration: the same, with `hooks`                                             | `./astro`            |
+| `eslint.config.ts`  | flat config: an object, or a function that takes more of them                            | `./eslint`           |
+| `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                            | `./vitest`, `./playwright` |
+| a page              | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name  |
+| a service worker    | the platform: events, `Request` and `Response`, and no library to download               | what registers it    |
+
+What only computes behind such an entry still follows the rules for our own
+code. Those are:
 
 - **Modules** — A module is one concept. `index.ts` exports each under its name,
   `export * as OpenList from "./open-list"`, and nothing else. It is used as
@@ -134,9 +170,7 @@ knows all. `packages/plugins` is the example.
   a service worker, a React component
 - **Comments** — Each export says in a sentence what it is for
 
-`packageLint` checks what it can of this. Packages of components (`design`,
-`icons`, `preview`) and `config` keep the rules above for what is not a
-component or a tool.
+`packageLint` checks what it can of this, in packages for our own code.
 
 ### Databases
 
@@ -148,18 +182,23 @@ Better Auth are Better Auth's, and come from `packages/app/src/auth/tables.ts`.
   `user_settings`, with `user_id` as its key
 - **Ids** — `id`, a text that nobody can guess. A table that only links two
   others has both as its key
-- **Never `is_`** — What is stored or sent says when or which, not yes or no: a
-  time (`findable_since`, null until then) or a named state
-  (`visibility: hidden | findable`)
+- **Never `is_`** — Nor `has_` or `can_`. What is stored or sent says when or
+  which, not yes or no: a time (`findable_since`, null until then) or a named
+  state (`visibility: hidden | findable`)
 - **Times** — `integer` with `mode: "timestamp"`, in seconds. `_at` for what
   happened, `_since` for what holds from then on. A day is a text,
-  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place has that
-  place's `timezone` beside it
+  `YYYY-MM-DD`, that ends in `_on`. A time on the clock of a place is a
+  text that ends in `_local`, with that place's `timezone` beside it
 - **Choices** — `text` with an `enum`, never a number
+- **Names** — A name says what it holds to who never saw the code. It says whose
+  id it is when another service made it (`google_event_id`), the unit of a
+  measure (`size_bytes`, `duration_minutes`), `_count` for how many, and `_url`
+  for an address. No `type`, `data` or `related_id`
 - **People** — `user_id` for whose it is, `<verb>_by` for who did it, as in
   `sent_by`. Both point at `user`
-- **References** — Say what happens when the other row goes: `cascade` for what
-  has no use without it, `set null` or `no action` otherwise
+- **References** — End in `_id`, or in `_by` for a person. Say what happens when
+  the other row goes: `cascade` for what has no use without it, `set null` or
+  `no action` otherwise
 - **Missing** — `null`, never an empty text. SQLite takes each null of a unique
   index for another value, so a second index covers those rows, as
   `drive_entry_name` does

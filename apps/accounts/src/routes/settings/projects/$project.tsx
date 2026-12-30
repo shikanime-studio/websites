@@ -4,17 +4,19 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { FailureText } from "@shikanime-studio/app/failure-text";
 import {
   PageShell,
   StudioPageHeader,
   StudioPath,
 } from "@shikanime-studio/design";
 import { createFileRoute } from "@tanstack/react-router";
-import { isSuccess, matchWithError } from "effect/reactivity/AsyncResult";
+import { isSuccess, match } from "effect/reactivity/AsyncResult";
 import { EndProject } from "../../../components/projects/EndProject";
 import { InviteSomeone } from "../../../components/projects/InviteSomeone";
 import { ProjectName } from "../../../components/projects/ProjectName";
 import { ProjectPeople } from "../../../components/projects/ProjectPeople";
+import { useProjectRefusals } from "../../../hooks/useProjectRefusals";
 import { useWords } from "../../../i18n/messages";
 import { projectAtom } from "../../../lib/atoms";
 import { TRANSFERT_SITE } from "../../../lib/config";
@@ -27,19 +29,22 @@ export const Route = createFileRoute("/settings/projects/$project")({
 
 function ProjectPage() {
   const t = useWords();
+  const refusals = useProjectRefusals();
   const result = useAtomValue(projectAtom(Route.useParams().project));
-  const failed = (isGone: boolean) => (
-    <EmptyState
-      headingLevel={1}
-      title={t(isGone ? "project.notFound" : "project.failed")}
-      {...(isGone && { description: t("project.notFoundHint") })}
-      actions={<Button href="/settings/projects" label={t("projects")} />}
-    />
-  );
-  const page = matchWithError(result, {
+  const page = match(result, {
     onInitial: () => <Skeleton height={320} />,
-    onError: ({ _tag }) => failed(_tag === "ProjectNotFound"),
-    onDefect: () => failed(false),
+    onFailure: ({ cause }) => (
+      <EmptyState
+        headingLevel={1}
+        title={t("project.notOpen")}
+        actions={
+          <div className="flex flex-col items-center gap-4">
+            <FailureText cause={cause} own={refusals} />
+            <Button href="/settings/projects" label={t("projects")} />
+          </div>
+        }
+      />
+    ),
     onSuccess: ({ value: project }) => (
       <>
         <StudioPageHeader

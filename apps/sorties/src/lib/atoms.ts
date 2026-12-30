@@ -1,4 +1,4 @@
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import { flow, Schema } from "effect";
 import {
   family,
@@ -34,28 +34,28 @@ const revalidated = flow(
   withServerValueInitial,
 );
 
-export const flagsAtom = kept(copies.of(["getFlags"], Flags), (client) =>
+export const flagsAtom = kept(Copies.device.of(["getFlags"], Flags), (client) =>
   client("getFlags", undefined),
 ).pipe(withServerValueInitial);
 
 export const sortiesAtom = kept(
-  copies.of(["listSorties"], Schema.Array(Sortie)),
+  Copies.device.of(["listSorties"], Schema.Array(Sortie)),
   (client) => client("listSorties", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
 export const sortieAtom = family((id: string) =>
-  kept(copies.of(["getSortie", id], SortieDetail), (client) =>
+  kept(Copies.device.of(["getSortie", id], SortieDetail), (client) =>
     client("getSortie", { id }),
   ).pipe(withReactivity([{ sortie: [id] }]), revalidated),
 );
 
 export const myProfileAtom = kept(
-  copies.of(["getMyProfile"], MyProfile),
+  Copies.device.of(["getMyProfile"], MyProfile),
   (client) => client("getMyProfile", undefined),
 ).pipe(withReactivity(["myProfile"]), withServerValueInitial);
 
 export const knownPeopleAtom = kept(
-  copies.of(["listKnownPeople"], Schema.Array(KnownPerson)),
+  Copies.device.of(["listKnownPeople"], Schema.Array(KnownPerson)),
   (client) => client("listKnownPeople", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
@@ -64,26 +64,26 @@ export const searchCharactersAtom = family((query: string) =>
 );
 
 export const planAtom = family((token: string) =>
-  kept(copies.of(["getPlan", token], Plan), (client) =>
+  kept(Copies.device.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
 );
 
 export const deliveriesAtom = family((token: string) =>
-  kept(copies.of(["listDeliveries", token], Deliveries), (client) =>
+  kept(Copies.device.of(["listDeliveries", token], Deliveries), (client) =>
     client("listDeliveries", { token }),
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
 export const folderAtom = family((token: string) =>
-  kept(copies.of(["getFolder", token], Folder), (client) =>
+  kept(Copies.device.of(["getFolder", token], Folder), (client) =>
     client("getFolder", { token }),
   ).pipe(withReactivity([{ folder: [token] }]), revalidated),
 );
 
 export const conventionAtom = family((slug: string) =>
   kept(
-    copies.of(["getConvention", slug], Schema.NullOr(Convention)),
+    Copies.device.of(["getConvention", slug], Schema.NullOr(Convention)),
     (client) => client("getConvention", { slug }),
   ).pipe(revalidated),
 );

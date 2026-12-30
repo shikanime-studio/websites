@@ -50,7 +50,8 @@ const wrong: Record<string, () => SQLiteColumnBuilderBase> = {
   _links: () => text().default("[]"),
   _by: () => text(),
   _key: () => integer().primaryKey(),
-  _owner: () => text().references(() => users.id),
+  _parent_id: () => text().references(() => users.id),
+  _local: () => text(),
 };
 
 it("finds nothing in tables that keep to the rules", async () => {
@@ -92,6 +93,33 @@ it("names the one column that does not", async () => {
         expect(faults[0]).toContain(`${table}.${start}${end} `);
       },
     ),
+  );
+});
+
+it("wants no column that asks yes or no, whatever it holds", async () => {
+  await fc.assert(
+    fc.property(
+      name,
+      word,
+      fc.constantFrom("is", "has", "can", "should"),
+      fc.constantFrom(...Object.values(right)),
+      (table, about, asks, column) => {
+        const asked = `${asks}_${about}`;
+        expect(faultsOf(table, { [asked]: column() })).toContainEqual(
+          expect.stringContaining(`${table}.${asked} asks`),
+        );
+      },
+    ),
+  );
+});
+
+it("wants the timezone beside a time on the clock of a place", async () => {
+  await fc.assert(
+    fc.property(name, name, (table, start) => {
+      expect(
+        faultsOf(table, { [`${start}_local`]: text(), timezone: text() }),
+      ).toEqual([]);
+    }),
   );
 });
 

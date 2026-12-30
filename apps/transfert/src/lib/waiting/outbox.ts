@@ -1,5 +1,5 @@
 import type { SendFilesType, TransferServer } from "./send-files";
-import { ChangeRefused } from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/app/outbox";
 import { studioOutbox } from "@shikanime-studio/app/outbox-atoms";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -92,7 +92,7 @@ export const sendNowAtom = runtime.fn<{
   sendFiles(server, () => Effect.succeed(files))(transfer).pipe(
     Effect.mapError(
       (error) =>
-        new ChangeRefused({
+        new Outbox.ChangeRefused({
           reason: error._tag === "FilesRefused" ? error.reason : "",
         }),
     ),

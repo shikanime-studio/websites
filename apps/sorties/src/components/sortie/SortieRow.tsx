@@ -26,9 +26,9 @@ export function SortieRow({ sortie }: { sortie: Sortie }) {
         </span>
       </span>
       <span className="text-secondary shrink-0 font-mono text-xs">
-        {sortie.shootingDate
-          ? formatShootDate(sortie.shootingDate, lang)
-          : t(sortie.windowStart ? "home.lookingForDate" : "home.dateTbd")}
+        {sortie.startsLocal
+          ? formatShootDate(sortie.startsLocal, lang)
+          : t(sortie.windowStartsOn ? "home.lookingForDate" : "home.dateTbd")}
       </span>
     </SortieLink>
   );

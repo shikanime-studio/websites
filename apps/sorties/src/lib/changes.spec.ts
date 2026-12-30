@@ -26,7 +26,7 @@ const move = fc.record({
 const window = fc.record({
   _tag: fc.constant("setWindow" as const),
   token,
-  windowStart: fc.constantFrom("2027-01-01", "2027-02-01"),
+  windowStartsOn: fc.constantFrom("2027-01-01", "2027-02-01"),
   windowDays: fc.integer({ min: 1, max: 14 }),
   durationMinutes: fc.integer({ min: 30, max: 900 }),
 });
@@ -52,9 +52,9 @@ const creation = fc.record({
   title: fc.string(),
   description: fc.string(),
   locationName: fc.string(),
-  locationQuery: fc.string(),
+  locationAddress: fc.string(),
   timezone: fc.string(),
-  invitees: fc.constant([]),
+  guests: fc.constant([]),
 });
 const changes: fc.Arbitrary<ChangeType[]> = fc.array(
   fc.oneof(move, window, statusChange, saving, creation),
@@ -67,17 +67,17 @@ const sortieOf = (key: string, at: SortieStatus): SortieType => ({
   title: "",
   description: "",
   status: at,
-  photographerId: "p",
-  clientId: "c",
-  characterName: "",
-  shootingDate: null,
+  ledBy: "p",
+  requestedBy: "c",
+  characterNames: "",
+  startsLocal: null,
   timezone: "Europe/Paris",
   shareToken: key === "1" ? "a" : "b",
-  windowStart: null,
+  windowStartsOn: null,
   durationMinutes: 60,
-  invitees: [],
+  guests: [],
   locationName: "",
-  locationQuery: "",
+  locationAddress: "",
   locationLat: null,
   locationLng: null,
   convention: null,
@@ -93,13 +93,13 @@ interface World {
 }
 const plan: fc.Arbitrary<PlanType> = fc.record({
   viewer: fc.constantFrom("visitor", "member", "owner"),
-  windowStart: fc.constantFrom(null, "2026-12-01"),
+  windowStartsOn: fc.constantFrom(null, "2026-12-01"),
   windowDays: fc.integer({ min: 1, max: 14 }),
   durationMinutes: fc.integer({ min: 30, max: 900 }),
   timezone: fc.constant("Europe/Paris"),
-  shootingDate: fc.constant(null),
+  startsLocal: fc.constant(null),
   canWriteEvent: fc.boolean(),
-  eventLink: fc.constant(null),
+  googleEventUrl: fc.constant(null),
   people: fc.constant([]),
   guests: fc.constant([]),
 });
@@ -135,7 +135,7 @@ function take(before: World, change: ChangeType): World {
     case "setWindow":
       return planned(change.token, (old) => ({
         ...old,
-        windowStart: change.windowStart,
+        windowStartsOn: change.windowStartsOn,
         windowDays: change.windowDays,
         durationMinutes: change.durationMinutes,
       }));

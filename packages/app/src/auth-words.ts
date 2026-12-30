@@ -1,9 +1,12 @@
+import { Schema } from "effect";
+
 /** What a call to Better Auth from a page comes back with when it is refused. */
-export interface AuthError {
-  message?: string | undefined;
+export const AuthErrorSchema = Schema.Struct({
+  message: Schema.optional(Schema.String),
   /** Only there once `authWords` has put `message` in the reader's language. */
-  originalMessage?: unknown;
-}
+  originalMessage: Schema.optional(Schema.Unknown),
+});
+export type AuthError = typeof AuthErrorSchema.Type;
 
 /**
  * Why Better Auth refused, in the language of the reader. What it has no

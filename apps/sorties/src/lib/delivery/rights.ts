@@ -11,7 +11,7 @@ import { Database } from "../database";
 
 /** Everyone on an outing has photos to share. A shoot has a photographer. */
 export const maySend = (sortie: SortieRow, userId: string) =>
-  sortie.kind === "outing" || sortie.photographerId === userId;
+  sortie.kind === "outing" || sortie.ledBy === userId;
 
 /** The sortie behind a link. */
 export const sortieBy = Effect.fnUntraced(function* (token: string) {

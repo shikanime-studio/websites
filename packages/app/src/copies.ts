@@ -26,7 +26,7 @@ export interface Copies {
  * Copies in `store`. A store that fails is one without copies: an app works
  * without them, only not without a connection.
  */
-export function copiesIn(store: Effect.Effect<KeyValueStore>): Copies {
+export function make(store: Effect.Effect<KeyValueStore>): Copies {
   const quietly = <A>(step: Effect.Effect<A, unknown>, otherwise: A) =>
     Effect.catchCause(step, () => Effect.succeed(otherwise));
   return {
@@ -65,10 +65,12 @@ const runtime = ManagedRuntime.make(layer);
  * The copies of this app on this device. The server answers many people, so it
  * keeps none.
  */
-export const copies: Copies = copiesIn(
+export const device: Copies = make(
   typeof indexedDB === "undefined"
     ? Effect.die("There is nothing to keep copies in.")
-    : Effect.promise(() => runtime.runPromise(KeyValueStore)),
+    : Effect.flatMap(runtime.contextEffect, (context) =>
+        Effect.provideContext(KeyValueStore, context),
+      ),
 );
 
 /** The server did not answer, as opposed to what it answered. */

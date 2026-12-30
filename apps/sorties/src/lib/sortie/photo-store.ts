@@ -7,7 +7,7 @@ import { photoRoom } from "./photo-room";
 type NewPhoto = typeof schema.sortiePhotos.$inferInsert & { id: string };
 
 const { sortiePhotos: photos } = schema;
-const kept = sql<number>`coalesce(sum(${photos.size}), 0)`;
+const kept = sql<number>`coalesce(sum(${photos.sizeBytes}), 0)`;
 
 /**
  * Takes the room of a photo before it is stored, or says whose room is full.
@@ -24,7 +24,7 @@ export async function takePhotoRoom(
   const taken = await db
     .insert(photos)
     .select(
-      sql`select ${photo.id}, ${photo.sortieId}, ${photo.objectKey}, ${photo.contentType}, ${photo.size}, ${photo.uploadedBy}, ${createdAt} where ${ofPerson} + ${photo.size} <= ${photoRoom.person} and ${ofEveryone} + ${photo.size} <= ${photoRoom.everyone}`,
+      sql`select ${photo.id}, ${photo.sortieId}, ${photo.objectKey}, ${photo.contentType}, ${photo.sizeBytes}, ${photo.uploadedBy}, ${createdAt} where ${ofPerson} + ${photo.sizeBytes} <= ${photoRoom.person} and ${ofEveryone} + ${photo.sizeBytes} <= ${photoRoom.everyone}`,
     )
     .returning({ id: photos.id });
   if (taken.length > 0) return null;
@@ -32,7 +32,7 @@ export async function takePhotoRoom(
     .select({ bytes: kept })
     .from(photos)
     .where(eq(photos.uploadedBy, photo.uploadedBy));
-  return (used?.bytes ?? 0) + photo.size > photoRoom.person
+  return (used?.bytes ?? 0) + photo.sizeBytes > photoRoom.person
     ? "person"
     : "everyone";
 }

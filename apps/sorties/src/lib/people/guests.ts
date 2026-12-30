@@ -1,7 +1,7 @@
 import type { SearchableItem } from "@astryxdesign/core/Typeahead";
 import type { KnownPerson, StudioPerson } from "../../rpc/contract";
-import type { Invitee } from "../sortie/sharing";
-import { parseInviteeInput } from "../sortie/sharing";
+import type { Guest } from "../sortie/sharing";
+import { parseGuestInput } from "../sortie/sharing";
 
 type Known = typeof KnownPerson.Type;
 type Studio = typeof StudioPerson.Type;
@@ -11,7 +11,7 @@ export type GuestKind = "account" | "guest" | "new";
 
 /** One line of the list. A pasted list of addresses is one line too. */
 export type GuestItem = SearchableItem<
-  | { readonly kind: GuestKind; readonly guests: readonly Invitee[] }
+  | { readonly kind: GuestKind; readonly guests: readonly Guest[] }
   /** Found in Accounts, which tells their address once they are picked. */
   | { readonly kind: "studio"; readonly person: Studio }
 >;
@@ -23,10 +23,10 @@ const SPACES = /\s+/;
 const plain = (text: string) =>
   text.normalize("NFD").replace(MARKS, "").toLowerCase();
 
-const nameOf = ({ name, email }: Invitee) => name || email;
+const nameOf = ({ name, email }: Guest) => name || email;
 
 export const guestItem = (
-  { name, email }: Invitee,
+  { name, email }: Guest,
   kind: GuestKind = "new",
 ): GuestItem => ({
   id: email,
@@ -35,7 +35,7 @@ export const guestItem = (
 });
 
 /** The guests that a line stands for, as far as their address is known. */
-export const guestsOf = ({ auxiliaryData }: GuestItem): readonly Invitee[] =>
+export const guestsOf = ({ auxiliaryData }: GuestItem): readonly Guest[] =>
   !auxiliaryData || auxiliaryData.kind === "studio" ? [] : auxiliaryData.guests;
 
 export const studioItem = (person: Studio): GuestItem => ({
@@ -58,17 +58,17 @@ export function findGuests(text: string, known: readonly Known[]): GuestItem[] {
     const told = plain(`${person.name} ${person.email}`);
     return words.every((word) => told.includes(word));
   });
-  const { invitees, invalid } = parseInviteeInput(text);
-  const isKnown = invitees.every(({ email }) =>
+  const { guests, invalid } = parseGuestInput(text);
+  const isKnown = guests.every(({ email }) =>
     found.some((person) => person.email === email),
   );
-  if (invitees.length === 0 || invalid.length > 0 || isKnown) {
+  if (guests.length === 0 || invalid.length > 0 || isKnown) {
     return found.map(knownItem);
   }
   const typed: GuestItem = {
-    id: invitees.map(({ email }) => email).join(","),
-    label: invitees.map(nameOf).join(", "),
-    auxiliaryData: { kind: "new", guests: invitees },
+    id: guests.map(({ email }) => email).join(","),
+    label: guests.map(nameOf).join(", "),
+    auxiliaryData: { kind: "new", guests },
   };
   return [typed, ...found.map(knownItem)];
 }
@@ -93,9 +93,9 @@ export function withStudioPeople(
 
 /** Everyone once, in the order they were added. */
 export const withGuests = (
-  guests: readonly Invitee[],
-  added: readonly Invitee[],
-): Invitee[] =>
+  guests: readonly Guest[],
+  added: readonly Guest[],
+): Guest[] =>
   [
     ...new Map(
       // The first one stays, and a Map keeps the last.

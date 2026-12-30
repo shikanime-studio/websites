@@ -27,19 +27,19 @@ flowchart LR
 
 ```mermaid
 erDiagram
-  user ||--o{ sortie : "photographer, client"
+  user ||--o{ sortie : "leads, asked"
   sortie ||--o{ sortie_cast : "call sheet"
   sortie ||--o{ sortie_attendee : "joined by link"
   sortie ||--o{ sortie_invite : "links by role"
   sortie ||--o{ sortie_photo : delivers
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_folder : "keeps its files in"
+  sortie ||--o| sortie_project : "keeps its files in"
   sortie ||--o{ sortie_character : shows
   sortie_character }o--|| character : is
   character }o--o| series : "comes from"
   sortie ||--o{ sortie_location : "shared positions"
   sortie ||--o{ sortie_calendar : "read for"
-  sortie_calendar ||--o{ sortie_busy : contains
+  sortie_calendar ||--o{ sortie_busy_time : contains
   user ||--o| photographer_profile : has
 ```
 
@@ -127,7 +127,7 @@ that there are files.
 
 ### In a folder
 
-`sortie_folder` says which project of Accounts keeps the files of a sortie, and
+`sortie_project` says which project of Accounts keeps the files of a sortie, and
 who made it. The page then lists and adds files in Transfert itself, as who is
 signed in there: the server of Sorties never has them, and can't read them.
 
@@ -145,9 +145,9 @@ sequenceDiagram
   W->>W: tell the others
 ```
 
-- `seats` has who Sorties put in the project, and as what. Accounts is asked only
-  for what differs from who is on the sortie now, when someone joins or leaves,
-  and again when someone looks if that failed.
+- `members` has who Sorties put in the project, and as what. Accounts is asked
+  only for what differs from who is on the sortie now, when someone joins or
+  leaves, and again when someone looks if that failed.
 - People whom the owner added or removed in Accounts are left alone.
 - A project has a folder only if its owner has a drive. Sorties can't know that
   before, so it offers the way back to links.

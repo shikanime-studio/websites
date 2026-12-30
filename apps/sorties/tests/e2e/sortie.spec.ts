@@ -339,7 +339,7 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
     ),
   });
   await expect(
-    photographer.page.getByRole("img", { name: /^Shoot \d+/ }),
+    photographer.page.getByRole("img", { name: /^Shoot [\da-f-]{36}$/ }),
   ).toBeVisible();
 
   // Whose room is full decides what the photographer reads.
@@ -365,7 +365,9 @@ test("a photographer runs a shoot up to its photos", async ({ browser }) => {
 
   // The cast sees the shoot and its photos, and cannot run it.
   await cosplayer.page.goto(photographer.page.url());
-  const photo = cosplayer.page.getByRole("img", { name: /^Shoot \d+/ });
+  const photo = cosplayer.page.getByRole("img", {
+    name: /^Shoot [\da-f-]{36}$/,
+  });
   await expect(photo).toBeVisible();
   await expect
     .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))

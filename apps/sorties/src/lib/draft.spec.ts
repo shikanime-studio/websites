@@ -20,7 +20,7 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
   date: fc.option(text),
   days: fc.option(
     fc.record({
-      windowStart: text,
+      windowStartsOn: text,
       windowDays: fc.nat(),
       durationMinutes: fc.nat(),
     }),

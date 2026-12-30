@@ -5,6 +5,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/atoms";
 import { Client } from "../../rpc/client";
@@ -17,6 +18,7 @@ export function MakeProject() {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   const [name, setName] = useState("");
   // The same one when it is tried again, so that there is one project.
   const [id, setId] = useState(() => crypto.randomUUID());
@@ -29,8 +31,7 @@ export function MakeProject() {
           payload: { id, name: name.trim() },
           reactivityKeys: Projects,
         }),
-      { TooMany: "projects.tooMany" },
-      "projects.makeFailed",
+      refusals,
     );
     if (!isMade) return;
     setName("");

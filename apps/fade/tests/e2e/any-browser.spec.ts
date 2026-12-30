@@ -9,7 +9,8 @@ import { createProject, fixture, slider, toProjects } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
- * WebGPU. This runs in Chromium, Firefox and WebKit, the engine of Safari.
+ * WebGPU. This runs in Chromium, Firefox and WebKit, the engine of Safari. Those
+ * with the tag `@phone` also run at the size of a phone.
  */
 
 const test = base.extend<{ context: BrowserContext }>({
@@ -98,19 +99,21 @@ test.beforeEach(async ({ page }) => {
   }).toPass({ timeout: 150_000 });
 });
 
-test("photos are chosen, looked at, and there after a refresh", async ({
-  page,
-}) => {
-  await isDrawn(page, first);
-  await expect(
-    page.getByText("Edits are not shown and zoom is off"),
-  ).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await isDrawn(page, second);
+test(
+  "photos are chosen, looked at, and there after a refresh",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await isDrawn(page, first);
+    await expect(
+      page.getByText("Edits are not shown and zoom is off"),
+    ).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await isDrawn(page, second);
 
-  await page.reload();
-  await isDrawn(page, second);
-});
+    await page.reload();
+    await isDrawn(page, second);
+  },
+);
 
 test("what this browser can't do is there, but off, with the reason", async ({
   page,
@@ -223,34 +226,35 @@ test("the workspaces open, and the library knows the camera", async ({
   await expect(version).toBeVisible();
 });
 
-test("photos of the drive that were seen open without a network", async ({
-  context,
-  page,
-}) => {
-  const drive = new FakeDrive();
-  for (const name of [first, second]) {
-    drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
-  }
-  await drive.serve(context);
-  await page.evaluate(() =>
-    localStorage.setItem("fade-drive-kind", `"studio"`),
-  );
-  await page.goto("/projects?new=true");
-  await page.getByRole("button", { name: "Choose from drive" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose from drive" });
-  await dialog.getByRole("button", { name: "shoot" }).click();
-  await dialog.getByRole("button", { name: "Choose this folder" }).click();
-  await expect(dialog).toBeHidden();
-  await createProject(page, "From the drive");
-  await isDrawn(page, first);
-  await page.keyboard.press("ArrowRight");
-  await isDrawn(page, second);
+test(
+  "photos of the drive that were seen open without a network",
+  { tag: "@phone" },
+  async ({ context, page }) => {
+    const drive = new FakeDrive();
+    for (const name of [first, second]) {
+      drive.put(`shoot/${name}`, Buffer.from(fixture(name).bytes));
+    }
+    await drive.serve(context);
+    await page.evaluate(() =>
+      localStorage.setItem("fade-drive-kind", `"studio"`),
+    );
+    await page.goto("/projects?new=true");
+    await page.getByRole("button", { name: "Choose from drive" }).click();
+    const dialog = page.getByRole("dialog", { name: "Choose from drive" });
+    await dialog.getByRole("button", { name: "shoot" }).click();
+    await dialog.getByRole("button", { name: "Choose this folder" }).click();
+    await expect(dialog).toBeHidden();
+    await createProject(page, "From the drive");
+    await isDrawn(page, first);
+    await page.keyboard.press("ArrowRight");
+    await isDrawn(page, second);
 
-  drive.isReachable = false;
-  await page.reload();
-  await isDrawn(page, second);
-  await page.keyboard.press("ArrowLeft");
-  await isDrawn(page, first);
-  expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
-  expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
-});
+    drive.isReachable = false;
+    await page.reload();
+    await isDrawn(page, second);
+    await page.keyboard.press("ArrowLeft");
+    await isDrawn(page, first);
+    expect(drive.downloads.get(`shoot/${first}`)).toBe(1);
+    expect(drive.downloads.get(`shoot/${second}`)).toBe(1);
+  },
+);

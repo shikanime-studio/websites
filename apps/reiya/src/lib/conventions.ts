@@ -61,15 +61,15 @@ export function readWebsite(text: string | null): string | null {
   return protocol === "https:" || protocol === "http:" ? href : null;
 }
 
+const understood = Option.liftThrowable(
+  (timeZone: string) =>
+    new Intl.DateTimeFormat("en", { timeZone }).resolvedOptions().timeZone,
+);
+
 /** A time zone that a calendar understands, or null. */
 export function readTimeZone(text: string | null): string | null {
   if (!text) return null;
-  try {
-    return new Intl.DateTimeFormat("en", { timeZone: text }).resolvedOptions()
-      .timeZone;
-  } catch {
-    return null;
-  }
+  return Option.getOrNull(understood(text));
 }
 
 export interface Point {

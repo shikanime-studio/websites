@@ -15,9 +15,9 @@ export function PastRow({ item }: { item: PublicProfile["past"][number] }) {
       icon={<Images className="text-secondary" size={16} />}
       title={item.title}
     >
-      {item.shootingDate ? (
+      {item.startsLocal ? (
         <span className="text-secondary hidden shrink-0 text-xs sm:block">
-          {item.shootingDate.slice(0, 10)}
+          {item.startsLocal.slice(0, 10)}
         </span>
       ) : null}
     </WorkRow>

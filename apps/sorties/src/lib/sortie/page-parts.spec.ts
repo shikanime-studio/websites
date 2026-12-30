@@ -13,8 +13,8 @@ const day = fc
   })
   .map((date) => date.toISOString().slice(0, 10));
 const moment = {
-  plan: fc.option(fc.record({ viewer, windowStart: fc.option(day) })),
-  shootingDate: fc.option(day),
+  plan: fc.option(fc.record({ viewer, windowStartsOn: fc.option(day) })),
+  startsLocal: fc.option(day),
   hasCome: fc.boolean(),
   hasFiles: fc.boolean(),
 };
@@ -98,7 +98,7 @@ describe("the planner", () => {
       fc.property(shoot, (given) => {
         const { planner } = shootParts(given);
         const isLooking =
-          given.shootingDate === null || (given.plan?.windowStart ?? null);
+          given.startsLocal === null || (given.plan?.windowStartsOn ?? null);
         if (planner !== "nowhere") {
           expect(planner).toBe(isLooking ? "page" : "more");
         }

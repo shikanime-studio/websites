@@ -11,7 +11,7 @@ const send = createIsomorphicFn()
   })
   .client((): typeof fetch => (input, init) => fetch(input, init));
 
-export const { Client, run } = studioRpc(
+export const { Client, call, run } = studioRpc(
   "accounts/Rpc",
   group,
   send,

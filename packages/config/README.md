@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry          | Gives                                | For                                     |
 | -------------- | ------------------------------------ | --------------------------------------- |
-| `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint` | `eslint.config.ts`       |
+| `./eslint`     | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`       |
 | `./tsconfig/*` | `app`, `site`, `library`             | `tsconfig.json`                         |
 | `./vite`       | `studioApp`                          | `vite.config.ts` of a TanStack app      |
 | `./vite`       | `studioService`                      | `vite.config.ts` of a Worker without pages |
@@ -33,7 +33,9 @@ config files, as its tools look for them, but each holds only what is its own.
 export default appLint(studioWordsLint);
 
 // vite.config.ts: its own plugins go before or after
-export default defineConfig({ plugins: [devtools(), studioApp("reiya")] });
+export default defineConfig({
+  plugins: [devtools(), studioApp({ app: "reiya" })],
+});
 
 // vitest.config.ts
 export default defineConfig({ test: componentTests });

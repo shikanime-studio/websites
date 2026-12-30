@@ -1,4 +1,4 @@
-import { copies } from "@shikanime-studio/app/kept";
+import * as Copies from "@shikanime-studio/app/copies";
 import { forgetRead, forgetWaiting, waitingHere } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 
@@ -56,9 +56,9 @@ export const driveChangesOf = (owner: string) => ({
 
 /** The copies of the app, with those of its drives. */
 export const copiesWithDrives = {
-  ...copies,
+  ...Copies.device,
   forgetAll: Effect.andThen(
-    copies.forgetAll,
+    Copies.device.forgetAll,
     forgetRead((name) => readDriveName(name) !== null),
   ),
 };

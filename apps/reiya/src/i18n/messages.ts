@@ -7,8 +7,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.explore": "Explore",
     "nav.following": "Following",
     "nav.phone": "Reiya on a phone",
-    loadFailed: "Failed to load content",
-    "gallery.failed": "Failed to load gallery",
     "gallery.image": "{title}, image {number}",
     "gallery.noShowcases": "No showcases found",
     "gallery.noShowcasesHint": "Check back later for new findings.",
@@ -38,7 +36,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The artists, characters and events you keep coming back to.",
     "search.label": "Search merch, artists, characters and conventions",
     "search.placeholder": "Search merch, artists, conventions",
-    "search.failed": "Failed to search",
     "search.clear": "Clear search",
     "search.kicker": "Search",
     "search.count":
@@ -166,8 +163,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.explore": "Explorer",
     "nav.following": "Suivis",
     "nav.phone": "Reiya sur téléphone",
-    loadFailed: "Le contenu n'a pas pu être chargé",
-    "gallery.failed": "La galerie n'a pas pu être chargée",
     "gallery.image": "{title}, image {number}",
     "gallery.noShowcases": "Aucune trouvaille",
     "gallery.noShowcasesHint":
@@ -199,7 +194,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.label":
       "Chercher du merch, des artistes, des personnages et des conventions",
     "search.placeholder": "Merch, artistes, conventions",
-    "search.failed": "La recherche a échoué",
     "search.clear": "Effacer la recherche",
     "search.kicker": "Recherche",
     "search.count":
@@ -329,8 +323,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.explore": "探す",
     "nav.following": "フォロー中",
     "nav.phone": "スマートフォン版 Reiya",
-    loadFailed: "コンテンツを読み込めませんでした",
-    "gallery.failed": "ギャラリーを読み込めませんでした",
     "gallery.image": "{title}の画像 {number}",
     "gallery.noShowcases": "まだ何もありません",
     "gallery.noShowcasesHint": "新しい発見を、また後でのぞいてみてください。",
@@ -359,7 +351,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "つい何度も見に来てしまうアーティスト、キャラクター、イベント。",
     "search.label": "グッズ、アーティスト、キャラクター、イベントを検索",
     "search.placeholder": "グッズ、アーティスト、イベントを検索",
-    "search.failed": "検索できませんでした",
     "search.clear": "検索をクリア",
     "search.kicker": "検索",
     "search.count":

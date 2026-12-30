@@ -43,7 +43,7 @@ export function SharedSortiePage({
     plan,
     standing,
     kind: sortie.kind,
-    shootingDate: sortie.shootingDate,
+    startsLocal: sortie.startsLocal,
     hasCome: useHasCome(sortie),
     hasFiles: useHasFiles(token, standing !== "visitor"),
   });
@@ -84,7 +84,7 @@ export function SharedSortiePage({
     content: (
       <StatusControls
         id={sortie.id}
-        isDated={sortie.shootingDate !== null}
+        isDated={sortie.startsLocal !== null}
         kind={sortie.kind}
         status={sortie.status}
       />

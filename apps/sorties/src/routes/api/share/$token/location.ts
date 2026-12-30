@@ -51,7 +51,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
             userId: user.id,
             lat: input.lat,
             lng: input.lng,
-            accuracy: input.accuracy ?? null,
+            accuracyMeters: input.accuracy ?? null,
             createdAt: new Date(),
           })
           .onConflictDoUpdate({
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/share/$token/location")({
             set: {
               lat: input.lat,
               lng: input.lng,
-              accuracy: input.accuracy ?? null,
+              accuracyMeters: input.accuracy ?? null,
               createdAt: new Date(),
             },
           });

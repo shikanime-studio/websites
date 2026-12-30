@@ -1,7 +1,6 @@
 import type { Context, Schema } from "effect";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { StudioSession } from "./auth/studio-session";
-import type { Delivery, Waiting } from "./outbox";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -11,7 +10,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { useEffect, useEffectEvent } from "react";
 import { useStudioUser } from "./auth/use-session";
-import { ChangeRefused, changesStore, outboxIn } from "./outbox";
+import * as Outbox from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
 
 /** What reads the changes that wait. */
@@ -27,9 +26,9 @@ export function studioOutbox<C, I, E, R, ER>({
   deliver,
   touches,
   session,
-  store = changesStore,
+  store = Outbox.deviceStore,
   ...delivery
-}: Omit<Delivery<C, E>, "deliver" | "whoAsks"> & {
+}: Omit<Outbox.Delivery<C, E>, "deliver" | "whoAsks"> & {
   /** Of the app's `Client`. */
   runtime: Atom.AtomRuntime<R, ER>;
   /** A change is read with it later on, maybe by a newer build of the app. */
@@ -39,11 +38,13 @@ export function studioOutbox<C, I, E, R, ER>({
   touches: (change: C) => readonly unknown[];
   session: Pick<StudioSession, "userAtom" | "whoAsks">;
   /** Where the changes wait. */
-  store?: typeof changesStore;
+  store?: typeof Outbox.deviceStore;
 }) {
   const box = Effect.contextWith((context: Context.Context<R>) =>
     Effect.succeed(
-      outboxIn(store, schema, {
+      Outbox.make({
+        store,
+        schema,
         ...delivery,
         deliver: (change) => Effect.provide(deliver(change), context),
         whoAsks: session.whoAsks,
@@ -72,7 +73,7 @@ export function studioOutbox<C, I, E, R, ER>({
           const user = yield* Effect.option(get.result(session.userAtom));
           const owner = Option.getOrNull(user)?.id;
           if (owner === undefined) {
-            return yield* new ChangeRefused({ reason: "" });
+            return yield* new Outbox.ChangeRefused({ reason: "" });
           }
           const outcome = yield* (yield* box).perform(owner, change);
           if (outcome === "sent") yield* invalidate([...touches(change)]);
@@ -102,11 +103,11 @@ export function studioOutbox<C, I, E, R, ER>({
 export interface StudioOutbox<C, E = unknown> {
   readonly waitingAtom: (
     owner: string,
-  ) => Atom.Atom<AsyncResult<readonly Waiting<C>[], E>>;
+  ) => Atom.Atom<AsyncResult<readonly Outbox.Waiting<C>[], E>>;
   readonly performAtom: Atom.AtomResultFn<
     C,
     "sent" | "waiting",
-    ChangeRefused | E
+    Outbox.ChangeRefused | E
   >;
   readonly sendAtom: Atom.AtomResultFn<string, void, E>;
   readonly dropAtom: Atom.AtomResultFn<string, void, E>;
@@ -120,7 +121,7 @@ const useOwner = () => useStudioUser()?.id ?? nobody;
 /** The changes of who is signed in that the server has not taken yet. */
 export function useWaiting<C, E>({
   waitingAtom,
-}: Pick<StudioOutbox<C, E>, "waitingAtom">): readonly Waiting<C>[] {
+}: Pick<StudioOutbox<C, E>, "waitingAtom">): readonly Outbox.Waiting<C>[] {
   return getOrElse(useAtomValue(waitingAtom(useOwner())), () => []);
 }
 
