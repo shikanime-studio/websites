@@ -1,11 +1,11 @@
 import type { Known } from "./project-folders";
-import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   ProjectAccess,
   ProjectCaller,
   ProjectRpcs,
-} from "@shikanime-studio/app/access/project-calls";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+} from "@shikanime-studio/sdk/project-calls";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Clock, Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";

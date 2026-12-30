@@ -98,7 +98,7 @@ async function connect(page: Page, may: "Look only" | "Look and edit") {
   const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
     refused.content[0]!.text!,
   )![0];
-  await openSettings(page);
+  await openSettings(page, "assistant");
   await page.getByRole("radio", { name: may }).click();
   await page.getByLabel("Code from the assistant").fill(code);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -303,7 +303,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
   await expect(page.getByText("Connected. Claude: Light")).toBeVisible();
 
   // One that is off is no longer offered, and says why when it is asked for.
-  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await page.getByRole("link", { name: "Plugins", exact: true }).click();
   const light = page.getByRole("switch", { name: "Light", exact: true });
   await light.click();
   await expect(light).not.toBeChecked();
@@ -324,7 +324,7 @@ test("what is switched off is refused, until it is on again", async ({
 }) => {
   await openFolder(page, names.map(fixture));
   await connect(page, "Look only");
-  await page.getByRole("link", { name: "Manage plugins" }).click();
+  await page.getByRole("link", { name: "Plugins", exact: true }).click();
   const tools = page.getByRole("group", { name: "Assistant plugins" });
   const show = tools.getByRole("switch", { name: "Show a photo" });
   await expect(show).toBeChecked();
@@ -381,7 +381,7 @@ test("on a narrow phone, a connected assistant takes the place of asking", async
 test("another code connects nothing, and the user is told", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await page.goto("/settings?section=assistant");
   await page.getByLabel("Code from the assistant").fill("0000-0000-0000-0000");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText("The assistant has another code.")).toBeVisible();

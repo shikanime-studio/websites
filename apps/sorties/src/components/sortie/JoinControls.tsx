@@ -3,7 +3,7 @@ import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";

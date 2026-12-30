@@ -1,12 +1,12 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { Database } from "./shared-projects";
-import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
+import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
   ProjectAccess,
   ProjectCaller,
   ProjectRpcs,
-} from "@shikanime-studio/app/access/project-calls";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+} from "@shikanime-studio/sdk/project-calls";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Context, Effect, Layer } from "effect";
 import {
   deleteProject,

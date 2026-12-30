@@ -1,5 +1,5 @@
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
-import { GuideOffer } from "@shikanime-studio/app/guide/offer";
+import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import { isFailure } from "effect/reactivity/AsyncResult";
 import { useOpenedAt } from "../../hooks/useMoment";
 import { sortiesAtom } from "../../lib/atoms";

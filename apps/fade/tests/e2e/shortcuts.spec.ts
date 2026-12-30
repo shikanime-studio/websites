@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 
 test("keys are changed by pressing them, and stay so", async ({ page }) => {
   const key = await generated("the new key", fc.constantFrom(...free));
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   await keysOf(page, "Next file").click();
   await expect(page.getByRole("button", { name: "Press keys…" })).toBeVisible();
   await page.keyboard.press(key);
@@ -54,7 +54,7 @@ test("keys are changed by pressing them, and stay so", async ({ page }) => {
   await isOpen(page, names[1]);
 
   // Fade's own come back.
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   await page.getByRole("button", { name: "Reset “Next file”" }).click();
   await expect(keysOf(page, "Next file")).toHaveText("→");
 });
@@ -62,7 +62,7 @@ test("keys are changed by pressing them, and stay so", async ({ page }) => {
 test("keys that are taken are only moved when that is chosen", async ({
   page,
 }) => {
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   const search = keysOf(page, "Search");
   const next = keysOf(page, "Next file");
   const before = (await search.textContent())!;
@@ -86,7 +86,7 @@ test("keys that are taken are only moved when that is chosen", async ({
   await isOpen(page, names[1]);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   await page.getByRole("button", { name: "Reset all shortcuts" }).click();
   await expect(search).toHaveText(before);
   await expect(next).toHaveText("→");
@@ -95,7 +95,7 @@ test("keys that are taken are only moved when that is chosen", async ({
 test("Escape keeps the keys, and Backspace takes them away", async ({
   page,
 }) => {
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   const next = keysOf(page, "Next file");
   await next.click();
   await page.keyboard.press("Escape");
@@ -113,7 +113,7 @@ test("a photo is rated with the keys that were chosen", async ({ page }) => {
     "the new keys",
     fc.shuffledSubarray(free, { minLength: 3, maxLength: 3 }),
   );
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   for (const [name, key] of [
     ["Give 4 stars", stars!],
     ["Reject", mark!],
@@ -148,7 +148,7 @@ test("a photo is rated with the keys that were chosen", async ({ page }) => {
 
 test("the header says which keys search has now", async ({ page }) => {
   const key = await generated("the new key", fc.constantFrom(...free));
-  await openSettings(page);
+  await openSettings(page, "shortcuts");
   await keysOf(page, "Search").click();
   await page.keyboard.press(`Alt+${key}`);
   await expect(keysOf(page, "Search")).toContainText(key.toUpperCase());
@@ -167,7 +167,7 @@ test.describe("on a phone", () => {
   });
 
   test("every shortcut fits, also while it changes", async ({ page }) => {
-    await openSettings(page);
+    await openSettings(page, "shortcuts");
     await keysOf(page, "Whole photo or full size").tap();
     await page.keyboard.press("ControlOrMeta+Shift+v");
     await expect(

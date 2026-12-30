@@ -1,11 +1,11 @@
-import type { NewsApp } from "@shikanime-studio/app/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
+import type { NewsApp } from "@shikanime-studio/foundation/news";
 import type { MessageKey } from "../../i18n/messages";
 import type { Arrived, Db } from "../news";
 import type { EmailNewsChoice } from "./choice-schema";
 import type { Unsubscribing } from "./unsubscribe-link";
-import { oneTapApps } from "@shikanime-studio/app/one-tap";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
+import { oneTapApps } from "@shikanime-studio/foundation/one-tap";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { Array, Clock, Effect, Schema } from "effect";
 import { wordIn } from "../../i18n/messages";
@@ -36,7 +36,10 @@ const notesOf = (
   unsubscribe: string,
 ): Letter.Note[] => [
   { text: say("newsEmail.why") },
-  { text: say("newsEmail.choose"), url: `${site}/preferences` },
+  {
+    text: say("newsEmail.choose"),
+    url: `${site}/preferences?section=notifications`,
+  },
   { text: say("newsEmail.stop"), url: unsubscribe },
 ];
 
@@ -172,7 +175,7 @@ const welcome = Effect.fnUntraced(function* (
         paragraphs: [say("newsEmail.onBody")],
         action: {
           label: say("newsEmail.onOpen"),
-          url: `${links.site}/preferences`,
+          url: `${links.site}/preferences?section=notifications`,
         },
         notes: notesOf(say, links.site, unsubscribe),
       }),

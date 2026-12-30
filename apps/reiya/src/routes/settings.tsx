@@ -1,5 +1,5 @@
-import { AppSettings } from "@shikanime-studio/app/settings";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { ACCOUNTS_SITE } from "../lib/config";
 
@@ -13,6 +13,7 @@ function SettingsPage() {
     <AppSettings
       above={[{ href: "/", label: words.home }]}
       accountsSite={ACCOUNTS_SITE}
+      app="reiya"
     />
   );
 }

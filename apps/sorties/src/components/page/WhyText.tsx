@@ -1,7 +1,7 @@
 import type { Cause } from "effect";
 import type { CallError } from "../../hooks/useWhy";
 import type { Failure } from "../../lib/failures";
-import { FailureText } from "@shikanime-studio/app/failure-text";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { useWords } from "../../i18n/messages";
 import { failureOf } from "../../lib/failures";
 

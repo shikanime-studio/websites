@@ -1,6 +1,6 @@
-import { readGuide, titleOf } from "@shikanime-studio/app/guide";
-import { GuidePage } from "@shikanime-studio/app/guide/page";
 import { StudioFrame } from "@shikanime-studio/design";
+import { readGuide, titleOf } from "@shikanime-studio/foundation/guide";
+import { GuidePage } from "@shikanime-studio/foundation/guide/page";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Navbar } from "../../components/navigation/Navbar";

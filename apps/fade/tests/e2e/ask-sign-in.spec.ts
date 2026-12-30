@@ -90,7 +90,7 @@ test("one can sign out, and the browser forgets the key", async ({
 }) => {
   const [key, code] = await generated("Sign out", fc.tuple(keys, codes));
   await playOpenRouter(context, { key, code, answers: [] });
-  await page.goto("/settings#ask");
+  await page.goto("/settings?section=ask");
   const other = await pressed(page);
   await other.getByRole("link", { name: "Go to the settings" }).click();
   await expect(other.getByText(isIn)).toBeVisible();
@@ -108,7 +108,7 @@ test("calling it off, or a link from elsewhere, signs nobody in", async ({
   const sent = await playOpenRouter(context, {
     ...{ key, code, answers: [], agrees: false },
   });
-  await page.goto("/settings#ask");
+  await page.goto("/settings?section=ask");
   const other = await pressed(page);
   await expect(other.getByRole("alert")).toContainText("were not signed in");
   await other.goto(`/signed-in?code=${code}&state=${code}`);

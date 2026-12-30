@@ -143,8 +143,8 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 />
 ```
 
-An app that people sign in to takes `AppHeader` of `packages/app` instead, which
-brings the bell, the settings and the user by itself.
+An app that people sign in to takes `AppHeader` of `packages/foundation`
+instead, which brings the bell, the settings and the user by itself.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -212,8 +212,8 @@ client-only editor or a server-rendered app.
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
 - **Without a connection** a toast says so once, in every app: `StudioRoot` of
-  `packages/app` brings it, and the header stays as it is. What can't be done then
-  is greyed with the reason. `useIsOnline()` tells a component.
+  `packages/foundation` brings it, and the header stays as it is. What can't be
+  done then is greyed with the reason. `useIsOnline()` tells a component.
 - **There is no footer.** The other apps are in the header. The
   terms, the privacy page and the legal notice are in the settings of every app.
 - **The grid stays in the margins.** Every `.studio-frame` draws it, and the
@@ -288,32 +288,54 @@ export function Files({ count }: { count: number }) {
 
 ## One settings page
 
-Every app has the same page behind the key in its header, at `/settings`. It
-begins with what all apps share, the theme and the language, and goes on with
-the app's own groups:
+Every app has the same page behind the key in its header, at `/settings`,
+with the app's own sections after those that all apps share:
 
 ```tsx
 import {
   StudioSetting,
   StudioSettings,
-  StudioSettingsGroup,
+  StudioSettingsRows,
 } from "@shikanime-studio/design/settings";
 
-<StudioSettings above={[{ href: "/", label: words.home }]}>
-  <StudioSettingsGroup title={t("drive")}>
-    <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
-      <DriveSwitch />
-    </StudioSetting>
-  </StudioSettingsGroup>
-</StudioSettings>;
+<StudioSettings
+  above={[{ href: "/", label: words.home }]}
+  lists={[
+    {
+      title: "Fade",
+      entries: [
+        {
+          id: "drive",
+          title: t("drive"),
+          hint: t("drive.hint"),
+          icon: <Cloud size={16} />,
+          content: (
+            <StudioSettingsRows>
+              <StudioSetting name={t("drive.sync")} hint={t("drive.syncWhy")}>
+                <DriveSwitch />
+              </StudioSetting>
+            </StudioSettingsRows>
+          ),
+        },
+      ],
+    },
+  ]}
+/>;
 ```
 
-- It ends with what people agree to: whether visits may be recorded, and links
-  to the terms, the privacy page and the legal notice (`legalAddress`). They
-  are on the studio's site, once for all apps, in `apps/www/src/content/legal`.
-- An app with nothing of its own gives `StudioSettings` only what is `above`.
-- An app that people sign in to takes `AppSettings` of `packages/app` instead. It
-  has a switch for the notifications of each app too.
+- It is a list of sections in groups, and one section at a time: beside the
+  list, or on a phone in its place. The first group, "Every app", has the theme
+  and the language, and what people agree to: whether visits may be recorded,
+  and links to the terms, the privacy page and the legal notice
+  (`legalAddress`). They are on the studio's site, once for all apps, in
+  `apps/www/src/content/legal`.
+- The open section is in the address, as `?section=drive`. A route that checks
+  its search has to let `section` through. `sectionAddress` writes a link to
+  one.
+- An entry with an `href` in place of `content` leads straight to a page.
+- An app that people sign in to takes `AppSettings` of `packages/foundation`
+  instead. It has the notifications of each app too, and leads to the guide and
+  to what is new.
 - Accounts has it at `/preferences`: its `/settings` is the account.
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
@@ -453,8 +475,12 @@ that has its words only where there is room gives `isIconOnly`:
 ```tsx
 <>
   <StudioIconButton icon={<Trash2 />} label={t("delete")} onClick={remove} />
-  <StudioIconButton icon={<Bot />} isIconOnly={isSmall} label={t("assistant")} />
-</>;
+  <StudioIconButton
+    icon={<Bot />}
+    isIconOnly={isSmall}
+    label={t("assistant")}
+  />
+</>
 ```
 
 - The linter refuses an `IconButton`, or a button with `isIconOnly`, that has no

@@ -1,14 +1,15 @@
 import { Switch } from "@astryxdesign/core/Switch";
 import {
   StudioSetting,
-  StudioSettingsGroup,
+  StudioSettingsRows,
+  StudioSettingWay,
 } from "@shikanime-studio/design/settings";
 import { useState } from "react";
 
 export default function Example() {
   const [isSyncing, setIsSyncing] = useState(true);
   return (
-    <StudioSettingsGroup hint="Where your edits are kept" title="Drive">
+    <StudioSettingsRows>
       <StudioSetting hint="Edits go to your drive as you make them" name="Sync">
         <Switch
           isLabelHidden
@@ -17,6 +18,11 @@ export default function Example() {
           value={isSyncing}
         />
       </StudioSetting>
-    </StudioSettingsGroup>
+      <StudioSettingWay
+        hint="Every file that is kept there"
+        href="https://transfert.shikanime.studio/drive"
+        name="Your drive"
+      />
+    </StudioSettingsRows>
   );
 }

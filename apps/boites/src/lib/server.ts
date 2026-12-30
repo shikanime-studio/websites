@@ -1,5 +1,5 @@
 import type { OpenBox, Store } from "./store";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Denied, Unavailable } from "@shikanime-studio/vfs";
 import {
   BoxAccess,

@@ -1,4 +1,4 @@
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { env } from "cloudflare:workers";
 import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";

@@ -9,8 +9,8 @@ Fade is made of plugins: its effects and color tools, the crop, the lens, and
 what shows your files. You can add presets and effects that others made, and
 switch off what you don't use.
 
-To get to the plugins, open **Settings** and press **Manage plugins**, or search
-for `plugins`.
+To get to the plugins, open **Settings** and press **Plugins**, or search for
+`plugins`.
 
 ## Add a preset or an effect from the marketplace
 
@@ -47,7 +47,7 @@ A preset has no switch, as it does nothing until you press it.
 
 Effects you added stay in this browser, unless you keep them in your drive.
 
-1. Connect a drive in **Settings**.
+1. Connect a drive in **Settings**, under **Drive**.
 2. Under **In your drive**, switch on **Keep what I added in my drive**.
 3. On the other device, connect the same drive and open **Installed**. Press
    **Add** next to an effect.

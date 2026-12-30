@@ -1,5 +1,5 @@
-import type { Change } from "@shikanime-studio/app/whats-new/change";
-import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+import type { Change } from "@shikanime-studio/foundation/whats-new/change";
+import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 
 /** What changed in Accounts, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [

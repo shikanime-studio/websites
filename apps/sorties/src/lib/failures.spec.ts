@@ -1,4 +1,4 @@
-import { NobodyFound } from "@shikanime-studio/app/access/people";
+import { NobodyFound } from "@shikanime-studio/sdk/people";
 import { Cause } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

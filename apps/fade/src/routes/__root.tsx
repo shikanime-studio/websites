@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
-import { studioHead } from "@shikanime-studio/app/head";
-import { hiddenPages } from "@shikanime-studio/app/public-page";
-import { StudioDocument, StudioSurface } from "@shikanime-studio/app/root";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
+import { studioHead } from "@shikanime-studio/foundation/head";
+import { hiddenPages } from "@shikanime-studio/foundation/public-page";
+import {
+  StudioDocument,
+  StudioSurface,
+} from "@shikanime-studio/foundation/root";
 import { ClientOnly, createRootRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import appCss from "../assets/global.css?url";

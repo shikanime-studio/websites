@@ -1,4 +1,4 @@
-import { AuthAway, AuthRefused } from "@shikanime-studio/app/failure";
+import { AuthAway, AuthRefused } from "@shikanime-studio/foundation/failure";
 import { Effect, Schema } from "effect";
 
 /** There is no request to answer, or what came back leads nowhere. */

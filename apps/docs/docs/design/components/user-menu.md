@@ -13,8 +13,9 @@ StudioUserMenu tall
 ## When to use it
 
 - In the header of every app that people sign in to. An app on TanStack Start
-  takes `SessionMenu` of [`packages/app`](../../../../../packages/app/README.md),
-  which knows who is there.
+  takes `SessionMenu` of
+  [`packages/foundation`](../../../../../packages/foundation/README.md), which
+  knows who is there.
 
 ## Options
 

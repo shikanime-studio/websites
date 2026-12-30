@@ -1,11 +1,14 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { SignInButton, useStudioUser } from "@shikanime-studio/app/auth/client";
-import { GuideOffer } from "@shikanime-studio/app/guide/offer";
-import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import {
+  SignInButton,
+  useStudioUser,
+} from "@shikanime-studio/foundation/auth/client";
+import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";

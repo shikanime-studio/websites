@@ -40,10 +40,16 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   await openFolder(page, [fixture(names[0])]);
   await enter(page, "Library");
   await openSettings(page);
-  await expect(page.getByRole("heading", { level: 2 })).toContainText([
-    ...["Plugins", "Keyboard shortcuts", "Drive", "Assistant", "Compatibility"],
-  ]);
-  await page.getByRole("link", { name: "Manage plugins" }).click();
+  const list = page.getByRole("navigation", { name: "Settings" });
+  await expect(
+    list.getByRole("list", { name: "Fade" }).getByRole("link"),
+  ).toContainText(["Plugins", "Keyboard shortcuts", "Drive", "Assistant"]);
+  for (const name of ["Keyboard shortcuts", "Drive", "Assistant"]) {
+    await list.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    await expect(page).toHaveURL(/workspace=library/);
+  }
+  await list.getByRole("link", { name: "Plugins" }).click();
   await expect(page).toHaveURL(/\/plugins.*workspace=library/);
 });
 
@@ -90,7 +96,7 @@ test.describe("on a phone", () => {
 
   test("the settings fit, and lead back to the photo", async ({ page }) => {
     await openFolder(page, [fixture(names[0])]);
-    await openSettings(page);
+    await openSettings(page, "drive");
     await expect(
       page.getByRole("button", { name: "Connect drive" }),
     ).toBeVisible();
@@ -98,6 +104,10 @@ test.describe("on a phone", () => {
       () => document.documentElement.scrollWidth,
     );
     expect(width).toBe(320);
+    await page.getByRole("link", { name: "All settings" }).click();
+    await expect(
+      page.getByRole("navigation", { name: "Settings" }),
+    ).toBeVisible();
     await leaveSettings(page);
     await expect(photo(page, names[0])).toBeVisible();
   });

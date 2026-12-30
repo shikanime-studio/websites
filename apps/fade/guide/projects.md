@@ -29,14 +29,16 @@ starts with the edits it had.
 ![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
 
 You stay on the page of your projects. The new one comes first, marked **New**
-until you open it. The first time, it opens in the **Library** with all its
-photos.
+until you open it.
+
+A project always opens in the **Library**, with all its photos. The one you
+worked on last is marked. Double-click a photo to go on in **Edit**, or on a
+phone, tap the marked one. **Export** comes last.
 
 To switch projects, press Fade's logo, or **Projects**: it is the first link in
-the header, and the first tab at the foot of a phone. A project you opened
-before opens on the photo you left it on. To return to the open one from there,
-press **Back to photos**, the arrow in the header. **Library** and **Edit** are
-greyed there until a project is open.
+the header, and the first tab at the foot of a phone. To return to the open one
+from there, press **Back to photos**, the arrow in the header. **Library** and
+**Edit** are greyed there until a project is open.
 
 ## Add photos
 

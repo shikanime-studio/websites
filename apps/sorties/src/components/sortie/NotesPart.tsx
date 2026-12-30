@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { StudioPanel } from "@shikanime-studio/design";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
 import { useWords } from "../../i18n/messages";

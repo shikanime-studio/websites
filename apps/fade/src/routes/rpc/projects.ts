@@ -1,5 +1,5 @@
-import type { Access } from "@shikanime-studio/app/access/scopes";
-import { callersOf } from "@shikanime-studio/app/access/caller";
+import type { Access } from "@shikanime-studio/sdk/scopes";
+import { callersOf } from "@shikanime-studio/sdk/caller";
 import { createFileRoute } from "@tanstack/react-router";
 import { ACCOUNTS_SITE, SITE } from "../../lib/config";
 import { createD1Database } from "../../lib/db";

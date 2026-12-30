@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync } from "node:fs";
-import { reservedHandles } from "@shikanime-studio/app/access/handle";
+import { reservedHandles } from "@shikanime-studio/sdk/handle";
 import { Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

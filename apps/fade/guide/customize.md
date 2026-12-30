@@ -60,9 +60,9 @@ The [reference](./reference.md#keyboard-shortcuts) lists Fade's own shortcuts.
 
 ## Change the language and the theme
 
-Open **Settings**, the key with the two sliders in the header. Fade is in
-English, French and Japanese, and starts in the language that your browser asks
-for. The other studio apps follow your choice.
+Open **Settings**, the key with the two sliders in the header, and go to
+**General**. Fade is in English, French and Japanese, and starts in the language
+that your browser asks for. The other studio apps follow your choice.
 
 The steps and versions of your photos change with the language. The names that
 you or an assistant gave stay as they are.

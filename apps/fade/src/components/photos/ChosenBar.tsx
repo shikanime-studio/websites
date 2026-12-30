@@ -43,7 +43,7 @@ export function ChosenBar({ isBrowsing }: { isBrowsing: boolean }) {
           <RateControls />
           <div className="ml-auto">
             <StudioIconButton
-              icon={<CircleCheck aria-hidden className="h-4.5 w-4.5" />}
+              icon={<CircleCheck aria-hidden className="h-4 w-4" />}
               isDisabled={files.length < 2}
               label={t("chosen.start")}
               onClick={() => setIsChoosing(true)}
@@ -87,16 +87,17 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           )}
         </div>
       </div>
-      <div className="ml-auto flex items-center gap-1">
+      {/* First what is chosen, and then what is done with it. */}
+      <div className="flex items-center gap-1 max-md:ml-auto">
         <StudioIconButton
-          icon={<CheckCheck className="h-4.5 w-4.5" />}
+          icon={<CheckCheck className="h-4 w-4" />}
           label={t("chosen.all")}
           onClick={() => choose("all")}
           size="sm"
           variant="ghost"
         />
         <StudioIconButton
-          icon={<Undo2 className="h-4.5 w-4.5" />}
+          icon={<Undo2 className="h-4 w-4" />}
           isDisabled={!canUndo || isChanging}
           label={t("chosen.undoAll")}
           onClick={() => undo()}
@@ -110,13 +111,15 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
           variant="secondary"
         />
       </div>
-      <RateControls />
-      <Switch
-        label={t("chosen.together")}
-        isDisabled={!hasSeveral}
-        value={isTogether}
-        onChange={setIsTogether}
-      />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:ml-auto">
+        <RateControls />
+        <Switch
+          label={t("chosen.together")}
+          isDisabled={!hasSeveral}
+          value={isTogether}
+          onChange={setIsTogether}
+        />
+      </div>
     </>
   );
 }

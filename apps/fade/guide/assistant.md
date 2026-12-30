@@ -18,7 +18,7 @@ you what it would do with them. If you choose so, it can also edit them.
    README](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp#install-it)
    describes.
 2. Ask the assistant to look at your photos. It gives you a code.
-3. In Fade, open **Settings**, and enter the code under **Assistant**.
+3. In Fade, open **Settings**, go to **Assistant**, and enter the code.
 4. Choose **Look only** or **Look and edit**. Each new tab starts with **Look
    only**.
 
@@ -37,8 +37,8 @@ the history.
 
 ## Switch off what it can ask for
 
-To rule out a single thing, such as saving files, open **Settings**, press
-**Manage plugins**, and go to **Assistant**. The assistant is told that you
+To rule out a single thing, such as saving files, open **Settings**, go to
+**Plugins**, and look under **Assistant**. The assistant is told that you
 switched it off. Seeing which photos there are and their edits has no switch,
 because nothing else works without them.
 

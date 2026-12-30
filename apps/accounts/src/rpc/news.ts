@@ -1,11 +1,11 @@
-import { CurrentUser } from "@shikanime-studio/app/auth/session";
+import { CurrentUser } from "@shikanime-studio/foundation/auth/session";
 import {
   CallingApp,
   FromApp,
   newsGroup,
   NotAnApp,
-} from "@shikanime-studio/app/news";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
+} from "@shikanime-studio/foundation/news";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { identity } from "../lib/auth";

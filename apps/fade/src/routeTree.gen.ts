@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CompatibilityRouteImport } from './routes/compatibility'
 import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -29,11 +28,6 @@ import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CompatibilityRoute = CompatibilityRouteImport.update({
-  id: '/compatibility',
-  path: '/compatibility',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PluginsRoute = PluginsRouteImport.update({
@@ -109,7 +103,6 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
   '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -127,7 +120,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
   '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -146,7 +138,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/compatibility': typeof CompatibilityRoute
   '/plugins': typeof PluginsRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -166,7 +157,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/compatibility'
     | '/plugins'
     | '/projects'
     | '/settings'
@@ -184,7 +174,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/compatibility'
     | '/plugins'
     | '/projects'
     | '/settings'
@@ -202,7 +191,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/compatibility'
     | '/plugins'
     | '/projects'
     | '/settings'
@@ -221,7 +209,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CompatibilityRoute: typeof CompatibilityRoute
   PluginsRoute: typeof PluginsRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
@@ -245,13 +232,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/compatibility': {
-      id: '/compatibility'
-      path: '/compatibility'
-      fullPath: '/compatibility'
-      preLoaderRoute: typeof CompatibilityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugins': {
@@ -357,7 +337,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CompatibilityRoute: CompatibilityRoute,
   PluginsRoute: PluginsRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,

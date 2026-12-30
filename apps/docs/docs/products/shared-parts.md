@@ -31,7 +31,8 @@ flowchart LR
 | Package             | Gives                                                         | Used by                           |
 | ------------------- | ------------------------------------------------------------- | --------------------------------- |
 | `packages/design`   | colors, header, the list of apps, links between pages | every app; Links and Docs in part |
-| `packages/app`      | sign-in, calls to the server, addresses, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/foundation`      | sign-in, the header, settings, the root of the page | Accounts, Fade, Reiya, Sorties, Transfert |
+| `packages/sdk` | calls between our apps, their addresses and scopes | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |
@@ -58,15 +59,15 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **Reading and writing** goes through Effect: a contract with schemas, handlers
   on the server, atoms in the page.
 - **The look** comes from `packages/design`, on Astryx components.
-- **The header** is `AppHeader` of `packages/app` in every app that people sign
-  in to: the bell, the settings and the sign-in are in the same corner on every
-  page, signed in or not.
+- **The header** is `AppHeader` of `packages/foundation` in every app that
+  people sign in to: the bell, the settings and the sign-in are in the same
+  corner on every page, signed in or not.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.
 - **Nobody asks too often**: Better Auth limits signing in, and `limitApi` of
-  `packages/app` all other APIs of every app, by person, app or address. Who is
-  held up gets a 429 that says when to try again.
+  `packages/foundation` all other APIs of every app, by person, app or address.
+  Who is held up gets a 429 that says when to try again.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

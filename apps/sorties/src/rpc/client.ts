@@ -1,5 +1,5 @@
-import * as Copies from "@shikanime-studio/app/copies";
-import { studioRpc } from "@shikanime-studio/app/rpc-client";
+import * as Copies from "@shikanime-studio/sdk/copies";
+import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Effect, Layer, Schema } from "effect";
 import { group, PublicProfile, SharedSortie } from "./contract";

@@ -6,10 +6,10 @@ import {
   useAtomSuspense,
   useAtomValue,
 } from "@effect/atom-react";
-import { publicHome } from "@shikanime-studio/app/public-page";
 import { StudioLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -128,13 +128,17 @@ function useGoesToProjects(): boolean {
 
 /** The photo, and under it the tools or the other photos. */
 function PhoneLayout() {
-  const { workspace } = useWorkspace();
+  const { workspace, openPlace } = useWorkspace();
   const { files } = useGallery();
   const isBrowsing = workspace === "library" && files.length > 0;
   return (
     <>
       {workspace === "library" && <LibraryBar />}
-      {isBrowsing ? <PhotoGrid /> : <MainViewer />}
+      {isBrowsing ? (
+        <PhotoGrid onOpen={() => openPlace("edit")} />
+      ) : (
+        <MainViewer />
+      )}
       {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}

@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioFrame } from "@shikanime-studio/design";
+import { sectionAddress } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -28,7 +29,7 @@ export function SignedIn() {
           <Spinner label={t("ask.signingIn", { provider })} />
         )}
         <Button
-          href="/settings#ask"
+          href={sectionAddress("/settings", "", "ask")}
           label={t("ask.toSettings")}
           variant="secondary"
         />

@@ -33,7 +33,7 @@ function placeOf(path: string): string {
 
 /**
  * Where a link leads that is written in a file of the repository, such as
- * `/packages/app/README.md`: to a page of this site, with or without the `.md`,
+ * `/packages/foundation/README.md`: to a page of this site, with or without the `.md`,
  * to the page that shows the README of a package, or to a file on GitHub.
  */
 export function resolveLink(file: string, link: string): string {

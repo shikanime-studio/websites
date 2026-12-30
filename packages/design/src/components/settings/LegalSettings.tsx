@@ -11,7 +11,8 @@ import {
 } from "../../measuring/current-measuring";
 import { measuringAnswers, measuringOf } from "../../measuring/measuring";
 import { StudioSetting } from "./StudioSetting";
-import { StudioSettingsGroup } from "./StudioSettingsGroup";
+import { StudioSettingsRows } from "./StudioSettingsRows";
+import { StudioSettingWay } from "./StudioSettingWay";
 
 /** Whether visits may be recorded, and the pages every app goes by. */
 export function LegalSettings() {
@@ -19,7 +20,7 @@ export function LegalSettings() {
   const language = useLanguage();
   const answer = useMeasuring();
   return (
-    <StudioSettingsGroup title={words.legal}>
+    <StudioSettingsRows>
       <StudioSetting hint={words.measuringHint} name={words.measuring}>
         <SegmentedControl
           label={words.measuring}
@@ -38,13 +39,13 @@ export function LegalSettings() {
           ))}
         </SegmentedControl>
       </StudioSetting>
-      <ul className="studio-legal">
-        {legalPages.map((page) => (
-          <li key={page}>
-            <a href={legalAddress(page, language)}>{words[`legal.${page}`]}</a>
-          </li>
-        ))}
-      </ul>
-    </StudioSettingsGroup>
+      {legalPages.map((page) => (
+        <StudioSettingWay
+          key={page}
+          href={legalAddress(page, language)}
+          name={words[`legal.${page}`]}
+        />
+      ))}
+    </StudioSettingsRows>
   );
 }

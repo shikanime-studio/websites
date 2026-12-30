@@ -1,5 +1,5 @@
 import type { MessageKey } from "../i18n/messages";
-import { accessScopes } from "@shikanime-studio/app/access/scopes";
+import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { Option, Schema } from "effect";
 
 const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {

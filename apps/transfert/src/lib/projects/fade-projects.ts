@@ -1,9 +1,6 @@
 import type { Known, ProjectsOf } from "./project-folders";
-import { askApp } from "@shikanime-studio/app/access/ask";
-import {
-  ProjectRpcs,
-  projectsPath,
-} from "@shikanime-studio/app/access/project-calls";
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { ProjectRpcs, projectsPath } from "@shikanime-studio/sdk/project-calls";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { NotConnected } from "@shikanime-studio/vfs/drive";
 import { Clock, Effect } from "effect";

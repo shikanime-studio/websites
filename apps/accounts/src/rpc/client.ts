@@ -1,4 +1,4 @@
-import { studioRpc } from "@shikanime-studio/app/rpc-client";
+import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Layer } from "effect";
 import { group } from "./contract";

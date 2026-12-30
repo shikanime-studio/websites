@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { readTiff } from "../../../../packages/images/src/output/tiff-fixture";
@@ -85,6 +85,10 @@ const openExport = async (page: Page) => {
   return page.getByRole("group", { name: "Export tools" });
 };
 
+/** What is said of an export, which only shows when a photo failed. */
+const resultOf = (tools: Locator) =>
+  tools.getByRole("status", { name: "Export result" });
+
 test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
   await preparePicker(page);
@@ -113,7 +117,7 @@ test("a photo is exported at full size, with its edits and camera", async ({
   const tools = await openExport(page);
   await expect(tools.getByText("876 × 584 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _DSC0385.jpg")).toBeVisible();
+  await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
 
   const file = await readExport(page, "_DSC0385.jpg");
   expect([file.width, file.height]).toEqual([876, 584]);
@@ -129,6 +133,35 @@ test("a photo is exported at full size, with its edits and camera", async ({
   expect(ids).not.toContain(0x0112);
 });
 
+test("the version that was exported says so, until the photo changes", async ({
+  page,
+}) => {
+  const marked = versions(page).filter({ hasText: /Exported \d/ });
+  const changed = versions(page).filter({ hasText: "changed since" });
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+  await expect(marked).toHaveCount(0);
+
+  const tools = await openExport(page);
+  await tools.getByRole("button", { name: "Export photo" }).click();
+  await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
+  await enter(page, "Color");
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toContainText("Exposure 0.20");
+  await expect(changed).toHaveCount(0);
+  await expect(versions(page)).toHaveCount(2);
+
+  // It is still known when Fade is opened again.
+  await page.reload();
+  await expect(marked).toContainText("Exposure 0.20");
+  await expect(changed).toHaveCount(0);
+
+  await press(page, "Exposure", "ArrowRight", 2);
+  await expect(versions(page)).toHaveCount(3);
+  await expect(marked).toHaveCount(1);
+  await expect(changed).toContainText("Exposure 0.20");
+});
+
 test("a photo is exported in another format and size, which are remembered", async ({
   page,
 }) => {
@@ -141,7 +174,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _DSC0385.webp")).toBeVisible();
+  await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   const { width, height, start } = await readExport(page, "_DSC0385.webp");
   expect([width, height]).toEqual([584, 876]);
   expect(String.fromCharCode(...start.slice(8))).toBe("WEBP");
@@ -169,7 +202,7 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   await setSize(page, "Longest side", "1080");
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
-  await expect(tools.getByText("Saved as _BIG.png")).toBeVisible();
+  await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   const file = await readExport(page, "_BIG.png");
   expect([file.width, file.height]).toEqual([1080, 540]);
   expect(String.fromCharCode(...file.start.slice(1, 4))).toBe("PNG");
@@ -400,7 +433,7 @@ test.describe("several photos", () => {
     await preparePicker(page);
     const tools = await openExport(page);
     await tools.getByRole("button", { name: "Export photo" }).click();
-    await expect(tools.getByText(`Saved as ${all[0]}`)).toBeVisible();
+    await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
     expect(await page.evaluate(() => (window as any).asked)).toBe(0);
   });
 

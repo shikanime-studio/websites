@@ -1,4 +1,4 @@
-import { useKeep } from "@shikanime-studio/app/use-keep";
+import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SharedSortiePage } from "../../components/shared-sortie/SharedSortiePage";
 import { isInviteToken } from "../../lib/cast";

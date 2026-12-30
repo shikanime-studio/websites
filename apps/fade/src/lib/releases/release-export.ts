@@ -1,11 +1,16 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DatabaseFailed } from "../database";
+import type { EditsStore } from "../edits/edits-store";
 import type { FileItem } from "../photos/fs";
 import type { Batch, Release, ReleasedPhoto } from "./releases";
-import { Effect, Option } from "effect";
+import { Effect, Option, Result } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
-import { drawPhoto, graphOfPhoto } from "../export/draw-photo";
+import { changeEdits } from "../edits/change-edits";
+import { commit, systemStamp } from "../edits/edits";
+import { noteExport } from "../edits/exports";
+import { drawPhoto } from "../export/draw-photo";
+import { editsKeyOf } from "../photos/fs";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
 import { withExport } from "./releases";
@@ -19,12 +24,25 @@ export const releasesChangedAtom = keepAlive(make(0));
 /** The release that the last export was kept as. */
 export const keptReleaseAtom = keepAlive(make<Release | null>(null));
 
+/** The steps that a photo has now. They become a version, to note this on. */
+const graphNow = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  item: FileItem,
+) {
+  const edits = yield* changeEdits(
+    yield* editsKeyOf(item),
+    (edits) => Result.succeed(commit(edits, systemStamp)),
+    registry,
+  );
+  return edits.draft;
+});
+
 /** The steps to draw photos with, and what becomes of what was exported. */
 export interface ReleaseSource {
   readonly graphOf: (
     registry: AtomRegistry,
     item: FileItem,
-  ) => ReturnType<typeof graphOfPhoto>;
+  ) => ReturnType<typeof graphNow>;
   readonly keep: (
     project: string,
     batch: Batch,
@@ -33,7 +51,7 @@ export interface ReleaseSource {
 
 /** The photos as they look now, for a release of their own. */
 export const asTheyAre: ReleaseSource = {
-  graphOf: graphOfPhoto,
+  graphOf: graphNow,
   keep: keepRelease,
 };
 
@@ -43,7 +61,7 @@ export function asReleased(release: Release): ReleaseSource {
   return {
     graphOf: (registry, item) => {
       const graph = graphs.get(item.id);
-      return graph ? Effect.succeed(graph) : graphOfPhoto(registry, item);
+      return graph ? Effect.succeed(graph) : graphNow(registry, item);
     },
     keep: (_, { options }) =>
       Effect.map(
@@ -65,21 +83,47 @@ const drawWith = Effect.fnUntraced(function* (
 ) {
   // Read once, so that what is kept is what was drawn.
   const graph = yield* graphOf(registry, item);
+  // What is edited while it is drawn comes later than this.
+  const at = Date.now();
   const file = yield* drawPhoto(registry, item, graph, options);
-  note({ photo: { id: item.id, name: item.name, graph }, options });
+  note({ photo: { id: item.id, name: item.name, graph }, options, at });
   return file;
 });
 
 interface Drawn {
   readonly photo: ReleasedPhoto;
   readonly options: ExportOptions;
+  /** When it had these steps. */
+  readonly at: number;
 }
+
+/**
+ * Marks the version that arrived somewhere as a file. An export is not lost
+ * when that can't be saved.
+ */
+const markArrived = (
+  registry: AtomRegistry,
+  item: FileItem,
+  { photo: { graph }, at }: Drawn,
+) =>
+  editsKeyOf(item).pipe(
+    Effect.flatMap((key) =>
+      changeEdits(
+        key,
+        (edits) => Result.succeed(noteExport(edits, graph, at)),
+        registry,
+      ),
+    ),
+    Effect.catch((error) =>
+      Effect.logWarning("Could not mark what was exported:", error),
+    ),
+  );
 
 /** Exports one photo, by way of what it is drawn with. */
 export type ExportOne = <A, E, R>(
   item: FileItem,
   save: (draw: Draw) => Effect.Effect<A, E, R>,
-) => Effect.Effect<A, E, R>;
+) => Effect.Effect<A, E, EditsStore | R>;
 
 /**
  * Runs an export, and keeps the photos that arrived as a release of the open
@@ -101,9 +145,12 @@ export const releasing = <A, E, R>(
         const drawn: Drawn[] = [];
         const draw: Draw = (options) =>
           drawWith(registry, item, source, (one) => drawn.push(one), options);
-        return Effect.tap(save(draw), () =>
-          Effect.sync(() => arrived.push(...drawn.slice(-1))),
-        );
+        return Effect.tap(save(draw), () => {
+          const last = drawn.at(-1);
+          if (!last) return Effect.void;
+          arrived.push(last);
+          return markArrived(registry, item, last);
+        });
       });
     const result = yield* run(exportOne);
     const last = arrived.at(-1);

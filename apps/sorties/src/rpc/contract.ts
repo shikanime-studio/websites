@@ -1,11 +1,11 @@
+import { SignedIn, Visited } from "@shikanime-studio/foundation/auth/session";
 import {
   FoundPersonSchema,
   NameSearch,
   NobodyFound,
-} from "@shikanime-studio/app/access/people";
-import { ProjectId } from "@shikanime-studio/app/access/projects";
-import { NewTransfer } from "@shikanime-studio/app/access/transfer";
-import { SignedIn, Visited } from "@shikanime-studio/app/auth/session";
+} from "@shikanime-studio/sdk/people";
+import { ProjectId } from "@shikanime-studio/sdk/projects";
+import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Convention, ConventionSlug } from "../lib/convention/convention";

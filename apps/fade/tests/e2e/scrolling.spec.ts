@@ -6,6 +6,7 @@ import { fixture, openFolder } from "./folder";
 const pages = [
   "/projects",
   "/settings",
+  "/settings?section=shortcuts",
   "/plugins",
   "/plugins?show=marketplace",
 ] as const;

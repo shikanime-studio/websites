@@ -5,7 +5,11 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { beforeEach, expect, it } from "vitest";
 import { settingsAtom } from "../settings";
-import { findingAtom, warningsAtom } from "./compatibility-atoms";
+import {
+  findingAtom,
+  warningsAtom,
+  warningWordsAtom,
+} from "./compatibility-atoms";
 import { Features, VitalFeatures } from "./features";
 
 beforeEach(() => localStorage.clear());
@@ -31,6 +35,9 @@ it("warns of what matters and does not work, until it is waved away", async () =
       const page = pageWithout(lacking);
       const vital = VitalFeatures.filter((one) => lacking.includes(one));
       expect(page.get(warningsAtom)).toEqual(vital);
+      expect(page.get(warningWordsAtom)).toEqual(
+        vital.flatMap((one) => [`compat.${one}.broken`, "compat.noAnswer"]),
+      );
 
       page.set(warningsAtom, undefined);
       expect(page.get(warningsAtom)).toEqual([]);

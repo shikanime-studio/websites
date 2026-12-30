@@ -2,9 +2,9 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { appsOf, callersOf } from "@shikanime-studio/app/access/caller";
-import { ownScopes } from "@shikanime-studio/app/access/scopes";
-import { siteOf } from "@shikanime-studio/app/site";
+import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
+import { ownScopes } from "@shikanime-studio/sdk/scopes";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import { Schema } from "effect";
 import { changeDatabase } from "./local-database";
 

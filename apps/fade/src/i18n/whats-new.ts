@@ -1,8 +1,25 @@
-import type { Change } from "@shikanime-studio/app/whats-new/change";
-import { everywhere } from "@shikanime-studio/app/whats-new/everywhere";
+import type { Change } from "@shikanime-studio/foundation/whats-new/change";
+import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Buttons in a clearer order",
+        text: "With several photos chosen, what is chosen comes first, and then what you do with it. On a phone that leaves more room for the photo. The buttons for zoom and crop stand in groups.",
+      },
+      fr: {
+        title: "Des boutons mieux rangés",
+        text: "Quand vous choisissez plusieurs photos, le choix vient d'abord, puis ce que vous en faites. Sur un téléphone, la photo y gagne de la place. Les boutons du zoom et du recadrage sont groupés.",
+      },
+      ja: {
+        title: "ボタンの並びを整理",
+        text: "複数の写真を選ぶと、まず選択のボタン、次に編集のボタンが並びます。スマートフォンでは写真がより大きく表示されます。ズームと切り抜きのボタンもまとめました。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -17,6 +34,40 @@ export const changes: readonly Change[] = [
       ja: {
         title: "ダブルクリックで名前を変更、右クリックでメニュー",
         text: "プロジェクト、ステップ、自分のプリセットやレイアウトの名前をダブルクリックすると変更できます。スライダーの数値をダブルクリックすると、値を入力できます。写真やバージョンなどを右クリックすると、できることが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See which version you exported",
+        text: "Under Versions, the version you exported now says when, and whether the photo has changed since.",
+      },
+      fr: {
+        title: "Voyez quelle version vous avez exportée",
+        text: "Dans Versions, la version exportée indique maintenant quand elle l'a été, et si la photo a changé depuis.",
+      },
+      ja: {
+        title: "書き出したバージョンがわかる",
+        text: "「バージョン」で、書き出したバージョンにその日時と、その後に写真が変わったかどうかが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Projects open in the Library",
+        text: "A project opens with all its photos, and the last one you worked on is marked. Double-click a photo to edit it. On a phone, tap the marked one.",
+      },
+      fr: {
+        title: "Les projets s'ouvrent dans la Galerie",
+        text: "Un projet s'ouvre avec toutes ses photos, et la dernière sur laquelle vous avez travaillé est marquée. Double-cliquez sur une photo pour la retoucher. Sur téléphone, touchez celle qui est marquée.",
+      },
+      ja: {
+        title: "プロジェクトはライブラリで開きます",
+        text: "プロジェクトを開くとすべての写真が並び、最後に作業した写真に印が付きます。写真をダブルクリックすると編集できます。スマートフォンでは、印の付いた写真をタップしてください。",
       },
     },
   },

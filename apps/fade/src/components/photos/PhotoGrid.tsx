@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
@@ -5,7 +6,12 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useNearby } from "../../hooks/photos/useNearby";
 import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
-import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
+import {
+  howToPick,
+  isChoosingAtom,
+  opensOnTap,
+  pickAtom,
+} from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
 import { GridPhoto } from "./GridPhoto";
 import { PhotoMenu } from "./PhotoMenu";
@@ -16,13 +22,15 @@ const FewestColumns = 3;
 const WidestPhoto = 220;
 
 /**
- * All photos of the folder, in rows. A tap chooses the one to work on, and two
- * of them open it, where there is something to open.
+ * All photos of the folder, in rows. A click or a tap chooses the one to work
+ * on. A double click opens it, and so does a tap on the marked one, where there
+ * is something to open.
  */
 export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
   const chosen = useAtomValue(chosenAtom);
+  const isChoosing = useAtomValue(isChoosingAtom);
   const pick = useAtomSet(pickAtom);
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
@@ -58,6 +66,24 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIndex]);
 
+  const select = (index: number, event: MouseEvent) => {
+    const { nativeEvent } = event;
+    const pointerType =
+      "pointerType" in nativeEvent &&
+      typeof nativeEvent.pointerType === "string"
+        ? nativeEvent.pointerType
+        : undefined;
+    const isSelected = index === selectedIndex;
+    if (
+      onOpen &&
+      opensOnTap({ pointerType, isSelected, isChoosing, chosen: chosen.size })
+    ) {
+      onOpen();
+    } else {
+      pick({ index, ...howToPick(event) });
+    }
+  };
+
   return (
     <PhotoMenu onOpen={onOpen}>
       <div
@@ -92,12 +118,7 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
                       onHold={() =>
                         pick({ index: index * columns + i, more: "hold" })
                       }
-                      onSelect={(event) =>
-                        pick({
-                          index: index * columns + i,
-                          ...howToPick(event),
-                        })
-                      }
+                      onSelect={(event) => select(index * columns + i, event)}
                     />
                   ))}
               </div>

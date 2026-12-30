@@ -4,7 +4,13 @@ import {
 } from "@tanstack/react-hotkeys";
 import { expect, it } from "vitest";
 import { catalogs } from "../../i18n/messages";
-import { ShortcutIds, ShortcutNames, shortcuts } from "./shortcuts";
+import {
+  ShortcutIds,
+  ShortcutKinds,
+  ShortcutNames,
+  shortcuts,
+  shortcutsOf,
+} from "./shortcuts";
 
 it("gives no keys two uses, on any computer", () => {
   expect(findAppHotkeyConflicts(shortcuts)).toEqual([]);
@@ -37,4 +43,9 @@ it("gives stars on a French keyboard, with Shift and without", () => {
       }
     });
   });
+});
+
+it("has each shortcut under one title of the settings", () => {
+  const listed = ShortcutKinds.flatMap((kind) => shortcutsOf(kind));
+  expect([...listed].sort()).toEqual([...ShortcutIds].sort());
 });

@@ -1,4 +1,4 @@
-import * as Outbox from "@shikanime-studio/app/outbox";
+import * as Outbox from "@shikanime-studio/foundation/outbox";
 import { Effect, Schema } from "effect";
 
 /**

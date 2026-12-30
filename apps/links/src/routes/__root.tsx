@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
-import { studioHead } from "@shikanime-studio/app/head";
 import { StudioFrame, StudioWrittenHead } from "@shikanime-studio/design";
 import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { StudioMeasuringNote } from "@shikanime-studio/design/measuring";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
+import { studioHead } from "@shikanime-studio/foundation/head";
 import { registerWorker } from "@shikanime-studio/offline/register";
 import {
   createRootRoute,

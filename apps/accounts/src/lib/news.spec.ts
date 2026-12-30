@@ -1,9 +1,9 @@
 // @vitest-environment node
-import type { NewsApp, NewsWords } from "@shikanime-studio/app/news";
+import type { NewsApp, NewsWords } from "@shikanime-studio/foundation/news";
 import { Buffer } from "node:buffer";
-import { accessScopes } from "@shikanime-studio/app/access/scopes";
-import { newsApps } from "@shikanime-studio/app/news";
-import { newsScope } from "@shikanime-studio/app/news/scope";
+import { newsApps } from "@shikanime-studio/foundation/news";
+import { newsScope } from "@shikanime-studio/foundation/news/scope";
+import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { sql } from "drizzle-orm";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

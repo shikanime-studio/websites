@@ -1,7 +1,7 @@
 import type { DatabaseFailed } from "../database";
 import type { Drives } from "../drive/drives";
 import type { KeptPlace, Place } from "./place";
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
 import {

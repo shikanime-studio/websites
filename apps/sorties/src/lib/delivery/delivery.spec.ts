@@ -1,8 +1,8 @@
 // @vitest-environment node
-import type { SentFile } from "@shikanime-studio/app/access/transfer";
+import type { SentFile } from "@shikanime-studio/sdk/transfer";
 import type { SortieKind, SortieStatus } from "../../schema";
 import type { Permission } from "./transfert";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Cause, Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";

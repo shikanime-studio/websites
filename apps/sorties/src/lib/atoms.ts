@@ -1,4 +1,4 @@
-import * as Copies from "@shikanime-studio/app/copies";
+import * as Copies from "@shikanime-studio/sdk/copies";
 import { flow, Schema } from "effect";
 import {
   family,

@@ -104,6 +104,11 @@ version and the time it was made. The latest mark of a version counts, on every
 device. Unpinning and emptying a note leave a mark too, so that a device which
 has not heard of it does not bring the old one back.
 
+An export that arrived, on this device, in the drive or in a shared project,
+leaves a mark as well, on the version that was drawn. The mark is out of date
+once the line of that version went on after the export and looks another way.
+That is worked out when it is shown, and not saved.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -670,7 +675,7 @@ Accounts has checked it, and an answer removes the row. It ends after 14 days.
 The other apps reach projects with Effect RPC
 at `/rpc/projects`, for someone who allowed it in Accounts:
 
-- The calls are in `packages/app/src/access/project-calls.ts`, for both sides.
+- The calls are in `packages/sdk/src/project-calls.ts`, for both sides.
 - `fade.projects.read` lets an app see every project of the person.
   `fade.projects.make` lets it make projects, and see and change only those.
 - People are known by their id in Accounts, so someone who never opened Fade can
@@ -695,8 +700,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all. Of pins and notes, which do
-  change, the latest counts.
+  Versions never change, so merging keeps them all. Of pins, notes and exports,
+  which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a folder is synced, so there is little
   to upload, pay for or leak. The other exception is an assistant that the user

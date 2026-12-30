@@ -1,7 +1,7 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { desc, eq, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import {

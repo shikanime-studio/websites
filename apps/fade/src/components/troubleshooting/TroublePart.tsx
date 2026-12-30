@@ -13,10 +13,10 @@ export function TroublePart({ title, empty, children }: TroublePartProps) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1">
-      <h3 id={id} className="m-0 text-xs font-medium">
+      <h3 id={id} className="m-0 font-medium">
         {title}
       </h3>
-      {empty ? <p className="text-xs text-secondary m-0">{empty}</p> : children}
+      {empty ? <p className="text-secondary m-0">{empty}</p> : children}
     </section>
   );
 }

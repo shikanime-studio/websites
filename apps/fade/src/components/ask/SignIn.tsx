@@ -1,7 +1,7 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioSetting } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -18,7 +18,7 @@ export function SignIn() {
     return <Banner status="error" title={t(problemOf(address.cause))} />;
   }
   return (
-    <div className="flex flex-col items-start gap-2">
+    <StudioSetting hint={t("ask.signInWhy", { provider })} name={provider}>
       <Button
         {...(AsyncResult.isSuccess(address)
           ? { href: address.value }
@@ -28,7 +28,6 @@ export function SignIn() {
         target="_blank"
         variant="primary"
       />
-      <Text type="supporting">{t("ask.signInWhy", { provider })}</Text>
-    </div>
+    </StudioSetting>
   );
 }

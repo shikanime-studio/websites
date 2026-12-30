@@ -1,8 +1,20 @@
+import type { MessageKey } from "../../i18n/messages";
+import type { ShortcutKind } from "../../lib/shortcuts/shortcuts";
 import { Button } from "@astryxdesign/core/Button";
+import {
+  StudioSettingsGroup,
+  StudioSettingsRows,
+} from "@shikanime-studio/design/settings";
 import { useCustomHotkeys } from "@tanstack/react-hotkeys";
 import { useWords } from "../../i18n/messages";
-import { ShortcutIds } from "../../lib/shortcuts/shortcuts";
+import { ShortcutKinds, shortcutsOf } from "../../lib/shortcuts/shortcuts";
 import { ShortcutRow } from "./ShortcutRow";
+
+const titles: Readonly<Record<ShortcutKind, MessageKey>> = {
+  move: "shortcuts.move",
+  rate: "shortcuts.rate",
+  edit: "shortcuts.edit",
+};
 
 /** Every shortcut of Fade, to change its keys. */
 export function ShortcutSettings() {
@@ -10,13 +22,16 @@ export function ShortcutSettings() {
   const { customHotkeys, resetCustomHotkeys } = useCustomHotkeys();
   return (
     <>
-      <p className="studio-setting__hint">{t("shortcuts.why")}</p>
-      <ul className="m-0 list-none p-0">
-        {ShortcutIds.map((id) => (
-          <ShortcutRow key={id} id={id} />
-        ))}
-      </ul>
-      <div className="mt-4">
+      {ShortcutKinds.map((kind) => (
+        <StudioSettingsGroup key={kind} level={3} title={t(titles[kind])}>
+          <StudioSettingsRows>
+            {shortcutsOf(kind).map((id) => (
+              <ShortcutRow key={id} id={id} />
+            ))}
+          </StudioSettingsRows>
+        </StudioSettingsGroup>
+      ))}
+      <div>
         <Button
           isDisabled={Object.keys(customHotkeys).length === 0}
           label={t("shortcuts.reset")}

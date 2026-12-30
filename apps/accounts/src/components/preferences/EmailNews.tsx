@@ -1,12 +1,12 @@
 import type { EmailUnavailable } from "../../lib/email/choice-schema";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { Cause, Exit, Match } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { emailNewsAtom, EmailNewsKeys } from "../../lib/atoms";
@@ -36,17 +36,6 @@ function OwnChoice() {
   });
   const [isRefused, setIsRefused] = useState(false);
   const isOn = chosen?.state === "on";
-  const language = chosen?.language;
-
-  // The emails follow the language that is chosen on the same page. When that
-  // fails they keep the one before, and the next visit tries again.
-  useEffect(() => {
-    if (isOn && language !== page)
-      void set({
-        payload: { state: "on", language: page },
-        reactivityKeys: EmailNewsKeys,
-      });
-  }, [isOn, language, page, set]);
 
   const refusal = Match.typeTags<AddressRefused | EmailUnavailable, string>()({
     AddressRefused: () => words.newsEmailRefused,

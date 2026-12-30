@@ -99,7 +99,7 @@ test("the report says what went wrong, and not what photos are called", async ({
   // What went wrong is still there after a reload.
   await page.reload();
   await expect(photo(page, name)).toBeVisible();
-  await openSettings(page);
+  await openSettings(page, "troubleshooting");
   const wrong = part(page, "What went wrong");
   await expect(wrong.getByRole("listitem")).toHaveCount(1);
   await expect(wrong).toContainText("(2 times)");
@@ -142,7 +142,7 @@ test("the report leaves out the names of photos that the filter hides", async ({
   await expect(thumbnail).toHaveCount(0);
 
   await fail(page, `${word} in ${name}`);
-  await openSettings(page);
+  await openSettings(page, "troubleshooting");
   await expect(part(page, "What went wrong")).toContainText(word);
   await page
     .getByRole("region", { name: "Troubleshooting" })
@@ -162,7 +162,7 @@ test.describe("on a phone", () => {
 
   test("the settings say how it went, and all of it fits", async ({ page }) => {
     await openFolder(page, [fixture(name)]);
-    await openSettings(page);
+    await openSettings(page, "troubleshooting");
     await expect(
       page.getByRole("switch", { name: "Show in the editor" }),
     ).toBeDisabled();

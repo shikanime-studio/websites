@@ -1,4 +1,4 @@
-import { callersOf } from "@shikanime-studio/app/access/caller";
+import { callersOf } from "@shikanime-studio/sdk/caller";
 import { createFileRoute } from "@tanstack/react-router";
 import { createAuth } from "../../lib/auth";
 import { SITE } from "../../lib/config";

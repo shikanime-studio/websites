@@ -5,21 +5,27 @@ export function StudioSetting({
   name,
   hint,
   children,
+  below,
 }: {
   /** What is set. */
   name: string;
   /** What it changes. */
-  hint?: string;
+  hint?: ReactNode;
   /** The field, with its own label hidden. */
-  children: ReactNode;
+  children?: ReactNode;
+  /** What needs the whole width: a warning, a question, a text. */
+  below?: ReactNode;
 }) {
   return (
     <div className="studio-setting">
-      <div>
+      <div className="studio-setting__words">
         <span className="studio-setting__name">{name}</span>
         {hint ? <p className="studio-setting__hint">{hint}</p> : null}
       </div>
-      {children}
+      {children ? (
+        <div className="studio-setting__field">{children}</div>
+      ) : null}
+      {below ? <div className="studio-setting__below">{below}</div> : null}
     </div>
   );
 }

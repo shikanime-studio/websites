@@ -1,6 +1,6 @@
 import type { SortieDetail } from "../../lib/types";
-import { WaitingNote } from "@shikanime-studio/app/waiting-note";
 import { PageShell, StudioLoading } from "@shikanime-studio/design";
+import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useAsOfNow } from "../../hooks/useMoment";
 import { usePlan } from "../../hooks/usePlan";
 import { isAboutSortie } from "../../lib/changes";

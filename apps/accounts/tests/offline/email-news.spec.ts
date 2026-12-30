@@ -23,7 +23,7 @@ test("an address that gets no email yet leaves the switch grey, and says why", a
   page,
 }) => {
   await signedIn(context);
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   // As Cloudflare answers for an address that is not confirmed there.
   await context.route("**/rpc/", async (route) => {
     const asked = route.request().postData() ?? "";
@@ -57,7 +57,7 @@ for (const width of [320, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await signedIn(context);
-    await visit(page, "/preferences");
+    await visit(page, "/preferences?section=notifications");
     const choice = emailSwitch(page);
     await expect(choice).toBeEnabled();
     await expect(choice).not.toBeChecked();
@@ -73,12 +73,28 @@ for (const width of [320, 1280]) {
   });
 }
 
+test("the emails follow the language, which is chosen in another section", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await visit(page, "/preferences?section=notifications");
+  await press(page);
+  await expect(emailSwitch(page)).toBeChecked();
+  await page.goto("/preferences?section=general");
+  const told = page.waitForRequest((request) =>
+    /"setEmailNews".*"language":"fr"/.test(request.postData() ?? ""),
+  );
+  await page.getByRole("radio", { name: "Français" }).click();
+  await told;
+});
+
 test("the link of an email ends them, for someone who is not signed in", async ({
   context,
   page,
 }) => {
   const { id } = await signedIn(context);
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   await press(page);
   await expect(emailSwitch(page)).toBeChecked();
   const cookies = await context.cookies();
@@ -96,7 +112,7 @@ test("the link of an email ends them, for someone who is not signed in", async (
   ).toBeVisible();
 
   await context.addCookies(cookies);
-  await page.goto("/preferences");
+  await page.goto("/preferences?section=notifications");
   await expect(emailSwitch(page)).toBeEnabled();
   await expect(emailSwitch(page)).not.toBeChecked();
 });
@@ -106,7 +122,7 @@ test("a mail program ends them by itself, and a wrong link ends nothing", async 
   page,
 }) => {
   const { id } = await signedIn(context);
-  await visit(page, "/preferences");
+  await visit(page, "/preferences?section=notifications");
   await press(page);
   await expect(emailSwitch(page)).toBeChecked();
   const post = (token: string) =>

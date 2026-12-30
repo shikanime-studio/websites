@@ -1,7 +1,7 @@
-import { publicPage } from "@shikanime-studio/app/public-page";
-import { useKeep } from "@shikanime-studio/app/use-keep";
 import { PageShell } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { publicPage } from "@shikanime-studio/foundation/public-page";
+import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute } from "@tanstack/react-router";
 import { CardRow } from "../components/explore/CardRow";
 import { Categories } from "../components/explore/Categories";

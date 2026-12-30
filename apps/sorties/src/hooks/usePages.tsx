@@ -1,5 +1,5 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useRouterState } from "@tanstack/react-router";
 import { Camera } from "lucide-react";
 import { useWords } from "../i18n/messages";

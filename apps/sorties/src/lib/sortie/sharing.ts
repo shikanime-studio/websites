@@ -1,5 +1,5 @@
 import type { SortieStatus } from "../../schema";
-import { readEach } from "@shikanime-studio/app/read-each";
+import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt, isDate } from "../planner/zone";

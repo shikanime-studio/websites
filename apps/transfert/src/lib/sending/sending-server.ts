@@ -1,17 +1,17 @@
-import type { Caller } from "@shikanime-studio/app/access/caller";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { DriveFiles } from "../drive/drive-store";
 import type { SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
+import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
+import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import {
   NoRoom,
   NotAuthorized,
   Sender,
   SendingAccess,
   SendingRpcs,
-} from "@shikanime-studio/app/access/sending";
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
-import { answerRpc } from "@shikanime-studio/app/rpc-server";
-import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
+} from "@shikanime-studio/sdk/sending";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { transfers } from "../../schema";

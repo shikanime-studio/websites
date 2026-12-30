@@ -1,4 +1,4 @@
-import type { NotSignedIn } from "@shikanime-studio/app/auth/session";
+import type { NotSignedIn } from "@shikanime-studio/foundation/auth/session";
 import type { Context } from "effect";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { ChangeType } from "./changes";
@@ -6,7 +6,7 @@ import {
   studioOutbox,
   usePerform,
   useWaiting,
-} from "@shikanime-studio/app/outbox-atoms";
+} from "@shikanime-studio/foundation/outbox-atoms";
 import { Effect, Match, Schema } from "effect";
 import { Client } from "../rpc/client";
 import {

@@ -1,6 +1,6 @@
 import type { NewSortie } from "../../lib/changes";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { WaitingNote } from "@shikanime-studio/app/waiting-note";
+import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useWords } from "../../i18n/messages";
 import { formatShootDate } from "../../lib/format";
 import { outbox } from "../../lib/outbox";

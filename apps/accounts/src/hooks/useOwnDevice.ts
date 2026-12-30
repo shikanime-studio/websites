@@ -1,5 +1,5 @@
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { Effect, Fiber } from "effect";
 import { useEffect } from "react";
 import { readThisDevice } from "../lib/push/this-device";

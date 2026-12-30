@@ -13,14 +13,12 @@ export function ExportStatus() {
   if (result.waiting) return <ExportingStatus />;
   return AsyncResult.match(result, {
     onInitial: () => null,
-    onSuccess: ({ value }) =>
-      value && (
-        <ExportedText
-          exported={value}
-          one="export.saved"
-          many="export.savedMany"
-        />
-      ),
+    onSuccess: ({ value }) => {
+      if (!value) return null;
+      const text = <ExportedText exported={value} words="export.saved" />;
+      // Who sees the page saw where it went. Others have to hear that it did.
+      return value.failed > 0 ? text : <span className="sr-only">{text}</span>;
+    },
     onFailure: ({ cause }) => <Text>{why(cause)}</Text>,
   });
 }

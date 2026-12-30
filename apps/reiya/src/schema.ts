@@ -4,7 +4,7 @@ import {
   sessions,
   users,
   verifications,
-} from "@shikanime-studio/app/auth/tables";
+} from "@shikanime-studio/foundation/auth/tables";
 import { relations, sql } from "drizzle-orm";
 import {
   check,

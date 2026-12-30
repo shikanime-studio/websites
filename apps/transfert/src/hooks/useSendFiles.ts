@@ -1,8 +1,8 @@
 import type { PhaseEvent } from "../lib/phase";
 import type { Details } from "../lib/transfert";
 import { useAtomSet } from "@effect/atom-react";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { usePerform } from "@shikanime-studio/app/outbox-atoms";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { usePerform } from "@shikanime-studio/foundation/outbox-atoms";
 import { Cause, Effect, Exit, Schema } from "effect";
 import { randomTransferId, UploadIntentSchema } from "../lib/transfert";
 import { eraseFiles, keepFiles } from "../lib/waiting/kept-files";

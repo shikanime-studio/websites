@@ -39,7 +39,13 @@ Choose the pin again to take it off the list. The version and its note stay. A
 version can have a note without being pinned. To change a note,
 double-click it, and to remove it, empty it.
 
-Pins and notes go with your edits to a [synced folder](./sync-drive.md).
+## See which version you exported
+
+After an export, the version says when it was exported. If you change the photo
+afterwards, it adds **changed since**: the file you exported is no longer how the
+photo looks.
+
+Pins, notes and these marks go with your edits to a [synced folder](./sync-drive.md).
 
 ## What's next
 

@@ -2,13 +2,13 @@ import type { InviteLink } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { useOnlineOnly } from "@shikanime-studio/app/use-online-only";
 import { useShareSheet } from "@shikanime-studio/design";
 import {
   formattingTag,
   useLanguage,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { inviteUrl } from "../../lib/cast";

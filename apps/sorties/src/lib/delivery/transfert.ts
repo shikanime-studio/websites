@@ -1,10 +1,10 @@
 import type {
   NewTransfer,
   OpenedTransfer,
-} from "@shikanime-studio/app/access/transfer";
-import { askApp } from "@shikanime-studio/app/access/ask";
-import { sendingPath, SendingRpcs } from "@shikanime-studio/app/access/sending";
-import { fileUrl } from "@shikanime-studio/app/access/transfer";
+} from "@shikanime-studio/sdk/transfer";
+import { askApp } from "@shikanime-studio/sdk/ask";
+import { sendingPath, SendingRpcs } from "@shikanime-studio/sdk/sending";
+import { fileUrl } from "@shikanime-studio/sdk/transfer";
 import { Context, Effect, Layer, Schema } from "effect";
 import { NotConnected, TransfertAway, TransfertFull } from "../../rpc/contract";
 

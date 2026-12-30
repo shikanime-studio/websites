@@ -1,4 +1,4 @@
-import { siteOf } from "@shikanime-studio/app/site";
+import { siteOf } from "@shikanime-studio/sdk/site";
 
 export const SITE = siteOf("accounts", import.meta.env.VITE_SITE);
 

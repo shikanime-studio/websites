@@ -1,7 +1,7 @@
-import { publicHome } from "@shikanime-studio/app/public-page";
-import { useKeep } from "@shikanime-studio/app/use-keep";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
+import { publicHome } from "@shikanime-studio/foundation/public-page";
+import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "../components/home/HomePage";
 import { wordIn } from "../i18n/messages";

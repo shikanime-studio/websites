@@ -120,6 +120,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "Used",
     "drive.usage": "{used} of {quota}",
     "drive.usedOnly": "{used} used",
+    "storage.section": "Storage",
     "storage.title": "Where your files are kept",
     "storage.none": "Choose where to keep your files",
     "storage.lead":
@@ -303,6 +304,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "Utilisé",
     "drive.usage": "{used} sur {quota}",
     "drive.usedOnly": "{used} utilisés",
+    "storage.section": "Stockage",
     "storage.title": "Où vos fichiers sont conservés",
     "storage.none": "Choisissez où conserver vos fichiers",
     "storage.lead":
@@ -481,6 +483,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.used": "使用量",
     "drive.usage": "{quota} 中 {used}",
     "drive.usedOnly": "{used} 使用中",
+    "storage.section": "保存先",
     "storage.title": "ファイルの保存先",
     "storage.none": "ファイルの保存先を選んでください",
     "storage.lead":

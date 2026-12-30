@@ -12,12 +12,15 @@ import {
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 import {
+  answerFolder,
+  createProject,
   fixture,
   openFolder,
   openOnPhone,
   pageTab,
   photo,
   slider,
+  unopened,
 } from "./folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -34,9 +37,9 @@ test.use({
 testOnPhones([
   "/projects",
   "/settings",
+  "/settings?section=shortcuts",
   "/plugins",
   "/whats-new",
-  "/compatibility",
 ]);
 
 /** A finger that goes down, moves in steps, and lifts, as the browser sees it. */
@@ -138,7 +141,14 @@ test("a finger with the hand moves the photo, and turns to no other", async ({
       return Math.hypot(now.x - start.x + 100, now.y - start.y - 40);
     })
     .toBeLessThan(2);
-  await button(page, "Hand").tap();
+  // Chrome takes a tap right after a swipe for the end of it, and not a press.
+  const hand = button(page, "Hand");
+  await expect(async () => {
+    if ((await hand.getAttribute("aria-pressed")) === "true") await hand.tap();
+    await expect(hand).toHaveAttribute("aria-pressed", "false", {
+      timeout: 1000,
+    });
+  }).toPass();
   await button(page, "Fit").tap();
   await expect
     .poll(async () => (await shown.boundingBox())!.x)
@@ -205,6 +215,26 @@ test("the library shows all photos, and a tap chooses one", async ({
     page.getByRole("group", { name: "Library tools" }),
   ).toContainText(other.name);
   await openOnPhone(page, "Color");
+  await expect(photo(page, other.name)).toBeVisible();
+});
+
+test("a project opens in the library, and a tap on the marked photo edits it", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  await page.locator(".studio-brand__home").tap();
+  await button(page, "Open shoot").tap();
+  await expect(page).toHaveURL("/?workspace=library");
+  await expect(button(page, `Select ${camera.name}`)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  const chosen = button(page, `Select ${other.name}`);
+  await chosen.tap();
+  await expect(chosen).toHaveAttribute("aria-current", "true");
+  await expect(page).toHaveURL("/?workspace=library");
+  await chosen.tap();
+  await expect(page).toHaveURL("/");
   await expect(photo(page, other.name)).toBeVisible();
 });
 
@@ -547,4 +577,25 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
     "aria-current",
     "page",
   );
+});
+
+test.describe("before the question about visits is answered", () => {
+  // A small phone, where the question covers the first project.
+  test.use({
+    viewport: { width: 320, height: 640 },
+    storageState: { cookies: [], origins: [] },
+  });
+
+  test("the first project can be opened", async ({ page }) => {
+    await page.goto("/projects?new=true");
+    await answerFolder(page, "shoot", [camera]);
+    await button(page, "Choose a folder").tap();
+    await createProject(page);
+    await expect(
+      page.getByRole("region", { name: /May we record your visit/ }),
+    ).toBeVisible();
+    // Once only: a second project would make the page long enough to scroll.
+    await unopened(page).tap({ timeout: 15_000 });
+    await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  });
 });

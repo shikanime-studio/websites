@@ -43,7 +43,7 @@ database, and answer for the API when they send some.
 | `VITE_SORTIES_SITE`      | build, optional                | the address of Sorties, which may use the folders of projects  |
 
 The limits of one transfer are constants in
-`packages/app/src/access/transfer.ts`. What a person may keep, behind links and
+`packages/sdk/src/transfer.ts`. What a person may keep, behind links and
 in the drive in R2, comes from their plan: see
 [`packages/flags`](https://github.com/shikanime-studio/websites/tree/main/packages/flags).
 On your computer everyone has the plan `standard`. How many links someone makes

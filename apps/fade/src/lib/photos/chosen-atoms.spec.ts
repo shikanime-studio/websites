@@ -9,6 +9,7 @@ import {
   chooseAtom,
   chosenFilesAtom,
   isChoosingAtom,
+  opensOnTap,
   pickAtom,
   rangeOf,
 } from "./chosen-atoms";
@@ -130,5 +131,41 @@ describe("rangeOf", () => {
         expect(range).toEqual(expect.arrayContaining([from, to]));
       }),
     );
+  });
+});
+
+describe("a tap on a photo", () => {
+  const tap = fc.record({
+    pointerType: fc.constantFrom("touch", "mouse", "pen", "", undefined),
+    isSelected: fc.boolean(),
+    isChoosing: fc.boolean(),
+    chosen: fc.nat(Count),
+  });
+
+  it("opens only the one that is marked, and only for a finger", async () => {
+    await fc.assert(
+      fc.property(tap, (made) => {
+        if (!opensOnTap(made)) return;
+        expect(made.isSelected).toBe(true);
+        expect(made.pointerType).toBe("touch");
+      }),
+    );
+  });
+
+  it("opens nothing while several are chosen", async () => {
+    await fc.assert(
+      fc.property(tap, fc.boolean(), (made, isChoosing) => {
+        const several = isChoosing
+          ? { ...made, isChoosing }
+          : { ...made, chosen: made.chosen + 1 };
+        expect(opensOnTap(several)).toBe(false);
+      }),
+    );
+  });
+
+  it("opens the marked one otherwise", async () => {
+    const pointerType = "touch";
+    const alone = { isSelected: true, isChoosing: false, chosen: 0 };
+    expect(opensOnTap({ pointerType, ...alone })).toBe(true);
   });
 });

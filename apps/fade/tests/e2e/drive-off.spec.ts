@@ -23,7 +23,7 @@ test("google Drive is not offered, also to who had it", async ({
     0,
   );
   await page.keyboard.press("Escape");
-  await openSettings(page);
+  await openSettings(page, "drive");
   await expect(
     page.getByRole("button", { name: "Connect drive" }),
   ).toBeVisible();

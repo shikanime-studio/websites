@@ -39,5 +39,5 @@ first: `effect/Number` has `clamp`, `effect/encoding` has `Hex`, `Base64Url` and
 `Csv`, and `@effect/platform-browser` has `Clipboard`. What is there is used from
 there, and is not wrapped here.
 
-What knows a service of ours is in `packages/app`, and what is seen is in
+What knows a service of ours is in `packages/sdk`, and what is seen is in
 `packages/design`.

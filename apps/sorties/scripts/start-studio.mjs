@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { accessProviderOf } from "@shikanime-studio/app/access/scopes";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 
 const accounts = developmentSite("accounts");
 const sorties = developmentSite("sorties");

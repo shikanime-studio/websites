@@ -128,9 +128,6 @@ async function opensSign(page: Page, what: string, help: RegExp) {
   const words = page.getByRole("dialog", { name: what });
   await expect(words.getByText(what)).toBeVisible();
   await expect(words.getByText(help)).toBeVisible();
-  await expect(
-    words.getByRole("link", { name: "See what works" }),
-  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(words).toBeHidden();
 }
@@ -167,51 +164,37 @@ test("what won't work is said at the start, with what to do", async ({
   page,
 }) => {
   const notice = page.getByText("Fade does not fully work in this browser");
-  const section = page.getByRole("heading", {
-    name: "Compatibility",
-    level: 2,
-  });
   await page.goto("/projects");
   await expect(notice).toBeVisible();
-  await expect(
-    page.getByText("Photos open, but their edits can't be shown or exported."),
-  ).toBeVisible();
-
-  await page.getByRole("link", { name: "See what works" }).click();
-  await expect(section).toBeInViewport();
-  const here = page.getByRole("list", { name: "This browser" });
-  const edits = here.getByRole("listitem", { name: "See and export edits" });
-  await expect(edits.getByText("Doesn't work")).toBeVisible();
-  await expect(edits.getByText(/has no WebGPU/)).toBeVisible();
-  const folders = here.getByRole("listitem", { name: "Open a folder" });
-  await expect(folders.getByText("Doesn't work")).toBeVisible();
-  for (const name of ["Add single photos", "Keep projects and edits"]) {
-    const one = here.getByRole("listitem", { name });
-    await expect(one.getByText("Works", { exact: true })).toBeVisible();
-  }
+  // All there is to know is here, and leads nowhere else.
+  const words = page.getByText(
+    "Photos open, but their edits can't be shown or exported.",
+  );
+  await expect(words).toContainText(/has no WebGPU.*use Chrome/);
 
   // Once waved away, it stays away.
-  await page.goto("/projects");
-  await expect(notice).toBeVisible();
   await page.getByRole("button", { name: /dismiss/i }).click();
   await expect(notice).toBeHidden();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
-  await page.goto("/settings");
-  await expect(edits.getByText("Doesn't work")).toBeVisible();
+
+  // For who helps, the report says it for every feature.
+  await page.goto("/settings?section=troubleshooting");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Copy report" }).click();
+    await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
+      /edits: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
+      { timeout: 1000 },
+    );
+  }).toPass();
   await toProjects(page);
   await expect(page.getByRole("heading", { name: "Figures" })).toBeVisible();
   await expect(notice).toHaveCount(0);
 
-  // Next to the photo the way there is still open.
+  // Next to the photo it is said again.
   await page.goto("/");
   await isDrawn(page, first);
-  await page
-    .getByRole("figure")
-    .getByRole("link", { name: "See what works" })
-    .click();
-  await expect(section).toBeInViewport();
-  await expect(edits).toBeVisible();
+  await expect(page.getByRole("figure")).toContainText(/has no WebGPU/);
 });
 
 test("the workspaces open, and the library knows the camera", async ({

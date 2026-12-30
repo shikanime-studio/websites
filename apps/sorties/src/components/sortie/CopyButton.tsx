@@ -1,8 +1,8 @@
-import type { CopyState } from "@shikanime-studio/app/use-copy";
+import type { CopyState } from "@shikanime-studio/foundation/use-copy";
 import type { ComponentProps } from "react";
 import type { MessageKey } from "../../i18n/messages";
 import { Button } from "@astryxdesign/core/Button";
-import { useCopy } from "@shikanime-studio/app/use-copy";
+import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { Check } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 

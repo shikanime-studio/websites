@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { ToldNews } from "@shikanime-studio/app/news";
+import type { ToldNews } from "@shikanime-studio/foundation/news";
 import type { Seated } from "./live-answers";
 import type { LivePerson, LivePosition } from "./live-calls";
 import { Effect, Fiber, Layer, Option, SubscriptionRef } from "effect";

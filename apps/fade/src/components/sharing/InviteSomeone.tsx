@@ -1,4 +1,4 @@
-import type { GivenRole } from "@shikanime-studio/app/access/project-roles";
+import type { GivenRole } from "@shikanime-studio/sdk/project-roles";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";

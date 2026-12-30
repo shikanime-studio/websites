@@ -3,7 +3,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomSet } from "@effect/atom-react";
-import { nothingOwn } from "@shikanime-studio/app/failure";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { useChange } from "../../hooks/useChange";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
