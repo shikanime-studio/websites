@@ -2,14 +2,13 @@ import type { AuthorizedClient } from "../../rpc/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomRefresh } from "@effect/atom-react";
-import { Effect } from "effect";
-import { useState } from "react";
+import { useAtomRefresh, useAtomSet } from "@effect/atom-react";
+import { nothingOwn } from "@shikanime-studio/app/failure";
+import { useChange } from "../../hooks/useChange";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
 import { authorizedClientsAtom } from "../../lib/atoms";
-import { run } from "../../rpc/client";
+import { Client } from "../../rpc/client";
 
 interface AuthorizedAppProps {
   app: AuthorizedClient;
@@ -21,24 +20,19 @@ export function AuthorizedApp({
 }: AuthorizedAppProps) {
   const t = useWords();
   const day = useDay();
-  const toast = useToast();
+  const revoke = useAtomSet(Client.mutation("revokeClientAccess"), {
+    mode: "promiseExit",
+  });
   const refresh = useAtomRefresh(authorizedClientsAtom);
-  const [isWorking, setIsWorking] = useState(false);
+  const { change, isChanging } = useChange();
 
-  const shutOut = Effect.sync(() => setIsWorking(true)).pipe(
-    Effect.andThen(
-      Effect.tryPromise(() =>
-        run((client) => client("revokeClientAccess", { clientId })),
-      ),
-    ),
-    Effect.match({
-      onFailure: () => {
-        toast({ body: t("security.removeFailed"), type: "error" });
-      },
-      onSuccess: () => refresh(),
-    }),
-    Effect.ensuring(Effect.sync(() => setIsWorking(false))),
-  );
+  const shutOut = async () => {
+    const isDone = await change(
+      () => revoke({ payload: { clientId } }),
+      nothingOwn,
+    );
+    if (isDone) refresh();
+  };
 
   return (
     <li className="flex flex-col gap-3 py-3">
@@ -57,9 +51,9 @@ export function AuthorizedApp({
           label={t("security.removeAccess")}
           variant="secondary"
           size="sm"
-          isLoading={isWorking}
+          isLoading={isChanging}
           onClick={() => {
-            void Effect.runPromise(shutOut);
+            void shutOut();
           }}
         />
       </div>

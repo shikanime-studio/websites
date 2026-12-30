@@ -1,3 +1,4 @@
+import { askAuth } from "@shikanime-studio/app/failure";
 import { Effect, Schema } from "effect";
 import { family, make, setIdleTTL, swr } from "effect/reactivity/Atom";
 import { Client } from "../rpc/client";
@@ -63,17 +64,16 @@ const LinkedAccount = Schema.Struct({
 });
 export type LinkedAccountType = typeof LinkedAccount.Type;
 
-/** What Better Auth answers, checked. A failure has nothing to show. */
-const answerAtom = <S extends Schema.ConstraintDecoder<unknown>>(
+/** What Better Auth answers, checked. */
+const answerAtom = <S extends Schema.ConstraintDecoder<unknown>, A>(
   item: S,
-  ask: () => Promise<{ data: unknown }>,
+  ask: Parameters<typeof askAuth<A>>[0],
 ) =>
   make(
-    Effect.tryPromise(ask).pipe(
-      Effect.flatMap(({ data }) =>
-        Schema.decodeUnknownEffect(Schema.Array(item))(data ?? []),
+    askAuth(ask).pipe(
+      Effect.flatMap((data) =>
+        Effect.orDie(Schema.decodeUnknownEffect(Schema.Array(item))(data)),
       ),
-      Effect.mapError((): readonly S["Type"][] => []),
     ),
   ).pipe(setIdleTTL(KEPT), revalidated);
 
@@ -113,7 +113,7 @@ export const peopleAtom = family((search: string) =>
     Effect.gen(function* () {
       // Left at the next letter, so that a word typed is asked for once.
       if (search) yield* Effect.sleep("250 millis");
-      const { data } = yield* Effect.tryPromise(() =>
+      const data = yield* askAuth(() =>
         authClient.admin.listUsers({
           query: {
             limit: PEOPLE_SHOWN,
@@ -129,7 +129,7 @@ export const peopleAtom = family((search: string) =>
           },
         }),
       );
-      return yield* Schema.decodeUnknownEffect(People)(data);
+      return yield* Effect.orDie(Schema.decodeUnknownEffect(People)(data));
     }),
   ),
 );

@@ -3,6 +3,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { invitationsAtom, Projects } from "../../lib/atoms";
 import { Client } from "../../rpc/client";
@@ -15,6 +16,7 @@ export function Invitations() {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   if (invitations.length === 0) return null;
   const reply = (invitation: string, isAccepted: boolean) =>
     void change(
@@ -23,8 +25,7 @@ export function Invitations() {
           payload: { invitation, isAccepted },
           reactivityKeys: Projects,
         }),
-      { TooMany: "projects.tooMany" },
-      "projects.answerFailed",
+      refusals,
     );
   return (
     <Card padding={0}>

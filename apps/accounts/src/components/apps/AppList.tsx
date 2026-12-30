@@ -2,6 +2,7 @@ import type { Secret } from "./AppSecret";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { FailureText } from "@shikanime-studio/app/failure-text";
 import { StudioContentLoading } from "@shikanime-studio/design";
 import { match } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -15,7 +16,9 @@ export function AppList({ onSecret }: { onSecret: (secret: Secret) => void }) {
   const refresh = useAtomRefresh(appsAtom);
   return match(result, {
     onInitial: () => <StudioContentLoading />,
-    onFailure: () => <Text role="alert">{t("apps.unread")}</Text>,
+    onFailure: ({ cause }) => (
+      <FailureText cause={cause} own={() => t("apps.notAllowed")} />
+    ),
     onSuccess: ({ value: apps }) =>
       apps.length === 0 ? (
         <Text color="secondary">{t("apps.none")}</Text>

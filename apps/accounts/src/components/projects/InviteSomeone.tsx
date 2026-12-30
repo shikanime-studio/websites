@@ -6,6 +6,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { Option, Schema } from "effect";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/atoms";
 import { Client } from "../../rpc/client";
@@ -25,6 +26,7 @@ export function InviteSomeone({
   const t = useWords();
   const invite = useAtomSet(Client.mutation("invite"), { mode: "promiseExit" });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   const [written, setWritten] = useState("");
   const [role, setRole] = useState<GivenRole>("editor");
   const [isWrong, setIsWrong] = useState(false);
@@ -39,10 +41,7 @@ export function InviteSomeone({
           payload: { project, email, role },
           reactivityKeys: Projects,
         }),
-      {
-        AlreadyInProject: "project.alreadyIn",
-        TooMany: "projects.tooMany",
-      },
+      refusals,
     );
     if (isSent) setWritten("");
   };

@@ -2,11 +2,10 @@ import type { RoleName } from "../../lib/roles";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
-import { useToast } from "@astryxdesign/core/Toast";
-import { refusalOf } from "@shikanime-studio/app/auth-words";
 import { useStudioUser } from "@shikanime-studio/app/auth/client";
-import { Struct } from "effect";
-import { useState } from "react";
+import { askAuth, nothingOwn } from "@shikanime-studio/app/failure";
+import { Effect, Struct } from "effect";
+import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
 import { roleOf, roles } from "../../lib/roles";
@@ -24,21 +23,17 @@ interface PersonRowProps {
 /** Someone with an account, and the role they have, which can be changed. */
 export function PersonRow({ person, onChanged }: PersonRowProps) {
   const t = useWords();
-  const toast = useToast();
   const me = useStudioUser();
-  const [isWorking, setIsWorking] = useState(false);
+  const { change, isChanging } = useChange();
 
   async function giveRole(role: RoleName) {
-    setIsWorking(true);
-    const own = t("people.failed");
-    const refusal = await authClient.admin
-      .setRole({ userId: person.id, role })
-      .then(
-        ({ error }) => (error ? refusalOf(error, own) : null),
-        () => own,
-      );
-    setIsWorking(false);
-    if (refusal !== null) toast({ body: refusal, type: "error" });
+    await change(
+      () =>
+        Effect.runPromiseExit(
+          askAuth(() => authClient.admin.setRole({ userId: person.id, role })),
+        ),
+      nothingOwn,
+    );
     onChanged();
   }
 
@@ -62,7 +57,7 @@ export function PersonRow({ person, onChanged }: PersonRowProps) {
           label: t(`role.${value}`),
         }))}
         value={roleOf(person.role)}
-        isLoading={isWorking}
+        isLoading={isChanging}
         isDisabled={person.id === me?.id}
         disabledMessage={t("people.own")}
         onChange={(role) => void giveRole(roleOf(role))}

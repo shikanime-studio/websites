@@ -5,6 +5,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/atoms";
 import { Client } from "../../rpc/client";
@@ -20,6 +21,7 @@ export function EndProject({ project }: { project: ProjectPage }) {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   const [isAsking, setIsAsking] = useState(false);
   const isOwner = project.role === "owner";
   const label = t(isOwner ? "project.delete" : "project.leave");
@@ -40,11 +42,13 @@ export function EndProject({ project }: { project: ProjectPage }) {
         isActionLoading={isChanging}
         onAction={async () => {
           const end = isOwner ? remove : leave;
-          const isDone = await change(() =>
-            end({
-              payload: { project: project.id },
-              reactivityKeys: Projects,
-            }),
+          const isDone = await change(
+            () =>
+              end({
+                payload: { project: project.id },
+                reactivityKeys: Projects,
+              }),
+            refusals,
           );
           setIsAsking(false);
           if (isDone) await navigate({ to: "/settings/projects" });

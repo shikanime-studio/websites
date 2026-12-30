@@ -1,3 +1,4 @@
+import { askAuth } from "@shikanime-studio/app/failure";
 import { Effect, Schema } from "effect";
 import { authClient } from "./auth-client";
 
@@ -6,10 +7,12 @@ const Registered = Schema.Struct({
   client_secret: Schema.NonEmptyString,
 });
 
-/** Better Auth resolves with what it refused, which `data` is then null for. */
-const secretOf = (name: string, ask: () => Promise<{ data: unknown }>) =>
-  Effect.tryPromise(ask).pipe(
-    Effect.flatMap(({ data }) => Schema.decodeUnknownEffect(Registered)(data)),
+/** Without a secret in its answer, Better Auth is not what we know. */
+const secretOf = <A>(name: string, ask: Parameters<typeof askAuth<A>>[0]) =>
+  askAuth(ask).pipe(
+    Effect.flatMap((data) =>
+      Effect.orDie(Schema.decodeUnknownEffect(Registered)(data)),
+    ),
     Effect.map(({ client_id: id, client_secret: secret }) => ({
       name,
       id,

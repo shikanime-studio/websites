@@ -32,6 +32,9 @@ and this package puts the rest around it:
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
+| `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
+| `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
+| `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ChangeRefused`: why a change could not be made                          |
 | `./outbox-atoms`   | `studioOutbox`, `usePerform`, `useWaiting`: changes made without a connection   |
@@ -226,9 +229,32 @@ export const session = studioSession(authClient);
 `undefined` until it is known and always on the server, and `<SignInButton />`,
 which says so when signing in fails.
 
-For other calls, Better Auth's client never throws when it is refused: look at
-the `error` it gives back, and show `refusalOf(error, "the app's own words")`. A
-message without a translation is in English, so the app's own words replace it.
+For other calls, `askAuth` turns what Better Auth refuses into an error with a
+type, and `useFailure` into words.
+
+## What went wrong
+
+`useFailure` says in the reader's language what went wrong and what helps. The
+words for what every call can meet are in here. A feature has its own for the
+rest, and does not compile while an error has none:
+
+```tsx
+const refusals = Match.typeTags<NameTaken | Full, string>()({
+  Full: () => t("project.full"),
+  NameTaken: ({ name }) => t("project.nameTaken", { name }),
+});
+
+function useRename() {
+  const failure = useFailure();
+  return async (name: string) => {
+    const exit = await rename({ payload: { name } }); // in "promiseExit" mode
+    if (Exit.isFailure(exit)) toast({ body: failure(exit.cause, refusals) });
+  };
+}
+```
+
+`<FailureText cause={…} own={refusals} />` stands in place of what could not be
+read. A feature without errors of its own gives `nothingOwn`.
 
 ## Calls that need someone
 

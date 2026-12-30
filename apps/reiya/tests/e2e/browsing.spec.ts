@@ -229,12 +229,14 @@ test("a gallery that can't load says so, and the rest still works", async ({
   const isAsked = ({ pathname }: URL) => pathname.startsWith("/rpc");
   await page.route(isAsked, (route) => route.abort());
   await page.goto("/following");
-  await expect(
-    page
-      .getByRole("region", { name: "Notifications" })
-      .getByText("Failed to load gallery")
-      .first(),
-  ).toBeVisible();
+  const why = "The server did not answer. Try again in a moment.";
+  await expect(page.getByRole("tabpanel").getByText(why)).toBeVisible();
+
+  // Nor is nothing said to be found where nobody could look.
+  await page.goto("/explore?q=a");
+  await expect(page.getByText(why).first()).toBeVisible();
+  await expect(page.getByText("Nothing matched.")).toHaveCount(0);
+  await page.goto("/following");
   await page.unroute(isAsked);
   await page.reload();
   await shownCards(page.getByRole("tabpanel"));

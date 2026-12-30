@@ -8,6 +8,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useChange } from "../../hooks/useChange";
+import { useProjectRefusals } from "../../hooks/useProjectRefusals";
 import { useWords } from "../../i18n/messages";
 import { Projects } from "../../lib/atoms";
 import { session as studio } from "../../lib/auth-client";
@@ -30,6 +31,7 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const refusals = useProjectRefusals();
   const [removing, setRemoving] = useState<Person | null>(null);
   const isOwner = project.role === "owner";
   const { id: at, people, invited } = project;
@@ -62,11 +64,13 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
                   role={person.role}
                   isDisabled={!isOwner || isChanging}
                   onChange={(role) =>
-                    void change(() =>
-                      changeRole({
-                        payload: { project: at, person: person.id, role },
-                        reactivityKeys: Projects,
-                      }),
+                    void change(
+                      () =>
+                        changeRole({
+                          payload: { project: at, person: person.id, role },
+                          reactivityKeys: Projects,
+                        }),
+                      refusals,
                     )
                   }
                 />
@@ -108,11 +112,13 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
                 variant="ghost"
                 isDisabled={isChanging}
                 onClick={() =>
-                  void change(() =>
-                    cancel({
-                      payload: { invitation: id },
-                      reactivityKeys: Projects,
-                    }),
+                  void change(
+                    () =>
+                      cancel({
+                        payload: { invitation: id },
+                        reactivityKeys: Projects,
+                      }),
+                    refusals,
                   )
                 }
               />
@@ -129,11 +135,13 @@ export function ProjectPeople({ project }: { project: ProjectPage }) {
         isActionLoading={isChanging}
         onAction={async () => {
           if (!removing) return;
-          await change(() =>
-            remove({
-              payload: { project: at, person: removing.id },
-              reactivityKeys: Projects,
-            }),
+          await change(
+            () =>
+              remove({
+                payload: { project: at, person: removing.id },
+                reactivityKeys: Projects,
+              }),
+            refusals,
           );
           setRemoving(null);
         }}
