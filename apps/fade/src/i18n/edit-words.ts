@@ -7,6 +7,7 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
+import { FromFileLabel } from "../lib/export/layered-file";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabel } from "../lib/shoot/match";
@@ -146,6 +147,7 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
 /** What is saved for versions that were not made by hand, and their words. */
 const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   ["Paste edits", "copy.pasteEdits"],
+  [FromFileLabel, "version.fromFileName"],
   [MatchLabel, "match"],
 ]);
 

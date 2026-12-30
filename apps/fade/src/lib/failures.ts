@@ -5,6 +5,8 @@ import type {
   NotesDamaged,
   NotOpen,
   OutOfGpuMemory,
+  StepsDamaged,
+  StepsMissing,
   UnreadablePhoto,
   XmpDamaged,
 } from "@shikanime-studio/images";
@@ -21,6 +23,7 @@ import type { MessageKey } from "../i18n/messages";
 import type { PictureMissing } from "./backdrops/pictures";
 import type { DatabaseFailed } from "./database";
 import type { ExportFailed } from "./export/export";
+import type { StepsTooNew } from "./export/layered-file";
 import type { PickFailed } from "./photos/fs";
 import type {
   NoneFound,
@@ -61,6 +64,9 @@ export type Failure =
   | NotOpen
   | TooManyPixels
   | ExportFailed
+  | StepsMissing
+  | StepsDamaged
+  | StepsTooNew
   | PeopleError.ModelUnavailable
   | PeopleError.FindFailed
   | RpcClientError
@@ -96,6 +102,9 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
+  StepsDamaged: () => "version.fromFileDamaged",
+  StepsMissing: () => "version.fromFileNone",
+  StepsTooNew: () => "version.fromFileTooNew",
   StudioFull: () => "sync.StudioFull",
   TooManyPixels: () => "export.TooManyPixels",
   Unavailable: () => "failed.away",

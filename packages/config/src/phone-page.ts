@@ -303,7 +303,7 @@ export function testOnPhones(
       tabs.push(await tabsOf(page));
     }
     for (const each of tabs) expect(each).toEqual(tabs[0]);
-    // Only what people open often: the guide is in the settings.
+    // Only what people open often: the guide is behind the app's name.
     await expect(page.locator('nav.studio-tabs a[href="/guide"]')).toHaveCount(
       0,
     );
