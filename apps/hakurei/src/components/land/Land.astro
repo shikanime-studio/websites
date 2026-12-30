@@ -1,0 +1,249 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import type { ImageMetadata } from 'astro'
+import type { Place } from '../../lib/places'
+import { Picture } from 'astro:assets'
+import bamboo from '../../assets/scenes/bamboo.webp'
+import forest from '../../assets/scenes/forest.webp'
+import hell from '../../assets/scenes/hell.webp'
+import lake from '../../assets/scenes/lake.webp'
+import mansion from '../../assets/scenes/mansion.webp'
+import mountain from '../../assets/scenes/mountain.webp'
+import muenzuka from '../../assets/scenes/muenzuka.webp'
+import netherworld from '../../assets/scenes/netherworld.webp'
+import shrine from '../../assets/scenes/shrine.webp'
+import village from '../../assets/scenes/village.webp'
+import { messages } from '../../i18n/messages'
+import { places } from '../../lib/places'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const scenes: Record<Place, ImageMetadata> = {
+  bamboo,
+  forest,
+  hell,
+  lake,
+  mansion,
+  mountain,
+  muenzuka,
+  netherworld,
+  shrine,
+  village,
+}
+---
+
+<section id="land" aria-labelledby="land-title">
+  <div class="head">
+    <h2 id="land-title">{words['land.title']}</h2>
+    <p>{words['land.text']}</p>
+  </div>
+
+  <!-- A picture scroll: one unrolls it to the side. -->
+  <div class="scroll" tabindex="0" role="region" aria-label={words['land.scroll']}>
+    <i class="roller"></i>
+    <ol>
+      {
+        places.map((place) => (
+          <li>
+            <div class="slip">
+              <h3 class="written">{words[`land.${place}`]}</h3>
+              <p>{words[`land.${place}.about`]}</p>
+            </div>
+            <Picture
+              src={scenes[place]}
+              alt=""
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[960, 1600]}
+              sizes="(max-width: 52rem) 125vw, 107vh"
+              loading="lazy"
+            />
+          </li>
+        ))
+      }
+    </ol>
+    <i class="roller"></i>
+  </div>
+  <p class="turns" hidden>
+    <button type="button" class="key" data-by="-1">{words['land.previous']}</button>
+    <button type="button" class="key" data-by="1">{words['land.next']}</button>
+  </p>
+</section>
+
+<script>
+  const scroll = document.querySelector('.scroll')
+  const turns = document.querySelector<HTMLElement>('.turns')
+  if (scroll && turns) {
+    turns.hidden = false
+    const keys = Array.from(turns.querySelectorAll('button'))
+    const show = () => {
+      const left = scroll.scrollWidth - scroll.clientWidth - scroll.scrollLeft
+      const [back, onward] = keys
+      if (back) back.disabled = scroll.scrollLeft < 8
+      if (onward) onward.disabled = left < 8
+    }
+    const slips = Array.from(scroll.querySelectorAll('li'))
+    const begin = slips[0]?.offsetLeft ?? 0
+    // Where it is going, as somebody may press again before it is there.
+    let aim: number | undefined
+    let rest: ReturnType<typeof setTimeout> | undefined
+    for (const key of keys) {
+      const isBack = key.getAttribute('data-by') === '-1'
+      key.addEventListener('click', () => {
+        const from = aim ?? scroll.scrollLeft
+        const lefts = slips.map((slip) => slip.offsetLeft - begin)
+        aim = isBack ? lefts.findLast((left) => left < from - 8) : lefts.find((left) => left > from + 8)
+        scroll.scrollTo({ left: aim ?? (isBack ? 0 : scroll.scrollWidth) })
+      })
+    }
+    scroll.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(rest)
+        rest = setTimeout(() => {
+          aim = undefined
+        }, 200)
+      },
+      { passive: true },
+    )
+    scroll.addEventListener('scroll', show, { passive: true })
+    show()
+  }
+</script>
+
+<style>
+  section {
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background: var(--paper);
+    --tall: clamp(18rem, 62svh, 38rem);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    max-width: calc(80rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    font-size: 1.125rem;
+  }
+
+  .scroll {
+    display: flex;
+    overflow-x: auto;
+    margin-top: clamp(2rem, 5vw, 4rem);
+    padding: 0 var(--gutter);
+    scroll-behavior: smooth;
+    scrollbar-color: var(--lacquer) #eceaf2;
+  }
+
+  /* What the scroll is wound around, with its red ends. */
+  .roller {
+    flex: none;
+    width: 1.5rem;
+    margin-block: 0 1rem;
+    background: linear-gradient(90deg, #2a1f47, #52437c 40%, #17102b);
+    border-block: 1.25rem solid var(--lacquer);
+  }
+
+  ol {
+    display: flex;
+    flex: none;
+    margin-bottom: 1rem;
+    border-block: 1.25rem solid #17102b;
+  }
+
+  li {
+    display: flex;
+    flex: none;
+  }
+
+  li :global(img) {
+    width: auto;
+    max-width: none;
+    height: var(--tall);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .slip {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    width: clamp(12rem, 22vw, 17rem);
+    padding: 1.25rem;
+  }
+
+  h3 {
+    font-size: clamp(2.3rem, 3.7vw, 3.2rem);
+  }
+
+  .slip:lang(ja) {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    width: auto;
+    height: var(--tall);
+  }
+
+  .slip:lang(ja) > * {
+    white-space: normal;
+    writing-mode: vertical-rl;
+  }
+
+  .slip:lang(ja) p {
+    align-self: flex-end;
+    /* A height of its own, or the lines are laid out for the whole window. */
+    height: calc(var(--tall) * 0.72);
+    font-family: var(--title);
+  }
+
+  .turns {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-inline: var(--gutter);
+  }
+
+  .turns[hidden] {
+    display: none;
+  }
+
+  .turns .key:disabled {
+    background: #e4e0ee;
+    color: #5f5775;
+  }
+
+  @media (max-width: 52rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    section {
+      --tall: min(48svh, 70vw);
+    }
+
+    .slip {
+      width: 11.5rem;
+      padding: 0.9rem;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    h3 {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll {
+      scroll-behavior: auto;
+    }
+  }
+</style>

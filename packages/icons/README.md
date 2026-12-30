@@ -22,6 +22,8 @@ pnpm draw
 Commit what it writes. `pnpm test` fails when an icon is not the mark any more,
 or when Android would cut into a mark.
 
+Hakurei has a `share.png` of its own, with a picture of the game.
+
 `shikanime.studio` keeps the icons of the studio itself, and only its `share.png`
 is drawn here.
 

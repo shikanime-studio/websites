@@ -29,6 +29,7 @@ flowchart LR
 | [Studio site](./www/index.md)     | Astro          | none        | none        | deployed             |
 | [Links](./links/index.md)         | Astro          | none        | none        | deployed             |
 | [Docs](./docs/index.md)           | Astro          | none        | none        | deployed             |
+| [Hakurei](./hakurei/index.md)     | Astro          | none        | none        | by hand              |
 
 ## How a merge goes live
 

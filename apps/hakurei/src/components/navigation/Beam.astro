@@ -1,0 +1,86 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import StudioSettings from '@shikanime-studio/design/astro/StudioSettings.astro'
+import { pathIn } from '@shikanime-studio/design/i18n/paths'
+import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
+import { messages } from '../../i18n/messages'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const home = pathIn(language, '/')
+---
+
+<!-- The black upper beam of the torii. It stays when one has gone through. -->
+<header>
+  <a class="name written" href={home} data-bubble={studioWords[language].home}>Hakurei</a>
+  <nav class="sections" aria-label={words.sections}>
+    <a href={`${home}#cards`}>{words['nav.cards']}</a>
+    <a href={`${home}#duel`}>{words['nav.duel']}</a>
+    <a href={`${home}#land`}>{words['nav.land']}</a>
+    <a href={`${home}#story`}>{words['nav.story']}</a>
+  </nav>
+  <div class="settings">
+    <StudioSettings language={language} />
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    height: var(--beam);
+    padding-inline: var(--gutter);
+    background: var(--night);
+    color: #fff;
+  }
+
+  header > a,
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .sections a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+
+  .name {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .sections {
+    display: flex;
+    gap: clamp(1rem, 2.4vw, 2rem);
+  }
+
+  /* The shared settings, in the colours of the beam. */
+  .settings {
+    --studio-canvas: var(--night);
+    --studio-surface: #2a1f47;
+    --studio-ink: #fff;
+    --studio-muted: var(--night-soft);
+    --studio-hairline: #453868;
+    --studio-outline: #8c7fb0;
+
+    margin-inline-start: auto;
+    color-scheme: dark;
+  }
+
+  @media (max-width: 40rem) {
+    .sections {
+      display: none;
+    }
+  }
+</style>

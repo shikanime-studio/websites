@@ -51,6 +51,15 @@ describe("the files that an app needs without a connection", () => {
     );
   });
 
+  it("leave out the slices of a large typeface", async () => {
+    await fc.assert(
+      fc.property(word, fc.nat(200), any, (name, slice, size) => {
+        const path = `_astro/${name}-${String(slice)}-400-normal.x_1.woff2`;
+        expect(addressOf({ path, size })).toBeUndefined();
+      }),
+    );
+  });
+
   it("leave out what is not for a page", async () => {
     const other = fc.oneof(
       fc.constantFrom(

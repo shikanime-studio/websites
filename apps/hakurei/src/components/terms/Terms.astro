@@ -1,0 +1,57 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { messages } from '../../i18n/messages'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const terms = ['peace', 'time', 'open', 'pair', 'price', 'new'] as const
+---
+
+<section aria-labelledby="terms-title">
+  <div>
+    <h2 id="terms-title">{words['terms.title']}</h2>
+    <dl>
+      {
+        terms.map((term) => (
+          <div>
+            <dt>{words[`terms.${term}`]}</dt>
+            <dd>{words[`terms.${term}.about`]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  section {
+    padding: clamp(4rem, 9vw, 7rem) var(--gutter);
+    background: var(--lacquer);
+    color: #fff;
+  }
+
+  section > div {
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  dt {
+    margin-bottom: 0.5rem;
+    font: 2rem/1.15 var(--title);
+  }
+
+  dt:lang(ja) {
+    font-size: 1.65rem;
+  }
+</style>

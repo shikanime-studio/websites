@@ -1,4 +1,3 @@
-import type { AppName } from "@shikanime-studio/design/ports";
 import { Buffer } from "node:buffer";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -31,7 +30,7 @@ const line = async (text: string, points: number, color: string) => {
 };
 
 const [ink] = palette.ink;
-for (const app of Object.keys(sharingNames) as AppName[]) {
+for (const app of Object.keys(sharingNames) as (keyof typeof sharingNames)[]) {
   const name = await line(sharingNames[app], 128, ink);
   await sharp(Buffer.from(sharingGround(app)))
     .composite([

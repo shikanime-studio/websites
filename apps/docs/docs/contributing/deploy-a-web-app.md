@@ -14,9 +14,10 @@ that aren't, for changes to a database, and for going back.
 
 ## Deploy by hand
 
-[Boites](../products/boites/index.md), [Sorties](../products/sorties/index.md)
-and [Transfert](../products/transfert/index.md) aren't deployed by a merge. In the
-app's folder:
+[Boites](../products/boites/index.md), [Sorties](../products/sorties/index.md),
+[Transfert](../products/transfert/index.md) and the site of
+[Hakurei](../products/hakurei/index.md) aren't deployed by a merge. In the app's
+folder:
 
 1. When there's a new migration, [apply it](#change-a-database).
 

@@ -14,7 +14,7 @@ In [shikanime-studio](https://github.com/shikanime-studio).
 | Repository                                               | What it holds                                                      |
 | -------------------------------------------------------- | ------------------------------------------------------------------ |
 | [websites](https://github.com/shikanime-studio/websites) | the web apps and what they share: [Products](../products/index.md) |
-| [hakurei](https://github.com/shikanime-studio/hakurei)   | the game: [Hakurei](../products/hakurei.md)                        |
+| [hakurei](https://github.com/shikanime-studio/hakurei)   | the game: [Hakurei](../products/hakurei/index.md)                        |
 
 ## Infrastructure
 

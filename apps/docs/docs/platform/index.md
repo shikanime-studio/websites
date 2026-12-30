@@ -22,7 +22,7 @@ behind them are built, and change them.
 
 | Section                                      | What's in it                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------ |
-| [Products](../products/index.md)             | the web apps, and [Hakurei](../products/hakurei.md), a game        |
+| [Products](../products/index.md)             | the web apps, and [Hakurei](../products/hakurei/index.md), a game        |
 | [Infrastructure](../infrastructure/index.md) | machines, clusters, network, storage and delivery                  |
 | [Services](../services/index.md)             | what runs on the main cluster: AI models, agents, photos, messages |
 | [Contributing](../contributing/index.md)     | how to make a change, the checks, and how to write docs            |

@@ -8,6 +8,9 @@ import { marks, markSize } from "@shikanime-studio/design/marks";
 import { palette } from "@shikanime-studio/design/palette";
 import { sharingPicture } from "@shikanime-studio/design/search/sharing-picture";
 
+/** Hakurei has a picture of its game instead, in its own look. */
+type DrawnApp = Exclude<AppName, "hakurei">;
+
 /**
  * The picture beside a link to a site. It has the name and no other words, as
  * one picture is for every language, and the title of the page stands under it.
@@ -21,7 +24,7 @@ export const sharingNames = {
   sorties: "Sorties",
   transfert: "Transfert",
   www: "Shikanime Studio",
-} as const satisfies Record<AppName, string>;
+} as const satisfies Record<DrawnApp, string>;
 
 const { width, height } = sharingPicture;
 /** Where everything begins and ends. Some apps cut a little of each side. */
@@ -44,7 +47,7 @@ const grid = `<path stroke="${ink}" stroke-opacity=".06" d="${
   lines(Math.ceil(height / cell), (y) => `M0 ${String(y)}.5H${String(width)}`)
 }"/>`;
 
-const markOf = (app: AppName): string => {
+const markOf = (app: DrawnApp): string => {
   const [viewBox, body] =
     app === "www"
       ? [
@@ -61,5 +64,5 @@ const markOf = (app: AppName): string => {
 };
 
 /** All of it but the name, which takes a font to draw. */
-export const sharingGround = (app: AppName): string =>
+export const sharingGround = (app: DrawnApp): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}"><path fill="${palette.canvas[0]}" d="M0 0h${String(width)}v${String(height)}H0z"/>${grid}${markOf(app)}</svg>`;

@@ -1,0 +1,119 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { legalAddress, legalPages } from '@shikanime-studio/design/legal'
+import { studioWords } from '@shikanime-studio/design/i18n/studio-words'
+import { Picture } from 'astro:assets'
+import night from '../../assets/scenes/closing.webp'
+import { messages } from '../../i18n/messages'
+import { source, studio, touhou } from '../../lib/addresses'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+---
+
+<section aria-labelledby="closing-title">
+  <Picture
+    src={night}
+    alt=""
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[960, 1920]}
+    sizes="(orientation: portrait) 180vh, 100vw"
+    loading="lazy"
+  />
+  <div class="words">
+    <h2 id="closing-title">{words['closing.title']}</h2>
+    <p>{words['closing.text']}</p>
+    <p class="ways">
+      <a class="key" href={source}>{words['closing.follow']}</a>
+      <a class="quiet-link" href={touhou}>{words['closing.touhou']}</a>
+    </p>
+  </div>
+</section>
+<footer>
+  <p>{words['closing.fan']}</p>
+  <nav aria-label={words['closing.studio']}>
+    <a href={studio}>{words['closing.studio']}</a>
+    {legalPages.map((page) => <a href={legalAddress(page, language)}>{studioWords[language][`legal.${page}`]}</a>)}
+  </nav>
+</footer>
+
+<style>
+  section {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(100svh, 56rem);
+    background: var(--night);
+    color: #fff;
+  }
+
+  section :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  section::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 20%, #120d24e0 72%, #120d24);
+    content: '';
+  }
+
+  .words {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: calc(80rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 50svh var(--gutter) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .words p {
+    max-width: 42rem;
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.25rem 4rem;
+    padding: 2rem max(var(--gutter), 50vw - 40rem) 3rem;
+    background: var(--night);
+    color: var(--night-soft);
+    font-size: 0.9375rem;
+  }
+
+  footer p {
+    flex: 1 1 22rem;
+    max-width: 40rem;
+  }
+
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: 0.3em;
+  }
+</style>
