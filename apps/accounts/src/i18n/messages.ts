@@ -117,6 +117,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "Contact info",
     "overview.addEmail": "Add your email",
     "overview.name": "Name",
+    "overview.chooseHandle": "Choose your handle",
+    "profile.handle": "Handle",
+    "profile.handleHint":
+      "One name for you in every app. Your public page in Sorties is at this name.",
+    "profile.handleRule":
+      "2 to 48 letters, digits or dashes. Capitals make no difference.",
+    "profile.handleRefused":
+      "This one can't be used. Use 2 to 48 letters, digits or dashes, and no name of the studio or its pages.",
+    "profile.handleChange":
+      "Someone else can take your old handle, and links to it stop working.",
+    "profile.handleTaken": "This handle is taken.",
     "overview.signIn": "Sign-in and security",
     "overview.signInHint": "How you sign in to your account",
     "overview.devicesHint": "Devices and active sessions",
@@ -129,7 +140,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "Display name",
     "profile.saved": "Saved",
     "profile.saving": "Saving…",
-    "profile.save": "Save",
+    "profile.saveName": "Save name",
+    "profile.saveHandle": "Save handle",
     "profile.email": "Email",
     "profile.verified": "Verified",
     "profile.notVerified": "Not verified",
@@ -356,6 +368,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "Coordonnées",
     "overview.addEmail": "Ajoutez votre e-mail",
     "overview.name": "Nom",
+    "overview.chooseHandle": "Choisissez votre identifiant",
+    "profile.handle": "Identifiant",
+    "profile.handleHint":
+      "Un seul nom pour vous dans toutes les apps. Votre page publique dans Sorties est à ce nom.",
+    "profile.handleRule":
+      "De 2 à 48 lettres, chiffres ou tirets. Les majuscules ne comptent pas.",
+    "profile.handleRefused":
+      "Celui-ci n'est pas possible. Utilisez de 2 à 48 lettres, chiffres ou tirets, et pas un nom du studio ou de ses pages.",
+    "profile.handleChange":
+      "Quelqu'un d'autre pourra prendre votre ancien identifiant, et les liens vers lui ne marcheront plus.",
+    "profile.handleTaken": "Cet identifiant est déjà pris.",
     "overview.signIn": "Connexion et sécurité",
     "overview.signInHint": "Comment vous vous connectez à votre compte",
     "overview.devicesHint": "Appareils et sessions actives",
@@ -370,7 +393,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "Nom affiché",
     "profile.saved": "Enregistré",
     "profile.saving": "Enregistrement…",
-    "profile.save": "Enregistrer",
+    "profile.saveName": "Enregistrer le nom",
+    "profile.saveHandle": "Enregistrer l'identifiant",
     "profile.email": "E-mail",
     "profile.verified": "Vérifié",
     "profile.notVerified": "Non vérifié",
@@ -597,6 +621,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.contact": "連絡先",
     "overview.addEmail": "メールアドレスを追加",
     "overview.name": "名前",
+    "overview.chooseHandle": "ユーザー名を決める",
+    "profile.handle": "ユーザー名",
+    "profile.handleHint":
+      "すべてのアプリで使う、あなただけの名前です。Sorties の公開ページのアドレスになります。",
+    "profile.handleRule":
+      "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
+    "profile.handleRefused":
+      "この名前は使えません。半角の英字、数字、ハイフンで2〜48文字にしてください。スタジオやページの名前は使えません。",
+    "profile.handleChange":
+      "前のユーザー名はほかの人が使えるようになり、そのリンクは開けなくなります。",
+    "profile.handleTaken": "このユーザー名はすでに使われています。",
     "overview.signIn": "ログインとセキュリティ",
     "overview.signInHint": "アカウントへのログイン方法",
     "overview.devicesHint": "端末と有効なセッション",
@@ -608,7 +643,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.displayName": "表示名",
     "profile.saved": "保存しました",
     "profile.saving": "保存中…",
-    "profile.save": "保存",
+    "profile.saveName": "名前を保存",
+    "profile.saveHandle": "ユーザー名を保存",
     "profile.email": "メールアドレス",
     "profile.verified": "確認済み",
     "profile.notVerified": "未確認",

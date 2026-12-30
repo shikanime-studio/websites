@@ -22,6 +22,7 @@ import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
 import { Route as RpcPeopleRouteImport } from './routes/rpc/people'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -100,6 +101,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcHandlesRoute = RpcHandlesRouteImport.update({
+  id: '/rpc/handles',
+  path: '/rpc/handles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcNewsRoute = RpcNewsRouteImport.update({
   id: '/rpc/news',
   path: '/rpc/news',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/settings/apps': typeof SettingsAppsRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/guide/$'
     | '/news/$id'
+    | '/rpc/handles'
     | '/rpc/news'
     | '/rpc/people'
     | '/settings/apps'
@@ -338,6 +350,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
   NewsIdRoute: typeof NewsIdRoute
+  RpcHandlesRoute: typeof RpcHandlesRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/rpc'
       fullPath: '/rpc/'
       preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/handles': {
+      id: '/rpc/handles'
+      path: '/rpc/handles'
+      fullPath: '/rpc/handles'
+      preLoaderRoute: typeof RpcHandlesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/news': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
   NewsIdRoute: NewsIdRoute,
+  RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,

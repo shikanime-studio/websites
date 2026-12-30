@@ -21,6 +21,8 @@ export const users = sqliteTable("user", {
   banned: integer("banned", { mode: "boolean" }),
   banReason: text("ban_reason"),
   banExpires: integer("ban_expires", { mode: "timestamp" }),
+  /** Their handle, one for every app. Null until they choose one. */
+  username: text("username").unique(),
 });
 
 export { sentEmails } from "@shikanime-studio/email/tables";

@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Choose your handle",
+        text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
+      },
+      fr: {
+        title: "Choisissez votre identifiant",
+        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil. Votre page publique dans Sorties est à ce nom.",
+      },
+      ja: {
+        title: "ユーザー名を決める",
+        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。Sorties の公開ページのアドレスになります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Notifications by email",
         text: "Turn on By email in the settings, and what the apps tell you also comes to the address of your account. For now it reaches only a few addresses, and says so when it can't reach yours.",
       },

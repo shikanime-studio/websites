@@ -5,7 +5,6 @@ import { Unfit } from "../rpc/contract";
 import {
   CharacterQuery,
   CoordinatesText,
-  Handle,
   NewInvite,
   NewSortie,
   parseLinks,
@@ -32,7 +31,6 @@ const sortie = {
   guests: [],
 };
 const profile = {
-  slug: "mika",
   headline: "",
   bio: "",
   location: "",
@@ -62,7 +60,10 @@ describe("text from outside", () => {
           read(NewSortie, { ...sortie, photographerEmail }).photographerEmail,
         ).toBe(email);
         const handle = `${name}-1`;
-        expect(read(Handle, `${before}${handle.toUpperCase()}`)).toBe(handle);
+        const photographerHandle = `${before}${handle.toUpperCase()}`;
+        expect(
+          read(NewSortie, { ...sortie, photographerHandle }).photographerHandle,
+        ).toBe(handle);
       }),
     );
   });
@@ -117,7 +118,11 @@ describe("what is wrong", () => {
     [NewSortie, { ...sortie, timezone: "Mars/Olympus" }, "Unknown timezone"],
     [NewSortie, { ...sortie, startsLocal: "soon" }, "YYYY-MM-DD"],
     [NewSortie, { ...sortie, photographerEmail: "mika" }, "an email address"],
-    [Profile, { ...profile, slug: "é" }, "letters, digits or dashes"],
+    [
+      NewSortie,
+      { ...sortie, photographerHandle: "é" },
+      "letters, digits or dashes",
+    ],
     [
       Profile,
       { ...profile, links: [{ label: "", url: "mika" }] },
@@ -144,10 +149,12 @@ describe("what cannot be taken", () => {
             field: "email",
             photographerEmail,
           })),
-          long(49).map((photographerHandle) => ({
-            field: "handle",
-            photographerHandle,
-          })),
+          fc
+            .oneof(fc.constantFrom("é", "a", "a b"), long(49))
+            .map((photographerHandle) => ({
+              field: "handle",
+              photographerHandle,
+            })),
           word.map((email) => ({
             field: "guests",
             guests: [{ name: "", email }],
@@ -160,9 +167,6 @@ describe("what cannot be taken", () => {
       schema: fc.constant(Profile),
       input: fc
         .oneof(
-          fc
-            .constantFrom("é", "a", "a b")
-            .map((slug) => ({ field: "handle", slug })),
           word.map((url) => ({ field: "links", links: [{ label: "", url }] })),
           long(401).map((bio) => ({ field: "other", bio })),
         )

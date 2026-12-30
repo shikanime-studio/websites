@@ -4,6 +4,7 @@ import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
 import { Teller } from "../news/news";
+import { StudioHandles } from "../people/handles";
 
 export const TOKEN = "0123456789abcdef01234567";
 export const NOW = new Date("2026-06-01T08:00:00Z");
@@ -25,16 +26,22 @@ export async function studio() {
     });
   }
   const told: string[] = [];
-  const services = Layer.merge(
+  const services = Layer.mergeAll(
     Layer.succeed(Database, db),
     Layer.succeed(Teller, (to, { words }) =>
       Effect.sync(() => {
         told.push(...to.map((id) => `${id}: ${words.en.title}`));
       }),
     ),
+    // Nobody chose one in Accounts, so the copy of each page counts.
+    Layer.succeed(StudioHandles, {
+      holderOf: () => Effect.succeed(null),
+      handleOf: () => Effect.succeed(null),
+    }),
   );
-  const run = <A, E>(effect: Effect.Effect<A, E, Database | Teller>) =>
-    Effect.runPromiseExit(Effect.provide(effect, services));
+  const run = <A, E>(
+    effect: Effect.Effect<A, E, Database | StudioHandles | Teller>,
+  ) => Effect.runPromiseExit(Effect.provide(effect, services));
   return { db, run, told };
 }
 
