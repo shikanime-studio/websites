@@ -4,11 +4,8 @@ import { useState } from "react";
 import { useFreshPlan } from "../../hooks/useFreshPlan";
 import { usePlanCalls } from "../../hooks/usePlanCalls";
 import { useWords } from "../../i18n/messages";
-import { Panel } from "../pages/Panel";
 import { CalendarsRead } from "./CalendarsRead";
-import { ClashBanner } from "./ClashBanner";
 import { ConnectCalendar } from "./ConnectCalendar";
-import { EventLink } from "./EventLink";
 import { Openings } from "./Openings";
 import { OwnDate } from "./OwnDate";
 import { PlannerMenu } from "./PlannerMenu";
@@ -40,8 +37,9 @@ export function OpenPlanner({
     void choose(startsAt, plan.canWriteEvent && writeEvent);
   };
   return (
-    <Panel
-      aside={
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <WindowLine value={days} />
         <PlannerMenu
           isReading={isReading}
           onChangeWindow={() => {
@@ -50,10 +48,7 @@ export function OpenPlanner({
           onReadAgain={onReadAgain}
           plan={plan}
         />
-      }
-      label={t("plan.title")}
-    >
-      <WindowLine value={days} />
+      </div>
       {isChanging ? (
         <WindowForm
           initial={days}
@@ -63,7 +58,6 @@ export function OpenPlanner({
           token={token}
         />
       ) : null}
-      <ClashBanner plan={plan} />
       <CalendarsRead plan={plan} />
       <ConnectCalendar
         isReading={isReading}
@@ -87,7 +81,6 @@ export function OpenPlanner({
           value={writeEvent}
         />
       ) : null}
-      <EventLink href={plan.googleEventUrl} />
-    </Panel>
+    </div>
   );
 }

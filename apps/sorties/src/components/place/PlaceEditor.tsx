@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
-import { Panel } from "../pages/Panel";
 import { PlaceField } from "./PlaceField";
 
 /** Where it happens, for who runs it: most sorties begin without a place. */
@@ -48,19 +47,17 @@ export function PlaceEditor({
   }
 
   return (
-    <Panel label={t("place.label")}>
-      <form className="flex flex-col gap-4" onSubmit={save}>
-        <PlaceField onChange={setPlace} value={place} />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            isLoading={isSaving}
-            label={t("place.save")}
-            type="submit"
-            variant="primary"
-          />
-          <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
-        </div>
-      </form>
-    </Panel>
+    <form className="flex flex-col gap-4" onSubmit={save}>
+      <PlaceField onChange={setPlace} value={place} />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          isLoading={isSaving}
+          label={t("place.save")}
+          type="submit"
+          variant="secondary"
+        />
+        <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
+      </div>
+    </form>
   );
 }

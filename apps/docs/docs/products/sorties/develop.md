@@ -100,6 +100,8 @@ Everything else is an RPC, listed in `src/rpc/contract.ts`.
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
+| `src/lib/sortie/moment.ts` | whether a sortie is to come, on its day, or over     |
+| `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie: sent with Transfert, or in a folder |

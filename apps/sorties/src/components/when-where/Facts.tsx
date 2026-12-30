@@ -1,3 +1,4 @@
+import type { PlaceShown } from "../../lib/sortie/sortie";
 import type { SharedSortie } from "../../lib/types";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useWords } from "../../i18n/messages";
@@ -6,14 +7,20 @@ import { formatDuration, formatShootDate } from "../../lib/format";
 import { PlaceLink } from "../place/PlaceLink";
 import { Fact } from "../sortie/Fact";
 
+export type FactsShown = PlaceShown &
+  Pick<
+    SharedSortie,
+    "characterNames" | "characters" | "durationMinutes" | "startsLocal"
+  > & { readonly windowStartsOn?: string | null };
+
 /** When the sortie is, how long, where, and of whom. */
-export function SharedFacts({ sortie }: { sortie: SharedSortie }) {
+export function Facts({ sortie }: { sortie: FactsShown }) {
   const t = useWords();
   const lang = useLocale();
   const { startsLocal, windowStartsOn } = sortie;
   const character = charactersText(sortie.characters) || sortie.characterNames;
   return (
-    <dl className="studio-readout max-w-2xl">
+    <dl className="studio-readout">
       <Fact label={t("sortie.when")}>
         {startsLocal
           ? formatShootDate(startsLocal, lang, "long")

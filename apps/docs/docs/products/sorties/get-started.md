@@ -29,7 +29,8 @@ phone, press **Share** and choose the app to send it with. They press
 
 ## Add what you know
 
-Everything else is on the page of the sortie, in any order:
+Everything else is on the page of the sortie. **When and where** is one step,
+and either can come first:
 
 - **Add a place**: look for its name, or press **Choose on the map** and tap
   where it is.

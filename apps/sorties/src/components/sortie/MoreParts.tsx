@@ -1,4 +1,4 @@
-import type { SortiePart } from "./PagePart";
+import type { SortiePart } from "../../lib/sortie/sortie-part";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useState } from "react";
 import { useHash } from "../../hooks/useHash";
@@ -13,28 +13,33 @@ export function MoreParts({ of }: { of: readonly SortiePart[] }) {
   const t = useWords();
   const isAsked = useHash() === MORE_HASH;
   const [isOpen, setIsOpen] = useState<boolean>();
-  const parts = of.filter(({ spot }) => spot === "more");
-  if (parts.length === 0) return null;
+  // Nothing in it starts, such as a map, before someone looks at it.
+  const [wasOpen, setWasOpen] = useState(false);
+  const isShown = isOpen ?? isAsked;
+  if (of.length === 0) return null;
   return (
     <div className="border-border border-t py-3">
       <Collapsible
-        isOpen={isOpen ?? isAsked}
-        onOpenChange={setIsOpen}
+        isOpen={isShown}
+        onOpenChange={(next) => {
+          setIsOpen(next);
+          setWasOpen(true);
+        }}
         trigger={
           <span className="flex flex-col gap-1 text-left">
             <span className="studio-label text-primary">
               {t("detail.more")}
             </span>
             <span className="text-secondary text-sm font-normal">
-              {parts.map(({ label }) => label).join(" · ")}
+              {of.map(({ label }) => label).join(" · ")}
             </span>
           </span>
         }
       >
         <div className="flex flex-col gap-6 pt-4">
-          {parts.map(({ label, content }) => (
-            <div key={label}>{content}</div>
-          ))}
+          {isShown || wasOpen
+            ? of.map(({ label, content }) => <div key={label}>{content}</div>)
+            : null}
         </div>
       </Collapsible>
     </div>

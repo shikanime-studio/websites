@@ -25,7 +25,7 @@ The planner shows, by half hours between 8:00 and 23:00, when everyone whose
 calendar was read is free. Someone whose calendar wasn't read is shown as such,
 never as free.
 
-The button with three dots, beside **Find a date**, has the rest:
+The button with three dots, beside the days, has the rest:
 
 - To look at other days, press **Change the days**.
 - To update the times, press **Read the calendars again**.
@@ -43,7 +43,11 @@ Only who runs the sortie can do this.
 
 Anyone with the link can then press **Add to calendar**.
 
-If someone gets something else at that time later, the planner shows the clash.
+The planner then closes. **Change the date** opens it again, and people who
+joined open it with **See who is free**.
+
+If someone gets something else at that time later, the page of the sortie says
+so.
 
 ## What's next
 
