@@ -81,7 +81,9 @@ describe("takePhotoRoom", () => {
           }
         }
         const kept = await db.select().from(schema.sortiePhotos);
-        expect(kept.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0)).toBe(everyone);
+        expect(kept.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0)).toBe(
+          everyone,
+        );
       }),
       { numRuns: 60 },
     );
