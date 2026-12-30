@@ -73,7 +73,7 @@ node scripts/register-client.mjs --id fade --name Fade \
   --redirect https://fade.shikanime.studio/api/auth/callback/accounts-files \
   --redirect http://localhost:3000/api/auth/callback/accounts \
   --redirect http://localhost:3000/api/auth/callback/accounts-files \
-  --uses files
+  --uses files --own roles
 ```
 
 ## Put it online the first time
