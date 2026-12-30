@@ -6,12 +6,12 @@ import { useWords } from "../../i18n/messages";
 import { SITE } from "../../lib/config";
 import { pageOrder, shootParts } from "../../lib/sortie/page-parts";
 import { InvitePanel } from "../cast/InvitePanel";
-import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
 import { PageParts } from "../sortie/PageParts";
+import { SubjectPanel } from "../subject/SubjectPanel";
 import { WhenWhere } from "../when-where/WhenWhere";
 import { NextStep } from "./NextStep";
 import { ShootMap } from "./ShootMap";
@@ -59,9 +59,7 @@ export function ShootParts({
         ),
         brief: <Brief text={sortie.description} />,
         people: <ShootPeople sortie={sortie} />,
-        convention: sortie.convention ? (
-          <ConventionPanel slug={sortie.convention} />
-        ) : null,
+        subjects: <SubjectPanel subjects={sortie.subjects} />,
         photos: <ShootPhotos sortie={sortie} />,
         files: <FilesPanel sortieId={sortie.id} token={token} />,
         link: <CopyLink title={sortie.title} url={`${SITE}/s/${token}`} />,

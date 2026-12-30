@@ -4,7 +4,6 @@ import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
-import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
@@ -20,7 +19,6 @@ export function ToolBarActions({
   const t = useWords();
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
-  const { place } = useWorkspace();
   const { panels, isShown } = usePanels();
   const hasVersions = panels.some(
     (panel) => panel.id === "versions" && isShown(panel),
@@ -47,7 +45,7 @@ export function ToolBarActions({
       )}
       {!isPhone && <LayoutsButton />}
       <AskButton />
-      {(isPhone || place === "library" || !hasVersions) && (
+      {(isPhone || !hasVersions) && (
         <StudioIconButton
           icon={<History />}
           label={t("panel.versions")}

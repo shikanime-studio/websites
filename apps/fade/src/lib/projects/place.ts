@@ -98,6 +98,11 @@ export interface Place {
    * by the file.
    */
   readonly keyOf?: (id: string) => string;
+  /**
+   * How large a file was when it was added. What is written into a photo later,
+   * such as its stars, may make it larger, and it is still that photo.
+   */
+  readonly addedSizeOf?: (id: string) => number | undefined;
 }
 
 /**

@@ -69,6 +69,25 @@ preview stops at white, so look at the file on an HDR screen.
 A JPEG in HDR is a usual photo with a second one inside, which says how bright
 each place is. A program that doesn't know of it shows the usual photo.
 
+## Go on in another editor with layers
+
+A TIFF can have each of your steps as a layer, with its name and its mask.
+
+1. Press **Export**, and choose the format **TIFF**.
+2. Turn on **Layers**, and export.
+3. Open the file in an editor that reads Photoshop's layers. GIMP 3 does. Many
+   others show the finished photo, which is in the file too.
+
+The layers are pictures: another editor can hide a step, or change its mask and
+how strong it is, but not its sliders. A crop is no layer, as all of them are
+cropped. Where a step makes a masked place brighter than white, the layers
+together can look a little different from the finished photo.
+
+Before you send such a file, know that whoever gets it sees the photo as it was
+before your retouching. It is also several times larger: a photo of 26 megapixels
+with five steps can take 800 MB. If a phone or an older computer can't do it,
+choose a smaller size. A TIFF in HDR has no layers.
+
 ## More options
 
 - **File name:** write what you like. `{name}` is the name of the photo,
@@ -84,6 +103,15 @@ each place is. A program that doesn't know of it shows the usual photo.
   left out.
 
 Fade remembers all of it for the next export.
+
+## Export an earlier version
+
+1. In Export, choose the version in **Versions**, on the left of the photo. On a
+   phone, press the clock at the top first.
+2. The photo shows that version. Export it as usual.
+
+The file is always the photo as you see it. With several photos chosen, each is
+exported in the version that it shows itself.
 
 ## Export several photos
 

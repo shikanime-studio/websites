@@ -64,6 +64,13 @@ const drawnWith = {
   pictures: Schema.optional(Schema.Record(PictureIdSchema, Schema.String)),
 };
 
+/** The steps of a graph, for a file that has each as a layer. */
+const NamedStepsSchema = Schema.Struct({
+  original: Schema.String,
+  names: Schema.Array(Schema.String),
+  steps: Schema.String,
+});
+
 const sides = { width: Schema.Finite, height: Schema.Finite };
 
 const FieldValue = Schema.Union([Schema.Finite, Schema.String]);
@@ -139,7 +146,11 @@ export class ImageRpcs extends RpcGroup.make(
     payload: {
       photo: Schema.String,
       overlays: GraphSchema,
-      options: Schema.Struct({ ...ExportOptionsSchema.fields, ...drawnWith }),
+      options: Schema.Struct({
+        ...ExportOptionsSchema.fields,
+        ...drawnWith,
+        named: Schema.optional(NamedStepsSchema),
+      }),
     },
     success: BlobSchema,
     error: Schema.Union([DrawError, TooManyPixels]),

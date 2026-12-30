@@ -637,8 +637,41 @@ shown, so a better limit needs no second look. So are the quality of a photo in
 
 ## Rating and filtering
 
-Ratings are kept by the same key as the edits of a photo, but not in them: a star
-is no version to go back to. `src/lib/library/shown-atoms.ts` is where the filter
+Ratings are kept by the same key as the edits of a photo, but not in them: a
+star is no version to go back to. Under them is what the files say, read once
+when a place opens:
+
+- `packages/images/src/codec/marks` reads stars and flags from the XMP and EXIF
+  of a JPEG, of the JPEG in a RAF, and from an `.xmp` file. XMP goes before
+  EXIF, since Lightroom changes only XMP. An `.xmp` file goes before what is in
+  a RAW.
+- Only what is not in the file yet is kept, so a flag from a file stays when Fade
+  gives the stars, and what another app changes later is seen.
+- Files are not trusted. A packet is checked to its end before any of it is
+  believed: tags that don't match, prefixes nobody declared, entities of its
+  own, a value said twice, or more than 32 MB or 64 levels make it say nothing.
+- A project also shows `.xmp` files that came after its photos were added.
+
+`src/lib/ratings/writing-atoms.ts` writes them a second after the last one, one
+photo at a time. A rating is kept on the device first, with a note that it goes
+to a file, so a page that closes goes on with it on the next visit.
+
+- `rateJpeg` finds which bytes to change. It takes the room that apps leave at
+  the end of a packet, so in most photos no other byte moves. A photo without a
+  packet gets one, before the list of other pictures that phones put in it.
+- EXIF only has the stars, as `Rating`. Without it, the first directory is
+  copied to the end with one entry more, as moving what is there would break
+  the notes of the camera.
+- `patch` writes the bytes over the revision that was read. The whole file is
+  then compared with what it should be, and the old one goes back if it differs.
+- A photo keeps its edits whatever its size and date are, as a project has ids
+  of its own. Sync also takes a photo for the same when it had the size of now
+  or of when it was added. The order by date goes by when a photo was taken.
+- A JPEG that has no room for stars, was not in the drive before it got them,
+  and is on two devices, counts as two photos for sync. Its edits then stay on
+  each device.
+
+`src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
 use the files it shows, so nothing goes to a photo that nobody sees. When a
 rating or a new filter hides the photo on screen, the next one takes its place.
@@ -865,9 +898,11 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   `src/lib/drive/google-access.ts` is the only part that would change.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
-- **The original is not changed.** A browser can't change part of a file that
-  the user picked: it rewrites the whole file. `packages/images` can edit a
-  private copy and save it back, but no screen of Fade uses that yet.
+- **Of an original only its rating is changed**, and never of a RAW: other apps
+  look for it there. All else that Fade does stays apart. A browser can't change
+  part of a file that the user picked: it copies the file, and puts the copy in
+  its place. `packages/images` can also edit other fields on a private copy and
+  save it back, but no screen of Fade uses that yet.
 - **A folder is a handle in IndexedDB**, the only place that can keep
   one. The permission to read it may not last, and a page may only ask for it
   in a click, hence the button.

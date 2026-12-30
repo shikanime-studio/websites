@@ -9,9 +9,9 @@ import type {
   NotAllowed,
   NotOffered,
   NotTakingRequests,
-  ReiyaAway,
   SortieNotFound,
   StudioFull,
+  SubjectAway,
   TransfertAway,
   TransfertFull,
   Unfit,
@@ -35,9 +35,9 @@ export type Failure =
   | NotConnected
   | NotOffered
   | NotTakingRequests
-  | ReiyaAway
   | SortieNotFound
   | StudioFull
+  | SubjectAway
   | TransfertAway
   | TransfertFull
   | Unfit;
@@ -59,9 +59,9 @@ export const failureOf = Match.typeTags<Failure, MessageKey>()({
   NotConnected: () => "failed.notConnected",
   NotOffered: () => "failed.notOffered",
   NotTakingRequests: () => "failed.notTakingRequests",
-  ReiyaAway: () => "failed.reiyaAway",
   SortieNotFound: () => "failed.sortieNotFound",
   StudioFull: () => "failed.studioFull",
+  SubjectAway: ({ app }) => `failed.subjectAway.${app}`,
   TransfertAway: () => "failed.transfertAway",
   TransfertFull: () => "failed.transfertFull",
   Unfit: ({ field }) => `failed.unfit.${field}`,

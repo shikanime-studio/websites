@@ -5,6 +5,7 @@ import {
   users,
   verifications,
 } from "@shikanime-studio/foundation/auth/tables";
+import { SubjectAppSchema } from "@shikanime-studio/sdk/subjects";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -72,8 +73,6 @@ export const sorties = sqliteTable(
     /** The Google Calendar event, once written. */
     googleEventId: text("google_event_id"),
     googleEventUrl: text("google_event_url"),
-    /** The convention it goes to, by its name in the addresses of Reiya. */
-    convention: text("convention_slug"),
     deliveryReadyAt: integer("delivery_ready_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
@@ -82,6 +81,26 @@ export const sorties = sqliteTable(
     index("sortie_led_by").on(t.ledBy),
     index("sortie_requested_by").on(t.requestedBy),
     uniqueIndex("sortie_share_token").on(t.shareToken),
+  ],
+);
+
+/** What a sortie is about, in another app. That app may have it no more. */
+export const sortieSubjects = sqliteTable(
+  "sortie_subject",
+  {
+    sortieId: text("sortie_id")
+      .notNull()
+      .references(() => sorties.id, { onDelete: "cascade" }),
+    /** The app, as Accounts knows it. */
+    app: text("client_id", { enum: SubjectAppSchema.literals }).notNull(),
+    key: text("subject_key").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sortieId, t.app, t.key] }),
+    index("sortie_subject_key").on(t.app, t.key),
   ],
 );
 
@@ -331,6 +350,7 @@ export interface Schema extends Record<string, unknown> {
   accounts: typeof accounts;
   verifications: typeof verifications;
   sorties: typeof sorties;
+  sortieSubjects: typeof sortieSubjects;
   sortieAttendees: typeof sortieAttendees;
   sortiePhotos: typeof sortiePhotos;
   series: typeof series;

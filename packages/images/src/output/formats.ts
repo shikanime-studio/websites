@@ -39,6 +39,10 @@ export const SharpeningSchema = Schema.Literals([
 ]);
 export type Sharpening = typeof SharpeningSchema.Type;
 
+/** Whether each step is in the file by itself too, or only what all make. */
+export const LayersSchema = Schema.Literals(["none", "steps"]);
+export type Layers = typeof LayersSchema.Type;
+
 /** How a photo leaves the editor. What a format can't do is left out of it. */
 export const ExportOptionsSchema = Schema.Struct({
   type: ExportFormatSchema,
@@ -58,6 +62,7 @@ export const ExportOptionsSchema = Schema.Struct({
   /** Stops above white that a high range has room for. */
   headroom: Schema.optional(Schema.Finite),
   loss: Schema.optional(LossSchema),
+  layers: Schema.optional(LayersSchema),
 });
 export type ExportOptions = typeof ExportOptionsSchema.Type;
 
@@ -72,6 +77,8 @@ export interface FormatAbilities {
   /** `null` for one that has nothing above white. */
   readonly high: Choices | null;
   readonly losses: readonly [Loss, ...Loss[]];
+  /** Not in a high range, whichever format it is. */
+  readonly layers: readonly [Layers, ...Layers[]];
 }
 
 export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
@@ -80,6 +87,7 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
     // A gain map beside a photo that every program can show.
     high: { depths: [8], spaces: ["display-p3", "srgb"] },
     losses: ["some"],
+    layers: ["none"],
   },
   "image/jxl": {
     standard: {
@@ -88,6 +96,7 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
     },
     high: { depths: [12, 10, 16], spaces: ["rec2020", "display-p3", "srgb"] },
     losses: ["some", "none"],
+    layers: ["none"],
   },
   "image/avif": {
     standard: {
@@ -96,6 +105,7 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
     },
     high: { depths: [10, 12], spaces: ["rec2020", "display-p3", "srgb"] },
     losses: ["some"],
+    layers: ["none"],
   },
   "image/tiff": {
     standard: {
@@ -104,6 +114,7 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
     },
     high: { depths: [32], spaces: ["rec2020", "display-p3", "srgb"] },
     losses: ["none"],
+    layers: ["none", "steps"],
   },
   "image/png": {
     standard: {
@@ -112,11 +123,13 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
     },
     high: { depths: [16], spaces: ["rec2020", "display-p3", "srgb"] },
     losses: ["none"],
+    layers: ["none"],
   },
   "image/webp": {
     standard: { depths: [8], spaces: ["srgb"] },
     high: null,
     losses: ["some"],
+    layers: ["none"],
   },
 };
 
@@ -140,6 +153,7 @@ export interface SettledOptions {
   readonly range: LightRange;
   readonly headroom: number;
   readonly loss: Loss;
+  readonly layers: Layers;
 }
 
 const among = <A>(choices: readonly [A, ...A[]], wanted: A | undefined): A =>
@@ -162,7 +176,7 @@ export function settleOptions(options: ExportOptions): SettledOptions {
   const { type, quality, longEdge, notes, sharpening, resolution } = options;
   const upTo = longEdge === undefined ? FullSize : byLongEdge(longEdge);
   const { by, to } = options.resize ?? upTo;
-  const { high, losses } = formats[type];
+  const { high, losses, layers } = formats[type];
   const range = high && options.range === "high" ? "high" : "standard";
   const { depths, spaces } = choicesFor(type, range);
   return {
@@ -183,5 +197,6 @@ export function settleOptions(options: ExportOptions): SettledOptions {
       maximum: 4,
     }),
     loss: among(losses, options.loss),
+    layers: range === "high" ? "none" : among(layers, options.layers),
   };
 }

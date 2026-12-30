@@ -515,6 +515,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "Keeps what is brighter than white, for screens that can show it. Edits make it, like a higher exposure or brighter whites.",
     "export.noHdr": "{format} has no HDR.",
+    "export.layers": "Layers",
+    "export.layersHint":
+      "Each step as a layer for Photoshop, GIMP and the like, and the steps for Fade. The file gets several times larger.",
+    "export.noLayers": "Only a TIFF has layers.",
+    "export.noLayersHdr": "A TIFF in HDR has no layers. Turn HDR off first.",
     "export.headroom": "Room above white",
     "export.stops": "{count, plural, one {# stop} other {# stops}}",
     "export.about.image/jpeg": "Opens everywhere",
@@ -643,6 +648,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Pick",
     "rating.unreject": "No longer reject",
     "rating.reject": "Reject",
+    "rating.blocked":
+      "{count, plural, one {The rating of # photo is} other {The ratings of # photos are}} only in Fade, because the browser may not change the folder.",
+    "rating.allow": "Allow changes",
+    "rating.notWritten":
+      "Fade kept the ratings of these photos to itself: {names}.",
+    "rating.damaged":
+      "What is noted in the file is damaged, so Fade left the file as it is.",
+    "rating.putBack":
+      "The file was not right after writing, so Fade put the old one back.",
     suggest: "Suggestions",
     "suggest.edit":
       "{count, plural, one {Choose # photo to edit} other {Choose # photos to edit}}",
@@ -1010,11 +1024,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.undoLater": "Undo {name}'s edits and {count} after them",
     "version.exported.current": "Exported {when}",
     "version.exported.changed": "Exported {when}, changed since",
-    "version.old":
-      "Your next edit starts a fork here. The newer versions stay.",
     "version.shownNow": "Shown now",
     "version.original": "Original",
     "version.pinned": "Pinned versions",
+    "version.history": "History",
     "version.show": "Show",
     "version.more": "More for {version}",
     "version.pin": "Pin {version}",
@@ -1097,7 +1110,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simple": "Simple",
     "layout.simpleHint": "A large photo with the tools beside it.",
     "layout.color": "Color",
-    "layout.colorHint": "Scopes and steps around the photo, color below it.",
+    "layout.colorHint":
+      "Versions, scopes and steps around the photo, color below it.",
     "layout.retouch": "Retouching",
     "layout.retouchHint":
       "Healing and shaping at hand, with the versions to compare.",
@@ -1887,6 +1901,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "Garde ce qui est plus clair que le blanc, pour les écrans qui savent l'afficher. Ce sont vos retouches qui le créent, comme une exposition plus forte ou des blancs plus clairs.",
     "export.noHdr": "{format} n'a pas de HDR.",
+    "export.layers": "Calques",
+    "export.layersHint":
+      "Chaque étape devient un calque pour Photoshop, GIMP et d'autres, et les étapes restent pour Fade. Le fichier devient plusieurs fois plus gros.",
+    "export.noLayers": "Seul un TIFF a des calques.",
+    "export.noLayersHdr":
+      "Un TIFF en HDR n'a pas de calques. Désactivez d'abord le HDR.",
     "export.headroom": "Marge au-dessus du blanc",
     "export.stops": "{count, plural, one {# diaphragme} other {# diaphragmes}}",
     "export.about.image/jpeg": "S'ouvre partout",
@@ -2016,6 +2036,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Retenir",
     "rating.unreject": "Ne plus rejeter",
     "rating.reject": "Rejeter",
+    "rating.blocked":
+      "{count, plural, one {La note de # photo n'est} other {Les notes de # photos ne sont}} que dans Fade, car le navigateur ne peut pas modifier le dossier.",
+    "rating.allow": "Autoriser",
+    "rating.notWritten":
+      "Fade a gardé pour lui les notes de ces photos : {names}.",
+    "rating.damaged":
+      "Les informations dans le fichier sont abîmées, alors Fade n'y a pas touché.",
+    "rating.putBack":
+      "Le fichier n'était pas correct après l'écriture, alors Fade a remis l'ancien.",
     suggest: "Suggestions",
     "suggest.edit":
       "{count, plural, one {Choisir # photo à retoucher} other {Choisir # photos à retoucher}}",
@@ -2393,11 +2422,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Annuler les retouches de {name} et les {count} suivantes",
     "version.exported.current": "Exportée le {when}",
     "version.exported.changed": "Exportée le {when}, modifiée depuis",
-    "version.old":
-      "Votre prochaine retouche commence une variante ici. Les versions plus récentes restent.",
     "version.shownNow": "Affichée",
     "version.original": "Original",
     "version.pinned": "Versions épinglées",
+    "version.history": "Historique",
     "version.show": "Afficher",
     "version.more": "Actions pour {version}",
     "version.pin": "Épingler {version}",
@@ -2481,7 +2509,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simpleHint": "Une grande photo, les outils à côté.",
     "layout.color": "Couleur",
     "layout.colorHint":
-      "Les scopes et les étapes autour de la photo, la couleur en dessous.",
+      "Versions, scopes et étapes autour de la photo, la couleur en dessous.",
     "layout.retouch": "Retouche",
     "layout.retouchHint":
       "Correction et remodelage à portée de main, avec les versions pour comparer.",
@@ -3266,6 +3294,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.hdrHint":
       "白より明るい部分を、対応する画面のために残します。露光量や白レベルを上げると生まれます。",
     "export.noHdr": "{format}はHDRに対応していません。",
+    "export.layers": "レイヤー",
+    "export.layersHint":
+      "各ステップを Photoshop や GIMP などのレイヤーとして保存し、Fade 用のステップも残します。ファイルは数倍の大きさになります。",
+    "export.noLayers": "レイヤーを保存できるのは TIFF だけです。",
+    "export.noLayersHdr":
+      "HDR の TIFF にはレイヤーを保存できません。先に HDR をオフにしてください。",
     "export.headroom": "白より上の余裕",
     "export.stops": "{count}段",
     "export.about.image/jpeg": "どこでも開けます",
@@ -3389,6 +3423,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "採用する",
     "rating.unreject": "不採用を取り消す",
     "rating.reject": "不採用にする",
+    "rating.blocked":
+      "ブラウザーがフォルダーを変更できないため、{count}枚の写真の評価は Fade の中だけにあります。",
+    "rating.allow": "変更を許可",
+    "rating.notWritten": "次の写真の評価は Fade の中だけにあります：{names}",
+    "rating.damaged":
+      "ファイル内の情報が壊れているため、Fade はファイルをそのままにしました。",
+    "rating.putBack":
+      "書き込み後のファイルが正しくなかったため、Fade は元のファイルに戻しました。",
     suggest: "おすすめ",
     "suggest.edit": "編集する写真{count}枚を選択",
     "suggest.stars": "写真{count}枚に星を付ける",
@@ -3750,11 +3792,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.undoLater": "{name}の編集と、その後の{count}件を取り消す",
     "version.exported.current": "{when}に書き出し",
     "version.exported.changed": "{when}に書き出し、その後に変更",
-    "version.old":
-      "次の編集から、ここで新しいバリエーションが始まります。新しいバージョンは残ります。",
     "version.shownNow": "表示中",
     "version.original": "オリジナル",
     "version.pinned": "ピン留めしたバージョン",
+    "version.history": "履歴",
     "version.show": "表示",
     "version.more": "「{version}」の操作",
     "version.pin": "{version}をピン留め",
@@ -3837,7 +3878,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "layout.simple": "シンプル",
     "layout.simpleHint": "大きな写真と、その横にツール。",
     "layout.color": "カラー",
-    "layout.colorHint": "写真のまわりにスコープとステップ、下にカラー。",
+    "layout.colorHint":
+      "写真のまわりにバージョン、スコープ、ステップ、下にカラー。",
     "layout.retouch": "レタッチ",
     "layout.retouchHint": "修復と変形を手元に、比較用のバージョンも表示。",
     "layout.sort": "選別",

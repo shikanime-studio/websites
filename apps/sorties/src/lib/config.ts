@@ -1,3 +1,4 @@
+import type { SubjectApp } from "@shikanime-studio/sdk/subjects";
 import { siteConfig } from "@shikanime-studio/sdk/site";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Effect } from "effect";
@@ -14,7 +15,11 @@ export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 /** It makes projects, and takes the photos from Transfert by itself. */
 export const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");
-export const REIYA_SITE = siteOf("reiya", "VITE_REIYA_SITE");
+
+/** The apps with things that a sortie can be about. */
+export const SUBJECT_SITES: Readonly<Record<SubjectApp, string>> = {
+  reiya: siteOf("reiya", "VITE_REIYA_SITE"),
+};
 
 export const GOOGLE_CLIENT_ID = Effect.runSync(
   setting(

@@ -4,18 +4,36 @@ sidebar_position: 4
 
 # History
 
-Shikanime Studio began as a name in 2011, long before it had apps or machines.
-This page tells how it got here, and why its clusters look the way they do.
+Shikanime Studio began as a fan site in 2011, long before it had apps or its own
+machines. This page tells how it got here, and why its clusters look the way
+they do.
 
 ```drawing
 HistoryTimeline
 ```
 
-## 2011: a name
+## 2011: a fan site
 
-Shikanime Studio first appeared in November 2011. The idea behind it still
-holds: people don't give themselves a name. They get it from what they do for
-others.
+Shikanime Studio first appeared in November 2011, as a website about anime run
+by the Shika'team. In 2012 the team made music videos, a fanzine and a video
+intro, and in September it started a web radio, Shika'Dio. The site also moved
+more than once: its first host lost its domain name in July 2012, and another
+host broke down in October.
+
+The idea behind the name still holds: people don't give themselves a name. They
+get it from what they do for others.
+
+## 2018: the cube
+
+By 2018 the studio had the name スタジオシカニメ in Japanese, and its cube logo,
+the one it still uses.
+
+```drawing
+StudioBanner
+```
+
+In 2019 and 2020 the work turned to code: a game server in Elixir, then a first
+project in C++ for VTubers.
 
 ## 2022: one Raspberry Pi
 
@@ -41,6 +59,9 @@ Read more in
 [Between Where We Are and Where We Aspire To Be](https://shikanime.medium.com/between-where-we-are-and-where-we-aspire-to-be-829d10b45507).
 
 ## 2024: from one machine to a cluster
+
+In August 2024 Shikanime Studio became a company that gave advice on technology,
+with AI and data as its strengths. Meanwhile, its machines were growing too.
 
 ### Backups in layers
 
@@ -90,9 +111,8 @@ Read more in
 
 ## 2025: people first
 
-By March 2025, Shikanime Studio was a company that gave advice on technology,
-with AI and data as its strengths. What led there was a change of question: from
-how to build something, to what to build, to who it is for.
+By March 2025 the studio asked another question than at its start: no longer how
+to build something, nor what to build, but who it is for.
 
 ```drawing
 PeopleFirst

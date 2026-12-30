@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNewSortie } from "../../hooks/useNewSortie";
 import { useWords } from "../../i18n/messages";
-import { withoutConvention, withoutShoot } from "../../lib/draft";
+import { withoutShoot, withoutSubject } from "../../lib/draft";
 import { DraftLine } from "./DraftLine";
 
 /** What it is, and the link: all it takes. The rest is on its own page. */
@@ -29,13 +29,13 @@ export function NewSortie() {
           value={draft.title}
         />
       </div>
-      {draft.convention ? (
+      {draft.about ? (
         <DraftLine
-          label={t("convention.title")}
+          label={t("subject.title")}
           onRemove={() => {
-            change(withoutConvention);
+            change(withoutSubject);
           }}
-          text={draft.convention.name}
+          text={draft.about.title}
         />
       ) : null}
       {draft.kind === "shoot" ? (

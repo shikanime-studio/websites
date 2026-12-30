@@ -1,5 +1,6 @@
-import { Convention } from "@shikanime-studio/reiya-sdk/conventions";
+import type { Subject } from "@shikanime-studio/sdk/subjects";
 import * as Copies from "@shikanime-studio/sdk/copies";
+import { SubjectCardSchema } from "@shikanime-studio/sdk/subjects";
 import {
   Deliveries,
   Flags,
@@ -89,9 +90,16 @@ export const deliveriesAtom = family((token: string) =>
   ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
-export const conventionAtom = family((slug: string) =>
-  kept(
-    Copies.device.of(["getConvention", slug], Schema.NullOr(Convention)),
-    (client) => client("getConvention", { slug }),
-  ).pipe(revalidated),
+/** The card of what a sortie is about, in the language of who reads it. */
+const cardAtom = family(
+  ({ app, key, language }: Subject & { language: string }) =>
+    kept(
+      Copies.device.of(
+        ["getSubject", app, key, language],
+        Schema.NullOr(SubjectCardSchema),
+      ),
+      (client) => client("getSubject", { app, key, language }),
+    ).pipe(revalidated),
 );
+export const subjectAtom = ({ app, key }: Subject, language: string) =>
+  cardAtom({ app, key, language });

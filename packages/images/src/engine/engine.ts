@@ -6,10 +6,11 @@ import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
+import type { DrawnLayer } from "./graph/layers";
 import type { FoundPeople } from "./graph/people";
 import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
-import type { Look } from "./passes/deliver";
+import type { Look, Reader } from "./passes/deliver";
 import type { Framing, Size } from "./passes/framing";
 import type { PhotoSource, Shortfall } from "./photo-source";
 import type {
@@ -33,6 +34,7 @@ import { longEdgeOf } from "../output/resize";
 import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { inputOf, overlaysOf } from "./graph/graph";
+import { layersOf } from "./graph/layers";
 import { fitSize, planSteps } from "./graph/plan";
 import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
@@ -85,6 +87,19 @@ export interface RenderEngine {
     graph: Graph,
     options: DeliverOptions,
   ) => Effect.Effect<Drawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
+  /** The pictures that make up a photo when they lie on each other. */
+  layers: (
+    photo: LoadedPhoto,
+    graph: Graph,
+    options: DrawnWith,
+  ) => readonly DrawnLayer[];
+  /** Draw one of those, as large as `deliver` draws the whole. */
+  deliverLayer: (
+    photo: LoadedPhoto,
+    graph: Graph,
+    layer: DrawnLayer,
+    options: DeliverOptions,
+  ) => Effect.Effect<LayerDrawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   /**
    * Draw a small picture with an effect, at both ends of its sliders. It takes
    * for ever when the effect does: the caller decides how long to wait.
@@ -121,6 +136,13 @@ export interface DrawnWith {
   readonly plugins?: readonly string[] | undefined;
   /** Effects to draw with besides those that the engine was made with. */
   readonly added?: readonly AddedEffect[] | undefined;
+}
+
+/** One layer: what it shows, and where. */
+export interface LayerDrawing {
+  readonly picture: Drawing;
+  /** Its opacity is how much shows. Without one, all of the picture does. */
+  readonly mask: Drawing | null;
 }
 
 /** How a photo is drawn for a file. */
@@ -403,12 +425,15 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     };
   }
 
-  /** Every step draws into a new texture and gives the old one back. */
-  function draw(
+  /**
+   * Puts the photo in its frame, and answers with that and with what draws the
+   * steps. Each draws into a new texture and gives the old one back.
+   */
+  function begin(
     photo: LoadedPhoto,
-    { graph, plugins }: Chosen,
+    { graph }: Chosen,
     { frame, whole, area, scale, drawnPhoto }: Placement,
-  ): WorkingTexture {
+  ) {
     const { width, height } = area;
     const framing = partOf(frame, area, whole);
     const overlays = overlaysOf(graph);
@@ -470,8 +495,8 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     });
     develop.setOverlays(overlays, photo);
 
-    /** Draws an overlay aside, then lays it over the picture. */
-    const drawPasses = (
+    /** Draws an overlay at full strength, wherever its mask is. */
+    const drawAside = (
       below: WorkingTexture,
       { index, plugins }: Extract<Step, { kind: "passes" }>,
     ) => {
@@ -499,8 +524,17 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
         );
       }
       if (covered) pool.release(covered);
+      return drawn;
+    };
+
+    /** Draws an overlay aside, then lays it over the picture. */
+    const drawPasses = (
+      below: WorkingTexture,
+      step: Extract<Step, { kind: "passes" }>,
+    ) => {
+      const drawn = drawAside(below, step);
       return into(drawn, (output) =>
-        develop.composite(below, drawn, output, index),
+        develop.composite(below, drawn, output, step.index),
       );
     };
 
@@ -547,12 +581,55 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       }
       return picture;
     }
-    const drawn = drawSteps(current, planSteps(graph, plugins));
-    if (drawn !== current) pool.release(current);
+    return { framed: current, drawAside, drawSteps };
+  }
+
+  function draw(
+    photo: LoadedPhoto,
+    chosen: Chosen,
+    placement: Placement,
+  ): WorkingTexture {
+    const { framed, drawSteps } = begin(photo, chosen, placement);
+    const drawn = drawSteps(framed, planSteps(chosen.graph, chosen.plugins));
+    if (drawn !== framed) pool.release(framed);
     return drawn;
   }
 
-  /** What to draw a graph with, and where in the photo that is. */
+  /** The last overlay of a graph at full strength, and what its mask covers. */
+  function drawApart(
+    photo: LoadedPhoto,
+    chosen: Chosen,
+    placement: Placement,
+  ): { readonly picture: WorkingTexture; readonly mask: WorkingTexture } {
+    const { graph, plugins } = chosen;
+    const { framed, drawAside, drawSteps } = begin(photo, chosen, placement);
+    const before = graph.slice(0, -1);
+    const index = overlaysOf(before).length;
+    const below = drawSteps(framed, planSteps(before, plugins));
+    const [step] = planSteps(graph.slice(-1), plugins, index);
+    let picture: WorkingTexture;
+    if (step?.kind === "passes") picture = drawAside(below, step);
+    else {
+      picture = pool.take();
+      develop.draw(below, picture, index, index + 1, false);
+    }
+    const mask = pool.take();
+    develop.cover(below, mask, index);
+    if (below !== framed) pool.release(below);
+    pool.release(framed);
+    return { picture, mask };
+  }
+
+  /** What to draw a graph with. */
+  function choose(asked: Graph, options: DrawnWith): Chosen {
+    const added = (options.added ?? [])
+      .filter((effect) => !isInstalled(effect))
+      .map(pluginOf);
+    const all = [...installed, ...added].sort(compareStages);
+    return choosePlugins(asked, all, options.plugins);
+  }
+
+  /** The same, and where in the photo that is. */
   function plan(
     photo: LoadedPhoto,
     asked: Graph,
@@ -560,11 +637,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     longEdgeFor: (size: Size) => number,
   ) {
     const { view } = options;
-    const added = (options.added ?? [])
-      .filter((effect) => !isInstalled(effect))
-      .map(pluginOf);
-    const all = [...installed, ...added].sort(compareStages);
-    const chosen = choosePlugins(asked, all, options.plugins);
+    const chosen = choose(asked, options);
     const { graph, plugins } = chosen;
     const frame = framingOf(graph, plugins, photo);
     const whole = view
@@ -654,28 +727,63 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     return { bitmap, area, whole, histogram: counted, scopes: seen };
   }
 
-  /** A drawing that is kept, until it is destroyed. */
+  /** Pictures that are kept, until they are destroyed. */
   async function drawKept(
     photo: LoadedPhoto,
     asked: Graph,
     { resize, ...options }: DeliverOptions,
+    layer?: DrawnLayer,
   ) {
     const { chosen, placement } = plan(photo, asked, options, (size) =>
       longEdgeOf(size, resize),
     );
     pool.resize(placement.whole.width, placement.whole.height);
-    const image = draw(photo, chosen, placement);
+    const drawn = layer
+      ? drawLayer(photo, chosen, placement, layer)
+      : { picture: draw(photo, chosen, placement), mask: null };
     // Nothing is drawn at this size again, and it is a large one.
     pool.clear();
     await othersDone(chosen.graph, options);
+    const readerOf = (image: WorkingTexture) => (look: Look, size: Size) => {
+      readDrawing ??= createDeliverStage(root);
+      return readDrawing(image, look, size);
+    };
     return {
       size: placement.whole,
-      read: (look: Look, size: Size) => {
-        readDrawing ??= createDeliverStage(root);
-        return readDrawing(image, look, size);
+      read: readerOf(drawn.picture),
+      readMask: drawn.mask && readerOf(drawn.mask),
+      destroy: () => {
+        drawn.picture.destroy();
+        drawn.mask?.destroy();
       },
-      destroy: () => image.destroy(),
     };
+  }
+
+  /** The steps up to a layer, in the frame of all. */
+  function drawLayer(
+    photo: LoadedPhoto,
+    { graph, plugins }: Chosen,
+    placement: Placement,
+    { upTo, kind }: DrawnLayer,
+  ) {
+    const chosen = { graph: graph.slice(0, upTo), plugins };
+    // Bent by these steps alone, but as large and in the same place.
+    const { size, x, y, center, lens } = placement.frame;
+    const own = framingOf(chosen.graph, plugins, photo);
+    const frame = { ...own, ...{ size, x, y, center, lens } };
+    return kind === "part"
+      ? drawApart(photo, chosen, { ...placement, frame })
+      : { picture: draw(photo, chosen, { ...placement, frame }), mask: null };
+  }
+
+  /** Which layers there are, by what each step does to this photo. */
+  function layers(photo: LoadedPhoto, asked: Graph, options: DrawnWith) {
+    const { graph, plugins } = choose(asked, options);
+    return layersOf(
+      graph,
+      plugins,
+      (steps) => framingOf(steps, plugins, photo).bent?.moves.length ?? 0,
+    );
   }
 
   function tryEffect(effect: AddedEffect): void {
@@ -702,6 +810,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     upload,
     render,
     drawKept,
+    layers,
     tryEffect,
     finished,
     destroy() {
@@ -727,7 +836,8 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
     }),
     ({ destroy }) => Effect.sync(destroy),
   );
-  const { largestSide, upload, render, drawKept, tryEffect, finished } = engine;
+  const { largestSide, upload, render, drawKept, layers } = engine;
+  const { tryEffect, finished } = engine;
 
   /**
    * Without this, a texture that did not fit in memory would draw black. `run`
@@ -765,31 +875,45 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
       ({ destroy }) => Effect.sync(destroy),
     );
 
+  /** What is read of a picture on the GPU, as its rows are taken. */
+  const drawingOf = (
+    own: Size,
+    read: (look: Look, size: Size) => Reader,
+  ): Drawing => ({
+    ...own,
+    read: (look, size = own) =>
+      Stream.unwrap(
+        Effect.map(
+          held(() => read(look, size)),
+          ({ next }) =>
+            Stream.unfold(null, () =>
+              Effect.tryPromise({ try: next, catch: drawFailed }).pipe(
+                Effect.map((pixels) =>
+                  pixels ? ([pixels, null] as const) : undefined,
+                ),
+              ),
+            ),
+        ),
+      ),
+  });
+
   return {
     largestSide,
+    layers,
     load: (source) => held(() => upload(source)),
-    deliver: Effect.fnUntraced(function* (photo, graph, options) {
-      const { size: own, read } = yield* held(() =>
-        drawKept(photo, graph, options),
-      );
-      return {
-        ...own,
-        read: (look, size = own) =>
-          Stream.unwrap(
-            Effect.map(
-              held(() => read(look, size)),
-              ({ next }) =>
-                Stream.unfold(null, () =>
-                  Effect.tryPromise({ try: next, catch: drawFailed }).pipe(
-                    Effect.map((pixels) =>
-                      pixels ? ([pixels, null] as const) : undefined,
-                    ),
-                  ),
-                ),
-            ),
-          ),
-      };
-    }),
+    deliver: (photo, graph, options) =>
+      Effect.map(
+        held(() => drawKept(photo, graph, options)),
+        ({ size, read }) => drawingOf(size, read),
+      ),
+    deliverLayer: (photo, graph, layer, options) =>
+      Effect.map(
+        held(() => drawKept(photo, graph, options, layer)),
+        ({ size, read, readMask }) => ({
+          picture: drawingOf(size, read),
+          mask: readMask && drawingOf(size, readMask),
+        }),
+      ),
     render: (photo, graph, options) =>
       checked(
         () => render(photo, graph, options),

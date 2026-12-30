@@ -6,12 +6,23 @@ import { heldPanelsAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { usePanels } from "./usePanels";
 import { anywhere, usePointerDrag } from "./usePointerDrag";
 
+const gripLook =
+  "flex min-w-0 cursor-grab items-center gap-2 select-none active:cursor-grabbing";
 /** The look of what can be dragged. */
-export const gripClass =
-  "flex min-w-0 cursor-grab touch-none items-center gap-2 select-none active:cursor-grabbing";
+export const gripClass = `${gripLook} touch-none`;
+/** The same in a row that scrolls: a finger along it scrolls, and off it drags. */
+export const scrolledGripClass = `${gripLook} touch-pan-x`;
 
 /** Marks a tab with the panel that it is of. */
 export const TabAttribute = "data-panel-tab";
+
+/** Its panel starts anew when it comes to the front, and the tab with it. */
+export const focusTab = (id: string) =>
+  requestAnimationFrame(() =>
+    document
+      .querySelector<HTMLElement>(`[${TabAttribute}="${CSS.escape(id)}"]`)
+      ?.focus(),
+  );
 
 /** The tab under a pointer, in a box from the corner of the area. */
 function tabUnder(x: number, y: number, area: DOMRect) {

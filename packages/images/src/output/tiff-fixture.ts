@@ -64,6 +64,7 @@ export async function readTiff(file: Blob) {
   });
   return {
     ...{ width, height, depth, channels, numbers, bytesOf },
+    has: (id: number) => tags.has(id),
     bytes: Uint8Array.from(whole),
   };
 }

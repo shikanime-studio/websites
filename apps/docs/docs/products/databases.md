@@ -55,7 +55,7 @@ flowchart LR
   TE -->|project| FP
   TT -->|sent_with| AC
   SD -->|transfer_id| TT
-  SS -->|convention_slug| RE
+  SS -->|subject_key| RE
 ```
 
 The studio site, Links and Docs have no database. Fade's knows who is
@@ -105,11 +105,12 @@ which may be gone, so the code that reads it handles that.
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
 | `photographer_profile.handle` in Sorties  | `user.username` of Accounts, as a copy | Accounts decides: the copy counts while it doesn't answer, or for someone with no handle there |
-| `sortie.convention_slug` in Sorties       | `event.slug` of Reiya         | the sortie opens without the convention |
+| `sortie_subject.subject_key` in Sorties | `event.slug` of Reiya, where `client_id` is `reiya` | the sortie opens, and says that Reiya does not have it any more |
 
 How each is asked for:
 
-- **Public data**, such as a convention, is read with a plain request.
+- **Public data**, such as the card of a convention, is asked for without
+  anyone's name.
 - **What belongs to a person** takes a permission that they give once in
   Accounts. See [Accounts
   architecture](./accounts/architecture.md#using-another-app-for-someone).
@@ -256,6 +257,7 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 | Table                  | Holds                             | Points at                                  |
 | ---------------------- | --------------------------------- | ------------------------------------------ |
 | `sortie`               | a shoot or an outing              | `user`, as who leads and who asked         |
+| `sortie_subject`       | what it is about, in another app  | `sortie`                                   |
 | `sortie_attendee`      | who joined by the link            | `sortie`, `user`                           |
 | `sortie_cast`          | who is on the call sheet          | `sortie`, `user` when they have an account |
 | `sortie_invite`        | a link that gives a role          | `sortie`, `user`                           |

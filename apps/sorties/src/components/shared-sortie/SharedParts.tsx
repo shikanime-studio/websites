@@ -4,13 +4,13 @@ import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useMoment } from "../../hooks/useMoment";
 import { SITE } from "../../lib/config";
 import { pageOrder, sharedParts } from "../../lib/sortie/page-parts";
-import { ConventionPanel } from "../convention/ConventionPanel";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
 import { NotesPart } from "../sortie/NotesPart";
 import { PageParts } from "../sortie/PageParts";
+import { SubjectPanel } from "../subject/SubjectPanel";
 import { WhenWhere } from "../when-where/WhenWhere";
 import { Invitation } from "./Invitation";
 import { SharedGallery } from "./SharedGallery";
@@ -79,9 +79,7 @@ export function SharedParts({
             sortie={sortie}
           />
         ),
-        convention: sortie.convention ? (
-          <ConventionPanel slug={sortie.convention} />
-        ) : null,
+        subjects: <SubjectPanel subjects={sortie.subjects} />,
         photos: <SharedGallery sortie={sortie} />,
         files: <FilesPanel sortieId={sortie.id} token={token} />,
         notes: (

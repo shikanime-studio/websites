@@ -22,7 +22,7 @@ flowchart LR
   W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
-  W -->|conventions| RE[Reiya]
+  W -->|cards| RE[Reiya]
   W -->|flags| F[Cloudflare Flagship]
 ```
 
@@ -34,6 +34,7 @@ erDiagram
   sortie ||--o{ sortie_cast : "call sheet"
   sortie ||--o{ sortie_attendee : "joined by link"
   sortie ||--o{ sortie_invite : "links by role"
+  sortie ||--o{ sortie_subject : "is about"
   sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
   sortie ||--o| sortie_project : "has in Fade"
@@ -203,16 +204,39 @@ answer got lost:
 `src/lib/outbox.ts` sends them. How they wait is in
 [`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#changes-without-a-connection).
 
-## Conventions
+## What a sortie is about
 
-A sortie to a convention keeps only its name in Reiya, in `convention_slug`.
-Its days, booths and merch are asked of Reiya each time, by the server, so they
-follow what changes there. They are public: no permission is involved. What
-Reiya answers is checked before it is used, and a sortie still opens when Reiya
-does not answer.
+A sortie can be about things in other apps, such as a convention in Reiya.
+Sorties knows nothing of conventions. It keeps in `sortie_subject` which app has
+the thing and its key there, and asks that app for a card each time.
 
-An address with `?convention=` only fills in the start page. Nothing is made until
-someone presses the button.
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Sorties
+  participant A as The other app
+  B->>S: getSubject(app, key, language)
+  S->>A: card(key, language) at /rpc/subjects
+  A-->>S: title, days, place, facts, pictures
+  S-->>B: the card, checked
+```
+
+The card is written in the language of the reader, and follows what changes in
+the other app. It is public: no permission is involved. It leads to a path, and
+Sorties adds the site of the app itself, so a card can't lead elsewhere. A
+sortie still opens when the other app does not answer, or has the thing no more.
+
+An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
+from the card. Nothing is made until someone presses the button.
+
+To let another app join:
+
+1. Add its id in Accounts to `SubjectAppSchema`, and its name to `subjectApps`,
+   in `packages/sdk/src/subjects.ts`.
+2. Answer `SubjectRpcs` at `/rpc/subjects` in that app. Reiya does it in
+   `src/rpc/subjects.ts`.
+3. Add its site to `SUBJECT_SITES` in `src/lib/config.ts` of Sorties, and the
+   words of `failed.subjectAway.<id>` for when it does not answer.
 
 ## Rights
 

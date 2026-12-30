@@ -36,6 +36,13 @@
       "when": 1798608215396,
       "tag": "0017_handle_from_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798664400000,
+      "tag": "0018_sortie_subject",
+      "breakpoints": true
     }
   ]
 }

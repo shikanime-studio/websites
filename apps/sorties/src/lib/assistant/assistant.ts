@@ -9,6 +9,7 @@ import {
 } from "@shikanime-studio/foundation/assistant/reading";
 import { answering, cannot } from "@shikanime-studio/mcp/answers";
 import { tools } from "@shikanime-studio/mcp/sorties";
+import { subjectText } from "@shikanime-studio/sdk/subjects";
 import { Clock, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
@@ -43,7 +44,6 @@ const outlineOf = (sortie: SortieType) => ({
   timezone: sortie.timezone,
   place: sortie.locationName,
   characters: sortie.characterNames,
-  convention: sortie.convention,
   page: pageOf(sortie.shareToken),
 });
 
@@ -101,6 +101,7 @@ export const answersFor = (
     return {
       value: {
         ...outlineOf(detail),
+        about: detail.subjects.map(subjectText),
         notes: detail.description,
         isRunByUser: plan.viewer === "owner",
         characters: detail.characters.map(({ name, series }) => ({

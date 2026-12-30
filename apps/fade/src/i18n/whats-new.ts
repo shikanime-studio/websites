@@ -12,10 +12,95 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import layers from "../../whats-new/images/layers.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Versions beside the photo, in Export too",
+        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. The clock at the top opens it when it is folded. Tabs that don't fit scroll with the wheel or a finger.",
+      },
+      fr: {
+        title: "Les versions à côté de la photo, aussi à l'export",
+        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. L'horloge les ouvre quand elles sont repliées. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
+      },
+      ja: {
+        title: "バージョンを写真の横に、書き出しでも",
+        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。たたんであるときは、上の時計で開きます。入りきらないタブは、ホイールや指でスクロールできます。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "Export, with the versions on the left of the photo and the file on the right",
+        fr: "L'export, avec les versions à gauche de la photo et le fichier à droite",
+        ja: "書き出し画面。写真の左にバージョン、右にファイルの設定",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Your ratings are in your photos",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into an .xmp file beside a RAW, so Lightroom and other apps show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+      },
+      fr: {
+        title: "Vos notes sont dans vos photos",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un fichier .xmp à côté d'un RAW : Lightroom et les autres applications les montrent aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+      },
+      ja: {
+        title: "評価が写真の中に入ります",
+        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の .xmp ファイルに書き込まれ、Lightroom などでも表示されます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See the stars from your camera and Lightroom",
+        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW.",
+      },
+      fr: {
+        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW.",
+      },
+      ja: {
+        title: "カメラや Lightroom の星をそのまま表示",
+        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Take your steps to another editor",
+        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
+      },
+      fr: {
+        title: "Emportez vos étapes dans un autre éditeur",
+        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
+      },
+      ja: {
+        title: "ステップをほかの編集ソフトへ",
+        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+      },
+    },
+    picture: {
+      src: layers,
+      alt: {
+        en: "A photo in Export, with the format TIFF and Layers turned on",
+        fr: "Une photo dans Exporter, avec le format TIFF et les calques activés",
+        ja: "書き出し画面の写真。形式は TIFF で、レイヤーがオン",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
