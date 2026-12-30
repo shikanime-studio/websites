@@ -1,4 +1,4 @@
-import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Bookmark, Ellipsis } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -10,12 +10,12 @@ export function CardActions({ variant }: { variant: keyof typeof SIZES }) {
   const size = SIZES[variant];
   return (
     <>
-      <IconButton
+      <StudioIconButton
         icon={<Bookmark className={size} />}
         label={t("card.save")}
         variant={variant}
       />
-      <IconButton
+      <StudioIconButton
         icon={<Ellipsis className={size} />}
         label={t("card.more")}
         variant={variant}

@@ -22,8 +22,8 @@ export function OrderMenu() {
       button={{
         label: t("order"),
         icon: <ArrowDownUp aria-hidden className="h-4 w-4" />,
-        ...{ size: "sm", variant: "ghost", isIconOnly: isPhone },
-        ...(isPhone && { tooltip: t("order") }),
+        ...{ size: "sm", variant: "ghost" },
+        ...(isPhone && { isIconOnly: true, tooltip: t("order") }),
       }}
       hasChevron={false}
       menuWidth={220}

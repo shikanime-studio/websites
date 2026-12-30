@@ -1,7 +1,7 @@
 import type { PointsControl } from "@shikanime-studio/images";
 import type { AddedPoint, TonePoint } from "../../lib/edits/tone-points";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
@@ -42,16 +42,15 @@ export function CurvePointBar({
             : t("curve.hint")}
         </Text>
       </div>
-      <IconButton
+      <StudioIconButton
         icon={<Plus className="h-4 w-4" />}
         label={addLabel}
-        tooltip={addLabel}
         size="sm"
         variant="ghost"
         isDisabled={!added}
         onClick={() => added && onAdd(added)}
       />
-      <IconButton
+      <StudioIconButton
         icon={
           isEnd ? (
             <RotateCcw className="h-4 w-4" />
@@ -60,7 +59,6 @@ export function CurvePointBar({
           )
         }
         label={removeLabel}
-        tooltip={removeLabel}
         size="sm"
         variant="ghost"
         isDisabled={!chosen}
