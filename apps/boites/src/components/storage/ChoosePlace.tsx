@@ -1,4 +1,4 @@
-import type { StorageKind } from "@shikanime-studio/vfs/boites";
+import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";

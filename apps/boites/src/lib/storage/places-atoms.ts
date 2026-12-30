@@ -1,9 +1,9 @@
-import type { StorageKind } from "@shikanime-studio/vfs/boites";
+import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
+import { PlacesSchema } from "@shikanime-studio/boites-sdk/contract";
 import * as Copies from "@shikanime-studio/sdk/copies";
-import { PlacesSchema } from "@shikanime-studio/vfs/boites";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { askBoites } from "../files/ask-boites";
+import { askBoites } from "../../rpc/client";
 import { isUnavailable } from "../files/files-atoms";
 import { FilesKey } from "../files/files-outbox";
 import { ownerOf } from "../files/owner";
@@ -20,7 +20,7 @@ export const placesAtom = runtime
       copy: Copies.device.of(["places"], PlacesSchema),
       ask: Effect.andThen(
         ownerOf(get),
-        askBoites((api) => api.places()),
+        askBoites((server) => server.places()),
       ),
       away: isUnavailable,
     }),
@@ -28,12 +28,13 @@ export const placesAtom = runtime
   .pipe(Atom.withReactivity([PlacesKey]));
 
 export const choosePlaceAtom = runtime.fn(
-  (storage: StorageKind) => askBoites((api) => api.choosePlace({ storage })),
+  (storage: StorageKind) =>
+    askBoites((server) => server.choosePlace({ storage })),
   Changes,
 );
 
 /** What is in their Google Drive stays there. */
 export const forgetGoogleAtom = runtime.fn(
-  () => askBoites((api) => api.forgetGoogle()),
+  () => askBoites((server) => server.forgetGoogle()),
   Changes,
 );

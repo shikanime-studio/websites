@@ -278,8 +278,8 @@ a second time, or imports an app to call it. All have the same shape:
   the fields that others need, and the page's contract spreads them and adds its
   own
 - **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`,
-  the SDK of another app, `packages/email` for what an address is, and the lists
-  of languages and ports of `packages/design`.
+  the SDKs of other apps, `packages/vfs` for files, `packages/email` for its
+  addresses, and the lists of languages and ports of `packages/design`.
   It has no React, no database, no words for people, and nothing of an app or of
   `packages/foundation`
 - **How it is answered** — Stays in the app, in `src/rpc`

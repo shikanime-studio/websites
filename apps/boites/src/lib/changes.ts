@@ -1,4 +1,4 @@
-import type { Changes } from "@shikanime-studio/vfs/boites";
+import type { Changes } from "@shikanime-studio/boites-sdk/boxes";
 import type { OpenBox, Store } from "./store";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";

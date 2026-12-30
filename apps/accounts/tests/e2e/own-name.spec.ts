@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
 import { ownScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { changeDatabase } from "./local-database";
 
 /** Apps that ask others in their own name, with nobody signed in. */
@@ -53,10 +53,10 @@ test("an app gets a token for Boites in its own name, if it was given that", asy
     const headers = new Headers({ authorization: `Bearer ${token}` });
     const asked = { accountsSite, site };
     const appOf = appsOf({ ...asked, access: "boxes" });
-    expect(await appOf(headers)).toBe("own-name");
+    expect(await Effect.runPromise(appOf(headers))).toBe("own-name");
     // It stands for no person.
     const personOf = callersOf({ ...asked, access: "files" });
-    expect(await personOf(headers)).toBeNull();
+    expect(await Effect.runPromise(personOf(headers))).toBeNull();
 
     expect((await ask("no-own-name")).status()).toBe(400);
   } finally {

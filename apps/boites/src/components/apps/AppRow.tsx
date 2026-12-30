@@ -1,4 +1,4 @@
-import type { Apps } from "@shikanime-studio/vfs/boites";
+import type { Apps } from "@shikanime-studio/boites-sdk/contract";
 import {
   studioApps,
   StudioLeavingButton,

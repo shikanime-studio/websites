@@ -116,7 +116,7 @@ const put = (id: string, at: number, key: string, body: string) =>
     }),
     {
       ...storeOf(),
-      callerOf: () => Promise.resolve(null),
+      callerOf: () => Effect.succeed(null),
       profileOf: () => Promise.resolve(null),
       site: Site,
       mailer: Layer.empty,

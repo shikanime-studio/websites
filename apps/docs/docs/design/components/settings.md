@@ -7,8 +7,9 @@ sidebar_position: 15
 Every app has the same settings page: a list of sections, and one section open
 beside it. On a phone the list comes first, and a section takes its place.
 
-The list has the same three groups everywhere: **Every app**, with what counts
-in all of them, then the app's own, then **Help**.
+The list has the same two groups everywhere: **Every app**, with what counts in
+all of them, and the app's own. An entry opens settings right there. A page that
+is only read, such as the guide, belongs in [the header](./header.md).
 
 ```example
 StudioSetting

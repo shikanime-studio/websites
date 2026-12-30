@@ -154,15 +154,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Settings you can find your way in",
-        text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen. The guide and what's new are in the list too.",
+        text: "Settings are now a list of sections, the same in every app. Open one, and only that is on screen.",
       },
       fr: {
         title: "Des réglages où l'on se retrouve",
-        text: "Les réglages sont maintenant une liste de rubriques, la même dans toutes les apps. Ouvrez-en une, et elle seule s'affiche. Le guide et les nouveautés y sont aussi.",
+        text: "Les réglages sont maintenant une liste de rubriques, la même dans toutes les apps. Ouvrez-en une, et elle seule s'affiche.",
       },
       ja: {
         title: "見つけやすくなった設定",
-        text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。ガイドと新着情報も一覧から開けます。",
+        text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。",
       },
     },
     picture: {
