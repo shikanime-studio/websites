@@ -1,4 +1,4 @@
-import type { EffectSource } from "../fade";
+import type { PhotoEffect } from "../photo-effect";
 import type { Answer, Problem } from "./answer";
 import { transform } from "@babel/standalone";
 import * as fade from "../fade";
@@ -47,7 +47,7 @@ const Modules = new Map<string, Readonly<Record<string, unknown>>>([
   ["fade", { ...fade }],
 ]);
 
-type Pixel = EffectSource<Record<string, unknown>>["pixel"];
+type Pixel = PhotoEffect<string>["pixel"];
 const isPixel = (value: unknown): value is Pixel => typeof value === "function";
 
 const shapeProblem = (message: string) =>
@@ -65,13 +65,13 @@ export function compile(source: string): Answer {
       interpret(program, { modules: Modules }),
     );
     if (!isRecord(effect)) {
-      throw shapeProblem('Write "export default defineEffect({ … })"');
+      throw shapeProblem('Write "export default PhotoEffect.make({ … })"');
     }
     const { pixel, ...rest } = effect;
     declaration = attempt("shape", () => plainOf(rest));
     if (!isPixel(pixel)) throw shapeProblem("pixel must be a function");
-    const { params } = rest;
-    if (!isRecord(params)) throw shapeProblem("params must hold the sliders");
+    const { sliders } = rest;
+    if (!isRecord(sliders)) throw shapeProblem("sliders must hold the sliders");
     const checked: Pixel = (tools) => {
       const colorAt = attempt("failed", () => pixel(tools));
       if (forGpu.has(colorAt)) return colorAt;
@@ -80,7 +80,7 @@ export function compile(source: string): Answer {
       );
     };
     const code = attempt("shader", () =>
-      shaderOf({ pixel: checked }, Object.keys(params)),
+      shaderOf({ pixel: checked }, Object.keys(sliders)),
     );
     return { declaration, code };
   } catch (error) {

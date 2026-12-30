@@ -26,8 +26,8 @@ describe("the schema of an added effect", () => {
         const known = read(JSON.parse(JSON.stringify(effect)));
         expect(known).toEqual(effect);
         // Its shader has them in this order.
-        const sliders = Object.keys(effect.declaration.params);
-        expect(Object.keys(known.declaration.params)).toEqual(sliders);
+        const sliders = Object.keys(effect.declaration.sliders);
+        expect(Object.keys(known.declaration.sliders)).toEqual(sliders);
         expect(() => checkPlugins([toRenderPlugin(known)])).not.toThrow();
       }),
     );
@@ -43,9 +43,9 @@ describe("the schema of what an effect says of itself", () => {
     );
     await fc.assert(
       fc.property(anyDeclaration, bad, (declaration, name) => {
-        const [slider] = Object.values(declaration.params);
+        const [slider] = Object.values(declaration.sliders);
         expect(isTaken({ ...declaration, id: name })).toBe(false);
-        expect(isTaken({ ...declaration, params: { [name]: slider } })).toBe(
+        expect(isTaken({ ...declaration, sliders: { [name]: slider } })).toBe(
           false,
         );
       }),
@@ -58,11 +58,11 @@ describe("the schema of what an effect says of itself", () => {
         ...[anyDeclaration, fc.double({ min: 0.001, max: 1e6, noNaN: true })],
         fc.boolean(),
         (declaration, by, isAbove) => {
-          const [name, slider] = Object.entries(declaration.params)[0]!;
+          const [name, slider] = Object.entries(declaration.sliders)[0]!;
           const initial = isAbove ? slider.max + by : slider.min - by;
-          const params = { [name]: { ...slider, default: initial } };
+          const sliders = { [name]: { ...slider, default: initial } };
           const { reach: _, ...rest } = declaration;
-          expect(isTaken({ ...rest, params })).toBe(false);
+          expect(isTaken({ ...rest, sliders })).toBe(false);
         },
       ),
     );
@@ -72,7 +72,7 @@ describe("the schema of what an effect says of itself", () => {
     await fc.assert(
       fc.property(anyDeclaration, anyName, (declaration, reach) => {
         expect(isTaken({ ...declaration, reach })).toBe(
-          Object.hasOwn(declaration.params, reach),
+          Object.hasOwn(declaration.sliders, reach),
         );
       }),
     );
@@ -115,10 +115,10 @@ describe("trialsOf", () => {
     await fc.assert(
       fc.property(anyAddedEffect, (effect) => {
         const plugin = toRenderPlugin(effect);
-        const { id, params } = effect.declaration;
+        const { id, sliders } = effect.declaration;
         const [start, ...others] = trialsOf(effect);
         expect(isActive(plugin, { [id]: start! })).toBe(false);
-        for (const [name, { min, max }] of Object.entries(params)) {
+        for (const [name, { min, max }] of Object.entries(sliders)) {
           expect(others.map((values) => values[name])).toEqual([min, max]);
         }
       }),

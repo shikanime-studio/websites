@@ -90,12 +90,14 @@ Fade among the JavaScript origins of the client.
   to know. Its names in each language go in `src/i18n/module-messages.ts`;
   without them it shows its own, and a test fails. What it is for goes in
   `src/i18n/explain-messages.ts`, for the **?** beside its name.
-- **A new effect in the marketplace:** a folder in `packages/effects/listed`, as
-  the README there says. Its folder is its id for good.
+- **A new look or effect in the marketplace:** a folder in
+  `packages/effects/listed`, as the README there says. Its folder is its id for
+  good.
 - **More for effects that people write:** add it to `Tools` in
-  `packages/effects/src/fade.ts` and to `sealed/shader.ts`. What is there stays,
-  since effects that others wrote use it. A change of what their shaders are
-  given needs another `EffectFormat`, and then all have to be made again.
+  `packages/effects/src/photo-effect.ts` and to `sealed/shader.ts`. What is
+  there stays, since effects that others wrote use it. A change of what their
+  shaders are given needs another `EffectFormat`, and then all have to be made
+  again.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.
