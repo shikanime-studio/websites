@@ -6,7 +6,7 @@ import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startPlatform } from "./boites-fixture";
-import { newGoogle } from "./google-fixture";
+import { newGoogle } from "./google/google-fixture";
 import { memoryStorage } from "./memory-storage-fixture";
 import { r2Storage } from "./r2-storage";
 

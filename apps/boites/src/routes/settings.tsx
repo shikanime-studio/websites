@@ -1,9 +1,16 @@
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
+import { Schema } from "effect";
+import { HardDrive } from "lucide-react";
+import { StorageSettings } from "../components/storage/StorageSettings";
 import { useWords } from "../i18n/messages";
 import { ACCOUNTS_SITE } from "../lib/config";
+import { settingsSearch } from "../lib/settings-search";
 
-export const Route = createFileRoute("/settings")({ component: SettingsPage });
+export const Route = createFileRoute("/settings")({
+  validateSearch: Schema.toStandardSchemaV1(settingsSearch),
+  component: SettingsPage,
+});
 
 function SettingsPage() {
   const t = useWords();
@@ -12,6 +19,16 @@ function SettingsPage() {
       above={[{ href: "/", label: t("nav.files") }]}
       accountsSite={ACCOUNTS_SITE}
       app="boites"
+      sections={[
+        {
+          id: "storage",
+          title: t("storage.section"),
+          hint: t("storage.title"),
+          icon: <HardDrive size={16} strokeWidth={1.5} />,
+          lede: t("storage.lead"),
+          content: <StorageSettings />,
+        },
+      ]}
     />
   );
 }

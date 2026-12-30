@@ -1,9 +1,10 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext, Locator, Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { expect } from "@playwright/test";
 import { someoneNew } from "@shikanime-studio/config/offline-tests";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { environment } from "./environment";
+import { GoogleToken } from "./google";
 
 /** The apps share localhost in development, so each has cookies of its own. */
 const cookiesOf = (baseURL: string) =>
@@ -51,15 +52,36 @@ export async function signInWithRoom(context: BrowserContext, baseURL = "") {
   return someone;
 }
 
-/** Their files, or what the page says in place of them. */
-export const openFiles = (page: Page, title = "Your files") =>
+/** As when someone let Boites keep files in their Google Drive. */
+export const connectGoogle = (
+  { id, person }: { id: string; person: string },
+  token = GoogleToken,
+) =>
+  run(
+    `insert into account (id, account_id, provider_id, user_id, access_token,
+         access_token_expires_at, scope, created_at, updated_at)
+       values ('google-${id}', 'google-${id}', 'google', '${id}',
+         '${token}', 4000000000,
+         'openid,https://www.googleapis.com/auth/drive.file', 0, 0);
+     insert into person (id, chosen_storage) values ('${person}', 'google')
+       on conflict (id) do update set chosen_storage = 'google';`,
+  );
+
+/** Goes to a page until it shows what it is for. */
+const arriveAt = (page: Page, address: string, sign: Locator) =>
   // A new dev server may reload the page while it compiles the app.
   expect(async () => {
-    await page.goto("/");
-    await expect(
-      page.getByRole("heading", { name: title, exact: true }),
-    ).toBeVisible({ timeout: 10_000 });
+    await page.goto(address);
+    await expect(sign).toBeVisible({ timeout: 10_000 });
   }).toPass({ timeout: 60_000 });
+
+/** Their files, or what the page says in place of them. */
+export const openFiles = (page: Page, title = "Your files") =>
+  arriveAt(page, "/", page.getByRole("heading", { name: title, exact: true }));
+
+/** Where the settings say where new files go, once they say `words`. */
+export const openStorage = (page: Page, words: string) =>
+  arriveAt(page, "/settings?section=storage", page.getByText(words));
 
 /** What the app says about what was just done. */
 export const said = (page: Page, words: string) =>

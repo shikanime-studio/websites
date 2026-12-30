@@ -126,8 +126,11 @@ person takes the permission back, their files stay in their drive.
 A storage that is away stops nobody else. What is to be erased from it waits for
 another day.
 
-Nobody can bring their Google Drive yet: the settings have no way to connect one.
-They are to ask for the files that Boites makes, and no others.
+People connect their Google Drive in the settings. Better Auth keeps the
+permission, encrypted, in an `account` row beside that of Accounts. It is for the
+files that Boites makes, and no others. Connecting one chooses it for new files.
+Disconnecting forgets the permission here only: taking it back at Google would
+end it for the other apps of the studio too.
 
 ## The page
 

@@ -22,6 +22,7 @@
     "./search-page": "./src/search-page.ts",
     "./settings-page": "./src/settings-page.ts",
     "./share-sheet": "./src/share-sheet.ts",
+    "./stand-in": "./src/stand-in.ts",
     "./tables": "./src/tables.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",
