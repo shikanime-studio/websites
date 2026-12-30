@@ -6,6 +6,7 @@ import { Schema } from "effect";
 import {
   ArrowLeft,
   ArrowRight,
+  PencilLine,
   Split as SplitIcon,
   Trash2,
 } from "lucide-react";
@@ -17,7 +18,11 @@ import {
   isLoadingEditsAtom,
   pickModeAtom,
 } from "../../lib/edits/edits-atoms";
-import { chosenStepAtom, stepActionAtom } from "../../lib/edits/step-atoms";
+import {
+  chosenStepAtom,
+  renamedStepAtom,
+  stepActionAtom,
+} from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 
@@ -50,6 +55,7 @@ export function useStepActions(): readonly StepAction[] {
   const [can, act] = useAtom(stepActionAtom);
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
+  const rename = useAtomSet(renamedStepAtom);
   const showTool = useAtomSet(shownToolAtom);
 
   return [
@@ -79,6 +85,11 @@ export function useStepActions(): readonly StepAction[] {
     {
       ...{ label: t("graph.later"), icon: ArrowRight, isDisabled: !can.later },
       run: () => act({ _tag: "later" }),
+    },
+    {
+      ...{ label: t("graph.rename"), icon: PencilLine },
+      isDisabled: isLoading || name === null,
+      run: () => rename(chosen),
     },
     {
       label:

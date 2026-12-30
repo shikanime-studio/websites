@@ -36,7 +36,10 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |
 
 **Step** isn't tied to a group. It says where the chosen step shows and how
-strongly. These tools in the **Library** are for many photos at once:
+strongly. The crop, the lens, retouching and shaping cover the whole photo, so
+their steps have no such settings.
+
+These tools in the **Library** are for many photos at once:
 
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and
@@ -69,6 +72,7 @@ looks closer.
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
 | `o`                        | show what the chosen step covers    |
+| `F2`                       | rename the chosen step              |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |
 | `Ctrl`+`K`                 | search                              |

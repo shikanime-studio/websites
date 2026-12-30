@@ -298,11 +298,12 @@ test("a finger moves the graph, and one that stays moves a step", async ({
 
   // Quickly, it scrolls, also when it starts on a step.
   const before = await rest("Linear 1");
-  await swipe(page, before, { x: 90, y: 0 });
+  await swipe(page, before, { x: 110, y: 0 });
   await expect
     .poll(async () => (await middle("Linear 1")).x)
     .toBeGreaterThan(before.x + 40);
-  await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
+  // Enough of it to put a finger on.
+  await expect(step("Radial 1")).toBeInViewport({ ratio: 0.6 });
   const isFirst = async (name: string, other: string) =>
     (await boxOf(name)).x < (await boxOf(other)).x;
   expect(await isFirst("Radial 1", "Linear 1")).toBe(true);

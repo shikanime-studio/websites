@@ -38,9 +38,26 @@ flowchart LR
 
 ## Edits are data
 
-A photo has a graph of **overlays**. The first covers the whole image and holds
-the global settings. The others have a mask, a range of colors, or both. An
-overlay names the modules it uses and their settings, and holds no pixels.
+A photo has a graph of **overlays**. The first covers the whole image, and is where
+edits start from. Others cover it too, or have a mask, a range of colors, or
+both. An overlay names the modules it uses and their settings, and holds no
+pixels.
+
+Each edit is a step of its own. `transactions.ts` decides which one a slider
+changes:
+
+- An overlay with a mask keeps all that is done to its part of the photo.
+- For the whole photo, what is moved as one has one overlay: a slider, a wheel,
+  a curve, or an effect whose sliders do nothing alone. Moving it again changes
+  the chosen overlay if it is for that, and else adds one after it.
+- An overlay made for a slider goes away once that is back at its default,
+  unless someone gave it a name.
+
+The crop, the lens, healed spots and bends exist once in a photo.
+`photo-parts.ts` keeps each in an overlay with nothing else. Edits of an earlier
+Fade hold them in the first overlay, and they leave it when they change. Where
+an overlay has such a part, the edits have a newer format, which an older Fade
+leaves alone.
 
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
@@ -49,15 +66,20 @@ screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
-  P[Photo] --> G[Global]
+  P[Photo] --> G[Global] --> E[Exposure]
   subgraph S["Split 1"]
     L[Linear 1]
     R[Radial 1]
   end
-  G --> L --> B((blend))
-  G --> R --> B
-  B --> C[Brush 1]
+  E --> L --> B((blend))
+  E --> R --> B
+  B --> C[Brush 1] --> K[Crop]
 ```
+
+Each node shows the photo with all that leads to it. `step-preview-atoms.ts`
+draws the part of the graph up to there (`graphUpTo`), 160 pixels long, once the
+edits rest for a moment. It draws one at a time, so that the photo on screen
+goes first, and a node is drawn again only when something before it changed.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -80,7 +102,8 @@ assistant made it. The interface has no other way to change edits.
 
 With several photos chosen, the commands for the photo on screen are noted, and
 run on the others once they rest for half a second. New steps get their id
-before that, so each photo knows them by the same one. A command that a photo
+before that, so each photo knows them by the same one. One that the photo on
+screen had from before is added to the others first. A command that a photo
 refuses, such as one for a step that it lacks, is passed over. What each photo
 went from and to is kept until the page closes, and undoing shows the version
 from before.
@@ -404,7 +427,7 @@ sequenceDiagram
 
 ## Changing a shape
 
-A stroke that bends the photo belongs to the global overlay, as healed spots do.
+The strokes that bend the photo have an overlay of their own, as healed spots do.
 `packages/images/src/engine/passes/reshape.ts` works out where each place of the
 bent photo is taken from.
 

@@ -3,8 +3,8 @@ import type { Point } from "../photos/zoom";
 import type { ReshapeTool } from "./reshape";
 import { Match } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { globalLayerOf } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import { partIn } from "../edits/photo-parts";
 import { photoPlaceOf } from "../masks/brush";
 import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
@@ -23,10 +23,10 @@ const pendingAtom = keepAlive(make<ReshapeStroke | null>(null));
 
 const noStrokes: readonly ReshapeStroke[] = [];
 
-/** What bends the photo on screen. It belongs to the global overlay. */
+/** What bends the photo on screen. It has a step of its own. */
 export const reshapeStrokesAtom = make((get) => {
   const stack = get(activeEditsAtom)?.edits.draft;
-  return (stack && globalLayerOf(stack).reshape) ?? noStrokes;
+  return (stack && partIn(stack, "reshape")) ?? noStrokes;
 });
 
 export type ReshapeAction =

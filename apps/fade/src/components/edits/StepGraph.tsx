@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useMemo } from "react";
 import { NodeAttribute, useGraphDrag } from "../../hooks/edits/useGraphDrag";
 import { useGraphView } from "../../hooks/edits/useGraphView";
+import { useRenameKey } from "../../hooks/edits/useRenameKey";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { placesOf } from "../../lib/edits/edit-graph";
@@ -15,15 +16,15 @@ import { GraphWires } from "./GraphWires";
 
 /** Two branches fit in the panel as it starts. */
 const Wide: Metrics = {
-  node: { width: 156, height: 36 },
-  joint: { width: 112, height: 32 },
+  node: { width: 184, height: 44 },
+  joint: { width: 152, height: 44 },
   gap: { x: 32, y: 6 },
 };
 
 /** Every button in it is as large as a finger. */
 const Small: Metrics = {
-  node: { width: 136, height: 44 },
-  joint: { width: 104, height: 44 },
+  node: { width: 168, height: 44 },
+  joint: { width: 144, height: 44 },
   gap: { x: 24, y: 8 },
 };
 
@@ -63,6 +64,7 @@ export function StepGraph({ shape }: { shape?: Shape }) {
   );
   const { viewRef, graphRef, onScroll } = view;
   const { carried, handlers } = useGraphDrag(view, layout, metrics, graph);
+  useRenameKey();
 
   return (
     <section

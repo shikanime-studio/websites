@@ -389,6 +389,7 @@ export const curve = defineColorPlugin({
   id: "curve",
   label: "Curve",
   icon: "spline",
+  apart: true,
   stage: "tone",
   workspace: "color",
   controls,

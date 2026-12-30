@@ -84,6 +84,7 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
         "linear" as const,
         "brush" as const,
         "range" as const,
+        "whole" as const,
       ),
       id: fc.constantFrom("a", "b"),
       name: fc.constantFrom("Sky", "Linear 1"),
@@ -97,6 +98,7 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
     id,
     patch: fc.record(
       {
+        name: fc.constantFrom("Sky", "Global"),
         opacity: fc.constantFrom(0, 0.5, 1.5),
         mask,
         range: fc.option(range),
@@ -306,6 +308,7 @@ describe("run", () => {
       [{ _tag: "patchSplit", id: "a", patch: {} }, NotFound],
       [{ _tag: "patchSplit", id: "s", patch: { opacity: 2 } }, OutOfRange],
       [{ _tag: "patchSplit", id: "s", patch: { name: "Global" } }, NotAllowed],
+      [{ _tag: "patchLayer", id: "a", patch: { name: "Global" } }, NotAllowed],
       [{ _tag: "removeBranch", id: "left" }, NotAllowed],
       [{ _tag: "removeBranch", id: "s" }, NotFound],
       [{ _tag: "joinSplit", id: "s", branch: "gone" }, NotFound],

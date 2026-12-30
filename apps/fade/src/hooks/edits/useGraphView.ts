@@ -6,19 +6,31 @@ const middleOf = ({ x, y, width, height }: Place): Point => ({
   y: y + height / 2,
 });
 
+/** Whether these places share a part, and whether the first is all in the second. */
+const touches = (a: Place, b: Place): boolean =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+const isWithin = (a: Place, b: Place): boolean =>
+  a.x >= b.x &&
+  a.y >= b.y &&
+  a.x + a.width <= b.x + b.width &&
+  a.y + a.height <= b.y + b.height;
+
 /**
- * What the graph is seen through. It keeps all of the graph in the middle, or
- * the chosen step of one that is larger. Once it was moved by hand it stays
- * there, unless a step is chosen that is out of sight.
+ * What the graph is seen through. As the graph grows, it keeps all of it in the
+ * middle, or the chosen step of one that is larger. Else, and once it was moved
+ * by hand, it stays there, unless a step is chosen that is out of sight.
  */
-export function useGraphView(
-  { width, height }: GraphLayout,
-  chosen: Place | undefined,
-) {
+export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
+  const { width, height } = layout;
   const viewRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<HTMLDivElement>(null);
   const middleRef = useRef<Point>(null);
   const wasMovedRef = useRef(false);
+  /** The graph as it was when it was last looked at. */
+  const layoutRef = useRef(layout);
 
   /** Where a point of the screen is in the graph. */
   const pointOf = ({ x, y }: Point): Point => {
@@ -45,20 +57,29 @@ export function useGraphView(
   };
 
   const follow = useEffectEvent(() => {
-    if (!wasMovedRef.current) return fit("auto");
+    const { current: before } = layoutRef;
+    const isSameSize = before.width === width && before.height === height;
+    if (!wasMovedRef.current && !isSameSize) {
+      fit("auto");
+      return;
+    }
     if (!chosen) return;
-    const view = seen();
-    const isInSight =
-      chosen.x >= view.x &&
-      chosen.y >= view.y &&
-      chosen.x + chosen.width <= view.x + view.width &&
-      chosen.y + chosen.height <= view.y + view.height;
-    if (!isInSight) show(middleOf(chosen), "auto");
+    // What was clicked at the edge stays under the pointer, for a double click
+    // and for what is beside it.
+    const isInSight = before === layout ? touches : isWithin;
+    if (!isInSight(chosen, seen())) show(middleOf(chosen), "auto");
   });
   const { id, x, y } = { id: undefined, x: 0, y: 0, ...chosen };
   useEffect(() => follow(), [id, x, y, width, height]);
+  // After the other, which is not told of a graph with other settings only.
+  useEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
 
+  // The page takes the graph away before it stops telling of its size.
+  const isGone = () => !graphRef.current || !viewRef.current;
   const resize = useEffectEvent(() => {
+    if (isGone()) return;
     const middle = middleRef.current;
     if (wasMovedRef.current && middle) show(middle, "instant");
     else fit("instant");
@@ -76,6 +97,7 @@ export function useGraphView(
       wasMovedRef.current = true;
     },
     onScroll: () => {
+      if (isGone()) return;
       middleRef.current = middleOf(seen());
     },
   };

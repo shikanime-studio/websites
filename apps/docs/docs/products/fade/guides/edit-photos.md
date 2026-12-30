@@ -37,9 +37,16 @@ the first result.
 
 ## Edit the whole photo
 
-1. In the graph under the photo, choose the **Global** step.
-2. Open a tool, and move its sliders.
+Open a tool, and move its sliders. Each thing that you change becomes a step in
+the graph under the photo, named after it, such as **Exposure**. The small
+picture on a step is the photo with that step and all before it.
 
+- **To go on with a change**, choose its step, and move the same slider. The
+  sliders show what the chosen step does. Another slider starts another step,
+  after the chosen one.
+- **To take a change back**, remove its step, or put its slider back.
+- **Presets** are steps too. Try several, and each takes the place of the one
+  before.
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
 - **Tone curve:** press the curve to add a point, up to eight, and drag it any
@@ -61,10 +68,13 @@ the first result.
 - **To reset** a wheel, a point or a slider, double-click it. A point that you
   added to the tone curve goes away.
 
+The crop, the lens, healed spots and shaping each have one step for the photo,
+whichever step you chose. Hide or remove it like any other.
+
 ## Edit a part of the photo
 
-The graph shows the edit as steps, from left to right. The tools change only the
-step that you chose.
+A step can be for a part of the photo. It keeps all that you do to that part, so
+that there is one mask to change.
 
 1. With the buttons beside the graph, add a step: a linear or radial gradient, a
    mask that you paint by hand, the
@@ -103,6 +113,8 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 
 ### Arrange steps
 
+- To give a step another name, double-click it, or press `F2` or **Rename**.
+  Enter keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it
   stays where it was. The arrows do the same, one place at a time.
@@ -189,9 +201,9 @@ One opens under the photo, and shows one tool at a time. A second tap on its tab
 leaves only the photo. Swipe across the photo to go to the next or the previous
 one, or choose one in **Library**.
 
-In Color and Effects, **+** beside the graph adds, splits, moves and removes
-steps. Swipe the graph to move it. To drag a step, keep a finger on it for a
-moment first. The versions are behind the clock at the top.
+In Color and Effects, **+** beside the graph adds, splits, moves, renames and
+removes steps. Swipe the graph to move it. To drag a step, keep a finger on it
+for a moment first. The versions are behind the clock at the top.
 
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.

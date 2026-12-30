@@ -25,8 +25,9 @@ export const isCropped = (values: CropParams): boolean =>
 /** What to draw while cropping: the photo turned, with all of its sides. */
 export const withoutCut = (graph: Graph): Graph =>
   graph.map((overlay) => {
-    // It belongs to the global overlay, which is not in a branch.
-    if ("branches" in overlay) return overlay;
+    if ("branches" in overlay) {
+      return { ...overlay, branches: overlay.branches.map(withoutCut) };
+    }
     const { crop: values, ...others } = overlay.modules;
     if (!values) return overlay;
     const { left, top, right, bottom, ...turn } = values;

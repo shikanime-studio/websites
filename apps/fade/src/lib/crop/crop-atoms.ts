@@ -1,12 +1,12 @@
 import type { Aspect } from "./crop";
 import { framingOf } from "@shikanime-studio/images";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { globalLayerOf } from "../edits/edits";
 import {
   activeEditsAtom,
   editActionAtom,
   overlaysAtom,
 } from "../edits/edits-atoms";
+import { partIn } from "../edits/photo-parts";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
 import {
@@ -21,10 +21,10 @@ import {
   withoutCut,
 } from "./crop";
 
-/** The crop of the photo on screen. It belongs to the global overlay. */
+/** The crop of the photo on screen, which has a step of its own. */
 export const cropAtom = make((get) => {
   const stack = get(activeEditsAtom)?.edits.draft ?? [];
-  return cropOf(globalLayerOf(stack).modules);
+  return cropOf({ crop: partIn(stack, "crop") ?? {} });
 });
 
 /** How large the photo is with its edits, at full size. */

@@ -30,6 +30,7 @@ export const whiten = defineColorPlugin({
   id: "whiten",
   label: "Whiten",
   icon: "sparkle",
+  apart: true,
   workspace: "effects",
   hint: "Meant for a mask of people, with eyes or teeth.",
   params: {

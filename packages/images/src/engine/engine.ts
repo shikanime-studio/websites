@@ -216,6 +216,12 @@ const TrialSize = 64;
 /** The whole photo and the part in view are drawn in turns. */
 const SizesKept = 2;
 
+/** Small pictures of its steps are drawn in between, and take little memory. */
+const SmallSide = 256;
+const SmallSizesKept = 4;
+const isSmall = ([width, height]: readonly [number, number]) =>
+  Math.max(width, height) <= SmallSide;
+
 /** Working textures, handed out and taken back, for the last sizes drawn. */
 function createTexturePool(root: TgpuRoot) {
   interface Shelf {
@@ -234,8 +240,12 @@ function createTexturePool(root: TgpuRoot) {
         (shelf) => shelf.size[0] === width && shelf.size[1] === height,
       );
       const shelf = known ?? { size: [width, height], free: [] };
-      shelves = [shelf, ...shelves.filter((other) => other !== shelf)];
-      shelves.splice(SizesKept).forEach(drop);
+      const all = [shelf, ...shelves.filter((other) => other !== shelf)];
+      const small = all.filter((one) => isSmall(one.size));
+      const large = all.filter((one) => !isSmall(one.size));
+      small.splice(SmallSizesKept).forEach(drop);
+      large.splice(SizesKept).forEach(drop);
+      shelves = [...small, ...large];
       ({ size, free } = shelf);
     },
     take(): WorkingTexture {
