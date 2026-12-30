@@ -67,6 +67,16 @@ export const isSplit = (step: Step): step is Split => "branches" in step;
 export const isMasked = ({ mask, range }: Layer): boolean =>
   mask.kind !== "all" || range !== undefined;
 
+/** The last step for all of the photo, and in no split, that is such a one. */
+export const lastWhole = (
+  graph: Graph,
+  isWanted: (layer: Layer) => boolean,
+): Layer | undefined =>
+  graph
+    .filter((step): step is Layer => !isSplit(step) && !isMasked(step))
+    .reverse()
+    .find(isWanted);
+
 /** Every step, in the order they are drawn, a split before what is in it. */
 export const stepsIn = (graph: Graph): readonly Step[] =>
   graph.flatMap((step) =>

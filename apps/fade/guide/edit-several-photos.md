@@ -52,9 +52,10 @@ camera chose for itself. Fade can make them look like one of them:
 1. Choose the photos, and open the one that looks right.
 2. In the **Library**, open **Match colors** and press **Match other photos**.
 
-It moves exposure, contrast, temperature, tint and saturation of the others, and
-leaves their other edits alone. You can change those sliders after. The arrow in
-the bar takes it back on all of them.
+Each of the others gets a step **Match colors**, with an exposure, contrast,
+temperature, tint and saturation of its own. Their other edits stay as they are.
+You can change the sliders of that step after, or hide or remove it. Matching
+again changes the same step. The arrow in the bar takes it back on all of them.
 
 It compares whole photos, so it works best on those that show much the same. A
 portrait before a white wall and one in a forest are not to look alike.

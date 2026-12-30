@@ -9,6 +9,8 @@ import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { canUndoAskAtom, undoAskAtom } from "../../lib/ask/ask-atoms";
 import { moduleOfTool } from "../../lib/assistant/module-tools";
+import { activeEditsAtom, editActionAtom } from "../../lib/edits/edits-atoms";
+import { holderOf } from "../../lib/edits/transactions";
 import { workspaceOf } from "../../lib/workspace/workspaces";
 
 type Begun = Exclude<Asked, { _tag: "None" }>;
@@ -68,6 +70,8 @@ function StepButton({ step }: { step: Step }) {
   const words = useModuleWords();
   const amount = useAmount();
   const goTo = useGoToTool();
+  const edits = useAtomValue(activeEditsAtom)?.edits;
+  const dispatch = useAtomSet(editActionAtom);
   const module = moduleOfTool(step.tool);
   if (!module) return null;
   const sliders = Object.entries(step.sliders);
@@ -91,6 +95,12 @@ function StepButton({ step }: { step: Step }) {
           tool: module.id,
           ...(param !== undefined && { param }),
         });
+        // The sliders are those of the chosen step.
+        const holder =
+          edits && param !== undefined
+            ? holderOf(edits.draft, module, param)
+            : undefined;
+        if (holder) dispatch({ _tag: "select", id: holder.id });
       }}
       size="sm"
       variant="ghost"

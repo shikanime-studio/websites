@@ -2,8 +2,9 @@ import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { moduleToolId } from "../assistant/module-tools";
-import { run } from "../edits/edit-commands";
-import { createEdits } from "../edits/edits";
+import { run, runAll } from "../edits/edit-commands";
+import { createEdits, systemStamp } from "../edits/edits";
+import { onItsStep } from "../edits/transactions";
 import { plugins } from "../plugins/plugins";
 import { askable, situationOf } from "./ask-words";
 
@@ -33,6 +34,30 @@ describe("what a model is told of the photo", () => {
               ...{ param, value },
             },
             stamp,
+          ),
+        );
+        expect(situationOf(edits, plugins)).toBe(
+          `The sliders that were moved are at ${moduleToolId(module)}: ${param} ${value + 0}.`,
+        );
+      }),
+    ));
+
+  it("has where a slider is after an edit that named no step", () =>
+    fc.assert(
+      fc.property(moved, ({ module, param, value }) => {
+        const start = createEdits(systemStamp);
+        const command = {
+          ...({ _tag: "adjust", layer: "global" } as const),
+          ...{ module: module.id, param, value },
+        };
+        const edits = Result.getOrThrow(
+          runAll(
+            start,
+            [command],
+            {
+              onSteps: (graph, one) => onItsStep(graph, one, systemStamp.id),
+            },
+            systemStamp,
           ),
         );
         expect(situationOf(edits, plugins)).toBe(

@@ -6,13 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { moduleToolId } from "../assistant/module-tools";
 import { layersIn } from "../edits/edit-graph";
 import { editSessionAtom } from "../edits/edit-session";
-import {
-  commit,
-  globalLayerOf,
-  shownVersion,
-  systemStamp,
-} from "../edits/edits";
+import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
+import { lookOfPhoto } from "../edits/transactions";
 import { findPlugin, plugins } from "../plugins/plugins";
 import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
@@ -123,12 +119,13 @@ describe("an ask", { timeout: 60_000 }, () => {
         browser(script);
         const { edits, ask } = await openPhoto();
         const asked = await ask("Nicer");
-        // A photo has one crop and one lens, each in a step of its own.
-        const modules = Object.fromEntries(
-          layersIn(edits().draft).flatMap((layer) =>
-            Object.entries(layer.modules),
-          ),
-        );
+        // A photo has one crop and one lens, and all else has a step for each thing.
+        const modules: Record<string, Record<string, number>> = {};
+        for (const layer of layersIn(edits().draft)) {
+          for (const [id, settings] of Object.entries(layer.modules)) {
+            modules[id] = { ...modules[id], ...settings };
+          }
+        }
         for (const [id, settings] of Object.entries(modules)) {
           const { params } = findPlugin(id)!;
           for (const [param, value] of Object.entries(settings)) {
@@ -225,7 +222,7 @@ describe("an ask", { timeout: 60_000 }, () => {
           );
           const asked = await ask("Nicer");
           expect(asked).toMatchObject({ ending: "overtaken" });
-          const { light, color = {} } = globalLayerOf(edits().draft).modules;
+          const { light, color = {} } = lookOfPhoto(edits().draft);
           expect(light).toEqual({ exposure: value });
           expect(Object.keys(color)).toHaveLength(at);
           expect(registry.get(canUndoAskAtom)).toBe(false);

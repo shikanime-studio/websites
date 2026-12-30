@@ -1,19 +1,21 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import type { Blemish } from "@shikanime-studio/people";
-import type { Graph } from "../edits/edit-graph";
+import type { Graph, Layer } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
 import { color, light, paramValues } from "@shikanime-studio/images";
 import { Effect } from "effect";
+import { lastWhole } from "../edits/edit-graph";
 import {
+  freeName,
+  globalLayer,
   GlobalLayerId,
-  globalLayerOf,
   replaceDraft,
-  setParam,
 } from "../edits/edits";
 
 /**
  * Making photos look as if they were taken in the light of another. It moves
- * the same sliders as a person would, so that all of it can be changed after.
+ * the same sliders as a person would, in a step of its own, so that all of it
+ * can be changed or left out after.
  */
 
 /** The sliders that are moved, and how far they go from where they are. */
@@ -31,16 +33,47 @@ export type Places = readonly number[];
 export const placesIn = (modules: ModuleSettings): Places =>
   Sliders.map(({ plugin, param }) => paramValues(plugin, modules)[param]!);
 
-/** A graph with the sliders of the whole photo there. */
-export const withPlaces = (graph: Graph, places: Places): Graph =>
-  graph.map((step) => {
-    if (step.id !== GlobalLayerId || !("modules" in step)) return step;
-    const modules = { ...step.modules };
-    Sliders.forEach(({ plugin, param }, i) => {
-      modules[plugin.id] = { ...modules[plugin.id], [param]: places[i]! };
-    });
-    return { ...step, modules };
+/** What the step is called, and a version that came of it. */
+export const MatchLabel = "Match colors";
+
+/** The step that an earlier match left, and nobody gave another name. */
+const matchStepOf = (graph: Graph): Layer | undefined =>
+  lastWhole(
+    graph,
+    ({ id, name }) => id !== GlobalLayerId && name === MatchLabel,
+  );
+
+/** Where an earlier match put the sliders, if there was one. */
+export const placesOf = (graph: Graph): Places =>
+  placesIn(matchStepOf(graph)?.modules ?? {});
+
+/**
+ * A graph with a step that has the sliders there, on top of all that was done.
+ * With all of them where they start, there is nothing for a step to do.
+ */
+export function withPlaces(
+  graph: Graph,
+  places: Places,
+  newId: () => string,
+): Graph {
+  const modules: Record<string, Record<string, number>> = {};
+  Sliders.forEach(({ plugin, param }, i) => {
+    const place = places[i]!;
+    if (place === paramValues(plugin, {})[param]) return;
+    modules[plugin.id] = { ...modules[plugin.id], [param]: place };
   });
+  const isIdle = Object.keys(modules).length === 0;
+  const before = matchStepOf(graph);
+  if (!before) {
+    if (isIdle) return graph;
+    const name = freeName(graph, MatchLabel);
+    return [...graph, { ...globalLayer, id: newId(), name, modules }];
+  }
+  return graph.flatMap((step) => {
+    if (step !== before) return [step];
+    return isIdle ? [] : [{ ...before, visible: true, modules }];
+  });
+}
 
 /**
  * What a picture looks like in numbers: how bright it is, by how much that
@@ -213,22 +246,15 @@ export const matchLight = Effect.fnUntraced(function* <E, R>(
   return best.places;
 });
 
-/** What a version that came of it is called. */
-export const MatchLabel = "Match colors";
-
-/** A new version of a photo with the sliders there. */
-export function moveTo(
+/** A new version of a photo with that step. */
+export const moveTo = (
   edits: PhotoEdits,
   places: Places,
   stamp: Stamp,
-): PhotoEdits {
-  const before = placesIn(globalLayerOf(edits.draft).modules);
-  const { draft } = Sliders.reduce(
-    (now, { plugin, param }, i) =>
-      places[i] === before[i]
-        ? now
-        : setParam(now, GlobalLayerId, plugin.id, param, places[i]!),
+): PhotoEdits =>
+  replaceDraft(
     edits,
+    withPlaces(edits.draft, places, stamp.id),
+    MatchLabel,
+    stamp,
   );
-  return replaceDraft(edits, draft, MatchLabel, stamp);
-}

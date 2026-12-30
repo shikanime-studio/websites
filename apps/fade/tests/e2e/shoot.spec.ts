@@ -154,7 +154,7 @@ test("checking stops when asked to, and goes on from there", async ({
   await expect(button(page, "Best (3)")).toBeEnabled();
 });
 
-test("a photo takes the light and colors of another, with its own sliders", async ({
+test("a photo takes the light and colors of another, in a step of its own", async ({
   page,
 }) => {
   await page.goto("/");
@@ -185,6 +185,12 @@ test("a photo takes the light and colors of another, with its own sliders", asyn
   await select(page, dark.name);
   await enter(page, "Color");
   await expect(versions(page).first()).toContainText("Match colors");
+  // It is a step, which can be hidden, moved and taken away like any other.
+  await expect(
+    page
+      .getByRole("list", { name: "Graph" })
+      .getByRole("button", { name: "Match colors", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   const matched = await colors(dark.name);
   await expect(slider(page, "Exposure")).not.toHaveAttribute(
     "aria-valuenow",

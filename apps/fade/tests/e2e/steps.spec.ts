@@ -237,4 +237,16 @@ test.describe("on a phone", () => {
     await hasSteps(page, name);
     await expect(graph(page).locator("canvas")).toHaveCount(3);
   });
+
+  test("the crop is seen among the steps as it is made", async ({ page }) => {
+    const cut = await generated("a cut", fc.integer({ min: 2, max: 9 }));
+    await openFolder(page, [camera]);
+    const tabs = page.getByRole("navigation", { name: "Workspaces" });
+    await tabs.getByRole("button", { name: "Frame" }).tap();
+    await press(page, "Crop left", "ArrowRight", cut);
+    await hasSteps(page, "Crop");
+    await expect(step(page, "Crop")).toBeInViewport({ ratio: 1 });
+    // The tools below it still have room.
+    await expect(slider(page, "Crop left")).toBeInViewport();
+  });
 });

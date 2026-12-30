@@ -4,20 +4,8 @@ import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  createEdits,
-  globalLayerOf,
-  history,
-  systemStamp,
-} from "../edits/edits";
-import {
-  farFrom,
-  lightOf,
-  matchLight,
-  moveTo,
-  placesIn,
-  withPlaces,
-} from "./match";
+import { createEdits, history, systemStamp } from "../edits/edits";
+import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
 import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
 const Side = 8;
@@ -116,12 +104,15 @@ describe("moveTo", () => {
       fc.property(places, (to) => {
         const edits = createEdits(systemStamp);
         const moved = moveTo(edits, to, systemStamp);
-        const placed = placesIn(globalLayerOf(moved.draft).modules);
-        placed.forEach((place, i) => expect(place).toBeCloseTo(to[i]!, 6));
+        expect(placesOf(moved.draft)).toEqual(to.map((place) => place + 0));
+        // What a person did stays as it was, and the match goes over it.
+        expect(moved.draft[0]).toEqual(edits.draft[0]);
+        expect(moved.draft).toHaveLength(to.some((at) => at !== 0) ? 2 : 1);
         expect(history(moved)).toHaveLength(to.some((at) => at !== 0) ? 2 : 1);
         expect(moveTo(moved, to, systemStamp)).toEqual(moved);
-        const drawnThere = withPlaces(edits.draft, to);
-        expect(placesIn(globalLayerOf(drawnThere).modules)).toEqual(to);
+        // Another match changes that step, and none takes it away.
+        const back = moveTo(moved, start, systemStamp);
+        expect(back.draft).toEqual(edits.draft);
       }),
     );
   });

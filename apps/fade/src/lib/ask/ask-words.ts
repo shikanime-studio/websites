@@ -2,8 +2,8 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import type { PhotoEdits } from "../edits/edits";
 import { crop, lens, makeup, skin, whiten } from "@shikanime-studio/images";
 import { moduleToolId } from "../assistant/module-tools";
-import { globalLayerOf } from "../edits/edits";
 import { partIn } from "../edits/photo-parts";
+import { heldSettings } from "../edits/transactions";
 
 /** What a model is told of Fade. It is in English, as models know that best. */
 
@@ -37,15 +37,14 @@ export function situationOf(
   modules: ReadonlyArray<RenderPlugin>,
 ): string {
   // A photo has one crop and one lens, each in a step of its own.
-  const settings = {
-    ...globalLayerOf(draft).modules,
+  const parts = {
     [crop.id]: partIn(draft, "crop"),
     [lens.id]: partIn(draft, "lens"),
   };
   const moved = modules.flatMap((module) => {
-    const values = Object.entries(settings[module.id] ?? {}).filter(
-      ([param]) => param in module.params,
-    );
+    const values = Object.entries(
+      parts[module.id] ?? heldSettings(draft, module),
+    ).filter(([param]) => param in module.params);
     return values.length === 0
       ? []
       : [

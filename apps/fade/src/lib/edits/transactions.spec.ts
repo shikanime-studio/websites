@@ -15,6 +15,7 @@ import {
   applying,
   hosting,
   lookOfPhoto,
+  onItsStep,
   pieceOf,
   tryingLook,
 } from "./transactions";
@@ -81,6 +82,56 @@ describe("pieceOf", () => {
     const { params } = pieceOf(curve, "whiteSoftness");
     expect(params).toContain("whiteLimit");
     expect(params).not.toContain("allStrength");
+  });
+});
+
+describe("onItsStep", () => {
+  it("has one step for each thing that is moved, whatever else is moved", async () => {
+    await fc.assert(
+      fc.property(fc.array(setting, { minLength: 1 }), (settings) => {
+        let edits = start();
+        for (const { plugin, param, value } of settings) {
+          const command = {
+            ...({ _tag: "adjust", layer: GlobalLayerId } as const),
+            ...{ module: plugin.id, param, value },
+          };
+          edits = runEach(edits, onItsStep(edits.draft, command, newId));
+        }
+        const pieces = settings.map(
+          ({ plugin, param }) =>
+            `${plugin.id} ${pieceOf(plugin, param).params.join()}`,
+        );
+        expect(edits.draft[0]).toEqual(globalLayer);
+        expect(edits.draft).toHaveLength(1 + new Set(pieces).size);
+        // Of each parameter, what was asked last is what there is.
+        const asked = new Map(
+          settings.map(
+            (one) => [`${one.plugin.id} ${one.param}`, one] as const,
+          ),
+        );
+        for (const { plugin, param, value } of asked.values()) {
+          const found = layersIn(edits.draft).flatMap(({ modules }) => {
+            const there = modules[plugin.id]?.[param];
+            return there === undefined ? [] : [there];
+          });
+          expect(found).toEqual([value]);
+        }
+      }),
+    );
+  });
+
+  it("goes on in an edit of an earlier Fade, which is in the first step", () => {
+    const before = runEach(start(), [
+      {
+        ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
+        ...{ param: "exposure", value: 1 },
+      },
+    ]);
+    const command = {
+      ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
+      ...{ param: "exposure", value: 2 },
+    };
+    expect(onItsStep(before.draft, command, newId)).toEqual([command]);
   });
 });
 
