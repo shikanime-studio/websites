@@ -2,11 +2,10 @@ import type {
   NewTransfer,
   OpenedTransfer,
 } from "@shikanime-studio/app/access/transfer";
-import { SendingApi } from "@shikanime-studio/app/access/sending";
+import { askApp } from "@shikanime-studio/app/access/ask";
+import { sendingPath, SendingRpcs } from "@shikanime-studio/app/access/sending";
 import { fileUrl } from "@shikanime-studio/app/access/transfer";
 import { Context, Effect, Layer, Schema } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
 import { NotConnected, TransfertAway, TransfertFull } from "../../rpc/contract";
 
 /** The permission that someone gave Sorties to send with Transfert. */
@@ -67,22 +66,18 @@ export const transfertAt = ({
       catch: () => new NotConnected(),
     });
 
-  const api = (permission: Permission) =>
-    Effect.flatMap(token(permission), (bearer) =>
-      HttpApiClient.make(SendingApi, {
-        baseUrl: site,
-        transformClient: HttpClient.mapRequest(
-          HttpClientRequest.bearerToken(bearer),
-        ),
-      }),
-    ).pipe(Effect.provide(FetchHttpClient.layer));
+  const toTransfert = (token: string) => ({
+    ...{ url: `${site}${sendingPath}`, token },
+    within: "10 seconds" as const,
+  });
 
   return Layer.succeed(Transfert, {
     open: (permission, payload) =>
-      Effect.flatMap(api(permission), (client) =>
-        client.open({ payload }),
+      Effect.flatMap(token(permission), (bearer) =>
+        askApp(SendingRpcs, toTransfert(bearer), (transfert) =>
+          transfert.open(payload),
+        ),
       ).pipe(
-        Effect.timeout("10 seconds"),
         Effect.catchTags({
           NotAuthorized: () => new NotConnected(),
           NoRoom: () => new TransfertFull(),
@@ -90,10 +85,11 @@ export const transfertAt = ({
         Effect.mapError((error) => (isKnown(error) ? error : asAway(error))),
       ),
     revoke: (permission, id) =>
-      Effect.flatMap(api(permission), (client) =>
-        client.revoke({ params: { id } }),
+      Effect.flatMap(token(permission), (bearer) =>
+        askApp(SendingRpcs, toTransfert(bearer), (transfert) =>
+          transfert.revoke({ id }),
+        ),
       ).pipe(
-        Effect.timeout("10 seconds"),
         Effect.catchTag("NotAuthorized", () => new NotConnected()),
         Effect.mapError((error) => (isKnown(error) ? error : asAway(error))),
       ),

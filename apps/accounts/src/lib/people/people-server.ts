@@ -4,14 +4,12 @@ import type { Schema } from "../../schema";
 import { NotAuthorized } from "@shikanime-studio/app/access/not-authorized";
 import {
   PeopleAccess,
-  PeopleApi,
   PeopleCaller,
+  PeopleRpcs,
 } from "@shikanime-studio/app/access/people";
 import { accessScopes } from "@shikanime-studio/app/access/scopes";
+import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { Context, Effect, Layer } from "effect";
-import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
-import { answerApi } from "../answer-api";
 import { isStillAllowed } from "../consents";
 import { findPeople, invitePerson } from "./people";
 
@@ -30,9 +28,8 @@ const Access = Layer.effect(
   Effect.map(
     PeopleServer,
     ({ db, caller: callerOf }) =>
-      (answer) =>
+      (answer, { headers }) =>
         Effect.gen(function* () {
-          const { headers } = yield* HttpServerRequest.HttpServerRequest;
           const caller = yield* Effect.promise(async () => {
             const caller = await callerOf(new Headers(headers));
             return caller &&
@@ -48,34 +45,26 @@ const Access = Layer.effect(
   ),
 );
 
-const PeopleHandlers = HttpApiBuilder.group(PeopleApi, "people", (handlers) =>
-  handlers
-    .handle("find", ({ query: { name } }) =>
-      Effect.gen(function* () {
-        const { db } = yield* PeopleServer;
-        const { person } = yield* PeopleCaller;
-        return yield* findPeople(db, person, name);
-      }),
-    )
-    .handle("invite", ({ params: { person } }) =>
-      Effect.flatMap(PeopleServer, ({ db }) => invitePerson(db, person)),
-    ),
-);
+const Handlers = PeopleRpcs.toLayer({
+  find: ({ name }) =>
+    Effect.gen(function* () {
+      const { db } = yield* PeopleServer;
+      const { person } = yield* PeopleCaller;
+      return yield* findPeople(db, person, name);
+    }),
+  invite: ({ person }) =>
+    Effect.flatMap(PeopleServer, ({ db }) => invitePerson(db, person)),
+});
 
-const Api = HttpApiBuilder.layer(PeopleApi).pipe(
-  Layer.provide(PeopleHandlers),
-  Layer.provide(Access),
-  Layer.provide(HttpServer.layerServices),
-);
-
-/** One request of another app of the studio, in someone's name. */
-export const peopleHttp = (
+/** One call of another app of the studio, in someone's name. */
+export const answerPeople = (
   request: Request,
   options: PeopleServerOptions,
 ): Promise<Response> =>
-  answerApi(
-    request,
-    Effect.flatten(HttpRouter.toHttpEffect(Api)).pipe(
-      Effect.provideService(PeopleServer, options),
+  answerRpc(
+    PeopleRpcs,
+    Layer.merge(Handlers, Access).pipe(
+      Layer.provideMerge(Layer.succeed(PeopleServer, options)),
     ),
+    request,
   );

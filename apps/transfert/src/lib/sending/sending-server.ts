@@ -7,20 +7,12 @@ import {
   NotAuthorized,
   Sender,
   SendingAccess,
-  SendingApi,
+  SendingRpcs,
 } from "@shikanime-studio/app/access/sending";
-import { TooFast } from "@shikanime-studio/app/access/too-fast";
+import { answerRpc } from "@shikanime-studio/app/rpc-server";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { and, eq, gt } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
-import {
-  HttpRouter,
-  HttpServer,
-  HttpServerError,
-  HttpServerRequest,
-  HttpServerResponse,
-} from "effect/http";
-import { HttpApiBuilder } from "effect/http-api";
 import { transfers } from "../../schema";
 import { ofTransfer } from "../transfer-id";
 import { fileId, reserveTransfer } from "../transfer-store";
@@ -58,88 +50,67 @@ async function senderOf(
 const sentBy = ({ userId, app }: (typeof Sender)["Service"]) =>
   and(eq(transfers.userId, userId), eq(transfers.sentWith, app));
 
-const SendingHandlers = HttpApiBuilder.group(
-  SendingApi,
-  "sending",
-  (handlers) =>
-    handlers
-      .handle("open", ({ payload: { title, files } }) =>
-        Effect.gen(function* () {
-          const store = yield* SendingServer;
-          const { userId, app } = yield* Sender;
-          if (yield* store.isTooFast(userId)) return yield* new TooFast();
-          const most = yield* Effect.orDie(store.mostFor(userId));
-          const now = new Date();
-          const id = yield* Effect.promise(() =>
-            reserveTransfer(
-              store,
-              userId,
-              files.map(({ name, size }) => ({ filename: name, size })),
-              { title: title || null, sentWith: app, most },
-            ),
-          );
-          if (id === null) return yield* new NoRoom();
-          return { id, expiresAt: expiryDate(now).getTime() };
-        }),
-      )
-      .handle("revoke", ({ params: { id } }) =>
-        Effect.gen(function* () {
-          const { db, bucket } = yield* SendingServer;
-          const sender = yield* Sender;
-          yield* Effect.promise(async () => {
-            const rows = await db
-              .delete(transfers)
-              .where(and(sentBy(sender), ofTransfer(transfers.id, id)))
-              .returning({ objectKey: transfers.objectKey });
-            await bucket.delete(rows.map(({ objectKey }) => objectKey));
-          });
-        }),
-      ),
-);
+const Handlers = SendingRpcs.toLayer({
+  open: ({ title, files }) =>
+    Effect.gen(function* () {
+      const store = yield* SendingServer;
+      const { userId, app } = yield* Sender;
+      const now = new Date();
+      const id = yield* Effect.promise(() =>
+        reserveTransfer(
+          store,
+          userId,
+          files.map(({ name, size }) => ({ filename: name, size })),
+          { title: title || null, sentWith: app },
+        ),
+      );
+      if (id === null) return yield* new NoRoom();
+      return { id, expiresAt: expiryDate(now).getTime() };
+    }),
+  revoke: ({ id }) =>
+    Effect.gen(function* () {
+      const { db, bucket } = yield* SendingServer;
+      const sender = yield* Sender;
+      yield* Effect.promise(async () => {
+        const rows = await db
+          .delete(transfers)
+          .where(and(sentBy(sender), ofTransfer(transfers.id, id)))
+          .returning({ objectKey: transfers.objectKey });
+        await bucket.delete(rows.map(({ objectKey }) => objectKey));
+      });
+    }),
+});
 
 const Access = Layer.effect(
   SendingAccess,
   Effect.map(
     SendingServer,
-    (options) => (answer) =>
-      Effect.gen(function* () {
-        const { headers } = yield* HttpServerRequest.HttpServerRequest;
-        const sender = yield* Effect.promise(() =>
-          senderOf(new Headers(headers), options),
-        );
-        if (!sender) return yield* new NotAuthorized();
-        return yield* Effect.provideService(answer, Sender, sender);
-      }),
+    (options) =>
+      (answer, { headers }) =>
+        Effect.gen(function* () {
+          const sender = yield* Effect.promise(() =>
+            senderOf(new Headers(headers), options),
+          );
+          if (!sender) return yield* new NotAuthorized();
+          return yield* Effect.provideService(answer, Sender, sender);
+        }),
   ),
 );
 
-const Api = HttpApiBuilder.layer(SendingApi).pipe(
-  Layer.provide(SendingHandlers),
-  Layer.provide(Access),
-  Layer.provide(HttpServer.layerServices),
-);
-
-const run = (request: Request, options: SendingOptions) =>
-  Effect.gen(function* () {
-    const handler = yield* HttpRouter.toHttpEffect(Api);
-    return yield* Effect.provideService(
-      handler,
-      HttpServerRequest.HttpServerRequest,
-      HttpServerRequest.fromWeb(request),
-    );
-  }).pipe(
-    // A request that makes no sense is answered so, instead of breaking.
-    Effect.catchCause((cause) =>
-      Effect.map(
-        HttpServerError.causeResponse(cause),
-        ([response]) => response,
-      ),
+/**
+ * One call of another app of the studio, in someone's name. The cookies of a
+ * browser count for nothing here: only what Accounts signed does.
+ */
+export const answerSending = (
+  request: Request,
+  options: SendingOptions,
+): Promise<Response> =>
+  answerRpc(
+    SendingRpcs,
+    Layer.merge(Handlers, Access).pipe(
+      Layer.provideMerge(Layer.succeed(SendingServer, options)),
     ),
-    Effect.map((response) => HttpServerResponse.toWeb(response)),
-    Effect.scoped,
-    Effect.provideService(SendingServer, options),
-    Effect.provide(HttpServer.layerServices),
-    Effect.runPromise,
+    request,
   );
 
 const FilePath = /^\/api\/sending\/transfers\/([a-z0-9]{20})\/(\d{1,2})$/;
@@ -185,20 +156,17 @@ async function fill(
   return new Response(null, { status: 204 });
 }
 
-/**
- * One request of another app of the studio, in someone's name. The cookies of
- * a browser count for nothing here: only what Accounts signed does.
- */
-export async function sendingHttp(
+/** One file of another app, for a transfer that it opened. */
+export async function receiveFile(
   request: Request,
   options: SendingOptions,
 ): Promise<Response> {
   const [, transfer, position] =
     FilePath.exec(new URL(request.url).pathname) ?? [];
   const answer =
-    transfer !== undefined && request.method === "PUT"
-      ? await fill(request, transfer, Number(position), options)
-      : await run(request, options);
+    transfer === undefined
+      ? new Response(null, { status: 404 })
+      : await fill(request, transfer, Number(position), options);
   answer.headers.set("cache-control", "private, no-store");
   return answer;
 }
