@@ -6,15 +6,10 @@ import { memo } from "react";
 import { useStepActions } from "../../hooks/edits/useStepActions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
+import { menuOf } from "../../lib/menu";
 import { Explain } from "../controls/Explain";
 
 type Actions = readonly StepAction[];
-
-const menuOf = (actions: Actions) =>
-  actions.map(({ label, icon: Icon, isDisabled, run }) => ({
-    ...{ id: label, label, isDisabled, onClick: run },
-    icon: <Icon className="h-4 w-4" />,
-  }));
 
 /** As many in a row as there is room for. */
 const AboveClass = "grid flex-1 grid-cols-[repeat(auto-fill,1.75rem)]";
@@ -101,7 +96,7 @@ function ActionButtons({
           <StudioIconButton
             key={label}
             icon={<Icon className="h-4 w-4" />}
-            isDisabled={isDisabled}
+            isDisabled={isDisabled ?? false}
             label={label}
             size="sm"
             variant="ghost"

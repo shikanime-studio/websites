@@ -56,7 +56,7 @@ versions are behind the clock at the top. To read this guide, press the name
 
 Nothing you do in Fade can harm a photo. The file on your computer is never
 changed, and every change is a [version](./versions.md) that you can go back to.
-Double-click a slider to set it back.
+Double-click the name of a slider to set it back, or its number to type another.
 
 ## What's next
 

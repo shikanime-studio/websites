@@ -4,6 +4,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useId } from "react";
 import { useHold } from "../../hooks/photos/useHold";
+import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useWords } from "../../i18n/messages";
 import { howToPick } from "../../lib/photos/chosen-atoms";
 import { RatingMarks } from "../ratings/RatingMarks";
@@ -43,6 +44,7 @@ export function FilmstripPhoto({
   return (
     <button
       {...hold}
+      {...{ [PhotoAttribute]: name }}
       className={itemClass(isSelected, isChosen)}
       style={style}
       onClick={(event) => onPick(howToPick(event).more)}

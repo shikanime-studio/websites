@@ -27,6 +27,8 @@ with its code, its options, and when to use it. Import them from
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
 | [Explain](./explain.md) | a question mark that opens a few sentences |
 | [Doesn't work here](./unsupported.md) | the warning for what a browser or device can't do |
+| [Editable text](./editable-text.md) | a name that a double click changes |
+| [Context menu](./context-menu.md) | what a right click offers |
 | [Settings](./settings.md) | the settings page of every app |
 
 For buttons, fields, dialogs and everything else, see [Choose an Astryx

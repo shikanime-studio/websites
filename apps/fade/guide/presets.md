@@ -46,7 +46,7 @@ Presets are kept in this browser, and not yet on your other devices.
 
 Press **All** at the end of the row. There you can show only your own, those of
 Fade or of the marketplace, a group, or your favorites. The heart makes a preset
-a favorite, and favorites come first in the row too. The bin deletes one of
-yours. Photos that have it keep it.
+a favorite, and favorites come first in the row too. To rename one of yours,
+double-click its name. The bin deletes it. Photos that have it keep it.
 
 The [marketplace](./plugins.md) has more presets.

@@ -81,6 +81,7 @@ picture on a step is the photo with that step and all before it.
   colors as they are.
 - **Sliders in color:** the track shows the color or the brightness that the
   slider leads to, such as blue to yellow for the temperature.
+- **To type a value**, double-click the number of a slider.
 - **To reset** a wheel, a point or a slider, double-click it. A point that you
   added to the tone curve goes away.
 
@@ -132,6 +133,7 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 ### Arrange steps
 
 - To give a step another name, double-click it, or press `F2` or **Rename**.
+- Right-click a step to rename, move, split or remove it.
   Enter keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it

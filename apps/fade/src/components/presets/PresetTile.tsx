@@ -11,6 +11,8 @@ interface PresetTileProps {
   /** What it does to the photo, or that it takes the preset away. */
   look: { modules: ModuleSettings } | "none";
   isGiven: boolean;
+  /** Whether its name shows on it, and not somewhere beside it. */
+  isNamed?: boolean;
   onGive: () => void;
 }
 
@@ -21,6 +23,7 @@ export function PresetTile({
   name,
   look,
   isGiven,
+  isNamed = true,
   onGive,
 }: PresetTileProps) {
   const { leave, handlers } = usePointing(look);
@@ -45,11 +48,13 @@ export function PresetTile({
       >
         <PresetPicture fileItem={fileItem} id={id} />
       </span>
-      <span
-        className={`block truncate text-xs leading-4 ${isGiven ? "text-primary" : "text-secondary"}`}
-      >
-        {name}
-      </span>
+      {isNamed && (
+        <span
+          className={`block truncate text-xs leading-4 ${isGiven ? "text-primary" : "text-secondary"}`}
+        >
+          {name}
+        </span>
+      )}
     </button>
   );
 }

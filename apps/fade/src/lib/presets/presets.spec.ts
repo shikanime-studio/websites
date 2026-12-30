@@ -29,6 +29,11 @@ const action = fc.oneof(
     group: fc.constantFrom("", "Weddings"),
   }),
   fc.record({ _tag: fc.constant("delete"), index: fc.nat(5) }),
+  fc.record({
+    _tag: fc.constant("rename"),
+    index: fc.nat(5),
+    name: fc.constantFrom("Mine", "Punchy", " ", "Autumn"),
+  }),
 );
 
 describe("presetsAtom", () => {
@@ -40,7 +45,10 @@ describe("presetsAtom", () => {
         let expected: unknown[] = [];
         for (const step of actions) {
           const before = page.all();
-          if ("index" in step) {
+          if ("index" in step && "name" in step) {
+            const id = before[step.index]?.id ?? "nothing";
+            page.act({ _tag: "rename", id, name: step.name });
+          } else if ("index" in step) {
             const found = before[step.index];
             page.act({ _tag: "delete", id: found?.id ?? "nothing" });
             expected = expected.filter((_, i) => i !== step.index);

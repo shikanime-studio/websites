@@ -36,7 +36,8 @@ versions stay.
    saved as you go, and shows under the version.
 
 Choose the pin again to take it off the list. The version and its note stay. A
-version can have a note without being pinned. To remove a note, empty it.
+version can have a note without being pinned. To change a note,
+double-click it, and to remove it, empty it.
 
 Pins and notes go with your edits to a [synced folder](./sync-drive.md).
 

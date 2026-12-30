@@ -3,13 +3,15 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
-import { StudioIconButton } from "@shikanime-studio/design";
+import { StudioContextMenu, StudioIconButton } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import * as stylex from "@stylexjs/stylex";
-import { Check, GitFork, Pin, StickyNote } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useState } from "react";
+import { useVersionActions } from "../../hooks/edits/useVersionActions";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { menuOf } from "../../lib/menu";
 import { VersionNote } from "./VersionNote";
 import { VersionPreview } from "./VersionPreview";
 
@@ -42,98 +44,73 @@ export function VersionRow({
   isShown,
   isPinned,
 }: VersionRowProps) {
+  const t = useWords();
   const [noteState, setNoteState] = useState<"closed" | "open">("closed");
   const dispatch = useAtomSet(editActionAtom);
   const time = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
     dateStyle: "short",
     timeStyle: "short",
   });
+  const show = () => dispatch({ _tag: "showVersion", version: id });
+  const actions = useVersionActions({
+    ...{ id, label, isPinned, noteState },
+    onNote: () => setNoteState(noteState === "open" ? "closed" : "open"),
+  });
   return (
-    <li aria-current={isShown} className="flex flex-col">
-      <Button
-        width="100%"
-        xstyle={styles.name}
-        label={label}
-        size="sm"
-        variant={isShown ? "secondary" : "ghost"}
-        onClick={() => dispatch({ _tag: "showVersion", version: id })}
+    <li aria-current={isShown}>
+      <StudioContextMenu
+        label={t("version.more", { version: label })}
+        items={menuOf([
+          {
+            ...{ label: t("version.show"), icon: Eye, isDisabled: isShown },
+            run: show,
+          },
+          ...actions,
+        ])}
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <VersionPreview id={id} />
-          <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
-            {label}
-          </span>
-        </span>
-      </Button>
-      <div className="flex flex-wrap items-center justify-between">
-        <Text type="label" color="secondary" xstyle={styles.time}>
-          {time.format(createdAt)}
-        </Text>
-        <div className="flex shrink-0">
-          <RowActions
-            {...{ id, label, isPinned, noteState }}
-            onNote={() =>
-              setNoteState(noteState === "open" ? "closed" : "open")
-            }
+        <div className="flex flex-col">
+          <Button
+            width="100%"
+            xstyle={styles.name}
+            label={label}
+            size="sm"
+            variant={isShown ? "secondary" : "ghost"}
+            onClick={show}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <VersionPreview id={id} />
+              <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
+                {label}
+              </span>
+            </span>
+          </Button>
+          <div className="flex flex-wrap items-center justify-between">
+            <Text type="label" color="secondary" xstyle={styles.time}>
+              {time.format(createdAt)}
+            </Text>
+            <div className="flex shrink-0">
+              {actions.map(({ id, label, icon: Icon, run }) => (
+                <StudioIconButton
+                  key={id}
+                  icon={
+                    <Icon
+                      className={`h-4 w-4 ${id === "pin" && isPinned ? "fill-current" : ""}`}
+                    />
+                  }
+                  label={label}
+                  size="sm"
+                  variant="ghost"
+                  onClick={run}
+                />
+              ))}
+            </div>
+          </div>
+          <VersionNote
+            {...{ id, label, note, noteState }}
+            onEdit={() => setNoteState("open")}
           />
         </div>
-      </div>
-      <VersionNote {...{ id, label, note, noteState }} />
+      </StudioContextMenu>
     </li>
   );
-}
-
-interface RowActionsProps {
-  readonly id: string;
-  readonly label: string;
-  readonly isPinned: boolean;
-  readonly noteState: "closed" | "open";
-  readonly onNote: () => void;
-}
-
-function RowActions({
-  id,
-  label,
-  isPinned,
-  noteState,
-  onNote,
-}: RowActionsProps) {
-  const t = useWords();
-  const dispatch = useAtomSet(editActionAtom);
-  const isOpen = noteState === "open";
-  const NoteIcon = isOpen ? Check : StickyNote;
-  const actions = [
-    {
-      id: "pin",
-      name: t(isPinned ? "version.unpin" : "version.pin", { version: label }),
-      icon: <Pin className={`h-4 w-4 ${isPinned ? "fill-current" : ""}`} />,
-      run: () =>
-        dispatch({
-          ...{ _tag: "pin", version: id },
-          state: isPinned ? "unpinned" : "pinned",
-        }),
-    },
-    {
-      id: "note",
-      name: t(isOpen ? "version.noteDone" : "version.note", { version: label }),
-      icon: <NoteIcon className="h-4 w-4" />,
-      run: onNote,
-    },
-    {
-      id: "fork",
-      name: t("version.forkFrom", { version: label }),
-      icon: <GitFork className="h-4 w-4" />,
-      run: () => dispatch({ _tag: "fork", version: id }),
-    },
-  ];
-  return actions.map(({ id, name, icon, run }) => (
-    <StudioIconButton
-      key={id}
-      icon={icon}
-      label={name}
-      size="sm"
-      variant="ghost"
-      onClick={run}
-    />
-  ));
 }

@@ -18,6 +18,7 @@ import { PhotoNodeId } from "../../lib/photos/step-preview-atoms";
 import { GraphActions } from "./GraphActions";
 import { GraphNode } from "./GraphNode";
 import { GraphWires } from "./GraphWires";
+import { StepMenu } from "./StepMenu";
 
 /** Two branches fit in the panel as it starts. */
 const Wide: Metrics = {
@@ -78,28 +79,30 @@ export function StepGraph({ shape }: { shape?: Shape }) {
       aria-label={t("panel.steps")}
       className={`bg-surface flex ${viewClass(shape)}`}
     >
-      <div
-        ref={viewRef}
-        className={`min-h-0 min-w-0 flex-1 touch-pan-x touch-pan-y select-none overflow-auto overscroll-contain motion-safe:scroll-smooth [-webkit-touch-callout:none] [scrollbar-width:none] ${
-          shape ? "[container-type:size]" : "[container-type:inline-size]"
-        } ${carried ? "cursor-grabbing **:cursor-grabbing" : "cursor-grab active:cursor-grabbing"}`}
-        onScroll={onScroll}
-        {...handlers}
-      >
-        <div className={`w-max overflow-clip ${roomClass(shape)}`}>
-          <div ref={graphRef} className="relative" style={{ width, height }}>
-            <GraphWires wires={wires} width={width} height={height} />
-            <GraphNodes
-              nodes={nodes}
-              label={t("graph")}
-              selected={selected}
-              carried={carried}
-              moving={carried ? placesOf(graph, carried.id) : []}
-            />
-            {carried?.slot && <SlotMark slot={carried.slot} />}
+      <StepMenu nodes={nodes}>
+        <div
+          ref={viewRef}
+          className={`min-h-0 min-w-0 flex-1 touch-pan-x touch-pan-y select-none overflow-auto overscroll-contain motion-safe:scroll-smooth [-webkit-touch-callout:none] [scrollbar-width:none] ${
+            shape ? "[container-type:size]" : "[container-type:inline-size]"
+          } ${carried ? "cursor-grabbing **:cursor-grabbing" : "cursor-grab active:cursor-grabbing"}`}
+          onScroll={onScroll}
+          {...handlers}
+        >
+          <div className={`w-max overflow-clip ${roomClass(shape)}`}>
+            <div ref={graphRef} className="relative" style={{ width, height }}>
+              <GraphWires wires={wires} width={width} height={height} />
+              <GraphNodes
+                nodes={nodes}
+                label={t("graph")}
+                selected={selected}
+                carried={carried}
+                moving={carried ? placesOf(graph, carried.id) : []}
+              />
+              {carried?.slot && <SlotMark slot={carried.slot} />}
+            </div>
           </div>
         </div>
-      </div>
+      </StepMenu>
       <GraphActions shape={shape} />
     </section>
   );

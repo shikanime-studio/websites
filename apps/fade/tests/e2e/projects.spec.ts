@@ -237,9 +237,8 @@ test("a project is renamed, and deleted only after a question", async ({
   await toProjects(page);
   await page.getByRole("button", { name: "More for shoot" }).click();
   await page.getByRole("menuitem", { name: "Rename" }).click();
-  const dialog = page.getByRole("dialog", { name: "Rename project" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill("Autumn");
-  await dialog.getByRole("button", { name: "Rename" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Autumn");
+  await page.keyboard.press("Enter");
   await expect(card(page, "Autumn")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to photos" }).click();
