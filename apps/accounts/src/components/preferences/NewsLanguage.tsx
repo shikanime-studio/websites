@@ -16,8 +16,7 @@ const isNewsOpen = Schema.is(
 
 /**
  * News that leaves the page, by email or to the device, comes in the language
- * of these settings. That is chosen in another section than the news, so this
- * is there whichever one is open.
+ * of the app. That can be chosen away from the news, so this is on every page.
  */
 export function NewsLanguage() {
   const user = useStudioUser();
