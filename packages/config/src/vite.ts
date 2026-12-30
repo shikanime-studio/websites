@@ -2,6 +2,7 @@ import type { PluginConfig } from "@cloudflare/vite-plugin";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { AppName } from "@shikanime-studio/design/ports";
 import type { Plugin } from "vite";
+import process from "node:process";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import {
   defaultLanguage,
@@ -25,6 +26,20 @@ const onPort = (port: number): Plugin => ({
     server: { port: server?.port ?? port, strictPort: true },
   }),
 });
+
+/**
+ * The pages are written by asking the app for them, from the process that also
+ * answers. `localhost` can have two addresses, and Node gives the first one a
+ * quarter of a second before it tries the other, where nobody listens. A page
+ * that takes longer to draw then fails the build. One address has no such wait.
+ */
+const onOneAddress: Plugin = {
+  name: "studio:one-address",
+  config: () => {
+    const { TSS_PRERENDERING: writing } = process.env;
+    return writing === "true" ? { preview: { host: "127.0.0.1" } } : undefined;
+  },
+};
 
 /** Each page in each language, as a file. */
 const written = (
@@ -72,6 +87,7 @@ export function studioApp({
   return [
     devtools(),
     onPort(developmentPorts[app]),
+    onOneAddress,
     worker === false
       ? []
       : cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
