@@ -143,14 +143,6 @@ export const createProject = (
 export const isUnopened = ({ openedAt }: Pick<Project, "openedAt">): boolean =>
   openedAt === null;
 
-/**
- * Where a project opens: a new one among all its photos, to choose from, and
- * any other in Edit, on the photo that was on screen.
- */
-export const firstPlaceOf = (
-  project: Pick<Project, "openedAt">,
-): "library" | undefined => (isUnopened(project) ? "library" : undefined);
-
 export const renameProject = (project: Project, name: string): Project => ({
   ...project,
   name: name.trim() || project.name,

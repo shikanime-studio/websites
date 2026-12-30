@@ -39,8 +39,25 @@ const sources = (page: Page) =>
 const exposure = (page: Page) =>
   slider(page, "Exposure").getAttribute("aria-valuenow");
 
-async function openCard(page: Page, name: string, on = first.name) {
+/** Opens a project in the Library, where the photo it was left on is marked. */
+async function openInLibrary(page: Page, name: string, on = first.name) {
   await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
+  return expectInLibrary(page, on);
+}
+
+async function expectInLibrary(page: Page, on: string) {
+  await expect(page).toHaveURL("/?workspace=library");
+  const marked = page
+    .getByRole("group", { name: "All photos" })
+    .getByRole("button", { name: `Select ${on}` });
+  await expect(marked).toHaveAttribute("aria-current", "true");
+  return marked;
+}
+
+/** And goes on to that photo, in Edit. */
+async function openCard(page: Page, name: string, on = first.name) {
+  await (await openInLibrary(page, name, on)).dblclick();
+  await expect(page).toHaveURL("/");
   await expect(photo(page, on)).toBeVisible();
 }
 
@@ -80,11 +97,33 @@ test("a new project waits on the page of projects, one press away", async ({
   await expect(page).toHaveURL("/?workspace=library");
   await expect(listed(page)).toHaveCount(2);
 
-  // From now on it opens like the others, on its photo.
   await toProjects(page);
   await expect(unopened(page)).toHaveCount(0);
-  await openCard(page, "Portfolio", second.name);
+  await openInLibrary(page, "Portfolio", second.name);
+  await expect(listed(page)).toHaveCount(2);
+});
+
+test("a project leads from the projects to the Library, Edit and the export", async ({
+  page,
+}) => {
+  await openFolder(page, [first, second]);
+  await toProjects(page);
+  await openInLibrary(page, "shoot");
+  await page.getByRole("button", { name: `Select ${second.name}` }).dblclick();
   await expect(page).toHaveURL("/");
+  await expect(photo(page, second.name)).toBeVisible();
+
+  // The way back is the same.
+  await page.goBack();
+  await expect(page).toHaveURL("/?workspace=library");
+  await page.goBack();
+  await expect(page).toHaveURL("/projects");
+  await page.goForward();
+  await page.goForward();
+  await expect(photo(page, second.name)).toBeVisible();
+
+  await enter(page, "Export");
+  await expect(page.getByRole("group", { name: "Export tools" })).toBeVisible();
 });
 
 test("one photo looks another way in each project", async ({ page }) => {
@@ -178,7 +217,7 @@ test("a project that is left at once still knows its photo", async ({
     projects.click();
     (await find("[aria-label='Open shoot']")).click();
   }, third.name);
-  await expect(photo(page, first.name)).toBeVisible();
+  await expectInLibrary(page, first.name);
   await toProjects(page);
   await openCard(page, "Portfolio", third.name);
 });

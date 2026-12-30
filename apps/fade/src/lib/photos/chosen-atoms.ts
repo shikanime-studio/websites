@@ -50,6 +50,21 @@ export const howToPick = (keys: {
   return { more: keys.ctrlKey || keys.metaKey ? "one" : undefined };
 };
 
+/**
+ * Whether a tap opens the photo: a finger has no double click, so it is the tap
+ * on the one that is marked already. While several are chosen it is about those.
+ */
+export const opensOnTap = (tap: {
+  readonly pointerType: string | undefined;
+  readonly isSelected: boolean;
+  readonly isChoosing: boolean;
+  readonly chosen: number;
+}): boolean =>
+  tap.pointerType === "touch" &&
+  tap.isSelected &&
+  !tap.isChoosing &&
+  tap.chosen === 0;
+
 /** All from one place in a list to another, in either direction. */
 export const rangeOf = <A>(list: readonly A[], from: number, to: number): A[] =>
   list.slice(Math.min(from, to), Math.max(from, to) + 1);

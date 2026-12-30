@@ -9,7 +9,6 @@ import {
   countPhotos,
   createProject,
   destinationsOf,
-  firstPlaceOf,
   isUnopened,
   keptOf,
   markSent,
@@ -181,15 +180,13 @@ describe("a project", () => {
     );
   });
 
-  it("is new until it is opened, and shows all its photos that once", async () => {
+  it("is new until it is opened", async () => {
     await fc.assert(
       fc.property(steps, fc.nat(), (moves, openedAt) => {
         for (const project of play(moves)) {
           expect(isUnopened(project)).toBe(true);
-          expect(firstPlaceOf(project)).toBe("library");
           const opened = { ...project, openedAt };
           expect(isUnopened(opened)).toBe(false);
-          expect(firstPlaceOf(opened)).toBeUndefined();
         }
       }),
     );
