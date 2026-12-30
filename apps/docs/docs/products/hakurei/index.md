@@ -1,5 +1,6 @@
 ---
 sidebar_position: 19
+sidebar_label: Hakurei
 ---
 
 # Hakurei
@@ -12,10 +13,12 @@ Dofus.
 so you run both sides from the
 [code](https://github.com/shikanime-studio/hakurei).
 
+Its [site](./develop.md) presents the game, in English, French and Japanese.
+
 ## Play it
 
 Before you begin, get the [code](https://github.com/shikanime-studio/hakurei),
-with [Nix and direnv](../contributing/get-started.md) for its tools.
+with [Nix and direnv](../../contributing/get-started.md) for its tools.
 
 1. In the folder of the code, load the tools:
 
@@ -95,6 +98,11 @@ nix flake check --impure
 
 The design is in `docs/design/`, starting with `NORTH-STAR.md`, and the
 decisions are in `docs/adr/`. Commits need a `Signed-off-by` line.
+
+## Learn more
+
+- [Architecture of the site](./architecture.md): how the page is built
+- [Develop the site](./develop.md): run it, and change its words or pictures
 
 ## License
 

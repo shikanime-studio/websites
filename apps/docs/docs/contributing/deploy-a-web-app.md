@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Deploy a web app
 
-Most web apps are deployed when a change is merged. This guide is for the two
+Most web apps are deployed when a change is merged. This guide is for those
 that aren't, for changes to a database, and for going back.
 
 ## Before you begin
@@ -14,9 +14,10 @@ that aren't, for changes to a database, and for going back.
 
 ## Deploy by hand
 
-[Sorties](../products/sorties/index.md) and
-[Transfert](../products/transfert/index.md) aren't deployed by a merge. In the
-app's folder:
+[Sorties](../products/sorties/index.md),
+[Transfert](../products/transfert/index.md) and the site of
+[Hakurei](../products/hakurei/index.md) aren't deployed by a merge. In the app's
+folder:
 
 1. When there's a new migration, [apply it](#change-a-database).
 

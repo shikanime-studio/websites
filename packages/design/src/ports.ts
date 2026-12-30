@@ -6,6 +6,7 @@ export const developmentPorts = {
   accounts: 3101,
   docs: 3104,
   fade: 3000,
+  hakurei: 3108,
   links: 3105,
   reiya: 3103,
   sorties: 3107,

@@ -15,6 +15,8 @@ workspace monorepo.
   - `www` — Public-facing studio site (`https://shikanime.studio`)
   - `links` — Link hub / landing page (`https://links.shikanime.studio`)
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
+  - `hakurei` — Site of the game Hakurei, with a look of its own
+    (`https://hakurei.shikanime.studio`)
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)

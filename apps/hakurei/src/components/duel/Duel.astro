@@ -1,0 +1,199 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { messages } from '../../i18n/messages'
+import { answers, start } from '../../lib/duel'
+import Board from './Board.astro'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+---
+
+<section id="duel" aria-labelledby="duel-title">
+  <div class="head">
+    <h2 id="duel-title">{words['duel.title']}</h2>
+    <p>{words['duel.text']}</p>
+  </div>
+
+  <div class="stage">
+    <Board language={language} />
+    <p class="declared written" aria-hidden="true">{words['card.remilia']}</p>
+    <form
+      class="hand"
+      hidden
+      data-how={words['duel.how']}
+      data-cracked={words['duel.cracked']}
+      data-far={words['duel.far']}
+    >
+      <p class="said" role="status">{words['duel.how']}</p>
+      <p class="left">
+        <span><b data-points>{start.points}</b> {words['duel.ap']}</span>
+        <span><b data-steps>{start.steps}</b> {words['duel.mp']}</span>
+      </p>
+      <button type="button" class="key key--paper" data-cast>
+        {words['duel.cast']}
+        <small>{words['duel.cost']}</small>
+      </button>
+      <button type="submit" class="key" data-end>{words['duel.end']}</button>
+      <button type="button" class="key" data-again hidden>{words['duel.again']}</button>
+    </form>
+  </div>
+
+  <div class="answers">
+    <h3>{words['duel.answers']}</h3>
+    <ul>
+      {
+        answers.map((answer) => (
+          <li data-answer={answer} data-said={words[`answer.${answer}.said`]}>
+            <h4 class="written">{words[`answer.${answer}`]}</h4>
+            <p>{words[`answer.${answer}.rule`]}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">{words['duel.note']}</p>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/duel'
+</script>
+
+<style>
+  section {
+    background: var(--night);
+    color: #fff;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem clamp(2rem, 6vw, 6rem);
+    max-width: calc(80rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: clamp(3.5rem, 6vw, 5rem) var(--gutter) clamp(1.75rem, 3vw, 2.5rem);
+    font-size: 1.125rem;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .declared {
+    position: absolute;
+    top: 1rem;
+    right: var(--gutter);
+    padding: 0.3rem 1rem 0.45rem;
+    background: #b80f6e;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    line-height: 1.2;
+  }
+
+  .hand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 1rem var(--gutter);
+    background: #0c0819;
+  }
+
+  .hand[hidden] {
+    display: none;
+  }
+
+  .said {
+    flex: 1 1 20rem;
+    min-height: 2lh;
+    align-content: center;
+    font-size: 1.125rem;
+  }
+
+  .left {
+    display: flex;
+    gap: 1.25rem;
+    color: var(--night-soft);
+  }
+
+  .left b {
+    margin-inline-end: 0.15em;
+    color: var(--gold);
+    font: 2rem/1 var(--title);
+  }
+
+  small {
+    font-weight: 400;
+    font-size: 0.875em;
+  }
+
+  .answers {
+    max-width: calc(80rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) clamp(4rem, 9vw, 7rem);
+  }
+
+  h3 {
+    font-size: 1.75rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem clamp(1rem, 3vw, 2.5rem);
+    margin-block: 1.5rem 2.5rem;
+  }
+
+  li {
+    color: var(--night-soft);
+  }
+
+  h4 {
+    margin: 0 0 0.35rem;
+    color: #fff;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 9vw, 2.6rem);
+    line-height: 1.1;
+  }
+
+  h4:lang(ja) {
+    font-size: 1.75rem;
+  }
+
+  /* An answer that somebody found is ringed with the red brush. */
+  li h4 {
+    width: fit-content;
+    padding: 0.1em 0.45em 0.2em;
+    margin-inline-start: -0.45em;
+    border: 3px solid transparent;
+    border-radius: 52% 48% 45% 55% / 60% 45% 55% 40%;
+    transition: border-color 0.4s;
+  }
+
+  li[data-found] h4 {
+    border-color: var(--lacquer-lit);
+  }
+
+  .note {
+    max-width: 44rem;
+    color: var(--night-soft);
+  }
+
+  @media (max-width: 52rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hand .key {
+      flex: 1 1 auto;
+      padding-inline: 0.9rem;
+    }
+  }
+</style>

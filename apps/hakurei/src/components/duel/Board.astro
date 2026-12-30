@@ -1,0 +1,198 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import { getImage, Picture } from 'astro:assets'
+import hall from '../../assets/scenes/duel.webp'
+import reimu from '../../assets/people/reimu.webp'
+import foe from '../../assets/people/remilia.webp'
+import { messages } from '../../i18n/messages'
+import { board, cells, isMarked, middle, remilia, start } from '../../lib/duel'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const words = messages[language]
+
+const [half, quarter] = [board.tile / 2, board.tile / 4]
+const diamond = `0,${-quarter} ${half},0 0,${quarter} ${-half},0`
+const at = (cell: { x: number; y: number }) => {
+  const { left, top } = middle(cell)
+  return `translate(${left}px, ${top}px)`
+}
+/** Their feet stand in the middle of a cell. */
+const stand = async (src: ImageMetadata, height: number) => {
+  const { src: href } = await getImage({ src, height: height * 2 })
+  const width = (height * src.width) / src.height
+  return { href, width, height, x: -width / 2, y: -height + 12 }
+}
+const people = [
+  { id: 'remilia', cell: remilia, picture: await stand(foe, 178) },
+  { id: 'reimu', cell: start.hero, picture: await stand(reimu, 206) },
+]
+---
+
+<div class="board">
+  <Picture
+    class="hall"
+    src={hall}
+    alt=""
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[1080, 1920]}
+    sizes="(max-width: 64rem) 178vw, 100vw"
+  />
+  <svg
+    viewBox={`0 0 ${board.width} ${board.height}`}
+    preserveAspectRatio="xMidYMid slice"
+    tabindex="0"
+    role="application"
+    aria-label={words['duel.board']}
+    data-board
+  >
+    <defs>
+      <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)">
+        <path d="M0 4H16" stroke="#ff9ad5" stroke-width="3"></path>
+      </pattern>
+    </defs>
+    {
+      cells.map((cell) => (
+        <g style={`transform: ${at(cell)}`} data-cell={cell.x + cell.y * 7} data-marked={isMarked(cell) || undefined}>
+          <polygon class="ground" points={diamond} />
+          {isMarked(cell) && <polygon class="hatch" points={diamond} fill="url(#hatch)" />}
+        </g>
+      ))
+    }
+    {
+      people.map(({ id, cell, picture }) => (
+        <g class="person" data-person={id} style={`transform: ${at(cell)}`}>
+          <ellipse rx="44" ry="20" />
+          <image {...picture} />
+        </g>
+      ))
+    }
+  </svg>
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .board {
+    position: relative;
+    overflow: clip;
+    height: min(56.25vw, 100svh - var(--beam) - 7rem);
+    min-height: min(100vw, 34rem);
+    background: #2b1220;
+  }
+
+  .board :global(.hall),
+  svg,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  .board :global(.hall) {
+    object-fit: cover;
+  }
+
+  canvas {
+    pointer-events: none;
+  }
+
+  svg {
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  svg:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .ground {
+    fill: #ffffff0a;
+    stroke: #ffffff52;
+    stroke-width: 1.5;
+    transition: fill 0.2s;
+  }
+
+  [data-marked] .ground {
+    fill: #d3127f9e;
+    stroke: #ffa6da;
+    stroke-width: 3;
+  }
+
+  .hatch {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Where Reimu can still walk. */
+  [data-near] {
+    cursor: pointer;
+  }
+
+  [data-near] .ground {
+    fill: #58a8ff70;
+  }
+
+  [data-near][data-marked] .ground {
+    fill: #a3489fb8;
+  }
+
+  [data-near]:hover .ground {
+    fill: #ffffffb0;
+  }
+
+  /* The card has gone off, or come apart. */
+  [data-over] [data-marked] .ground {
+    fill: #ffffff14;
+    stroke: #ffffff52;
+    stroke-width: 1.5;
+  }
+
+  [data-over] .hatch {
+    opacity: 0;
+  }
+
+  .person {
+    pointer-events: none;
+    transition: transform 0.45s var(--out);
+  }
+
+  .person ellipse {
+    fill: #0c081994;
+  }
+
+  [data-person='reimu'] ellipse {
+    stroke: var(--gold);
+    stroke-width: 4;
+  }
+
+  [data-struck] image {
+    animation: struck 0.45s;
+  }
+
+  @keyframes struck {
+    20% {
+      opacity: 0.35;
+      transform: translateX(-10px);
+    }
+
+    60% {
+      transform: translateX(9px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .person {
+      transition: none;
+    }
+
+    [data-struck] image {
+      animation: none;
+    }
+  }
+</style>

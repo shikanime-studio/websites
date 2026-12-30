@@ -5,7 +5,7 @@ sidebar_label: Overview
 
 # Products
 
-Shikanime Studio makes eight web apps and a game. The apps share one
+Shikanime Studio makes web apps and a game. The apps share one
 [account](./identity-mesh.md), work without a connection, and live in one
 repository, [`websites`](https://github.com/shikanime-studio/websites).
 
@@ -24,8 +24,9 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 
 ## Game
 
-[Hakurei](./hakurei.md) is an online tactical game in the world of Touhou. For
-now, you play it from the code.
+[Hakurei](./hakurei/index.md) is an online tactical game in the world of Touhou.
+For now, you play it from the code. Its [site](./hakurei/develop.md) has a look
+of its own.
 
 ## What every app does
 

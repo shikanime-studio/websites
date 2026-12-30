@@ -2,6 +2,7 @@ packages:
   - packages/*
   - apps/fade
   - apps/docs
+  - apps/hakurei
   - apps/links
   - apps/reiya
   - apps/sorties

@@ -1,0 +1,40 @@
+---
+import type { Language } from '@shikanime-studio/design/i18n/languages'
+import StudioLanguageHead from '@shikanime-studio/design/astro/StudioLanguageHead.astro'
+import { messages } from '../i18n/messages'
+import '../assets/global.css'
+
+interface Props {
+  language: Language
+  title?: string
+}
+
+const { language } = Astro.props
+const words = messages[language]
+const { title = words.title } = Astro.props
+const picture = new URL('/share.jpg', Astro.site).href
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={words.description} />
+    <meta name="theme-color" content="#120d24" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={words.description} />
+    <meta property="og:image" content={picture} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {Astro.isPrerendered && <StudioLanguageHead />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "@shikanime-studio/hakurei",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "check": "astro check",
+    "deploy": "wrangler deploy",
+    "dev": "astro dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "preview": "astro preview",
+    "start": "astro dev",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:offline": "playwright test -c playwright.offline.config.ts",
+    "test:watch": "vitest",
+    "types": "wrangler types src/worker-configuration.d.ts",
+    "upload": "pnpm run build && wrangler versions upload"
+  },
+  "dependencies": {
+    "@astrojs/check": "catalog:types",
+    "@astrojs/cloudflare": "catalog:build",
+    "@shikanime-studio/design": "workspace:*",
+    "astro": "catalog:build",
+    "lightningcss": "catalog:build",
+    "sharp": "catalog:build"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:test",
+    "@shikanime-studio/config": "workspace:*",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "prettier-plugin-astro": "catalog:format",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test",
+    "wrangler": "catalog:infra"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  }
+}
