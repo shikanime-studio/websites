@@ -2,7 +2,13 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { fixture, leaveSettings, openFolder, openSettings } from "./folder";
+import {
+  fixture,
+  leaveSettings,
+  openFolder,
+  openSettings,
+  photo,
+} from "./folder";
 
 /** Changing what the keys do, in the settings. */
 
@@ -130,6 +136,8 @@ test("a photo is rated with the keys that were chosen", async ({ page }) => {
   await isRated(/Rejected.*4 stars/);
 
   await page.getByRole("button", { name: "Add radial" }).click();
+  // The key is the photo's, so it waits for that.
+  await expect(photo(page, names[0])).toBeVisible();
   const shown = page.getByRole("switch", { name: "Show mask" });
   await expect(shown).not.toBeChecked();
   await page.keyboard.press("o");

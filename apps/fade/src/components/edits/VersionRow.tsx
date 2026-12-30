@@ -50,7 +50,7 @@ export function VersionRow({
         variant={isShown ? "secondary" : "ghost"}
         onClick={() => dispatch({ _tag: "showVersion", version: id })}
       />
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between">
         <Text type="label" color="secondary" xstyle={styles.time}>
           {time.format(createdAt)}
         </Text>
