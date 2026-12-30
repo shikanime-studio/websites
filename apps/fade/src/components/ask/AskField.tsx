@@ -14,8 +14,14 @@ import {
 } from "../../lib/ask/ask-atoms";
 import { AskResult } from "./AskResult";
 
-/** `whyNot` says why nothing can be asked here, if that is so. */
-export function AskField({ whyNot }: { whyNot?: string }) {
+interface AskFieldProps {
+  /** Who answers, and what they are sent. */
+  about?: string;
+  /** Why nothing can be asked here, if that is so. */
+  whyNot?: string;
+}
+
+export function AskField({ about, whyNot }: AskFieldProps) {
   const t = useWords();
   const language = useLanguage();
   const [text, setText] = useState("");
@@ -72,9 +78,7 @@ export function AskField({ whyNot }: { whyNot?: string }) {
         )}
       </form>
       {asked._tag === "None" ? (
-        whyNot !== "" && (
-          <Text type="supporting">{whyNot ?? t("ask.about")}</Text>
-        )
+        <Text type="supporting">{whyNot ?? about}</Text>
       ) : (
         <AskResult asked={asked} />
       )}

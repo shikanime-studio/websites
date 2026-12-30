@@ -1123,6 +1123,32 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}: {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Nothing was changed.",
+    "ask.aboutKey":
+      "{model} answers, with your key. What you write and where the sliders are is sent to {company}. The photo isn't sent, so it can't see it.",
+    "ask.useKey": "Use a key of your own",
+    "ask.why":
+      "Where the browser has an AI model, that one answers, and nothing is sent. Elsewhere you can use Claude or Gemini with a key of your own, which its provider may charge you for.",
+    "ask.provider": "Provider",
+    "ask.model": "Model",
+    "ask.key": "Key",
+    "ask.keyHint":
+      "It stays in this browser. Anyone who uses this browser can use it, so give it a spending limit at the provider.",
+    "ask.getKey": "Get a key for {provider}",
+    "ask.addKey": "Add the key",
+    "ask.hasKey": "Your key for {provider} is in this browser.",
+    "ask.removeKey": "Forget my key",
+    "ask.keyFirst": "Always use my key",
+    "ask.keyFirstWhy": "Also where the browser has a model of its own.",
+    "ask.key.wrong": "This is not a key of this provider.",
+    "ask.key.notKept": "This browser did not let Fade keep the key.",
+    "ask.key.broken": "The key could not be checked. Try again.",
+    "ask.key.missing": "The key can't use this model. Choose another one.",
+    "ask.ended.refused": "The provider did not accept the key.",
+    "ask.ended.unpaid":
+      "The provider wants a payment first. Look at your account there.",
+    "ask.ended.busy":
+      "The limit of the key is reached. Try again later, or look at your account at the provider.",
+    "ask.ended.away": "The provider could not be reached. Try again later.",
     "ask.ended.stopped": "Stopped.",
     "ask.ended.overtaken": "Stopped, because you edited the photo.",
     "ask.ended.cutShort": "Stopped after several steps. Ask again to go on.",
@@ -1134,7 +1160,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking": "Ask for an edit in words",
     "compat.asking.for": "An AI model that the browser runs on this device.",
     "compat.asking.lacking":
-      "This browser has no AI model of its own. Chrome on a computer can have one.",
+      "This browser has no AI model of its own. Chrome on a computer can have one, or you can use a key of your own.",
     "assistant.connected": "Assistant connected",
     "assistant.why":
       "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
@@ -2339,6 +2365,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool} : {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Rien n'a été changé.",
+    "ask.aboutKey":
+      "{model} répond, avec votre clé. Ce que vous écrivez et la position des curseurs sont envoyés à {company}. La photo n'est pas envoyée, il ne peut donc pas la voir.",
+    "ask.useKey": "Utiliser votre propre clé",
+    "ask.why":
+      "Si le navigateur a un modèle d'IA, c'est lui qui répond, et rien n'est envoyé. Sinon, vous pouvez utiliser Claude ou Gemini avec votre propre clé, que son fournisseur peut vous facturer.",
+    "ask.provider": "Fournisseur",
+    "ask.model": "Modèle",
+    "ask.key": "Clé",
+    "ask.keyHint":
+      "Elle reste dans ce navigateur. Toute personne qui utilise ce navigateur peut s'en servir : fixez-lui une limite de dépenses chez le fournisseur.",
+    "ask.getKey": "Obtenir une clé pour {provider}",
+    "ask.addKey": "Ajouter la clé",
+    "ask.hasKey": "Votre clé pour {provider} est dans ce navigateur.",
+    "ask.removeKey": "Oublier ma clé",
+    "ask.keyFirst": "Toujours utiliser ma clé",
+    "ask.keyFirstWhy": "Même si le navigateur a son propre modèle.",
+    "ask.key.wrong": "Ce n'est pas une clé de ce fournisseur.",
+    "ask.key.notKept": "Ce navigateur n'a pas laissé Fade garder la clé.",
+    "ask.key.broken": "La clé n'a pas pu être vérifiée. Réessayez.",
+    "ask.key.missing":
+      "La clé ne donne pas accès à ce modèle. Choisissez-en un autre.",
+    "ask.ended.refused": "Le fournisseur n'a pas accepté la clé.",
+    "ask.ended.unpaid":
+      "Le fournisseur demande d'abord un paiement. Regardez votre compte chez lui.",
+    "ask.ended.busy":
+      "La limite de la clé est atteinte. Réessayez plus tard, ou regardez votre compte chez le fournisseur.",
+    "ask.ended.away": "Le fournisseur est injoignable. Réessayez plus tard.",
     "ask.ended.stopped": "Arrêté.",
     "ask.ended.overtaken": "Arrêté, car vous avez retouché la photo.",
     "ask.ended.cutShort":
@@ -2353,7 +2406,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking.for":
       "Un modèle d'IA que le navigateur fait tourner sur cet appareil.",
     "compat.asking.lacking":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
+      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez utiliser votre propre clé.",
     "assistant.connected": "Assistant connecté",
     "assistant.why":
       "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
@@ -3517,6 +3570,34 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}：{sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "何も変更されませんでした。",
+    "ask.aboutKey":
+      "あなたのキーで{model}が答えます。入力した言葉とスライダーの位置が{company}に送信されます。写真は送信されないため、モデルは写真を見られません。",
+    "ask.useKey": "自分のキーを使う",
+    "ask.why":
+      "ブラウザーにAIモデルがあれば、それが答え、何も送信されません。ない場合は、自分のキーでClaudeかGeminiを使えます。提供元から料金を請求されることがあります。",
+    "ask.provider": "提供元",
+    "ask.model": "モデル",
+    "ask.key": "キー",
+    "ask.keyHint":
+      "このブラウザーの中だけに保存されます。このブラウザーを使う人は誰でも使えるため、提供元で利用額の上限を設定してください。",
+    "ask.getKey": "{provider}のキーを取得",
+    "ask.addKey": "キーを追加",
+    "ask.hasKey": "{provider}のキーがこのブラウザーにあります。",
+    "ask.removeKey": "キーを削除",
+    "ask.keyFirst": "常に自分のキーを使う",
+    "ask.keyFirstWhy": "ブラウザーにモデルがある場合も使います。",
+    "ask.key.wrong": "この提供元のキーではありません。",
+    "ask.key.notKept": "このブラウザーではキーを保存できませんでした。",
+    "ask.key.broken": "キーを確認できませんでした。もう一度お試しください。",
+    "ask.key.missing":
+      "このキーではこのモデルを使えません。別のモデルを選んでください。",
+    "ask.ended.refused": "提供元がキーを受け付けませんでした。",
+    "ask.ended.unpaid":
+      "提供元での支払いが必要です。提供元のアカウントを確認してください。",
+    "ask.ended.busy":
+      "キーの上限に達しました。後でもう一度試すか、提供元のアカウントを確認してください。",
+    "ask.ended.away":
+      "提供元に接続できませんでした。後でもう一度お試しください。",
     "ask.ended.stopped": "停止しました。",
     "ask.ended.overtaken": "写真が編集されたため、停止しました。",
     "ask.ended.cutShort":
@@ -3530,7 +3611,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking": "言葉で編集を頼む",
     "compat.asking.for": "ブラウザーがこの端末で動かすAIモデルです。",
     "compat.asking.lacking":
-      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。",
+      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。自分のキーを使うこともできます。",
     "assistant.connected": "アシスタント接続中",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",

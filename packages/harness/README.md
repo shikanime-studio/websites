@@ -41,6 +41,7 @@ some 65 kB: load it with `import()` once it is needed.
 | `Tool`         | what a model can do in the app, and how it is refused     |
 | `Model`        | what answers: a function from what was said to a reply    |
 | `BuiltInModel` | the model of Chrome: is it there, get it, ask it          |
+| `OwnKey`       | a model of Claude or Gemini, with a key of the person     |
 | `Conversation` | asks one thing after another, and tells what happens      |
 
 ## What holds everywhere
@@ -49,16 +50,38 @@ some 65 kB: load it with `import()` once it is needed.
 - A model is never asked more often than `mostRounds` for one ask.
 - When nobody listens to an ask any more, the model stops.
 - A tool reads its input itself, as a model can write anything.
+- A key is shown to its provider only, as a header, and is in no error.
 - An answer of the model that can't be read is a `ModelFailed`, not a crash.
 
-`conversation.spec.ts` and `built-in-model.spec.ts` check these over generated
-conversations.
+`conversation.spec.ts`, `built-in-model.spec.ts` and `own-key.spec.ts` check these
+over generated conversations.
+
+## A key of the person
+
+```ts
+const own = yield* Schema.decodeUnknownEffect(OwnKey.OwnKey)({
+  provider: "anthropic",
+  model: "claude-haiku-5-5",
+  key: typed,
+});
+yield* OwnKey.check(own); // free: it asks about the model only
+const { ask } = yield* Conversation.make({ model: own, instructions, tools });
+```
+
+The page talks to the provider itself, through Pi. Only Anthropic and Google are
+here, as both answer pages. The library of a provider is loaded with the first
+conversation. An `OwnKey` hides its key when it is printed or logged, but not when
+it is encoded, so take care where that goes.
+
+These models are told all of a conversation, not the last asks: they check that
+what they said before is unchanged.
 
 ## Another model
 
-A model is one function, `reply`. It is given the instructions, the tools and
-all that was said, and remembers nothing itself. A provider with a key of the
-person, or a service of ours, is one more of these.
+A model that runs elsewhere is one function, `reply`. It is given the
+instructions, the tools and all that was said, and remembers nothing itself. A
+service of ours is one more of these. A provider that Pi knows is one more entry
+in `own-key.ts` and `internal/keyed-model.ts`.
 
 ## What is still a draft
 

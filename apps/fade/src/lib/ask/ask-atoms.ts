@@ -11,7 +11,7 @@ import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
-import { optionsFor } from "./ask-model";
+import { answererAtom, optionsFor } from "./ask-model";
 import { askTool, workAtom } from "./ask-tools";
 import { askable, Instructions, situationOf } from "./ask-words";
 import { begin, end, heard, NoAsk } from "./asked";
@@ -39,16 +39,23 @@ const leaves = (get: FnContext, key: string) =>
     Stream.runHead,
   );
 
-/** It remembers what was asked of this photo, to be told "a bit less". */
+/**
+ * It remembers what was asked of this photo, to be told "a bit less". Another
+ * model begins anew.
+ */
 export const conversationAtom = family((language: Language) =>
   editsRuntime.atom((get) =>
     Effect.gen(function* () {
       const modules = askable(get(pluginsAtom));
       // Another photo is another conversation.
       get(keyAtom);
+      const answerer = get(answererAtom(language));
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
-        model: BuiltInModel.make(optionsFor(language)),
+        model:
+          answerer._tag === "OwnKey"
+            ? answerer.own
+            : BuiltInModel.make(optionsFor(language)),
         instructions: Instructions,
         tools: yield* Effect.forEach(modules, (module) =>
           askTool(module, get.registry),

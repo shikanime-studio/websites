@@ -95,7 +95,9 @@ yours, see
 - **Nothing is uploaded by default.** Photos leave your computer only when you
   [sync a project](./sync-drive.md),
   [send them to a shared one](./shared-projects.md) or
-  [connect an assistant](./assistant.md).
+  [connect an assistant](./assistant.md). If you
+  [ask with a key of your own](./ask.md#use-a-key-of-your-own), your words and
+  where the sliders are go to the provider, and the photo does not.
 - **Signing in is optional.** It shows your name and picture, and nothing else.
 - **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
   and you can change your answer in **Settings**. Your photos, and all texts on

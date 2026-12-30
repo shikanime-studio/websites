@@ -3,7 +3,8 @@ import type { Feature } from "./features";
 import { BuiltInModel } from "@shikanime-studio/harness";
 import { NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { readKept } from "../ask/own-key";
 import { canChooseDestination } from "../export/export";
 import { canOpenFolders } from "../photos/fs";
 import { listProjects } from "../projects/projects-store";
@@ -96,10 +97,16 @@ const checkWebp = Effect.tryPromise(async () => {
   Effect.map((isWebp) => (isWebp ? works : lacks("compat.webp.lacking"))),
 );
 
-/** One that is still to be downloaded counts: the field for it offers that. */
-const checkAsking = Effect.map(
+/** A key counts, and so does a model that is still to be downloaded. */
+const checkAsking = Effect.all([
   BuiltInModel.availability({ languages: ["en"] }),
-  (state) => (state === "unavailable" ? lacks("compat.asking.lacking") : works),
+  readKept,
+]).pipe(
+  Effect.map(([state, kept]) =>
+    state === "unavailable" && Option.isNone(kept)
+      ? lacks("compat.asking.lacking")
+      : works,
+  ),
 );
 
 export const checks: Readonly<
