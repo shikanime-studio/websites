@@ -1,0 +1,167 @@
+import type { Bin, Placed } from "@shikanime-studio/vfs/boites";
+import type { SQL } from "drizzle-orm";
+import type { OpenBox, Store } from "./store";
+import { freeName, NotFound, Unavailable } from "@shikanime-studio/vfs";
+import { Root } from "@shikanime-studio/vfs/drive";
+import { and, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { Effect } from "effect";
+import { boxes, entries } from "../schema";
+import { attempt, attemptOnce } from "./attempt";
+import { dropUnneeded, eraseDropped } from "./contents";
+import { findAny, isFolderOf, toEntry } from "./entries";
+import { countChange, thisChange } from "./store";
+
+/**
+ * What was deleted and can be had back. All that was deleted at once has the
+ * number of the same change, and nothing gives it another one while it is here.
+ * So a folder and what it held then belong together, and what was deleted from
+ * it before does not.
+ */
+
+/** Deletions in one answer. */
+export const BinLength = 200;
+
+export const listBin = Effect.fnUntraced(function* (
+  { db }: Store,
+  box: OpenBox,
+  before: number | undefined,
+  length = BinLength,
+): Effect.fn.Return<Bin, Unavailable> {
+  const rows = yield* attempt(() =>
+    db
+      .select()
+      .from(entries)
+      .where(
+        and(
+          eq(entries.boxId, box.id),
+          isNotNull(entries.deletedAt),
+          before === undefined ? undefined : lt(entries.lastChange, before),
+          sql`not exists (
+            select 1 from entry as parent where parent.id = ${entries.folderId}
+            and parent.box_id = ${box.id} and parent.deleted_at is not null
+            and parent.last_change = ${entries.lastChange})`,
+        ),
+      )
+      // Each deletion has one entry that holds the others.
+      .orderBy(desc(entries.lastChange))
+      .limit(length + 1),
+  );
+  const page = rows.slice(0, length);
+  return {
+    items: page.map((row) => ({
+      folder: row.folderId,
+      entry: toEntry(row),
+      deletedAt: row.deletedAt?.getTime() ?? 0,
+    })),
+    next: rows.length > length ? (page.at(-1)?.lastChange ?? null) : null,
+  };
+});
+
+/** In a statement: this entry, and all that was deleted with it. */
+const deletedWith = (box: OpenBox, id: string): SQL => sql`(
+  with recursive gone(id, change) as (
+    select id, last_change from entry where id = ${id}
+      and box_id = ${box.id} and deleted_at is not null
+    union
+    select child.id, child.last_change from entry as child
+      join gone on child.folder_id = gone.id
+      where child.box_id = ${box.id} and child.deleted_at is not null
+        and child.last_change = gone.change)
+  select id from gone)`;
+
+/** Someone may take the name or the folder in between, but not forever. */
+const Tries = 10;
+
+/** Out of the bin again, under a name that is free. */
+export const putBack = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string,
+): Effect.fn.Return<Placed, NotFound | Unavailable> {
+  const { db } = store;
+  for (let count = 0; count < Tries; count++) {
+    const row = yield* findAny(store, box, id);
+    if (!row) return yield* new NotFound({ id });
+    // Also when it is asked again.
+    if (row.deletedAt === null) {
+      return { folder: row.folderId, entry: toEntry(row) };
+    }
+    const { isThere } = yield* attempt(() =>
+      db.get<{ isThere: number }>(
+        sql`select ${isFolderOf(box, row.folderId)} as isThere`,
+      ),
+    );
+    const folder = isThere ? row.folderId : Root;
+    const others = yield* attempt(() =>
+      db
+        .select({ name: entries.name })
+        .from(entries)
+        .where(
+          and(
+            eq(entries.boxId, box.id),
+            eq(entries.folderId, folder),
+            isNull(entries.deletedAt),
+          ),
+        ),
+    );
+    const name = freeName(row.name, new Set(others.map(({ name }) => name)));
+    const isIt = sql`${entries.id} = ${id}`;
+    yield* attemptOnce(() =>
+      db.batch([
+        countChange(store, box),
+        db
+          .update(entries)
+          .set({
+            folderId: sql`iif(${isIt}, ${folder}, folder_id)`,
+            name: sql`iif(${isIt}, ${name}, name)`,
+            deletedAt: null,
+            lastChange: thisChange(box),
+          })
+          .where(
+            and(
+              isFolderOf(box, folder),
+              sql`${entries.id} in ${deletedWith(box, id)}`,
+            ),
+          ),
+      ]),
+    );
+  }
+  return yield* new Unavailable({ message: "Its folder keeps changing." });
+});
+
+/**
+ * Forgets what is in the bin, before its days are over. Devices that did not
+ * hear yet that it was deleted have to start again.
+ */
+export const erase = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string | undefined,
+) {
+  const { db } = store;
+  const gone = and(
+    eq(entries.boxId, box.id),
+    isNotNull(entries.deletedAt),
+    id === undefined
+      ? undefined
+      : sql`${entries.id} in ${deletedWith(box, id)}`,
+  );
+  yield* attempt(() =>
+    db.batch([
+      db
+        .update(boxes)
+        .set({
+          lastForgottenChange: sql`max(last_forgotten_change, coalesce((
+            ${db
+              .select({ last: sql`max(${entries.lastChange})` })
+              .from(entries)
+              .where(gone)}), 0))`,
+        })
+        .where(eq(boxes.id, box.id)),
+      db.delete(entries).where(gone),
+      dropUnneeded(store, box.id),
+    ]),
+  );
+  // What is marked goes with the next clean-up, if not now.
+  yield* Effect.ignore(eraseDropped(store, box.id));
+});

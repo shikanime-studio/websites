@@ -10,10 +10,11 @@ import {
 } from "@shikanime-studio/vfs/boites";
 import { PartSize } from "@shikanime-studio/vfs/drive";
 import { Effect, Layer, Stream } from "effect";
+import { erase, listBin, putBack } from "./bin";
 import { describeBox, makeBox, openBox, openKept } from "./boxes";
 import { changesSince } from "./changes";
 import { readRevision } from "./contents";
-import { list, makeFolder, read, remove, stat } from "./entries";
+import { list, makeFolder, move, read, remove, stat } from "./entries";
 import { isKept, keep, letGo } from "./keeps";
 import { begin, cancel, fill, finish } from "./uploads";
 
@@ -68,6 +69,12 @@ const handlersOf = (store: Store) => {
       inBox(box, (open) => makeFolder(store, open, id, what)),
     stat: ({ box, id }) => inBox(box, (open) => stat(store, open, id)),
     remove: ({ box, id }) => inBox(box, (open) => remove(store, open, id)),
+    move: ({ box, id, ...where }) =>
+      inBox(box, (open) => move(store, open, id, where)),
+    bin: ({ box, before }) =>
+      inBox(box, (open) => listBin(store, open, before)),
+    putBack: ({ box, id }) => inBox(box, (open) => putBack(store, open, id)),
+    erase: ({ box, id }) => inBox(box, (open) => erase(store, open, id)),
     read: ({ box, id, ...part }) =>
       Stream.unwrap(inBox(box, (open) => read(store, open, id, part))),
     begin: ({ box, id, what }) =>

@@ -3,6 +3,7 @@ import type { Platform } from "./boites-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { erase, listBin, putBack } from "./bin";
 import {
   collect,
   miscounted,
@@ -14,7 +15,7 @@ import {
 import { changesSince } from "./changes";
 import { clean } from "./clean";
 import { readRevision } from "./contents";
-import { list, makeFolder, remove } from "./entries";
+import { list, makeFolder, move, remove } from "./entries";
 import { keep, letGo } from "./keeps";
 import { Day } from "./store";
 import { begin, fill, finish } from "./uploads";
@@ -47,6 +48,9 @@ const command = fc.oneof(
   fc.record({ do: fc.constant("folder"), pick }),
   { weight: 2, arbitrary: fc.record({ do: fc.constant("remove"), pick }) },
   fc.record({ do: fc.constant("begin"), pick }),
+  { weight: 2, arbitrary: fc.record({ do: fc.constant("move"), pick }) },
+  { weight: 2, arbitrary: fc.record({ do: fc.constant("putBack"), pick }) },
+  fc.record({ do: fc.constant("erase"), pick }),
   fc.record({ do: fc.constant("keep"), pick }),
   fc.record({ do: fc.constant("letGo"), pick }),
   { weight: 3, arbitrary: fc.record({ do: fc.constant("ask"), pick }) },
@@ -150,6 +154,24 @@ it("tells every device the truth, and has what is needed and no more", async () 
               case "remove": {
                 const gone = chosen([...found.keys()], step.pick);
                 if (gone !== undefined) yield* remove(store, box, gone);
+                break;
+              }
+              case "move": {
+                const moved = chosen([...found.keys()], step.pick);
+                if (moved === undefined) break;
+                yield* move(store, box, moved, { folder, name }).pipe(
+                  // Into itself, which changes nothing.
+                  Effect.catchTag("InsideItself", () => Effect.void),
+                );
+                break;
+              }
+              case "putBack":
+              case "erase": {
+                const { items } = yield* listBin(store, box, undefined);
+                const item = chosen(items, step.pick);
+                if (!item) break;
+                const use = step.do === "erase" ? erase : putBack;
+                yield* use(store, box, item.entry.id);
                 break;
               }
               case "begin":

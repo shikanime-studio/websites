@@ -1,7 +1,13 @@
 import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { OpenBox, Store } from "./store";
-import { BadName, isName, NameTaken, NotFound } from "@shikanime-studio/vfs";
+import {
+  BadName,
+  InsideItself,
+  isName,
+  NameTaken,
+  NotFound,
+} from "@shikanime-studio/vfs";
 import { Root } from "@shikanime-studio/vfs/drive";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
@@ -186,6 +192,54 @@ export const makeFolder = Effect.fnUntraced(function* (
   return yield* result === "taken"
     ? new NameTaken({ name })
     : new NotFound({ id: folder });
+});
+
+/** In a statement: `id` is `folder` itself, or something that it holds. */
+const isWithin = (box: OpenBox, id: string, folder: string) =>
+  sql`${folder} in (
+    with recursive above(id) as (
+      select ${id}
+      union
+      select child.folder_id from entry as child
+        join above on child.id = above.id
+        where child.box_id = ${box.id})
+    select id from above)`;
+
+/** Gives it another name, another folder, or both. */
+export const move = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string,
+  { folder, name }: { readonly folder: string; readonly name: string },
+) {
+  const before = yield* find(store, box, id);
+  // Also when it is asked again.
+  if (before.folderId === folder && before.name === name) {
+    return toEntry(before);
+  }
+  if (!isName(name)) return yield* new BadName({ name });
+  yield* checkFolder(store, box, folder);
+  const { db } = store;
+  const result = yield* attemptOnce(() =>
+    db.batch([
+      countChange(store, box),
+      db
+        .update(entries)
+        .set({ folderId: folder, name, lastChange: thisChange(box) })
+        .where(
+          and(
+            inBox(box, id),
+            isFolderOf(box, folder),
+            sql`not ${isWithin(box, folder, id)}`,
+          ),
+        ),
+    ]),
+  );
+  if (result === "taken") return yield* new NameTaken({ name });
+  const now = yield* find(store, box, id);
+  if (now.folderId === folder && now.name === name) return toEntry(now);
+  yield* checkFolder(store, box, folder);
+  return yield* new InsideItself({ id });
 });
 
 /** Deleted for whoever looks, with all it holds, and kept for a while. */
