@@ -12,8 +12,6 @@ declare namespace Cloudflare {
      */
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
-    /** Not in `wrangler.jsonc` while the studio has no service for email. */
-    EMAIL?: SendEmail;
     /** Who has room in our storage: addresses, apart by commas. */
     DRIVE_OWNERS?: string;
   }

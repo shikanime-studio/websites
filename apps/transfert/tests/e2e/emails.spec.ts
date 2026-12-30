@@ -12,7 +12,7 @@ import {
   smallFiles,
 } from "./sending";
 
-/** Sending a link by email. The local server has no service for it. */
+/** Sending a link by email. The local server writes the emails to files. */
 
 test.use(phone());
 
@@ -27,7 +27,7 @@ const emails = (page: Page) => page.getByRole("list", { name: "Emails" });
 const send = (page: Page) =>
   page.getByRole("button", { name: "Send", exact: true });
 
-test("without a service for email everyone's address says so, and the link is there", async ({
+test("a link is emailed as it is made, and the list says to how many", async ({
   page,
 }) => {
   const [first, ...others] = await generated("The people", people);
@@ -41,9 +41,8 @@ test("without a service for email everyone's address says so, and the link is th
   for (const one of [first!, ...others]) {
     await expect(
       emails(page).getByRole("listitem").filter({ hasText: one }),
-    ).toContainText("Not sent: Transfert can't send emails yet.");
+    ).toContainText("Sent.");
   }
-  await expect(page.getByText(/The link works all the same/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy link" })).toBeEnabled();
   await expectFitForPhone(page);
   // The list of links says it too, also another day.
@@ -72,16 +71,14 @@ test("what is no address is named before anything is sent", async ({
   await expect(send(page)).toBeEnabled();
 });
 
-test("a link that is there is emailed, and who got nothing is tried again", async ({
-  page,
-}) => {
+test("who can't be reached is told, and tried again", async ({ page }) => {
   const everyone = await generated("The people", people);
   await sendAsSomeoneNew(page, await generated("The files", smallFiles(1, 1)));
   const got = new Set<string>();
   const outcomes = () =>
     everyone.map((email) => ({
       email,
-      outcome: got.has(email) ? "sent" : "unavailable",
+      outcome: got.has(email) ? "sent" : "unreachable",
     }));
   let asked: string[] = [];
   // A service that takes the first email, and all of them later.
@@ -106,7 +103,7 @@ test("a link that is there is emailed, and who got nothing is tried again", asyn
   await page.getByRole("button", { name: "Send email" }).click();
   await expect(emails(page).getByText("Sent.", { exact: true })).toHaveCount(1);
   await expect(
-    emails(page).getByText(/email service did not answer/),
+    emails(page).getByText("Not sent: Transfert can't email this address yet."),
   ).toHaveCount(everyone.length - 1);
   await expectFitForPhone(page);
 

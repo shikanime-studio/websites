@@ -56,6 +56,13 @@
       "bucket_name": "transfert",
     },
   ],
+  // On the free plan it only reaches addresses that are confirmed in Cloudflare.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["transfert@shikanime.studio"],
+    },
+  ],
   "placement": { "mode": "smart" },
   // Google shows it to everyone who connects a drive, so it is no secret.
   "vars": {

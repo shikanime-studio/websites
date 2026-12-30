@@ -29,7 +29,8 @@ export const {
       "Not sent: this address takes no email from us. Check how it is written.",
     "emails.outcome.tooMany":
       "Not sent: you reached the emails of a day. Try again tomorrow.",
-    "emails.outcome.noService": "Not sent: Transfert can't send emails yet.",
+    "emails.outcome.unreachable":
+      "Not sent: Transfert can't email this address yet.",
     "emails.outcome.unavailable":
       "Not sent: the email service did not answer. Try again.",
     "details.title": "Name",
@@ -112,8 +113,8 @@ export const {
       "Non envoyé : cette adresse n'accepte pas nos e-mails. Vérifiez son écriture.",
     "emails.outcome.tooMany":
       "Non envoyé : vous avez atteint le nombre d'e-mails par jour. Réessayez demain.",
-    "emails.outcome.noService":
-      "Non envoyé : Transfert ne peut pas encore envoyer d'e-mails.",
+    "emails.outcome.unreachable":
+      "Non envoyé : Transfert ne peut pas encore écrire à cette adresse.",
     "emails.outcome.unavailable":
       "Non envoyé : le service d'e-mail n'a pas répondu. Réessayez.",
     "details.title": "Nom",
@@ -200,8 +201,8 @@ export const {
       "送信できません：このアドレスは受け付けられませんでした。入力を確認してください。",
     "emails.outcome.tooMany":
       "送信できません：1日の上限に達しました。明日もう一度お試しください。",
-    "emails.outcome.noService":
-      "送信できません：Transfert はまだメールを送信できません。",
+    "emails.outcome.unreachable":
+      "送信できません：Transfert からはまだこのアドレスにメールを送れません。",
     "emails.outcome.unavailable":
       "送信できません：メールサービスが応答しませんでした。もう一度お試しください。",
     "details.title": "名前",

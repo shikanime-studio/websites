@@ -131,7 +131,12 @@ describe("a link that is emailed", () => {
   });
 
   it("says for each address how it went, and what failed can go later", async () => {
-    const outcome = fc.constantFrom("sent", "refused", "unavailable");
+    const outcome = fc.constantFrom(
+      "sent",
+      "refused",
+      "unreachable",
+      "unavailable",
+    );
     await fc.assert(
       fc.asyncProperty(
         someone,
@@ -146,6 +151,10 @@ describe("a link that is emailed", () => {
             const code = "TOLD";
             const answer = answers.get(one);
             if (answer === "refused") return new Mailer.Refused({ code });
+            if (answer === "unreachable")
+              return new Mailer.Refused({
+                code: "E_RECIPIENT_PLAN_RESTRICTED",
+              });
             if (answer === "unavailable")
               return new Mailer.Unavailable({ code });
             return Effect.void;
@@ -184,14 +193,14 @@ describe("a link that is emailed", () => {
     );
   });
 
-  it("is told apart from one that no service could send", async () => {
+  it("reaches nobody without a service", async () => {
     await fc.assert(
       fc.asyncProperty(someone, async (to) => {
         const sender = await newSender();
         const { db, link } = await newLink(sender);
         const email = { site: Site, sender, link, language: "en" as const };
         expect(await Effect.runPromise(emailLink(db, email, to))).toEqual(
-          to.map((email) => ({ email, outcome: "noService" })),
+          to.map((email) => ({ email, outcome: "unreachable" })),
         );
       }),
       runs,

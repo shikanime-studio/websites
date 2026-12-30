@@ -89,7 +89,7 @@ test("all the photos go, and each address says why it got no email", async ({
   await button(page, "Send").click();
   await expect(
     sendWindow(page).getByRole("listitem").filter({ hasText: someone }),
-  ).toContainText("Transfert can't send emails yet");
+  ).toContainText("Transfert can't email this address yet");
   const [link] = sending.links.values();
   expect(link!.files.map(({ name }) => name).sort()).toEqual(
     three.map((name) => `${name}.jpg`).sort(),

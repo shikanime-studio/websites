@@ -392,7 +392,7 @@ describe("a link that an app opens with an id of its own", () => {
           );
         expect(await email(who)).toEqual(
           Result.succeed(
-            addresses.map((email) => ({ email, outcome: "noService" })),
+            addresses.map((email) => ({ email, outcome: "unreachable" })),
           ),
         );
         expect(await email(other)).toEqual(Result.fail(new LinkGone()));

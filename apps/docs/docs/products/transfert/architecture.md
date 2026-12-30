@@ -90,14 +90,14 @@ person gets one of their own, through `@shikanime-studio/email`. What happened t
 each address is kept, and one that fails holds up neither the others nor the
 link:
 
-| Outcome       | Why                                                    |
-| ------------- | ------------------------------------------------------ |
-| `waiting`     | nobody tried, or the answer got lost                   |
-| `sent`        | the service took it, which doesn't say that it arrived |
-| `refused`     | the address takes nothing from us                      |
-| `tooMany`     | the sender had 50 in 24 hours                          |
-| `noService`   | the Worker has no binding `EMAIL`, as today            |
-| `unavailable` | the service did not answer                             |
+| Outcome       | Why                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `waiting`     | nobody tried, or the answer got lost                                                                                |
+| `sent`        | the service took it, which doesn't say that it arrived                                                              |
+| `refused`     | the address takes nothing from us                                                                                   |
+| `tooMany`     | the sender had 50 in 24 hours                                                                                       |
+| `unreachable` | the service is on its free plan, which only reaches addresses that are confirmed in the studio's Cloudflare account |
+| `unavailable` | the service did not answer                                                                                          |
 
 An email never has the password of the link, and says who had it sent.
 

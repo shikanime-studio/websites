@@ -83,11 +83,20 @@ export function letterOf({
   };
 }
 
+/**
+ * What the service says of an address that nothing is wrong with. On its free
+ * plan it only reaches those that are confirmed in the studio's account.
+ */
+const outOfPlan: ReadonlySet<string> = new Set([
+  "E_RECIPIENT_NOT_ALLOWED",
+  "E_RECIPIENT_PLAN_RESTRICTED",
+]);
+
 /** Tells one person, and says how it went. It never fails. */
 const tell = (db: DriveFiles["db"], email: LinkEmail, to: Email.Address) =>
   Effect.gen(function* () {
     const mailer = yield* Effect.serviceOption(Mailer.Mailer);
-    if (Option.isNone(mailer)) return "noService" as const;
+    if (Option.isNone(mailer)) return "unreachable" as const;
     const { link, sender } = email;
     const letter = letterOf(email);
     const replyTo = toAddress(sender.email);
@@ -113,7 +122,10 @@ const tell = (db: DriveFiles["db"], email: LinkEmail, to: Email.Address) =>
     Effect.catchTags({
       AlreadySent: () => Effect.succeed("sent" as const),
       TooMany: () => Effect.succeed("tooMany" as const),
-      Refused: () => Effect.succeed("refused" as const),
+      Refused: ({ code }) =>
+        Effect.succeed(
+          outOfPlan.has(code) ? ("unreachable" as const) : ("refused" as const),
+        ),
       Unavailable: () => Effect.succeed("unavailable" as const),
       Unknown: () => Effect.succeed("unavailable" as const),
     }),

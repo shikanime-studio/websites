@@ -4,6 +4,7 @@
 interface __BaseEnv_Env {
   BUCKET: R2Bucket;
   DB: D1Database;
+  EMAIL: SendEmail;
   FLAGS: Flagship;
   SENDING_PACE: RateLimit;
   PASSWORD_PACE: RateLimit;

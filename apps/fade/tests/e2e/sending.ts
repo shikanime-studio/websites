@@ -62,7 +62,7 @@ export async function answerSending(page: Page): Promise<Sending> {
         }),
       email: ({ addresses }) =>
         Effect.succeed(
-          addresses.map((email) => ({ email, outcome: "noService" as const })),
+          addresses.map((email) => ({ email, outcome: "unreachable" as const })),
         ),
       revoke: ({ id }) => Effect.sync(() => void sending.links.delete(id)),
     }),

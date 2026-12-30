@@ -16,8 +16,8 @@ export const EmailOutcome = Schema.Literals([
   "refused",
   /** This person sent as many as a day allows. */
   "tooMany",
-  /** The studio has no service for email. */
-  "noService",
+  /** The studio can't email this address, as it can't most of them yet. */
+  "unreachable",
   /** The service did not take it now. Later it may. */
   "unavailable",
 ]);
