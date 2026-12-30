@@ -104,6 +104,15 @@ choose a smaller size. A TIFF in HDR has no layers.
 
 Fade remembers all of it for the next export.
 
+## Export an earlier version
+
+1. In Export, choose the version in **Versions**, on the left of the photo. On a
+   phone, press the clock at the top first.
+2. The photo shows that version. Export it as usual.
+
+The file is always the photo as you see it. With several photos chosen, each is
+exported in the version that it shows itself.
+
 ## Export several photos
 
 1. [Choose the photos](./edit-several-photos.md#choose-the-photos). `Ctrl`+`A`
