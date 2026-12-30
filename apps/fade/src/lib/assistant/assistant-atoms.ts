@@ -3,8 +3,10 @@ import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { BridgePorts, servePage } from "@shikanime-studio/fade-mcp";
 import { Effect, Schema } from "effect";
 import { keepAlive, kvs, make, runtime } from "effect/reactivity/Atom";
+import { toStream } from "effect/reactivity/AtomRegistry";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { editsRuntime } from "../edits/edit-session";
+import { toldToolsAtom } from "./ability-atoms";
 import { answerAssistant } from "./assistant";
 
 /** Letting an assistant on this computer at the photos of the open folder. */
@@ -80,6 +82,7 @@ export const assistantLinkAtom = editsRuntime.atom((get) => {
     servePage({
       port,
       code,
+      tools: toStream(registry, toldToolsAtom),
       onOpen: Effect.andThen(
         change(() => ({ problem: null })),
         setConnected(port, true),

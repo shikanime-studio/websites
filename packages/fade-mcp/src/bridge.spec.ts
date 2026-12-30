@@ -1,7 +1,18 @@
 import type { Layer } from "effect";
+import type { ToldTool } from "./messages";
 import type { Reply, Request } from "./page";
 import { NodeSocketServer } from "@effect/platform-node";
-import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import {
+  Deferred,
+  Effect,
+  Equal,
+  Exit,
+  Fiber,
+  Option,
+  Scope,
+  Stream,
+  SubscriptionRef,
+} from "effect";
 import {
   layerWebSocketConstructorGlobal,
   makeWebSocket,
@@ -11,8 +22,9 @@ import { describe, expect, it } from "vitest";
 import { Bridge } from "./bridge";
 import { ToBridgeSchema, ToPageSchema } from "./messages";
 import { servePage } from "./page";
-import { makeCode } from "./pairing";
+import { makeCode, prove } from "./pairing";
 import { talk } from "./talk";
+import { toldTools } from "./told-fixture";
 
 /** Both ends over a real WebSocket, without a browser or an assistant. */
 
@@ -49,6 +61,7 @@ const openPage = Effect.fnUntraced(function* (
   port: number,
   answer: (request: Request) => Effect.Effect<Reply>,
   own = code,
+  tools: Stream.Stream<readonly ToldTool[]> = Stream.empty,
 ) {
   const open = yield* Deferred.make<void>();
   const page = yield* servePage({
@@ -56,6 +69,7 @@ const openPage = Effect.fnUntraced(function* (
     code: own,
     onOpen: Effect.asVoid(Deferred.succeed(open, undefined)),
     answer,
+    tools,
   }).pipe(Effect.forkScoped);
   // Attached a moment after the page hears so.
   yield* Effect.raceFirst(Deferred.await(open), Fiber.await(page));
@@ -205,6 +219,79 @@ describe("the bridge", () => {
       }),
     );
     expect(error._tag).toBe("PageAway");
+  });
+
+  it("hears what the tab adds to the tools, after each change", async () => {
+    const lists = fc.array(toldTools, { minLength: 1, maxLength: 4 });
+    await withBridge((bridge, port) =>
+      Effect.promise(() =>
+        fc.assert(
+          fc.asyncProperty(lists, (all) =>
+            Effect.gen(function* () {
+              yield* openPage(port, echo, code, Stream.fromIterable(all));
+              const last = all.at(-1)!;
+              const heard = yield* SubscriptionRef.changes(bridge.told).pipe(
+                Stream.filter((told) => Equal.equals(told, last)),
+                Stream.runHead,
+                Effect.timeout("2 seconds"),
+              );
+              expect(Option.getOrNull(heard)).toEqual(last);
+            }).pipe(
+              Effect.scoped,
+              Effect.provide(layerWebSocketConstructorGlobal),
+              Effect.runPromise,
+            ),
+          ),
+          { numRuns: 15 },
+        ),
+      ),
+    );
+  });
+
+  it("tells an older bridge nothing that it would not understand", async () => {
+    const said = await Effect.gen(function* () {
+      const heard = yield* Deferred.make<string>();
+      const server = yield* NodeSocketServer.makeWebSocket({
+        host: "127.0.0.1",
+        port: 0,
+      });
+      yield* server
+        .run((socket) =>
+          Effect.gen(function* () {
+            const { receive, send } = yield* talk(
+              socket,
+              ToBridgeSchema,
+              ToPageSchema,
+            );
+            yield* send({ _tag: "hello", version: 1, nonce: "n" });
+            const proven = yield* receive;
+            if (proven._tag !== "prove") return;
+            const nonces = { bridge: "n", page: proven.nonce };
+            const proof = yield* prove(code, "bridge", nonces);
+            yield* send({ _tag: "welcome", proof });
+            yield* Effect.sleep("30 millis");
+            yield* send({ _tag: "call", id: 1, tool: "t", input: {}, by: "x" });
+            yield* Deferred.succeed(heard, (yield* receive)._tag);
+          }).pipe(Effect.scoped, Effect.ignore),
+        )
+        .pipe(Effect.forkScoped);
+      const { address } = server;
+      const tools = yield* Effect.promise(() =>
+        fc.sample(toldTools, { numRuns: 1 }),
+      );
+      yield* openPage(
+        "port" in address ? address.port : 0,
+        echo,
+        code,
+        Stream.fromIterable(tools),
+      );
+      return yield* Deferred.await(heard);
+    }).pipe(
+      Effect.scoped,
+      Effect.provide(layerWebSocketConstructorGlobal),
+      Effect.runPromise,
+    );
+    expect(said).toBe("answer");
   });
 
   it("does not trust what never proves itself", async () => {

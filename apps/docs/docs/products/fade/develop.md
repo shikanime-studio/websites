@@ -126,7 +126,9 @@ Fade among the JavaScript origins of the client.
 - **A new tool for assistants:** describe it in `packages/fade-mcp`, in
   `src/tools.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
-  named by `assistant.tool.…` in `src/i18n/messages.ts`.
+  named by `assistant.tool.…` in `src/i18n/messages.ts`. One that only a plugin
+  has says what it is in `told`, and needs nothing in `packages/fade-mcp`. The
+  sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,
   which updates what assistants are told about it.
 - **Another model:** add it to `models.ts` in `packages/people`, with an address

@@ -10,7 +10,7 @@ import type { Layer, Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
 import type { Answered, CannotDo } from "./assistant-photos";
-import type { AssistantTool } from "./assistant-tools";
+import type { Ability, AssistantTool } from "./assistant-tools";
 import {
   MostPhotos,
   PreviewLongEdge,
@@ -32,7 +32,8 @@ import {
 import { builtinPresets, presetsAtom } from "../edits/presets";
 import { galleryActionAtom } from "../photos/gallery-atoms";
 import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
-import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
+import { pluginsAtom } from "../plugins/plugin-atoms";
+import { abilitiesAtom } from "./ability-atoms";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
   cannot,
@@ -44,6 +45,7 @@ import {
   photoOf,
 } from "./assistant-photos";
 import { ownAssistantToolsAtom } from "./assistant-tools";
+import { moduleOfTool } from "./module-tools";
 
 /**
  * What Fade answers an assistant. Only what is in `editingAnswers` changes the
@@ -325,12 +327,13 @@ const toolNamed = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   canEdit: boolean,
 ) {
-  const isIt = ({ id }: AssistantTool) => id === name;
-  const tool = registry.get(assistantToolsAtom).find(isIt);
+  const isIt = ({ id }: Ability) => id === name;
+  const tool = registry.get(abilitiesAtom).find(isIt);
   if (!tool) {
+    const module = moduleOfTool(name);
     return yield* cannot(
-      registry.get(ownAssistantToolsAtom).some(isIt)
-        ? `The user switched ${name} off. Go on without it, or ask them to switch it on in Fade, in Settings under Manage plugins.`
+      module || registry.get(ownAssistantToolsAtom).some(isIt)
+        ? `The user switched ${module?.label ?? name} off. Go on without it, or ask them to switch it on in Fade, in Settings under Manage plugins.`
         : `Fade has no tool named ${name}. Reload Fade.`,
     );
   }

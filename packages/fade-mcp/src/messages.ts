@@ -7,7 +7,22 @@ import { Schema } from "effect";
  */
 
 /** Goes up when an older page or bridge would not understand. */
-export const WireVersion = 1;
+export const WireVersion = 2;
+
+/** From this one on, the bridge hears of the tools that the page adds. */
+export const ToldVersion = 2;
+
+/** What an assistant is told of a tool that only the page knows. */
+export const ToldToolSchema = Schema.Struct({
+  /** As MCP allows them. */
+  name: Schema.String.check(Schema.isPattern(/^[\w-]{1,128}$/)),
+  title: Schema.String,
+  description: Schema.String,
+  edits: Schema.Boolean,
+  /** As JSON Schema. The page checks what comes in. */
+  inputSchema: Schema.Record(Schema.String, Schema.Unknown),
+});
+export type ToldTool = typeof ToldToolSchema.Type;
 
 /**
  * Where a bridge listens: on the first of these that is free, since every
@@ -53,5 +68,7 @@ export type Answer = typeof AnswerSchema.Type;
 export const ToBridgeSchema = Schema.Union([
   Schema.TaggedStruct("prove", { nonce: Schema.String, proof: Schema.String }),
   AnswerSchema,
+  /** All that it adds to the tools that the bridge knows, after each change. */
+  Schema.TaggedStruct("tools", { tools: Schema.Array(ToldToolSchema) }),
 ]);
 export type ToBridge = typeof ToBridgeSchema.Type;

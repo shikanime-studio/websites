@@ -1,3 +1,4 @@
+import type { ToldTool } from "@shikanime-studio/fade-mcp";
 import type { OpenList } from "@shikanime-studio/plugins";
 import type { Effect as Effectful } from "effect/Effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
@@ -9,22 +10,31 @@ import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 
 /** Something that an assistant can ask of Fade. */
-export interface AssistantTool {
+export interface Ability {
   /** What the assistant calls it. */
   readonly id: string;
-  /** What the user calls it. */
-  readonly label: MessageKey;
-  readonly order: number;
   /** Whether it changes something, and is only for who may edit. */
   readonly edits: boolean;
-  /** Whether the others are no use without it. */
-  readonly isAlwaysOn: boolean;
+  /**
+   * What the assistant is told of it. Those that Fade comes with go without,
+   * since `packages/fade-mcp` describes them.
+   */
+  readonly told?: Omit<ToldTool, "name" | "edits">;
   /** Reads the input itself, since it comes from another program. */
   readonly answer: (
     input: unknown,
     registry: AtomRegistry,
     by: string,
   ) => Effectful<Answered, CannotDo, EditsStore>;
+}
+
+/** One that a plugin adds, with a switch of its own. */
+export interface AssistantTool extends Ability {
+  /** What the user calls it. */
+  readonly label: MessageKey;
+  readonly order: number;
+  /** Whether the others are no use without it. */
+  readonly isAlwaysOn: boolean;
 }
 
 /** What plugins add tools for assistants to. */
