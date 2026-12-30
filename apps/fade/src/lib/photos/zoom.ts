@@ -15,7 +15,7 @@ export interface Zoom {
 
 /**
  * How far the photo can be moved: until its edge meets that of the viewport, or
- * until its edge is in the middle, which only the hand does.
+ * until its edge is in the middle, which only a drag does.
  */
 export type Reach = "edge" | "middle";
 
@@ -43,10 +43,16 @@ export type ZoomAction =
   /** Between all of the photo and full size. */
   | { readonly _tag: "toggle" }
   | { readonly _tag: "by"; readonly factor: number; readonly at: Point }
-  /** By as much as the wheel, the keys or a pointer go. */
+  /** By as much as the wheel or the keys go. */
   | { readonly _tag: "pan"; readonly x: number; readonly y: number }
-  /** The same with the hand, which also moves a photo that shows whole. */
-  | { readonly _tag: "move"; readonly x: number; readonly y: number };
+  /** By as much as pointers drag it, past its edges too. */
+  | {
+      readonly _tag: "move";
+      readonly x: number;
+      readonly y: number;
+      /** Whether it also moves a photo that shows whole. */
+      readonly isWholeFree: boolean;
+    };
 
 const Steps = [0.125, 0.25, 0.5, 1, 2, 4, 8];
 export const LargestScale = Steps.at(-1)!;
@@ -127,6 +133,21 @@ const panned = (zoom: Zoom, by: Point, stage: Stage): Zoom =>
     stage,
   );
 
+/** Between where it was and the edges, for what doesn't go past them. */
+function upToEdges(moved: Zoom, from: Zoom, stage: Stage): Zoom {
+  const edges = settle({ ...moved, reach: "edge" }, stage);
+  const keep = (to: number, was: number, edge: number) =>
+    Num.clamp(to, {
+      minimum: Math.min(was, edge),
+      maximum: Math.max(was, edge),
+    });
+  return {
+    ...moved,
+    x: keep(moved.x, from.x, edges.x),
+    y: keep(moved.y, from.y, edges.y),
+  };
+}
+
 /** What an action makes of a zoom. `null` shows all of the photo. */
 export function reduceZoom(
   zoom: Zoom | null,
@@ -146,18 +167,13 @@ export function reduceZoom(
       if (zoom) return null;
       return zoomTo(zoom, fit < 1 ? 1 : closer, stage);
     case "by":
-      // Fingers that move a whole photo are never exactly as far apart.
-      return zoomTo(
-        zoom,
-        zoom?.reach === "middle"
-          ? Math.max(now * action.factor, fit)
-          : now * action.factor,
-        ...([stage, action.at] as const),
-      );
+      return zoomTo(zoom, now * action.factor, stage, action.at);
     case "pan":
-      return zoom && panned(zoom, action, stage);
+      return zoom && upToEdges(panned(zoom, action, stage), zoom, stage);
     case "move": {
-      const from = zoom && !isWhole(zoom, stage) ? zoom : wholeOf(stage);
+      const shown = zoom && !isWhole(zoom, stage) ? zoom : null;
+      if (!shown && !action.isWholeFree) return null;
+      const from = shown ?? wholeOf(stage);
       return panned({ ...from, reach: "middle" }, action, stage);
     }
   }

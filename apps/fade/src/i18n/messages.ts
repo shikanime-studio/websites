@@ -52,8 +52,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcut.renameStep": "Rename the chosen step",
     "shortcut.last": "Last file",
     "shortcut.toggleZoom": "Whole photo or full size",
-    "shortcut.toggleHand": "Take the hand, or put it away",
-    "shortcut.holdHand": "Hand while the key is held",
+    "shortcut.holdHand": "Move the photo while the key is held",
     "shortcut.stars0": "Take the stars away",
     "shortcut.stars1": "Give 1 star",
     "shortcut.stars2": "Give 2 stars",
@@ -162,8 +161,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.notCopied": "The report could not be copied. Select it below.",
     "trouble.reportText": "The report",
     zoom: "Zoom",
-    "zoom.hand": "Hand",
-    "zoom.handTip": "Hand: drag the photo wherever you like",
     "zoom.out": "Zoom out",
     "zoom.in": "Zoom in",
     "zoom.level": "Zoom level",
@@ -386,7 +383,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Sent photos",
     "sharing.noReleases":
       "Photos of this project that someone sends from Fade with a link are here until the link ends.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, from {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, from {name}",
     "release.notShared":
       "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
@@ -414,8 +412,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Taking in photo {number} of {total}",
     "link.looking": "Looking at the link",
     "link.gone": "This link has ended, or its sender took it back.",
-    "link.locked": "This link has a password. Open it in Transfert and give the password, then try again here.",
-    "link.private": "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+    "link.locked":
+      "This link has a password. Open it in Transfert and give the password, then try again here.",
+    "link.private":
+      "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
     "link.empty": "There are no photos behind this link.",
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
@@ -1356,8 +1356,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcut.renameStep": "Renommer l'étape choisie",
     "shortcut.last": "Dernier fichier",
     "shortcut.toggleZoom": "Photo entière ou taille réelle",
-    "shortcut.toggleHand": "Prendre la main, ou la poser",
-    "shortcut.holdHand": "Main tant que la touche est enfoncée",
+    "shortcut.holdHand": "Déplacer la photo tant que la touche est enfoncée",
     "shortcut.stars0": "Retirer les étoiles",
     "shortcut.stars1": "Donner 1 étoile",
     "shortcut.stars2": "Donner 2 étoiles",
@@ -1474,8 +1473,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le rapport n'a pas pu être copié. Sélectionnez-le ci-dessous.",
     "trouble.reportText": "Le rapport",
     zoom: "Zoom",
-    "zoom.hand": "Main",
-    "zoom.handTip": "Main : déplacez la photo où vous voulez",
     "zoom.out": "Zoom arrière",
     "zoom.in": "Zoom avant",
     "zoom.level": "Niveau de zoom",
@@ -1707,7 +1704,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.releases": "Photos envoyées",
     "sharing.noReleases":
       "Les photos de ce projet que quelqu'un envoie de Fade avec un lien sont ici jusqu'à la fin du lien.",
-    "sharing.releaseOf": "{count, plural, one {# photo} other {# photos}}, de {name}",
+    "sharing.releaseOf":
+      "{count, plural, one {# photo} other {# photos}}, de {name}",
     "release.notShared":
       "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
@@ -1738,8 +1736,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "Import de la photo {number} sur {total}",
     "link.looking": "Lecture du lien",
     "link.gone": "Ce lien a expiré, ou son auteur l'a supprimé.",
-    "link.locked": "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
-    "link.private": "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+    "link.locked":
+      "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
+    "link.private":
+      "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
     "link.empty": "Il n'y a pas de photos derrière ce lien.",
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
@@ -2704,8 +2704,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcut.renameStep": "選んだステップの名前を変える",
     "shortcut.last": "最後のファイル",
     "shortcut.toggleZoom": "全体表示と等倍の切り替え",
-    "shortcut.toggleHand": "手のひらツールの切り替え",
-    "shortcut.holdHand": "押している間だけ手のひらツール",
+    "shortcut.holdHand": "押している間だけ写真を動かす",
     "shortcut.stars0": "星を外す",
     "shortcut.stars1": "星を1つ付ける",
     "shortcut.stars2": "星を2つ付ける",
@@ -2816,8 +2815,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "レポートをコピーできませんでした。下から選択してください。",
     "trouble.reportText": "レポート",
     zoom: "ズーム",
-    "zoom.hand": "手のひら",
-    "zoom.handTip": "手のひら：写真を好きな位置へ動かす",
     "zoom.out": "縮小",
     "zoom.in": "拡大",
     "zoom.level": "表示倍率",
@@ -3069,10 +3066,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.taking": "写真を取り込んでいます（{number}/{total}）",
     "link.looking": "リンクを確認しています",
     "link.gone": "このリンクは期限が切れたか、送った人が取り消しました。",
-    "link.locked": "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
-    "link.private": "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+    "link.locked":
+      "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
+    "link.private":
+      "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
     "link.empty": "このリンクには写真がありません。",
-    "link.silent": "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
+    "link.silent":
+      "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
     "link.failed": "写真を取り込めませんでした。",
     "link.open": "リンクを開く",
     "shared.goTo": "Transfert を開く",

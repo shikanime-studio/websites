@@ -16,9 +16,9 @@ other guides use.
    photos of the project. Edit has one photo and every tool. Export makes files
    of the photos you choose.
 2. **The photo**, always with your edits. Scroll over it with
-   `Ctrl` held to zoom, and double-click it to see it alone. Press the hand
-   under it, or hold `Space`, and drag the photo wherever you like. **Fit** puts
-   it back.
+   `Ctrl` held to zoom, and double-click it to see it alone. Drag it wherever
+   you like, with `Space` held while you use a brush or another tool on it.
+   **Fit** puts it back.
 3. **Photos** has the others. Press one to go to it.
 4. **Steps** shows what you did to the photo, from left to right.
 5. **The tools**, in the groups Frame, Color and Effects.
@@ -36,10 +36,10 @@ Every part is a panel that you can
 At the foot of the screen are **Projects**, **Library**, **Edit** and
 **Export**, the same on every page. In Edit, the row above them has **Frame**,
 **Color** and **Effects**. Press one to open it under the photo, and press it
-again to see only the photo. Two fingers zoom the photo and move it. The hand
-under a photo that is zoomed in lets one finger move it, with any tool. The
-versions are behind the clock at the top. To read this guide, press the name
-**Fade** at the top, then **Guide**.
+again to see only the photo. Two fingers zoom the photo, and also move it while
+you use a brush. One finger moves a photo that is zoomed in, and goes to the
+next one otherwise. The versions are behind the clock at the top. To read this
+guide, press the name **Fade** at the top, then **Guide**.
 
 ## Words to know
 

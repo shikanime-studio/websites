@@ -567,16 +567,18 @@ is at. It knows nothing of the screen.
 
 ## Moving the photo
 
-`apps/fade/src/lib/photos/zoom.ts` says where the photo lies. The wheel, the
-keys and a pointer without a tool stop at its edges. The hand moves it until an
-edge is in the middle, also when all of it shows, and it then stays that free
-until it is fitted again.
+`apps/fade/src/lib/photos/zoom.ts` says where the photo lies. The wheel and the
+keys stop at its edges. A drag without a tool moves it until an edge is in the
+middle, and the wheel and the keys take it no further out.
 
-- The hand lies over the tool in use, in `tool-atom.ts`. That tool waits, and
-  its marks go, so that nothing on the photo catches the pointer.
-- Taking another tool puts the hand away.
-- Space presses the control that the keyboard is on. It only lends the hand once
-  the pointer goes over the photo, or while no control has the focus.
+- A mouse also moves a photo that shows whole. A finger doesn't, as it sweeps to
+  the next photo there. A photo that was only moved leaves the others in the
+  middle.
+- While Space is held, a drag moves the photo with any tool, in `tool-atom.ts`.
+  The tool waits, and its marks go, so that nothing on the photo catches the
+  pointer.
+- Space presses the control that the keyboard is on. It only moves the photo
+  once the pointer goes over it, or while no control has the focus.
 
 ## Sorting a shoot
 
@@ -742,18 +744,18 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - A project has one owner, which the database checks. Making it again with the
   same id gives the one that is there.
 
-| Route                  | What it does                                   |
-| ---------------------- | ---------------------------------------------- |
-| `/`                    | the editor, with `?workspace=` and `?modal=`   |
-| `/projects`            | the projects; `?new=true` starts one           |
-| `/settings`            | settings; the photos and an assistant go on    |
-| `/plugins`             | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
-| `/api/models/<id>`     | hands on a model that finds people             |
-| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
-| `/rpc`                 | what these pages ask, for who is signed in     |
-| `/rpc/projects`        | shared projects, for the other apps            |
-| `/api/devices`         | the room where the devices of a person meet    |
-| `/api/auth/*`          | Better Auth: signing in and out, and the session |
+| Route                     | What it does                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `/`                       | the editor, with `?workspace=` and `?modal=`                                 |
+| `/projects`               | the projects; `?new=true` starts one                                         |
+| `/settings`               | settings; the photos and an assistant go on                                  |
+| `/plugins`                | the plugins; `?show=marketplace` has those to add, and `&plugin=` one to try |
+| `/api/models/<id>`        | hands on a model that finds people                                           |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations                                |
+| `/rpc`                    | what these pages ask, for who is signed in                                   |
+| `/rpc/projects`           | shared projects, for the other apps                                          |
+| `/api/devices`            | the room where the devices of a person meet                                  |
+| `/api/auth/*`             | Better Auth: signing in and out, and the session                             |
 
 ## Why it is like this
 
