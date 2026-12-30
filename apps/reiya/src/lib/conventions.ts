@@ -38,6 +38,19 @@ export function daysText(days: Days, language: string): string {
   }).formatRange(new Date(days.from), new Date(days.to));
 }
 
+/** "8 Jul 2027, 10:30", on the clocks of the place. */
+export function startText(startsLocal: string, language: string): string {
+  const hasTime = startsLocal.includes("T");
+  const date = new Date(hasTime ? `${startsLocal}Z` : startsLocal);
+  // It came from another app, and a day can be written that is in no month.
+  if (Number.isNaN(date.getTime())) return startsLocal;
+  return new Intl.DateTimeFormat(language, {
+    dateStyle: "medium",
+    ...(hasTime && { timeStyle: "short" }),
+    timeZone: "UTC",
+  }).format(date);
+}
+
 /** An address that is safe to link to, or null: rows can hold anything. */
 export function readWebsite(text: string | null): string | null {
   if (text === null || !URL.canParse(text)) return null;

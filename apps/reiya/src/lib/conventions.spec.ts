@@ -13,6 +13,7 @@ import {
   readTimeZone,
   readWebsite,
   soonestFirst,
+  startText,
 } from "./conventions";
 
 const moment = fc
@@ -214,6 +215,29 @@ describe("isOver", () => {
     await fc.assert(
       fc.property(moment, (today) => {
         expect(isOver(null, today.slice(0, 10))).toBe(false);
+      }),
+    );
+  });
+});
+
+describe("startText", () => {
+  it("has the day as it is there, and never breaks", async () => {
+    await fc.assert(
+      fc.property(
+        moment,
+        fc.boolean(),
+        fc.constantFrom("en-GB", "fr-FR", "ja-JP"),
+        (at, hasTime, language) => {
+          const text = startText(at.slice(0, hasTime ? 16 : 10), language);
+          expect(text).toContain(String(Number(at.slice(8, 10))));
+          if (hasTime) expect(text).toContain(`:${at.slice(14, 16)}`);
+          else expect(text).not.toContain(":");
+        },
+      ),
+    );
+    await fc.assert(
+      fc.property(fc.string(), (text) => {
+        expect(() => startText(text, "en-GB")).not.toThrow();
       }),
     );
   });

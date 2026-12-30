@@ -1,9 +1,35 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import convention from "../../whats-new/images/convention.webp";
+import yourSorties from "../../whats-new/images/your-sorties.webp";
 
 /** What changed in Reiya, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "See your sorties to a convention",
+        text: "On the page of a convention, press Show my sorties. You see the day, the place and how many are going, and a press opens the sortie.",
+      },
+      fr: {
+        title: "Retrouvez vos sorties à une convention",
+        text: "Sur la page d'une convention, appuyez sur Afficher mes sorties. Vous voyez le jour, le lieu et le nombre de personnes, et un appui ouvre la sortie.",
+      },
+      ja: {
+        title: "イベントに行く予定を確認できます",
+        text: "イベントのページで「予定を表示する」を押すと、日付、場所、参加人数が表示されます。予定を押すと Sorties で開きます。",
+      },
+    },
+    picture: {
+      src: yourSorties,
+      alt: {
+        en: "The page of a convention, with two sorties of the reader under it",
+        fr: "La page d'une convention, avec deux sorties de la personne qui lit",
+        ja: "自分の予定が2件表示されたイベントのページ",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {

@@ -3,6 +3,7 @@ import type {
   ConventionType,
 } from "@shikanime-studio/reiya-sdk/contract";
 import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
+import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Effect } from "effect";
 import {
   conventionAddress,
@@ -26,6 +27,7 @@ import {
   normalizeImages,
 } from "../lib/items";
 import { readPrice } from "../lib/price";
+import { Sorties, sortiesPermission } from "../lib/sorties";
 import { categories } from "../schema";
 
 type Card = (typeof CardData)["Type"];
@@ -234,6 +236,15 @@ export const handlersLayer = ReiyaRpcs.toLayer({
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
+  getMySorties: ({ slug }) =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const { about } = yield* Sorties;
+      return yield* about(
+        yield* Effect.promise(() => sortiesPermission(id)),
+        slug,
+      );
+    }),
   getCharacters: () => Effect.promise(getCharacterCards),
   findCharacters: ({ words }) =>
     Effect.promise(() => findCharacterCards(words)),
