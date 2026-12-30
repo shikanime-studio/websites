@@ -1,5 +1,5 @@
 import { orNothing, text } from "@shikanime-studio/foundation/address";
-import { TransferId } from "@shikanime-studio/sdk/transfer";
+import { TransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Schema } from "effect";
 import { ModuleTags } from "./plugins/module-tags";
 

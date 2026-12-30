@@ -1,3 +1,4 @@
+import { TransfertApi } from "@shikanime-studio/transfert-sdk/contract";
 import { Effect, ErrorReporter, Layer } from "effect";
 import {
   HttpRouter,
@@ -7,7 +8,6 @@ import {
 } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { telemetry } from "../lib/telemetry";
-import { TransfertApi } from "./contract";
 import { TransfertHandlers } from "./handlers";
 
 const ApiLayer = HttpApiBuilder.layer(TransfertApi).pipe(

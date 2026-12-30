@@ -1,9 +1,14 @@
-import type { TransferRow } from "./contract";
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Mailer } from "@shikanime-studio/email";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
-import { LinkGone } from "@shikanime-studio/sdk/sending";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import {
+  TransferRefused,
+  TransfertApi,
+  WrongPassword,
+} from "@shikanime-studio/transfert-sdk/contract";
+import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
@@ -27,7 +32,6 @@ import {
 } from "../lib/transfer-store";
 import { UploadIntentSchema } from "../lib/transfert";
 import { accounts, transfers } from "../schema";
-import { TransferRefused, TransfertApi, WrongPassword } from "./contract";
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 

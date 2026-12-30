@@ -1,11 +1,11 @@
-import type { HandingApp } from "@shikanime-studio/sdk/handover";
+import type { HandingApp } from "@shikanime-studio/transfert-sdk/handover";
 import { answerApp } from "@shikanime-studio/foundation/handover/answer";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import {
   handingApps,
   HandingAppSchema,
   HandoverRpcs,
-} from "@shikanime-studio/sdk/handover";
-import { siteOf } from "@shikanime-studio/sdk/site";
+} from "@shikanime-studio/transfert-sdk/handover";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect, Schema, Struct } from "effect";
 import { useEffect, useRef } from "react";

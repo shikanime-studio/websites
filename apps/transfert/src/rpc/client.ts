@@ -1,12 +1,18 @@
-import type { Details, DetailsChange } from "@shikanime-studio/sdk/details";
-import type { EmailLink } from "@shikanime-studio/sdk/recipients";
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
+import type {
+  Details,
+  DetailsChange,
+} from "@shikanime-studio/transfert-sdk/details";
+import type { EmailLink } from "@shikanime-studio/transfert-sdk/recipients";
 import type { ForApi } from "effect/http-api/HttpApiClient";
-import type { TransferRow } from "./contract";
 import { NoAnswer } from "@shikanime-studio/foundation/sending/failures";
+import {
+  Refused,
+  TransfertApi,
+} from "@shikanime-studio/transfert-sdk/contract";
 import { Effect, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
-import { Refused, TransfertApi } from "./contract";
 
 export type { TransferRow };
 

@@ -8,7 +8,7 @@ sidebar_label: API
 Transfert has five groups of requests: transfers, sending for another studio
 app, the drive, the folders of projects, and where files are kept. The contract
 of the first is
-[`src/rpc/contract.ts`](https://github.com/shikanime-studio/websites/blob/main/apps/transfert/src/rpc/contract.ts).
+[`packages/transfert-sdk`](../../../../../packages/transfert-sdk/README.md).
 
 ## Transfers
 
@@ -61,7 +61,7 @@ The contents go to `PUT /api/sending/transfers/:id/:n` with the key, as below.
 
 An app sends in someone's name with an access token of Accounts, meant for
 Transfert and with the scope `transfert.send`. The contract is
-`@shikanime-studio/sdk/sending`.
+`@shikanime-studio/transfert-sdk/sending`.
 
 The calls are Effect RPC at `/rpc/sending`:
 

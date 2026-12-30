@@ -1,6 +1,6 @@
 import type { ProjectRelease } from "@shikanime-studio/fade-sdk/releases";
 import { Text } from "@astryxdesign/core/Text";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { useReleaseWords } from "../../hooks/releases/useReleaseWords";
 import { useWords } from "../../i18n/messages";
 import { TRANSFERT_SITE } from "../../lib/config";

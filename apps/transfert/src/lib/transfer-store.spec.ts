@@ -1,7 +1,7 @@
-import type { Details } from "@shikanime-studio/sdk/details";
+import type { Details } from "@shikanime-studio/transfert-sdk/details";
 import type { Schema } from "../schema";
 import { readdirSync, readFileSync } from "node:fs";
-import { LifetimesInDays } from "@shikanime-studio/sdk/details";
+import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";

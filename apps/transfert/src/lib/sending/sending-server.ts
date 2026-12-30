@@ -5,8 +5,9 @@ import type { DriveFiles } from "../drive/drive-store";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
-import { usualDetails } from "@shikanime-studio/sdk/details";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import {
   LinkGone,
   NoRoom,
@@ -16,8 +17,7 @@ import {
   SendingAccess,
   SendingRpcs,
   StudioFull,
-} from "@shikanime-studio/sdk/sending";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
+} from "@shikanime-studio/transfert-sdk/sending";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import { transfers, users } from "../../schema";

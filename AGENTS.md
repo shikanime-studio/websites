@@ -275,8 +275,9 @@ a second time, or imports an app to call it. All have the same shape:
 - **Less for others** — Another app is published on another day. Its entry has
   the fields that others need, and the page's contract spreads them and adds its
   own
-- **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`, and
-  the lists of languages and ports of `packages/design`.
+- **Below the apps** — An SDK imports Effect, `packages/std`, `packages/sdk`,
+  the SDK of another app, `packages/email` for what an address is, and the lists
+  of languages and ports of `packages/design`.
   It has no React, no database, no words for people, and nothing of an app or of
   `packages/foundation`
 - **How it is answered** — Stays in the app, in `src/rpc`

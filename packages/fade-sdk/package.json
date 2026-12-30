@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/transfert-sdk": "workspace:*",
     "better-auth": "catalog:runtime",
     "effect": "catalog:runtime"
   },
