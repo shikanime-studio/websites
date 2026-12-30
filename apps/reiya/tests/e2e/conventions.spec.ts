@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { expectSteady } from "@shikanime-studio/config/steady-page";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import {
   readSubject,
@@ -9,6 +10,7 @@ import {
 } from "@shikanime-studio/sdk/subjects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
+import { signInWithSorties } from "../signed-in";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -228,4 +230,28 @@ test("a convention that is not there has no card", async ({ baseURL }) => {
     ),
   );
   expect(card).toBeNull();
+});
+
+const line = fc.record({
+  title: fc.stringMatching(/^[a-z]{1,40}$/),
+  path: fc.stringMatching(/^\/sorties\/[a-z0-9]{8}$/),
+  startsLocal: fc.constantFrom("2027-07-10T10:30", "2027-07-11", null),
+  place: fc.option(fc.stringMatching(/^[a-z]{1,40}$/)),
+  peopleCount: fc.integer({ min: 1, max: 40 }),
+});
+
+test("someone's own sorties move nothing as they come in", async ({ page }) => {
+  const conventions = await listed(page);
+  const sorties = await generated(
+    "The sorties",
+    fc.uniqueArray(line, { maxLength: 10, selector: ({ path }) => path }),
+  );
+  await signInWithSorties(page, sorties);
+  const addresses = conventions.map(({ address }) => address);
+  await expectSteady(page, addresses);
+  await expect(
+    page
+      .getByRole("region", { name: "Your sorties there" })
+      .getByRole("listitem"),
+  ).toHaveCount(sorties.length);
 });
