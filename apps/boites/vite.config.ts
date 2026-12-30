@@ -1,4 +1,5 @@
 import { studioApp } from "@shikanime-studio/config/vite";
+import { legalTexts } from "@shikanime-studio/foundation/legal/vite";
 import { guide } from "@shikanime-studio/guide/vite";
 import { defineConfig } from "vite";
 
@@ -9,5 +10,6 @@ export default defineConfig({
     // says instead.
     studioApp({ app: "boites", worker: { remoteBindings: false } }),
     guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+    legalTexts(),
   ],
 });

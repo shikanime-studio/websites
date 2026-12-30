@@ -26,9 +26,10 @@ workspace monorepo.
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in
-  `apps/www/src/content/legal`, in three languages. A change to what an app
-  keeps about people, for how long, or who else gets it also updates the privacy
-  page, and its date
+  `packages/foundation/src/legal/texts`, in three languages. Every app shows
+  them at `/legal/<page>`, and a changed text once that app is published again.
+  A change to what an app keeps about people, for how long, or who else gets it
+  also updates the privacy page, and its date
 - What people notice in an app is also told on its page "What's new", in the
   same pull request: a note in plain words, in three languages, with a picture,
   and a roadmap without what is out. Follow the skill in

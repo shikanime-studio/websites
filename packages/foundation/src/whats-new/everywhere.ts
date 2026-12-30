@@ -10,6 +10,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Read the terms and the privacy page without leaving",
+        text: "The terms of use, the privacy page and the legal notice now open inside the app you are in, in your language. You find them in the settings, under Legal and privacy.",
+      },
+      fr: {
+        title: "Lisez les conditions et la confidentialité sans quitter l'app",
+        text: "Les conditions d'utilisation, la page de confidentialité et les mentions légales s'ouvrent maintenant dans l'app où vous êtes, dans votre langue. Vous les trouvez dans les réglages, sous Mentions légales et vie privée.",
+      },
+      ja: {
+        title: "規約とプライバシーをアプリの中で読めます",
+        text: "利用規約、プライバシー、運営者情報が、お使いのアプリの中で、選んだ言語で開くようになりました。設定の「規約とプライバシー」にあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Jump to the part of the guide you need",
         text: "Beside each page of the guide is now a list of what is on it. On a phone, press On this page. Docs and the legal pages look the same.",
       },

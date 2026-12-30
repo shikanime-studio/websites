@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#legal/*": "./src/legal/*.ts"
+  },
   "exports": {
     "./address": "./src/address.ts",
     "./assistant": "./src/assistant/assistant-atoms.ts",
@@ -27,6 +30,11 @@
     "./handover/answer": "./src/handover/answer.ts",
     "./head": "./src/head.ts",
     "./header": "./src/components/navigation/AppHeader.tsx",
+    "./legal": "./src/legal/legal-texts.ts",
+    "./legal/page": "./src/components/legal/LegalPage.tsx",
+    "./legal/reading": "./src/components/legal/LegalReading.tsx",
+    "./legal/route": "./src/legal/legal-route.ts",
+    "./legal/vite": "./src/legal/vite.ts",
     "./limits/api-limit": "./src/limits/api-limit.ts",
     "./limits/askers": "./src/limits/askers.ts",
     "./logged-answer": "./src/logged-answer.ts",
@@ -90,6 +98,7 @@
     "@shikanime-studio/devtools": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/markdown": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
@@ -101,7 +110,8 @@
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime"
+    "react-dom": "catalog:runtime",
+    "satteri": "catalog:build"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

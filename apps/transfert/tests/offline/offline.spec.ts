@@ -10,6 +10,7 @@ import { SampleId, samples } from "../e2e/sample";
 opensOffline({
   "/": "Transfert",
   "/guide/get-started": "Get started with Transfert",
+  "/legal/privacy": "Privacy",
   "/whats-new": "What's new",
 });
 saysWhenOffline();

@@ -20,6 +20,7 @@ import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
@@ -88,6 +89,11 @@ const ApiFailuresRoute = ApiFailuresRouteImport.update({
 const GuideSplatRoute = GuideSplatRouteImport.update({
   id: '/guide/$',
   path: '/guide/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsIdRoute = NewsIdRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -256,6 +265,7 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
     | '/rpc/news'
@@ -282,6 +292,7 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
     | '/rpc/news'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
     | '/rpc/news'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   WhatsNewRoute: typeof WhatsNewRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  LegalPageRoute: typeof LegalPageRoute
   NewsIdRoute: typeof NewsIdRoute
   RpcHandlesRoute: typeof RpcHandlesRoute
   RpcNewsRoute: typeof RpcNewsRoute
@@ -423,6 +436,13 @@ declare module '@tanstack/react-router' {
       path: '/guide/$'
       fullPath: '/guide/$'
       preLoaderRoute: typeof GuideSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news/$id': {
@@ -562,6 +582,7 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
+  LegalPageRoute: LegalPageRoute,
   NewsIdRoute: NewsIdRoute,
   RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,

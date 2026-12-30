@@ -13,6 +13,7 @@ opensOffline({
   "/settings": "Settings",
   "/modules": "Modules",
   "/guide/find-your-way": "Find your way around",
+  "/legal/privacy": "Privacy",
   "/whats-new": "What's new",
 });
 saysWhenOffline();

@@ -1,9 +1,8 @@
 import type { MeasuringProject } from "./useMeasuringQuestion";
 import { Button } from "@astryxdesign/core/Button";
 import { useId } from "react";
-import { useLanguage } from "../i18n/current";
 import { useStudioWords } from "../i18n/words";
-import { legalAddress } from "../legal/legal";
+import { ownLegalPath } from "../legal/legal";
 import { chooseMeasuring } from "./current-measuring";
 import { useMeasuringQuestion } from "./useMeasuringQuestion";
 
@@ -13,7 +12,6 @@ import { useMeasuringQuestion } from "./useMeasuringQuestion";
  */
 export function StudioMeasuringPrompt(project: MeasuringProject) {
   const words = useStudioWords();
-  const language = useLanguage();
   const id = useId();
   if (!useMeasuringQuestion(project)) return null;
   return (
@@ -26,7 +24,7 @@ export function StudioMeasuringPrompt(project: MeasuringProject) {
       </h2>
       <p>
         {words.measuringWhat}{" "}
-        <a href={legalAddress("privacy", language)}>{words["legal.privacy"]}</a>
+        <a href={ownLegalPath("privacy")}>{words["legal.privacy"]}</a>
       </p>
       <div className="studio-measuring__answers">
         <Button

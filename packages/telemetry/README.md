@@ -53,7 +53,8 @@ kind of the error and the places in the code, once for each and five times at
 most for a page. **What the error says is never sent**: it can name a person or
 a file. The Worker takes nothing that has another shape, only from its own
 pages, and adds the name and version of the browser and its system. When this
-changes, the privacy page in `apps/www/src/content/legal` changes with it.
+changes, the privacy page in `packages/foundation/src/legal/texts` changes with
+it.
 
 ## What never gets in
 

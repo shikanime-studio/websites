@@ -13,7 +13,7 @@ import { makeQuickly, person, whenAlive } from "./people";
 
 test.use(phone());
 
-testOnPhones(["/", "/settings", "/whats-new"]);
+testOnPhones(["/", "/settings", "/legal/privacy", "/whats-new"]);
 
 test("a sortie is made and sent to friends with one thumb", async ({
   browser,

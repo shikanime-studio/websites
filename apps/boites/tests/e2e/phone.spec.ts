@@ -14,6 +14,7 @@ testOnPhones([
   "/apps",
   "/settings",
   "/settings?section=storage",
+  "/legal/privacy",
   "/whats-new",
 ]);
 

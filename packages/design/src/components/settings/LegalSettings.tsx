@@ -2,9 +2,8 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
-import { useLanguage } from "../../i18n/current";
 import { useStudioWords } from "../../i18n/words";
-import { legalAddress, legalPages } from "../../legal/legal";
+import { legalPages, ownLegalPath } from "../../legal/legal";
 import {
   chooseMeasuring,
   useMeasuring,
@@ -17,7 +16,6 @@ import { StudioSettingWay } from "./StudioSettingWay";
 /** Whether visits may be recorded, and the pages every app goes by. */
 export function LegalSettings() {
   const words = useStudioWords();
-  const language = useLanguage();
   const answer = useMeasuring();
   return (
     <StudioSettingsRows>
@@ -42,7 +40,7 @@ export function LegalSettings() {
       {legalPages.map((page) => (
         <StudioSettingWay
           key={page}
-          href={legalAddress(page, language)}
+          href={ownLegalPath(page)}
           name={words[`legal.${page}`]}
         />
       ))}

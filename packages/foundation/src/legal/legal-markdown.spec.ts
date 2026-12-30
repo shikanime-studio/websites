@@ -1,7 +1,7 @@
 import { legalPages } from "@shikanime-studio/design/legal";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { joinLines, pageOfFile } from "./legal-markdown";
+import { besideIt, joinLines, pageOfFile } from "./legal-markdown";
 
 const wide = fc
   .array(fc.constantFrom(..."写真を送るアプリ、規約。（）ー"), { minLength: 1 })
@@ -36,9 +36,10 @@ describe("a link in a text", () => {
     );
     await fc.assert(
       fc.property(page, page, place, (from, to, hash) => {
-        const here = `https://shikanime.studio/legal/${from}/`;
-        expect(new URL(pageOfFile(`./${to}.md${hash}`), here).href).toBe(
-          `https://shikanime.studio/legal/${to}/${hash}`,
+        const here = `https://fade.shikanime.studio/legal/${from}`;
+        const way = pageOfFile(`./${to}.md${hash}`, besideIt);
+        expect(new URL(way, here).href).toBe(
+          `https://fade.shikanime.studio/legal/${to}${hash}`,
         );
       }),
     );
@@ -47,7 +48,7 @@ describe("a link in a text", () => {
   it("stays as it is to anywhere else", async () => {
     await fc.assert(
       fc.property(fc.webUrl(), (url) => {
-        expect(pageOfFile(url)).toBe(url);
+        expect(pageOfFile(url, besideIt)).toBe(url);
       }),
     );
   });

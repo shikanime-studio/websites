@@ -61,6 +61,7 @@ const en = {
   "legal.terms": "Terms of use",
   "legal.privacy": "Privacy",
   "legal.notice": "Legal notice",
+  "legal.updated": "Last changed on {date}",
   measuringAsk: "May we record your visit, to improve our apps?",
   measuringWhat:
     "With your yes, Mixpanel records what you press and how the page moves. Your photos and what you type are left out. You can change this in Settings.",
@@ -216,6 +217,7 @@ export const studioWords = {
     "legal.terms": "Conditions d'utilisation",
     "legal.privacy": "Confidentialité",
     "legal.notice": "Mentions légales",
+    "legal.updated": "Dernière modification le {date}",
     measuringAsk:
       "Pouvons-nous enregistrer votre visite, pour améliorer nos apps ?",
     measuringWhat:
@@ -370,6 +372,7 @@ export const studioWords = {
     "legal.terms": "利用規約",
     "legal.privacy": "プライバシー",
     "legal.notice": "運営者情報",
+    "legal.updated": "最終更新日：{date}",
     measuringAsk: "アプリの改善のため、操作を記録してもよいですか？",
     measuringWhat:
       "同意いただくと、押した場所やページの動きを Mixpanel が記録します。写真と入力した文字は記録しません。設定でいつでも変更できます。",

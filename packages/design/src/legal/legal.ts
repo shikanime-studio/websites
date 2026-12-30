@@ -11,6 +11,9 @@ export type LegalPage = (typeof legalPages)[number];
 export const legalPath = (page: LegalPage, language: Language): string =>
   pathIn(language, `/legal/${page}/`);
 
-/** The one address of a page, for every app to link to. */
+/** Where an app that people sign in to has the page itself. */
+export const ownLegalPath = (page: LegalPage): string => `/legal/${page}`;
+
+/** Its address there, for a site that does not have the page itself. */
 export const legalAddress = (page: LegalPage, language: Language): string =>
   new URL(legalPath(page, language), studioSite.href).href;

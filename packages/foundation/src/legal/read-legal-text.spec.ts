@@ -1,7 +1,10 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { besideIt } from "./legal-markdown";
 import { readLegalText } from "./read-legal-text";
+
+const read = readLegalText(besideIt);
 
 const words = fc.stringMatching(/^[A-Z][a-z]{1,9}( [a-z]{1,9}){0,3}$/);
 const day = fc
@@ -18,9 +21,11 @@ describe("a legal page", () => {
     await fc.assert(
       fc.asyncProperty(words, words, day, async (title, summary, updated) => {
         const source = `---\ntitle: ${title}\nsummary: ${summary}\nupdated: ${updated}\n---\n\n${title}\n`;
-        expect(
-          await Effect.runPromise(readLegalText(file, source)),
-        ).toMatchObject({ title, summary, updated });
+        expect(await Effect.runPromise(read(file, source))).toMatchObject({
+          title,
+          summary,
+          updated,
+        });
       }),
     );
   });
@@ -29,9 +34,7 @@ describe("a legal page", () => {
     await fc.assert(
       fc.asyncProperty(words, async (title) => {
         const source = `---\ntitle: ${title}\n---\n\n${title}\n`;
-        const fault = await Effect.runPromise(
-          Effect.flip(readLegalText(file, source)),
-        );
+        const fault = await Effect.runPromise(Effect.flip(read(file, source)));
         expect(fault).toMatchObject({ _tag: "Unreadable", file });
       }),
     );
