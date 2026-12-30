@@ -3,8 +3,9 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
+/** Only for a pointer: a finger swipes, and would press what it can't see. */
 const side =
-  "absolute top-1/2 z-20 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100";
+  "absolute top-1/2 z-20 hidden -translate-y-1/2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:block";
 
 /** Goes to the picture before and after, and leaves the card closed. */
 export function CardArrows({ onStep }: { onStep: (step: 1 | -1) => void }) {

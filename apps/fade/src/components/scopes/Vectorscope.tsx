@@ -47,7 +47,7 @@ export function Vectorscope() {
         aria-pressed={isClose}
         aria-label={t("scope.closer")}
         title={t("scope.closerHint")}
-        className="absolute right-1 bottom-1 cursor-pointer border border-white/30 px-1 font-mono text-[10px] text-white/70 aria-pressed:bg-white aria-pressed:text-black"
+        className="absolute right-1 bottom-1 cursor-pointer border border-white/30 px-1 font-mono text-xs text-white/70 aria-pressed:bg-white aria-pressed:text-black"
         onClick={() => setIsClose(!isClose)}
       >
         {`${Closer}×`}

@@ -37,7 +37,7 @@ export function Waveform({ isParade = false }: WaveformProps) {
           className="pointer-events-none absolute inset-x-0 border-t border-white/20"
           style={{ bottom: `${level}%` }}
         >
-          <span className="absolute right-1 font-mono text-[9px] text-white/50">
+          <span className="absolute right-1 font-mono text-xs text-white/50">
             {level}
           </span>
         </div>
