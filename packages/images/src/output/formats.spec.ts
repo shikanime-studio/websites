@@ -9,6 +9,7 @@ import {
   settleOptions,
 } from "./formats";
 import { anyOptions } from "./formats-fixture";
+import { FullSize } from "./resize";
 
 describe("formats", () => {
   it("offer no choice twice", () => {
@@ -44,9 +45,13 @@ describe("settleOptions", () => {
     await fc.assert(
       fc.property(anyOptions, (options) => {
         const settled = settleOptions(options);
-        const { type, depth, space, range, loss, longEdge } = options;
+        const { type, depth, space, range, loss, longEdge, resize } = options;
         const { depths, spaces } = choicesFor(type, settled.range);
-        expect(settled.longEdge).toBe(longEdge ?? Infinity);
+        const byEdge = longEdge && { by: "long", to: longEdge };
+        expect(settled.resize).toEqual(resize ?? byEdge ?? FullSize);
+        for (const key of ["resolution", "notes", "sharpening"] as const) {
+          if (options[key]) expect(settled[key]).toBe(options[key]);
+        }
         if (range && formats[type].high) expect(settled.range).toBe(range);
         for (const [list, wanted, got] of [
           [depths, depth, settled.depth],

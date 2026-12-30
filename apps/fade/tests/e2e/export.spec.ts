@@ -72,6 +72,13 @@ const readExport = (page: Page, file: string) =>
     { file, middle },
   );
 
+/** How much of it, once a way to make it smaller is chosen. */
+const setSize = async (page: Page, way: string, to: string) => {
+  const field = page.getByRole("spinbutton", { name: way });
+  await field.fill(to);
+  await field.press("Enter");
+};
+
 const openExport = async (page: Page) => {
   await enter(page, "Export");
   return page.getByRole("group", { name: "Export tools" });
@@ -128,7 +135,8 @@ test("a photo is exported in another format and size, which are remembered", asy
   await choose(page, "Format", "PNG");
   await expect(tools.getByRole("slider")).toHaveCount(0);
   await choose(page, "Format", "WebP");
-  await choose(page, "Longest side", "1080 pixels");
+  await choose(page, "Size", "Longest side");
+  await setSize(page, "Longest side", "1080");
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
@@ -156,7 +164,8 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   const shown = await colorsAt(page, large.name, middle);
   const tools = await openExport(page);
   await choose(page, "Format", "PNG");
-  await choose(page, "Longest side", "1080 pixels");
+  await choose(page, "Size", "Longest side");
+  await setSize(page, "Longest side", "1080");
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "Export photo" }).click();
   await expect(tools.getByText("Saved as _BIG.png")).toBeVisible();
@@ -255,6 +264,57 @@ test("HDR keeps what edits make brighter than white", async ({ page }) => {
   expect(depth).toBe(32);
   expect(most).toBeGreaterThan(4);
   expect(most).toBeLessThanOrEqual(8);
+});
+
+test("a photo is made smaller by its sides, its pixels or its share", async ({
+  page,
+}) => {
+  const tools = await openExport(page);
+  // Of 584 by 876 pixels.
+  for (const [way, to, became] of [
+    ["Longest side", "438", "292 × 438 pixels"],
+    ["Shortest side", "146", "146 × 219 pixels"],
+    ["Megapixels", "0.1", "258 × 387 pixels"],
+    ["Percent", "25", "146 × 219 pixels"],
+  ] as const) {
+    await choose(page, "Size", way);
+    await setSize(page, way, to);
+    await expect(tools.getByText(became)).toBeVisible();
+  }
+  await choose(page, "Size", "Full size");
+  await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
+});
+
+test("a file has the name, the sharpness and the camera data asked for", async ({
+  page,
+}) => {
+  await forgetPicker(page);
+  const tools = await openExport(page);
+  await choose(page, "Format", "PNG");
+  const plain = await download(page, "png");
+  await tools.getByRole("button", { name: "More options" }).click();
+
+  await choose(page, "Sharpening", "High");
+  const sharp = await download(page, "png");
+  // What differs more from pixel to pixel packs less well.
+  expect(sharp.length).toBeGreaterThan(plain.length);
+
+  expect(sharp.includes("ILCE-7CM2")).toBe(true);
+  await choose(page, "Camera data", "None");
+  await tools.getByRole("spinbutton", { name: "Resolution" }).fill("254");
+  await tools
+    .getByRole("textbox", { name: "File name" })
+    .fill("cover-{number}-{name}");
+  await expect(tools.getByText("Like cover-1-_DSC0385.png")).toBeVisible();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    tools.getByRole("button", { name: "Export photo" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("cover-1-_DSC0385.png");
+  const bytes = await readFile(await file.path());
+  expect(bytes.includes("ILCE-7CM2")).toBe(false);
+  // 254 to an inch are 10,000 to a meter.
+  expect(bytes.readUInt32BE(bytes.indexOf("pHYs") + 4)).toBe(10_000);
 });
 
 test("what a format can't do is shown, but greyed out", async ({ page }) => {

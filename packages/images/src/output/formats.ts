@@ -1,6 +1,8 @@
 import type { ColorSpaceId } from "./color-space";
+import type { Resize } from "./resize";
 import { Schema } from "effect";
 import { ColorSpaceIdSchema } from "./color-space";
+import { FullSize, ResizeSchema } from "./resize";
 
 /** The kinds of file that photos leave as, and what each of them can hold. */
 
@@ -26,13 +28,29 @@ export type LightRange = typeof LightRangeSchema.Type;
 export const LossSchema = Schema.Literals(["some", "none"]);
 export type Loss = typeof LossSchema.Type;
 
+/** What a file says of how the photo was taken: `rights` is only by whom. */
+export const NotesSchema = Schema.Literals(["all", "rights", "none"]);
+export type Notes = typeof NotesSchema.Type;
+
+/** How much sharper it is made for where it is looked at. */
+export const SharpeningSchema = Schema.Literals([
+  ...(["none", "low", "standard", "high"] as const),
+]);
+export type Sharpening = typeof SharpeningSchema.Type;
+
 /** How a photo leaves the editor. What a format can't do is left out of it. */
 export const ExportOptionsSchema = Schema.Struct({
   type: ExportFormatSchema,
   /** From 0 to 1, where some may be lost. */
   quality: Schema.Finite,
-  /** The most pixels along the longest side; all there are when left out. */
+  /** All pixels there are when left out. */
+  resize: Schema.optional(ResizeSchema),
+  /** The most pixels along the longest side, for those who say no more. */
   longEdge: Schema.optional(Schema.Finite),
+  /** Pixels to an inch on paper. It changes nothing in the photo. */
+  resolution: Schema.optional(Schema.Finite),
+  notes: Schema.optional(NotesSchema),
+  sharpening: Schema.optional(SharpeningSchema),
   depth: Schema.optional(DepthSchema),
   space: Schema.optional(ColorSpaceIdSchema),
   range: Schema.optional(LightRangeSchema),
@@ -104,12 +122,18 @@ export const formats: Readonly<Record<ExportFormat, FormatAbilities>> = {
 /** The stops above white to choose from: as bright as 2 to 16 times white. */
 export const Headrooms = [1, 2, 3, 4] as const;
 const UsualHeadroom = 2;
+/** What printers ask for. */
+const UsualResolution = 300;
+export const MostResolution = 9999;
 
 /** Everything that a file is made by. */
 export interface SettledOptions {
   readonly type: ExportFormat;
   readonly quality: number;
-  readonly longEdge: number;
+  readonly resize: Resize;
+  readonly resolution: number;
+  readonly notes: Notes;
+  readonly sharpening: Sharpening;
   readonly depth: Depth;
   readonly space: ColorSpaceId;
   readonly range: LightRange;
@@ -129,17 +153,30 @@ export const choicesFor = (type: ExportFormat, range: LightRange): Choices => {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
+const byLongEdge = (to: number): Resize => ({ by: "long", to });
+const SmallestResize = 0.01;
+
 /**
  * What of these options the format can do, and what is usual for the rest. What
  * someone chose for one format may be nothing that another can do.
  */
 export function settleOptions(options: ExportOptions): SettledOptions {
-  const { type, quality, longEdge = Infinity } = options;
+  const { type, quality, longEdge, notes, sharpening, resolution } = options;
+  const upTo = longEdge === undefined ? FullSize : byLongEdge(longEdge);
+  const { by, to } = options.resize ?? upTo;
   const { high, losses } = formats[type];
   const range = high && options.range === "high" ? "high" : "standard";
   const { depths, spaces } = choicesFor(type, range);
   return {
-    ...{ type, range, longEdge },
+    ...{ type, range },
+    // Someone may be typing a number that is no size yet.
+    resize: { by, to: Math.max(SmallestResize, to) },
+    resolution: clamp(
+      Math.round(resolution ?? UsualResolution),
+      ...([1, MostResolution] as const),
+    ),
+    notes: notes ?? "all",
+    sharpening: sharpening ?? "none",
     quality: clamp(quality, 0, 1),
     depth: among(depths, options.depth),
     space: among(spaces, options.space),
