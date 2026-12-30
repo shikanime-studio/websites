@@ -33,7 +33,7 @@ function onlyLink({ links }: Sending) {
   return link;
 }
 
-/** Three small photos, of which the first two are chosen for the export. */
+/** Three small photos. */
 async function openThree(page: Page) {
   const three = await generated("The photos", names);
   const light = await generated("Their shade", shade);
@@ -46,9 +46,12 @@ async function openThree(page: Page) {
   return three;
 }
 
-async function openWindow(page: Page, which = "This one") {
+async function openWindow(page: Page, which: "one" | "all" = "one") {
+  if (which === "all") {
+    await enter(page, "Library");
+    await page.keyboard.press("Control+a");
+  }
   await enter(page, "Export");
-  await page.getByRole("radio", { name: which }).click();
   await linkButton(page).click();
   await expect(sendWindow(page)).toBeVisible();
 }
@@ -82,7 +85,7 @@ test("all the photos go, and each address says why it got no email", async ({
 }) => {
   const sending = await answerSending(page);
   const three = await openThree(page);
-  await openWindow(page, "All 3");
+  await openWindow(page, "all");
   await expect(sendWindow(page).getByText("3 files")).toBeVisible();
   const someone = `${await generated("Who", word)}@example.com`;
   await sendWindow(page).getByLabel("Email it to").fill(someone);
@@ -102,7 +105,7 @@ test("a photo that does not get through is named, and trying again goes on", asy
 }) => {
   const sending = await answerSending(page);
   await openThree(page);
-  await openWindow(page, "All 3");
+  await openWindow(page, "all");
   const at = await generated("Which one", fc.integer({ min: 1, max: 2 }));
   sending.lost = new Set([at]);
   await button(page, "Get a link").click();

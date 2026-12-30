@@ -5,7 +5,11 @@ import { EditsStore } from "../edits/edits-store";
 import { settleEdits } from "../edits/together-atoms";
 import { drawPhoto, graphOfPhoto } from "./draw-photo";
 import { exportName } from "./export";
-import { exportedItemsAtom, usedOptionsAtom } from "./export-atoms";
+import {
+  exportedItemsAtom,
+  exportPatternAtom,
+  usedOptionsAtom,
+} from "./export-atoms";
 
 /**
  * The chosen photos with their edits, for a link. Each is drawn when the window
@@ -15,8 +19,13 @@ export const filesToSendAtom = editsRuntime.fn((_: void, get) =>
   Effect.map(EditsStore, (store): readonly FileToSend[] => {
     const { registry } = get;
     const options = get(usedOptionsAtom);
-    return get(exportedItemsAtom).map((item) => ({
-      name: exportName(item.name, options.type),
+    const pattern = get(exportPatternAtom);
+    return get(exportedItemsAtom).map((item, at, { length: of }) => ({
+      name: exportName(item.name, options.type, {
+        pattern,
+        number: at + 1,
+        of,
+      }),
       read: Effect.gen(function* () {
         // Edits may still be on their way to the chosen photos.
         yield* settleEdits(registry);
