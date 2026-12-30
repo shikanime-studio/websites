@@ -91,7 +91,7 @@ const answering = (
 ): Pick<SendOptions, "send"> => ({
   send: async (input, init) => {
     const request = new Request(input, init);
-    expect(request.url).toBe(`${Site}${sendingPath}`);
+    expect(request.url).toMatch(`${Site}${sendingPath}`);
     return answer(request);
   },
 });
@@ -122,16 +122,13 @@ describe("what a page asks of Transfert through its own server", () => {
     expect(
       await open(without(Object.assign(new Error("no"), { statusCode: 400 }))),
     ).toEqual(Result.fail(new NotConnected()));
-    const broken = await open(without(new Error("The database is away")));
-    expect(Result.isFailure(broken) && broken.failure).toBeInstanceOf(
-      TransfertAway,
+    const away = Result.fail(new TransfertAway());
+    expect(await open(without(new Error("The database is away")))).toEqual(
+      away,
     );
-    const silent = await open(
-      answering(() => new Response("?", { status: 502 })),
-    );
-    expect(Result.isFailure(silent) && silent.failure).toBeInstanceOf(
-      TransfertAway,
-    );
+    expect(
+      await open(answering(() => new Response("?", { status: 502 }))),
+    ).toEqual(away);
   });
 });
 

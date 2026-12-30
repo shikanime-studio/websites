@@ -18,10 +18,13 @@ export class NotConnected extends Schema.TaggedError<NotConnected>()(
   {},
 ) {}
 
-/** Transfert does not answer, or not with what can be read. */
+/**
+ * Transfert does not answer, or not with what can be read. Why is in the logs
+ * of the app, and is no matter of the page.
+ */
 export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
   "TransfertAway",
-  { cause: Schema.Defect() },
+  {},
 ) {}
 
 /** The app itself gave no answer, as without a connection. */

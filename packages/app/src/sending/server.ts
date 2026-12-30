@@ -44,11 +44,11 @@ export interface SendOptions {
   readonly send?: typeof fetch;
 }
 
-/** Better Auth's own refusal: there is no permission, or it was taken back. */
 const readRows = Schema.decodeUnknownSync(
   Schema.Array(Schema.Struct({ id: Schema.NonEmptyString })),
 );
 
+/** Better Auth's own refusal: there is no permission, or it was taken back. */
 const isRefusal = (error: unknown) =>
   Predicate.hasProperty(error, "statusCode") && error.statusCode === 400;
 
