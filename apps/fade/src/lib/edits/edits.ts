@@ -144,14 +144,18 @@ const find = <A extends { id: string }>(items: readonly A[], id: string): A => {
   return item;
 };
 
-export const currentFork = (edits: PhotoEdits) => find(edits.forks, edits.fork);
+export const currentFork = (edits: Pick<PhotoEdits, "fork" | "forks">) =>
+  find(edits.forks, edits.fork);
 
 /** The version that is on screen, and that the next one comes from. */
-export const shownVersion = (edits: PhotoEdits): Version =>
+export const shownVersion = (edits: Omit<PhotoEdits, "draft">): Version =>
   find(edits.versions, edits.shown ?? currentFork(edits).head);
 
 /** A fork's versions, newest first. The current one unless it says. */
-export function history(edits: PhotoEdits, fork = edits.fork): Version[] {
+export function history(
+  edits: Omit<PhotoEdits, "draft">,
+  fork = edits.fork,
+): Version[] {
   const byId = new Map(edits.versions.map((version) => [version.id, version]));
   const result: Version[] = [];
   let version = byId.get(find(edits.forks, fork).head);
