@@ -413,6 +413,14 @@ const en = {
   "failed.unfit.other":
     "Something you filled in can't be saved as it is. Shorten it and try again.",
   "failed.unfit.title": "Give the sortie a title of 1 to 120 letters.",
+  "assistant.why":
+    "Let an assistant such as Claude use Sorties as you. What it reads, such as titles, notes, places and the names of people, goes to the company that runs the assistant. Email addresses and calendars stay here. It tells nobody anything: inviting people and choosing the date stay with you.",
+  "assistant.tool.list_sorties": "List sorties",
+  "assistant.tool.get_sortie": "Get a sortie",
+  "assistant.tool.create_sortie": "Create a sortie",
+  "assistant.tool.set_notes": "Change the notes",
+  "assistant.tool.set_place": "Change the place",
+  "assistant.tool.set_days": "Change the days",
 } as const;
 
 const fr: Record<keyof typeof en, string> = {
@@ -839,6 +847,14 @@ const fr: Record<keyof typeof en, string> = {
   "failed.unfit.other":
     "Un champ ne peut pas être enregistré tel quel. Raccourcissez-le et réessayez.",
   "failed.unfit.title": "Donnez à la sortie un titre de 1 à 120 caractères.",
+  "assistant.why":
+    "Laissez un assistant comme Claude utiliser Sorties en votre nom. Ce qu'il lit, comme les titres, les notes, les lieux et les noms des participants, est envoyé à l'entreprise qui gère l'assistant. Les adresses e-mail et les agendas restent ici. Il ne prévient personne : inviter et choisir la date restent à vous.",
+  "assistant.tool.list_sorties": "Lister les sorties",
+  "assistant.tool.get_sortie": "Lire une sortie",
+  "assistant.tool.create_sortie": "Créer une sortie",
+  "assistant.tool.set_notes": "Changer les notes",
+  "assistant.tool.set_place": "Changer le lieu",
+  "assistant.tool.set_days": "Changer les jours",
 };
 
 const ja: Record<keyof typeof en, string> = {
@@ -1255,6 +1271,14 @@ const ja: Record<keyof typeof en, string> = {
   "failed.unfit.other":
     "入力内容をそのまま保存できません。短くして、もう一度お試しください。",
   "failed.unfit.title": "予定のタイトルを1〜120文字で入力してください。",
+  "assistant.why":
+    "Claude などのアシスタントが、あなたとして Sorties を使えるようにします。アシスタントが読んだタイトル、メモ、場所、参加者の名前などは、アシスタントの運営会社に送られます。メールアドレスとカレンダーは送られません。誰かに連絡することもありません。招待と日程の決定は、ご自身で行います。",
+  "assistant.tool.list_sorties": "予定を一覧表示",
+  "assistant.tool.get_sortie": "予定を取得",
+  "assistant.tool.create_sortie": "予定を作成",
+  "assistant.tool.set_notes": "メモを変更",
+  "assistant.tool.set_place": "場所を変更",
+  "assistant.tool.set_days": "候補日を変更",
 };
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({ en, fr, ja });

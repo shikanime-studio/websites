@@ -1,10 +1,10 @@
-import type { ToldTool } from "@shikanime-studio/fade-mcp";
+import type { ToldTool } from "@shikanime-studio/mcp";
+import type { Answered, CannotDo } from "@shikanime-studio/mcp/answers";
 import type { OpenList } from "@shikanime-studio/plugins";
 import type { Effect as Effectful } from "effect/Effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { MessageKey } from "../../i18n/messages";
 import type { EditsStore } from "../edits/edits-store";
-import type { Answered, CannotDo } from "./assistant-photos";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
@@ -17,7 +17,7 @@ export interface Ability {
   readonly edits: boolean;
   /**
    * What the assistant is told of it. Those that Fade comes with go without,
-   * since `packages/fade-mcp` describes them.
+   * since `packages/mcp` describes them.
    */
   readonly told?: Omit<ToldTool, "name" | "edits">;
   /** Reads the input itself, since it comes from another program. */

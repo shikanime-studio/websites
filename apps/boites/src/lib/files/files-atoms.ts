@@ -14,7 +14,7 @@ import { ownerOf } from "./owner";
 /** What the page of the folders shows, from this device and from Boites. */
 
 /** What changes with every write. */
-const Written = [FilesKey, WaitsKey];
+export const Written = [FilesKey, WaitsKey];
 /** What changes with the copies that are kept here. */
 const CopiesKey = "files-copies";
 
@@ -22,13 +22,18 @@ const CopiesKey = "files-copies";
 export const isUnavailable = ({ _tag }: { readonly _tag: string }) =>
   _tag === "Unavailable" || _tag === "RpcClientError";
 
-const runtime = Atom.runtime(Layer.empty);
+export const runtime = Atom.runtime(Layer.empty);
 
 /** The files of who is signed in, and who that is. */
 const mine = Effect.fnUntraced(function* (get: Parameters<typeof ownerOf>[0]) {
   const owner = yield* ownerOf(get);
   return { owner, ...(yield* nearFiles(owner)) };
 });
+
+type Mine = Effect.Success<ReturnType<typeof mine>>;
+
+/** The same for who is not an atom. */
+export const mineAtom = runtime.atom((get) => mine(get));
 
 /** How much room is taken. Fails with `Denied` for who has none. */
 export const roomAtom = runtime
@@ -128,32 +133,41 @@ export const addFilesAtom = runtime
   // Leaving the folder does not stop it.
   .pipe(Atom.keepAlive);
 
+interface NewFolder {
+  readonly folder: string | undefined;
+  readonly name: string;
+}
+
+export const makeFolderIn = ({ vfs }: Mine, { folder, name }: NewFolder) =>
+  vfs.makeFolder(folder ?? vfs.root, name);
+
 export const makeFolderAtom = runtime.fn(
-  Effect.fnUntraced(function* (
-    { folder, name }: { folder: string | undefined; name: string },
-    get: Atom.FnContext,
-  ) {
-    const { vfs } = yield* mine(get);
-    return yield* vfs.makeFolder(folder ?? vfs.root, name);
-  }),
+  (asked: NewFolder, get) =>
+    Effect.flatMap(mine(get), (files) => makeFolderIn(files, asked)),
   { reactivityKeys: Written },
 );
 
+interface Move extends NewFolder {
+  readonly id: string;
+}
+
+export const moveIn = Effect.fnUntraced(function* (
+  { vfs, real: realIds }: Mine,
+  asked: Move,
+) {
+  const real = yield* realIds;
+  const id = real(asked.id);
+  const folder = real(asked.folder ?? vfs.root);
+  const { name } = asked;
+  return yield* askBoites((api) =>
+    api.move({ box: DriveBox, id, folder, name }),
+  );
+});
+
 /** Gives something another name, another folder, or both. */
 export const moveAtom = runtime.fn(
-  Effect.fnUntraced(function* (
-    asked: { id: string; folder: string | undefined; name: string },
-    get: Atom.FnContext,
-  ) {
-    const { vfs, real: realIds } = yield* mine(get);
-    const real = yield* realIds;
-    const id = real(asked.id);
-    const folder = real(asked.folder ?? vfs.root);
-    const { name } = asked;
-    return yield* askBoites((api) =>
-      api.move({ box: DriveBox, id, folder, name }),
-    );
-  }),
+  (asked: Move, get) =>
+    Effect.flatMap(mine(get), (files) => moveIn(files, asked)),
   { reactivityKeys: Written },
 );
 

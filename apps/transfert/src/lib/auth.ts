@@ -4,37 +4,29 @@ import {
   studioIdentity,
 } from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
-import { env } from "cloudflare:workers";
+import { Effect, Option, Redacted } from "effect";
 import * as schema from "../schema";
-import { ACCOUNTS_SITE, FADE_SITE, SITE } from "./config";
+import { FADE_SITE, SITE } from "./config";
 import { createD1Database } from "./db";
 import { GoogleScope } from "./drive/drive-host";
+import { accountsClient, authSecret, googleClient } from "./secrets";
 
-/** Transfert as Google knows it, where that was set up. */
-function googleClient() {
-  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
-    env;
-  return clientId && clientSecret ? { clientId, clientSecret } : null;
-}
-
-export const hasGoogle = () => googleClient() !== null;
+export const hasGoogle = () => Option.isSome(Effect.runSync(googleClient));
 
 /**
  * The Accounts Center says who you are. Google is only ever linked to that, to
  * keep files in a Google Drive: it never opens an account of its own.
  */
 export function createAuth() {
-  const google = googleClient();
+  const google = Option.getOrNull(Effect.runSync(googleClient));
   return betterAuth({
     ...studioAuth({
       db: createD1Database(),
       schema,
-      secret: env.BETTER_AUTH_SECRET,
+      secret: authSecret,
       site: SITE,
       accounts: {
-        accountsSite: ACCOUNTS_SITE,
-        clientId: "transfert",
-        clientSecret: env.ACCOUNTS_CLIENT_SECRET,
+        ...accountsClient,
         // Fade says who may open the folder of a project.
         uses: { "fade-projects": FADE_SITE },
       },
@@ -52,7 +44,8 @@ export function createAuth() {
     socialProviders: google
       ? {
           google: {
-            ...google,
+            clientId: google.clientId,
+            clientSecret: Redacted.value(google.clientSecret),
             scope: [GoogleScope],
             // A refresh token, or the files can only be read for an hour.
             accessType: "offline",

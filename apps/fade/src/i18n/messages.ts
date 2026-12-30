@@ -544,6 +544,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo chosen} other {# photos chosen}}",
     "chosen.forAll": "Edits go to all of them",
     "chosen.all": "Choose all photos",
+    "chosen.clear": "Unselect all",
     "chosen.undoAll": "Undo the last change to several photos",
     "chosen.changing": "Changing the photos",
     "chosen.result": "What was changed",
@@ -1269,25 +1270,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.broken": "The model gave no answer. Try again.",
     "compat.asking.lacking":
       "This browser has no AI model of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
-    "assistant.connected": "Assistant connected",
     "assistant.why":
       "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
-    "assistant.may": "What the assistant may do",
-    "assistant.look": "Look only",
-    "assistant.edit": "Look and edit",
-    "assistant.stop": "Stop",
-    "assistant.code": "Code from the assistant",
-    "assistant.codeHint":
-      "Ask the assistant to look at your photos, and it shows the code.",
-    "assistant.connect": "Connect",
-    "assistant.waiting": "Waiting for the assistant's program",
-    "assistant.isConnected": "Connected",
-    "assistant.last": "Connected. {name}: {tool}",
-    "assistant.wrongCode":
-      "The assistant has another code. Stop, and enter the new one.",
-    "assistant.otherVersion":
-      "The assistant's program and Fade are of different versions.",
-    "assistant.replaced": "Another tab of Fade is connected now.",
     "assistant.tool.list_photos": "List photos",
     "assistant.tool.get_photo": "Get a photo's edits",
     "assistant.tool.view_photo": "Look at a photo",
@@ -1880,6 +1864,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo choisie} other {# photos choisies}}",
     "chosen.forAll": "Retouches sur toutes",
     "chosen.all": "Choisir toutes les photos",
+    "chosen.clear": "Tout désélectionner",
     "chosen.undoAll": "Annuler le dernier changement sur plusieurs photos",
     "chosen.changing": "Modification des photos",
     "chosen.result": "Résultat de la modification",
@@ -2624,25 +2609,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
     "compat.asking.lacking":
       "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
-    "assistant.connected": "Assistant connecté",
     "assistant.why":
       "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
-    "assistant.may": "Ce que l'assistant peut faire",
-    "assistant.look": "Voir seulement",
-    "assistant.edit": "Retoucher aussi",
-    "assistant.stop": "Arrêter",
-    "assistant.code": "Code de l'assistant",
-    "assistant.codeHint":
-      "Demandez à l'assistant de regarder vos photos, et il affiche le code.",
-    "assistant.connect": "Connecter",
-    "assistant.waiting": "En attente du programme de l'assistant",
-    "assistant.isConnected": "Connecté",
-    "assistant.last": "Connecté. {name} : {tool}",
-    "assistant.wrongCode":
-      "L'assistant a un autre code. Arrêtez, puis saisissez le nouveau.",
-    "assistant.otherVersion":
-      "Le programme de l'assistant et Fade n'ont pas la même version.",
-    "assistant.replaced": "Un autre onglet de Fade est maintenant connecté.",
     "assistant.tool.list_photos": "Lister les photos",
     "assistant.tool.get_photo": "Lire les retouches d'une photo",
     "assistant.tool.view_photo": "Regarder une photo",
@@ -3218,6 +3186,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.count": "写真{count}枚を選択中",
     "chosen.forAll": "編集はすべてに反映",
     "chosen.all": "すべての写真を選択",
+    "chosen.clear": "選択をすべて解除",
     "chosen.undoAll": "複数の写真への最後の変更を元に戻す",
     "chosen.changing": "写真を変更中",
     "chosen.result": "変更の結果",
@@ -3940,25 +3909,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":
       "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
-    "assistant.connected": "アシスタント接続中",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",
-    "assistant.may": "アシスタントに許可すること",
-    "assistant.look": "見るだけ",
-    "assistant.edit": "見て編集する",
-    "assistant.stop": "停止",
-    "assistant.code": "アシスタントのコード",
-    "assistant.codeHint":
-      "アシスタントに写真を見るよう頼むと、コードが表示されます。",
-    "assistant.connect": "接続",
-    "assistant.waiting": "アシスタントのプログラムを待っています",
-    "assistant.isConnected": "接続中",
-    "assistant.last": "接続中。{name}: {tool}",
-    "assistant.wrongCode":
-      "アシスタントのコードが違います。停止して、新しいコードを入力してください。",
-    "assistant.otherVersion":
-      "アシスタントのプログラムと Fade のバージョンが異なります。",
-    "assistant.replaced": "Fade の別のタブが接続されています。",
     "assistant.tool.list_photos": "写真を一覧表示",
     "assistant.tool.get_photo": "写真の編集を取得",
     "assistant.tool.view_photo": "写真を見る",

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { visit } from "@shikanime-studio/config/offline-tests";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
+import { Redacted } from "effect";
 import { unsubscribeLinks } from "../../src/lib/email/unsubscribe-link";
 import { secret } from "./secret";
 import { signedIn } from "./signed-in";
@@ -100,7 +101,7 @@ test("the link of an email ends them, for someone who is not signed in", async (
   const cookies = await context.cookies();
   await context.clearCookies();
 
-  const link = `/unsubscribe/${unsubscribeLinks(secret).tokenOf(id)}`;
+  const link = `/unsubscribe/${unsubscribeLinks(Redacted.make(secret)).tokenOf(id)}`;
   // To open it is not enough: mail programs do that too.
   await page.goto(link);
   await expect(
@@ -130,11 +131,11 @@ test("a mail program ends them by itself, and a wrong link ends nothing", async 
       form: { "List-Unsubscribe": "One-Click" },
       maxRedirects: 0,
     });
-  const wrong = unsubscribeLinks(randomUUID()).tokenOf(id);
+  const wrong = unsubscribeLinks(Redacted.make(randomUUID())).tokenOf(id);
   expect((await post(wrong)).status()).toBe(404);
   await page.reload();
   await expect(emailSwitch(page)).toBeChecked();
-  const right = unsubscribeLinks(secret).tokenOf(id);
+  const right = unsubscribeLinks(Redacted.make(secret)).tokenOf(id);
   expect((await post(right)).status()).toBe(204);
   await page.reload();
   await expect(emailSwitch(page)).toBeEnabled();

@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
+import { Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cookiePrefixOf } from "../auth/cookie-prefix";
@@ -39,7 +40,10 @@ const cookieOfSomeone = async () => {
 };
 
 describe("who asks, by their session", () => {
-  const asker = bySession({ site: Site, secret: Secret });
+  const asker = bySession({
+    site: Site,
+    secret: Effect.succeed(Redacted.make(Secret)),
+  });
 
   it("is known by what Better Auth signed, always the same", async () => {
     const cookie = await cookieOfSomeone();

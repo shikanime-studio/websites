@@ -1,8 +1,8 @@
-import type { Reply } from "@shikanime-studio/fade-mcp";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "../edits/edits";
 import type { FileItem } from "../photos/fs";
-import { Effect, Schema } from "effect";
+import { cannot } from "@shikanime-studio/mcp/answers";
+import { Effect } from "effect";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { editsOfPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
@@ -10,15 +10,6 @@ import { galleryViewAtom } from "../photos/gallery-atoms";
 import { openPlaceAtom, waitingFolderAtom } from "../ui-atoms";
 
 /** The photos as an assistant knows them, by ids that only this reads. */
-
-/** Why Fade cannot do what was asked, said so that an assistant can go on. */
-export class CannotDo extends Schema.TaggedError<CannotDo>()("CannotDo", {
-  message: Schema.String,
-}) {}
-
-export const cannot = (message: string) => new CannotDo({ message });
-
-export type Answered = Omit<Extract<Reply, { _tag: "answer" }>, "_tag">;
 
 export const galleryOf = Effect.fnUntraced(function* (registry: AtomRegistry) {
   const view = yield* getResult(registry, galleryViewAtom).pipe(

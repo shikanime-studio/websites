@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Effect } from "effect";
+import { Effect, Redacted } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { ownToken } from "./own-token";
 const accounts = {
   accountsSite: "https://accounts.test",
   clientId: "sorties",
-  clientSecret: "secret",
+  clientSecret: Effect.succeed(Redacted.make("secret")),
 };
 
 it("names the app that it is for", async () => {

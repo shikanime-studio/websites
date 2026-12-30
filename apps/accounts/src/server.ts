@@ -4,12 +4,13 @@ import start from "@tanstack/react-start/server-entry";
 import { env } from "cloudflare:workers";
 import { createAuth } from "./lib/auth";
 import { SITE } from "./lib/config";
+import { authSecret } from "./lib/secrets";
 import { telemetry } from "./lib/telemetry";
 
 const limit = {
   site: SITE,
   askers: [
-    bySession({ site: SITE, secret: env.BETTER_AUTH_SECRET }),
+    bySession({ site: SITE, secret: authSecret }),
     byToken({
       accountsSite: SITE,
       site: SITE,

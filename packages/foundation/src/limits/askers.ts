@@ -1,9 +1,11 @@
 import type { TokenKeys } from "@shikanime-studio/sdk/caller";
+import type { Settings } from "@shikanime-studio/std";
 import type { Asker } from "./api-limit";
 import { tokensOf } from "@shikanime-studio/sdk/caller";
 import { getSessionCookie } from "better-auth/cookies";
 import { constantTimeEqual, makeSignature } from "better-auth/crypto";
 import { cookiePrefixOf } from "../auth/cookie-prefix";
+import { revealed } from "../auth/server";
 
 /** The ways an app knows who asks, to count how often they do. */
 
@@ -13,7 +15,7 @@ import { cookiePrefixOf } from "../auth/cookie-prefix";
  * counted here, and refused by what answers.
  */
 export const bySession =
-  ({ site, secret }: { site: string; secret: string }): Asker =>
+  ({ site, secret }: { site: string; secret: Settings.Secret }): Asker =>
   async (headers) => {
     const cookie = getSessionCookie(headers, {
       cookiePrefix: cookiePrefixOf(site),
@@ -23,7 +25,7 @@ export const bySession =
     const token = cookie.slice(0, dot);
     const isOurs = constantTimeEqual(
       cookie.slice(dot + 1),
-      await makeSignature(token, secret),
+      await makeSignature(token, revealed(secret)),
     );
     return isOurs ? `session ${token}` : null;
   };

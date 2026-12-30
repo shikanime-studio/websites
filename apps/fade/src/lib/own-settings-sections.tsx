@@ -9,7 +9,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { AskSettings } from "../components/ask/AskSettings";
-import { AssistantSettings } from "../components/assistant/AssistantSettings";
+import { OwnAssistantSettings } from "../components/assistant/OwnAssistantSettings";
 import { DeviceSettings } from "../components/devices/DeviceSettings";
 import { DriveSettings } from "../components/drive/DriveSettings";
 import { ShortcutSettings } from "../components/shortcuts/ShortcutSettings";
@@ -48,7 +48,7 @@ export const ownSettingsSections: readonly SettingsSection[] = [
     ...{ id: "assistant", within: "ai", title: "assistant.connectOne" },
     ...{ hint: "assistant.hint", lede: "assistant.why", icon: Sparkles },
     ...{ group: "fade", order: 30 },
-    opens: { render: () => <AssistantSettings /> },
+    opens: { render: () => <OwnAssistantSettings /> },
   },
   {
     ...{ id: "troubleshooting", title: "trouble", hint: "trouble.hint" },

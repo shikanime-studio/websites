@@ -1,11 +1,11 @@
-import { Layer } from "effect";
+import { Config, ConfigProvider, Effect, Layer } from "effect";
 import { layer } from "effect/devtools/DevTools";
 
-declare global {
-  interface ImportMetaEnv {
-    readonly VITE_EFFECT_DEVTOOLS?: string;
-  }
-}
+const isAsked = Config.String("VITE_EFFECT_DEVTOOLS").pipe(
+  Config.map((answer) => answer === "true"),
+  Config.withDefault(false),
+  (config) => config.parse(ConfigProvider.fromUnknown(import.meta.env)),
+);
 
 /**
  * Sends what Effect does to its devtools in the editor. Only when asked, with
@@ -13,6 +13,4 @@ declare global {
  * would try again every second, and log each failure. A build leaves it out.
  */
 export const effectTracing: Layer.Layer<never> =
-  import.meta.env.DEV && import.meta.env.VITE_EFFECT_DEVTOOLS === "true"
-    ? layer()
-    : Layer.empty;
+  import.meta.env.DEV && Effect.runSync(isAsked) ? layer() : Layer.empty;

@@ -2,7 +2,7 @@
 import { AppAway } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Redacted } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { handlesScope } from "./scopes";
 const client = {
   accountsSite: "https://accounts.test",
   clientId: "sorties",
-  clientSecret: "secret",
+  clientSecret: Effect.succeed(Redacted.make("secret")),
 };
 
 const handle = fc.stringMatching(/^[a-z0-9-]{2,48}$/);

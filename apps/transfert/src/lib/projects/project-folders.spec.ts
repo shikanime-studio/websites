@@ -32,6 +32,7 @@ import {
   newPerson as somebody,
   startPlatform,
 } from "../drive/drive-fixture";
+import { ownersIn } from "../drive/drive-owner";
 import { driveHttp } from "../drive/drive-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -136,7 +137,7 @@ const ask = (person: string | null, request: Request, quota?: Quota) => {
           ? null
           : { id: person, email: emailOf(person), emailVerified: true },
       ),
-    owners: [...owners].join(),
+    owners: ownersIn([...owners].join()),
     google: googles.google,
     origins: [Site],
     projectOrigins: [Guest],

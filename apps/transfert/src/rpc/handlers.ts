@@ -16,6 +16,7 @@ import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
 import { removeTransfers } from "../lib/remove-transfers";
+import { authSecret } from "../lib/secrets";
 import {
   changeTransfer,
   fileId,
@@ -82,7 +83,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
             const isReceived = received !== null;
             const transfer = { ...found.transfer, isReceived };
             const isOpen = await mayOpen(
-              cloudflareEnv.BETTER_AUTH_SECRET,
+              Effect.runSync(authSecret),
               transfer,
               new Headers(Object.entries(headers)),
               identity.userOf,
@@ -119,7 +120,7 @@ export const TransfertHandlers = HttpApiBuilder.group(
             isReceived: found.received !== null,
           };
           const pass = yield* Effect.promise(() =>
-            passFor(cloudflareEnv.BETTER_AUTH_SECRET, link, password),
+            passFor(Effect.runSync(authSecret), link, password),
           );
           const answer = HttpServerResponse.empty({ status: 204 });
           if (!pass) {

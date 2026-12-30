@@ -2,6 +2,7 @@ export { type StudioApp, studioApps, studioSite } from "./apps";
 export { StudioContextMenu } from "./components/editing/StudioContextMenu";
 export { StudioEditableText } from "./components/editing/StudioEditableText";
 export { StudioInlineField } from "./components/editing/StudioInlineField";
+export { AssistantIcon } from "./components/icons/AssistantIcon";
 export { BellIcon } from "./components/icons/BellIcon";
 export { GuideIcon } from "./components/icons/GuideIcon";
 export { ListIcon } from "./components/icons/ListIcon";
@@ -16,6 +17,7 @@ export {
   StudioHeader,
   type StudioHeaderLink,
   type StudioHeaderProps,
+  type StudioHelpPage,
   type StudioHome,
 } from "./components/navigation/StudioHeader";
 export {

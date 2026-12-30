@@ -20,12 +20,12 @@ const startTitle = /^Get started/;
 const somethingSaid = /\S/;
 const [nextPage, previousPage] = [/^Next/, /^Previous/];
 const pagesKey = /^Pages of the guide/;
-const [appsKey, guideLink] = [/: change app$/, /^Guide/];
+const appsKey = /: change app$/;
 
 const whatsNew = [
-  { language: "English", title: "What's new" },
-  { language: "Français", title: "Nouveautés" },
-  { language: "日本語", title: "新着情報" },
+  { language: "English", title: "What's new", roadmap: "Coming next" },
+  { language: "Français", title: "Nouveautés", roadmap: "Bientôt" },
+  { language: "日本語", title: "新着情報", roadmap: "これから" },
 ] as const;
 
 const article = (page: Page) => page.getByRole("article");
@@ -87,8 +87,8 @@ export function testGuide(from: string, folder: URL) {
     );
   });
 
-  for (const { language, title } of whatsNew) {
-    test(`the guide ends with what changed in the app: ${language}`, async ({
+  for (const { language, title, roadmap } of whatsNew) {
+    test(`what changed and what is coming have a page: ${language}`, async ({
       page,
     }) => {
       await page.goto("/guide");
@@ -96,19 +96,25 @@ export function testGuide(from: string, folder: URL) {
       const heading = page.getByRole("heading", { level: 1, name: title });
       await expect(async () => {
         await page
-          .getByRole("main")
+          .getByRole("banner")
           .getByRole("link", { name: title, exact: true })
-          .first()
           .click({ timeout: 2000 });
         await expect(heading).toBeVisible({ timeout: 2000 });
       }).toPass();
       await expect(page).toHaveURL(changesPage);
+      // It is a page beside the guide, and not one of it.
       await expect(
-        page.locator('nav a[href="/guide"][aria-current="page"]').first(),
-      ).toBeAttached();
+        page.locator('header a[aria-current="page"]:visible'),
+      ).toHaveText(title);
+
+      const coming = page.getByRole("region", { name: roadmap, exact: true });
+      await expect(coming.getByRole("listitem")).not.toHaveCount(0);
 
       // Every day says something, and the newest comes first.
-      const days = page.getByRole("main").getByRole("region");
+      const days = page
+        .getByRole("main")
+        .getByRole("region")
+        .filter({ has: page.getByRole("time") });
       const dates = await days
         .getByRole("time")
         .evaluateAll((times) =>
@@ -118,6 +124,11 @@ export function testGuide(from: string, folder: URL) {
       expect(dates).toEqual([...new Set(dates)].sort().reverse());
       for (const day of await days.all()) {
         await expect(day.getByRole("listitem")).not.toHaveCount(0);
+      }
+      for (const picture of await days.getByRole("img").all()) {
+        await picture.scrollIntoViewIfNeeded();
+        await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+        await expect(picture).toHaveAttribute("alt", somethingSaid);
       }
     });
   }
@@ -161,23 +172,41 @@ export function testGuide(from: string, folder: URL) {
       await expect(key).toBeVisible();
     });
 
-    test("the name of the app opens the way to the guide", async ({ page }) => {
+    test("the name of the app opens the way to the guide and the news", async ({
+      page,
+    }) => {
       await page.goto(from);
-      await expect(async () => {
-        await page.getByRole("button", { name: appsKey }).tap();
-        const way = page
-          .getByRole("banner")
-          .getByRole("link", { name: guideLink });
-        // It is apart from the way to the other apps.
-        const others = page.getByRole("group", { name: "Studio apps" });
-        await expect(others).toBeVisible({ timeout: 2000 });
-        await expect(others.getByRole("link", { name: guideLink })).toHaveCount(
-          0,
-        );
-        await way.tap({ timeout: 2000 });
-        await expect(page).toHaveURL(guide, { timeout: 2000 });
-        await expect(way).toBeHidden();
-      }).toPass();
+      for (const [name, address] of [
+        [toGuide, guide],
+        [toChanges, changesPage],
+      ] as const) {
+        await expect(async () => {
+          await page.getByRole("button", { name: appsKey }).tap();
+          const way = page.getByRole("banner").getByRole("link", { name });
+          // It is apart from the way to the other apps.
+          const others = page.getByRole("group", { name: "Studio apps" });
+          await expect(others).toBeVisible({ timeout: 2000 });
+          await expect(others.getByRole("link", { name })).toHaveCount(0);
+          await way.tap({ timeout: 2000 });
+          await expect(page).toHaveURL(address, { timeout: 2000 });
+          await expect(way).toBeHidden();
+        }).toPass();
+      }
+    });
+
+    test("what is coming is one tap from the title of the news", async ({
+      page,
+    }) => {
+      await page.goto("/whats-new");
+      const coming = page.getByRole("region", { name: "Coming next" });
+      await page
+        .getByRole("main")
+        .getByRole("link", { name: "Coming next" })
+        .tap();
+      await expect(
+        coming.getByRole("heading", { name: "Coming next" }),
+      ).toBeInViewport({ ratio: 1 });
+      await expectFitForPhone(page);
     });
 
     test("the settings lead to the guide and what is new, and it fits", async ({

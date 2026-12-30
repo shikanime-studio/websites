@@ -10,8 +10,8 @@ place. It has a page of its own, and each app asks it for the files that you
 allowed. To use it, read its
 [guide](https://boites.shikanime.studio/guide).
 
-> **Note:** Boites is not live, and no other app uses it yet. Transfert's drive
-> and Fade are moved to it one after the other.
+> **Note:** Boites is online, but not in the menu of the apps, and no other app
+> uses it yet. Transfert's drive and Fade are moved to it one after the other.
 
 ## What it does
 

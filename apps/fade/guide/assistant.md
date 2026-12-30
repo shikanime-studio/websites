@@ -15,16 +15,17 @@ you what it would do with them. If you choose so, it can also edit them.
 ## Connect it
 
 1. Install the program that connects the two, as [its
-   README](https://github.com/shikanime-studio/websites/tree/main/packages/fade-mcp#install-it)
-   describes.
+   README](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#install-it)
+   describes. It is one program for every app of the studio.
 2. Ask the assistant to look at your photos. It gives you a code.
 3. In Fade, open **Settings**, go to **AI**, press **Connect Claude or another
    app**, and enter the code.
 4. Choose **Look only** or **Look and edit**. Each new tab starts with **Look
    only**.
 
-Your browser asks once whether Fade may reach programs on your computer. While
-the assistant is connected, the bar at the top says so.
+The code is the same in every app, and each app asks for it once. Your browser
+asks once whether Fade may reach programs on your computer. While the assistant
+is connected, the bar at the top says so.
 
 ## Let it edit
 

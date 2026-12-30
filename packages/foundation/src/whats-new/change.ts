@@ -5,20 +5,28 @@ import { Array, Struct } from "effect";
 /** The page of every app that says what changed in it. */
 export const WhatsNewAddress = "/whats-new";
 
-/** What it is called among the pages of the guide, which it is the last of. */
-export const WhatsNewPath = "whats-new";
-
 /** A day as `YYYY-MM-DD`. */
 export type Day = `${number}-${string}-${string}`;
+
+/** A title and a text in every language, or the compiler refuses them. */
+export type Said = Readonly<
+  Record<Language, { readonly title: string; readonly text: string }>
+>;
+
+/** A picture of the app itself, that shows what is new. */
+export interface ChangePicture {
+  /** What an import of the file gives. */
+  readonly src: string;
+  /** What is on it, for who can't see it. */
+  readonly alt: Readonly<Record<Language, string>>;
+}
 
 /** Something people notice in an app: what it is, then what it gives them. */
 export interface Change {
   /** The day that it was finished. */
   readonly doneOn: Day;
-  /** In every language, or the compiler refuses it. */
-  readonly words: Readonly<
-    Record<Language, { readonly title: string; readonly text: string }>
-  >;
+  readonly words: Said;
+  readonly picture?: ChangePicture;
 }
 
 /** The changes under their days, the newest day first. */

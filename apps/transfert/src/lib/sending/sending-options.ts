@@ -3,10 +3,11 @@ import type { SendingOptions } from "./sending-server";
 import { Mailer } from "@shikanime-studio/email";
 import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
-import { Option, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { createD1Database } from "../db";
 import { sendingRules } from "../plan-limits";
+import { authSecret } from "../secrets";
 import { telemetry } from "../telemetry";
 import { Profile } from "./person";
 
@@ -33,7 +34,7 @@ export const sendingOptions = (): SendingOptions => ({
   callerOf,
   profileOf,
   site: SITE,
-  secret: env.BETTER_AUTH_SECRET,
+  secret: Effect.runSync(authSecret),
   mailer: Mailer.layerCloudflare(env.EMAIL),
   ...sendingRules,
   telemetry,

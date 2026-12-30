@@ -2,6 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
+import { Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { accountsIdsOf, newsTeller } from "./teller";
@@ -89,7 +90,7 @@ describe("telling people of an app something", () => {
             accounts: {
               accountsSite: "https://accounts.test",
               clientId: "sorties",
-              clientSecret: "secret",
+              clientSecret: Effect.succeed(Redacted.make("secret")),
             },
             connect: () => {
               if (broken === "database") throw new Error("No database");

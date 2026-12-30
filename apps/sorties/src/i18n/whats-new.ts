@@ -1,5 +1,8 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import chooseDate from "../../guide/images/choose-date.webp";
+import join from "../../guide/images/join.webp";
+import plan from "../../guide/images/plan.webp";
 
 /** What changed in Sorties, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -85,6 +88,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "予定表で時間を押すだけ",
         text: "予定を作るとすぐに予定表が表示されます。好きな週に移動して時間を押すと、日程が決まります。自分で入力するには、三点メニューを開いてください。",
+      },
+    },
+    picture: {
+      src: chooseDate,
+      alt: {
+        en: "A week with its hours, to press one",
+        fr: "Une semaine avec ses heures, à choisir d'un geste",
+        ja: "時間を押して選べる 1 週間の表",
       },
     },
   },
@@ -206,6 +217,14 @@ export const changes: readonly Change[] = [
         text: "リンクを開くと、誰からの招待かが最初に表示され、ボタンひとつで参加できます。",
       },
     },
+    picture: {
+      src: join,
+      alt: {
+        en: "A sortie as a guest sees it, with a button to join",
+        fr: "Une sortie vue par un invité, avec un bouton pour participer",
+        ja: "招待された人の画面。参加するボタンがあります",
+      },
+    },
   },
   {
     doneOn: "2026-12-28",
@@ -323,6 +342,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "ひとつの質問から始める",
         text: "何をするかを入力するだけでリンクができます。残りは後からでもよく、ボタンは必要なときに表示されます。",
+      },
+    },
+    picture: {
+      src: plan,
+      alt: {
+        en: "The first page asks: What are you planning?",
+        fr: "La première page demande ce que vous prévoyez",
+        ja: "何を計画するかをたずねる最初のページ",
       },
     },
   },

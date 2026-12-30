@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { createECDH, hkdfSync } from "node:crypto";
+import { Redacted } from "effect";
 
 /** Who sends, as the push services of browsers know it (RFC 8292). */
 export interface PushSender {
@@ -21,10 +22,15 @@ const base64url = (value: ArrayBuffer | string) =>
  * Its key comes from the secret that Accounts has already, so there is not one
  * more to look after. With another secret, each page asks its browser again.
  */
-export function pushSender(secret: string, site: string): PushSender {
+export function pushSender(
+  secret: Redacted.Redacted,
+  site: string,
+): PushSender {
   const pair = createECDH("prime256v1");
   pair.setPrivateKey(
-    Buffer.from(hkdfSync("sha256", secret, "", "studio web push", 32)),
+    Buffer.from(
+      hkdfSync("sha256", Redacted.value(secret), "", "studio web push", 32),
+    ),
   );
   const publicKey = pair.getPublicKey();
   const key = crypto.subtle.importKey(

@@ -17,7 +17,7 @@ import { Background } from "../components/workspace/Background";
 import { catalogs, wordIn } from "../i18n/messages";
 import { eraseOldKeys } from "../lib/ask/old-keys";
 import { session } from "../lib/auth-client";
-import { ACCOUNTS_SITE, SITE } from "../lib/config";
+import { ACCOUNTS_SITE, MEASURING, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
 import { recorder } from "../lib/troubleshooting/recorder";
 import { watchServices } from "../lib/troubleshooting/watch";
@@ -72,10 +72,7 @@ function Surface() {
         <Outlet />
         <Background />
       </ShortcutsProvider>
-      <StudioMeasuringPrompt
-        host={import.meta.env.VITE_MIXPANEL_API_HOST}
-        token={import.meta.env.VITE_MIXPANEL_TOKEN}
-      />
+      <StudioMeasuringPrompt host={MEASURING.host} token={MEASURING.token} />
     </StudioSurface>
   );
 }

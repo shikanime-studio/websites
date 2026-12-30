@@ -1,4 +1,4 @@
-import { Option, Schema } from "effect";
+import { Option, Redacted, Schema } from "effect";
 
 /**
  * What only this server can have written, so that it can hand something out and
@@ -12,18 +12,24 @@ const Hex = Schema.Uint8ArrayFromHex;
 const readHex = Schema.decodeUnknownOption(Hex);
 const writeHex = Schema.encodeSync(Hex);
 
-const keyOf = (secret: string) =>
-  crypto.subtle.importKey("raw", encoder.encode(secret), algorithm, false, [
-    "sign",
-    "verify",
-  ]);
+const keyOf = (secret: Redacted.Redacted) =>
+  crypto.subtle.importKey(
+    "raw",
+    encoder.encode(Redacted.value(secret)),
+    algorithm,
+    false,
+    ["sign", "verify"],
+  );
 
 /** What it is for comes first, so that one is never taken for another. */
 export type Signed = readonly [purpose: string, ...about: (string | null)[]];
 
 const bytesOf = (signed: Signed) => encoder.encode(JSON.stringify(signed));
 
-export async function sign(secret: string, signed: Signed): Promise<string> {
+export async function sign(
+  secret: Redacted.Redacted,
+  signed: Signed,
+): Promise<string> {
   const signature = await crypto.subtle.sign(
     algorithm,
     await keyOf(secret),
@@ -33,7 +39,7 @@ export async function sign(secret: string, signed: Signed): Promise<string> {
 }
 
 export async function isSigned(
-  secret: string,
+  secret: Redacted.Redacted,
   signed: Signed,
   signature: unknown,
 ): Promise<boolean> {

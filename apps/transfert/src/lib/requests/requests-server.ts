@@ -1,4 +1,5 @@
 import type { SignedIn } from "@shikanime-studio/sdk/session";
+import type { Redacted } from "effect";
 import type { DriveFiles } from "../drive/drive-store";
 import type { SendingRules } from "../transfer-store";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
@@ -29,7 +30,7 @@ export interface RequestsOptions extends DriveFiles, SendingRules {
   /** Who asks: `identity.layer` of the app. */
   readonly identity: Layer.Layer<SignedIn>;
   /** Only this server knows it. */
-  readonly secret: string;
+  readonly secret: Redacted.Redacted;
   /** What tells the visitors apart that nobody knows, against bursts. */
   readonly address: string;
   readonly tell: (
