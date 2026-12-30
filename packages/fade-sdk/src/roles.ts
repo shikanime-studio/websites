@@ -2,7 +2,7 @@ import { createAccessControl } from "better-auth/plugins/access";
 import { Schema } from "effect";
 
 /**
- * What people may do in a project that the apps of the studio share. Accounts
+ * What people may do in a project that the apps of the studio share. Fade
  * keeps who has which role, and the app where something is done checks it here.
  */
 

@@ -1,7 +1,7 @@
 import type { Delivery } from "../../lib/types";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
-import { takeLinkUrl } from "@shikanime-studio/sdk/links";
+import { takeLinkUrl } from "@shikanime-studio/fade-sdk/take-link";
 import { Exit } from "effect";
 import { useState } from "react";
 import { FADE_SITE } from "../../lib/config";

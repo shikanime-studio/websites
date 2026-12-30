@@ -29,6 +29,7 @@
     "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
+    "@shikanime-studio/fade-sdk": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",

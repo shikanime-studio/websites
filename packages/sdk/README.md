@@ -35,10 +35,8 @@ What one app answers is in its own SDK, such as
 | `./rpc-server`     | `answerRpc`: answers a call with the app's handlers                             |
 | `./rpc-client`     | `studioRpc`: how the app's pages and loaders make that call                     |
 | `./copies`         | `Copies.device`, `Copies.deviceFirst`: what was read stays on the device        |
-| `./projects` | `ProjectsRpcs`: the projects of someone, and who is in them |
-| `./project-calls` | `ProjectCalls`: the projects that Fade keeps |
 | `./accounts-client` | `AccountsClient`: how an app is known to Accounts |
 | `./not-authorized`, `./too-fast` | what any service can refuse with |
 
-`./rpc-server`, `./usage-server`, `./caller` and `./project-roles` are for
+`./rpc-server`, `./usage-server` and `./caller` are for
 servers. Don't import them in a page: they would end up in what browsers load.
