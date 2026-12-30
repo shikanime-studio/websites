@@ -18,19 +18,21 @@ export function drawPicture(
   return { width, height, data };
 }
 
+/** Four rows of four large tiles. */
+export const tiled =
+  (colors: readonly Color[]) =>
+  (across: number, down: number): Color =>
+    colors[
+      Math.min(3, Math.floor(down * 4)) * 4 +
+        Math.min(3, Math.floor(across * 4))
+    ]!;
+
 const tilesOf = (channel: fc.Arbitrary<number>) =>
   fc
     .array(fc.tuple(channel, channel, channel), {
       ...{ minLength: 16, maxLength: 16 },
     })
-    .map(
-      (colors) =>
-        (across: number, down: number): Color =>
-          colors[
-            Math.min(3, Math.floor(down * 4)) * 4 +
-              Math.min(3, Math.floor(across * 4))
-          ]!,
-    );
+    .map(tiled);
 
 /** Large tiles of any colors, as few or many things may be in a photo. */
 export const anyTiles = tilesOf(fc.nat(255));
