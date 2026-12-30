@@ -3,7 +3,6 @@ import type { MessageKey } from "../i18n/messages";
 import type {
   AccountsAway,
   AlreadyAnswered,
-  HandleTaken,
   InviteOver,
   NoPhotographer,
   NotAllowed,
@@ -24,7 +23,6 @@ export type Failure =
   | AccountsAway
   | AlreadyAnswered
   | FileNotSent
-  | HandleTaken
   | InviteOver
   | NobodyFound
   | NoPhotographer
@@ -46,7 +44,6 @@ export const failureOf = Match.typeTags<Failure, MessageKey>()({
   AccountsAway: () => "failed.accountsAway",
   AlreadyAnswered: () => "failed.alreadyAnswered",
   FileNotSent: () => "failed.fileNotSent",
-  HandleTaken: () => "failed.handleTaken",
   InviteOver: () => "failed.inviteOver",
   NobodyFound: () => "failed.nobodyFound",
   NoPhotographer: ({ asked }) => `failed.noPhotographer.${asked}`,

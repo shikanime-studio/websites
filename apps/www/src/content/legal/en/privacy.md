@@ -30,6 +30,9 @@ that you sign in to gets a copy of your name, email address and picture.
 For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
+If you choose a handle, Accounts keeps it, and it is public: it is in the
+addresses of your pages. The studio's apps can look up whose it is.
+
 Shared projects were in Accounts before, and are in Fade now. Accounts still has
 the old copy: their names, who was in them, and the email addresses that were
 invited. We erase it once we know that everything arrived.
@@ -63,7 +66,8 @@ that after 30 days, the next time that it sends one.
 - If you keep the files of a plan in a shared folder: which project it is, and
   who Sorties put in it. Those are the people of the plan who have an account.
   The files are in Transfert.
-- The photographer's page, if you make one. It is public.
+- The photographer's page, if you make one, with a copy of your handle. It is
+  public.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link

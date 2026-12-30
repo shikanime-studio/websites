@@ -1,26 +1,28 @@
 import { make } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { forgetDrafts, nameDraftAtom } from "./draft";
+import { forgetDrafts, handleDraftAtom, nameDraftAtom } from "./draft";
 
-function read() {
+const drafts = { name: nameDraftAtom, handle: handleDraftAtom };
+
+function read(draft: typeof nameDraftAtom) {
   const registry = make();
-  const value = registry.get(nameDraftAtom);
+  const value = registry.get(draft);
   registry.dispose();
   return value;
 }
 
-describe("a name being typed", async () => {
+describe.each(Object.entries(drafts))("a %s being typed", (_, draft) => {
   it("is found again after a refresh, and gone after signing out", async () => {
     await fc.assert(
-      fc.property(fc.string(), (name) => {
+      fc.property(fc.string(), (typed) => {
         const registry = make();
-        registry.mount(nameDraftAtom);
-        registry.set(nameDraftAtom, name);
+        registry.mount(draft);
+        registry.set(draft, typed);
         registry.dispose();
-        expect(read()).toBe(name);
+        expect(read(draft)).toBe(typed);
         forgetDrafts(sessionStorage);
-        expect(read()).toBeNull();
+        expect(read(draft)).toBeNull();
       }),
       { numRuns: 50 },
     );

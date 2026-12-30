@@ -1,6 +1,7 @@
 import type { StudioUser } from "@shikanime-studio/app/auth/session";
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import type { SortieStatus } from "../lib/sortie/sortie";
+import { HandleSchema } from "@shikanime-studio/app/access/handle";
 import { CurrentUser, Visitor } from "@shikanime-studio/app/auth/session";
 import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
@@ -13,12 +14,8 @@ import {
   removeDelivery,
   startDelivery,
 } from "../lib/delivery/delivery";
-import {
-  CharacterQuery,
-  HandleText,
-  parseLinks,
-  ShareToken,
-} from "../lib/inputs";
+import { CharacterQuery, parseLinks, ShareToken } from "../lib/inputs";
+import { handleOfUser, pageOwner } from "../lib/people/handles";
 import { knownPeople } from "../lib/people/known-people";
 import { findPeople, invitePerson } from "../lib/people/studio-people";
 import {
@@ -78,7 +75,6 @@ async function implListSorties(user: StudioUser) {
  */
 const isShareToken = Schema.is(ShareToken);
 const queryIn = Schema.decodeUnknownOption(CharacterQuery);
-const handleIn = Schema.decodeUnknownOption(HandleText);
 
 async function implGetSharedSortie(tokenRaw: string) {
   // One that was cut off while copying belongs to nothing.
@@ -145,10 +141,8 @@ async function implGetSharedSortie(tokenRaw: string) {
   };
 }
 
-/** Public linktree-style profile for a photographer slug. */
-async function implGetPublicProfile(slugRaw: string) {
-  const slug = Option.getOrNull(handleIn(slugRaw));
-  if (slug === null) return null;
+/** The page of someone, at their handle. */
+async function implGetPublicProfile(handle: string, ownerId: string) {
   const db = createD1Database();
   const rows = await db
     .select({
@@ -167,7 +161,7 @@ async function implGetPublicProfile(slugRaw: string) {
       schema.users,
       eq(schema.users.id, schema.photographerProfiles.userId),
     )
-    .where(eq(schema.photographerProfiles.slug, slug))
+    .where(eq(schema.photographerProfiles.userId, ownerId))
     .limit(1);
   const profile = rows[0];
   if (!profile) {
@@ -208,7 +202,7 @@ async function implGetPublicProfile(slugRaw: string) {
   return {
     name: profile.name,
     image: profile.image,
-    slug,
+    handle,
     headline: profile.headline,
     bio: profile.bio,
     location: profile.location,
@@ -220,7 +214,7 @@ async function implGetPublicProfile(slugRaw: string) {
   };
 }
 
-async function implGetMyProfile(user: StudioUser) {
+async function implGetMyProfile(user: StudioUser, handle: string | null) {
   const db = createD1Database();
   const rows = await db
     .select()
@@ -230,7 +224,7 @@ async function implGetMyProfile(user: StudioUser) {
   // Who never saved one starts from an empty one.
   const profile = rows[0];
   return {
-    slug: profile?.slug ?? "",
+    handle,
     headline: profile?.headline ?? "",
     bio: profile?.bio ?? "",
     location: profile?.location ?? "",
@@ -295,6 +289,18 @@ const call = <A>(fn: () => Promise<A>) => Effect.promise(fn);
 const asUser = <A>(fn: (user: StudioUser) => Promise<A>) =>
   Effect.flatMap(CurrentUser, (user) => call(() => fn(user)));
 
+const readHandle = Schema.decodeUnknownOption(HandleSchema);
+
+/** The page at a handle that someone typed or followed, if there is one. */
+const pageAt = Effect.fnUntraced(function* (typed: string) {
+  const handle = Option.getOrNull(readHandle(typed));
+  if (handle === null) return null;
+  const ownerId = yield* pageOwner(handle);
+  return ownerId === null
+    ? null
+    : yield* call(() => implGetPublicProfile(handle, ownerId));
+});
+
 export const handlersLayer = group.toLayer({
   listSorties: () => asUser(implListSorties),
   getSortie: ({ id }) =>
@@ -311,10 +317,15 @@ export const handlersLayer = group.toLayer({
       ),
       Effect.mapError(() => new ReiyaAway()),
     ),
-  getPublicProfile: ({ slug }) => call(() => implGetPublicProfile(slug)),
+  getPublicProfile: ({ handle }) => pageAt(handle),
   saveMyProfile: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => saveMyProfile(id, payload)),
-  getMyProfile: () => asUser(implGetMyProfile),
+  getMyProfile: () =>
+    Effect.gen(function* () {
+      const user = yield* CurrentUser;
+      const handle = yield* handleOfUser(user.id);
+      return yield* call(() => implGetMyProfile(user, handle));
+    }),
   joinSharedSortie: ({ token }) =>
     Effect.flatMap(CurrentUser, (user) => joinByLink(user, token)),
   getPlan: ({ token }) =>

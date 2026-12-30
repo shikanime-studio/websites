@@ -12,11 +12,25 @@ header, and at the foot of the screen on a phone.
 | ------------------------------------------------------- | --------------------------------------------------------------------- |
 | see your profile, and open the studio's other apps      | [`/settings`](https://accounts.shikanime.studio/settings)             |
 | change your name                                        | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
+| choose your handle                                      | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | let people find you by your name, or not                | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
 | see where you're signed in, and sign out everywhere else | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
 | choose the language and the theme, signed in or not     | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
+
+## Choose your handle
+
+Your handle is the one name that the studio's apps use for you in public
+addresses. In Sorties, your page is at
+`https://sorties.shikanime.studio/<your-handle>`.
+
+In **Profile**, under **Handle**, type one and press **Save handle**. It has 2 to
+48 letters without accents, numbers or dashes. Capitals become small letters.
+Each handle belongs to one person, and a few are kept for the apps' own pages.
+
+If you change it, the links to the old one stop working, and someone else can
+take it.
 
 ## Be found by your name
 
