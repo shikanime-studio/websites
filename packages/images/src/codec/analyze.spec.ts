@@ -3,7 +3,13 @@ import { readFileSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { validate } from "./analysis";
-import { analyze, analyzeJpeg, analyzeRaf, analyzeTiff } from "./analyze";
+import {
+  analyze,
+  analyzeArw,
+  analyzeJpeg,
+  analyzeRaf,
+  analyzeTiff,
+} from "./analyze";
 import { buildTiff, wrapJpeg } from "./exif/exif-fixture";
 import { FileDataView } from "./file-view";
 import { JpegDataView } from "./img";
@@ -45,6 +51,7 @@ function raf(jpeg: Uint8Array): Uint8Array {
 
 const containers = [
   ["image/tiff", (bytes: Uint8Array) => bytes],
+  ["image/x-sony-arw", (bytes: Uint8Array) => bytes],
   ["image/jpeg", (bytes: Uint8Array) => wrapJpeg(bytes)],
   ["image/x-fujifilm-raf", (bytes: Uint8Array) => raf(wrapJpeg(bytes))],
 ] as const;
@@ -134,6 +141,19 @@ describe("analyzeJpeg", () => {
       "needsRelocation",
     );
     expect(view.dirty).toEqual([]);
+  });
+});
+
+describe("analyzeArw", () => {
+  it("lets no value move the sensor data", () => {
+    const entries = [{ tag: 0x0110, value: "ILCE-7M4" }];
+    const bytes = buildTiff({ littleEndian: true, entries });
+    const view = new FileDataView(createMemoryStore(bytes));
+    view.setAnalysis(analyzeArw(view));
+    expect(view.setField("model", "ILCE-7")._tag).toBe("ok");
+    expect(view.setField("model", "ILCE-7M4 mark two")._tag).toBe(
+      "needsRelocation",
+    );
   });
 });
 

@@ -13,7 +13,8 @@ an account, and nothing is uploaded.
 
 - Use a browser that [can edit photos](./index.md#supported-browsers). Chrome
   and Edge support everything in this guide.
-- Have at least one JPEG or Fujifilm RAW (`.RAF`) photo on your computer.
+- Have at least one photo on your computer: a JPEG, or a RAW file of a Sony
+  (`.ARW`) or Fujifilm (`.RAF`) camera.
 
 ## Create a project
 

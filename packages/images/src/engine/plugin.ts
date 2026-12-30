@@ -4,7 +4,7 @@ import type {
   TgpuTexture,
   TgpuTextureView,
 } from "typegpu";
-import type { LensProfile } from "../codec/raf/raf-lens";
+import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { Body, Face } from "./graph/people";
 import type { Framing, Size } from "./passes/framing";
 import type { LensModel } from "./passes/lens";

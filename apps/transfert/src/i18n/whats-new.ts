@@ -10,6 +10,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "See Sony RAW photos on the page",
+        text: "Sony RAW files (.ARW) now show their picture before you download them, as Fujifilm ones do.",
+      },
+      fr: {
+        title: "Voyez les RAW de Sony sur la page",
+        text: "Les fichiers RAW de Sony (.ARW) montrent maintenant leur image avant le téléchargement, comme ceux de Fujifilm.",
+      },
+      ja: {
+        title: "ソニーのRAWをページで確認",
+        text: "ソニーのRAWファイル（.ARW）も、富士フイルムのRAWと同じように、ダウンロードする前に画像を見られるようになりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Transfert says when it is full itself",
         text: "A drive in the studio's storage now holds 1 GB, and everyone's files share 5 GB. Nothing you kept is deleted. For more room, keep your files in your Google Drive.",
       },

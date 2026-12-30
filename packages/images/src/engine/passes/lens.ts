@@ -1,4 +1,4 @@
-import type { LensProfile } from "../../codec/raf/raf-lens";
+import type { LensProfile } from "../../codec/sensor/lens-profile";
 import type { Overlay } from "../graph/overlay";
 import type { LensPlugin, RenderPlugin } from "../plugin";
 import { d, std } from "typegpu";

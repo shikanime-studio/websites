@@ -1,13 +1,14 @@
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
-import { LensProfileSchema } from "../codec/raf/raf-lens";
+import { LensProfileSchema } from "../codec/sensor/lens-profile";
 import {
   AddedEffectSchema,
   FoundPeopleSchema,
   GraphSchema,
   PictureIdSchema,
   ScopeKindSchema,
+  Shortfalls,
   ViewSchema,
 } from "../engine";
 import {
@@ -101,6 +102,7 @@ export class ImageRpcs extends RpcGroup.make(
       width: Schema.Finite,
       height: Schema.Finite,
       lens: Schema.optional(LensProfileSchema),
+      shortfall: Schema.optional(Schema.Literals(Shortfalls)),
     }),
     error: DrawError,
   }),
