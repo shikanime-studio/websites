@@ -1,12 +1,15 @@
+import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import type { Writable } from "effect/reactivity/Atom";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
 import {
+  family,
   keepAlive,
   kvs,
   runtime,
   withServerValue,
 } from "effect/reactivity/Atom";
+import { SORTIE_ROLES } from "./cast";
 import { Place } from "./place/place";
 
 /**
@@ -40,17 +43,17 @@ function draftAtom<S extends Schema.ConstraintCodec<any, any>>(
   );
 }
 
+const Days = Schema.Struct({
+  windowStartsOn: Schema.String,
+  windowDays: Schema.Number,
+  durationMinutes: Schema.Number,
+});
+
 export const SortieDraftSchema = Schema.Struct({
   kind: Schema.Literals(["shoot", "outing"]),
   title: Schema.String,
   /** Only a convention has days of its own. */
-  days: Schema.NullOr(
-    Schema.Struct({
-      windowStartsOn: Schema.String,
-      windowDays: Schema.Number,
-      durationMinutes: Schema.Number,
-    }),
-  ),
+  days: Schema.NullOr(Days),
   place: Schema.NullOr(Place),
   /** The convention of Reiya that it goes to. Its days are on its own clock. */
   convention: Schema.NullOr(
@@ -121,6 +124,59 @@ export const profileDraftAtom = draftAtom(
   Schema.NullOr(ProfileDraftSchema),
   null,
 );
+
+/** What a form holds. Null while it is as it was saved. */
+export type Kept<A> = { readonly value: A } | null;
+
+/** The draft of one form, for each sortie by its link or its number. */
+const formDraft = <S extends Schema.ConstraintCodec<any, any>>(
+  form: string,
+  value: S,
+) =>
+  family((sortie: string) =>
+    draftAtom(
+      `${form}:${sortie}`,
+      Schema.NullOr(Schema.Struct({ value })),
+      null,
+    ),
+  );
+
+const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+const Time = Schema.String.pipe(
+  Schema.refine((text): text is ISODateTimeString => TIME.test(text)),
+);
+
+/** What is typed on the page of a sortie, whichever form is open. */
+export const formDrafts = {
+  cast: formDraft(
+    "cast",
+    Schema.Struct({
+      characters: Schema.mutable(
+        Schema.Array(
+          Schema.Struct({ name: Schema.String, series: Schema.String }),
+        ),
+      ),
+      cast: Schema.mutable(
+        Schema.Array(
+          Schema.Struct({
+            id: Schema.String,
+            role: Schema.Literals(SORTIE_ROLES),
+            name: Schema.String,
+          }),
+        ),
+      ),
+    }),
+  ),
+  days: formDraft("days", Days),
+  guests: formDraft(
+    "guests",
+    Schema.Array(Schema.Struct({ name: Schema.String, email: Schema.String })),
+  ),
+  notes: formDraft("notes", Schema.String),
+  place: formDraft("place", Schema.NullOr(Place)),
+  time: formDraft("time", Schema.NullOr(Time)),
+};
 
 /** For whoever signs out: the next person must not find them. */
 export function forgetDrafts(storage: Storage): void {

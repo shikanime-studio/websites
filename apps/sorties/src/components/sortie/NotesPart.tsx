@@ -3,9 +3,11 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { StudioPanel } from "@shikanime-studio/design";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { StickyNote } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
+import { useFormDraft } from "../../hooks/useFormDraft";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 
 /** What to bring or where to meet, written by who runs the sortie. */
 export function NotesPart({
@@ -20,7 +22,19 @@ export function NotesPart({
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const { isBusy, saveNotes } = useDetailCalls({ id, token });
-  const [text, setText] = useState(notes ?? "");
+  const saved = notes ?? "";
+  const {
+    value: text,
+    isKept,
+    change,
+    forget,
+  } = useFormDraft(formDrafts.notes(token), saved);
+  // Read back after it was saved, it is no draft any more.
+  const isRead = isKept && text === saved;
+  const onRead = useEffectEvent(forget);
+  useEffect(() => {
+    if (isRead) onRead();
+  }, [isRead]);
   return (
     <StudioPanel icon={<StickyNote />} label={t("form.fieldNotes")}>
       <form
@@ -33,13 +47,15 @@ export function NotesPart({
         <TextArea
           isLabelHidden
           label={t("form.fieldNotes")}
-          onChange={setText}
+          onChange={(next) => {
+            change(() => next);
+          }}
           placeholder={t("form.fieldNotesPlaceholder")}
           rows={3}
           value={text}
           width="100%"
         />
-        {text.trim() === (notes ?? "").trim() ? null : (
+        {text.trim() === saved.trim() ? null : (
           <Button
             isLoading={isBusy}
             label={t("notes.save")}

@@ -8,15 +8,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "A refresh keeps your place",
-        text: "Refresh the page of a sortie, and the agenda is still on the same week, with the same form open. The back button of your phone closes a form before it leaves the page.",
+        text: "Refresh the page of a sortie, and the agenda is still on the same week, with the same form open and what you typed in it. The back button of your phone closes a form before it leaves the page.",
       },
       fr: {
         title: "La page reste où vous en étiez",
-        text: "Actualisez la page d'une sortie\u00A0: l'agenda reste sur la même semaine et le même formulaire reste ouvert. Le bouton retour du téléphone ferme d'abord le formulaire, puis quitte la page.",
+        text: "Actualisez la page d'une sortie\u00A0: l'agenda reste sur la même semaine et le même formulaire reste ouvert, avec ce que vous avez écrit. Le bouton retour du téléphone ferme d'abord le formulaire, puis quitte la page.",
       },
       ja: {
         title: "再読み込みしても元の画面のまま",
-        text: "予定のページを再読み込みしても、予定表は同じ週のまま、開いていたフォームもそのまま表示されます。スマートフォンの戻るボタンは、まずフォームを閉じます。",
+        text: "予定のページを再読み込みしても、予定表は同じ週のまま、開いていたフォームも入力した内容もそのまま残ります。スマートフォンの戻るボタンは、まずフォームを閉じます。",
       },
     },
   },

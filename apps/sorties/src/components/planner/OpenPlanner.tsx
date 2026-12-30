@@ -67,12 +67,13 @@ export function OpenPlanner({
       {form === "time" ? (
         <OwnDate
           isBusy={isBusy}
-          onChoose={(startsAt) => {
-            void onChoose(startsAt).then((isSet) => {
-              if (isSet) leaveWeek(planner);
-            });
+          onChoose={async (startsAt) => {
+            const isSet = await onChoose(startsAt);
+            if (isSet) leaveWeek(planner);
+            return isSet;
           }}
           timeZone={plan.timezone}
+          token={token}
         />
       ) : null}
       {isOwner && plan.canWriteEvent ? (

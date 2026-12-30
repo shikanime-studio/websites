@@ -5,8 +5,10 @@ import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useState } from "react";
+import { useFormDraft } from "../../hooks/useFormDraft";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 import { placeOf } from "../../lib/sortie/request";
 import { Client } from "../../rpc/client";
 import { PlaceField } from "./PlaceField";
@@ -28,7 +30,11 @@ export function PlaceEditor({
   const savePlace = useAtomSet(Client.mutation("setPlace"), {
     mode: "promiseExit",
   });
-  const [place, setPlace] = useState(initial);
+  const {
+    value: place,
+    change,
+    forget,
+  } = useFormDraft(formDrafts.place(token), initial);
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event: React.FormEvent) {
@@ -45,12 +51,18 @@ export function PlaceEditor({
     }
     // The page around has the place from its loader.
     await router.invalidate();
+    forget();
     onDone();
   }
 
   return (
     <form className="flex flex-col gap-4" onSubmit={save}>
-      <PlaceField onChange={setPlace} value={place} />
+      <PlaceField
+        onChange={(next) => {
+          change(() => next);
+        }}
+        value={place}
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           isLoading={isSaving}
@@ -58,7 +70,14 @@ export function PlaceEditor({
           type="submit"
           variant="secondary"
         />
-        <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
+        <Button
+          label={t("place.cancel")}
+          onClick={() => {
+            forget();
+            onDone();
+          }}
+          variant="ghost"
+        />
       </div>
     </form>
   );

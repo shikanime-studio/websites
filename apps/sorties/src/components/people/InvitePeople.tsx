@@ -4,8 +4,10 @@ import { Button } from "@astryxdesign/core/Button";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useDetailCalls } from "../../hooks/useDetailCalls";
+import { useFormDraft } from "../../hooks/useFormDraft";
 import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
+import { formDrafts } from "../../lib/draft";
 import { GuestNames } from "../shoot/GuestNames";
 import { GuestField } from "./GuestField";
 
@@ -66,7 +68,11 @@ function GuestEditor({
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const { isBusy, saveGuests } = useDetailCalls({ id, token });
-  const [chosen, setChosen] = useState(guests);
+  const {
+    value: chosen,
+    change,
+    forget,
+  } = useFormDraft(formDrafts.guests(token), guests);
   const [picked, setPicked] = useState<readonly GuestItem[]>([]);
   const [unfinished, setUnfinished] = useState("");
   return (
@@ -77,12 +83,14 @@ function GuestEditor({
         // Someone who was typed and not found would stay behind unseen.
         if (unfinished || picked.length > 0) return;
         void saveGuests(chosen).then((isSaved) => {
-          if (isSaved) onDone();
+          if (!isSaved) return;
+          forget();
+          onDone();
         });
       }}
     >
       <GuestField
-        onChange={setChosen}
+        onChange={change}
         onPicked={setPicked}
         onUnfinished={setUnfinished}
         picked={picked}
@@ -98,7 +106,14 @@ function GuestEditor({
           variant="secondary"
           {...onlineOnly}
         />
-        <Button label={t("place.cancel")} onClick={onDone} variant="ghost" />
+        <Button
+          label={t("place.cancel")}
+          onClick={() => {
+            forget();
+            onDone();
+          }}
+          variant="ghost"
+        />
       </div>
     </form>
   );
