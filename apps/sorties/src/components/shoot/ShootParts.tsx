@@ -1,5 +1,4 @@
 import type { Plan, SortieDetail } from "../../lib/types";
-import { useStudioUser } from "@shikanime-studio/app/auth/client";
 import { StudioPanel } from "@shikanime-studio/design";
 import { useHasFiles } from "../../hooks/useHasFiles";
 import { useMoment } from "../../hooks/useMoment";
@@ -29,7 +28,6 @@ export function ShootParts({
   plan: Plan | null;
 }) {
   const t = useWords();
-  const user = useStudioUser();
   const token = sortie.shareToken;
   const { status, isOwner } = sortie;
   const moment = useMoment(sortie);
@@ -52,9 +50,7 @@ export function ShootParts({
         positions: {
           spot: spots.positions,
           label: t("live.title"),
-          content: (
-            <LiveLocations canShare myName={user?.name ?? null} token={token} />
-          ),
+          content: <LiveLocations canShare sortie={sortie} />,
         },
         whenWhere: onPage(
           <>

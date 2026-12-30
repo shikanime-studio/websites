@@ -3,7 +3,7 @@
   "name": "sorties",
   "compatibility_date": "2026-09-07",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "src/server.ts",
   "routes": [
     {
       "pattern": "sorties.shikanime.studio",
@@ -42,5 +42,10 @@
       "bucket_name": "sorties",
     },
   ],
+  "durable_objects": {
+    "bindings": [{ "name": "LIVE_POSITIONS", "class_name": "LivePositions" }],
+  },
+  // They store nothing, but this is the kind that every plan has.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LivePositions"] }],
   "placement": { "mode": "smart" },
 }

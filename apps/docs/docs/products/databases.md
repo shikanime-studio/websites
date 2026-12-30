@@ -225,7 +225,6 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 | `sortie_attendee`      | who joined by the link             | `sortie`, `user`                           |
 | `sortie_cast`          | who is on the call sheet           | `sortie`, `user` when they have an account |
 | `sortie_invite`        | a link that gives a role           | `sortie`, `user`                           |
-| `sortie_location`      | a position that someone shares     | `sortie`, `user`                           |
 | `sortie_photo`         | photos from before Transfert       | `sortie`, `user`                           |
 | `sortie_character`     | who is photographed                | `sortie`, `character`                      |
 | `character`            | a character                        | `series`, when it has one                  |

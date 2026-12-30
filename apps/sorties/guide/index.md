@@ -17,6 +17,7 @@ Open Sorties at [sorties.shikanime.studio](https://sorties.shikanime.studio).
 | Plan an outing and send its link            | [Get started](./get-started.md)               |
 | Find a time that suits everyone             | [Find a date](./find-a-date.md)        |
 | Ask for a photoshoot, run it and deliver it | [Run a photoshoot](./photoshoot.md)    |
+| Find each other on the day                  | [Find each other on the day](./find-each-other.md) |
 | Send files to everyone who came             | [Share files](./share-files.md)        |
 | Show your coming shoots and your work       | [Make a public page](./public-page.md) |
 
@@ -45,8 +46,9 @@ The photographer and the client both run a shoot. Google only tells Sorties
 
 ## Notifications
 
-The bell tells you about requests, dates and files of your sorties, in
-every app of the studio. To turn it off, see
+The bell tells you about requests, dates and files of your sorties, and about
+who shares where they are or has arrived, in every app of the studio. To turn it
+off, see
 [Choose your notifications](https://accounts.shikanime.studio/guide/manage-account#choose-your-notifications).
 
 ## Without a connection

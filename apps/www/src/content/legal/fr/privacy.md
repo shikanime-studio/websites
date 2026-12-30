@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## En bref
@@ -71,8 +71,10 @@ langue, jusqu'à ce que vous les désactiviez ou vous y déconnectiez.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute
-  personne qui a le lien la voit. Elle disparaît au plus tard cinq minutes après
-  l'arrêt, puis elle est effacée.
+  personne qui a le lien la voit, et les participants sont prévenus une fois que
+  vous la partagez, et une fois que vous êtes sur place. Elle n'est jamais
+  enregistrée. Elle disparaît quand vous arrêtez, ou au plus tard cinq minutes
+  après une perte de connexion.
 
 ### Transfert
 

@@ -192,7 +192,7 @@ const en = {
 
   "live.title": "On the day",
   "live.hint":
-    "Everyone with the link sees where you are, until you stop or close this page.",
+    "Everyone with the link sees where you are, until you stop or leave this page. Keep it open on your screen.",
   "live.start": "Share where I am",
   "live.stop": "Stop sharing",
   "live.none": "Nobody is sharing where they are.",
@@ -201,7 +201,15 @@ const en = {
   "live.unsupportedHelp":
     "Open this page in another browser, such as Firefox or Chrome.",
   "live.denied": "The browser was not allowed to tell where you are.",
-  "live.failed": "Your position could not be sent.",
+  "live.lost": "No connection. This is where people were last seen.",
+  "live.refused":
+    "Only people who are on this sortie can share where they are.",
+  "live.mapLabel": "Map of everyone who shares",
+  "live.me": "{name} (you)",
+  "live.there": "There",
+  "live.away": "{distance} away",
+  "live.sharing": "You share where you are",
+  "live.place": "The place",
 
   "form.title": "New sortie",
   "form.fieldTitle": "Title",
@@ -282,6 +290,8 @@ const en = {
   "notif.photos_added": "New photos",
   "notif.photos_ready": "Photos ready",
   "notif.files_ready": "Files ready",
+  "notif.position_shared": "Sharing where they are",
+  "notif.arrived": "Arrived",
 
   "error.title": "Something went wrong.",
   "error.body":
@@ -571,7 +581,7 @@ const fr: Record<keyof typeof en, string> = {
 
   "live.title": "Le jour J",
   "live.hint":
-    "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez ou fermiez cette page.",
+    "Toute personne ayant le lien voit où vous êtes, jusqu'à ce que vous arrêtiez ou quittiez cette page. Gardez-la ouverte à l'écran.",
   "live.start": "Partager ma position",
   "live.stop": "Arrêter le partage",
   "live.none": "Personne ne partage sa position.",
@@ -580,7 +590,15 @@ const fr: Record<keyof typeof en, string> = {
   "live.unsupportedHelp":
     "Ouvrez cette page dans un autre navigateur, comme Firefox ou Chrome.",
   "live.denied": "Le navigateur n'a pas été autorisé à donner votre position.",
-  "live.failed": "Votre position n'a pas pu être envoyée.",
+  "live.lost": "Pas de connexion. Voici où chacun a été vu en dernier.",
+  "live.refused":
+    "Seules les personnes qui participent à cette sortie peuvent partager leur position.",
+  "live.mapLabel": "Carte de ceux qui partagent leur position",
+  "live.me": "{name} (vous)",
+  "live.there": "Sur place",
+  "live.away": "à {distance}",
+  "live.sharing": "Vous partagez votre position",
+  "live.place": "Le lieu",
 
   "form.title": "Nouvelle sortie",
   "form.fieldTitle": "Titre",
@@ -662,6 +680,8 @@ const fr: Record<keyof typeof en, string> = {
   "notif.photos_added": "Nouvelles photos",
   "notif.photos_ready": "Photos prêtes",
   "notif.files_ready": "Fichiers prêts",
+  "notif.position_shared": "Position partagée",
+  "notif.arrived": "Arrivée sur place",
 
   "error.title": "Quelque chose a cassé.",
   "error.body":
@@ -947,7 +967,7 @@ const ja: Record<keyof typeof en, string> = {
 
   "live.title": "当日",
   "live.hint":
-    "停止するかこのページを閉じるまで、リンクを持つ全員に現在地が見えます。",
+    "停止するかこのページを離れるまで、リンクを持つ全員に現在地が見えます。画面に開いたままにしてください。",
   "live.start": "現在地を共有",
   "live.stop": "共有を停止",
   "live.none": "現在地を共有している人はいません。",
@@ -956,7 +976,14 @@ const ja: Record<keyof typeof en, string> = {
   "live.unsupportedHelp":
     "Firefox や Chrome など、別のブラウザーでこのページを開いてください。",
   "live.denied": "現在地の取得が許可されませんでした。",
-  "live.failed": "現在地を送信できませんでした。",
+  "live.lost": "接続がありません。最後に確認できた場所を表示しています。",
+  "live.refused": "このお出かけの参加者だけが現在地を共有できます。",
+  "live.mapLabel": "現在地を共有している人の地図",
+  "live.me": "{name}（あなた）",
+  "live.there": "到着",
+  "live.away": "あと{distance}",
+  "live.sharing": "現在地を共有しています",
+  "live.place": "集合場所",
 
   "form.title": "新しい予定",
   "form.fieldTitle": "タイトル",
@@ -1040,6 +1067,8 @@ const ja: Record<keyof typeof en, string> = {
   "notif.photos_added": "新しい写真",
   "notif.photos_ready": "写真の準備ができました",
   "notif.files_ready": "ファイルの準備ができました",
+  "notif.position_shared": "現在地の共有が始まりました",
+  "notif.arrived": "到着しました",
 
   "error.title": "問題が発生しました。",
   "error.body": "予期しないエラーが起きました。予定は保存されています。",

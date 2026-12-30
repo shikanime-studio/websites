@@ -101,26 +101,6 @@ export const sortieAttendees = sqliteTable(
   (t) => [primaryKey({ columns: [t.sortieId, t.userId] })],
 );
 
-export const sortieLocations = sqliteTable(
-  "sortie_location",
-  {
-    id: text("id").primaryKey().$defaultFn(newId),
-    sortieId: text("sortie_id")
-      .notNull()
-      .references(() => sorties.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    lat: real("lat").notNull(),
-    lng: real("lng").notNull(),
-    accuracyMeters: real("accuracy_meters"),
-    createdAt: integer("created_at", { mode: "timestamp" })
-      .notNull()
-      .default(sql`(unixepoch())`),
-  },
-  (t) => [uniqueIndex("sortie_location_user").on(t.sortieId, t.userId)],
-);
-
 /** A franchise or work: "Genshin Impact", "Frieren". */
 export const series = sqliteTable(
   "series",
@@ -351,7 +331,6 @@ export interface Schema extends Record<string, unknown> {
   verifications: typeof verifications;
   sorties: typeof sorties;
   sortieAttendees: typeof sortieAttendees;
-  sortieLocations: typeof sortieLocations;
   sortiePhotos: typeof sortiePhotos;
   series: typeof series;
   characters: typeof characters;

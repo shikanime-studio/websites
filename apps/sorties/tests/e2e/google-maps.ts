@@ -2,8 +2,8 @@ import type { Page } from "@playwright/test";
 
 /**
  * A stand-in for Google Maps, which needs a key. It draws nothing, takes taps,
- * and says where its pin is in `data-pin`. A tap moves by a hundredth of a
- * degree for each pixel from the middle.
+ * and says where its pins are in `data-pin`, with the letter on each that has
+ * one. A tap moves by a hundredth of a degree for each pixel from the middle.
  */
 const script = `
 (() => {
@@ -13,13 +13,33 @@ const script = `
       this.zoom = zoom;
       const pins = new Set();
       const show = () => {
-        host.dataset.pin = [...pins].map(({ lat, lng }) => lat + "," + lng).join(" ");
+        host.dataset.pin = [...pins]
+          .map(({ at, about }) => (about.initial ?? "") + at.lat + "," + at.lng)
+          .join(" ");
+      };
+      const pinOf = ({ id, geometry, properties = {} }) => {
+        const pin = {
+          at: geometry,
+          about: { ...properties },
+          getId: () => id,
+          getProperty: (name) => pin.about[name],
+          setGeometry: (at) => { pin.at = at; show(); },
+          setProperty: (name, value) => { pin.about[name] = value; show(); },
+        };
+        return pin;
       };
       this.data = {
-        setStyle() {},
+        // As Google does, it asks for the style of each pin.
+        setStyle: (style) => { this.style = style; },
         forEach: (each) => [...pins].forEach(each),
+        getFeatureById: (id) => [...pins].find((pin) => pin.getId() === id),
         remove: (pin) => { pins.delete(pin); show(); },
-        add: ({ geometry }) => { pins.add(geometry); show(); },
+        add: (made) => {
+          const pin = pinOf(made);
+          if (typeof this.style === "function") this.style(pin);
+          pins.add(pin);
+          show();
+        },
       };
       host.addEventListener("click", ({ offsetX, offsetY }) => {
         const point = {
@@ -34,7 +54,11 @@ const script = `
     getZoom() { return this.zoom; }
     setZoom(zoom) { this.zoom = zoom; }
     panTo(point) { this.center = point; }
+    setCenter(point) { this.center = point; }
+    setOptions() {}
+    fitBounds() {}
   }
+  google.maps.SymbolPath = { CIRCLE: 0 };
   google.maps.importLibrary = async () => ({ Map });
   google.maps.__ib__();
 })();

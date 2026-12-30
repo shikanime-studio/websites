@@ -22,6 +22,13 @@
       "when": 1798596311670,
       "tag": "0015_clear_names",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798610100000,
+      "tag": "0016_positions_in_memory",
+      "breakpoints": true
     }
   ]
 }
