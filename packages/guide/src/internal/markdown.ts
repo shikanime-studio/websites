@@ -30,6 +30,7 @@ const Intro = Schema.Struct({
   title: Schema.String,
   position: Schema.NumberFromString,
   label: Schema.optional(Schema.String),
+  group: Schema.optional(Schema.String),
 });
 
 /** What the list of pages says of a file. */
@@ -46,6 +47,7 @@ export const introOf = Effect.fnUntraced(function* (
     position: intro.position,
     title: intro.title,
     label: intro.label ?? intro.title,
+    group: intro.group,
   };
 });
 

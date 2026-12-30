@@ -1,5 +1,6 @@
 ---
-position: 13
+position: 15
+group: Make a photo better
 ---
 
 # Retouch people

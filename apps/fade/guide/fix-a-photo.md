@@ -1,5 +1,6 @@
 ---
-position: 3
+position: 11
+group: Make a photo better
 ---
 
 # Fix a photo

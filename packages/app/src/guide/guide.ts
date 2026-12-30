@@ -15,6 +15,13 @@ export const readGuide = (path: string) =>
     onSome: (page) => Pages.read(page),
   });
 
+/** What the lists call a page of the guide, or nothing without it. */
+export const labelOf = (path: string): string =>
+  Option.match(Pages.find(path), {
+    onNone: () => "",
+    onSome: ({ label }) => label,
+  });
+
 /** What the browser calls a page of the guide. */
 export const titleOf = (path: string, app: string): string =>
   Option.match(Pages.find(path), {

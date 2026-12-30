@@ -1,5 +1,6 @@
 ---
-position: 11
+position: 3
+group: Begin
 label: Organize photos
 ---
 

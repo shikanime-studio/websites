@@ -17,6 +17,8 @@ const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
+const [nextPage, previousPage] = [/^Next/, /^Previous/];
+const pagesKey = /^Pages of the guide/;
 
 const whatsNew = [
   { language: "English", title: "What's new" },
@@ -96,10 +98,11 @@ export function testGuide(from: string, folder: URL) {
       await chooseInSettings(page, language);
       const heading = page.getByRole("heading", { level: 1, name: title });
       await expect(async () => {
-        if (await heading.isVisible()) return;
-        // Its key has the name of the page that is open.
-        await page.getByRole("main").getByRole("button").first().click();
-        await page.getByRole("menuitemradio").last().click({ timeout: 2000 });
+        await page
+          .getByRole("main")
+          .getByRole("link", { name: title, exact: true })
+          .first()
+          .click({ timeout: 2000 });
         await expect(heading).toBeVisible({ timeout: 2000 });
       }).toPass();
       await expect(page).toHaveURL(changesPage);
@@ -122,8 +125,44 @@ export function testGuide(from: string, folder: URL) {
     });
   }
 
+  test("the guide is read from one page to the next, and back", async ({
+    page,
+  }) => {
+    test.skip(addresses.length < 2, "It has a single page.");
+    const next = page.getByRole("link", { name: nextPage });
+    const previous = page.getByRole("link", { name: previousPage });
+    await page.goto("/guide");
+    await expect(previous).toHaveCount(0);
+    await expect(async () => {
+      await next.click({ timeout: 2000 });
+      await expect(page).not.toHaveURL(guide, { timeout: 2000 });
+    }).toPass();
+    await previous.click();
+    await expect(page).toHaveURL(guide);
+  });
+
   test.describe("on a phone", () => {
     test.use(phone());
+
+    test("the pages are behind a key that stays in reach", async ({ page }) => {
+      const address = await generated(
+        "a page to open",
+        fc.constantFrom(...addresses),
+      );
+      await page.goto("/guide");
+      const key = page.getByRole("button", { name: pagesKey });
+      const list = page.getByRole("dialog", { name: "Pages of the guide" });
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(key).toBeInViewport({ ratio: 1 });
+      await expect(async () => {
+        await key.click({ timeout: 2000 });
+        await expect(list).toBeVisible({ timeout: 2000 });
+      }).toPass();
+      await list.locator(`a[href="${address}"]`).click();
+      await expect(list).toBeHidden();
+      await expect(page).toHaveURL(new RegExp(`${address}$`));
+      await expect(key).toBeVisible();
+    });
 
     test("the guide is under the thumb, and fits", async ({ page }) => {
       const width = await generated(

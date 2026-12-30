@@ -1,5 +1,6 @@
 ---
-position: 14
+position: 22
+group: Work through a shoot
 ---
 
 # Sort a shoot

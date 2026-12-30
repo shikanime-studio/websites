@@ -1,5 +1,6 @@
 ---
-position: 4
+position: 21
+group: Work through a shoot
 ---
 
 # Finish a shoot

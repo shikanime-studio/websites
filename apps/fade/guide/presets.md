@@ -1,6 +1,7 @@
 ---
-position: 13
+position: 14
 label: Use presets
+group: Make a photo better
 ---
 
 # Use presets

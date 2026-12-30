@@ -1,5 +1,6 @@
 ---
-position: 22
+position: 42
+group: Make Fade yours
 ---
 
 # Add and manage plugins
