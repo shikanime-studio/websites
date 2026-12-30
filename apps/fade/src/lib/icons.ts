@@ -97,6 +97,7 @@ export const WorkspaceIcons: Readonly<Record<Workspace, LucideIcon>> = {
 export const PlaceIcons: Readonly<Record<OwnPlace, LucideIcon>> = {
   library: WorkspaceIcons.library,
   edit: SquarePen,
+  export: WorkspaceIcons.export,
 };
 
 export const ScopeIcons: Readonly<Record<ScopeId, LucideIcon>> = {

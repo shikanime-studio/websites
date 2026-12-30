@@ -150,10 +150,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
     await expect(page.getByRole("region", { name })).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Export" })
-    .click();
+  await page.getByRole("banner").getByRole("link", { name: "Export" }).click();
   const save = page.getByRole("button", { name: "Export photo" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);

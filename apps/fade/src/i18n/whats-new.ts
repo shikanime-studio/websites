@@ -58,6 +58,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Export and Guide are tabs",
+        text: "They are at the top of the window, beside Library and Edit, and no longer among the panels. On a phone, Export is at the foot of every page, and the guide is behind the name Fade at the top.",
+      },
+      fr: {
+        title: "Export et Guide sont des onglets",
+        text: "Ils sont en haut de la fenêtre, à côté de Galerie et Retouche, et non plus parmi les panneaux. Sur téléphone, Export est en bas de chaque page, et le guide derrière le nom Fade, en haut.",
+      },
+      ja: {
+        title: "書き出しとガイドがタブに",
+        text: "パネルの中ではなく、ウィンドウの上のライブラリと編集の横にあります。スマートフォンでは、書き出しはどのページでも下に、ガイドは上の「Fade」の名前を押すと出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Find lint on clothes",
         text: "Fade looks for small spots on what people wear and covers them. In Retouch, press Heal spots, then Find lint. Check the result, as it can take a button for lint.",
       },

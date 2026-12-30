@@ -1,39 +1,41 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { testGuide } from "@shikanime-studio/config/guide-page";
-import { fixture, openFolder, photo, search } from "./folder";
+import { fixture, openFolder, pageTab, photo, search } from "./folder";
 
-/** Learning how to do something in Fade, while doing it. */
+/** Learning how to do something in Fade. */
 
 const name = "_DSC0385.JPG";
-const guide = (page: Page) =>
-  page.getByRole("region", { name: "Guide", exact: true });
 const title = (page: Page, name: string) =>
   page.getByRole("article").getByRole("heading", { name, level: 1 });
 
-test("the guide is read beside the photo", async ({ page }) => {
+test("the guide is a tab, and the photo is there again after it", async ({
+  page,
+}) => {
   await openFolder(page, [fixture(name)]);
-  await page.getByRole("tab", { name: "Guide", exact: true }).click();
-  const panel = guide(page);
+  const tabs = page.getByRole("banner");
+  await tabs.getByRole("link", { name: "Guide", exact: true }).click();
   await expect(title(page, "Fade")).toBeVisible();
-
-  // A link of the guide opens in it, and the photo stays.
-  await panel.getByRole("link", { name: "Fix a photo", exact: true }).click();
-  await expect(title(page, "Fix a photo")).toBeVisible();
+  await tabs.getByRole("link", { name: "Edit", exact: true }).click();
   await expect(photo(page, name)).toBeVisible();
+});
 
-  // Pictures are small there, and can be looked at.
-  const small = panel.getByRole("img", { name: "The sliders of Light" });
-  await small.click();
-  await expect(
-    page.getByRole("dialog").getByRole("img", { name: "The sliders of Light" }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  await panel.getByRole("button", { name: "Back to the page before" }).click();
-  await expect(title(page, "Fade")).toBeVisible();
-  await expect(photo(page, name)).toBeVisible();
+  test("the guide is behind the name of the app", async ({ page }) => {
+    await openFolder(page, [fixture(name)]);
+    const apps = page.getByRole("button", { name: "Fade: change app" });
+    await apps.tap();
+    const guide = page
+      .getByRole("banner")
+      .getByRole("link", { name: /^Guide/ });
+    await guide.tap();
+    await expect(title(page, "Fade")).toBeVisible();
+    await expect(guide).toBeHidden();
+    await pageTab(page, "Edit").tap();
+    await expect(photo(page, name)).toBeVisible();
+  });
 });
 
 test("a page of the guide is found by its name in the search", async ({
@@ -42,7 +44,6 @@ test("a page of the guide is found by its name in the search", async ({
   await openFolder(page, [fixture(name)]);
   await search(page, "finish a shoot");
   await expect(title(page, "Finish a shoot")).toBeVisible();
-  await expect(photo(page, name)).toBeVisible();
 });
 
 testGuide("/projects", new URL("../../guide/", import.meta.url));

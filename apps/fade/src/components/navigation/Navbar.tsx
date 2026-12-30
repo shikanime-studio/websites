@@ -26,8 +26,6 @@ export function Navbar({
       accountsSite={ACCOUNTS_SITE}
       actions={actions}
       app="fade"
-      // The editor has the guide as a panel, beside the photo.
-      hasGuide={place === undefined}
       home={useProjectsHome(isHome)}
       links={places}
       settings={`/settings${search}`}

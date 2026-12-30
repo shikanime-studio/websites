@@ -7,6 +7,7 @@ import { Icon } from "../icons/Icon";
 import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioMark } from "../icons/StudioMark";
 import { StudioApps } from "./StudioApps";
+import { StudioGuideLink } from "./StudioGuideLink";
 
 /** The first page of an app. It is called Home where the app gives no name. */
 export interface StudioHome {
@@ -52,6 +53,8 @@ export interface StudioHeaderProps {
   brand: StudioHome & { name: string };
   /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
+  /** The last page, which is in the list of apps where there are no tabs. */
+  guide?: StudioHeaderLink;
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
@@ -79,6 +82,7 @@ const IconsOnly = "(max-width: 1239.98px)";
 export function StudioHeader({
   brand,
   links = [],
+  guide,
   center,
   actions,
   news,
@@ -94,6 +98,7 @@ export function StudioHeader({
   const tabs: StudioHeaderLink[] = [
     { ...brand, label: homeLabel, icon: homeIcon },
     ...links,
+    ...(guide ? [guide] : []),
   ];
   return (
     <header className="studio-header">
@@ -107,7 +112,15 @@ export function StudioHeader({
               "aria-label": brand.name,
             })}
           </Tooltip>
-          <StudioApps current={brand.name} />
+          <StudioApps current={brand.name}>
+            {guide && (
+              <StudioGuideLink
+                current={brand.name}
+                link={guide}
+                renderLink={renderLink}
+              />
+            )}
+          </StudioApps>
         </div>
 
         <nav aria-label={brand.name} className="studio-header__links">

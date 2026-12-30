@@ -19,6 +19,7 @@ const startTitle = /^Get started/;
 const somethingSaid = /\S/;
 const [nextPage, previousPage] = [/^Next/, /^Previous/];
 const pagesKey = /^Pages of the guide/;
+const [appsKey, guideLink] = [/: change app$/, /^Guide/];
 
 const whatsNew = [
   { language: "English", title: "What's new" },
@@ -157,6 +158,19 @@ export function testGuide(from: string, folder: URL) {
       await expect(list).toBeHidden();
       await expect(page).toHaveURL(new RegExp(`${address}$`));
       await expect(key).toBeVisible();
+    });
+
+    test("the name of the app opens the way to the guide", async ({ page }) => {
+      await page.goto(from);
+      await expect(async () => {
+        await page.getByRole("button", { name: appsKey }).tap();
+        const way = page
+          .getByRole("banner")
+          .getByRole("link", { name: guideLink });
+        await way.tap({ timeout: 2000 });
+        await expect(page).toHaveURL(guide, { timeout: 2000 });
+        await expect(way).toBeHidden();
+      }).toPass();
     });
 
     test("the settings lead to the guide and what is new, and it fits", async ({

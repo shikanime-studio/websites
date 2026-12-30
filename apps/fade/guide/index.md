@@ -11,9 +11,10 @@ Fujifilm RAW files. Your photos stay on your device, unless you choose to share
 them.
 
 Open Fade at [fade.shikanime.studio](https://fade.shikanime.studio). This guide is
-always there: press the tab **Guide** beside your photo.
+always there: press **Guide** at the top of the window. On a phone, it is
+behind the name **Fade**.
 
-![Fade with a photo open, its steps under it and the tools beside it.](./images/guide-tab.webp)
+![Fade with a photo open, its steps under it and the tools beside it.](./images/editing.webp)
 
 ## What you can do
 
@@ -74,13 +75,13 @@ always there: press the tab **Guide** beside your photo.
 Editing needs a browser with WebGPU. Without it, you can still look at a photo.
 The numbers are the first version that works.
 
-| Browser                           | Edit photos            | Open and save to folders | Export as WebP |
-| --------------------------------- | ---------------------- | ------------------------ | -------------- |
-| Chrome and Edge on a computer     | 113                    | 86                       | 79             |
-| Chrome on Android                 | 121                    | 132                      | 69             |
-| Safari, and any browser on an iPhone | 26                  | no                       | no             |
-| Firefox on a computer             | 141, on some computers | no                       | 105            |
-| Firefox on Android                | no                     | no                       | 105            |
+| Browser                              | Edit photos            | Open and save to folders | Export as WebP |
+| ------------------------------------ | ---------------------- | ------------------------ | -------------- |
+| Chrome and Edge on a computer        | 113                    | 86                       | 79             |
+| Chrome on Android                    | 121                    | 132                      | 69             |
+| Safari, and any browser on an iPhone | 26                     | no                       | no             |
+| Firefox on a computer                | 141, on some computers | no                       | 105            |
+| Firefox on Android                   | no                     | no                       | 105            |
 
 Without folders, you [choose photos](./projects.md#work-without-folders)
 one by one or several at once, and exports go to your downloads.

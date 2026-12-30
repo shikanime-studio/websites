@@ -60,7 +60,7 @@ them.
   to copy that names no photo.
 - Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
-- A guide with pictures, in a tab beside the photo. It opens without a
+- A guide with pictures, in a tab of its own. It opens without a
   connection. In English only.
 - An assistant such as Claude can look at the open project, and edit it if you
   choose so. Its edits can be undone, and it asks before it saves a file.

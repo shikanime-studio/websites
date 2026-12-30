@@ -134,36 +134,33 @@ test("addresses of the five workspaces lead to the same tools", async ({
   await expect(slider(page, "Dehaze")).toBeVisible();
   await at("frame");
   await expect(button(page, "Crop photo")).toBeVisible();
-  // The folder opens by itself, with the tab of the export in front.
+  // The folder opens by itself.
   await page.goto("/?workspace=export");
   await expect(panel(page, "Export")).toBeVisible();
-  await expect(page).not.toHaveURL(/export/);
 });
 
-test("the export is a tab beside the tools, in both places", async ({
+test("the export is a tab of its own, and no panel of the others", async ({
   page,
 }) => {
-  await expect(tab(page, "Export")).toHaveAttribute("aria-selected", "false");
-  await tab(page, "Export").click();
+  const other = fixture("_DSC0455.JPG");
+  await openFolder(page, [{ name, bytes }, other]);
+  await expect(tab(page, "Export")).toHaveCount(0);
+  await enter(page, "Export");
   await expect(button(page, "Export photo")).toBeEnabled();
   await expect(photo(page, name)).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveCount(0);
-  await tab(page, "Edit").click();
-  await expect(slider(page, "Exposure")).toBeVisible();
 
-  // The button in the header leads there, also when it is out of sight.
+  // The photo that leaves is chosen there.
+  await button(page, `Select ${other.name}`).click();
+  await expect(photo(page, other.name)).toBeVisible();
+
   await enter(page, "Library");
-  await button(page, "Hide Library").click();
   await expect(tab(page, "Export")).toHaveCount(0);
-  await enter(page, "Export");
-  await expect(panel(page, "Export")).toBeVisible();
-  await expect(button(page, "Export photo")).toBeEnabled();
-
-  // It can stand by itself, with the tools beside it.
+  await page.goBack();
+  await expect(button(page, "Export photo")).toBeVisible();
   await enter(page, "Color");
-  await dragPanel(page, "Export", { x: 5, y: 300 });
-  await expect.poll(async () => (await boxOf(page, "Export")).x).toBe(0);
   await expect(slider(page, "Exposure")).toBeVisible();
+  await expect(photo(page, other.name)).toBeVisible();
 });
 
 test("folding Frame ends the crop, and so does leaving", async ({ page }) => {

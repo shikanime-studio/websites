@@ -1,7 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import type { SearchEntry } from "../../lib/workspace/search";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { GuideAddress } from "@shikanime-studio/app/guide";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -66,7 +68,6 @@ import {
   Workspaces,
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
-import { useOpenGuide } from "../guide/useOpenGuide";
 import { useGallery } from "../photos/useGallery";
 import { useIsPhone } from "../useIsPhone";
 import { useEditGroups } from "./useEditGroups";
@@ -291,12 +292,12 @@ function usePanelEntries(): readonly SearchEntry[] {
 /** The pages of the guide, by what they are about. */
 function useGuideEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const open = useOpenGuide();
+  const navigate = useNavigate();
   return Pages.all.map(({ path, title }) => ({
     id: `guide:${path}`,
     ...{ group: t("guide"), label: title, isSearchedOnly: true },
     icon: BookOpen,
-    run: () => open({ path }),
+    run: () => void navigate({ href: Spot.toAddress(GuideAddress, { path }) }),
   }));
 }
 

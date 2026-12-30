@@ -30,7 +30,6 @@ import { useChoiceKeys } from "../hooks/photos/useChoiceKeys";
 import { useGallery } from "../hooks/photos/useGallery";
 import { useRatingKeys } from "../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../hooks/useIsPhone";
-import { useExportAddress } from "../hooks/workspace/useExportAddress";
 import { useWorkspace } from "../hooks/workspace/useWorkspace";
 import { wordIn } from "../i18n/messages";
 import { editorSearch } from "../lib/address";
@@ -51,6 +50,7 @@ import { ownPanelsAtom } from "../lib/workspace/panel-atoms";
 import { ownPlacesAtom } from "../lib/workspace/places";
 import { ownToolsAtom } from "../lib/workspace/tools";
 import { workspaceAtom } from "../lib/workspace/workspace-atoms";
+import { placeOf } from "../lib/workspace/workspaces";
 
 const APP_NAME = "Fade";
 
@@ -73,7 +73,6 @@ function GalleryContainer() {
   const gallery = useGallery();
   useCopyKeys();
   useChoiceKeys();
-  useExportAddress();
   useRatingKeys();
   const isPhone = useIsPhone();
   const { workspace, place } = useWorkspace();
@@ -139,7 +138,7 @@ function PhoneLayout() {
       {!isBrowsing && <AskBar />}
       <ChosenBar isBrowsing={isBrowsing} />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
-      {workspace !== "library" && <EditTabs />}
+      {placeOf(workspace) === "edit" && <EditTabs />}
     </>
   );
 }

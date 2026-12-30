@@ -11,14 +11,15 @@ const files = ["a.JPG", "b.JPG", "c.JPG"].map((name) => ({ name, bytes }));
 /** The panels of each place, by their ids. */
 const Panels = {
   Edit: [
-    ...["versions", "steps", "photos", "tools", "export"],
+    ...["versions", "steps", "photos", "tools"],
     ...["histogram", "waveform", "parade", "vectorscope"],
     ...["frame", "color", "effects"],
   ],
-  Library: ["tools", "export"],
+  Library: ["tools"],
+  Export: ["export"],
 };
 const cases = fc.oneof(
-  ...(["Edit", "Library"] as const).map((place) =>
+  ...(["Edit", "Library", "Export"] as const).map((place) =>
     fc.record({
       place: fc.constant(place),
       id: fc.constantFrom(...Panels[place]),
@@ -47,7 +48,9 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
 /** Start again with a grid, as if someone had dragged it so before. */
 async function arrange(page: Page, grid: object) {
   await page.evaluate((stored) => {
-    const settings = { layouts: { edit: stored, library: stored } };
+    const settings = {
+      layouts: { edit: stored, library: stored, export: stored },
+    };
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);
   await page.reload();
