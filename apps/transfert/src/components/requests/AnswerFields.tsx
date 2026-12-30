@@ -7,10 +7,10 @@ import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { failureWords } from "@shikanime-studio/foundation/sending/failures";
 import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { MAX_MESSAGE_LENGTH } from "@shikanime-studio/sdk/details";
+import { MAX_MESSAGE_LENGTH } from "@shikanime-studio/transfert-sdk/details";
+import { MAX_NAME_LENGTH } from "@shikanime-studio/transfert-sdk/requests";
 import { useWords } from "../../i18n/messages";
 import { answerFailureWords } from "../../lib/requests/answer-files";
-import { MAX_NAME_LENGTH } from "../../rpc/requests";
 
 /** What someone says with their files, which stays while they are sent. */
 export interface Said {

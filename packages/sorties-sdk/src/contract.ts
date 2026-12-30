@@ -11,8 +11,8 @@ import {
   SubjectKey,
   SubjectSchema,
 } from "@shikanime-studio/sdk/subjects";
-import { NewTransfer } from "@shikanime-studio/sdk/transfer";
 import { Coordinates, Day } from "@shikanime-studio/std";
+import { NewTransfer } from "@shikanime-studio/transfert-sdk/transfer";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 

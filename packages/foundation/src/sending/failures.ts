@@ -1,16 +1,19 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import type { useSendingWords } from "./words";
-import { NotKept } from "@shikanime-studio/sdk/handover";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
+import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { FileSize } from "@shikanime-studio/std";
+import { NotKept } from "@shikanime-studio/transfert-sdk/handover";
 import {
   LinkGone,
   NoRoom,
   OtherFiles,
   StudioFull,
-} from "@shikanime-studio/sdk/sending";
-import { NotSignedIn } from "@shikanime-studio/sdk/session";
-import { TooFast } from "@shikanime-studio/sdk/too-fast";
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/sdk/transfer";
-import { FileSize } from "@shikanime-studio/std";
+} from "@shikanime-studio/transfert-sdk/sending";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { Match, Schema } from "effect";
 
 /**

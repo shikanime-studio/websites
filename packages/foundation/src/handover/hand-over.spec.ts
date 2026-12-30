@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Handover, Outcome } from "@shikanime-studio/sdk/handover";
+import type { Handover, Outcome } from "@shikanime-studio/transfert-sdk/handover";
 import type { FileToSend } from "../sending/files";
 import { Blob as CloneableBlob } from "node:buffer";
 import {
@@ -7,7 +7,7 @@ import {
   handoverUrl,
   NotKept,
   OutcomeUnknown,
-} from "@shikanime-studio/sdk/handover";
+} from "@shikanime-studio/transfert-sdk/handover";
 import { Effect, Fiber, Result } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";

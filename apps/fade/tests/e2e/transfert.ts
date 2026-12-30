@@ -1,11 +1,11 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import type { Outcome } from "@shikanime-studio/sdk/handover";
+import type { Outcome } from "@shikanime-studio/transfert-sdk/handover";
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { expect } from "@playwright/test";
 import { pageScript, scriptPage } from "@shikanime-studio/config/page-script";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Schema } from "effect";
 
 const site = developmentSite("transfert");

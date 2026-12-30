@@ -1,7 +1,7 @@
-import type { Outcome } from "@shikanime-studio/sdk/handover";
+import type { Outcome } from "@shikanime-studio/transfert-sdk/handover";
 import type { Release } from "./releases";
 import { askOutcomes } from "@shikanime-studio/foundation/handover";
-import { transferUrl } from "@shikanime-studio/sdk/transfer";
+import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Option, Schema } from "effect";
 import { call } from "../../rpc/client";
 import { TRANSFERT_SITE } from "../config";
