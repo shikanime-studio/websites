@@ -36,6 +36,7 @@ import {
   selectedLayerAtom,
   stackAtom,
 } from "../../lib/edits/edits-atoms";
+import { noteOn, pinnedVersions } from "../../lib/edits/marks";
 import {
   lastSharedChangeAtom,
   undoAllAtom,
@@ -199,6 +200,11 @@ function useEditEntries(): readonly SearchEntry[] {
       ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }]
       : [];
   const { id: shown } = shownVersion(active.edits);
+  // Those of this fork, and what is pinned in the others.
+  const versions = new Set([
+    ...history(active.edits),
+    ...pinnedVersions(active.edits),
+  ]);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
       does(label, icon, run, !isDisabled),
@@ -217,13 +223,15 @@ function useEditEntries(): readonly SearchEntry[] {
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
-    ...history(active.edits).map((version) => ({
+    ...Array.from(versions, (version) => ({
       id: `version:${version.id}`,
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
       icon: History,
       detail:
-        version.id === shown ? t("version.shownNow") : version.author?.name,
+        version.id === shown
+          ? t("version.shownNow")
+          : noteOn(active.edits, version.id) || version.author?.name,
       run: () => dispatch({ _tag: "showVersion", version: version.id }),
     })),
   ];

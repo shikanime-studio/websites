@@ -30,6 +30,7 @@ import {
   mapSteps,
   stepsIn,
 } from "./edit-graph";
+import { hasMarks, NoteSchema, PinSchema } from "./marks";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
@@ -71,17 +72,24 @@ export const PhotoEditsSchema = Schema.Struct({
   /** The version the draft is of, when that is not the fork's newest. */
   shown: Schema.optionalKey(Schema.String),
   draft: GraphSchema,
+  /** Which versions are pinned, or were. */
+  pins: Schema.optionalKey(Schema.Array(PinSchema)),
+  /** What is written on versions, or was. */
+  notes: Schema.optionalKey(Schema.Array(NoteSchema)),
 }).check(
-  Schema.makeFilter(({ versions, forks, fork, shown }) => {
-    const ids = new Set(versions.map(({ id }) => id));
-    return (
-      (forks.some(({ id }) => id === fork) &&
-        forks.every(({ head }) => ids.has(head)) &&
-        (shown === undefined || ids.has(shown)) &&
-        versions.every(({ parent }) => parent === null || ids.has(parent))) ||
-      "The history refers to something it does not contain"
-    );
-  }),
+  Schema.makeFilter(
+    ({ versions, forks, fork, shown, pins = [], notes = [] }) => {
+      const ids = new Set(versions.map(({ id }) => id));
+      return (
+        (forks.some(({ id }) => id === fork) &&
+          forks.every(({ head }) => ids.has(head)) &&
+          (shown === undefined || ids.has(shown)) &&
+          [...pins, ...notes].every(({ version }) => ids.has(version)) &&
+          versions.every(({ parent }) => parent === null || ids.has(parent))) ||
+        "The history refers to something it does not contain"
+      );
+    },
+  ),
 );
 
 export type Version = typeof VersionSchema.Type;
@@ -870,13 +878,12 @@ const isEllipse = (mask: Mask) =>
  * Which builds of Fade can read these edits: 1 for all that have versions, 2
  * for those that know of splits, 3 for those that know of color ranges, 4 for
  * those that know of pictures, 5 for those that know of removed objects, 6 for
- * those that can bend a photo, 7 for those that know of ellipses. Others must
- * leave them alone.
+ * those that can bend a photo, 7 for those that know of ellipses, 8 for those
+ * that know of pins and notes. Others must leave them alone.
  */
-export function formatOf({
-  versions,
-  draft,
-}: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
+export function formatOf(edits: PhotoEdits): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
+  if (hasMarks(edits)) return 8;
+  const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
   if (layers.some(({ mask }) => isEllipse(mask))) return 7;

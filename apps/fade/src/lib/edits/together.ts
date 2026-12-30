@@ -20,6 +20,8 @@ export function isForAll(command: EditCommand): command is DraftCommand {
     case "fork":
     case "switchFork":
     case "commit":
+    case "pin":
+    case "note":
       return false;
     case "adjust":
       return findPlugin(command.module)?.kind !== "frame";
