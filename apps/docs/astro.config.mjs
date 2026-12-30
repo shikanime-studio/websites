@@ -8,7 +8,7 @@ const {
   adapter: _,
   integrations = [],
   ...site
-} = studioSite("docs", "https://docs.shikanime.studio");
+} = studioSite({ app: "docs", site: "https://docs.shikanime.studio" });
 
 // https://astro.build/config
 export default defineConfig({

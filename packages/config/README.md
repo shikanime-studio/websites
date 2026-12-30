@@ -33,7 +33,9 @@ config files, as its tools look for them, but each holds only what is its own.
 export default appLint(studioWordsLint);
 
 // vite.config.ts: its own plugins go before or after
-export default defineConfig({ plugins: [devtools(), studioApp("reiya")] });
+export default defineConfig({
+  plugins: [devtools(), studioApp({ app: "reiya" })],
+});
 
 // vitest.config.ts
 export default defineConfig({ test: componentTests });

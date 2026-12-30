@@ -103,8 +103,22 @@ that was learned. From there on nobody checks it again. See
 
 ### Packages
 
-A package is written like the packages of Effect, so that whoever knows one
-knows all. `packages/plugins` is the example.
+A package feels native where it is used, as if the makers of that tool had
+written it. One that is used in several places has an entry for each, named after
+the tool, and nothing of one tool is in the entry of another.
+
+| Used in             | Looks like                                                                               | Entry                |
+| ------------------- | ---------------------------------------------------------------------------------------- | -------------------- |
+| our own code        | the packages of Effect, as below. `packages/plugins` is the example                      | `.`, or one by name  |
+| `vite.config.ts`    | a Vite plugin: a function with one object of options, whose plugins have a `name`        | `./vite`             |
+| `astro.config.mjs`  | an Astro integration: the same, with `hooks`                                             | `./astro`            |
+| `eslint.config.ts`  | flat config: an object, or a function that takes more of them                            | `./eslint`           |
+| `vitest.config.ts`, `playwright.config.ts` | what `defineConfig` of that tool takes                            | `./vitest`, `./playwright` |
+| a page              | React and Astryx: components, `use…` hooks, props with their names, `ReactNode` children | `.`, or one by name  |
+| a service worker    | the platform: events, `Request` and `Response`, and no library to download               | what registers it    |
+
+What only computes behind such an entry still follows the rules for our own
+code. Those are:
 
 - **Modules** — A module is one concept. `index.ts` exports each under its name,
   `export * as OpenList from "./open-list"`, and nothing else. It is used as
@@ -132,9 +146,7 @@ knows all. `packages/plugins` is the example.
   a service worker, a React component
 - **Comments** — Each export says in a sentence what it is for
 
-`packageLint` checks what it can of this. Packages of components (`design`,
-`icons`, `preview`) and `config` keep the rules above for what is not a
-component or a tool.
+`packageLint` checks what it can of this, in packages for our own code.
 
 ### Databases
 

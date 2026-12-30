@@ -23,9 +23,12 @@ its own.
   what was found, so nothing checks it again
   ([Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)).
   The linter refuses type casts (`as`) outside of tests.
-- **Packages** of `websites` look like those of [Effect](https://effect.website):
-  one module for each concept, used as `OpenList.make`, with typed errors and no
-  promises. "Packages" in its `AGENTS.md` has the details.
+- **Packages** of `websites` feel native where they are used. What our own code
+  uses looks like [Effect](https://effect.website): one module for each concept,
+  used as `OpenList.make`, with typed errors and no promises. What another tool
+  uses looks like that tool's own: a Vite plugin in `./vite`, an Astro
+  integration in `./astro`, a component for a page. "Packages" in its
+  `AGENTS.md` has the details.
 - **Secrets** are never written in clear. See
   [Identity and secrets](../infrastructure/identity-secrets.md#secrets).
 

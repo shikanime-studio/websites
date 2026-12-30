@@ -5,7 +5,7 @@ import { legalMarkdown } from "./src/lib/legal-markdown";
 
 // https://astro.build/config
 export default defineConfig({
-  ...studioSite("www", "https://shikanime.studio"),
+  ...studioSite({ app: "www", site: "https://shikanime.studio" }),
   markdown: {
     processor: satteri({
       mdastPlugins: [legalMarkdown],
