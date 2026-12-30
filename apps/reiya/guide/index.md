@@ -32,6 +32,11 @@ are also found by their Japanese name and by their series. A search
 is in the address of the page, so you can share it. The open tab and the
 open item are in the address too, and are still there after a refresh.
 
+## Ask an assistant
+
+An assistant such as Claude can look things up here for you. See
+[Connect an assistant](./assistant.md).
+
 ## Sign in
 
 You sign in with your Shikanime Studio [account](https://accounts.shikanime.studio/guide). Signing

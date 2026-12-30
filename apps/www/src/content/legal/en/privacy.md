@@ -122,6 +122,16 @@ Fade keeps their email address until they answer, or for up to 14 days.
 Reiya keeps your account. The others keep nothing about you, apart from the
 recording of visits that you can allow, and the reports below.
 
+### Assistants
+
+You can connect an assistant such as Claude to an app, on your own computer. It
+then asks the tab that is open, and nothing of it passes through us. What it
+reads goes to the company that runs it, under that company's terms: photos in
+Fade as described above, your sorties and the names of who takes part, the
+links that you sent with Transfert, your notifications, and which apps use your
+account. It gets no passwords and no email addresses. Nothing is connected until
+you enter its code in the settings of an app, and you can stop it there.
+
 ### When something breaks
 
 When a page of an app breaks, your browser tells our server what kind of error it

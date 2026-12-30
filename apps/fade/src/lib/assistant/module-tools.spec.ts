@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { Reply } from "@shikanime-studio/fade-mcp";
+import type { Reply } from "@shikanime-studio/mcp";
 import type { PhotoEdits } from "../edits/edits";
 import { Effect, Layer, Option, Schema } from "effect";
 import * as fc from "fast-check";

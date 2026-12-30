@@ -155,6 +155,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Start in Explore, then come back when you need something new to draw, buy, or find for your next con.",
     "home.go": "Go to Explore",
     "user.privacy": "How Reiya handles your data",
+    "assistant.why":
+      "Let an assistant such as Claude look things up in Reiya: conventions, merch and characters. It sees what anybody can see here, and nothing about you.",
+    "assistant.tool.list_conventions": "List conventions",
+    "assistant.tool.get_convention": "Get a convention",
+    "assistant.tool.list_merch": "List merch",
+    "assistant.tool.find_characters": "Find characters",
   },
   fr: {
     "app.description": "Ruinons-nous ensemble",
@@ -313,6 +319,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Commencez par Explorer, puis revenez quand vous cherchez quoi dessiner, acheter ou trouver pour votre prochaine convention.",
     "home.go": "Aller à Explorer",
     "user.privacy": "Comment Reiya traite vos données",
+    "assistant.why":
+      "Laissez un assistant comme Claude chercher dans Reiya : conventions, goodies et personnages. Il voit ce que tout le monde peut voir ici, et rien sur vous.",
+    "assistant.tool.list_conventions": "Lister les conventions",
+    "assistant.tool.get_convention": "Lire une convention",
+    "assistant.tool.list_merch": "Lister les goodies",
+    "assistant.tool.find_characters": "Chercher des personnages",
   },
   ja: {
     "app.description": "一緒に散財しましょう",
@@ -464,6 +476,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "まずは「探す」から。描きたいもの、買いたいもの、次のイベントのお目当てを探しに、また来てください。",
     "home.go": "探しに行く",
     "user.privacy": "Reiya でのデータの取り扱い",
+    "assistant.why":
+      "Claude などのアシスタントが、Reiya でイベント、グッズ、キャラクターを調べられるようにします。見えるのは誰でも見られる情報だけで、あなたのことは伝わりません。",
+    "assistant.tool.list_conventions": "イベントを一覧表示",
+    "assistant.tool.get_convention": "イベントを取得",
+    "assistant.tool.list_merch": "グッズを一覧表示",
+    "assistant.tool.find_characters": "キャラクターを探す",
   },
 });
 

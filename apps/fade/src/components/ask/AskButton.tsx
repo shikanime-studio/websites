@@ -1,10 +1,10 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { assistantStateAtom } from "@shikanime-studio/foundation/assistant";
 import { WandSparkles } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
-import { assistantStateAtom } from "../../lib/assistant/assistant-atoms";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 
 /**

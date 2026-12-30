@@ -1,0 +1,39 @@
+{
+  "name": "@shikanime-studio/mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./accounts": "./src/apps/accounts.ts",
+    "./answers": "./src/answers.ts",
+    "./fade": "./src/apps/fade.ts",
+    "./reiya": "./src/apps/reiya.ts",
+    "./sorties": "./src/apps/sorties.ts",
+    "./testing": "./src/testing.ts",
+    "./transfert": "./src/apps/transfert.ts"
+  },
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@shikanime-studio/sdk": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "fflate": "catalog:",
+    "typescript": "catalog:types",
+    "vite": "catalog:build",
+    "vitest": "catalog:test"
+  }
+}

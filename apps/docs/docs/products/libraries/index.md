@@ -43,7 +43,7 @@ The [design system](../../design/index.md) shows every component of `design`.
 | [encoders](../../../../../packages/encoders/README.md) | write a photo as JPEG XL or AVIF                    |
 | [people](../../../../../packages/people/README.md)       | find the people in a photo                             |
 | [effects](../../../../../packages/effects/README.md)     | turn an effect that someone wrote into a shader        |
-| [fade-mcp](../../../../../packages/fade-mcp/README.md)   | let an assistant look at and edit photos in Fade       |
+| [mcp](../../../../../packages/mcp/README.md)   | let an assistant use an app that is open       |
 
 ## How these pages are made
 

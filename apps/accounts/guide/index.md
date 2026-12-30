@@ -20,6 +20,7 @@ Open Accounts at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 | Let others invite you without your address      | [Be found by your name](./manage-account.md#be-found-by-your-name) |
 | Take an app's access away                       | [Remove an app](./manage-account.md#remove-an-app) |
 | Choose which apps notify you                    | [Choose your notifications](./manage-account.md#choose-your-notifications) |
+| Hear your notifications from an assistant       | [Connect an assistant](./assistant.md)             |
 | Work on something with others                   | [Share a project](https://fade.shikanime.studio/guide/share-projects) |
 | Let your own app sign people in                 | [Register an app](https://docs.shikanime.studio/products/accounts/guides/register-an-app/)            |
 

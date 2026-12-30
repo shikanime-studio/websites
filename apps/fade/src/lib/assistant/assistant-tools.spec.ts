@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { AssistantTool } from "./assistant-tools";
-import { toolNames } from "@shikanime-studio/fade-mcp";
+import { toolNames } from "@shikanime-studio/mcp/fade";
 import { Effect, Layer, Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";

@@ -4,6 +4,7 @@ import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useGuideLink } from "../../guide/use-guide-link";
+import { AssistantButton } from "../assistant/AssistantButton";
 import { Attention } from "../attention/Attention";
 import { SessionMenu } from "../auth/SessionMenu";
 import { NewsBell } from "../news/NewsBell";
@@ -31,6 +32,7 @@ export interface AppHeaderProps extends Pick<
  */
 export function AppHeader({
   accountsSite,
+  actions,
   app,
   home,
   links = [],
@@ -43,6 +45,12 @@ export function AppHeader({
   return (
     <StudioHeader
       {...own}
+      actions={
+        <>
+          {actions}
+          <AssistantButton settings={settings} />
+        </>
+      }
       attention={<Attention />}
       brand={{ name: oneTapApps[app], ...home }}
       guide={guide}

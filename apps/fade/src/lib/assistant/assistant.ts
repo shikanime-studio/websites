@@ -1,23 +1,20 @@
-import type {
-  Reply,
-  Request,
-  ToolInput,
-  ToolName,
-} from "@shikanime-studio/fade-mcp";
 import type { ExifTagEntry } from "@shikanime-studio/images";
+import type { Reply, Request } from "@shikanime-studio/mcp";
+import type { Answered, CannotDo } from "@shikanime-studio/mcp/answers";
+import type { ToolInput, ToolName } from "@shikanime-studio/mcp/fade";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Layer, Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import type { EditsStore } from "../edits/edits-store";
-import type { Answered, CannotDo } from "./assistant-photos";
 import type { Ability, AssistantTool } from "./assistant-tools";
+import { cameraOf, framingOf } from "@shikanime-studio/images";
+import { cannot, mayOnlyLook, replyOf } from "@shikanime-studio/mcp/answers";
 import {
   MostPhotos,
   PreviewLongEdge,
   toolNames,
   tools,
-} from "@shikanime-studio/fade-mcp";
-import { cameraOf, framingOf } from "@shikanime-studio/images";
+} from "@shikanime-studio/mcp/fade";
 import { Effect, Predicate, Record, Schema } from "effect";
 import { Base64 } from "effect/encoding";
 import { getResult } from "effect/reactivity/AtomRegistry";
@@ -36,7 +33,6 @@ import { builtinPresets, presetsAtom } from "../presets/presets";
 import { abilitiesAtom } from "./ability-atoms";
 import { editingAnswers, tryCommands } from "./assistant-edits";
 import {
-  cannot,
   editsOf,
   galleryOf,
   idOf,
@@ -338,9 +334,7 @@ const toolNamed = Effect.fnUntraced(function* (
     );
   }
   if (tool.edits && !canEdit) {
-    return yield* cannot(
-      "The user lets you look only. Ask them to choose Look and edit in Fade, in Settings under Assistant.",
-    );
+    return yield* mayOnlyLook("Fade");
   }
   return tool;
 });
@@ -351,16 +345,9 @@ export const answerAssistant = (
   registry: AtomRegistry,
   canEdit: boolean,
 ): Effect.Effect<Reply, never, EditsStore> =>
-  toolNamed(tool, registry, canEdit).pipe(
-    Effect.flatMap(({ answer }) => answer(input, registry, by)),
-    Effect.map((answer): Reply => ({ _tag: "answer", ...answer })),
-    Effect.catch(({ message }) =>
-      Effect.succeed<Reply>({ _tag: "failure", message }),
-    ),
-    Effect.catchDefect((defect) =>
-      Effect.as(Effect.logError("Could not answer the assistant:", defect), {
-        _tag: "failure" as const,
-        message: "Something went wrong in Fade.",
-      }),
+  replyOf(
+    "Fade",
+    Effect.flatMap(toolNamed(tool, registry, canEdit), ({ answer }) =>
+      answer(input, registry, by),
     ),
   );

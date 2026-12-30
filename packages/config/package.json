@@ -7,6 +7,7 @@
     "./answered": "./src/answered.ts",
     "./astro": "./src/astro.ts",
     "./attention": "./src/attention.ts",
+    "./connected-assistant": "./src/connected-assistant.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",

@@ -200,6 +200,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
+    "assistant.why":
+      "Let an assistant such as Claude see your notifications and the apps that use your account. Both go to the company that runs the assistant. It can't change anything here, and it never sees your address, how you sign in or where.",
+    "assistant.tool.list_news": "List notifications",
+    "assistant.tool.list_connected_apps": "List connected apps",
   },
   fr: {
     "newsEmail.unavailable":
@@ -405,6 +409,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
+    "assistant.why":
+      "Laissez un assistant comme Claude voir vos notifications et les apps qui utilisent votre compte. Les deux sont envoyées à l'entreprise qui gère l'assistant. Il ne peut rien modifier ici, et ne voit jamais votre adresse, ni comment ou d'où vous vous connectez.",
+    "assistant.tool.list_news": "Lister les notifications",
+    "assistant.tool.list_connected_apps": "Lister les apps connectées",
   },
   ja: {
     "newsEmail.unavailable":
@@ -600,6 +608,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",
+    "assistant.why":
+      "Claude などのアシスタントに、通知と、アカウントを使っているアプリを見せられます。どちらもアシスタントの運営会社に送られます。ここで何かを変更することはできません。メールアドレスやログイン方法、ログインした場所が伝わることもありません。",
+    "assistant.tool.list_news": "通知を一覧表示",
+    "assistant.tool.list_connected_apps": "連携中のアプリを一覧表示",
   },
 });
 

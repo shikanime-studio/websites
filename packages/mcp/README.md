@@ -1,0 +1,114 @@
+# @shikanime-studio/mcp
+
+Lets an assistant, such as Claude, use the apps of Shikanime Studio. It is one
+small program for all of them, on your computer. It speaks
+[MCP](https://modelcontextprotocol.io) to the assistant, and passes what it asks
+to the tab of the app in your browser. The tab answers, as you, from what is on
+your device first. So the program holds no account, no photos and no data, and
+there is no server of ours in between.
+
+```text
+                                                       .-> Fade's tab
+assistant <- MCP, stdio -> studio-mcp <- WebSocket, ---+-> Sorties' tab
+                                         127.0.0.1     '-> ...
+```
+
+## Tools
+
+The name of each tool begins with its app, so no two are the same.
+
+| App       | It can look at                                      | It can change                                          |
+| --------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Fade      | photos, their edits and versions, previews          | edits, as versions that you can undo. It asks to export |
+| Sorties   | your sorties, their notes, people's names, the days | a new sortie, the notes, the place, the days           |
+| Transfert | the links you sent, without their passwords         | what a link says, and when it ends                     |
+| Reiya     | conventions, merch, characters                      | nothing                                                |
+| Accounts  | notifications, and which apps use your account      | nothing                                                |
+
+What can't be taken back, or reaches other people, stays with you: choosing a
+date and inviting in Sorties, taking back a link in Transfert, signing in. Boites
+has no page yet, so it can't be reached.
+
+Fade has the most tools. Once it is connected, each of its modules that is on
+also has one, such as `fade_adjust_light`, with the sliders of the module and
+their ranges. Fade makes it from the module itself, so an effect that someone
+wrote has one too. A module that is switched off takes its tool along. When the
+user changed a photo that the assistant has not looked at since,
+`fade_edit_photo` is refused until it does.
+
+## Install it
+
+```sh
+pnpm --filter @shikanime-studio/mcp build
+```
+
+- **Claude's desktop app:** open `dist/studio.mcpb`.
+- **Any other assistant:** have it run `node <path>/dist/studio-mcp.js`, with
+  Node 22 or newer. In Claude Code:
+  `claude mcp add studio -- node <path>/dist/studio-mcp.js`.
+
+Then ask the assistant for something in one of the apps. It answers with a code.
+Enter it in that app under **Settings**, **Assistant**, and choose whether it may
+edit. The code is the same in every app, and each asks for it once. The browser
+asks once for each app whether it may reach programs on this computer.
+
+The tab has to stay open. An app that has none is not connected, and the
+assistant then says how to connect it.
+
+## Who can connect
+
+- The program listens on `127.0.0.1` only, on the first free port of 47821 to
+  47824, since each assistant app starts a program of its own.
+- It takes connections from the addresses of the apps only, and goes by the
+  address to know which app it is. No app answers for another.
+- Both sides prove that they know the code, and neither sends it. The program
+  keeps it in `studio-mcp/code` in your configuration folder, which only you can
+  read.
+- Each app has one tab connected: the one that connected last.
+- **Look only** is where every new tab starts, in each app by itself. The page
+  keeps to it, and not the program.
+
+## Where things are
+
+| Path                         | What it holds                                         |
+| ---------------------------- | ----------------------------------------------------- |
+| `src/apps.ts`                | the apps, and what an assistant is told of each       |
+| `src/apps/<app>.ts`          | the tools of one app: names, words and inputs         |
+| `src/apps/fade-commands.json` | the edits that `fade_edit_photo` takes, made from Fade's |
+| `src/messages.ts`            | what goes over the WebSocket                          |
+| `src/pairing.ts`             | the code, and proving that one knows it               |
+| `src/page.ts`                | the side that runs in an app                          |
+| `src/answers.ts`             | how a page answers, and says why it can't             |
+| `src/bridge.ts`              | the side that runs in the program                     |
+| `src/server.ts`              | the tools as an MCP server                            |
+| `src/main.ts`                | starts the program                                    |
+| `src/testing.ts`             | an assistant for the browser tests                    |
+| `bundle/`                    | what an assistant app installs the extension by       |
+
+The connection, its settings and the sign in the header are in
+`packages/foundation`, in `src/assistant` and `src/components/assistant`.
+
+## Add a tool
+
+1. Describe it in `src/apps/<app>.ts`. The types then ask for its answer.
+2. Answer it in `src/lib/assistant/assistant.ts` of the app. Leave out what the
+   assistant did not ask for, such as addresses of other people.
+3. Name it in the app's `messages.ts`, as `assistant.tool.<name>`.
+
+A tool that edits says so with `edits`, and is refused while the user only lets
+the assistant look. One that a plugin of Fade adds describes itself, and Fade
+tells the program of it.
+
+After a change to Fade's edit commands, run
+`pnpm vitest run assistant-edits -u` in `apps/fade`, which writes
+`fade-commands.json` anew; its test fails until then. Raise `WireVersion` in
+`messages.ts` when an older program can't talk to a newer app.
+
+## Add an app
+
+1. Write its tools in `src/apps/<app>.ts`, and add it to `src/apps.ts`.
+2. Put `linkAssistant` in an atom, and `AssistantLink` with it in the root.
+3. Give `assistant` to `AppSettings`, for the section in the settings.
+
+To work with the development servers of the apps, set `STUDIO_DEVELOPMENT=true`.
+The program then takes connections from those, and not from the live apps.

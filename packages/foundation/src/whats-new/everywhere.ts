@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "One assistant for every app",
+        text: "An assistant such as Claude can now use every app that is open on your computer, and not only Fade. Connect it in Settings, under Assistant. You choose in each app whether it may only look.",
+      },
+      fr: {
+        title: "Un assistant pour toutes les apps",
+        text: "Un assistant comme Claude peut maintenant utiliser toutes les apps ouvertes sur votre ordinateur, et plus seulement Fade. Connectez-le dans les réglages, sous Assistant. Vous choisissez dans chaque app s'il peut seulement regarder.",
+      },
+      ja: {
+        title: "アシスタントをすべてのアプリで",
+        text: "Claude などのアシスタントが、Fade だけでなく、パソコンで開いているどのアプリも使えるようになりました。設定の「アシスタント」から接続します。見るだけにするかどうかは、アプリごとに選べます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "One warning sign",
         text: "A yellow triangle beside the bell shows when something is wrong. It lists what, and what helps. What can't be used now is greyed, with a label that says why.",
       },

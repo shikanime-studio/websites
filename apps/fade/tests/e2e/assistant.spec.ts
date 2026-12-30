@@ -1,15 +1,10 @@
 import type { Page } from "@playwright/test";
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import type { Assistant } from "@shikanime-studio/mcp/testing";
 import { Buffer } from "node:buffer";
-import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import process from "node:process";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
+import { Schema } from "effect";
 import * as fc from "fast-check";
 import {
   fixture,
@@ -24,83 +19,47 @@ import {
   versions,
 } from "./folder";
 
-/** An assistant app, as far as Fade can tell: it starts the program and asks. */
-
-const folder = fileURLToPath(
-  new URL("../../../../packages/fade-mcp", import.meta.url),
-);
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
-interface Result {
-  readonly isError?: boolean;
-  readonly content: Array<{ type: string; text?: string; data?: string }>;
-  /** What the test reads of an answer: each tool fills in a part of it. */
-  readonly structuredContent?: {
-    readonly version?: { id: string; label: string };
-    readonly versions?: Array<{ id: string }>;
-    readonly preview?: { width: number; height: number };
-  };
-}
+/** What the tests read of an answer: each tool fills in a part of it. */
+const Details = Schema.Struct({
+  version: Schema.optionalKey(
+    Schema.Struct({ id: Schema.String, label: Schema.String }),
+  ),
+  versions: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ id: Schema.String })),
+  ),
+  preview: Schema.optionalKey(
+    Schema.Struct({ width: Schema.Finite, height: Schema.Finite }),
+  ),
+});
+const readDetails = Schema.decodeUnknownSync(Details);
 
-let program: ChildProcessWithoutNullStreams;
-let request: (method: string, params: object) => Promise<unknown>;
+let assistant: Assistant;
 
 test.beforeAll(async () => {
-  execFileSync("pnpm", ["run", "build"], { cwd: folder });
-  program = spawn(process.execPath, [join(folder, "dist/fade-mcp.js")], {
-    env: {
-      ...process.env,
-      FADE_ORIGIN: "http://localhost:3000",
-      XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), "fade-mcp-")),
-    },
-  });
-  const waiting = new Map<number, (result: unknown) => void>();
-  createInterface({ input: program.stdout }).on("line", (line) => {
-    const { id, result } = JSON.parse(line) as { id: number; result: unknown };
-    waiting.get(id)?.(result);
-  });
-  let last = 0;
-  const say = (message: object) =>
-    program.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
-  request = (method, params) =>
-    new Promise((resolve) => {
-      const id = ++last;
-      waiting.set(id, resolve);
-      say({ id, method, params });
-    });
-  await request("initialize", {
-    protocolVersion: "2025-06-18",
-    capabilities: {},
-    clientInfo: { name: "claude", title: "Claude", version: "1" },
-  });
-  say({ method: "notifications/initialized" });
+  assistant = await startAssistant("fade");
 });
 
 test.afterAll(() => {
-  program.kill();
+  assistant.stop();
 });
 
-const call = (name: string, input: object = {}) =>
-  request("tools/call", { name, arguments: input }) as Promise<Result>;
+const call = (tool: string, input?: object) => assistant.call(tool, input);
 
-/** The names of the tools that the assistant has now. */
-const offered = async () => {
-  const { tools } = (await request("tools/list", {})) as {
-    tools: Array<{ name: string }>;
-  };
-  return tools.map(({ name }) => name);
-};
+/** The same, for what a test goes on with. */
+const detailsOf = ({ structuredContent }: Awaited<ReturnType<typeof call>>) =>
+  readDetails(structuredContent);
+
+const offered = () => assistant.offered();
 
 /** Tries to look, and enters the code that the assistant shows then. */
 async function connect(page: Page, may: "Look only" | "Look and edit") {
   const refused = await call("list_photos");
   expect(refused.isError).toBe(true);
-  const code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/.exec(
-    refused.content[0]!.text!,
-  )![0];
   await openSettings(page, "assistant");
   await page.getByRole("radio", { name: may }).click();
-  await page.getByLabel("Code from the assistant").fill(code);
+  await page.getByLabel("Code from the assistant").fill(codeIn(refused));
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
 }
@@ -142,7 +101,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     ],
     versions: [{ label: "Exposure 0.20" }, { label: "Original" }],
   });
-  const original = details!.versions![1]!.id;
+  const original = readDetails(details).versions![1]!.id;
 
   // It sees the edits, and what the photo was without them.
   const now = await call("view_photo", { photo: names[0], longEdge: 256 });
@@ -156,9 +115,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     ...{ photo: names[0], longEdge: 256 },
     version: original,
   });
-  expect(before.structuredContent!.preview).toEqual(
-    now.structuredContent!.preview,
-  );
+  expect(detailsOf(before).preview).toEqual(detailsOf(now).preview);
   expect(before.content[0]!.data).not.toBe(now.content[0]!.data);
 
   // A photo that is not on screen, and only a part of it.
@@ -167,7 +124,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
     longEdge: 200,
     area: { left: 0.5, top: 0.5, width: 0.5, height: 0.5 },
   });
-  const { width, height } = part.structuredContent!.preview!;
+  const { width, height } = detailsOf(part).preview!;
   // A part covers whole pixels, so it may be one larger.
   expect(Math.abs(Math.max(width, height) - 200)).toBeLessThanOrEqual(1);
   await leaveSettings(page);
@@ -220,7 +177,7 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   const blind = await call("edit_photo", { photo: onScreen, commands });
   expect(blind.content[0]!.text).toContain("get_photo");
   const known = await call("get_photo", { photo: onScreen });
-  const base = known.structuredContent!.versions![0]!.id;
+  const base = detailsOf(known).versions![0]!.id;
   const label = "Brighter face";
   const edited = await call("edit_photo", {
     ...{ photo: onScreen, base, label, commands },
@@ -293,7 +250,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
   const value = steps / 20;
   await openFolder(page, names.map(fixture));
   await connect(page, "Look and edit");
-  await expect.poll(offered).toContain("adjust_light");
+  await expect.poll(offered).toContain("fade_adjust_light");
 
   const edited = await call("adjust_light", {
     photo: names[0],
@@ -307,9 +264,9 @@ test("an assistant moves the sliders of a module with its own tool", async ({
   const light = page.getByRole("switch", { name: "Light", exact: true });
   await light.click();
   await expect(light).not.toBeChecked();
-  await expect.poll(offered).not.toContain("adjust_light");
+  await expect.poll(offered).not.toContain("fade_adjust_light");
   await light.click();
-  await expect.poll(offered).toContain("adjust_light");
+  await expect.poll(offered).toContain("fade_adjust_light");
   await leavePlugins(page);
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",

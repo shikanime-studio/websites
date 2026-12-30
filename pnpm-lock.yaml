@@ -415,6 +415,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -649,9 +652,6 @@ importers:
       '@shikanime-studio/effects':
         specifier: workspace:*
         version: link:../../packages/effects
-      '@shikanime-studio/fade-mcp':
-        specifier: workspace:*
-        version: link:../../packages/fade-mcp
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
@@ -664,6 +664,9 @@ importers:
       '@shikanime-studio/images':
         specifier: workspace:*
         version: link:../../packages/images
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@shikanime-studio/people':
         specifier: workspace:*
         version: link:../../packages/people
@@ -928,6 +931,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@shikanime-studio/reiya-sdk':
         specifier: workspace:*
         version: link:../../packages/reiya-sdk
@@ -1067,6 +1073,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@shikanime-studio/reiya-sdk':
         specifier: workspace:*
         version: link:../../packages/reiya-sdk
@@ -1188,6 +1197,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../../packages/guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
@@ -1756,40 +1768,6 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
-  packages/fade-mcp:
-    dependencies:
-      '@effect/platform-node':
-        specifier: 'catalog:'
-        version: 4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0))
-      effect:
-        specifier: 'catalog:'
-        version: 4.1.2
-    devDependencies:
-      '@shikanime-studio/config':
-        specifier: workspace:*
-        version: link:../config
-      '@types/node':
-        specifier: catalog:types
-        version: 22.20.1
-      eslint:
-        specifier: catalog:lint
-        version: 9.39.5(jiti@2.7.0)
-      fast-check:
-        specifier: catalog:test
-        version: 5.0.1
-      fflate:
-        specifier: 'catalog:'
-        version: 0.8.3
-      typescript:
-        specifier: catalog:types
-        version: 5.9.3
-      vite:
-        specifier: 8.3.7
-        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
-      vitest:
-        specifier: catalog:test
-        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
-
   packages/flags:
     dependencies:
       '@cloudflare/flagship':
@@ -1853,6 +1831,9 @@ importers:
       '@shikanime-studio/guide':
         specifier: workspace:*
         version: link:../guide
+      '@shikanime-studio/mcp':
+        specifier: workspace:*
+        version: link:../mcp
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../offline
@@ -2059,6 +2040,43 @@ importers:
       unplugin-typegpu:
         specifier: catalog:build
         version: 0.12.9(acorn@8.18.0)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.63.1)(typegpu@0.12.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(webpack@5.112.0(esbuild@0.28.2))
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/mcp:
+    dependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0))
+      '@shikanime-studio/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.3
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1)
       vitest:
         specifier: catalog:test
         version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/coverage-v8@4.1.12)(jsdom@30.1.3(@noble/hashes@2.4.0))(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))

@@ -1,11 +1,11 @@
 import type { ParamSpec, RenderPlugin } from "@shikanime-studio/images";
 import type { Ability } from "./assistant-tools";
-import { tools } from "@shikanime-studio/fade-mcp";
+import { cannot } from "@shikanime-studio/mcp/answers";
+import { tools } from "@shikanime-studio/mcp/fade";
 import { Effect, Schema } from "effect";
 import { GlobalLayerId } from "../edits/edits";
 import { findPlugin } from "../plugins/plugins";
 import { editingAnswers } from "./assistant-edits";
-import { cannot } from "./assistant-photos";
 
 /**
  * A tool for each rendering module, made from the sliders it declares, so that

@@ -1,5 +1,5 @@
 import { catalogFaults } from "@shikanime-studio/design/i18n";
-import { tools } from "@shikanime-studio/fade-mcp";
+import { tools } from "@shikanime-studio/mcp/fade";
 import { slidersOf } from "@shikanime-studio/images";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../lib/plugins/plugins";
