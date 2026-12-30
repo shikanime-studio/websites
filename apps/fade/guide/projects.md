@@ -33,6 +33,9 @@ starts with the edits it had.
 You stay on the page of your projects. The new one comes first, marked **New**
 until you open it.
 
+Fade always starts there. A refresh stays where you are, with the same project,
+photo and filter. Two tabs can each have a project of their own.
+
 A project always opens in the **Library**, with all its photos. The one you
 worked on last is marked. Double-click a photo to go on in **Edit**, or on a
 phone, tap the marked one. **Export** comes last.

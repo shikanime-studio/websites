@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit } from "effect";
 import { useWords } from "../../i18n/messages";
 import { openProjectAtom } from "../../lib/projects/project-atoms";
-import { FirstPlace } from "../../lib/workspace/workspaces";
+import { firstPageOf } from "../../lib/workspace/workspaces";
 import { useWhy } from "../useWhy";
 
 /** Opens a project in the Library, and says so when it can't. Run it in a click. */
@@ -20,7 +20,7 @@ export function useOpenProject({ id, name }: Pick<Project, "id" | "name">) {
   const open = async () => {
     const exit = await run(id);
     if (Exit.isSuccess(exit)) {
-      void navigate({ to: "/", search: { workspace: FirstPlace } });
+      void navigate(firstPageOf(exit.value.id));
     } else if (!Cause.hasInterruptsOnly(exit.cause)) {
       toast({
         body: why(exit.cause, t("project.openFailed", { name })),

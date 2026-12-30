@@ -42,7 +42,7 @@ async function add(page: Page, names: readonly string[]) {
 /** A new dev server may reload the page in the middle of the first load. */
 async function start(page: Page, names: readonly string[]) {
   await expect(async () => {
-    await page.goto("/projects?new=true");
+    await page.goto("/?new=true");
     await choose(page, "Choose photos", names);
     await startProject(page, "Figures");
     await expect(photo(page, names[0]!)).toBeVisible();

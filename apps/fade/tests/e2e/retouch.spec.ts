@@ -40,7 +40,7 @@ async function drag(page: Page, label: string, to: readonly [number, number]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openFolder(page, [{ name, bytes }], "/?workspace=frame");
+  await openFolder(page, [{ name, bytes }], "frame");
   await page.getByRole("button", { name: "Heal spots" }).click();
 });
 

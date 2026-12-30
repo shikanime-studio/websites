@@ -33,11 +33,7 @@ export function SilentDrive({ place }: { place: Place }) {
             onClick={again}
             variant="primary"
           />
-          <Button
-            label={t("fade.projects")}
-            href="/projects"
-            variant="secondary"
-          />
+          <Button label={t("fade.projects")} href="/" variant="secondary" />
         </>
       }
       icon={<CloudOff className="h-16 w-16 opacity-30" />}

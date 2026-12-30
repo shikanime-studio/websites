@@ -62,7 +62,7 @@ const moved = (was: Look, now: Look, place: Place) =>
 
 async function openDrawn(page: Page) {
   const file = await drawnPeople(page);
-  await openFolder(page, [file], "/?workspace=effects");
+  await openFolder(page, [file], "effects");
   return file.name;
 }
 

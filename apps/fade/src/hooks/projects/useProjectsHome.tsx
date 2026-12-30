@@ -8,7 +8,7 @@ const ProjectIcon = toolIcon("project");
 export function useProjectsHome(active = false): StudioHome {
   const t = useWords();
   return {
-    href: "/projects",
+    href: "/",
     active,
     label: t("fade.projects"),
     icon: <ProjectIcon aria-hidden />,
