@@ -14,6 +14,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
 | `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
 | `./reported-failure` | `testReportedFailure` | `tests/e2e` |
+| `./picture-run` | `pictureRun`                      | `playwright.pictures.config.ts`         |
 | `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                               | tests of what is wrong                     |

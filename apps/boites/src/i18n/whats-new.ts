@@ -1,5 +1,6 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import files from "../../whats-new/images/files.webp";
 
 /** What changed in Boites, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -34,6 +35,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "ファイルの置き場所ができました",
         text: "Boites にはあなたのフォルダとファイルがあります。追加、表示、名前の変更、移動ができ、削除したものは 30 日間元に戻せます。",
+      },
+    },
+    picture: {
+      src: files,
+      alt: {
+        en: "Two folders and three photos in Boites",
+        fr: "Deux dossiers et trois photos dans Boites",
+        ja: "Boites にある 2 つのフォルダーと 3 枚の写真",
       },
     },
   },

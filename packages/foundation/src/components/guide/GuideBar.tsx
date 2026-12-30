@@ -3,7 +3,6 @@ import { ListIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useState } from "react";
 import { labelOf } from "../../guide/guide";
-import { WhatsNewPath } from "../../whats-new/change";
 import { GuideList } from "./GuideList";
 
 /** Where there is no room for the list: the page on screen, and all others. */
@@ -27,9 +26,7 @@ export function GuideBar({
       >
         <ListIcon />
         <span className="studio-guide__name">{words.guidePages}</span>
-        <span className="studio-guide__now">
-          {path === WhatsNewPath ? words.whatsNew : labelOf(path)}
-        </span>
+        <span className="studio-guide__now">{labelOf(path)}</span>
       </button>
       <BottomSheet
         height="tall"

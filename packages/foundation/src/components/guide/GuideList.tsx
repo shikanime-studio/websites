@@ -4,7 +4,6 @@ import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { GuideAddress } from "../../guide/guide";
 import { isPlain } from "../../guide/press";
-import { WhatsNewAddress, WhatsNewPath } from "../../whats-new/change";
 
 interface GuideListProps {
   /** The page that is open. */
@@ -13,10 +12,7 @@ interface GuideListProps {
   onOpen: (href: string) => void;
 }
 
-/**
- * Every page of the guide, under what it is about. The last one is what is new,
- * which has an address of its own.
- */
+/** Every page of the guide, under what it is about. */
 export function GuideList({ path, onOpen }: GuideListProps) {
   const words = useStudioWords();
   const itemOf = (page: string, label: string, href: string) => (
@@ -47,9 +43,6 @@ export function GuideList({ path, onOpen }: GuideListProps) {
           </ul>
         </section>
       ))}
-      <ul className="studio-guide__last">
-        {itemOf(WhatsNewPath, words.whatsNew, WhatsNewAddress)}
-      </ul>
     </nav>
   );
 }

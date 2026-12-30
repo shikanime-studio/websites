@@ -29,11 +29,10 @@ workspace monorepo.
   `apps/www/src/content/legal`, in three languages. A change to what an app
   keeps about people, for how long, or who else gets it also updates the privacy
   page, and its date
-- What people notice in an app is also told on its page "What's new": a change
-  adds an entry to `src/i18n/whats-new.ts` of the app, or to
-  `packages/foundation/src/whats-new/everywhere.ts` when every app has it. It
-  says what it gives them, in three languages. What only developers see is not
-  told
+- What people notice in an app is also told on its page "What's new", in the
+  same pull request: a note in plain words, in three languages, with a picture,
+  and a roadmap without what is out. Follow the skill in
+  `.claude/skills/whats-new/SKILL.md`. What only developers see is not told
 - `packages/*` — What apps share. Set up a new app from `packages/config`
   (build, lint, types, tests) and `packages/foundation` (sign-in, header,
   settings, page root), and change it there, not in one app. How apps call each

@@ -131,30 +131,38 @@ describe("home", () => {
     );
   });
 
-  it("has the guide as its last tab, and behind the name of the app", async () => {
+  it("has the help as its last tabs, and behind the name of the app", async () => {
     await fc.assert(
-      fc.property(app, href, ({ home, others }, address) => {
-        const guide = { href: address, label: "Guide", icon: <svg /> };
+      fc.property(app, pages, ({ home, others }, helping) => {
+        const help = helping.map((page) => ({
+          ...page,
+          icon: <svg />,
+          purpose: "How to use it",
+        }));
         const html = renderToStaticMarkup(
           <StudioHeader
             brand={{ name: "Fade", href: home.href, active: home.active }}
-            guide={guide}
+            help={help}
             links={others.map((page) => ({ ...page, icon: <svg /> }))}
           />,
         );
-        expect(drawn(html, "studio-nav-link").at(-1)?.href).toBe(address);
-        const [first] = html.matchAll(
-          /<a[^>]*class="studio-apps__link"[^>]*>/g,
-        );
-        expect(first?.[0]).toContain(`href="${address}"`);
+        const addresses = help.map(({ href }) => href);
+        expect(
+          drawn(html, "studio-nav-link")
+            .slice(-help.length)
+            .map(({ href }) => href),
+        ).toEqual(addresses);
 
-        // The app's own page is in a part of its own, before all the apps.
+        // They are in a part of their own, before all the apps.
         const [own, apps, ...rest] = html.split('role="group"').slice(1);
         expect(rest).toEqual([]);
         const links = (part = "") =>
-          part.match(/class="studio-apps__link"/g)?.length;
-        expect(links(own)).toBe(1);
-        expect(links(apps)).toBe(studioApps.length + 1);
+          Array.from(
+            part.matchAll(/<a[^>]*class="studio-apps__link"[^>]*>/g),
+            ([link]) => /href="([^"]*)"/.exec(link)?.[1],
+          );
+        expect(links(own)).toEqual(addresses);
+        expect(links(apps)).toHaveLength(studioApps.length + 1);
       }),
     );
   });

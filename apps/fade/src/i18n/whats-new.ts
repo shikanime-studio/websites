@@ -1,5 +1,15 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import editing from "../../guide/images/editing.webp";
+import gradient from "../../guide/images/gradient.webp";
+import library from "../../guide/images/library.webp";
+import newProject from "../../guide/images/new-project.webp";
+import phone from "../../guide/images/phone.webp";
+import removed from "../../guide/images/removed.webp";
+import retouchPeople from "../../guide/images/retouch-people.webp";
+import scopes from "../../guide/images/scopes.webp";
+import search from "../../guide/images/search.webp";
+import several from "../../guide/images/several.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -34,6 +44,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "写真にチェックを付けて選択",
         text: "ライブラリの写真の角に丸が付きました。押すと写真を選べます。パソコンでもスマートフォンでも同じです。「複数選択」ボタンはなくなりました。",
+      },
+    },
+    picture: {
+      src: several,
+      alt: {
+        en: "The Library with two of three photos chosen",
+        fr: "La Galerie, avec deux photos choisies sur trois",
+        ja: "3 枚のうち 2 枚を選んだライブラリ",
       },
     },
   },
@@ -85,6 +103,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "パソコンの写真をスマートフォンで開く",
         text: "両方の端末で Fade を開いている間、新しいプロジェクトで別の端末のフォルダーを使えます。写真がある端末の設定で「自分の別の端末に許可する」をオンにしてください。写真は端末から端末へ直接送られます。",
+      },
+    },
+    picture: {
+      src: newProject,
+      alt: {
+        en: "A new project, with a button to choose photos from another device",
+        fr: "Un nouveau projet, avec un bouton pour choisir les photos d'un autre appareil",
+        ja: "別の端末から写真を選ぶボタンがある、新しいプロジェクトの画面",
       },
     },
   },
@@ -206,6 +232,14 @@ export const changes: readonly Change[] = [
         text: "プロジェクトを開くとすべての写真が並び、最後に作業した写真に印が付きます。写真をダブルクリックすると編集できます。スマートフォンでは、印の付いた写真をタップしてください。",
       },
     },
+    picture: {
+      src: library,
+      alt: {
+        en: "The Library, with all photos of a project",
+        fr: "La Galerie, avec toutes les photos d'un projet",
+        ja: "プロジェクトのすべての写真が並ぶライブラリ",
+      },
+    },
   },
   {
     doneOn: "2026-12-30",
@@ -325,6 +359,14 @@ export const changes: readonly Change[] = [
         text: "スマートフォンでは、プロジェクト、ライブラリ、編集がいつも下に並びます。構図、カラー、効果、書き出しは、編集中にその上の列に出ます。ガイドは設定にあります。",
       },
     },
+    picture: {
+      src: phone,
+      alt: {
+        en: "Three pages of Fade on a phone, with the same bar at the foot",
+        fr: "Trois pages de Fade sur téléphone, avec la même barre en bas",
+        ja: "下に同じバーがある、スマートフォンの Fade の 3 つのページ",
+      },
+    },
   },
   {
     doneOn: "2026-12-30",
@@ -347,16 +389,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Each scope is a tool on a phone",
-        text: "Levels, waveform, parade and vectorscope are now tools of their own in Color, each with all the room under the photo.",
+        title: "See your colors larger on a phone",
+        text: "The four charts that show the light and colors of a photo are now tools of their own in Color, each with all the room under the photo.",
       },
       fr: {
-        title: "Chaque scope est un outil sur téléphone",
-        text: "Niveaux, forme d'onde, parade et vecteurscope sont maintenant des outils à part dans Couleur, chacun avec toute la place sous la photo.",
+        title: "Voyez mieux vos couleurs sur téléphone",
+        text: "Les quatre graphiques qui montrent la lumière et les couleurs d'une photo sont maintenant des outils à part dans Couleur, chacun avec toute la place sous la photo.",
       },
       ja: {
-        title: "スマートフォンでもスコープがひとつずつ",
-        text: "レベル、波形、パレード、ベクトルスコープが、それぞれ「カラー」のツールになりました。写真の下を広く使って表示されます。",
+        title: "スマートフォンで色のグラフを大きく",
+        text: "写真の明るさと色を表す 4 つのグラフが、それぞれ「カラー」のツールになりました。写真の下を広く使って表示されます。",
       },
     },
   },
@@ -704,16 +746,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Place masks on the photo itself",
-        text: "Move, enlarge, turn and soften a gradient or an ellipse where it is. While you choose a step, the photo shows what it covers.",
+        title: "Change just one part of a photo",
+        text: "Put a circle or a soft edge on the photo, then drag it where you want, larger or turned. The photo shows which part will change.",
       },
       fr: {
-        title: "Placez les masques sur la photo",
-        text: "Déplacez, agrandissez, tournez et adoucissez un dégradé ou une ellipse directement sur l'image. Quand vous choisissez une étape, la photo montre ce qu'elle couvre.",
+        title: "Changez une seule partie de la photo",
+        text: "Posez un cercle ou un bord doux sur la photo, puis déplacez-le, agrandissez-le ou tournez-le. La photo montre la partie qui va changer.",
       },
       ja: {
-        title: "写真の上でマスクを動かす",
-        text: "グラデーションや楕円を写真の上で直接、移動、拡大、回転、ぼかしできます。ステップを選ぶと、影響する範囲が写真に表示されます。",
+        title: "写真の一部だけを変える",
+        text: "写真の上に円ややわらかい境目を置いて、好きな場所や大きさ、向きに動かせます。変わる部分は写真に表示されます。",
+      },
+    },
+    picture: {
+      src: gradient,
+      alt: {
+        en: "A photo with a circle on it, and the part that changes in red",
+        fr: "Une photo avec un cercle dessus, et en rouge la partie qui change",
+        ja: "円が置かれ、変わる部分が赤く表示された写真",
       },
     },
   },
@@ -818,6 +868,14 @@ export const changes: readonly Change[] = [
         text: "スタンドやケーブル、通行人を塗ると、まわりに合わせて埋められます。",
       },
     },
+    picture: {
+      src: removed,
+      alt: {
+        en: "The same photo twice: with a cable in it, and without",
+        fr: "La même photo deux fois : avec un câble, et sans",
+        ja: "同じ写真の比較：ケーブルがあるものと、消したもの",
+      },
+    },
   },
   {
     doneOn: "2026-12-29",
@@ -857,16 +915,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-28",
     words: {
       en: {
-        title: "Retouch people",
-        text: "Fade finds the people in a photo, so you can work on their skin, eyes, teeth, makeup, hair or clothes without painting a mask.",
+        title: "Retouch people in a few taps",
+        text: "Fade finds the people in a photo by itself. Choose skin, eyes, teeth, makeup, hair or clothes, and change just that.",
       },
       fr: {
-        title: "Retouchez les personnes",
-        text: "Fade trouve les personnes d'une photo : travaillez leur peau, leurs yeux, leurs dents, leur maquillage, leurs cheveux ou leurs vêtements sans peindre de masque.",
+        title: "Retouchez les personnes en quelques gestes",
+        text: "Fade trouve seul les personnes d'une photo. Choisissez la peau, les yeux, les dents, le maquillage, les cheveux ou les vêtements, et ne changez que cela.",
       },
       ja: {
-        title: "人物のレタッチ",
-        text: "写真の人物を見つけるので、マスクを塗らずに、肌、目、歯、メイク、髪、服を編集できます。",
+        title: "人物を数タップでレタッチ",
+        text: "写真の人物を Fade が自動で見つけます。肌、目、歯、メイク、髪、服から選んで、そこだけを変えられます。",
+      },
+    },
+    picture: {
+      src: retouchPeople,
+      alt: {
+        en: "A photo, and the list of what can be retouched",
+        fr: "Une photo, et la liste de ce qu'on peut retoucher",
+        ja: "写真と、レタッチできるものの一覧",
       },
     },
   },
@@ -993,16 +1059,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-27",
     words: {
       en: {
-        title: "Color wheels, scopes and color ranges",
-        text: "Grade shadows, midtones and highlights with wheels, check them on scopes, and limit an edit to one range of colors.",
+        title: "Give your photos the colors of a film",
+        text: "Turn a wheel to color the dark, middle and bright parts of a photo, each by itself. Charts show what you did, and you can change just one color, such as a red dress.",
       },
       fr: {
-        title: "Roues de couleur, scopes et plages de couleurs",
-        text: "Réglez les ombres, les tons moyens et les hautes lumières avec des roues, vérifiez-les sur les scopes, et limitez une retouche à une plage de couleurs.",
+        title: "Donnez à vos photos les couleurs d'un film",
+        text: "Tournez une roue pour colorer séparément les parties sombres, moyennes et claires d'une photo. Des graphiques montrent le résultat, et vous pouvez ne changer qu'une couleur, comme une robe rouge.",
       },
       ja: {
-        title: "カラーホイール、スコープ、色域の指定",
-        text: "シャドウ、中間調、ハイライトをホイールで調整し、スコープで確認できます。編集を特定の色だけに絞ることもできます。",
+        title: "写真を映画のような色に",
+        text: "暗い部分、中間、明るい部分の色を、ホイールで別々に変えられます。結果はグラフで確認でき、赤いドレスなど、ひとつの色だけを変えることもできます。",
+      },
+    },
+    picture: {
+      src: scopes,
+      alt: {
+        en: "Two charts of the colors in a photo",
+        fr: "Deux graphiques des couleurs d'une photo",
+        ja: "写真の色を表す 2 つのグラフ",
       },
     },
   },
@@ -1020,6 +1094,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "名前で何でも検索",
         text: "検索を開き、ツール、パネル、操作の名前を入力してください。",
+      },
+    },
+    picture: {
+      src: search,
+      alt: {
+        en: "The search, with a slider found by its name",
+        fr: "La recherche, avec un curseur trouvé par son nom",
+        ja: "名前でスライダーを見つけた検索画面",
       },
     },
   },
@@ -1044,16 +1126,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-24",
     words: {
       en: {
-        title: "A new editor",
-        text: "Crop, curves, a color mixer, sharpening, masks, healing and presets. Every edit is a version you can return to or fork, and your original stays as it was.",
+        title: "Edit photos right in your browser",
+        text: "Crop, light, colors, small repairs and ready-made looks. Your original photo is never changed, and you can always go back to how it was.",
       },
       fr: {
-        title: "Un nouvel éditeur",
-        text: "Recadrage, courbes, mélangeur de couleurs, netteté, masques, correction et préréglages. Chaque retouche est une version à laquelle revenir ou d'où partir, et votre original reste intact.",
+        title: "Retouchez vos photos dans le navigateur",
+        text: "Recadrage, lumière, couleurs, petites corrections et styles tout prêts. Votre photo d'origine ne change jamais, et vous pouvez toujours revenir en arrière.",
       },
       ja: {
-        title: "新しいエディター",
-        text: "切り抜き、カーブ、カラーミキサー、シャープ、マスク、修復、プリセットを使えます。編集はすべてバージョンとして残り、戻ることも、バリエーションを作ることもできます。元の写真は変わりません。",
+        title: "ブラウザーでそのまま写真を編集",
+        text: "切り抜き、明るさ、色、小さな修正、すぐに使えるスタイルがそろっています。元の写真は変わらず、いつでも前の状態に戻せます。",
+      },
+    },
+    picture: {
+      src: editing,
+      alt: {
+        en: "Fade with a photo of a figure, and the tools around it",
+        fr: "Fade avec la photo d'une figurine, et les outils autour",
+        ja: "フィギュアの写真と、そのまわりにツールがある Fade",
       },
     },
   },

@@ -52,13 +52,18 @@ flowchart LR
 
 ## Tell people what changed
 
-Every app that people sign in to has a page **What's new**, the last one of its
-**Guide**. It comes with the app, so it only tells of what the version in front
-of them has.
+Every app that people sign in to has a page **What's new**: what changed, with
+pictures, and a short roadmap of what comes next. It comes with the app, so it
+only tells of what the version in front of them has. A change that people notice
+adds its note in the same pull request.
 
-Add an entry at the top of `src/i18n/whats-new.ts` of the app:
+How to write one, take its picture and keep the roadmap true is a skill, for
+people and agents alike:
+[`.claude/skills/whats-new`](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/whats-new/SKILL.md).
+In short:
 
 ```ts
+// src/i18n/whats-new.ts of the app, the newest first
 export const changes: readonly Change[] = [
   {
     doneOn: "2026-12-28",
@@ -67,16 +72,18 @@ export const changes: readonly Change[] = [
       fr: { title: "…", text: "…" },
       ja: { title: "…", text: "…" },
     },
+    picture: { src: map, alt: { en: "…", fr: "…", ja: "…" } },
   },
   // …
 ];
 ```
 
-- Say what someone can do now, in a title and one or two sentences. Leave out
-  how it's built, and numbers of pull requests.
+- Say what someone can do now, in the words of who uses the app.
 - Leave out what nobody notices, and what is still switched off.
 - What changed in every app goes in
   `packages/foundation/src/whats-new/everywhere.ts`, once.
+- What is coming is in `src/i18n/roadmap.ts` of the app, without a day. It holds
+  only work that was agreed to, and what is out leaves it.
 
 A test refuses a day that doesn't exist, and words that a language misses.
 

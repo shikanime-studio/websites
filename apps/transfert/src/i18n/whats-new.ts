@@ -1,5 +1,8 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import chooseFiles from "../../guide/images/choose-files.webp";
+import received from "../../guide/images/received.webp";
+import sayMore from "../../guide/images/say-more.webp";
 
 /** What changed in Transfert, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -68,6 +71,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "リンクに名前や期限をつける",
         text: "リンクに名前、メッセージ、パスワードをつけ、期限を1日、3日、7日、30日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
+      },
+    },
+    picture: {
+      src: sayMore,
+      alt: {
+        en: "Three photos to send, with a name and a message",
+        fr: "Trois photos à envoyer, avec un nom et un message",
+        ja: "名前とメッセージをつけて送る 3 枚の写真",
       },
     },
   },
@@ -206,6 +217,14 @@ export const changes: readonly Change[] = [
         text: "写真、富士フイルムの RAW、動画、音声、PDF、テキストをページで開けます。1 つずつでも、まとめてでもダウンロードできます。",
       },
     },
+    picture: {
+      src: received,
+      alt: {
+        en: "What someone gets: three photos and a button to download them",
+        fr: "Ce que l'on reçoit : trois photos et un bouton pour les télécharger",
+        ja: "受け取る側の画面：3 枚の写真とダウンロードのボタン",
+      },
+    },
   },
   {
     doneOn: "2026-12-10",
@@ -221,6 +240,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "複数のファイルを 1 つのリンクで",
         text: "1 つのリンクで 50 個までのファイルを送れます。リンクはいつでも止められます。",
+      },
+    },
+    picture: {
+      src: chooseFiles,
+      alt: {
+        en: "The first page of Transfert, with a button to choose files",
+        fr: "La première page de Transfert, avec un bouton pour choisir des fichiers",
+        ja: "ファイルを選ぶボタンがある Transfert の最初のページ",
       },
     },
   },

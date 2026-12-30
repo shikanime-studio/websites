@@ -1,5 +1,6 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import convention from "../../whats-new/images/convention.webp";
 
 /** What changed in Reiya, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -68,6 +69,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "イベントごとのページ",
         text: "日程、場所、ブース、販売されるグッズを確認できます。",
+      },
+    },
+    picture: {
+      src: convention,
+      alt: {
+        en: "The page of a convention, with its days and its place",
+        fr: "La page d'une convention, avec ses jours et son lieu",
+        ja: "日程と場所がのったイベントのページ",
       },
     },
   },

@@ -1,5 +1,6 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import signIn from "../../guide/images/sign-in.webp";
 
 /** What changed in Accounts, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -171,6 +172,14 @@ export const changes: readonly Change[] = [
       ja: {
         title: "Google ログインを同じページで",
         text: "スマートフォンで白いままになることがあった別ウィンドウを使わなくなりました。",
+      },
+    },
+    picture: {
+      src: signIn,
+      alt: {
+        en: "The page to sign in, with a button for Google",
+        fr: "La page de connexion, avec un bouton pour Google",
+        ja: "Google のボタンがあるログインページ",
       },
     },
   },

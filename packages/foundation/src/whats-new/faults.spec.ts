@@ -1,8 +1,8 @@
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { change } from "./change-fixture";
-import { changeFaults } from "./faults";
+import { change, plan } from "./change-fixture";
+import { changeFaults, planFaults } from "./faults";
 
 const changes = fc.array(change, { maxLength: 6 });
 const language = fc.constantFrom(...languages.map(({ code }) => code));
@@ -42,6 +42,37 @@ describe("the faults of the changes", () => {
             [code]: { ...one.words[code], [part]: " " },
           };
           expect(changeFaults([{ ...one, words }])).not.toEqual([]);
+        },
+      ),
+    );
+  });
+
+  it("name a picture that a language doesn't describe", async () => {
+    await fc.assert(
+      fc.property(change, language, (one, code) => {
+        const alt = { en: "a", fr: "b", ja: "c", [code]: " " };
+        const picture = { src: "/picture.webp", alt };
+        expect(changeFaults([{ ...one, picture }])).not.toEqual([]);
+      }),
+    );
+  });
+});
+
+describe("the faults of the plans", () => {
+  it("are none when each has all words, and else name it", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(plan, { maxLength: 6 }),
+        plan,
+        language,
+        fc.constantFrom("title", "text"),
+        (all, one, code, part) => {
+          expect(planFaults(all)).toEqual([]);
+          const words = {
+            ...one.words,
+            [code]: { ...one.words[code], [part]: " " },
+          };
+          expect(planFaults([...all, { ...one, words }])).not.toEqual([]);
         },
       ),
     );

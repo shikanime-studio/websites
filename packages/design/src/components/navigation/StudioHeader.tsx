@@ -7,7 +7,7 @@ import { StudioMark } from "../icons/StudioMark";
 import { LookKeys } from "../settings/LookKeys";
 import { SettingsKey } from "../settings/SettingsKey";
 import { StudioApps } from "./StudioApps";
-import { StudioGuideLink } from "./StudioGuideLink";
+import { StudioHelpLink } from "./StudioHelpLink";
 
 /** The first page of an app. It is called Home where the app gives no name. */
 export interface StudioHome {
@@ -27,6 +27,12 @@ export interface StudioHeaderLink {
   active?: boolean;
   /** Why it leads nowhere for now, which greys it. */
   disabledMessage?: string | undefined;
+}
+
+/** A page about the app, such as its guide, which isn't opened every day. */
+export interface StudioHelpPage extends StudioHeaderLink {
+  /** What it is for, in two or three words. */
+  purpose: string;
 }
 
 /** Lets each app keep its own router for internal navigation. */
@@ -53,8 +59,8 @@ export interface StudioHeaderProps {
   brand: StudioHome & { name: string };
   /** The app's other pages, after Home. */
   links?: StudioHeaderLink[];
-  /** The last page, which is in the list of apps where there are no tabs. */
-  guide?: StudioHeaderLink;
+  /** The last pages. Where there are no tabs they are behind the app's name. */
+  help?: readonly StudioHelpPage[];
   /** Sits between the links and the actions: search, status, a picker. */
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
@@ -85,7 +91,7 @@ const IconsOnly = "(max-width: 1239.98px)";
 export function StudioHeader({
   brand,
   links = [],
-  guide,
+  help = [],
   center,
   actions,
   attention,
@@ -102,7 +108,7 @@ export function StudioHeader({
   const tabs: StudioHeaderLink[] = [
     { ...brand, label: homeLabel, icon: homeIcon },
     ...links,
-    ...(guide ? [guide] : []),
+    ...help,
   ];
   return (
     <header className="studio-header">
@@ -117,7 +123,15 @@ export function StudioHeader({
             })}
           </Tooltip>
           <StudioApps current={brand.name}>
-            {guide && <StudioGuideLink link={guide} renderLink={renderLink} />}
+            {help.length > 0
+              ? help.map((page) => (
+                  <StudioHelpLink
+                    key={page.href}
+                    page={page}
+                    renderLink={renderLink}
+                  />
+                ))
+              : null}
           </StudioApps>
         </div>
 
