@@ -27,7 +27,7 @@ export function answerUsage(
   const shown = tokensOf(tokens);
   const access = Layer.succeed(UsageAccess, (answer, { headers }) =>
     Effect.gen(function* () {
-      const token = yield* Effect.promise(() => shown(new Headers(headers)));
+      const token = yield* Effect.orDie(shown(new Headers(headers)));
       if (!token?.scopes.includes(usageScope))
         return yield* new NotAuthorized();
       return yield* Effect.provideService(answer, UsagePerson, {

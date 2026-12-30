@@ -1,4 +1,4 @@
-import type { Caller } from "@shikanime-studio/sdk/caller";
+import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
 import type { Schema } from "../../schema";
 import type { ProfileType } from "./person";
@@ -55,10 +55,10 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => platform.dispose());
 
-const callerOf = (headers: Headers): Promise<Caller | null> => {
+const callerOf: FindCaller = (headers) => {
   const token = headers.get("authorization") ?? "";
   const [app = "", subject = ""] = token.replace("Bearer ", "").split("/");
-  return Promise.resolve(app && subject ? { app, subject, token } : null);
+  return Effect.succeed(app && subject ? { app, subject, token } : null);
 };
 
 const profileFor = (subject: string): ProfileType => ({

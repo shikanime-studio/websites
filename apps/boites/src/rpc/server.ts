@@ -1,3 +1,4 @@
+import type { FindCaller } from "../lib/boxes";
 import type { Store } from "../lib/store";
 import {
   BoxAccess,
@@ -7,16 +8,13 @@ import {
 } from "@shikanime-studio/boites-sdk/boxes";
 import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
-import { Denied, Unavailable } from "@shikanime-studio/vfs";
+import { Denied } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Layer } from "effect";
 import { handlersOf } from "./handlers";
 
 export interface BoitesOptions extends Store {
-  /** Which app asks, and for whom if anyone. Null for what Accounts did not sign. */
-  readonly callerOf: (
-    headers: Headers,
-  ) => Promise<(typeof BoxCaller)["Service"] | null>;
+  readonly callerOf: FindCaller;
   /** The sites whose pages may ask. */
   readonly pages: readonly string[];
   /** Where its logs and traces go. */
@@ -29,10 +27,7 @@ const Largest = PartSize + 64 * 1024;
 const accessOf = ({ callerOf }: BoitesOptions) =>
   Layer.succeed(BoxAccess, (call, { headers }) =>
     Effect.gen(function* () {
-      const caller = yield* Effect.tryPromise({
-        try: () => callerOf(new Headers(headers)),
-        catch: () => new Unavailable({ message: "Accounts did not answer." }),
-      });
+      const caller = yield* callerOf(new Headers(headers));
       if (!caller) return yield* new Denied();
       return yield* Effect.provideService(call, BoxCaller, caller);
     }),

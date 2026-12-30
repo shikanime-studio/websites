@@ -52,7 +52,7 @@ const get = (
     {
       store: storeOf(platform),
       callerOf: () =>
-        Promise.resolve(person === null ? null : { app: "boites", person }),
+        Effect.succeed(person === null ? null : { app: "boites", person }),
       telemetry: Layer.empty,
     },
   );

@@ -13,6 +13,14 @@ import { asKept } from "./store";
 
 type Caller = (typeof BoxCaller)["Service"];
 
+/**
+ * Which app asks, and for whom if anyone, from the headers of a request. Null
+ * for what Accounts did not sign.
+ */
+export type FindCaller = (
+  headers: Headers,
+) => Effect.Effect<Caller | null, Unavailable>;
+
 /** What Boites is called where it says which app made something. */
 export const Self = "boites";
 

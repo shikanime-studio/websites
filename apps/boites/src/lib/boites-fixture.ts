@@ -99,7 +99,7 @@ export const ask = (
     callerOf: (headers) => {
       const [, app, person] =
         Bearer.exec(headers.get("authorization") ?? "") ?? [];
-      return Promise.resolve(app ? { app, person: person || null } : null);
+      return Effect.succeed(app ? { app, person: person || null } : null);
     },
     ...options,
   });
