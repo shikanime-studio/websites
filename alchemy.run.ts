@@ -3,7 +3,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import { adopt } from "alchemy/AdoptPolicy";
 import * as Effect from "effect/Effect";
 
-// D1 databases consumed by the accounts/boites/fade/reiya/sorties/transfert
+// D1 databases consumed by the accounts/boites/fade/reiya/sorties/support/transfert
 // wrangler configs — migrated from infra/*.tf. Custom domains and DNS records are
 // owned by each app's wrangler.jsonc routes (custom_domain: true creates and
 // manages the records); app deploys stay in wrangler too. The site of Hakurei is
@@ -37,6 +37,10 @@ export default Alchemy.Stack(
       }),
       sorties: yield* Cloudflare.D1.Database("sorties", {
         name: "sorties",
+        primaryLocationHint: "weur",
+      }),
+      support: yield* Cloudflare.D1.Database("support", {
+        name: "support",
         primaryLocationHint: "weur",
       }),
       transfert: yield* Cloudflare.D1.Database("transfert", {
@@ -109,6 +113,7 @@ export default Alchemy.Stack(
         fade: databases.fade.databaseId,
         reiya: databases.reiya.databaseId,
         sorties: databases.sorties.databaseId,
+        support: databases.support.databaseId,
         transfert: databases.transfert.databaseId,
       },
     };

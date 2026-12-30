@@ -1,4 +1,7 @@
-import type { NewsApp, NewsWords } from "@shikanime-studio/accounts-sdk/news";
+import type {
+  NewsWords,
+  TellingApp,
+} from "@shikanime-studio/accounts-sdk/news";
 import { relations } from "drizzle-orm";
 import {
   index,
@@ -275,7 +278,7 @@ export const news = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     /** The app that told it. */
-    clientId: text("client_id").notNull().$type<NewsApp>(),
+    clientId: text("client_id").notNull().$type<TellingApp>(),
     /** What it is about, for an app that tells it again. */
     topic: text("topic").notNull(),
     /** In every language. */
@@ -297,7 +300,7 @@ export const mutedApps = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    clientId: text("client_id").notNull().$type<NewsApp>(),
+    clientId: text("client_id").notNull().$type<TellingApp>(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.clientId] })],
 );

@@ -1,5 +1,5 @@
-import type { Role as RoleName } from "@shikanime-studio/accounts-sdk/roles";
-import { RoleSchema as Role } from "@shikanime-studio/accounts-sdk/roles";
+import type { Role as RoleName } from "@shikanime-studio/accounts-sdk/role";
+import { RoleSchema as Role } from "@shikanime-studio/accounts-sdk/role";
 import { createAccessControl } from "better-auth/plugins/access";
 import { Schema } from "effect";
 

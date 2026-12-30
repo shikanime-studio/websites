@@ -1,0 +1,88 @@
+import type { WordKey } from "@shikanime-studio/design/i18n";
+import { defineCatalogs } from "@shikanime-studio/design/i18n";
+
+export const { catalogs, useWords, wordIn } = defineCatalogs({
+  en: {
+    "app.title": "Support",
+    "app.description": "Say what you think of our apps, or what doesn't work.",
+    "home.title": "Tell us what you think",
+    "home.about": "What is it about?",
+    "home.inbox": "Read what people wrote",
+    "notFound.title": "There is no page here",
+    "notFound.body": "You can still write to us from the first page.",
+    "notFound.home": "Write to us",
+    "feedback.told": "Feedback on {app}",
+    "inbox.title": "Feedback",
+    "inbox.lead": "It is erased after a year.",
+    "inbox.show": "Which feedback",
+    "inbox.open": "To read",
+    "inbox.done": "Done",
+    "inbox.none.open": "Nothing to read",
+    "inbox.none.done": "Nothing is done yet",
+    "inbox.unknown": "No email address",
+    "inbox.mark.done": "Mark as done",
+    "inbox.mark.open": "Back to read",
+    "inbox.answer": "Answer by email",
+    "inbox.noAnswer": "They left no email address, so they want no answer.",
+    "inbox.subject": "Your feedback on {app}",
+    "inbox.adminsUnknown":
+      "Accounts did not say whether you are an admin. Try again in a moment.",
+  },
+  fr: {
+    "app.title": "Support",
+    "app.description":
+      "Dites ce que vous pensez de nos apps, ou ce qui ne marche pas.",
+    "home.title": "Dites-nous ce que vous en pensez",
+    "home.about": "De quoi s'agit-il ?",
+    "home.inbox": "Lire ce que l'on nous écrit",
+    "notFound.title": "Il n'y a pas de page ici",
+    "notFound.body": "Vous pouvez nous écrire depuis la première page.",
+    "notFound.home": "Nous écrire",
+    "feedback.told": "Un avis sur {app}",
+    "inbox.title": "Avis",
+    "inbox.lead": "C'est effacé après un an.",
+    "inbox.show": "Quels avis",
+    "inbox.open": "À lire",
+    "inbox.done": "Traités",
+    "inbox.none.open": "Rien à lire",
+    "inbox.none.done": "Rien n'est encore traité",
+    "inbox.unknown": "Sans adresse e-mail",
+    "inbox.mark.done": "Marquer comme traité",
+    "inbox.mark.open": "Remettre à lire",
+    "inbox.answer": "Répondre par e-mail",
+    "inbox.noAnswer":
+      "Cette personne n'a pas laissé d'adresse : elle n'attend pas de réponse.",
+    "inbox.subject": "Votre avis sur {app}",
+    "inbox.adminsUnknown":
+      "Accounts n'a pas dit si vous êtes admin. Réessayez dans un instant.",
+  },
+  ja: {
+    "app.title": "サポート",
+    "app.description":
+      "アプリへのご意見や、うまく動かないことをお知らせください。",
+    "home.title": "ご意見をお聞かせください",
+    "home.about": "何についてですか？",
+    "home.inbox": "届いた意見を読む",
+    "notFound.title": "ここにページはありません",
+    "notFound.body": "最初のページからご意見を送れます。",
+    "notFound.home": "意見を送る",
+    "feedback.told": "{app} へのご意見",
+    "inbox.title": "ご意見",
+    "inbox.lead": "1 年後に消去されます。",
+    "inbox.show": "表示する意見",
+    "inbox.open": "未対応",
+    "inbox.done": "対応済み",
+    "inbox.none.open": "未対応の意見はありません",
+    "inbox.none.done": "対応済みの意見はまだありません",
+    "inbox.unknown": "メールアドレスなし",
+    "inbox.mark.done": "対応済みにする",
+    "inbox.mark.open": "未対応に戻す",
+    "inbox.answer": "メールで返信",
+    "inbox.noAnswer": "アドレスがないため、返信は不要です。",
+    "inbox.subject": "{app} へのご意見について",
+    "inbox.adminsUnknown":
+      "管理者かどうかを Accounts で確認できませんでした。少し待ってからもう一度お試しください。",
+  },
+});
+
+export type MessageKey = WordKey<typeof useWords>;

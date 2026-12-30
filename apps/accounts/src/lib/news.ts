@@ -3,12 +3,14 @@ import type {
   NewsApp,
   NewsSwitch,
   NewsWords,
+  TellingApp,
 } from "@shikanime-studio/accounts-sdk/news";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
 import {
   NewsAppSchema,
   NewsWordsSchema,
+  TellingAppSchema,
 } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
@@ -29,7 +31,8 @@ export const keptFor = 90 * 24 * 60 * 60 * 1000;
 const oldestAt = (now: Date) => new Date(now.getTime() - keptFor);
 
 const isWords = Schema.is(NewsWordsSchema);
-const isApp = Schema.is(NewsAppSchema);
+const isApp = Schema.is(TellingAppSchema);
+const hasSwitch = Schema.is(NewsAppSchema);
 
 /** The provider writes its lists as text, which the database then quotes. */
 const decodeScopes = Schema.decodeUnknownOption(
@@ -48,7 +51,7 @@ const access: Readonly<Partial<Record<string, string>>> = accessScopes;
  * Whether these scopes let an app use `app` in someone's name. Who sends files
  * from Sorties uses Transfert, even if they never opened it.
  */
-const opens = (app: NewsApp, scopes: unknown): boolean => {
+const opens = (app: TellingApp, scopes: unknown): boolean => {
   const scope = access[app];
   return scope !== undefined && readScopes(scopes).includes(scope);
 };
@@ -58,7 +61,7 @@ export async function appOf(
   db: Db,
   authorization: string | undefined,
   now: Date,
-): Promise<NewsApp | null> {
+): Promise<TellingApp | null> {
   const app = await speakingApp(db, authorization, newsScope, now);
   return isApp(app) ? app : null;
 }
@@ -84,7 +87,7 @@ export interface Told {
  */
 export async function tellNews(
   db: Db,
-  app: NewsApp,
+  app: TellingApp,
   { to, words, path, key, replaces }: Told,
   now: Date,
 ): Promise<Arrived[]> {
@@ -181,7 +184,7 @@ export async function newsOf(db: Db, userId: string, now: Date): Promise<News> {
           ]
         : [],
     ),
-    muted: muted.map(({ app }) => app).filter(isApp),
+    muted: muted.map(({ app }) => app).filter(hasSwitch),
   };
 }
 

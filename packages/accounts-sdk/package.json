@@ -13,6 +13,7 @@
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
     "./people": "./src/people.ts",
+    "./role": "./src/role.ts",
     "./roles": "./src/roles.ts",
     "./scopes": "./src/scopes.ts",
     "./usage": "./src/usage.ts"

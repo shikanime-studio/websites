@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "support",
+  "compatibility_date": "2026-09-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.ts",
+  "routes": [
+    {
+      "pattern": "support.shikanime.studio",
+      "custom_domain": true,
+      "zone_name": "shikanime.studio",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "support",
+      "database_id": "2074571e-9e05-41a5-9808-2fbb50d7a49f",
+    },
+  ],
+  // How often one person, and one address of who is not signed in, may ask the
+  // APIs of this app in a minute. The same in every app.
+  "ratelimits": [
+    {
+      "name": "PEOPLE_PACE",
+      "namespace_id": "1002",
+      "simple": { "limit": 600, "period": 60 },
+    },
+    {
+      "name": "ADDRESS_PACE",
+      "namespace_id": "1003",
+      "simple": { "limit": 200, "period": 60 },
+    },
+    // How much feedback one address may send in a minute.
+    {
+      "name": "FEEDBACK_PACE",
+      "namespace_id": "1005",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  "placement": { "mode": "smart" },
+}

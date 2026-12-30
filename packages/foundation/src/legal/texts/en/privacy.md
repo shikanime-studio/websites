@@ -154,6 +154,15 @@ links that you sent with Transfert, your notifications, and which apps use your
 account. It gets no passwords and no email addresses. Nothing is connected until
 you enter its code in the settings of an app, and you can stop it there.
 
+### Support
+
+When you send us feedback, from any app, Support keeps what you wrote, which app
+it is about and when you sent it. It keeps your email address only if you leave
+it there for an answer, and nothing that ties the message to your account. Only
+the studio's admins read it. It is erased after a year, the next time that
+someone sends feedback. If you sign in to Support, it keeps the copy of your
+name, email address and picture.
+
 ### When something breaks
 
 When a page of an app breaks, your browser tells our server what kind of error it
@@ -254,6 +263,7 @@ answer in the settings of any app, and it holds for all of them.
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert and Boites.
+- **Feedback**: a year, as said under Support.
 - **Technical logs and reports of errors**: up to seven days.
 - **Recordings of visits**: 30 days for what can be played back, and up to five
   years for the rest.

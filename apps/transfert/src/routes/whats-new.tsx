@@ -4,5 +4,5 @@ import { plans } from "../i18n/roadmap";
 import { changes } from "../i18n/whats-new";
 
 export const Route = createFileRoute("/whats-new")({
-  component: () => <WhatsNew changes={changes} plans={plans} />,
+  component: () => <WhatsNew app="transfert" changes={changes} plans={plans} />,
 });

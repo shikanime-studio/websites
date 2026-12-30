@@ -1,5 +1,6 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
+import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
@@ -7,6 +8,31 @@ import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Tell us what you think",
+        text: "Write to us on this page, in any app, with an idea or something that doesn't work. You need no account. Leave your email if you want an answer.",
+      },
+      fr: {
+        title: "Dites-nous ce que vous en pensez",
+        text: "Écrivez-nous sur cette page, dans n'importe quelle app : une idée, ou quelque chose qui ne marche pas. Pas besoin de compte. Laissez votre e-mail si vous voulez une réponse.",
+      },
+      ja: {
+        title: "ご意見をお聞かせください",
+        text: "どのアプリでも、このページからアイデアや困ったことを送れます。アカウントはいりません。返信をご希望の場合は、メールアドレスをお書きください。",
+      },
+    },
+    picture: {
+      src: feedback,
+      alt: {
+        en: "The form for feedback, with a message about Fade written in it",
+        fr: "Le formulaire pour donner son avis, avec un message sur Fade",
+        ja: "Fade についての意見を書いたご意見フォーム",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {

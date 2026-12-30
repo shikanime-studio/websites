@@ -1,0 +1,79 @@
+---
+position: 2
+label: Develop
+---
+
+# Develop Support
+
+Run Support on your computer, change it, and deploy it. The code is in
+[`apps/support`](https://github.com/shikanime-studio/websites/tree/main/apps/support).
+
+## Before you begin
+
+- [Set up your computer](../../contributing/get-started.md).
+- To sign in, run [Accounts](../accounts/develop.md) on port 3101, and
+  [register a client](../accounts/guides/register-an-app.md) named `support`,
+  with `--own roles`.
+
+## Run it
+
+```sh
+pnpm db:migrate:local
+pnpm dev                     # http://localhost:3110
+pnpm check && pnpm lint && pnpm test
+pnpm test:e2e
+pnpm build
+```
+
+To run it with Accounts, as the tests across apps do, use
+`node scripts/start-studio.mjs support` in `apps/accounts`.
+
+## Settings
+
+| Name                     | Where                | Purpose                              |
+| ------------------------ | -------------------- | ------------------------------------ |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                   |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `support` client of Accounts     |
+| `FEEDBACK_PACE`          | `wrangler.jsonc`     | how often one address may write      |
+| `VITE_SITE`              | build, optional      | the address of the site              |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts              |
+
+## Show the form in an app
+
+```tsx
+import { Feedback } from "@shikanime-studio/foundation/feedback";
+
+<Feedback app="fade" />;
+```
+
+It draws a section with the id `feedback`, and sends to Support from the page
+that it is on. For an app that Support doesn't know, add it to `subjects` in
+`packages/support-sdk/src/feedback.ts`.
+
+## Source map
+
+| Path                          | What it holds                                         |
+| ----------------------------- | ----------------------------------------------------- |
+| `packages/support-sdk`        | the requests, as schemas                              |
+| `src/lib/feedback/feedback.ts` | writes, lists and marks feedback, and its limits     |
+| `src/lib/feedback/admin.ts`   | asks Accounts who is an admin                         |
+| `src/lib/feedback/told.ts`    | the line in the bell of the admins                    |
+| `src/rpc/feedback.ts`         | the call that pages of other apps make                |
+| `src/rpc/handlers.ts`         | the calls of its own pages                            |
+| `src/routes/index.tsx`        | the form, for the app in `?about=`                    |
+| `src/routes/inbox.tsx`        | what admins read, `?show=done` for what is done       |
+| `src/i18n/messages.ts`        | the texts in English, French and Japanese             |
+
+## Deploy
+
+The first time, in this order:
+
+1. Make the database `support`, and put its id in `wrangler.jsonc`.
+2. Run `pnpm db:migrate:remote`.
+3. [Register the client](../accounts/guides/register-an-app.md) in the live
+   Accounts, with `--own roles`, once Accounts answers `listAdmins`.
+4. Set both secrets with `wrangler secret put`.
+5. Run `pnpm run build` and `pnpm run deploy`.
+6. Each admin signs in to Support once. Before that, the bell can't tell them.
+
+Later changes are deployed [by hand](../../contributing/deploy-a-web-app.md#deploy-by-hand).

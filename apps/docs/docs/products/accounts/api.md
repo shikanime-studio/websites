@@ -54,11 +54,12 @@ may.
 
 The call is Effect RPC at `/rpc/roles`:
 
-| Call     | What it does                                 |
-| -------- | -------------------------------------------- |
-| `roleOf` | takes the id of a `person`, gives their role |
+| Call         | What it does                                 |
+| ------------ | -------------------------------------------- |
+| `roleOf`     | takes the id of a `person`, gives their role |
+| `listAdmins` | takes nothing, gives the ids of the admins   |
 
-A banned person, or one who doesn't exist, is a `user`.
+A banned person, or one who doesn't exist, is a `user`, and not in the list.
 
 ## Permissions
 
