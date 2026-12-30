@@ -1,5 +1,7 @@
 import type { Change, Day } from "./change";
+import type { Plan } from "./plan";
 import * as fc from "fast-check";
+import { stages } from "./plan";
 
 const DayMs = 86_400_000;
 
@@ -18,7 +20,19 @@ export const day = fc
 const text = fc.stringMatching(/^[a-z]{1,9}( [a-z]{1,9}){0,3}$/);
 const words = fc.record({ title: text, text });
 
-export const change: fc.Arbitrary<Change> = fc.record({
-  doneOn: day,
-  words: fc.record({ en: words, fr: words, ja: words }),
+const said = fc.record({ en: words, fr: words, ja: words });
+
+const picture = fc.record({
+  src: fc.webPath(),
+  alt: fc.record({ en: text, fr: text, ja: text }),
+});
+
+export const change: fc.Arbitrary<Change> = fc.record(
+  { doneOn: day, words: said, picture },
+  { requiredKeys: ["doneOn", "words"] },
+);
+
+export const plan: fc.Arbitrary<Plan> = fc.record({
+  stage: fc.constantFrom(...stages),
+  words: said,
 });

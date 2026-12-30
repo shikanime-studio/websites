@@ -347,19 +347,21 @@ export const handlersLayer = group.toLayer({
 
 ## What's new
 
-An app tells the people who use it what changed, at `/whats-new`. It is the last
-page in the list of the guide, in the same frame. `AppHeader` leads to the guide
-after the pages of an app. On a phone `AppSettings` does, under "Help", as the
-tabs hold only what people open often.
+An app tells the people who use it what changed and what is coming, at
+`/whats-new`. `AppHeader` leads to it and to the guide, after the pages of an
+app. On a phone both are behind the name of the app, and in `AppSettings` under
+"Help", as the tabs hold only what people open often.
 
 ```tsx
-<WhatsNew changes={changes} />
+<WhatsNew changes={changes} plans={plans} />
 ```
 
 The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
-`./whats-new/everywhere`, which every app has. `changeFaults`, from
-`./whats-new/faults`, is what the test beside them asks. They are part of the
-build, so a version never tells of what it does not have.
+`./whats-new/everywhere`, which every app has. The plans are in
+`src/i18n/roadmap.ts`, and end with `./whats-new/plan-everywhere`. `changeFaults`
+and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
+All are part of the build, so a version never tells of what it does not have.
+How to write one is in `.claude/skills/whats-new/SKILL.md`.
 
 ## Limits on the APIs
 

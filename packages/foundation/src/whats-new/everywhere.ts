@@ -1,4 +1,7 @@
 import type { Change } from "./change";
+import apps from "./images/apps.webp";
+import look from "./images/look.webp";
+import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
@@ -23,16 +26,49 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Theme and language at the top",
-        text: "Change them on any page, without opening the settings: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. The links at the top are now the same on every page. On a phone, the list behind the app's name keeps the guide apart from the other apps.",
+        title: "News, and what comes next",
+        text: "This page now has a place of its own beside the guide, with pictures and a short list of what we are making. On a phone, press the name of the app.",
       },
       fr: {
-        title: "Thème et langue en haut de la page",
-        text: "Changez-les sur n'importe quelle page, sans ouvrir les réglages : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, les deux sont derrière la touche des réglages. Les liens du haut sont maintenant les mêmes sur chaque page. Sur téléphone, la liste derrière le nom de l'app sépare le guide des autres apps.",
+        title: "Les nouveautés, et la suite",
+        text: "Cette page a maintenant sa place à côté du guide, avec des images et une courte liste de ce que nous préparons. Sur téléphone, appuyez sur le nom de l'app.",
       },
       ja: {
-        title: "テーマと言語が画面の上に",
-        text: "設定を開かなくても、どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、どちらも設定のキーの中にあります。上のリンクは、どのページでも同じになりました。スマートフォンでは、アプリ名から開く一覧で、ガイドとほかのアプリが分かれています。",
+        title: "新着情報と、これからのこと",
+        text: "このページがガイドの横に独立しました。画像と、開発中のものの短い一覧があります。スマートフォンでは、アプリの名前を押してください。",
+      },
+    },
+    picture: {
+      src: apps,
+      alt: {
+        en: "The list behind the name of the app, with Guide and What's new above the other apps",
+        fr: "La liste derrière le nom de l'app, avec le Guide et les Nouveautés au-dessus des autres apps",
+        ja: "アプリ名から開く一覧。ほかのアプリの上にガイドと新着情報があります",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Dark or light, in your language",
+        text: "Change both on any page: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. Your choice counts in every app.",
+      },
+      fr: {
+        title: "Sombre ou clair, dans votre langue",
+        text: "Changez les deux sur n'importe quelle page : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, ils sont derrière la touche des réglages. Votre choix vaut dans toutes les apps.",
+      },
+      ja: {
+        title: "ダークもライトも、自分の言語で",
+        text: "どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、設定のキーの中にあります。選んだ内容はすべてのアプリで使われます。",
+      },
+    },
+    picture: {
+      src: look,
+      alt: {
+        en: "The panel of the settings on a phone, with the theme and the language",
+        fr: "Le panneau des réglages sur téléphone, avec le thème et la langue",
+        ja: "テーマと言語を選べる、スマートフォンの設定パネル",
       },
     },
   },
@@ -67,6 +103,14 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "見つけやすくなった設定",
         text: "設定が項目ごとの一覧になり、どのアプリでも同じ並びになりました。開いた項目だけが表示されます。ガイドと新着情報も一覧から開けます。",
+      },
+    },
+    picture: {
+      src: settings,
+      alt: {
+        en: "The settings, with the list of sections and one of them open",
+        fr: "Les réglages, avec la liste des rubriques et l'une d'elles ouverte",
+        ja: "項目の一覧と、開いたひとつの項目が見える設定",
       },
     },
   },
@@ -143,15 +187,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "A guide in every app",
-        text: "Open Guide, the last of the app's pages, to learn it step by step. What's new is at the end of its list. The guide itself is only in English for now.",
+        text: "Open Guide, at the end of the app's pages, to learn it step by step. The guide itself is only in English for now.",
       },
       fr: {
         title: "Un guide dans chaque app",
-        text: "Ouvrez Guide, la dernière des pages de l'app, pour la découvrir pas à pas. Les nouveautés sont à la fin de sa liste. Le guide lui-même n'existe qu'en anglais pour le moment.",
+        text: "Ouvrez Guide, à la fin des pages de l'app, pour la découvrir pas à pas. Le guide lui-même n'existe qu'en anglais pour le moment.",
       },
       ja: {
         title: "すべてのアプリにガイド",
-        text: "アプリの最後のページ「ガイド」で、使い方を順番に学べます。新着情報はその一覧の最後にあります。ガイドの本文は今のところ英語のみです。",
+        text: "アプリのページの最後にある「ガイド」で、使い方を順番に学べます。ガイドの本文は今のところ英語のみです。",
       },
     },
   },

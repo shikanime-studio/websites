@@ -76,7 +76,7 @@ pnpm dev        # http://localhost:3000
 pnpm lint
 pnpm test       # Vitest
 pnpm test:e2e   # Playwright
-pnpm pictures   # takes the pictures of the guide again
+pnpm pictures   # takes the pictures of the guide and of the news again
 ```
 
 It needs a browser with WebGPU. Where folders can't be opened, as in Safari and

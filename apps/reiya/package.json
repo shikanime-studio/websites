@@ -15,6 +15,7 @@
     "dev": "vite dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "pictures": "playwright test -c playwright.pictures.config.ts",
     "preview": "vite preview",
     "start": "vite dev",
     "test": "vitest run",

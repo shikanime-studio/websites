@@ -70,6 +70,8 @@
     "./whats-new/change": "./src/whats-new/change.ts",
     "./whats-new/everywhere": "./src/whats-new/everywhere.ts",
     "./whats-new/faults": "./src/whats-new/faults.ts",
+    "./whats-new/plan": "./src/whats-new/plan.ts",
+    "./whats-new/plan-everywhere": "./src/whats-new/plan-everywhere.ts",
     "./written-site": "./src/written-site.ts"
   },
   "scripts": {

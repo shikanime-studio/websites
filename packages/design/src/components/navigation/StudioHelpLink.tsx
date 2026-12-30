@@ -1,19 +1,17 @@
 import type { MouseEvent } from "react";
-import type { RenderLink, StudioHeaderLink } from "./StudioHeader";
-import { useStudioWords } from "../../i18n/words";
+import type { RenderLink, StudioHelpPage } from "./StudioHeader";
 
 /**
- * The guide of an app in the list behind the app's name, for a phone, where
- * the header has no tabs.
+ * A page about the app in the list behind the app's name, for a phone, where the
+ * header has no tabs.
  */
-export function StudioGuideLink({
-  link: { href, label, icon, active },
+export function StudioHelpLink({
+  page: { href, label, icon, active, purpose },
   renderLink,
 }: {
-  link: StudioHeaderLink;
+  page: StudioHelpPage;
   renderLink: RenderLink;
 }) {
-  const words = useStudioWords();
   // The page may change without a new header, which would leave the list open.
   const close = ({ currentTarget }: MouseEvent<HTMLElement>) => {
     currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
@@ -29,7 +27,7 @@ export function StudioGuideLink({
           <>
             <span className="studio-apps__icon">{icon}</span>
             {label}
-            <span className="studio-apps__purpose">{words.guidePurpose}</span>
+            <span className="studio-apps__purpose">{purpose}</span>
           </>
         ),
         ...(active ? { "aria-current": "page" as const } : {}),
