@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * The frame of every page: header and page on the drawing board, and on a phone
- * the app's tabs, a `StudioTabBar`, at its foot.
+ * The frame of every page: header and page on the drawing board, whose lines
+ * stay beside the page, and on a phone the app's tabs, a `StudioTabBar`, at its
+ * foot.
  */
 export function StudioFrame({
   header,
@@ -17,7 +18,7 @@ export function StudioFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="studio-frame studio-blueprint">
+    <div className="studio-frame">
       {header}
       <main className="studio-frame__page">{children}</main>
       {tabs}

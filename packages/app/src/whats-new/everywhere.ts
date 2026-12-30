@@ -6,6 +6,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Pages that are easier to read",
+        text: "The lines of the grid no longer run behind words and buttons. They stay at the sides of a wide window.",
+      },
+      fr: {
+        title: "Des pages plus faciles à lire",
+        text: "Les lignes de la grille ne passent plus derrière les textes et les boutons. Elles restent sur les côtés d'une fenêtre large.",
+      },
+      ja: {
+        title: "読みやすくなったページ",
+        text: "文字やボタンの後ろに格子の線が入らなくなりました。線は広いウィンドウの左右にだけ表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "Why something doesn't work here",
         text: "When your browser or device can't do something, its button stays in place, greyed. The yellow triangle beside it says why, and what helps.",
       },

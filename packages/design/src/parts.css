@@ -36,12 +36,9 @@
 }
 
 .studio-frame__page {
+  display: flex;
+  flex-direction: column;
   flex-grow: 1;
-}
-
-/* The board is drawn once. */
-.studio-frame .studio-hero {
-  background-image: none;
 }
 
 /* Vertical rhythm for a page that sits under the header. */
@@ -113,12 +110,32 @@
   color-scheme: dark;
 }
 
-/* The drawing board: hairlines every 48px. */
+/* The drawing board: hairlines every 48px, in the margins only. The column of
+   the page lies on it as a blank sheet, so that no line runs behind what is
+   read. A site with a wider column says so in `--studio-sheet`. */
+.studio-frame,
 .studio-blueprint {
+  --studio-margin: calc(50% - var(--studio-sheet, var(--studio-page)) / 2);
+
   background-image:
+    linear-gradient(
+      to right,
+      transparent calc(var(--studio-margin) - 3rem),
+      var(--studio-canvas) var(--studio-margin)
+        calc(100% - var(--studio-margin)),
+      transparent calc(100% - var(--studio-margin) + 3rem)
+    ),
     linear-gradient(to right, var(--studio-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--studio-grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size:
+    auto,
+    48px 48px,
+    48px 48px;
+}
+
+/* The board is drawn once. */
+.studio-frame .studio-blueprint {
+  background-image: none;
 }
 
 /* ---------------------------------------------------------------------------

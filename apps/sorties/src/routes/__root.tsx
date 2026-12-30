@@ -5,7 +5,7 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
-import { StudioKicker } from "@shikanime-studio/design";
+import { StudioFrame, StudioKicker } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
@@ -86,13 +86,9 @@ function RootComponent() {
       session={session}
     >
       <SendWaiting />
-      <div className="studio-frame">
-        <Navbar />
-        <main className="flex grow flex-col">
-          <Outlet />
-        </main>
-        <TabBar />
-      </div>
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+        <Outlet />
+      </StudioFrame>
     </StudioRoot>
   );
 }

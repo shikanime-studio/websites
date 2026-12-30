@@ -3,7 +3,7 @@ import { studioHead } from "@shikanime-studio/app/head";
 import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
 import { SendChanges } from "@shikanime-studio/app/send-changes";
-import { StudioNotFound } from "@shikanime-studio/design";
+import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
 import {
   createRootRoute,
@@ -66,13 +66,9 @@ function RootComponent() {
     >
       <SendWaiting />
       <SendToDrives />
-      <div className="studio-frame">
-        <Navbar />
-        <main className="studio-blueprint flex grow flex-col justify-center">
-          <Outlet />
-        </main>
-        <TabBar />
-      </div>
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+        <Outlet />
+      </StudioFrame>
     </StudioRoot>
   );
 }

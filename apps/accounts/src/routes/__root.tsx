@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { studioHead } from "@shikanime-studio/app/head";
 import { hiddenPages } from "@shikanime-studio/app/public-page";
 import { StudioDocument, StudioRoot } from "@shikanime-studio/app/root";
-import { StudioNotFound } from "@shikanime-studio/design";
+import { StudioFrame, StudioNotFound } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { createRootRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
@@ -45,13 +45,9 @@ function RootComponent() {
   }
   return (
     <StudioRoot catalogs={catalogs} session={session}>
-      <div className="studio-frame">
-        <Navbar />
-        <main className="grow">
-          <Outlet />
-        </main>
-        <TabBar />
-      </div>
+      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+        <Outlet />
+      </StudioFrame>
     </StudioRoot>
   );
 }

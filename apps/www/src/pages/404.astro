@@ -12,13 +12,15 @@ const words = messages[language]
 
 <BaseLayout language={language} title={words['lost.title']} isHidden>
   <main class="studio-blueprint lost">
-    <p class="studio-label studio-kicker">
-      <span class="studio-kicker__index">404</span>
-      <span>{words['lost.kicker']}</span>
-    </p>
-    <h1 class="studio-title">{words['lost.heading']}</h1>
-    <p class="studio-lede">{words['lost.lead']}</p>
-    <a href={pathIn(language, '/')} class="studio-key studio-key--signal">{words['lost.home']}</a>
+    <div class="studio-shell lost__words">
+      <p class="studio-label studio-kicker">
+        <span class="studio-kicker__index">404</span>
+        <span>{words['lost.kicker']}</span>
+      </p>
+      <h1 class="studio-title">{words['lost.heading']}</h1>
+      <p class="studio-lede">{words['lost.lead']}</p>
+      <a href={pathIn(language, '/')} class="studio-key studio-key--signal">{words['lost.home']}</a>
+    </div>
   </main>
 </BaseLayout>
 
@@ -26,10 +28,15 @@ const words = messages[language]
   .lost {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     justify-content: center;
-    gap: 1.5rem;
     min-height: 100dvh;
-    padding: 2rem clamp(1.5rem, 10vw, 10rem);
+    padding-block: 2rem;
+  }
+
+  .lost__words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
   }
 </style>
