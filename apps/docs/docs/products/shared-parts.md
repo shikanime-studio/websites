@@ -42,7 +42,7 @@ flowchart LR
 | `packages/guide`    | brings the guide of an app into it, from Markdown             | Accounts, Fade, Reiya, Sorties, Transfert                           |
 | `packages/preview`  | shows files of any kind                                       | Fade, Transfert                   |
 | `packages/plugins`  | starts and stops the parts of an app while it runs            | Fade, soon                        |
-| `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | Sorties, Transfert |
+| `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API |
 | `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
@@ -63,6 +63,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.
+- **Nobody asks too often**: Better Auth limits signing in, and `limitApi` of
+  `packages/app` all other APIs of every app, by person, app or address. Who is
+  held up gets a 429 that says when to try again.
 - **Moving between pages** never loads the app again: links go through the
   `RouterLink` of `packages/design/router`. An open item or tab is in the
   address, so it survives a refresh, and going back closes an open item.

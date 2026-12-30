@@ -30,6 +30,10 @@ counted as a download.
 `POST /api/transfers` answers 409 with a reason for what can't be sent, and 429
 when the same person made 30 links in the last minute.
 
+Every request below `/api` counts for the limit that all apps have: 600 a minute
+for each person, and 200 for each address of who is not signed in. Past it the
+answer is a 429, and `Retry-After` says when to try again.
+
 ## Send for another studio app
 
 An app sends in someone's name with an access token of Accounts, meant for

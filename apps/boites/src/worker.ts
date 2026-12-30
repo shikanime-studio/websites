@@ -1,5 +1,7 @@
 import type { Schema } from "./schema";
 import { callersOf } from "@shikanime-studio/app/access/caller";
+import { limitApi } from "@shikanime-studio/app/limits/api-limit";
+import { byToken } from "@shikanime-studio/app/limits/askers";
 import { limitOf } from "@shikanime-studio/flags/server";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, ErrorReporter } from "effect";
@@ -16,6 +18,8 @@ const callerOf = callersOf({
   site: SITE,
 });
 
+const askers = [byToken({ accountsSite: ACCOUNTS_SITE, site: SITE })];
+
 const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
   db: drizzle<Schema>(DB),
   storage: r2Storage(BUCKET),
@@ -26,7 +30,23 @@ const storeOf = ({ DB, BUCKET, FLAGS, STUDIO_ROOM_BYTES }: Env) => ({
 
 export default {
   fetch: (request, env) =>
-    boitesHttp(request, { ...storeOf(env), callerOf, pages: PAGES, telemetry }),
+    limitApi(
+      {
+        site: SITE,
+        askers,
+        people: env.PEOPLE_PACE,
+        addresses: env.ADDRESS_PACE,
+        telemetry,
+      },
+      request,
+      () =>
+        boitesHttp(request, {
+          ...storeOf(env),
+          callerOf,
+          pages: PAGES,
+          telemetry,
+        }),
+    ),
   scheduled: (_controller, env, context) => {
     context.waitUntil(
       Effect.runPromise(

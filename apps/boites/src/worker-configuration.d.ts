@@ -4,6 +4,8 @@
 interface __BaseEnv_Env {
   BUCKET: R2Bucket;
   DB: D1Database;
+  PEOPLE_PACE: RateLimit;
+  ADDRESS_PACE: RateLimit;
   FLAGS: Flagship;
   STUDIO_ROOM_BYTES: 1073741824;
 }

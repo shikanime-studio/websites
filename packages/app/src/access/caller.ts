@@ -42,33 +42,34 @@ const isRefusal = Schema.is(
   }),
 );
 
-type Keys = Parameters<typeof verifyJwsAccessToken>[1]["jwksFetch"];
+export type TokenKeys = Parameters<typeof verifyJwsAccessToken>[1]["jwksFetch"];
 
-/**
- * Finds who asks this app for something, from the token that Accounts gave the
- * other app. `null` for a token that is missing, old, made for another app or
- * that does not allow this. It throws when Accounts can't be asked for its
- * keys, which says nothing about the token.
- */
-export function callersOf({
-  accountsSite,
-  access,
-  site,
-  keys = `${accountsSite}/api/auth/jwks`,
-}: {
+/** Where tokens come from, and where they count. */
+interface Tokens {
   accountsSite: string;
-  /** What the token has to allow. */
-  access: Access;
   /** Where this app lives, which its tokens name. */
   site: string;
   /** The keys of Accounts, for Accounts itself: it can't call its address. */
-  keys?: Keys;
-}) {
+  keys?: TokenKeys;
+}
+
+/**
+ * Reads the token that Accounts gave another app for this one. `null` for one
+ * that is missing, old or made for another app. It throws when Accounts can't
+ * be asked for its keys, which says nothing about the token.
+ */
+export function tokensOf({
+  accountsSite,
+  site,
+  keys = `${accountsSite}/api/auth/jwks`,
+}: Tokens) {
   const options = {
     jwksFetch: keys,
     verifyOptions: { issuer: `${accountsSite}/api/auth`, audience: site },
   };
-  return async (headers: Headers): Promise<Caller | null> => {
+  return async (
+    headers: Headers,
+  ): Promise<(Caller & { readonly scopes: readonly string[] }) | null> => {
     const [, token] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
     // A token that is not signed has not even the form of one that is.
     if (token?.split(".").length !== 3) return null;
@@ -76,12 +77,30 @@ export function callersOf({
       const claims = readClaims(await verifyJwsAccessToken(token, options));
       if (Option.isNone(claims)) return null;
       const { sub, client_id, scope } = claims.value;
-      return scope.split(" ").includes(accessScopes[access])
-        ? { app: client_id, subject: sub, token }
-        : null;
+      return { app: client_id, subject: sub, token, scopes: scope.split(" ") };
     } catch (error) {
       if (isRefusal(error)) return null;
       throw error;
     }
+  };
+}
+
+/**
+ * Finds who asks this app for something, from the token that Accounts gave the
+ * other app. `null` too for a token that does not allow this.
+ */
+export function callersOf({
+  access,
+  ...tokens
+}: Tokens & {
+  /** What the token has to allow. */
+  access: Access;
+}) {
+  const read = tokensOf(tokens);
+  return async (headers: Headers): Promise<Caller | null> => {
+    const shown = await read(headers);
+    if (!shown?.scopes.includes(accessScopes[access])) return null;
+    const { app, subject, token } = shown;
+    return { app, subject, token };
   };
 }
