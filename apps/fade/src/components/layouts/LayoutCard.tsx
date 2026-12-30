@@ -9,12 +9,15 @@ export function LayoutCard({
   hint,
   grid,
   isUsed,
+  isNamed = true,
   onChoose,
 }: {
   name: string;
   hint?: string;
   grid: Part;
   isUsed: boolean;
+  /** Whether its name shows on it, and not somewhere beside it. */
+  isNamed?: boolean;
   onChoose: () => void;
 }) {
   return (
@@ -27,9 +30,11 @@ export function LayoutCard({
     >
       <div className="flex flex-col gap-1">
         <LayoutDrawing grid={grid} />
-        <span className="truncate" title={name}>
-          <Text type="label">{name}</Text>
-        </span>
+        {isNamed && (
+          <span className="truncate" title={name}>
+            <Text type="label">{name}</Text>
+          </span>
+        )}
         {hint && <Text type="supporting">{hint}</Text>}
       </div>
     </SelectableCard>

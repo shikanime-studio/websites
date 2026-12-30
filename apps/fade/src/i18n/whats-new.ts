@@ -7,6 +7,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
+        title: "Double-click to rename, right-click for more",
+        text: "Double-click the name of a project, a step, a preset or a layout of yours to change it, or the number of a slider to type a value. A right click on a project, a step, a photo, a version, a release, a preset or a layout shows what you can do.",
+      },
+      fr: {
+        title: "Double-cliquez pour renommer, clic droit pour le reste",
+        text: "Double-cliquez sur le nom d'un projet, d'une étape, d'un de vos préréglages ou d'une de vos dispositions pour le changer, ou sur le nombre d'un curseur pour saisir une valeur. Un clic droit sur un projet, une étape, une photo, une version, une livraison, un préréglage ou une disposition montre ce que vous pouvez faire.",
+      },
+      ja: {
+        title: "ダブルクリックで名前を変更、右クリックでメニュー",
+        text: "プロジェクト、ステップ、自分のプリセットやレイアウトの名前をダブルクリックすると変更できます。スライダーの数値をダブルクリックすると、値を入力できます。写真やバージョンなどを右クリックすると、できることが表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
         title: "A hand to move the photo",
         text: "Press the hand under the photo, or the key H, and drag the photo wherever you like, past its edges too. It works while you paint or heal, and holding Space lends it to you for a moment. Fit puts the photo back.",
       },

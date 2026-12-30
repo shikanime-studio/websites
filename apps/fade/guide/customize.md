@@ -34,8 +34,9 @@ them, in the Library, in Edit and in Export each by itself.
   photos. Only those your window has room for are there.
   **Fade's own** puts the panels back where they started.
 - **Save your own:** in the same window, give the panels as they are now a name.
-  The same name again saves over it. The buttons beside it rename or delete it.
-  The Library, Edit and Export have layouts of their own.
+  The same name again saves over it. The buttons beside it rename or delete it,
+  and a double click on its name renames it too. The Library, Edit and Export
+  have layouts of their own.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows

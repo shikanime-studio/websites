@@ -8,6 +8,7 @@ import { useWords } from "../../i18n/messages";
 import { howToPick, pickAtom } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
 import { GridPhoto } from "./GridPhoto";
+import { PhotoMenu } from "./PhotoMenu";
 
 const FewestColumns = 3;
 
@@ -58,46 +59,51 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   }, [selectedIndex]);
 
   return (
-    <div
-      ref={ref}
-      role="group"
-      aria-label={t("photos.all")}
-      className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
-    >
+    <PhotoMenu onOpen={onOpen}>
       <div
-        className="relative w-full"
-        style={{ height: virtualizer.getTotalSize() }}
+        ref={ref}
+        role="group"
+        aria-label={t("photos.all")}
+        className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        {width > 0 &&
-          virtualizer.getVirtualItems().map(({ index, start }) => (
-            <div
-              key={index}
-              className="absolute grid w-full"
-              style={{
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                top: start,
-              }}
-            >
-              {files
-                .slice(index * columns, (index + 1) * columns)
-                .map((fileItem, i) => (
-                  <GridPhoto
-                    key={fileItem.name}
-                    fileItem={fileItem}
-                    isSelected={index * columns + i === selectedIndex}
-                    isChosen={chosen.has(fileItem.name)}
-                    onOpen={onOpen}
-                    onHold={() =>
-                      pick({ index: index * columns + i, more: "hold" })
-                    }
-                    onSelect={(event) =>
-                      pick({ index: index * columns + i, ...howToPick(event) })
-                    }
-                  />
-                ))}
-            </div>
-          ))}
+        <div
+          className="relative w-full"
+          style={{ height: virtualizer.getTotalSize() }}
+        >
+          {width > 0 &&
+            virtualizer.getVirtualItems().map(({ index, start }) => (
+              <div
+                key={index}
+                className="absolute grid w-full"
+                style={{
+                  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                  top: start,
+                }}
+              >
+                {files
+                  .slice(index * columns, (index + 1) * columns)
+                  .map((fileItem, i) => (
+                    <GridPhoto
+                      key={fileItem.name}
+                      fileItem={fileItem}
+                      isSelected={index * columns + i === selectedIndex}
+                      isChosen={chosen.has(fileItem.name)}
+                      onOpen={onOpen}
+                      onHold={() =>
+                        pick({ index: index * columns + i, more: "hold" })
+                      }
+                      onSelect={(event) =>
+                        pick({
+                          index: index * columns + i,
+                          ...howToPick(event),
+                        })
+                      }
+                    />
+                  ))}
+              </div>
+            ))}
+        </div>
       </div>
-    </div>
+    </PhotoMenu>
   );
 }

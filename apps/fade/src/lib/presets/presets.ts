@@ -71,6 +71,7 @@ export type PresetAction =
       readonly group?: string;
     }
   | { readonly _tag: "delete"; readonly id: string }
+  | { readonly _tag: "rename"; readonly id: string; readonly name: string }
   /** Adds a preset of the marketplace, or its next version in place of it. */
   | { readonly _tag: "install"; readonly preset: FromMarketplace };
 
@@ -98,6 +99,15 @@ export const presetsAtom = writable(
     if (action._tag === "delete") {
       const others = presets.filter(({ id }) => id !== action.id);
       ctx.set(storedPresetsAtom, others);
+      return;
+    }
+    if (action._tag === "rename") {
+      const others = presets.filter(({ id }) => id !== action.id);
+      const name = freeName(action.name, [...builtinPresets, ...others]);
+      ctx.set(
+        storedPresetsAtom,
+        presets.map((one) => (one.id === action.id ? { ...one, name } : one)),
+      );
       return;
     }
     const install = action._tag === "install";

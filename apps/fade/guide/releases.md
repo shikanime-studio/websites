@@ -30,7 +30,8 @@ again.
 ## Look at a release
 
 Choose it in the list. The photos are shown as they were, whatever you edited
-since. To remember what it was for, give it a name, such as `Proofs`.
+since. To remember what it was for, give it a name, such as `Proofs`. A right
+click on it in the list renames it too.
 
 A photo that you removed from the project can't be shown. The release still has
 its name.

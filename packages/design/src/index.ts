@@ -1,4 +1,7 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
+export { StudioContextMenu } from "./components/editing/StudioContextMenu";
+export { StudioEditableText } from "./components/editing/StudioEditableText";
+export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { BellIcon } from "./components/icons/BellIcon";
 export { GuideIcon } from "./components/icons/GuideIcon";
 export { ListIcon } from "./components/icons/ListIcon";

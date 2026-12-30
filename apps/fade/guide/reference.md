@@ -90,7 +90,23 @@ On a Mac, press `⌘` where it says `Ctrl`. You can
 [change every shortcut](./customize.md#change-the-keyboard-shortcuts)
 but `Escape`.
 
-Double-click a photo in Edit to see it alone on the screen.
+## Double click and right click
+
+| Where                        | Double click         | Right click                                  |
+| ---------------------------- | -------------------- | -------------------------------------------- |
+| Photo in Edit                | see it alone         |                                              |
+| Photo in a list              | edit it, in the Library | pick, reject, give stars, copy and paste edits |
+| Name of a project            | rename it            | open, rename, delete                         |
+| Step                         | rename it            | rename, move, split, remove                  |
+| Version                      | change its note      | show, pin, write a note, fork                |
+| Release                      |                      | open, rename                                 |
+| Name of your preset          | rename it            | use, make a favorite, rename, delete         |
+| Name of your layout          | rename it            | use, rename, delete                          |
+| Number of a slider           | type a value         |                                              |
+| Name of a slider             | set it back          |                                              |
+
+`Enter` keeps what you typed, and `Escape` doesn't. On a phone, hold a finger on
+a project, a version, a release, a preset or a layout to open its menu.
 
 ## Files and limits
 

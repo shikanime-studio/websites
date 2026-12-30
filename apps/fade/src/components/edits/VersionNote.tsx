@@ -19,10 +19,20 @@ interface VersionNoteProps {
   readonly label: string;
   readonly note: string;
   readonly noteState: "closed" | "open";
+  readonly onEdit: () => void;
 }
 
-/** What is written on a version. It is saved while it is typed. */
-export function VersionNote({ id, label, note, noteState }: VersionNoteProps) {
+/**
+ * What is written on a version. A double click on it is to change it, and it is
+ * saved while it is typed.
+ */
+export function VersionNote({
+  id,
+  label,
+  note,
+  noteState,
+  onEdit,
+}: VersionNoteProps) {
   const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
   if (noteState === "open") {
@@ -40,8 +50,10 @@ export function VersionNote({ id, label, note, noteState }: VersionNoteProps) {
   }
   if (note.trim() === "") return null;
   return (
-    <Text type="supporting" xstyle={styles.note}>
-      {note.trim()}
-    </Text>
+    <div className="touch-manipulation" onDoubleClick={onEdit}>
+      <Text type="supporting" xstyle={styles.note}>
+        {note.trim()}
+      </Text>
+    </div>
   );
 }

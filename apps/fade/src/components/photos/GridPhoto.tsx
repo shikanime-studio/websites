@@ -3,6 +3,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useId } from "react";
 import { useHold } from "../../hooks/photos/useHold";
+import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
 import { useWords } from "../../i18n/messages";
 import { RatingMarks } from "../ratings/RatingMarks";
 import { FaultMarks } from "../shoot/FaultMarks";
@@ -33,6 +34,7 @@ export function GridPhoto({
   return (
     <button
       {...hold}
+      {...{ [PhotoAttribute]: fileItem.name }}
       type="button"
       aria-label={t("photos.select", { name: fileItem.name })}
       aria-current={isSelected}
