@@ -499,7 +499,7 @@ test.describe("several photos on a phone", () => {
     const downloads: string[] = [];
     page.on("download", (file) => downloads.push(file.suggestedFilename()));
     await openOnPhone(page, "Library");
-    await page.getByRole("button", { name: "Choose several" }).tap();
+    await page.getByRole("checkbox", { name: "Choose _DSC0385.JPG" }).tap();
     await page.getByRole("button", { name: "Choose all" }).tap();
     await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });

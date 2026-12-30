@@ -82,6 +82,7 @@ export function Filmstrip() {
                     fileItem={fileItem}
                     isSelected={index === selectedIndex}
                     isChosen={chosen.has(fileItem.name)}
+                    isAlone={files.length < 2}
                     onPick={(more) => pick({ index, more })}
                     style={{
                       transform: `translateX(${start.toString()}px)`,
