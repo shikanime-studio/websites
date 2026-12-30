@@ -1,0 +1,26 @@
+---
+import type { Language } from '../i18n/languages'
+import { studioWords } from '../i18n/studio-words'
+import { studioThemes } from '../settings/theme'
+
+interface Props {
+  language: Language
+  /** Of the group, and of no other one on the page. */
+  name: string
+}
+
+const { language, name } = Astro.props
+const words = studioWords[language]
+---
+
+<fieldset class="studio-choices" data-studio-themes>
+  <legend class="studio-label">{words.theme}</legend>
+  {
+    studioThemes.map((theme) => (
+      <label class="studio-choice">
+        <input type="radio" name={name} value={theme} checked={theme === 'system'} />
+        {words[`theme.${theme}`]}
+      </label>
+    ))
+  }
+</fieldset>

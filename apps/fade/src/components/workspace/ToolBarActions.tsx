@@ -36,10 +36,10 @@ export function ToolBarActions({
   const format = useFormatForDisplay();
 
   return (
-    <div className="flex items-center sm:gap-2">
+    <div className="studio-header__group">
       {!isPhone && (
         <StudioIconButton
-          icon={<Search className="h-4.5 w-4.5" />}
+          icon={<Search />}
           label={t("fade.search")}
           tooltip={
             hotkey
@@ -58,7 +58,7 @@ export function ToolBarActions({
       />
       {(isPhone || place === "library" || !hasVersions) && (
         <StudioIconButton
-          icon={<History className="h-4.5 w-4.5" />}
+          icon={<History />}
           label={t("panel.versions")}
           isDisabled={!hasEdits}
           onClick={onVersionsClick}

@@ -3,9 +3,9 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
-import { Icon } from "../icons/Icon";
-import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioMark } from "../icons/StudioMark";
+import { LookKeys } from "../settings/LookKeys";
+import { SettingsKey } from "../settings/SettingsKey";
 import { StudioApps } from "./StudioApps";
 import { StudioGuideLink } from "./StudioGuideLink";
 
@@ -78,8 +78,9 @@ const IconsOnly = "(max-width: 1239.98px)";
 /**
  * The bar on top of every app, in one order: the app's logo, which leads to
  * its first page, the app's name, which opens the list of apps, Home and the
- * app's other pages, what the app itself needs, the warning sign, the bell, the
- * settings, and the user in the corner.
+ * app's other pages, then the keys in groups: what the app itself needs, what
+ * the studio has to tell, how it all looks and works, and the user in the
+ * corner.
  */
 export function StudioHeader({
   brand,
@@ -143,23 +144,16 @@ export function StudioHeader({
 
         <div className="studio-header__actions">
           {actions}
-          {attention}
-          {news}
-          {settings ? (
-            <StudioIconButton
-              href={settings}
-              icon={
-                <Icon>
-                  <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" />
-                  <circle cx="10" cy="4.5" r="2" />
-                  <circle cx="6" cy="11.5" r="2" />
-                </Icon>
-              }
-              label={words.settings}
-              size="sm"
-              variant="ghost"
-            />
-          ) : null}
+          <div className="studio-header__group">
+            {attention}
+            {news}
+          </div>
+          <div className="studio-header__group">
+            <LookKeys />
+            {settings ? (
+              <SettingsKey href={settings} renderLink={renderLink} />
+            ) : null}
+          </div>
           {user ? <div className="studio-header__user">{user}</div> : null}
         </div>
       </div>

@@ -15,7 +15,6 @@ import { Icon } from "../icons/Icon";
 import { StudioPath } from "../navigation/StudioPath";
 import { PageShell } from "../page/PageShell";
 import { StudioPageHeader } from "../page/StudioPageHeader";
-import { GeneralSettings } from "./GeneralSettings";
 import { LegalSettings } from "./LegalSettings";
 import { SettingsList } from "./SettingsList";
 import { SettingsSection } from "./SettingsSection";
@@ -24,7 +23,7 @@ import { SettingsSection } from "./SettingsSection";
  * The settings page of every app: a list of sections, and the one that is open.
  * The list begins with what all apps share, and goes on with the app's own. The
  * open section is in the address, as `?section=drive`, which the route has to
- * let through. A phone shows the list first, and then the section in its place.
+ * let through. The theme and the language are in the header. A phone shows the list first, and then the section in its place.
  *
  * What is `above` makes the line that leads back; Fade leaves it out, for the
  * room.
@@ -36,7 +35,7 @@ export function StudioSettings({
 }: {
   /** The pages that lead here, after the first page. */
   above?: readonly StudioPathLevel[];
-  /** More that every app has, between the general and the legal settings. */
+  /** More that every app has, before the legal settings. */
   everywhere?: readonly StudioSettingsEntry[];
   /** The app's own settings, in one or more groups. */
   lists?: readonly StudioSettingsList[];
@@ -47,20 +46,6 @@ export function StudioSettings({
   const addressOf = (section?: string) =>
     sectionAddress(pathname, searchStr, section);
 
-  const general = {
-    id: "general",
-    title: words.general,
-    hint: words.generalHint,
-    icon: (
-      <Icon>
-        <path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" />
-        <circle cx="10" cy="4.5" r="2" />
-        <circle cx="6" cy="11.5" r="2" />
-      </Icon>
-    ),
-    lede: words.settingsShared,
-    content: <GeneralSettings />,
-  };
   const legal = {
     id: "legal",
     title: words.legal,
@@ -75,13 +60,14 @@ export function StudioSettings({
   const all = [
     {
       title: words.settingsEverywhere,
-      entries: [general, ...everywhere, legal],
+      entries: [...everywhere, legal],
     },
     ...lists,
   ];
   const chosen = sectionNamed(all, search[sectionInAddress]);
   // Beside the list there is room for one, so the first is open.
-  const shown = chosen ?? general;
+  const [first = legal] = everywhere.filter((entry) => "content" in entry);
+  const shown = chosen ?? first;
 
   return (
     <>

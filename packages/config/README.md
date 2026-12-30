@@ -11,14 +11,14 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./astro`      | `studioSite`                         | `astro.config.mjs` of a site            |
 | `./vitest`     | `componentTests`, `moduleTests`      | `vitest.config.ts`                      |
 | `./playwright` | `studioBrowserTests`                 | `playwright.config.ts`                  |
-| `./settings-page` | `testSharedSettings`, `chooseInSettings` | `tests/e2e`                     |
+| `./settings-page` | `testSharedSettings`, `chooseInNavbar`, `openSettings` | `tests/e2e`                     |
 | `./icon-tooltips` | `testIconTooltips`, `expectTooltips` | `tests/e2e`                     |
 | `./own-logo` | `testOwnLogo`                       | `tests/e2e`                             |
 | `./reported-failure` | `testReportedFailure` | `tests/e2e` |
 | `./playwright` | `offlineBrowserTests`                | `playwright.offline.config.ts`          |
 | `./offline-tests` | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline` | tests in `tests/offline`             |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                               | tests of what is wrong                     |
-| `./phone-page` | `testOnPhones`, `expectFitForPhone`, `phone` | `tests/e2e/phone.spec.ts`         |
+| `./phone-page` | `testOnPhones`, `expectSameNavbar`, `phone` | `tests/e2e/phone.spec.ts`         |
 | `./share-sheet` | `answerShareSheet`                  | tests that send a link                  |
 | `./drizzle`    | `studioDatabase`                     | `drizzle.config.ts` of a D1 database    |
 | `./tables`     | `faultsOfSchema`                     | `src/schema.spec.ts` of a database      |

@@ -1,8 +1,13 @@
 import * as fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { StudioHeader } from "./StudioHeader";
 import { StudioTabBar } from "./StudioTabBar";
+
+// Without a request, no theme or language was chosen.
+vi.mock("@tanstack/react-start/server", () => ({
+  getRequestHeader: () => undefined,
+}));
 
 const href = fc.stringMatching(/^\/[a-z0-9/]{0,20}$/);
 const pages = fc.uniqueArray(

@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { testOwnLogo } from "@shikanime-studio/config/own-logo";
+import {
+  chooseInNavbar,
+  openInNavbar,
+} from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { sections } from "../../src/data/sections";
@@ -110,19 +114,15 @@ test("the system map draws its diagram, in the theme that is chosen", async ({
   await expect(diagram).toBeVisible();
   const before = await box.evaluate((node) => getComputedStyle(node).fill);
 
-  const settings = page.getByRole("button", { name: "Settings" });
-  const dark = page.getByRole("radio", { name: "Dark" });
-  await settings.click();
-  // The label is what one sees and presses.
-  await dark.check({ force: true });
+  await chooseInNavbar(page, "Dark");
   await expect
     .poll(() => box.evaluate((node) => getComputedStyle(node).fill))
     .not.toBe(before);
 
   // The choice stays for the next page.
   await page.goto("/products/");
-  await settings.click();
-  await expect(dark).toBeChecked();
+  const themes = await openInNavbar(page, "theme");
+  await expect(themes.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 
 test("code can be copied", async ({ context, page }) => {

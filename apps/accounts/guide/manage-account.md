@@ -18,7 +18,6 @@ header, and at the foot of the screen on a phone.
 | see how much room you have in each app | [`/settings/usage`](https://accounts.shikanime.studio/settings/usage) |
 | see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
 | choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
-| choose the language and the theme, signed in or not     | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
 
 ## Choose your handle
 
@@ -119,7 +118,7 @@ closed.
 For now we can only write to a few addresses, that the studio confirmed. For any
 other, the switch turns grey and says so.
 
-They go to the address of your account, in the language of these settings, and
+They go to the address of your account, in the language you chose, and
 only from the apps that you left on. You get 20 a day at most, and the same news
 once a day. The rest is in the bell.
 
@@ -129,5 +128,6 @@ You don't have to sign in for that.
 ## Change the language and the theme
 
 Accounts is in English, French and Japanese. It starts in the language your
-browser asks for. Change it in **Settings**, the key with the two sliders in the
-header, where the theme is too: the other apps follow.
+browser asks for. Press the globe in the header for the language, and the
+half-filled circle for the theme. On a phone, both are behind the key with the
+two sliders. The other apps follow.

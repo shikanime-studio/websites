@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
-import { chooseInSettings, settingsKey } from "./settings-page";
+import { chooseInNavbar, openSettings } from "./settings-page";
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
@@ -92,7 +92,7 @@ export function testGuide(from: string, folder: URL) {
       page,
     }) => {
       await page.goto("/guide");
-      await chooseInSettings(page, language);
+      await chooseInNavbar(page, language);
       const heading = page.getByRole("heading", { level: 1, name: title });
       await expect(async () => {
         await page
@@ -188,7 +188,7 @@ export function testGuide(from: string, folder: URL) {
         [toChanges, changesPage],
       ] as const) {
         await expect(async () => {
-          await settingsKey(page).tap();
+          await openSettings(page);
           await page
             .getByRole("main")
             .getByRole("link", { name })

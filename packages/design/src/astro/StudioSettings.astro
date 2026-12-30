@@ -1,11 +1,10 @@
 ---
 import type { Language } from '../i18n/languages'
-import { languages } from '../i18n/languages'
-import { pathIn } from '../i18n/paths'
 import { studioWords } from '../i18n/studio-words'
 import { legalAddress, legalPages } from '../legal/legal'
 import { measuringAnswers } from '../measuring/measuring'
-import { studioThemes } from '../settings/theme'
+import LanguageLinks from './LanguageLinks.astro'
+import ThemeChoices from './ThemeChoices.astro'
 
 interface Props {
   /** The language of the page. */
@@ -20,8 +19,48 @@ const words = studioWords[language]
 
 <!--
   What components/settings has in common for every app, for the sites
-  made with Astro. They have nothing of their own to set, so it opens over the page.
+  made with Astro: the theme and the language, each behind a key, and the
+  settings. On a phone the first two are in the panel of the settings.
 -->
+<div class="studio-look-keys">
+  <button
+    type="button"
+    class="studio-settings-key"
+    popovertarget="studio-theme"
+    aria-label={words.theme}
+    data-bubble={words.theme}
+  >
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6"></circle>
+      <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <section id="studio-theme" class="studio-settings-panel" popover aria-label={words.theme}>
+    <ThemeChoices language={language} name="studio-theme-wide" />
+  </section>
+  {
+    isTranslated && (
+      <>
+        <button
+          type="button"
+          class="studio-settings-key"
+          popovertarget="studio-language"
+          aria-label={words.language}
+          data-bubble={words.language}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" />
+            <ellipse cx="8" cy="8" rx="2.5" ry="6" />
+            <path d="M2 8h12" />
+          </svg>
+        </button>
+        <section id="studio-language" class="studio-settings-panel" popover aria-label={words.language}>
+          <LanguageLinks language={language} />
+        </section>
+      </>
+    )
+  }
+</div>
 <button
   type="button"
   class="studio-settings-key"
@@ -36,38 +75,10 @@ const words = studioWords[language]
   </svg>
 </button>
 <section id="studio-settings" class="studio-settings-panel" popover aria-label={words.settings}>
-  <fieldset class="studio-choices" data-studio-themes>
-    <legend class="studio-label">{words.theme}</legend>
-    {
-      studioThemes.map((theme) => (
-        <label class="studio-choice">
-          <input type="radio" name="studio-theme" value={theme} checked={theme === 'system'} />
-          {words[`theme.${theme}`]}
-        </label>
-      ))
-    }
-  </fieldset>
-  {
-    isTranslated && (
-      <nav class="studio-choices" aria-label={words.language}>
-        <p class="studio-label" aria-hidden="true">
-          {words.language}
-        </p>
-        {languages.map(({ code, label }) => (
-          <a
-            class="studio-choice"
-            href={pathIn(code, Astro.url.pathname)}
-            hreflang={code}
-            lang={code}
-            aria-current={code === language ? 'true' : undefined}
-            data-language={code}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-    )
-  }
+  <div class="studio-look-choices">
+    <ThemeChoices language={language} name="studio-theme-phone" />
+    {isTranslated && <LanguageLinks language={language} />}
+  </div>
   <fieldset class="studio-choices" data-studio-measuring>
     <legend class="studio-label">{words.measuring}</legend>
     {
@@ -110,18 +121,19 @@ const words = studioWords[language]
   })
 
   const themes = document.querySelectorAll<HTMLInputElement>('[data-studio-themes] input')
-  // Also when the back button shows the page as it was, before another choice.
-  addEventListener('pageshow', () => {
+  const showChosen = () => {
     const chosen = themeInCookie(document.cookie) ?? 'system'
     showTheme(chosen)
     for (const input of themes) input.checked = input.value === chosen
-  })
+  }
+  // Also when the back button shows the page as it was, before another choice.
+  addEventListener('pageshow', showChosen)
   for (const input of themes) {
     input.addEventListener('change', () => {
       const theme = themeOf(input.value)
       if (!theme) return
       document.cookie = themeCookie(theme, window.location)
-      showTheme(theme)
+      showChosen()
     })
   }
 

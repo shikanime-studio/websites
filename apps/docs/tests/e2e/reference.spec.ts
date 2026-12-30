@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { constantFrom, stringMatching } from "fast-check";
 import { addressOf, libraryId } from "../../src/lib/addresses";
 
@@ -112,8 +113,7 @@ test("the examples follow the theme that is chosen", async ({ page }) => {
     body.evaluate((node) => getComputedStyle(node).backgroundColor);
   await expect(body).toBeVisible();
   const before = await ground();
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("radio", { name: "Dark" }).check({ force: true });
+  await chooseInNavbar(page, "Dark");
   await expect.poll(ground).not.toBe(before);
 });
 

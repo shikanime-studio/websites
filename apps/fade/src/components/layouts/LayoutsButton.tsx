@@ -14,7 +14,7 @@ export function LayoutsButton() {
   return (
     <>
       <StudioIconButton
-        icon={<LayoutDashboard className="h-4.5 w-4.5" />}
+        icon={<LayoutDashboard />}
         label={t("layouts")}
         size="sm"
         variant="ghost"
