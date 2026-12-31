@@ -51,6 +51,81 @@ const IntegerKinds: ReadonlyMap<number, FieldKind> = new Map([
   [LongExifType, "u32"],
 ]);
 
+/** A TIFF structure within a file. */
+interface TiffPlace {
+  readonly view: DataReader;
+  readonly base: number;
+  readonly end: number;
+  readonly segment: string;
+  readonly isLittle: boolean;
+}
+
+/** An entry of a TIFF directory, with where its value or its offset is. */
+interface TiffEntry {
+  readonly tag: number;
+  readonly type: number;
+  readonly length: number;
+  readonly entry: number;
+  readonly slot: number;
+}
+
+const entryAt = ({ view, isLittle }: TiffPlace, entry: number): TiffEntry => ({
+  tag: view.getUint16(entry, isLittle),
+  type: view.getUint16(entry + 2, isLittle),
+  length: view.getUint32(entry + 4, isLittle),
+  entry,
+  slot: entry + 8,
+});
+
+/** The field of an entry, or nothing when it is none that we know. */
+function fieldOf(
+  { view, base, end, segment, isLittle }: TiffPlace,
+  { tag, type, length, entry, slot }: TiffEntry,
+): Field | undefined {
+  const id = TagNames.get(tag);
+  if (!id) return undefined;
+  const place = { endian: isLittle ? "le" : "be", segment } as const;
+
+  if (type === AsciiExifType && length > 0) {
+    // Four bytes or fewer live in the entry itself, more live elsewhere.
+    const offset = length > 4 ? base + view.getUint32(slot, isLittle) : slot;
+    if (offset + length > end) return undefined;
+    const reference = { base, pointerAt: slot, countAt: entry + 4 };
+    return {
+      ...{ id, kind: "ascii", offset, reserved: length },
+      ...{ ...place, reference },
+    };
+  }
+  const kind = length === 1 ? IntegerKinds.get(type) : undefined;
+  if (!kind) return undefined;
+  return { id, kind, offset: slot, reserved: fieldWidth(kind), ...place };
+}
+
+/** The fields of a directory, and of the EXIF one that it leads to. */
+function directoryFields(
+  tiff: TiffPlace,
+  directory: number,
+  isNested = false,
+): Field[] {
+  const { view, base, end, isLittle } = tiff;
+  if (directory < base + 8 || directory + 2 > end) return [];
+  const count = view.getUint16(directory, isLittle);
+  const fields: Field[] = [];
+  for (let index = 0; index < count; index++) {
+    const at = directory + 2 + index * 12;
+    if (at + 12 > end) break;
+    const entry = entryAt(tiff, at);
+    if (entry.tag !== ExifIfdTag) {
+      const field = fieldOf(tiff, entry);
+      if (field) fields.push(field);
+    } else if (!isNested) {
+      const exif = base + view.getUint32(entry.slot, isLittle);
+      fields.push(...directoryFields(tiff, exif, true));
+    }
+  }
+  return fields;
+}
+
 /**
  * Map the known tags of a TIFF structure. Offsets inside it are relative to
  * `base`; anything pointing outside `[base, end)` is skipped, not trusted.
@@ -64,52 +139,10 @@ function tiffFields(
   if (end - base < 8) return [];
   const order = view.getUint16(base);
   if (order !== LittleEndianness && order !== BigEndianness) return [];
-  const le = order === LittleEndianness;
-  const endian = le ? "le" : "be";
-  if (view.getUint16(base + 2, le) !== 42) return [];
-
-  const fields: Field[] = [];
-  const readIfd = (ifd: number, nested: boolean): void => {
-    if (ifd < base + 8 || ifd + 2 > end) return;
-    const count = view.getUint16(ifd, le);
-    for (let index = 0; index < count; index++) {
-      const entry = ifd + 2 + index * 12;
-      if (entry + 12 > end) return;
-      const tag = view.getUint16(entry, le);
-      const type = view.getUint16(entry + 2, le);
-      const length = view.getUint32(entry + 4, le);
-      const slot = entry + 8;
-
-      if (tag === ExifIfdTag) {
-        if (!nested) readIfd(base + view.getUint32(slot, le), true);
-        continue;
-      }
-      const id = TagNames.get(tag);
-      if (!id) continue;
-
-      if (type === AsciiExifType && length > 0) {
-        // Four bytes or fewer live in the entry itself, more live elsewhere.
-        const offset = length > 4 ? base + view.getUint32(slot, le) : slot;
-        if (offset + length > end) continue;
-        fields.push({
-          id,
-          kind: "ascii",
-          offset,
-          reserved: length,
-          endian,
-          segment,
-          reference: { base, pointerAt: slot, countAt: entry + 4 },
-        });
-      } else if (length === 1) {
-        const kind = IntegerKinds.get(type);
-        if (!kind) continue;
-        const reserved = fieldWidth(kind);
-        fields.push({ id, kind, offset: slot, reserved, endian, segment });
-      }
-    }
-  };
-  readIfd(base + view.getUint32(base + 4, le), false);
-  return fields;
+  const isLittle = order === LittleEndianness;
+  if (view.getUint16(base + 2, isLittle) !== 42) return [];
+  const tiff = { view, base, end, segment, isLittle };
+  return directoryFields(tiff, base + view.getUint32(base + 4, isLittle));
 }
 
 const toMap = (fields: readonly Field[]): Map<string, Field> =>

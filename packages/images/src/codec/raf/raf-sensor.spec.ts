@@ -1,11 +1,11 @@
-import type { RafFixture } from "./raf-fixture";
+import type { RafFixture } from "../../testings/raf";
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildRaf, XTrans } from "../../testings/raf";
 import { Cfa } from "../sensor/sensor";
 import { RafDataView } from "./raf";
 import { rafToSrgb } from "./raf-color";
-import { buildRaf, XTrans } from "./raf-fixture";
 import { readRafSensor } from "./raf-sensor";
 
 const read = (bytes: Uint8Array<ArrayBuffer>) =>

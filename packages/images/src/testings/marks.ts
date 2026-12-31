@@ -1,7 +1,7 @@
-import type { Marks } from "./marks";
+import type { Marks } from "../codec/marks/marks";
 import { TextEncoder } from "node:util";
 import * as fc from "fast-check";
-import { Flags, StarCounts } from "./marks";
+import { Flags, StarCounts } from "../codec/marks/marks";
 
 /** Marks, and every way that apps are known to write them. */
 

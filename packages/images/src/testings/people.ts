@@ -1,6 +1,6 @@
-import type { Body, Face, FoundPeople, Outline } from "./people";
+import type { Body, Face, FoundPeople, Outline } from "../engine/graph/people";
 import * as fc from "fast-check";
-import { BodyParts, FaceParts, Full, PhotoParts } from "./people";
+import { BodyParts, FaceParts, Full, PhotoParts } from "../engine/graph/people";
 
 const place = fc.double({ min: -0.2, max: 1.2, noNaN: true });
 

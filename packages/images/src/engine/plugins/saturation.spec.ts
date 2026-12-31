@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { hueRgb, luma, measureColor } from "../color-math";
-import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { saturation } from "./saturation";
 
 const by = fc.double({ min: -1, max: 1, noNaN: true });

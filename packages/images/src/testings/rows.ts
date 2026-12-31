@@ -1,4 +1,4 @@
-import type { Bytes } from "./bytes";
+import type { Bytes } from "../output/bytes";
 import * as fc from "fast-check";
 
 /** The rows of a small picture, as many at a time, but for the last. */

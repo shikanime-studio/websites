@@ -1,10 +1,10 @@
 import type { Overlay } from "../graph/overlay";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyReshape } from "../../testings/reshape";
 import { builtinPlugins } from "../plugins";
 import { frameCrop } from "../plugins/crop";
 import { frameUvOf, framingOf, photoUvOf, wholePhoto } from "./framing";
-import { anyReshape } from "./reshape-fixture";
 
 const photo = { width: 300, height: 200 };
 const overlay: fc.Arbitrary<Overlay> = fc.record({

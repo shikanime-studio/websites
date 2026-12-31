@@ -112,6 +112,47 @@ interface Piece {
   readonly bytes: Uint8Array;
 }
 
+const growthOf = (pieces: readonly Piece[]): number =>
+  pieces.reduce(
+    (sum, { start, end, bytes }) => sum + bytes.length - (end - start),
+    0,
+  );
+
+/** The list of pictures, when notes before the others grow or shrink. */
+const movedPictures = (
+  pictures: Note | null | undefined,
+  pieces: readonly Piece[],
+): Outcome<readonly Piece[]> => {
+  if (!pictures) return Result.succeed([]);
+  const behind = pieces.filter(({ start }) => start >= pictures.end);
+  if (growthOf(behind) !== 0) {
+    return damaged("There is no room before its other pictures");
+  }
+  const growth = growthOf(pieces);
+  if (growth === 0) return Result.succeed([]);
+  const { end, body } = pictures;
+  return Result.map(growFirst(pictures, growth), (bytes) => [
+    { start: end - body.length, end, bytes },
+  ]);
+};
+
+/** Puts each piece in its place. */
+const withPieces = (
+  head: Uint8Array,
+  pieces: readonly Piece[],
+): Uint8Array<ArrayBuffer> =>
+  // From the end, so that those before stay where they are.
+  [...pieces]
+    .sort((a, b) => b.start - a.start || b.end - a.end)
+    .reduce(
+      (after, { start, end, bytes }) =>
+        changed(after, {
+          ...{ offset: start, length: end - start },
+          bytes: new Uint8Array(bytes),
+        }),
+      new Uint8Array(head),
+    );
+
 /** All before the picture, with other notes. */
 const putNotes = (
   head: Uint8Array,
@@ -134,35 +175,8 @@ const putNotes = (
       ...{ start: now.xmp?.start ?? at, end: now.xmp?.end ?? at },
       bytes: yield* segmentOf(App1, XmpHeader, encodeXmp(xmp)),
     });
-    const { pictures } = now;
-    if (pictures) {
-      const growthOf = (some: readonly Piece[]) =>
-        some.reduce(
-          (sum, { start, end, bytes }) => sum + bytes.length - (end - start),
-          0,
-        );
-      const behind = pieces.filter(({ start }) => start >= pictures.end);
-      if (growthOf(behind) !== 0) {
-        return yield* damaged("There is no room before its other pictures");
-      }
-      const growth = growthOf(pieces);
-      if (growth !== 0) {
-        const start = pictures.end - pictures.body.length;
-        const bytes = yield* growFirst(pictures, growth);
-        pieces.push({ start, end: pictures.end, bytes });
-      }
-    }
-    let after = new Uint8Array(head);
-    // From the end, so that those before stay where they are.
-    for (const { start, end, bytes } of pieces.sort(
-      (a, b) => b.start - a.start || b.end - a.end,
-    )) {
-      after = changed(after, {
-        ...{ offset: start, length: end - start },
-        bytes: new Uint8Array(bytes),
-      });
-    }
-    return after;
+    const pictures = yield* movedPictures(now.pictures, pieces);
+    return withPieces(head, [...pieces, ...pictures]);
   });
 
 /**

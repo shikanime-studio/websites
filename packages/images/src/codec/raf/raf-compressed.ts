@@ -414,6 +414,63 @@ export function placesOf(
 
 const alignTo16 = (length: number): number => (length + 15) & ~15;
 
+/** How exact each group of a strip is, kept once it was worked out. */
+function precisionsOf(
+  data: DataView,
+  { height, bits, strips, isLossless }: CompressedHeader,
+) {
+  const highest = 2 ** bits - 1;
+  const known = new Map<number, Precision>();
+  const precisionWith = (base: number): Precision => {
+    const precision = known.get(base) ?? precisionOf(base, highest);
+    known.set(base, precision);
+    return precision;
+  };
+  const basesAt = HeaderLength + alignTo16(strips * 4);
+  const basesLength = alignTo16(height / GroupHeight);
+  return {
+    fine: isLossless ? [] : [0, 1, 2].map(precisionWith),
+    /** It says so for each group, unless all is lossless. */
+    of: (strip: number, group: number): Precision =>
+      precisionWith(
+        isLossless ? 0 : data.getUint8(basesAt + strip * basesLength + group),
+      ),
+    /** Where the strips start. */
+    end: basesAt + (isLossless ? 0 : strips * basesLength),
+  };
+}
+
+/** The bytes of each strip, one behind the other. */
+function* stripsOf(data: DataView, strips: number, start: number) {
+  let at = start;
+  for (let strip = 0; strip < strips; strip++) {
+    const length = data.getUint32(HeaderLength + strip * 4);
+    if (length === 0 || at + length > data.byteLength) {
+      throw new RangeError("A strip is missing");
+    }
+    yield new Uint8Array(data.buffer, data.byteOffset + at, length);
+    at += length;
+  }
+}
+
+/** Puts a group of lines where its pixels are in the photo. */
+function placeGroup(
+  pixels: Uint16Array,
+  width: number,
+  samples: ArrayLike<number>,
+  places: Int32Array,
+  { top, left }: { readonly top: number; readonly left: number },
+): void {
+  const columns = Math.min(StripWidth, width - left);
+  for (let y = 0; y < GroupHeight; y++) {
+    const to = (top + y) * width + left;
+    const from = y * StripWidth;
+    for (let x = 0; x < columns; x++) {
+      pixels[to + x] = samples[places[from + x]!]!;
+    }
+  }
+}
+
 /**
  * The pixels, row by row. `pattern` is which color each of them measures.
  * Throws a `RangeError` for a damaged file.
@@ -423,61 +480,31 @@ export function readCompressedPixels(
   header: CompressedHeader,
   pattern: readonly number[],
 ): Uint16Array<ArrayBuffer> {
-  const { width, height, bits, strips, isLossless, isXTrans } = header;
-  const groups = height / GroupHeight;
-  const highest = 2 ** bits - 1;
+  const { width, height, bits, strips, isXTrans } = header;
   // Every pixel takes a bit at least. This is asked before there is no room.
   if (width * height > data.byteLength * 8) {
     throw new RangeError("Too large for its data");
   }
-  const precisions = new Map<number, Precision>();
-  const precisionWith = (base: number): Precision => {
-    const known = precisions.get(base) ?? precisionOf(base, highest);
-    precisions.set(base, known);
-    return known;
-  };
-  const fine = isLossless ? [] : [0, 1, 2].map(precisionWith);
+  const precisions = precisionsOf(data, header);
   const places = placesOf(isXTrans, pattern);
   const order = isXTrans ? XTransOrder : BayerOrder;
+  const lineLength = lineLengthOf(isXTrans);
   const pixels = new Uint16Array(width * height);
 
-  const basesAt = HeaderLength + alignTo16(strips * 4);
-  const basesLength = alignTo16(groups);
-  /** How exact a group is. It says so for each, unless all is lossless. */
-  const precisionAt = (strip: number, group: number): Precision =>
-    precisionWith(
-      isLossless ? 0 : data.getUint8(basesAt + strip * basesLength + group),
-    );
-
-  let at = basesAt + (isLossless ? 0 : strips * basesLength);
-  for (let strip = 0; strip < strips; strip++) {
-    const length = data.getUint32(HeaderLength + strip * 4);
-    if (length === 0 || at + length > data.byteLength) {
-      throw new RangeError("A strip is missing");
-    }
-    const lines = new Strip(
-      new Uint8Array(data.buffer, data.byteOffset + at, length),
-      lineLengthOf(isXTrans),
-      bits,
-      fine,
-      precisionAt(strip, 0),
-    );
-    at += length;
+  let strip = 0;
+  for (const bytes of stripsOf(data, strips, precisions.end)) {
+    const first = precisions.of(strip, 0);
+    const lines = new Strip(bytes, lineLength, bits, precisions.fine, first);
     const left = strip * StripWidth;
-    const columns = Math.min(StripWidth, width - left);
-    for (let group = 0; group < groups; group++) {
-      lines.usePrecision(precisionAt(strip, group));
+    for (let group = 0; group < height / GroupHeight; group++) {
+      lines.usePrecision(precisions.of(strip, group));
       lines.startGroup();
       for (let i = 0; i < order.length; i++) lines.readLines(order[i]!, i % 3);
-      for (let y = 0; y < GroupHeight; y++) {
-        const to = (group * GroupHeight + y) * width + left;
-        const from = y * StripWidth;
-        for (let x = 0; x < columns; x++) {
-          pixels[to + x] = lines.samples[places[from + x]!]!;
-        }
-      }
+      const top = group * GroupHeight;
+      placeGroup(pixels, width, lines.samples, places, { top, left });
     }
     lines.finish();
+    strip++;
   }
   return pixels;
 }

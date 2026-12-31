@@ -1,8 +1,8 @@
-import type { KernelPlugin } from "./kernel-plugin";
-import type { Params } from "./plugin";
+import type { KernelPlugin } from "../engine/kernel-plugin";
+import type { Params } from "../engine/plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
-import { anyColor } from "./plugin-fixture";
+import { anyColor } from "./plugin";
 
 /** Runs kernels on small pictures, as the shader would. */
 

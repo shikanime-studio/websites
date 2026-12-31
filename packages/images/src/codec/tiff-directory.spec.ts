@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildTiff } from "./exif/exif-fixture";
+import { buildTiff } from "../testings/exif";
 import { readDirectory, textOf } from "./tiff-directory";
 
 const word = fc.string({ unit: "grapheme-ascii", maxLength: 40 });

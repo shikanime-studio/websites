@@ -1,6 +1,13 @@
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import {
+  anyAddedEffect,
+  anyDeclaration,
+  anyName,
+  anyPassesPlan,
+  waysOf,
+} from "../../testings/added-effect";
 import { checkPlugins, isActive } from "../plugin";
 import {
   AddedEffectSchema,
@@ -9,13 +16,6 @@ import {
   trialsOf,
   unitOf,
 } from "./added-effect";
-import {
-  anyAddedEffect,
-  anyDeclaration,
-  anyName,
-  anyPassesPlan,
-  waysOf,
-} from "./added-effect-fixture";
 import { EffectFormat } from "./effect-layout";
 import { drawsOf, MostDraws, MostKept, mostKept } from "./effect-passes";
 

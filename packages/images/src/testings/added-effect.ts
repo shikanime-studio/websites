@@ -1,15 +1,15 @@
-import type { AddedEffect } from "./added-effect";
-import type { PassesPlan } from "./effect-passes";
+import type { AddedEffect } from "../engine/added/added-effect";
+import type { PassesPlan } from "../engine/added/effect-passes";
 import * as fc from "fast-check";
-import { Stages } from "../plugin";
-import { EffectFormat } from "./effect-layout";
+import { EffectFormat } from "../engine/added/effect-layout";
 import {
   drawsOf,
   MostDraws,
   MostKept,
   mostKept,
   MostPasses,
-} from "./effect-passes";
+} from "../engine/added/effect-passes";
+import { Stages } from "../engine/plugin";
 
 const number = fc.integer({ min: -1e6, max: 1e6 }).map((n) => n / 100);
 const words = fc

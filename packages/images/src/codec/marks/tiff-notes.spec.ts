@@ -1,9 +1,9 @@
 import { Effect, Result, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyRows } from "../../output/rows-fixture";
 import { encodeTiff } from "../../output/tiff";
-import { readTiff } from "../../output/tiff-fixture";
+import { anyRows } from "../../testings/rows";
+import { readTiff } from "../../testings/tiff";
 import { tiffWith } from "../../testings/tiff-with-notes";
 import { packetWith, putInPacket, textOfPacket } from "./packet-text";
 import { changeTiffNotes, withRoom, xmpOfTiff } from "./tiff-notes";

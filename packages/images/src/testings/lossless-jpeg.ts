@@ -1,5 +1,5 @@
-import type { LosslessJpeg } from "./lossless-jpeg";
-import { BitWriter } from "./bits-fixture";
+import type { LosslessJpeg } from "../codec/sensor/lossless-jpeg";
+import { BitWriter } from "./bits";
 
 /** Differences take 0 to 16 bits. All of these have a code of this length. */
 const Sizes = 17;

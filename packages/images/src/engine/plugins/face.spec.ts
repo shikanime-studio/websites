@@ -1,7 +1,7 @@
 import type { Face } from "../graph/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyWholeFace } from "../graph/people-fixture";
+import { anyWholeFace } from "../../testings/people";
 import { sourceOf } from "../passes/reshape";
 import { followedFace, movesOfShapes } from "../passes/shape-moves";
 import { face } from "./face";

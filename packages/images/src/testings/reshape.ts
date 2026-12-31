@@ -1,4 +1,4 @@
-import type { ReshapeStroke } from "../graph/overlay";
+import type { ReshapeStroke } from "../engine/graph/overlay";
 import * as fc from "fast-check";
 
 /** Any strokes that bend a photo, for tests. */

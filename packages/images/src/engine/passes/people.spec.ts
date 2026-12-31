@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyOutlines } from "../../testings/people";
 import { MostPoints } from "../graph/people";
-import { anyOutlines } from "../graph/people-fixture";
 import {
   createEdgeReader,
   createLineReader,

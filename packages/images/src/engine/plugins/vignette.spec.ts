@@ -2,8 +2,8 @@ import type { ColorPlugin } from "../plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel } from "../../testings/plugin";
 import { paramValues } from "../plugin";
-import { anyColor, anyLevel } from "../plugin-fixture";
 import { vignette } from "./vignette";
 
 type Color = readonly [number, number, number];

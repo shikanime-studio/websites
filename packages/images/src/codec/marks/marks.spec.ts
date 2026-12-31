@@ -1,6 +1,7 @@
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyMarks, buildXmp, saidOf, xmpStyle } from "../../testings/marks";
 import {
   eitherMarks,
   marksOfExif,
@@ -8,7 +9,6 @@ import {
   RatingPercentTagId,
   RatingTagId,
 } from "./marks";
-import { anyMarks, buildXmp, saidOf, xmpStyle } from "./marks-fixture";
 
 describe("marksOfXmp", () => {
   it("reads marks however an app writes them", async () => {

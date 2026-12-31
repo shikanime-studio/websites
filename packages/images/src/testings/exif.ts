@@ -3,7 +3,7 @@ import {
   ExifOffsetTagId,
   LongExifType,
   ShortExifType,
-} from "./exif";
+} from "../codec/exif/exif";
 
 /** Builds small files that carry EXIF, in every container that can. */
 

@@ -2,12 +2,12 @@ import type { Spot } from "../graph/overlay";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyReshape } from "../../testings/reshape";
 import { packCells } from "../fill/cells";
 import { frameCrop } from "../plugins/crop";
 import { coverOf } from "./brush";
 import { frameUvOf } from "./framing";
 import { movesOf } from "./reshape";
-import { anyReshape } from "./reshape-fixture";
 import {
   boxOf,
   compareEdges,

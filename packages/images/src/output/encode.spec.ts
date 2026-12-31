@@ -1,5 +1,5 @@
+import type { EditedAt } from "../testings/drawing";
 import type { Vector } from "./color-space";
-import type { EditedAt } from "./drawing-fixture";
 import type { ExportOptions, SettledOptions } from "./formats";
 import { Effect } from "effect";
 import * as fc from "fast-check";
@@ -16,15 +16,15 @@ import {
 import { readPng } from "../../../encoders/src/testings/png";
 import { programAt } from "../../../encoders/src/testings/programs";
 import { ModelTagId } from "../codec/exif/exif";
-import { wrapJpeg } from "../codec/exif/exif-fixture";
 import { readExif } from "../codec/exif/exif-read";
+import { drawingOf } from "../testings/drawing";
+import { wrapJpeg } from "../testings/exif";
+import { anyOptions } from "../testings/formats";
+import { fetchFromDisk } from "../testings/programs";
+import { readTiff } from "../testings/tiff";
 import { colorSpaces, fromSrgb, transform } from "./color-space";
-import { drawingOf } from "./drawing-fixture";
 import { canHaveOpacity, distanceOf, encodeDrawing } from "./encode";
 import { settleOptions } from "./formats";
-import { anyOptions } from "./formats-fixture";
-import { fetchFromDisk } from "./programs-fixture";
-import { readTiff } from "./tiff-fixture";
 
 beforeAll(async () => {
   initSync({ module: await programAt("jxl-oxide-wasm/module.wasm") });

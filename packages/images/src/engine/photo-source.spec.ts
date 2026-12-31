@@ -1,11 +1,11 @@
-import type { ArwFixture } from "../codec/arw/arw-fixture";
+import type { ArwFixture } from "../testings/arw";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArwTag } from "../codec/arw/arw";
-import { buildArw } from "../codec/arw/arw-fixture";
-import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
-import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
+import { buildArw } from "../testings/arw";
+import { buildTiff, wrapJpeg } from "../testings/exif";
+import { buildRaf, XTrans } from "../testings/raf";
 import { readPhoto } from "./photo-source";
 
 const Raf = "image/x-fujifilm-raf";

@@ -67,18 +67,16 @@ function overlaySchema(plugins: readonly ColorPlugin[]) {
   });
 }
 
-/**
- * The color stage: one shader holding every color plugin, which walks a range
- * of overlays. Also the pass that lays a separately drawn overlay on the image.
- */
-export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
-  const colorPlugins = plugins.filter((plugin) => plugin.kind === "color");
-  if (colorPlugins.length > MostColors) {
-    throw new Error(`There are more than ${MostColors} color plugins`);
-  }
-  const OverlaySchema = overlaySchema(colorPlugins);
+const compositeLayout = tgpu.bindGroupLayout({
+  drawn: { texture: d.texture2d(d.f32) },
+});
+const revealLayout = tgpu.bindGroupLayout({
+  /** What the overlay is given to change. */
+  given: { texture: d.texture2d(d.f32) },
+});
 
-  const layout = tgpu.bindGroupLayout({
+const developLayout = (OverlaySchema: ReturnType<typeof overlaySchema>) =>
+  tgpu.bindGroupLayout({
     range: { uniform: Range },
     framing: { uniform: FramingSchema },
     overlays: { storage: d.arrayOf(OverlaySchema) },
@@ -87,18 +85,14 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     people: { texture: d.texture2dArray(d.f32) },
     linear: { sampler: "filtering" },
   });
-  const compositeLayout = tgpu.bindGroupLayout({
-    drawn: { texture: d.texture2d(d.f32) },
-  });
-  const revealLayout = tgpu.bindGroupLayout({
-    /** What the overlay is given to change. */
-    given: { texture: d.texture2d(d.f32) },
-  });
+type Layout = ReturnType<typeof developLayout>;
 
+/** What the color plugins that an overlay uses make of a color. */
+function modulesIn(layout: Layout, plugins: readonly ColorPlugin[]) {
   // The plugin list is known when the shader is generated, so this loop is
   // unrolled into one call per plugin.
-  const byId = Object.fromEntries(colorPlugins.map((p) => [p.id, p]));
-  const ids = colorPlugins.map(({ id }) => id);
+  const byId = Object.fromEntries(plugins.map((p) => [p.id, p]));
+  const ids = plugins.map(({ id }) => id);
   const bits = Object.fromEntries(ids.map((id, i) => [id, i]));
 
   const applyModules = (source: d.v3f, index: number, at: Point): d.v3f => {
@@ -116,7 +110,11 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     }
     return color;
   };
+  return applyModules;
+}
 
+/** How much of a place the mask of an overlay covers. */
+function coverageIn(layout: Layout) {
   const coverage = (index: number, at: Point, color: d.v3f): number => {
     "use gpu";
     const mask = layout.$.overlays[index]!.coverage;
@@ -140,11 +138,23 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     }
     return coverageAt(mask, at, painted, color);
   };
+  return coverage;
+}
+type CoverageIn = ReturnType<typeof coverageIn>;
 
-  const develop = tgpu.fragmentFn({
-    in: { uv: d.vec2f, position: d.builtin.position },
-    out: d.vec4f,
-  })(({ uv, position }) => {
+/** A shader that draws over all of what is in view of the photo. */
+const overAll = tgpu.fragmentFn({
+  in: { uv: d.vec2f, position: d.builtin.position },
+  out: d.vec4f,
+});
+
+/** Walks a range of overlays, and lays the colors of each over the last. */
+function developShader(
+  layout: Layout,
+  applyModules: ReturnType<typeof modulesIn>,
+  coverage: CoverageIn,
+) {
+  return overAll(({ uv, position }) => {
     "use gpu";
     const source = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
     const at = takenPointOf(placeIn(layout.$.framing, uv));
@@ -158,25 +168,24 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       color = asKept(std.mix(color, developed, amount));
     }
     return d.vec4f(color, source.w);
-  });
+  }).$name("develop");
+}
 
-  const composite = tgpu.fragmentFn({
-    in: { uv: d.vec2f, position: d.builtin.position },
-    out: d.vec4f,
-  })(({ uv, position }) => {
+/** Lays what was drawn aside over what is below, through a mask. */
+function compositeShader(layout: Layout, coverage: CoverageIn) {
+  return overAll(({ uv, position }) => {
     "use gpu";
     const pixel = d.vec2u(position.xy);
     const below = std.textureLoad(layout.$.source, pixel, 0);
     const drawn = std.textureLoad(compositeLayout.$.drawn, pixel, 0);
     const at = takenPointOf(placeIn(layout.$.framing, uv));
     return std.mix(below, drawn, coverage(layout.$.range.first, at, below.xyz));
-  });
+  }).$name("composite");
+}
 
-  /** What a mask covers, as if its overlay were at full opacity. */
-  const cover = tgpu.fragmentFn({
-    in: { uv: d.vec2f, position: d.builtin.position },
-    out: d.vec4f,
-  })(({ uv, position }) => {
+/** What a mask covers, as if its overlay were at full opacity. */
+function coverShader(layout: Layout, coverage: CoverageIn) {
+  return overAll(({ uv, position }) => {
     "use gpu";
     const below = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
     const index = layout.$.range.first;
@@ -184,16 +193,15 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     const at = takenPointOf(placeIn(layout.$.framing, uv));
     const amount = coverage(index, at, below.xyz);
     return d.vec4f(amount / std.max(opacity, 0.0001));
-  });
+  }).$name("cover");
+}
 
-  /**
-   * The image with a red veil over what a mask covers. A veil would hide which
-   * colors a range takes, so with one the rest turns gray instead.
-   */
-  const reveal = tgpu.fragmentFn({
-    in: { uv: d.vec2f, position: d.builtin.position },
-    out: d.vec4f,
-  })(({ uv, position }) => {
+/**
+ * The image with a red veil over what a mask covers. A veil would hide which
+ * colors a range takes, so with one the rest turns gray instead.
+ */
+function revealShader(layout: Layout, coverage: CoverageIn) {
+  return overAll(({ uv, position }) => {
     "use gpu";
     const pixel = d.vec2u(position.xy);
     const image = std.textureLoad(layout.$.source, pixel, 0);
@@ -206,60 +214,84 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       color = std.mix(d.vec3f(luma(image.xyz) * 0.6), image.xyz, amount);
     }
     return d.vec4f(color, image.w);
-  });
+  }).$name("reveal");
+}
 
-  /** The bits of the plugins that an overlay uses. */
-  const usedIn = ({ modules }: Pick<Overlay, "modules">): number =>
-    colorPlugins.reduce(
+/** The bits of the plugins that an overlay uses. */
+const usedOf =
+  (plugins: readonly ColorPlugin[]) =>
+  ({ modules }: Pick<Overlay, "modules">): number =>
+    plugins.reduce(
       (used, plugin, i) =>
         // As a number without a sign, which the last bit would be.
         isActive(plugin, modules) ? (used | (1 << i)) >>> 0 : used,
       0,
     );
 
+/**
+ * The color stage: one shader holding every color plugin, which walks a range
+ * of overlays. Also the pass that lays a separately drawn overlay on the image.
+ */
+export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
+  const colorPlugins = plugins.filter((plugin) => plugin.kind === "color");
+  if (colorPlugins.length > MostColors) {
+    throw new Error(`There are more than ${MostColors} color plugins`);
+  }
+  const OverlaySchema = overlaySchema(colorPlugins);
+  const layout = developLayout(OverlaySchema);
+  const coverage = coverageIn(layout);
   return {
-    colorPlugins,
-    usedIn,
-    OverlaySchema,
-    layout,
-    compositeLayout,
-    revealLayout,
-    develop,
-    composite,
-    cover,
-    reveal,
+    ...{ colorPlugins, usedIn: usedOf(colorPlugins) },
+    ...{ OverlaySchema, layout, compositeLayout, revealLayout },
+    develop: developShader(layout, modulesIn(layout, colorPlugins), coverage),
+    composite: compositeShader(layout, coverage),
+    cover: coverShader(layout, coverage),
+    reveal: revealShader(layout, coverage),
+  };
+}
+type Shaders = ReturnType<typeof createDevelopShaders>;
+
+/** The overlays of a stack as the shaders read them. */
+function createOverlayBuffer(root: TgpuRoot, shaders: Shaders) {
+  const newOverlays = (count: number) =>
+    root
+      .createBuffer(d.arrayOf(shaders.OverlaySchema, count))
+      .$usage("storage");
+  let capacity = 0;
+  let buffer = newOverlays(1);
+  const valuesOf = (overlay: Overlay, layer: number | null | undefined) => ({
+    coverage: toCoverage(overlay, layer),
+    used: shaders.usedIn(overlay),
+    ...Object.fromEntries(
+      shaders.colorPlugins.map((plugin) => [
+        plugin.id,
+        shaderValues(plugin, overlay.modules),
+      ]),
+    ),
+  });
+  return {
+    current: () => buffer,
+    write(
+      overlays: readonly Overlay[],
+      layerOf: (overlay: Overlay, index: number) => number | null | undefined,
+    ) {
+      if (overlays.length === 0) return;
+      if (overlays.length !== capacity) {
+        buffer.destroy();
+        capacity = overlays.length;
+        buffer = newOverlays(capacity);
+      }
+      buffer.write(
+        overlays.map((overlay, index) =>
+          valuesOf(overlay, layerOf(overlay, index)),
+        ),
+      );
+    },
   };
 }
 
-/** The color stage on a device. */
-export function createDevelopStage(
-  root: TgpuRoot,
-  plugins: readonly RenderPlugin[],
-  reshape: ReshapeStage,
-) {
-  const shaders = createDevelopShaders(plugins);
-  const targets = { format: WorkingFormat } as const;
-  const vertex = common.fullScreenTriangle;
-  const develop = root.createRenderPipeline({
-    vertex,
-    fragment: shaders.develop,
-    targets,
-  });
-  const composite = root.createRenderPipeline({
-    vertex,
-    fragment: shaders.composite,
-    targets,
-  });
-  const cover = root.createRenderPipeline({
-    vertex,
-    fragment: shaders.cover,
-    targets,
-  });
-  const reveal = root.createRenderPipeline({
-    vertex,
-    fragment: shaders.reveal,
-    targets,
-  });
+/** What the shaders read: the overlays, their masks, and where they draw. */
+function createSetting(root: TgpuRoot, shaders: Shaders) {
   const brush = createBrushStage(root);
   const people = createPeopleStage(root);
   const linear = root.createSampler({
@@ -268,52 +300,80 @@ export function createDevelopStage(
   });
   const range = root.createBuffer(Range).$usage("uniform");
   const framing = root.createBuffer(FramingSchema).$usage("uniform");
-  const newOverlays = (count: number) =>
-    root
-      .createBuffer(d.arrayOf(shaders.OverlaySchema, count))
-      .$usage("storage");
-  let capacity = 0;
-  let overlayBuffer = newOverlays(1);
-
-  const bind = (source: WorkingTexture) =>
-    root.createBindGroup(shaders.layout, {
-      range,
-      framing,
-      overlays: overlayBuffer,
-      source: source.createView(d.texture2d(d.f32)),
-      ...{ masks: brush.view(), people: people.view(), linear },
-    });
-
+  const overlayBuffer = createOverlayBuffer(root, shaders);
   return {
-    /** Tell the draws that follow which part of the photo they are of. */
-    setFraming(...args: Parameters<typeof toShaderFraming>) {
-      framing.write(toShaderFraming(...args));
+    /** Overlays `from` to `to`, each through its mask unless told not. */
+    bind(source: WorkingTexture, from: number, to = from + 1, isMasked = true) {
+      range.write({ first: from, end: to, masked: Number(isMasked) });
+      return root.createBindGroup(shaders.layout, {
+        range,
+        framing,
+        overlays: overlayBuffer.current(),
+        source: source.createView(d.texture2d(d.f32)),
+        ...{ masks: brush.view(), people: people.view(), linear },
+      });
     },
+    /** Tell the draws that follow which part of the photo they are of. */
+    setFraming: (...args: Parameters<typeof toShaderFraming>) =>
+      framing.write(toShaderFraming(...args)),
     /** Send a stack to the GPU; the draws that follow refer to it by index. */
     setOverlays(overlays: readonly Overlay[], photo: PeopledPhoto) {
       const painted = brush.update(photo, overlays);
       const found = people.update(photo, overlays);
-      if (overlays.length === 0) return;
-      if (overlays.length !== capacity) {
-        overlayBuffer.destroy();
-        capacity = overlays.length;
-        overlayBuffer = newOverlays(capacity);
-      }
-      const values = overlays.map((overlay, index) => ({
-        coverage: toCoverage(
-          overlay,
-          (overlay.mask.kind === "people" ? found : painted)[index],
-        ),
-        used: shaders.usedIn(overlay),
-        ...Object.fromEntries(
-          shaders.colorPlugins.map((plugin) => [
-            plugin.id,
-            shaderValues(plugin, overlay.modules),
-          ]),
-        ),
-      }));
-      overlayBuffer.write(values);
+      overlayBuffer.write(
+        overlays,
+        ({ mask }, index) => (mask.kind === "people" ? found : painted)[index],
+      );
     },
+  };
+}
+
+function createPipelines(root: TgpuRoot, shaders: Shaders) {
+  const pipelineOf = (fragment: Shaders["develop"]) =>
+    root.createRenderPipeline({
+      vertex: common.fullScreenTriangle,
+      fragment,
+      targets: { format: WorkingFormat },
+    });
+  return {
+    develop: pipelineOf(shaders.develop),
+    composite: pipelineOf(shaders.composite),
+    cover: pipelineOf(shaders.cover),
+    reveal: pipelineOf(shaders.reveal),
+  };
+}
+
+type Setting = ReturnType<typeof createSetting>;
+
+const viewOf = (texture: WorkingTexture) =>
+  texture.createView(d.texture2d(d.f32));
+
+type Pipelines = ReturnType<typeof createPipelines>;
+
+/** Readies a shader to draw what is in a group on a picture. */
+const drawingWith =
+  (reshape: ReshapeStage) =>
+  (
+    pipeline: Pipelines["develop"],
+    group: ReturnType<Setting["bind"]>,
+    output: WorkingTexture,
+  ) =>
+    pipeline
+      .with(group)
+      .with(reshape.group())
+      .withColorAttachment({ view: output });
+
+/** What the color stage draws, once its overlays and its framing are set. */
+function createDraws(
+  root: TgpuRoot,
+  shaders: Shaders,
+  { bind }: Setting,
+  reshape: ReshapeStage,
+) {
+  const pipelines = createPipelines(root, shaders);
+  const on = drawingWith(reshape);
+
+  return {
     /** Color overlays `from` to `to`, each through its mask unless told not. */
     draw(
       input: WorkingTexture,
@@ -322,21 +382,11 @@ export function createDevelopStage(
       to: number,
       masked: boolean,
     ) {
-      range.write({ first: from, end: to, masked: Number(masked) });
-      develop
-        .with(bind(input))
-        .with(reshape.group())
-        .withColorAttachment({ view: output })
-        .draw(3);
+      on(pipelines.develop, bind(input, from, to, masked), output).draw(3);
     },
     /** Draw what the mask of one overlay covers of `below`. */
     cover(below: WorkingTexture, output: WorkingTexture, index: number) {
-      range.write({ first: index, end: index + 1, masked: 1 });
-      cover
-        .with(bind(below))
-        .with(reshape.group())
-        .withColorAttachment({ view: output })
-        .draw(3);
+      on(pipelines.cover, bind(below, index), output).draw(3);
     },
     /** Lay `drawn` over `below`, through the mask of one overlay. */
     composite(
@@ -345,16 +395,10 @@ export function createDevelopStage(
       output: WorkingTexture,
       index: number,
     ) {
-      range.write({ first: index, end: index + 1, masked: 1 });
-      const group = root.createBindGroup(shaders.compositeLayout, {
-        drawn: drawn.createView(d.texture2d(d.f32)),
+      const group = root.createBindGroup(compositeLayout, {
+        drawn: viewOf(drawn),
       });
-      composite
-        .with(bind(below))
-        .with(reshape.group())
-        .with(group)
-        .withColorAttachment({ view: output })
-        .draw(3);
+      on(pipelines.composite, bind(below, index), output).with(group).draw(3);
     },
     /**
      * Show where the mask of an overlay is, as strong as its opacity. `given` is
@@ -366,16 +410,25 @@ export function createDevelopStage(
       output: WorkingTexture,
       index: number,
     ) {
-      range.write({ first: index, end: index + 1, masked: 1 });
-      const group = root.createBindGroup(shaders.revealLayout, {
-        given: given.createView(d.texture2d(d.f32)),
+      const group = root.createBindGroup(revealLayout, {
+        given: viewOf(given),
       });
-      reveal
-        .with(bind(input))
-        .with(reshape.group())
-        .with(group)
-        .withColorAttachment({ view: output })
-        .draw(3);
+      on(pipelines.reveal, bind(input, index), output).with(group).draw(3);
     },
+  };
+}
+
+/** The color stage on a device. */
+export function createDevelopStage(
+  root: TgpuRoot,
+  plugins: readonly RenderPlugin[],
+  reshape: ReshapeStage,
+) {
+  const shaders = createDevelopShaders(plugins);
+  const setting = createSetting(root, shaders);
+  const { setFraming, setOverlays } = setting;
+  return {
+    ...{ setFraming, setOverlays },
+    ...createDraws(root, shaders, setting, reshape),
   };
 }

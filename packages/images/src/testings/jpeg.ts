@@ -1,6 +1,6 @@
-import type { Bytes } from "./bytes";
+import type { Bytes } from "../output/bytes";
 import * as fc from "fast-check";
-import { concat, u16 } from "./bytes";
+import { concat, u16 } from "../output/bytes";
 
 /** What a browser writes: its own notes, then a picture. */
 export const anyJpeg = fc

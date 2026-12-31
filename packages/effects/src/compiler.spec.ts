@@ -1,6 +1,6 @@
 import type { Answer } from "./sealed/answer";
 import { BrowserWorker, BrowserWorkerRunner } from "@effect/platform-browser";
-import { connectPorts } from "@shikanime-studio/images/port-fixture";
+import { connectPorts } from "@shikanime-studio/images/testings/port";
 import { Effect, Layer, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";

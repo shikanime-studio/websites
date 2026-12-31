@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { luma } from "../color-math";
-import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { color } from "./color";
 
 const unit = fc.double({ min: -1, max: 1, noNaN: true });

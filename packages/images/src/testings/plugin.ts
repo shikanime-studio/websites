@@ -1,7 +1,7 @@
-import type { ColorPlugin, RenderPlugin } from "./plugin";
+import type { ColorPlugin, RenderPlugin } from "../engine/plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
-import { shaderValues } from "./plugin";
+import { shaderValues } from "../engine/plugin";
 
 /** Runs color plugins on single colors, as the shader would. */
 
