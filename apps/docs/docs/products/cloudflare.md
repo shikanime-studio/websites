@@ -53,8 +53,9 @@ Cloudflare builds and deploys from `main`, with Workers Builds:
   of only its tests builds nothing
 - An app with a database gets its new migrations first, in the same build. When
   one fails, the app isn't deployed
-- Other branches aren't built. The free plan has 3,000 minutes a month, and
-  builds one app at a time
+- The builds of an app run one after another. Those of several apps can run at
+  the same time
+- Other branches aren't built. The free plan has 3,000 minutes a month
 
 `alchemy.run.ts` sets this up for every app with a `wrangler.jsonc`, from
 `packages/config/src/app-builds.ts`. When an app starts to use another package,

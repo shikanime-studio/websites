@@ -33,7 +33,8 @@ This is for when a merge can't do it. In the app's folder:
 
 The tables are described with Drizzle, and each change is a file in
 `migrations/`. After a merge, Cloudflare applies the new ones to the live
-database, and then deploys the app, in one build. Builds run one at a time.
+database, and then deploys the app, in one build. The builds of an app run one
+after another.
 
 1. Change `src/schema.ts`, and make the migration:
 
