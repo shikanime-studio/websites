@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  addStep,
   expectPlace,
   fixture,
   openFolder,
@@ -114,21 +115,21 @@ test("a slider takes a number, and no more than it goes", async ({ page }) => {
 test("a right click on a step is for that step", async ({ page }) => {
   const wanted = await generated("name of a step", words);
   await openFolder(page, [camera]);
-  await press(page, "Exposure", "ArrowRight", 3);
-  await press(page, "Contrast", "ArrowRight", 3);
-  await expect(step(page, "Contrast")).toHaveAttribute("aria-pressed", "true");
+  await addStep(page, "Whole photo");
+  await addStep(page, "Radial gradient");
+  await expect(step(page, "Radial 1")).toHaveAttribute("aria-pressed", "true");
 
-  await ask(page, step(page, "Exposure"));
-  await expect(step(page, "Exposure")).toHaveAttribute("aria-pressed", "true");
+  await ask(page, step(page, "Whole photo 1"));
+  await expect(step(page, "Whole photo 1")).toHaveAttribute("aria-pressed", "true");
   await item(page, "Rename").click();
   await expect(field(page, "Step name")).toBeFocused();
   await field(page, "Step name").fill(wanted);
   await page.keyboard.press("Enter");
   await expect(step(page, wanted)).toBeVisible();
 
-  await ask(page, step(page, "Contrast"));
-  await item(page, "Remove Contrast").click();
-  await expect(step(page, "Contrast")).toHaveCount(0);
+  await ask(page, step(page, "Radial 1"));
+  await item(page, "Remove Radial 1").click();
+  await expect(step(page, "Radial 1")).toHaveCount(0);
 
   // The photo itself is no step, and the first step stays.
   await graph(page).getByRole("button").first().click({ button: "right" });

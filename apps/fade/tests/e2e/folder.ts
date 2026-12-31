@@ -346,7 +346,8 @@ export const versions = (page: Page) =>
     .getByRole("listitem");
 
 const Parts = [
-  ...["Linear gradient", "Radial gradient", "Brush", "People", "Color range"],
+  ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
+  ...["People", "Color range"],
 ];
 
 /**
@@ -368,7 +369,7 @@ export async function openRetouches(page: Page, name: string) {
 /** A branch without a step has a place for one, as the end of the graph has. */
 export const EmptyBranch = "Empty branch: Add step";
 
-/** A step for a part of the photo, or a retouch, which is one press further. */
+/** A step for the photo or a part of it, or a retouch, which is one press further. */
 export async function addStep(page: Page, name: string, place = "Add step") {
   const item = (label: string) =>
     page.getByRole("menuitem", { name: label, exact: true });

@@ -114,7 +114,7 @@ export const tools = {
     edits: true,
     title: "Edit a photo",
     description:
-      'Run commands on a photo as one new version that the user can undo. If one is refused, none is run. Settings of the whole photo go on the overlay "global": { "_tag": "adjust", "layer": "global", "module": "light", "param": "exposure", "value": 0.2 }. Each of them is a step of its own, such as "Exposure": this changes the last step that has the setting, or adds one. To change another step, adjust it by its id. To edit a part, add an overlay with an id and a mask, then adjust that id in the same call.',
+      'Run commands on a photo as one new version that the user can undo. If one is refused, none is run. Settings of the whole photo go on the overlay "global": { "_tag": "adjust", "layer": "global", "module": "light", "param": "exposure", "value": 0.2 }. A step holds many of them: this changes the last step that has the setting, or else the last one for the whole photo. To change another step, adjust it by its id. To keep edits apart, add an overlay of the kind "whole" and adjust that. To edit a part, add an overlay with an id and a mask, then adjust that id in the same call.',
     input: Schema.Struct({
       photo: Photo,
       base: Schema.optionalKey(

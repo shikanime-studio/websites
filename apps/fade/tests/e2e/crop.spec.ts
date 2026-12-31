@@ -146,7 +146,7 @@ test("a crop needs no confirmation: what is done next is on what is left", async
   // Another step does the same as another edit.
   await page
     .getByRole("list", { name: "Graph" })
-    .getByRole("button", { name: "Exposure", exact: true })
+    .getByRole("button", { name: "Global", exact: true })
     .click();
   await expect(frame).toHaveCount(0);
   await expect.poll(isWhole).toBe(false);

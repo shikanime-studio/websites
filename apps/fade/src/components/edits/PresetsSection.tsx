@@ -31,7 +31,10 @@ export function PresetsSection() {
       size="sm"
       variant="ghost"
       onClick={() =>
-        dispatch({ _tag: "applyModules", modules: preset.modules })
+        dispatch({
+          ...{ _tag: "applyModules", layer: layer.id },
+          modules: preset.modules,
+        })
       }
     />
   );

@@ -19,10 +19,18 @@ const isWithin = (a: Place, b: Place): boolean =>
   a.x + a.width <= b.x + b.width &&
   a.y + a.height <= b.y + b.height;
 
+/** The step that was added since, if it is one. A crop is added without a choice. */
+const addedSince = (before: GraphLayout, now: GraphLayout) => {
+  const known = new Set(before.nodes.map(({ id }) => id));
+  const added = now.nodes.filter(({ id }) => !known.has(id));
+  return added.length === 1 ? added[0] : undefined;
+};
+
 /**
  * What the graph is seen through. As the graph grows, it keeps all of it in the
- * middle of the panel, or the chosen step of one that is larger. Else, and once it was moved
- * by hand, it stays there, unless a step is chosen that is out of sight.
+ * middle of the panel, or of one that is larger the step that was added or is
+ * chosen. Else, and once it was moved by hand, it stays there, unless a step is
+ * chosen that is out of sight.
  */
 export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
   const { width, height } = layout;
@@ -52,10 +60,10 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
     const { x, y } = middleOf(seen());
     viewRef.current!.scrollBy({ left: to.x - x, top: to.y - y, behavior });
   };
-  const fit = (behavior: ScrollBehavior) => {
+  const fit = (behavior: ScrollBehavior, wanted = chosen) => {
     const view = seen();
     const panel = middleOf(placeOf(panelRef.current!));
-    const at = middleOf(chosen ?? { x: 0, y: 0, width, height });
+    const at = middleOf(wanted ?? { x: 0, y: 0, width, height });
     const x = middleOfSight({
       ...{ graph: width, chosen: at.x, view: view.width },
       aside: panel.x - middleOf(view).x,
@@ -71,7 +79,7 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
     const { current: before } = layoutRef;
     const isSameSize = before.width === width && before.height === height;
     if (!wasMovedRef.current && !isSameSize) {
-      fit("auto");
+      fit("auto", addedSince(before, layout) ?? chosen);
       return;
     }
     if (!chosen) return;

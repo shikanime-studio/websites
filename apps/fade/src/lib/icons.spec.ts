@@ -16,12 +16,19 @@ describe("icons", () => {
     expect(toolIcon(id)).not.toBe(SomeModuleIcon);
   });
 
+  // What "Add step" calls the whole photo is a step without a mask.
+  const { whole, ...ofSteps } = LayerIcons;
+
+  it("has one for the whole photo, added or there", () => {
+    expect(whole).toBe(ofSteps.all);
+  });
+
   it("tells tools, workspaces and steps apart", () => {
     const all = [
       ...tools.map(toolIcon),
       ...Object.values(WorkspaceIcons),
       PlaceIcons.edit,
-      ...Object.values(LayerIcons),
+      ...Object.values(ofSteps),
     ];
     expect(new Set(all).size).toBe(all.length);
   });

@@ -1,26 +1,23 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { RenderPlugin } from "@shikanime-studio/images";
 import type { DraftCommand } from "./edit-commands";
-import type { Layer } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { everyColor } from "@shikanime-studio/images";
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
 import { run } from "./edit-commands";
-import { layersIn } from "./edit-graph";
-import { createEdits, globalLayer, GlobalLayerId, systemStamp } from "./edits";
+import { isMasked, layersIn } from "./edit-graph";
+import { createEdits, GlobalLayerId, systemStamp } from "./edits";
+import { isPhotoPart } from "./photo-parts";
 import { presetStepOf } from "./preset-step";
 import {
-  adjusting,
-  applying,
+  editedStep,
   heldSettings,
-  hosting,
+  lastForPhoto,
   onItsStep,
   pieceOf,
+  stepFor,
 } from "./transactions";
-
-const { id: newId } = systemStamp;
 
 /** Those that are for a step, rather than for the photo as it was taken. */
 const setting = fc
@@ -45,7 +42,6 @@ const runEach = (edits: PhotoEdits, commands: readonly DraftCommand[]) =>
     (now, command) => Result.getOrThrow(run(now, command, systemStamp)),
     edits,
   );
-const last = ({ draft }: PhotoEdits) => layersIn(draft).at(-1)!;
 
 describe("pieceOf", () => {
   it("puts each parameter in one piece, which they all name", () => {
@@ -85,53 +81,49 @@ describe("pieceOf", () => {
   });
 });
 
-describe("onItsStep", () => {
-  it("has one step for each thing that is moved, whatever else is moved", async () => {
-    await fc.assert(
-      fc.property(fc.array(setting, { minLength: 1 }), (settings) => {
-        let edits = start();
-        for (const { plugin, param, value } of settings) {
-          const command = {
-            ...({ _tag: "adjust", layer: GlobalLayerId } as const),
-            ...{ module: plugin.id, param, value },
-          };
-          edits = runEach(edits, onItsStep(edits.draft, command, newId));
-        }
-        const pieces = settings.map(
-          ({ plugin, param }) =>
-            `${plugin.id} ${pieceOf(plugin, param).params.join()}`,
-        );
-        expect(edits.draft[0]).toEqual(globalLayer);
-        expect(edits.draft).toHaveLength(1 + new Set(pieces).size);
-        // Of each parameter, what was asked last is what there is.
-        const asked = new Map(
-          settings.map(
-            (one) => [`${one.plugin.id} ${one.param}`, one] as const,
-          ),
-        );
-        for (const { plugin, param, value } of asked.values()) {
-          const found = layersIn(edits.draft).flatMap(({ modules }) => {
-            const there = modules[plugin.id]?.[param];
-            return there === undefined ? [] : [there];
-          });
-          expect(found).toEqual([value]);
-        }
-      }),
-    );
-  });
+const onGlobal = (
+  { plugin, param }: { plugin: RenderPlugin; param: string },
+  value: number,
+): DraftCommand => ({
+  ...{ _tag: "adjust", layer: GlobalLayerId, module: plugin.id },
+  ...{ param, value },
+});
 
-  it("goes on in an edit of an earlier Fade, which is in the first step", () => {
-    const before = runEach(start(), [
-      {
-        ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
-        ...{ param: "exposure", value: 1 },
-      },
-    ]);
-    const command = {
-      ...({ _tag: "adjust", layer: GlobalLayerId, module: "light" } as const),
-      ...{ param: "exposure", value: 2 },
-    };
-    expect(onItsStep(before.draft, command, newId)).toEqual([command]);
+describe("onItsStep", () => {
+  it("adds no step, and has each setting in one place", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(setting, { minLength: 1 }),
+        fc.array(setting, { minLength: 1 }),
+        (first, then) => {
+          let edits = start();
+          const move = (settings: typeof first) => {
+            for (const one of settings) {
+              const command = onGlobal(one, one.value);
+              edits = runEach(edits, [onItsStep(edits.draft, command)]);
+            }
+          };
+          move(first);
+          expect(edits.draft).toHaveLength(1);
+          edits = runEach(edits, [{ _tag: "addLayer", kind: "whole" }]);
+          move(then);
+          expect(edits.draft).toHaveLength(2);
+          // Of each parameter, what was asked last is what there is.
+          const asked = new Map(
+            [...first, ...then].map(
+              (one) => [`${one.plugin.id} ${one.param}`, one] as const,
+            ),
+          );
+          for (const { plugin, param, value } of asked.values()) {
+            const found = layersIn(edits.draft).flatMap(({ modules }) => {
+              const there = modules[plugin.id]?.[param];
+              return there === undefined ? [] : [there];
+            });
+            expect(found).toEqual([value]);
+          }
+        },
+      ),
+    );
   });
 });
 
@@ -167,7 +159,7 @@ describe("a photo with a preset", () => {
               param,
               value,
             };
-            edits = runEach(edits, onItsStep(edits.draft, command, newId));
+            edits = runEach(edits, [onItsStep(edits.draft, command)]);
             expect(presetStepOf(edits.draft)).toEqual(preset);
           }
         },
@@ -176,140 +168,40 @@ describe("a photo with a preset", () => {
   });
 });
 
-describe("adjusting", () => {
-  it("makes one step of a drag, however often it moves", async () => {
-    await fc.assert(
-      fc.property(
-        setting,
-        fc.array(fc.double({ min: 0.01, max: 0.99, noNaN: true })),
-        ({ plugin, param, value }, drag) => {
-          const { min, max, default: usual } = plugin.params[param]!;
-          const between = drag
-            .map((part) => min + (max - min) * part)
-            .filter((now) => now !== usual);
-          let edits = start();
-          for (const now of [...between, value]) {
-            const set = { module: plugin.id, param, value: now };
-            edits = runEach(edits, adjusting(last(edits), set, newId));
-          }
-          expect(edits.draft).toHaveLength(2);
-          expect(edits.draft[0]).toEqual(globalLayer);
-          expect(last(edits)).toMatchObject({
-            name: pieceOf(plugin, param).name,
-            modules: { [plugin.id]: { [param]: value } },
-          });
-        },
-      ),
-    );
-  });
+/** A step of each kind that takes no edits, and those that do. */
+const node = fc.constantFrom<readonly DraftCommand[]>(
+  [{ _tag: "addLayer", kind: "whole" }],
+  [{ _tag: "addLayer", kind: "radial" }],
+  [{ _tag: "crop", patch: { left: 0.1 } }],
+  [{ _tag: "applyPreset", preset: "own", name: "Own", modules: {} }],
+);
 
-  it("makes a step for each piece, after the one before", async () => {
+describe("stepFor", () => {
+  it("is the chosen step for all tools, unless that can't take edits", async () => {
     await fc.assert(
-      fc.property(fc.array(setting, { maxLength: 6 }), (settings) => {
-        let edits = start();
-        let expected = 0;
-        let before = "";
-        for (const { plugin, param, value } of settings) {
-          const set = { module: plugin.id, param, value };
-          edits = runEach(edits, adjusting(last(edits), set, newId));
-          const { params } = pieceOf(plugin, param);
-          const piece = `${plugin.id} ${params.join()}`;
-          if (piece !== before) expected++;
-          before = piece;
-          expect(edits.draft).toHaveLength(1 + expected);
-        }
+      fc.property(fc.array(node), fc.nat(), setting, (nodes, at, moved) => {
+        const { draft } = runEach(start(), nodes.flat());
+        const steps = layersIn(draft);
+        const chosen = steps[at % steps.length]!;
+        const id = stepFor(draft, chosen, moved.plugin.id);
+        const step = steps.find((one) => one.id === id)!;
+        const isFixed = chosen.preset !== undefined || isPhotoPart(chosen);
+        expect(step === chosen).toBe(!isFixed);
+        expect(step).toBe(editedStep(draft, chosen));
+        expect(step.preset).toBeUndefined();
+        expect(isPhotoPart(step)).toBe(false);
+        // A mask is never taken for the whole photo.
+        if (isFixed) expect(step).toBe(lastForPhoto(draft));
+        expect(isMasked(step)).toBe(!isFixed && isMasked(chosen));
       }),
     );
   });
 
-  it("takes its step away again once it is back where it was", async () => {
-    await fc.assert(
-      fc.property(setting, ({ plugin, param, value }) => {
-        const set = { module: plugin.id, param, value };
-        const usual = plugin.params[param]!.default;
-        const back = { ...set, value: usual };
-        const edits = start();
-        const moved = runEach(edits, adjusting(last(edits), set, newId));
-        const undone = runEach(moved, adjusting(last(moved), back, newId));
-        expect(undone.draft).toEqual(edits.draft);
-        // One that someone gave a name is theirs, and stays.
-        const { id } = last(moved);
-        const named = runEach(moved, [
-          { _tag: "patchLayer", id, patch: { name: "Mine" } },
-        ]);
-        const kept = runEach(named, adjusting(last(named), back, newId));
-        expect(last(kept)).toMatchObject({ id, name: "Mine" });
-        // And there is nothing to do where nothing moved.
-        expect(adjusting(globalLayer, back, newId)).toEqual([]);
-      }),
-    );
-  });
-
-  it("keeps all that is done to a part of the photo in its step", async () => {
-    const part = fc.constantFrom<Partial<Layer>>(
-      { mask: { kind: "brush", strokes: [], inverted: false } },
-      { range: everyColor },
-    );
-    await fc.assert(
-      fc.property(part, fc.array(setting), (own, settings) => {
-        const edits = start();
-        const masked: Layer = { ...globalLayer, id: "m", name: "M", ...own };
-        let now: PhotoEdits = { ...edits, draft: [...edits.draft, masked] };
-        for (const { plugin, param, value } of settings) {
-          const set = { module: plugin.id, param, value };
-          now = runEach(now, adjusting(last(now), set, newId));
-        }
-        expect(layersIn(now.draft).map(({ id }) => id)).toEqual([
-          ...[GlobalLayerId, "m"],
-        ]);
-      }),
-    );
-  });
-});
-
-/** Each setting in a step of its own, a piece never in two. */
-const looks = fc
-  .uniqueArray(setting, {
-    maxLength: 6,
-    selector: ({ plugin, param }) =>
-      `${plugin.id} ${pieceOf(plugin, param).params.join()}`,
-  })
-  .map((settings) =>
-    settings.map(({ plugin, param, value }): ModuleSettings => ({
-      [plugin.id]: { [param]: value },
-    })),
-  );
-
-describe("applying", () => {
-  it("adds a look as a step", async () => {
-    await fc.assert(
-      fc.property(looks, (settings) => {
-        const modules: ModuleSettings = Object.assign({}, ...settings);
-        const edits = start();
-        const looked = runEach(
-          edits,
-          applying(last(edits), modules, "Look", newId),
-        );
-        expect(looked.draft).toHaveLength(2);
-        expect(last(looked)).toMatchObject({ name: "Look", modules });
-      }),
-    );
-  });
-});
-
-describe("hosting", () => {
-  it("has one step for the picture of a plugin", async () => {
-    await fc.assert(
-      fc.property(fc.constantFrom(...plugins), (plugin) => {
-        const first = hosting(globalLayer, plugin, newId);
-        const edits = runEach(start(), first.commands);
-        expect(last(edits)).toMatchObject({
-          ...{ id: first.id, name: plugin.label },
-        });
-        expect(hosting(last(edits), plugin, newId)).toEqual({
-          ...{ id: first.id, commands: [] },
-        });
-      }),
-    );
+  it("leaves the lens and the crop to the photo, whatever is chosen", () => {
+    const { draft } = runEach(start(), [{ _tag: "addLayer", kind: "radial" }]);
+    for (const { id, kind } of plugins) {
+      if (kind !== "lens" && kind !== "frame") continue;
+      expect(stepFor(draft, layersIn(draft)[1]!, id)).toBe(GlobalLayerId);
+    }
   });
 });

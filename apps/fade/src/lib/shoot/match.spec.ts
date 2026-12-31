@@ -4,7 +4,12 @@ import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createEdits, history, systemStamp } from "../edits/edits";
+import {
+  createEdits,
+  history,
+  setParam,
+  systemStamp,
+} from "../edits/edits";
 import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
 import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
@@ -114,6 +119,16 @@ describe("moveTo", () => {
         // Another match changes that step, and none takes it away.
         const back = moveTo(moved, start, systemStamp);
         expect(back.draft).toEqual(edits.draft);
+        // What someone else did in it outlasts every match.
+        const [, step] = moved.draft;
+        if (!step) return;
+        const grown = setParam(moved, step.id, "grain", "amount", 1);
+        for (const next of [to.map((at) => at / 2), start]) {
+          const again = moveTo(grown, next, systemStamp);
+          expect(again.draft[1]).toMatchObject({
+            modules: { grain: { amount: 1 } },
+          });
+        }
       }),
     );
   });

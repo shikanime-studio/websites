@@ -11,7 +11,7 @@ import {
   whiten,
 } from "@shikanime-studio/images";
 import { useWords } from "../../i18n/messages";
-import { NewLayerKinds, PartKinds, RetouchKinds } from "../../lib/edits/edits";
+import { NewLayerKinds, PlaceKinds, RetouchKinds } from "../../lib/edits/edits";
 import {
   editActionAtom,
   isLoadingEditsAtom,
@@ -48,6 +48,8 @@ function useAdd(after: string | undefined) {
     ...{ icon: LayerIcons[kind], isDisabled, label: t(`graph.${kind}`) },
     run: () => {
       dispatch({ _tag: "addLayer", kind, ...(after && { after }) });
+      // For the whole photo there is no place to choose: the tool in hand stays.
+      if (kind === "whole") return;
       if (kind === "range") pick("replace");
       // Where it goes comes before what it does.
       showTool({ workspace: "color", tool: "step" });
@@ -66,7 +68,7 @@ export function useAddedSteps(branch: string | undefined) {
   const t = useWords();
   const add = useAdd(branch);
   return {
-    parts: PartKinds.map((kind) => ({
+    places: PlaceKinds.map((kind) => ({
       ...add(kind),
       label: t(`graph.part.${kind}`),
     })),
