@@ -97,13 +97,8 @@ are there:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` and
    `charge.refunded`.
 
-2. Create the flag, with their id in Accounts:
-
-   ```sh
-   wrangler flagship flags create 022a4cc6-d6d3-4e4a-b8e6-0271836f3c64 \
-     pay-as-you-go --default off \
-     --rule "serve=on; when=targetingKey in [<ID_IN_ACCOUNTS>]"
-   ```
+2. Open the flag to them, as in
+   [Open credit to someone](../../infrastructure/guides/change-cloud-resources.md#open-credit-to-someone).
 
 ## Known pitfalls
 
