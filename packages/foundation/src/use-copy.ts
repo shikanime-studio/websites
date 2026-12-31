@@ -1,37 +1,18 @@
+import { useAtom } from "@effect/atom-react";
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import { Effect } from "effect";
-import { useEffect, useRef, useState } from "react";
+import { Stream } from "effect";
+import { getOrElse } from "effect/reactivity/AsyncResult";
+import { fn } from "effect/reactivity/Atom";
+import { useState } from "react";
+import { Copying, copying } from "./copying";
 
-/** How the last copy went, for as long as the page should say so. */
-export type CopyState = "rest" | "copied" | "refused";
-
-const SaidFor = "2 seconds";
-
-/** How copying went, now and once it no longer needs to be said. */
-export const copying = (text: string, tell: (state: CopyState) => void) =>
-  Clipboard.Clipboard.use((clipboard) => clipboard.writeString(text)).pipe(
-    Effect.as<CopyState>("copied"),
-    Effect.catchTag("ClipboardError", (error) =>
-      Effect.as(Effect.logWarning("Not copied", error), "refused" as const),
-    ),
-    Effect.tap((state) => Effect.sync(() => tell(state))),
-    Effect.andThen(Effect.sleep(SaidFor)),
-    Effect.andThen(Effect.sync(() => tell("rest"))),
-  );
+/** Copies what it is set to, at once: browsers ask for a click just before. */
+const copyAtom = () =>
+  fn((text: string) => Stream.provide(copying(text), Clipboard.layer));
 
 /** Copies a text, and tells for a while whether it is on the clipboard. */
 export function useCopy() {
-  const [state, setState] = useState<CopyState>("rest");
-  const lastRef = useRef<() => void>(undefined);
-  useEffect(() => () => lastRef.current?.(), []);
-  return {
-    state,
-    // At once, as a browser only allows it to who has just clicked.
-    copy: (text: string): void => {
-      lastRef.current?.();
-      lastRef.current = Effect.runCallback(
-        Effect.provide(copying(text, setState), Clipboard.layer),
-      );
-    },
-  };
+  const [ownAtom] = useState(copyAtom);
+  const [last, copy] = useAtom(ownAtom);
+  return { state: getOrElse(last, () => Copying.Rest()), copy };
 }
