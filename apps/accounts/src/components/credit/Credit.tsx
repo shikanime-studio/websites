@@ -1,5 +1,5 @@
 import type { OwnCredit } from "@shikanime-studio/accounts-sdk/own-credit";
-import type { Arrival } from "../../hooks/usePaymentArriving";
+import type { Arrival } from "../../lib/credit/arrival";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -21,10 +21,10 @@ import { CreditEntries } from "./CreditEntries";
 const GB = 1_000_000_000;
 
 const statusOf = {
-  none: "credit.left",
-  arriving: "credit.arriving",
-  late: "credit.late",
-} as const satisfies Record<Arrival, string>;
+  None: "credit.left",
+  Arriving: "credit.arriving",
+  Late: "credit.late",
+} as const satisfies Record<Arrival["_tag"], string>;
 
 type Open = Extract<OwnCredit, { _tag: "Open" }>;
 
@@ -51,8 +51,7 @@ function OpenCredit({
   paid: string | undefined;
 }) {
   const t = useWords();
-  const language = useLanguage();
-  const arrival = usePaymentArriving(paid, entries);
+  const left = moneyOf(leftMicros, useLanguage());
   return (
     <Card padding={5}>
       <section aria-label={t("credit")} className="flex flex-col gap-4">
@@ -61,9 +60,11 @@ function OpenCredit({
           <Badge label={t("credit.experiment")} variant="neutral" />
         </div>
         <Text role="status">
-          {t(statusOf[arrival], {
-            left: moneyOf(leftMicros, language),
-          })}
+          {paid === undefined ? (
+            t("credit.left", { left })
+          ) : (
+            <Arriving left={left} session={paid} />
+          )}
         </Text>
         <AddCredit />
         <Text size="sm" color="secondary">
@@ -74,6 +75,12 @@ function OpenCredit({
       </section>
     </Card>
   );
+}
+
+/** What is left, once the payment that someone comes back from is in it. */
+function Arriving({ left, session }: { left: string; session: string }) {
+  const t = useWords();
+  return t(statusOf[usePaymentArriving(session)._tag], { left });
 }
 
 /** What is paid for, past what is free. */

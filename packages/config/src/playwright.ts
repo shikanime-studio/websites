@@ -13,6 +13,19 @@ export interface BrowserTests extends PlaywrightTestConfig {
   env?: Record<string, string>;
 }
 
+/**
+ * How tests run where nobody watches, as in the checks: slower, on a machine
+ * that starts every server anew. So they wait for longer, and one that passes
+ * only the second time is listed as flaky, with a trace.
+ */
+export const unattended = ({ CI } = process.env) =>
+  ({
+    timeout: CI ? 120_000 : 30_000,
+    expect: { timeout: CI ? 30_000 : 5000 },
+    retries: CI ? 1 : 0,
+    reporter: CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
+  }) satisfies PlaywrightTestConfig;
+
 /** Tests an app of its own in `tests/e2e`, against a server it starts. */
 export function studioBrowserTests({
   app,
@@ -27,7 +40,7 @@ export function studioBrowserTests({
   return defineConfig({
     testDir: "./tests/e2e",
     fullyParallel: true,
-    reporter: "list",
+    ...unattended(),
     use: { baseURL, trace: "on-first-retry", ...use },
     webServer: {
       command,

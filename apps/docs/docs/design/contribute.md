@@ -23,7 +23,7 @@ it has a page here.
 3. Write a comment above the component, and above each option that its name
    doesn't explain. They become the table of options on its page.
 
-4. If it has words, add them in three languages to `src/i18n/studio-words.ts`.
+4. If it has words, add them in every language to `src/i18n/studio-words.ts`.
 
 5. Export it from `src/index.ts`.
 

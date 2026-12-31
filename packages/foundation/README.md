@@ -34,6 +34,9 @@ and this package puts the rest around it:
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
+| `./task`           | `Task`: how far something is that someone asked for                             |
+| `./use-task`       | `useTask`: does it, and tells how far it is                                     |
+| `./use-change`     | `useChange`: the same, with a toast when it fails                               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
@@ -360,13 +363,18 @@ const refusals = Match.typeTags<NameTaken | Full, string>()({
 });
 
 function useRename() {
-  const failure = useFailure();
-  return async (name: string) => {
-    const exit = await rename({ payload: { name } }); // in "promiseExit" mode
-    if (Exit.isFailure(exit)) toast({ body: failure(exit.cause, refusals) });
+  const { change, isChanging } = useChange();
+  return {
+    isRenaming: isChanging,
+    // In "promiseExit" mode. A toast says what went wrong.
+    rename: (name: string) =>
+      change(() => rename({ payload: { name } }), refusals),
   };
 }
 ```
+
+Where the words belong on the page and not in a toast, `useTask` gives a `Task`:
+`Idle`, `Running`, `Done`, or `Failed` with `why`.
 
 `<FailureText cause={…} own={refusals} />` stands in place of what could not be
 read. A feature without errors of its own gives `nothingOwn`.
@@ -528,7 +536,7 @@ tell(userIds, {
 });
 ```
 
-- `newsWords` writes it in all three languages, as only the reader's page knows
+- `newsWords` writes it in every language, as only the reader's page knows
   which one is theirs. It cuts what is too long.
 - `key` is what it is about. With `replaces`, news with the same key takes the
   place of the last. Without, it is told once.

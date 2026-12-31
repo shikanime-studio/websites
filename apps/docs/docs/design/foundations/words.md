@@ -16,7 +16,7 @@ happens. Docs is in English only.
 - Don't blame, and don't joke when something is lost.
 - Give a name the same word everywhere.
 
-## Write it in three languages
+## Write it in every language
 
 - Write whole sentences, never pieces to glue together. The order of words
   differs between languages.

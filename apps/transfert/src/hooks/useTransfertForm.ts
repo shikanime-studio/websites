@@ -4,17 +4,20 @@ import type { Handed } from "../lib/handover/handovers";
 import { useAtom } from "@effect/atom-react";
 import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
 import { everyoneIn } from "@shikanime-studio/foundation/sending/recipients";
+import * as Machine from "@shikanime-studio/std/machine";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { useEffect, useEffectEvent } from "react";
 import { handedAtom } from "../lib/handover/handover-atoms";
 import { eraseOld } from "../lib/handover/handovers";
-import { Phase, reduce } from "../lib/phase";
+import { next, Phase, PhaseEvent } from "../lib/phase";
 import { useSendFiles } from "./useSendFiles";
 
 // Kept while another page shows, such as the settings: an upload goes on.
-const phaseAtom = keepAlive(make<Phase>(Phase.Idle()));
+const phaseAtom = keepAlive(
+  Machine.make<Phase, PhaseEvent>({ initial: Phase.Idle(), next }),
+);
 const pickedAtom = keepAlive(make<readonly ChosenFile[]>([]));
 const draftAtom = keepAlive(make<Draft>(noDraft));
 
@@ -26,16 +29,16 @@ const useEraseOld = () =>
 
 /** What was chosen and written so far, whichever page shows. */
 function useKeptForm() {
-  const [phase, setPhase] = useAtom(phaseAtom);
+  const [phase, tell] = useAtom(phaseAtom);
   const [picked, setPicked] = useAtom(pickedAtom);
   const [draft, setDraft] = useAtom(draftAtom);
   const [handed, setHanded] = useAtom(handedAtom);
   const navigate = useNavigate({ from: "/" });
   return {
-    ...{ phase, setPhase, picked, draft, setDraft, handed },
+    ...{ phase, tell, picked, draft, setDraft, handed },
     choose: (files: readonly ChosenFile[]) => {
       setPicked(files);
-      setPhase((current) => reduce(current, { _tag: "pick", files }));
+      tell(PhaseEvent.Pick({ files }));
     },
     /** Starts again with what an app handed over. */
     take: (next: Handed) => {
@@ -43,7 +46,7 @@ function useKeptForm() {
       setHanded(next);
       setDraft({ ...noDraft, title, message });
       setPicked(files);
-      setPhase(reduce(Phase.Idle(), { _tag: "pick", files }));
+      tell(PhaseEvent.Pick({ files }));
     },
     forget: () => {
       setPicked([]);
@@ -60,7 +63,7 @@ type KeptForm = ReturnType<typeof useKeptForm>;
 function useArrival(arrived: Handed | null, { handed, phase, take }: KeptForm) {
   const arrive = useEffectEvent((next: Handed) => {
     if (next.files.length === 0 || handed?.id === next.id) return;
-    if (phase._tag !== "Uploading") take(next);
+    if (!Phase.$is("Uploading")(phase)) take(next);
   });
   useEffect(() => {
     if (arrived) arrive(arrived);
@@ -72,23 +75,23 @@ function useUpload({
   picked,
   draft,
   handed,
-  setPhase,
+  tell,
   setDraft,
   forget,
 }: KeptForm) {
   const send = useSendFiles();
   return async () => {
-    setPhase((current) => reduce(current, { _tag: "send" }));
+    tell(PhaseEvent.Send());
     const event = await send(
       ...[picked, detailsOf(draft)],
       everyoneIn(draft.recipients),
       handed?.id ?? null,
     );
-    setPhase((current) => reduce(current, event));
+    tell(event);
     // They are in the list of what waits.
-    if (event._tag === "wait") forget();
+    if (event._tag === "Wait") forget();
     // Nobody can read it any more once it is on its way.
-    if (event._tag === "linkReady") setDraft(noDraft);
+    if (event._tag === "LinkReady") setDraft(noDraft);
   };
 }
 
@@ -98,7 +101,7 @@ function useUpload({
  */
 export function useTransfertForm(arrived: Handed | null) {
   const form = useKeptForm();
-  const { phase, setPhase, picked, draft, setDraft, handed } = form;
+  const { phase, tell, picked, draft, setDraft, handed } = form;
   useEraseOld();
   useArrival(arrived, form);
   return {
@@ -114,7 +117,7 @@ export function useTransfertForm(arrived: Handed | null) {
       if (left.length === 0 && handed) form.forget();
     },
     again: () => {
-      setPhase(Phase.Idle());
+      tell(PhaseEvent.Reset());
       form.forget();
     },
   };

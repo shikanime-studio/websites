@@ -1,13 +1,16 @@
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
+import { unattended } from "@shikanime-studio/config/playwright";
 import { developmentSite } from "@shikanime-studio/design/ports";
 
 const url = developmentSite("transfert");
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  ...unattended(),
   use: {
     baseURL: url,
+    trace: "on-first-retry",
     // Without a language, Chromium drops names that are not in English.
     launchOptions: { env: { ...process.env, LC_ALL: "C.UTF-8" } },
   },

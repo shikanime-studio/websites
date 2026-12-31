@@ -25,9 +25,23 @@ jobs:
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token ||
             secrets.GITHUB_TOKEN }}
+      # What `nix flake check` does, but for the tests. Those have machines of their
+      # own: see `unit.yaml` and `browser.yaml`.
       - name: Run flake check
-        run: nix flake check --accept-flake-config --no-pure-eval --system "${{
-          matrix.system }}"
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          nix eval --accept-flake-config --no-pure-eval --raw \
+            ".#devShells.$SYSTEM.default.drvPath"
+          nix eval --accept-flake-config --no-pure-eval --raw \
+            ".#checks.$SYSTEM" --apply '
+              checks: builtins.concatStringsSep "\n" (
+                builtins.filter
+                  (name: builtins.match "(unit|browser)-tests.*" name == null)
+                  (builtins.attrNames checks)
+              )
+            ' | sed "s/^/.#checks.$SYSTEM./" | xargs nix build --accept-flake-config \
+            --no-pure-eval --no-link --print-build-logs
         shell: bash
     strategy:
       fail-fast: false

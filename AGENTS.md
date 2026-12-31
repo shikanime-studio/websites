@@ -67,6 +67,7 @@ start.
 | write any function                            | [write-code](.agents/skills/write-code/SKILL.md) |
 | add or change a page, or its address          | [add-page](.agents/skills/add-page/SKILL.md) |
 | add or change a component, a hook, a style    | [add-component](.agents/skills/add-component/SKILL.md) |
+| hold a state: sending, saving, waiting        | [add-state](.agents/skills/add-state/SKILL.md) |
 | ask the server something                      | [call-the-server](.agents/skills/call-the-server/SKILL.md) |
 | add or change a table                         | [change-database](.agents/skills/change-database/SKILL.md) |
 | add a limit, a time, a secret, a variable     | [add-setting](.agents/skills/add-setting/SKILL.md) |
@@ -110,7 +111,7 @@ start.
 | ---------------------------------------- | ------------------------------------------- |
 | "not assignable to … `keyof FileRoutesByPath`" | `pnpm -C apps/<app> build`     |
 | `ts/consistent-type-assertions`          | read it with a Schema, not `as`             |
-| "Put visible words in src/i18n"          | add a key in three languages, use `t("…")`  |
+| "Put visible words in src/i18n"          | add a key in every language, use `t("…")`  |
 | `files/name`                             | rename the file as the message says         |
 | `max-lines`, `max-lines-per-function`, `complexity` | split it, and name the parts     |
 | `failures/named-failure`                 | the skill `handle-errors`                   |
