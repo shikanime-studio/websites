@@ -5,13 +5,13 @@ import { StudioContentLoading } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useDeferredValue, useMemo } from "react";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { find } from "../../lib/search/names";
 import { everythingAtom } from "../../lib/search/names-atoms";
 import { CannotOpen } from "../navigation/CannotOpen";
 import { FoundRow } from "./FoundRow";
 
-/** More than anyone looks over. Another word finds the rest. */
-const Most = 100;
+const { mostFound } = PAGE_POLICY;
 
 /** What has these words in its name. */
 export function SearchResults({ query }: { query: string }) {
@@ -48,12 +48,12 @@ export function SearchResults({ query }: { query: string }) {
         aria-label={t("search.found")}
         className="m-0 flex list-none flex-col gap-2 p-0"
       >
-        {found.slice(0, Most).map((one) => (
+        {found.slice(0, mostFound).map((one) => (
           <FoundRow found={one} key={one.entry.id} />
         ))}
       </ul>
-      {found.length > Most ? (
-        <Text size="sm">{t("search.more", { count: Most })}</Text>
+      {found.length > mostFound ? (
+        <Text size="sm">{t("search.more", { count: mostFound })}</Text>
       ) : null}
     </>
   );

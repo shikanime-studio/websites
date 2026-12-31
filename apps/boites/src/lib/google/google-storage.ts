@@ -19,9 +19,6 @@ import { MostParts } from "../storage";
 /** The folder at the top of their drive. */
 export const HomeName = "Boites";
 
-/** Erased one by one: a thousand would take too long to wait for. */
-const ErasedAtOnce = 4;
-
 /** The id in Google, and the address for the bytes, which has no spaces. */
 const sessionOf = (id: string, address: string): string => `${id} ${address}`;
 const partsOf = (session: string | null) => {
@@ -128,7 +125,7 @@ const readFrom =
           .pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
 
 export const googleStorage = (
-  { db }: Pick<Store, "db">,
+  { db, policy }: Pick<Store, "db" | "policy">,
   person: string,
   google: GoogleContents,
 ): Storage => ({
@@ -151,10 +148,11 @@ export const googleStorage = (
           Effect.andThen(google.forget(address), google.discard(id)),
         ),
   read: readFrom(google),
+  // One by one, as Google has no call for many.
   erase: (contents) =>
     Effect.forEach(
       contents.flatMap(({ storageName }) => storageName ?? []),
       google.discard,
-      { concurrency: ErasedAtOnce, discard: true },
+      { concurrency: policy.googleTogether, discard: true },
     ),
 });
