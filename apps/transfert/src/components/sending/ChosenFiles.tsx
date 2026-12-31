@@ -27,36 +27,28 @@ interface ChosenFilesProps {
   onSend: () => void;
 }
 
-/** What is about to be sent, and what is said of it. */
-export function ChosenFiles({
-  phase,
-  files,
-  maxBytes,
-  draft,
-  onDraft,
-  onAdd,
-  onRemove,
-  onSend,
-}: ChosenFilesProps) {
+function Total({ files }: Pick<ChosenFilesProps, "files">) {
   const t = useWords();
   const language = useLanguage();
-  const { problem } = phase;
-  const { added, typing } = draft.recipients;
-  const isEmailed = added.length > 0 || typing.trim() !== "";
+  const bytes = files.reduce((sum, { size }) => sum + size, 0);
   return (
-    <div className="flex w-full flex-col gap-4">
-      <Text color="secondary" size="sm">
-        {t("send.chosen", {
-          count: files.length,
-          size: FileSize.format(
-            files.reduce((sum, { size }) => sum + size, 0),
-            language,
-          ),
-        })}
-      </Text>
-      <PickedFiles onRemove={onRemove} picked={files} />
-      <FilePicker label={t("send.more")} onPick={onAdd} variant="secondary" />
-      <FromBoites onPick={onAdd} />
+    <Text color="secondary" size="sm">
+      {t("send.chosen", {
+        count: files.length,
+        size: FileSize.format(bytes, language),
+      })}
+    </Text>
+  );
+}
+
+/** Who gets it, what is said of it, and until when it is there. */
+function DraftFields({
+  draft,
+  onDraft,
+}: Pick<ChosenFilesProps, "draft" | "onDraft">) {
+  const t = useWords();
+  return (
+    <>
       <RecipientsField
         onChange={(recipients) => onDraft({ ...draft, recipients })}
         value={draft.recipients}
@@ -73,24 +65,60 @@ export function ChosenFiles({
           hint: t("details.passwordHint", { count: MIN_PASSWORD_LENGTH }),
         }}
       />
+    </>
+  );
+}
+
+/** Why these files can't be sent. */
+function ProblemNote({
+  phase: { problem },
+  maxBytes,
+}: Pick<ChosenFilesProps, "maxBytes" | "phase">) {
+  const t = useWords();
+  const language = useLanguage();
+  return problem ? (
+    <div className="scroll-mb-20" ref={intoView} role="alert">
+      <Text color="secondary">
+        {t(`send.${problem.reason}`, {
+          count: MaxFiles,
+          limit: FileSize.format(maxBytes, language),
+          name: problem.name ?? "",
+        })}
+      </Text>
+    </div>
+  ) : null;
+}
+
+const isEmailed = ({ recipients: { added, typing } }: Draft) =>
+  added.length > 0 || typing.trim() !== "";
+
+/** What is about to be sent, and what is said of it. */
+export function ChosenFiles({
+  phase,
+  files,
+  maxBytes,
+  draft,
+  onDraft,
+  onAdd,
+  onRemove,
+  onSend,
+}: ChosenFilesProps) {
+  const t = useWords();
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <Total files={files} />
+      <PickedFiles onRemove={onRemove} picked={files} />
+      <FilePicker label={t("send.more")} onPick={onAdd} variant="secondary" />
+      <FromBoites onPick={onAdd} />
+      <DraftFields draft={draft} onDraft={onDraft} />
       <Button
         isDisabled={!canSend(phase) || !isReady(draft)}
-        label={t(isEmailed ? "send.email" : "send.send")}
+        label={t(isEmailed(draft) ? "send.email" : "send.send")}
         onClick={onSend}
         variant="primary"
         width="100%"
       />
-      {problem ? (
-        <div className="scroll-mb-20" ref={intoView} role="alert">
-          <Text color="secondary">
-            {t(`send.${problem.reason}`, {
-              count: MaxFiles,
-              limit: FileSize.format(maxBytes, language),
-              name: problem.name ?? "",
-            })}
-          </Text>
-        </div>
-      ) : null}
+      <ProblemNote maxBytes={maxBytes} phase={phase} />
     </div>
   );
 }

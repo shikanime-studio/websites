@@ -1,5 +1,6 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import { useStudioUser } from "../../auth/use-session";
+import { useNewsPlace } from "../../news/use-news-place";
 import { NewsMenu } from "./NewsMenu";
 import { NewsMissing } from "./NewsMissing";
 import { NewsPopover } from "./NewsPopover";
@@ -16,10 +17,11 @@ export function NewsBell(props: {
   signInPage: string | null | undefined;
 }) {
   const user = useStudioUser();
+  const place = useNewsPlace();
   return user ? (
-    <NewsMenu {...props} email={user.email} />
+    <NewsMenu {...props} email={user.email} place={place} />
   ) : (
-    <NewsPopover>
+    <NewsPopover place={place}>
       <NewsMissing
         signInPage={props.signInPage}
         state={user === null ? "signedOut" : "reading"}
