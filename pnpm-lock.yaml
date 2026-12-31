@@ -1271,9 +1271,6 @@ importers:
       '@shikanime-studio/email':
         specifier: workspace:*
         version: link:../../packages/email
-      '@shikanime-studio/fade-sdk':
-        specifier: workspace:*
-        version: link:../../packages/fade-sdk
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags

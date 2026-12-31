@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { phone } from "@shikanime-studio/config/phone-page";
-import { checkAddress, DriveOwner, openDrive, signIn } from "./people";
+import { signIn } from "./people";
 import {
   field,
   openSending,
@@ -51,19 +51,4 @@ test("asking for files is still open after a refresh, and going back closes it",
   await page.goBack();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL("/");
-});
-
-test("naming a folder is still open after a refresh, and going back closes it", async ({
-  page,
-}) => {
-  await signIn(page, DriveOwner);
-  checkAddress(DriveOwner);
-  await openDrive(page, "Your files");
-  await page.getByRole("button", { name: "New folder" }).click();
-  await expect(page).toHaveURL("/drive?new=folder");
-  await page.reload();
-  await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
-  await page.goBack();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page).toHaveURL("/drive");
 });

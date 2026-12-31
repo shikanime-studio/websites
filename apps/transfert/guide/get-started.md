@@ -67,6 +67,7 @@ asks you first.
 
 - [Follow and change links](./manage-links.md)
 - [Ask others for files](./ask-for-files.md)
-- [Keep files in the drive](./drive.md), which never ends
+- [Keep files in Boites](https://boites.shikanime.studio/guide/get-started),
+  which never ends
 - [Share files with everyone who came](https://sorties.shikanime.studio/guide/share-files),
   from the page of a sortie

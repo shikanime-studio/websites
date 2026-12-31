@@ -13,10 +13,7 @@ link can look at the files and download them, without an account.
 - Files chosen without a connection wait on the device, and are sent later.
 - Previews of images, RAW photos, video, sound, PDF and text.
 - Other apps of the studio can send with it, for who allows them.
-- A drive that keeps files, in each person's own Google Drive, or in the studio's
-  storage for a few.
-- Files are added to the drive without a connection, and some are kept to open.
-- A folder for each project, open to its people only.
+- Files that someone keeps in Boites can be sent too.
 - Counts downloads and tells the sender of the first.
 - Lets the sender revoke a link.
 - In English, French and Japanese.
@@ -33,8 +30,7 @@ pnpm test:e2e            # Playwright
 ```
 
 Sending files needs [Accounts](../accounts/README.md) on port 3101, and two
-secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`. To
-have a drive, set `DRIVE_OWNERS`, or the two of Google: see the technical page.
+secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 
 Merging to `main` does not deploy it: see the technical page.
 

@@ -4,7 +4,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 import { ACCOUNTS_SITE, SITE } from "../../lib/config";
 import { createD1Database } from "../../lib/db";
-import { hosting } from "../../lib/drive/drive-request";
 import { telemetry } from "../../lib/telemetry";
 import { usesOf } from "../../lib/usage/uses";
 
@@ -21,8 +20,6 @@ export const Route = createFileRoute("/rpc/usage")({
             usesOf(
               {
                 db: createD1Database(),
-                bucket: env.BUCKET,
-                ...hosting(),
                 mostOf: (person, limit) =>
                   limitOf({ binding: env.FLAGS, person, limit }),
               },

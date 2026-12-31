@@ -1,5 +1,5 @@
 import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
-import type { DriveFiles } from "../drive/drive-store";
+import type { Stores } from "../stores";
 import type { Db } from "../transfer-store";
 import {
   and,
@@ -121,7 +121,7 @@ export async function requestsOf(db: Db, userId: string) {
  * them, or null when they were told already or when files are missing.
  */
 export async function handOver(
-  { db, bucket }: DriveFiles,
+  { db, bucket }: Stores,
   id: string,
 ): Promise<
   | "missing"
