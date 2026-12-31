@@ -1,3 +1,4 @@
+import { flagshipProvider } from "@shikanime-studio/flags/cloudflare";
 import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { env } from "cloudflare:workers";
 
@@ -18,7 +19,7 @@ export const openDatabase = () => openD1(env.DB);
 export const bucket = env.BUCKET;
 
 /** How much people may keep, which is changed without a deployment. */
-export const flags = env.FLAGS;
+export const flags = flagshipProvider(env.FLAGS);
 
 /** How often something may be asked. */
 export const paces = {

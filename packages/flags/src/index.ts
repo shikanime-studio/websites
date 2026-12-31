@@ -7,7 +7,7 @@
  * function only.
  */
 
-/** A boolean flag and the value to serve when Flagship cannot answer. */
+/** A boolean flag and the value to serve when nobody can answer. */
 export interface BooleanFlag {
   key: string;
   fallback: boolean;
