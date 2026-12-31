@@ -140,13 +140,14 @@ role of each person in it. They all see that. It goes when the owner deletes the
 project. When someone is invited, Fade keeps their email address until they
 answer, or for up to 14 days.
 
-When you share a preset or an effect, Fade keeps it, what you wrote about it, the
-name that you typed for yourself, and that it is yours. The admins of the studio
-see that, and once they accept it, everyone does, but not which account sent it.
-When you take it away, nobody can add it any more. We keep it until you ask us to
-delete it, as others may still use it. We count how often one is added, not by
-whom. When you report one, we keep what you wrote, with your account, until an
-admin has looked at it.
+When you share a preset or an effect, Fade keeps it, what you wrote about it,
+the name that you typed for yourself, and that it is yours. If you share it by
+link, everyone who has the link sees that at once. If you send it for review,
+the admins of the studio see it, and once they accept it, everyone does. Nobody
+is told which account sent it. When you take it away, nobody can add it any
+more. We keep it until you ask us to delete it, as others may still use it. We
+count how often one is added, not by whom. When you report one, we keep what you
+wrote, with your account, until an admin has looked at it.
 
 ### Links
 

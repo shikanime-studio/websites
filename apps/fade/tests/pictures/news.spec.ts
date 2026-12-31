@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
@@ -27,6 +28,7 @@ import {
   withChosen,
 } from "../e2e/folder";
 import { FakeSorties } from "../e2e/sorties";
+import { FakeStudio } from "../e2e/studio";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -283,6 +285,45 @@ test("an effect that is changed by asking", async ({ page }) => {
   await page.waitForTimeout(1500);
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "changed-by-asking");
+});
+
+test("an effect behind a link, that nobody reviewed", async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const module = randomUUID();
+  const studio = new FakeStudio();
+  studio.linked.set(module, {
+    ...{ module, number: 1, added: 0, state: "linked" },
+    words: {
+      name: "Soft ink",
+      author: "Ada",
+      about: "Two inks in the shadows. The light keeps its colors.",
+      tags: ["color", "film"],
+    },
+    content: {
+      _tag: "effect",
+      source: `// Made from "Duotone" by "Shikanime Studio"\n${shadowInk}`,
+      shown: { strength: 1, only: 1 },
+    },
+  });
+  await studio.signIn(context, {
+    ...{ id: "ada", name: "Ada", email: "ada@example.com" },
+  });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  // The photo stays open on the way there.
+  await openPlugins(page);
+  await page.evaluate((path) => {
+    history.pushState({}, "", path);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, `/modules/${module}`);
+  const opened = page.getByRole("article", { name: "Soft ink" });
+  await expect(opened.getByRole("slider").nth(1)).toBeVisible();
+  await expect(opened.locator("canvas")).toHaveCount(2);
+  await page.waitForTimeout(1500);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "shared-by-link");
 });
 
 test("Boites as the drive, in the settings", async ({ context, page }) => {

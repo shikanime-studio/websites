@@ -70,8 +70,8 @@ flowchart LR
 
 The studio site and Docs have no database. Fade's knows who is
 signed in, the projects that people share, and the effects and presets that they
-send to the marketplace. Photos and edits stay on the device or in a box of
-Boites.
+share by link or on the marketplace. Photos and edits stay on the device or in a
+box of Boites.
 
 Projects were in Accounts before, and kept their ids.
 

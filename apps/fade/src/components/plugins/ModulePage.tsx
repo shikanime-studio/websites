@@ -1,8 +1,10 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModulesAsked } from "./ModuleFrame";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { useDraft } from "../../hooks/making/useMaking";
-import { useModules } from "../../hooks/plugins/useModules";
+import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
@@ -24,19 +26,31 @@ interface ModulePageProps {
 /** One module: what it does, on the open photo, and what to do with it. */
 export function ModulePage({ id, asked }: ModulePageProps) {
   const t = useWords();
-  const shown = useModules().find(({ module }) => module.id === id);
+  const { shown, state, isUnreviewed } = useModuleAt(id);
   return (
     <ModuleFrame asked={asked} module={shown?.name ?? ""}>
       {shown ? (
-        <Shown key={id} asked={asked} shown={shown} />
+        <Shown key={id} {...{ asked, shown, isUnreviewed }} />
+      ) : state === "opening" ? (
+        <Skeleton height={320} />
       ) : (
-        <p role="status">{t("plugins.gone")}</p>
+        <p role="status">
+          {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
+        </p>
       )}
     </ModuleFrame>
   );
 }
 
-function Shown({ shown, asked }: { shown: ShownModule; asked: ModulesAsked }) {
+interface ShownProps {
+  shown: ShownModule;
+  asked: ModulesAsked;
+  /** It is here by its link, and nobody at the studio looked at it. */
+  isUnreviewed: boolean;
+}
+
+function Shown({ shown, asked, isUnreviewed }: ShownProps) {
+  const t = useWords();
   const { module, name, stopped } = shown;
   useTabTitle(name);
   const draft = useDraft(module.id);
@@ -46,7 +60,14 @@ function Shown({ shown, asked }: { shown: ShownModule; asked: ModulesAsked }) {
   return (
     <article aria-label={name} className="flex flex-col gap-6">
       <StudioPageHeader
-        actions={<ModuleSwitch isMain shown={shown} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            {isUnreviewed && (
+              <Badge label={t("market.unreviewed")} variant="warning" />
+            )}
+            <ModuleSwitch isMain shown={shown} />
+          </div>
+        }
         title={name}
       />
       <div
@@ -62,6 +83,7 @@ function Shown({ shown, asked }: { shown: ShownModule; asked: ModulesAsked }) {
           </div>
         )}
         <div className="flex flex-col gap-4">
+          {isUnreviewed && <p className="m-0">{t("market.unreviewedWhy")}</p>}
           <ModuleAbout asked={asked} shown={shown} />
           {tried && (
             <TrySliders
