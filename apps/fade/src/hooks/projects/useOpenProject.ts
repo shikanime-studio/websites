@@ -1,4 +1,4 @@
-import type { Project } from "../../lib/projects/projects";
+import type { ProjectEntry } from "../../lib/projects/project-entries";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -8,7 +8,7 @@ import { openProjectAtom } from "../../lib/projects/project-atoms";
 import { firstPageOf } from "../../lib/workspace/workspaces";
 import { useWhy } from "../useWhy";
 
-type Named = Pick<Project, "id" | "name">;
+type Named = Pick<ProjectEntry, "id" | "name">;
 
 /** Opens any project in the Library, and says so when it can't. Run it in a click. */
 export function useOpenProjects() {

@@ -1,14 +1,14 @@
 ---
-position: 32
+position: 33
 group: Share and sync
-label: Work on a shared project
+label: Photos from Transfert
 ---
 
-# Work on a shared project
+# Work on photos from Transfert
 
-People who [share a project](./share-projects.md) have a
-folder for it in Transfert. Edit its photos in Fade, and send the finished ones
-back to everyone.
+Projects that were shared before have a folder in Transfert. Edit its photos in
+Fade, and send the finished ones back to everyone. To work together on the
+photos and edits themselves, [share a project](./share-projects.md).
 
 ## Before you begin
 

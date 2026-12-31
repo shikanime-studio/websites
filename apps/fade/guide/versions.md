@@ -51,7 +51,7 @@ After an export, the version says when it was exported. If you change the photo
 afterwards, it adds **changed since**: the file you exported is no longer how the
 photo looks.
 
-Pins, notes and these marks go with your edits to a [synced folder](./sync-drive.md).
+Pins, notes and these marks go with your edits to a [synced project](./sync-drive.md).
 
 ## Where your edits are kept
 
@@ -85,8 +85,8 @@ you say no, your edits are only in Fade. Press the warning sign and then **Allow
 changes** when you change your mind.
 
 > **Note:** Photos that you chose one by one, that are on another device or in a
-> drive have no such file. Those in a drive can be
-> [synced](./sync-drive.md).
+> drive have no such file. [Sync the project](./sync-drive.md) to have their
+> edits elsewhere too.
 
 ## What's next
 

@@ -139,8 +139,10 @@ const findPlace = Effect.gen(function* () {
   Effect.timeout("20 seconds"),
 );
 
+export const BoitesDrive = "boites";
+
 const boites: Drive = {
-  id: "boites",
+  id: BoitesDrive,
   name: "Boites",
   page: BOITES_SITE,
   order: 10,
@@ -154,7 +156,7 @@ const boites: Drive = {
     if (!hasBoitesAccess()) yield* openBoites;
     const person = yield* boitesPerson;
     yield* findPlace;
-    yield* keepOwner("boites", person);
+    yield* keepOwner(BoitesDrive, person);
   }).pipe(Effect.mapError((cause) => new ConnectFailed({ cause }))),
   whose: boitesPerson,
   // The permission stays in Accounts, where it is taken back.

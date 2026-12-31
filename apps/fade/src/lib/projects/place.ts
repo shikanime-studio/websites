@@ -15,6 +15,7 @@ import {
   Drives,
   findDrive,
   nearDrive,
+  projectDrive,
   sharedDrive,
   StudioDrive,
 } from "../drive/drives";
@@ -60,17 +61,28 @@ export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
 export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): string =>
   kind ?? StudioDrive;
 
+/** What the box of a project says it is kept in. Its `shared` tells which. */
+export const BoxKind = "box";
+export const isBox = (
+  kept: DriveFolder,
+): kept is DriveFolder & { readonly shared: string } =>
+  kept.kind === BoxKind && kept.shared !== undefined;
+
 /** The drive that a folder is in. None when Fade has no such drive. */
 export const driveOf = (
   drives: readonly Drive[],
   kept: Pick<DriveFolder, "kind" | "shared">,
-): Drive | null =>
-  kept.shared === undefined
-    ? Option.match(deviceOfKind(kindOf(kept)), {
-        onNone: () => findDrive(drives, kindOf(kept)),
-        onSome: (device) => deviceDrive(device),
-      })
-    : sharedDrive(kept.shared);
+): Drive | null => {
+  if (kept.shared !== undefined) {
+    return kept.kind === BoxKind
+      ? projectDrive(kept.shared)
+      : sharedDrive(kept.shared);
+  }
+  return Option.match(deviceOfKind(kindOf(kept)), {
+    onNone: () => findDrive(drives, kindOf(kept)),
+    onSome: (device) => deviceDrive(device),
+  });
+};
 
 /** What tells one place from another, for as long as Fade is open. */
 const identityOf = (kept: KeptPlace) => {

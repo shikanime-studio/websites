@@ -4,6 +4,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
+import { startProject, withoutFolders } from "../testings/fade";
 import { sendFromFade } from "../testings/hand-over";
 import { enterApp, person } from "../testings/people";
 
@@ -11,12 +12,6 @@ import { enterApp, person } from "../testings/people";
  * A photo goes from Fade to someone without an account, with a link of
  * Transfert. Nothing stands in for any of the apps.
  */
-
-const picture = "_DSC0385.JPG";
-const path = new URL(
-  `../../../fade/tests/e2e/fixtures/${picture}`,
-  import.meta.url,
-).pathname;
 
 test("a photo is sent from Fade with a link", async ({ browser }) => {
   test.setTimeout(600_000);
@@ -26,39 +21,10 @@ test("a photo is sent from Fade with a link", async ({ browser }) => {
   );
   const sender = await person(browser);
   const { page } = sender;
-  // As on a phone, where single photos are chosen.
-  await page.context().addInitScript(() => {
-    Reflect.deleteProperty(window, "showDirectoryPicker");
-  });
+  await withoutFolders(page);
   await enterApp(sender, "fade");
 
-  await test.step("they open a photo", async () => {
-    await expect(async () => {
-      await page.goto(`${developmentSite("fade")}/?new=true`);
-      const [chooser] = await Promise.all([
-        page.waitForEvent("filechooser", { timeout: 30_000 }),
-        page.getByRole("button", { name: "Choose photos" }).click(),
-      ]);
-      await chooser.setFiles(path);
-      await page
-        .getByRole("textbox", { name: "Name", exact: true })
-        .fill(title, { timeout: 10_000 });
-      await page
-        .getByRole("button", { name: "Create project" })
-        .click({ timeout: 10_000 });
-      await page
-        .getByRole("button", { name: `Open ${title}`, exact: true })
-        .first()
-        .click({ timeout: 20_000 });
-      await page
-        .getByRole("banner")
-        .getByRole("link", { name: "Edit", exact: true })
-        .click({ timeout: 20_000 });
-      await expect(page.locator(`canvas[aria-label="${picture}"]`)).toBeVisible(
-        { timeout: 60_000 },
-      );
-    }).toPass({ timeout: 240_000 });
-  });
+  await test.step("they open a photo", () => startProject(page, title));
 
   const link = await test.step("they send it in Transfert", () =>
     sendFromFade(sender, title));

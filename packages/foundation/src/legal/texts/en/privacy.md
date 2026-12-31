@@ -116,16 +116,17 @@ Fade works without an account. If you sign in, it keeps the copy of your name,
 email address and picture, and where you are signed in.
 
 Photos and edits stay in your browser. They leave it in five cases, and only if
-you start it: when you sync a project with your drive in [Boites](#boites), when
+you start it: when you sync or share a project, whose files are then in the
+[Boites](#boites) of its owner and seen by everyone in it, when
 you open a folder of one of your devices on another, when you send finished
 photos to a shared project, whose people then see them, when you send photos
 with a link, which [Transfert](#transfert) then keeps, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
-For photos in a folder on your computer, Fade also writes your edits in a file
-beside each photo, if you let it change the folder. Whoever you give that file to
-can read them, with your notes on versions.
+For photos in a folder on your computer, Fade also saves the finished photo and
+your edits in a file beside each photo, if you let it change the folder. Whoever
+you give that file to can read them, with your notes on versions.
 
 When you are signed in, your own devices find each other by themselves. While
 Fade is open with a project made of a folder, our server knows which browser and

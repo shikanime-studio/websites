@@ -5,6 +5,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
+import { FakeDrive } from "../e2e/drive";
 import {
   addStep,
   changeStep,
@@ -20,6 +21,7 @@ import {
   slider,
   unopened,
 } from "../e2e/folder";
+import { FakeStudio } from "../e2e/studio";
 import { drawn, Guide, saveBeside } from "./picture";
 
 /** Every picture of the guide, each taken from Fade itself. */
@@ -405,4 +407,27 @@ test("the modules", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(2000);
   await shoot(Guide, page, "modules");
+});
+
+test("Share, with two others in the project", async ({ context, page }) => {
+  const studio = new FakeStudio();
+  const person = (name: string) => {
+    const id = name.toLowerCase();
+    return { id, name, email: `${id}@example.com` };
+  };
+  await new FakeDrive().serve(context);
+  await studio.signIn(context, person("Aiko"));
+  await openFolder(page, shootOfThree);
+  await enter(page, "Library");
+  await button(page, "Share").click();
+  await page.getByRole("switch", { name: "Sync with Boites" }).click();
+  await expect(page.getByText("Everything is synced")).toBeVisible();
+  studio.join(person("Ren"), "editor");
+  studio.join(person("Mina"), "viewer");
+  await page.reload();
+  await expect(page.getByText("Mina", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Everything is synced")).toBeVisible();
+  await page.getByLabel("Email address").fill("sora@example.com");
+  await page.mouse.move(0, 0);
+  await shoot(Guide, page, "share");
 });

@@ -5,7 +5,7 @@ import { freeName } from "@shikanime-studio/vfs";
 import { Option, Schema } from "effect";
 
 import { baseName } from "../photos/fs";
-import { isDriveFolder, isHandle, isInDrive } from "./place";
+import { BoxKind, isBox, isDriveFolder, isHandle, isInDrive } from "./place";
 
 /**
  * A project as data: which photos it has, wherever they are, and where the user
@@ -51,6 +51,8 @@ const ProjectPhotoSchema = Schema.Struct({
   size: Schema.Finite,
   /** In the project, where two cameras may both have had a `DSC1.JPG`. */
   name: Schema.String,
+  /** What the box of the project calls its copy of the file. */
+  box: Schema.optionalKey(Schema.String),
   sent: Schema.optionalKey(SentSchema),
 });
 
@@ -70,8 +72,12 @@ export const ProjectSchema = Schema.Struct({
   /** The name of the photo that was on screen. */
   shown: Schema.NullOr(Schema.String),
   exportOptions: Schema.optionalKey(ExportOptionsSchema),
-  /** The shared project that it is the photos of, by its id on the server. */
+  /** Its id on the server, for one that is there. */
   shared: Schema.optionalKey(Schema.String),
+  /** Whether a copy of it is kept in its box in Boites. */
+  sync: Schema.optionalKey(Schema.Literals(["on", "paused"])),
+  /** Files of the box that were taken out here, until they are gone there. */
+  removed: Schema.optionalKey(Schema.Array(Schema.String)),
   /** The links whose photos were taken in, by their id in Transfert. */
   links: Schema.optionalKey(Schema.Array(Schema.String)),
 }).check(
@@ -93,6 +99,7 @@ export type Project = typeof ProjectSchema.Type;
 export function sourceOf(id: string, name: string, kept: SourceKept): Source {
   if (kept === "browser") return { id, name, kind: "browser", data: null };
   if (!isInDrive(kept)) return { id, name, kind: "folder", data: kept };
+  if (isBox(kept)) return { id, name, kind: BoxKind, data: kept };
   // A kind of its own: a Fade without it would look in the drive of the person.
   const kind = kept.shared === undefined ? "drive" : "shared";
   return { id, name, kind, data: kept };
@@ -102,6 +109,7 @@ export function sourceOf(id: string, name: string, kept: SourceKept): Source {
 export function keptOf({ kind, data }: Source): SourceKept | null {
   if (kind === "browser") return "browser";
   if (kind === "folder" && isHandle(data)) return data;
+  if (kind === BoxKind) return isDriveFolder(data) && isBox(data) ? data : null;
   if (kind === "shared") {
     return isDriveFolder(data) && data.shared !== undefined ? data : null;
   }
@@ -231,7 +239,11 @@ export interface Destination {
 
 const destinationOf = (source: Source): readonly Destination[] => {
   const kept = keptOf(source);
-  return kept && kept !== "browser" && isInDrive(kept) && kept.shared
+  return kept &&
+    kept !== "browser" &&
+    isInDrive(kept) &&
+    !isBox(kept) &&
+    kept.shared
     ? [{ shared: kept.shared, name: source.name }]
     : [];
 };
