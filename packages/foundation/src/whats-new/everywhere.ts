@@ -13,23 +13,6 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Talk with us on Discord",
-        text: "Ask a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
-      },
-      fr: {
-        title: "Parlez avec nous sur Discord",
-        text: "Posez une question, partagez une idée ou signalez un problème sur notre serveur Discord. Le lien est sur cette page, dans chaque app, et remplace le formulaire d'avis. Pour votre compte ou vos fichiers, écrivez-nous par e-mail.",
-      },
-      ja: {
-        title: "Discord で話しましょう",
-        text: "質問、アイデア、不具合の報告は、Discord サーバーへどうぞ。リンクはどのアプリでもこのページにあり、ご意見フォームの代わりになります。アカウントやファイルについては、メールでお送りください。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
         title: "Easier to use for everyone",
         text: "With a keyboard, the first press of Tab now leads past the top bar, straight to the page. Lights stop blinking after two blinks, faint text is stronger, and each page has a title of its own in your browser's tabs.",
       },
@@ -40,6 +23,23 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "だれにでも使いやすく",
         text: "キーボードで最初に Tab を押すと、上のバーを飛ばして本文へ進めます。ランプの点滅は 2 回で止まり、薄かった文字は読みやすくなりました。ブラウザのタブには、ページごとのタイトルが出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Talk with us on Discord",
+        text: "Ask a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
+      },
+      fr: {
+        title: "Parlez avec nous sur Discord",
+        text: "Posez une question, partagez une idée ou signalez un problème sur notre serveur Discord. Le lien est sur cette page, dans chaque app, et remplace le formulaire d'avis. Pour votre compte ou vos fichiers, écrivez-nous par e-mail.",
+      },
+      ja: {
+        title: "Discord で話しましょう",
+        text: "質問、アイデア、不具合の報告は、Discord サーバーへどうぞ。リンクはどのアプリでもこのページにあり、ご意見フォームの代わりになります。アカウントやファイルについては、メールでお送りください。",
       },
     },
   },
