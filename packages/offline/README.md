@@ -1,7 +1,8 @@
 # @shikanime-studio/offline
 
 Opens an app without a connection. It writes a service worker (`sw.js`) for each
-build, and it is what lets a browser install the app.
+build, and it is what lets a browser install the app. The invitation to do so is
+in [`foundation`](../foundation), in `src/install`.
 
 | Entry        | Gives                                                             |
 | ------------ | ----------------------------------------------------------------- |

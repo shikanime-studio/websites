@@ -2,6 +2,7 @@ import type { Change } from "./change";
 import apps from "./images/apps.webp";
 import boites from "./images/boites.webp";
 import feedback from "./images/feedback.webp";
+import install from "./images/install.webp";
 import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
@@ -10,6 +11,31 @@ import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Install the app from the app itself",
+        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Where only your browser can do it, both say what to press.",
+      },
+      fr: {
+        title: "Installer l'app depuis l'app",
+        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Si seul votre navigateur peut le faire, les deux disent où appuyer.",
+      },
+      ja: {
+        title: "アプリの中からインストール",
+        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。ブラウザでしかできない場合は、どこを押せばよいかが表示されます。",
+      },
+    },
+    picture: {
+      src: install,
+      alt: {
+        en: "Fade, with a card at the foot that says Install Fade, a button Install and a cross",
+        fr: "Fade, avec en bas une carte qui dit Installer Fade, un bouton Installer et une croix",
+        ja: "Fade の画面。下のカードに「Fade をインストール」、インストールのボタン、閉じるボタンがあります",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

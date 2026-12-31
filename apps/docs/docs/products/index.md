@@ -39,8 +39,9 @@ of its own.
 - **Opens without a connection.** It shows what it last read. Fade works on the
   photos on your device, and in Sorties and Transfert, what you do is sent
   later. Elsewhere, a change needs a connection.
-- **Can be installed.** In the menu of your browser, choose **Install** or **Add
-  to Home screen**.
+- **Can be installed.** Press the key with the two sliders in the header, then
+  **Install**. Where only your browser can do it, that line says what to press.
+  Who comes back on another day is asked once.
 - **Speaks your language.** Press the key with the two sliders in the header for
   the language and the theme. The other apps follow. Docs is in English only.
 - **Keeps its own data.** Signing out erases what an app kept on your device.

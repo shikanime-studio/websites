@@ -81,6 +81,22 @@ Both also hold the place where `useToast` shows its messages: at the foot of the
 window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
 
+## Installing the app
+
+`AppHeader` has a line for it behind the key of the settings, and on the first
+page of the app a card for who comes back on a later day. `src/install` decides
+what they say:
+
+| The browser                          | They                                    |
+| ------------------------------------ | --------------------------------------- |
+| lets a page ask (Chrome, Edge)       | open its window                         |
+| has a menu for it (Firefox on Android, Safari) | say what to press             |
+| says nothing                         | no card. The line says where to look    |
+| shows the app in a window of its own | are gone                                |
+
+The device remembers the first day and the answer, in `studio-install`.
+`testInstall` of `config/install-page` checks it in an app.
+
 ## The search
 
 `AppHeader` brings the search of every app, with a key and **Ctrl K**. It finds
