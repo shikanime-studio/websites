@@ -1,5 +1,5 @@
 ---
-sidebar_position: 20
+position: 20
 ---
 
 # Context menu

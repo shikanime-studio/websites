@@ -23,6 +23,7 @@
     "@astryxdesign/core": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
+    "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/markdown": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",

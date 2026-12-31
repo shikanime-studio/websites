@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Set up your computer
+position: 2
+label: Set up your computer
 ---
 
 # Set up your computer

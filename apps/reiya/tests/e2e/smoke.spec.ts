@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { legalAddress } from "@shikanime-studio/design/legal";
+import { ownLegalPath } from "@shikanime-studio/design/legal";
 
 test("the gallery shell renders", async ({ page }) => {
   const response = await page.goto("/");
@@ -15,11 +15,11 @@ test("unknown routes show the not-found view", async ({ page }) => {
   await expect(page.getByText(/not found/i).first()).toBeVisible();
 });
 
-test("the first page and the old address lead to the studio's privacy page", async ({
+test("the first page and the old address lead to the privacy page", async ({
   page,
   request,
 }) => {
-  const address = legalAddress("privacy", "en");
+  const address = ownLegalPath("privacy");
   await page.goto("/");
   await expect(
     page.getByRole("link", { name: "How Reiya handles your data" }),

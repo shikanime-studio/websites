@@ -13,6 +13,7 @@
     "./guide-page": "./src/guide-page.ts",
     "./icon-tooltips": "./src/icon-tooltips.ts",
     "./leaving-markers": "./src/leaving-markers.ts",
+    "./legal-page": "./src/legal-page.ts",
     "./migrations": "./src/migrations.ts",
     "./offline-tests": "./src/offline-tests.ts",
     "./own-browser": "./src/own-browser.ts",

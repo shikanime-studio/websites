@@ -1,5 +1,5 @@
 ---
-sidebar_position: 19
+position: 19
 ---
 
 # Editable text

@@ -19,6 +19,7 @@ import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as FoldersSplatRouteImport } from './routes/folders/$'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiFilesIdRouteImport } from './routes/api/files/$id'
 
@@ -72,6 +73,11 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/folders/$': typeof FoldersSplatRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/folders/$': typeof FoldersSplatRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/folders/$': typeof FoldersSplatRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/folders/$'
     | '/guide/$'
+    | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/folders/$'
     | '/guide/$'
+    | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/folders/$'
     | '/guide/$'
+    | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   FoldersSplatRoute: typeof FoldersSplatRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  LegalPageRoute: typeof LegalPageRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiFilesIdRoute: typeof ApiFilesIdRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   FoldersSplatRoute: FoldersSplatRoute,
   GuideSplatRoute: GuideSplatRoute,
+  LegalPageRoute: LegalPageRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesIdRoute: ApiFilesIdRoute,
 }

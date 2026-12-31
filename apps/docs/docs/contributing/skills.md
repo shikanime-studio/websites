@@ -1,6 +1,6 @@
 ---
-sidebar_position: 7
-sidebar_label: Agent skills
+position: 7
+label: Agent skills
 ---
 
 # Agent skills

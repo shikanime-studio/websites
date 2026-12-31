@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#legal/*": "./src/legal/*.ts"
+  },
   "exports": {
     "./access/begin": "./src/access/begin.ts",
     "./access/token": "./src/access/access-token.ts",
@@ -23,18 +26,18 @@
     "./failure-handlers": "./src/failure-handlers.ts",
     "./failure-text": "./src/components/page/FailureText.tsx",
     "./guide": "./src/guide/guide.ts",
-    "./guide/frame": "./src/components/guide/GuideFrame.tsx",
-    "./guide/language": "./src/components/guide/GuideLanguage.tsx",
-    "./guide/list": "./src/components/guide/GuideList.tsx",
-    "./guide/next": "./src/components/guide/GuideNext.tsx",
     "./guide/offer": "./src/components/guide/GuideOffer.tsx",
     "./guide/page": "./src/components/guide/GuidePage.tsx",
-    "./guide/text": "./src/components/guide/GuideText.tsx",
     "./handover": "./src/handover/hand-over.ts",
     "./handover/answer": "./src/handover/answer.ts",
     "./head": "./src/head.ts",
     "./header": "./src/components/navigation/AppHeader.tsx",
     "./into-view": "./src/into-view.ts",
+    "./legal": "./src/legal/legal-texts.ts",
+    "./legal/page": "./src/components/legal/LegalPage.tsx",
+    "./legal/reading": "./src/components/legal/LegalReading.tsx",
+    "./legal/route": "./src/legal/legal-route.ts",
+    "./legal/vite": "./src/legal/vite.ts",
     "./limits/api-limit": "./src/limits/api-limit.ts",
     "./limits/askers": "./src/limits/askers.ts",
     "./logged-answer": "./src/logged-answer.ts",
@@ -99,6 +102,7 @@
     "@shikanime-studio/devtools": "workspace:*",
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/markdown": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
@@ -111,7 +115,8 @@
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime"
+    "react-dom": "catalog:runtime",
+    "satteri": "catalog:build"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

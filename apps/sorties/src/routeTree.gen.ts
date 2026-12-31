@@ -20,6 +20,7 @@ import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as ApiPlacesRouteImport } from './routes/api/places'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcSortiesRouteImport } from './routes/rpc/sorties'
 import { Route as STokenRouteImport } from './routes/s/$token'
@@ -85,6 +86,11 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/api/failures': typeof ApiFailuresRoute
   '/api/places': typeof ApiPlacesRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/rpc/sorties': typeof RpcSortiesRoute
   '/s/$token': typeof STokenRoute
   '/sorties/$id': typeof SortiesIdRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/legal/$page'
     | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/legal/$page'
     | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/api/failures'
     | '/api/places'
     | '/guide/$'
+    | '/legal/$page'
     | '/rpc/sorties'
     | '/s/$token'
     | '/sorties/$id'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   ApiFailuresRoute: typeof ApiFailuresRoute
   ApiPlacesRoute: typeof ApiPlacesRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  LegalPageRoute: typeof LegalPageRoute
   RpcSortiesRoute: typeof RpcSortiesRoute
   STokenRoute: typeof STokenRoute
   SortiesIdRoute: typeof SortiesIdRoute
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/': {
       id: '/rpc/'
       path: '/rpc'
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFailuresRoute: ApiFailuresRoute,
   ApiPlacesRoute: ApiPlacesRoute,
   GuideSplatRoute: GuideSplatRoute,
+  LegalPageRoute: LegalPageRoute,
   RpcSortiesRoute: RpcSortiesRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 11
-sidebar_label: Transfert
+position: 11
+label: Transfert
 ---
 
 # Transfert

@@ -6,7 +6,14 @@ import { openSettings } from "@shikanime-studio/config/settings-page";
 
 test.use(phone());
 
-testOnPhones(["/", "/explore", "/following", "/settings", "/whats-new"]);
+testOnPhones([
+  "/",
+  "/explore",
+  "/following",
+  "/settings",
+  "/legal/privacy",
+  "/whats-new",
+]);
 
 test("the tabs stay under the thumb, and lead to the pages", async ({
   page,

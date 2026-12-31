@@ -4,13 +4,12 @@
 @import "@shikanime-studio/design/tokens.css";
 @import "@shikanime-studio/design/parts.css" layer(components);
 @import "@shikanime-studio/design/prose.css" layer(components);
+@import "@shikanime-studio/design/reading.css" layer(components);
 @import "./site.css";
 @import "./drawings.css";
 
 :root {
   color-scheme: light dark;
-  /* The list of pages, the page, and its parts stand side by side. */
-  --studio-sheet: 90rem;
 }
 
 @layer base {

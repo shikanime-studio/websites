@@ -1,6 +1,6 @@
 ---
-sidebar_position: 15
-sidebar_label: Accounts
+position: 15
+label: Accounts
 ---
 
 # Accounts

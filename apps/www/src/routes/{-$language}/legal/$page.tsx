@@ -4,20 +4,18 @@ import {
   languageOf,
 } from "@shikanime-studio/design/i18n/languages";
 import { legalPath } from "@shikanime-studio/design/legal";
+import { findLegalPage } from "@shikanime-studio/foundation/legal";
 import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { LegalArticle } from "../../../components/legal/LegalArticle";
 import { studio } from "../../../lib/addresses";
-import { legalPageOf, loadLegalText } from "../../../lib/legal/legal-texts";
 
 export const Route = createFileRoute("/{-$language}/legal/$page")({
   loader: async ({ location, params }) => {
-    const page = legalPageOf(params.page);
-    if (!page || !studio.has(location.pathname)) throw notFound();
     const language = languageOf(params.language ?? "") ?? defaultLanguage;
-    const text = await loadLegalText(page, language);
-    if (!text) throw notFound();
-    return { page, language, text };
+    const found = await findLegalPage(params.page, language);
+    if (!found || !studio.has(location.pathname)) throw notFound();
+    return found;
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};

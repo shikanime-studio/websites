@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+position: 11
 ---
 
 # Status

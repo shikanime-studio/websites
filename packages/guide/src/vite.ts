@@ -7,7 +7,7 @@ import { Effect, Schema } from "effect";
 
 import { brokenLinks, pathOf } from "#guide/internal/links";
 import { introOf, renderPage, UnreadablePage } from "#guide/internal/markdown";
-import { readingOrder } from "#guide/internal/order";
+import { readingOrder } from "#guide/order";
 
 const List = "virtual:guide";
 const Page = `${List}/`;
@@ -92,7 +92,7 @@ const listCode = Effect.fnUntraced(function* (options: Options) {
 /** The code of a page, which gets the addresses of its pictures. */
 const pageCode = Effect.fnUntraced(function* (options: Options, file: string) {
   const page = yield* readPage(options, file);
-  const { pieces, pictures } = yield* page.text;
+  const { pieces, pictures, headings } = yield* page.text;
   const imports = pictures.map(
     (picture, index) =>
       `import picture${index} from ${Script.literal(`${picture}?url`)};`,
@@ -101,7 +101,7 @@ const pageCode = Effect.fnUntraced(function* (options: Options, file: string) {
     ...(index > 0 ? [`picture${index - 1}`] : []),
     Script.literal(piece),
   ]);
-  return `${imports.join("\n")}\nexport const html = [${parts.join(", ")}].join("");`;
+  return `${imports.join("\n")}\nexport const html = [${parts.join(", ")}].join("");\nexport const headings = JSON.parse(${Script.literal(JSON.stringify(headings))});`;
 });
 
 /**

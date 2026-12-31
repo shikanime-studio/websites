@@ -1,0 +1,253 @@
+/* ---------------------------------------------------------------------------
+ * A page that is read, among others: the guide of an app, the docs, and the
+ * legal pages. All pages, the text, and its parts stand side by side, or the
+ * lists open from a bar above the text.
+ * ------------------------------------------------------------------------- */
+
+/* The board stays clear of all three columns. */
+:root:has(.studio-reading) {
+  --studio-sheet: 88rem;
+}
+
+.studio-reading {
+  --studio-reading-top: calc(
+    env(safe-area-inset-top) + var(--studio-header-height) + 1px
+  );
+
+  flex-grow: 1;
+  max-width: var(--studio-sheet);
+  padding-block: 2rem 4rem;
+}
+
+.studio-reading__text {
+  width: 100%;
+  min-width: 0;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.studio-reading__bar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
+  z-index: 40;
+  display: flex;
+  border-bottom: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+}
+
+.studio-reading__key {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  color: var(--studio-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.studio-reading__key--pages {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-reading__key--parts {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  border-inline-start: 1px solid var(--studio-hairline);
+  font-size: 0.875rem;
+}
+
+.studio-reading__key:focus-visible {
+  outline: 2px solid var(--studio-signal-ink);
+  outline-offset: -2px;
+}
+
+.studio-reading__hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.studio-reading__name {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Under the thumb, over the page. */
+.studio-reading__side {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+  margin: 0;
+  padding: 0.75rem 0.5rem calc(1rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-top: 1px solid var(--studio-hairline);
+  background: var(--studio-canvas);
+  color: var(--studio-ink);
+  scrollbar-width: thin;
+}
+
+.studio-reading__side:popover-open {
+  animation: studio-reading-in var(--studio-motion-arrive)
+    var(--studio-motion-ease);
+}
+
+.studio-reading__side::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+@keyframes studio-reading-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+.studio-reading__group {
+  margin: 0;
+  padding: 1.25rem 0.75rem 0.375rem;
+}
+
+.studio-reading__side > .studio-reading__group,
+.studio-reading__side > :first-child > .studio-reading__group {
+  padding-top: 0.375rem;
+}
+
+.studio-reading__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-reading__list .studio-reading__list {
+  margin-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--studio-hairline);
+}
+
+.studio-reading__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  color: var(--studio-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.studio-reading__link[data-depth="3"] {
+  padding-inline-start: 1.5rem;
+}
+
+.studio-reading__link:hover {
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+
+/* The page that is open, or the part on show, has its light on. */
+.studio-reading__link[aria-current] {
+  box-shadow: inset 2px 0 0 var(--studio-signal);
+  color: var(--studio-ink);
+  font-weight: 500;
+}
+
+.studio-reading__around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 3rem;
+}
+
+.studio-reading__next {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--studio-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-reading__next:hover {
+  border-color: currentcolor;
+}
+
+.studio-reading__next--after {
+  grid-column: 2;
+  text-align: end;
+}
+
+/* Beside the text, a list is a part of the page. */
+@media (min-width: 1024px) {
+  .studio-reading__key--pages {
+    display: none;
+  }
+
+  .studio-reading__bar:not(:has(.studio-reading__key--parts)) {
+    display: none;
+  }
+
+  .studio-reading {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .studio-reading__side--pages {
+    display: block;
+    position: sticky;
+    inset: calc(var(--studio-reading-top) + 2rem) auto auto;
+    align-self: start;
+    max-height: calc(100dvh - var(--studio-reading-top) - 4rem);
+    padding: 0;
+    border: 0;
+  }
+
+  .studio-reading__side--pages .studio-reading__link {
+    min-height: 32px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .studio-reading__bar {
+    display: none;
+  }
+
+  .studio-reading {
+    grid-template-columns: 15rem minmax(0, 1fr) 14rem;
+  }
+
+  .studio-reading__side--parts {
+    display: block;
+    position: sticky;
+    inset: calc(var(--studio-reading-top) + 2rem) auto auto;
+    align-self: start;
+    max-height: calc(100dvh - var(--studio-reading-top) - 4rem);
+    padding: 0;
+    border: 0;
+  }
+
+  .studio-reading__side--parts .studio-reading__link {
+    min-height: 28px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* A finger covers more than a pointer does, also in a wide window. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .studio-reading__side .studio-reading__link {
+    min-height: 44px;
+  }
+}

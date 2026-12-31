@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: System overview
+position: 2
+label: System overview
 ---
 
 # System overview

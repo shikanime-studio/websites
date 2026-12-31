@@ -1,6 +1,6 @@
 ---
-sidebar_position: 4
-sidebar_label: Hosting on Cloudflare
+position: 4
+label: Hosting on Cloudflare
 ---
 
 # Hosting on Cloudflare
