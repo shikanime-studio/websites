@@ -811,6 +811,20 @@ a.studio-cell:hover {
   }
 }
 
+/* From seven on they stand closer still: the icons in a narrow window, and
+   the words of French beside the keys of Fade's library. */
+@media (min-width: 768px) and (max-width: 1239.98px) {
+  .studio-header__links:has(> :nth-child(7)) .studio-nav-link {
+    padding-inline: 0.375rem;
+  }
+}
+@media (min-width: 1240px) and (max-width: 1439.98px) {
+  .studio-header__links:has(> :nth-child(7)) .studio-nav-link {
+    padding-inline: 0.25rem;
+    letter-spacing: 0.04em;
+  }
+}
+
 .studio-nav-link:not([aria-disabled]):hover {
   color: var(--studio-ink);
 }
@@ -1142,6 +1156,11 @@ a.studio-cell:hover {
   flex-shrink: 0;
   place-items: center;
   width: 1.25rem;
+}
+
+.studio-apps__icon svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* The app that is open has its light on. */

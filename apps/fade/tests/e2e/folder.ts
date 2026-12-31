@@ -415,10 +415,19 @@ export async function leaveSettings(page: Page) {
 const pluginsTitle = (page: Page) =>
   page.getByRole("heading", { name: "Modules", level: 1 });
 
-/** From the editor, by way of the settings. */
+const modulesLink = /^Modules/;
+const appsKey = /: change app$/;
+
+/** By its tab in the header, or on a phone from the list behind "Fade". */
 export async function openPlugins(page: Page) {
-  await openSettings(page);
-  await page.getByRole("link", { name: "Modules", exact: true }).click();
+  const header = page.getByRole("banner");
+  const link = header
+    .getByRole("link", { name: modulesLink })
+    .filter({ visible: true });
+  if ((await link.count()) === 0) {
+    await header.getByRole("button", { name: appsKey }).click();
+  }
+  await link.click();
   await expect(pluginsTitle(page)).toBeVisible();
 }
 

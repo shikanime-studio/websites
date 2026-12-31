@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@shikanime-studio/foundation/header";
+import { useModulesLink } from "../../hooks/plugins/useModulesLink";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
 import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
@@ -20,6 +21,7 @@ export function Navbar({
   place?: string;
 }) {
   const places = usePlaceLinks(place);
+  const modules = useModulesLink(search);
   return (
     <AppHeader
       accountsSite={ACCOUNTS_SITE}
@@ -27,6 +29,7 @@ export function Navbar({
       app="fade"
       home={useProjectsHome(isHome)}
       links={places}
+      more={[modules]}
       settings={`/settings${search}`}
     />
   );

@@ -17,8 +17,8 @@ export {
   StudioHeader,
   type StudioHeaderLink,
   type StudioHeaderProps,
-  type StudioHelpPage,
   type StudioHome,
+  type StudioMorePage,
 } from "./components/navigation/StudioHeader";
 export {
   StudioPath,

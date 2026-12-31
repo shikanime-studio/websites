@@ -14,7 +14,7 @@ import {
   updateFor,
 } from "../../lib/plugins/marketplace";
 import { modulesAtom } from "../../lib/plugins/module-atoms";
-import { isLook } from "../../lib/plugins/modules";
+import { placeOf } from "../../lib/plugins/modules";
 import { pluginsOffAtom } from "../../lib/plugins/plugin-atoms";
 import { useEffectName } from "../effects/useEffectName";
 import { usePresetName } from "../presets/usePresetName";
@@ -29,7 +29,7 @@ export interface ShownModule extends ModuleWords {
 
 const PresetIcon = toolIcon("presets");
 
-/** Every module in the words of the page: first what changes photos, by name. */
+/** Every module in the words of the page: first what a photo can show, by name. */
 export function useModules(): readonly ShownModule[] {
   const t = useWords();
   const words = useModuleWords();
@@ -122,7 +122,7 @@ export function useModules(): readonly ShownModule[] {
     })
     .sort(
       (a, b) =>
-        Number(isLook(b.module)) - Number(isLook(a.module)) ||
+        placeOf(a.module) - placeOf(b.module) ||
         a.name.localeCompare(b.name, language),
     );
 }
