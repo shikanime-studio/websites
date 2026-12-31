@@ -39,6 +39,7 @@ and this package puts the rest around it:
 | `./use-change`     | `useChange`: the same, with a toast when it fails                               |
 | `./copying`        | `Copying`: how a copy went, for as long as the page should say so               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
+| `./use-leaving`    | `useLeaving`: leads to another site, such as a sign-in, or says why not         |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |

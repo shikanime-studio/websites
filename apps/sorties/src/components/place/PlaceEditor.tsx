@@ -1,11 +1,9 @@
 import type { PlaceType } from "../../lib/place/place";
-import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
-import { useState } from "react";
 import { useFormDraft } from "../../hooks/useFormDraft";
-import { useWhy } from "../../hooks/useWhy";
+import { useSettle } from "../../hooks/useSettle";
 import { useWords } from "../../i18n/messages";
 import { formDrafts } from "../../lib/draft";
 import { placeOf } from "../../lib/sortie/request";
@@ -15,29 +13,23 @@ import { PlaceField } from "./PlaceField";
 
 /** Keeps the place, and says whether that went well. */
 function useSavePlace(token: string) {
-  const why = useWhy();
-  const toast = useToast();
   const router = useRouter();
   const savePlace = useAtomSet(Client.mutation("setPlace"), {
     mode: "promiseExit",
   });
-  const [isSaving, setIsSaving] = useState(false);
+  const { isBusy, settle } = useSettle();
   const save = async (place: PlaceType | null): Promise<boolean> => {
-    setIsSaving(true);
-    const exit = await savePlace({
+    const saved = savePlace({
       payload: { token, ...placeOf(place) },
       reactivityKeys: ["sorties"],
+    }).then(async (exit) => {
+      // The page around has the place from its loader.
+      if (Exit.isSuccess(exit)) await router.invalidate();
+      return exit;
     });
-    if (Exit.isFailure(exit)) {
-      setIsSaving(false);
-      toast({ body: why(exit.cause), type: "error" });
-      return false;
-    }
-    // The page around has the place from its loader.
-    await router.invalidate();
-    return true;
+    return Exit.isSuccess(await settle(saved));
   };
-  return { isSaving, save };
+  return { isSaving: isBusy, save };
 }
 
 /** Where it happens, for who runs it: most sorties begin without a place. */

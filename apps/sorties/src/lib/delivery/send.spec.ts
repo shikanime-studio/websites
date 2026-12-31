@@ -1,8 +1,9 @@
+import type { Progress } from "./send";
 import {
   MaxFileBytes,
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
-import { Effect, Exit, Fiber } from "effect";
+import { Effect, Exit, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,12 +48,14 @@ async function send(names: readonly string[], answers: readonly number[]) {
     if (status === 204) kept.push(url);
     return Promise.resolve(new Response(null, { status }));
   });
-  const heard: number[] = [];
+  const heard: Progress[] = [];
   const files = names.map((name) => new File(["x"], name));
   const exit = await Effect.runPromise(
     Effect.gen(function* () {
       const sending = yield* Effect.forkChild(
-        Effect.exit(sendFiles("7", files, (position) => heard.push(position))),
+        Stream.runForEach(sendFiles("7", files), (progress) =>
+          Effect.sync(() => heard.push(progress)),
+        ).pipe(Effect.exit),
       );
       yield* TestClock.adjust("1 hour");
       return yield* Fiber.join(sending);
@@ -75,7 +78,9 @@ describe("sending files", () => {
           const { exit, heard, kept } = await send(names, troubles);
           expect(Exit.isSuccess(exit)).toBe(true);
           expect(kept).toEqual(urls(names.length));
-          expect(heard).toEqual([...names.keys()]);
+          expect(heard).toEqual(
+            names.map((_, at) => ({ done: at + 1, total: names.length })),
+          );
         },
       ),
     );

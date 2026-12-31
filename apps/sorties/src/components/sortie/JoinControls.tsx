@@ -1,30 +1,20 @@
 import type { SharedSortie } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
-import { useToast } from "@astryxdesign/core/Toast";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
-import { useState } from "react";
-import { useWhy } from "../../hooks/useWhy";
+import { useSettle } from "../../hooks/useSettle";
 import { useWords } from "../../i18n/messages";
 import { useChange } from "../../lib/outbox";
 import { SignInButton } from "../sign-in/SignInButton";
 
 /** Joins or leaves, and shows the page as it is then. */
 function useAnswer(token: string) {
-  const why = useWhy();
-  const toast = useToast();
   const router = useRouter();
   const perform = useChange();
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, settle } = useSettle();
   const answer = async (_tag: "joinSharedSortie" | "leaveSortie") => {
-    setIsBusy(true);
-    const exit = await perform({ _tag, token });
-    setIsBusy(false);
-    if (Exit.isFailure(exit)) {
-      toast({ body: why(exit.cause), type: "error" });
-      return;
-    }
-    if (exit.value === "waiting") return;
+    const exit = await settle(perform({ _tag, token }));
+    if (Exit.isFailure(exit) || exit.value === "waiting") return;
     await router.invalidate();
   };
   return { answer, isBusy };
