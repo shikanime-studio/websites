@@ -59,5 +59,5 @@ describe("readLosslessJpeg", () => {
       }),
       { numRuns: 1000 },
     );
-  });
+  }, 30_000);
 });

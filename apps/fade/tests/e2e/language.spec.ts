@@ -66,7 +66,7 @@ test("the search finds a slider by its name, and sets it", async ({ page }) => {
   await chooseInNavbar(page, "日本語");
   await page.getByRole("button", { name: "検索", exact: true }).click();
   // Wide letters, as a Japanese keyboard types them. autocorrect-disable
-  await page.getByRole("combobox").fill("露光量　０．５");
+  await page.getByRole("dialog").getByRole("combobox").fill("露光量　０．５");
   await page.getByRole("option", { name: "露光量を0.50に" }).click();
   // autocorrect-enable
   await expect(slider(page, "露光量")).toHaveAttribute("aria-valuenow", "0.5");

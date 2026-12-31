@@ -118,3 +118,39 @@ describe("findFill next to someone", patient, () => {
     );
   });
 });
+
+describe("findFill behind someone who stands on a floor", patient, () => {
+  it("goes on with the floor down to their feet, and with the wall above", async () => {
+    const [width, height] = [120, 160];
+    const placed = fc.record({
+      wall: fc.integer({ min: 180, max: 220 }),
+      darker: fc.integer({ min: 24, max: 40 }),
+      line: fc.integer({ min: 118, max: 126 }),
+      left: fc.integer({ min: 40, max: 60 }),
+      wide: fc.integer({ min: 16, max: 24 }),
+    });
+    await fc.assert(
+      fc.property(placed, ({ wall, darker, line, left, wide }) => {
+        const marks = new Uint8Array(width * height);
+        const data = new Uint8ClampedArray(width * height * 4).fill(255);
+        const behind = (at: number) =>
+          Math.floor(at / width) < line ? wall : wall - darker;
+        marks.forEach((_, at) => {
+          const [x, y] = [at % width, Math.floor(at / width)];
+          const isPerson = x >= left && x < left + wide && y >= 16 && y < 144;
+          if (isPerson) marks[at] = Pixel.hole;
+          data.fill(isPerson ? 8 : behind(at), at * 4, at * 4 + 3);
+        });
+        const picture = { width, height, data };
+        const greens = cover({ picture, marks }, findFill(picture, marks));
+        marks.forEach((mark, at) => {
+          const away = Math.abs(Math.floor(at / width) - line);
+          if (mark === Pixel.hole && away > CellStep) {
+            expect(Math.abs(greens[at]! - behind(at))).toBeLessThan(8);
+          }
+        });
+      }),
+      runs,
+    );
+  });
+});

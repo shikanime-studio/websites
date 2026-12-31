@@ -235,7 +235,9 @@ test("an assistant edits, and the user undoes it or saves the result", async ({
   });
   const originals = names.map((name) => [name, fixture(name).bytes.length]);
   expect(files).toMatchObject(Object.fromEntries(originals));
-  expect(Object.keys(files)).toHaveLength(4);
+  // Fade puts a file of its own beside a photo once its edits rest.
+  const others = Object.keys(files).filter((name) => !name.endsWith(".tif"));
+  expect(others).toHaveLength(4);
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog).toBeHidden();
 });

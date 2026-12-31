@@ -15,9 +15,11 @@ import {
   PhotoParts,
   presence,
   recolor,
+  relight,
   skin,
   slidersOf,
   whiten,
+  wig,
 } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
@@ -628,6 +630,11 @@ export const RetouchKinds = [
   ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
 ] as const;
 
+/** Those for a costume, in a menu of their own: one with all ends off the screen. */
+export const CosplayKinds = [
+  ...(["wigshine", "flyaways", "hairline", "relight"] as const),
+] as const;
+
 /** Those for a part of the photo that someone chooses. */
 export const PlaceKinds = [
   "whole",
@@ -640,7 +647,11 @@ export const PlaceKinds = [
 
 export type PlaceKind = (typeof PlaceKinds)[number];
 
-export const NewLayerKinds = [...PlaceKinds, ...RetouchKinds] as const;
+export const NewLayerKinds = [
+  ...PlaceKinds,
+  ...RetouchKinds,
+  ...CosplayKinds,
+] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 /** These parts of everyone. */
@@ -685,6 +696,11 @@ const newMasks = {
   bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
   blur: everyones("backdrop"),
+  wigshine: everyones("hair"),
+  // Strands are in front of the backdrop as often as they are found.
+  flyaways: everyones("hair", "backdrop"),
+  hairline: everyones("hairline"),
+  relight: { kind: "all" },
   range: { kind: "all" },
   whole: { kind: "all" },
 } satisfies Record<NewLayerKind, Mask>;
@@ -726,6 +742,12 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   clothescolor: { [recolor.id]: { amount: 0.8, hue: 0.6 } },
   backdrop: { [backdrop.id]: { fill: 1, glow: 0.5 } },
   blur: { [backdrop.id]: { blur: 0.5 } },
+  wigshine: { [wig.id]: { shine: 1 } },
+  flyaways: { [wig.id]: { strands: 1 } },
+  hairline: { [skin.id]: { smooth: 0.7, even: 0.8, lines: 0.7 } },
+  relight: {
+    [relight.id]: { strength: 0.35, darken: 0.4, front: 0.3 },
+  },
 };
 
 function numbered(graph: Graph, base: string, first: number): string {

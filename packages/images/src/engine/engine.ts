@@ -40,6 +40,7 @@ import { createDrawing } from "./graph/drawing";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { layersOf } from "./graph/layers";
 import { createIdentities, createMemory, noMemory } from "./graph/memory";
+import { PhotoParts } from "./graph/people";
 import { fitSize, planSteps } from "./graph/plan";
 import {
   clampArea,
@@ -62,7 +63,7 @@ import {
 import { createLensReader, LensSchema, toShaderLens } from "./passes/lens";
 import { createReshapeStage, takenPointOf } from "./passes/reshape";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
-import { checkPlugins, compareStages, WorkingFormat } from "./plugin";
+import { checkPlugins, compareStages, isActive, WorkingFormat } from "./plugin";
 import { createHistogramStage } from "./scopes/histogram";
 import { createScopesStage } from "./scopes/scopes";
 
@@ -136,6 +137,18 @@ export interface LoadedPhoto {
 interface HeldPhoto extends LoadedPhoto {
   readonly destroy: () => void;
 }
+
+/** An overlay that does nothing, to draw where people are. */
+const everyone: Overlay = {
+  modules: {},
+  mask: {
+    kind: "people",
+    person: null,
+    parts: PhotoParts.filter((part) => part !== "backdrop"),
+    inverted: false,
+  },
+  opacity: 1,
+};
 
 /** What a photo is drawn with. */
 export interface DrawnWith {
@@ -487,7 +500,17 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       width: width / whole.width,
       height: height / whole.height,
     });
-    develop.setOverlays(overlays, photo);
+    // Who looks at people gets a mask of them that no overlay has.
+    const isAmongPeople = plugins.some(
+      (plugin) =>
+        plugin.kind === "pass" &&
+        plugin.looksAtPeople &&
+        overlays.some(({ modules }) => isActive(plugin, modules)),
+    );
+    develop.setOverlays(
+      isAmongPeople ? [...overlays, everyone] : overlays,
+      photo,
+    );
 
     /** The photo in its frame, with its spots healed. */
     const intoFrame = (output: WorkingTexture) => {
@@ -535,13 +558,20 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       color: develop.draw,
       cover: develop.cover,
       composite: develop.composite,
-      pass: ({ plugin, index, mask, ...drawn }) =>
+      people: (below, output) => develop.cover(below, output, overlays.length),
+      pass: ({ plugin, index, mask, people, ...drawn }) =>
         effectOf(plugin)({
           ...drawn,
           ...{ width, height, photo: drawnPhoto, frame: whole, scale },
           mask: () => {
             if (plugin.looksAtMask) return mask();
             throw new Error(`${plugin.id} does not say that it looks at masks`);
+          },
+          people: () => {
+            if (plugin.looksAtPeople) return people();
+            throw new Error(
+              `${plugin.id} does not say that it looks at people`,
+            );
           },
           picture: pictureOf(overlays[index]!),
           origin: { x: area.left, y: area.top },
@@ -809,7 +839,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     for (const params of trialsOf(effect)) {
       run({
         ...{ input: input!, output: output!, params, scale: 1 },
-        ...{ mask: () => input!, picture: null },
+        ...{ mask: () => input!, people: () => input!, picture: null },
         ...{ ...size, photo: size, frame: size, origin: { x: 0, y: 0 } },
       });
     }

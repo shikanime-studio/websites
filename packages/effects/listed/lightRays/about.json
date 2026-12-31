@@ -1,0 +1,15 @@
+{
+  "name": "Light rays",
+  "author": "Shikanime Studio",
+  "tags": ["cosplay", "light"],
+  "about": {
+    "en": "Rays that fall from a light of the photo, broken by who stands in them.",
+    "fr": "Des rayons qui partent d'une lumière de la photo, coupés par qui s'y trouve.",
+    "ja": "写真の中の光から差し込む光線。人や物にさえぎられます。"
+  },
+  "shown": {
+    "strength": 1,
+    "across": 0.66,
+    "down": 0.42
+  }
+}

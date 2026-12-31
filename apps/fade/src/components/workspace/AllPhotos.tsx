@@ -1,5 +1,9 @@
+import { useWay } from "../../hooks/judging/useWay";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
+import { HeadToHead } from "../judging/HeadToHead";
+import { OneByOne } from "../judging/OneByOne";
+import { SeveralAtOnce } from "../judging/SeveralAtOnce";
 import { ChosenActions } from "../library/ChosenActions";
 import { LibraryBar } from "../library/LibraryBar";
 import { LibraryDetails } from "../library/LibraryDetails";
@@ -13,6 +17,7 @@ import { PhotoGrid } from "../photos/PhotoGrid";
 export function AllPhotos() {
   const { openPlace } = useWorkspace();
   const { files } = useGallery();
+  const [way] = useWay();
   return (
     <>
       <LibraryBar />
@@ -20,10 +25,13 @@ export function AllPhotos() {
         <MainViewer />
       ) : (
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <PhotoGrid onOpen={() => openPlace("edit")} />
+          {way === "grid" && <PhotoGrid onOpen={() => openPlace("edit")} />}
+          {way === "one" && <OneByOne />}
+          {way === "duel" && <HeadToHead />}
+          {way === "several" && <SeveralAtOnce />}
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end *:pointer-events-auto">
             <LibraryDetails />
-            <ChosenActions />
+            {way === "grid" && <ChosenActions />}
           </div>
         </div>
       )}

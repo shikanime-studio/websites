@@ -106,6 +106,7 @@ All paths are in
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
 | `src/lib/photos/framing-atoms.ts` | how the photo on screen is cut, turned and bent    |
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
+| `src/lib/retouch/bystanders.ts` | strokes over the people in the background |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
 | `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |
 | `src/lib/reshape/reshape-atoms.ts` | bending the photo on screen while a stroke is made |

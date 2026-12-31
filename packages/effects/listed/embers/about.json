@@ -1,0 +1,15 @@
+{
+  "name": "Embers",
+  "author": "Shikanime Studio",
+  "tags": ["cosplay", "light"],
+  "about": {
+    "en": "Sparks in the air, as of a fire, or glowing dust in any color.",
+    "fr": "Des étincelles dans l'air, comme d'un feu, ou une poussière lumineuse de la couleur voulue.",
+    "ja": "炎の火の粉や、好きな色に光る粒子を空中に散らします。"
+  },
+  "shown": {
+    "strength": 1,
+    "amount": 0.8,
+    "size": 3
+  }
+}
