@@ -1,37 +1,47 @@
-import type { Common } from "@shikanime-studio/foundation/failure";
 import type { SortieChoice } from "@shikanime-studio/sorties-sdk/files";
-import type { SortieFailure } from "../../lib/sorties/failures";
-import { useAtom, useAtomMount } from "@effect/atom-react";
+import { useAtom, useAtomMount, useAtomSet } from "@effect/atom-react";
 import { SendStep } from "@shikanime-studio/foundation/sending/files";
+import * as Machine from "@shikanime-studio/std/machine";
 import { Cause, Exit } from "effect";
 import { Interrupt } from "effect/reactivity/Atom";
 import { useState } from "react";
 import { keptAtom, sendPhotosAtom } from "../../lib/sorties/send-photos";
+import { next, Sending, SendingEvent } from "../../lib/sorties/sending";
 
-type SendCause = Cause.Cause<SortieFailure | Common>;
+const sendingAtom = () =>
+  Machine.make<Sending, SendingEvent>({
+    initial: Sending.Choosing({ cause: null }),
+    next,
+  });
 
 /** Sending the chosen photos to a sortie. Closing the window ends it. */
 export function useSendPhotos(count: number) {
   useAtomMount(keptAtom);
-  const [{ waiting: isSending }, send] = useAtom(sendPhotosAtom, {
-    mode: "promiseExit",
-  });
-  const [step, setStep] = useState<SendStep | null>(null);
-  const [cause, setCause] = useState<SendCause | null>(null);
-  const [sentTo, setSentTo] = useState<SortieChoice | null>(null);
+  const [ownAtom] = useState(sendingAtom);
+  const [sending, tell] = useAtom(ownAtom);
+  const send = useAtomSet(sendPhotosAtom, { mode: "promiseExit" });
 
   const sendTo = async (sortie: SortieChoice) => {
-    setCause(null);
-    setStep(SendStep.Preparing({ done: 0, total: count }));
-    const exit = await send({ sortie, report: setStep });
-    if (Exit.isSuccess(exit)) setSentTo(sortie);
-    else if (!Cause.hasInterruptsOnly(exit.cause)) setCause(exit.cause);
+    const step = SendStep.Preparing({ done: 0, total: count });
+    tell(SendingEvent.Start({ step }));
+    const report = (step: SendStep) => tell(SendingEvent.Progress({ step }));
+    const exit = await send({ sortie, report });
+    tell(
+      Exit.match(exit, {
+        onSuccess: () => SendingEvent.Finish({ sortie }),
+        onFailure: (cause) =>
+          Cause.hasInterruptsOnly(cause)
+            ? SendingEvent.Stop()
+            : SendingEvent.Fail({ cause }),
+      }),
+    );
   };
   return {
-    cause,
-    sentTo,
+    sending,
     sendTo,
-    step: isSending ? step : null,
-    stop: () => void send(Interrupt),
+    stop: () => {
+      tell(SendingEvent.Stop());
+      void send(Interrupt);
+    },
   };
 }

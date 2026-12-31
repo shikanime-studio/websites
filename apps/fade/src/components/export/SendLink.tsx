@@ -5,9 +5,9 @@ import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { failureWords } from "@shikanime-studio/foundation/sending/failures";
 import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
-import { Cause, Exit } from "effect";
-import { useState } from "react";
+import { Task } from "@shikanime-studio/foundation/task";
+import { useTask } from "@shikanime-studio/foundation/use-task";
+import { Effect } from "effect";
 import { useWords } from "../../i18n/messages";
 import { TRANSFERT_SITE } from "../../lib/config";
 import { exportProgressAtom } from "../../lib/export/export-atoms";
@@ -25,24 +25,24 @@ export function SendLink({
   const t = useWords();
   const say = useSendingWords();
   const language = useLanguage();
-  const failure = useFailure();
-  const [problem, setProblem] = useState<string | null>(null);
+  const { run, task } = useTask();
   const [sending, send] = useAtom(sendLinkAtom, { mode: "promiseExit" });
   const isBusy = useAtomValue(exportProgressAtom) !== null;
   const place = useAtomValue(openPlaceAtom);
-  const onSend = async () => {
-    setProblem(null);
+  const onSend = () => {
     const { pathname, search } = window.location;
-    const exit = await send({
-      title: place?.name ?? "",
-      back: `${pathname}${search}`,
-    });
-    if (Exit.isSuccess(exit)) {
-      if (exit.value !== null) window.location.assign(exit.value);
-    } else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      const own = (error: SendFailure) => failureWords(error, say, language);
-      setProblem(failure(exit.cause, own));
-    }
+    const title = place?.name ?? "";
+    const sent = Effect.promise(() =>
+      send({ title, back: `${pathname}${search}` }),
+    ).pipe(
+      Effect.flatten,
+      Effect.tap((url) =>
+        Effect.sync(() => {
+          if (url !== null) window.location.assign(url);
+        }),
+      ),
+    );
+    void run(sent, (error: SendFailure) => failureWords(error, say, language));
   };
   return (
     <>
@@ -51,13 +51,13 @@ export function SendLink({
         isDisabled={!isReady || (isBusy && !sending.waiting)}
         isLoading={sending.waiting}
         label={t("export.link")}
-        onClick={() => void onSend()}
+        onClick={onSend}
         to={TRANSFERT_SITE}
         variant="secondary"
       />
-      {problem && (
+      {Task.$is("Failed")(task) && (
         <div className="w-full">
-          <Text role="alert">{problem}</Text>
+          <Text role="alert">{task.why}</Text>
         </div>
       )}
     </>
