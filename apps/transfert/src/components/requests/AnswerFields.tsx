@@ -20,14 +20,7 @@ export interface Said {
   readonly message: string;
 }
 
-/** Who sends the files, and what they say with them. */
-export function AnswerFields({
-  name,
-  failure,
-  said,
-  onSaid,
-  onSend,
-}: {
+interface AnswerFieldsProps {
   /** Of who asks. */
   name: string;
   /** Why it did not work the last time. */
@@ -35,7 +28,16 @@ export function AnswerFields({
   said: Said;
   onSaid: (said: Said) => void;
   onSend: (said: { readonly from: string; readonly message: string }) => void;
-}) {
+}
+
+/** Who sends the files, and what they say with them. */
+export function AnswerFields({
+  name,
+  failure,
+  said,
+  onSaid,
+  onSend,
+}: AnswerFieldsProps) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const user = useStudioUser();
