@@ -16,7 +16,7 @@ the theme. To switch off the tools you don't need, see
 and panels that share a space are tabs beside each other. Fade remembers how you
 arrange them, in the Library, in Edit and in Export each by itself.
 
-**Export** has the kind of file, **More**, and **Save and send**, each as
+**Export** has the kind of file, **More**, and **Export to**, each as
 a panel.
 
 The **Library** starts with one panel, **Photos**. The others wait as icons at

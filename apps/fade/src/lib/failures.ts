@@ -22,6 +22,7 @@ import type { WorkerError } from "effect/workers/WorkerError";
 import type { MessageKey } from "../i18n/messages";
 import type { PictureMissing } from "./backdrops/pictures";
 import type { DatabaseFailed } from "./database";
+import type { ConnectFailed } from "./drive/drives";
 import type { ExportFailed } from "./export/export";
 import type { StepsTooNew } from "./export/layered-file";
 import type { PickFailed } from "./photos/fs";
@@ -43,6 +44,7 @@ export type Failure =
   | ReadError
   | WriteError
   | DatabaseFailed
+  | ConnectFailed
   | KeyValueStoreError
   | PickFailed
   | DeviceAway
@@ -74,6 +76,7 @@ export type Failure =
 const wordsOf = Match.typeTags<Failure, MessageKey>()({
   BadName: () => "failed.badName",
   Changed: () => "failed.changed",
+  ConnectFailed: () => "drive.connectFailed",
   DatabaseFailed: () => "failed.browser",
   Denied: () => "failed.denied",
   DeviceAway: () => "devices.away",

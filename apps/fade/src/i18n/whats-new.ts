@@ -28,6 +28,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Export to this device, to Boites or as a link",
+        text: "All the places that your photos can go to are now together at the end of Export. Boites is there from the start: the first time you press it, a window asks whether Fade may keep files there.",
+      },
+      fr: {
+        title: "Exportez vers cet appareil, vers Boites ou en lien",
+        text: "Tous les endroits où vos photos peuvent aller sont maintenant réunis à la fin d'Exporter. Boites y est d'emblée : au premier appui, une fenêtre demande si Fade peut y garder des fichiers.",
+      },
+      ja: {
+        title: "この端末、Boites、リンクから書き出し先を選ぶ",
+        text: "写真の書き出し先が、書き出し画面の最後にまとまりました。Boites は最初から選べます。初めて押すと、Fade がファイルを保存してよいかを確認するウィンドウが開きます。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "The Export panel, with the places that photos can go to",
+        fr: "Le panneau Exporter, avec les endroits où les photos peuvent aller",
+        ja: "写真の書き出し先が並ぶ書き出しパネル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "What you exported is under Versions",
         text: "There are no releases to look after any more. The releases of a project become pinned versions of its photos when you open it. Choose one under Versions to see the photo as you exported it.",
       },
@@ -71,23 +96,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Everything around the photo is a panel",
-        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has three panels: the kind of file, more options, and Save and send. Drag any of them where you like it.",
+        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has three panels: the kind of file, more options, and Export to. Drag any of them where you like it.",
       },
       fr: {
         title: "Tout autour de la photo est un panneau",
-        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a trois panneaux : le type de fichier, plus d'options, et Enregistrer et envoyer. Faites glisser chacun où vous voulez.",
+        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a trois panneaux : le type de fichier, plus d'options, et Exporter vers. Faites glisser chacun où vous voulez.",
       },
       ja: {
         title: "写真のまわりはすべてパネルに",
-        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類、その他のオプション、「保存と送信」の3つのパネルです。どれも好きな場所へドラッグできます。",
+        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類、その他のオプション、「書き出し先」の3つのパネルです。どれも好きな場所へドラッグできます。",
       },
     },
     picture: {
       src: exporting,
       alt: {
-        en: "Export, with the kind of file on the right and Save and send under it",
-        fr: "L'export, avec le type de fichier à droite et Enregistrer et envoyer en dessous",
-        ja: "書き出し。右にファイルの種類、その下に「保存と送信」",
+        en: "Export, with the kind of file on the right and Export to under it",
+        fr: "L'export, avec le type de fichier à droite et Exporter vers en dessous",
+        ja: "書き出し。右にファイルの種類、その下に「書き出し先」",
       },
     },
   },
@@ -423,23 +448,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Send photos with a link",
-        text: "Choose photos and press Export, then Send with a link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account, and Fade keeps the link with your photos.",
+        text: "Choose photos and press Export, then A Transfert link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account.",
       },
       fr: {
         title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Envoyer avec un lien. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte, et Fade garde le lien avec vos photos.",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Un lien Transfert. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte.",
       },
       ja: {
         title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「リンクで送る」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要で、リンクは Fade の写真と一緒に残ります。",
+        text: "写真を選び、書き出しから「Transfert のリンク」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要です。",
       },
     },
     picture: {
       src: exporting,
       alt: {
-        en: "The Export panel, with the button Send with a link",
-        fr: "Le panneau Exporter, avec le bouton Envoyer avec un lien",
-        ja: "「リンクで送る」ボタンがある書き出しパネル",
+        en: "The Export panel, with the places that photos can go to",
+        fr: "Le panneau Exporter, avec les endroits où les photos peuvent aller",
+        ja: "写真の書き出し先が並ぶ書き出しパネル",
       },
     },
   },
