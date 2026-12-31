@@ -1,3 +1,4 @@
+import type { Common } from "@shikanime-studio/foundation/failure";
 import type { FileEntry } from "@shikanime-studio/vfs";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
@@ -18,11 +19,42 @@ import {
   pickFailureWords,
 } from "../../lib/boites/picking";
 
+type PickFailure = Parameters<typeof pickFailureWords>[0] | Common;
+
 interface FolderFilesProps {
   readonly way: string;
   readonly chosen: ReadonlyMap<string, FileEntry>;
   readonly onOpen: (folder: string) => void;
   readonly onChoose: (file: FileEntry, isChosen: boolean) => void;
+}
+
+/** Why the folder does not show, and what helps. */
+function NotOpened({
+  cause,
+  again,
+}: {
+  readonly cause: Cause.Cause<PickFailure>;
+  readonly again: () => void;
+}) {
+  const t = useWords();
+  const needsLeave = cause.reasons.some(
+    (reason) => Cause.isFailReason(reason) && isUnallowed(reason.error),
+  );
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <FailureText cause={cause} own={(error) => t(pickFailureWords(error))} />
+      {needsLeave ? (
+        <AllowFiles onAllowed={again} />
+      ) : (
+        <Button
+          label={t("pick.again")}
+          onClick={again}
+          size="sm"
+          variant="secondary"
+        />
+      )}
+    </div>
+  );
 }
 
 /** What is in the open folder, or why it does not show and what helps. */
@@ -32,26 +64,7 @@ export function FolderFiles(props: FolderFilesProps) {
   const read = useAtomValue(folder);
   const again = useAtomRefresh(folder);
   if (AsyncResult.isFailure(read) && !read.waiting) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <FailureText
-          cause={read.cause}
-          own={(error) => t(pickFailureWords(error))}
-        />
-        {read.cause.reasons.some(
-          (reason) => Cause.isFailReason(reason) && isUnallowed(reason.error),
-        ) ? (
-          <AllowFiles onAllowed={again} />
-        ) : (
-          <Button
-            label={t("pick.again")}
-            onClick={again}
-            size="sm"
-            variant="secondary"
-          />
-        )}
-      </div>
-    );
+    return <NotOpened again={again} cause={read.cause} />;
   }
   const found = AsyncResult.getOrElse(read, () => null);
   if (found === null) return <StudioLoading />;
@@ -66,21 +79,36 @@ export function FolderFiles(props: FolderFilesProps) {
       {found.entries.map((entry) => (
         <li className="border-border border-b" key={entry.id}>
           {entry.kind === "folder" ? (
-            <button
-              className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-left text-sm"
-              onClick={() => props.onOpen(entry.id)}
-              type="button"
-            >
-              <FolderClosed aria-hidden className="size-4 shrink-0" />
-              <span className="min-w-0 grow truncate">{entry.name}</span>
-              <ChevronRight aria-hidden className="size-4 shrink-0" />
-            </button>
+            <SubfolderRow
+              name={entry.name}
+              onOpen={() => props.onOpen(entry.id)}
+            />
           ) : (
             <FileRow {...props} file={entry} />
           )}
         </li>
       ))}
     </ul>
+  );
+}
+
+function SubfolderRow({
+  name,
+  onOpen,
+}: {
+  readonly name: string;
+  readonly onOpen: () => void;
+}) {
+  return (
+    <button
+      className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-left text-sm"
+      onClick={onOpen}
+      type="button"
+    >
+      <FolderClosed aria-hidden className="size-4 shrink-0" />
+      <span className="min-w-0 grow truncate">{name}</span>
+      <ChevronRight aria-hidden className="size-4 shrink-0" />
+    </button>
   );
 }
 

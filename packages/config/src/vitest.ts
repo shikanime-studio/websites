@@ -13,6 +13,8 @@ export const moduleTests = {
   include: ["src/**/*.spec.{ts,tsx}"],
 } satisfies Tests;
 
+const besides = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+
 const start = /^@tanstack\/react-start(?:\/server)?$/;
 
 export interface ComponentTestsOptions {
@@ -45,21 +47,12 @@ export const componentTests = ({ pages = [] }: ComponentTestsOptions = {}) =>
         // It would then meet them one by one, and reload the page during tests.
         optimizeDeps: { exclude: ["cloudflare:workers"] },
         resolve: {
-          alias: [
-            {
-              find: start,
-              replacement: fileURLToPath(
-                new URL("start-on-page.ts", import.meta.url),
-              ),
-            },
-          ],
+          alias: [{ find: start, replacement: besides("start-on-page.ts") }],
         },
         test: {
           name: "browser",
           include: [inPage, ...pages],
-          setupFiles: [
-            fileURLToPath(new URL("fresh-page.ts", import.meta.url)),
-          ],
+          setupFiles: [besides("empty-storage.ts")],
           browser: {
             enabled: true,
             headless: true,

@@ -1,10 +1,11 @@
 import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { MouseEvent } from "react";
+import type { NewsPlace } from "../../news/use-news-place";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Exit } from "effect";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNews } from "../../news/news-atoms";
 import { SendChanges } from "../changes/SendChanges";
 import { NewsList } from "./NewsList";
@@ -20,18 +21,19 @@ export function NewsMenu({
   accountsSite,
   app,
   email,
+  place,
   signInPage,
 }: {
   accountsSite: string;
   app: SiteName;
   email: string;
+  place: NewsPlace;
   signInPage: string | null | undefined;
 }) {
   const words = useStudioWords();
   const { news, isFailed, outbox, perform, readBeforeLeaving, refresh } =
     useNews(accountsSite);
   const toast = useToast();
-  const listRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const unread = news?.items.filter(({ state }) => state === "new") ?? [];
@@ -53,7 +55,7 @@ export function NewsMenu({
           setNow(Date.now());
           refresh();
         }}
-        ref={listRef}
+        place={place}
         top={{
           // The browser can be signed in to Accounts as someone else.
           under: news && news.email !== email && (
@@ -85,7 +87,7 @@ export function NewsMenu({
                 });
               }
               void markRead([item]);
-              listRef.current?.hidePopover();
+              place.listRef.current?.hidePopover();
             }}
           />
         ) : (
