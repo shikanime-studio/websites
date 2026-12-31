@@ -83,8 +83,9 @@ for the first row, and are
 ## Deployment
 
 A merge is the deployment. Nothing outside pushes to a cluster or a machine:
-each looks at Git and changes itself. How often, and what to do when a change
-doesn't arrive, is in [Delivery](../infrastructure/delivery.md).
+each looks at Git and changes itself. Web apps follow `main` in rounds, every
+two hours. How often each looks, and what to do when a change doesn't arrive, is
+in [Delivery](../infrastructure/delivery.md).
 
 There is no staging copy of everything. What takes its place:
 
