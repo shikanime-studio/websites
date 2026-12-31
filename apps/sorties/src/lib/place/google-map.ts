@@ -1,10 +1,10 @@
 import type { Point } from "./place";
-import { GOOGLE_MAPS_KEY } from "../config";
+import { GOOGLE_MAPS_KEY, PAGE_POLICY } from "../config";
+
+const { closeZoom } = PAGE_POLICY;
 
 /** Paris, where the studio is, until there is a place. */
 const START = { center: { lat: 48.8566, lng: 2.3522 }, zoom: 11 };
-/** Close enough to tell one entrance from another. */
-export const CLOSE = 15;
 
 export const PIN = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="36" viewBox="0 0 26 36"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.4 13 23 13 23s13-13.6 13-23C26 5.8 20.2 0 13 0Z" fill="#ff4d00"/><circle cx="13" cy="12.5" r="5" fill="#fff"/></svg>',
@@ -75,5 +75,5 @@ export function showPin(map: google.maps.Map, point: Point | null): void {
   if (!point) return;
   map.data.add({ geometry: point });
   map.panTo(point);
-  if ((map.getZoom() ?? 0) < CLOSE) map.setZoom(CLOSE);
+  if ((map.getZoom() ?? 0) < closeZoom) map.setZoom(closeZoom);
 }

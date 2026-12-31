@@ -7,6 +7,7 @@ import { Effect, Exit, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { usual } from "../../testings/policy";
 import { faultOf, sendFiles } from "./send";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -53,8 +54,9 @@ async function send(names: readonly string[], answers: readonly number[]) {
   const exit = await Effect.runPromise(
     Effect.gen(function* () {
       const sending = yield* Effect.forkChild(
-        Stream.runForEach(sendFiles("7", files), (progress) =>
-          Effect.sync(() => heard.push(progress)),
+        Stream.runForEach(
+          sendFiles({ ...usual.page, delivery: "7" }, files),
+          (progress) => Effect.sync(() => heard.push(progress)),
         ).pipe(Effect.exit),
       );
       yield* TestClock.adjust("1 hour");

@@ -4,6 +4,7 @@ import type {
 } from "@shikanime-studio/accounts-sdk/people";
 import type { AppAway } from "@shikanime-studio/sdk/ask";
 import type { Permission } from "../delivery/transfert";
+import type { PeoplePolicy } from "../policy";
 import type { Guest } from "../sortie/sharing";
 import { People } from "@shikanime-studio/accounts-sdk/people";
 import {
@@ -98,14 +99,16 @@ const addressesOf = Effect.fnUntraced(function* (people: readonly string[]) {
  */
 export const findPeople = Effect.fnUntraced(function* (
   userId: string,
-  name: string,
+  { name, ...policy }: { name: string } & PeoplePolicy,
 ) {
   const permission = yield* permissionToFind(userId);
   const service = yield* StudioPeople;
   const found = yield* service.find(permission, name);
   if (found.length === 0) return [];
   const addresses = yield* addressesOf(found.map(({ id }) => id));
-  const known = new Set((yield* knownPeople(userId)).map(({ email }) => email));
+  const known = new Set(
+    (yield* knownPeople(userId, policy)).map(({ email }) => email),
+  );
   return found.map((person) => {
     const email = addresses.get(person.id) ?? "";
     return { ...person, email: known.has(email) ? email : null };

@@ -80,10 +80,11 @@ describe("needsSearch", () => {
       fc.property(
         sorties,
         fc.record({ q: fc.string(), status: statuses }, { requiredKeys: [] }),
-        (all, search) => {
-          if (findSorties(all, search).length < all.length) {
-            expect(needsSearch(all, search)).toBe(true);
-          }
+        fc.nat(12),
+        (all, search, fewSorties) => {
+          const needs = needsSearch(all, search, { fewSorties });
+          const isHiding = findSorties(all, search).length < all.length;
+          if (isHiding || all.length > fewSorties) expect(needs).toBe(true);
         },
       ),
     );

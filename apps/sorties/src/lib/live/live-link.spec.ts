@@ -1,4 +1,3 @@
-// @vitest-environment node
 import type { ToldNews } from "@shikanime-studio/accounts-sdk/news";
 import type {
   LivePerson,
@@ -12,6 +11,8 @@ import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
 import { position } from "../../testings/places";
+// @vitest-environment node
+import { usual } from "../../testings/policy";
 import { socketPair } from "../../testings/sockets";
 import { Teller } from "../news/news";
 import { answerSocket } from "./answer-socket";
@@ -64,7 +65,7 @@ const until = (what: () => boolean) =>
 /** The server of one sortie, and the pages that people open. */
 const world = Effect.gen(function* () {
   const news: { to: readonly string[]; news: ToldNews }[] = [];
-  const room = yield* makeRoom;
+  const room = yield* makeRoom({ ...usual.live, ...usual.room });
   const services = Layer.merge(
     Layer.succeed(LiveRoom, room),
     Layer.succeed(Teller, (to, told) =>
@@ -102,16 +103,21 @@ const world = Effect.gen(function* () {
         sockets.push(pair);
         connections += 1;
         Effect.runFork(
-          answerSocket(pair.server, {
-            connection: String(connections),
-            seated: Effect.succeed(seated),
-          }).pipe(Effect.provide(services)),
+          answerSocket(
+            pair.server,
+            {
+              connection: String(connections),
+              seated: Effect.succeed(seated),
+            },
+            { ...usual.room, ...usual.page },
+          ).pipe(Effect.provide(services)),
         );
         return pair.page;
       };
       const mine = yield* SubscriptionRef.make(Option.fromNullOr(first));
       const link = yield* Effect.forkChild(
         keepLive({
+          ...usual.live,
           url: "ws://sorties.example",
           mine: first && mine,
           since,

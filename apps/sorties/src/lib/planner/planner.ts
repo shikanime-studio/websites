@@ -5,16 +5,19 @@
  * Nothing here reads a clock or a calendar. Someone whose calendar was not
  * read must not be passed in: not knowing is not the same as being free.
  */
+import type { PagePolicy } from "../policy";
 import type { Plan } from "../types";
+import { Duration } from "effect";
 import { dateRange, instantAt, wallTime } from "./zone";
 
-export const SLOT_MINUTES = 30;
-const SLOT_MS = SLOT_MINUTES * 60_000;
+/** The hours that are looked at, and how finely. */
+export type Hours = Pick<PagePolicy, "dayEnds" | "dayStarts" | "slotMinutes">;
 
-/** Nobody is asked out before or after these hours. */
-export const FIRST_HOUR = 8;
-export const LAST_HOUR = 23;
+/** What an hour is called on a clock: "08:00". */
+export const clockAt = (hour: number): string =>
+  `${String(hour).padStart(2, "0")}:00`;
 
+/** The lengths to choose from, in minutes. */
 export const DURATIONS = [60, 120, 180, 240, 360, 480] as const;
 
 export interface Interval {
@@ -35,7 +38,7 @@ export interface Slot extends Interval {
 export interface Day {
   /** "YYYY-MM-DD", where the sortie takes place. */
   readonly date: string;
-  /** One per half hour, from FIRST_HOUR to LAST_HOUR. */
+  /** One after the other, from the first hour to the last. */
   readonly slots: readonly Slot[];
 }
 
@@ -66,19 +69,19 @@ export function buildDays(input: {
   days: number;
   timeZone: string;
   people: readonly PersonBusy[];
+  hours: Hours;
 }): Day[] {
-  const perDay = ((LAST_HOUR - FIRST_HOUR) * 60) / SLOT_MINUTES;
+  const { dayStarts, dayEnds, slotMinutes } = input.hours;
+  const perDay = ((dayEnds - dayStarts) * 60) / slotMinutes;
+  const slotMillis = slotMinutes * 60_000;
   return dateRange(input.start, input.days).map((date) => {
-    const from = instantAt(
-      `${date}T${String(FIRST_HOUR).padStart(2, "0")}:00`,
-      input.timeZone,
-    );
+    const from = instantAt(`${date}T${clockAt(dayStarts)}`, input.timeZone);
     return {
       date,
       slots: Array.from({ length: perDay }, (_, index) => {
         const slot = {
-          startsAt: from + index * SLOT_MS,
-          endsAt: from + (index + 1) * SLOT_MS,
+          startsAt: from + index * slotMillis,
+          endsAt: from + (index + 1) * slotMillis,
         };
         return {
           ...slot,
@@ -183,13 +186,20 @@ export interface WindowValue {
   readonly durationMinutes: number;
 }
 
-/** Two weeks from tomorrow on: a start that suits most sorties. */
-export function firstWindow(timeZone: string, now: number): WindowValue {
+/** The days from tomorrow on: a start that suits most sorties. */
+export function firstWindow(
+  timeZone: string,
+  {
+    now,
+    usualDays,
+    usualLength,
+  }: { now: number } & Pick<PagePolicy, "usualDays" | "usualLength">,
+): WindowValue {
   const today = wallTime(now, timeZone).slice(0, 10);
   return {
     windowStartsOn: dateRange(today, 2)[1] ?? today,
-    windowDays: 14,
-    durationMinutes: 120,
+    windowDays: usualDays,
+    durationMinutes: Duration.toMinutes(usualLength),
   };
 }
 

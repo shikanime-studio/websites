@@ -17,6 +17,7 @@ import {
   withServerValueInitial,
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../rpc/client";
+import { PAGE_POLICY } from "./config";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -27,8 +28,8 @@ import { Client, kept } from "../rpc/client";
  * last, because the steps before it make a new atom.
  */
 const revalidated = flow(
-  setIdleTTL("5 minutes"),
-  swr({ staleTime: "5 seconds" }),
+  setIdleTTL(PAGE_POLICY.answersKeptFor),
+  swr({ staleTime: PAGE_POLICY.answersNewFor }),
   withServerValueInitial,
 );
 

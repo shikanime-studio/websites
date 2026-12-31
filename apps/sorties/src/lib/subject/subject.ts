@@ -1,6 +1,8 @@
 import type { Subject, SubjectCard } from "@shikanime-studio/sdk/subjects";
 import type { SortieDraft } from "../draft";
+import type { PagePolicy } from "../policy";
 import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
+import { Duration } from "effect";
 import { dateRange } from "../planner/zone";
 
 /**
@@ -9,20 +11,24 @@ import { dateRange } from "../planner/zone";
  * which app, and the key.
  */
 
-/** Long enough to walk around, and still found in a busy day. */
-const VISIT_MINUTES = 240;
+type Visit = Pick<PagePolicy, "visitLength">;
 
 /** The days left to go there, from today on. */
 export function daysLeft(
   { days }: Pick<SubjectCard, "days">,
   today: string,
+  { visitLength }: Visit,
 ): SortieDraft["days"] {
   if (days === null || days.to < today) return null;
   const windowStartsOn = days.from < today ? today : days.from;
   const windowDays = dateRange(windowStartsOn, MAX_WINDOW_DAYS).filter(
     (day) => day <= days.to,
   ).length;
-  return { windowStartsOn, windowDays, durationMinutes: VISIT_MINUTES };
+  return {
+    windowStartsOn,
+    windowDays,
+    durationMinutes: Duration.toMinutes(visitLength),
+  };
 }
 
 export const isOver = (
@@ -35,11 +41,12 @@ export function draftFor(
   subject: Subject,
   card: SubjectCard,
   today: string,
+  visit: Visit,
 ): Partial<SortieDraft> {
   const { title, place, point, timezone } = card;
   return {
     title: title.slice(0, 120),
-    days: daysLeft(card, today),
+    days: daysLeft(card, today, visit),
     place: place
       ? { label: place, lat: point?.lat ?? null, lon: point?.lng ?? null }
       : null,

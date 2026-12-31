@@ -6,6 +6,7 @@ import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usual } from "../../testings/policy";
 import { Calendar, googleCalendar } from "./calendar";
 
 const account: LinkedAccount = { id: "account", userId: "user" };
@@ -27,7 +28,11 @@ const google = (
   answer: (request: Request) => Response | Promise<Response>,
   tokenOf = () => Promise.resolve("token"),
 ) =>
-  googleCalendar({ api: "https://google.test", tokenOf }).pipe(
+  googleCalendar({
+    api: "https://google.test",
+    tokenOf,
+    ...usual.calendar,
+  }).pipe(
     Layer.provide(
       Layer.succeed(FetchHttpClient.Fetch, ((input, init) =>
         Promise.resolve(

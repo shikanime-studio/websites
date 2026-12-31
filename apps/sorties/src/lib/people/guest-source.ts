@@ -3,15 +3,13 @@ import type {
   KnownPerson,
   StudioPerson,
 } from "@shikanime-studio/sorties-sdk/contract";
+import type { PagePolicy } from "../policy";
 import type { GuestItem } from "./guests";
 import { NameSearch } from "@shikanime-studio/accounts-sdk/people";
 import { Effect, Exit, Option, Schema } from "effect";
 import { everyone, findGuests, withStudioPeople } from "./guests";
 
 const nameIn = Schema.decodeUnknownOption(NameSearch);
-
-/** Long enough to type the next letter. */
-const pause = Effect.sleep("200 millis");
 
 /**
  * Whom to offer while someone types: the people they know, then those of
@@ -22,6 +20,7 @@ export function guestSource(
   find: (
     name: string,
   ) => Effect.Effect<ReadonlyArray<typeof StudioPerson.Type>>,
+  { typingPause }: Pick<PagePolicy, "typingPause">,
 ): SearchSource<GuestItem> {
   let typing = new AbortController();
   const answer = async (items: Effect.Effect<GuestItem[]>) => {
@@ -36,7 +35,7 @@ export function guestSource(
     // An address says who it is.
     return Option.isNone(name) || text.includes("@")
       ? Effect.succeed([])
-      : Effect.flatMap(pause, () => find(name.value));
+      : Effect.flatMap(Effect.sleep(typingPause), () => find(name.value));
   };
 
   return {
