@@ -1,6 +1,9 @@
 import * as fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { expectNameAfterPanel } from "../../testings/panel";
 import { StudioAttention } from "./StudioAttention";
 
 const words = fc.stringMatching(/^\w[\w ]{0,30}$/);
@@ -34,6 +37,26 @@ describe("the warning sign", () => {
           renderToStaticMarkup(<StudioAttention troubles={given} />),
         ).toContain(`role="status">${said}</span>`);
       }),
+    );
+  });
+
+  it("says its name once Escape has closed the list", async () => {
+    await fc.assert(
+      fc.asyncProperty(troubles, async (given) => {
+        fc.pre(given.length > 0);
+        await cleanup();
+        const [first, ...others] = given;
+        const actions = <button type="button">Mend it</button>;
+        await render(
+          <StudioAttention troubles={[{ ...first, actions }, ...others]} />,
+        );
+        await expectNameAfterPanel(
+          page.getByRole("button", { name: /^Needs attention/ }),
+          page.getByText("Mend it", { exact: true }),
+          "Needs attention",
+        );
+      }),
+      { numRuns: 5, endOnFailure: true },
     );
   });
 });

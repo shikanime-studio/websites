@@ -143,6 +143,7 @@
     "fast-check": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
-    "vitest": "catalog:test"
+    "vitest": "catalog:test",
+    "vitest-browser-react": "catalog:test"
   }
 }
