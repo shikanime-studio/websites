@@ -13,12 +13,11 @@ flowchart LR
   I --> L[Checks of the language]
   I --> N[Nix: format, checks, packages]
   N <-->|already built| C[Cachix]
-  PR --> W[Cloudflare: builds each web app]
 ```
 
 | Repository  | What is checked besides Nix                                                 |
 | ----------- | --------------------------------------------------------------------------- |
-| `websites`  | types, lint, unit tests and build of all apps, and Fade in browsers; Cloudflare builds them too |
+| `websites`  | types, lint, unit tests and build of all apps, and Fade in browsers |
 | `manifests` | that every cluster can be put together, and that Kubernetes accepts the files |
 | `tailnet`   | the tests of the network rules                                              |
 | `machines`  | that machines and images build                                              |

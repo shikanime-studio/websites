@@ -33,7 +33,7 @@ const onVite = {
   start: "vite dev",
 };
 
-/** Says before a deploy whether the live database still waits for a change. */
+/** Says whether the live database still waits for a change. */
 const withDatabase = {
   "db:pending": "node ../../packages/config/scripts/pending-migrations.ts",
 };

@@ -38,24 +38,27 @@ flowchart LR
 sequenceDiagram
   participant P as Pull request
   participant G as GitHub Actions
-  participant W as Workers Builds
   participant C as Cloudflare
   P->>G: types, lint, tests, build
-  P->>W: build, without putting it live
   Note over P: approved and merged
-  P->>W: main changed
-  W->>C: build and deploy each app
-  P->>G: main changed
-  G->>C: build and deploy Boites, Sorties, Support and Transfert
+  P->>G: main changed, or an hour went by
+  G->>C: which commit is live, and which migrations?
+  G->>C: build and deploy the apps that are behind
 ```
 
-Workers Builds builds one app at a time, and 3,000 minutes a month are free. So
-the apps that came last are deployed by `deploy.yaml`, a GitHub Action, which
-costs nothing in a public repository. It builds them side by side. When several
-changes are merged meanwhile, they go live together.
+What is live follows `main`, through `deploy.yaml`, a GitHub Action:
 
-It refuses to deploy an app whose live database still waits for a migration. The
-app then stays as it was, and the others are deployed.
+- It looks after each merge and once an hour, so a deploy that failed, or an
+  older version that someone chose at Cloudflare, is put right by itself
+- Each version is tagged with the last commit that changes the app. Only an app
+  whose live version has another tag is built and deployed
+- When several changes are merged meanwhile, they go live together
+- An app whose live database waits for a migration is held back, with a warning
+  on the run. It goes live within an hour after the migration is applied
+
+GitHub Actions costs nothing in a public repository. Workers Builds builds one
+app at a time, with 3,000 free minutes a month, which isn't enough for
+all of them. Hakurei is still deployed with Alchemy.
 
 To deploy an app yourself, or to go back, see
 [Deploy a web app](../contributing/deploy-a-web-app.md).

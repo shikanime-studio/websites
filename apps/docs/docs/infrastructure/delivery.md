@@ -10,8 +10,7 @@ at Git and change themselves, so nothing outside needs a key to them.
 ```mermaid
 flowchart LR
   PR[Pull request] -->|checks, review| M[main]
-  M -->|websites| WB[Workers Builds] --> CF[Cloudflare]
-  M -->|websites| GD[GitHub Actions] --> CF
+  M -->|websites| GD[GitHub Actions] --> CF[Cloudflare]
   M -->|manifests| FX[Flux] --> CL[Clusters]
   M -->|machines| CO[comin] --> HO[Machines]
   M -->|tailnet| GA[GitHub Actions] --> TS[Tailscale]
@@ -19,12 +18,12 @@ flowchart LR
 
 | Repository   | Who applies it                    | How often it looks      |
 | ------------ | --------------------------------- | ----------------------- |
-| `websites`   | Workers Builds, or a GitHub Action | at each merge          |
+| `websites`   | a GitHub Action                   | at each merge, and every hour |
 | `manifests`  | Flux, in each cluster             | every minute            |
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |
 
-Which of the two deploys a web app is in
+How the web apps are compared with Git is in
 [Hosting on Cloudflare](../products/cloudflare.md#how-a-merge-goes-live).
 
 ## When a change doesn't arrive

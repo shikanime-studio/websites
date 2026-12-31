@@ -36,9 +36,8 @@ It's in `alchemy.run.ts`, so it's
 ## Change a database
 
 The tables are described with Drizzle, and each change is a file in
-`migrations/`. A deployment never applies them. Boites, Sorties, Support and
-Transfert aren't deployed while one waits, and the run of **Deploy** on GitHub
-says which.
+`migrations/`. A deployment never applies them. An app isn't deployed while one
+waits, and the run of **Deploy** on GitHub says which.
 
 1. Change `src/schema.ts`, and make the migration:
 
@@ -60,7 +59,7 @@ says which.
 
 4. If the app was held back, open
    [Deploy](https://github.com/shikanime-studio/websites/actions/workflows/deploy.yaml)
-   and press **Run workflow**. The next merge does it too.
+   and press **Run workflow**, or wait: it runs every hour.
 
 A migration that drops something goes in a pull request of its own, after the
 code that no longer uses it is live.
@@ -75,7 +74,8 @@ value. The names are on the app's **Develop** page.
 
 ## Go back
 
-Revert the commit, or choose an earlier version of the Worker at Cloudflare. For
+Revert the commit. An earlier version that you choose at Cloudflare helps at
+once, but `main` is deployed again within the hour. For
 machines and clusters, see
 [Roll back a change](../infrastructure/guides/roll-back.md).
 
