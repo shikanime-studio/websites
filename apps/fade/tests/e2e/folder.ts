@@ -178,7 +178,7 @@ export async function enter(page: Page, workspace: Workspace) {
   await openGroup(page, workspace);
 }
 
-/** What is known of the photo and the project, over the photos in Library. */
+/** What a phone shows of the photo and the project, under those of Library. */
 export async function openDetails(page: Page) {
   const button = page.getByRole("button", { name: "Details", exact: true });
   await expect(button).toBeVisible();
@@ -188,9 +188,22 @@ export async function openDetails(page: Page) {
   await expect(button).toHaveAttribute("aria-expanded", "true");
 }
 
-export async function enterDetails(page: Page) {
+/** A panel, once it is in front of those that it shares a space with. */
+export async function openPanel(page: Page, name: string) {
+  const panel = page.getByRole("region", { name, exact: true });
+  const closed = page
+    .getByRole("tab", { name, exact: true })
+    .or(page.getByRole("button", { name: `Show ${name}`, exact: true }));
+  await expect(panel.or(closed).first()).toBeVisible();
+  if (!(await panel.isVisible())) await closed.first().click();
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+/** The Library, with one of its panels open beside the photos. */
+export async function enterLibrary(page: Page, name: string) {
   await enter(page, "Library");
-  await openDetails(page);
+  return openPanel(page, name);
 }
 
 /** Choose a photo, or leave it out again. A press on it would open it. */

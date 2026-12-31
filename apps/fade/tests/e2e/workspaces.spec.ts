@@ -11,8 +11,8 @@ import {
   fixture,
   goToPlace,
   groupTab,
-  openDetails,
   openFolder,
+  openPanel,
   photo,
   press,
   search,
@@ -128,7 +128,7 @@ test("the Library has all photos, and one opens in Edit", async ({ page }) => {
   await expect(photos.getByRole("button")).toHaveCount(2);
   // It is all photos, until more is asked for.
   await expect(page.getByText("584 × 876")).toHaveCount(0);
-  await openDetails(page);
+  await openPanel(page, "Info");
   await expect(page.getByText("584 × 876")).toBeVisible();
   await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
 
@@ -517,9 +517,12 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await search(page, `use the layout ${second}`);
   await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
 
-  // The Library has no panels, and so no layouts.
+  // The Library has layouts of its own.
   await enter(page, "Library");
-  await expect(button(page, "Layouts")).toBeDisabled();
+  await open();
+  await expect(layout("Fade's own")).toBeChecked();
+  await expect(layout(second!)).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await enter(page, "Color");
 
   await search(page, "layouts");
@@ -530,32 +533,45 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   expect((await boxOf(page, "Vectorscope")).x).toBe(0);
 });
 
-test("a layout that comes with Fade is chosen by its picture", async ({
-  page,
-}) => {
-  const { list, layout, open, choose } = layoutsOf(page);
-  const inFront: Readonly<Record<string, readonly string[]>> = {
+/** What is in front in each layout that comes with Fade, but the preview. */
+const InFront = {
+  Library: {
+    Details: ["Info", "Project"],
+    Sorting: ["Filter", "Sort", "Info"],
+  },
+  Color: {
     Simple: ["Edit"],
     Color: ["Color", "Waveform", "Vectorscope", "Steps", "Versions"],
     Retouching: ["Frame", "Versions"],
     Sorting: ["Photos"],
-  };
-  const names = Object.keys(inFront);
-  const order = await generated(
-    "the order they are chosen in",
-    fc.shuffledSubarray(names, { minLength: names.length }),
-  );
-  for (const one of order) {
-    await open();
-    await choose(one);
-    for (const of of inFront[one]!) await expect(panel(page, of)).toBeVisible();
-    await expect(page.locator("[data-panel]")).toHaveCount(
-      inFront[one]!.length + 1,
+  },
+} as const satisfies Record<string, Record<string, readonly string[]>>;
+
+test("a layout that comes with Fade is chosen by its picture", async ({
+  page,
+}) => {
+  const { list, layout, open, choose } = layoutsOf(page);
+  for (const place of ["Library", "Color"] as const) {
+    await enter(page, place);
+    const layouts = Object.entries(InFront[place]);
+    const order = await generated(
+      `the order they are chosen in, in ${place}`,
+      fc.shuffledSubarray(layouts, { minLength: layouts.length }),
     );
-    await open();
-    await expect(list.getByRole("checkbox", { checked: true })).toHaveCount(1);
-    await expect(layout(one)).toBeChecked();
-    await page.keyboard.press("Escape");
+    for (const [one, inFront] of order) {
+      await open();
+      await choose(one);
+      for (const of of inFront) await expect(panel(page, of)).toBeVisible();
+      await expect(page.locator("[data-panel]")).toHaveCount(
+        inFront.length + 1,
+      );
+      await open();
+      await expect(list.getByRole("checkbox", { checked: true })).toHaveCount(
+        1,
+      );
+      await expect(layout(one)).toBeChecked();
+      await page.keyboard.press("Escape");
+    }
   }
 
   // A phone on its side has room for two of them, and scrolls to the rest.

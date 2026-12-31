@@ -97,8 +97,9 @@ this needs version 26 or later.
 ## Move edits from an older Fade
 
 If you used Fade before it had projects, your folder still opens with its edits.
-To continue in a project, press **Details** in the **Library**, and then **Make
-a project**. It takes a copy of the edits.
+To continue in a project, open **Project** beside the photos of the **Library**,
+or on a phone under **Details**, and press **Make a project**. It takes a copy
+of the edits.
 
 ## Come here with a link
 

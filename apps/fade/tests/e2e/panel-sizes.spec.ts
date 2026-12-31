@@ -16,9 +16,10 @@ const Panels = {
     ...["frame", "color", "effects"],
   ],
   Export: ["export", "versions"],
+  Library: ["project", "sort", "copy", "filter"],
 };
 const cases = fc.oneof(
-  ...(["Edit", "Export"] as const).map((place) =>
+  ...(["Edit", "Export", "Library"] as const).map((place) =>
     fc.record({
       place: fc.constant(place),
       id: fc.constantFrom(...Panels[place]),
@@ -37,7 +38,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
       space(["preview"], false),
       { ...space([id], false), size },
       space(
-        Panels.Edit.filter((one) => one !== id),
+        [...Panels.Edit, ...Panels.Library].filter((one) => one !== id),
         true,
       ),
     ],
@@ -48,7 +49,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
 async function arrange(page: Page, grid: object) {
   await page.evaluate((stored) => {
     const settings = {
-      layouts: { edit: stored, export: stored },
+      layouts: { edit: stored, export: stored, library: stored },
     };
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);

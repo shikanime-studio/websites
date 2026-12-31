@@ -288,14 +288,14 @@ function useEditEntries(): readonly SearchEntry[] {
 function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const titleOf = useTitles();
-  const { place, panels, isShown, grid, change, hasRoomFor } = usePanels();
+  const { place, seen, isShown, grid, change, hasRoomFor } = usePanels();
   const actionsOf = usePanelActions();
   const layouts = useAtomValue(savedLayoutsAtom)[place];
   const choose = useAtomSet(isChoosingLayoutAtom);
   if (useIsPhone()) return [];
   const group = t("panels");
   return [
-    ...panels.flatMap((panel): readonly SearchEntry[] => {
+    ...seen.flatMap((panel): readonly SearchEntry[] => {
       const { id } = panel;
       const { title, icon } = nameIn(panel, place);
       const isOpen = isShown(panel);

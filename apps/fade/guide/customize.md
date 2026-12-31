@@ -14,8 +14,14 @@ the theme. To switch off the tools you don't need, see
 **Edit** is made of panels: **Preview** with the photo, **Versions**, **Steps**,
 **Photos**, the scopes and the tools. Each has a tab with its name, and panels
 that share a space are tabs beside each other. Fade remembers how you arrange
-them, in Edit and in Export each by itself. The Library has no panels: it is all
-photos.
+them, in the Library, in Edit and in Export each by itself.
+
+The **Library** starts as photos only. Its panels wait as icons at the right:
+**Info**, **Camera**, **Project**, **Sort**, **Match colors** and **Copy
+edits**. Press one to open it beside the photos. The filter is a menu over the
+photos, and **Open Filter as a panel** keeps it open.
+
+![The Library, with the filter on the left, and Sort and Info on the right.](./images/library-panels.webp)
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
   another panel, or along a whole side. The preview moves like the others.
@@ -23,8 +29,8 @@ photos.
   Press a tab to see its panel. Drag a tab along the others to change their
   order, or out of them to have it by itself. Drag the empty part of the bar to
   move all of them.
-- **Find a tab:** if a space is too narrow for all its tabs, scroll over them, or
-  swipe along them. Folded spaces scroll as well.
+- **Find a tab:** if a space is too narrow for all its tabs, scroll over them,
+  or swipe along them. Folded spaces scroll as well.
 - **Resize:** drag the edge between two panels.
 - **Fold:** press the **−** beside its tab, press the tab twice, or drag its
   edge all the way. Press what stays, its title or its icon, to unfold it.
@@ -33,13 +39,13 @@ photos.
   becomes a panel of its own. To undo this, drag it back onto the middle of the
   tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
-  one. Edit has Simple, Color, Retouching and Sorting. Only those your window
-  has room for are there. **Fade's own** puts the panels back where they
-  started.
+  one. Edit has Simple, Color, Retouching and Sorting, and the Library has
+  Details and Sorting. Only those your window has room for are there. **Fade's
+  own** puts the panels back where they started.
 - **Save your own:** in the same window, give the panels as they are now a name.
   The same name again saves over it. The buttons beside it rename or delete it,
-  and a double click on its name renames it too. Edit and Export have layouts
-  of their own.
+  and a double click on its name renames it too. Each place has layouts of
+  its own.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows
@@ -49,8 +55,8 @@ resize, and Enter folds or unfolds.
 
 In a wide window, every tool of Color and Effects can be where you need it:
 
-- **On its own:** drag a tool by its name out of the panel. It becomes a panel of
-  its own, and **Put back** under it undoes that.
+- **On its own:** drag a tool by its name out of the panel. It becomes a panel
+  of its own, and **Put back** under it undoes that.
 - **In another group:** drag it onto the tab of that group, or between the tools
   of one, where a line shows its place.
 - **In a group of your own:** press **+** beside the tabs, give the group a name

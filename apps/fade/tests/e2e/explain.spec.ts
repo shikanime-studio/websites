@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, enterDetails, fixture, openFolder } from "./folder";
+import { enter, fixture, openFolder, openPanel } from "./folder";
 
 /** Finding out what a tool is for, by mouse, keyboard and finger. */
 
@@ -11,7 +11,6 @@ const Plain = ["Info", "Camera", "Files"];
 
 /** A tool of each place, which says that the place has come. */
 const Known = {
-  Library: "Sort",
   Frame: "Crop",
   Effects: "Grain",
   Color: "Curve",
@@ -40,8 +39,8 @@ test("every tool and panel that needs it can be asked what it is for", async ({
   page,
 }) => {
   await openFolder(page, [{ name, bytes }]);
-  for (const place of ["Library", "Frame", "Effects", "Color"] as const) {
-    await (place === "Library" ? enterDetails(page) : enter(page, place));
+  for (const place of ["Frame", "Effects", "Color"] as const) {
+    await enter(page, place);
     await expect(async () => {
       const tools = await toolsIn(page);
       const wrong = tools.filter(
@@ -53,6 +52,13 @@ test("every tool and panel that needs it can be asked what it is for", async ({
   }
   for (const panel of ["Steps", "Levels", "Vectorscope", "Versions"]) {
     await expect(about(page, panel)).toBeVisible();
+  }
+  await enter(page, "Library");
+  for (const name of ["Info", "Camera", "Project", "Sort"]) {
+    const panel = await openPanel(page, name);
+    await expect(
+      panel.getByRole("button", { name: `About ${name}` }),
+    ).toHaveCount(Plain.includes(name) ? 0 : 1);
   }
 });
 

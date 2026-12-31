@@ -5,7 +5,7 @@ import { answerForAccounts } from "./accounts";
 import { accessCalls, FakeDrive } from "./drive";
 import {
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   leaveSettings,
   openFolder,
@@ -37,7 +37,7 @@ async function connectAndSync(page: Page) {
     page.getByRole("button", { name: "Disconnect drive" }),
   ).toBeVisible();
   await leaveSettings(page);
-  await enterDetails(page);
+  await enterLibrary(page, "Drive");
   await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   await enter(page, "Color");
@@ -103,7 +103,7 @@ test("nothing is uploaded before a folder is turned on", async ({
     if (/\/rpc\/boites|:3108/.test(request.url())) asked++;
   });
   await openFolder(page, [camera]);
-  await enterDetails(page);
+  await enter(page, "Library");
   const sync = page.getByRole("switch", { name: "Sync this project" });
   await expect(sync).toHaveCount(0);
   expect(asked).toBe(0);
@@ -111,7 +111,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   await connect(page);
   // They may leave before it is connected.
   await leaveSettings(page);
-  await enterDetails(page);
+  await enterLibrary(page, "Drive");
   await expect(sync).not.toBeChecked();
   await page.getByRole("button", { name: "Add photos" }).click();
   await page.getByRole("button", { name: "Choose from drive" }).click();
@@ -146,7 +146,7 @@ test("who does not allow it is told, and led to Boites", async ({
     page.getByRole("link", { name: "Open Boites to choose" }),
   ).toHaveAttribute("href", "http://localhost:3108");
   await leaveSettings(page);
-  await enterDetails(page);
+  await enter(page, "Library");
   await expect(
     page.getByRole("switch", { name: "Sync this project" }),
   ).toHaveCount(0);
@@ -199,7 +199,7 @@ test("a drive from before still has its files, and Boites is offered", async ({
     localStorage.setItem("fade-drive-owner", "someone");
   });
   await openFolder(page, [camera]);
-  await enterDetails(page);
+  await enterLibrary(page, "Drive");
   await page.getByRole("switch", { name: "Sync this project" }).click();
   await expect(page.getByText("Everything is synced")).toBeVisible();
   const path = `Fade/shoot/${camera.name}`;

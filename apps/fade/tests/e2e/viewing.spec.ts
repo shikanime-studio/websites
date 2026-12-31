@@ -7,7 +7,7 @@ import {
 import {
   colorsAt,
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   openFolder,
   photo,
@@ -60,7 +60,7 @@ test("a RAF shows what its sensor saw, however it is stored", async ({
   page,
 }) => {
   for (const name of [plain, high, low]) {
-    await enterDetails(page);
+    await enterLibrary(page, "Info");
     await tick(page, name);
     await expect(page.getByText("108 × 72")).toBeVisible();
     await page.keyboard.press("Escape");
