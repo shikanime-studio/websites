@@ -15,7 +15,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openAccounts } from "../../testings/accounts";
-import { MostFound, readFindableSince, setFindable } from "./people";
+import { readFindableSince, setFindable } from "./people";
 import { answerPeople } from "./people-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -28,6 +28,7 @@ vi.setConfig({ testTimeout: 120_000 });
  */
 
 const People = 5;
+const mostFound = 6;
 let accounts: TestAccounts;
 let asker: TestPerson;
 let people: TestPerson[];
@@ -54,6 +55,7 @@ const ask = <A, E>(
     Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
       answerPeople(new Request(input, init), {
         db: accounts.db,
+        mostFound,
         caller: () =>
           Effect.succeed(
             person ? { app: "sorties", subject: person, token: "token" } : null,
@@ -158,7 +160,7 @@ describe("finding people by their name", () => {
   });
 
   it("answers with a few at most, and to nothing too short", async () => {
-    for (let at = 0; at <= MostFound; at++) {
+    for (let at = 0; at <= mostFound; at++) {
       await become(await accounts.newPerson(), {
         name: `Crowd ${String(at)}`,
         agrees: true,
@@ -166,7 +168,7 @@ describe("finding people by their name", () => {
         banned: false,
       });
     }
-    expect(await find("Crowd")).toHaveLength(MostFound);
+    expect(await find("Crowd")).toHaveLength(mostFound);
     await fc.assert(
       fc.asyncProperty(
         fc.string({ maxLength: FewestLetters - 1 }),

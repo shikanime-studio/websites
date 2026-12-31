@@ -5,18 +5,18 @@ import {
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { Clock, Effect, Layer } from "effect";
+import { Clock, Duration, Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
+import { decided } from "../lib/decided";
+import { tokenPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import { allowAppFor } from "./handlers";
-
-/** How long an introduction holds, in seconds: for the call after it. */
-const lifetime = 60;
 
 const handlers = IntroductionRpcs.toLayer({
   introduce: ({ to }) =>
     Effect.gen(function* () {
       const { id, name, email } = yield* CurrentUser;
+      const { introductionHoldsFor } = yield* decided(tokenPolicy);
       const now = Math.floor((yield* Clock.currentTimeMillis) / 1000);
       // It learns who they are, so they find it in their list, and can take it
       // back there.
@@ -30,7 +30,7 @@ const handlers = IntroductionRpcs.toLayer({
               client_id: "accounts",
               scope: introductionScope,
               iat: now,
-              exp: now + lifetime,
+              exp: now + Duration.toSeconds(introductionHoldsFor),
             },
           },
         }),
