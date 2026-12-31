@@ -1,5 +1,6 @@
-import { Effect, Exit, Fiber } from "effect";
+import { Duration, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
+import * as fc from "fast-check";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { openQuietly } from "./quiet-page";
 
@@ -26,17 +27,25 @@ it("ends once the page is there, and leaves nothing behind", async () => {
   expect(frame()).toBeNull();
 });
 
-it("gives up on a page that never comes", async () => {
-  const exit = await Effect.runPromise(
-    Effect.gen(function* () {
-      const fiber = yield* Effect.forkChild(
-        openQuietly("https://never.test/"),
-        { startImmediately: true },
+it("gives up on a page that never comes, and not before", async () => {
+  await fc.assert(
+    fc.asyncProperty(fc.integer({ min: 2, max: 100 }), async (seconds) => {
+      const exit = await Effect.runPromise(
+        Effect.gen(function* () {
+          const within = Duration.seconds(seconds);
+          const fiber = yield* Effect.forkChild(
+            openQuietly("https://never.test/", { within }),
+            { startImmediately: true },
+          );
+          yield* TestClock.adjust(Duration.seconds(seconds - 1));
+          expect(frame()).not.toBeNull();
+          yield* TestClock.adjust(Duration.seconds(1));
+          return yield* Fiber.await(fiber);
+        }).pipe(Effect.provide(TestClock.layer())),
       );
-      yield* TestClock.adjust("16 seconds");
-      return yield* Fiber.await(fiber);
-    }).pipe(Effect.provide(TestClock.layer())),
+      expect(Exit.isFailure(exit)).toBe(true);
+      expect(frame()).toBeNull();
+    }),
+    { numRuns: 20 },
   );
-  expect(Exit.isFailure(exit)).toBe(true);
-  expect(frame()).toBeNull();
 });

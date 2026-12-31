@@ -1,12 +1,13 @@
 import type { Box } from "./whereabouts";
 import { useAtom } from "@effect/atom-react";
+import { Duration } from "effect";
 import { useEffect, useRef, useState } from "react";
+import { usualPointing } from "../usual";
 import { pointedAtom } from "./pointing-atoms";
 import { isPinned, moveTo, positionOf } from "./scrolling";
 import { boxInSight, bringUp, findFirst, scrollerOf } from "./whereabouts";
 
-/** How long what was chosen stays pointed at, in milliseconds. */
-export const PointingTime = 2400;
+const lasts = Duration.toMillis(usualPointing);
 
 const isSame = (a: Box | null, b: Box | null): boolean =>
   a === b ||
@@ -101,7 +102,7 @@ export function usePointedBox() {
     if (pointed.state !== "chosen") return follow(pointer, () => undefined);
     const end = () => point({ _tag: "end" });
     const stopFollowing = follow(pointer, (rested) => {
-      if (rested > PointingTime) end();
+      if (rested > lasts) end();
     });
     const stopWaiting = onceTheyGoOn(end);
     return () => {

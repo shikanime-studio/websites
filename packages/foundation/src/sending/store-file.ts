@@ -1,11 +1,20 @@
 import type { OpenedTransfer } from "@shikanime-studio/transfert-sdk/transfer";
+import type { Slowest } from "../usual";
 import { fileUrl } from "@shikanime-studio/transfert-sdk/transfer";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
+import { usualSlowest } from "../usual";
 import { FileNotStored } from "./failures";
 import { upload } from "./upload";
 
-/** The slowest connection that is waited for, in bytes per second. */
-const crawl = 16 * 1024;
+/** How long a file of this size may take on the slowest connection. */
+export const longest = (
+  size: number,
+  { bytesPerSecond, atLeast }: Slowest = usualSlowest,
+) =>
+  Duration.sum(
+    Duration.fromInputUnsafe(atLeast),
+    Duration.seconds(Math.ceil(size / bytesPerSecond)),
+  );
 
 /** Puts a file in its place behind a link, straight at Transfert. */
 export const storeFile = (
@@ -25,7 +34,7 @@ export const storeFile = (
     onSent,
   }).pipe(
     Effect.timeoutOrElse({
-      duration: `${15 + Math.ceil(blob.size / crawl)} seconds`,
+      duration: longest(blob.size),
       orElse: () => Effect.fail(lost()),
     }),
     Effect.catchTag("UploadLost", lost),

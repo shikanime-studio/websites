@@ -1,6 +1,7 @@
 import type { HandingApp } from "@shikanime-studio/transfert-sdk/handover";
 import type { RpcClient as RpcClientModule, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
+import type { HandoverPatience } from "../usual";
 import { BrowserWorker } from "@effect/platform-browser";
 import {
   handoverPage,
@@ -42,7 +43,11 @@ const openPort = Effect.fnUntraced(function* (address: string) {
 });
 
 /** The page of Transfert out of sight, for as long as the scope. */
-export const openTransfert = (site: string, app: HandingApp) =>
+export const openTransfert = (
+  site: string,
+  app: HandingApp,
+  patience: Pick<HandoverPatience, "open">,
+) =>
   Effect.gen(function* () {
     const port = yield* openPort(handoverPage(site, app));
     const protocol = yield* Layer.build(
@@ -56,6 +61,6 @@ export const openTransfert = (site: string, app: HandingApp) =>
     );
     return transfert;
   }).pipe(
-    Effect.timeout("20 seconds"),
+    Effect.timeout(patience.open),
     Effect.mapError((cause) => new TransfertAway({ cause })),
   );

@@ -4,6 +4,7 @@ import type {
   ToldTool,
   TurnedAway,
 } from "@shikanime-studio/mcp";
+import type { Duration } from "effect";
 import type { Atom, AtomContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -12,6 +13,7 @@ import { Effect, Schema, Stream } from "effect";
 import { keepAlive, kvs, make, runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
+import { usualRetryDelay } from "../usual";
 
 /** Letting an assistant on this computer use the app that is open. */
 
@@ -61,9 +63,6 @@ const NoAssistant: AssistantState = {
 
 export const assistantStateAtom = keepAlive(make(NoAssistant));
 
-/** The program may start after the app, and start again. */
-const RetryDelay = "5 seconds";
-
 export interface AssistantOptions<R> {
   readonly answer: (
     request: Request,
@@ -72,6 +71,8 @@ export interface AssistantOptions<R> {
   ) => Effect.Effect<Reply, never, R>;
   /** What the app answers besides the tools that the program knows. */
   readonly tools?: Atom<readonly ToldTool[]>;
+  /** Before a program is looked for again that is not there. */
+  readonly retryDelay?: Duration.Input;
 }
 
 type Change = (state: AssistantState) => Partial<AssistantState>;
@@ -112,7 +113,7 @@ const serveOn =
   <R>(
     registry: AtomRegistry,
     code: string,
-    { answer, tools }: AssistantOptions<R>,
+    { answer, tools, retryDelay = usualRetryDelay }: AssistantOptions<R>,
   ) =>
   (port: number) =>
     servePage({
@@ -132,7 +133,7 @@ const serveOn =
       // Nothing listens there, or it stopped.
       Effect.ignore({ log: true }),
       Effect.ensuring(setConnected(registry, port, false)),
-      Effect.andThen(Effect.sleep(RetryDelay)),
+      Effect.andThen(Effect.sleep(retryDelay)),
       Effect.forever,
     );
 
