@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cleanup, render } from "vitest-browser-react";
+import parts from "../../parts.css?raw";
 import { StudioAvatar } from "./StudioAvatar";
 import { StudioPicture } from "./StudioPicture";
 
@@ -60,6 +61,34 @@ describe("a picture", () => {
         expect(before).toContain(`${width}px`);
         expect(before).toContain(`${width} / ${height}`);
       }),
+      { numRuns: 20 },
+    );
+  });
+
+  it("has the room that a class of the page gives it, whichever comes first", async () => {
+    const side = fc.integer({ min: 20, max: 300 });
+    await fc.assert(
+      fc.asyncProperty(
+        side,
+        side,
+        end,
+        fc.boolean(),
+        async (width, height, state, isPageFirst) => {
+          await cleanup();
+          const page = `.room { width: ${width}px; aspect-ratio: ${width} / ${height}; }`;
+          const { container } = await render(
+            <>
+              <style>{isPageFirst ? page + parts : parts + page}</style>
+              <StudioPicture alt="" className="room" src={addresses[state]} />
+            </>,
+          );
+          const place = container.querySelector<HTMLElement>(".room");
+          const room = () => [place?.offsetWidth, place?.offsetHeight];
+          expect(room()).toEqual([width, height]);
+          await expect.poll(stateOf(container)).toBe(state);
+          expect(room()).toEqual([width, height]);
+        },
+      ),
       { numRuns: 20 },
     );
   });

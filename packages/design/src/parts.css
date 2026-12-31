@@ -1964,8 +1964,8 @@ button.studio-apps__link {
  * ------------------------------------------------------------------------- */
 
 /* The place of a picture. It has the picture's own shape, unless the page gives
-   it another one. */
-.studio-picture {
+   it another one: `:where` lets any class of the page win, wherever it stands. */
+:where(.studio-picture) {
   display: block;
   position: relative;
   width: var(--studio-picture-width, fit-content);
@@ -1993,7 +1993,7 @@ button.studio-apps__link {
 
 /* The ring of Astryx's Spinner, in whatever holds a picture that is on its way.
    In the color of the words there, and smaller where there is less room. */
-[data-picture="loading"] {
+:where([data-picture="loading"]) {
   position: relative;
   min-width: 1rem;
   min-height: 1rem;
