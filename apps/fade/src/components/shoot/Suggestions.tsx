@@ -7,13 +7,13 @@ import {
   givenStarsAtom,
   takeBackStarsAtom,
 } from "../../lib/shoot/accept-atoms";
-import { sortedShootAtom } from "../../lib/shoot/findings-atoms";
+import { isShootKnownAtom } from "../../lib/shoot/findings-atoms";
 import { suggestedAtom, unratedStarsAtom } from "../../lib/shoot/suggest-atoms";
 
 /** Which photos to edit first, and stars for those that have none. */
 export function Suggestions() {
   const t = useWords();
-  const isChecked = useAtomValue(sortedShootAtom) !== null;
+  const isChecked = useAtomValue(isShootKnownAtom);
   const suggested = useAtomValue(suggestedAtom).size;
   const unrated = useAtomValue(unratedStarsAtom).size;
   const given = useAtomValue(givenStarsAtom)?.size ?? 0;

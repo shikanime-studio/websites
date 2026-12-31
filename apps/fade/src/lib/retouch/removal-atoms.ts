@@ -4,7 +4,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { PlacedShape } from "./retouch";
 import { fillOf, marksFor, viewFor } from "@shikanime-studio/images";
 import { ObjectFiller } from "@shikanime-studio/images/filler";
-import { Array, Effect } from "effect";
+import { Array, Effect, Layer } from "effect";
 import { keepAlive, make, runtime } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { globalLayer } from "../edits/edits";
@@ -14,17 +14,17 @@ import { foundPeopleAtom } from "../people/people-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { pluginsAtom } from "../plugins/plugin-atoms";
-import { bystandersIn } from "./bystanders";
+import { SpotFinder } from "./spot-finder";
+import { spotFinderLayer } from "./spot-finder-atoms";
 import { spotsAtom } from "./spots-atom";
 
-const fillerRuntime = runtime(
-  ObjectFiller.layer(
-    () =>
-      new Worker(new URL("../../workers/filler.worker.ts", import.meta.url), {
-        type: "module",
-      }),
-  ),
+const fillerLayer = ObjectFiller.layer(
+  () =>
+    new Worker(new URL("../../workers/filler.worker.ts", import.meta.url), {
+      type: "module",
+    }),
 );
+const fillerRuntime = runtime(Layer.merge(fillerLayer, spotFinderLayer));
 
 /** The objects that are being removed, in the order they were painted. */
 export const removalsAtom = keepAlive(make<readonly PlacedShape[]>([]));
@@ -131,7 +131,9 @@ export const removeBystandersAtom = keepAlive(
         const people = yield* getResult(get.registry, foundPeopleAtom(item));
         if (!people) return null;
         const { photo } = yield* getResult(get.registry, loadedPhotoAtom(item));
-        const bystanders = bystandersIn(people, photo).filter(
+        const finder = yield* SpotFinder;
+        const found = yield* finder.bystanders(people, photo);
+        const bystanders = found.filter(
           ({ shapes }) =>
             !shapes.every((shape) => isCovered(shape, get(spotsAtom))),
         );

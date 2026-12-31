@@ -1,9 +1,9 @@
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useAtomSet } from "@effect/atom-react";
+import { useFilePicker } from "@shikanime-studio/design";
 import { effectExamples, MostSource } from "@shikanime-studio/effects";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
 import { effectActionAtom } from "../../lib/effects/write-effects";
 
@@ -15,8 +15,16 @@ export function AddEffect() {
   const t = useWords();
   const navigate = useNavigate();
   const dispatch = useAtomSet(effectActionAtom);
-  const pickerRef = useRef<HTMLInputElement>(null);
   const add = (source: string) => dispatch({ _tag: "add", source });
+  const { field, pick } = useFilePicker({
+    accept: ".ts,.txt",
+    label: t("effects.fromFile"),
+    onPick: (files) => {
+      for (const file of files) {
+        void file.slice(0, MostRead).text().then(add);
+      }
+    },
+  });
 
   return (
     <>
@@ -37,7 +45,7 @@ export function AddEffect() {
           },
           {
             label: t("effects.fromFile"),
-            onClick: () => pickerRef.current?.click(),
+            onClick: pick,
           },
           {
             label: t("effects.example.halftone"),
@@ -53,22 +61,7 @@ export function AddEffect() {
           },
         ]}
       />
-      <input
-        ref={pickerRef}
-        accept=".ts,.txt"
-        aria-label={t("effects.fromFile")}
-        hidden
-        multiple
-        type="file"
-        onChange={({ target }) => {
-          const files = [...(target.files ?? [])];
-          // The same file can be picked again.
-          target.value = "";
-          for (const file of files) {
-            void file.slice(0, MostRead).text().then(add);
-          }
-        }}
-      />
+      {field}
     </>
   );
 }

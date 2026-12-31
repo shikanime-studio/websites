@@ -16,7 +16,7 @@ export interface Store {
   /** The bytes that they can keep past that, with the credit they added. */
   readonly creditRoomOf: (person: string) => Effect.Effect<number>;
   /** The bytes that everyone can keep together. */
-  readonly mostOfAll: number;
+  readonly mostOfAll: Effect.Effect<number>;
 }
 
 /** A box that was opened, so whoever asks may use it. */
