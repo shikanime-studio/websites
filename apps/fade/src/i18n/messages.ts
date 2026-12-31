@@ -1,6 +1,6 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
-import { boitesWords } from "@shikanime-studio/foundation/boites/words";
+import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { marketMessages } from "./market-messages";
@@ -8,8 +8,8 @@ import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...accessWords.en,
     ...sendingWords.en,
-    ...boitesWords.en,
     ...moduleMessages.en,
     ...marketMessages.en,
     ...explainMessages.en,
@@ -469,6 +469,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
     "export.noGpu": "Photos can't be exported.",
     "export.link": "A Transfert link",
+    "export.sortie": "A sortie",
+    "sortie.title":
+      "{count, plural, one {Send the photo to a sortie} other {Send # photos to a sortie}}",
+    "sortie.which": "Sortie",
+    "sortie.send": "Send",
+    "sortie.sent":
+      "{count, plural, one {The photo is in “{title}”. Everyone on it was told.} other {# photos are in “{title}”. Everyone on it was told.}}",
+    "sortie.open": "Open the sortie",
+    "sortie.noDate": "No date yet",
+    "sortie.none": "You are on no sortie yet.",
+    "sortie.plan": "Plan a sortie",
+    "sortie.again": "Try again",
+    "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
+    "sortie.notConnected":
+      "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
+    "sortie.gone":
+      "This sortie was removed, or you are not on it any more. Choose another one.",
+    "sortie.away": "Sorties does not answer now. Try again in a while.",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
     "export.keptDrive":
@@ -1243,8 +1261,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...accessWords.fr,
     ...sendingWords.fr,
-    ...boitesWords.fr,
     ...moduleMessages.fr,
     ...marketMessages.fr,
     ...explainMessages.fr,
@@ -1725,6 +1743,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
     "export.link": "Un lien Transfert",
+    "export.sortie": "Une sortie",
+    "sortie.title":
+      "{count, plural, one {Envoyer la photo à une sortie} other {Envoyer # photos à une sortie}}",
+    "sortie.which": "Sortie",
+    "sortie.send": "Envoyer",
+    "sortie.sent":
+      "{count, plural, one {La photo est dans « {title} ». Tout le monde y est prévenu.} other {# photos sont dans « {title} ». Tout le monde y est prévenu.}}",
+    "sortie.open": "Ouvrir la sortie",
+    "sortie.noDate": "Pas encore de date",
+    "sortie.none": "Vous n'êtes encore dans aucune sortie.",
+    "sortie.plan": "Organiser une sortie",
+    "sortie.again": "Réessayer",
+    "sortie.notAllowed":
+      "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
+    "sortie.notConnected":
+      "Sorties a besoin de votre autorisation pour utiliser Transfert. Ouvrez la sortie, autorisez-le sous ses fichiers, puis renvoyez.",
+    "sortie.gone":
+      "Cette sortie a été supprimée, ou vous n'y êtes plus. Choisissez-en une autre.",
+    "sortie.away": "Sorties ne répond pas. Réessayez dans un moment.",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
     "export.keptDrive":
@@ -2516,8 +2553,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...accessWords.ja,
     ...sendingWords.ja,
-    ...boitesWords.ja,
     ...moduleMessages.ja,
     ...marketMessages.ja,
     ...explainMessages.ja,
@@ -2981,6 +3018,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu": "写真を書き出せません。",
     "export.link": "Transfert のリンク",
+    "export.sortie": "Sorties の予定",
+    "sortie.title": "写真{count}枚を予定に送る",
+    "sortie.which": "予定",
+    "sortie.send": "送る",
+    "sortie.sent":
+      "「{title}」に写真{count}枚を送り、参加者全員に知らせました。",
+    "sortie.open": "予定を開く",
+    "sortie.noDate": "日付は未定",
+    "sortie.none": "参加している予定はまだありません。",
+    "sortie.plan": "予定を立てる",
+    "sortie.again": "もう一度試す",
+    "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
+    "sortie.notConnected":
+      "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",
+    "sortie.gone":
+      "この予定は削除されたか、もう参加していません。ほかの予定を選んでください。",
+    "sortie.away":
+      "Sorties が応答しません。しばらくしてから、もう一度お試しください。",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
     "export.keptDrive":

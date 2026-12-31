@@ -1,11 +1,11 @@
 import type { AnswerFailure } from "../../lib/requests/answer-files";
 import { SendStep } from "@shikanime-studio/foundation/sending/files";
 import { storeFile } from "@shikanime-studio/foundation/sending/store-file";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Data, Effect, Fiber } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { answerFiles } from "../../lib/requests/answer-files";
 import { requestsClient } from "../../lib/requests/requests-client";
-import { randomTransferId } from "../../lib/transfert";
 
 /** Where someone is on the way from files to who asked for them. */
 export type Stage = Data.TaggedEnum<{

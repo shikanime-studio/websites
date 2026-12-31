@@ -1,7 +1,7 @@
 import { catalogFaults } from "@shikanime-studio/design/i18n";
 import { expect, it } from "vitest";
-import { boitesWords } from "./words";
+import { accessWords } from "./words";
 
 it("says the same in every language", () => {
-  expect(catalogFaults(boitesWords)).toEqual([]);
+  expect(catalogFaults(accessWords)).toEqual([]);
 });

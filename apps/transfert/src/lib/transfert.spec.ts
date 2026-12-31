@@ -2,27 +2,7 @@ import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  expiryDate,
-  MAX_UPLOAD_SIZE,
-  newTransferId,
-  TRANSFER_ID_LENGTH,
-  UploadIntentSchema,
-} from "./transfert";
-
-describe("newTransferId", () => {
-  it("is safe in an address, and follows from the random bytes", async () => {
-    const random = fc.uint8Array({ minLength: 10, maxLength: 10 });
-    await fc.assert(
-      fc.property(random, (bytes) => {
-        const id = newTransferId(() => bytes);
-        expect(id).toMatch(/^[0-9a-z]+$/);
-        expect(id).toHaveLength(TRANSFER_ID_LENGTH);
-        expect(newTransferId(() => bytes)).toBe(id);
-      }),
-    );
-  });
-});
+import { expiryDate, MAX_UPLOAD_SIZE, UploadIntentSchema } from "./transfert";
 
 describe("expiryDate", () => {
   it("is as many days later as were chosen, or seven", async () => {

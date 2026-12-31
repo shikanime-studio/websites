@@ -974,6 +974,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/boites`          | a token for Boites, for a page of Fade         |
 | `/boites`              | the window where someone lets Fade use Boites  |
+| `/rpc/sorties`         | someone's sorties, and sending photos to one  |
+| `/sorties`             | the window where someone lets Fade send to them |
 | `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
@@ -1026,7 +1028,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   keeps the permission that Accounts gave, and hands the page a token that counts
   for Boites only and for ten minutes. So files cost Fade no processor time, and
   a page never holds a key that lasts. The page asks for it in
-  `src/lib/boites/access.ts`, and `/rpc/boites` answers.
+  `packages/foundation/src/boites/access.ts`, and `/rpc/boites` answers.
 - **The files of a project are in the Boites of its owner.** They are in one box
   with the id of the project. Boites knows no projects, so Fade's server looks up
   the role of who asks, uses what the owner allowed, and hands the page a pass for
@@ -1038,8 +1040,13 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
-  window is the page `/boites`, which signs someone in first where that is
-  needed.
+  window is the page `/boites`, or `/sorties`, which signs someone in first where
+  that is needed. Both are a `permissionFor`, in
+  `packages/foundation/src/access/permission.ts`.
+- **Photos for a sortie go straight to Transfert.** Fade's server asks Sorties,
+  which makes the link and hands back a key that only fills that one. The page
+  puts the photos there itself, and nobody on the sortie hears of them before the
+  last one arrived. The token for Sorties never leaves the server.
 - **Fade no longer opens the drive that Transfert had.** A project from then
   keeps its photos and their edits, and says why the photos don't show. It is
   `isFormer`, in `src/lib/projects/projects.ts`, that tells.

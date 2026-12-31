@@ -1,6 +1,7 @@
 import type { Schema } from "../../schema";
 import type { Platform } from "../drive/drive-fixture";
 import { limits } from "@shikanime-studio/flags/plans";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import * as fc from "fast-check";
@@ -14,7 +15,6 @@ import {
 } from "../drive/drive-fixture";
 import { ownersIn } from "../drive/drive-owner";
 import { takeTransfer } from "../transfer-store";
-import { randomTransferId } from "../transfert";
 import { usesOf } from "./uses";
 
 // On a database and a bucket that are Cloudflare's own, run here.

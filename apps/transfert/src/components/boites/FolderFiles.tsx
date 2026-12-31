@@ -6,7 +6,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { AllowFiles } from "@shikanime-studio/foundation/boites/allow";
+import { Allow } from "@shikanime-studio/foundation/access/allow";
+import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { FileSize } from "@shikanime-studio/std";
 import { Cause } from "effect";
@@ -44,7 +45,7 @@ function NotOpened({
     <div className="flex flex-col items-start gap-3">
       <FailureText cause={cause} own={(error) => t(pickFailureWords(error))} />
       {needsLeave ? (
-        <AllowFiles onAllowed={again} />
+        <Allow permission={boitesPermission} onAllowed={again} />
       ) : (
         <Button
           label={t("pick.again")}

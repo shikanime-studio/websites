@@ -79,6 +79,9 @@ All paths are in
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
 | `src/lib/export/send-link.ts`    | handing the chosen photos over to Transfert         |
+| `src/lib/export/files-to-send.ts` | the chosen photos, drawn when they are asked for   |
+| `src/lib/sorties/send-photos.ts` | sending them to everyone on a sortie                |
+| `src/lib/sorties/server.ts`      | what Fade's server asks Sorties for that            |
 | `src/lib/export/exporting.ts`    | drawing a photo, and marking the version that went out |
 | `src/lib/edits/kept-looks.ts`    | pinning a look that was kept elsewhere. Pure        |
 | `src/lib/projects/old-releases-atoms.ts` | turning the releases of before into pinned versions |
@@ -124,11 +127,11 @@ All paths are in
 | `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
 | `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
 | `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
-| `src/lib/boites/access.ts`       | the token that lets this page reach Boites          |
-| `src/lib/boites/permission.ts`   | the window where someone allows it                  |
+| `packages/foundation/src/boites/access.ts` | the token that lets this page reach Boites          |
+| `packages/foundation/src/access/permission.ts` | the window where someone allows something in another app |
 | `src/lib/boites/project-access.ts` | the same for the files of a project            |
-| `src/lib/boites/renewed.ts`      | keeps such a token until it is old                  |
-| `src/lib/boites/server.ts`       | how Fade's server gives that token                  |
+| `packages/foundation/src/boites/renewed.ts` | keeps such a token until it is old                  |
+| `packages/foundation/src/boites/server.ts` | how Fade's server gives that token                  |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
