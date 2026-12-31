@@ -32,10 +32,11 @@ export async function startPlatform(): Promise<Platform> {
   return platform;
 }
 
-/** What the app keeps links in. */
+/** Where links are kept, for tests in which Boites keeps nothing. */
 export const storesOf = ({ env: { DB, BUCKET } }: Platform): Stores => ({
   db: drizzle<Schema>(DB),
   bucket: BUCKET,
+  letGo: () => Effect.void,
 });
 
 let people = 0;

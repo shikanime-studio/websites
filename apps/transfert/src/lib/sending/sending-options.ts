@@ -5,10 +5,10 @@ import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
 import { Effect, Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
-import { createD1Database } from "../db";
 import { sendingRules } from "../plan-limits";
 import { authSecret } from "../secrets";
 import { telemetry } from "../telemetry";
+import { workerStores } from "../worker-stores";
 import { Profile } from "./person";
 
 const callerOf = callersOf({
@@ -29,8 +29,7 @@ async function profileOf({ token }: Caller) {
 
 /** What sending for another app needs. A Worker has it only during a request. */
 export const sendingOptions = (): SendingOptions => ({
-  db: createD1Database(),
-  bucket: env.BUCKET,
+  ...workerStores(),
   callerOf,
   profileOf,
   site: SITE,

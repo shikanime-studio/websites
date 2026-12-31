@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { FakeBoites } from "../testings/boites";
 import { signIn } from "../testings/people";
-import { getLink, openSending, ready, smallFiles } from "../testings/sending";
+import { getLink, openSending, smallFiles } from "../testings/sending";
 
-/** Files that someone keeps in Boites are sent as those of their device. */
+/** Files that someone keeps in Boites, chosen to be sent. */
 
-test("files from several folders of Boites go behind one link", async ({
+test("files from several folders of Boites are chosen for one link", async ({
   page,
   context,
 }) => {
@@ -36,16 +36,12 @@ test("files from several folders of Boites go behind one link", async ({
 
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^2 files · /)).toBeVisible();
+
+  // That the link works is in `files-of-boites.spec.ts` of Accounts, where
+  // Boites is real. Here the server knows of no permission.
   await getLink(page).click();
-  await expect(ready(page)).toBeVisible();
-  const link = await page
-    .getByText(/\/t\/[a-z0-9]+$/)
-    .first()
-    .textContent();
-  await page.goto(new URL(link!).pathname);
-  for (const { name } of [first!, second!]) {
-    await expect(page.getByText(name).first()).toBeVisible();
-  }
+  await expect(page.getByRole("alert")).toContainText("needs your permission");
+  await expect(getLink(page)).toBeEnabled();
 });
 
 test("who did not allow it yet is asked to", async ({ page, context }) => {

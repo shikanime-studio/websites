@@ -7,18 +7,62 @@ import {
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
-import { Effect } from "effect";
+import { Effect, ErrorReporter } from "effect";
 import { identity } from "../../../lib/auth";
-import { FADE_SITE } from "../../../lib/config";
+import { ownBoites } from "../../../lib/boites/boites-server";
+import { addressesIn, isInBoites } from "../../../lib/boites/keeping";
+import { BOITES_SITE, FADE_SITE } from "../../../lib/config";
 import { createD1Database } from "../../../lib/db";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
 import { authSecret } from "../../../lib/secrets";
+import { telemetry } from "../../../lib/telemetry";
 import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
-import { MAX_UPLOAD_SIZE } from "../../../lib/transfert";
+import { canZip, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
+
+/** Where the files of a link that are in Boites can be read from, or null. */
+const askBoites = (transfer: string) =>
+  addressesIn(createD1Database(), BOITES_SITE, transfer).pipe(
+    Effect.provide(ownBoites),
+    Effect.scoped,
+    // Why is in the logs, and not for who opens the link.
+    Effect.tapCause(ErrorReporter.report),
+    Effect.orElseSucceed(() => null),
+    Effect.provide(telemetry),
+    Effect.runPromise,
+  );
+
+/** The browser gets the file from Boites itself, whole or in part. */
+async function sendToBoites(
+  file: TransferFile,
+  isPreview: boolean,
+): Promise<Response> {
+  const addressOf = await askBoites(file.transferId);
+  if (!addressOf) return new Response("try again", { status: 503 });
+  const location = addressOf(file, isPreview ? "show" : "save");
+  return new Response(null, {
+    status: 302,
+    // The address works for some minutes only.
+    headers: { location, "cache-control": "private, no-store" },
+  });
+}
+
+/** Opens each file of a link for its zip, wherever it is. */
+async function openerOf(files: readonly TransferFile[]) {
+  const [there] = files.filter(isInBoites);
+  const addressOf = there ? await askBoites(there.transferId) : null;
+  if (there && !addressOf) return null;
+  return async (file: TransferFile) => {
+    if (!addressOf || !isInBoites(file)) {
+      return (await env.BUCKET.get(file.objectKey))?.body ?? null;
+    }
+    const answer = await fetch(addressOf(file, "save"));
+    return answer.ok ? answer.body : null;
+  };
+}
 
 async function sendFile(
   { filename, objectKey, sizeBytes }: TransferFile,
@@ -102,13 +146,15 @@ async function readFiles(
     }
   }
   if (files.length === 1) {
-    return sendFile(first, part, isPreview);
+    return isInBoites(first)
+      ? sendToBoites(first, isPreview)
+      : sendFile(first, part, isPreview);
   }
+  if (!canZip(files)) return new Response("one by one", { status: 413 });
+  const open = await openerOf(files);
+  if (!open) return new Response("try again", { status: 503 });
   const zip = zipOf(
-    files.map((row) => ({
-      name: row.filename,
-      open: async () => (await env.BUCKET.get(row.objectKey))?.body ?? null,
-    })),
+    files.map((row) => ({ name: row.filename, open: () => open(row) })),
   );
   return new Response(zip, {
     headers: downloadHeaders(`${transfer.title ?? transfer.id}.zip`),
@@ -126,6 +172,8 @@ export const Route = createFileRoute("/api/t/$")({
         }
         const found = await filesAt(params._splat);
         if (found?.files.length !== 1) return notFound();
+        // What is in Boites came from there.
+        if (isInBoites(found.first)) return notFound();
         const { first: row, transfer } = found;
         if (transfer.userId !== user.id) {
           return new Response("forbidden", { status: 403 });

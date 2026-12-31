@@ -9,6 +9,8 @@ const problem = fc.constantFrom(
   "tooLarge",
   "full",
   "studioFull",
+  "changed",
+  "notAllowed",
   "failed",
 );
 const access = fc.constantFrom("link", "password");
@@ -23,18 +25,28 @@ const phase = fc.oneof(
 );
 
 const files = fc.array(
-  fc.record({ name: fc.string(), size: fc.nat({ max: 1000 }) }),
+  fc.record(
+    {
+      name: fc.string(),
+      size: fc.nat({ max: 1000 }),
+      revision: fc.uuid(),
+    },
+    { requiredKeys: ["name", "size"] },
+  ),
   { minLength: 1, maxLength: 2 * MaxFiles, size: "max" },
 );
 const full = files.map((all) =>
-  all.map(({ name, size }) => ({ name, size: size + 1 })),
+  all.map((file) => ({ ...file, size: file.size + 1 })),
 );
 
 describe("refusalOf", () => {
   it("lets exactly those through that a link holds", async () => {
     await fc.assert(
       fc.property(fc.oneof(files, full), fc.nat(100_000), (all, maxBytes) => {
-        const total = all.reduce((sum, { size }) => sum + size, 0);
+        // What stays in Boites is not sent, so it can be of any size.
+        const total = all
+          .filter(({ revision }) => revision === undefined)
+          .reduce((sum, { size }) => sum + size, 0);
         expect(refusalOf(all, maxBytes) === null).toBe(
           all.length <= MaxFiles &&
             all.every(({ size }) => size > 0) &&
@@ -49,7 +61,9 @@ describe("refusalOf", () => {
       fc.property(files, fc.nat(100_000), (all, maxBytes) => {
         const refusal = refusalOf(all, maxBytes);
         if (refusal?.reason !== "empty") return;
-        expect(all).toContainEqual({ name: refusal.name, size: 0 });
+        expect(
+          all.some(({ name, size }) => name === refusal.name && size === 0),
+        ).toBe(true);
       }),
     );
   });
@@ -82,11 +96,15 @@ describe("reduce", () => {
 
   it("lets what failed on the way be sent again", async () => {
     await fc.assert(
-      fc.property(phase, fc.constantFrom("full", "failed"), (from, reason) => {
-        const failed = reduce(from, { _tag: "fail", reason });
-        expect(failed).toEqual(Phase.Chosen({ problem: { reason } }));
-        expect(reduce(failed, { _tag: "send" })).toEqual(Phase.Uploading());
-      }),
+      fc.property(
+        phase,
+        fc.constantFrom("full", "notAllowed", "failed"),
+        (from, reason) => {
+          const failed = reduce(from, { _tag: "fail", reason });
+          expect(failed).toEqual(Phase.Chosen({ problem: { reason } }));
+          expect(reduce(failed, { _tag: "send" })).toEqual(Phase.Uploading());
+        },
+      ),
     );
   });
 
