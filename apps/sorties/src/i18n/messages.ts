@@ -2,20 +2,11 @@ import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 const en = {
-  "nav.profile": "Your page",
-  "nav.phone": "Sorties on a phone",
   "nav.continue": "Continue with Shikanime Studio",
-
-  "kind.shoot": "Photoshoot",
-  "kind.outing": "Outing",
-
-  "role.photographer": "Photographer",
-  "role.cosplayer": "Cosplayer",
-  "role.assistant": "Assistant",
 
   "landing.eyebrow": "Going out, together",
   "landing.body":
-    "Dinner, a museum, a day at the sea, a photoshoot. Send one link, see when everyone is free, and keep the date, the place and who is coming in one spot.",
+    "Dinner, a museum, a day at the sea. Send one link, see when everyone is free, and keep the date, the place and who is coming in one spot.",
   "landing.howTitle": "How it works",
   "landing.howHeading": "From an idea to a date.",
   "landing.step1Title": "Say what it is",
@@ -28,18 +19,10 @@ const en = {
   "landing.step3Body":
     "Pick a time that everyone has free. If someone gets busy later, the sortie says so.",
   "landing.title": "A date everyone has free.",
-  "landing.kindsTitle": "What it is for",
-  "landing.kindsHeading": "Any reason to go out.",
-  "landing.shootBody":
-    "The same, with what a shoot needs: roles, a call sheet, and the photos delivered in a private gallery.",
-  "landing.outingBody":
-    "Dinner, a museum, a walk, a concert. A place, a date, and who is coming.",
 
   "start.title": "What are you planning?",
   "start.submit": "Get the link",
-  "start.asks": "The request goes to {name}.",
   "start.list": "Your sorties",
-  "start.ownShoot": "You run it yourself.",
   "start.remove": "Remove",
   "notes.save": "Save the notes",
   "notes.saved": "The notes are saved.",
@@ -64,11 +47,7 @@ const en = {
   "sortie.whenWhere": "When and where",
   "sortie.when": "When",
   "sortie.where": "Where",
-  "sortie.character": "Character",
   "sortie.lasts": "Lasts",
-  "sortie.byShoot": "Photographed by {photographer} for {client}",
-  "sortie.bySelf": "Photographed by {photographer}",
-  "sortie.open": "Open the shoot",
   "sortie.ics": "Another calendar",
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copy link",
@@ -78,38 +57,18 @@ const en = {
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join.",
 
-  "status.requested": "Requested",
-  "status.accepted": "Accepted",
+  "status.planning": "Planning",
   "status.scheduled": "Date set",
-  "status.completed": "Shoot completed",
-  "status.delivered": "Photos delivered",
-  "status.accept": "Accept the request",
-  "status.outing.accepted": "Planning",
-  "status.outing.scheduled": "Date set",
-  "status.outing.completed": "Done",
-  "status.waitForPhotographer": "The photographer has not answered yet.",
-
-  "stage.booked": "Planned",
-  "stage.scheduled": "Date set",
-  "stage.shoot": "Shoot day",
-  "stage.processing": "Photos selected",
-  "stage.preview": "First photos",
-  "stage.delivered": "Delivered",
+  "status.over": "Done",
 
   "people.title": "Who is coming",
-  "people.cast": "Call sheet",
   "people.joined": "Coming",
   "people.guests": "Invited by email",
   "people.organiser": "Organiser",
 
   "join.signIn": "Sign in to join",
-  "join.signInInvite": "Sign in to accept",
   "join.by": "{name} invites you",
-  "join.byNobody": "You are invited",
-  "join.inviteHint":
-    "There is a role for you on this shoot. Accept it to be on the call sheet.",
   "join.cta": "Join",
-  "join.accept": "Accept the invitation",
   "join.in": "You are coming.",
   "join.was": "You were there.",
   "join.leave": "Leave",
@@ -197,7 +156,6 @@ const en = {
   "form.title": "New sortie",
   "form.fieldTitle": "Title",
   "form.fieldTitlePlaceholder": "Saturday at the river",
-  "form.photographerUnknown": "No photographer has this page.",
   "form.fieldNotes": "Notes",
   "form.fieldNotesPlaceholder": "What to bring, where to meet…",
   "form.fieldRequired": "This field is required.",
@@ -219,38 +177,20 @@ const en = {
   "guest.connectHint":
     "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. Accounts asks you once.",
 
-  "detail.location": "Location",
   "detail.locationTbd": "No place yet",
   "detail.openMaps": "Open in Google Maps",
   "detail.addToCalendar": "Add to calendar",
-  "detail.characterTbd": "Character TBD",
   "detail.status": "Status",
-  "detail.progress": "Progress",
-  "detail.nextStep": "Next step",
   "detail.photos": "Photos",
-  "detail.photoAlt": "Shoot {id}",
-  "detail.signInToView": "Sign in to view this shoot.",
-  "detail.errorTitle": "This sortie did not load",
-  "detail.statusUpdated": "Status updated",
+  "detail.photoAlt": "Photo {number}",
+  "detail.signInToView": "Sign in to see this sortie.",
   "files.title": "Files",
-  "files.none": "No files yet.",
   "files.who": "Only the people on this sortie see them here.",
   "files.count": "{count, plural, one {# file} other {# files}} · {size}",
   "files.until": "From {name}, until {date}",
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
   "files.open": "Open in Transfert",
-  "files.project": "Project in Fade",
-  "files.projectHint": "Photos last there after the links have ended.",
-  "files.openProject": "Open in Fade",
-  "files.edit": "Edit in Fade",
-  "files.editHint":
-    "Edit in Fade makes a project there and copies the photos into it.",
-  "files.release":
-    "{count, plural, one {# finished photo} other {# finished photos}} · {name}",
-  "files.releaseNumber": "Release {number}",
-  "files.releasesAway":
-    "Fade did not answer, so finished photos sent from there may be missing here.",
   "files.remove": "Remove",
   "files.connect": "Allow sending with Transfert",
   "files.connectHint":
@@ -262,13 +202,8 @@ const en = {
   "files.sent": "Files sent",
   "files.tooMany": "Choose up to {count} files at a time.",
   "files.wrongSize": "{name} is empty or larger than {size}.",
-  "detail.invites": "Invitation links",
 
-  "notif.sortie_requested": "New shoot request",
-  "notif.sortie_accepted": "Shoot accepted",
   "notif.sortie_scheduled": "A date is set",
-  "notif.photos_added": "New photos",
-  "notif.photos_ready": "Photos ready",
   "notif.files_ready": "Files ready",
   "notif.position_shared": "Sharing where they are",
   "notif.arrived": "Arrived",
@@ -282,36 +217,8 @@ const en = {
   "notFound.body": "The link may be wrong, or the sortie is gone.",
   "app.title": "Sorties — go out, together",
   "app.description":
-    "Plan to go out with one link: what, where, and a date everyone has free. Photoshoots too.",
+    "Plan to go out with one link: what, where, and a date everyone has free.",
   "error.kicker": "Error",
-
-  "cast.role": "Role",
-  "cast.name": "Name",
-  "cast.namePlaceholder": "Name as it should appear on the call sheet",
-  "cast.removePerson": "Remove person",
-  "cast.add": "Add someone",
-  "cast.edit": "Edit characters and call sheet",
-  "cast.save": "Save",
-
-  "character.label": "Characters",
-  "character.hint":
-    "One per shoot, or several for a group. Add “Name — Series”.",
-  "character.unknown":
-    "Nothing in the studio list yet. It is added when you save.",
-  "character.add": "Add “{name}”",
-
-  "invite.intro":
-    "Send the link to a photographer, cosplayer or assistant. Opening it signs them in through the studio account and puts them on the cast with the role you picked.",
-  "invite.note": "Note (optional)",
-  "invite.notePlaceholder": "Make-up artist",
-  "invite.expires": "Expires",
-  "invite.never": "No expiry",
-  "invite.days": "{days, plural, one {# day} other {# days}}",
-  "invite.until": "until {date}",
-  "invite.create": "Create link",
-  "invite.revoke": "Revoke",
-  "invite.none":
-    "No active links. Anyone with the recap link can still view the shoot, but only a link created here adds them to the cast.",
 
   "place.add": "Add a place",
   "place.change": "Change the place",
@@ -327,60 +234,15 @@ const en = {
   "place.locating": "Locating…",
   "place.denied": "Location permission was declined.",
 
-  "public.request": "Request a shoot",
-  "public.closed": "Not taking requests right now.",
-  "public.upcoming": "Upcoming shoots",
-  "public.recent": "Recent work",
-  "public.photoCount": "Photos: {count}",
-
-  "profile.kicker": "Public profile",
-  "profile.title": "Your page",
-  "profile.signIn": "Sign in to edit your public profile.",
-  "profile.handle": "Handle",
-  "profile.handleHint":
-    "Your page is at this name. It is the same in every app, and kept in Accounts.",
-  "profile.noHandle": "None yet",
-  "profile.chooseHandle": "Choose it in Accounts",
-  "profile.changeHandle": "Change it in Accounts",
-  "profile.open": "Open your page",
-  "profile.headline": "Headline",
-  "profile.headlinePlaceholder": "Cosplay & portrait photographer — Paris",
-  "profile.bio": "Short bio",
-  "profile.location": "Based in",
-  "profile.instagramHint": "Handle without @. Links to instagram.com/<handle>",
-  "profile.accept": "Accept new requests",
-  "profile.links": "Links",
-  "profile.linkLabel": "Label",
-  "profile.linkPlaceholder": "Portfolio",
-  "profile.linkUrl": "URL",
-  "profile.removeLink": "Remove link",
-  "profile.remove": "Remove",
-  "profile.addLink": "Add link",
-  "profile.save": "Save profile",
-  "profile.saved": "Saved.",
-
-  "failed.fadeAway": "Fade did not answer. Try again in a moment.",
-  "failed.fadeFull":
-    "You are in as many projects in Fade as you can be. Leave or delete one there, then try again.",
   "failed.accountsAway": "Accounts did not answer. Try again in a moment.",
-  "failed.alreadyAnswered":
-    "This request was answered already. Reload the page to see how.",
   "failed.fileNotSent":
     "The files did not get through. Check your connection and try again.",
-  "failed.inviteOver":
-    "This invitation is no longer valid. Ask for a new link.",
   "failed.nobodyFound":
     "This person can't be found by name anymore. Type their email address.",
-  "failed.noPhotographer.email":
-    "No photographer uses this email address in Sorties. Ask them for the link of their page.",
-  "failed.noPhotographer.handle":
-    "No photographer has this page. Check the link they gave you.",
   "failed.notAllowed": "You can't do this on this sortie. Ask who runs it.",
   "failed.notConnected":
     "Sorties may not do this in your name yet. Allow it, then try again.",
   "failed.notOffered": "Choose a time in these days that has not passed",
-  "failed.notTakingRequests":
-    "This photographer is not taking requests at the moment.",
   "failed.subjectAway.reiya": "Reiya did not answer. Try again in a moment.",
   "failed.sortieNotFound":
     "This sortie is gone, or it belongs to another account.",
@@ -389,14 +251,8 @@ const en = {
     "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
   "failed.studioFull":
     "Transfert is full at the moment. Try again in a few days, when older links have expired.",
-  "failed.unfit.email": "This is not an email address. Check it for a mistake.",
   "failed.unfit.guests":
     "Invite at most 20 people, each with a full email address.",
-  "failed.unfit.handle": "Use 2 to 48 letters, digits or dashes for a handle.",
-  "failed.unfit.links":
-    "Give at most 8 links, each with a full address, such as https://example.com.",
-  "failed.unfit.names":
-    "Add at most 8 characters and 12 people, with names of up to 80 letters.",
   "failed.unfit.notes":
     "These notes are too long. Keep them under 2,000 letters.",
   "failed.unfit.other":
@@ -413,20 +269,11 @@ const en = {
 } as const;
 
 const fr: Record<keyof typeof en, string> = {
-  "nav.profile": "Votre page",
-  "nav.phone": "Sorties sur téléphone",
   "nav.continue": "Continuer avec Shikanime Studio",
-
-  "kind.shoot": "Shooting photo",
-  "kind.outing": "Sortie",
-
-  "role.photographer": "Photographe",
-  "role.cosplayer": "Cosplayeur",
-  "role.assistant": "Assistant",
 
   "landing.eyebrow": "Sortir, ensemble",
   "landing.body":
-    "Un dîner, un musée, une journée à la mer, un shooting. Envoyez un lien, voyez quand tout le monde est libre, et gardez la date, le lieu et qui vient au même endroit.",
+    "Un dîner, un musée, une journée à la mer. Envoyez un lien, voyez quand tout le monde est libre, et gardez la date, le lieu et qui vient au même endroit.",
   "landing.howTitle": "Comment ça marche",
   "landing.howHeading": "D'une idée à une date.",
   "landing.step1Title": "Dites ce que c'est",
@@ -439,18 +286,10 @@ const fr: Record<keyof typeof en, string> = {
   "landing.step3Body":
     "Prenez un moment où tout le monde est libre. Si quelqu'un ne l'est plus, la sortie le signale.",
   "landing.title": "Une date libre pour tout le monde.",
-  "landing.kindsTitle": "À quoi ça sert",
-  "landing.kindsHeading": "Toutes les raisons de sortir.",
-  "landing.shootBody":
-    "La même chose, avec ce qu'il faut pour un shooting : des rôles, une équipe, et les photos livrées dans une galerie privée.",
-  "landing.outingBody":
-    "Un dîner, un musée, une balade, un concert. Un lieu, une date, et qui vient.",
 
   "start.title": "Que prévoyez-vous ?",
   "start.submit": "Obtenir le lien",
-  "start.asks": "La demande sera envoyée à {name}.",
   "start.list": "Vos sorties",
-  "start.ownShoot": "Vous le gérez vous-même.",
   "start.remove": "Retirer",
   "notes.save": "Enregistrer les notes",
   "notes.saved": "Les notes sont enregistrées.",
@@ -475,11 +314,7 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.whenWhere": "Quand et où",
   "sortie.when": "Quand",
   "sortie.where": "Où",
-  "sortie.character": "Personnage",
   "sortie.lasts": "Durée",
-  "sortie.byShoot": "Photographié par {photographer} pour {client}",
-  "sortie.bySelf": "Photographié par {photographer}",
-  "sortie.open": "Ouvrir le shooting",
   "sortie.ics": "Un autre agenda",
   "sortie.google": "Google Calendar",
   "sortie.copyLink": "Copier le lien",
@@ -489,38 +324,18 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie.",
 
-  "status.requested": "Demandé",
-  "status.accepted": "Accepté",
+  "status.planning": "En préparation",
   "status.scheduled": "Date fixée",
-  "status.completed": "Shooting terminé",
-  "status.delivered": "Photos livrées",
-  "status.accept": "Accepter la demande",
-  "status.outing.accepted": "En préparation",
-  "status.outing.scheduled": "Date fixée",
-  "status.outing.completed": "Terminée",
-  "status.waitForPhotographer": "Le ou la photographe n’a pas encore répondu.",
-
-  "stage.booked": "Prévu",
-  "stage.scheduled": "Date fixée",
-  "stage.shoot": "Jour du shooting",
-  "stage.processing": "Photos sélectionnées",
-  "stage.preview": "Premières photos",
-  "stage.delivered": "Livré",
+  "status.over": "Terminée",
 
   "people.title": "Qui vient",
-  "people.cast": "Équipe",
   "people.joined": "Vient",
   "people.guests": "Invités par e-mail",
   "people.organiser": "Organisateur",
 
   "join.signIn": "Se connecter pour rejoindre",
-  "join.signInInvite": "Se connecter pour accepter",
   "join.by": "{name} vous invite",
-  "join.byNobody": "Vous êtes invité·e",
-  "join.inviteHint":
-    "Un rôle vous attend sur ce shooting. Acceptez-le pour rejoindre l'équipe.",
   "join.cta": "Rejoindre",
-  "join.accept": "Accepter l'invitation",
   "join.in": "Vous venez.",
   "join.was": "Vous y étiez.",
   "join.leave": "Quitter",
@@ -610,7 +425,6 @@ const fr: Record<keyof typeof en, string> = {
   "form.title": "Nouvelle sortie",
   "form.fieldTitle": "Titre",
   "form.fieldTitlePlaceholder": "Samedi au bord de l'eau",
-  "form.photographerUnknown": "Aucun photographe n'a cette page.",
   "form.fieldNotes": "Notes",
   "form.fieldNotesPlaceholder": "Quoi apporter, où se retrouver…",
   "form.fieldRequired": "Ce champ est obligatoire.",
@@ -633,21 +447,14 @@ const fr: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Accounts vous le demande une seule fois.",
 
-  "detail.location": "Lieu",
   "detail.locationTbd": "Lieu à définir",
   "detail.openMaps": "Ouvrir dans Google Maps",
   "detail.addToCalendar": "Ajouter à l'agenda",
-  "detail.characterTbd": "Personnage à définir",
   "detail.status": "Statut",
-  "detail.progress": "Progression",
-  "detail.nextStep": "Prochaine étape",
   "detail.photos": "Photos",
-  "detail.photoAlt": "Shooting {id}",
-  "detail.signInToView": "Connectez-vous pour voir ce shooting.",
-  "detail.errorTitle": "Cette sortie n'a pas chargé",
-  "detail.statusUpdated": "Statut mis à jour",
+  "detail.photoAlt": "Photo {number}",
+  "detail.signInToView": "Connectez-vous pour voir cette sortie.",
   "files.title": "Fichiers",
-  "files.none": "Pas encore de fichiers.",
   "files.who": "Seuls les participants à cette sortie les voient ici.",
   "files.count": "{count, plural, one {# fichier} other {# fichiers}} · {size}",
   "files.until": "De {name}, jusqu'au {date}",
@@ -655,17 +462,6 @@ const fr: Record<keyof typeof en, string> = {
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
   "files.open": "Ouvrir dans Transfert",
-  "files.project": "Projet dans Fade",
-  "files.projectHint": "Les photos y restent après la fin des liens.",
-  "files.openProject": "Ouvrir dans Fade",
-  "files.edit": "Retoucher dans Fade",
-  "files.editHint":
-    "Retoucher dans Fade y crée un projet et y copie les photos.",
-  "files.release":
-    "{count, plural, one {# photo finie} other {# photos finies}} · {name}",
-  "files.releaseNumber": "Livraison {number}",
-  "files.releasesAway":
-    "Fade n'a pas répondu : des photos finies envoyées de là manquent peut-être ici.",
   "files.remove": "Retirer",
   "files.connect": "Autoriser l'envoi avec Transfert",
   "files.connectHint":
@@ -677,13 +473,8 @@ const fr: Record<keyof typeof en, string> = {
   "files.sent": "Fichiers envoyés",
   "files.tooMany": "Choisissez {count} fichiers au plus à la fois.",
   "files.wrongSize": "{name} est vide ou dépasse {size}.",
-  "detail.invites": "Liens d'invitation",
 
-  "notif.sortie_requested": "Nouvelle demande de shooting",
-  "notif.sortie_accepted": "Shooting accepté",
   "notif.sortie_scheduled": "Une date est fixée",
-  "notif.photos_added": "Nouvelles photos",
-  "notif.photos_ready": "Photos prêtes",
   "notif.files_ready": "Fichiers prêts",
   "notif.position_shared": "Position partagée",
   "notif.arrived": "Arrivée sur place",
@@ -697,36 +488,8 @@ const fr: Record<keyof typeof en, string> = {
   "notFound.body": "Le lien est peut-être faux, ou la sortie n'existe plus.",
   "app.title": "Sorties — sortir, ensemble",
   "app.description":
-    "Organisez une sortie avec un seul lien : quoi, où, et une date libre pour tout le monde. Les shootings aussi.",
+    "Organisez une sortie avec un seul lien : quoi, où, et une date libre pour tout le monde.",
   "error.kicker": "Erreur",
-
-  "cast.role": "Rôle",
-  "cast.name": "Nom",
-  "cast.namePlaceholder": "Le nom à afficher dans l'équipe",
-  "cast.removePerson": "Retirer cette personne",
-  "cast.add": "Ajouter quelqu'un",
-  "cast.edit": "Modifier les personnages et l'équipe",
-  "cast.save": "Enregistrer",
-
-  "character.label": "Personnages",
-  "character.hint":
-    "Un par shooting, ou plusieurs pour un groupe. Ajoutez « Nom — Série ».",
-  "character.unknown":
-    "Pas encore dans la liste du studio. Il y sera ajouté à l'enregistrement.",
-  "character.add": "Ajouter « {name} »",
-
-  "invite.intro":
-    "Envoyez le lien à un photographe, un cosplayeur ou un assistant. En l'ouvrant, la personne se connecte avec son compte du studio et rejoint l'équipe avec le rôle choisi.",
-  "invite.note": "Note (facultatif)",
-  "invite.notePlaceholder": "Maquillage",
-  "invite.expires": "Expire",
-  "invite.never": "Sans expiration",
-  "invite.days": "{days, plural, one {# jour} other {# jours}}",
-  "invite.until": "jusqu'au {date}",
-  "invite.create": "Créer le lien",
-  "invite.revoke": "Révoquer",
-  "invite.none":
-    "Aucun lien actif. Toute personne ayant le lien du récapitulatif peut voir le shooting, mais seul un lien créé ici l'ajoute à l'équipe.",
 
   "place.add": "Ajouter un lieu",
   "place.change": "Changer le lieu",
@@ -743,62 +506,16 @@ const fr: Record<keyof typeof en, string> = {
   "place.locating": "Localisation…",
   "place.denied": "L'accès à la position a été refusé.",
 
-  "public.request": "Demander un shooting",
-  "public.closed": "N'accepte pas de demandes en ce moment.",
-  "public.upcoming": "Prochains shootings",
-  "public.recent": "Travaux récents",
-  "public.photoCount": "Photos : {count}",
-
-  "profile.kicker": "Profil public",
-  "profile.title": "Votre page",
-  "profile.signIn": "Connectez-vous pour modifier votre profil public.",
-  "profile.handle": "Identifiant",
-  "profile.handleHint":
-    "Votre page est à ce nom. Il est le même dans toutes les apps, et gardé par Accounts.",
-  "profile.noHandle": "Aucun pour l'instant",
-  "profile.chooseHandle": "Le choisir dans Accounts",
-  "profile.changeHandle": "Le changer dans Accounts",
-  "profile.open": "Ouvrir votre page",
-  "profile.headline": "Accroche",
-  "profile.headlinePlaceholder": "Photographe cosplay et portrait — Paris",
-  "profile.bio": "Courte bio",
-  "profile.location": "Basé(e) à",
-  "profile.instagramHint":
-    "Identifiant sans @. Mène à instagram.com/<identifiant>",
-  "profile.accept": "Accepter de nouvelles demandes",
-  "profile.links": "Liens",
-  "profile.linkLabel": "Nom",
-  "profile.linkPlaceholder": "Portfolio",
-  "profile.linkUrl": "URL",
-  "profile.removeLink": "Retirer le lien",
-  "profile.remove": "Retirer",
-  "profile.addLink": "Ajouter un lien",
-  "profile.save": "Enregistrer le profil",
-  "profile.saved": "Enregistré.",
-
-  "failed.fadeAway": "Fade n'a pas répondu. Réessayez dans un instant.",
-  "failed.fadeFull":
-    "Vous êtes dans autant de projets de Fade que possible. Quittez-en ou supprimez-en un, puis réessayez.",
   "failed.accountsAway": "Accounts n'a pas répondu. Réessayez dans un instant.",
-  "failed.alreadyAnswered":
-    "Cette demande a déjà reçu une réponse. Rechargez la page pour la voir.",
   "failed.fileNotSent":
     "Les fichiers ne sont pas passés. Vérifiez la connexion et réessayez.",
-  "failed.inviteOver":
-    "Cette invitation n'est plus valable. Demandez un nouveau lien.",
   "failed.nobodyFound":
     "Cette personne n'est plus trouvable par son nom. Écrivez son adresse e-mail.",
-  "failed.noPhotographer.email":
-    "Aucun photographe n'utilise cette adresse e-mail dans Sorties. Demandez-lui le lien de sa page.",
-  "failed.noPhotographer.handle":
-    "Aucun photographe n'a cette page. Vérifiez le lien reçu.",
   "failed.notAllowed":
     "Vous ne pouvez pas faire cela sur cette sortie. Demandez à la personne qui l'organise.",
   "failed.notConnected":
     "Sorties n'a pas encore le droit de faire cela en votre nom. Autorisez-le, puis réessayez.",
   "failed.notOffered": "Choisissez un moment à venir dans ces jours",
-  "failed.notTakingRequests":
-    "Ce photographe n'accepte pas de demandes en ce moment.",
   "failed.subjectAway.reiya":
     "Reiya n'a pas répondu. Réessayez dans un instant.",
   "failed.sortieNotFound":
@@ -809,16 +526,8 @@ const fr: Record<keyof typeof en, string> = {
     "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
   "failed.studioFull":
     "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
-  "failed.unfit.email":
-    "Ceci n'est pas une adresse e-mail. Cherchez une faute de frappe.",
   "failed.unfit.guests":
     "Invitez 20 personnes au plus, chacune avec une adresse e-mail complète.",
-  "failed.unfit.handle":
-    "Un identifiant a de 2 à 48 lettres sans accent, chiffres ou tirets.",
-  "failed.unfit.links":
-    "Donnez 8 liens au plus, chacun avec une adresse complète, comme https://example.com.",
-  "failed.unfit.names":
-    "Ajoutez 8 personnages et 12 personnes au plus, avec des noms de 80 lettres maximum.",
   "failed.unfit.notes":
     "Ces notes sont trop longues. Restez sous 2 000 caractères.",
   "failed.unfit.other":
@@ -835,20 +544,11 @@ const fr: Record<keyof typeof en, string> = {
 };
 
 const ja: Record<keyof typeof en, string> = {
-  "nav.profile": "自分のページ",
-  "nav.phone": "スマートフォン版 Sorties",
   "nav.continue": "Shikanime Studio で続ける",
-
-  "kind.shoot": "撮影",
-  "kind.outing": "おでかけ",
-
-  "role.photographer": "撮影者",
-  "role.cosplayer": "コスプレイヤー",
-  "role.assistant": "アシスタント",
 
   "landing.eyebrow": "みんなで、おでかけ",
   "landing.body":
-    "食事、美術館、海、撮影。リンクをひとつ送れば、みんなの空きが見え、日時も場所も来る人もひとつにまとまります。",
+    "食事、美術館、海。リンクをひとつ送れば、みんなの空きが見え、日時も場所も来る人もひとつにまとまります。",
   "landing.howTitle": "流れ",
   "landing.howHeading": "思いつきから、日程まで。",
   "landing.step1Title": "内容を決める",
@@ -861,17 +561,10 @@ const ja: Record<keyof typeof en, string> = {
   "landing.step3Body":
     "全員が空いている時間を選びます。あとから誰かの予定が入ると、お知らせします。",
   "landing.title": "みんなが空いている日。",
-  "landing.kindsTitle": "使いみち",
-  "landing.kindsHeading": "でかける理由は、なんでも。",
-  "landing.shootBody":
-    "おでかけに、撮影に必要なものを足して。役割、参加者一覧、写真を届ける非公開ギャラリー。",
-  "landing.outingBody": "食事、美術館、散歩、ライブ。場所と日時と、来る人。",
 
   "start.title": "何を計画しますか？",
   "start.submit": "リンクを取得",
-  "start.asks": "{name}さんに依頼を送ります。",
   "start.list": "あなたの予定",
-  "start.ownShoot": "自分で進行します。",
   "start.remove": "外す",
   "notes.save": "メモを保存",
   "notes.saved": "メモを保存しました。",
@@ -896,11 +589,7 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.whenWhere": "日時と場所",
   "sortie.when": "日時",
   "sortie.where": "場所",
-  "sortie.character": "キャラクター",
   "sortie.lasts": "長さ",
-  "sortie.byShoot": "撮影：{photographer} ／ 依頼：{client}",
-  "sortie.bySelf": "撮影：{photographer}",
-  "sortie.open": "撮影ページを開く",
   "sortie.ics": "ほかのカレンダー",
   "sortie.google": "Google カレンダー",
   "sortie.copyLink": "リンクをコピー",
@@ -910,38 +599,18 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。",
 
-  "status.requested": "依頼中",
-  "status.accepted": "受諾済み",
+  "status.planning": "計画中",
   "status.scheduled": "日程決定",
-  "status.completed": "撮影完了",
-  "status.delivered": "写真納品済み",
-  "status.accept": "依頼を受ける",
-  "status.outing.accepted": "計画中",
-  "status.outing.scheduled": "日程決定",
-  "status.outing.completed": "終了",
-  "status.waitForPhotographer": "撮影者の返事を待っています。",
-
-  "stage.booked": "計画",
-  "stage.scheduled": "日程決定",
-  "stage.shoot": "撮影日",
-  "stage.processing": "写真の選定",
-  "stage.preview": "最初の写真",
-  "stage.delivered": "納品",
+  "status.over": "終了",
 
   "people.title": "参加者",
-  "people.cast": "参加者一覧",
   "people.joined": "参加",
   "people.guests": "メールで招待",
   "people.organiser": "主催",
 
   "join.signIn": "ログインして参加",
-  "join.signInInvite": "ログインして承諾",
   "join.by": "{name}さんからの招待",
-  "join.byNobody": "招待が届いています",
-  "join.inviteHint":
-    "この撮影での役割が用意されています。承諾すると参加者一覧に載ります。",
   "join.cta": "参加する",
-  "join.accept": "招待を承諾",
   "join.in": "参加しています。",
   "join.was": "参加しました。",
   "join.leave": "参加をやめる",
@@ -1027,7 +696,6 @@ const ja: Record<keyof typeof en, string> = {
   "form.title": "新しい予定",
   "form.fieldTitle": "タイトル",
   "form.fieldTitlePlaceholder": "土曜の川べり",
-  "form.photographerUnknown": "このページの撮影者は見つかりません。",
   "form.fieldNotes": "メモ",
   "form.fieldNotesPlaceholder": "持ち物、集合場所など…",
   "form.fieldRequired": "この項目は必須です。",
@@ -1050,21 +718,14 @@ const ja: Record<keyof typeof en, string> = {
   "guest.connectHint":
     "Shikanime Studio アカウントを持つほかの人を探していますか？ 同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
 
-  "detail.location": "場所",
   "detail.locationTbd": "場所未定",
   "detail.openMaps": "Google マップで開く",
   "detail.addToCalendar": "カレンダーに追加",
-  "detail.characterTbd": "キャラクター未定",
   "detail.status": "ステータス",
-  "detail.progress": "進捗",
-  "detail.nextStep": "次のステップ",
   "detail.photos": "写真",
-  "detail.photoAlt": "撮影 {id}",
-  "detail.signInToView": "この撮影を見るにはログインしてください。",
-  "detail.errorTitle": "この依頼を読み込めませんでした",
-  "detail.statusUpdated": "ステータスを更新しました",
+  "detail.photoAlt": "写真 {number}",
+  "detail.signInToView": "この予定を見るにはログインしてください。",
   "files.title": "ファイル",
-  "files.none": "まだファイルはありません。",
   "files.who": "ここで見られるのは、この予定の参加者だけです。",
   "files.count": "{count}件のファイル · {size}",
   "files.until": "{name} から、{date} まで",
@@ -1072,16 +733,6 @@ const ja: Record<keyof typeof en, string> = {
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
   "files.open": "Transfert で開く",
-  "files.project": "Fade のプロジェクト",
-  "files.projectHint": "リンクの期限が過ぎても、写真はそこに残ります。",
-  "files.openProject": "Fade で開く",
-  "files.edit": "Fade で編集",
-  "files.editHint":
-    "「Fade で編集」を押すと、Fade にプロジェクトができ、写真がコピーされます。",
-  "files.release": "完成写真 {count}枚 · {name}",
-  "files.releaseNumber": "リリース{number}",
-  "files.releasesAway":
-    "Fade から応答がないため、そこから送られた完成写真がここにない場合があります。",
   "files.remove": "取り消す",
   "files.connect": "Transfert での送信を許可",
   "files.connectHint":
@@ -1093,13 +744,8 @@ const ja: Record<keyof typeof en, string> = {
   "files.sent": "ファイルを送信しました",
   "files.tooMany": "一度に選べるのは {count}件までです。",
   "files.wrongSize": "{name} は空か、{size} を超えています。",
-  "detail.invites": "招待リンク",
 
-  "notif.sortie_requested": "新しい撮影依頼",
-  "notif.sortie_accepted": "撮影が承諾されました",
   "notif.sortie_scheduled": "日程が決まりました",
-  "notif.photos_added": "新しい写真",
-  "notif.photos_ready": "写真の準備ができました",
   "notif.files_ready": "ファイルの準備ができました",
   "notif.position_shared": "現在地の共有が始まりました",
   "notif.arrived": "到着しました",
@@ -1112,36 +758,8 @@ const ja: Record<keyof typeof en, string> = {
   "notFound.body": "リンクが間違っているか、予定がなくなっています。",
   "app.title": "Sorties — みんなで、おでかけ",
   "app.description":
-    "リンクひとつでおでかけの計画を。何をするか、どこへ行くか、みんなが空いている日。撮影にも。",
+    "リンクひとつでおでかけの計画を。何をするか、どこへ行くか、みんなが空いている日。",
   "error.kicker": "エラー",
-
-  "cast.role": "役割",
-  "cast.name": "名前",
-  "cast.namePlaceholder": "香盤表に載せる名前",
-  "cast.removePerson": "この人を削除",
-  "cast.add": "人を追加",
-  "cast.edit": "キャラクターと参加者を編集",
-  "cast.save": "保存",
-
-  "character.label": "キャラクター",
-  "character.hint":
-    "撮影ごとに1人、併せなら複数。「名前 — 作品名」で追加できます。",
-  "character.unknown":
-    "スタジオのリストにはまだありません。保存時に追加されます。",
-  "character.add": "「{name}」を追加",
-
-  "invite.intro":
-    "撮影者、コスプレイヤー、アシスタントにリンクを送ってください。開くとスタジオのアカウントでログインし、選んだ役割でメンバーに加わります。",
-  "invite.note": "メモ（任意）",
-  "invite.notePlaceholder": "メイク担当",
-  "invite.expires": "有効期限",
-  "invite.never": "期限なし",
-  "invite.days": "{days, plural, other {#日}}",
-  "invite.until": "{date}まで",
-  "invite.create": "リンクを作成",
-  "invite.revoke": "無効にする",
-  "invite.none":
-    "有効なリンクはありません。共有リンクを知っている人は撮影を見られますが、メンバーに加わるにはここで作ったリンクが必要です。",
 
   "place.add": "場所を追加",
   "place.change": "場所を変更",
@@ -1157,63 +775,17 @@ const ja: Record<keyof typeof en, string> = {
   "place.locating": "現在地を取得中…",
   "place.denied": "位置情報の使用が許可されませんでした。",
 
-  "public.request": "撮影を依頼する",
-  "public.closed": "現在、依頼を受け付けていません。",
-  "public.upcoming": "今後の撮影",
-  "public.recent": "最近の作品",
-  "public.photoCount": "写真：{count}",
-
-  "profile.kicker": "公開プロフィール",
-  "profile.title": "あなたのページ",
-  "profile.signIn": "公開プロフィールを編集するにはログインしてください。",
-  "profile.handle": "ユーザー名",
-  "profile.handleHint":
-    "ページのアドレスになる名前です。すべてのアプリで共通で、Accounts で管理します。",
-  "profile.noHandle": "まだありません",
-  "profile.chooseHandle": "Accounts で決める",
-  "profile.changeHandle": "Accounts で変更する",
-  "profile.open": "ページを開く",
-  "profile.headline": "肩書き",
-  "profile.headlinePlaceholder": "コスプレ・ポートレート撮影 — パリ",
-  "profile.bio": "自己紹介",
-  "profile.location": "活動拠点",
-  "profile.instagramHint":
-    "@なしのユーザー名。instagram.com/<ユーザー名> につながります",
-  "profile.accept": "新しい依頼を受け付ける",
-  "profile.links": "リンク",
-  "profile.linkLabel": "名前",
-  "profile.linkPlaceholder": "ポートフォリオ",
-  "profile.linkUrl": "URL",
-  "profile.removeLink": "リンクを削除",
-  "profile.remove": "削除",
-  "profile.addLink": "リンクを追加",
-  "profile.save": "プロフィールを保存",
-  "profile.saved": "保存しました。",
-
-  "failed.fadeAway":
-    "Fade から応答がありません。しばらくしてからもう一度お試しください。",
-  "failed.fadeFull":
-    "参加できる Fade のプロジェクト数の上限に達しています。退出するか削除してから、もう一度お試しください。",
   "failed.accountsAway":
     "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
-  "failed.alreadyAnswered":
-    "このリクエストにはすでに回答があります。ページを再読み込みしてご確認ください。",
   "failed.fileNotSent":
     "ファイルを送信できませんでした。接続を確認して、もう一度お試しください。",
-  "failed.inviteOver": "この招待は無効です。新しいリンクを依頼してください。",
   "failed.nobodyFound":
     "この人は名前で見つけられなくなりました。メールアドレスを入力してください。",
-  "failed.noPhotographer.email":
-    "このメールアドレスのフォトグラファーはSortiesにいません。本人にページのリンクを聞いてください。",
-  "failed.noPhotographer.handle":
-    "このページのフォトグラファーはいません。受け取ったリンクを確認してください。",
   "failed.notAllowed":
     "この予定ではこの操作はできません。主催者に頼んでください。",
   "failed.notConnected":
     "Sortiesはまだあなたの代わりにこれを行えません。許可してから、もう一度お試しください。",
   "failed.notOffered": "期間内の、まだ過ぎていない日時を選んでください",
-  "failed.notTakingRequests":
-    "このフォトグラファーは現在リクエストを受け付けていません。",
   "failed.subjectAway.reiya":
     "Reiyaから応答がありません。しばらくしてからもう一度お試しください。",
   "failed.sortieNotFound": "この予定は削除されたか、別のアカウントのものです。",
@@ -1223,16 +795,8 @@ const ja: Record<keyof typeof en, string> = {
     "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
   "failed.studioFull":
     "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
-  "failed.unfit.email":
-    "メールアドレスとして正しくありません。入力をご確認ください。",
   "failed.unfit.guests":
     "招待は20人までです。それぞれ正しいメールアドレスを入力してください。",
-  "failed.unfit.handle":
-    "ハンドルは2〜48文字の英字、数字、ハイフンにしてください。",
-  "failed.unfit.links":
-    "リンクは8件までです。https://example.com のように完全なアドレスを入力してください。",
-  "failed.unfit.names":
-    "キャラクターは8人、参加者は12人までです。名前は80文字までにしてください。",
   "failed.unfit.notes": "メモが長すぎます。2,000文字以内にしてください。",
   "failed.unfit.other":
     "入力内容をそのまま保存できません。短くして、もう一度お試しください。",

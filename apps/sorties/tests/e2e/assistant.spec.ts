@@ -33,7 +33,7 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
     fc.uniqueArray(words, { minLength: 4, maxLength: 4 }),
   );
   const someone = await person(browser, "Ada");
-  await plan(someone, { kind: "Outing", title: own!, guests: "b@example.com" });
+  await plan(someone, { title: own!, guests: "yuki@example.com" });
   const { page } = someone;
 
   const away = await assistant.call("list_sorties");
@@ -42,7 +42,7 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
   const list = await assistant.call("list_sorties");
   expect(list.structuredContent).toMatchObject({ sorties: [{ title: own }] });
   // Whom someone invited is not the assistant's business.
-  expect(JSON.stringify(list)).not.toContain("b@example.com");
+  expect(JSON.stringify(list)).not.toContain("yuki@example.com");
 
   const asked = { title, place, firstDay: dayFromNow(9), days: 3 };
   const denied = await assistant.call("create_sortie", asked);

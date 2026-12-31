@@ -74,7 +74,7 @@ test("a convention found in Reiya is where friends go with Sorties", async ({
     const sortie = theirs.getByRole("link", { name });
     await expect(sortie).toContainText("Opens Sorties");
     await sortie.click();
-    await page.waitForURL(`${sorties}/sorties/**`);
+    await page.waitForURL(`${sorties}/s/**`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     await page.goto(link);
   });

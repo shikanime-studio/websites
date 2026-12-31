@@ -1,10 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { boitesWords } from "@shikanime-studio/foundation/boites/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...sendingWords.en,
+    ...boitesWords.en,
     "app.description": "Send files with a link that ends when you choose.",
     "news.downloaded": "Your files were downloaded",
     "nav.drive": "Drive",
@@ -22,6 +24,21 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.revokeHint": "Revoke link",
     "send.choose": "Choose files",
     "send.drop": "Or drop files and folders anywhere on this page.",
+    "pick.open": "Choose from Boites",
+    "pick.title": "Files in Boites",
+    "pick.all": "All files",
+    "pick.up": "Up one folder",
+    "pick.empty": "There are no files here.",
+    "pick.add": "Add {count, plural, one {# file} other {# files}} · {size}",
+    "pick.tooMuch":
+      "A link holds up to {count} files and {limit}. Choose fewer.",
+    "pick.again": "Try again",
+    "pick.notAllowed":
+      "Transfert needs your permission to open your files in Boites.",
+    "pick.gone": "It is not in Boites any more.",
+    "pick.away": "Boites did not answer. Try again.",
+    "pick.unanswered":
+      "There was no answer. Check your connection and try again.",
     "send.chosen": "{count, plural, one {# file} other {# files}} · {size}",
     "send.more": "Add files",
     "send.send": "Get a link",
@@ -202,7 +219,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectHint":
       "Let Transfert see your projects to open their folders here. This is asked once.",
     "projects.connect": "Show my projects",
-    "projects.connectFailed": "Accounts did not answer. Try again.",
+    "projects.connectFailed":
+      "There was no answer. Check your connection and try again.",
     "projects.back": "Go back to {app}",
     "projects.none":
       "No project has a folder yet. Projects are made in Fade, and one has a folder when its owner has a drive.",
@@ -237,6 +255,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     ...sendingWords.fr,
+    ...boitesWords.fr,
     "app.description":
       "Envoyez des fichiers avec un lien, qui expire quand vous le voulez.",
     "news.downloaded": "Vos fichiers ont été téléchargés",
@@ -258,6 +277,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.choose": "Choisir des fichiers",
     "send.drop":
       "Ou déposez des fichiers et des dossiers n'importe où sur cette page.",
+    "pick.open": "Choisir dans Boites",
+    "pick.title": "Fichiers dans Boites",
+    "pick.all": "Tous les fichiers",
+    "pick.up": "Dossier parent",
+    "pick.empty": "Il n'y a pas de fichiers ici.",
+    "pick.add":
+      "Ajouter {count, plural, one {# fichier} other {# fichiers}} · {size}",
+    "pick.tooMuch":
+      "Un lien contient jusqu'à {count} fichiers et {limit}. Choisissez-en moins.",
+    "pick.again": "Réessayer",
+    "pick.notAllowed":
+      "Transfert a besoin de votre autorisation pour ouvrir vos fichiers dans Boites.",
+    "pick.gone": "Il n'est plus dans Boites.",
+    "pick.away": "Boites n'a pas répondu. Réessayez.",
+    "pick.unanswered":
+      "Pas de réponse. Vérifiez votre connexion internet et réessayez.",
     "send.chosen":
       "{count, plural, one {# fichier} other {# fichiers}} · {size}",
     "send.more": "Ajouter des fichiers",
@@ -447,7 +482,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.connectHint":
       "Laissez Transfert voir vos projets pour ouvrir leurs dossiers ici. C'est demandé une seule fois.",
     "projects.connect": "Afficher mes projets",
-    "projects.connectFailed": "Accounts n'a pas répondu. Réessayez.",
+    "projects.connectFailed":
+      "Pas de réponse. Vérifiez votre connexion internet et réessayez.",
     "projects.back": "Retour à {app}",
     "projects.none":
       "Aucun projet n'a encore de dossier. Les projets se créent dans Fade, et un projet a un dossier quand son propriétaire a un drive.",
@@ -486,6 +522,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     ...sendingWords.ja,
+    ...boitesWords.ja,
     "app.description": "リンクでファイルを送れます。期限は自由に選べます。",
     "news.downloaded": "ファイルがダウンロードされました",
     "nav.drive": "ドライブ",
@@ -504,6 +541,20 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.choose": "ファイルを選ぶ",
     "send.drop":
       "ファイルやフォルダは、このページのどこにでもドロップできます。",
+    "pick.open": "Boites から選ぶ",
+    "pick.title": "Boites のファイル",
+    "pick.all": "すべてのファイル",
+    "pick.up": "上のフォルダへ",
+    "pick.empty": "ここにファイルはありません。",
+    "pick.add": "{count}ファイルを追加 · {size}",
+    "pick.tooMuch":
+      "1つのリンクに入るのは{count}ファイル、{limit}までです。減らしてください。",
+    "pick.again": "もう一度試す",
+    "pick.notAllowed": "Boites のファイルを開くには、許可が必要です。",
+    "pick.gone": "Boites にはもうありません。",
+    "pick.away": "Boites が応答しませんでした。もう一度お試しください。",
+    "pick.unanswered":
+      "応答がありませんでした。通信状況を確認して、もう一度お試しください。",
     "send.chosen": "{count}ファイル · {size}",
     "send.more": "ファイルを追加",
     "send.send": "リンクを作る",

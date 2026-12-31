@@ -3,10 +3,36 @@ import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import chooseFiles from "../../guide/images/choose-files.webp";
 import received from "../../guide/images/received.webp";
 import sayMore from "../../guide/images/say-more.webp";
+import boites from "../../whats-new/images/boites.webp";
 import emails from "../../whats-new/images/emails.webp";
 
 /** What changed in Transfert, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Send files you already keep in Boites",
+        text: "Press Choose from Boites and check the files you want, in any folder. Whoever gets the link gets a copy, and yours stay where they are.",
+      },
+      fr: {
+        title: "Envoyez des fichiers que vous gardez déjà dans Boites",
+        text: "Appuyez sur Choisir dans Boites et cochez les fichiers voulus, dans n'importe quel dossier. Le lien donne une copie, et les vôtres restent à leur place.",
+      },
+      ja: {
+        title: "Boites に保存したファイルを送る",
+        text: "「Boites から選ぶ」を押して、どのフォルダからでも送りたいファイルを選べます。相手に届くのはコピーで、元のファイルはそのまま残ります。",
+      },
+    },
+    picture: {
+      src: boites,
+      alt: {
+        en: "Two photos chosen in a folder of Boites, to send with a link",
+        fr: "Deux photos choisies dans un dossier de Boites, à envoyer avec un lien",
+        ja: "リンクで送るために Boites のフォルダで選んだ2枚の写真",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

@@ -2,17 +2,10 @@
 import { Option, Schema } from "effect";
 
 /**
- * The form that is open, one at a time: who does the shoot, the date, the days
- * to look in, who is invited, the place, or a time to type.
+ * The form that is open, one at a time: the date, the days to look in, who is
+ * invited, the place, or a time to type.
  */
-export const PAGE_FORMS = [
-  "cast",
-  "date",
-  "days",
-  "guests",
-  "place",
-  "time",
-] as const;
+export const PAGE_FORMS = ["date", "days", "guests", "place", "time"] as const;
 export type PageForm = (typeof PAGE_FORMS)[number];
 
 /** Opens the field to invite people, on the way back from Accounts. */

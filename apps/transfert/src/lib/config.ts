@@ -10,6 +10,9 @@ export const SITE = siteOf("transfert", "VITE_SITE");
 
 export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 
+/** Where people keep the files that they can pick from. */
+export const BOITES_SITE = siteOf("boites", "VITE_BOITES_SITE");
+
 /** Sorties works on the folders of projects from its own site. */
 export const SORTIES_SITE = siteOf("sorties", "VITE_SORTIES_SITE");
 

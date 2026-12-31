@@ -3,6 +3,12 @@ import type { Near, ReadError } from "@shikanime-studio/vfs";
 import type { MessageKey } from "../../i18n/messages";
 import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
 import * as Files from "@shikanime-studio/boites-sdk/files";
+import {
+  boitesPerson,
+  boitesToken,
+  hasBoitesAccess,
+} from "@shikanime-studio/foundation/boites/access";
+import { openBoites } from "@shikanime-studio/foundation/boites/permission";
 import { Plugin } from "@shikanime-studio/plugins";
 import {
   makeTiers,
@@ -15,8 +21,6 @@ import {
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Schema, Scope } from "effect";
 import { family } from "effect/reactivity/Atom";
-import { boitesPerson, boitesToken, hasBoitesAccess } from "../boites/access";
-import { openBoites } from "../boites/permission";
 import { tokenOfProject } from "../boites/project-access";
 import { BOITES_SITE, TRANSFERT_SITE } from "../config";
 import { keepOwner, keptOwner } from "./drive-owner";

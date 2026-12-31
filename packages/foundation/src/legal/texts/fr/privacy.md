@@ -60,18 +60,16 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
-  les personnages, et les noms et adresses e-mail des invités.
-- Qui l'a rejointe, et les photos d'un shooting. Toute personne qui a le lien
-  d'une sortie voit sa date, son lieu, les noms et les photos.
+  et les noms et adresses e-mail des invités.
+- Qui l'a rejointe. Toute personne qui a le lien d'une sortie voit sa date, son
+  lieu et les noms.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
   sorties que vous avez déjà organisées. Personne d'autre ne les voit.
-- La page du photographe, si vous en créez une, avec une copie de votre
-  identifiant. Elle est publique.
-- Si vous retouchez les photos d'une sortie dans Fade : de quel projet il s'agit,
-  et qu'il est à vous. Fade reçoit le titre de la sortie comme nom. Ce que vous
-  envoyez depuis ce projet apparaît sur la sortie, pour ses participants, avec
-  votre nom. Si la sortie avait un dossier partagé auparavant, aussi qui Sorties
-  y a mis.
+- De l'époque où Sorties avait des shootings, jusqu'à fin décembre 2026 : leurs
+  personnages, leurs rôles et leurs invitations, et la page du photographe, que
+  plus personne ne voit. Aussi leurs photos, que voit toute personne qui a le
+  lien de la sortie, et le projet dans Fade où elles étaient, avec qui Sorties y
+  a mis. Rien n'y est ajouté.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute
@@ -91,6 +89,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 - Les photos que vous apportez de Fade pour les envoyer, dans votre navigateur
   seulement, jusqu'à l'envoi ou pendant un jour. Elles sont ensuite effacées quand
   vous ouvrez de nouveau Transfert.
+- Des copies des fichiers que vous choisissez dans [Boites](#boites) pour les
+  envoyer, comme pour tout autre fichier. Transfert n'ouvre vos fichiers là-bas
+  qu'avec votre autorisation, et n'y change rien.
 - Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
   lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
   du lien, et rien sur les autres. Vous seul voyez la liste.

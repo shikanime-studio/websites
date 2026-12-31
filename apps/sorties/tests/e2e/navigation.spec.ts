@@ -28,13 +28,13 @@ test("a draft survives leaving the page and refreshing it", async ({
 }) => {
   const { page } = await person(browser, "Emi");
   await page.setViewportSize(PHONE);
+  await makeQuickly(page, "Aquarium");
   await page.goto("/");
   await whenAlive(page);
   const expectNoReload = await watchReloads(page);
   await page.getByLabel("Title").fill("Ramen after work");
-  const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
-  await tabs.getByRole("link", { name: "Your page" }).click();
-  await expect(page).toHaveURL("/profile");
+  await page.getByRole("link", { name: /Aquarium/ }).click();
+  await page.waitForURL(/\/s\//);
   await page.goBack();
   await expect(page.getByLabel("Title")).toHaveValue("Ramen after work");
   await expectNoReload();
@@ -150,25 +150,6 @@ test("signing out leaves nothing behind", async ({ browser }) => {
   ).not.toContain("secret");
 });
 
-test("the profile keeps what was typed, and then what was saved", async ({
-  browser,
-}) => {
-  const { page } = await person(browser, "Hina");
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByLabel("Headline").fill("Portraits");
-  await page.reload();
-  await expect(page.getByLabel("Headline")).toHaveValue("Portraits");
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
-  await expect(page.getByLabel("Headline")).toHaveValue("Portraits");
-  await page.reload();
-  await expect(page.getByLabel("Headline")).toHaveValue("Portraits");
-  expect(
-    await page.evaluate(() => sessionStorage.getItem("sorties:draft:profile")),
-  ).toBe("null");
-});
-
 test("pages fade into each other, but not while typing or after a swipe", async ({
   browser,
 }) => {
@@ -194,33 +175,29 @@ test("pages fade into each other, but not while typing or after a swipe", async 
   });
   const fades = () =>
     page.evaluate(() => (window as unknown as { fades: number }).fades);
-  const form = page.getByLabel("Headline");
+  const opened = page.getByRole("region", { name: "When and where" });
 
+  await makeQuickly(page, "Aquarium");
   await page.goto("/");
   await whenAlive(page);
   expect(await fades()).toBe(0);
-  await page
-    .getByRole("navigation", { name: "Sorties on a phone" })
-    .getByRole("link", { name: "Your page" })
-    .click();
-  await expect(form).toBeVisible();
+  await page.getByRole("link", { name: /Aquarium/ }).click();
+  await expect(opened).toBeVisible();
   expect(await fades()).toBe(1);
 
   await page.goBack();
-  await expect(form).toHaveCount(0);
+  await expect(opened).toHaveCount(0);
   expect(await fades()).toBe(2);
 
   await page.goForward();
-  await expect(form).toBeVisible();
+  await expect(opened).toBeVisible();
   await page.evaluate(() => Object.assign(window, { isSwipe: true }));
   await page.goBack();
-  await expect(form).toHaveCount(0);
+  await expect(opened).toHaveCount(0);
   expect(await fades()).toBe(3);
 });
 
-test("a sortie leads back to the list, and the tabs to the profile", async ({
-  browser,
-}) => {
+test("a sortie leads back to the list", async ({ browser }) => {
   const { page } = await person(browser, "Nao");
   await page.setViewportSize(PHONE);
   const title = `Outing ${randomUUID()}`;
@@ -233,12 +210,6 @@ test("a sortie leads back to the list, and the tabs to the profile", async ({
   await way.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
   await expect(way).toHaveCount(0);
-
-  const tabs = page.getByRole("navigation", { name: "Sorties on a phone" });
-  await tabs.getByRole("link", { name: "Your page" }).click();
-  await expect(page).toHaveURL("/profile");
-  await tabs.getByRole("link", { name: "Home" }).click();
-  await expect(page).toHaveURL("/");
 });
 
 test("a link that was cut off says that there is nothing, not an error", async ({

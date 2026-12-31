@@ -1,11 +1,8 @@
 import type {
-  MyProfileType,
   PlanType,
   SortieType,
 } from "@shikanime-studio/sorties-sdk/contract";
 import type { ChangeType } from "./changes";
-import type { SortieStatus } from "./sortie/sortie";
-import { Status } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -14,15 +11,11 @@ import {
   isAboutSortie,
   newSorties,
   planWith,
-  profileWith,
   sortiesWith,
-  statusWith,
 } from "./changes";
 
 /** Few of them, so that changes meet what they are about. */
 const token = fc.constantFrom("a", "b");
-const id = fc.constantFrom("1", "2");
-const status = fc.constantFrom(...Status.literals);
 const move = fc.record({
   _tag: fc.constantFrom("joinSharedSortie" as const, "leaveSortie" as const),
   token,
@@ -34,24 +27,9 @@ const window = fc.record({
   windowDays: fc.integer({ min: 1, max: 14 }),
   durationMinutes: fc.integer({ min: 30, max: 900 }),
 });
-const statusChange = fc.record({
-  _tag: fc.constant("changeSortieStatus" as const),
-  id,
-  status,
-});
-const saving = fc.record({
-  _tag: fc.constant("saveMyProfile" as const),
-  headline: fc.string(),
-  bio: fc.string(),
-  location: fc.string(),
-  instagram: fc.string(),
-  links: fc.array(fc.record({ label: fc.string(), url: fc.string() })),
-  acceptRequests: fc.boolean(),
-});
 const creation = fc.record({
   _tag: fc.constant("createSortie" as const),
   shareToken: token,
-  kind: fc.constantFrom("shoot" as const, "outing" as const),
   title: fc.string(),
   description: fc.string(),
   locationName: fc.string(),
@@ -60,22 +38,18 @@ const creation = fc.record({
   guests: fc.constant([]),
 });
 const changes: fc.Arbitrary<ChangeType[]> = fc.array(
-  fc.oneof(move, window, statusChange, saving, creation),
+  fc.oneof(move, window, creation),
 );
 
 const when = new Date(0);
-const sortieOf = (key: string, at: SortieStatus): SortieType => ({
+const sortieOf = (key: "a" | "b"): SortieType => ({
   id: key,
-  kind: "shoot",
   title: "",
   description: "",
-  status: at,
-  ledBy: "p",
-  requestedBy: "c",
-  characterNames: "",
+  status: "planning",
   startsLocal: null,
   timezone: "Europe/Paris",
-  shareToken: key === "1" ? "a" : "b",
+  shareToken: key,
   windowStartsOn: null,
   durationMinutes: 60,
   guests: [],
@@ -83,15 +57,12 @@ const sortieOf = (key: string, at: SortieStatus): SortieType => ({
   locationAddress: "",
   locationLat: null,
   locationLng: null,
-  deliveryReadyAt: null,
   createdAt: when,
   updatedAt: when,
 });
 
 interface World {
-  readonly sorties: readonly SortieType[];
   readonly plans: Readonly<Record<"a" | "b", PlanType>>;
-  readonly profile: MyProfileType;
 }
 const plan: fc.Arbitrary<PlanType> = fc.record({
   viewer: fc.constantFrom("visitor", "member", "owner"),
@@ -106,15 +77,7 @@ const plan: fc.Arbitrary<PlanType> = fc.record({
   guests: fc.constant([]),
 });
 const world: fc.Arbitrary<World> = fc.record({
-  sorties: fc
-    .tuple(status, status)
-    .map(([one, other]) => [sortieOf("1", one), sortieOf("2", other)]),
   plans: fc.record({ a: plan, b: plan }),
-  profile: saving.map(({ _tag, ...fields }) => ({
-    ...fields,
-    handle: null,
-    name: "P",
-  })),
 });
 
 /** What the server makes of one change. */
@@ -129,15 +92,6 @@ function take(before: World, change: ChangeType): World {
   switch (change._tag) {
     case "createSortie":
       return before;
-    case "changeSortieStatus":
-      return {
-        ...before,
-        sorties: before.sorties.map((sortie) =>
-          sortie.id === change.id
-            ? { ...sortie, status: change.status }
-            : sortie,
-        ),
-      };
     case "setWindow":
       return planned(change.token, (old) => ({
         ...old,
@@ -155,24 +109,15 @@ function take(before: World, change: ChangeType): World {
         old.viewer === "owner" ? old : { ...old, viewer },
       );
     }
-    case "saveMyProfile": {
-      const { _tag, ...fields } = change;
-      return { ...before, profile: { ...before.profile, ...fields } };
-    }
   }
 }
 
 /** What the pages show of what was read, while `waiting` is not answered. */
 const shown = (read: World, waiting: ChangeType[]): World => ({
-  sorties: read.sorties.map((sortie) => ({
-    ...sortie,
-    status: statusWith(sortie, waiting),
-  })),
   plans: {
     a: planWith("a", read.plans.a, waiting),
     b: planWith("b", read.plans.b, waiting),
   },
-  profile: profileWith(read.profile, waiting),
 });
 
 describe("a page with changes that wait", () => {
@@ -189,7 +134,8 @@ describe("a page with changes that wait", () => {
 
   it("leaves out the sorties they left", async () => {
     await fc.assert(
-      fc.asyncProperty(world, changes, async ({ sorties }, made) => {
+      fc.asyncProperty(changes, async (made) => {
+        const sorties = [sortieOf("a"), sortieOf("b")];
         const listed = sortiesWith(sorties, made).map((one) => one.shareToken);
         for (const { shareToken } of sorties) {
           const moves = made.filter(
@@ -230,43 +176,18 @@ describe("a change", () => {
       }),
     );
   });
-
-  it("is still read when it waits since ids were numbers", async () => {
-    await fc.assert(
-      fc.property(fc.nat(), status, (id, status) => {
-        const kept = { _tag: "changeSortieStatus", id, status };
-        expect(
-          Schema.decodeUnknownSync(Schema.toCodecJson(Change))(kept),
-        ).toEqual({ ...kept, id: String(id) });
-      }),
-    );
-  });
 });
 
 describe("what waits next to a sortie", () => {
-  it("is what changes its status, its days, or who is in it", async () => {
+  it("is what changes its days, or who is in it", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.oneof(move, window, statusChange, saving, creation),
-        id,
+        fc.oneof(move, window, creation),
         token,
-        async (change, id, shareToken) => {
-          const names = [
-            { id, token: shareToken },
-            { id, token: "" },
-            { id: "", token: shareToken },
-          ];
-          const [both, byId, byToken] = names.map((name) =>
-            isAboutSortie(change, { id: name.id, shareToken: name.token }),
+        async (change, shareToken) => {
+          expect(isAboutSortie(change, { shareToken })).toBe(
+            change._tag !== "createSortie" && change.token === shareToken,
           );
-          // One of the two names is enough, and nothing else counts.
-          expect(both).toBe(byId === true || byToken === true);
-          expect(byId).toBe(
-            change._tag === "changeSortieStatus" && change.id === id,
-          );
-          expect(isAboutSortie(change, { id: "", shareToken: "" })).toBe(false);
-          if (change._tag === "leaveSortie" || change._tag === "setWindow")
-            expect(byToken).toBe(change.token === shareToken);
         },
       ),
     );

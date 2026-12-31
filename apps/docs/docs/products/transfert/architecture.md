@@ -184,6 +184,18 @@ says that the link is locked, and nothing of its files.
 A file on the page comes from a stranger. It is sent with its type fixed
 (`nosniff`), web pages as plain text, and with a policy that lets nothing run.
 
+## Files from Boites
+
+Someone can send files that they keep in [Boites](../boites/index.md). They let
+Transfert open them, with the permission `boites.files` of Accounts. The page
+asks its server at `/rpc/boites` for a token, which counts for Boites only and for
+some minutes, and then asks Boites itself. The window where someone allows it is
+the page `/boites`. Fade does the same, with the same parts: they are in
+`src/boites` of `packages/foundation`.
+
+What they choose comes to the page and goes on as a file of the device would. So
+the link has a copy, which ends with the link, and Boites never hears of it.
+
 ## The drive
 
 Files that stay, for who [chose where to keep them](#where-the-contents-are).

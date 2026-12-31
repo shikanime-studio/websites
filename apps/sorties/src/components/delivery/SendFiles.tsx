@@ -12,11 +12,9 @@ import { FileDrop } from "./FileDrop";
 /** Sends files with Transfert, for a week. */
 export function SendFiles({
   onRefused,
-  sortieId,
   token,
 }: {
   onRefused: () => void;
-  sortieId: string;
   token: string;
 }) {
   const t = useWords();
@@ -24,7 +22,6 @@ export function SendFiles({
   const onlineOnly = useOnlineOnly();
   const limits = { count: MaxFiles, size: FileSize.format(MaxFileBytes, lang) };
   const { sending, send } = useSendFiles({
-    sortieId,
     token,
     limits,
     onRefused,

@@ -1,6 +1,5 @@
 // @vitest-environment node
 import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
-import type { SortieKind, SortieStatus } from "../../schema";
 import type { Permission } from "./transfert";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {
@@ -15,7 +14,6 @@ import * as schema from "../../schema";
 import { Database } from "../database";
 import { openDatabase } from "../database-fixture";
 import { Teller } from "../news/news";
-import { wallTime } from "../planner/zone";
 import {
   fillDelivery,
   finishDelivery,
@@ -39,11 +37,12 @@ const files = fc.array(
   { minLength: 1, maxLength: 6 },
 );
 
-/** Everyone there is: the first four are on the shoot. */
-const people = ["photographer", "client", "cast", "guest", "stranger"] as const;
+/** On one that was a photoshoot, so everyone who can be on a sortie is. */
+const members = ["photographer", "client", "cast", "guest"] as const;
+const people = [...members, "stranger"] as const;
 type Name = (typeof people)[number];
-const member = fc.constantFrom<Name>("photographer", "client", "cast", "guest");
-const others = fc.constantFrom<Name>("client", "cast", "guest", "stranger");
+const member = fc.constantFrom<Name>(...members);
+const anyone = fc.constantFrom<Name>(...people);
 
 /** Transfert as an app sees it: what it holds, and who for. */
 class Held {
@@ -82,17 +81,7 @@ class Held {
 }
 
 /** A sortie of `photographer` for `client`. Everyone may use Transfert. */
-async function sortieOf({
-  isConnected = true,
-  kind = "shoot",
-  status = "completed",
-  startsLocal = null,
-}: {
-  isConnected?: boolean;
-  kind?: SortieKind;
-  status?: SortieStatus;
-  startsLocal?: string | null;
-} = {}) {
+async function sortieOf({ isConnected = true } = {}) {
   const db = openDatabase();
   const now = new Date(NOW);
   const dates = { createdAt: now, updatedAt: now };
@@ -117,9 +106,8 @@ async function sortieOf({
   await db.insert(schema.sorties).values({
     id: "1",
     title: "Shrine",
-    kind,
-    status,
-    startsLocal,
+    kind: "shoot",
+    status: "completed",
     timezone: "Europe/Paris",
     ledBy: "photographer",
     requestedBy: "client",
@@ -196,24 +184,24 @@ const contentsOf = (position: number) => ({
 const NotAllowed = { _tag: "NotAllowed" };
 const few = { numRuns: 25 };
 
-describe("the files of a shoot", () => {
-  it("are sent in the photographer's name, under the shoot's", async () => {
+describe("the files of a sortie", () => {
+  it("are sent in the name of who sends them, under its title", async () => {
     await fc.assert(
-      fc.asyncProperty(files, async (sent) => {
+      fc.asyncProperty(member, files, async (who, sent) => {
         const { held, list, ok, start } = await sortieOf();
-        const id = await start(sent);
+        const id = await start(sent, who);
         for (const position of sent.keys()) {
-          await ok(fillDelivery("photographer", id, contentsOf(position)));
+          await ok(fillDelivery(who, id, contentsOf(position)));
         }
         expect([...held.transfers.values()]).toEqual([
           {
-            userId: "photographer",
+            userId: who,
             title: "Shrine",
             files: sent,
             filled: new Set(sent.keys()),
           },
         ]);
-        const { deliveries } = await list("photographer");
+        const { deliveries } = await list(who);
         expect(deliveries).toMatchObject([
           {
             fileCount: sent.length,
@@ -226,24 +214,19 @@ describe("the files of a shoot", () => {
     );
   });
 
-  it("are seen by the people on it once all are sent, and by nobody else", async () => {
+  it("are seen by everyone on it once all are sent, and by nobody else", async () => {
     await fc.assert(
-      fc.asyncProperty(files, async (sent) => {
+      fc.asyncProperty(member, files, async (sender, sent) => {
         const { list, ok, refused, start } = await sortieOf();
-        const id = await start(sent);
-        for (const who of ["client", "cast", "guest"] as const) {
+        const id = await start(sent, sender);
+        for (const who of members.filter((name) => name !== sender)) {
           expect((await list(who)).deliveries).toEqual([]);
         }
-        await ok(finishDelivery("photographer", id));
-        for (const who of [
-          "photographer",
-          "client",
-          "cast",
-          "guest",
-        ] as const) {
-          const { canSend, deliveries } = await list(who);
-          expect(canSend).toBe(who === "photographer");
-          expect(deliveries).toMatchObject([{ id, isReady: true }]);
+        await ok(finishDelivery(sender, id));
+        for (const who of members) {
+          expect((await list(who)).deliveries).toMatchObject([
+            { id, isReady: true, sender, isMine: who === sender },
+          ]);
         }
         expect(await refused(listDeliveries("stranger", TOKEN))).toMatchObject(
           NotAllowed,
@@ -253,13 +236,13 @@ describe("the files of a shoot", () => {
     );
   });
 
-  it("are the photographer's alone to change", async () => {
+  it("are for their sender alone to change", async () => {
     await fc.assert(
-      fc.asyncProperty(others, files, async (who, sent) => {
-        const { held, refused, start } = await sortieOf();
-        const id = await start(sent);
+      fc.asyncProperty(member, anyone, files, async (sender, who, sent) => {
+        fc.pre(sender !== who);
+        const { held, list, ok, refused, start } = await sortieOf();
+        const id = await start(sent, sender);
         for (const refusal of [
-          await refused(startDelivery(who, TOKEN, sent)),
           await refused(fillDelivery(who, id, contentsOf(0))),
           await refused(finishDelivery(who, id)),
           await refused(removeDelivery(who, id)),
@@ -267,9 +250,24 @@ describe("the files of a shoot", () => {
           expect(refusal).toMatchObject(NotAllowed);
         }
         expect(held.transfers.size).toBe(1);
+        await ok(removeDelivery(sender, id));
+        expect((await list(sender)).deliveries).toEqual([]);
       }),
       few,
     );
+  });
+
+  it("don't come from someone who is not on it", async () => {
+    const { held, refused } = await sortieOf();
+    await fc.assert(
+      fc.asyncProperty(files, async (sent) => {
+        expect(
+          await refused(startDelivery("stranger", TOKEN, sent)),
+        ).toMatchObject(NotAllowed);
+      }),
+      few,
+    );
+    expect(held.transfers.size).toBe(0);
   });
 
   it("stay as they were once they are shown", async () => {
@@ -314,73 +312,23 @@ describe("the files of a shoot", () => {
 });
 
 describe("the others on a sortie", () => {
-  it("hear once of each delivery, and the first marks a shoot ready", async () => {
+  it("hear once of each delivery", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.constantFrom<SortieStatus>(
-          "requested",
-          "accepted",
-          "scheduled",
-          "completed",
-          "delivered",
-        ),
-        fc.constantFrom<SortieKind>("shoot", "outing"),
+        member,
         fc.array(files, { minLength: 1, maxLength: 3 }),
-        fc.integer({ min: -5, max: 5 }),
-        async (status, kind, sent, days) => {
-          const { db, ok, send, told } = await sortieOf({
-            kind,
-            status,
-            startsLocal: wallTime(NOW + days * DAY, "Europe/Paris").slice(
-              0,
-              10,
-            ),
-          });
+        async (who, sent) => {
+          const { ok, send, told } = await sortieOf();
           for (const each of sent) {
-            const id = await send(each);
-            await ok(finishDelivery("photographer", id));
+            const id = await send(each, who);
+            await ok(finishDelivery(who, id));
           }
+          const others = members.filter((name) => name !== who);
           expect(told).toEqual(
-            sent.flatMap(() =>
-              ["client", "cast", "guest"].map((who) => ["files/1", who]),
-            ),
+            sent.flatMap(() => others.map((name) => ["files/1", name])),
           );
-          const [sortie] = await db.select().from(schema.sorties);
-          expect(sortie?.deliveryReadyAt !== null).toBe(
-            kind === "shoot" && status !== "requested" && days <= 0,
-          );
-          expect(sortie?.status).toBe(status);
         },
       ),
-      few,
-    );
-  });
-});
-
-describe("the files of an outing", () => {
-  it("come from anyone on it, and are theirs to take back", async () => {
-    await fc.assert(
-      fc.asyncProperty(member, member, files, async (who, other, sent) => {
-        fc.pre(who !== other);
-        const { held, list, ok, refused, send } = await sortieOf({
-          kind: "outing",
-        });
-        const id = await send(sent, who);
-        const [transfer] = held.transfers.values();
-        expect(transfer?.userId).toBe(who);
-        expect(await list(other)).toMatchObject({
-          canSend: true,
-          deliveries: [{ id, isMine: false, sender: who }],
-        });
-        expect(await refused(removeDelivery(other, id))).toMatchObject(
-          NotAllowed,
-        );
-        expect(
-          await refused(startDelivery("stranger", TOKEN, sent)),
-        ).toMatchObject(NotAllowed);
-        await ok(removeDelivery(who, id));
-        expect((await list(other)).deliveries).toEqual([]);
-      }),
       few,
     );
   });
@@ -392,7 +340,6 @@ describe("when Transfert can't be used", () => {
       fc.asyncProperty(files, async (sent) => {
         const without = await sortieOf({ isConnected: false });
         expect(await without.list("photographer")).toMatchObject({
-          canSend: true,
           isConnected: false,
         });
         const start = startDelivery("photographer", TOKEN, sent);

@@ -15,7 +15,6 @@ const firstDays = {
 
 /** A draft that can be sent. */
 const ready: fc.Arbitrary<SortieDraft> = fc.record({
-  kind: fc.constantFrom("shoot", "outing"),
   title: word,
   days: fc.option(
     fc.record({
@@ -33,7 +32,6 @@ const ready: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.constantFrom("Asia/Tokyo", "Europe/London")),
     }),
   ),
-  photographer: fc.option(fc.record({ handle: word, name: fc.string() })),
 });
 
 const read = (draft: SortieDraft) =>
@@ -46,7 +44,6 @@ describe("readDraft", () => {
         const asked = Result.getOrThrow(read(draft));
         const { place } = draft;
         expect(asked).toMatchObject({
-          kind: draft.kind,
           title: draft.title,
           locationName: place?.label ?? "",
           timezone: draft.about?.timezone ?? "Europe/Paris",
@@ -57,17 +54,6 @@ describe("readDraft", () => {
           guests: [],
         });
         expect(asked.locationLat).toBe(place?.lat ?? undefined);
-      }),
-    );
-  });
-
-  it("asks a photographer for a shoot alone", async () => {
-    await fc.assert(
-      fc.property(ready, (draft) => {
-        const asked = Result.getOrThrow(read(draft));
-        expect(asked.photographerHandle).toBe(
-          draft.kind === "shoot" ? draft.photographer?.handle : undefined,
-        );
       }),
     );
   });

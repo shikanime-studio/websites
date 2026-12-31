@@ -1,18 +1,14 @@
-import type { SortieStatus } from "../../schema";
 import type { CalendarInput, Guest } from "./sharing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { wallTime } from "../planner/zone";
 import {
-  authorsOf,
   buildIcs,
+  meetingInstant,
   parseGuestInput,
   parseGuests,
-  progressStages,
   shareCalendarUrl,
-  shootingInstant,
 } from "./sharing";
-import { SORTIE_STATUSES } from "./sortie";
 
 const Minute = 60_000;
 const Day = 24 * 60 * Minute;
@@ -138,11 +134,11 @@ describe("guest input", () => {
   });
 });
 
-describe("shooting instant", () => {
+describe("meeting instant", () => {
   it("is when the clocks of the place show the time", async () => {
     await fc.assert(
       fc.property(moments, ({ wall, timeZone }) => {
-        const instant = shootingInstant(wall, timeZone);
+        const instant = meetingInstant(wall, timeZone);
         expect(wallTime(instant?.getTime() ?? 0, timeZone)).toBe(wall);
       }),
     );
@@ -151,8 +147,8 @@ describe("shooting instant", () => {
   it("is nine in the morning there without a time", async () => {
     await fc.assert(
       fc.property(dates, zones, (date, timeZone) => {
-        expect(shootingInstant(date, timeZone)).toEqual(
-          shootingInstant(`${date}T09:00`, timeZone),
+        expect(meetingInstant(date, timeZone)).toEqual(
+          meetingInstant(`${date}T09:00`, timeZone),
         );
       }),
     );
@@ -176,7 +172,7 @@ describe("shooting instant", () => {
         ),
         zones,
         (text, timeZone) => {
-          expect(shootingInstant(text, timeZone)).toBeNull();
+          expect(meetingInstant(text, timeZone)).toBeNull();
         },
       ),
     );
@@ -188,7 +184,7 @@ const stamp = (instant: number) =>
 
 /** The instants that a calendar is told, by a reading of our own. */
 const rangeOf = (input: CalendarInput) => {
-  const start = shootingInstant(input.startsLocal, input.timeZone)!.getTime();
+  const start = meetingInstant(input.startsLocal, input.timeZone)!.getTime();
   return [stamp(start), stamp(start + input.durationMinutes * Minute)];
 };
 
@@ -352,95 +348,5 @@ describe("the calendar file", () => {
         }
       }),
     );
-  });
-});
-
-/** Every state that a recap can be in: there are few enough to try them all. */
-const now = Date.UTC(2026, 0, 1);
-const recaps = SORTIE_STATUSES.flatMap((status) =>
-  [null, -Day, 0, Day].flatMap((away) =>
-    [0, 1, 42].map((photoCount) => ({ status, away, photoCount })),
-  ),
-);
-const stagesOf = ({
-  status,
-  away,
-  photoCount,
-}: {
-  status: SortieStatus;
-  away: number | null;
-  photoCount: number;
-}) =>
-  progressStages({
-    status,
-    photoCount,
-    startsLocal: away === null ? null : "a date",
-    shootingInstant: away === null ? null : new Date(now + away),
-    now: new Date(now),
-  });
-const doneIn = (recap: (typeof recaps)[number]) =>
-  new Set(
-    stagesOf(recap)
-      .filter(({ state }) => state === "done")
-      .map(({ key }) => key),
-  );
-
-describe("who a shoot is by and for", () => {
-  const names = fc.string({ minLength: 1, maxLength: 20 });
-
-  it("names each person once", async () => {
-    await fc.assert(
-      fc.property(names, names, (photographerName, clientName) => {
-        const by = authorsOf({ photographerName, clientName });
-        expect(Object.values(by.names)).toEqual([
-          ...new Set([photographerName, clientName]),
-        ]);
-      }),
-    );
-  });
-});
-
-describe("progress, in every state there is", () => {
-  it("shows the first stage that is not done as the current one", () => {
-    for (const recap of recaps) {
-      const states = stagesOf(recap).map(({ state }) => state);
-      const first = states.findIndex((state) => state !== "done");
-      expect(states.indexOf("current")).toBe(first);
-      expect(states.lastIndexOf("current")).toBe(first);
-    }
-  });
-
-  it("says a stage is done exactly when it is", () => {
-    for (const recap of recaps) {
-      const { status, away, photoCount } = recap;
-      const isDelivered = status === "delivered";
-      const isCompleted = isDelivered || status === "completed";
-      const done = doneIn(recap);
-      expect(done.has("booked")).toBe(true);
-      expect(done.has("scheduled")).toBe(away !== null);
-      expect(done.has("shoot")).toBe(isCompleted || (away ?? 0) < 0);
-      expect(done.has("processing")).toBe(isDelivered || photoCount > 0);
-      expect(done.has("preview")).toBe(isDelivered || photoCount > 0);
-      expect(done.has("delivered")).toBe(isDelivered);
-    }
-  });
-
-  it("never takes a stage back as the sortie moves on", () => {
-    const rank = (recap: (typeof recaps)[number]) => [
-      SORTIE_STATUSES.indexOf(recap.status),
-      recap.away === null ? -Infinity : -recap.away,
-      recap.photoCount,
-    ];
-    for (const before of recaps) {
-      for (const after of recaps) {
-        const later = rank(after);
-        if (rank(before).every((value, index) => value <= later[index]!)) {
-          const done = doneIn(after);
-          expect([...doneIn(before)].filter((key) => !done.has(key))).toEqual(
-            [],
-          );
-        }
-      }
-    }
   });
 });
