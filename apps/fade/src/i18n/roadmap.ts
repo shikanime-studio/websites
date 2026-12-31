@@ -20,22 +20,5 @@ export const plans: readonly Plan[] = [
       },
     },
   },
-  {
-    stage: "next",
-    words: {
-      en: {
-        title: "Plan a photoshoot with your project",
-        text: "Say who, where and which looks when you make a project, and the plan stays beside its photos.",
-      },
-      fr: {
-        title: "Préparez un shooting avec votre projet",
-        text: "Dites qui, où et quelles tenues en créant un projet, et le plan reste à côté des photos.",
-      },
-      ja: {
-        title: "プロジェクトと一緒に撮影を計画",
-        text: "プロジェクトを作るときに、参加者、場所、衣装を決められます。計画は写真のそばに残ります。",
-      },
-    },
-  },
   ...plansEverywhere,
 ];
