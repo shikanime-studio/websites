@@ -2,7 +2,7 @@ import type { PointerEvent } from "react";
 import type { OnPage } from "../../lib/photos/gestures";
 import type { Point } from "../../lib/photos/zoom";
 import type { Stroke, Tool } from "./usePhotoTool";
-import { useAtomSet } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRef } from "react";
 import {
   dragOf,
@@ -10,15 +10,17 @@ import {
   placesIn,
   pointIn,
 } from "../../lib/photos/gestures";
+import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
 
 /**
  * One pointer uses the tool in hand, or moves the photo where the tool does
  * nothing with it. Two pinch the photo. A finger leaves one that shows whole
- * where it is, as it sweeps to the next.
+ * where it is, as it sweeps to the next, unless the hand is in use.
  */
 export function usePhotoPointers(tool: Tool) {
   const zoom = useAtomSet(zoomActionAtom);
+  const hasHand = useAtomValue(photoToolAtom) === "hand";
   const strokeRef = useRef<Stroke>(null);
   const pointersRef = useRef(new Map<number, Point>());
   /** Where a pointer came down that may still be a click. */
@@ -56,7 +58,7 @@ export function usePhotoPointers(tool: Tool) {
       const before = [...pointers.values()];
       pointers.set(pointerId, pointIn(currentTarget, event));
       dragOf(
-        event.pointerType !== "touch",
+        hasHand || event.pointerType !== "touch",
         ...([before, [...pointers.values()]] as const),
       ).forEach(zoom);
     },

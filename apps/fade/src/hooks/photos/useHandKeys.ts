@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import { useAtomSet } from "@effect/atom-react";
 import { useHeldKeys, useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useRef } from "react";
-import { isHandLentAtom } from "../../lib/photos/tool-atom";
+import { isHandLentAtom, isHandTakenAtom } from "../../lib/photos/tool-atom";
 import { isAmongPhotos } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 
@@ -39,8 +39,16 @@ function useIsFree(stageRef: RefObject<Element | null>) {
   };
 }
 
+/** One key takes the hand, and another goes back to the tool under it. */
+function useTakingKeys() {
+  const take = useAtomSet(isHandTakenAtom);
+  const options = { enabled: isAmongPhotos, requireReset: true };
+  useHotkey(shortcuts.takeHand, () => take(true), options);
+  useHotkey(shortcuts.takeTool, () => take(false), options);
+}
+
 /** While a key is held, a drag moves the photo whatever tool is in use. */
-export function useHandKeys(stageRef: RefObject<Element | null>) {
+function useHoldingKey(stageRef: RefObject<Element | null>) {
   const lend = useAtomSet(isHandLentAtom);
   const heldKeys = useHeldKeys();
   const isFree = useIsFree(stageRef);
@@ -60,4 +68,10 @@ export function useHandKeys(stageRef: RefObject<Element | null>) {
     if (heldKeys.length === 0) lend(false);
   }, [heldKeys, lend]);
   useEffect(() => () => lend(false), [lend]);
+}
+
+/** The keys of the hand, over the photo of a stage. */
+export function useHandKeys(stageRef: RefObject<Element | null>) {
+  useTakingKeys();
+  useHoldingKey(stageRef);
 }

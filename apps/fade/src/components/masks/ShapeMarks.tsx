@@ -7,17 +7,22 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { shapeViewAtom, shownShapesAtom } from "../../lib/masks/shape-atoms";
+import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { onPage } from "../../lib/photos/zoom";
 import { shownPlaceAtom } from "../../lib/photos/zoom-atoms";
 import { LinearShape } from "./LinearShape";
 import { RadialShape } from "./RadialShape";
 import { ShapePin } from "./ShapePin";
 
-/** Where the steps with a shape are on the photo, to pull at and to choose. */
+/**
+ * Where the steps with a shape are on the photo, to pull at and to choose. The
+ * hand goes through them.
+ */
 export function ShapeMarks() {
   const shown = useAtomValue(shownPlaceAtom);
   const view = useAtomValue(shapeViewAtom);
   const { chosen, others } = useAtomValue(shownShapesAtom);
+  const hasHand = useAtomValue(photoToolAtom) === "hand";
   if (!shown || !view || (!chosen && others.length === 0)) return null;
   const { place, ratio } = shown;
   return (
@@ -25,7 +30,7 @@ export function ShapeMarks() {
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <svg
         viewBox={`0 0 ${place.width} ${place.height}`}
-        className="absolute overflow-visible"
+        className={`absolute overflow-visible ${hasHand ? "**:pointer-events-none" : ""}`}
         style={{
           ...onPage(place, ratio),
           // Seen on a light photo as on a dark one.

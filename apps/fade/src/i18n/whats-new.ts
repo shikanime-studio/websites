@@ -22,6 +22,7 @@ import steps from "../../guide/images/steps.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
+import hand from "../../whats-new/images/hand.webp";
 import layers from "../../whats-new/images/layers.webp";
 import size from "../../whats-new/images/size.webp";
 import sortie from "../../whats-new/images/sortie.webp";
@@ -411,6 +412,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "プリセットとエフェクトを共有",
         text: "「モジュール」で「自作のものを共有」を押すと、だれでも使えるかを Fade がその場で確認します。スタジオの確認後、だれでも追加できるようになります。写真が送られることはありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "An arrow to select, a hand to move",
+        text: "Both are in the bar over the photo. The arrow (V) selects steps and pulls at their shapes. The hand (H) only moves the photo, whatever lies on it. Hold Space to have the hand for a moment. Rest on a button of the bar to read its key.",
+      },
+      fr: {
+        title: "Une flèche pour sélectionner, une main pour déplacer",
+        text: "Les deux sont dans la barre sur la photo. La flèche (V) sélectionne les étapes et ajuste leurs formes. La main (H) ne fait que déplacer la photo, quoi qu’il y ait dessus. Maintenez Espace pour prendre la main un instant. Survolez un bouton de la barre pour lire sa touche.",
+      },
+      ja: {
+        title: "矢印で選択、手のひらで移動",
+        text: "どちらも写真の上のバーにあります。矢印（V）はステップを選び、その形を調整します。手のひら（H）は、上に何があっても写真だけを動かします。スペースキーを押している間だけ手のひらにすることもできます。バーのボタンにマウスを重ねると、キーがわかります。",
+      },
+    },
+    picture: {
+      src: hand,
+      alt: {
+        en: "The bar over a photo, with the hand in use beside the arrow.",
+        fr: "La barre sur une photo, avec la main active à côté de la flèche.",
+        ja: "写真の上のバー。矢印の隣で手のひらが使われています。",
       },
     },
   },

@@ -184,6 +184,7 @@ All paths are in
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
 | `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
+| `src/hooks/shortcuts/useKeyTip.ts` | the keys of a shortcut, for the bubble of its button |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |

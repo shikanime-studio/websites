@@ -698,9 +698,14 @@ middle, and the wheel and the keys take it no further out.
 - A mouse also moves a photo that shows whole. A finger doesn't, as it sweeps to
   the next photo there. A photo that was only moved leaves the others in the
   middle.
-- While Space is held, a drag moves the photo with any tool, in `tool-atom.ts`.
-  The tool waits, and its marks go, so that nothing on the photo catches the
-  pointer.
+- With the hand, a drag moves the photo whatever tool is in use, in
+  `tool-atom.ts`. It is taken in the bar over the photo or with `H`, and lent
+  while Space is held. The tool waits, its marks go, and shapes stay in sight but
+  don't catch the pointer.
+- The other button of the bar, or `V`, goes back to what waits: selecting, or the
+  tool in use, whose icon it has. Taking another tool or leaving Edit puts the
+  hand away as well.
+- Selecting still moves the photo by a drag that starts on no shape.
 - Space presses the control that the keyboard is on. It only moves the photo
   once the pointer goes over it, or while no control has the focus.
 
