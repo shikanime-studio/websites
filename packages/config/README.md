@@ -31,6 +31,11 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
+`scripts/pending-migrations.ts` is `pnpm db:pending` in every app with a
+database. It fails while the live database waits for a migration.
+`src/app-builds.ts` says how Cloudflare builds each app, and which changes start
+a build. `alchemy.run.ts` sets that up.
+
 ## A new app
 
 ```json

@@ -40,6 +40,9 @@ catalogs:
     '@alchemy.run/cloudflare':
       specifier: 2.0.0-beta.85
       version: 2.0.0-beta.85
+    '@distilled.cloud/cloudflare':
+      specifier: 1.0.0-rc.18
+      version: 1.0.0-rc.18
     '@effect/platform-node-shared':
       specifier: 4.1.2
       version: 4.1.2
@@ -284,6 +287,9 @@ importers:
       '@alchemy.run/cloudflare':
         specifier: catalog:infra
         version: 2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/node@26.4.1)(alchemy@2.0.0-beta.85(@effect/platform-node@4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0)))(@types/react@19.2.18)(effect@4.1.2)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.2)(typescript@5.9.3)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+      '@distilled.cloud/cloudflare':
+        specifier: catalog:infra
+        version: 1.0.0-rc.18(effect@4.1.2)
       '@effect/platform-node':
         specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(redis@6.3.1(@opentelemetry/api@1.9.0))

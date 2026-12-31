@@ -118,9 +118,6 @@ node scripts/register-client.mjs --id transfert --name Transfert \
 
 ## Deploy
 
-Merging to `main` does **not** deploy it. After a merge, in `apps/transfert`:
-
-```sh
-pnpm db:migrate:remote         # only when there is a new migration
-pnpm build && pnpm run deploy
-```
+Merging to `main` deploys it, unless its live database still waits for a
+migration: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

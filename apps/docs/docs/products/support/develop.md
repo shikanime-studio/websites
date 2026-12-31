@@ -78,4 +78,6 @@ The first time, in this order:
 5. Run `pnpm run build` and `pnpm run deploy`.
 6. Each helper signs in to Support once. Before that, the bell can't tell them.
 
-Later changes are deployed [by hand](../../contributing/deploy-a-web-app.md#deploy-by-hand).
+Later changes are deployed when they are merged, unless the live database still
+waits for a migration: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

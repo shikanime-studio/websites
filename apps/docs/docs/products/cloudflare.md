@@ -21,16 +21,16 @@ flowchart LR
 | App                               | Built with     | Database    | Files       | On a merge to `main` |
 | --------------------------------- | -------------- | ----------- | ----------- | -------------------- |
 | [Fade](./fade/index.md)           | TanStack Start | `fade`      | none        | deployed             |
-| [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | by hand              |
-| [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
+| [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | deployed             |
+| [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | deployed             |
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
 | [Accounts](./accounts/index.md)   | TanStack Start | `accounts`  | none        | deployed             |
-| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | by hand              |
-| [Support](./support/index.md)     | TanStack Start | `support`   | none        | by hand              |
+| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | deployed             |
+| [Support](./support/index.md)     | TanStack Start | `support`   | none        | deployed             |
 | [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
 | [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
 | [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |
-| [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | by hand, with Alchemy |
+| [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | deployed             |
 
 ## How a merge goes live
 
@@ -38,14 +38,27 @@ flowchart LR
 sequenceDiagram
   participant P as Pull request
   participant G as GitHub Actions
-  participant W as Workers Builds
   participant C as Cloudflare
   P->>G: types, lint, tests, build
-  P->>W: build, without putting it live
   Note over P: approved and merged
-  P->>W: main changed
-  W->>C: build and deploy each app
+  P->>C: main changed
+  C->>C: build the apps that the change is in
+  C->>C: does the live database have every migration?
+  C->>C: deploy
 ```
+
+Cloudflare builds and deploys from `main`, with Workers Builds:
+
+- An app is built when its folder changes, or a package that it uses. A change
+  of only its tests builds nothing
+- An app whose live database waits for a migration is held back: its build
+  fails, and says which one. Start the build again once it is applied
+- Other branches aren't built. The free plan has 3,000 minutes a month, and
+  builds one app at a time
+
+`alchemy.run.ts` sets this up for every app with a `wrangler.jsonc`, from
+`packages/config/src/app-builds.ts`. When an app starts to use another package,
+or is new, [apply it again](../infrastructure/guides/change-cloud-resources.md#change-the-builds-of-the-web-apps).
 
 To deploy an app yourself, or to go back, see
 [Deploy a web app](../contributing/deploy-a-web-app.md).
@@ -56,7 +69,7 @@ To deploy an app yourself, or to go back, see
   The address is created when the app is deployed.
 - **`alchemy.run.ts`**, at the root of the repository: the databases themselves,
   in Western Europe, the rule that holds back an address that floods the APIs,
-  and the whole Worker of the site of Hakurei. See
+  and the builds that deploy each app. See
   [Cloud](../infrastructure/cloud.md).
 - **Secrets** are set with `wrangler secret put`, and are never in Git.
 
