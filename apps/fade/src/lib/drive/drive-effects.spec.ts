@@ -13,7 +13,6 @@ import {
   syncEffects,
   writeEffect,
 } from "./drive-effects";
-import { driveFolderFor, PluginsFolder } from "./drive-sync";
 
 const { runPromise } = Effect;
 type Drive = Effect.Success<typeof makeMemory>;
@@ -218,16 +217,5 @@ describe("removeEffect", () => {
     await runPromise(removeEffect(drive, "a"));
     const { offers } = await theirs.sync(drive, false);
     expect(offers.map(({ key }) => key)).toEqual(["b"]);
-  });
-});
-
-describe("driveFolderFor", () => {
-  it("gives a folder of photos another name than that of the effects", async () => {
-    const drive = await runPromise(makeMemory);
-    const folder = await runPromise(
-      driveFolderFor(drive, PluginsFolder, new Set()),
-    );
-    const { name } = await runPromise(drive.stat(folder));
-    expect(name).not.toBe(PluginsFolder);
   });
 });

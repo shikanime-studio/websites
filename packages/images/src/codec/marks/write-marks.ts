@@ -244,6 +244,13 @@ export const ratePacket = (
     return changeBetween(bytes, encodeXmp(after));
   });
 
+/** A packet that says nothing yet. */
+export const emptyPacket = encodeXmp(emptyXmp);
+
+/** The marks in a packet. */
+export const marksOfPacket = (packet: Uint8Array): Outcome<Marks> =>
+  Result.flatMap(decodeXmp(packet), marksOfXmp);
+
 /** A packet that says nothing but these marks. */
 export const packetOfMarks = (marks: Marks): Outcome<Uint8Array<ArrayBuffer>> =>
   Result.map(rateXmp(emptyXmp, marks), encodeXmp);

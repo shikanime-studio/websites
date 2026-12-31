@@ -23,6 +23,19 @@ test("a link shows its outline until its files are known", async ({ page }) => {
   await expect(loading).toHaveCount(0);
 });
 
+test.describe("before the page runs", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const path of [`/t/${SampleId}`, "/r/anyrequest", "/boites"]) {
+    test(`${path} waits, and tells of no failure`, async ({ page }) => {
+      await page.goto(path);
+      const main = page.getByRole("main");
+      await expect(main.getByRole("status")).toBeVisible();
+      await expect(main).not.toContainText(/no answer|did not answer/i);
+    });
+  }
+});
+
 test("the pages of who is signed in stay where they are while they load", async ({
   page,
 }) => {

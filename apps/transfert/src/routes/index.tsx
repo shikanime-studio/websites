@@ -1,3 +1,4 @@
+import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
@@ -110,6 +111,42 @@ function HandedForm({ id }: { id: string }) {
   );
 }
 
+/** The links, which count as seen once they show. Null until they are read. */
+function useTransfers(): readonly TransferRow[] | null {
+  const read = useAtomValue(transfersAtom);
+  const transfers = isInitial(read) ? null : getOrElse(read, () => []);
+  const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
+  useEffect(() => {
+    if (unseen) {
+      Effect.runFork(Effect.ignore(client.markSeen, { log: true }));
+    }
+  }, [unseen]);
+  return transfers;
+}
+
+function LinkList({ rows }: { rows: readonly TransferRow[] }) {
+  const t = useWords();
+  const attempt = useAttempt();
+  const refresh = useAtomRefresh(transfersAtom);
+  async function revoke(linkId: string) {
+    await attempt(client.revokeTransfer(linkId));
+    refresh();
+  }
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <h2 className="studio-label">{t("home.transfers")}</h2>
+      {rows.map((row) => (
+        <TransferRowItem
+          key={row.id}
+          onChanged={refresh}
+          onRevoke={() => revoke(row.id)}
+          row={row}
+        />
+      ))}
+    </div>
+  );
+}
+
 function SignedInArea({
   email,
   handover,
@@ -117,31 +154,13 @@ function SignedInArea({
   email: string;
   handover: string | undefined;
 }) {
-  const t = useWords();
-  const attempt = useAttempt();
-  const read = useAtomValue(transfersAtom);
-  const transfers = isInitial(read) ? null : getOrElse(read, () => []);
-  const refresh = useAtomRefresh(transfersAtom);
+  const transfers = useTransfers();
   const hasRequests = !isInitial(useAtomValue(requestsAtom));
-
-  const unseen = transfers?.some((row) => row.unseen > 0) ?? false;
-  useEffect(() => {
-    if (unseen) {
-      Effect.runFork(Effect.ignore(client.markSeen, { log: true }));
-    }
-  }, [unseen]);
-
   // A link to files that did not all arrive is not one to give to anyone.
   const waiting = useWaitingFiles();
   const linkRows = (transfers ?? []).filter(
     ({ id }) => !waiting.some((transfer) => transfer.id === id),
   );
-
-  async function revoke(linkId: string) {
-    await attempt(client.revokeTransfer(linkId));
-    refresh();
-  }
-
   return (
     <div className="flex w-full flex-col gap-5">
       {handover ? (
@@ -161,19 +180,7 @@ function SignedInArea({
             <GuideOffer />
           ) : null}
           <NotRead />
-          {linkRows.length > 0 ? (
-            <div className="flex w-full flex-col gap-2">
-              <h2 className="studio-label">{t("home.transfers")}</h2>
-              {linkRows.map((row) => (
-                <TransferRowItem
-                  key={row.id}
-                  onChanged={refresh}
-                  onRevoke={() => revoke(row.id)}
-                  row={row}
-                />
-              ))}
-            </div>
-          ) : null}
+          {linkRows.length > 0 ? <LinkList rows={linkRows} /> : null}
           <Text color="secondary" size="sm">
             {email}
           </Text>

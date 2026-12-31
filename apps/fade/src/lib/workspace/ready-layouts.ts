@@ -121,7 +121,7 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
         "column",
         [
           open(["info", "camera", "files"], 260),
-          open(["project", "sort", "match", "copy", "drive"]),
+          open(["project", "sort", "match", "copy"]),
         ],
         300,
       ),
@@ -137,7 +137,7 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
       line(
         "column",
         [
-          open(["sort", "match", "copy", "project", "drive"]),
+          open(["sort", "match", "copy", "project"]),
           open(["info", "camera", "files"], 220),
         ],
         280,

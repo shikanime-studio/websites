@@ -27,8 +27,6 @@ export interface Tool {
   readonly isForPhone?: boolean;
   /** The rendering module that it is no use without. */
   readonly module?: string;
-  /** Whether it is only for who connected a drive. */
-  readonly isForDrive?: boolean;
   /** Whether it has something to say of this file. Without it, always. */
   readonly isFor?: (fileItem: FileItem) => boolean;
   readonly render: (fileItem: FileItem) => ReactNode;
@@ -68,7 +66,6 @@ export const ownToolsAtom = keepAlive(make<readonly Tool[]>([]));
 export interface AtHand {
   readonly hasLayer: boolean;
   readonly hasMask: boolean;
-  readonly hasDrive: boolean;
   readonly isPhone: boolean;
 }
 
@@ -82,13 +79,12 @@ export const allToolsOf = (
 const useful = (
   tools: readonly Tool[],
   fileItem: FileItem,
-  { hasLayer, hasMask, hasDrive, isPhone }: AtHand,
+  { hasLayer, hasMask, isPhone }: AtHand,
 ): readonly Tool[] =>
   tools.filter(
-    ({ isForLayer, isForMask, isForDrive, isForPhone, isFor }) =>
+    ({ isForLayer, isForMask, isForPhone, isFor }) =>
       (hasLayer || !isForLayer) &&
       (hasMask || !isForMask) &&
-      (hasDrive || !isForDrive) &&
       (isPhone || !isForPhone) &&
       (isFor?.(fileItem) ?? true),
   );

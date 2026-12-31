@@ -180,7 +180,7 @@ test("a link that was sent can be changed, and stays the same link", async ({
   await other.goto(link);
   await unlock(other, password!);
   await expect(title(other)).toHaveText(after);
-  await expect(other.getByText(message)).toBeVisible();
+  await expect(other.getByText(message, { exact: true })).toBeVisible();
 
   // And back: without a password, it opens for anyone again.
   await page.getByRole("button", { name: `Change ${after}` }).click();

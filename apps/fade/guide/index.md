@@ -59,10 +59,9 @@ behind the name **Fade**.
 
 - [Open photos from another device](./other-devices.md): those on your computer,
   on your phone
-- [Sync with a drive](./sync-drive.md) to continue elsewhere
-- [Share a project](./share-projects.md): invite people, and choose what they
-  may do
-- [Work on a shared project](./shared-projects.md) with others
+- [Sync a project](./sync-drive.md) to continue elsewhere
+- [Share a project](./share-projects.md): invite people, and work on the same
+  photos
 - [Connect an assistant](./assistant.md) such as Claude, to look at your
   photos or edit them
 
@@ -96,14 +95,14 @@ on that is under
   browser doesn't see them unless you sync, and clearing the site's data deletes
   them.
 - **Nothing is uploaded by default.** Photos leave your computer only when you
-  [sync a project](./sync-drive.md),
+  [sync a project](./sync-drive.md) or [share it](./share-projects.md),
   [open them on another device](./other-devices.md) of yours,
-  [send them to a shared one](./shared-projects.md) or
+  [send them with a link](./export.md#send-photos-with-a-link) or
   [connect an assistant](./assistant.md). If you
   [ask for an edit](./ask.md) through a provider, your
   words and where the sliders are go to the provider, and the photo does not.
 - **Signing in is optional.** It shows your name and picture, and is needed for
-  your other devices and for shared projects.
+  your other devices, and to sync or share a project.
 - **Your visits are not recorded.**
 - **When a page breaks, we are told.** The kind of the error, where in our code
   and your browser are sent, and nothing about your photos.

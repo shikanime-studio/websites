@@ -4,13 +4,15 @@ import {
   StudioFrame,
   StudioPageHeader,
 } from "@shikanime-studio/design";
+import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Plus, Users } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { BrokenHere } from "../attention/BrokenHere";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
+import { OpenInvitations } from "../sharing/OpenInvitations";
 import { NewProject } from "./NewProject";
 import { OpenShared } from "./OpenShared";
 import { ProjectList } from "./ProjectList";
@@ -20,6 +22,7 @@ import { TakeLink } from "./TakeLink";
 export function ProjectsPage() {
   const t = useWords();
   const navigate = useNavigate();
+  const user = useStudioUser();
   const { new: isCreating = false, link, shared } = useSearch({ from: "/" });
   const setIsCreating = (next: boolean) =>
     void navigate({
@@ -36,23 +39,16 @@ export function ProjectsPage() {
         <StudioPageHeader
           title={t("fade.projects")}
           actions={
-            <div className="flex flex-wrap gap-2">
-              <Button
-                href="/shared"
-                icon={<Users className="h-4 w-4" />}
-                label={t("sharing.title")}
-                variant="secondary"
-              />
-              <Button
-                icon={<Plus className="h-4 w-4" />}
-                label={t("project.new")}
-                onClick={create}
-                variant="primary"
-              />
-            </div>
+            <Button
+              icon={<Plus className="h-4 w-4" />}
+              label={t("project.new")}
+              onClick={create}
+              variant="primary"
+            />
           }
         />
         <BrokenHere />
+        {user && <OpenInvitations />}
         {link !== undefined && (
           <TakeLink key={link} link={link} shared={shared ?? null} />
         )}
