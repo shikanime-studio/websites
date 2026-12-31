@@ -2,7 +2,7 @@
 import type { Vfs } from "@shikanime-studio/vfs";
 import type { PhotoEdits } from "../edits/edits";
 import { contentsOf, makeMemory } from "@shikanime-studio/vfs";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Result } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -20,15 +20,10 @@ import {
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { isUntouched, sameHistory } from "../edits/edits-merge";
 import { EditsStore, photoKey } from "../edits/edits-store";
+import { readEdits, writeEdits } from "../edits/written-edits";
 import { scanPlace } from "../photos/fs";
 import { memoryPlace } from "../projects/place-fixture";
-import {
-  driveFolderFor,
-  readEdits,
-  sendPhotos,
-  syncEdits,
-  writeEdits,
-} from "./drive-sync";
+import { driveFolderFor, sendPhotos, syncEdits } from "./drive-sync";
 
 type Drive = typeof Vfs.Service;
 const { runPromise } = Effect;
@@ -180,7 +175,7 @@ describe("syncEdits", () => {
       const entries = await runPromise(drive.list(folder));
       const { id } = entries.find(({ name }) => name === "a.jpg.fade.json")!;
       const text = await (await runPromise(drive.file(id))).text();
-      const { versions } = await runPromise(readEdits(text));
+      const { versions } = Result.getOrThrow(readEdits(text));
       const ids = new Set(versions.map((version) => version.id));
       expect(added.every((id) => ids.has(id))).toBe(true);
     }
@@ -308,7 +303,7 @@ describe("the file of edits", () => {
     ] as const) {
       const text = writeEdits(edits);
       expect(JSON.parse(text)).toMatchObject({ format });
-      expect(await runPromise(readEdits(text))).toEqual(edits);
+      expect(Result.getOrThrow(readEdits(text))).toEqual(edits);
     }
   });
 });

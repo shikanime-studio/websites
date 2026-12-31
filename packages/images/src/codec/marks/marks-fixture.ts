@@ -10,7 +10,12 @@ export const anyMarks: fc.Arbitrary<Marks> = fc.record(
   { requiredKeys: [] },
 );
 
-const Picks = { picked: "1", unmarked: "0", rejected: "-1" } as const;
+/** What a file says that has these: nothing of a photo without a flag. */
+export const saidOf = ({ stars, flag }: Marks): Marks => ({
+  ...(stars !== undefined && { stars }),
+  ...(flag !== undefined && flag !== "unmarked" && { flag }),
+});
+
 const Goods = { picked: "True", unmarked: null, rejected: "False" } as const;
 
 /** Text that has to be escaped, and that looks like what is searched for. */
@@ -24,22 +29,17 @@ export const xmpStyle = fc.record({
   xmp: fc.constantFrom("xmp", "xap"),
   quote: fc.constantFrom("'", '"'),
   other: otherText,
-  hasPick: fc.boolean(),
 });
 export type XmpStyle =
   typeof xmpStyle extends fc.Arbitrary<infer A> ? A : never;
 
 /** A packet with these marks, among other things. */
 export function buildXmp(marks: Marks, style: XmpStyle): string {
-  const { isElement, xmp, quote: q, other, hasPick } = style;
+  const { isElement, xmp, quote: q, other } = style;
   const { stars, flag } = marks;
   const good = flag && Goods[flag];
   const values = [
     ...(stars === undefined ? [] : [[`${xmp}:Rating`, `${stars}`]]),
-    // Without the other one, "unmarked" can't be said.
-    ...(flag && (hasPick || flag === "unmarked")
-      ? [["dm:pick", Picks[flag]]]
-      : []),
     ...(good ? [["dm:good", good]] : []),
   ] as const;
   const attributes = values.map(([name, value]) => ` ${name}=${q}${value}${q}`);

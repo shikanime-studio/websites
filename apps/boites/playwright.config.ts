@@ -1,6 +1,6 @@
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
 import { googleHere } from "@shikanime-studio/config/stand-in";
-import { environment } from "./tests/e2e/environment";
+import { environment } from "./tests/testings/environment";
 
 export default studioBrowserTests({
   app: "boites",

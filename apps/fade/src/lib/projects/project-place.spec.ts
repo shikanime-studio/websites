@@ -90,7 +90,7 @@ describe("the place of a project", () => {
     );
   });
 
-  it("also has the .xmp files that came later, beside their photos", async () => {
+  it("also has the TIFFs that came later, beside their photos", async () => {
     await fc.assert(
       fc.property(folders, fc.nat(), fc.string(), async (given, pick, text) => {
         const { place, project, files } = await setUp(given);
@@ -98,16 +98,19 @@ describe("the place of a project", () => {
         const from = files.get(photo.source);
         fc.pre(from !== undefined);
         const contents = contentsOf(new Blob([text]));
-        for (const name of [`${baseName(photo.fileName)}.xmp`, "other.xmp"]) {
+        for (const name of [
+          `${baseName(photo.fileName)}.fade.tif`,
+          "other.fade.tif",
+        ]) {
           await runPromise(
             from.create({ folder: from.root, name, ...contents }),
           );
         }
         const items = await runPromise(scanPlace(place.vfs, place));
         const all = items.flatMap((item) => [item, ...item.sidecars]);
-        const late = all.filter(({ name }) => name.endsWith(".xmp"));
+        const late = all.filter(({ name }) => name.endsWith(".fade.tif"));
         expect(late.map(({ name }) => name)).toEqual([
-          `${baseName(photo.name)}.xmp`,
+          `${baseName(photo.name)}.fade.tif`,
         ]);
         expect(await (await runPromise(late[0]!.read)).text()).toBe(text);
         expect(all).toHaveLength(

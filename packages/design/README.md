@@ -444,7 +444,8 @@ const styles = stylex.create({
 The app compiles it with `studioStylex()` from `@shikanime-studio/design/vite`,
 before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
-which the root route links to.
+which the root route links to, and a script of the plugin brings those of code
+that is loaded later. `studioHead` of the foundation package adds both.
 
 ## Keys without words
 

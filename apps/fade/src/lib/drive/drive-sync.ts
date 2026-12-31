@@ -8,19 +8,13 @@ import type {
 import type { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "../edits/edits";
+import type { EditsTooNew, EditsUnreadable } from "../edits/written-edits";
 import type { FileItem } from "../photos/fs";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
-import { Effect, Option, Schema } from "effect";
-import {
-  formatOf,
-  KnownFormats,
-  open,
-  PhotoEditsSchema,
-  systemStamp,
-} from "../edits/edits";
-import { activeEditsAtom } from "../edits/edits-atoms";
-import { isUntouched, mergeEdits, sameHistory } from "../edits/edits-merge";
-import { EditsStore } from "../edits/edits-store";
+import { Effect, Option } from "effect";
+import { isUntouched, sameHistory } from "../edits/edits-merge";
+import { editsHere, takeEdits } from "../edits/exchange-edits";
+import { readEdits, writeEdits } from "../edits/written-edits";
 import { EditsEnding } from "../photos/fs";
 import { plainName } from "../projects/place";
 
@@ -35,44 +29,6 @@ import { plainName } from "../projects/place";
  */
 
 type Drive = typeof Vfs.Service;
-
-/** A newer Fade wrote these edits. Writing over them would lose some. */
-export class EditsTooNew extends Schema.TaggedError<EditsTooNew>()(
-  "EditsTooNew",
-  { format: Schema.Finite },
-) {}
-
-/** This is not a file of edits, although it is called like one. */
-export class EditsUnreadable extends Schema.TaggedError<EditsUnreadable>()(
-  "EditsUnreadable",
-  {},
-) {}
-
-const Marked = Schema.fromJsonString(Schema.Struct({ format: Schema.Finite }));
-const Written = Schema.fromJsonString(
-  Schema.Struct({ format: Schema.Finite, edits: PhotoEditsSchema }),
-);
-
-/** Which version one device looks at is its own business: the newest is sent. */
-export const writeEdits = (edits: PhotoEdits): string =>
-  Schema.encodeSync(Written)({
-    format: formatOf(edits),
-    edits: edits.shown === undefined ? edits : open(edits, edits.fork),
-  });
-
-export const readEdits = Effect.fnUntraced(function* (text: string) {
-  const unreadable = () => new EditsUnreadable();
-  const { format } = yield* Effect.mapError(
-    Schema.decodeUnknownEffect(Marked)(text),
-    unreadable,
-  );
-  if (!KnownFormats.has(format)) return yield* new EditsTooNew({ format });
-  const { edits } = yield* Effect.mapError(
-    Schema.decodeUnknownEffect(Written)(text),
-    unreadable,
-  );
-  return edits;
-});
 
 /** All that Fade puts in the drive is in this folder. */
 export const Home = "Fade";
@@ -121,56 +77,6 @@ export const driveFolderFor = Effect.fnUntraced(function* (
     new Set([PluginsFolder, ...others.map(({ name }) => name)]),
   );
   return yield* folderIn(drive, home, name);
-});
-
-const editsOn = (registry: AtomRegistry, key: string) => {
-  const active = registry.get(activeEditsAtom);
-  return active?.key === key ? active : null;
-};
-
-/** What this device holds. The session of the photo on screen has the latest. */
-const editsHere = Effect.fnUntraced(function* (
-  key: string,
-  registry: AtomRegistry,
-) {
-  const active = editsOn(registry, key);
-  if (active) return active.saved;
-  const store = yield* EditsStore;
-  return Option.getOrUndefined(yield* store.load(key));
-});
-
-/** Adds the edits of another device to those here. Answers with all of them. */
-const takeEdits = Effect.fnUntraced(function* (
-  key: string,
-  theirs: PhotoEdits,
-  registry: AtomRegistry,
-) {
-  const store = yield* EditsStore;
-  /** The session of the photo on screen saves what is changed here. */
-  const takeOnScreen = () => {
-    const active = editsOn(registry, key);
-    if (!active) return undefined;
-    const all = mergeEdits(active.saved, theirs, systemStamp);
-    // Nothing new: do not cut short what the user is doing.
-    if (!sameHistory(all, active.saved)) {
-      const edits = mergeEdits(active.edits, theirs, systemStamp);
-      registry.set(activeEditsAtom, { ...active, edits });
-    }
-    return all;
-  };
-  const shown = takeOnScreen();
-  if (shown) return shown;
-  const mine = Option.getOrUndefined(yield* store.load(key));
-  const opened = takeOnScreen();
-  if (opened) return opened;
-  if (!mine) {
-    yield* store.save(key, theirs);
-    return takeOnScreen() ?? theirs;
-  }
-  const all = mergeEdits(mine, theirs, systemStamp);
-  if (!sameHistory(all, mine)) yield* store.save(key, all);
-  // It was opened before this was saved, and does not have it.
-  return takeOnScreen() ?? all;
 });
 
 /** What was the same on both sides, so that it is not read again. */
@@ -236,7 +142,9 @@ const syncPhotoEdits = Effect.fnUntraced(function* (
       return;
     }
     const file = yield* drive.file(id);
-    const theirs = yield* readEdits(yield* Effect.promise(() => file.text()));
+    const theirs = yield* Effect.fromResult(
+      readEdits(yield* Effect.promise(() => file.text())),
+    );
     const all = yield* takeEdits(key, theirs, registry);
     if (sameHistory(all, theirs)) {
       settled.set(name, { revision, edits: all });

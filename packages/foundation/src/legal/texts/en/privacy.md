@@ -123,6 +123,10 @@ with a link, which [Transfert](#transfert) then keeps, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
+For photos in a folder on your computer, Fade also writes your edits in a file
+beside each photo, if you let it change the folder. Whoever you give that file to
+can read them, with your notes on versions.
+
 When you are signed in, your own devices find each other by themselves. While
 Fade is open with a project made of a folder, our server knows which browser and
 system that device has. When you open it from another one, our server passes on

@@ -349,14 +349,15 @@ decides what the layers are: a step with a mask is drawn at full strength and ha
 that mask, and any other is the photo with all steps up to there. Laid on each
 other they are the finished photo, but for what is brighter than white: the
 engine goes on with that, and a layer can't hold it. That is also why a file in
-HDR has none. `named` gives the names, and the steps as JSON, which go in the
-file as XMP (`output/steps-packet.ts`). Each layer is drawn, read and let go
+HDR has none. `named` gives the names. Each layer is drawn, read and let go
 before the next, and a file ends at 4 GB.
 
-`readSteps` reads those steps from a TIFF again. It takes the file for one from
-outside: it opens only the first directory and the packet, checks where each
-says it is, and fails with `StepsMissing` or `StepsDamaged`. What the JSON says
-is the app's to check.
+`packet` puts XMP in a TIFF, as the last part of the file. `xmpOfTiff` reads it
+again and `changeTiffNotes` changes it, both without the picture
+(`codec/marks/tiff-notes.ts`). They take the file for one from outside: they open
+only the first directory and the packet, check where each says it is, and fail
+with `NotesDamaged`. `smallTiff` makes a TIFF of a small picture, for notes on a
+photo that has no edits yet.
 
 Every format but WebP gets the camera, lens and exposure of the original, or as
 much of them as `notes` says, and how many pixels go to an inch. The

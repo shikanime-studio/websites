@@ -1,6 +1,6 @@
 import type { BrowserContext, Locator, Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { expect } from "@playwright/test";
+import { changeRows } from "@shikanime-studio/config/local-database";
 import { someoneNew } from "@shikanime-studio/config/offline-tests";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { environment } from "./environment";
@@ -13,16 +13,7 @@ const cookiesOf = (baseURL: string) =>
     : {};
 
 /** Changes the database of the server, as someone else would. */
-export const run = (sql: string, tries = 5): void => {
-  const command = ["exec", "wrangler", "d1", "execute", "boites", "--local"];
-  try {
-    execFileSync("pnpm", [...command, "--command", sql], { stdio: "pipe" });
-  } catch (error) {
-    // Another test changes it at this moment.
-    if (tries <= 1 || !String(error).includes("SQLITE_BUSY")) throw error;
-    run(sql, tries - 1);
-  }
-};
+export const run = (sql: string) => changeRows("boites", sql);
 
 /**
  * Someone new, signed in. Accounts is another site, so it is written down here
@@ -33,10 +24,10 @@ export async function signIn(context: BrowserContext, baseURL = "") {
     baseURL,
     ...cookiesOf(baseURL),
     secret: environment.BETTER_AUTH_SECRET,
-    run: (sql) => run(sql),
+    run,
   });
   const person = `accounts-${id}`;
-  run(
+  await run(
     `insert into account (id, account_id, provider_id, user_id, created_at, updated_at)
        values ('${id}', '${person}', 'accounts', '${id}', 0, 0);`,
   );
@@ -46,7 +37,7 @@ export async function signIn(context: BrowserContext, baseURL = "") {
 /** Someone new who has room in the studio's storage. */
 export async function signInWithRoom(context: BrowserContext, baseURL = "") {
   const someone = await signIn(context, baseURL);
-  run(
+  await run(
     `insert into person (id, storage_since) values ('${someone.person}', 1);`,
   );
   return someone;
@@ -128,10 +119,10 @@ const Room = 1024 ** 3;
 export async function filled(person: string, during: () => Promise<void>) {
   const take = (bytes: number) =>
     run(`update person set used_bytes = ${bytes} where id = '${person}';`);
-  take(Room);
+  await take(Room);
   try {
     await during();
   } finally {
-    take(0);
+    await take(0);
   }
 }

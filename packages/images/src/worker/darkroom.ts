@@ -61,6 +61,8 @@ export type DrawnExport = ExportOptions &
   Pick<RenderOptions, "added" | "plugins"> &
   WithPictures & {
     readonly named?: NamedSteps | undefined;
+    /** A packet of XMP to put in a TIFF. */
+    readonly packet?: Uint8Array | undefined;
   };
 
 /** What a file with layers says of them. */
@@ -69,8 +71,6 @@ export interface NamedSteps {
   readonly original: string;
   /** The name of each step of the graph. */
   readonly names: readonly string[];
-  /** The steps themselves, as JSON. */
-  readonly steps: string;
 }
 
 /** A layer goes by its last step. */
@@ -250,7 +250,7 @@ export class Darkroom extends Context.Service<
           const source = sources.get(id);
           if (!source) return yield* new NotOpen({ id });
           const tags = yield* readExif(source);
-          const { plugins, added, pictures, named } = options;
+          const { plugins, added, pictures, named, packet } = options;
           const settled = settleOptions(options);
           const { engine, photo } = yield* prepare(id, pictures);
           const how = { resize: settled.resize, plugins, added };
@@ -264,7 +264,7 @@ export class Darkroom extends Context.Service<
                 }))
               : undefined;
           return yield* encodeDrawing(drawing, settled, {
-            ...{ tags, layers, steps: named?.steps },
+            ...{ tags, layers, packet },
             hasOpacity: canHaveOpacity(source),
           });
         }, Effect.scoped),

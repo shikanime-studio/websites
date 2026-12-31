@@ -53,6 +53,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Your edits save themselves beside your photos",
+        text: "When you edit a photo from a folder on your computer, Fade saves the finished photo as a TIFF beside it. Other apps can open that file. Copy the folder to another computer, make a project of it in Fade, and all your edits are there too.",
+      },
+      fr: {
+        title: "Vos retouches s'enregistrent à côté de vos photos",
+        text: "Quand vous retouchez une photo d'un dossier de votre ordinateur, Fade enregistre la photo finie en TIFF juste à côté. D'autres applications peuvent ouvrir ce fichier. Copiez le dossier sur un autre ordinateur, faites-en un projet dans Fade, et toutes vos retouches y sont aussi.",
+      },
+      ja: {
+        title: "編集が写真の横に自動で保存",
+        text: "パソコンのフォルダーにある写真を編集すると、Fade は仕上がった写真を TIFF として元の写真の横に保存します。このファイルはほかのアプリでも開けます。フォルダーを別のパソコンにコピーして Fade でプロジェクトにすると、編集内容もすべて引き継がれます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Export to this device, to Boites or as a link",
         text: "All the places that your photos can go to are now together at the end of Export. Boites is there from the start: the first time you press it, a window asks whether Fade may keep files there.",
       },
@@ -146,15 +163,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Arrange your edits in steps, like layers",
-        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. Dragging moves the graph; to move a step, hold it for a moment first. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
       },
       fr: {
         title: "Organisez vos retouches en étapes, comme des calques",
-        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. Faire glisser déplace le graphe ; pour déplacer une étape, maintenez-la d'abord un instant. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
       },
       ja: {
         title: "編集をレイヤーのようにステップで整理",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
       },
     },
     picture: {
@@ -414,15 +431,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Your ratings are in your photos",
-        text: "Stars and flags you give in Fade now go into the photo itself, or into an .xmp file beside a RAW, so Lightroom and other apps show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into a TIFF beside a RAW, so other apps can show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
       },
       fr: {
         title: "Vos notes sont dans vos photos",
-        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un fichier .xmp à côté d'un RAW : Lightroom et les autres applications les montrent aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un TIFF à côté d'un RAW : d'autres applications peuvent les montrer aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
       },
       ja: {
         title: "評価が写真の中に入ります",
-        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の .xmp ファイルに書き込まれ、Lightroom などでも表示されます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
+        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の TIFF に書き込まれ、ほかのアプリでも表示できます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
       },
     },
   },
@@ -430,16 +447,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "See the stars from your camera and Lightroom",
-        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW.",
+        title: "See the stars from your camera",
+        text: "The library now shows the stars that your photos already have, from your camera or from another app that writes them into the photo.",
       },
       fr: {
-        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
-        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW.",
+        title: "Retrouvez les étoiles de votre appareil",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, données par votre appareil ou par une autre application qui les écrit dans la photo.",
       },
       ja: {
-        title: "カメラや Lightroom の星をそのまま表示",
-        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取ります。",
+        title: "カメラで付けた星をそのまま表示",
+        text: "カメラやほかのアプリが写真に書き込んだ星が、ライブラリに表示されます。",
       },
     },
   },
@@ -448,15 +465,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Take your steps to another editor, and back",
-        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. Take steps from a TIFF, under Versions, brings them back with their sliders. The file gets much larger, and whoever opens it can also see the photo without your edits.",
+        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
       },
       fr: {
         title: "Emportez vos étapes dans un autre éditeur, et reprenez-les",
-        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Reprendre les étapes d'un TIFF, sous Versions, les ramène avec leurs curseurs. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
+        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
       },
       ja: {
         title: "ステップをほかの編集ソフトへ、そしてまた Fade へ",
-        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。「バージョン」の「TIFF からステップを取り込む」で、スライダーごと戻せます。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
       },
     },
     picture: {

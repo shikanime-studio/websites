@@ -18,6 +18,8 @@ import { countChange, thisChange } from "./store";
  * it before does not.
  */
 
+type EntryRow = typeof entries.$inferSelect;
+
 /** Deletions in one answer. */
 export const BinLength = 200;
 
@@ -69,30 +71,21 @@ const deletedWith = (box: OpenBox, id: string): SQL => sql`(
         and child.last_change = gone.change)
   select id from gone)`;
 
-/** Someone may take the name or the folder in between, but not forever. */
-const Tries = 10;
-
-/** Out of the bin again, under a name that is free. */
-export const putBack = Effect.fnUntraced(function* (
-  store: Store,
-  box: OpenBox,
-  id: string,
-): Effect.fn.Return<Placed, NotFound | Unavailable> {
-  const { db } = store;
-  for (let count = 0; count < Tries; count++) {
-    const row = yield* findAny(store, box, id);
-    if (!row) return yield* new NotFound({ id });
-    // Also when it is asked again.
-    if (row.deletedAt === null) {
-      return { folder: row.folderId, entry: toEntry(row) };
-    }
-    const { isThere } = yield* attempt(() =>
+/** Where it goes: the folder that it was in, or the top if that is gone. */
+const folderFor = ({ db }: Store, box: OpenBox, { folderId }: EntryRow) =>
+  Effect.map(
+    attempt(() =>
       db.get<{ isThere: number }>(
-        sql`select ${isFolderOf(box, row.folderId)} as isThere`,
+        sql`select ${isFolderOf(box, folderId)} as isThere`,
       ),
-    );
-    const folder = isThere ? row.folderId : Root;
-    const others = yield* attempt(() =>
+    ),
+    ({ isThere }) => (isThere ? folderId : Root),
+  );
+
+/** Its own name, or one after it that nothing in the folder has. */
+const nameIn = ({ db }: Store, box: OpenBox, folder: string, name: string) =>
+  Effect.map(
+    attempt(() =>
       db
         .select({ name: entries.name })
         .from(entries)
@@ -103,28 +96,58 @@ export const putBack = Effect.fnUntraced(function* (
             isNull(entries.deletedAt),
           ),
         ),
-    );
-    const name = freeName(row.name, new Set(others.map(({ name }) => name)));
-    const isIt = sql`${entries.id} = ${id}`;
-    yield* attemptOnce(() =>
-      db.batch([
-        countChange(store, box),
-        db
-          .update(entries)
-          .set({
-            folderId: sql`iif(${isIt}, ${folder}, folder_id)`,
-            name: sql`iif(${isIt}, ${name}, name)`,
-            deletedAt: null,
-            lastChange: thisChange(box),
-          })
-          .where(
-            and(
-              isFolderOf(box, folder),
-              sql`${entries.id} in ${deletedWith(box, id)}`,
-            ),
+    ),
+    (others) => freeName(name, new Set(others.map((other) => other.name))),
+  );
+
+/** Puts it there with all that was deleted with it, if that is still free. */
+const placeAgain = (
+  store: Store,
+  box: OpenBox,
+  id: string,
+  { folder, name }: { readonly folder: string; readonly name: string },
+) => {
+  const isIt = sql`${entries.id} = ${id}`;
+  return attemptOnce(() =>
+    store.db.batch([
+      countChange(store, box),
+      store.db
+        .update(entries)
+        .set({
+          folderId: sql`iif(${isIt}, ${folder}, folder_id)`,
+          name: sql`iif(${isIt}, ${name}, name)`,
+          deletedAt: null,
+          lastChange: thisChange(box),
+        })
+        .where(
+          and(
+            isFolderOf(box, folder),
+            sql`${entries.id} in ${deletedWith(box, id)}`,
           ),
-      ]),
-    );
+        ),
+    ]),
+  );
+};
+
+/** Someone may take the name or the folder in between, but not forever. */
+const Tries = 10;
+
+/** Out of the bin again, under a name that is free. */
+export const putBack = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string,
+): Effect.fn.Return<Placed, NotFound | Unavailable> {
+  for (let count = 0; count < Tries; count++) {
+    const row = yield* findAny(store, box, id);
+    if (!row) return yield* new NotFound({ id });
+    // Also when it is asked again.
+    if (row.deletedAt === null) {
+      return { folder: row.folderId, entry: toEntry(row) };
+    }
+    const folder = yield* folderFor(store, box, row);
+    const name = yield* nameIn(store, box, folder, row.name);
+    yield* placeAgain(store, box, id, { folder, name });
   }
   return yield* new Unavailable({ message: "Its folder keeps changing." });
 });

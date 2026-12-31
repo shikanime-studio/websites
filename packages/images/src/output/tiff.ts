@@ -101,7 +101,7 @@ export interface TiffPicture<E> {
   readonly tags: readonly ExifTagEntry[];
   /** What `encodeLayers` made, for programs that know layers. */
   readonly layers?: Blob | undefined;
-  /** A packet of XMP. */
+  /** A packet of XMP. It comes last, where it can grow. */
   readonly notes?: Bytes | undefined;
 }
 
@@ -141,7 +141,7 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
   const each = Array.from({ length: channels }, () => depth);
   const software = latin("Fade\0");
   const { main, details } = splitTags(tags);
-  const entries = [
+  const entriesWith = (notesAt: number): readonly Entry[] => [
     ...main,
     longs(Tag.width, width),
     longs(Tag.height, height),
@@ -169,10 +169,8 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
     ...(notes
       ? [
           {
-            tagId: Tag.notes,
-            type: ByteType,
-            bytes: notes,
-            count: notes.length,
+            ...{ tagId: Tag.notes, type: ByteType, at: notesAt },
+            ...{ bytes: new Uint8Array(), count: notes.length },
           },
         ]
       : []),
@@ -185,21 +183,27 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
         ]
       : []),
   ];
-  const exifAt =
-    next + layOut([...entries, longs(ExifOffsetTagId, 0)], next).length;
-  const first =
-    details.length > 0 ? [...entries, longs(ExifOffsetTagId, exifAt)] : entries;
-  const directories = concat(
-    layOut(first, next),
-    details.length > 0 ? layOut(details, exifAt) : new Uint8Array(),
-  );
-  if (next + directories.length > MostBytes) return yield* new TooManyPixels();
+  const directoriesWith = (notesAt: number): Bytes => {
+    const entries = entriesWith(notesAt);
+    if (details.length === 0) return concat(layOut(entries, next));
+    const withExif = (at: number) =>
+      layOut([...entries, longs(ExifOffsetTagId, at)], next);
+    const exifAt = next + withExif(0).length;
+    return concat(withExif(exifAt), layOut(details, exifAt));
+  };
+  // Where the notes are changes no length.
+  const notesAt = next + directoriesWith(0).length;
+  const directories = directoriesWith(notesAt);
+  if (notesAt + (notes?.length ?? 0) > MostBytes) {
+    return yield* new TooManyPixels();
+  }
   return new Blob(
     [
       concat(latin("MM"), u16(42), u32(next)),
       ...padded,
       ...(layers ? [layers, new Uint8Array(layers.size % 2)] : []),
       directories,
+      ...(notes ? [notes] : []),
     ],
     { type: "image/tiff" },
   );

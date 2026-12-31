@@ -23,7 +23,7 @@ export interface TestedServer {
   /** How its cookies start, when it is not a build. */
   readonly cookiePrefix?: string;
   /** Changes its database, as someone else would. */
-  readonly run: (sql: string) => void;
+  readonly run: (sql: string) => Promise<void> | void;
 }
 
 /**
@@ -38,7 +38,7 @@ export async function someoneNew(
   const name = `Person ${id.slice(0, 8)}`;
   const token = randomBytes(24).toString("hex");
   const now = Math.floor(Date.now() / 1000);
-  run(
+  await run(
     `insert into user (id, name, email, email_verified, created_at, updated_at)
        values ('${id}', '${name}', '${id}@example.com', 1, ${now}, ${now});
      insert into session (id, token, user_id, expires_at, created_at, updated_at)
