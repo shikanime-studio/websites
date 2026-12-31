@@ -42,7 +42,7 @@ description:
 | `console.log`, `console.error`  | `Effect.logWarning`, `Effect.logError`        |
 | `"Something went wrong"`        | words for this error                          |
 
-Copy `apps/support/src/hooks/useRefusal.ts`. `useChange` of
+Copy `apps/links/src/hooks/useRefusal.ts`. `useChange` of
 `packages/foundation` runs the call, and says what went wrong in a toast.
 
 ## What goes wrong

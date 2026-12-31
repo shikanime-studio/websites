@@ -39,8 +39,6 @@ StudioHeader
 - `install` puts the app on the device, from what the key of the settings opens.
   `AppHeader` brings it, and with it the card that invites who comes back on a
   later day, on the first page of the app only. One answer is enough for good.
-  An app that nobody opens for long, such as Support, has
-  `invitesToInstall="never"`.
 - `search` adds the key of the search. On a phone there is no room for it, so it
   is the first line behind the name of the app. `AppHeader` brings the search
   itself: an app only says what can be found in it.

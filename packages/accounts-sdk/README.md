@@ -29,8 +29,6 @@ const found = (token: string) =>
 | `./newsroom`                | `Newsroom`: how the server of an app tells people something            |
 | `./one-tap`                 | what the prompt of Accounts and the app around it tell each other      |
 | `./scopes`                  | what an app's own token must allow. Scripts of Node.js read it too     |
-| `./introduction`            | `IntroductionRpcs`: how a page shows another app who is there          |
-| `./introduced`              | `introducedTo`: checks that, on the server of the other app            |
 | `./contract`                | `AccountsRpcs`: what the pages of Accounts ask its server              |
 | `./devices`, `./email-news` | the parts of it on news by push and by email                           |
 | `./usage`                   | `AppUsage`: what someone uses of an app, as Accounts shows it          |

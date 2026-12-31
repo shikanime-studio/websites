@@ -8,8 +8,11 @@ import { marks, markSize } from "@shikanime-studio/design/marks";
 import { palette } from "@shikanime-studio/design/palette";
 import { sharingPicture } from "@shikanime-studio/design/search/sharing-picture";
 
-/** Hakurei has a picture of its game instead, in its own look. */
-type DrawnApp = Exclude<AppName, "hakurei">;
+/**
+ * Hakurei has a picture of its game instead, in its own look. The code of
+ * Support is gone.
+ */
+type DrawnApp = Exclude<AppName, "hakurei" | "support">;
 
 /**
  * The picture beside a link to a site. It has the name and no other words, as
@@ -23,7 +26,6 @@ export const sharingNames = {
   links: "Links",
   reiya: "Reiya",
   sorties: "Sorties",
-  support: "Support",
   transfert: "Transfert",
   www: "Shikanime Studio",
 } as const satisfies Record<DrawnApp, string>;

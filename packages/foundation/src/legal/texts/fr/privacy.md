@@ -203,17 +203,15 @@ réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
 ### Support
 
-Quand vous nous envoyez un avis, depuis n'importe quelle app, il devient un ticket
-dans Support. Le ticket garde ce que vous et nous y écrivons, l'app dont il
-s'agit, la date de chaque message et le nom de la personne qui s'en occupe. Si
-vous êtes connecté, il est lié à votre compte, avec votre nom, pour que vous
-puissiez lire notre réponse. Accounts donne pour cela votre nom et votre adresse
-e-mail à Support, et l'ajoute aux apps que vous laissez utiliser votre compte.
-Sinon, il ne garde votre adresse e-mail que si vous la laissez pour recevoir une
-réponse. Seuls vous, les administrateurs et les personnes du studio chargées de
-répondre le lisent. Vous voyez le nom de la personne qui répond. Un ticket est
-effacé un an après son dernier changement, à l'ouverture d'un prochain ticket. Si
-vous vous connectez à Support, il garde la copie de votre nom, de votre adresse
+Quand vous nous écrivez dans Support, cela devient un ticket. Le ticket garde ce
+que vous et nous y écrivons, l'app dont il s'agit, la date de chaque message et
+le nom de la personne qui s'en occupe. Si vous êtes connecté, il est lié à votre
+compte, avec votre nom, pour que vous puissiez lire notre réponse. Sinon, il ne
+garde votre adresse e-mail que si vous la laissez pour recevoir une réponse.
+Seuls vous, les administrateurs et les personnes du studio chargées de répondre
+le lisent. Vous voyez le nom de la personne qui répond. Un ticket est effacé un
+an après son dernier changement, à l'ouverture d'un prochain ticket. Si vous
+vous connectez à Support, il garde la copie de votre nom, de votre adresse
 e-mail et de votre photo.
 
 ### Quand quelque chose casse

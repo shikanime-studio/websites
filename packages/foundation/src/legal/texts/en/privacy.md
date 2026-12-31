@@ -182,17 +182,15 @@ you enter its code in the settings of an app, and you can stop it there.
 
 ### Support
 
-When you send us feedback, from any app, it becomes a ticket in Support. The
-ticket keeps what you and we write in it, which app it is about, when each
-message was sent, and who looks after it. If you are signed in, it is tied to
-your account, with your name, so that you can read our answer. Accounts tells
-Support your name and email address for that, and lists Support among the apps
-that you let use your account. If you aren't, it keeps your email address only if
-you leave it there for an answer. Only you and the people of the studio whose
-role is to answer, or who are admins, read it. You see the name of who answers.
-A ticket is erased a year after its last change, the next time that someone opens
-one. If you sign in to Support, it keeps the copy of your name, email address and
-picture.
+When you write to us in Support, it becomes a ticket. The ticket keeps what you
+and we write in it, which app it is about, when each message was sent, and who
+looks after it. If you are signed in, it is tied to your account, with your
+name, so that you can read our answer. If you aren't, it keeps your email
+address only if you leave it there for an answer. Only you and the people of the
+studio whose role is to answer, or who are admins, read it. You see the name of
+who answers. A ticket is erased a year after its last change, the next time that
+someone opens one. If you sign in to Support, it keeps the copy of your name,
+email address and picture.
 
 ### When something breaks
 

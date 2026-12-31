@@ -27,12 +27,12 @@ Run them from the root. Put any app or package after `-C`.
 
 ```sh
 pnpm install                     # once, and after package.json changed
-pnpm -C apps/support dev         # start an app
-pnpm -C apps/support check       # types
-pnpm -C apps/support lint        # rules. lint:fix repairs some
-pnpm -C apps/support test        # unit tests
-pnpm -C apps/support test:e2e    # browser tests, apps only
-pnpm -C apps/support build       # also writes src/routeTree.gen.ts
+pnpm -C apps/links dev         # start an app
+pnpm -C apps/links check       # types
+pnpm -C apps/links lint        # rules. lint:fix repairs some
+pnpm -C apps/links test        # unit tests
+pnpm -C apps/links test:e2e    # browser tests, apps only
+pnpm -C apps/links build       # also writes src/routeTree.gen.ts
 nix fmt                          # formats everything
 ```
 
@@ -47,10 +47,9 @@ With Nix, `nix develop` or `direnv allow` brings the tools.
 | `apps/docs`      | technical documentation, and the design system             |
 | `apps/fade`      | photo editor                                               |
 | `apps/hakurei`   | site of the game Hakurei, with a look of its own           |
-| `apps/links`     | everyone's own page of links                               |
+| `apps/links`     | everyone's own page of links. The example to copy from     |
 | `apps/reiya`     | merch, artists and conventions                             |
 | `apps/sorties`   | going out together, planned on one link                    |
-| `apps/support`   | feedback and tickets. The example to copy from             |
 | `apps/transfert` | sends files with a link that expires                       |
 | `apps/www`       | the studio's site, `shikanime.studio`                      |
 | `packages`       | what apps share. `README.md` lists them                    |
