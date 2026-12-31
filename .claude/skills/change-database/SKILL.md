@@ -82,5 +82,10 @@ Better Auth are Better Auth's, and come from
 `packages/config/src/migrations.ts` runs the migrations, to check that they make
 the tables of the code and keep what is in them. A test that needs the tables of
 a local D1 makes them with `applyMigrations` of
-`@shikanime-studio/config/apply-migrations`. Merging a migration changes the
+`@shikanime-studio/config/apply-migrations`. One in memory is faster, and
+refuses what D1 refuses: `openMemory(migrated().sqlite)` of
+`@shikanime-studio/platform/memory`.
+
+D1 takes 100 values in a statement. Cut a list with `Database.partsOf`, and rows
+with `Database.rowsFor`, of `packages/platform`. Merging a migration changes the
 live database: the merge is the go-ahead.

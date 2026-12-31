@@ -29,6 +29,7 @@ published: an app in it lists one as `workspace:*`.
 | [offline](../../../../../packages/offline/README.md)             | open it without a connection                                              |
 | [flags](../../../../../packages/flags/README.md)                 | turn a feature on without a new deployment                                |
 | [icons](../../../../../packages/icons/README.md)                 | draw its icons from its mark                                              |
+| [platform](../../../../../packages/platform/README.md) | keep its rows, on Cloudflare or in a test |
 | [plugins](../../../../../packages/plugins/README.md)             | make it of parts that start and stop while it runs                        |
 | [std](../../../../../packages/std/README.md)                     | write a file's size, sort names, take a digest                            |
 | [devtools](../../../../../packages/devtools/README.md)           | look inside it while you develop                                          |
