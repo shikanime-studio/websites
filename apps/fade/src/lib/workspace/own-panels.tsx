@@ -9,7 +9,6 @@ import {
   History,
   Image,
   Send,
-  SlidersHorizontal,
   WandSparkles,
   Workflow,
   Wrench,
@@ -20,7 +19,7 @@ import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
 import { FileChoices } from "../../components/export/FileChoices";
-import { RareChoices } from "../../components/export/RareChoices";
+import { MoreChoices } from "../../components/export/MoreChoices";
 import { SaveAndSend } from "../../components/export/SaveAndSend";
 import { GroupPanel } from "../../components/groups/GroupPanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
@@ -224,24 +223,7 @@ export const ownPanels: readonly Panel[] = [
     Show: () => (
       <ExportPanel>
         <FileChoices />
-      </ExportPanel>
-    ),
-  },
-  {
-    id: "exportMore",
-    title: "panel.more",
-    icon: SlidersHorizontal,
-    tabOf: "export",
-    side: "right",
-    places: ["export"],
-    order: 56,
-    stretch: 50,
-    width: 280,
-    height: 320,
-    startsIn: "any",
-    Show: () => (
-      <ExportPanel>
-        <RareChoices />
+        <MoreChoices />
       </ExportPanel>
     ),
   },
@@ -254,7 +236,7 @@ export const ownPanels: readonly Panel[] = [
     order: 57,
     stretch: 20,
     width: 280,
-    height: 280,
+    height: 200,
     startsIn: "any",
     Show: () => (
       <ExportPanel>
