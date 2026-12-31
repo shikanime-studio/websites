@@ -4,8 +4,8 @@ import { Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { refusalIn, studio, TOKEN } from "../../testings/sorties";
 import { createSortie } from "./new-sortie";
-import { refusalIn, studio, TOKEN } from "./sortie-fixture";
 
 const word = fc.stringMatching(/^[a-z]{2,8}$/);
 const asked = {

@@ -4,8 +4,8 @@ import { Effect, Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import inBetween from "../../examples/in-between.ts?raw";
-import { anyName, anyRequest, anySettings } from "../added-action-fixture";
 import { effectExamples } from "../examples";
+import { anyName, anyRequest, anySettings } from "../testings/added-action";
 import { actionIn, changesOf } from "./server";
 
 /** An action that does this. */

@@ -9,6 +9,7 @@ import { editedKeysAtom } from "../../lib/library/edited-atoms";
 import { hiddenCountAtom, shownFilesAtom } from "../../lib/library/shown-atoms";
 import { editsSavedAtom } from "../../lib/ui-atoms";
 import { AddToProject } from "../projects/AddToProject";
+import { ShareProject } from "../sharing/ShareProject";
 import { FilterKey } from "./FilterKey";
 import { FilterMenu } from "./FilterMenu";
 import { OrderMenu } from "./OrderMenu";
@@ -41,6 +42,7 @@ export function LibraryBar() {
       {isPhone ? <FilterMenu /> : <FilterKey />}
       {/* A phone has the order in the filter, and no panels for the details. */}
       {isPhone ? <DetailsButton /> : <OrderMenu />}
+      <ShareProject />
       <AddToProject />
       <span role="status" className="sr-only">
         {hidden > 0

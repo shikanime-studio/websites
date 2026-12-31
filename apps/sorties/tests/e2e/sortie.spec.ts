@@ -2,8 +2,9 @@ import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { startGoogle } from "./google";
+import { startGoogle } from "../testings/google";
 import {
   dayFromNow,
   freeSlots,
@@ -14,8 +15,7 @@ import {
   person,
   plan,
   setOwnDate,
-  whenAlive,
-} from "./people";
+} from "../testings/people";
 
 let google: Server;
 test.beforeAll(async () => {
@@ -223,8 +223,8 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
   await expect(invitation).toHaveCount(0);
 
   // Busy from 4 to 11 and from 13 to 22, in UTC: free together over lunch only.
-  linkCalendar(host, "4-11", { canWrite: true });
-  linkCalendar(guest, "13-22");
+  await linkCalendar(host, "4-11", { canWrite: true });
+  await linkCalendar(guest, "13-22");
   await host.page.reload();
   await expect(host.page.getByText("2 of 3 calendars read")).toBeVisible();
   const free = freeSlots(host.page, 2);
@@ -320,7 +320,7 @@ test("a photoshoot from before is a sortie like any other", async ({
   const cast = await person(browser, "Ren");
   const title = `Kept ${randomUUID()}`;
   const link = await plan(host, { title });
-  makePhotoshoot(title, client, cast);
+  await makePhotoshoot(title, client, cast);
 
   for (const { page } of [host, client, cast]) {
     // All of them still have it, and it is over, as they said then.
@@ -341,7 +341,7 @@ test("a photoshoot from before is a sortie like any other", async ({
   }
 
   // Its old address, as in news that was told then, leads to its page.
-  const id = idOfSortie(title);
+  const id = await idOfSortie(title);
   await host.page.goto(`/sorties/${id}`);
   await expect(host.page).toHaveURL(link);
 });
@@ -349,7 +349,7 @@ test("a photoshoot from before is a sortie like any other", async ({
 for (const scheme of ["light", "dark"] as const) {
   test(`a sortie fits on a phone, in ${scheme}`, async ({ browser }) => {
     const host = await person(browser, "Nao");
-    linkCalendar(host, "8-10");
+    await linkCalendar(host, "8-10");
     await host.page.emulateMedia({ colorScheme: scheme });
     await host.page.setViewportSize({ width: 390, height: 844 });
     await plan(host, { title: "Museum and ramen" });

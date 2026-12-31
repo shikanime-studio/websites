@@ -38,6 +38,9 @@ type Exit =
   | { readonly type: "return"; readonly value: unknown }
   | { readonly type: "break" | "continue" };
 
+/** What becomes of a name that a pattern has a value for. */
+type Give = (name: string, value: unknown) => void;
+
 interface Setup {
   /** What each name can be imported from. */
   readonly modules: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
@@ -96,6 +99,28 @@ function namesIn(pattern: t.Node | null): readonly string[] {
   }
 }
 
+/** What a statement declares, also when it exports that. */
+function declaredIn(node: t.Statement): t.Statement {
+  const isExport =
+    node.type === "ExportNamedDeclaration" ||
+    node.type === "ExportDefaultDeclaration";
+  const declaration = isExport ? node.declaration : undefined;
+  return declaration?.type === "FunctionDeclaration" ||
+    declaration?.type === "VariableDeclaration"
+    ? declaration
+    : node;
+}
+
+/** The names that a file starts with. */
+function globalScope(): Scope {
+  const scope = new Scope();
+  for (const [name, value] of Globals) {
+    scope.declare(name, true);
+    scope.start(name, value);
+  }
+  return scope;
+}
+
 /** A chain with `?.` in it has ended. */
 const Ended = Symbol("ended");
 
@@ -112,27 +137,11 @@ class Interpreter {
 
   /** What a file exports as its default. */
   run(program: t.Program): unknown {
-    const globals = new Scope();
-    for (const [name, value] of Globals) {
-      globals.declare(name, true);
-      globals.start(name, value);
-    }
-    const scope = new Scope(globals);
+    const scope = new Scope(globalScope());
     for (const node of program.body) {
       if (node.type === "ImportDeclaration") this.#import(node, scope);
     }
-    this.#hoist(
-      program.body.flatMap((node) =>
-        (node.type === "ExportNamedDeclaration" ||
-          node.type === "ExportDefaultDeclaration") &&
-        node.declaration &&
-        (node.declaration.type === "FunctionDeclaration" ||
-          node.declaration.type === "VariableDeclaration")
-          ? [node.declaration]
-          : [node],
-      ),
-      scope,
-    );
+    this.#hoist(program.body.map(declaredIn), scope);
     let exported: () => unknown = () => undefined;
     for (const node of program.body) {
       switch (node.type) {
@@ -140,37 +149,51 @@ class Interpreter {
           break;
         case "ExportAllDeclaration":
           throw this.#notHere(node, node.source.value);
-        case "ExportDefaultDeclaration": {
-          const { declaration } = node;
-          if (declaration.type === "FunctionDeclaration") {
-            const func = this.#function(declaration, scope);
-            exported = () => func;
-          } else if (
-            declaration.type === "ClassDeclaration" ||
-            declaration.type === "TSDeclareFunction"
-          ) {
-            throw unsupported(declaration);
-          } else {
-            const value = this.#value(declaration, scope);
-            exported = () => value;
-          }
+        case "ExportDefaultDeclaration":
+          exported = this.#exportDefault(node, scope);
           break;
-        }
         case "ExportNamedDeclaration":
-          if (node.source) throw this.#notHere(node, node.source.value);
-          if (node.declaration) this.#execute(node.declaration, scope);
-          for (const one of node.specifiers) {
-            if (one.type !== "ExportSpecifier") throw unsupported(one);
-            const { local, exported: as } = one;
-            const name = as.type === "Identifier" ? as.name : as.value;
-            if (name === "default") exported = () => scope.read(local.name);
-          }
+          exported = this.#exportNamed(node, scope) ?? exported;
           break;
         default:
           this.#execute(node, scope);
       }
     }
     return exported();
+  }
+
+  #exportDefault(
+    { declaration }: t.ExportDefaultDeclaration,
+    scope: Scope,
+  ): () => unknown {
+    if (
+      declaration.type === "ClassDeclaration" ||
+      declaration.type === "TSDeclareFunction"
+    ) {
+      throw unsupported(declaration);
+    }
+    const value =
+      declaration.type === "FunctionDeclaration"
+        ? this.#function(declaration, scope)
+        : this.#value(declaration, scope);
+    return () => value;
+  }
+
+  /** Reads the default, if that is among the names. */
+  #exportNamed(
+    node: t.ExportNamedDeclaration,
+    scope: Scope,
+  ): (() => unknown) | undefined {
+    if (node.source) throw this.#notHere(node, node.source.value);
+    if (node.declaration) this.#execute(node.declaration, scope);
+    let exported: (() => unknown) | undefined;
+    for (const one of node.specifiers) {
+      if (one.type !== "ExportSpecifier") throw unsupported(one);
+      const { local, exported: as } = one;
+      const name = as.type === "Identifier" ? as.name : as.value;
+      if (name === "default") exported = () => scope.read(local.name);
+    }
+    return exported;
   }
 
   #notHere(node: t.Node, name: string): Refused {
@@ -247,13 +270,7 @@ class Interpreter {
         this.#value(node.expression, scope);
         return undefined;
       case "VariableDeclaration":
-        for (const { id, init } of node.declarations) {
-          const value = init
-            ? this.#value(init, scope, id.type === "Identifier" ? id.name : "")
-            : undefined;
-          this.#bind(id, value, scope, (name, one) => scope.start(name, one));
-        }
-        return undefined;
+        return this.#declare(node, scope);
       case "FunctionDeclaration":
       case "EmptyStatement":
         return undefined;
@@ -265,31 +282,16 @@ class Interpreter {
           value: node.argument ? this.#value(node.argument, scope) : undefined,
         };
       case "IfStatement":
-        if (this.#value(node.test, scope)) {
-          return this.#execute(node.consequent, scope);
-        }
-        return node.alternate
-          ? this.#execute(node.alternate, scope)
-          : undefined;
+        return this.#if(node, scope);
       case "ForStatement":
         return this.#for(node, scope);
       case "ForOfStatement":
       case "ForInStatement":
         return this.#forEach(node, scope);
       case "WhileStatement":
-        while (this.#value(node.test, scope)) {
-          const exit = this.#execute(node.body, scope);
-          if (exit?.type === "return") return exit;
-          if (exit?.type === "break") break;
-        }
-        return undefined;
+        return this.#while(node, scope);
       case "DoWhileStatement":
-        do {
-          const exit = this.#execute(node.body, scope);
-          if (exit?.type === "return") return exit;
-          if (exit?.type === "break") break;
-        } while (this.#value(node.test, scope));
-        return undefined;
+        return this.#doWhile(node, scope);
       case "BreakStatement":
         if (node.label) throw unsupported(node.label);
         return { type: "break" };
@@ -305,6 +307,39 @@ class Interpreter {
       default:
         throw unsupported(node);
     }
+  }
+
+  #declare(node: t.VariableDeclaration, scope: Scope): undefined {
+    for (const { id, init } of node.declarations) {
+      const called = id.type === "Identifier" ? id.name : "";
+      const value = init ? this.#value(init, scope, called) : undefined;
+      this.#bind(id, value, scope, (name, one) => scope.start(name, one));
+    }
+  }
+
+  #if(node: t.IfStatement, scope: Scope): Exit | undefined {
+    if (this.#value(node.test, scope)) {
+      return this.#execute(node.consequent, scope);
+    }
+    return node.alternate ? this.#execute(node.alternate, scope) : undefined;
+  }
+
+  #while(node: t.WhileStatement, scope: Scope): Exit | undefined {
+    while (this.#value(node.test, scope)) {
+      const exit = this.#execute(node.body, scope);
+      if (exit?.type === "return") return exit;
+      if (exit?.type === "break") break;
+    }
+    return undefined;
+  }
+
+  #doWhile(node: t.DoWhileStatement, scope: Scope): Exit | undefined {
+    do {
+      const exit = this.#execute(node.body, scope);
+      if (exit?.type === "return") return exit;
+      if (exit?.type === "break") break;
+    } while (this.#value(node.test, scope));
+    return undefined;
   }
 
   #for(node: t.ForStatement, around: Scope): Exit | undefined {
@@ -395,12 +430,7 @@ class Interpreter {
   }
 
   /** Gives the names in a pattern what is in the value. */
-  #bind(
-    pattern: t.Node,
-    value: unknown,
-    scope: Scope,
-    give: (name: string, value: unknown) => void,
-  ): void {
+  #bind(pattern: t.Node, value: unknown, scope: Scope, give: Give): void {
     this.#step(pattern);
     switch (pattern.type) {
       case "Identifier":
@@ -414,37 +444,10 @@ class Interpreter {
           give,
         );
         return;
-      case "ArrayPattern": {
-        const list = listOf(value);
-        for (const [index, element] of pattern.elements.entries()) {
-          if (element?.type === "RestElement") {
-            this.#bind(element.argument, list.slice(index), scope, give);
-          } else if (element) {
-            this.#bind(element, list[index], scope, give);
-          }
-        }
-        return;
-      }
-      case "ObjectPattern": {
-        const taken = new Set<string>();
-        for (const property of pattern.properties) {
-          if (property.type === "RestElement") {
-            const rest = this.#made.add(
-              Object.fromEntries(
-                Object.entries(isMissing(value) ? {} : value).filter(
-                  ([name]) => !taken.has(name),
-                ),
-              ),
-            );
-            this.#bind(property.argument, rest, scope, give);
-          } else {
-            const name = this.#keyOf(property, scope);
-            taken.add(name);
-            this.#bind(property.value, readFrom(value, name), scope, give);
-          }
-        }
-        return;
-      }
+      case "ArrayPattern":
+        return this.#bindList(pattern, value, scope, give);
+      case "ObjectPattern":
+        return this.#bindObject(pattern, value, scope, give);
       case "MemberExpression":
         this.#made.write(
           this.#value(pattern.object, scope),
@@ -454,6 +457,47 @@ class Interpreter {
         return;
       default:
         throw unsupported(pattern);
+    }
+  }
+
+  #bindList(
+    pattern: t.ArrayPattern,
+    value: unknown,
+    scope: Scope,
+    give: Give,
+  ): void {
+    const list = listOf(value);
+    for (const [index, element] of pattern.elements.entries()) {
+      if (element?.type === "RestElement") {
+        this.#bind(element.argument, list.slice(index), scope, give);
+      } else if (element) {
+        this.#bind(element, list[index], scope, give);
+      }
+    }
+  }
+
+  #bindObject(
+    pattern: t.ObjectPattern,
+    value: unknown,
+    scope: Scope,
+    give: Give,
+  ): void {
+    const taken = new Set<string>();
+    for (const property of pattern.properties) {
+      if (property.type === "RestElement") {
+        const rest = this.#made.add(
+          Object.fromEntries(
+            Object.entries(isMissing(value) ? {} : value).filter(
+              ([name]) => !taken.has(name),
+            ),
+          ),
+        );
+        this.#bind(property.argument, rest, scope, give);
+      } else {
+        const name = this.#keyOf(property, scope);
+        taken.add(name);
+        this.#bind(property.value, readFrom(value, name), scope, give);
+      }
     }
   }
 
@@ -557,13 +601,7 @@ class Interpreter {
         if (scope.has(node.name)) return scope.read(node.name);
         throw refuse(node, `${node.name} is not there for an effect`);
       case "TemplateLiteral":
-        return node.quasis
-          .map(({ value }, index) => {
-            const after = node.expressions[index];
-            const text = value.cooked ?? value.raw;
-            return after ? text + String(this.#value(after, scope)) : text;
-          })
-          .join("");
+        return this.#template(node, scope);
       case "ArrayExpression":
         return this.#list(node.elements, scope);
       case "ObjectExpression":
@@ -572,58 +610,89 @@ class Interpreter {
       case "FunctionExpression":
         return this.#function(node, scope, called);
       case "MemberExpression":
-      case "OptionalMemberExpression": {
-        const object = this.#chain(node.object, scope);
-        if (object === Ended) return Ended;
-        if (node.optional && isMissing(object)) return Ended;
-        return readFrom(object, this.#memberOf(node, scope));
-      }
+      case "OptionalMemberExpression":
+        return this.#member(node, scope);
       case "CallExpression":
       case "OptionalCallExpression":
         return this.#call(node, scope);
       case "NewExpression":
-        return construct(
-          this.#value(node.callee, scope),
-          this.#list(node.arguments, scope),
-        );
+        return this.#new(node, scope);
       case "UnaryExpression":
         return this.#unary(node, scope);
-      case "UpdateExpression": {
-        const { argument, operator, prefix } = node;
-        const before = Number(this.#value(argument, scope));
-        const after = operator === "++" ? before + 1 : before - 1;
-        this.#assign(argument, after, scope);
-        return prefix ? after : before;
-      }
+      case "UpdateExpression":
+        return this.#update(node, scope);
       case "BinaryExpression":
-        return calculate(
-          node,
-          node.operator,
-          this.#value(node.left, scope),
-          this.#value(node.right, scope),
-        );
-      case "LogicalExpression": {
-        const left = this.#value(node.left, scope);
-        return isDecided(node.operator, left)
-          ? left
-          : this.#value(node.right, scope);
-      }
+        return this.#binary(node, scope);
+      case "LogicalExpression":
+        return this.#logical(node, scope);
       case "ConditionalExpression":
-        return this.#value(node.test, scope)
-          ? this.#value(node.consequent, scope, called)
-          : this.#value(node.alternate, scope, called);
+        return this.#choice(node, scope, called);
       case "AssignmentExpression":
         return this.#assignment(node, scope);
       case "SequenceExpression":
-        return node.expressions.reduce<unknown>(
-          (_, one) => this.#value(one, scope),
-          undefined,
-        );
+        return this.#list(node.expressions, scope).at(-1);
       case "ParenthesizedExpression":
         return this.#value(node.expression, scope, called);
       default:
         throw unsupported(node);
     }
+  }
+
+  #template(node: t.TemplateLiteral, scope: Scope): string {
+    return node.quasis
+      .map(({ value }, index) => {
+        const after = node.expressions[index];
+        const text = value.cooked ?? value.raw;
+        return after ? text + String(this.#value(after, scope)) : text;
+      })
+      .join("");
+  }
+
+  #member(
+    node: t.MemberExpression | t.OptionalMemberExpression,
+    scope: Scope,
+  ): unknown {
+    const object = this.#chain(node.object, scope);
+    if (object === Ended) return Ended;
+    if (node.optional && isMissing(object)) return Ended;
+    return readFrom(object, this.#memberOf(node, scope));
+  }
+
+  #update(node: t.UpdateExpression, scope: Scope): unknown {
+    const { argument, operator, prefix } = node;
+    const before = Number(this.#value(argument, scope));
+    const after = operator === "++" ? before + 1 : before - 1;
+    this.#assign(argument, after, scope);
+    return prefix ? after : before;
+  }
+
+  #new(node: t.NewExpression, scope: Scope): unknown {
+    const made = this.#value(node.callee, scope);
+    return construct(made, this.#list(node.arguments, scope));
+  }
+
+  #binary(node: t.BinaryExpression, scope: Scope): unknown {
+    const left = this.#value(node.left, scope);
+    const right = this.#value(node.right, scope);
+    return calculate(node, node.operator, left, right);
+  }
+
+  #choice(
+    node: t.ConditionalExpression,
+    scope: Scope,
+    called: string,
+  ): unknown {
+    const chosen = this.#value(node.test, scope)
+      ? node.consequent
+      : node.alternate;
+    return this.#value(chosen, scope, called);
+  }
+
+  #logical(node: t.LogicalExpression, scope: Scope): unknown {
+    const left = this.#value(node.left, scope);
+    return isDecided(node.operator, left)
+      ? left
+      : this.#value(node.right, scope);
   }
 
   #list(

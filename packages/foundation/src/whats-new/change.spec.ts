@@ -1,8 +1,8 @@
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { change, day } from "../testings/changes";
 import { byDay, dayIn } from "./change";
-import { change, day } from "./change-fixture";
 
 const changes = fc.array(change, { maxLength: 12 });
 const language = fc.constantFrom(...languages.map(({ code }) => code));

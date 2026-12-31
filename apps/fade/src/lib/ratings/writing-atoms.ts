@@ -11,6 +11,7 @@ import { galleryFilesAtom } from "../photos/gallery-files-atom";
 import { fileAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { inTurn } from "../photos/sidecar";
+import { smallPicture } from "../photos/small-picture";
 import { allowedAtom, askToWrite, mayWrite } from "../photos/write-access";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
@@ -65,16 +66,11 @@ const changeMap = <A>(
 const isLasting = ({ _tag }: WriteFailure): boolean =>
   _tag === "NotesDamaged" || _tag === "XmpDamaged" || _tag === "PutBack";
 
-/** As large as a screen shows it, for a RAW that has no edits yet. */
-const SmallLongEdge = 1024;
-
 const smallPictures = Effect.map(
   PhotoEngine,
   (engine): DrawSmall =>
-    ({ read, mimeType }) =>
-      Effect.flatMap(read, (file) =>
-        engine.thumbnail({ file, mimeType }, SmallLongEdge),
-      ),
+    (item) =>
+      Effect.provideService(smallPicture(item), PhotoEngine, engine),
 );
 
 const writeOne = Effect.fnUntraced(function* (
@@ -174,18 +170,26 @@ const save = (changes: RatingChanges, inFiles: ReadonlySet<string>) =>
     { concurrency: 16, discard: true },
   );
 
+interface ToKeep {
+  readonly changes: RatingChanges;
+  /** Only a click may have the browser ask about a folder. */
+  readonly isClick: boolean;
+}
+
 /** Each change by itself: a later one does not stop those before. */
 const keepChangesAtom = keepAlive(
   engineRuntime.fn(
     Effect.fnUntraced(
-      function* (changes: RatingChanges, { registry }) {
+      function* ({ changes, isClick }: ToKeep, { registry }) {
         const photos = photosOf(registry, (key) => changes.has(key));
         const inFiles = new Set(photos.map(({ item }) => item.key));
         // At once, as a browser lets nobody ask long after a click.
         yield* Effect.all(
           [
             save(changes, inFiles),
-            askToWrite(registry, photos, { isAgain: false }),
+            isClick
+              ? askToWrite(registry, photos, { isAgain: false })
+              : Effect.void,
           ],
           { concurrency: "unbounded" },
         );
@@ -207,7 +211,16 @@ export const changeRatingsAtom = writable(
   () => null,
   (ctx, changes: RatingChanges) => {
     ctx.set(noteChangesAtom, changes);
-    ctx.set(keepChangesAtom, changes);
+    ctx.set(keepChangesAtom, { changes, isClick: true });
+  },
+);
+
+/** The same for what someone else said about them. */
+export const takeRatingsAtom = writable(
+  () => null,
+  (ctx, changes: RatingChanges) => {
+    ctx.set(noteChangesAtom, changes);
+    ctx.set(keepChangesAtom, { changes, isClick: false });
   },
 );
 

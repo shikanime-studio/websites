@@ -1,44 +1,67 @@
 ---
-position: 18
+position: 32
+group: Share and sync
+label: Share a project
 ---
 
 # Share a project
 
-A shared project is for work that several people do on the same photos: a name,
-its people, and what each of them may do. Its files are in
-[Transfert](https://transfert.shikanime.studio/guide/project-folders).
+Any project can be shared. Everyone in it has the same photos, stars and edits,
+and sees what the others do within about half a minute.
 
-## Make a project and invite people
+![The window Share, with an address to invite, who is in the project, and the switch for sync.](./images/share.webp)
 
-1. Open [`/shared`](https://fade.shikanime.studio/shared), sign in, and make a
-   project. You're its owner.
-2. Invite someone by their email address, and pick what they may do.
-3. Tell them: nothing is sent. They find the invitation on the same page when
-   they sign in with that address, for 14 days.
+## Invite someone
+
+1. Open the project, go to the **Library**, and press **Share**.
+2. Type their email address, and choose what they may do.
+3. Press **Invite**. The first time, a window asks whether Fade may keep files in
+   [Boites](https://boites.shikanime.studio/guide/get-started). The photos go
+   there, as the others can't reach your computer.
+4. Tell them: nothing is sent. When they sign in to Fade with that address, the
+   invitation waits above their projects, for 14 days.
+
+They press **Join**, and the project is among theirs.
 
 ## Choose what people may do
 
-| Role              | Look | Add files, change their own | Change all files, people and name |
-| ----------------- | ---- | --------------------------- | --------------------------------- |
-| **Owner**         | yes  | yes                         | yes                               |
-| **Can add files** | yes  | yes                         | no                                |
-| **Can look**      | yes  | no                          | no                                |
+| Role         | See the photos | Change photos, stars and edits | Invite people, delete the project |
+| ------------ | -------------- | ------------------------------ | --------------------------------- |
+| **Owner**    | yes            | yes                            | yes                               |
+| **Can edit** | yes            | yes                            | no                                |
+| **Can look** | yes            | no                             | no                                |
 
-People see each other's name and picture, not their address. Who is removed
-loses the files within a minute.
+The owner changes the role of someone, or removes them, in the same window.
+People see each other's name and picture, not their address. Who is
+removed no longer gets the photos of the others.
+
+Who can only look can still edit in Fade. It stays on their device, and the
+others don't get it.
+
+## Work on the same photo
+
+Nobody's work is lost. When two people edit one photo at the same time, one line
+of edits goes on, and the other becomes a fork in
+[**Versions**](./versions.md). Of stars and flags, the last one counts.
+
+A photo that someone removes from the project goes for everyone. It stays in the
+bin of Boites for 30 days, and where you chose it on your computer.
 
 ## Leave or delete a project
 
-A project has one owner, who can't leave it, only delete it. Everyone else can
-leave.
+- **Leave:** press **Share**, then **Leave the project**. The owner can't leave,
+  only delete it.
+- **Delete:** on the page of your projects, press the dots on its card, then
+  **Delete**. Everyone loses it, and its files in Boites go in the bin there.
 
-## Projects that an app makes
+## Who has the files
 
-An app of the studio can make projects for you too, once you allow it, and put
-in people who use that app. It changes only the projects that it made.
+They are in the Boites of the owner, and take room only there. The others need no
+Boites of their own.
 
 ## What's next
 
-- [Work on a shared project](./shared-projects.md)
-- [Open the folder of a project](https://transfert.shikanime.studio/guide/project-folders)
-- [How shared projects work](https://docs.shikanime.studio/products/fade/architecture/#the-server)
+- [Continue on another device](./sync-drive.md)
+- [Send photos with a link](./export.md#send-photos-with-a-link), to someone who
+  needs no account
+- [How sharing works](https://docs.shikanime.studio/products/fade/architecture/#the-server)

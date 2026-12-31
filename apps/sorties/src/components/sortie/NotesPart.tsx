@@ -9,6 +9,20 @@ import { useFormDraft } from "../../hooks/useFormDraft";
 import { useWords } from "../../i18n/messages";
 import { formDrafts } from "../../lib/draft";
 
+/** What is typed, which is no draft any more once it is read back. */
+function useNotesDraft(token: string, saved: string) {
+  const { value, isKept, change, forget } = useFormDraft(
+    formDrafts.notes(token),
+    saved,
+  );
+  const isRead = isKept && value === saved;
+  const onRead = useEffectEvent(forget);
+  useEffect(() => {
+    if (isRead) onRead();
+  }, [isRead]);
+  return { text: value, change };
+}
+
 /** What to bring or where to meet, written by who runs the sortie. */
 export function NotesPart({
   token,
@@ -21,18 +35,7 @@ export function NotesPart({
   const onlineOnly = useOnlineOnly();
   const { isBusy, saveNotes } = useDetailCalls(token);
   const saved = notes ?? "";
-  const {
-    value: text,
-    isKept,
-    change,
-    forget,
-  } = useFormDraft(formDrafts.notes(token), saved);
-  // Read back after it was saved, it is no draft any more.
-  const isRead = isKept && text === saved;
-  const onRead = useEffectEvent(forget);
-  useEffect(() => {
-    if (isRead) onRead();
-  }, [isRead]);
+  const { text, change } = useNotesDraft(token, saved);
   return (
     <StudioPanel icon={<StickyNote />} label={t("form.fieldNotes")}>
       <form

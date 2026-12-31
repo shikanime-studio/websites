@@ -1,7 +1,7 @@
 import { devices } from "@playwright/test";
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
-import { googlePort } from "./tests/e2e/google";
-import { reiyaPort } from "./tests/e2e/reiya";
+import { googlePort } from "./tests/testings/google";
+import { reiyaPort } from "./tests/testings/reiya";
 
 const use = devices["Desktop Chrome"];
 

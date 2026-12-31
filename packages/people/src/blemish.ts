@@ -109,6 +109,130 @@ interface Found {
   readonly depth: number;
 }
 
+type IsGround = (x: number, y: number) => boolean;
+
+/** Whether a pixel of the picture is of these parts of people. */
+function groundOf(
+  { width, height }: Size,
+  people: FoundPeople,
+  parts: Ground["parts"],
+): IsGround {
+  const cover = coverOfPeople(people, { person: null, parts });
+  return (x, y) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+    const column = Math.floor(((x + 0.5) / width) * people.width);
+    const row = Math.floor(((y + 0.5) / height) * people.height);
+    return cover[row * people.width + column]! >= Sure;
+  };
+}
+
+/** The average of a square around a pixel, which is all on the photo. */
+const averageIn =
+  (sums: Float64Array, width: number) =>
+  (x: number, y: number, half: number) => {
+    const [left, right] = [x - half, x + half + 1];
+    const [top, bottom] = [y - half, y + half + 1];
+    const sum = (column: number, row: number) =>
+      sums[row * (width + 1) + column]!;
+    return (
+      (sum(right, bottom) -
+        sum(left, bottom) -
+        sum(right, top) +
+        sum(left, top)) /
+      ((right - left) * (bottom - top))
+    );
+  };
+
+interface Search {
+  readonly averageOf: ReturnType<typeof averageIn>;
+  readonly isGround: IsGround;
+  /** How much darker a spot is than its surroundings, at the least. */
+  readonly wanted: number;
+  /** And at the most. */
+  readonly farthest: number;
+}
+
+/** How light it is in one direction from a spot, or nothing beside the ground. */
+function levelTowards(
+  { averageOf, isGround }: Search,
+  { x, y, radius }: Omit<Found, "depth">,
+  angle: number,
+): number | undefined {
+  const half = Math.max(0, Math.round(radius * 0.4));
+  let level = Infinity;
+  for (const far of Around) {
+    const column = Math.round(x + Math.cos(angle) * radius * far);
+    const row = Math.round(y + Math.sin(angle) * radius * far);
+    if (!isGround(column, row)) return undefined;
+    level = Math.min(level, averageOf(column, row, half));
+  }
+  return level;
+}
+
+/** How much darker a spot is than all around it, or 0 if it is not one. */
+function depthOf(search: Search, spot: Omit<Found, "depth">): number {
+  const { averageOf, wanted, farthest } = search;
+  const middle = Math.max(0, Math.round(spot.radius * 0.6));
+  const inside = averageOf(spot.x, spot.y, middle);
+  let [least, most, total] = [Infinity, 0, 0];
+  for (let i = 0; i < Directions; i++) {
+    const level = levelTowards(search, spot, (i / Directions) * 2 * Math.PI);
+    if (level === undefined) return 0;
+    least = Math.min(least, level);
+    most = Math.max(most, level);
+    total += level;
+    // A line, a shadow or an edge goes on in some direction.
+    if (least - inside < (wanted * least) / 2) return 0;
+  }
+  const usual = total / Directions;
+  const depth = 1 - inside / usual;
+  if (depth < wanted || depth > farthest) return 0;
+  if (least - inside < (usual - inside) / 2) return 0;
+  return (most - least) / usual > Uneven ? 0 : depth;
+}
+
+/** Spots of one size that are darker than all around them. */
+function spotsOfSize(
+  search: Search,
+  { width, height }: Size,
+  radius: number,
+): Found[] {
+  const found: Found[] = [];
+  const step = Math.max(1, Math.floor(radius / 2));
+  const edge = Math.ceil(radius * (Around[1] + 0.4)) + 1;
+  for (let y = edge; y < height - edge; y += step) {
+    for (let x = edge; x < width - edge; x += step) {
+      if (!search.isGround(x, y)) continue;
+      const depth = depthOf(search, { x, y, radius });
+      if (depth > 0) found.push({ x, y, radius, depth });
+    }
+  }
+  return found;
+}
+
+/** The radii to look for, each a little more than the last. */
+function radiiUpTo(largest: number): number[] {
+  const radii: number[] = [];
+  for (let radius = Smallest; radius <= largest; radius *= Next) {
+    radii.push(radius);
+  }
+  return radii;
+}
+
+/** The clearest first, without those that lie over a clearer one. */
+function clearest(found: Found[]): Found[] {
+  const kept: Found[] = [];
+  for (const one of found.sort((a, b) => b.depth - a.depth)) {
+    if (kept.length >= Most) break;
+    const isApart = kept.every(
+      ({ x, y, radius }) =>
+        Math.hypot(x - one.x, y - one.y) > 2 * Math.max(radius, one.radius),
+    );
+    if (isApart) kept.push(one);
+  }
+  return kept;
+}
+
 /**
  * Blemishes on the skin of everyone, or lint on what they wear, the clearest
  * first. There is no model in it: whether a spot is a blemish, a freckle or a
@@ -119,89 +243,20 @@ export function find(
   { people, sensitivity, on = "skin" }: FindOptions,
 ): readonly Blemish[] {
   const { width, height } = picture;
-  const { parts, isLighter, most: farthest, leastFace }: Ground = Grounds[on];
-  const cover = coverOfPeople(people, { person: null, parts });
-  const isGround = (x: number, y: number) => {
-    if (x < 0 || y < 0 || x >= width || y >= height) return false;
-    const column = Math.floor(((x + 0.5) / width) * people.width);
-    const row = Math.floor(((y + 0.5) / height) * people.height);
-    return cover[row * people.width + column]! >= Sure;
+  const { parts, isLighter, most, leastFace }: Ground = Grounds[on];
+  const face = Math.max(faceHeight(people, height), height * leastFace);
+  const radii = radiiUpTo(face * Largest);
+  const look = {
+    isGround: groundOf(picture, people, parts),
+    wanted: Faint + (Fainter - Faint) * sensitivity,
+    farthest: most,
   };
-  /** Spots that are darker, by these sums, than all around them. */
-  function spotsIn(sums: Float64Array): Found[] {
-    /** The average of a square, which is all on the photo. */
-    const averageOf = (x: number, y: number, half: number) => {
-      const [left, right] = [x - half, x + half + 1];
-      const [top, bottom] = [y - half, y + half + 1];
-      const sum = (column: number, row: number) =>
-        sums[row * (width + 1) + column]!;
-      return (
-        (sum(right, bottom) -
-          sum(left, bottom) -
-          sum(right, top) +
-          sum(left, top)) /
-        ((right - left) * (bottom - top))
-      );
-    };
-    const wanted = Faint + (Fainter - Faint) * sensitivity;
-
-    /** How much darker a spot is than all around it, or 0 if it is not one. */
-    const depthOf = (x: number, y: number, radius: number): number => {
-      const inside = averageOf(x, y, Math.max(0, Math.round(radius * 0.6)));
-      const half = Math.max(0, Math.round(radius * 0.4));
-      let [least, most, total] = [Infinity, 0, 0];
-      for (let i = 0; i < Directions; i++) {
-        const angle = (i / Directions) * 2 * Math.PI;
-        let level = Infinity;
-        for (const far of Around) {
-          const column = Math.round(x + Math.cos(angle) * radius * far);
-          const row = Math.round(y + Math.sin(angle) * radius * far);
-          if (!isGround(column, row)) return 0;
-          level = Math.min(level, averageOf(column, row, half));
-        }
-        least = Math.min(least, level);
-        most = Math.max(most, level);
-        total += level;
-        // A line, a shadow or an edge goes on in some direction.
-        if (least - inside < (wanted * least) / 2) return 0;
-      }
-      const usual = total / Directions;
-      const depth = 1 - inside / usual;
-      if (depth < wanted || depth > farthest) return 0;
-      if (least - inside < (usual - inside) / 2) return 0;
-      return (most - least) / usual > Uneven ? 0 : depth;
-    };
-
-    const face = Math.max(faceHeight(people, height), height * leastFace);
-    const largest = face * Largest;
-    const found: Found[] = [];
-    for (let radius = Smallest; radius <= largest; radius *= Next) {
-      const step = Math.max(1, Math.floor(radius / 2));
-      const edge = Math.ceil(radius * (Around[1] + 0.4)) + 1;
-      for (let y = edge; y < height - edge; y += step) {
-        for (let x = edge; x < width - edge; x += step) {
-          if (!isGround(x, y)) continue;
-          const depth = depthOf(x, y, radius);
-          if (depth > 0) found.push({ x, y, radius, depth });
-        }
-      }
-    }
-    return found;
-  }
-
-  const found = isLighter.flatMap((lighter) =>
-    spotsIn(sumsOf(picture, lighter)),
-  );
-  const kept: Found[] = [];
-  for (const one of found.sort((a, b) => b.depth - a.depth)) {
-    if (kept.length >= Most) break;
-    const isApart = kept.every(
-      ({ x, y, radius }) =>
-        Math.hypot(x - one.x, y - one.y) > 2 * Math.max(radius, one.radius),
-    );
-    if (isApart) kept.push(one);
-  }
-  return kept.map(({ x, y, radius }) => ({
+  const found = isLighter.flatMap((lighter) => {
+    const averageOf = averageIn(sumsOf(picture, lighter), width);
+    const search = { averageOf, ...look };
+    return radii.flatMap((radius) => spotsOfSize(search, picture, radius));
+  });
+  return clearest(found).map(({ x, y, radius }) => ({
     x: (x + 0.5) / width,
     y: (y + 0.5) / height,
     // What is healed fades out at its edge, so it is a little larger.

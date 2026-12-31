@@ -23,55 +23,69 @@ interface RecipientsFieldProps {
 
 const Lines = /[\r\n]/;
 
-/** Asks who gets a link by email, one address after another. */
-export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
-  const t = useSendingWords();
+/** What is typed, pasted and added, and what is wrong with it. */
+function useRecipients({ value, onChange }: RecipientsFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   // Half an address is no mistake while someone still types it.
   const [isLeft, setIsLeft] = useState(false);
-  const wrong = isLeft ? wrongIn(value) : undefined;
-  const isTooMany = areTooMany(value);
+  const change = (next: Recipients, isDone: boolean) => {
+    onChange(next);
+    setIsLeft(isDone);
+  };
+  return {
+    inputRef,
+    wrong: isLeft ? wrongIn(value) : undefined,
+    leave: () => {
+      setIsLeft(true);
+    },
+    write: (typing: string) => {
+      change(typed(value, typing), false);
+    },
+    addTyped: () => {
+      change(add(value), true);
+      inputRef.current?.focus();
+    },
+    // A field for one address joins the lines of a list to one word.
+    pasteLines: (event: ClipboardEvent) => {
+      const text = event.clipboardData.getData("text");
+      if (!Lines.test(text.trim())) return;
+      event.preventDefault();
+      change(typed(value, `${value.typing} ${text}`), true);
+    },
+    drop: (address: Recipients["added"][number]) => {
+      onChange(remove(value, address));
+      inputRef.current?.focus();
+    },
+  };
+}
 
-  const addTyped = () => {
-    onChange(add(value));
-    setIsLeft(true);
-    inputRef.current?.focus();
-  };
-  // A field for one address joins the lines of a list to one word.
-  const pasteLines = (event: ClipboardEvent) => {
-    const text = event.clipboardData.getData("text");
-    if (!Lines.test(text.trim())) return;
-    event.preventDefault();
-    onChange(typed(value, `${value.typing} ${text}`));
-    setIsLeft(true);
-  };
+/** What to say below the field, or null while nothing is wrong. */
+function useMistake(value: Recipients, wrong: string | undefined) {
+  const t = useSendingWords();
+  if (wrong !== undefined) return t("emails.wrong", { address: wrong });
+  return areTooMany(value)
+    ? t("emails.tooMany", { count: MaxRecipients })
+    : null;
+}
+
+/** Asks who gets a link by email, one address after another. */
+export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
+  const t = useSendingWords();
+  const { inputRef, wrong, leave, write, addTyped, pasteLines, drop } =
+    useRecipients({ value, onChange });
+  const message = useMistake(value, wrong);
 
   return (
     <div className="flex w-full flex-col gap-1" onPaste={pasteLines}>
       <InputGroup
         label={t("emails.to")}
-        {...(isTooMany || wrong !== undefined
-          ? {
-              status: {
-                type: "error" as const,
-                message:
-                  wrong === undefined
-                    ? t("emails.tooMany", { count: MaxRecipients })
-                    : t("emails.wrong", { address: wrong }),
-              },
-            }
-          : {})}
+        {...(message !== null && { status: { type: "error", message } })}
       >
         <TextInput
           isLabelHidden
           label={t("emails.address")}
-          onBlur={() => {
-            setIsLeft(true);
-          }}
-          onChange={(typing) => {
-            setIsLeft(false);
-            onChange(typed(value, typing));
-          }}
+          onBlur={leave}
+          onChange={write}
           onEnter={addTyped}
           ref={inputRef}
           type="email"
@@ -85,13 +99,7 @@ export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
           variant="secondary"
         />
       </InputGroup>
-      <Added
-        addresses={value.added}
-        onRemove={(address) => {
-          onChange(remove(value, address));
-          inputRef.current?.focus();
-        }}
-      />
+      <Added addresses={value.added} onRemove={drop} />
     </div>
   );
 }

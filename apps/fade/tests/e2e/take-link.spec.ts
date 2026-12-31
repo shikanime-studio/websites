@@ -25,7 +25,6 @@ const word = fc.stringMatching(/^[a-z][a-z0-9]{3,8}$/);
 const story = fc.record({
   id: fc.stringMatching(/^[a-z0-9]{20}$/),
   other: fc.stringMatching(/^[a-z0-9]{20}$/),
-  project: fc.uuid(),
   title: fc.stringMatching(/^[A-Z][a-z]{4,9}$/),
   // The first by its name is the one that shows.
   names: fc
@@ -116,10 +115,10 @@ const cards = (page: Page) => page.getByRole("article");
 const tile = (page: Page, name: string) =>
   page.getByRole("button", { name: `Select ${name}.bmp` });
 
-test("photos of a link become a project, and those of the next one join it", async ({
+test("photos of a link become a project, which the same link opens again", async ({
   page,
 }) => {
-  const { id, other, project, title, names } = await generated("Link", story);
+  const { id, other, title, names } = await generated("Link", story);
   const [first, second, third] = names;
   const downloads = await serveLinks(
     page,
@@ -128,24 +127,25 @@ test("photos of a link become a project, and those of the next one join it", asy
       [other, { title: null, files: pictures([third!]) }],
     ]),
   );
-  await arrive(page, { link: id, shared: project });
+  await arrive(page, { link: id });
   await expect(tile(page, first!)).toBeVisible();
   await expect(tile(page, second!)).toBeVisible();
   expect(downloads.sort()).toEqual([`${id}/0`, `${id}/1`]);
 
   // Once more, and they are not copied again.
-  await arrive(page, { link: id, shared: project });
+  await arrive(page, { link: id });
   await expect(
     photo(page, `${first}.bmp`).or(tile(page, first!)),
   ).toBeVisible();
   expect(downloads).toHaveLength(2);
 
-  await arrive(page, { link: other, shared: project });
+  await arrive(page, { link: other });
   await expectPlace(page, "library");
   await page.goto("/");
-  await expect(cards(page)).toHaveCount(1);
-  await expect(cards(page)).toContainText(title);
-  await expect(cards(page)).toContainText("3 photos");
+  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page).filter({ hasText: title })).toContainText(
+    "2 photos",
+  );
 });
 
 test("a link that can't be taken in says why, and leaves nothing behind", async ({

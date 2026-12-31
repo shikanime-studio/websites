@@ -9,19 +9,13 @@ import { lookOf, WEEK } from "../../lib/planner/agenda";
 import { FIRST_HOUR } from "../../lib/planner/planner";
 import { AgendaHour } from "./AgendaHour";
 
+const wholeDay = { weekday: "short", day: "numeric", month: "long" } as const;
+
 /** What the clock shows at the start of a row. */
 const clockOf = (row: number): string =>
   `${String(FIRST_HOUR + row).padStart(2, "0")}:00`;
 
-/** Seven days side by side, hour by hour. The darker, the more are busy. */
-export function AgendaWeek({
-  days,
-  total,
-  chosen,
-  now,
-  isBusy,
-  onChoose,
-}: {
+interface AgendaWeekProps {
   days: readonly AgendaDay[];
   /** How many calendars were read. */
   total: number;
@@ -30,19 +24,18 @@ export function AgendaWeek({
   isBusy: boolean;
   /** Null for who only looks. */
   onChoose: ((startsAt: number) => void) | null;
-}) {
+}
+
+/** Seven days side by side, hour by hour. The darker, the more are busy. */
+export function AgendaWeek(props: AgendaWeekProps) {
   const t = useWords();
-  const lang = useLocale();
-  const { isDisabled = false } = useOnlineOnly();
+  const { days, onChoose } = props;
   const { gridRef, handleKeyDown, handleFocus } = useGridFocus<HTMLDivElement>({
     columns: WEEK,
     cellSelector: "button",
     isCellFocusable: (cell) => !cell.hasAttribute("disabled"),
     hasRovingTabIndex: true,
   });
-  const names = days.map(({ date }) =>
-    formatDay(date, lang, { weekday: "short", day: "numeric", month: "long" }),
-  );
   return (
     <div
       aria-label={t("plan.gridLabel")}
@@ -53,37 +46,52 @@ export function AgendaWeek({
       role={onChoose ? "grid" : "table"}
     >
       <DayNames days={days} />
-      {days[0]?.hours.map((first, row) => (
-        <div className="contents" key={first.startsAt} role="row">
-          <span className="studio-label calendar-hour" role="rowheader">
-            {clockOf(row)}
-          </span>
-          {days.map(({ date, isRead, hours }, column) => {
-            const hour = hours[row];
-            return hour ? (
-              <AgendaHour
-                busy={hour.busyIds.length}
-                isDisabled={isBusy || isDisabled}
-                key={date}
-                look={lookOf(hour, {
-                  isRead,
-                  hasCalendars: total > 0,
-                  chosen,
-                  now,
-                })}
-                name={`${names[column] ?? date}, ${clockOf(row)}`}
-                onChoose={
-                  onChoose &&
-                  (() => {
-                    onChoose(hour.startsAt);
-                  })
-                }
-                total={total}
-              />
-            ) : null;
-          })}
-        </div>
+      {days[0]?.hours.map(({ startsAt }, row) => (
+        <HourRow key={startsAt} {...props} row={row} />
       ))}
+    </div>
+  );
+}
+
+/** One hour of each of the days. */
+function HourRow({
+  days,
+  total,
+  chosen,
+  now,
+  isBusy,
+  onChoose,
+  row,
+}: { row: number } & AgendaWeekProps) {
+  const lang = useLocale();
+  const { isDisabled = false } = useOnlineOnly();
+  const clock = clockOf(row);
+  return (
+    <div className="contents" role="row">
+      <span className="studio-label calendar-hour" role="rowheader">
+        {clock}
+      </span>
+      {days.map(({ date, isRead, hours }) => {
+        const hour = hours[row];
+        if (!hour) return null;
+        const hasCalendars = total > 0;
+        return (
+          <AgendaHour
+            busy={hour.busyIds.length}
+            isDisabled={isBusy || isDisabled}
+            key={date}
+            look={lookOf(hour, { isRead, hasCalendars, chosen, now })}
+            name={`${formatDay(date, lang, wholeDay)}, ${clock}`}
+            onChoose={
+              onChoose &&
+              (() => {
+                onChoose(hour.startsAt);
+              })
+            }
+            total={total}
+          />
+        );
+      })}
     </div>
   );
 }

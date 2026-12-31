@@ -8,13 +8,13 @@ import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { findBodies } from "./internal/find/bodies";
-import { anyDoll, foundIn, lookAtBody } from "./internal/find/body-fixture";
 import { findPeople } from "./internal/find/find-people";
-import { lookAt, lookAtFace, scene } from "./internal/find/scene-fixture";
 import { PartsReader } from "./internal/model/parts-reader";
 import * as PeopleServer from "./internal/worker/people-server";
 import { FindFailed, ModelUnavailable } from "./people-error";
 import * as PeopleFinder from "./people-finder";
+import { anyDoll, foundIn, lookAtBody } from "./testings/body";
+import { lookAt, lookAtFace, scene } from "./testings/scene";
 
 /** A photo that can be closed once, and is then of no use. */
 const bitmapOf = (size: { width: number; height: number }) => {

@@ -1,7 +1,7 @@
 import type { Mailer } from "@shikanime-studio/email";
 import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Redacted } from "effect";
-import type { DriveFiles } from "../drive/drive-store";
+import type { Stores } from "../stores";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
@@ -27,7 +27,7 @@ import { removeTransfers } from "../remove-transfers";
 import { findTransfer, takeTransfer } from "../transfer-store";
 import { personOf } from "./person";
 
-export interface SendingOptions extends DriveFiles, SendingRules {
+export interface SendingOptions extends Stores, SendingRules {
   /** Which app asks and for whom, from the headers of a request. */
   readonly callerOf: FindCaller;
   /** What Accounts says of that person. */

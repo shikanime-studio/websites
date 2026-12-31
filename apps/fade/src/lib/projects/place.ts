@@ -11,21 +11,15 @@ import {
 } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
 import { deviceDrive, deviceOfKind } from "../devices/device-drive";
-import {
-  Drives,
-  findDrive,
-  nearDrive,
-  sharedDrive,
-  StudioDrive,
-} from "../drive/drives";
+import { Drives, findDrive, nearDrive, projectDrive } from "../drive/drives";
 
 /** A folder of a drive. */
 const DriveFolderSchema = Schema.Struct({
   /** Its id there. */
   drive: Schema.String,
-  /** The id of the drive. The studio's, where nothing is said. */
-  kind: Schema.optional(Schema.String),
-  /** The shared project whose folder it is in, instead of a drive of one's own. */
+  /** The id of the drive, or `BoxKind`. */
+  kind: Schema.String,
+  /** The project whose box it is, instead of a drive of one's own. */
   shared: Schema.optional(Schema.String),
   name: Schema.String,
 });
@@ -57,26 +51,32 @@ export const isProject = (kept: KeptPlace): kept is KeptProject =>
 export const isInDrive = (kept: KeptPlace): kept is DriveFolder =>
   typeof kept === "object" && "drive" in kept;
 
-export const kindOf = ({ kind }: Pick<DriveFolder, "kind">): string =>
-  kind ?? StudioDrive;
+/** What the box of a project says it is kept in. Its `shared` tells which. */
+export const BoxKind = "box";
+export const isBox = (
+  kept: DriveFolder,
+): kept is DriveFolder & { readonly shared: string } =>
+  kept.kind === BoxKind && kept.shared !== undefined;
 
 /** The drive that a folder is in. None when Fade has no such drive. */
 export const driveOf = (
   drives: readonly Drive[],
   kept: Pick<DriveFolder, "kind" | "shared">,
-): Drive | null =>
-  kept.shared === undefined
-    ? Option.match(deviceOfKind(kindOf(kept)), {
-        onNone: () => findDrive(drives, kindOf(kept)),
-        onSome: (device) => deviceDrive(device),
-      })
-    : sharedDrive(kept.shared);
+): Drive | null => {
+  if (kept.kind === BoxKind) {
+    return kept.shared === undefined ? null : projectDrive(kept.shared);
+  }
+  return Option.match(deviceOfKind(kept.kind), {
+    onNone: () => findDrive(drives, kept.kind),
+    onSome: (device) => deviceDrive(device),
+  });
+};
 
 /** What tells one place from another, for as long as Fade is open. */
 const identityOf = (kept: KeptPlace) => {
   if (isProject(kept)) return `project ${kept.project}`;
   if (isInDrive(kept)) {
-    return `${kindOf(kept)} ${kept.shared ?? ""} ${kept.drive}`;
+    return `${kept.kind} ${kept.shared ?? ""} ${kept.drive}`;
   }
   return kept;
 };

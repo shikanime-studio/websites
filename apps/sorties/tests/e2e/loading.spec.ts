@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectSteady } from "@shikanime-studio/config/steady-page";
 import * as fc from "fast-check";
-import { person, plan } from "./people";
+import { person, plan } from "../testings/people";
 
 const word = fc.stringMatching(/^[A-Z][a-z]{5,10}$/);
 

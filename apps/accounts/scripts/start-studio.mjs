@@ -18,14 +18,14 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  */
 const known = {
   boites: {},
-  transfert: { uses: ["fade-projects", "files"] },
+  transfert: { uses: ["files"] },
   sorties: {
     uses: ["transfert", "people"],
     // Without Cloudflare's own services, which need an account there.
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   reiya: { uses: ["sorties"], prepare: ["db:seed"] },
-  fade: {},
+  fade: { uses: ["files", "sorties-files"] },
   support: { own: ["roles"] },
 };
 const clients = Object.fromEntries(

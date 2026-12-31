@@ -11,16 +11,14 @@ describe("saveExport", () => {
       maxLength: 5,
     });
     await fc.assert(
-      fc.asyncProperty(names, fc.boolean(), (all, isSynced) =>
+      fc.asyncProperty(names, (all) =>
         Effect.gen(function* () {
           const drive = yield* makeMemory;
-          const { id } = yield* drive.makeFolder(drive.root, "shoot");
-          const folder = isSynced ? id : null;
           const saved = yield* Effect.forEach(
             all,
             (name, index) =>
               Effect.map(
-                saveExport(drive, folder, name, new Blob([String(index)])),
+                saveExport(drive, name, new Blob([String(index)])),
                 (entry) => entry.name,
               ),
             { concurrency: "unbounded" },
@@ -29,9 +27,7 @@ describe("saveExport", () => {
           if (all.length === 0) return;
 
           const top = yield* drive.list(drive.root);
-          const home = isSynced
-            ? id
-            : top.find(({ name }) => name === "Fade")!.id;
+          const home = top.find(({ name }) => name === "Fade")!.id;
           const [exports, ...others] = yield* drive.list(home);
           expect([exports!.name, others]).toEqual(["Exports", []]);
           const files = yield* drive.list(exports!.id);

@@ -3,10 +3,11 @@ import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { makeQuickly, whenAlive } from "./people";
-import { allow, expireTokens, studioPerson } from "./studio-people";
+import { makeQuickly } from "../testings/people";
+import { allow, expireTokens, studioPerson } from "../testings/studio-people";
 
 /**
  * The files of a sortie, from Sorties to Transfert, with the permission that
@@ -200,7 +201,7 @@ test("access that is taken back in Accounts has to be allowed again", async ({
   await expect(page.getByRole("main").getByText("Sorties")).toHaveCount(0);
 
   // The token of a few minutes is let to run out, as time would do.
-  expireTokens();
+  await expireTokens();
   await page.goto(link);
   await panel(page).locator("input[type=file]").setInputFiles(files);
   await expect(

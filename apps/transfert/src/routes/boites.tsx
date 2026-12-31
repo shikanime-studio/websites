@@ -1,4 +1,5 @@
-import { Allowed } from "@shikanime-studio/foundation/boites/allowed";
+import { Allowed } from "@shikanime-studio/foundation/access/allowed";
+import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { createFileRoute } from "@tanstack/react-router";
 import { Panel } from "../components/pages/Panel";
 import { useWords } from "../i18n/messages";
@@ -13,7 +14,7 @@ function AllowBoites() {
   return (
     <Panel label={t("pick.title")} title={APP_NAME}>
       <div className="flex flex-col items-start gap-4">
-        <Allowed app={APP_NAME} home="/" />
+        <Allowed permission={boitesPermission} app={APP_NAME} home="/" />
       </div>
     </Panel>
   );

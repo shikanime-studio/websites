@@ -1,10 +1,11 @@
 import type { Browser, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { makeQuickly, whenAlive } from "./people";
-import { allow, studioPerson } from "./studio-people";
+import { makeQuickly } from "../testings/people";
+import { allow, studioPerson } from "../testings/studio-people";
 
 /**
  * One bell for every app: what Sorties and Transfert tell is kept by Accounts,

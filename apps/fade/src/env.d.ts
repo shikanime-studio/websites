@@ -14,6 +14,7 @@ interface ImportMetaEnv {
   readonly VITE_ACCOUNTS_SITE?: string;
   readonly VITE_TRANSFERT_SITE?: string;
   readonly VITE_BOITES_SITE?: string;
+  readonly VITE_SORTIES_SITE?: string;
 }
 
 interface ImportMeta {

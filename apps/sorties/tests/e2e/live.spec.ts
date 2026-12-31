@@ -1,18 +1,18 @@
 import type { Browser, Page } from "@playwright/test";
-import type { Person } from "./people";
+import type { Person } from "../testings/people";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { standInForMaps } from "./google-maps";
+import { standInForMaps } from "../testings/google-maps";
 import {
   dayFromNow,
   makeQuickly,
   person,
   setOwnDate,
-  whenAlive,
-} from "./people";
-import { studioPerson } from "./studio-people";
+} from "../testings/people";
+import { studioPerson } from "../testings/studio-people";
 
 /** People who look for each other on the day, each on a phone of their own. */
 
