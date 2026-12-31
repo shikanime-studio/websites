@@ -13,15 +13,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Fewer icons at the top",
-        text: "The theme and the language are now behind one icon, the two sliders. Press it on any page to turn an app dark or light, or to change its language. Your choice counts in every app.",
+        text: "The theme and the language are now behind one icon, the two sliders. Press it on any page to turn an app dark or light, or to change its language. Your choice counts in every app. Your account is behind your photo, without your name beside it.",
       },
       fr: {
         title: "Moins d'icônes en haut",
-        text: "Le thème et la langue sont maintenant derrière une seule icône, les deux curseurs. Appuyez dessus sur n'importe quelle page pour passer en sombre ou en clair, ou pour changer de langue. Votre choix vaut dans toutes les apps.",
+        text: "Le thème et la langue sont maintenant derrière une seule icône, les deux curseurs. Appuyez dessus sur n'importe quelle page pour passer en sombre ou en clair, ou pour changer de langue. Votre choix vaut dans toutes les apps. Votre compte est derrière votre photo, sans votre nom à côté.",
       },
       ja: {
         title: "画面の上のアイコンが減りました",
-        text: "テーマと言語は、2本のスライダーのアイコンにまとまりました。どのページからでも、ダークとライトの切り替えや言語の変更ができます。選んだ内容はすべてのアプリで使われます。",
+        text: "テーマと言語は、2本のスライダーのアイコンにまとまりました。どのページからでも、ダークとライトの切り替えや言語の変更ができます。選んだ内容はすべてのアプリで使われます。アカウントは、お名前なしの写真から開きます。",
       },
     },
     picture: {

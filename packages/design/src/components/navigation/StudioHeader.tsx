@@ -34,6 +34,10 @@ export interface StudioMorePage extends StudioHeaderLink {
   purpose: string;
 }
 
+const isMorePage = (
+  page: StudioHeaderLink | StudioMorePage,
+): page is StudioMorePage => "purpose" in page;
+
 /** Lets each app keep its own router for internal navigation. */
 export interface RenderLinkProps {
   href: string;
@@ -56,8 +60,11 @@ const anchor: RenderLink = ({ href, className, children, ...rest }) => (
 export interface StudioHeaderProps {
   /** The app, and its first page behind the logo and the first tab. */
   brand: StudioHome & { name: string };
-  /** The app's other pages, after Home. */
-  links?: StudioHeaderLink[];
+  /**
+   * The app's other pages, after Home. One with a `purpose` is behind the app's
+   * name too, as those of `more` are.
+   */
+  links?: readonly (StudioHeaderLink | StudioMorePage)[];
   /** The last pages. Where there are no tabs they are behind the app's name. */
   more?: readonly StudioMorePage[];
   /** Sits between the links and the actions: search, status, a picker. */
@@ -108,6 +115,7 @@ export function StudioHeader({
     ...links,
     ...more,
   ];
+  const behindName = [...links.filter(isMorePage), ...more];
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
@@ -121,8 +129,8 @@ export function StudioHeader({
             })}
           </Tooltip>
           <StudioApps current={brand.name}>
-            {more.length > 0
-              ? more.map((page) => (
+            {behindName.length > 0
+              ? behindName.map((page) => (
                   <StudioMoreLink
                     key={page.href}
                     page={page}

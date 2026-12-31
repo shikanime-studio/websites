@@ -1,8 +1,4 @@
-import type {
-  StudioHeaderProps,
-  StudioHome,
-  StudioMorePage,
-} from "@shikanime-studio/design";
+import type { StudioHeaderProps, StudioHome } from "@shikanime-studio/design";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { StudioHeader } from "@shikanime-studio/design";
@@ -21,8 +17,6 @@ export interface AppHeaderProps extends Pick<
   app: SiteName;
   /** The app's first page, and whether it is open. */
   home: StudioHome;
-  /** The app's own pages before the guide, which aren't under the thumb. */
-  more?: readonly StudioMorePage[];
   /** Opens their account, in Accounts itself. */
   onAccount?: () => void;
   settings?: string;
@@ -42,7 +36,6 @@ export function AppHeader({
   app,
   home,
   links = [],
-  more = [],
   onAccount,
   settings = "/settings",
   signInPage,
@@ -61,7 +54,7 @@ export function AppHeader({
       attention={<Attention />}
       brand={{ name: oneTapApps[app], ...home }}
       links={links}
-      more={[...more, ...help]}
+      more={help}
       news={
         <NewsBell
           accountsSite={accountsSite}

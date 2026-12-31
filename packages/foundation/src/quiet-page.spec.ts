@@ -5,15 +5,17 @@ import { openQuietly } from "./quiet-page";
 
 const frame = () => document.querySelector("iframe");
 
-/**
- * The browser loads a page of its own when an address can't be reached, and how
- * soon depends on the network. Only the tests say here that a page has come.
- */
-const keepOut = (event: Event) => {
+/** A page that can't be reached loads too: the browser's own, that says so. */
+const dropOwnLoad = (event: Event) => {
   if (event.isTrusted) event.stopImmediatePropagation();
 };
-beforeEach(() => document.addEventListener("load", keepOut, true));
-afterEach(() => document.removeEventListener("load", keepOut, true));
+
+beforeEach(() => {
+  document.addEventListener("load", dropOwnLoad, { capture: true });
+});
+afterEach(() => {
+  document.removeEventListener("load", dropOwnLoad, { capture: true });
+});
 
 it("ends once the page is there, and leaves nothing behind", async () => {
   const opened = Effect.runPromise(openQuietly("https://never.test/"));

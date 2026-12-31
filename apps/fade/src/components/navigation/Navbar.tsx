@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@shikanime-studio/foundation/header";
-import { useModulesLink } from "../../hooks/plugins/useModulesLink";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
-import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
+import { useNavbarLinks } from "../../hooks/workspace/useNavbarLinks";
 import { ACCOUNTS_SITE } from "../../lib/config";
 
 /** The header of every app, on the editor and every other page of Fade. */
@@ -20,16 +19,13 @@ export function Navbar({
   /** The place that is open, in the editor. */
   place?: string;
 }) {
-  const places = usePlaceLinks(place);
-  const modules = useModulesLink(search);
   return (
     <AppHeader
       accountsSite={ACCOUNTS_SITE}
       actions={actions}
       app="fade"
       home={useProjectsHome(isHome)}
-      links={places}
-      more={[modules]}
+      links={useNavbarLinks(search, place)}
       settings={`/settings${search}`}
     />
   );
