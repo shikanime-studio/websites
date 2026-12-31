@@ -21,8 +21,9 @@ export const pages = markdown({
 | `markdown`, from `…/markdown/vite` | the plugin for Vite                           |
 
 With the plugin an app imports a file: `page.md` gives what `read` made of it,
-and `page.md?intro` only its title and what stands above its text, for a list of
-pages. `import.meta.glob` takes a whole folder.
+`page.md?intro` only its title and what stands above its text, for a list of
+pages, and `page.md?headings` only its headings, for a search.
+`import.meta.glob` takes a whole folder.
 
 - **Checked where it is read.** What stands above a text is not looked at here.
   The app reads it with a schema of its own.

@@ -1,3 +1,5 @@
+import { isPinned, moveTo, positionOf } from "./scrolling";
+
 /** A box on the window, in pixels. */
 export interface Box {
   readonly left: number;
@@ -10,6 +12,8 @@ export interface Box {
 export interface Mark {
   readonly by: string;
   readonly id: string;
+  /** The only address that has it, when another page has one of its name. */
+  readonly on?: string;
 }
 
 /**
@@ -37,7 +41,8 @@ const isSeen = (element: Element): boolean => {
 
 /** The first of these that is there and takes up room. */
 export function findFirst(where: Whereabouts): Element | null {
-  for (const { by, id } of where) {
+  for (const { by, id, on = location.pathname } of where) {
+    if (on !== location.pathname) continue;
     const all = document.querySelectorAll(`[${by}="${CSS.escape(id)}"]`);
     const seen = Array.from(all).find(isSeen);
     if (seen) return seen;
@@ -98,7 +103,8 @@ export function scrollerOf(element: Element): Element | null {
     const isAround = outer !== element && outer !== document.documentElement;
     if (isAround && (overflowY === "auto" || overflowY === "scroll"))
       return outer;
-    if (Still.has(position)) return null;
+    // An open window pins the body, and the page can still be moved.
+    if (outer !== document.body && Still.has(position)) return null;
     outer = outer.parentElement;
   }
   return document.scrollingElement;
@@ -107,13 +113,25 @@ export function scrollerOf(element: Element): Element | null {
 /** The most that a header takes of the top of the page. */
 const HeaderRoom = 112;
 
-/** Scrolls to an element, unless all of it is in sight. */
+/** Whether the window of the search is over a part of this. */
+function isBehindSearch(box: Box): boolean {
+  const search = document.querySelector("dialog:has([data-search])");
+  return search !== null && shared(box, boxOf(search)) !== null;
+}
+
+/**
+ * Scrolls to an element, unless all of it is in sight. While the search is open
+ * that is above its window, where there is room for it.
+ */
 export function bringUp(element: Element, scroller: Element): void {
   if (scroller !== document.scrollingElement) {
     element.scrollIntoView({ block: "nearest" });
     return;
   }
-  const { top, height } = element.getBoundingClientRect();
-  if (top >= HeaderRoom && top + height <= window.innerHeight) return;
-  element.scrollIntoView({ block: "center" });
+  const box = boxOf(element);
+  const { top, height } = box;
+  const isInSight = top >= HeaderRoom && top + height <= window.innerHeight;
+  if (isInSight && !isBehindSearch(box)) return;
+  const to = isPinned() ? HeaderRoom : (window.innerHeight - height) / 2;
+  moveTo(scroller, positionOf(scroller) + top - to);
 }

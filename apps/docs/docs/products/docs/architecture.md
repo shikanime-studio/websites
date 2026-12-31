@@ -39,7 +39,10 @@ flowchart LR
 - **Links are written from file to file** and turned into addresses when the
   site is built. The build then reads its own pages, and stops at a link to a
   page or a heading that is not there.
-- **A page works without scripts.** They only switch light and dark, copy code,
-  mark the part of the page on show and run the examples.
+- **The search has no server.** The names of all pages and their headings are a
+  file of the build, which a browser asks for when someone first searches. The
+  window and the line are those of every app.
+- **A page works without scripts.** They only switch light and dark, search, copy
+  code, mark the part of the page on show and run the examples.
 - **Diagrams are drawn when the site is built**, and are part of the page. So
   nothing loads for them, and they take the colors that are on from the styles.
