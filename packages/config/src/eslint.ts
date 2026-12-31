@@ -125,7 +125,7 @@ export const failureLint: Linter.Config = {
  */
 export const choicesLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
-  ignores: [...onlyTests, "src/lib/policy.ts"],
+  ignores: [...onlyTests, "src/lib/policy.ts", "src/usual.ts"],
   plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
   rules: { "choices/hidden-choice": "error" },
 };

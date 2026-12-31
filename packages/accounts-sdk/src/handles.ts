@@ -1,5 +1,6 @@
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { AskedApp } from "@shikanime-studio/sdk/ask";
+import type { Patience } from "./usual";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
@@ -8,6 +9,7 @@ import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { HandleSchema } from "./handle";
 import { PersonId } from "./people";
 import { handlesScope } from "./scopes";
+import { usualPatience } from "./usual";
 
 /**
  * Who has which handle, for the server of an app that has pages at them. It
@@ -52,7 +54,10 @@ export class Handles extends Context.Service<
 >()("@shikanime-studio/accounts-sdk/Handles") {}
 
 /** Asks Accounts in the name of the app itself: visitors may be strangers. */
-export const layer = (accounts: AccountsClient) => {
+export const layer = (
+  accounts: AccountsClient,
+  { call: within, whole }: Patience = usualPatience,
+) => {
   const token = ownToken({ accounts, scope: handlesScope });
   const url = `${accounts.accountsSite}${handlesPath}`;
 
@@ -60,15 +65,14 @@ export const layer = (accounts: AccountsClient) => {
     ask: (app: AskedApp) => Effect.Effect<A | null, E>,
   ): Effect.Effect<Option.Option<A>, AppAway> =>
     token.get.pipe(
-      Effect.flatMap((token) => ask({ url, token, within: "3 seconds" })),
+      Effect.flatMap((token) => ask({ url, token, within })),
       // The token may be one that Accounts no longer takes.
       Effect.tapError(() => token.forget),
       Effect.retry({
         times: 1,
         while: (error) => error instanceof NotAuthorized,
       }),
-      // Someone waits for a page, which has the copy that the app keeps.
-      Effect.timeout("4 seconds"),
+      Effect.timeout(whole),
       Effect.mapError((cause) => new AppAway({ cause })),
       Effect.map(Option.fromNullOr),
     );
