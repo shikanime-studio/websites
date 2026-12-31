@@ -1,6 +1,6 @@
 import type { Layer } from "effect";
 import type { FindCaller } from "./boxes";
-import type { Store } from "./store";
+import type { OpenBox, Store } from "./store";
 import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
 import { partOf } from "@shikanime-studio/preview/byte-range";
 import {
@@ -27,6 +27,60 @@ const refuse = (status: number) => () =>
     }),
   );
 
+/** The headers of the file, whichever part of it is asked for. */
+function headersFor(request: Request, name: string) {
+  const isPreview = new URL(request.url).searchParams.has("preview");
+  const headers = new Headers(
+    isPreview ? previewHeaders(name) : downloadHeaders(name),
+  );
+  headers.set("accept-ranges", "bytes");
+  headers.set("cache-control", "private, no-store");
+  return headers;
+}
+
+/** The part that is asked for, which is all of it unless the request says so. */
+function askedPart(request: Request, size: number) {
+  const part = partOf(request.headers.get("range"), size);
+  if (part === "none") {
+    return {
+      status: 416,
+      headers: { "content-range": `bytes */${String(size)}` },
+    } as const;
+  }
+  const { offset, length } = part ?? { offset: 0, length: size };
+  const last = String(offset + length - 1);
+  return {
+    status: part ? 206 : 200,
+    range: { offset, length },
+    headers: {
+      "content-length": String(length),
+      ...(part && {
+        "content-range": `bytes ${String(offset)}-${last}/${String(size)}`,
+      }),
+    },
+  } as const;
+}
+
+const readFile = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  request: Request,
+  id: string,
+) {
+  const {
+    name,
+    sizeBytes: size,
+    contentId: revision,
+  } = yield* findFile(store, box, id);
+  const { status, headers, range } = askedPart(request, size);
+  const all = headersFor(request, name);
+  for (const [key, value] of Object.entries(headers)) all.set(key, value);
+  if (!range) return new Response(null, { status, headers: all });
+  const bytes = yield* readContent(store, box, { id, revision }, range);
+  const body = yield* Stream.toReadableStreamEffect(bytes);
+  return new Response(body, { status, headers: all });
+});
+
 /**
  * A file of someone's own folders, for the browser itself: to save, or with
  * `?preview` to show on the page. It takes a `Range`, so a video can start in
@@ -41,38 +95,7 @@ export const answerFile = (
     const caller = yield* callerOf(request.headers);
     if (!caller) return yield* new Denied();
     const box = yield* openBox(store, caller, DriveBox);
-    const {
-      name,
-      sizeBytes: size,
-      contentId,
-    } = yield* findFile(store, box, id);
-    const isPreview = new URL(request.url).searchParams.has("preview");
-    const headers = new Headers(
-      isPreview ? previewHeaders(name) : downloadHeaders(name),
-    );
-    headers.set("accept-ranges", "bytes");
-    headers.set("cache-control", "private, no-store");
-    const part = partOf(request.headers.get("range"), size);
-    if (part === "none") {
-      headers.set("content-range", `bytes */${String(size)}`);
-      return new Response(null, { status: 416, headers });
-    }
-    const { offset, length } = part ?? { offset: 0, length: size };
-    headers.set("content-length", String(length));
-    if (part) {
-      headers.set(
-        "content-range",
-        `bytes ${String(offset)}-${String(offset + length - 1)}/${String(size)}`,
-      );
-    }
-    const bytes = yield* readContent(
-      store,
-      box,
-      { id, revision: contentId },
-      { offset, length },
-    );
-    const body = yield* Stream.toReadableStreamEffect(bytes);
-    return new Response(body, { status: part ? 206 : 200, headers });
+    return yield* readFile(store, box, request, id);
   }).pipe(
     Effect.catchTags({
       Denied: refuse(403),

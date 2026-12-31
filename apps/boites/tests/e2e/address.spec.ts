@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { newNames } from "./new-files";
+import { newNames } from "../testings/new-files";
 import {
   act,
   makeFolder,
   openFiles,
   openFolder,
   signInWithRoom,
-} from "./people";
+} from "../testings/people";
 
 /** What is open over a folder is in the address of the page. */
 

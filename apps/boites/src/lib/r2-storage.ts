@@ -1,4 +1,4 @@
-import type { Storage } from "./storage";
+import type { Incoming, Storage } from "./storage";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
@@ -12,6 +12,55 @@ const keyOf = (id: string): string => `contents/${id}`;
 /** Only when there is nothing yet: a content never changes. */
 const ifNew = new Headers({ "if-none-match": "*" });
 
+/** An earlier try may have got this far, which is fine. */
+const unlessThere =
+  (bucket: R2Bucket, key: string, size: number) => async (cause: unknown) => {
+    if ((await bucket.head(key))?.size !== size) throw cause;
+  };
+
+/** Only what fits in one part has no session. */
+const fillAtOnce = (
+  bucket: R2Bucket,
+  { id, size }: Incoming,
+  bytes: Uint8Array,
+) =>
+  size > PartSize
+    ? Effect.fail(new Unavailable({ message: "It was not begun to the end." }))
+    : Effect.as(
+        attempt(() => bucket.put(keyOf(id), bytes, { onlyIf: ifNew })),
+        "",
+      );
+
+const fillPart = (there: R2MultipartUpload, part: number, bytes: Uint8Array) =>
+  Effect.map(
+    // They count from 1 at R2.
+    attempt(() => there.uploadPart(part + 1, bytes)),
+    ({ etag }) => etag,
+  );
+
+const complete = async (
+  bucket: R2Bucket,
+  { id, size, session }: Incoming,
+  parts: readonly string[],
+) => {
+  const key = keyOf(id);
+  if (size === 0) {
+    await bucket.put(key, new Uint8Array(), { onlyIf: ifNew });
+  } else if (session !== null) {
+    await bucket
+      .resumeMultipartUpload(key, session)
+      .complete(parts.map((etag, at) => ({ partNumber: at + 1, etag })))
+      .catch(unlessThere(bucket, key, size));
+  }
+  return null;
+};
+
+const streamOf = ({ body }: R2ObjectBody) =>
+  Stream.fromReadableStream({
+    evaluate: () => body,
+    onError: () => new Unavailable({ message: "The file was cut off." }),
+  });
+
 export const r2Storage = (bucket: R2Bucket): Storage => ({
   largest: MostParts * PartSize,
   together: 3,
@@ -24,40 +73,15 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
           attempt(() => bucket.createMultipartUpload(keyOf(id))),
           ({ uploadId }) => uploadId,
         ),
-  fill: ({ id, size, session }, part, bytes) => {
-    if (session !== null) {
-      const there = bucket.resumeMultipartUpload(keyOf(id), session);
-      return Effect.map(
-        // They count from 1 at R2.
-        attempt(() => there.uploadPart(part + 1, bytes)),
-        ({ etag }) => etag,
-      );
-    }
-    return size > PartSize
-      ? Effect.fail(
-          new Unavailable({ message: "It was not begun to the end." }),
-        )
-      : Effect.as(
-          attempt(() => bucket.put(keyOf(id), bytes, { onlyIf: ifNew })),
-          "",
-        );
-  },
-  finish: ({ id, size, session }, parts) =>
-    attempt(async () => {
-      const key = keyOf(id);
-      if (size === 0) {
-        await bucket.put(key, new Uint8Array(), { onlyIf: ifNew });
-      } else if (session !== null) {
-        await bucket
-          .resumeMultipartUpload(key, session)
-          .complete(parts.map((etag, at) => ({ partNumber: at + 1, etag })))
-          .catch(async (cause: unknown) => {
-            // An earlier try may have got this far.
-            if ((await bucket.head(key))?.size !== size) throw cause;
-          });
-      }
-      return null;
-    }),
+  fill: (file, part, bytes) =>
+    file.session === null
+      ? fillAtOnce(bucket, file, bytes)
+      : fillPart(
+          bucket.resumeMultipartUpload(keyOf(file.id), file.session),
+          part,
+          bytes,
+        ),
+  finish: (file, parts) => attempt(() => complete(bucket, file, parts)),
   giveUp: ({ id, session }) =>
     session === null
       ? Effect.void
@@ -71,12 +95,7 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
   read: ({ id }, range) =>
     Effect.map(
       attempt(() => bucket.get(keyOf(id), { range })),
-      (object) =>
-        object &&
-        Stream.fromReadableStream({
-          evaluate: () => object.body,
-          onError: () => new Unavailable({ message: "The file was cut off." }),
-        }),
+      (object) => object && streamOf(object),
     ),
   erase: (contents) =>
     attempt(() => bucket.delete(contents.map(({ id }) => keyOf(id)))),
