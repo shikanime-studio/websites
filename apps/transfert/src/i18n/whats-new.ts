@@ -34,7 +34,7 @@ export const changes: readonly Change[] = [
       },
       fr: {
         title: "Envoyez plus de 100 Mo depuis votre appareil",
-        text: "Choisissez vos fichiers comme d'habitude, puis demandez un lien. Les plus lourds passent par votre Boites, où ils prennent de la place jusqu'à la fin du lien. La première fois, connectez Boites.",
+        text: "Choisissez vos fichiers comme d'habitude, puis créez un lien. Les plus lourds passent par votre Boites, où ils prennent de la place jusqu'à la fin du lien. La première fois, connectez Boites.",
       },
       ja: {
         title: "端末から 100 MB を超えるファイルを送れます",
@@ -155,12 +155,12 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Ask others for files",
-        text: "Make a link where anyone can send you files, without an account. Only you can open them, and the bell tells you when they arrive.",
+        title: "Request files from others",
+        text: "Press Request files to make a link where anyone can send you files, without an account. Only you can open them, and the bell tells you when they arrive.",
       },
       fr: {
-        title: "Demandez des fichiers aux autres",
-        text: "Créez un lien où chacun peut vous envoyer des fichiers, sans compte. Vous seul pouvez les ouvrir, et la cloche vous prévient quand ils arrivent.",
+        title: "Recevez des fichiers des autres",
+        text: "Appuyez sur Recevoir des fichiers pour créer un lien où chacun peut vous envoyer des fichiers, sans compte. Vous seul pouvez les ouvrir, et la cloche vous prévient quand ils arrivent.",
       },
       ja: {
         title: "ファイルを送ってもらう",
@@ -236,7 +236,7 @@ export const changes: readonly Change[] = [
       },
       fr: {
         title: "Vos fichiers restent hors des moteurs de recherche",
-        text: "Transfert demande maintenant aux moteurs de recherche d'ignorer les fichiers et les liens que vous envoyez.",
+        text: "Les moteurs de recherche ont maintenant pour consigne d'ignorer les fichiers et les liens que vous envoyez.",
       },
       ja: {
         title: "ファイルは検索結果に出ません",

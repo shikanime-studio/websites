@@ -32,8 +32,8 @@ export function AskedFields({
   return (
     <>
       <TextInput
-        description={t("ask.forHint")}
-        label={t("ask.for")}
+        description={t("request.forHint")}
+        label={t("request.for")}
         onChange={(title) =>
           onChange({ ...asked, title: title.slice(0, MAX_TITLE_LENGTH) })
         }
@@ -41,7 +41,7 @@ export function AskedFields({
         width="100%"
       />
       <TextArea
-        label={t("ask.message")}
+        label={t("request.message")}
         maxLength={MAX_MESSAGE_LENGTH}
         onChange={(message) => onChange({ ...asked, message })}
         rows={3}
@@ -49,7 +49,7 @@ export function AskedFields({
         width="100%"
       />
       <Selector
-        label={t("ask.end")}
+        label={t("request.end")}
         onChange={(value) => onChange({ ...asked, days: lifetimeOf(value) })}
         options={LifetimesInDays.map((days) => ({
           value: String(days),

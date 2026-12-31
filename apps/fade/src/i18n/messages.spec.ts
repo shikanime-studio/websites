@@ -9,7 +9,9 @@ import { catalogs } from "./messages";
 import { moduleMessages } from "./module-messages";
 
 it("says the same in every language", () => {
-  expect(catalogFaults(catalogs)).toEqual([]);
+  expect(
+    catalogFaults(catalogs, { ofAssistant: /(?:^|\.)(?:ask|making)(?:\.|$)/ }),
+  ).toEqual([]);
 });
 
 describe("the names that come from elsewhere", () => {

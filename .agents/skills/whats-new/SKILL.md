@@ -46,6 +46,8 @@ Write for someone who has never read our code:
 - **The text says how to get there**, in one to three short sentences, with the
   names of the buttons as they are on the screen.
 - **No words of the trade.** If one can't be left out, say what it does.
+- **"Ask" is for the assistant only**, and nothing says "AI". Others request,
+  choose or allow.
 - **No names of libraries, no numbers of pull requests, no promises.**
 - Write the French and the Japanese for their readers, not word by word. French
   has a no-break space before `:`, `;`, `!` and `?`.

@@ -80,7 +80,8 @@ start.
 
 - **Read data from outside with a Schema** of Effect: a network, a store, a file,
   an address. No `as`, no `any`, no `!`.
-- **Put words in `src/i18n`**, in English, French and Japanese.
+- **Put words in `src/i18n`**, in English, French and Japanese. "Ask" is for the
+  assistant only, and it is never called "AI".
 - **Give each error a type**, and words that say what helps.
 - **Take numbers, times and limits as options.** The app decides them in
   `src/lib/policy.ts`.

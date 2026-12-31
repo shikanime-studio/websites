@@ -24,11 +24,11 @@ export function AskForFiles() {
   const isOpen = made === "request";
   const onOpenChange = (isNowOpen: boolean) =>
     open(isNowOpen ? "request" : null);
-  const title = t("ask.title");
+  const title = t("request.title");
   return (
     <>
       <Button
-        label={t("ask.open")}
+        label={t("request.open")}
         onClick={() => open("request")}
         variant="secondary"
         width="100%"
@@ -66,8 +66,8 @@ function AskForm({ onClose }: { onClose: () => void }) {
   if (Option.isSome(made)) {
     return (
       <LinkReady
-        again={t("ask.again")}
-        hint={t("ask.ready")}
+        again={t("request.again")}
+        hint={t("request.ready")}
         onAgain={onClose}
         url={requestUrl(made.value.id)}
       />
@@ -75,12 +75,12 @@ function AskForm({ onClose }: { onClose: () => void }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Text color="secondary">{t("ask.lead")}</Text>
+      <Text color="secondary">{t("request.lead")}</Text>
       <AskedFields asked={asked} onChange={setAsked} />
       <Button
         clickAction={async () => void (await ask(asked))}
         isDisabled={asked.title.trim() === ""}
-        label={t("ask.make")}
+        label={t("request.make")}
         variant="primary"
         width="100%"
       />

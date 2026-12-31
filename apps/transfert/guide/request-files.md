@@ -2,13 +2,13 @@
 position: 12
 ---
 
-# Ask others for files
+# Request files from others
 
 Make a link where anyone can send you files. They need no account.
 
 ## Make a request
 
-1. On the start page, press **Ask for files**.
+1. On the start page, press **Request files**.
 2. Write in **What for** which files you need. Who opens the link sees it, with
    your name.
 3. If you want, write a **Message**, and choose for how long people can send

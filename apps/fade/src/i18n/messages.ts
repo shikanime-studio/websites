@@ -207,7 +207,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# frame} other {# frames}} a second",
     "trouble.longest": "stood still for {time} at most",
     "trouble.work": "How long things take",
-    "trouble.workNone": "Nothing was asked of the photo engine yet.",
+    "trouble.workNone": "The photo engine has had nothing to do yet.",
     "trouble.workTimes": "{count, plural, one {# time} other {# times}}",
     "trouble.workMostly": "{time} usually",
     "trouble.workSlowest": "{time} at most",
@@ -287,7 +287,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "They were in the drive that Transfert had, which Fade no longer opens. Their edits are safe.",
     "source.drive":
       "The drive does not answer, or you are signed out of it. Their edits are safe.",
-    "source.asks": "Your browser wants to ask first. Their edits are safe.",
+    "source.asks":
+      "Your browser needs your permission again. Their edits are safe.",
     "source.away": "Not connected. Their edits are safe.",
     "source.allow": "Allow",
     "source.allowOf": "Allow reading {name}",
@@ -392,7 +393,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "This link has a password. Open it in Transfert and give the password, then try again here.",
     "link.private":
-      "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+      "Only who requested these photos can take them in. Open the link in Transfert and sign in, then try again here.",
     "link.empty": "There are no photos behind this link.",
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
@@ -1256,11 +1257,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.stop": "Stop",
     "ask.close": "Close",
     "ask.undo": "Undo",
-    "ask.about": "The AI model runs on this device, and nothing is sent.",
+    "ask.about": "The assistant runs on this device, and nothing is sent.",
     "ask.missing":
-      "This browser has no AI model of its own. Chrome on a computer can have one.",
+      "This browser has no assistant of its own. Chrome on a computer can have one.",
     "ask.toGet":
-      "The AI model has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
+      "The assistant has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
     "ask.get": "Download the model",
     "ask.getting": "Downloading the model",
     "ask.notGot": "The model could not be downloaded.",
@@ -1273,7 +1274,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "What you write and where the sliders are is sent to {company}, for {model}. The photo isn't sent.",
     "ask.useKey": "Use another model",
-    ai: "AI",
+    ai: "Assistant",
     "ai.why":
       "The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
     "ai.here": "On this device",
@@ -1327,9 +1328,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
     "ask.ended.broken": "The model gave no answer. Try again.",
     "compat.asking.lacking":
-      "This browser has no AI model of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
+      "This browser has no assistant of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
     "assistant.why":
-      "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
+      "Let an assistant such as Claude at the photos of the open folder. The previews it uses, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without your permission.",
     "assistant.tool.list_photos": "List photos",
     "assistant.tool.get_photo": "Get a photo's edits",
     "assistant.tool.view_photo": "Look at a photo",
@@ -1463,7 +1464,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.gpu":
       "Les retouches ne peuvent pas être affichées, et le zoom est désactivé.",
     "noEdits.memory":
-      "Les retouches ne sont pas affichées : la photo demande plus de mémoire graphique qu'il n'y en a.",
+      "Les retouches ne sont pas affichées : la photo a besoin de plus de mémoire graphique qu'il n'y en a.",
     "noEdits.said":
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée ({said}).",
     "noEdits.draw":
@@ -1561,7 +1562,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# image} other {# images}} par seconde",
     "trouble.longest": "arrêt de {time} au plus",
     "trouble.work": "Temps de travail",
-    "trouble.workNone": "Rien n'a encore été demandé au moteur photo.",
+    "trouble.workNone": "Le moteur photo n'a encore rien eu à faire.",
     "trouble.workTimes": "{count, plural, one {une fois} other {# fois}}",
     "trouble.workMostly": "{time} en général",
     "trouble.workSlowest": "{time} au plus",
@@ -1668,7 +1669,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est la copie de Fade. La photo d'origine reste où elle est.",
     "remove.failed": "La photo n'a pas pu être retirée.",
     drive: "Drive",
-    "drive.signedOut.boites": "Boites vous demande de vous reconnecter.",
+    "drive.signedOut.boites": "Reconnectez-vous à Boites.",
     "drive.silent.boites":
       "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
@@ -1754,7 +1755,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
     "link.private":
-      "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+      "Seule la personne à qui ces photos sont destinées peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
     "link.empty": "Il n'y a pas de photos derrière ce lien.",
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
@@ -2483,7 +2484,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.inDrive": "Dans votre drive",
     "plugins.sendToDrive": "Garder mes ajouts dans mon drive",
     "plugins.sendWhy":
-      "Envoie le code de vos effets sur {drive}. Un autre appareil les affiche ici, et n'en ajoute un que si vous le demandez.",
+      "Envoie le code de vos effets sur {drive}. Un autre appareil les affiche ici, et n'en ajoute un que si vous le voulez.",
     "plugins.sendNoDrive": "Connectez d'abord un drive dans les réglages.",
     "plugins.driveNone": "Le drive n'a rien de plus que cet appareil.",
     "plugins.removeFromDrive": "Retirer {name} du drive",
@@ -2637,11 +2638,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.close": "Fermer",
     "ask.undo": "Annuler",
     "ask.about":
-      "Le modèle d'IA fonctionne sur cet appareil, et rien n'est envoyé.",
+      "L'assistant fonctionne sur cet appareil, et rien n'est envoyé.",
     "ask.missing":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
+      "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un.",
     "ask.toGet":
-      "Le modèle d'IA doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome demande 22 Go d'espace libre.",
+      "L'assistant doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome a besoin de 22 Go d'espace libre.",
     "ask.get": "Télécharger le modèle",
     "ask.getting": "Téléchargement du modèle",
     "ask.notGot": "Le modèle n'a pas pu être téléchargé.",
@@ -2654,7 +2655,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "Ce que vous écrivez et la position des curseurs sont envoyés à {company}, pour {model}. La photo n'est pas envoyée.",
     "ask.useKey": "Utiliser un autre modèle",
-    ai: "IA",
+    ai: "Assistant",
     "ai.why":
       "Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
     "ai.here": "Sur cet appareil",
@@ -2697,7 +2698,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.refused":
       "Vous n'y êtes plus connecté. Reconnectez-vous dans les paramètres.",
     "ask.ended.unpaid":
-      "Le fournisseur demande d'abord un paiement. Regardez votre compte chez lui.",
+      "Le fournisseur veut d'abord un paiement. Regardez votre compte chez lui.",
     "ask.ended.busy":
       "La limite de la clé est atteinte. Réessayez plus tard, ou regardez votre compte chez le fournisseur.",
     "ask.ended.away": "Le fournisseur est injoignable. Réessayez plus tard.",
@@ -2712,9 +2713,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "La réponse du modèle n'avait pas de sens. Réessayez.",
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
     "compat.asking.lacking":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
+      "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
     "assistant.why":
-      "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
+      "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il utilise, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans votre accord.",
     "assistant.tool.list_photos": "Lister les photos",
     "assistant.tool.get_photo": "Lire les retouches d'une photo",
     "assistant.tool.view_photo": "Regarder une photo",
@@ -2908,7 +2909,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.findWhy":
       "人物の検出か写真の確認ができませんでした。写真を開き直してください。",
     "trouble.assistant": "アシスタントに応答できませんでした",
-    "trouble.assistantWhy": "もう一度依頼してください。",
+    "trouble.assistantWhy": "もう一度頼んでください。",
     "trouble.ended": "処理の途中で Fade が終了しました",
     "trouble.endedWhy":
       "端末のメモリーが不足した可能性があります。ほかのタブやアプリを閉じてください。",
@@ -3127,7 +3128,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
     "link.private":
-      "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+      "この写真を取り込めるのは、写真を依頼した本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
     "link.empty": "このリンクには写真がありません。",
     "link.silent":
       "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
@@ -3792,7 +3793,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.name": "名前（例：ポートレート）",
     "groups.delete": "グループを削除",
     "groups.save": "グループを保存",
-    "panel.ask": "依頼",
+    "panel.ask": "頼む",
     "panel.nothing": "ここで変更できるものはありません",
     "panel.move.top": "{panel}を上へ移動",
     layouts: "レイアウト",
@@ -3981,11 +3982,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.stop": "停止",
     "ask.close": "閉じる",
     "ask.undo": "元に戻す",
-    "ask.about": "AI モデルはこの端末で動き、何も送信されません。",
+    "ask.about": "アシスタントはこの端末で動き、何も送信されません。",
     "ask.missing":
-      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。",
+      "このブラウザーにはアシスタントがありません。パソコンの Chrome なら使えることがあります。",
     "ask.toGet":
-      "AI モデルを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
+      "アシスタントを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
     "ask.get": "モデルをダウンロード",
     "ask.getting": "モデルをダウンロード中",
     "ask.notGot": "モデルをダウンロードできませんでした。",
@@ -3998,7 +3999,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "入力した言葉とスライダーの位置が、{model}のために{company}に送信されます。写真は送信されません。",
     "ask.useKey": "別のモデルを使う",
-    ai: "AI",
+    ai: "アシスタント",
     "ai.why":
       "ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",
     "ai.here": "この端末",
@@ -4056,7 +4057,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":
-      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
+      "このブラウザーにはアシスタントがありません。パソコンの Chrome なら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",
     "assistant.tool.list_photos": "写真を一覧表示",

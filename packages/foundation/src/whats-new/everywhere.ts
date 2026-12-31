@@ -58,7 +58,7 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Talk with us on Discord",
-        text: "Ask a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
+        text: "Send a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
       },
       fr: {
         title: "Parlez avec nous sur Discord",
@@ -175,11 +175,11 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Your visits are no longer recorded",
-        text: "Fade, Links and shikanime.studio no longer ask whether they may record your visit, because none of them does. The choice is gone from Settings too.",
+        text: "The question whether Fade, Links and shikanime.studio may record your visit is gone, because none of them does. The choice is gone from Settings too.",
       },
       fr: {
         title: "Vos visites ne sont plus enregistrées",
-        text: "Fade, Links et shikanime.studio ne demandent plus s'ils peuvent enregistrer votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
+        text: "Fade, Links et shikanime.studio ne posent plus de question sur l'enregistrement de votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
       },
       ja: {
         title: "操作の記録をやめました",

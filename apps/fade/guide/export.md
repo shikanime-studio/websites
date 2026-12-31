@@ -49,7 +49,7 @@ how many pixels it will have.
 
 **Color space** says which colors the file has room for. **sRGB** is right for
 the web and for whatever you are not sure of. **Display P3** has the stronger
-colors of new screens and phones. **Adobe RGB** is what many printers ask for.
+colors of new screens and phones. **Adobe RGB** is what many printers want.
 **Rec. 2020** and **ProPhoto RGB** have the most room, for more editing: take 16
 bits with them, or skies get steps.
 
@@ -179,7 +179,7 @@ there, and is told once.
 
 1. Choose the photos, or leave it at the one on screen.
 2. Press **Export**, then **A sortie**. The first time, press
-   **Connect Sorties**: a window asks whether Fade may send to your sorties.
+   **Connect Sorties**, and allow Fade to send to your sorties.
 3. Choose the sortie. The one nearest to today is chosen already.
 4. Press **Send**. Closing the window before the end sends nothing.
 
@@ -198,9 +198,9 @@ it out, and export it again from there. To find it faster later,
 
 ## Export to Boites
 
-Press **Boites**. The first time, a window asks whether Fade may keep files
-there. If you use another [drive](./sync-drive.md), the button has its name. The
-photo goes in the folder `Fade/Exports`. It never replaces an earlier export.
+Press **Boites**. The first time, allow Fade to keep files there. If you use
+another [drive](./sync-drive.md), the button has its name. The photo goes in the
+folder `Fade/Exports`. It never replaces an earlier export.
 
 When the drive doesn't answer, the export is kept in this browser, and Fade
 sends it once the drive is back and Fade is open. Until then, don't clear the

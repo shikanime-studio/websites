@@ -4,8 +4,8 @@ position: 11
 
 # Sign in
 
-You sign in once to Accounts with Google, and each app then asks Accounts who
-you are.
+You sign in once to Accounts with Google, and each app then learns from Accounts
+who you are.
 
 ## Sign in from an app
 

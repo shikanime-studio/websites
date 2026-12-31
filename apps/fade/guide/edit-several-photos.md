@@ -48,7 +48,7 @@ back on one of them later.
 1. Open the photo that has the edits, and press `Ctrl`+`Shift`+`C`.
 2. Choose the other photos, and press `Ctrl`+`Shift`+`V`.
 
-The crop, the healed spots and the shaping go along only when you ask for them.
+The crop, the healed spots and the shaping go along only when you choose them.
 
 ## Match the colors of photos
 

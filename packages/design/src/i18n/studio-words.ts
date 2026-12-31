@@ -143,7 +143,7 @@ const en = {
   roadmapNote: "Plans can change. What is ready moves to the news.",
   community: "Talk to us",
   communityPublic:
-    "Ask, suggest or report a fault on Discord. Everyone on the server can read it.",
+    "Get help, suggest or report a fault on Discord. Everyone on the server can read it.",
   communityOpen: "Open Discord",
   communityPrivate: "About your account, your files or a payment, write to",
   "purpose.Shikanime Studio": "The studio",

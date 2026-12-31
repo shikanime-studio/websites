@@ -199,5 +199,5 @@ test("without a model, the field is there and says why it is off", async ({
   await takeModel(page);
   await openScanLines(page);
   await expect(field(page)).toBeDisabled();
-  await expect(asking(page)).toContainText("This browser has no AI model");
+  await expect(asking(page)).toContainText("This browser has no assistant");
 });

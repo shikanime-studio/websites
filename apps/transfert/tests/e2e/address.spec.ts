@@ -44,7 +44,7 @@ test("asking for files is still open after a refresh, and going back closes it",
 }) => {
   await signIn(page);
   await openSending(page);
-  await page.getByRole("button", { name: "Ask for files" }).click();
+  await page.getByRole("button", { name: "Request files" }).click();
   await expect(page).toHaveURL("/?new=request");
   await page.reload();
   await expect(field(page, "What for")).toBeVisible();

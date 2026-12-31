@@ -27,8 +27,8 @@ effect.
 
 ## Change an effect by asking
 
-Say what an effect should do differently, and an AI model changes it. You see no
-code. The model is the one of [Ask for an edit](./ask.md): that of your browser,
+Say what an effect should do differently, and the assistant changes it. You see
+no code. It uses the model of [Ask for an edit](./ask.md): that of your browser,
 or one at a provider where you sign in.
 
 1. Open a photo, then **Modules**, and press an effect that has the tag **To

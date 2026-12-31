@@ -87,8 +87,8 @@ Notifications can also come from the device itself, while no app is open.
 1. Open
    [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications)
    in the browser that should show them, and sign in.
-2. Under **Notifications**, turn on **On this device**, and allow it when the
-   browser asks.
+2. Under **Notifications**, turn on **On this device**, and allow it in the
+   browser.
 
 Do this on each device. Press a notification to open what it's about. They come
 in the language that this device uses in Accounts, and only from the apps that
@@ -124,6 +124,6 @@ You don't have to sign in for that.
 
 ## Change the language and the theme
 
-Accounts is in English, French and Japanese. It starts in the language your
-browser asks for. Press the key with the two sliders in the header for the
-language and the theme. The other apps follow.
+Accounts is in English, French and Japanese. It starts in the language of your
+browser. Press the key with the two sliders in the header for the language and
+the theme. The other apps follow.

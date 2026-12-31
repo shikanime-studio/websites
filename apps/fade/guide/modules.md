@@ -50,9 +50,9 @@ switch.
 - A **preset** sets sliders that Fade already has. It has no code in it. It's
   with [your presets](./presets.md), next to **Steps** under a photo.
 - An **action** changes the edits of the photos you choose, such as
-  [Gradual edits](./edit-several-photos.md#go-from-one-look-to-another). Fade
-  asks you before it adds one. It sees the settings of those photos, but not the
-  photos, your files or the network.
+  [Gradual edits](./edit-several-photos.md#go-from-one-look-to-another). You
+  confirm before Fade adds one. It sees the settings of those photos, but not
+  the photos, your files or the network.
 
 Each was looked at before it was listed. One that somebody sends you by link may
 say **Not reviewed**: nobody at the studio looked at it. It can't do more than
@@ -69,8 +69,8 @@ and its page says why.
 
 A module with the tag **Update** has another version. Open its page.
 
-- **Update** keeps your edits. If you changed the code of the effect, Fade asks
-  before it replaces that.
+- **Update** keeps your edits. If you changed the code of the effect, you
+  confirm before Fade replaces that.
 - **Delete** removes it from this device. Photos that use it keep its settings.
 
 What comes with Fade can only be turned off.
@@ -110,8 +110,8 @@ Effects you added stay in this browser, unless you keep them in your drive.
    **Add** next to an effect under **In your drive**.
 
 Fade never adds or changes an effect on a device by itself, since it's code. When
-you changed one on another device, it gets the tag **Update**, and its page asks
-which version you want here.
+you changed one on another device, it gets the tag **Update**, and you choose on
+its page which version you want here.
 
 Deleting an effect takes it off this device only. It's then listed under **In
 your drive**, where the bin removes it from there too.
