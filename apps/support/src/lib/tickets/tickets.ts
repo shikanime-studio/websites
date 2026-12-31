@@ -9,32 +9,16 @@ import type {
 import type { SQL } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema } from "../../schema";
+import type { TicketPolicy } from "../policy";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { NoAccount, NoTicket } from "@shikanime-studio/support-sdk/contract";
 import { FeedbackFull } from "@shikanime-studio/support-sdk/feedback";
 import { and, asc, count, desc, eq, gt, lt, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import { ticketMessages, tickets } from "../../schema";
 
 /** D1, or the database of the tests. */
 export type Db = BaseSQLiteDatabase<"async", unknown, Schema>;
-
-const day = 24 * 60 * 60 * 1000;
-
-/** It is dropped a year after the last change, whatever its state. */
-export const keptFor = 365 * day;
-
-/** How many are opened in 24 hours, by everyone together. */
-export const mostInADay = 100;
-
-/** How much who opened one can write in it in 24 hours. */
-export const mostWrittenInADay = 50;
-
-/** What a list shows. What is closed makes room for the rest. */
-export const mostShown = 100;
-
-/** How long the title of a ticket is, in characters. */
-export const longestTitle = 80;
 
 /** Who opens a ticket. */
 export type Writer =
@@ -53,8 +37,20 @@ export interface Written {
   readonly writer: Writer;
 }
 
+/** When something happens, and what of the policy of Support it follows. */
+type Following<Name extends keyof TicketPolicy = never> = Pick<
+  TicketPolicy,
+  Name
+> & { readonly now: Date };
+
+const before = (now: Date, span: Duration.Duration) =>
+  new Date(now.getTime() - Duration.toMillis(span));
+
 /** The first line of a message, for a list. */
-export const titleOf = (message: string): string => {
+export const titleOf = (
+  message: string,
+  { longestTitle }: Pick<TicketPolicy, "longestTitle">,
+): string => {
   const [line = ""] = message.trim().split("\n");
   const letters = Array.from(line.trim());
   return letters.length > longestTitle
@@ -65,25 +61,28 @@ export const titleOf = (message: string): string => {
     : letters.join("");
 };
 
-/** Opens a ticket, unless too many were today. Gives its id. */
+/** Opens a ticket, unless too many were lately. Gives its id. */
 export const openTicket = Effect.fn("openTicket")(function* (
   db: Db,
   { app, message, writer }: Written,
-  now: Date,
+  {
+    now,
+    keptFor,
+    countedOver,
+    mostOpened,
+  }: Following<"keptFor" | "countedOver" | "mostOpened">,
 ) {
-  const [today] = yield* Effect.promise(() =>
+  const [lately] = yield* Effect.promise(() =>
     db
       .select({ count: count() })
       .from(tickets)
-      .where(gt(tickets.openedAt, new Date(now.getTime() - day))),
+      .where(gt(tickets.openedAt, before(now, countedOver))),
   );
-  if ((today?.count ?? 0) >= mostInADay) return yield* new FeedbackFull();
+  if ((lately?.count ?? 0) >= mostOpened) return yield* new FeedbackFull();
   const id = crypto.randomUUID();
   const name = writer._tag === "Account" ? writer.name : null;
   yield* Effect.promise(async () => {
-    await db
-      .delete(tickets)
-      .where(lt(tickets.changedAt, new Date(now.getTime() - keptFor)));
+    await db.delete(tickets).where(lt(tickets.changedAt, before(now, keptFor)));
     await db.insert(tickets).values({
       id,
       sentFrom: app,
@@ -106,10 +105,14 @@ export const openTicket = Effect.fn("openTicket")(function* (
 const helperOf = (id: string | null, name: string | null): HelperType | null =>
   id === null ? null : { id, name: name ?? "" };
 
+/** What a list needs to know. */
+type Listing = Pick<TicketPolicy, "mostShown" | "longestTitle">;
+
 /** The tickets for which something holds, the last changed first. */
 const linesWhere = async (
   db: Db,
   where: SQL | undefined,
+  { mostShown, longestTitle }: Listing,
 ): Promise<TicketLineType[]> => {
   const rows = await db
     .select({
@@ -130,15 +133,15 @@ const linesWhere = async (
     .limit(mostShown);
   return rows.map(({ message, helperId, helperName, changedAt, ...line }) => ({
     ...line,
-    title: titleOf(message),
+    title: titleOf(message, { longestTitle }),
     helper: helperOf(helperId, helperName),
     changedAt: changedAt.getTime(),
   }));
 };
 
 /** What someone opened, by their id in Accounts. */
-export const listOwn = (db: Db, writer: string) =>
-  linesWhere(db, eq(tickets.writerAccountId, writer));
+export const listOwn = (db: Db, writer: string, options: Listing) =>
+  linesWhere(db, eq(tickets.writerAccountId, writer), options);
 
 /** What everyone opened. `helper` is an id in Accounts, or null for nobody. */
 export const listAll = (
@@ -147,6 +150,7 @@ export const listAll = (
     state,
     helper,
   }: { state: TicketStateType; helper?: string | null | undefined },
+  options: Listing,
 ) =>
   linesWhere(
     db,
@@ -158,6 +162,7 @@ export const listAll = (
           ? sql`${tickets.helperAccountId} is null`
           : eq(tickets.helperAccountId, helper),
     ),
+    options,
   );
 
 /**
@@ -168,11 +173,8 @@ export type Opened =
   | { readonly id: string; readonly as: "helper" }
   | { readonly id: string; readonly as: "writer"; readonly writer: string };
 
-/** A ticket with all that was written in it. */
-export const readTicket = Effect.fn("readTicket")(function* (
-  db: Db,
-  opened: Opened,
-) {
+/** The row of a ticket, for who may open it. */
+const openedRow = Effect.fnUntraced(function* (db: Db, opened: Opened) {
   const [row] = yield* Effect.promise(() =>
     db.select().from(tickets).where(eq(tickets.id, opened.id)),
   );
@@ -183,6 +185,16 @@ export const readTicket = Effect.fn("readTicket")(function* (
   ) {
     return yield* new NoTicket();
   }
+  return row;
+});
+
+/** A ticket with all that was written in it. */
+export const readTicket = Effect.fn("readTicket")(function* (
+  db: Db,
+  opened: Opened,
+  options: Pick<TicketPolicy, "longestTitle">,
+) {
+  const row = yield* openedRow(db, opened);
   const messages = yield* Effect.promise(() =>
     db
       .select()
@@ -193,7 +205,7 @@ export const readTicket = Effect.fn("readTicket")(function* (
   const ticket: TicketType = {
     id: row.id,
     app: row.sentFrom,
-    title: titleOf(messages[0]?.message ?? ""),
+    title: titleOf(messages[0]?.message ?? "", options),
     state: row.state,
     writer: row.writerName,
     helper: helperOf(row.helperAccountId, row.helperName),
@@ -218,16 +230,21 @@ export const answerTicket = Effect.fn("answerTicket")(function* (
   db: Db,
   opened: Opened,
   { author, message }: { author: HelperType; message: string },
-  now: Date,
+  {
+    now,
+    countedOver,
+    mostWritten,
+    longestTitle,
+  }: Following<"countedOver" | "mostWritten" | "longestTitle">,
 ) {
-  const { ticket, writer } = yield* readTicket(db, opened);
+  const { ticket, writer } = yield* readTicket(db, opened, { longestTitle });
   const side: SideType = opened.as;
   if (side === "helper" && writer === null) return yield* new NoAccount();
-  const since = now.getTime() - day;
+  const since = before(now, countedOver).getTime();
   const written = ticket.messages.filter(
     (one) => one.side === "writer" && one.sentAt > since,
   );
-  if (side === "writer" && written.length >= mostWrittenInADay) {
+  if (side === "writer" && written.length >= mostWritten) {
     return yield* new TooFast();
   }
   // Who answers first looks after it, until someone says otherwise.
@@ -255,14 +272,11 @@ export const settleTicket = Effect.fn("settleTicket")(function* (
   db: Db,
   opened: Opened,
   state: "open" | "closed",
-  now: Date,
+  { now }: Following,
 ) {
-  const { ticket } = yield* readTicket(db, opened);
+  const { id } = yield* openedRow(db, opened);
   yield* Effect.promise(() =>
-    db
-      .update(tickets)
-      .set({ state, changedAt: now })
-      .where(eq(tickets.id, ticket.id)),
+    db.update(tickets).set({ state, changedAt: now }).where(eq(tickets.id, id)),
   );
 });
 
@@ -271,8 +285,9 @@ export const assignTicket = Effect.fn("assignTicket")(function* (
   db: Db,
   id: string,
   helper: HelperType | null,
+  options: Pick<TicketPolicy, "longestTitle">,
 ) {
-  const { ticket } = yield* readTicket(db, { id, as: "helper" });
+  const { ticket } = yield* readTicket(db, { id, as: "helper" }, options);
   yield* Effect.promise(() =>
     db
       .update(tickets)

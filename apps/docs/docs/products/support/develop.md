@@ -51,12 +51,26 @@ that it is on. Who is signed in is known by their account. For
 an app that Support doesn't know, add it to `subjects` in
 `packages/support-sdk/src/feedback.ts`.
 
+## Change a limit
+
+Each limit has a usual value and the name of a variable in `src/lib/policy.ts`.
+Change the usual value there, or set the variable in `vars` of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "TICKETS_OPENED_MOST": "200", "TICKET_KEPT_FOR": "90 days" },
+```
+
+A value that makes no sense fails each call that needs it, with the name of the
+variable in the log. The privacy page says how long tickets are kept, so
+`TICKET_KEPT_FOR` changes with it.
+
 ## Source map
 
 | Path                          | What it holds                                         |
 | ----------------------------- | ----------------------------------------------------- |
 | `packages/support-sdk`        | the requests, as schemas                              |
-| `src/lib/tickets/tickets.ts`  | opens, reads, answers and closes tickets, and limits  |
+| `src/lib/policy.ts`           | the limits and times, each with its variable          |
+| `src/lib/tickets/tickets.ts`  | opens, reads, answers and closes tickets              |
 | `src/lib/tickets/helpers.ts`  | asks Accounts who may treat tickets                   |
 | `src/lib/tickets/told.ts`     | the lines in the bell of both sides                   |
 | `src/rpc/feedback.ts`         | the call that pages of other apps make                |

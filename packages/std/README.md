@@ -42,6 +42,24 @@ a worker or another page as it is, such as a file.
 `@shikanime-studio/std/web-socket` has `refusalOfSocket`, for a Worker that opens
 a socket to pages of its own site only.
 
+## What an app decides
+
+A limit, a page length or a time that something is kept has a usual value, and
+stands with the others of its app, in `src/lib/policy.ts`:
+
+```ts
+export const ticketPolicy = Config.all({
+  mostInADay: Settings.amount("TICKETS_IN_A_DAY", 100),
+  mostShown: Settings.size("TICKETS_SHOWN", 100),
+  keptFor: Settings.span("TICKET_KEPT_FOR", "365 days"),
+});
+
+const policy = yield* Settings.decided(env)(ticketPolicy);
+```
+
+A variable of that name, in `vars` of `wrangler.jsonc`, changes it. One that
+makes no sense is a defect with its name, and not the usual value.
+
 ## What goes in
 
 A helper goes in once two workspaces need it, and not before. Look in Effect
