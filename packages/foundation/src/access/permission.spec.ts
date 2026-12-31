@@ -2,10 +2,11 @@ import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make } from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { boitesAccess } from "./access";
-import { allowedAtom, openBoites } from "./permission";
+import { permissionFor } from "./permission";
 
-vi.mock("./access", () => ({ boitesAccess: { pipe: vi.fn() } }));
+/** What the app's server says, each time that the page is loaded. */
+const permissionWith = (check: Effect.Effect<unknown, Missing>) =>
+  permissionFor({ page: "/boites", other: "Boites", access: "files", check });
 
 beforeEach(() => vi.stubGlobal("close", vi.fn()));
 afterEach(() => {
@@ -13,12 +14,14 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+interface Missing {
+  readonly _tag: "NotSignedIn" | "NotAllowed";
+}
+const missing = (_tag: Missing["_tag"]) => Effect.fail<Missing>({ _tag });
+
 /** The page of the window, and how it ended. */
-async function end(search: string, access: Effect.Effect<unknown, unknown>) {
-  vi.mocked(boitesAccess.pipe).mockImplementation(
-    (...steps: ((one: unknown) => unknown)[]) =>
-      steps.reduce((one, step) => step(one), access as unknown),
-  );
+async function end(search: string, check: Effect.Effect<unknown, Missing>) {
+  const { allowedAtom } = permissionWith(check);
   window.history.replaceState(null, "", `/boites${search}`);
   const registry = make();
   registry.mount(allowedAtom);
@@ -27,11 +30,10 @@ async function end(search: string, access: Effect.Effect<unknown, unknown>) {
   );
   return registry.get(allowedAtom);
 }
-const missing = (_tag: string) => Effect.fail({ _tag });
 
 it("tells the page that opened it, and closes", async () => {
   vi.stubGlobal("open", () => ({}));
-  const opened = Effect.runPromise(openBoites);
+  const opened = Effect.runPromise(permissionWith(Effect.void).open);
   const ended = await end("?asked=NotAllowed", Effect.void);
   expect(AsyncResult.isSuccess(ended)).toBe(true);
   await opened;
@@ -43,13 +45,16 @@ it.each([
   ["?asked=NotAllowed&error=refused", "NotAllowed"],
   ["?asked=NotAllowed", "NotAllowed"],
   ["?asked=NotSignedIn", "NotSignedIn"],
-])("does not ask for the same thing again after %s", async (search, tag) => {
-  const ask = vi.fn();
-  vi.stubGlobal("fetch", ask);
-  expect(AsyncResult.isFailure(await end(search, missing(tag)))).toBe(true);
-  expect(ask).not.toHaveBeenCalled();
-  expect(window.close).not.toHaveBeenCalled();
-});
+] as const)(
+  "does not ask for the same thing again after %s",
+  async (search, tag) => {
+    const ask = vi.fn();
+    vi.stubGlobal("fetch", ask);
+    expect(AsyncResult.isFailure(await end(search, missing(tag)))).toBe(true);
+    expect(ask).not.toHaveBeenCalled();
+    expect(window.close).not.toHaveBeenCalled();
+  },
+);
 
 it("asks for the permission once someone is signed in", async () => {
   const ask = vi.fn(() => Promise.resolve(Response.json({})));

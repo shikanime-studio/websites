@@ -10,13 +10,9 @@ import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
+import { AccountsAway, NotAllowed } from "../access/contract";
 import { accounts } from "../auth/tables";
-import {
-  AccountsAway,
-  BoitesAccessRpcs,
-  boitesPath,
-  NotAllowed,
-} from "./contract";
+import { BoitesAccessRpcs, boitesPath } from "./contract";
 import { answerBoitesAccess } from "./server";
 
 const user = { id: "me", name: "Me", email: "me@example.com", image: null };

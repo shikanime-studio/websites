@@ -6,11 +6,11 @@ import { StudioLeaving, StudioLoading } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { NotConnected } from "@shikanime-studio/reiya-sdk/contract";
+import { startText } from "@shikanime-studio/sorties-sdk/start-text";
 import { Cause } from "effect";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { SORTIES_SITE } from "../../lib/config";
-import { startText } from "../../lib/conventions";
 import { mySortiesAtom } from "../../rpc/client";
 import { ConnectSorties } from "./ConnectSorties";
 

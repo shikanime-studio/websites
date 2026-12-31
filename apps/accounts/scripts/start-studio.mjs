@@ -25,7 +25,7 @@ const known = {
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   reiya: { uses: ["sorties"], prepare: ["db:seed"] },
-  fade: { uses: ["files"] },
+  fade: { uses: ["files", "sorties-files"] },
   support: { own: ["roles"] },
 };
 const clients = Object.fromEntries(

@@ -23,7 +23,10 @@ import {
   OtherFiles,
   StudioFull,
 } from "@shikanime-studio/transfert-sdk/sending";
-import { fileUrl } from "@shikanime-studio/transfert-sdk/transfer";
+import {
+  fileUrl,
+  newTransferId,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -32,7 +35,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { plenty, startPlatform } from "../platform-fixture";
 import { receiveFile } from "../sending/sending-server";
 import { findTransfer, takeTransfer } from "../transfer-store";
-import { newTransferId } from "../transfert";
 import { answerRequests } from "./requests-server";
 
 // Each request goes to a real database.

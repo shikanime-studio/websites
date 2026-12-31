@@ -7,7 +7,8 @@
     "./about": "./src/about.ts",
     "./contract": "./src/contract.ts",
     "./files": "./src/files.ts",
-    "./live": "./src/live.ts"
+    "./live": "./src/live.ts",
+    "./start-text": "./src/start-text.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

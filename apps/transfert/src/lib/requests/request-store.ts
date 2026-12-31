@@ -1,6 +1,7 @@
 import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
 import type { Stores } from "../stores";
 import type { Db } from "../transfer-store";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import {
   and,
   count,
@@ -20,7 +21,7 @@ import {
   users,
 } from "../../schema";
 import { findTransfer, liveOf } from "../transfer-store";
-import { expiryDate, randomTransferId } from "../transfert";
+import { expiryDate } from "../transfert";
 
 /** The requests for files, and what came by them. */
 

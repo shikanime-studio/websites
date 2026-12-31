@@ -1,6 +1,7 @@
 import type { Schema } from "../schema";
 import type { Platform } from "./platform-fixture";
 import type { Stores } from "./stores";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
 import {
@@ -14,7 +15,6 @@ import {
 } from "vitest";
 import { newPerson, startPlatform } from "./platform-fixture";
 import { takeTransfer } from "./transfer-store";
-import { randomTransferId } from "./transfert";
 
 // On a database and a bucket that are Cloudflare's own, run here.
 vi.setConfig({ testTimeout: 60_000 });

@@ -112,8 +112,10 @@ Photos and edits stay in your browser. They leave it in four cases, and only if
 you start it: when you sync or share a project, whose files are then in the
 [Boites](#boites) of its owner and seen by everyone in it, when
 you open a folder of one of your devices on another, when you send photos with a
-link, which [Transfert](#transfert) then keeps, and when you connect an
-assistant, whose maker then gets the previews that it asks for. Finding faces
+link or to a [sortie](#sorties), which [Transfert](#transfert) then keeps, and
+when you connect an assistant, whose maker then gets the previews that it asks
+for. Photos for a sortie are seen by everyone on it. Fade sees which sorties you
+are on only once you let it, and doesn't keep the list. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
 For photos in a folder on your computer, Fade also saves the finished photo and

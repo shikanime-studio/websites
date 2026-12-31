@@ -1,12 +1,12 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
-import { boitesWords } from "@shikanime-studio/foundation/boites/words";
+import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...accessWords.en,
     ...sendingWords.en,
-    ...boitesWords.en,
     "app.description": "Send files with a link that ends when you choose.",
     "news.downloaded": "Your files were downloaded",
     "home.label": "Send files",
@@ -154,8 +154,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.change_transfer": "Change a link",
   },
   fr: {
+    ...accessWords.fr,
     ...sendingWords.fr,
-    ...boitesWords.fr,
     "app.description":
       "Envoyez des fichiers avec un lien, qui expire quand vous le voulez.",
     "news.downloaded": "Vos fichiers ont été téléchargés",
@@ -315,8 +315,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.change_transfer": "Modifier un lien",
   },
   ja: {
+    ...accessWords.ja,
     ...sendingWords.ja,
-    ...boitesWords.ja,
     "app.description": "リンクでファイルを送れます。期限は自由に選べます。",
     "news.downloaded": "ファイルがダウンロードされました",
     "home.label": "ファイルを送る",
