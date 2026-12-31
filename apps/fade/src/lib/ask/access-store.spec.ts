@@ -4,10 +4,10 @@ import { OwnKey } from "@shikanime-studio/harness";
 import { Effect, Redacted, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { everKept } from "../database-fixture";
+import { everKept } from "../../testings/database";
 import { forgetAccess, keepAccess, openAccess } from "./access-store";
 
-vi.mock("../database", () => import("../database-fixture"));
+vi.mock("../database", () => import("../../testings/database"));
 
 const starts = { openrouter: "sk-or-v1-", huggingface: "hf_oauth_" };
 const access = fc

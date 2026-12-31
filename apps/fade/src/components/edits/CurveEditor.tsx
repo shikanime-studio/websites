@@ -32,60 +32,29 @@ interface CurveEditorProps {
   children: ReactNode;
 }
 
-/** A plot of a curve whose points are pulled at, and what to do with them. */
-export function CurveEditor({
-  id,
-  label,
-  height,
-  color,
-  curve,
-  say,
-  onSet,
-  children,
-  ...frame
-}: CurveEditorProps) {
+/** The point that is held, if it is one of this curve. */
+function useChosenSlot(id: CurveId) {
   const [held, hold] = useAtom(chosenPointAtom);
   const chosen = held && sameCurve(held.curve, id) ? held.slot : null;
-  const setChosen = (slot: number | null) =>
+  const choose = (slot: number | null) =>
     hold(slot === null ? null : { curve: id, slot });
-  const { points } = curve;
+  return [chosen, choose] as const;
+}
+
+/** A plot of a curve whose points are pulled at, and what to do with them. */
+export function CurveEditor({ children, ...editor }: CurveEditorProps) {
+  const { id, label, curve, say, onSet } = editor;
+  const [chosen, choose] = useChosenSlot(id);
   const remove = (slot: number) => {
     onSet(curve.remove(slot));
-    setChosen(null);
+    choose(null);
   };
-  const drag = useCurveDrag({
-    ...{ curve, height, onSet },
-    ...{ onChoose: setChosen, onRemove: remove },
-  });
-  const chosenPoint = points.find(({ slot }) => slot === chosen);
-
+  const chosenPoint = curve.points.find(({ slot }) => slot === chosen);
   return (
     <div className="flex flex-col gap-1">
-      {/* On a phone all of it fits, with room beside it to scroll by. */}
-      <div
-        className={`w-full ${height < 100 ? "max-md:portrait:px-6" : "max-md:portrait:mx-auto max-md:portrait:max-w-[28dvh]"}`}
-      >
-        <PlotFrame
-          role="group"
-          aria-label={label}
-          height={height}
-          {...frame}
-          {...drag}
-        >
-          {children}
-          {points.map((point, i) => (
-            <CurveHandle
-              key={point.slot}
-              {...{ point, color, height, said: say(point) }}
-              {...{ number: i + 1, count: points.length }}
-              state={point.slot === chosen ? "chosen" : "idle"}
-              onChoose={() => setChosen(point.slot)}
-              onMove={(to) => onSet(curve.move(point.slot, to))}
-              onRemove={() => remove(point.slot)}
-            />
-          ))}
-        </PlotFrame>
-      </div>
+      <Plot {...editor} {...{ chosen, onChoose: choose, onRemove: remove }}>
+        {children}
+      </Plot>
       <CurvePointBar
         id={id}
         name={label}
@@ -94,10 +63,52 @@ export function CurveEditor({
         said={chosenPoint && say(chosenPoint).text}
         onAdd={({ slot, changes }) => {
           onSet(changes);
-          setChosen(slot);
+          choose(slot);
         }}
         onRemove={remove}
       />
+    </div>
+  );
+}
+
+interface PlotProps extends Omit<CurveEditorProps, "id"> {
+  chosen: number | null;
+  onChoose: (slot: number | null) => void;
+  onRemove: (slot: number) => void;
+}
+
+/** On a phone all of it fits, with room beside it to scroll by. */
+const roomFor = (height: number) =>
+  height < 100
+    ? "max-md:portrait:px-6"
+    : "max-md:portrait:mx-auto max-md:portrait:max-w-[28dvh]";
+
+function Plot({ children, ...plot }: PlotProps) {
+  const { label, height, axis, from, ground, color, curve, chosen } = plot;
+  const { say, onSet, onChoose, onRemove } = plot;
+  const drag = useCurveDrag({ curve, height, onSet, onChoose, onRemove });
+  const { points } = curve;
+  return (
+    <div className={`w-full ${roomFor(height)}`}>
+      <PlotFrame
+        role="group"
+        aria-label={label}
+        {...{ height, axis, from, ground }}
+        {...drag}
+      >
+        {children}
+        {points.map((point, i) => (
+          <CurveHandle
+            key={point.slot}
+            {...{ point, color, height, said: say(point) }}
+            {...{ number: i + 1, count: points.length }}
+            state={point.slot === chosen ? "chosen" : "idle"}
+            onChoose={() => onChoose(point.slot)}
+            onMove={(to) => onSet(curve.move(point.slot, to))}
+            onRemove={() => onRemove(point.slot)}
+          />
+        ))}
+      </PlotFrame>
     </div>
   );
 }

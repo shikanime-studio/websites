@@ -1,7 +1,7 @@
-import type { Findings } from "./shoot";
+import type { Findings } from "../lib/shoot/shoot";
 import * as fc from "fast-check";
-import { lookOf } from "./likeness";
-import { anyTiles, drawPicture } from "./picture-fixture";
+import { lookOf } from "../lib/shoot/likeness";
+import { anyTiles, drawPicture } from "./picture";
 
 const level = fc.double({ min: 0, max: 1, noNaN: true });
 

@@ -79,25 +79,8 @@ function Graticule({ scale }: { scale: number }) {
       >
         <title>{t("scope.skin")}</title>
       </path>
-      {Targets.map(({ label, x, y }) => (
-        <g key={label}>
-          <rect
-            x={x * 100 - Box / 2}
-            y={y * 100 - Box / 2}
-            width={Box}
-            height={Box}
-            className="stroke-white/50"
-          />
-          <text
-            x={x * 100 + (x < 0.5 ? -5 : 5)}
-            y={y * 100 + 2}
-            textAnchor="middle"
-            fontSize={6}
-            className="fill-white/60"
-          >
-            {label}
-          </text>
-        </g>
+      {Targets.map((target) => (
+        <TargetBox key={target.label} {...target} />
       ))}
       {mark && (
         <circle
@@ -110,5 +93,28 @@ function Graticule({ scale }: { scale: number }) {
         />
       )}
     </svg>
+  );
+}
+
+function TargetBox({ label, x, y }: (typeof Targets)[number]) {
+  return (
+    <g>
+      <rect
+        x={x * 100 - Box / 2}
+        y={y * 100 - Box / 2}
+        width={Box}
+        height={Box}
+        className="stroke-white/50"
+      />
+      <text
+        x={x * 100 + (x < 0.5 ? -5 : 5)}
+        y={y * 100 + 2}
+        textAnchor="middle"
+        fontSize={6}
+        className="fill-white/60"
+      >
+        {label}
+      </text>
+    </g>
   );
 }

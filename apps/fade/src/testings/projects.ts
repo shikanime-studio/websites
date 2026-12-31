@@ -1,11 +1,11 @@
-import type { Database } from "../../platform";
-import type { Schema } from "../../schema";
-import type { Guest } from "./invitations";
+import type { Guest } from "../lib/sharing/invitations";
+import type { Database } from "../platform";
+import type { Schema } from "../schema";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 
-const migrations = new URL("../../../migrations/", import.meta.url);
+const migrations = new URL("../../migrations/", import.meta.url);
 
 /** Someone who signed in to Fade with their account. */
 export interface TestPerson extends Guest {

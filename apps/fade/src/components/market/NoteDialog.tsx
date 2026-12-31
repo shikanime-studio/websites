@@ -19,16 +19,8 @@ interface NoteDialogProps {
 }
 
 /** Asks for a few words, which go with what is done. */
-export function NoteDialog({
-  title,
-  why,
-  label,
-  isOpen,
-  isSending,
-  onOpenChange,
-  onSend,
-}: NoteDialogProps) {
-  const t = useWords();
+export function NoteDialog(props: NoteDialogProps) {
+  const { title, why, label, isOpen, isSending, onOpenChange, onSend } = props;
   const [note, setNote] = useState("");
   const send = async () => {
     if (!(await onSend(note.trim()))) return;
@@ -65,24 +57,46 @@ export function NoteDialog({
           </LayoutContent>
         }
         footer={
-          <LayoutFooter>
-            <div className="flex justify-end gap-2">
-              <Button
-                label={t("market.cancel")}
-                variant="secondary"
-                onClick={() => onOpenChange(false)}
-              />
-              <Button
-                isDisabled={note.trim() === ""}
-                isLoading={isSending}
-                label={title}
-                variant="primary"
-                onClick={() => void send()}
-              />
-            </div>
-          </LayoutFooter>
+          <SendOrNot
+            {...{ title, isSending }}
+            isDisabled={note.trim() === ""}
+            onCancel={() => onOpenChange(false)}
+            onSend={() => void send()}
+          />
         }
       />
     </Dialog>
+  );
+}
+
+function SendOrNot({
+  title,
+  isDisabled,
+  isSending,
+  onCancel,
+  onSend,
+}: Pick<NoteDialogProps, "isSending" | "title"> & {
+  isDisabled: boolean;
+  onCancel: () => void;
+  onSend: () => void;
+}) {
+  const t = useWords();
+  return (
+    <LayoutFooter>
+      <div className="flex justify-end gap-2">
+        <Button
+          label={t("market.cancel")}
+          variant="secondary"
+          onClick={onCancel}
+        />
+        <Button
+          isDisabled={isDisabled}
+          isLoading={isSending}
+          label={title}
+          variant="primary"
+          onClick={onSend}
+        />
+      </div>
+    </LayoutFooter>
   );
 }

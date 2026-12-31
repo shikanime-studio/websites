@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { shoots } from "../../testings/shoot";
 import { Flags, StarCounts } from "../ratings/ratings";
 import { sortShoot } from "./shoot";
-import { shoots } from "./shoot-fixture";
 import { EditedFrom, isWorthEditing, starsFor } from "./suggest";
 
 describe("the stars that Fade suggests", () => {

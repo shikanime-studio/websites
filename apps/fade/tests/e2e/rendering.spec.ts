@@ -90,8 +90,8 @@ const draw = (
 ) =>
   page.evaluate(
     async ({ encoded, type, stacks, view }) => {
-      const path = "/tests/e2e/harness.ts";
-      const { draw }: typeof import("./harness") = await import(
+      const path = "/tests/testings/harness.ts";
+      const { draw }: typeof import("../testings/harness") = await import(
         /* @vite-ignore */ path
       );
       const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));

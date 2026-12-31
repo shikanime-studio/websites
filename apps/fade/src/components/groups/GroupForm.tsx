@@ -8,18 +8,15 @@ import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";
 import { GroupChoice } from "./GroupChoice";
 
-/** The tools stay in the order that they are ticked. */
-export function GroupForm({
-  group,
-  isNew,
-  title,
-  onClose,
-}: {
+interface GroupFormProps {
   group: ToolGroup;
   isNew: boolean;
   title: string;
   onClose: () => void;
-}) {
+}
+
+/** The tools stay in the order that they are ticked. */
+export function GroupForm({ group, isNew, title, onClose }: GroupFormProps) {
   const t = useWords();
   const { show, changeGroup } = useToolGroups();
   const [{ id }] = useState(group);
@@ -57,27 +54,43 @@ export function GroupForm({
         footer={
           <LayoutFooter>
             <div className="flex justify-end gap-2">
-              {!isNew && (
-                <Button
-                  label={t("groups.delete")}
-                  onClick={() => {
-                    changeGroup({ _tag: "delete", id });
-                    onClose();
-                  }}
-                  type="button"
-                  variant="ghost"
-                />
-              )}
-              <Button
-                isDisabled={tools.length === 0}
-                label={t("groups.save")}
-                type="submit"
-                variant="primary"
-              />
+              {!isNew && <DeleteKey id={id} onDeleted={onClose} />}
+              <SaveKey isDisabled={tools.length === 0} />
             </div>
           </LayoutFooter>
         }
       />
     </form>
+  );
+}
+
+function SaveKey({ isDisabled }: { isDisabled: boolean }) {
+  const t = useWords();
+  return (
+    <Button
+      isDisabled={isDisabled}
+      label={t("groups.save")}
+      type="submit"
+      variant="primary"
+    />
+  );
+}
+
+function DeleteKey({
+  id,
+  onDeleted,
+}: Pick<ToolGroup, "id"> & { onDeleted: () => void }) {
+  const t = useWords();
+  const { changeGroup } = useToolGroups();
+  return (
+    <Button
+      label={t("groups.delete")}
+      onClick={() => {
+        changeGroup({ _tag: "delete", id });
+        onDeleted();
+      }}
+      type="button"
+      variant="ghost"
+    />
   );
 }

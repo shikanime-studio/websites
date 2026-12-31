@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   colorsAt,
   enter,
@@ -18,7 +18,7 @@ import {
   press,
   settled,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** Effects that people write themselves, or get from others. */
 
@@ -325,9 +325,10 @@ test("the seal keeps a script from addresses, storage and text as code", async (
   });
   await page.goto("/");
   const open = await page.evaluate(async (path) => {
-    const { openInSeal }: typeof import("./seal-probe") = await import(path);
+    const { openInSeal }: typeof import("../testings/seal-probe") =
+      await import(path);
     return openInSeal(`${location.origin}/stolen`);
-  }, "/tests/e2e/seal-probe.ts");
+  }, "/tests/testings/seal-probe.ts");
   // The last one shows that the script ran.
   expect(open).toEqual(["nothing is wrong with this list"]);
   expect(asked).toEqual([]);
@@ -343,10 +344,11 @@ test("a script that stops in the seal is heard of at once", async ({
   );
   const heard = await page.evaluate(
     async ([path, message]) => {
-      const { stopInSeal }: typeof import("./seal-probe") = await import(path);
+      const { stopInSeal }: typeof import("../testings/seal-probe") =
+        await import(path);
       return stopInSeal(message);
     },
-    ["/tests/e2e/seal-probe.ts", message] as const,
+    ["/tests/testings/seal-probe.ts", message] as const,
   );
   expect(heard).toContain(message);
 });

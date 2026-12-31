@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
-import type { FolderFile } from "./folder";
+import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { button, listedPhoto } from "../testings/controls";
 import {
   colorsAt,
   enter,
@@ -12,18 +13,13 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Sorting a shoot by what was found in its photos, and matching their colors. */
 
 const street = fixture("_DSC0385.JPG");
 const other = fixture("_DSC0455.JPG");
 const two = fixture("two-people.jpg");
-
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole("button", { name, exact: true });
-const inFilmstrip = (page: Page, name: string) =>
-  button(page, `Select ${name}`);
 
 /** The same photo again, drawn by the browser through a filter. */
 async function filtered(
@@ -51,7 +47,7 @@ async function filtered(
 const chosen = async (page: Page, files: readonly FolderFile[]) => {
   const pressed = await Promise.all(
     files.map(({ name }) =>
-      inFilmstrip(page, name).getAttribute("aria-pressed"),
+      listedPhoto(page, name).getAttribute("aria-pressed"),
     ),
   );
   return files.filter((_, i) => pressed[i] === "true").map(({ name }) => name);
@@ -71,11 +67,11 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
   await expect(page.getByText("All photos are checked.")).toBeVisible();
 
   await button(page, "Blurry (1)").click();
-  await expect(inFilmstrip(page, blurred.name)).toHaveAttribute(
+  await expect(listedPhoto(page, blurred.name)).toHaveAttribute(
     "aria-current",
     "true",
   );
-  await expect(inFilmstrip(page, blurred.name)).toHaveAccessibleDescription(
+  await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "It may be blurry.",
   );
   await expect(page.getByRole("group", { name: "This photo" })).toContainText(
@@ -106,18 +102,18 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
   await suggestions
     .getByRole("button", { name: "Give stars to 5 photos" })
     .click();
-  await expect(inFilmstrip(page, blurred.name)).toHaveAccessibleDescription(
+  await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "1 star It may be blurry.",
   );
   for (const name of first) {
-    await expect(inFilmstrip(page, name)).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, name)).toHaveAccessibleDescription(
       /^[45] stars/,
     );
   }
   await suggestions
     .getByRole("button", { name: "Take back the stars (5)" })
     .click();
-  await expect(inFilmstrip(page, blurred.name)).toHaveAccessibleDescription(
+  await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "It may be blurry.",
   );
 
@@ -136,7 +132,7 @@ test("a photo that is there twice is found, whatever its name", async ({
   await enterLibrary(page, "Sort");
   await button(page, "Check 3 photos").click();
   await button(page, "Exact copies (1)").click();
-  await expect(inFilmstrip(page, copy.name)).toHaveAttribute(
+  await expect(listedPhoto(page, copy.name)).toHaveAttribute(
     "aria-current",
     "true",
   );
@@ -168,7 +164,7 @@ test("a photo takes the light and colors of another, in a step of its own", asyn
   await openFolder(page, [street, dark]);
   await enterLibrary(page, "Match colors");
   await expect(button(page, "Match the others")).toBeDisabled();
-  await inFilmstrip(page, dark.name).click({ modifiers: ["Shift"] });
+  await listedPhoto(page, dark.name).click({ modifiers: ["Shift"] });
   await button(page, "Match 1 other photo").click();
   await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
     "Matched 1 photo",

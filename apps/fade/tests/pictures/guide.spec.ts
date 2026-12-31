@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 import type { Sharp } from "sharp";
-import type { FolderFile } from "../e2e/folder";
+import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
-import { FakeDrive } from "../e2e/drive";
+import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   changeStep,
@@ -21,8 +21,8 @@ import {
   settled,
   slider,
   unopened,
-} from "../e2e/folder";
-import { FakeStudio } from "../e2e/studio";
+} from "../testings/folder";
+import { FakeStudio } from "../testings/studio";
 import { drawn, Guide, saveBeside } from "./picture";
 
 /** Every picture of the guide, each taken from Fade itself. */

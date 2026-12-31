@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
-import { colorsAt, openFolder, settled } from "./folder";
+import { DrawnFaces, drawnPeople, DrawnSize } from "../testings/drawn-face";
+import { colorsAt, openFolder, settled } from "../testings/folder";
 
 /**
  * Lint on the clothes of two people who are only drawn. It is drawn as well, so

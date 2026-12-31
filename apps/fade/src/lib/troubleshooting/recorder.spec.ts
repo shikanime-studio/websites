@@ -1,8 +1,8 @@
 import type { Note } from "./record";
 import * as fc from "fast-check";
 import { beforeEach, expect, it, vi } from "vitest";
+import { troubles } from "../../testings/trouble";
 import { makeRecorder, RunningKey } from "./recorder";
-import { troubles } from "./trouble-fixture";
 
 beforeEach(() => sessionStorage.clear());
 

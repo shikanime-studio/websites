@@ -19,10 +19,30 @@ import { CropButtons } from "./CropButtons";
 import { CropShape } from "./CropShape";
 import { CropSides } from "./CropSides";
 
+function AngleSlider({
+  onChange,
+  value,
+}: {
+  onChange: (angle: number) => void;
+  value: number;
+}) {
+  const modules = useModuleWords();
+  const { angle } = plugin.params;
+  const { min, max, step } = angle!;
+  return (
+    <Slider
+      label={modules.param(plugin, "angle")}
+      tool="crop"
+      param="angle"
+      {...{ min, max, step, value, onChange }}
+      onDoubleClick={() => onChange(0)}
+    />
+  );
+}
+
 /** Which part of the photo to keep, and which way up. */
 export function CropSection() {
   const t = useWords();
-  const modules = useModuleWords();
   const active = useAtomValue(activeEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   const setAspect = useAtomSet(aspectAtom);
@@ -32,7 +52,6 @@ export function CropSection() {
 
   const change = (patch: Partial<CropParams>) =>
     dispatch({ _tag: "crop", patch });
-  const { angle } = plugin.params;
 
   return (
     <CollapsibleSection
@@ -48,16 +67,9 @@ export function CropSection() {
           </Text>
         )}
         <CropShape />
-        <Slider
-          label={modules.param(plugin, "angle")}
-          tool="crop"
-          param="angle"
-          min={angle!.min}
-          max={angle!.max}
-          step={angle!.step}
+        <AngleSlider
+          onChange={(angle) => change({ angle })}
           value={crop.angle}
-          onChange={(value) => change({ angle: value })}
-          onDoubleClick={() => change({ angle: 0 })}
         />
         <CropSides crop={crop} onChange={change} />
         <Button

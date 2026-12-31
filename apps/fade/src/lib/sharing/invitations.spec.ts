@@ -1,8 +1,9 @@
 // @vitest-environment node
-import type { TestDatabase, TestPerson } from "./projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { openDatabase } from "../../testings/projects";
 import {
   acceptInvitation,
   cancelInvitation,
@@ -11,7 +12,6 @@ import {
   listInvitations,
   listInvited,
 } from "./invitations";
-import { openDatabase } from "./projects-fixture";
 import {
   changeRole,
   getProject,

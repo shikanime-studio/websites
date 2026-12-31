@@ -87,97 +87,107 @@ const isOpen = and(isNull(shared.leftAt), isNull(shared.stoppedAt));
 /** Nothing of a version that nobody looks at any more is kept. */
 const emptied = { source: null, settings: null } as const;
 
-/** Sends a module for the first time, or its next version. */
-export const sendVersion = Effect.fnUntraced(function* (
-  db: Database,
-  user: string,
-  { module, words, content }: NewVersion,
-) {
-  // They go on the photos of others.
-  if (
-    content._tag === "preset" &&
-    faultsOfSettings(content.modules).length > 0
-  ) {
-    return yield* new UnfitSettings();
-  }
-  const now = yield* timeNow;
-  const kind = content._tag;
-  const settings =
-    content._tag === "preset" ? content.modules : (content.shown ?? null);
-  const mine = and(
+/** What someone sends, and when. */
+interface Sending extends NewVersion {
+  readonly user: string;
+  /** In seconds, as the table has it. */
+  readonly seconds: number;
+}
+
+/** Their own module of this kind, unless an admin stopped it. */
+const mineOf = ({ module, user, content }: Sending) =>
+  and(
     eq(shared.id, module),
     eq(shared.userId, user),
-    eq(shared.kind, kind),
+    eq(shared.kind, content._tag),
     isNull(shared.stoppedAt),
   );
+
+/** Whether it is theirs, and was not sent too often. */
+function mayGoOn(db: Database, sending: Sending) {
   const sent = db
     .select({ count: count() })
     .from(newer)
-    .where(eq(newer.moduleId, module));
-  const mayGoOn = sql`exists (select 1 from ${shared} where ${mine})
+    .where(eq(newer.moduleId, sending.module));
+  return sql`exists (select 1 from ${shared} where ${mineOf(sending)})
     and (${sent}) < ${MostVersions}`;
-  const seconds = Math.floor(now.getTime() / 1000);
-  const [, , made] = yield* Effect.promise(() =>
-    db.batch([
-      // The columns come in the order of the table.
+}
+
+/** The module itself, the first time. The columns come as the table has them. */
+const insertModule = (
+  db: Database,
+  { module, user, content, seconds }: Sending,
+) =>
+  db
+    .insert(shared)
+    .select(
+      sql`select ${module}, ${user}, ${content._tag}, 0, ${seconds}, null, null,
+          null, null
+        where (select count(*) from ${shared} where user_id = ${user})
+          < ${MostShared}`,
+    )
+    .onConflictDoNothing();
+
+/** Versions that nobody will look at any more, now that there is a new one. */
+const emptyOlder = (db: Database, sending: Sending) =>
+  db
+    .update(versions)
+    .set({
+      ...emptied,
+      state: sql`case ${versions.state}
+        when 'waiting' then 'replaced' else ${versions.state} end`,
+    })
+    .where(
+      and(
+        eq(versions.moduleId, sending.module),
+        ne(versions.state, "accepted"),
+        mayGoOn(db, sending),
+      ),
+    );
+
+/** What is in a version, each as a column. */
+function contentColumns({ words, content }: NewVersion) {
+  const source = content._tag === "effect" ? content.source : null;
+  const settings =
+    content._tag === "preset" ? content.modules : (content.shown ?? null);
+  return {
+    name: sql`${words.name}`.as("name"),
+    authorName: sql`${words.author}`.as("author_name"),
+    about: sql`${words.about}`.as("about"),
+    tags: sql`${JSON.stringify(words.tags)}`.as("tags"),
+    source: sql`${source}`.as("source"),
+    settings: sql`${settings && JSON.stringify(settings)}`.as("settings"),
+  };
+}
+
+const insertVersion = (db: Database, sending: Sending) =>
+  db
+    .insert(versions)
+    .select(
       db
-        .insert(shared)
-        .select(
-          sql`select ${module}, ${user}, ${kind}, 0, ${seconds}, null, null,
-              null, null
-            where (select count(*) from ${shared} where user_id = ${user})
-              < ${MostShared}`,
-        )
-        .onConflictDoNothing(),
-      db
-        .update(versions)
-        .set({
-          ...emptied,
-          state: sql`case ${versions.state}
-            when 'waiting' then 'replaced' else ${versions.state} end`,
-        })
-        .where(
-          and(
-            eq(versions.moduleId, module),
-            ne(versions.state, "accepted"),
-            mayGoOn,
+        .select({
+          moduleId: shared.id,
+          number: sql<number>`(select coalesce(max(number), 0) + 1
+            from shared_module_version where module_id = ${sending.module})`.as(
+            "number",
           ),
-        ),
-      db
-        .insert(versions)
-        .select(
-          db
-            .select({
-              moduleId: shared.id,
-              number: sql<number>`(select coalesce(max(number), 0) + 1
-                from shared_module_version where module_id = ${module})`.as(
-                "number",
-              ),
-              name: sql`${words.name}`.as("name"),
-              authorName: sql`${words.author}`.as("author_name"),
-              about: sql`${words.about}`.as("about"),
-              tags: sql`${JSON.stringify(words.tags)}`.as("tags"),
-              source:
-                sql`${content._tag === "effect" ? content.source : null}`.as(
-                  "source",
-                ),
-              settings: sql`${settings && JSON.stringify(settings)}`.as(
-                "settings",
-              ),
-              state: sql`'waiting'`.as("state"),
-              sentAt: sql`${seconds}`.as("sent_at"),
-              reviewedAt: sql`null`.as("reviewed_at"),
-              reviewedBy: sql`null`.as("reviewed_by"),
-              note: sql`null`.as("note"),
-            })
-            .from(shared)
-            .where(and(mine, mayGoOn)),
-        )
-        .returning({ number: versions.number }),
-    ]),
-  );
-  const [version] = made;
-  if (version) return version.number;
+          ...contentColumns(sending),
+          state: sql`'waiting'`.as("state"),
+          sentAt: sql`${sending.seconds}`.as("sent_at"),
+          reviewedAt: sql`null`.as("reviewed_at"),
+          reviewedBy: sql`null`.as("reviewed_by"),
+          note: sql`null`.as("note"),
+        })
+        .from(shared)
+        .where(and(mineOf(sending), mayGoOn(db, sending))),
+    )
+    .returning({ number: versions.number });
+
+/** Why nothing was sent. */
+const whyNotSent = Effect.fnUntraced(function* (
+  db: Database,
+  { module, user, content }: Sending,
+) {
   const [there] = yield* Effect.promise(() =>
     db
       .select({
@@ -188,13 +198,40 @@ export const sendVersion = Effect.fnUntraced(function* (
       .from(shared)
       .where(eq(shared.id, module)),
   );
-  if (!there) return yield* new SharesTooMany();
-  if (there.userId !== user || there.kind !== kind) {
-    return yield* new SharedModuleNotFound();
+  if (!there) return new SharesTooMany();
+  if (there.userId !== user || there.kind !== content._tag) {
+    return new SharedModuleNotFound();
   }
-  return yield* there.stoppedAt === null
+  return there.stoppedAt === null
     ? new SharesTooMany()
     : new SharedModuleStopped();
+});
+
+/** Sends a module for the first time, or its next version. */
+export const sendVersion = Effect.fnUntraced(function* (
+  db: Database,
+  user: string,
+  sent: NewVersion,
+) {
+  const { content } = sent;
+  // They go on the photos of others.
+  if (
+    content._tag === "preset" &&
+    faultsOfSettings(content.modules).length > 0
+  ) {
+    return yield* new UnfitSettings();
+  }
+  const seconds = Math.floor((yield* timeNow).getTime() / 1000);
+  const sending = { ...sent, user, seconds };
+  const [, , [version]] = yield* Effect.promise(() =>
+    db.batch([
+      insertModule(db, sending),
+      emptyOlder(db, sending),
+      insertVersion(db, sending),
+    ]),
+  );
+  if (version) return version.number;
+  return yield* Effect.flatMap(whyNotSent(db, sending), Effect.fail);
 });
 
 /** What everyone can add, and what no device may use any more. */
@@ -371,40 +408,46 @@ const lastWords = (db: Database) =>
     .orderBy(desc(newer.number))
     .limit(1);
 
+/** Versions that wait, each with the one that everyone has now. */
+function selectWaiting(db: Database) {
+  const before = alias(versions, "before");
+  return db
+    .select({ version: versions, before })
+    .from(versions)
+    .innerJoin(shared, eq(shared.id, versions.moduleId))
+    .leftJoin(
+      before,
+      and(eq(before.moduleId, shared.id), eq(before.number, shownNumber(db))),
+    )
+    .where(eq(versions.state, "waiting"))
+    .orderBy(asc(versions.sentAt), asc(versions.moduleId));
+}
+
+const lastName = (db: Database) =>
+  sql<string>`coalesce((${lastWords(db)}), '')`;
+
+const selectReported = (db: Database) =>
+  db
+    .select({ module: shared.id, name: lastName(db), reason: reports.reason })
+    .from(reports)
+    .innerJoin(shared, eq(shared.id, reports.moduleId))
+    .orderBy(asc(shared.id), asc(reports.reportedAt));
+
+const selectStopped = (db: Database) =>
+  db
+    .select({
+      ...{ module: shared.id, name: lastName(db) },
+      reason: sql<string>`coalesce(${shared.stopReason}, '')`,
+    })
+    .from(shared)
+    .where(sql`${shared.stoppedAt} is not null`)
+    .orderBy(asc(shared.id));
+
 /** All that an admin has to look at. */
 export const listToReview = Effect.fnUntraced(function* (db: Database) {
-  const before = alias(versions, "before");
-  const name = sql<string>`coalesce((${lastWords(db)}), '')`;
   const [rows, said, stopped] = yield* Effect.promise(() =>
     // Not a batch, which mixes up two columns of the same name.
-    Promise.all([
-      db
-        .select({ version: versions, before })
-        .from(versions)
-        .innerJoin(shared, eq(shared.id, versions.moduleId))
-        .leftJoin(
-          before,
-          and(
-            eq(before.moduleId, shared.id),
-            eq(before.number, shownNumber(db)),
-          ),
-        )
-        .where(eq(versions.state, "waiting"))
-        .orderBy(asc(versions.sentAt), asc(versions.moduleId)),
-      db
-        .select({ module: shared.id, name, reason: reports.reason })
-        .from(reports)
-        .innerJoin(shared, eq(shared.id, reports.moduleId))
-        .orderBy(asc(shared.id), asc(reports.reportedAt)),
-      db
-        .select({
-          ...{ module: shared.id, name },
-          reason: sql<string>`coalesce(${shared.stopReason}, '')`,
-        })
-        .from(shared)
-        .where(sql`${shared.stoppedAt} is not null`)
-        .orderBy(asc(shared.id)),
-    ]),
+    Promise.all([selectWaiting(db), selectReported(db), selectStopped(db)]),
   );
   return {
     waiting: Array.getSomes(

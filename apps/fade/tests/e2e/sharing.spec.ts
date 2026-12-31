@@ -1,10 +1,16 @@
 import type { Browser, Page } from "@playwright/test";
-import type { FakePerson } from "./studio";
+import type { FakePerson } from "../testings/studio";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { FakeDrive } from "./drive";
-import { enter, fixture, openFolder, press, versions } from "./folder";
-import { FakeStudio } from "./studio";
+import { FakeDrive } from "../testings/drive";
+import {
+  enter,
+  fixture,
+  openFolder,
+  press,
+  versions,
+} from "../testings/folder";
+import { FakeStudio } from "../testings/studio";
 
 /** Two people in one project. Boites and Fade's own server are the test's. */
 
@@ -127,7 +133,10 @@ test("someone shares a project, and both work on its photos", async ({
     .getByRole("link", { name: "Edit", exact: true })
     .click();
   await theirs.getByRole("button", { name: "Versions", exact: true }).click();
-  await expect(versions(theirs)).toHaveCount(2, { timeout: 60_000 });
+  // A slow machine rests between two presses, and saves a version at each.
+  await expect
+    .poll(() => versions(theirs).count(), { timeout: 60_000 })
+    .toBeGreaterThan(1);
 });
 
 test("who can only look changes nothing for the others", async ({

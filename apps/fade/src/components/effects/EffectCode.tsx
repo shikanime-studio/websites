@@ -26,45 +26,29 @@ export function EffectCode() {
   return <CodeOf key={effect.key} effect={effect} />;
 }
 
+/** Goes to a line, a little below the top of what is on screen. */
+function goToLine(area: HTMLTextAreaElement, source: string, line: number) {
+  const lines = source.split("\n").length;
+  area.focus();
+  area.setSelectionRange(...placeOfLine(source, line));
+  // Browsers leave a selection where it is.
+  area.scrollTop = (area.scrollHeight * (line - 3)) / lines;
+}
+
 function CodeOf({ effect }: { effect: OwnEffect }) {
   const t = useWords();
   const name = useEffectName()(effect);
-  const open = useAtomSet(openEffectAtom);
   const dispatch = useAtomSet(effectActionAtom);
   const ref = useRef<HTMLTextAreaElement>(null);
   // What is typed shows at once, and is kept a moment later.
   const [source, setSource] = useState(effect.source);
-  const lines = source.split("\n").length;
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-        <StudioIconButton
-          icon={<Download className="h-4 w-4" />}
-          label={t("effects.download")}
-          size="sm"
-          variant="ghost"
-          onClick={() => saveText(`${idIn(source) ?? "effect"}.ts`, source)}
-        />
-        <StudioIconButton
-          icon={<X className="h-4 w-4" />}
-          label={t("effects.close")}
-          size="sm"
-          variant="ghost"
-          onClick={() => open(null)}
-        />
-      </div>
+      <CodeHeader name={name} source={source} />
       <State
         effect={effect}
-        onLine={(line) => {
-          const area = ref.current;
-          if (!area) return;
-          area.focus();
-          area.setSelectionRange(...placeOfLine(source, line));
-          // Browsers leave a selection where it is.
-          area.scrollTop = (area.scrollHeight * (line - 3)) / lines;
-        }}
+        onLine={(line) => ref.current && goToLine(ref.current, source, line)}
       />
       <textarea
         ref={ref}
@@ -79,6 +63,30 @@ function CodeOf({ effect }: { effect: OwnEffect }) {
           setSource(target.value);
           dispatch({ _tag: "write", key: effect.key, source: target.value });
         }}
+      />
+    </div>
+  );
+}
+
+function CodeHeader({ name, source }: { name: string; source: string }) {
+  const t = useWords();
+  const open = useAtomSet(openEffectAtom);
+  return (
+    <div className="flex items-center gap-1">
+      <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+      <StudioIconButton
+        icon={<Download className="h-4 w-4" />}
+        label={t("effects.download")}
+        size="sm"
+        variant="ghost"
+        onClick={() => saveText(`${idIn(source) ?? "effect"}.ts`, source)}
+      />
+      <StudioIconButton
+        icon={<X className="h-4 w-4" />}
+        label={t("effects.close")}
+        size="sm"
+        variant="ghost"
+        onClick={() => open(null)}
       />
     </div>
   );

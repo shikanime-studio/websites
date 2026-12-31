@@ -1,4 +1,4 @@
-import type { Place } from "./place";
+import type { Place } from "../lib/projects/place";
 import { contentsOf, makeMemory } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 

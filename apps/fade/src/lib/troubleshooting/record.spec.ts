@@ -1,6 +1,7 @@
 import type { Ending, Note, RecordOfFade } from "./record";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { troubles } from "../../testings/trouble";
 import {
   emptyRecord,
   MostDrags,
@@ -11,7 +12,6 @@ import {
   paceOf,
   spreadOf,
 } from "./record";
-import { troubles } from "./trouble-fixture";
 
 const names = fc.constantFrom("render", "load", "thumbnail");
 const time = fc.integer({ min: 0, max: 1e6 });

@@ -22,11 +22,8 @@ const attempt = <A>(run: () => Promise<A>) =>
     catch: (cause) => new DatabaseFailed({ cause }),
   });
 
-export function makeDatabase<const Store extends string>(
-  name: string,
-  stores: readonly Store[],
-) {
-  const open = Effect.acquireRelease(
+const openDatabase = (name: string, stores: readonly string[]) =>
+  Effect.acquireRelease(
     attempt(() => {
       const request = indexedDB.open(name, 1);
       request.onupgradeneeded = () => {
@@ -37,67 +34,73 @@ export function makeDatabase<const Store extends string>(
     (database) => Effect.sync(() => database.close()),
   );
 
-  /** What is kept can be from another Fade: look before it is used. */
-  const ask = <A>(
-    name: Store,
-    mode: IDBTransactionMode,
-    request: (store: IDBObjectStore) => IDBRequest<A>,
-  ): Effect.Effect<unknown, DatabaseFailed> =>
-    Effect.flatMap(open, (database) =>
-      attempt(() =>
-        answerOf(request(database.transaction(name, mode).objectStore(name))),
-      ),
-    ).pipe(Effect.scoped);
+/**
+ * Looks at what is kept and writes in one go, so that another tab can't come
+ * between. Answers with what `write` made of it, once that is kept.
+ */
+const readAndWrite = <A>(
+  database: IDBDatabase,
+  name: string,
+  key: string,
+  write: (store: IDBObjectStore, before: unknown) => A,
+) =>
+  attempt(
+    () =>
+      new Promise<A>((resolve, reject) => {
+        const transaction = database.transaction(name, "readwrite");
+        const store = transaction.objectStore(name);
+        const reading = store.get(key);
+        reading.onsuccess = () => {
+          const after = write(store, reading.result);
+          transaction.oncomplete = () => resolve(after);
+        };
+        transaction.onabort = () => reject(transaction.error);
+      }),
+  );
 
-  /**
-   * Reads and writes in one go, so that another tab can't come between. Nothing
-   * is written when `change` gives nothing.
-   */
-  const change = <A>(
-    name: Store,
-    key: string,
-    change: (before: unknown) => A | undefined,
-  ) =>
-    Effect.flatMap(open, (database) =>
-      attempt(
-        () =>
-          new Promise<A | undefined>((resolve, reject) => {
-            const transaction = database.transaction(name, "readwrite");
-            const store = transaction.objectStore(name);
-            const reading = store.get(key);
-            let after: A | undefined;
-            reading.onsuccess = () => {
-              after = change(reading.result);
-              if (after !== undefined) store.put(after, key);
-            };
-            transaction.oncomplete = () => resolve(after);
-            transaction.onabort = () => reject(transaction.error);
-          }),
-      ),
-    ).pipe(Effect.scoped);
+export function makeDatabase<const Store extends string>(
+  name: string,
+  stores: readonly Store[],
+) {
+  const open = openDatabase(name, stores);
+  return {
+    /** What is kept can be from another Fade: look before it is used. */
+    ask: <A>(
+      name: Store,
+      mode: IDBTransactionMode,
+      request: (store: IDBObjectStore) => IDBRequest<A>,
+    ): Effect.Effect<unknown, DatabaseFailed> =>
+      Effect.flatMap(open, (database) =>
+        attempt(() =>
+          answerOf(request(database.transaction(name, mode).objectStore(name))),
+        ),
+      ).pipe(Effect.scoped),
 
-  /**
-   * Takes out what is there, but only if that is still what `isIt` looks for.
-   * Tells whether it was.
-   */
-  const drop = (name: Store, key: string, isIt: (kept: unknown) => boolean) =>
-    Effect.flatMap(open, (database) =>
-      attempt(
-        () =>
-          new Promise<boolean>((resolve, reject) => {
-            const transaction = database.transaction(name, "readwrite");
-            const store = transaction.objectStore(name);
-            const reading = store.get(key);
-            let isDropped = false;
-            reading.onsuccess = () => {
-              isDropped = isIt(reading.result);
-              if (isDropped) store.delete(key);
-            };
-            transaction.oncomplete = () => resolve(isDropped);
-            transaction.onabort = () => reject(transaction.error);
-          }),
-      ),
-    ).pipe(Effect.scoped);
+    /** Nothing is written when `change` gives nothing. */
+    change: <A>(
+      name: Store,
+      key: string,
+      change: (before: unknown) => A | undefined,
+    ) =>
+      Effect.flatMap(open, (database) =>
+        readAndWrite(database, name, key, (store, before) => {
+          const after = change(before);
+          if (after !== undefined) store.put(after, key);
+          return after;
+        }),
+      ).pipe(Effect.scoped),
 
-  return { ask, change, drop };
+    /**
+     * Takes out what is there, but only if that is still what `isIt` looks for.
+     * Tells whether it was.
+     */
+    drop: (name: Store, key: string, isIt: (kept: unknown) => boolean) =>
+      Effect.flatMap(open, (database) =>
+        readAndWrite(database, name, key, (store, kept) => {
+          const isDropped = isIt(kept);
+          if (isDropped) store.delete(key);
+          return isDropped;
+        }),
+      ).pipe(Effect.scoped),
+  };
 }

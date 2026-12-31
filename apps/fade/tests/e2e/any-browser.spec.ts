@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
-import { FakeDrive } from "./drive";
-import { fixture, openPanel, slider, startProject } from "./folder";
+import { FakeDrive } from "../testings/drive";
+import { fixture, openPanel, slider, startProject } from "../testings/folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no

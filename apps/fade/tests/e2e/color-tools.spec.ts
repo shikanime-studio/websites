@@ -1,9 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { bitmapFile, grayRamp } from "./chart";
+import { bitmapFile, grayRamp } from "../testings/chart";
 import {
   colorsAt,
   openFolder,
@@ -11,7 +11,7 @@ import {
   picture,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Wheels and curves, by dragging them over photos that are known. */
 

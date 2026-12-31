@@ -16,7 +16,7 @@ export interface FolderFile {
 
 export const fixture = (name: string): FolderFile => ({
   name,
-  bytes: readFileSync(new URL(`./fixtures/${name}`, import.meta.url)),
+  bytes: readFileSync(new URL(`../e2e/fixtures/${name}`, import.meta.url)),
 });
 
 /** The photo as the user sees it, once it is drawn. */

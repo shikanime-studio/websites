@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import type { Flaw } from "./drawn-cosplay";
-import type { Color } from "./folder";
+import type { Flaw } from "../testings/drawn-cosplay";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import {
   Behind,
@@ -9,8 +9,8 @@ import {
   Lace,
   LooseStrand,
   WigShine,
-} from "./drawn-cosplay";
-import { DrawnFaces, DrawnSize } from "./drawn-face";
+} from "../testings/drawn-cosplay";
+import { DrawnFaces, DrawnSize } from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
@@ -18,7 +18,7 @@ import {
   openPlugins,
   settled,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** What photographers of cosplay fix: wigs, the light, and who walks by. */
 

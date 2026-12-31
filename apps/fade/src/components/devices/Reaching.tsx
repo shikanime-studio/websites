@@ -12,9 +12,47 @@ import { reachedAtom } from "../../lib/devices/device-atoms";
 import { FolderPath } from "../drive/FolderPath";
 import { DeviceProblem } from "./DeviceProblem";
 
+/** How far it got. Once it is there, something else is on screen. */
+function HowFar({ device: { id, name } }: { readonly device: Device }) {
+  const t = useWords();
+  const reached = useAtomValue(reachedAtom(id));
+  const again = useAtomRefresh(reachedAtom(id));
+  if (reached.waiting || AsyncResult.isInitial(reached)) {
+    return (
+      <>
+        <StudioLoading />
+        <Text type="supporting">{t("devices.connecting", { name })}</Text>
+      </>
+    );
+  }
+  if (AsyncResult.isFailure(reached)) {
+    return (
+      <DeviceProblem
+        cause={reached.cause}
+        onAgain={again}
+        title={t("devices.notConnected", { name })}
+      />
+    );
+  }
+  return (
+    <Banner
+      status="info"
+      title={t("devices.nothing", { name })}
+      endContent={
+        <Button
+          label={t("fade.tryAgain")}
+          onClick={again}
+          size="sm"
+          variant="secondary"
+        />
+      }
+    />
+  );
+}
+
 /** On the way to a device, or why it does not get there. */
 export function Reaching({
-  device: { id, name },
+  device,
   onBack,
   onClose,
 }: {
@@ -23,41 +61,6 @@ export function Reaching({
   readonly onClose: () => void;
 }) {
   const t = useWords();
-  const reached = useAtomValue(reachedAtom(id));
-  const again = useAtomRefresh(reachedAtom(id));
-  const state = () => {
-    if (reached.waiting || AsyncResult.isInitial(reached)) {
-      return (
-        <>
-          <StudioLoading />
-          <Text type="supporting">{t("devices.connecting", { name })}</Text>
-        </>
-      );
-    }
-    if (AsyncResult.isFailure(reached)) {
-      return (
-        <DeviceProblem
-          cause={reached.cause}
-          onAgain={again}
-          title={t("devices.notConnected", { name })}
-        />
-      );
-    }
-    return (
-      <Banner
-        status="info"
-        title={t("devices.nothing", { name })}
-        endContent={
-          <Button
-            label={t("fade.tryAgain")}
-            onClick={again}
-            size="sm"
-            variant="secondary"
-          />
-        }
-      />
-    );
-  };
   return (
     <Layout
       header={
@@ -72,9 +75,9 @@ export function Reaching({
             <FolderPath
               above={{ name: t("devices.others"), open: onBack }}
               onPath={() => {}}
-              path={[{ drive: "", kind: "", name }]}
+              path={[{ drive: "", kind: "", name: device.name }]}
             />
-            {state()}
+            <HowFar device={device} />
           </div>
         </LayoutContent>
       }

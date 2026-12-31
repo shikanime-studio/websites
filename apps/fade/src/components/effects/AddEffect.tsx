@@ -10,6 +10,8 @@ import { effectActionAtom } from "../../lib/effects/write-effects";
 /** Bytes of a text that is still read, at most four for each character. */
 const MostRead = 4 * MostSource + 4;
 
+const Examples = ["halftone", "colorSplit", "melt"] as const;
+
 /** Adds an effect from a file, or from an example to start from. */
 export function AddEffect() {
   const t = useWords();
@@ -25,6 +27,11 @@ export function AddEffect() {
       }
     },
   });
+  const look = () =>
+    void navigate({
+      to: "/modules",
+      search: { workspace: "effects", tags: ["new"] },
+    });
 
   return (
     <>
@@ -35,30 +42,12 @@ export function AddEffect() {
           ...{ size: "sm", variant: "secondary" },
         }}
         items={[
-          {
-            label: t("plugins.look"),
-            onClick: () =>
-              void navigate({
-                to: "/modules",
-                search: { workspace: "effects", tags: ["new"] },
-              }),
-          },
-          {
-            label: t("effects.fromFile"),
-            onClick: pick,
-          },
-          {
-            label: t("effects.example.halftone"),
-            onClick: () => add(effectExamples.halftone),
-          },
-          {
-            label: t("effects.example.colorSplit"),
-            onClick: () => add(effectExamples.colorSplit),
-          },
-          {
-            label: t("effects.example.melt"),
-            onClick: () => add(effectExamples.melt),
-          },
+          { label: t("plugins.look"), onClick: look },
+          { label: t("effects.fromFile"), onClick: pick },
+          ...Examples.map((example) => ({
+            label: t(`effects.example.${example}`),
+            onClick: () => add(effectExamples[example]),
+          })),
         ]}
       />
       {field}

@@ -16,8 +16,8 @@ import {
   search,
   settled,
   slider,
-} from "./folder";
-import { listedLooks, listedPlugins } from "./listed";
+} from "../testings/folder";
+import { listedLooks, listedPlugins } from "../testings/listed";
 
 /** Finding modules, adding them, and what is done with them after that. */
 

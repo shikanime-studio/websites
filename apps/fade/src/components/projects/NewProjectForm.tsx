@@ -18,6 +18,8 @@ interface NewProjectFormProps {
   onMade: (project: Project) => void;
 }
 
+type NewProject = ReturnType<typeof useNewProject>;
+
 /** The name of a project and its photos. */
 export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
   const t = useWords();
@@ -47,23 +49,7 @@ export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
                 value={project.name}
                 width="100%"
               />
-              <div
-                role="group"
-                aria-label={t("photos")}
-                className="flex flex-col gap-3"
-              >
-                <Text type="label">{t("photos")}</Text>
-                <PickedList
-                  picked={project.picked}
-                  isDisabled={project.isCreating}
-                  onLeaveOut={project.leaveOut}
-                />
-                <AddPhotos
-                  isDisabled={project.isCreating}
-                  onPick={project.add}
-                />
-                <Text type="supporting">{t("add.copies")}</Text>
-              </div>
+              <ProjectPhotos project={project} />
               {project.error && <Banner status="error" title={project.error} />}
             </div>
           </LayoutContent>
@@ -81,5 +67,25 @@ export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
         }
       />
     </form>
+  );
+}
+
+function ProjectPhotos({
+  project: { picked, isCreating, leaveOut, add },
+}: {
+  project: NewProject;
+}) {
+  const t = useWords();
+  return (
+    <div role="group" aria-label={t("photos")} className="flex flex-col gap-3">
+      <Text type="label">{t("photos")}</Text>
+      <PickedList
+        picked={picked}
+        isDisabled={isCreating}
+        onLeaveOut={leaveOut}
+      />
+      <AddPhotos isDisabled={isCreating} onPick={add} />
+      <Text type="supporting">{t("add.copies")}</Text>
+    </div>
   );
 }

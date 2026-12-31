@@ -26,7 +26,7 @@ const Steps: Readonly<Record<string, readonly [number, number]>> = {
 
 /** A point on the plot of a tone curve. The plot itself is what is dragged. */
 export function CurveHandle({
-  point,
+  point: { slot, x, y, kind, param },
   said,
   height,
   number,
@@ -38,9 +38,6 @@ export function CurveHandle({
   onRemove,
 }: CurveHandleProps) {
   const t = useWords();
-  const { slot, x, y, kind, param } = point;
-  const top = (1 - y) * height;
-
   const press = (event: KeyboardEvent) => {
     const step = Steps[event.key];
     if (step) {
@@ -67,9 +64,21 @@ export function CurveHandle({
       onFocus={onChoose}
       onKeyDown={press}
     >
+      <Dot cx={x * 100} cy={(1 - y) * height} color={color} state={state} />
+    </g>
+  );
+}
+
+/** With a ring around it once it is chosen. */
+function Dot({
+  color,
+  state,
+  ...middle
+}: Pick<CurveHandleProps, "color" | "state"> & { cx: number; cy: number }) {
+  return (
+    <>
       <circle
-        cx={x * 100}
-        cy={top}
+        {...middle}
         r={6}
         fill="none"
         stroke="white"
@@ -81,13 +90,12 @@ export function CurveHandle({
         }
       />
       <circle
-        cx={x * 100}
-        cy={top}
+        {...middle}
         r={3.5}
         fill={color}
         stroke="black"
         strokeWidth={0.75}
       />
-    </g>
+    </>
   );
 }

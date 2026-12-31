@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { colorsAt, fixture, openFolder, press } from "./folder";
+import { colorsAt, fixture, openFolder, press } from "../testings/folder";
 
 /** A graphics card that goes away while a photo is open. */
 

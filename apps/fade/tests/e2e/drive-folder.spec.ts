@@ -1,8 +1,14 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { FakeDrive } from "./drive";
-import { fixture, pageTab, photo, slider, startProject } from "./folder";
+import { FakeDrive } from "../testings/drive";
+import {
+  fixture,
+  pageTab,
+  photo,
+  slider,
+  startProject,
+} from "../testings/folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 

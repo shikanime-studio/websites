@@ -1,13 +1,13 @@
 import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
-import type { Color, Workspace } from "./folder";
+import type { Color, Workspace } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { pictureControlOf, slidersOf } from "@shikanime-studio/images";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
-import { colorChart, grayRamp, turnedChart } from "./chart";
-import { drawnBodies } from "./drawn-body";
-import { drawnPeople } from "./drawn-face";
+import { colorChart, grayRamp, turnedChart } from "../testings/chart";
+import { drawnBodies } from "../testings/drawn-body";
+import { drawnPeople } from "../testings/drawn-face";
 import {
   chooseFile,
   colorsAt,
@@ -18,8 +18,8 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
-import { lensRaf } from "./raf";
+} from "../testings/folder";
+import { lensRaf } from "../testings/raf";
 
 /**
  * Every slider of every rendering module, by the list that Fade itself draws
