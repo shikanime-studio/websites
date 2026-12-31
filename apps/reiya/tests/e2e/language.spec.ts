@@ -46,7 +46,7 @@ test("a language that was chosen stays on the next pages", async ({ page }) => {
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Réglages" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

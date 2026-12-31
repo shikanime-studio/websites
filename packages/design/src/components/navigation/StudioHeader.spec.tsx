@@ -167,6 +167,31 @@ describe("home", () => {
     );
   });
 
+  it("has one key for how it looks and works, whatever the app gives it", async () => {
+    await fc.assert(
+      fc.property(app, fc.option(fc.webPath()), ({ home }, settings) => {
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", ...home }}
+            {...(settings === null ? {} : { settings })}
+          />,
+        );
+        const keys = Array.from(
+          html.matchAll(
+            /class="studio-settings-key"[^>]*popoverTarget="([^"]*)"/gi,
+          ),
+          ([, opened]) => opened,
+        );
+        expect(keys).toEqual(["studio-settings"]);
+        // The theme and the language, and the page of the app if it has one.
+        expect(html.match(/<fieldset/g)).toHaveLength(2);
+        expect(html.match(/studio-choice--all/g) ?? []).toHaveLength(
+          settings === null ? 0 : 1,
+        );
+      }),
+    );
+  });
+
   it("comes first under the thumb, where an app gives it", async () => {
     await fc.assert(
       fc.property(app, fc.boolean(), ({ home, others }, hasHome) => {

@@ -45,6 +45,6 @@ test("a language that was chosen stays on the next pages", async ({ page }) => {
 
   await page.goto("/login", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Bon retour" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Réglages" })).toBeVisible();
   expect(errors).toEqual([]);
 });

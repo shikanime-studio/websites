@@ -1,47 +1,39 @@
 import type { RenderLink } from "../navigation/StudioHeader";
+import { useEffect } from "react";
+import { followBubbles } from "../../bubbles/bubbles";
 import { useStudioWords } from "../../i18n/words";
 import { SettingsIcon } from "../icons/SettingsIcon";
-import { StudioIconButton } from "../icons/StudioIconButton";
-import { LookChoices } from "./LookKeys";
+import { LookChoices } from "./LookChoices";
 import { PanelKey } from "./PanelKey";
 
 /**
- * The way to the settings page. On a phone it opens a panel first, with the
- * theme and the language, which have keys of their own in a wider window.
+ * The one key of the header for how an app looks and works. It opens the theme,
+ * the language and the way to the settings page, in a window of any width.
  */
 export function SettingsKey({
   href,
   renderLink,
 }: {
-  href: string;
+  /** The settings page, in an app that has one. */
+  href?: string | undefined;
   renderLink: RenderLink;
 }) {
   const words = useStudioWords();
+  useEffect(followBubbles, []);
   return (
-    <>
-      <span className="studio-settings-way">
-        <StudioIconButton
-          href={href}
-          icon={<SettingsIcon />}
-          label={words.settings}
-          size="sm"
-          variant="ghost"
-        />
-      </span>
-      <span className="studio-settings-menu">
-        <PanelKey
-          icon={<SettingsIcon />}
-          id="studio-settings"
-          label={words.settings}
-        >
-          <LookChoices />
-          {renderLink({
+    <PanelKey
+      icon={<SettingsIcon />}
+      id="studio-settings"
+      label={words.settings}
+    >
+      <LookChoices />
+      {href === undefined
+        ? null
+        : renderLink({
             href,
             className: "studio-choice studio-choice--all",
             children: words.settingsAll,
           })}
-        </PanelKey>
-      </span>
-    </>
+    </PanelKey>
   );
 }

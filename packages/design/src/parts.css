@@ -1240,40 +1240,6 @@ a.studio-cell:hover {
   }
 }
 
-/* The theme and the language: two keys, and on a phone two parts of the panel
-   that the settings open. */
-.studio-look-keys,
-.studio-settings-way {
-  display: none;
-}
-
-.studio-look-choices,
-.studio-settings-menu {
-  display: contents;
-}
-
-@media (min-width: 768px) {
-  .studio-look-keys,
-  .studio-settings-way {
-    display: contents;
-  }
-
-  .studio-look-choices,
-  .studio-settings-menu {
-    display: none;
-  }
-}
-
-.studio-look-choices + .studio-choices {
-  border-top: 1px solid var(--studio-hairline);
-}
-
-@media (min-width: 768px) {
-  .studio-look-choices + .studio-choices {
-    border-top: 0;
-  }
-}
-
 .studio-choice--all {
   border-top: 1px solid var(--studio-hairline);
 }

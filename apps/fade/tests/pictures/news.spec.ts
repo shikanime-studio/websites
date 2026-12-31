@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
-import { openInNavbar } from "@shikanime-studio/config/settings-page";
+import { openLook } from "@shikanime-studio/config/settings-page";
 import { FakeDrive } from "../e2e/drive";
 import {
   choose,
@@ -35,11 +35,11 @@ async function openApps(page: Page) {
   await page.mouse.move(0, 0);
 }
 
-test("the theme and the language on a phone", async ({ page }) => {
+test("the theme and the language, behind the settings", async ({ page }) => {
   await page.setViewportSize(Small);
   await page.goto("/guide");
   await page.waitForLoadState("networkidle");
-  await openInNavbar(page, "theme");
+  await openLook(page);
   await shoot(News, page, "look");
 });
 
