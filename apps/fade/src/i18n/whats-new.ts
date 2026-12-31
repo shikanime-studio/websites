@@ -38,16 +38,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Have the assistant fill a part of a photo",
-        text: "Press Add step, then Fill with the assistant. Paint over a part, say what should be there or leave it empty to remove what you painted, and press Fill. It uses a model at OpenRouter, and you pay there with your own account. Fade says who gets that part of the photo and what it costs.",
+        title: "Fill a part of a photo",
+        text: "Press Add step, then Fill. Paint over a part, say what should be there or leave it empty to remove what you painted, and press the button Fill. The assistant uses a model at OpenRouter, and you pay there with your own account. Fade says who gets that part of the photo and what it costs.",
       },
       fr: {
-        title: "Faites remplir une partie d'une photo par l'assistant",
-        text: "Appuyez sur Ajouter une étape, puis sur Remplir avec l'assistant. Peignez une partie, dites ce qui doit s'y trouver, ou n'écrivez rien pour enlever ce que vous avez peint, puis appuyez sur Remplir. L'assistant utilise un modèle chez OpenRouter, et vous le payez là-bas avec votre propre compte. Fade dit qui reçoit cette partie de la photo et ce que cela coûte.",
+        title: "Remplissez une partie d'une photo",
+        text: "Appuyez sur Ajouter une étape, puis sur Remplir. Peignez une partie, dites ce qui doit s'y trouver, ou n'écrivez rien pour enlever ce que vous avez peint, puis appuyez sur le bouton Remplir. L'assistant utilise un modèle chez OpenRouter, et vous le payez là-bas avec votre propre compte. Fade dit qui reçoit cette partie de la photo et ce que cela coûte.",
       },
       ja: {
-        title: "写真の一部をアシスタントで塗りつぶす",
-        text: "「ステップを追加」から「アシスタントで塗りつぶす」を選びます。変えたい部分を塗り、そこに置くものを書いて「塗りつぶす」を押します。空欄のままなら、塗ったものを消します。アシスタントは OpenRouter のモデルを使い、料金はご自分のアカウントで支払います。写真のその部分を誰が受け取り、いくらかかるかは、押す前に表示されます。",
+        title: "写真の一部を塗りつぶす",
+        text: "「ステップを追加」から「塗りつぶす」を選びます。変えたい部分を塗り、そこに置くものを書いて「塗りつぶす」ボタンを押します。空欄のままなら、塗ったものを消します。アシスタントは OpenRouter のモデルを使い、料金はご自分のアカウントで支払います。写真のその部分を誰が受け取り、いくらかかるかは、押す前に表示されます。",
       },
     },
     picture: {
@@ -64,15 +64,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Go on working while Fade looks through your photos",
-        text: "Fade no longer stands still while it checks a shoot, sorts it, or finds blemishes and lint. You can scroll, open other photos and move sliders meanwhile.",
+        text: "Fade no longer stands still while it checks a shoot, sorts it, or finds blemishes and lint. You can scroll, open other photos and move sliders meanwhile. The photo you edit no longer waits for thumbnails either, or for an AVIF or JPEG XL file that is being made.",
       },
       fr: {
         title: "Continuez à travailler pendant que Fade examine vos photos",
-        text: "Fade ne se fige plus pendant qu'il vérifie et trie une séance, ou qu'il cherche les imperfections et les peluches. En attendant, vous pouvez faire défiler, ouvrir d'autres photos et bouger les curseurs.",
+        text: "Fade ne se fige plus pendant qu'il vérifie et trie une séance, ou qu'il cherche les imperfections et les peluches. En attendant, vous pouvez faire défiler, ouvrir d'autres photos et bouger les curseurs. La photo que vous retouchez n'attend plus non plus les vignettes, ni un fichier AVIF ou JPEG XL en cours de création.",
       },
       ja: {
         title: "Fade が写真を調べている間も作業を続けられます",
-        text: "撮影した写真の確認や並べ替え、肌の気になる点や服のほこりを探している間も、Fade は止まりません。その間にスクロールしたり、ほかの写真を開いたり、スライダーを動かしたりできます。",
+        text: "撮影した写真の確認や並べ替え、肌の気になる点や服のほこりを探している間も、Fade は止まりません。その間にスクロールしたり、ほかの写真を開いたり、スライダーを動かしたりできます。サムネイルや、AVIF・JPEG XL ファイルの作成中でも、編集中の写真を待たせません。",
       },
     },
   },

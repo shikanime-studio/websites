@@ -1,8 +1,12 @@
 import type { Graph, View } from "@shikanime-studio/images";
 import { ModelTagId } from "@shikanime-studio/images";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Exit, Layer, Schedule, Scope } from "effect";
-import { photoEngineLayer } from "../../src/lib/photos/photo-engine";
+import {
+  photoEngineLayer,
+  photoReaderLayer,
+} from "../../src/lib/photos/photo-engine";
 
 /**
  * Runs in the page, from the dev server: what the tests ask of the real worker,
@@ -95,7 +99,8 @@ export const editAndLoseTab = (bytes: Uint8Array<ArrayBuffer>) =>
     yield* Scope.close(visit, Exit.void);
 
     const { file } = yield* source;
-    const tags = yield* second.exif({ file, mimeType });
+    const reader = yield* PhotoReader;
+    const tags = yield* reader.exif({ file, mimeType });
     const bitmap = yield* Effect.promise(() => createImageBitmap(file));
     const left = yield* Effect.promise(async () => {
       const copies = await root.getDirectoryHandle("working-copies");
@@ -114,4 +119,7 @@ export const editAndLoseTab = (bytes: Uint8Array<ArrayBuffer>) =>
       width: bitmap.width,
       left,
     };
-  }).pipe(Effect.provide(photoEngineLayer), Effect.runPromise);
+  }).pipe(
+    Effect.provide(Layer.merge(photoEngineLayer, photoReaderLayer)),
+    Effect.runPromise,
+  );

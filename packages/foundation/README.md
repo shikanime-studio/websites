@@ -536,7 +536,7 @@ tell(userIds, {
 });
 ```
 
-- `newsWords` writes it in all three languages, as only the reader's page knows
+- `newsWords` writes it in every language, as only the reader's page knows
   which one is theirs. It cuts what is too long.
 - `key` is what it is about. With `replaces`, news with the same key takes the
   place of the last. Without, it is told once.

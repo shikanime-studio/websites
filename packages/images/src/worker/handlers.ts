@@ -1,6 +1,4 @@
 import { Effect } from "effect";
-import { readExif } from "../codec/exif/exif-read";
-import { createThumbnail } from "../engine/thumbnail";
 import { ImageRpcs } from "./contract";
 import { Darkroom } from "./darkroom";
 import { Workspace } from "./workspace";
@@ -19,8 +17,6 @@ export const handlersLayer = ImageRpcs.toLayer(
     const darkroom = yield* Darkroom;
     const workspace = yield* Workspace;
     return ImageRpcs.of({
-      exif: (photo) => readExif(sourceOf(photo)),
-      thumbnail: (photo) => createThumbnail(sourceOf(photo), photo.longEdge),
       gpu: () => darkroom.gpu,
       load: (photo) => darkroom.load(sourceOf(photo)),
       render: ({ photo, overlays, options }) =>

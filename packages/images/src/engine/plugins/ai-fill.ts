@@ -10,7 +10,7 @@ const Unit = { min: 0, max: 1, step: 0.0001, group: "Fill" } as const;
 
 export const aiFill = definePatchPlugin({
   id: "aifill",
-  label: "Assistant fill",
+  label: "Fill",
   icon: "wand",
   controls: [
     {

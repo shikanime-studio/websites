@@ -1,6 +1,5 @@
 import type { Result, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
-import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
 import type {
@@ -19,7 +18,6 @@ import type {
   PhotoChanged,
   StorageFailed,
   TooManyPixels,
-  UnreadablePhoto,
 } from "../errors";
 import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
@@ -190,14 +188,6 @@ const editPhoto = (client: Client) =>
 export class PhotoEngine extends Context.Service<
   PhotoEngine,
   {
-    readonly exif: (
-      source: Picked,
-    ) => Effect.Effect<readonly ExifTagEntry[], UnreadablePhoto | WorkerGone>;
-    /** A small WebP of the photo as the camera made it. */
-    readonly thumbnail: (
-      source: Picked,
-      longEdge: number,
-    ) => Effect.Effect<Blob, UnreadablePhoto | WorkerGone>;
     /** Whether photos can be drawn here. Fails as `open` does. */
     readonly gpu: Effect.Effect<GpuInfo, DrawError | WorkerGone>;
     /** Decode a photo to draw it. Fails with `NoGpu` without WebGPU. */
@@ -219,9 +209,6 @@ export class PhotoEngine extends Context.Service<
 >()("@shikanime-studio/images/worker/PhotoEngine") {
   static readonly make = Effect.map(newClient, (client) =>
     PhotoEngine.of({
-      exif: (source) => client.exif(source),
-      thumbnail: (source, longEdge) =>
-        client.thumbnail({ ...source, longEdge }),
       gpu: client.gpu(),
       tryEffect: (effect) => client.tryEffect({ effect }),
       open: openPhoto(client),

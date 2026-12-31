@@ -4,8 +4,8 @@ position: 3
 
 # Repositories
 
-Every repository is on GitHub, in one of two organizations: one for the
-products, one for the infrastructure and the tools.
+Every repository is on GitHub, in one organization for the products or in
+another for the infrastructure and the tools.
 
 ## Products
 

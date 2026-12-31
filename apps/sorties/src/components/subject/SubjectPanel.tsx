@@ -8,6 +8,7 @@ import {
   StudioLeavingButton,
   StudioLoading,
   StudioPanel,
+  StudioPicture,
 } from "@shikanime-studio/design";
 import { subjectApps, subjectText } from "@shikanime-studio/sdk/subjects";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
@@ -118,7 +119,7 @@ function Pictures({ pictures }: Pick<SubjectCard, "pictures">) {
       {pictures.items.map(({ title, image }, at) => (
         <li className="min-w-0" key={at}>
           {image ? (
-            <img
+            <StudioPicture
               alt=""
               className="bg-surface aspect-square w-full object-cover"
               loading="lazy"

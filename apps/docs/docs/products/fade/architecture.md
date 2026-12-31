@@ -44,7 +44,9 @@ asked of a service in a web worker, so that sliders and scrolling go on.
 
 | Service        | Its one job                                              | Worker                  |
 | -------------- | -------------------------------------------------------- | ----------------------- |
-| `PhotoEngine`  | reads files, draws and exports photos, keeps their notes | `images.worker.ts`      |
+| `PhotoEngine`  | draws and exports photos, keeps their notes | `images.worker.ts`      |
+| `PhotoReader`  | makes thumbnails, reads the camera's data | `photo-reader.worker.ts` |
+| `PictureEncoder` | writes AVIF and JPEG XL, for `PhotoEngine` | `picture-encoder.worker.ts` |
 | `PeopleFinder` | finds people and their bodies                            | `people.worker.ts`      |
 | `ObjectFiller` | finds what covers a removed object                       | `filler.worker.ts`      |
 | `ShootJudge`   | looks at the photos of a shoot, and sorts them           | `shoot-judge.worker.ts` |
@@ -55,6 +57,8 @@ asked of a service in a web worker, so that sliders and scrolling go on.
   replaced alone.
 - All but `PhotoEngine` use `WorkerService` of `packages/std`. They start with
   the first question, and go after a minute without one, with their memory.
+- Only `PhotoEngine` has the graphics card, so nothing else that takes long is
+  done there: a photo has to be drawn again within a frame.
 - A picture is moved to the worker and not copied. A file goes by reference, and
   is read there.
 - When a worker breaks, its question fails with `ServiceLost`, the page says so,

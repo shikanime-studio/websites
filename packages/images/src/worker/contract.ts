@@ -27,33 +27,20 @@ import {
   UnreadablePhoto,
 } from "../errors";
 import { ExportOptionsSchema, WatermarkSchema } from "../output";
+import { BlobSchema, photoFields } from "./cloned-schemas";
 
 /** Everything the image worker can be asked, and what it answers with. */
 
-const BlobSchema = cloned((value): value is Blob => value instanceof Blob);
-const FileSchema = cloned((value): value is File => value instanceof File);
 const FileHandle = cloned(
   isObjectWith<FileSystemFileHandle>("createWritable", "getFile"),
 );
 const Bitmap = cloned(isObjectWith<ImageBitmap>("width", "height", "close"));
-const Tags = cloned(
-  Schema.is(
-    Schema.Array(
-      Schema.Struct({ tagId: Schema.Finite, value: Schema.Unknown }),
-    ),
-  ),
-);
 const Bars = Schema.Array(Schema.Finite);
 const Levels = cloned(Schema.is(Schema.Struct({ r: Bars, g: Bars, b: Bars })));
 const CellsOf = Schema.NullOr(Schema.Uint8Array);
 const Cells = cloned(
   Schema.is(Schema.Struct({ waveform: CellsOf, vectorscope: CellsOf })),
 );
-
-const photo = {
-  file: FileSchema,
-  mimeType: Schema.optional(Schema.String),
-};
 
 const drawnWith = {
   /** Ids of those to draw with. Without them, all that the worker has. */
@@ -84,17 +71,6 @@ const DrawError = Schema.Union([
 ]);
 
 export class ImageRpcs extends RpcGroup.make(
-  Rpc.make("exif", {
-    payload: photo,
-    success: Tags,
-    error: UnreadablePhoto,
-  }),
-  /** A small WebP. */
-  Rpc.make("thumbnail", {
-    payload: { ...photo, longEdge: Schema.Finite },
-    success: BlobSchema,
-    error: UnreadablePhoto,
-  }),
   /** Whether there is a GPU to draw with. */
   Rpc.make("gpu", {
     success: Schema.Struct({ largestSide: Schema.Finite }),
@@ -102,7 +78,7 @@ export class ImageRpcs extends RpcGroup.make(
   }),
   /** Decode a photo onto the GPU. */
   Rpc.make("load", {
-    payload: photo,
+    payload: photoFields,
     success: Schema.Struct({
       photo: Schema.String,
       width: Schema.Finite,
@@ -172,7 +148,7 @@ export class ImageRpcs extends RpcGroup.make(
   Rpc.make("unload", { payload: { photo: Schema.String } }),
   /** Start editing: copy the photo aside, or pick up its unsaved edits. */
   Rpc.make("open", {
-    payload: photo,
+    payload: photoFields,
     success: Schema.Struct({
       session: Schema.String,
       status: Schema.Literals(["fresh", "restored"]),

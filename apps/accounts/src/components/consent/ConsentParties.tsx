@@ -1,4 +1,4 @@
-import { Avatar } from "@astryxdesign/core/Avatar";
+import { StudioAvatar } from "@shikanime-studio/design";
 import { AppWindow } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -11,9 +11,9 @@ export function ConsentParties({ user }: ConsentPartiesProps) {
   const t = useWords();
   return (
     <div className="flex items-center gap-3">
-      <Avatar
+      <StudioAvatar
         name={user.name || user.email || t("yourAccount")}
-        src={user.image ?? ""}
+        src={user.image}
         size="lg"
       />
       <span className="text-secondary/40" aria-hidden>

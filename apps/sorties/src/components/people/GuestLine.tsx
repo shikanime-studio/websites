@@ -1,6 +1,6 @@
 import type { GuestItem } from "../../lib/people/guests";
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { TypeaheadItem } from "@astryxdesign/core/Typeahead";
+import { StudioAvatar } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { guestsOf } from "../../lib/people/guests";
 
@@ -13,7 +13,7 @@ export function GuestLine({ item }: { item: GuestItem }) {
       <TypeaheadItem
         description={t("guest.studio")}
         // Two people can have one name, and no address tells them apart yet.
-        icon={<Avatar name={name} src={image ?? ""} size="sm" />}
+        icon={<StudioAvatar name={name} src={image} size="sm" />}
         item={item}
       />
     );

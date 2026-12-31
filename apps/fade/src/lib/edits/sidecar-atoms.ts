@@ -46,7 +46,7 @@ import { newestOf } from "./written-edits";
  * with: a folder may be away, or not allow it, and drawing a TIFF takes seconds.
  */
 
-type Failure =
+export type EditsFailure =
   | ReadError
   | WriteError
   | WriteMarksFailure
@@ -57,7 +57,7 @@ type Failure =
   | EditsUnreadable;
 
 export const editsNotWrittenAtom = keepAlive(
-  make<ReadonlyMap<string, NotWritten<Failure>>>(new Map()),
+  make<ReadonlyMap<string, NotWritten<EditsFailure>>>(new Map()),
 );
 
 /** A photo in a folder of this computer, and what stands beside it. */
@@ -166,13 +166,13 @@ const forEach = <A>(
   photos: readonly Kept[],
   registry: AtomRegistry,
   concurrency: number,
-  run: (kept: Kept) => Effect.Effect<A, Failure, EditsStore>,
+  run: (kept: Kept) => Effect.Effect<A, EditsFailure, EditsStore>,
 ) =>
   Effect.forEach(
     photos,
     (kept) => {
       const { key, name } = kept.photo;
-      const note = (error: Failure | null) =>
+      const note = (error: EditsFailure | null) =>
         Effect.sync(() => {
           const before = registry.get(editsNotWrittenAtom);
           if (!error && !before.has(key)) return;

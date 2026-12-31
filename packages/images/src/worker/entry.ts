@@ -3,16 +3,25 @@ import type { RenderPlugin } from "../engine";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
+import { pictureEncoderLayer } from "../encoder";
 import { builtinPlugins } from "../engine";
+import { Gpu } from "./bench";
 import { ImageRpcs } from "./contract";
-import { Darkroom, Gpu } from "./darkroom";
+import { Darkroom } from "./darkroom";
 import { handlersLayer } from "./handlers";
 import { Workspace } from "./workspace";
+
+/** What an app can add to the worker. */
+export interface ServeOptions {
+  /** Starts a worker for the formats that take long to write. */
+  readonly spawnEncoder?: (() => Worker) | undefined;
+}
 
 /** Answers requests, with the services of a real browser. */
 export const serverLayer = (
   plugins: readonly RenderPlugin[],
   runner: Layer.Layer<WorkerRunner.WorkerRunnerPlatform>,
+  { spawnEncoder: spawn }: ServeOptions = {},
 ) =>
   RpcServer.layer(ImageRpcs).pipe(
     Layer.provide(handlersLayer),
@@ -20,6 +29,8 @@ export const serverLayer = (
     Layer.provide(Gpu.layer(plugins)),
     Layer.provide(RpcServer.layerProtocolWorkerRunner),
     Layer.provide(runner),
+    // Without one, this worker writes them itself.
+    Layer.provide(spawn ? pictureEncoderLayer({ spawn }) : Layer.empty),
   );
 
 /**
@@ -28,6 +39,8 @@ export const serverLayer = (
  */
 export function serveImageWorker(
   plugins: readonly RenderPlugin[] = builtinPlugins,
+  options?: ServeOptions,
 ): void {
-  Effect.runFork(Layer.launch(serverLayer(plugins, BrowserWorkerRunner.layer)));
+  const server = serverLayer(plugins, BrowserWorkerRunner.layer, options);
+  Effect.runFork(Layer.launch(server));
 }

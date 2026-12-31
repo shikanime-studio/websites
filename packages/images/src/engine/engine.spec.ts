@@ -2,7 +2,9 @@ import { Effect } from "effect";
 import tgpu from "typegpu";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoGpu } from "../errors";
-import { intake, present, requestRenderDevice } from "./engine";
+import { requestRenderDevice } from "./engine";
+import { intake } from "./passes/intake";
+import { present } from "./passes/present";
 
 afterEach(() => void vi.unstubAllGlobals());
 

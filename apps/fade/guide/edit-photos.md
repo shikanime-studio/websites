@@ -192,8 +192,8 @@ be moved or resized: delete it, and paint again.
 It works best on a plain backdrop, a floor or a sky, also right next to a person.
 Fade only knows what the photo shows, so it can't make up what was hidden: a
 pattern, such as tiles, comes out blurred or crooked, and so does an object that
-was in front of several things at once. For those, have the
-assistant [fill the part](#fill-a-part).
+was in front of several things at once. For those,
+[fill the part](#fill-a-part).
 
 ## Fill a part
 
@@ -203,8 +203,8 @@ be there, the assistant can make that part of the photo anew. It uses a model at
 account: often one to ten cents each time. Your account needs more than $1 of
 credit.
 
-1. Press **Add step**, then **Fill with the assistant**.
-2. Under **Assistant fill**, press **Sign in with OpenRouter**, if you haven't
+1. Press **Add step**, then **Fill**.
+2. Under **Fill**, press **Sign in with OpenRouter**, if you haven't
    [signed in](./ask.md#sign-in-at-a-provider) there yet.
 3. Paint over what is to change, and a little over its edge.
 4. Say **What should be there**, such as "a paper lantern". Leave it empty to

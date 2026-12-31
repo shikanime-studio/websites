@@ -38,8 +38,8 @@ behind the name **Fade**.
   the shape of bodies, and what is behind them
 - [Edit cosplay photos](./cosplay.md): wigs, glowing props, light and passers-by
 - [Remove an object](./edit-photos.md#remove-an-object), such as a cable
-  or a passer-by, or [have the assistant fill
-  the part](./edit-photos.md#fill-a-part)
+  or a passer-by, or [fill the
+  part](./edit-photos.md#fill-a-part)
 - [Change a shape by hand](./edit-photos.md#change-a-shape-by-hand), such
   as a sleeve or a wig
 - [Go back to a version](./versions.md), or try something else beside it

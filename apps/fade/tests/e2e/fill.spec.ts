@@ -115,7 +115,7 @@ async function paint(page: Page) {
 }
 
 const fill = (page: Page) =>
-  page.getByRole("button", { name: "Fill", exact: true });
+  page.locator("form").getByRole("button", { name: "Fill", exact: true });
 const wanted = (page: Page) =>
   page.getByRole("textbox", { name: "What should be there" });
 const picturesAsked = (sent: readonly Sent[]) =>
@@ -128,7 +128,7 @@ test("a painted part is filled, and stays under all other edits", async ({
   const { key, sent } = await play(context);
   await openFolder(page, [wall], "effects");
   const before = { on: await on(page), off: await off(page) };
-  await addStep(page, "Fill with the assistant");
+  await addStep(page, "Fill");
   await signIn(page);
   await expect(page.getByText(/only to companies that keep/)).toBeVisible();
   await expect(page.getByText(`About $${FillPrice} each`)).toBeVisible();
@@ -193,7 +193,7 @@ test("what goes wrong is told, and nothing changes", async ({
   await play(context, () => Promise.resolve({ status: troubles[at]![0] }));
   await openFolder(page, [wall], "effects");
   const before = await on(page);
-  await addStep(page, "Fill with the assistant");
+  await addStep(page, "Fill");
   await signIn(page);
   await paint(page);
   for (const [index, [, told]] of troubles.entries()) {
@@ -221,7 +221,7 @@ test.describe("on a phone", () => {
   }) => {
     const { sent } = await play(context);
     await openFolder(page, [wall], "effects");
-    await addStep(page, "Fill with the assistant");
+    await addStep(page, "Fill");
     await signIn(page);
     await expect(slider(page, "Brush size")).toBeVisible();
     await paint(page);

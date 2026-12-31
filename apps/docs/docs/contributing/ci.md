@@ -5,10 +5,10 @@ position: 7
 # Checks
 
 GitHub Actions checks every change, builds it, and makes the releases. It
-doesn't deploy: clusters, machines and Cloudflare
-[take the change themselves](../infrastructure/delivery.md). Two workflows help:
-one applies the network rules of `tailnet`, and one tells Cloudflare every two
-hours that `websites` has something new.
+doesn't deploy: clusters, machines and Cloudflare [take the change
+themselves](../infrastructure/delivery.md). Some workflows help: one applies the
+network rules of `tailnet`, and one tells Cloudflare every two hours that
+`websites` has something new.
 
 ```mermaid
 flowchart TB
@@ -125,10 +125,10 @@ get no secrets. GitHub's environments decide this, not the workflow:
 | `untrusted` | pull requests                                      | no          |
 | `trusted`   | the merge queue, `main`, `release-*` and tags      | yes         |
 
-The secrets are of two kinds: a token that writes to the Nix cache, and the key
-of a GitHub App that reads repositories and publishes releases. A job can read
-only, unless it says that it needs more. Its workflows name each action by commit,
-not by a tag that could move.
+The secrets are a token that writes to the Nix cache, and the key of a GitHub
+App that reads repositories and publishes releases. A job can read only, unless
+it says that it needs more. Its workflows name each action by commit, not by a
+tag that could move.
 
 ## Images
 

@@ -2,6 +2,7 @@ import type { Change } from "@shikanime-studio/images";
 import type { Vfs } from "@shikanime-studio/vfs";
 import type { Result } from "effect";
 import { changed, changeTiffNotes } from "@shikanime-studio/images";
+import { Bytes } from "@shikanime-studio/std";
 import { contentsOf, NotFound, Unavailable } from "@shikanime-studio/vfs";
 import { Effect, Schema } from "effect";
 
@@ -22,9 +23,6 @@ const bytesIn = (file: Blob) =>
 const bytesOf = (vfs: Files, id: string) =>
   Effect.flatMap(vfs.file(id), bytesIn);
 
-export const isEqual = (one: Uint8Array, other: Uint8Array): boolean =>
-  one.length === other.length && one.every((byte, i) => byte === other[i]);
-
 /**
  * Changes a file, then reads all of it again. Where a single byte is not as it
  * should be, the file gets back what it had. Nothing can stop this half way.
@@ -39,7 +37,7 @@ export const changeFile = <E>(vfs: Files, id: string, plan: Plan<E>) =>
     const expected = changed(before, how);
     const { revision } = yield* vfs.patch(id, { ...how, over: entry.revision });
     const isRight = yield* Effect.map(bytesOf(vfs, id), (after) =>
-      isEqual(after, expected),
+      Bytes.isSame(after, expected),
     ).pipe(
       Effect.catch((error) =>
         Effect.as(Effect.logWarning("Could not read it again:", error), false),

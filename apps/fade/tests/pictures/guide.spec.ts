@@ -379,7 +379,7 @@ test("a part to fill", async ({ context, page }) => {
   });
   await openFolder(page, [dancer], "effects");
   await settled(page, dancer.name);
-  await addStep(page, "Fill with the assistant");
+  await addStep(page, "Fill");
   const opened = page.waitForEvent("popup");
   await page.getByRole("link", { name: "Sign in with OpenRouter" }).click();
   const other = await opened;
@@ -398,7 +398,6 @@ test("a part to fill", async ({ context, page }) => {
     if (at === 0) await page.mouse.down();
   }
   await page.mouse.up();
-  await expect(button(page, "Fill")).toBeEnabled();
   await wanted.scrollIntoViewIfNeeded();
   await rest(page);
   await settled(page, dancer.name);

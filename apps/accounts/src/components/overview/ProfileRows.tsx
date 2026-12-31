@@ -1,6 +1,6 @@
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioAvatar } from "@shikanime-studio/design";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useWords } from "../../i18n/messages";
@@ -20,7 +20,7 @@ export function ProfileRows({ name, email, image }: ProfileRowsProps) {
         to="/settings/profile"
         className="hover:bg-surface flex items-center gap-3 px-4 py-3.5 transition-colors"
       >
-        <Avatar name={name} src={image} size="md" />
+        <StudioAvatar name={name} src={image} size="md" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Text size="sm" weight="semibold" maxLines={1}>
             {name}

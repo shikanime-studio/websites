@@ -5,7 +5,7 @@ import type { FileItem } from "../photos/fs";
 import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
@@ -691,10 +691,10 @@ const makeCover = Effect.fnUntraced(
     const photos = covers.map(({ id }) => id);
     const before = yield* loadCover(project.id);
     if (before?.photos.join() === photos.join() || photos.length === 0) return;
-    const engine = yield* PhotoEngine;
+    const reader = yield* PhotoReader;
     const pictures = yield* Effect.forEach(covers, ({ read, mimeType }) =>
       Effect.flatMap(read, (file) =>
-        engine.thumbnail({ file, mimeType }, CoverLongEdge),
+        reader.thumbnail({ file, mimeType }, CoverLongEdge),
       ).pipe(Effect.option),
     );
     yield* saveCover(project.id, {

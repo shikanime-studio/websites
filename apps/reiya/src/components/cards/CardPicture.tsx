@@ -1,4 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioPicture } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 
 interface CardPictureProps {
@@ -12,7 +13,7 @@ interface CardPictureProps {
 export function CardPicture({ title, image, number }: CardPictureProps) {
   const t = useWords();
   return (
-    <img
+    <StudioPicture
       src={image.src}
       alt={t("gallery.image", { title, number })}
       width={image.width}
