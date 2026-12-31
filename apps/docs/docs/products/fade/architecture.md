@@ -737,7 +737,8 @@ after a change, and every 30 seconds while the page is seen.
 - **`compareBox` in `box-files.ts`** tells which photos came, went, or are still
   to be sent. Each photo of the project remembers its file in the box, so what
   has gone from there was removed by someone, and what the box never had is new.
-  An empty box takes nothing away.
+  An empty box takes away only the photos that were nowhere but there. What the
+  device has in a folder of its own stays, and is sent again.
 - **`box-sidecars.ts`** does the edits and the rating of each photo. They are in
   the notes of `<name>.fade.tif`, as beside a photo on the computer. A write names
   the revision that it read. Whoever comes second is refused, reads again and
