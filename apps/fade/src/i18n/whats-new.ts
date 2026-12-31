@@ -16,6 +16,7 @@ import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import steps from "../../guide/images/steps.webp";
+import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -24,6 +25,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Put your name or logo on every export",
+        text: "In Export, open Watermark and choose Text or Logo. Drag it on the photo to where you want it, and set its size and opacity. Every photo you export gets it, until you choose None.",
+      },
+      fr: {
+        title: "Mettez votre nom ou votre logo sur chaque export",
+        text: "Dans Exporter, ouvrez Filigrane et choisissez Texte ou Logo. Faites-le glisser sur la photo à l'endroit voulu, puis réglez sa taille et son opacité. Chaque photo exportée le porte, jusqu'à ce que vous choisissiez Aucun.",
+      },
+      ja: {
+        title: "書き出す写真に名前やロゴを",
+        text: "「書き出し」で「透かし」を開き、「文字」か「ロゴ」を選びます。写真の上で好きな場所へドラッグし、大きさと不透明度を決めてください。「なし」を選ぶまで、書き出すすべての写真に入ります。",
+      },
+    },
+    picture: {
+      src: watermark,
+      alt: {
+        en: "A photo with a name in its corner, and the panel Watermark beside it",
+        fr: "Une photo avec un nom dans le coin, et le panneau Filigrane à côté",
+        ja: "隅に名前が入った写真と、その横の「透かし」パネル",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

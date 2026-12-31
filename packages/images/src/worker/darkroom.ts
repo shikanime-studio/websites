@@ -21,12 +21,23 @@ import type {
   TooManyPixels,
   UnreadablePhoto,
 } from "../errors";
-import type { ExportOptions } from "../output";
+import type {
+  Drawing,
+  DrawWatermark,
+  ExportOptions,
+  TakenLayer,
+  Watermark,
+} from "../output";
 import { Context, Duration, Effect, Exit, Layer, ScopedCache } from "effect";
 import { readExif } from "../codec/exif/exif-read";
 import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
 import { NotOpen } from "../errors";
-import { canHaveOpacity, encodeDrawing, settleOptions } from "../output";
+import {
+  canHaveOpacity,
+  encodeDrawing,
+  openWatermark,
+  settleOptions,
+} from "../output";
 
 export interface LoadedInfo {
   readonly photo: string;
@@ -61,6 +72,7 @@ export type DrawnExport = ExportOptions &
   Pick<RenderOptions, "added" | "plugins"> &
   WithPictures & {
     readonly named?: NamedSteps | undefined;
+    readonly watermark?: Watermark | undefined;
   };
 
 /** What a file with layers says of them. */
@@ -72,6 +84,24 @@ export interface NamedSteps {
   /** The steps themselves, as JSON. */
   readonly steps: string;
 }
+
+/** As the names of steps are, it is saved in English. */
+const WatermarkName = "Watermark";
+
+/** What draws it on a photo, where it is to be. */
+const drawingWatermark = ({ shows, ...laying }: Watermark) =>
+  Effect.map(
+    openWatermark(shows),
+    (draw): DrawWatermark =>
+      (photo) =>
+        draw(photo, laying),
+  );
+
+/** What lies over all steps, as the layer above theirs. */
+const watermarkLayer = (picture: Drawing): TakenLayer => ({
+  ...{ name: WatermarkName, opacity: 1 },
+  draw: Effect.succeed({ picture, mask: null }),
+});
 
 /** A layer goes by its last step. */
 const nameOf = ({ original, names }: NamedSteps, { upTo }: DrawnLayer) =>
@@ -254,14 +284,24 @@ export class Darkroom extends Context.Service<
           const settled = settleOptions(options);
           const { engine, photo } = yield* prepare(id, pictures);
           const how = { resize: settled.resize, plugins, added };
-          const drawing = yield* engine.deliver(photo, graph, how);
+          const watermark =
+            options.watermark && (yield* drawingWatermark(options.watermark));
+          const drawing = yield* engine.deliver(photo, graph, {
+            ...how,
+            watermark,
+          });
           const layers =
             settled.layers === "steps" && named
-              ? engine.layers(photo, graph, how).map((layer) => ({
-                  name: nameOf(named, layer),
-                  opacity: layer.opacity,
-                  draw: engine.deliverLayer(photo, graph, layer, how),
-                }))
+              ? [
+                  ...engine.layers(photo, graph, how).map((layer) => ({
+                    name: nameOf(named, layer),
+                    opacity: layer.opacity,
+                    draw: engine.deliverLayer(photo, graph, layer, how),
+                  })),
+                  ...(drawing.watermark
+                    ? [watermarkLayer(drawing.watermark)]
+                    : []),
+                ]
               : undefined;
           return yield* encodeDrawing(drawing, settled, {
             ...{ tags, layers, steps: named?.steps },

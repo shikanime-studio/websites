@@ -9,10 +9,10 @@ import { keepAlive, make } from "effect/reactivity/Atom";
 import { changeEdits } from "../edits/change-edits";
 import { commit, systemStamp } from "../edits/edits";
 import { noteExport } from "../edits/exports";
-import { drawPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
+import { drawMarked } from "../watermark/draw-marked";
 import { withExport } from "./releases";
 import { changeRelease, keepRelease } from "./releases-store";
 
@@ -85,7 +85,7 @@ export const drawWith = Effect.fnUntraced(function* (
   const graph = yield* graphOf(registry, item);
   // What is edited while it is drawn comes later than this.
   const at = Date.now();
-  const file = yield* drawPhoto(registry, item, graph, options);
+  const file = yield* drawMarked(registry, item, graph, options);
   note({ photo: { id: item.id, name: item.name, graph }, options, at });
   return file;
 });

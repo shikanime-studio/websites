@@ -12,6 +12,7 @@ import {
   fixture,
   groupTab,
   openFolder,
+  openPanel,
   openPlugins,
   photo,
   picture,
@@ -354,6 +355,27 @@ test("the export", async ({ page }) => {
   await shoot(Guide, page, "export", [
     panel(page, "Export"),
     panel(page, "Versions"),
+  ]);
+});
+
+test("the watermark", async ({ page }) => {
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await enter(page, "Export");
+  await openPanel(page, "Watermark");
+  await page
+    .getByRole("radiogroup", { name: "Watermark", exact: true })
+    .getByRole("radio", { name: "Text", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Text" }).fill("© Studio Hikari");
+  await expect(
+    page.getByRole("img", { name: "The watermark on the photo" }),
+  ).toBeVisible();
+  await rest(page);
+  await shoot(Guide, page, "watermark", [
+    panel(page, "Preview"),
+    panel(page, "Watermark"),
   ]);
 });
 

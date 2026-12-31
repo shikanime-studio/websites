@@ -111,7 +111,7 @@ function fakeGpu() {
       deliver: (photo, _, how) =>
         Effect.sync(() => {
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
-          return blackOf(photo, how.resize);
+          return { ...blackOf(photo, how.resize), watermark: null };
         }),
       layers: (_, graph) =>
         Array.from({ length: graph.length + 1 }, (_, upTo) => ({

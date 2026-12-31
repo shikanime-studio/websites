@@ -16,6 +16,7 @@ import {
   isEnlargedAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
+import { WatermarkOnPhoto } from "../watermark/WatermarkOnPhoto";
 import { CloseUp } from "./CloseUp";
 import { PartialEditsNotice } from "./PartialEditsNotice";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -83,6 +84,7 @@ export function ZoomablePhoto({
           />
         )}
         <ToolMarks bitmap={bitmap} />
+        <WatermarkOnPhoto />
       </div>
       <PartialEditsNotice />
       <ZoomControls />

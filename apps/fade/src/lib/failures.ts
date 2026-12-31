@@ -32,6 +32,7 @@ import type {
 } from "./projects/project-atoms";
 import type { PutBack } from "./ratings/write-files";
 import type { ReleaseEmpty } from "./releases/release-atoms";
+import type { WatermarkMissing } from "./watermark/watermark";
 import { Cause, Match, Option } from "effect";
 
 /** An encoder has no room for so many pixels. */
@@ -53,6 +54,7 @@ export type Failure =
   | ProjectGone
   | ReleaseEmpty
   | PictureMissing
+  | WatermarkMissing
   | UnreadablePhoto
   | NotesDamaged
   | XmpDamaged
@@ -97,6 +99,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   OutOfGpuMemory: () => "export.OutOfGpuMemory",
   PickFailed: () => "add.folderFailed",
   PictureMissing: () => "backdrop.missing",
+  WatermarkMissing: () => "watermark.missing",
   ProjectGone: () => "failed.projectGone",
   ReleaseEmpty: () => "failed.releaseEmpty",
   PutBack: () => "rating.putBack",

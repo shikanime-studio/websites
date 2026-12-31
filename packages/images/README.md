@@ -353,6 +353,12 @@ HDR has none. `named` gives the names, and the steps as JSON, which go in the
 file as XMP (`output/steps-packet.ts`). Each layer is drawn, read and let go
 before the next, and a file ends at 4 GB.
 
+With `watermark`, a text or a picture is laid on the finished photo, at a side,
+in a corner or in the middle. Its `size`, the share of the photo that it may
+fill, and its `margin` go by the photo, so it looks the same in every size.
+`output/watermark.ts` says where it lies, and `openWatermark` draws it, also for
+a page that shows it beforehand. In a TIFF with layers it is the one on top.
+
 `readSteps` reads those steps from a TIFF again. It takes the file for one from
 outside: it opens only the first directory and the packet, checks where each
 says it is, and fails with `StepsMissing` or `StepsDamaged`. What the JSON says

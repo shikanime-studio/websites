@@ -11,6 +11,7 @@ import {
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
+import { isWatermarkBelowAtom } from "../../lib/watermark/watermark-atoms";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 
 const percentOf = (scale: number | null) =>
@@ -41,6 +42,8 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
   useHotkey(shortcuts.zoomOut, further);
   useHotkey(shortcuts.toggleZoom, toggle);
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
+  // The watermark is looked at too, and dragged, so these make room for it.
+  const isAside = useAtomValue(isWatermarkBelowAtom);
   const isOff = offBecause !== undefined;
   if (scale === null && !isOff) return null;
   if (isPhone && hasTool && !isClose) return null;
@@ -50,7 +53,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
       role="group"
       aria-label={t("zoom")}
       aria-describedby={offBecause}
-      className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : "absolute bottom-2 left-1/2 -translate-x-1/2"}`}
+      className={`bg-surface border-border flex items-center gap-1 border p-1 ${isOff ? "" : `absolute ${isAside ? "top-2 right-2" : "bottom-2 left-1/2 -translate-x-1/2"}`}`}
     >
       {!isPhone && (
         <StudioIconButton

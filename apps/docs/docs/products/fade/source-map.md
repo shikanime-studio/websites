@@ -76,6 +76,10 @@ All paths are in
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
 | `src/lib/export/send-link.ts`    | handing the chosen photos or a release over to Transfert |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
+| `src/lib/watermark/watermark.ts` | what was chosen for the watermark, and what exports get of it. Pure |
+| `src/lib/watermark/watermark-atoms.ts` | keeping that choice, and the watermark over the photo on screen |
+| `src/lib/watermark/logo.ts` | a chosen picture as a logo that is small enough to keep |
+| `src/lib/watermark/draw-marked.ts` | a photo as a file, with the watermark on it |
 | `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
 | `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
 | `src/lib/releases/release-export.ts` | noting what an export drew, and keeping it as a release |
@@ -207,7 +211,7 @@ All paths are in
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
-| `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
+| `fade-pictures`          | IndexedDB      | photos that edits put behind people, and the logo of the watermark |
 | `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
 | `fade-handed-over`       | IndexedDB      | which releases wait for their link from Transfert |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
@@ -231,6 +235,7 @@ All paths are in
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |
+| `fade-watermark`         | `localStorage` | the watermark that exports get     |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |

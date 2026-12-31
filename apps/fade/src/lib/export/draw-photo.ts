@@ -1,4 +1,4 @@
-import type { ExportOptions } from "@shikanime-studio/images";
+import type { ExportOptions, Watermark } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Graph } from "../edits/edit-graph";
 import type { FileItem } from "../photos/fs";
@@ -21,12 +21,16 @@ export const editsOfPhoto = Effect.fnUntraced(function* (
   return Option.getOrNull(yield* load(key));
 });
 
-/** A photo with these steps as a file, whether it is on screen or not. */
+/**
+ * A photo with these steps as a file, whether it is on screen or not. Only what
+ * leaves Fade gets a watermark: see `drawMarked`.
+ */
 export const drawPhoto = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   graph: Graph,
   options: ExportOptions,
+  watermark?: Watermark,
 ) {
   const opened = openPhotoAtom(item);
   // It leaves the graphics card with the last who holds it.
@@ -34,5 +38,8 @@ export const drawPhoto = Effect.fnUntraced(function* (
   const { photo } = yield* getResult(registry, opened);
   const named =
     options.layers === "steps" ? namedSteps(item.name, graph) : undefined;
-  return yield* photo.export(drawnGraph(graph), { ...options, named });
+  return yield* photo.export(drawnGraph(graph), {
+    ...options,
+    ...{ named, watermark },
+  });
 }, Effect.scoped);

@@ -52,6 +52,8 @@ device of yours, or let an assistant see them.
   sealed off: all they can do is change how photos look.
 - Every edit is a version. Go back to any of them, or fork from it. Pin those
   that matter, and write notes on them.
+- A text or a logo as a watermark on every photo that is exported, dragged to
+  its place on the photo.
 - Every export of a project is kept as a release, with the edits of that moment.
   Look at it, export it again, or take its edits back.
 - Fade starts with your projects. After a refresh the same project, photo and
