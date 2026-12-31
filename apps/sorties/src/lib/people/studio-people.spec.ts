@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {
@@ -10,6 +9,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
+// @vitest-environment node
+import { usual } from "../../testings/policy";
 import { Database } from "../database";
 import { findPeople, invitePerson, StudioPeople } from "./studio-people";
 
@@ -119,7 +120,7 @@ describe("findPeople", () => {
       fc.asyncProperty(persons, word, async (people, name) => {
         const db = await databaseWith(people);
         const found = await Effect.runPromise(
-          findPeople("me", name).pipe(
+          findPeople("me", { name, ...usual.people }).pipe(
             Effect.provide(accountsWith(people)),
             Effect.provideService(Database, db),
           ),
@@ -184,9 +185,12 @@ describe("when Accounts can't be asked", () => {
         accountsWith([], refusal),
         Layer.succeed(Database, await databaseWith([], isConnected)),
       );
-      expect(await refusalOf(findPeople("me", "ana"), layer)).toBeInstanceOf(
-        expected,
-      );
+      expect(
+        await refusalOf(
+          findPeople("me", { name: "ana", ...usual.people }),
+          layer,
+        ),
+      ).toBeInstanceOf(expected);
       expect(await refusalOf(invitePerson("me", "ana"), layer)).toBeInstanceOf(
         expected,
       );

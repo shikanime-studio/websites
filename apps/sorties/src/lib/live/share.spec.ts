@@ -1,13 +1,9 @@
 import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
+import { Duration } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  followPosition,
-  LIVE_MS,
-  RECENT_MS,
-  RESEND_MS,
-  SEND_MS,
-} from "./share";
+import { usual } from "../../testings/policy";
+import { followPosition } from "./share";
 
 const where = fc.record({
   latitude: fc.double({ min: -90, max: 90, noNaN: true }),
@@ -61,6 +57,7 @@ describe("followPosition", () => {
         const told: LivePosition[] = [];
         let denied = 0;
         const stop = followPosition({
+          ...usual.live,
           geolocation,
           onPosition: (position) => told.push(position),
           onDenied: () => {
@@ -94,9 +91,19 @@ describe("followPosition", () => {
 
 describe("the times", () => {
   it("leave room for a few lost messages before a position goes", () => {
-    expect(LIVE_MS).toBeGreaterThanOrEqual(3 * RESEND_MS);
+    const { live, room } = usual;
+    const [kept, resent, sent, recent, silent] = [
+      live.positionKeptFor,
+      live.resentEvery,
+      live.sentEvery,
+      live.recentFor,
+      room.silentFor,
+    ].map((span) => Duration.toMillis(span));
+    expect(kept).toBeGreaterThanOrEqual(3 * Number(resent));
     // Someone who stands still is not shown as last seen a while ago.
-    expect(RECENT_MS).toBeGreaterThan(RESEND_MS + SEND_MS);
-    expect(RECENT_MS).toBeLessThan(LIVE_MS);
+    expect(recent).toBeGreaterThan(Number(resent) + Number(sent));
+    expect(recent).toBeLessThan(Number(kept));
+    // Nor is a phone in a pocket taken to be gone.
+    expect(silent).toBeGreaterThan(Number(resent));
   });
 });

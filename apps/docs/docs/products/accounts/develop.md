@@ -78,6 +78,7 @@ day, so `PUSH_HEADER_HOLDS_FOR` stays below that.
 | `src/routes/settings/`        | the account, for who is signed in                   |
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`           | the limits and times, each with its variable        |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/people/`             | who can be found by name, and the API for it        |

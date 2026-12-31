@@ -2,6 +2,7 @@ import {
   formattingTag,
   languageOf,
 } from "@shikanime-studio/design/i18n/languages";
+import { Duration } from "effect";
 
 const intlLocale = (locale: string): string => {
   const language = languageOf(locale);
@@ -125,12 +126,12 @@ export function formatTimestamp(value: Date | number, locale: string): string {
 }
 
 const RELATIVE_STEPS: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
-  ["year", 1000 * 60 * 60 * 24 * 365],
-  ["month", 1000 * 60 * 60 * 24 * 30],
-  ["week", 1000 * 60 * 60 * 24 * 7],
-  ["day", 1000 * 60 * 60 * 24],
-  ["hour", 1000 * 60 * 60],
-  ["minute", 1000 * 60],
+  ["year", Duration.toMillis(Duration.days(365))],
+  ["month", Duration.toMillis(Duration.days(30))],
+  ["week", Duration.toMillis(Duration.weeks(1))],
+  ["day", Duration.toMillis(Duration.days(1))],
+  ["hour", Duration.toMillis(Duration.hours(1))],
+  ["minute", Duration.toMillis(Duration.minutes(1))],
 ];
 
 export function formatRelative(

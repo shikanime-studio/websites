@@ -12,11 +12,13 @@ import {
 } from "../lib/config";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
+import { calendarPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import { handlersLayer } from "./handlers";
 
@@ -31,7 +33,11 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 
 /** What the app is made of, on its server. */
 export const services = Layer.mergeAll(
-  googleCalendar({ api: GOOGLE_API, tokenOf }),
+  Layer.unwrap(
+    Effect.map(decided(calendarPolicy), ({ patience }) =>
+      googleCalendar({ api: GOOGLE_API, tokenOf, patience }),
+    ),
+  ),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
   studioPeople(tokenOf).pipe(
     Layer.provide(People.layer({ site: ACCOUNTS_SITE })),

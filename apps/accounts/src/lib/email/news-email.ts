@@ -2,7 +2,7 @@ import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news"
 import type { TellingApp } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { MessageKey } from "../../i18n/messages";
-import type { Arrived, Db } from "../news";
+import type { Arrived } from "../news";
 import type { EmailPolicy } from "../policy";
 import type { Unsubscribing } from "./unsubscribe-link";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@shikanime-studio/accounts-sdk/email-news";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { Array, Clock, Effect, Schema } from "effect";
 import { wordIn } from "../../i18n/messages";
@@ -75,28 +76,25 @@ interface Reader {
 }
 
 /** Those of these people who asked for emails, at an address that is theirs. */
-const readers = (db: Db, people: readonly string[]) =>
-  Effect.forEach(
-    // D1 takes 100 values in a statement.
-    Array.chunksOf(people, 90),
-    (some) =>
-      Effect.tryPromise(() =>
-        db
-          .select({
-            id: users.id,
-            email: users.email,
-            language: userSettings.emailNewsLanguage,
-          })
-          .from(users)
-          .innerJoin(userSettings, eq(userSettings.userId, users.id))
-          .where(
-            and(
-              inArray(users.id, some),
-              isNotNull(userSettings.emailNewsSince),
-              eq(users.emailVerified, true),
-            ),
+const readers = (db: Database.Db, people: readonly string[]) =>
+  Effect.forEach(Database.partsOf(people), (some) =>
+    Effect.tryPromise(() =>
+      db
+        .select({
+          id: users.id,
+          email: users.email,
+          language: userSettings.emailNewsLanguage,
+        })
+        .from(users)
+        .innerJoin(userSettings, eq(userSettings.userId, users.id))
+        .where(
+          and(
+            inArray(users.id, some),
+            isNotNull(userSettings.emailNewsSince),
+            eq(users.emailVerified, true),
           ),
-      ),
+        ),
+    ),
   ).pipe(Effect.map(Array.flatten));
 
 interface Telling {
@@ -108,7 +106,7 @@ interface Telling {
 /** Emails one person what they were told, unless it went out or is too much. */
 const emailTo = Effect.fnUntraced(
   function* (
-    db: Db,
+    db: Database.Db,
     { id: person, email, language }: Reader,
     one: Arrived,
     { app, day, options }: Telling,
@@ -152,7 +150,7 @@ const today = Clock.currentTimeMillis.pipe(
  */
 export const emailNews = Effect.fnUntraced(
   function* (
-    db: Db,
+    db: Database.Db,
     app: TellingApp,
     arrived: readonly Arrived[],
     options: EmailOptions,
@@ -173,7 +171,7 @@ export const emailNews = Effect.fnUntraced(
 
 /** The email that says it is on, which also shows whether one gets there. */
 const welcome = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   language: Language,
   options: EmailOptions,
@@ -215,7 +213,7 @@ const welcome = Effect.fnUntraced(function* (
 
 /** What someone chooses. It turns on only once a first email went out. */
 export const chooseEmailNews = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   choice: EmailNewsChoice,
   options: EmailOptions,

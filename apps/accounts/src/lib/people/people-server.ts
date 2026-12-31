@@ -1,6 +1,5 @@
+import type { Database } from "@shikanime-studio/platform";
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../../schema";
 import type { PeoplePolicy } from "../policy";
 import {
   PeopleAccess,
@@ -15,7 +14,7 @@ import { isStillAllowed } from "../consents";
 import { findPeople, invitePerson } from "./people";
 
 export interface PeopleServerOptions extends PeoplePolicy {
-  readonly db: DrizzleD1Database<Schema>;
+  readonly db: Database.Db;
   /** Which app asks and for whom, if it may look for people. */
   readonly caller: FindCaller;
   /** Where its logs and traces go. */

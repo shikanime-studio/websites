@@ -1,6 +1,7 @@
 import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { hours, usual } from "../../testings/policy";
 import {
   agendaWeek,
   firstDayOf,
@@ -11,7 +12,7 @@ import {
   weeksOf,
   weekWithin,
 } from "./agenda";
-import { FIRST_HOUR, LAST_HOUR, overlaps } from "./planner";
+import { overlaps } from "./planner";
 import { dateRange } from "./zone";
 
 const zones = fc.constantFrom("Europe/Paris", "Asia/Tokyo", "America/New_York");
@@ -25,7 +26,7 @@ const windows = fc.record({
   days: fc.integer({ min: 1, max: MAX_WINDOW_DAYS }),
 });
 const datesOf = (window: { start: string; days: number }, week: number) =>
-  agendaWeek(window, week, "UTC", []).map(({ date }) => date);
+  agendaWeek(window, week, "UTC", [], usual.page).map(({ date }) => date);
 
 describe("agendaWeek", () => {
   it("shows the week that a day is in", async () => {
@@ -48,7 +49,13 @@ describe("agendaWeek", () => {
         (window, week, timeZone, hasPeople) => {
           const read = dateRange(window.start, window.days);
           const people = hasPeople ? [{ id: "a", busy: [] }] : [];
-          for (const day of agendaWeek(window, week, timeZone, people)) {
+          for (const day of agendaWeek(
+            window,
+            week,
+            timeZone,
+            people,
+            usual.page,
+          )) {
             expect(day.isRead).toBe(hasPeople && read.includes(day.date));
           }
         },
@@ -74,7 +81,7 @@ describe("the week in the address", () => {
         dates,
         fc.boolean(),
         (window, today, asked, canChoose) => {
-          const weeks = weeksOf(window, today, canChoose);
+          const weeks = weeksOf(window, today, { ...usual.page, canChoose });
           const week = weekOf(asked, window.start);
           const shown = weekWithin(week, weeks);
           expect(shown).toBeGreaterThanOrEqual(weeks.first);
@@ -97,23 +104,36 @@ describe("the hours of a day", () => {
         endsAt: Date.UTC(2026, 0, 1) + (from + length) * 60_000,
       }));
     await fc.assert(
-      fc.property(fc.array(fc.array(busy), { maxLength: 4 }), (all) => {
-        const people = all.map((busy, index) => ({ id: String(index), busy }));
-        const window = { start: "2026-01-01", days: 7 };
-        for (const { hours } of agendaWeek(window, 0, "UTC", people)) {
-          expect(hours).toHaveLength(LAST_HOUR - FIRST_HOUR);
-          for (const hour of hours) {
-            expect(hour.endsAt - hour.startsAt).toBe(60 * 60_000);
-            expect([...hour.busyIds].sort()).toEqual(
-              people
-                .filter((person) =>
-                  person.busy.some((each) => overlaps(each, hour)),
-                )
-                .map(({ id }) => id),
-            );
+      fc.property(
+        fc.array(fc.array(busy), { maxLength: 4 }),
+        hours,
+        (all, looked) => {
+          const people = all.map((busy, index) => ({
+            id: String(index),
+            busy,
+          }));
+          const window = { start: "2026-01-01", days: 7 };
+          for (const { hours: shown } of agendaWeek(
+            window,
+            0,
+            "UTC",
+            people,
+            looked,
+          )) {
+            expect(shown).toHaveLength(looked.dayEnds - looked.dayStarts);
+            for (const hour of shown) {
+              expect(hour.endsAt - hour.startsAt).toBe(60 * 60_000);
+              expect([...hour.busyIds].sort()).toEqual(
+                people
+                  .filter((person) =>
+                    person.busy.some((each) => overlaps(each, hour)),
+                  )
+                  .map(({ id }) => id),
+              );
+            }
           }
-        }
-      }),
+        },
+      ),
     );
   });
 });
@@ -127,7 +147,10 @@ describe("the weeks to look at", () => {
         fc.option(dates),
         (window, today, chosenOn) => {
           const week = openingWeek(window, today, chosenOn);
-          const { first } = weeksOf(window, today, true);
+          const { first } = weeksOf(window, today, {
+            ...usual.page,
+            canChoose: true,
+          });
           expect(week).toBeGreaterThanOrEqual(first);
           const shown = datesOf(window, week);
           // Something in it can still be pressed.
@@ -143,7 +166,10 @@ describe("the weeks to look at", () => {
   it("are those that were read, for who only looks", async () => {
     await fc.assert(
       fc.property(windows, dates, (window, today) => {
-        const { first, last } = weeksOf(window, today, false);
+        const { first, last } = weeksOf(window, today, {
+          ...usual.page,
+          canChoose: false,
+        });
         const shown = Array.from({ length: last - first + 1 }, (_, index) =>
           datesOf(window, first + index),
         ).flat();

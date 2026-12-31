@@ -54,6 +54,21 @@ One flag: `place-pin`, the Google map to choose a place on and to find each othe
 on. Off, places are found by name only, and people are a list, for example when
 the map costs too much.
 
+## Change a limit
+
+The hours that the agenda shows, how long a position stays on the map, how often
+a calendar is read: each has a usual value and the name of a variable in
+`src/lib/policy.ts`. Change the usual value there, or set the variable in `vars`
+of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "CALENDAR_FRESH_FOR": "5 minutes" },
+```
+
+What pages follow has a name that begins with `VITE_`, and is set when the app
+is built. The Worker then follows the same. A value that makes no sense fails
+what needs it, with the name of the variable in the log.
+
 ## Stack
 
 | Layer     | Choice                                                        |
@@ -94,6 +109,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | Path                  | What it holds                                              |
 | --------------------- | ---------------------------------------------------------- |
 | `src/lib/sortie/sortie.ts`   | what a sortie can be, and where it is on a map              |
+| `src/lib/policy.ts`           | the limits and times, each with its variable               |
 | `src/lib/planner/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |

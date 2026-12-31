@@ -5,8 +5,6 @@ import type {
   NewsWords,
   TellingApp,
 } from "@shikanime-studio/accounts-sdk/news";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { Schema as Tables } from "../schema";
 import type { NewsPolicy } from "./policy";
 import {
   NewsAppSchema,
@@ -14,15 +12,13 @@ import {
   TellingAppSchema,
 } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
+import { Database } from "@shikanime-studio/platform";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
-import { Array, Duration, Option, Schema } from "effect";
+import { Duration, Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";
 import { speakingApp } from "./own-name";
-
-/** D1, or the database of the tests. */
-export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
 
 /** When it is, and how long news is kept. */
 interface Keeping extends Pick<NewsPolicy, "keptFor"> {
@@ -60,7 +56,7 @@ const opens = (app: TellingApp, scopes: unknown): boolean => {
 
 /** The app that an `Authorization` header stands for, if it may tell news. */
 export async function appOf(
-  db: Db,
+  db: Database.Db,
   authorization: string | undefined,
   now: Date,
 ): Promise<TellingApp | null> {
@@ -85,7 +81,7 @@ export interface Told {
 
 /** Who let `app` use their account, or let another app use it for them. */
 async function allowing(
-  db: Db,
+  db: Database.Db,
   app: TellingApp,
   people: readonly string[],
 ): Promise<Set<string>> {
@@ -106,7 +102,7 @@ async function allowing(
 
 /** Who wants to hear nothing from `app`. */
 async function muting(
-  db: Db,
+  db: Database.Db,
   app: TellingApp,
   people: readonly string[],
 ): Promise<Set<string>> {
@@ -120,7 +116,7 @@ async function muting(
 }
 
 async function listening(
-  db: Db,
+  db: Database.Db,
   app: TellingApp,
   people: readonly string[],
 ): Promise<string[]> {
@@ -132,12 +128,12 @@ async function listening(
 }
 
 /** Everyone's, or it would stay for who is never told anything again. */
-const dropOldNews = (db: Db, keeping: Keeping) =>
+const dropOldNews = (db: Database.Db, keeping: Keeping) =>
   db.delete(news).where(lt(news.toldAt, oldestAt(keeping)));
 
 /** Writes news down, and gives the rows that are new or told again. */
 function writeNews(
-  db: Db,
+  db: Database.Db,
   rows: Array<typeof news.$inferInsert>,
   replaces: boolean,
 ) {
@@ -162,7 +158,7 @@ function writeNews(
  * another app use it for them, and did not mute it. Says who has something new.
  */
 export async function tellNews(
-  db: Db,
+  db: Database.Db,
   app: TellingApp,
   { to, words, path, key, replaces }: Told,
   keeping: Keeping,
@@ -180,8 +176,7 @@ export async function tellNews(
   }));
   await dropOldNews(db, keeping);
   const arrived: Arrived[] = [];
-  // D1 takes 100 values in a statement, and a row has seven.
-  for (const some of Array.chunksOf(rows, 10)) {
+  for (const some of Database.rowsFor(news, rows)) {
     const kept = await writeNews(db, some, replaces);
     arrived.push(...kept.map((row) => ({ ...row, words })));
   }
@@ -190,7 +185,7 @@ export async function tellNews(
 
 /** What every app told someone, the newest first. */
 export async function newsOf(
-  db: Db,
+  db: Database.Db,
   userId: string,
   { mostShown, ...keeping }: Keeping & Pick<NewsPolicy, "mostShown">,
 ): Promise<News> {
@@ -230,7 +225,7 @@ export async function newsOf(
 
 /** Someone read these. The ids of someone else's news change nothing. */
 export async function readNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   ids: readonly string[],
   now: Date,
@@ -250,7 +245,7 @@ export async function readNews(
 
 /** Where a notice of the device leads. It is read then. Null for no news of theirs. */
 export async function openNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   id: string,
   now: Date,
@@ -266,7 +261,7 @@ export async function openNews(
 
 /** Whether someone wants to hear from an app, from now on. */
 export async function switchNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   app: NewsApp,
   state: NewsSwitch,

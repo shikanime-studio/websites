@@ -1,6 +1,5 @@
 import type { StudioRight } from "@shikanime-studio/accounts-sdk/role";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../../schema";
+import type { Database } from "@shikanime-studio/platform";
 import { RoleSchema } from "@shikanime-studio/accounts-sdk/role";
 import { RolesAccess, RolesRpcs } from "@shikanime-studio/accounts-sdk/roles";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
@@ -12,9 +11,7 @@ import { users } from "../../schema";
 import { speakingApp } from "../own-name";
 import { holds, roleOf } from "../roles";
 
-type Db = DrizzleD1Database<Schema>;
-
-const accessWith = (db: Db) =>
+const accessWith = (db: Database.Db) =>
   Layer.succeed(RolesAccess, (answer, { headers: { authorization } }) =>
     Effect.gen(function* () {
       const now = new Date(yield* Clock.currentTimeMillis);
@@ -25,7 +22,7 @@ const accessWith = (db: Db) =>
     }),
   );
 
-const roleOfPerson = (db: Db, person: string) =>
+const roleOfPerson = (db: Database.Db, person: string) =>
   Effect.promise(async () => {
     const [found] = await db
       .select({ role: users.role, banned: users.banned })
@@ -35,7 +32,7 @@ const roleOfPerson = (db: Db, person: string) =>
   });
 
 /** Who is banned may do nothing any more. */
-const whoMayIn = (db: Db, right: StudioRight) =>
+const whoMayIn = (db: Database.Db, right: StudioRight) =>
   Effect.promise(() =>
     db
       .select({ id: users.id, name: users.name })
@@ -53,7 +50,10 @@ const whoMayIn = (db: Db, right: StudioRight) =>
   );
 
 /** One call of the server of another app, in its own name. */
-export const answerRoles = (request: Request, db: Db): Promise<Response> =>
+export const answerRoles = (
+  request: Request,
+  db: Database.Db,
+): Promise<Response> =>
   answerRpc(
     RolesRpcs,
     Layer.merge(

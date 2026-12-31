@@ -1,13 +1,12 @@
+import type { Database } from "@shikanime-studio/platform";
 import type { Caller } from "@shikanime-studio/sdk/caller";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../schema";
 import { and, eq } from "drizzle-orm";
 import { oauthConsents } from "../schema";
 import { normalizeScopes } from "./scopes";
 
 /** A token still works after it was taken back. What was allowed does not. */
 export async function isStillAllowed(
-  db: DrizzleD1Database<Schema>,
+  db: Database.Db,
   { app, subject }: Caller,
   scope: string,
 ): Promise<boolean> {

@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useState } from "react";
 import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { firstWindow } from "../../lib/planner/planner";
 import { WindowForm } from "./WindowForm";
 
@@ -10,7 +11,12 @@ import { WindowForm } from "./WindowForm";
 export function StartPlanning({ plan, token }: { plan: Plan; token: string }) {
   const t = useWords();
   const { form, open } = usePageForm();
-  const [initial] = useState(() => firstWindow(plan.timezone, Date.now()));
+  const [initial] = useState(() =>
+    firstWindow(plan.timezone, {
+      ...PAGE_POLICY,
+      now: Date.now(),
+    }),
+  );
   return form === "days" ? (
     <WindowForm
       initial={initial}

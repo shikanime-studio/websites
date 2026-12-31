@@ -1,9 +1,10 @@
-// @vitest-environment node
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
+// @vitest-environment node
+import { usual } from "../../testings/policy";
 import { Database } from "../database";
 import { knownPeople } from "./known-people";
 
@@ -80,7 +81,9 @@ describe("knownPeople", () => {
         async (sorties, me) => {
           const db = await databaseWith(sorties);
           const known = await Effect.runPromise(
-            knownPeople(me).pipe(Effect.provideService(Database, db)),
+            knownPeople(me, usual.people).pipe(
+              Effect.provideService(Database, db),
+            ),
           );
 
           const own = sorties.filter(

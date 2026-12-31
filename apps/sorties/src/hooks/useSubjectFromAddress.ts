@@ -9,6 +9,7 @@ import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
 import { useWords } from "../i18n/messages";
 import { subjectAtom } from "../lib/atoms";
+import { PAGE_POLICY } from "../lib/config";
 import { sortieDraftAtom } from "../lib/draft";
 import { wallTime } from "../lib/planner/zone";
 import { draftFor, isOver } from "../lib/subject/subject";
@@ -39,15 +40,15 @@ export function useSubjectFromAddress(subject: Subject) {
     } else if (card === null) {
       say(t("subject.unknown", { app }));
     } else {
-      const today = wallTime(Date.now(), card.timezone ?? "Europe/Paris").slice(
-        0,
-        10,
-      );
+      const today = wallTime(
+        Date.now(),
+        card.timezone ?? PAGE_POLICY.studioZone,
+      ).slice(0, 10);
       if (isOver(card, today)) say(t("subject.over", { title: card.title }));
       else {
         setDraft((draft: SortieDraft) => ({
           ...draft,
-          ...draftFor(subject, card, today),
+          ...draftFor(subject, card, today, PAGE_POLICY),
         }));
       }
     }

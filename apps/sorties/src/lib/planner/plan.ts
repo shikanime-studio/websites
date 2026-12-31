@@ -1,10 +1,11 @@
 import type { Place } from "@shikanime-studio/sorties-sdk/contract";
 import type { Member, SortieRow } from "../database";
+import type { CalendarPolicy, PagePolicy } from "../policy";
 import type { CalendarEvent, LinkedAccount } from "./calendar";
 import type { Interval, SeenInterval } from "./planner";
 import { NotAllowed, NotOffered } from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { Clock, Effect } from "effect";
+import { Clock, Duration, Effect } from "effect";
 import * as schema from "../../schema";
 import { SITE } from "../config";
 import { Database, membersOf } from "../database";
@@ -22,9 +23,6 @@ import {
 } from "./kept-calendars";
 import { clashes, isInWindow, windowSpan } from "./planner";
 import { instantAt, wallTime } from "./zone";
-
-/** How long a calendar is taken to be as it was last read. */
-export const FRESH_MS = 10 * 60_000;
 
 /** The sortie and its members, for one of them. */
 const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
@@ -217,8 +215,19 @@ const readOne = Effect.fnUntraced(
     ),
 );
 
-const isFresh = ({ failedAt, readAt }: KeptCalendar, now: number) =>
-  failedAt === null && readAt !== null && now - readAt.getTime() < FRESH_MS;
+const isFresh = (
+  { failedAt, readAt }: KeptCalendar,
+  { now, freshFor }: { now: number } & Pick<CalendarPolicy, "freshFor">,
+) =>
+  failedAt === null &&
+  readAt !== null &&
+  now - readAt.getTime() < Duration.toMillis(freshFor);
+
+interface Refreshing extends Omit<CalendarPolicy, "patience"> {
+  readonly token: string;
+  /** Also those that were just read. */
+  readonly force: boolean;
+}
 
 /**
  * Reads the calendars that were linked, unless they were just read. One that
@@ -226,9 +235,8 @@ const isFresh = ({ failedAt, readAt }: KeptCalendar, now: number) =>
  * answer says what is wrong with the calendar of who asks, if anything is.
  */
 export const refreshPlan = Effect.fnUntraced(function* (
-  token: string,
   viewerId: string,
-  force: boolean,
+  { token, force, freshFor, readTogether }: Refreshing,
 ) {
   const { sortie, members } = yield* asMember(token, viewerId);
   const span = spanOf(sortie);
@@ -240,7 +248,9 @@ export const refreshPlan = Effect.fnUntraced(function* (
   );
   const read = yield* readCalendars(sortie.id);
   const fresh = new Set(
-    read.filter((each) => isFresh(each, now)).map(({ userId }) => userId),
+    read
+      .filter((each) => isFresh(each, { now, freshFor }))
+      .map(({ userId }) => userId),
   );
   const troubles = yield* Effect.forEach(
     [...linked.values()].filter(({ userId }) => force || !fresh.has(userId)),
@@ -248,7 +258,7 @@ export const refreshPlan = Effect.fnUntraced(function* (
       Effect.map(readOne(sortie.id, account, span, new Date(now)), (trouble) =>
         account.userId === viewerId ? trouble : null,
       ),
-    { concurrency: 4 },
+    { concurrency: readTogether },
   );
   return { trouble: troubles.find((trouble) => trouble !== null) ?? null };
 });
@@ -307,13 +317,13 @@ export const setPlace = Effect.fnUntraced(function* (
   });
 });
 
-/** Two years, so that a slip of the finger in the year is noticed. */
-const FARTHEST_MS = 2 * 366 * 24 * 60 * 60_000;
+const isWithinReach = (
+  { startsAt, farthestAhead }: Choice,
+  now: number,
+): boolean =>
+  startsAt >= now && startsAt < now + Duration.toMillis(farthestAhead);
 
-const isWithinReach = (startsAt: number, now: number): boolean =>
-  startsAt >= now && startsAt < now + FARTHEST_MS;
-
-interface Choice {
+interface Choice extends Pick<PagePolicy, "farthestAhead"> {
   readonly token: string;
   readonly startsAt: number;
   readonly writeEvent: boolean;
@@ -410,7 +420,7 @@ export const chooseDate = Effect.fnUntraced(function* (
 ) {
   const { sortie, members } = yield* asOwner(input.token, viewerId);
   const now = yield* Clock.currentTimeMillis;
-  if (!sortie.windowStartsOn || !isWithinReach(input.startsAt, now)) {
+  if (!sortie.windowStartsOn || !isWithinReach(input, now)) {
     return yield* new NotOffered();
   }
   yield* lookAround(viewerId, input, sortie, sortie.windowStartsOn);

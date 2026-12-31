@@ -2,6 +2,7 @@ import type { SubjectApp } from "@shikanime-studio/sdk/subjects";
 import { siteConfig } from "@shikanime-studio/sdk/site";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Effect } from "effect";
+import { livePolicy, pagePolicy } from "./policy";
 
 const setting = Settings.from(import.meta.env);
 const siteOf = (...site: Parameters<typeof siteConfig>) =>
@@ -15,6 +16,14 @@ export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 export const LINKS_SITE = siteOf("links", "VITE_LINKS_SITE");
 
 export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
+
+const decided = Settings.decided(import.meta.env);
+
+/** What the pages follow. */
+export const PAGE_POLICY = Effect.runSync(decided(pagePolicy));
+
+/** The times of live positions. */
+export const LIVE_POLICY = Effect.runSync(decided(livePolicy));
 
 /** The apps with things that a sortie can be about. */
 export const SUBJECT_SITES: Readonly<Record<SubjectApp, string>> = {

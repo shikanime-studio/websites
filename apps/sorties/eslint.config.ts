@@ -1,5 +1,6 @@
 import {
   appLint,
+  choicesLint,
   failureLint,
   smallFunctionsLint,
 } from "@shikanime-studio/config/eslint";
@@ -10,4 +11,5 @@ export default appLint(
   studioWordsLint,
   failureLint,
   smallFunctionsLint,
+  choicesLint,
 );

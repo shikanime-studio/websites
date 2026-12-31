@@ -1,5 +1,4 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../../schema";
+import type { Database } from "@shikanime-studio/platform";
 import {
   HandlesAccess,
   HandlesRpcs,
@@ -11,7 +10,7 @@ import { Clock, Effect, Layer } from "effect";
 import { speakingApp } from "../own-name";
 import { handleOf, holderOf } from "./handles";
 
-const accessWith = (db: DrizzleD1Database<Schema>) =>
+const accessWith = (db: Database.Db) =>
   Layer.succeed(HandlesAccess, (answer, { headers: { authorization } }) =>
     Effect.gen(function* () {
       const now = new Date(yield* Clock.currentTimeMillis);
@@ -25,7 +24,7 @@ const accessWith = (db: DrizzleD1Database<Schema>) =>
 /** One call of the server of another app, in its own name. */
 export const answerHandles = (
   request: Request,
-  db: DrizzleD1Database<Schema>,
+  db: Database.Db,
 ): Promise<Response> =>
   answerRpc(
     HandlesRpcs,

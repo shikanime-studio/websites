@@ -3,8 +3,9 @@ import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Task } from "@shikanime-studio/foundation/task";
 import { useTask } from "@shikanime-studio/foundation/use-task";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { Needing } from "../needs/Needing";
 
 /** Where this device is, or that the browser won't tell. */
@@ -13,7 +14,10 @@ const here = Effect.callback<Point, "denied">((resume) => {
     ({ coords }) =>
       resume(Effect.succeed({ lat: coords.latitude, lng: coords.longitude })),
     () => resume(Effect.fail("denied")),
-    { enableHighAccuracy: true, timeout: 8000 },
+    {
+      enableHighAccuracy: true,
+      timeout: Duration.toMillis(PAGE_POLICY.locatePatience),
+    },
   );
 });
 

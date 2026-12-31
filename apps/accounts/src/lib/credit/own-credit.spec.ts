@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { Db } from "./ledger";
+import type { Database } from "@shikanime-studio/platform";
 import { CreditClosed } from "@shikanime-studio/accounts-sdk/credit";
 import {
   AddedEurosSchema,
@@ -17,8 +17,8 @@ import { addPayment } from "./ledger";
 import { addCredit, ownCredit } from "./own-credit";
 
 const open = vi.hoisted(() => ({ isOpen: false }));
-vi.mock("cloudflare:workers", () => ({
-  env: { STRIPE_SECRET_KEY: "sk_test_1" },
+vi.mock("../../platform", () => ({
+  told: { STRIPE_SECRET_KEY: "sk_test_1" },
 }));
 vi.mock("./open", () => ({ isOpenTo: () => Effect.succeed(open.isOpen) }));
 afterEach(() => void (open.isOpen = false));
@@ -30,7 +30,7 @@ const errorOf = <A, E>(exit: Exit.Exit<A, E>) =>
 
 it("is closed to who no flag names, and reads nothing of them", async () => {
   // Accounts is published before its live database has the table.
-  const noTables = {} as Db;
+  const noTables = {} as Database.Db;
   expect(await Effect.runPromise(ownCredit(noTables, "ann", policy))).toEqual({
     _tag: "Closed",
   });
