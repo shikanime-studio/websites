@@ -2,7 +2,7 @@ import type { Draft } from "@shikanime-studio/foundation/sending/draft";
 import type { Handed } from "../lib/handover/handovers";
 import { useAtom } from "@effect/atom-react";
 import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
-import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
+import { everyoneIn } from "@shikanime-studio/foundation/sending/recipients";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
@@ -77,7 +77,7 @@ export function useTransfertForm(maxBytes: number, arrived: Handed | null) {
       setPhase((current) => reduce(current, { _tag: "send" }));
       const event = await send(
         ...[picked, detailsOf(draft)],
-        addressesIn(draft.recipients).addresses,
+        everyoneIn(draft.recipients),
         handed?.id ?? null,
       );
       setPhase((current) => reduce(current, event));

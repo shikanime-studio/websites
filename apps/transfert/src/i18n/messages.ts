@@ -12,7 +12,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     signIn: "Sign in",
     "home.label": "Send files",
     "home.lead": "Send files with a link. You choose when it ends.",
-    "home.signIn": "Sign in with your Shikanime Studio account to send files.",
     "home.transfers": "Your live transfers",
     "home.unseen": "+{count} new",
     "home.sentWith": "Sent with {app}",
@@ -178,7 +177,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usage": "{used} of {quota}",
     "drive.usedOnly": "{used} used",
     "storage.section": "Storage",
-    "storage.title": "Where your files are kept",
     "storage.none": "Choose where to keep your files",
     "storage.lead":
       "Your drive and the folders of your projects are kept in your own Google Drive, in a folder named Transfert.",
@@ -201,7 +199,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.title": "Projects",
     "projects.one": "Project",
     "projects.all": "All projects",
-    "projects.lead": "Folders that you share with the people of a project.",
     "projects.connectHint":
       "Let Transfert see your projects to open their folders here. This is asked once.",
     "projects.connect": "Show my projects",
@@ -249,8 +246,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.label": "Envoyer des fichiers",
     "home.lead":
       "Envoyez des fichiers avec un lien. Vous choisissez quand il expire.",
-    "home.signIn":
-      "Connectez-vous avec votre compte Shikanime Studio pour envoyer des fichiers.",
     "home.transfers": "Vos envois en cours",
     "home.unseen": "+{count, plural, one {# nouveau} other {# nouveaux}}",
     "home.sentWith": "Envoyé avec {app}",
@@ -427,7 +422,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usage": "{used} sur {quota}",
     "drive.usedOnly": "{used} utilisés",
     "storage.section": "Stockage",
-    "storage.title": "Où vos fichiers sont conservés",
     "storage.none": "Choisissez où conserver vos fichiers",
     "storage.lead":
       "Votre drive et les dossiers de vos projets sont conservés dans votre propre Google Drive, dans un dossier nommé Transfert.",
@@ -450,7 +444,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.title": "Projets",
     "projects.one": "Projet",
     "projects.all": "Tous les projets",
-    "projects.lead": "Des dossiers partagés avec les membres d'un projet.",
     "projects.connectHint":
       "Laissez Transfert voir vos projets pour ouvrir leurs dossiers ici. C'est demandé une seule fois.",
     "projects.connect": "Afficher mes projets",
@@ -500,8 +493,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     signIn: "ログイン",
     "home.label": "ファイルを送る",
     "home.lead": "リンクでファイルを送れます。いつ期限が切れるかを選べます。",
-    "home.signIn":
-      "ファイルを送るには、Shikanime Studio のアカウントでログインしてください。",
     "home.transfers": "有効な送信",
     "home.unseen": "新着 {count}件",
     "home.sentWith": "{app} から送信",
@@ -666,7 +657,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.usage": "{quota} 中 {used}",
     "drive.usedOnly": "{used} 使用中",
     "storage.section": "保存先",
-    "storage.title": "ファイルの保存先",
     "storage.none": "ファイルの保存先を選んでください",
     "storage.lead":
       "ドライブとプロジェクトのフォルダーは、ご自身の Google ドライブの「Transfert」フォルダーに保存されます。",
@@ -689,7 +679,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.title": "プロジェクト",
     "projects.one": "プロジェクト",
     "projects.all": "すべてのプロジェクト",
-    "projects.lead": "プロジェクトのメンバーと共有するフォルダーです。",
     "projects.connectHint":
       "Transfertにプロジェクトの表示を許可すると、ここでフォルダーを開けます。確認は一度だけです。",
     "projects.connect": "プロジェクトを表示",

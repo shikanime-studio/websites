@@ -10,8 +10,6 @@ import { keepAlive, make } from "effect/reactivity/Atom";
 export interface SettingsSection {
   readonly id: string;
   readonly title: MessageKey;
-  /** What is in it, in a few words, for the list. */
-  readonly hint: MessageKey;
   /** What there is to know before one sets something, under its title. */
   readonly lede?: MessageKey;
   /** The section that leads to it, for one that is not in the list. */

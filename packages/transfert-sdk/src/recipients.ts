@@ -68,12 +68,6 @@ export function addressesIn(text: string): Written {
   };
 }
 
-/** Something is written that can't be emailed as it is. */
-export function areRecipientsWrong(text: string): boolean {
-  const { addresses, wrong } = addressesIn(text);
-  return wrong.length > 0 || addresses.length > MaxRecipients;
-}
-
 /** Those who got nothing. */
 export const missedOf = (recipients: readonly Recipient[]) =>
   recipients.filter(({ outcome }) => outcome !== "sent");

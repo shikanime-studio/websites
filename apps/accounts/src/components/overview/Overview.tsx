@@ -64,21 +64,18 @@ export function Overview() {
         <DetailRow
           icon={ShieldCheck}
           label={t("overview.signIn")}
-          value={t("overview.signInHint")}
           to="/settings/security"
         />
         <Divider />
         <DetailRow
           icon={MonitorSmartphone}
           label={t("security.devices")}
-          value={t("overview.devicesHint")}
           to="/settings/security"
         />
         <Divider />
         <DetailRow
           icon={SquareArrowOutUpRight}
           label={t("apps")}
-          value={t("overview.appsHint")}
           to="/settings/security"
         />
       </OverviewSection>
@@ -87,7 +84,6 @@ export function Overview() {
         <DetailRow
           icon={ChartNoAxesColumn}
           label={t("overview.usage")}
-          value={t("overview.usageHint")}
           to="/settings/usage"
         />
       </OverviewSection>

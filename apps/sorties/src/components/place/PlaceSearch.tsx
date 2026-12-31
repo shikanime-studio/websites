@@ -51,7 +51,6 @@ export function PlaceSearch({
     <div onBlur={keepTyped}>
       <Typeahead
         debounceMs={350}
-        description={t("place.hint")}
         isOptional
         label={t("place.label")}
         minQueryLength={3}

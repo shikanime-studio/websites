@@ -314,7 +314,6 @@ import {
         {
           id: "drive",
           title: t("drive"),
-          hint: t("drive.hint"),
           icon: <Cloud size={16} />,
           content: (
             <StudioSettingsRows>

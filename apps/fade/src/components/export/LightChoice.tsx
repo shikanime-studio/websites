@@ -17,7 +17,6 @@ export function LightChoice() {
         label={t("export.hdr")}
         labelPosition="start"
         labelSpacing="spread"
-        description={t("export.hdrHint")}
         isDisabled={formats[type].high === null}
         disabledMessage={t("export.noHdr", { format: exporterOf(type).name })}
         value={isHigh}

@@ -25,7 +25,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "unsubscribe.settings": "Open the settings",
     "app.description": "One account for all of Shikanime Studio",
     "login.title": "Welcome back",
-    "login.body": "Sign in to your Shikanime Studio account.",
     "login.google": "Continue with Google",
     "login.agree":
       "By signing in you accept our terms, and that you are 15 or older.",
@@ -73,8 +72,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.none": "Nobody found",
     "people.shown": "{shown} of {total} people",
     "apps.title": "Registered apps",
-    "apps.lead":
-      "Apps that can ask people to use their Shikanime Studio account.",
     "apps.new": "Register an app",
     "apps.name": "Name",
     "apps.nameHint": "People see it when the app asks for their account.",
@@ -111,16 +108,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     security: "Password and security",
     apps: "Apps and websites",
     yourAccount: "Your account",
-    "overview.lead":
-      "Your profile, your contact info, and how you sign in to every app.",
     "overview.editProfile": "Edit profile",
     "overview.contact": "Contact info",
     "overview.addEmail": "Add your email",
     "overview.name": "Name",
     "overview.chooseHandle": "Choose your handle",
     "profile.handle": "Handle",
-    "profile.handleHint":
-      "One name for you in every app. Your public page in Sorties is at this name.",
+    "profile.handleHint": "Your public page in Sorties is at this name.",
     "profile.handleRule":
       "2 to 48 letters, digits or dashes. Capitals make no difference.",
     "profile.handleRefused":
@@ -129,11 +123,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Someone else can take your old handle, and links to it stop working.",
     "profile.handleTaken": "This handle is taken.",
     "overview.signIn": "Sign-in and security",
-    "overview.signInHint": "How you sign in to your account",
-    "overview.devicesHint": "Devices and active sessions",
-    "overview.appsHint": "Apps that can use your account",
-    "profile.lead":
-      "This is how you appear across Shikanime Studio applications.",
     "profile.picture": "Profile picture",
     "profile.pictureHint": "Your Google profile picture is used automatically.",
     "profile.nameHint": "Shown to applications you sign in to.",
@@ -151,8 +140,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "In the apps of the studio, someone who wants to invite you sees your name and picture. Whoever invites you gets your email address. When this is off, nobody finds you.",
     usage: "Usage",
     "overview.usage": "Your room in every app",
-    "overview.usageHint": "What you have, and how much is used",
-    "usage.lead": "How much you have in each app, and how much of it you use.",
     "usage.of": "{used} of {most}",
     "usage.transferBytes": "Files behind your links",
     "usage.transferBytesHint":
@@ -168,9 +155,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Your drive is kept there. Google also counts your other files, mail and photos.",
     "usage.googleAway": "Google Drive did not answer. Try again later.",
     "usage.away": "{app} did not answer. Try again later.",
-    "security.lead": "Review the devices and apps that can reach your account.",
     "security.devices": "Where you're signed in",
-    "security.devicesHint": "Devices with an active session on your account.",
     "security.signOutOthers": "Sign out other devices",
     "security.thisDevice": "This device",
     "security.current": "Current session",
@@ -178,16 +163,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.device": "{browser} on {system}",
     "security.unknownDevice": "Unknown device",
     "security.signedIn": "Signed in {date}",
-    "security.appsHint":
-      "Apps you've allowed to use your Shikanime Studio account.",
     "security.noApps": "No apps yet",
-    "security.noAppsHint":
-      "When an application asks for access, it will appear here.",
     "security.authorized": "Authorized {date}",
     "security.authorizedUndated": "Authorized",
     "security.removeAccess": "Remove access",
     "security.methods": "How you sign in",
-    "security.methodsHint": "Sign-in checks are handled by the provider below.",
     "security.password": "Email and password",
     "consent.signInTitle": "Sign in to continue",
     "consent.signInBody": "An application is waiting for your approval.",
@@ -246,7 +226,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "unsubscribe.settings": "Ouvrir les réglages",
     "app.description": "Un seul compte pour tout Shikanime Studio",
     "login.title": "Bon retour",
-    "login.body": "Connectez-vous à votre compte Shikanime Studio.",
     "login.google": "Continuer avec Google",
     "login.agree":
       "En vous connectant, vous acceptez nos conditions et confirmez avoir 15 ans ou plus.",
@@ -294,8 +273,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.none": "Personne trouvé",
     "people.shown": "{shown} personnes sur {total}",
     "apps.title": "Apps enregistrées",
-    "apps.lead":
-      "Les apps qui peuvent demander à utiliser un compte Shikanime Studio.",
     "apps.new": "Enregistrer une app",
     "apps.name": "Nom",
     "apps.nameHint": "Affiché quand l'app demande à utiliser un compte.",
@@ -332,16 +309,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     security: "Mot de passe et sécurité",
     apps: "Apps et sites web",
     yourAccount: "Votre compte",
-    "overview.lead":
-      "Votre profil, vos coordonnées et votre façon de vous connecter à toutes les apps.",
     "overview.editProfile": "Modifier le profil",
     "overview.contact": "Coordonnées",
     "overview.addEmail": "Ajoutez votre e-mail",
     "overview.name": "Nom",
     "overview.chooseHandle": "Choisissez votre identifiant",
     "profile.handle": "Identifiant",
-    "profile.handleHint":
-      "Un seul nom pour vous dans toutes les apps. Votre page publique dans Sorties est à ce nom.",
+    "profile.handleHint": "Votre page publique dans Sorties est à ce nom.",
     "profile.handleRule":
       "De 2 à 48 lettres, chiffres ou tirets. Les majuscules ne comptent pas.",
     "profile.handleRefused":
@@ -350,11 +324,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Quelqu'un d'autre pourra prendre votre ancien identifiant, et les liens vers lui ne marcheront plus.",
     "profile.handleTaken": "Cet identifiant est déjà pris.",
     "overview.signIn": "Connexion et sécurité",
-    "overview.signInHint": "Comment vous vous connectez à votre compte",
-    "overview.devicesHint": "Appareils et sessions actives",
-    "overview.appsHint": "Les apps qui peuvent utiliser votre compte",
-    "profile.lead":
-      "C'est ainsi que vous apparaissez dans les applications Shikanime Studio.",
     "profile.picture": "Photo de profil",
     "profile.pictureHint":
       "Votre photo de profil Google est utilisée automatiquement.",
@@ -375,9 +344,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Dans les apps du studio, qui veut vous inviter voit votre nom et votre photo. Qui vous invite reçoit votre adresse e-mail. Sinon, personne ne vous trouve.",
     usage: "Utilisation",
     "overview.usage": "Votre espace dans chaque app",
-    "overview.usageHint": "Ce que vous avez, et ce qui est utilisé",
-    "usage.lead":
-      "Ce que vous avez dans chaque app, et ce que vous en utilisez.",
     "usage.of": "{used} sur {most}",
     "usage.transferBytes": "Fichiers derrière vos liens",
     "usage.transferBytesHint":
@@ -393,11 +359,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Votre drive y est gardé. Google compte aussi vos autres fichiers, e-mails et photos.",
     "usage.googleAway": "Google Drive n'a pas répondu. Réessayez plus tard.",
     "usage.away": "{app} n'a pas répondu. Réessayez plus tard.",
-    "security.lead":
-      "Vérifiez les appareils et les apps qui ont accès à votre compte.",
     "security.devices": "Où vous êtes connecté(e)",
-    "security.devicesHint":
-      "Les appareils avec une session active sur votre compte.",
     "security.signOutOthers": "Déconnecter les autres appareils",
     "security.thisDevice": "Cet appareil",
     "security.current": "Session en cours",
@@ -405,17 +367,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.device": "{browser} sur {system}",
     "security.unknownDevice": "Appareil inconnu",
     "security.signedIn": "Connexion le {date}",
-    "security.appsHint":
-      "Les apps que vous avez autorisées à utiliser votre compte Shikanime Studio.",
     "security.noApps": "Aucune app pour l'instant",
-    "security.noAppsHint":
-      "Quand une application demandera l'accès, elle apparaîtra ici.",
     "security.authorized": "Autorisée le {date}",
     "security.authorizedUndated": "Autorisée",
     "security.removeAccess": "Retirer l'accès",
     "security.methods": "Comment vous vous connectez",
-    "security.methodsHint":
-      "La connexion est vérifiée par le fournisseur ci-dessous.",
     "security.password": "E-mail et mot de passe",
     "consent.signInTitle": "Connectez-vous pour continuer",
     "consent.signInBody": "Une application attend votre accord.",
@@ -472,7 +428,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "unsubscribe.settings": "設定を開く",
     "app.description": "Shikanime Studio のすべてで使えるひとつのアカウント",
     "login.title": "おかえりなさい",
-    "login.body": "Shikanime Studio のアカウントにログインしてください。",
     "login.google": "Google で続ける",
     "login.agree":
       "ログインすると、規約に同意し、15歳以上であることを確認したことになります。",
@@ -518,8 +473,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.none": "見つかりませんでした",
     "people.shown": "{total} 人中 {shown} 人を表示",
     "apps.title": "登録済みのアプリ",
-    "apps.lead":
-      "Shikanime Studio のアカウントの使用を求めることができるアプリです。",
     "apps.new": "アプリを登録",
     "apps.name": "名前",
     "apps.nameHint": "アプリがアカウントの使用を求めるときに表示されます。",
@@ -556,16 +509,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     security: "パスワードとセキュリティ",
     apps: "アプリとウェブサイト",
     yourAccount: "アカウント",
-    "overview.lead":
-      "プロフィール、連絡先、すべてのアプリへのログイン方法をここで確認できます。",
     "overview.editProfile": "プロフィールを編集",
     "overview.contact": "連絡先",
     "overview.addEmail": "メールアドレスを追加",
     "overview.name": "名前",
     "overview.chooseHandle": "ユーザー名を決める",
     "profile.handle": "ユーザー名",
-    "profile.handleHint":
-      "すべてのアプリで使う、あなただけの名前です。Sorties の公開ページのアドレスになります。",
+    "profile.handleHint": "Sorties の公開ページのアドレスになります。",
     "profile.handleRule":
       "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
     "profile.handleRefused":
@@ -574,10 +524,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "前のユーザー名はほかの人が使えるようになり、そのリンクは開けなくなります。",
     "profile.handleTaken": "このユーザー名はすでに使われています。",
     "overview.signIn": "ログインとセキュリティ",
-    "overview.signInHint": "アカウントへのログイン方法",
-    "overview.devicesHint": "端末と有効なセッション",
-    "overview.appsHint": "アカウントを使えるアプリ",
-    "profile.lead": "Shikanime Studio のアプリでは、このように表示されます。",
     "profile.picture": "プロフィール写真",
     "profile.pictureHint": "Google のプロフィール写真が自動で使われます。",
     "profile.nameHint": "ログインしたアプリに表示されます。",
@@ -596,8 +542,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "スタジオのアプリで、あなたを招待したい人に名前と写真が表示されます。招待した人にはメールアドレスが伝わります。オフのあいだは、誰にも見つかりません。",
     usage: "使用量",
     "overview.usage": "各アプリの容量",
-    "overview.usageHint": "使える容量と使用中の容量",
-    "usage.lead": "アプリごとに使える容量と、使用中の容量を確認できます。",
     "usage.of": "{most} 中 {used}",
     "usage.transferBytes": "リンクで送信中のファイル",
     "usage.transferBytesHint":
@@ -614,9 +558,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "usage.googleAway":
       "Google ドライブから応答がありません。後でもう一度お試しください。",
     "usage.away": "{app} から応答がありません。後でもう一度お試しください。",
-    "security.lead": "アカウントにアクセスできる端末とアプリを確認できます。",
     "security.devices": "ログイン中の端末",
-    "security.devicesHint": "アカウントに有効なセッションがある端末です。",
     "security.signOutOthers": "ほかの端末からログアウト",
     "security.thisDevice": "この端末",
     "security.current": "現在のセッション",
@@ -624,15 +566,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "security.device": "{system} の {browser}",
     "security.unknownDevice": "不明な端末",
     "security.signedIn": "{date}にログイン",
-    "security.appsHint":
-      "Shikanime Studio のアカウントの使用を許可したアプリです。",
     "security.noApps": "アプリはまだありません",
-    "security.noAppsHint": "アプリがアクセスを求めると、ここに表示されます。",
     "security.authorized": "{date}に許可",
     "security.authorizedUndated": "許可済み",
     "security.removeAccess": "アクセスを取り消す",
     "security.methods": "ログイン方法",
-    "security.methodsHint": "ログインの確認は、次のサービスが行います。",
     "security.password": "メールアドレスとパスワード",
     "consent.signInTitle": "続けるにはログインしてください",
     "consent.signInBody": "アプリがあなたの許可を待っています。",

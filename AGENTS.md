@@ -186,6 +186,20 @@ pressed. A person may be reading it, or have a finger over it.
 late answers. `expectSteady` of `packages/config/src/steady-page.ts` does so for
 pages behind a sign-in.
 
+### What the screen says
+
+A page has its titles, its labels and what belongs to the person. A line that
+explains it is left out, unless it is one of a few kinds.
+
+- **Left out** — What the title, the label or a picture says already, what
+  someone finds out by pressing, how to use a gesture, and how good it is
+- **Kept** — What went wrong and what helps, what is lost or sent, who sees it,
+  what it costs or downloads, why something is grey, and what a field takes
+- **Unclear without it** — Change the name, the icon or the order first. What a
+  tool is for goes behind its "?" (`StudioExplain`) or in the guide
+- **Everywhere** — "Words on the screen" in the design system of the docs
+  (`apps/docs/docs/design/patterns/words.md`) has examples
+
 ### What goes wrong
 
 Whoever is in front of the page learns what went wrong and what helps. So an

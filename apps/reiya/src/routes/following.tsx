@@ -25,7 +25,6 @@ function FollowingPage() {
     <PageShell>
       <StudioPageHeader
         kicker={t("following.kicker")}
-        lede={t("following.lead")}
         title={t("nav.following")}
       />
       <FollowingComponent onTab={show} tab={tab} />

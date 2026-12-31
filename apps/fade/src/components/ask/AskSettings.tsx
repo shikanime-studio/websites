@@ -29,7 +29,6 @@ export function AskSettings() {
       </div>
       <StudioSettingsRows>
         <StudioSettingWay
-          hint={t("assistant.hint")}
           href={sectionAddress(pathname, searchStr, "assistant")}
           name={t("assistant.connectOne")}
         />

@@ -1,12 +1,7 @@
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  addressesIn,
-  areRecipientsWrong,
-  EmailLink,
-  MaxRecipients,
-} from "./recipients";
+import { addressesIn, EmailLink, MaxRecipients } from "./recipients";
 
 const word = fc.stringMatching(/^[a-z][a-z0-9]{0,8}$/);
 const address = fc
@@ -24,7 +19,6 @@ describe("addresses that someone writes", () => {
         const all = [...new Set(parts.map(([one]) => one))];
         const found = addressesIn(isLoud ? text.toUpperCase() : text);
         expect(found).toEqual({ addresses: all, wrong: [] });
-        expect(areRecipientsWrong(text)).toBe(all.length > MaxRecipients);
       }),
     );
   });
@@ -48,7 +42,6 @@ describe("addresses that someone writes", () => {
           const all = [...new Set(parts.map(([one]) => one))];
           expect(addresses).toEqual(all.filter(isWhole));
           expect(wrong).toEqual(all.filter((one) => !isWhole(one)));
-          expect(areRecipientsWrong(text)).toBe(wrong.length > 0);
         },
       ),
     );

@@ -22,8 +22,8 @@ In this guide, you send files to someone with a link.
    change your mind, press **Add files**, or the cross on a file.
 3. If you want, write a **Name** and a **Message** for who gets the link, choose
    when the link ends, and give it a **Password** of at least six characters.
-4. To email the link, write who gets it in **Email it to**. The button then says
-   **Send**.
+4. To email the link, write an address in **Email it to**. Press **Add** for
+   each further one, or paste a whole list. The button then says **Send**.
 5. Press **Get a link** or **Send**. You can look at the files while they're sent.
 
 ![The first page, with the button to choose files.](./images/choose-files.webp)

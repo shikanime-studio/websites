@@ -42,7 +42,7 @@ export function BlemishFinder() {
     const finder = Finders.find(({ on }) => on === last?.on);
     return last && finder && last.item === item?.key
       ? t(finder.found, { count: last.count })
-      : t("retouch.findHow");
+      : "";
   };
 
   return (
@@ -60,7 +60,6 @@ export function BlemishFinder() {
           />
         ))}
       </div>
-      <PeopleMessage id={status} message={said()} />
       <Slider
         label={t("retouch.sensitivity")}
         min={0}
@@ -69,6 +68,9 @@ export function BlemishFinder() {
         value={sensitivity}
         onChange={setSensitivity}
       />
+      <div className="min-h-5">
+        <PeopleMessage id={status} message={said()} />
+      </div>
     </div>
   );
 }

@@ -3,9 +3,35 @@ import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import chooseFiles from "../../guide/images/choose-files.webp";
 import received from "../../guide/images/received.webp";
 import sayMore from "../../guide/images/say-more.webp";
+import emails from "../../whats-new/images/emails.webp";
 
 /** What changed in Transfert, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Add people one by one",
+        text: "To email a link, write an address in Email it to and press Add for each further one. Everyone is listed below, with a cross to take them off. A list that you paste is added at once.",
+      },
+      fr: {
+        title: "Ajoutez les personnes une à une",
+        text: "Pour envoyer un lien par e-mail, écrivez une adresse dans Envoyer par e-mail à, puis appuyez sur Ajouter pour chaque adresse de plus. Toutes s'affichent en dessous, avec une croix pour les retirer. Une liste que vous collez s'ajoute d'un coup.",
+      },
+      ja: {
+        title: "宛先をひとりずつ追加",
+        text: "リンクをメールで送るには、「メールの宛先」にアドレスを入力し、続けて送る人ごとに「追加」を押してください。宛先は下に並び、×で外せます。貼り付けた一覧はまとめて追加されます。",
+      },
+    },
+    picture: {
+      src: emails,
+      alt: {
+        en: "Two people who get the link, and a third address in the field",
+        fr: "Deux personnes qui reçoivent le lien, et une troisième adresse dans le champ",
+        ja: "リンクが届くふたりと、入力中の3件目のアドレス",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {

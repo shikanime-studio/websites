@@ -128,7 +128,7 @@ for (const width of [1280, 800, 360]) {
 for (const app of apps) {
   test(`${app} leads to every other app`, async ({ page }) => {
     await page.goto(addressOf(app));
-    const list = page.getByRole("navigation", { name: "Studio apps" });
+    const list = page.getByRole("navigation", { name: "Apps", exact: true });
     await expect(async () => {
       await page
         .getByRole("banner")

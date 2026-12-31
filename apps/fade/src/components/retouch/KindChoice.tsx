@@ -7,7 +7,6 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { NothingAround } from "@shikanime-studio/images/filler";
 import { Cause, Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import {
   removalsAtom,
@@ -21,13 +20,11 @@ import {
 
 const isKind = Schema.is(Schema.Literals(SpotKinds));
 
-/** What the next stroke does with what is under it, and how to use it. */
+/** What the next stroke does with what is under it. */
 export function KindChoice() {
   const t = useWords();
   const { kind } = useAtomValue(spotToolAtom);
   const retouch = useAtomSet(retouchActionAtom);
-  const isPhone = useIsPhone();
-  const move = t(isPhone ? "retouch.movePhone" : "retouch.move");
   return (
     <div className="flex flex-col gap-2">
       <SegmentedControl
@@ -46,7 +43,6 @@ export function KindChoice() {
           />
         ))}
       </SegmentedControl>
-      <Text type="supporting">{`${t(`retouch.how.${kind}`)} ${move}`}</Text>
       <RemovalStatus />
     </div>
   );

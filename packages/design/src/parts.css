@@ -1576,8 +1576,7 @@ a.studio-cell:hover {
     grid-column: 1 / -1;
   }
 
-  .studio-settings-page__back,
-  .studio-settings-list .studio-setting__hint {
+  .studio-settings-page__back {
     display: none;
   }
 

@@ -40,6 +40,8 @@ export function ChosenFiles({
   const t = useWords();
   const language = useLanguage();
   const { problem } = phase;
+  const { added, typing } = draft.recipients;
+  const isEmailed = added.length > 0 || typing.trim() !== "";
   return (
     <div className="flex w-full flex-col gap-4">
       <Text color="secondary" size="sm">
@@ -71,7 +73,7 @@ export function ChosenFiles({
       />
       <Button
         isDisabled={!canSend(phase) || !isReady(draft)}
-        label={t(draft.recipients.trim() ? "send.email" : "send.send")}
+        label={t(isEmailed ? "send.email" : "send.send")}
         onClick={onSend}
         variant="primary"
         width="100%"

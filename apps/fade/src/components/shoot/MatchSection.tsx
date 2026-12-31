@@ -28,8 +28,7 @@ export function MatchSection() {
 
   const said = () => {
     if (progress) return t("match.matching", { ...progress });
-    if (targets.length === 0) return t("match.chooseMore");
-    return t("match.how");
+    return targets.length === 0 ? t("match.chooseMore") : "";
   };
 
   return (
@@ -65,9 +64,11 @@ export function MatchSection() {
             )}
           </Needing>
         )}
-        <Text type="supporting" id={status}>
-          {said()}
-        </Text>
+        <div className="min-h-5">
+          <Text type="supporting" id={status}>
+            {said()}
+          </Text>
+        </div>
         <div role="status" aria-label={t("match.result")}>
           {last &&
             AsyncResult.match(last, {
