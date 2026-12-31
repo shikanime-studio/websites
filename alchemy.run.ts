@@ -10,8 +10,8 @@ import { appsIn, workspacesIn } from "./packages/config/src/apps.ts";
 
 // What surrounds the apps: their databases, the flood rule, and the builds that
 // Cloudflare runs to deploy each app after a merge. The apps themselves, with
-// their addresses and DNS records, come from their `wrangler.jsonc`, and their
-// migrations are applied by hand. This is deployed by hand too, part by part.
+// their addresses and DNS records, come from their `wrangler.jsonc`, and those
+// builds apply their migrations. This is deployed by hand, part by part.
 //
 // The domain is here only so that the rule below can point at it: `adopt` takes
 // it as it is, and Alchemy never deletes a domain.
@@ -24,7 +24,7 @@ const repository = {
   repoName: "websites",
 };
 
-/** It may deploy Workers, and read databases to see what they wait for. */
+/** It may deploy Workers, and change databases, for their migrations. */
 const buildToken = "Workers Builds - 2025-12-02 20:16";
 
 /** What an app needs while it is built. Without it, the map of Sorties is gone. */

@@ -148,5 +148,5 @@ are there:
 
 ## Deploy
 
-Merging to `main` deploys it. Apply a new migration first:
-`pnpm db:migrate:remote`.
+Merging to `main` applies its new migrations, and then deploys it: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

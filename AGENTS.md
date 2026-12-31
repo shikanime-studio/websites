@@ -52,8 +52,8 @@ workspace monorepo.
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler:
   Cloudflare builds and deploys it from `main` after each merge that changes it.
-  `alchemy.run.ts` sets up these builds and the databases. A migration of a live
-  database is never applied by itself
+  `alchemy.run.ts` sets up these builds and the databases. The build applies the
+  migrations of the commit to the live database, and then deploys
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
   with another: a contract of schemas (`RpcGroup`) that both sides take their
   types from, never a `postMessage` of its own
@@ -402,8 +402,8 @@ Better Auth are Better Auth's, and come from
 
 `src/schema.spec.ts` checks this with `packages/config/src/tables.ts`.
 `packages/config/src/migrations.ts` runs the migrations, to check that they make
-the tables of the code and keep what is in them. Changing a live table takes a
-migration, and a go-ahead.
+the tables of the code and keep what is in them. Merging a migration changes the
+live database: the merge is the go-ahead.
 
 ## Commit Style
 

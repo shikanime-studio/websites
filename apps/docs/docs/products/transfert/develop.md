@@ -123,6 +123,5 @@ links. Without it, nobody can open those files.
 
 ## Deploy
 
-Merging to `main` deploys it, unless its live database still waits for a
-migration: see
+Merging to `main` applies its new migrations, and then deploys it: see
 [Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

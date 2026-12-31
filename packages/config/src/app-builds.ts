@@ -51,8 +51,8 @@ const watchedBy = (app: string, workspaces: Workspaces) => {
 
 /**
  * How an app goes live. The free plan has few minutes, so a change that the app
- * is not made of starts no build. An app stays as it is while its live database
- * waits for a migration: nothing here applies one.
+ * is not made of starts no build. The migrations of a commit come before its
+ * code, in the same build. When one fails, the app stays as it is.
  */
 export function buildOf(app: App, workspaces: Workspaces): AppBuild {
   const watched = watchedBy(app.name, workspaces);
@@ -60,7 +60,7 @@ export function buildOf(app: App, workspaces: Workspaces): AppBuild {
     rootDirectory: `apps/${app.name}`,
     buildCommand: "pnpm run build",
     deployCommand: app.hasDatabase
-      ? "pnpm run db:pending && pnpm run deploy"
+      ? "pnpm run db:migrate:remote && pnpm run deploy"
       : "pnpm run deploy",
     pathIncludes: [...watched.map((path) => `${path}/*`), ...everywhere],
     pathExcludes: [`apps/${app.name}/tests/*`, "*.spec.ts", "*.spec.tsx"],
