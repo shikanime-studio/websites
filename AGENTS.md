@@ -29,7 +29,7 @@ workspace monorepo.
   `apps/www/src/content/legal`, in three languages. A change to what an app
   keeps about people, for how long, or who else gets it also updates the privacy
   page, and its date
-- What people notice in an app is also told on its page "What's new", in the
+- What people notice in an app is also told on its page "News", in the
   same pull request: a note in plain words, in three languages, with a picture,
   and a roadmap without what is out. Follow the skill in
   `.claude/skills/whats-new/SKILL.md`. What only developers see is not told

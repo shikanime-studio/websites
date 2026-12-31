@@ -118,7 +118,7 @@ const en = {
   newsEmailUnverified: "Your address has to be verified first.",
   "news.sorties": "Requests, dates and photos",
   "news.transfert": "When your files are downloaded",
-  whatsNew: "What's new",
+  whatsNew: "News",
   whatsNewLede: "What you can do now, and what we are making for you.",
   roadmap: "Coming next",
   roadmapNow: "We are making",

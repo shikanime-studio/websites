@@ -15,7 +15,7 @@ const pagesIn = (folder: URL) =>
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
-const [toGuide, toChanges] = [/^Guide/, /^What's new/];
+const [toGuide, toChanges] = [/^Guide/, /^News/];
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
 const [nextPage, previousPage] = [/^Next/, /^Previous/];
@@ -23,7 +23,7 @@ const pagesKey = /^Pages of the guide/;
 const appsKey = /: change app$/;
 
 const whatsNew = [
-  { language: "English", title: "What's new", roadmap: "Coming next" },
+  { language: "English", title: "News", roadmap: "Coming next" },
   { language: "Français", title: "Nouveautés", roadmap: "Bientôt" },
   { language: "日本語", title: "新着情報", roadmap: "これから" },
 ] as const;

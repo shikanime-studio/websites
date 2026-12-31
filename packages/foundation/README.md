@@ -345,7 +345,7 @@ export const handlersLayer = group.toLayer({
 `SignedIn` refuses with `NotSignedIn`, also when the session can't be read.
 `Visited` lets anyone through, with `null` for who is not signed in.
 
-## What's new
+## News
 
 An app tells the people who use it what changed and what is coming, at
 `/whats-new`. `AppHeader` leads to it and to the guide, after the pages of an

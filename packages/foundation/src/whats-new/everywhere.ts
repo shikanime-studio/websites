@@ -75,7 +75,7 @@ export const everywhere: readonly Change[] = [
     picture: {
       src: apps,
       alt: {
-        en: "The list behind the name of the app, with Guide and What's new above the other apps",
+        en: "The list behind the name of the app, with Guide and News above the other apps",
         fr: "La liste derrière le nom de l'app, avec le Guide et les Nouveautés au-dessus des autres apps",
         ja: "アプリ名から開く一覧。ほかのアプリの上にガイドと新着情報があります",
       },
