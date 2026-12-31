@@ -39,11 +39,25 @@ same laws as for every other place for files are in
 through a build of it without a connection. They sign people in by writing to the
 local database, so Accounts doesn't have to run.
 
+## Change a limit
+
+Each limit and time has a usual value and the name of a variable in
+`src/lib/policy.ts`. Change the usual value there, or set the variable:
+
+- `VITE_…` is read when the app is built, as the pages follow it too. An example
+  is `VITE_BIN_KEPT_FOR`, for how long the bin keeps something.
+- The others are in `vars` of `wrangler.jsonc`, for the Worker alone. An example
+  is `UPLOAD_GIVEN_UP_AFTER: "3 days"`.
+
+The guide says how long the bin keeps things, so change it as well. How much one
+person can keep is a flag: see `packages/flags`.
+
 ## Where things are
 
 | Path                      | What                                           |
 | ------------------------- | ---------------------------------------------- |
 | `src/server.ts`           | the calls, the pages and the daily clean-up    |
+| `src/lib/policy.ts`       | the limits and times, each with its variable   |
 | `src/routes`              | the pages, and files for the browser itself    |
 | `src/components`          | what the pages are made of, by subject         |
 | `src/lib/files/`          | what this browser has of someone's files, and what waits |

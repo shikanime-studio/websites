@@ -3,6 +3,7 @@ import type { Unavailable } from "@shikanime-studio/vfs";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
 import type { Schema } from "../schema";
+import type { StorePolicy } from "./policy";
 import type { Storages } from "./storages";
 import { eq, sql } from "drizzle-orm";
 import { boxes, entries } from "../schema";
@@ -17,6 +18,7 @@ export interface Store {
   readonly creditRoomOf: (person: string) => Effect.Effect<number>;
   /** The bytes that everyone can keep together. */
   readonly mostOfAll: Effect.Effect<number>;
+  readonly policy: StorePolicy;
 }
 
 /** A box that was opened, so whoever asks may use it. */
@@ -29,8 +31,6 @@ export interface OpenBox {
   /** Whether they have room there. Without it, files only leave. */
   readonly room: "none" | "some";
 }
-
-export const Day = 24 * 60 * 60 * 1000;
 
 /** A time in a statement, as the columns keep it. */
 export const asKept = (at: number) =>
