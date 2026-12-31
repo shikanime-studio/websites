@@ -15,9 +15,7 @@ const emptyBucket = async (
     .from(transferFiles)
     .where(and(inArray(transferFiles.transferId, ids), inBucket));
   const keys = files.map(({ objectKey }) => objectKey);
-  for (let at = 0; at < keys.length; at += 1000) {
-    await bucket.delete(keys.slice(at, at + 1000));
-  }
+  await bucket.remove(keys);
 };
 
 /** Has Boites let go of what it kept for these links, as far as it answers. */

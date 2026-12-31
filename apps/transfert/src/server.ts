@@ -1,10 +1,10 @@
 import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
 import { bySession, byToken } from "@shikanime-studio/foundation/limits/askers";
 import start from "@tanstack/react-start/server-entry";
-import { env } from "cloudflare:workers";
 import { ACCOUNTS_SITE, SITE } from "./lib/config";
 import { authSecret } from "./lib/secrets";
 import { telemetry } from "./lib/telemetry";
+import { paces } from "./platform";
 
 const limit = {
   site: SITE,
@@ -15,8 +15,8 @@ const limit = {
       site: SITE,
     }),
   ],
-  people: env.PEOPLE_PACE,
-  addresses: env.ADDRESS_PACE,
+  people: paces.people,
+  addresses: paces.addresses,
   telemetry,
 };
 

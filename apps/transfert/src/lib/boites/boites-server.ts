@@ -6,10 +6,10 @@ import { ownToken } from "@shikanime-studio/sdk/own-token";
 import { ownScopes } from "@shikanime-studio/sdk/scopes";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { Effect, Layer } from "effect";
+import { openDatabase } from "../../platform";
 import { accounts } from "../../schema";
 import { createAuth } from "../auth";
 import { BOITES_SITE } from "../config";
-import { createD1Database } from "../db";
 import { accountsClient } from "../secrets";
 import { letGoOf } from "./keeping";
 
@@ -19,10 +19,7 @@ import { letGoOf } from "./keeping";
 export const boitesOfCaller = Layer.unwrap(
   Effect.map(
     Effect.suspend(() =>
-      accessOfCaller(
-        { auth: createAuth, db: createD1Database, accounts },
-        "files",
-      ),
+      accessOfCaller({ auth: createAuth, db: openDatabase, accounts }, "files"),
     ),
     ({ token }) =>
       layer({

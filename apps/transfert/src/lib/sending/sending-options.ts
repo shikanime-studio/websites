@@ -1,9 +1,8 @@
 import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SendingOptions } from "./sending-server";
-import { Mailer } from "@shikanime-studio/email";
 import { callersOf } from "@shikanime-studio/sdk/caller";
-import { env } from "cloudflare:workers";
 import { Effect, Option, Schema } from "effect";
+import { mailer, sized } from "../../platform";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { decided } from "../decided";
 import { sendingRules } from "../plan-limits";
@@ -36,9 +35,9 @@ export const sendingOptions = (): SendingOptions => ({
   profileOf,
   site: SITE,
   secret: Effect.runSync(authSecret),
-  mailer: Mailer.layerCloudflare(env.EMAIL),
+  mailer: mailer(),
   ...sendingRules,
   emails: Effect.runSync(decided(emailPolicy)),
   telemetry,
-  sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
+  sized,
 });
