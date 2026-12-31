@@ -28,7 +28,7 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 other apps. It is not live yet.
 
 [Support](./support/index.md) takes what people say about the apps, and shows it
-to the admins. It is not live yet.
+to the admins.
 
 ## Game
 

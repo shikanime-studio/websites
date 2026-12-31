@@ -22,6 +22,7 @@ published: an app in it lists one as `workspace:*`.
 | [transfert-sdk](../../../../../packages/transfert-sdk/README.md) | send files with a link, or read what is behind one |
 | [sorties-sdk](../../../../../packages/sorties-sdk/README.md) | see what the pages of Sorties ask its server, and what other apps may |
 | [boites-sdk](../../../../../packages/boites-sdk/README.md) | keep files in Boites, for someone or for an app |
+| [support-sdk](../../../../../packages/support-sdk/README.md) | send what someone thinks of an app to Support |
 | [reiya-sdk](../../../../../packages/reiya-sdk/README.md) | ask Reiya about conventions |
 | [design](../../../../../packages/design/README.md)    | give it the studio's look, words and settings             |
 | [offline](../../../../../packages/offline/README.md)  | open it without a connection                              |
