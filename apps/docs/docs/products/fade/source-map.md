@@ -93,8 +93,6 @@ All paths are in
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
-| `src/lib/drive/shared-atoms.ts`  | shared projects, and what was sent to them          |
-| `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
 | `src/lib/drive/drive-atoms.ts`   | which drive is connected, and connecting it         |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/masks/shapes.ts`        | the shape of a gradient, and pulling at it          |
@@ -229,7 +227,7 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
-| `fade-drive-owner`, `fade-drive-owner-boites` | `localStorage` | whose files wait for Transfert and for Boites |
+| `fade-drive-owner-boites` | `localStorage` | whose files wait for Boites       |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |

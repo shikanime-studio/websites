@@ -57,8 +57,8 @@ A photo is downloaded when Fade first shows it. The browser keeps about 4 GB of
 them for the next visit, where it can. Without a network, the folder opens as
 you last saw it, with the photos that were shown before.
 
-If you used the drive in Transfert before, the folders that you have there still
-open in Fade.
+Fade no longer opens the drive that Transfert had. Photos of a project that were
+there don't show any more. Their edits are still in the project.
 
 ## What sync changes
 

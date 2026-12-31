@@ -86,9 +86,8 @@ export const editorSearch = Schema.toStandardSchemaV1(
 );
 
 /**
- * `new` asks for a name and photos at once. `shared` opens the photos of a
- * shared project, for the apps that lead here. `link` takes in the photos behind
- * a link of Transfert, for the shared project when there is one.
+ * `new` asks for a name and photos at once. `link` takes in the photos behind a
+ * link of Transfert, for the apps that lead here.
  */
 export const projectsSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
@@ -99,11 +98,6 @@ export const projectsSearch = Schema.toStandardSchemaV1(
     ),
     link: Schema.optional(
       Schema.UndefinedOr(TransferId).pipe(
-        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
-      ),
-    ),
-    shared: Schema.optional(
-      Schema.UndefinedOr(Schema.String).pipe(
         Schema.catchDecoding(() => Effect.succeedSome(undefined)),
       ),
     ),

@@ -1,4 +1,3 @@
-import type { LinkToTake } from "../../lib/projects/linked-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
@@ -11,16 +10,16 @@ import { firstPageOf } from "../../lib/workspace/workspaces";
 import { LinkProblem } from "./LinkProblem";
 
 /** Takes in the photos behind a link, for who came here with one. */
-export function TakeLink({ link, shared }: LinkToTake) {
+export function TakeLink({ link }: { link: string }) {
   const t = useWords();
   const [taking, take] = useAtom(takeLinkAtom, { mode: "promiseExit" });
   const progress = useAtomValue(takingAtom);
   const navigate = useNavigate();
   const start = useCallback(async () => {
-    const exit = await take({ link, shared });
+    const exit = await take(link);
     if (Exit.isFailure(exit)) return;
     void navigate({ ...firstPageOf(exit.value.id), replace: true });
-  }, [link, shared, navigate, take]);
+  }, [link, navigate, take]);
   useEffect(() => void start(), [start]);
   if (AsyncResult.isFailure(taking) && !taking.waiting) {
     return (

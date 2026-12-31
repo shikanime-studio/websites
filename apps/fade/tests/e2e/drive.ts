@@ -22,12 +22,9 @@ import { answerCall } from "./calls";
 
 /**
  * The files that someone has in Boites, as far as Fade asks for them, kept by
- * the test. The same files can be in Transfert, where the folders of shared
- * projects are, and where Fade kept files before. The real ones are held to the
- * same contract by their own tests.
+ * the test. The real ones are held to the same contract by their own tests.
  */
 
-const Site = developmentSite("transfert");
 const BoitesSite = developmentSite("boites");
 
 interface Node {
@@ -43,10 +40,7 @@ const boxRoot = (box: string) => (box === DriveBox ? Root : `box ${box}`);
 const inBox = (box: string, folder: string) =>
   folder === Root ? boxRoot(box) : folder;
 
-/** What comes before the question itself in an address. */
-const Before = /^.*\/api\/drive\//;
-
-/** Fade is on another site than Transfert, which lets it ask. */
+/** Fade is on another site than Boites, which lets it ask. */
 const allowing = async (route: Route) => ({
   "access-control-allow-origin":
     (await route.request().headerValue("origin")) ?? "*",
@@ -82,29 +76,6 @@ const fulfill = async (route: Route, answer: Response, headers = {}) =>
     headers: { ...Object.fromEntries(answer.headers), ...headers },
     body: Buffer.from(await answer.arrayBuffer()),
   });
-
-export interface FakeProject {
-  readonly id: string;
-  readonly name: string;
-  readonly canAdd: boolean;
-}
-
-/** The projects that the person is in, or why Transfert does not say. */
-export async function serveProjects(
-  context: BrowserContext,
-  answer: () => readonly FakeProject[] | "NotConnected" | "Denied",
-) {
-  await context.route(`${Site}/api/projects`, async (route) => {
-    const headers = await allowing(route);
-    const found = answer();
-    if (typeof found === "string") {
-      const status = found === "Denied" ? 403 : 409;
-      return route.fulfill({ status, headers, json: { _tag: found } });
-    }
-    const json = found.map((one) => ({ ...one, owner: "Aiko", isMine: false }));
-    return route.fulfill({ headers, json });
-  });
-}
 
 export class FakeDrive {
   /** Whether the person let Fade in, and has room. */
@@ -170,14 +141,6 @@ export class FakeDrive {
     await context.route(accessCalls, (route) => this.#give(route));
     await context.route(`${BoitesSite}${RpcPath}/`, (route) =>
       this.#call(route),
-    );
-  }
-
-  /** As the folder of a project in Transfert, or as the drive there. */
-  async serveInTransfert(context: BrowserContext, project?: string) {
-    const place = project === undefined ? "" : `/projects/${project}`;
-    await context.route(`${Site}${place}/api/drive/**`, (route) =>
-      this.#answer(route),
     );
   }
 
@@ -312,81 +275,6 @@ export class FakeDrive {
     [...this.#nodes.values()].some(
       (node) => node.folder === folder && node.name === name,
     );
-
-  async #answer(route: Route) {
-    if (!this.isReachable) return route.abort("internetdisconnected");
-    const request = route.request();
-    const headers = await allowing(route);
-    const send = (body: unknown, status = 200) =>
-      body === undefined
-        ? route.fulfill({ status: 204, headers })
-        : route.fulfill({ status, headers, json: body });
-    const fail = (status: number, _tag: string, more = {}) =>
-      send({ _tag, ...more }, status);
-
-    const method = request.method();
-    if (method === "OPTIONS") return send(undefined);
-    if (!this.isOpen) return fail(403, "Denied");
-
-    const path = new URL(request.url()).pathname.replace(Before, "");
-    const [what, id = "", more] = path.split("/").map(decodeURIComponent);
-    const body = () => request.postDataJSON();
-    switch (`${method} ${what}`) {
-      case "GET usage":
-        return send({ used: 0, quota: 1000, whose: "someone" });
-      case "GET folders":
-        if (id !== "root" && !this.#nodes.has(id)) {
-          return fail(404, "NotFound", { id });
-        }
-        return send(this.#within(id));
-      case "POST folders": {
-        const { name } = body();
-        if (this.#isTaken(id, name)) return fail(409, "NameTaken", { name });
-        return send(this.#makeFolder(id, name));
-      }
-      case "GET entries": {
-        const node = this.#nodes.get(id);
-        if (!node) return fail(404, "NotFound", { id });
-        if (more === "content") this.#noteDownload(node);
-        return more === "content"
-          ? route.fulfill({
-              headers,
-              contentType: "application/octet-stream",
-              body: node.bytes!,
-            })
-          : send(this.#entry(id));
-      }
-      case "DELETE entries":
-        this.#nodes.delete(id);
-        return send(undefined);
-      case "POST uploads": {
-        if (id) {
-          return Effect.runPromise(
-            Effect.matchEffect(this.#store(id), {
-              onSuccess: (entry) => Effect.promise(() => send(entry)),
-              onFailure: (error) =>
-                Effect.promise(() =>
-                  fail(error._tag === "NameTaken" ? 409 : 412, error._tag, {
-                    ...error,
-                  }),
-                ),
-            }),
-          );
-        }
-        const upload = this.#next();
-        this.#uploads.set(upload, { what: body(), parts: [] });
-        return send({ upload });
-      }
-      case "PUT uploads":
-        this.#uploads.get(id)!.parts[Number(more)] = request.postDataBuffer()!;
-        return send(undefined);
-      case "DELETE uploads":
-        this.#uploads.delete(id);
-        return send(undefined);
-      default:
-        return fail(400, "BadRequest");
-    }
-  }
 
   /** What came of an upload whose parts are all here. */
   #store(upload: string): Effect.Effect<FileEntry, Changed | NameTaken> {
