@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Registers a confidential OAuth client for one of the studio apps.
+// Registers an OAuth client for one of the studio apps.
 //
 //   node scripts/register-client.mjs \
 //     --id sorties --name Sorties \
@@ -14,6 +14,10 @@
 //
 // With `--own boxes`, the app can do that in its own name, with nobody signed in.
 // `ownScopes` has all there is. No person is asked, so give only what it needs.
+//
+// With `--public`, the app is a program on someone's computer. It has no secret,
+// as anybody could read it there, and proves with PKCE that it asked. It only
+// signs people in, and does nothing in its own name.
 //
 // The provider stores only a SHA-256 hash of the secret; the plaintext is
 // written once to --out so it can be installed as a Worker secret. Without
@@ -50,12 +54,18 @@ const redirects = readAll("--redirect").filter(Boolean);
 const uses = readAll("--uses");
 const own = readAll("--own");
 const out = read("--out");
+const isPublic = args.includes("--public");
 const scope = args.includes("--local") ? "--local" : "--remote";
 
 if (!clientId || redirects.length === 0) {
   console.error(
-    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <access>...] [--own <access>...] [--out <file>] [--local|--remote]",
+    "usage: register-client.mjs --id <id> --name <name> --redirect <uri>... [--uses <access>...] [--own <access>...] [--out <file> | --public] [--local|--remote]",
   );
+  process.exit(1);
+}
+
+if (isPublic && (out || uses.length > 0 || own.length > 0)) {
+  console.error("--public has no secret: leave out --out, --uses and --own");
   process.exit(1);
 }
 
@@ -81,16 +91,18 @@ for (const access of own) {
 const secret = randomBytes(32).toString("base64url");
 const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
-const postLogout = redirects.map((uri) => new URL(uri).origin);
+const postLogout = isPublic ? [] : redirects.map((uri) => new URL(uri).origin);
 const json = (value) => `'${JSON.stringify(value)}'`;
 const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
 /** What an app does in its own name, with nobody signed in. */
-const scopesInOwnName = [
-  newsScope,
-  handlesScope,
-  ...own.map((access) => ownScopes[access]),
+const scopesInOwnName = isPublic
+  ? []
+  : [newsScope, handlesScope, ...own.map((access) => ownScopes[access])];
+const grants = [
+  "authorization_code",
+  "refresh_token",
+  ...(isPublic ? [] : ["client_credentials"]),
 ];
-const grants = ["authorization_code", "refresh_token", "client_credentials"];
 const text = (value) => `'${String(value).replaceAll("'", "''")}'`;
 
 /**
@@ -141,6 +153,13 @@ UPDATE oauth_client SET
   updated_at = ${now}
 WHERE client_id = ${text(clientId)};`;
 
+/**
+ * An app that has a secret would lose it, and sign nobody in any more. No app
+ * may have an empty ID, so the database refuses all of the change instead.
+ */
+const keepsItsSecret = `,
+  client_id = CASE WHEN client_secret IS NULL THEN client_id END`;
+
 const register = `
 INSERT INTO oauth_client (
   id, client_id, client_secret, disabled, skip_consent, subject_type,
@@ -149,12 +168,13 @@ INSERT INTO oauth_client (
   uri, application_type, token_endpoint_auth_method, grant_types,
   response_types, require_pkce, enable_end_session
 ) VALUES (
-  ${text(`client-${clientId}`)}, ${text(clientId)}, ${text(hashed)}, 0, 0,
+  ${text(`client-${clientId}`)}, ${text(clientId)},
+  ${isPublic ? "NULL" : text(hashed)}, 0, 0,
   ${text("public")}, ${json(scopes)}, ${json(scopesInOwnName)},
   ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
-  ${text(`https://${clientId}.shikanime.studio`)}, ${text("web")},
-  ${text("client_secret_post")},
-  ${json(grants)}, ${json(["code"])}, 0, 1
+  ${text(`https://${clientId}.shikanime.studio`)}, ${text(isPublic ? "native" : "web")},
+  ${text(isPublic ? "none" : "client_secret_post")},
+  ${json(grants)}, ${json(["code"])}, ${isPublic ? 1 : 0}, 1
 )
 ON CONFLICT(client_id) DO UPDATE SET
   client_secret = excluded.client_secret,
@@ -164,10 +184,10 @@ ON CONFLICT(client_id) DO UPDATE SET
   grant_types = excluded.grant_types,
   enable_end_session = 1,
   post_logout_redirect_uris = excluded.post_logout_redirect_uris,
-  updated_at = excluded.updated_at;`;
+  updated_at = excluded.updated_at${isPublic ? keepsItsSecret : ""};`;
 
 const sql = `
-${out ? register : change}
+${out || isPublic ? register : change}
 UPDATE oauth_client SET reference_id = 'studio'
 WHERE client_id = ${text(clientId)} AND user_id IS NULL;
 DELETE FROM oauth_client_resource WHERE client_id = ${text(clientId)};
@@ -180,6 +200,10 @@ execFileSync(
   { stdio: "inherit" },
 );
 
+if (isPublic) {
+  console.log(`registered ${clientId} (${scope}), without a secret`);
+  process.exit(0);
+}
 if (!out) {
   console.log(`changed ${clientId} (${scope}); its secret is the same`);
   process.exit(0);

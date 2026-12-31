@@ -17,3 +17,7 @@ export const registerClient = (
   out: string,
   options: readonly string[],
 ) => run("register-client", ["--id", id, "--out", out, ...options]);
+
+/** Makes an app without a secret known, as a program on a computer is. */
+export const registerPublicClient = (id: string, redirect: string) =>
+  run("register-client", ["--id", id, "--redirect", redirect, "--public"]);

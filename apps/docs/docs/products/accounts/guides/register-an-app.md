@@ -42,6 +42,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | ------------------ | -------------------------------------------------------------------- |
 | `--redirect`       | a callback address. Repeat it for each one: it replaces the whole list |
 | `--out`            | writes the secret to a file, once. Only its hash is stored. Keep the file out of the repository |
+| `--public`         | for a program on someone's computer. See [below](#register-a-program-on-a-computer) |
 | `--uses transfert` | lets people allow the app to use Transfert in their name. It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`. Without it, the permission is taken away |
 | `--uses people`    | the same for finding people who agreed to it. Its `--redirect` ends in `accounts-people` |
 | `--uses files`     | the same for keeping files in Boites. Its `--redirect` ends in `accounts-files` |
@@ -60,12 +61,26 @@ The script also lets the app do two things in its own name: notify people, with
 the permission `accounts.notify`, and read [handles](../api.md#handles), with
 `accounts.handles.read`. An app that was registered on the page has neither.
 
+### Register a program on a computer
+
+A game or a tool that people install can't keep a secret: anybody could read it
+there. Give it `--public`. It then has no secret, and has to use PKCE.
+
+```sh
+node scripts/register-client.mjs --id hakurei --name Hakurei \
+  --redirect http://127.0.0.1:48211/callback --public --local
+```
+
+Such an app signs people in, and does nothing else: `--out`, `--uses` and
+`--own` are refused. The page in the settings can't register one.
+
 ## Registered studio apps
 
 | App       | Client      | Callback                      |
 | --------- | ----------- | ----------------------------- |
 | Boites    | `boites`    | `/api/auth/callback/accounts` |
 | Fade      | `fade`      | `/api/auth/callback/accounts` |
+| Hakurei   | `hakurei`   | `http://127.0.0.1:48211/callback`, with `--public` |
 | Links     | `links`     | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
