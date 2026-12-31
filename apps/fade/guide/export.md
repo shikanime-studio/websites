@@ -10,14 +10,14 @@ changed.
 
 ## Export one photo
 
-1. Press **Export** at the top of the window, or at the foot of a phone. **Edit**
-   brings the tools back.
+1. Press **Export** at the top of the window, or at the foot of a phone.
+   **Edit** brings the tools back.
 2. Choose the [format](#choose-a-format).
 3. Choose the [size](#choose-the-size), or leave it full.
 4. Export the photo.
 
-The file keeps the camera, the lens and the exposure, except in a WebP. It leaves
-out where the photo was taken.
+The file keeps the camera, the lens and the exposure, except in a WebP. It
+leaves out where the photo was taken.
 
 ## Choose a format
 
@@ -38,9 +38,9 @@ can do it.
 
 ## Choose the size
 
-A photo can be made smaller by its longest or shortest side, by megapixels, or to
-a percentage. It is never made larger than it is. The panel says how many pixels
-it will have.
+A photo can be made smaller by its longest or shortest side, by megapixels, or
+to a percentage. It is never made larger than it is. The panel says how many
+pixels it will have.
 
 ## Choose the colors
 
@@ -85,23 +85,25 @@ are cropped. Where a step makes a masked place brighter than white, the layers
 together can look a little different from the finished photo.
 
 Before you send such a file, know that whoever gets it sees the photo as it was
-before your retouching. It is also several times larger: a photo of 26 megapixels
-with five steps can take 800 MB. If a phone or an older computer can't do it,
-choose a smaller size. A TIFF in HDR has no layers.
+before your retouching. It is also several times larger: a photo of 26
+megapixels with five steps can take 800 MB. If a phone or an older computer
+can't do it, choose a smaller size. A TIFF in HDR has no layers.
 
 ## More options
+
+These are under **More**, a tab beside **Export**. On a phone they are under it.
 
 - **File name:** write what you like. `{name}` is the name of the photo,
   `{number}` counts the photos of one export, and `{date}` is today. The panel
   shows what the first file will be called. Several photos are numbered if
   nothing else tells them apart. Photos sent to a shared project keep their own
   name.
-- **Sharpening** makes edges clearer in the file. Use **Low** or **Standard** for
-  screens, and **High** for print. The preview doesn't show it.
+- **Sharpening** makes edges clearer in the file. Use **Low** or **Standard**
+  for screens, and **High** for print. The preview doesn't show it.
 - **Resolution** tells a print program how large the photo is on paper. It
   changes no pixel.
-- **Camera data** can be kept, cut down to the photographer and the copyright, or
-  left out.
+- **Camera data** can be kept, cut down to the photographer and the copyright,
+  or left out.
 
 Fade remembers all of it for the next export.
 
@@ -129,7 +131,8 @@ fails is counted, and the others go on.
 
 1. Choose the photos, or leave it at the one on screen.
 2. Press **Export**, then **Send with a link**.
-   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos in place.
+   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos
+   in place.
 3. Sign in there if you have to. Your photos wait.
 4. Change the name, or add a message, a password or an end if you want to.
 5. Write addresses to email it to, or press **Get a link** and copy it.
@@ -138,13 +141,14 @@ fails is counted, and the others go on.
 Anyone with the link can download the photos until it ends. In Transfert you can
 [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
 All the files of one link can be 100 MB together, and at most 50. Photos of a
-project are also kept as a [release](./releases.md), which gets the link once you
-made it. Photos that you don't send are gone from Transfert after a day.
+project are also kept as a [release](./releases.md), which gets the link once
+you made it. Photos that you don't send are gone from Transfert after a day.
 
 ## Find an export again
 
-In **Versions**, the version you exported [says when](./versions.md#see-which-version-you-exported),
-and whether the photo has changed since.
+In **Versions**, the version you exported [says
+when](./versions.md#see-which-version-you-exported), and whether the photo has
+changed since.
 
 What you export from a project is also kept as a
 [release](./releases.md), with the edits of that moment. You find it in the

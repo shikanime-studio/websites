@@ -26,6 +26,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Everything around the photo is a panel",
+        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has three panels: the kind of file, more options, and Save and send. Drag any of them where you like it.",
+      },
+      fr: {
+        title: "Tout autour de la photo est un panneau",
+        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a trois panneaux : le type de fichier, plus d'options, et Enregistrer et envoyer. Faites glisser chacun où vous voulez.",
+      },
+      ja: {
+        title: "写真のまわりはすべてパネルに",
+        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類、その他のオプション、「保存と送信」の3つのパネルです。どれも好きな場所へドラッグできます。",
+      },
+    },
+    picture: {
+      src: exporting,
+      alt: {
+        en: "Export, with the kind of file on the right and Save and send under it",
+        fr: "L'export, avec le type de fichier à droite et Enregistrer et envoyer en dessous",
+        ja: "書き出し。右にファイルの種類、その下に「保存と送信」",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Arrange the Library like Edit",
         text: "The Library still starts as photos only. The icons at its right open what is known of a photo, its project, sorting and more, each as a panel that you can move, group and resize. The filter can stay open as a panel too. Layouts has two arrangements ready.",
       },

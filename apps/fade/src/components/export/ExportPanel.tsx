@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
@@ -5,10 +6,9 @@ import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
-import { ExportSection } from "./ExportSection";
 
-/** The export beside the photo. A phone has it under the photo. */
-export function ExportPanel() {
+/** A part of the export beside the photo. A phone has all under the photo. */
+export function ExportPanel({ children }: { children: ReactNode }) {
   const t = useWords();
   const { selectedFile } = useGallery();
   const isLoading = useAtomValue(isLoadingEditsAtom);
@@ -19,11 +19,9 @@ export function ExportPanel() {
       role="group"
       aria-label={t("workspace.tools", { workspace: t("workspace.export") })}
       aria-busy={isLoading}
-      className="max-w-md p-3"
+      className="flex max-w-md flex-col gap-4 p-3"
     >
-      <Suspense fallback={<StudioLoading />}>
-        <ExportSection />
-      </Suspense>
+      <Suspense fallback={<StudioLoading />}>{children}</Suspense>
     </div>
   );
 }

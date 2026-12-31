@@ -2,7 +2,6 @@ import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { assistantStateAtom } from "@shikanime-studio/foundation/assistant";
 import { WandSparkles } from "lucide-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
@@ -16,9 +15,8 @@ export function AskButton() {
   const t = useWords();
   const [isOpen, setIsOpen] = useAtom(isAskOpenAtom);
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
-  const isPhone = useIsPhone();
   const { connected } = useAtomValue(assistantStateAtom);
-  if (isPhone && connected.size > 0) return null;
+  if (connected.size > 0) return null;
   return (
     <StudioIconButton
       {...{ [KeyAttribute]: "ask" }}

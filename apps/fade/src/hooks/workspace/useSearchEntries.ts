@@ -243,7 +243,13 @@ function useEditEntries(): readonly SearchEntry[] {
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
-  const openAsk = useAtomSet(isAskOpenAtom);
+  const openBar = useAtomSet(isAskOpenAtom);
+  const { place, change } = usePanels();
+  const isPhone = useIsPhone();
+  const openAsk = () => {
+    if (isPhone) openBar(true);
+    else change({ _tag: "reveal", place, id: "ask" });
+  };
   const choose = useAtomSet(chooseAtom);
   const undoAll = useAtomSet(undoAllAtom);
   const canUndoAll = useAtomValue(lastSharedChangeAtom) !== null;
@@ -282,9 +288,9 @@ function useEditEntries(): readonly SearchEntry[] {
     ...does(
       t("ask"),
       WandSparkles,
-      () => openAsk(true),
+      openAsk,
       true,
-      where.key("ask"),
+      isPhone ? where.key("ask") : where.panel("ask"),
     ),
     ...does(t("copy"), toolIcon("copy"), copy),
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),

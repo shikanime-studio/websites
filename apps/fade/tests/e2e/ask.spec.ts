@@ -6,7 +6,9 @@ import * as fc from "fast-check";
 import { giveModel, takeModel } from "./browser-model";
 import {
   fixture,
+  openAsk,
   openFolder,
+  openPanel,
   picture,
   settled,
   slider,
@@ -20,15 +22,9 @@ const words = fc.stringMatching(/^[A-Z][a-z]{3,9}( [a-z]{3,9}){1,3}$/);
 /** Far enough from 0 to be seen, in the steps of the sliders. */
 const amount = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
 
-const bar = (page: Page) =>
-  page.getByRole("region", { name: "Ask for an edit" });
+const bar = (page: Page) => page.getByRole("region", { name: /^Ask/ });
 const field = (page: Page) =>
   bar(page).getByRole("textbox", { name: "Ask for an edit" });
-const open = (page: Page) =>
-  page
-    .getByRole("banner")
-    .getByRole("button", { name: "Ask for an edit" })
-    .click();
 
 const result = (page: Page) =>
   bar(page).getByRole("status", { name: "Result" });
@@ -70,7 +66,7 @@ for (const [device, viewport] of [
       await openFolder(page, [camera]);
       const before = await settled(page, camera.name);
 
-      await open(page);
+      await openAsk(page);
       await ask(page, await generated("Words", words));
       await expect(result(page)).toHaveText(said);
       await expect.poll(() => picture(page, camera.name)).not.toBe(before);
@@ -97,13 +93,14 @@ for (const [device, viewport] of [
     }) => {
       await takeModel(page);
       await openFolder(page, [camera]);
-      await open(page);
+      await openAsk(page);
       await expect(field(page)).toBeDisabled();
       await expect(
         bar(page).getByText("This browser has no AI model"),
       ).toBeVisible();
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
-      await bar(page).getByRole("button", { name: "Close" }).click();
+      const close = device === "phone" ? "Close" : "Hide Ask";
+      await bar(page).getByRole("button", { name: close }).click();
       await expect(bar(page)).toHaveCount(0);
     });
   });
@@ -114,7 +111,7 @@ test("a model that is not here yet is only downloaded when told to", async ({
 }) => {
   await giveModel(page, { state: "downloadable", answers: [] });
   await openFolder(page, [camera]);
-  await open(page);
+  await openAsk(page);
   await expect(field(page)).toHaveCount(0);
   await bar(page).getByRole("button", { name: "Download the model" }).click();
   await expect(bar(page).getByRole("progressbar")).toBeVisible();
@@ -128,7 +125,7 @@ test("Stop ends it, and what was done until then can be undone", async ({
   await giveModel(page, { state: "available", answers: answers.slice(0, 1) });
   await openFolder(page, [camera]);
   const before = await settled(page, camera.name);
-  await open(page);
+  await openAsk(page);
   await ask(page, await generated("Words", words));
   await expect(bar(page).getByRole("button", { name: "Light" })).toBeVisible();
   await bar(page).getByRole("button", { name: "Stop" }).click();
@@ -137,11 +134,30 @@ test("Stop ends it, and what was done until then can be undone", async ({
   await expect.poll(() => picture(page, camera.name)).toBe(before);
 });
 
+test("an answer goes on while another tab is in front", async ({ page }) => {
+  const { said, answers } = await makeEdit();
+  await giveModel(page, { state: "available", answers });
+  await openFolder(page, [camera]);
+  const area = page.getByRole("group", { name: /^Photo/ });
+  await openPanel(page, "Versions");
+  const box = await area.boundingBox();
+  await openAsk(page);
+  // It takes the room of the versions, and none of the photo.
+  expect(await area.boundingBox()).toEqual(box);
+  await ask(page, await generated("Words", words));
+  await openPanel(page, "Versions");
+  await expect(versions(page)).toHaveCount(3);
+  await openPanel(page, "Ask");
+  await expect(result(page)).toHaveText(said);
+});
+
 test("its edits are versions with its name on them", async ({ page }) => {
   const { answers } = await makeEdit();
   await giveModel(page, { state: "available", answers });
   await openFolder(page, [camera]);
-  await open(page);
+  await openAsk(page);
   await ask(page, await generated("Words", words));
+  await expect(result(page)).toBeVisible();
+  await openPanel(page, "Versions");
   await expect(versions(page).getByText(/^Assistant/)).toHaveCount(2);
 });

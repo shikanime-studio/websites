@@ -601,7 +601,7 @@ async function swipe(page: Page, from: { x: number; y: number }, by: number) {
 }
 
 const AllTabs = [
-  ...["versions", "steps", "photos", "presets", "histogram", "waveform"],
+  ...["versions", "ask", "steps", "photos", "presets", "histogram", "waveform"],
   ...["parade", "vectorscope", "color", "effects", "frame"],
 ];
 /** One space with these tabs beside the photo, or folded under it. */
@@ -925,4 +925,28 @@ test("the graph is dragged by its background, and its steps to other places", as
   await expect(slot).toHaveCount(0);
   await page.mouse.up();
   await order("Radial 1", "Linear 1", "Split 1: Add");
+});
+
+test("the photos of the Library are a panel to put anywhere", async ({
+  page,
+}) => {
+  await enter(page, "Library");
+  // By itself, it already has the tab to take it by.
+  await expect(tab(page, "Photos")).toBeVisible();
+
+  await openPanel(page, "Info");
+  const info = () => boxOf(page, "Info");
+  expect((await boxOf(page, "Photos")).x).toBeLessThan((await info()).x);
+  const { width, height } = page.viewportSize()!;
+  await dragPanel(page, "Photos", { x: width - 5, y: height / 2 });
+  const isAfterInfo = async () =>
+    (await boxOf(page, "Photos")).x > (await info()).x;
+  await expect.poll(isAfterInfo).toBe(true);
+
+  // It stays there the next time, with its photos.
+  await page.reload();
+  await expect(
+    page.getByRole("group", { name: "All photos" }).getByRole("img").first(),
+  ).toBeVisible();
+  expect(await isAfterInfo()).toBe(true);
 });

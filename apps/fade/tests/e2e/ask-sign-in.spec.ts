@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { giveModel, takeModel } from "./browser-model";
-import { fixture, openFolder, picture, settled } from "./folder";
+import { fixture, openAsk, openFolder, picture, settled } from "./folder";
 import { playSignIn } from "./provider";
 
 /** Asking for an edit after signing in for a model, with no key to copy. */
@@ -20,8 +20,7 @@ const models = fc.stringMatching(/^[A-Z][a-z]{3,9}(-[a-z]{3,9}){1,3}$/);
 const codes = fc.stringMatching(/^[\w-]{20,40}$/);
 const amount = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
 
-const bar = (page: Page) =>
-  page.getByRole("region", { name: "Ask for an edit" });
+const bar = (page: Page) => page.getByRole("region", { name: /^Ask/ });
 const signIn = (page: Page, provider: SignInName) =>
   page.getByRole("link", { name: `Sign in with ${provider}` });
 /** A button once the list is long, as it has a field to search then. */
@@ -104,10 +103,7 @@ for (const [at, [device, viewport]] of (
       });
       await openFolder(page, [camera]);
       const before = await settled(page, camera.name);
-      await page
-        .getByRole("banner")
-        .getByRole("button", { name: "Ask for an edit" })
-        .click();
+      await openAsk(page);
       await signedIn(page, provider);
 
       await expect(
