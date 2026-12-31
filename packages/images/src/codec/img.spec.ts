@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildTiff, wrapJpeg, wrapPng, wrapWebp } from "../testings/exif";
 import { ModelTagId } from "./exif/exif";
-import { buildTiff, wrapJpeg, wrapPng, wrapWebp } from "./exif/exif-fixture";
 import {
   createImageDataView,
   JpegDataView,

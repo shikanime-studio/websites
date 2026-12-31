@@ -128,37 +128,24 @@ const Steps = 100;
 const lower = (value: number) => Math.max(0, Math.floor(value * Steps) / Steps);
 const upper = (value: number) => Math.min(1, Math.ceil(value * Steps) / Steps);
 
-/**
- * A range with all of these colors in it, and those of another range if it has
- * to grow. Grays do not count for the hue unless there is nothing else.
- */
-export function rangeOf(
-  colors: readonly Rgb[],
-  grown?: ColorRange | null,
-): ColorRange {
-  const { softness, inverted } = grown ?? everyColor;
-  if (colors.length === 0) return grown ?? everyColor;
-  const measured = colors.map(measureColor);
-  const ends = (
-    values: readonly number[],
-    room: number,
-    [low, high]: readonly [number, number] = [1, 0],
-  ) =>
-    [
-      lower(Math.min(low, Math.min(...values) - room)),
-      upper(Math.max(high, Math.max(...values) + room)),
-    ] as const;
-  const saturation = ends(
-    measured.map(({ chroma }) => chroma),
-    Room.saturation,
-    grown ? [grown.saturationLow, grown.saturationHigh] : undefined,
-  );
-  const brightness = ends(
-    measured.map((color) => color.brightness),
-    Room.brightness,
-    grown ? [grown.brightnessLow, grown.brightnessHigh] : undefined,
-  );
+/** From the lowest value to the highest with some room, or further if so. */
+const endsOf = (
+  values: readonly number[],
+  room: number,
+  [low, high]: readonly [number, number] = [1, 0],
+) =>
+  [
+    lower(Math.min(low, Math.min(...values) - room)),
+    upper(Math.max(high, Math.max(...values) + room)),
+  ] as const;
 
+type Measured = ReturnType<typeof measureColor>;
+
+/** The shortest way around the hues that has all of these in it. */
+function huesOf(
+  measured: readonly Measured[],
+  grown: ColorRange | null | undefined,
+): Pick<ColorRange, "hue" | "hueWidth"> {
   // One hue often comes many times, and counts once.
   const hues = new Set(
     measured
@@ -169,18 +156,42 @@ export function rangeOf(
     start: hue - Room.hue,
     width: Room.hue * 2,
   }));
-  const hasGrays = measured.some(({ chroma }) => chroma < GrayChroma);
-  // A range of hues leaves grays out, so with them it has to be of all hues.
-  const isOfAll = hasGrays || grown?.hueWidth === 1;
   if (grown && grown.hueWidth < 1) {
     const start = grown.hue - grown.hueWidth / 2;
     arcs.push({ start, width: grown.hueWidth });
   }
+  const hasGrays = measured.some(({ chroma }) => chroma < GrayChroma);
+  // A range of hues leaves grays out, so with them it has to be of all hues.
+  const isOfAll = hasGrays || grown?.hueWidth === 1;
   const { start, width } = isOfAll ? { start: 0, width: 1 } : around(arcs);
   const hue = turned(Math.round((start + width / 2) * Steps) / Steps);
+  // What rounding the middle takes from one side.
+  return { hue: width < 1 ? hue : 0, hueWidth: upper(width + 1 / Steps) };
+}
+
+/**
+ * A range with all of these colors in it, and those of another range if it has
+ * to grow. Grays do not count for the hue unless there is nothing else.
+ */
+export function rangeOf(
+  colors: readonly Rgb[],
+  grown?: ColorRange | null,
+): ColorRange {
+  if (colors.length === 0) return grown ?? everyColor;
+  const { softness, inverted } = grown ?? everyColor;
+  const measured = colors.map(measureColor);
+  const saturation = endsOf(
+    measured.map(({ chroma }) => chroma),
+    Room.saturation,
+    grown ? [grown.saturationLow, grown.saturationHigh] : undefined,
+  );
+  const brightness = endsOf(
+    measured.map((color) => color.brightness),
+    Room.brightness,
+    grown ? [grown.brightnessLow, grown.brightnessHigh] : undefined,
+  );
   return {
-    // What rounding the middle takes from one side.
-    ...{ hue: width < 1 ? hue : 0, hueWidth: upper(width + 1 / Steps) },
+    ...huesOf(measured, grown),
     ...{ saturationLow: saturation[0], saturationHigh: saturation[1] },
     ...{ brightnessLow: brightness[0], brightnessHigh: brightness[1] },
     ...{ softness, inverted },

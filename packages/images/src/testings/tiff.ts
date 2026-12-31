@@ -1,4 +1,4 @@
-import { readAll } from "./bytes";
+import { readAll } from "../output/bytes";
 
 const Sizes: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1 };
 

@@ -1,5 +1,4 @@
-import type { History, Precision } from "./raf-compressed";
-import { BitWriter } from "../sensor/bits-fixture";
+import type { History, Precision } from "../codec/raf/raf-compressed";
 import {
   BayerOrder,
   FineKinds,
@@ -15,7 +14,8 @@ import {
   precisionOf,
   remember,
   XTransOrder,
-} from "./raf-compressed";
+} from "../codec/raf/raf-compressed";
+import { BitWriter } from "./bits";
 
 const StripWidth = 768;
 const GroupHeight = 6;

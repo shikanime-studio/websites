@@ -1,7 +1,7 @@
 import type { TgpuBindGroup, TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Rgb } from "../color-math";
 import type { Size } from "../passes/framing";
-import type { ParamValues, Picture, WorkingTexture } from "../plugin";
+import type { ParamValues, PassInput, Picture } from "../plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { hueColor, luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
@@ -451,29 +451,63 @@ interface Like {
   readonly alike: number;
 }
 
-/** A blurred map of the backdrop alone, which people do not run into. */
-function createMap(root: TgpuRoot) {
-  const pipelineOf = (fragment: typeof gather) =>
-    root.createRenderPipeline({
-      vertex: common.fullScreenTriangle,
-      fragment,
-      targets: { format: WorkingFormat },
-    });
-  const newTextures = (size: MapSize) => {
-    const newTexture = () =>
-      root
-        .createTexture({ size, format: WorkingFormat })
-        .$usage("sampled", "render");
-    return { cells: newTexture(), half: newTexture() };
+/** The textures of a map, anew when it gets another size. */
+function createCells(root: TgpuRoot) {
+  const newTexture = (size: MapSize) =>
+    root
+      .createTexture({ size, format: WorkingFormat })
+      .$usage("sampled", "render");
+  const newTextures = (size: MapSize) => ({
+    cells: newTexture(size),
+    half: newTexture(size),
+  });
+  let size: MapSize = [1, 1];
+  let textures = newTextures(size);
+  return (wanted: MapSize) => {
+    if (wanted[0] !== size[0] || wanted[1] !== size[1]) {
+      for (const texture of Object.values(textures)) texture.destroy();
+      size = wanted;
+      textures = newTextures(size);
+    }
+    return textures;
   };
-  const pipelines = { gather: pipelineOf(gather), spread: pipelineOf(spread) };
-  const settings = root.createBuffer(MapSettings).$usage("uniform");
-  const nothing = newTextures([1, 1]).cells;
+}
+type MapTextures = ReturnType<ReturnType<typeof createCells>>;
+
+const mapPipeline = (root: TgpuRoot, fragment: typeof gather | typeof spread) =>
+  root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment,
+    targets: { format: WorkingFormat },
+  });
+
+/** Blurs a map across and then down, by way of the other texture. */
+function createSpreading(root: TgpuRoot) {
+  const pipeline = mapPipeline(root, spread);
   const [across, down] = [d.vec2i(1, 0), d.vec2i(0, 1)].map((step) =>
     root.createBuffer(d.vec2i, step).$usage("uniform"),
   );
-  let size: MapSize = [1, 1];
-  let textures = newTextures(size);
+  return ({ cells, half }: MapTextures) => {
+    for (const [step, from, to] of [
+      [across!, cells, half],
+      [down!, half, cells],
+    ] as const) {
+      const read = root.createBindGroup(spreadLayout, {
+        step,
+        cells: from.createView(d.texture2d(d.f32)),
+      });
+      pipeline.with(read).withColorAttachment({ view: to }).draw(3);
+    }
+  };
+}
+
+/** A blurred map of the backdrop alone, which people do not run into. */
+function createMap(root: TgpuRoot) {
+  const pipeline = mapPipeline(root, gather);
+  const spreadOut = createSpreading(root);
+  const texturesOf = createCells(root);
+  const settings = root.createBuffer(MapSettings).$usage("uniform");
+  const nothing = createCells(root)([1, 1]).cells;
   const draw = (
     source: TgpuBindGroup<(typeof sourceLayout)["entries"]>,
     cell: number,
@@ -482,16 +516,11 @@ function createMap(root: TgpuRoot) {
   ) => {
     // Cells stay where they are in the frame, whichever part is drawn.
     const [left, top] = [origin.x % cell, origin.y % cell];
-    const wanted = [
+    const size = [
       Math.ceil((left + width) / cell),
       Math.ceil((top + height) / cell),
     ] as const;
-    if (wanted[0] !== size[0] || wanted[1] !== size[1]) {
-      for (const texture of Object.values(textures)) texture.destroy();
-      size = wanted;
-      textures = newTextures(size);
-    }
-    const { cells, half } = textures;
+    const textures = texturesOf(size);
     settings.write({
       cell,
       first: d.vec2f(-left, -top),
@@ -502,24 +531,90 @@ function createMap(root: TgpuRoot) {
       map: settings,
       before: like?.map ?? nothing.createView(d.texture2d(d.f32)),
     });
-    pipelines.gather
+    pipeline
       .with(source)
       .with(group)
-      .withColorAttachment({ view: cells })
+      .withColorAttachment({ view: textures.cells })
       .draw(3);
-    for (const [step, from, to] of [
-      [across!, cells, half],
-      [down!, half, cells],
-    ] as const) {
-      const read = root.createBindGroup(spreadLayout, {
-        step,
-        cells: from.createView(d.texture2d(d.f32)),
-      });
-      pipelines.spread.with(read).withColorAttachment({ view: to }).draw(3);
-    }
-    return cells.createView(d.texture2d(d.f32));
+    spreadOut(textures);
+    return textures.cells.createView(d.texture2d(d.f32));
   };
   return { settings, draw };
+}
+
+/** The colors around a place: near, wide, and far where some is to be kept. */
+function createMaps(root: TgpuRoot) {
+  const [near, wide, far] = [0, 1, 2].map(() => createMap(root));
+  const again = Rounds.map((alike) => ({ ...createMap(root), alike }));
+  return (
+    source: TgpuBindGroup<(typeof sourceLayout)["entries"]>,
+    cells: ReturnType<typeof cellsOf>,
+    drawn: Drawn,
+    isKeeping: boolean,
+  ) => {
+    const nearView = near!.draw(source, cells.near, drawn);
+    const farMap = () =>
+      again.reduce(
+        (map, { draw, alike }) =>
+          draw(source, cells.far, drawn, { map, alike }),
+        far!.draw(source, cells.far, drawn),
+      );
+    return {
+      near: nearView,
+      nearMap: near!.settings,
+      // It is only looked at when something is to be kept.
+      far: isKeeping ? farMap() : nearView,
+      farMap: isKeeping ? again.at(-1)!.settings : near!.settings,
+      wide: wide!.draw(source, cells.wide, drawn),
+      wideMap: wide!.settings,
+    };
+  };
+}
+
+/** Lays the new backdrop behind people, with what the maps say of the old. */
+function createFinish(root: TgpuRoot) {
+  const settings = root.createBuffer(Settings).$usage("uniform");
+  const linear = root.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+  });
+  const none = root
+    .createTexture({ size: [1, 1], format: WorkingFormat })
+    .$usage("sampled", "render")
+    .createView(d.texture2d(d.f32));
+  const pipeline = root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment: finish,
+    targets: { format: WorkingFormat },
+  });
+  return (
+    source: TgpuBindGroup<(typeof sourceLayout)["entries"]>,
+    maps: ReturnType<ReturnType<typeof createMaps>>,
+    pass: PassInput<typeof params>,
+  ) => {
+    const { picture, origin, params, frame, output } = pass;
+    settings.write({
+      paper: {
+        color: paperColor(params.hue, params.richness, params.brightness),
+        ...{ glow: params.glow, slope: params.slope },
+      },
+      ...settingsOf(picture, pass, params),
+      ...{ fill: params.fill, keep: params.keep },
+      amount: amountOf(params),
+      origin: d.vec2f(origin.x, origin.y),
+      frame: d.vec2f(frame.width, frame.height),
+    });
+    const group = root.createBindGroup(finishLayout, {
+      ...{ settings, linear, picture: picture?.view ?? none },
+      ...maps,
+    });
+    pipeline
+      .with(source)
+      .with(group)
+      .withColorAttachment({ view: output })
+      .draw(3);
+  };
 }
 
 export const backdrop = definePassPlugin({
@@ -547,69 +642,16 @@ export const backdrop = definePassPlugin({
     return { width: reach, height: reach };
   },
   create: (root) => {
-    const [near, wide, far] = [0, 1, 2].map(() => createMap(root));
-    const again = Rounds.map((alike) => ({ ...createMap(root), alike }));
-    const settings = root.createBuffer(Settings).$usage("uniform");
-    const linear = root.createSampler({
-      magFilter: "linear",
-      minFilter: "linear",
-      mipmapFilter: "linear",
-    });
-    const none = root
-      .createTexture({ size: [1, 1], format: WorkingFormat })
-      .$usage("sampled", "render")
-      .createView(d.texture2d(d.f32));
-    const pipeline = root.createRenderPipeline({
-      vertex: common.fullScreenTriangle,
-      fragment: finish,
-      targets: { format: WorkingFormat },
-    });
-    const viewOf = (texture: WorkingTexture) =>
-      texture.createView(d.texture2d(d.f32));
-    return ({ input, output, mask, picture, origin, params, ...sizes }) => {
-      const { frame, photo, width, height } = sizes;
+    const mapsOf = createMaps(root);
+    const drawFinish = createFinish(root);
+    return (pass) => {
+      const { input, mask, photo, params } = pass;
       const source = root.createBindGroup(sourceLayout, {
-        source: viewOf(input),
-        mask: viewOf(mask()),
+        source: input.createView(d.texture2d(d.f32)),
+        mask: mask().createView(d.texture2d(d.f32)),
       });
       const cells = cellsOf(photo, params);
-      const drawn = { width, height, origin };
-      const nearView = near!.draw(source, cells.near, drawn);
-      // It is only looked at when something is to be kept.
-      const farView =
-        params.keep > 0
-          ? again.reduce(
-              (map, { draw, alike }) =>
-                draw(source, cells.far, drawn, { map, alike }),
-              far!.draw(source, cells.far, drawn),
-            )
-          : nearView;
-      settings.write({
-        paper: {
-          color: paperColor(params.hue, params.richness, params.brightness),
-          ...{ glow: params.glow, slope: params.slope },
-        },
-        ...settingsOf(picture, sizes, params),
-        ...{ fill: params.fill, keep: params.keep },
-        amount: amountOf(params),
-        origin: d.vec2f(origin.x, origin.y),
-        frame: d.vec2f(frame.width, frame.height),
-      });
-      const group = root.createBindGroup(finishLayout, {
-        ...{ settings, linear },
-        picture: picture?.view ?? none,
-        near: nearView,
-        nearMap: near!.settings,
-        wide: wide!.draw(source, cells.wide, drawn),
-        wideMap: wide!.settings,
-        far: farView,
-        farMap: params.keep > 0 ? again.at(-1)!.settings : near!.settings,
-      });
-      pipeline
-        .with(source)
-        .with(group)
-        .withColorAttachment({ view: output })
-        .draw(3);
+      drawFinish(source, mapsOf(source, cells, pass, params.keep > 0), pass);
     };
   },
 });

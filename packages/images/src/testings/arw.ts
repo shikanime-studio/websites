@@ -1,8 +1,8 @@
-import { MakeTagId } from "../exif/exif";
-import { buildLosslessJpeg } from "../sensor/lossless-jpeg-fixture";
-import { ArwTag } from "./arw";
-import { withNoise } from "./arw-hidden";
-import { BlockPixels } from "./arw-packed";
+import { ArwTag } from "../codec/arw/arw";
+import { withNoise } from "../codec/arw/arw-hidden";
+import { BlockPixels } from "../codec/arw/arw-packed";
+import { MakeTagId } from "../codec/exif/exif";
+import { buildLosslessJpeg } from "./lossless-jpeg";
 
 /** Builds small ARW files, laid out like those of cameras. */
 

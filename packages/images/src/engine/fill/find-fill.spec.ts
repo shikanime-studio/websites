@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { cover, sceneOf, scenes } from "./fill-fixture";
+import { cover, sceneOf, scenes } from "../../testings/fill";
 import { findFill } from "./find-fill";
 import { CellStep, Pixel, Square } from "./level";
 

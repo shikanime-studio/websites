@@ -1,7 +1,7 @@
-import type { FillCell } from "./cells";
-import type { FillPicture } from "./find-fill";
+import type { FillCell } from "../engine/fill/cells";
+import type { FillPicture } from "../engine/fill/find-fill";
 import * as fc from "fast-check";
-import { CellStep, Pixel, Square } from "./level";
+import { CellStep, Pixel, Square } from "../engine/fill/level";
 
 /** Pictures with a hole in them, of which it is known what was there. */
 

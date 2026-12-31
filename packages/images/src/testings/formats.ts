@@ -1,6 +1,6 @@
-import type { ExportOptions } from "./formats";
+import type { ExportOptions } from "../output/formats";
 import * as fc from "fast-check";
-import { ColorSpaceIdSchema } from "./color-space";
+import { ColorSpaceIdSchema } from "../output/color-space";
 import {
   DepthSchema,
   ExportFormatSchema,
@@ -9,7 +9,7 @@ import {
   LossSchema,
   NotesSchema,
   SharpeningSchema,
-} from "./formats";
+} from "../output/formats";
 
 /** Options as someone may have left them, also those a format can't do. */
 export const anyOptions: fc.Arbitrary<ExportOptions> = fc.record(

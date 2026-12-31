@@ -1,7 +1,8 @@
-import type { TiffFixture } from "./exif/exif-fixture";
+import type { TiffFixture } from "../testings/exif";
 import { readFileSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildTiff, wrapJpeg } from "../testings/exif";
 import { validate } from "./analysis";
 import {
   analyze,
@@ -10,7 +11,6 @@ import {
   analyzeRaf,
   analyzeTiff,
 } from "./analyze";
-import { buildTiff, wrapJpeg } from "./exif/exif-fixture";
 import { FileDataView } from "./file-view";
 import { JpegDataView } from "./img";
 import { read } from "./mutate";

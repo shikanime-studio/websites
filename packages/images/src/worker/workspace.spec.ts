@@ -3,8 +3,8 @@ import { Effect, Layer, ManagedRuntime } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
 import { createMemoryStore } from "../codec/store";
+import { buildTiff, wrapJpeg } from "../testings/exif";
 import { PrivateFiles, Workspace } from "./workspace";
 
 const Jpeg = "image/jpeg";

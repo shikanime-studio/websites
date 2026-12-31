@@ -3,9 +3,9 @@ import type { Overlay } from "./overlay";
 import type { Step } from "./plan";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { builtinPlugins } from "../plugins";
 import { overlaysOf } from "./graph";
-import { anyGraph } from "./graph-fixture";
 import { fitSize, planSteps } from "./plan";
 
 const value = fc.constantFrom(0, 0.5);

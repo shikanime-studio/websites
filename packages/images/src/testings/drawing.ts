@@ -1,5 +1,5 @@
 import type { Pixels } from "../engine/passes/deliver";
-import type { Drawing } from "./drawing";
+import type { Drawing } from "../output/drawing";
 import { Stream } from "effect";
 import { d } from "typegpu";
 import { lookOf, toShaderLook } from "../engine/passes/deliver";

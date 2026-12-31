@@ -5,10 +5,10 @@ import type { MemoryLimits } from "./memory";
 import type { Overlay } from "./overlay";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { defineColorPlugin, definePassPlugin } from "../plugin";
 import { createDrawing } from "./drawing";
 import { overlaysOf } from "./graph";
-import { anyGraph } from "./graph-fixture";
 import {
   createIdentities,
   createMemory,

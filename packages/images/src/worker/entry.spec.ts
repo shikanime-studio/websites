@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModelTagId } from "../codec/exif/exif";
-import { buildTiff } from "../codec/exif/exif-fixture";
 import { NoGpu, StorageFailed } from "../errors";
+import { buildTiff } from "../testings/exif";
+import { connectPorts } from "../testings/port";
 import { serveImageWorker } from "./entry";
 import { PhotoEngine } from "./photo-engine";
-import { connectPorts } from "./port-fixture";
 
 afterEach(() => void vi.unstubAllGlobals());
 

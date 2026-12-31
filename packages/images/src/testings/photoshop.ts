@@ -1,4 +1,4 @@
-import { readAll } from "./bytes";
+import { readAll } from "../output/bytes";
 
 /** Reads the layers of `ImageSourceData` as Adobe's specification says. */
 export async function readLayers(bytes: Uint8Array) {

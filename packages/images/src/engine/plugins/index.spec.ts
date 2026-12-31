@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { checkPlugins, compareStages, paramsOf, slidersOf } from "../plugin";
-import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { builtinPlugins } from "./index";
 
 /** The rules every module follows, whatever it does. */

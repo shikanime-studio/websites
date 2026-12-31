@@ -1,9 +1,17 @@
 import type { TgpuRoot } from "typegpu";
 import type { Overlay, Stroke } from "../graph/overlay";
 import type { Size } from "./framing";
+import type { MaskLayer } from "./masks";
 import { Equal } from "effect";
 import tgpu, { d, std } from "typegpu";
 import { fitSize } from "../graph/plan";
+import {
+  allLayersOf,
+  createMasks,
+  layerOf,
+  MaskFormat,
+  MaskSide,
+} from "./masks";
 
 /**
  * Masks painted by hand. Each has a layer of a texture that lies over the whole
@@ -11,10 +19,6 @@ import { fitSize } from "../graph/plan";
  * before, and one that erases leaves at most what it does not cover. So the
  * order within a stroke does not matter, and a longer one is added to.
  */
-
-/** Pixels of a mask along its longest side, unless the photo is smaller. */
-const MaskSide = 4096;
-const MaskFormat = "r8unorm";
 
 /** A straight piece of a stroke. Lengths are fractions of the photo's height. */
 export const PieceSchema = d.struct({
@@ -130,8 +134,8 @@ export const eraseFragment = tgpu.fragmentFn({ in: strokeIn, out: d.vec4f })(({
   return d.vec4f(1 - coverOf(layout.$.pieces[index]!, at));
 });
 
-/** The masks of one stack of overlays, kept for the next frame. */
-export function createBrushStage(root: TgpuRoot) {
+/** Draws strokes on a mask, on top of what is there. */
+function createPainter(root: TgpuRoot) {
   const pipelineOf = (
     fragment: typeof paintFragment,
     operation: "max" | "min",
@@ -146,26 +150,14 @@ export function createBrushStage(root: TgpuRoot) {
   const paint = pipelineOf(paintFragment, "max");
   const erase = pipelineOf(eraseFragment, "min");
   const aspect = root.createBuffer(d.f32).$usage("uniform");
-
-  const newMasks = ({ width, height }: Size, layers: number) =>
-    root
-      .createTexture({
-        size: [width, height, layers],
-        format: MaskFormat,
-      })
-      .$usage("sampled", "render");
-  let size: Size = { width: 1, height: 1 };
-  let masks = newMasks(size, 1);
-  /** What is on each layer. */
-  let painted: ReadonlyArray<readonly Stroke[]> = [[]];
-
-  function addTo(layer: number, strokes: readonly Stroke[]) {
-    const view = masks.createView("render", {
-      baseArrayLayer: layer,
-      arrayLayerCount: 1,
-    });
+  return (
+    view: MaskLayer,
+    { width, height }: Size,
+    strokes: readonly Stroke[],
+  ) => {
+    aspect.write(width / height);
     for (const stroke of strokes) {
-      const pieces = piecesOf(stroke, size.width / size.height);
+      const pieces = piecesOf(stroke, width / height);
       const buffer = root
         .createBuffer(d.arrayOf(PieceSchema, pieces.length), pieces)
         .$usage("storage");
@@ -175,15 +167,35 @@ export function createBrushStage(root: TgpuRoot) {
         .draw(6, pieces.length);
       buffer.destroy();
     }
-  }
+  };
+}
 
-  /** An empty texture for as many masks. A new one is all zeros. */
-  function startOver(wanted: Size, layers: number) {
+/** The masks of one stack of overlays, kept for the next frame. */
+export function createBrushStage(root: TgpuRoot) {
+  const paint = createPainter(root);
+  let size: Size = { width: 1, height: 1 };
+  let masks = createMasks(root, size, 1);
+  /** What is on each layer. */
+  let painted: ReadonlyArray<readonly Stroke[]> = [[]];
+
+  const startOver = (wanted: Size, layers: number) => {
     masks.destroy();
     size = wanted;
-    masks = newMasks(size, layers);
-    painted = Array.from<readonly Stroke[]>({ length: layers }).fill([]);
-    aspect.write(size.width / size.height);
+    masks = createMasks(root, size, layers);
+  };
+
+  /** What there is to add to each layer, on new ones if it can't be added. */
+  function whatIsNew(photo: Size, wanted: ReadonlyArray<readonly Stroke[]>) {
+    const fitted = fitSize(photo.width, photo.height, MaskSide);
+    if (wanted.length <= painted.length && Equal.equals(size, fitted)) {
+      const added = wanted.map((strokes, layer) =>
+        strokesToAdd(painted[layer]!, strokes),
+      );
+      if (added.every((strokes) => strokes !== null)) return added;
+    }
+    startOver(fitted, wanted.length);
+    painted = [];
+    return wanted;
   }
 
   return {
@@ -193,23 +205,14 @@ export function createBrushStage(root: TgpuRoot) {
         mask.kind === "brush" ? [mask.strokes] : [],
       );
       if (wanted.length > 0) {
-        const fitted = fitSize(photo.width, photo.height, MaskSide);
-        const canStay =
-          wanted.length <= painted.length && Equal.equals(size, fitted);
-        const added = wanted.map((strokes, layer) =>
-          canStay ? strokesToAdd(painted[layer]!, strokes) : strokes,
+        whatIsNew(photo, wanted).forEach((strokes, layer) =>
+          paint(layerOf(masks, layer), size, strokes),
         );
-        if (!canStay || added.includes(null)) {
-          startOver(fitted, wanted.length);
-          wanted.forEach((strokes, layer) => addTo(layer, strokes));
-        } else {
-          added.forEach((strokes, layer) => addTo(layer, strokes!));
-        }
         painted = [...wanted, ...painted.slice(wanted.length)];
       }
       let next = 0;
       return overlays.map(({ mask }) => (mask.kind === "brush" ? next++ : 0));
     },
-    view: () => masks.createView(d.texture2dArray(d.f32)),
+    view: () => allLayersOf(masks),
   };
 }

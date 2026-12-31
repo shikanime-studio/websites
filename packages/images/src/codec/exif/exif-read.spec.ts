@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildRaf, XTrans } from "../raf/raf-fixture";
+import { buildTiff, wrapJpeg } from "../../testings/exif";
+import { buildRaf, XTrans } from "../../testings/raf";
 import { ModelTagId } from "./exif";
-import { buildTiff, wrapJpeg } from "./exif-fixture";
 import { readExif } from "./exif-read";
 
 const read = (bytes: Uint8Array<ArrayBuffer>, mimeType: string) =>

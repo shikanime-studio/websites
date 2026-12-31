@@ -1,11 +1,11 @@
-import type { Scene } from "../engine/fill/fill-fixture";
+import type { Scene } from "../testings/fill";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { scenes } from "../engine/fill/fill-fixture";
 import { findFill } from "../engine/fill/find-fill";
-import { connectPorts } from "../worker/port-fixture";
+import { scenes } from "../testings/fill";
+import { connectPorts } from "../testings/port";
 import { FillFailed, NothingAround } from "./contract";
 import { ObjectFiller } from "./object-filler";
 import { fillerLayer } from "./server";

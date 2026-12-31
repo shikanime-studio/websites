@@ -1,14 +1,11 @@
-import type { ArwFixture } from "../../../../packages/images/src/codec/arw/arw-fixture";
+import type { ArwFixture } from "@shikanime-studio/images/testings/arw";
 import type { FolderFile } from "./folder";
 import { expect, test } from "@playwright/test";
 import { trouble } from "@shikanime-studio/config/attention";
+import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { buildRaf, XTrans } from "@shikanime-studio/images/testings/raf";
+import { compressPixels } from "@shikanime-studio/images/testings/raf-compressed";
 import { ArwTag } from "../../../../packages/images/src/codec/arw/arw";
-import { buildArw } from "../../../../packages/images/src/codec/arw/arw-fixture";
-import { compressPixels } from "../../../../packages/images/src/codec/raf/raf-compressed-fixture";
-import {
-  buildRaf,
-  XTrans,
-} from "../../../../packages/images/src/codec/raf/raf-fixture";
 import {
   colorsAt,
   enter,

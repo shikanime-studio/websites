@@ -1,16 +1,16 @@
-import type { Color } from "../kernel-fixture";
+import type { Color } from "../../testings/kernel";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { luma } from "../color-math";
 import {
   anyPicture,
   applyKernel,
   middleOf,
   PictureSide,
-} from "../kernel-fixture";
+} from "../../testings/kernel";
+import { anyColor, anyLevel } from "../../testings/plugin";
+import { luma } from "../color-math";
 import { createKernelShader } from "../kernel-plugin";
-import { anyColor, anyLevel } from "../plugin-fixture";
 import { createNoiseKernel } from "./noise";
 
 const few = { numRuns: 40 };

@@ -1,7 +1,7 @@
 import type { PhotoEdits, Stamp } from "../lib/edits/edits";
 import { languages } from "@shikanime-studio/design/i18n";
 import { everyColor, toRenderPlugin } from "@shikanime-studio/images";
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { stepsIn } from "../lib/edits/edit-graph";

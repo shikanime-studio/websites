@@ -1,7 +1,7 @@
 import type { Slider } from "../slider";
 import type { Answer } from "./answer";
 import { EffectDeclarationSchema, ParamName } from "@shikanime-studio/images";
-import { anyPassesPlan } from "@shikanime-studio/images/effect-fixture";
+import { anyPassesPlan } from "@shikanime-studio/images/testings/added-effect";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
