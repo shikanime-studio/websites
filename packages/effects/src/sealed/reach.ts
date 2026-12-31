@@ -15,7 +15,7 @@ export const isFunction = (value: unknown): value is Func =>
   typeof value === "function";
 
 const closed = (name: string) =>
-  new TypeError(`An effect can't use the name ${name}`);
+  new TypeError(`A plugin can't use the name ${name}`);
 
 /** The name in `value[key]`, which is made only once. */
 export function nameOf(key: unknown): string {
@@ -69,7 +69,7 @@ export class Made {
     if (isObject && (Array.isArray(target) || this.#all.has(target))) {
       return target;
     }
-    throw new TypeError(`An effect can't change ${name} of what it was given`);
+    throw new TypeError(`A plugin can't change ${name} of what it was given`);
   }
 }
 
@@ -116,6 +116,6 @@ export function construct(value: unknown, args: readonly unknown[]): unknown {
     case RangeError:
       return Reflect.construct(RangeError, args);
     default:
-      throw new TypeError("An effect can't use new for this");
+      throw new TypeError("A plugin can't use new for this");
   }
 }

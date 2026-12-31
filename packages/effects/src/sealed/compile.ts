@@ -2,8 +2,9 @@ import type { Answer, Problem } from "./answer";
 import type { Drawn, PassPixel, PhotoPixel } from "./shader";
 import * as fade from "../fade";
 import { interpret } from "./interpret";
+import { plainOf } from "./plain";
 import { programOf } from "./program";
-import { attempt, isRecord, messageOf, Refused } from "./refused";
+import { attempt, isRecord, messageOf, problemFrom, Refused } from "./refused";
 import { shaderOf } from "./shader";
 
 /**
@@ -38,19 +39,21 @@ const isPassPixel = (value: unknown): value is PassPixel =>
 const shapeProblem = (message: string) =>
   new Refused({ kind: "shape", message });
 
-/** Only what can be sent on as text. */
-const plainOf = (value: unknown): unknown =>
-  JSON.parse(JSON.stringify(value) ?? "null");
+/** What the code of a plugin exports, once all of it was followed. */
+export function exportedBy(source: string) {
+  const program = attempt("syntax", () => programOf(source), syntaxProblem);
+  return attempt("failed", () => interpret(program, { modules: Modules }));
+}
 
 export function compile(source: string): Answer {
   let declaration: unknown;
   try {
-    const program = attempt("syntax", () => programOf(source), syntaxProblem);
-    const { exported: effect, forGpu } = attempt("failed", () =>
-      interpret(program, { modules: Modules }),
-    );
+    const { exported: effect, forGpu } = exportedBy(source);
     if (!isRecord(effect)) {
       throw shapeProblem('Write "export default PhotoEffect.make({ … })"');
+    }
+    if ("run" in effect) {
+      throw shapeProblem("This is an action, which draws nothing");
     }
     const { pixel, ...rest } = effect;
     declaration = attempt("shape", () => plainOf(rest));
@@ -96,10 +99,6 @@ export function compile(source: string): Answer {
       ? { declaration, code }
       : { declaration, code, reads, passes: made };
   } catch (error) {
-    const problem: Problem =
-      error instanceof Refused
-        ? error.problem
-        : { kind: "failed", message: messageOf(error) };
-    return { declaration, problem };
+    return { declaration, problem: problemFrom(error) };
   }
 }
