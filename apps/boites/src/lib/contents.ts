@@ -1,7 +1,6 @@
-import type { Unavailable } from "@shikanime-studio/vfs";
 import type { Asked } from "./entries";
 import type { OpenBox, Store } from "./store";
-import { NotFound } from "@shikanime-studio/vfs";
+import { NotFound, Unavailable } from "@shikanime-studio/vfs";
 import { and, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { Effect, Stream } from "effect";
 import { boxes, contents, people } from "../schema";
@@ -125,16 +124,16 @@ export const eraseDropped = Effect.fnUntraced(function* (
   return count;
 });
 
-/** Some of the bytes of a content of this box. `id` is for who asks. */
+/**
+ * Some of the bytes of a content of this box, or null for none at all. `id` is
+ * for who asks.
+ */
 export const readContent = Effect.fnUntraced(function* (
   store: Store,
-  box: OpenBox,
+  box: Pick<OpenBox, "id" | "owner">,
   { id, revision }: { readonly id: string; readonly revision: string },
   { offset = 0, length }: Asked,
-): Effect.fn.Return<
-  Stream.Stream<Uint8Array, Unavailable>,
-  NotFound | Unavailable
-> {
+): Effect.fn.Return<ReadableStream<Uint8Array> | null, NotFound | Unavailable> {
   const [content] = yield* attempt(() =>
     store.db
       .select()
@@ -151,12 +150,21 @@ export const readContent = Effect.fnUntraced(function* (
   if (!content) return yield* new NotFound({ id });
   const { sizeBytes: size, storage } = content;
   const some = Math.min(length ?? size, size - offset);
-  if (some <= 0) return Stream.empty;
+  if (some <= 0) return null;
   const { owner } = box;
   const { read } = yield* needStorage(store, { owner, storage });
   const bytes = yield* read(content, { offset, length: some });
   return bytes ?? (yield* new NotFound({ id }));
 });
+
+/** The same bytes, for a call to answer with. */
+export const streamOf = (bytes: ReadableStream<Uint8Array> | null) =>
+  bytes === null
+    ? Stream.empty
+    : Stream.fromReadableStream({
+        evaluate: () => bytes,
+        onError: () => new Unavailable({ message: "The file was cut off." }),
+      });
 
 /** The bytes of a revision, whether a file still has it or not. */
 export const readRevision = (
@@ -164,4 +172,4 @@ export const readRevision = (
   box: OpenBox,
   id: string,
   part: Asked,
-) => readContent(store, box, { id, revision: id }, part);
+) => Effect.map(readContent(store, box, { id, revision: id }, part), streamOf);

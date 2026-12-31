@@ -3,8 +3,8 @@ import type { Asker } from "@shikanime-studio/foundation/limits/api-limit";
 import type { Settings } from "@shikanime-studio/std";
 import type { Redacted } from "effect";
 import { App, BoxId, MaySchema } from "@shikanime-studio/boites-sdk/boxes";
-import { Signature } from "@shikanime-studio/std";
 import { Clock, Effect, Option, Schema } from "effect";
+import { seal, unseal } from "./sealed";
 
 /**
  * A pass opens one box for whoever holds it. Boites does not keep it: it says
@@ -30,8 +30,8 @@ const PassText = Schema.StringFromBase64Url.pipe(
 const writeText = Schema.encodeSync(PassText);
 const readText = Schema.decodeUnknownOption(PassText);
 
-const signed = (text: string) => ["box-pass", text] as const;
-const Shown = /^Bearer pass~([\w-]+)~([0-9a-f]+)$/i;
+const Purpose = "box-pass";
+const Shown = /^Bearer pass~(\S+)$/i;
 
 export const givePass = Effect.fnUntraced(function* (
   secret: Redacted.Redacted,
@@ -39,21 +39,17 @@ export const givePass = Effect.fnUntraced(function* (
 ) {
   const now = yield* Clock.currentTimeMillis;
   const text = writeText({ ...holder, until: now + Lasts });
-  const signature = yield* Signature.sign(secret, signed(text));
-  return { token: `pass~${text}~${signature}`, lasts: Lasts };
+  const sealed = yield* seal(secret, Purpose, text);
+  return { token: `pass~${sealed}`, lasts: Lasts };
 });
 
 /** Its text, when this server signed it. */
-const ownText = Effect.fnUntraced(function* (
-  secret: Redacted.Redacted,
-  headers: Headers,
-) {
-  const [, text, signature] =
-    Shown.exec(headers.get("authorization") ?? "") ?? [];
-  if (text === undefined) return null;
-  const isOurs = yield* Signature.isSigned(secret, signed(text), signature);
-  return isOurs ? text : null;
-});
+const ownText = (secret: Redacted.Redacted, headers: Headers) => {
+  const [, sealed] = Shown.exec(headers.get("authorization") ?? "") ?? [];
+  return sealed === undefined
+    ? Effect.succeed(null)
+    : unseal(secret, Purpose, sealed);
+};
 
 /** What the pass in these headers allows, or null without one that works. */
 export const readPass = Effect.fnUntraced(function* (

@@ -184,14 +184,27 @@ sequenceDiagram
   participant F as Fade, for a person
   participant B as Boites
   participant T as Transfert, in its own name
+  participant G as a guest
   F->>B: keep, with the revisions, reader "transfert"
   F->>T: the box, the revisions, and the id of what is kept
-  T->>B: readRevision, for each guest
+  T->>B: showKept, when a guest opens a file
+  B->>T: a pass for what is kept under this id
+  T->>G: go to Boites, with the pass in the address
+  G->>B: the file
   T->>B: letGo, when the link ends
 ```
 
-The reader can do these two things and nothing else in the box. Nothing is
-copied, and the owner's room is used until it lets go.
+An app that signed the person in can also keep their files in their name, with
+itself as the reader. `keep` says how large each revision is.
+
+The bytes go from the storage to the browser of the guest. They don't pass the
+app that made the link, and there is no limit to their size. The pass is signed
+like [the one for a box](#a-pass-for-someone-else), opens only what is kept under
+one id, and ends after ten minutes or once the app lets go. A page that was sent
+to this address from another site may read it, as the pass alone opens it.
+
+The reader can do that, read revisions and let go, and nothing else in the box.
+Nothing is copied, and the owner's room is used until it lets go.
 
 ## What changed
 
