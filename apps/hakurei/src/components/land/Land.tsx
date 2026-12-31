@@ -47,7 +47,7 @@ export function Land() {
         ref={scrollRef}
         role="region"
         // The keyboard scrolls what is focused.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        // eslint-disable-next-line a11y/plain-tabindex
         tabIndex={0}
       >
         <i className="roller" />

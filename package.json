@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:infra",
+    "@distilled.cloud/cloudflare": "catalog:infra",
     "@effect/platform-node": "catalog:runtime",
     "@effect/platform-node-shared": "catalog:infra",
     "alchemy": "catalog:infra",

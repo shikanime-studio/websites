@@ -27,27 +27,21 @@ catalogs:
     vite: 8.3.7
   infra:
     "@alchemy.run/cloudflare": 2.0.0-beta.85
+    "@distilled.cloud/cloudflare": 1.0.0-rc.18
     "@effect/platform-node-shared": 4.1.2
     alchemy: 2.0.0-beta.85
     wrangler: ^4.152.0
   lint:
-    "@e18e/eslint-plugin": ^0.2.0
     "@eslint-community/eslint-plugin-eslint-comments": ^4.7.2
-    "@eslint-react/eslint-plugin": ^2.13.0
     "@tanstack/eslint-plugin-router": ^1.162.0
     eslint: ^9.39.5
-    eslint-plugin-jsx-a11y: ^6.10.2
-    eslint-plugin-perfectionist: ^5.11.0
     eslint-plugin-react-hooks: ^7.1.1
-    eslint-plugin-react-refresh: ^0.5.6
-    eslint-plugin-regexp: ^3.2.0
-    eslint-plugin-unicorn: ^63.0.0
     typescript-eslint: ^8.69.0
   runtime:
     "@agentclientprotocol/sdk": 2.16.1
     "@astryxdesign/core": ^0.5.2
     "@astryxdesign/theme-neutral": ^0.5.2
-    "@babel/parser": ^7.29.8
+    "@babel/parser": ^7.29.21
     "@better-auth/i18n": 1.7.16
     "@better-auth/oauth-provider": 1.7.16
     "@cloudflare/flagship": ^0.6.0
@@ -93,9 +87,8 @@ catalogs:
     vitest: ^4.1.12
     vitest-browser-react: ^2.3.0
   types:
-    "@babel/types": ^7.29.8
+    "@babel/types": ^7.29.20
     "@types/babel__standalone": ^7.1.9
-    "@types/eslint-plugin-jsx-a11y": ^6.10.1
     "@types/google.maps": ^3.67.1
     "@types/node": ^22.20.1
     "@types/react": ^19.2.18

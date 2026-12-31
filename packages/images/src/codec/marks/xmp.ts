@@ -131,8 +131,7 @@ function endOfTag(xml: string, start: number): number {
   throw damaged("A tag has no end");
 }
 
-const NamePattern =
-  /^[\p{L}_][\p{L}\p{N}_.\-]*(?::[\p{L}_][\p{L}\p{N}_.\-]*)?/u;
+const NamePattern = /^[\p{L}_][\p{L}\p{N}_.-]*(?::[\p{L}_][\p{L}\p{N}_.-]*)?/u;
 const AttributePattern = /\s+([^\s=/"'<>]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/y;
 
 const nameAt = (text: string): string => {

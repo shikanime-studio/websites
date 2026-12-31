@@ -62,8 +62,11 @@ node scripts/register-client.mjs --id transfert --name Transfert \
   --redirect $live/accounts-files \
   --redirect $local/accounts \
   --redirect $local/accounts-files \
-  --uses files
+  --uses files --own boxes
 ```
+
+`--own boxes` lets Transfert ask in its own name for what Boites keeps for its
+links. Without it, nobody can open those files.
 
 ## Stack
 
@@ -87,6 +90,7 @@ node scripts/register-client.mjs --id transfert --name Transfert \
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
 | `src/lib/boites/picking.ts`       | files that someone keeps in Boites, to send them     |
+| `src/lib/boites/keeping.ts`       | having Boites keep them for a link, and letting go   |
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
 | `src/i18n/messages.ts`            | the texts in English, French and Japanese            |
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
@@ -111,16 +115,14 @@ node scripts/register-client.mjs --id transfert --name Transfert \
   Send files only with the headers of
   `packages/preview/src/file-headers.ts`.
 - The limit of 100 MiB for a whole transfer is checked by the page. The server
-  checks 100 MiB for each file, 50 files, and the quota.
-- D1 takes 100 values in a statement, so rows are added 20 at a time.
+  checks 100 MiB for each file, 50 files, and the quota. Only the 50 counts for
+  files in Boites.
+- D1 takes 100 values in a statement, so rows are added 16 at a time.
 - The zip is streamed and does not compress: a Worker has 128 MB of memory, and
   photos do not get smaller.
 
 ## Deploy
 
-Merging to `main` does **not** deploy it. After a merge, in `apps/transfert`:
-
-```sh
-pnpm db:migrate:remote         # only when there is a new migration
-pnpm build && pnpm run deploy
-```
+Merging to `main` deploys it, unless its live database still waits for a
+migration: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

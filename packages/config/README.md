@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry                | Gives                                                              | For                                     |
 | -------------------- | ------------------------------------------------------------------ | --------------------------------------- |
-| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint` | `eslint.config.ts`                      |
+| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint`, `choicesLint` | `eslint.config.ts`                      |
 | `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
 | `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
 | `./sized-pictures`   | `sizedPictures`, which makes pictures smaller                      | `vite.config.ts`                        |
@@ -30,6 +30,11 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./local-database` | `changeRows`, `askDatabase`, `changeDatabase` | `tests/testings` |
 | `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
+
+`scripts/pending-migrations.ts` is `pnpm db:pending` in every app with a
+database. It fails while the live database waits for a migration.
+`src/app-builds.ts` says how Cloudflare builds each app, and which changes start
+a build. `alchemy.run.ts` sets that up.
 
 ## A new app
 
@@ -95,8 +100,27 @@ How files are called, by their folder, is a rule of ESLint in `src/eslint.ts`.
 
 `src/lint-rules.ts` names every rule for code and for components, instead of a
 preset: a new version of a plugin brings no rule by surprise. A rule goes in
-there once its plugin has it. `src/eslint.ts` holds what is our own: names of
-files, the size of a component, what a package may do.
+there once its plugin has it. `src/eslint.ts` holds what is about our folders:
+the size of a component, what a package may do.
+
+A plugin comes from ESLint, TypeScript, React or TanStack. What others offered is
+in `src/rules`, as short rules of our own:
+
+- `files/name` — How a file is called
+- `order/…` — The order of imports, exports and their names. `pnpm lint:fix` puts
+  them in order, unless a comment stands in between
+- `modern/…` — Older ways to write something that the language has a shorter or
+  safer one for. A new one is a line in `modern.ts`: what to refuse, as a
+  selector of ESLint, and what to write in its place
+- `react/…` — What React has a newer way for, what it can't follow, and effects
+  that start something and never end it. `react/fast-refresh` lets a file with a
+  component export nothing else, so that a page keeps its state while someone
+  works on it
+- `a11y/…` — What someone can't use who doesn't see the page, or has no mouse.
+  `html.ts` holds what HTML and WAI-ARIA say about elements and roles. A rule
+  looks at one tag, so it says nothing of the whole page, such as its contrast
+
+Slow regular expressions are found by CodeQL, on GitHub.
 
 It reads code only. `nix fmt` looks after Markdown, JSON, YAML and CSS.
 

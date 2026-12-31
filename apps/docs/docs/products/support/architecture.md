@@ -95,4 +95,5 @@ tables are those of the [sign-in](../databases.md).
 `FEEDBACK_PACE` stops one address after 5 new tickets in a minute, and one person
 after 5 messages. The address isn't kept. The 100 new tickets in a day are counted
 in the table, for everyone together, so that nobody can fill the database. Who is
-stopped reads why, and keeps what they wrote.
+stopped reads why, and keeps what they wrote. The numbers are the usual ones: see
+[Change a limit](./develop.md#change-a-limit).

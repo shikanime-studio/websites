@@ -1,4 +1,5 @@
 import type { Draft } from "@shikanime-studio/foundation/sending/draft";
+import type { ChosenFile } from "../../lib/boites/picking";
 import type { Phase } from "../../lib/phase";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
@@ -18,11 +19,11 @@ import { PickedFiles } from "./PickedFiles";
 
 interface ChosenFilesProps {
   phase: Extract<Phase, { _tag: "Chosen" }>;
-  files: readonly File[];
+  files: readonly ChosenFile[];
   maxBytes: number;
   draft: Draft;
   onDraft: (draft: Draft) => void;
-  onAdd: (files: readonly File[]) => void;
+  onAdd: (files: readonly ChosenFile[]) => void;
   onRemove: (index: number) => void;
   onSend: () => void;
 }

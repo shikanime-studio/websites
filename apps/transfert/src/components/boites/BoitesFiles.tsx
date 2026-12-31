@@ -1,25 +1,15 @@
 import type { FileEntry } from "@shikanime-studio/vfs";
 import { Button } from "@astryxdesign/core/Button";
-import { useToast } from "@astryxdesign/core/Toast";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { FileSize } from "@shikanime-studio/std";
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
-import { Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import {
-  fetchFilesAtom,
-  folderAtom,
-  foldersIn,
-  pickFailureWords,
-  wayTo,
-} from "../../lib/boites/picking";
-import { MAX_UPLOAD_SIZE } from "../../lib/transfert";
+import { folderAtom, foldersIn, wayTo } from "../../lib/boites/picking";
 import { FolderFiles } from "./FolderFiles";
 
 type Chosen = ReadonlyMap<string, FileEntry>;
@@ -66,52 +56,29 @@ function OpenFolder({ way, onOpen }: Way) {
 
 interface PickProps {
   readonly files: readonly FileEntry[];
-  readonly onPick: (files: readonly File[]) => void;
+  readonly onPick: (files: readonly FileEntry[]) => void;
 }
 
-/** Brings the chosen files here, or says why that did not work. */
-function useFetching({ files, onPick }: PickProps) {
-  const t = useWords();
-  const failure = useFailure();
-  const toast = useToast();
-  const [{ waiting }, fetchFiles] = useAtom(fetchFilesAtom, {
-    mode: "promiseExit",
-  });
-  const pick = async () => {
-    const exit = await fetchFiles(files);
-    if (Exit.isSuccess(exit)) return onPick(exit.value);
-    const own = (error: Parameters<typeof pickFailureWords>[0]) =>
-      t(pickFailureWords(error));
-    toast({ body: failure(exit.cause, own), type: "error" });
-  };
-  return { waiting, pick };
-}
-
-function PickButton(props: PickProps) {
+function PickButton({ files, onPick }: PickProps) {
   const t = useWords();
   const language = useLanguage();
-  const { waiting, pick } = useFetching(props);
-  const count = props.files.length;
-  const bytes = props.files.reduce((sum, file) => sum + file.size, 0);
+  const count = files.length;
+  const bytes = files.reduce((sum, file) => sum + file.size, 0);
   const size = FileSize.format(bytes, language);
-  const limit = FileSize.format(MAX_UPLOAD_SIZE, language);
-  const isTooMuch = bytes > MAX_UPLOAD_SIZE || count > MaxFiles;
+  const isTooMuch = count > MaxFiles;
   return (
     <Button
-      {...(isTooMuch && {
-        tooltip: t("pick.tooMuch", { count: MaxFiles, limit }),
-      })}
+      {...(isTooMuch && { tooltip: t("pick.tooMuch", { count: MaxFiles }) })}
       isDisabled={count === 0 || isTooMuch}
-      isLoading={waiting}
       label={count === 0 ? t("send.more") : t("pick.add", { count, size })}
-      onClick={() => void pick()}
+      onClick={() => onPick(files)}
       variant="primary"
       width="100%"
     />
   );
 }
 
-/** Goes through the folders of Boites, and brings the chosen files here. */
+/** Goes through the folders of Boites, to choose files that stay there. */
 export function BoitesFiles({
   way,
   onOpen,

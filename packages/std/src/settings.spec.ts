@@ -1,4 +1,12 @@
-import { Config, Effect, Option, Redacted } from "effect";
+import {
+  Cause,
+  Config,
+  Duration,
+  Effect,
+  Exit,
+  Option,
+  Redacted,
+} from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as Settings from "./settings";
@@ -44,6 +52,56 @@ describe("settings", () => {
         const read = Effect.runSync(secret);
         expect(Redacted.value(read)).toBe(value);
         expect(`${String(read)} ${JSON.stringify(read)}`).not.toContain(value);
+      }),
+    );
+  });
+});
+
+const days = fc.integer({ min: 1, max: 10_000 });
+const readFrom = (value: unknown) => Settings.decided({ N: value });
+/** Refused as an error that a log can write down, with the name in it. */
+const isRefused = (work: Effect.Effect<unknown>) => {
+  const exit = Effect.runSyncExit(work);
+  if (Exit.isSuccess(exit)) return false;
+  const error = Cause.squash(exit.cause);
+  return error instanceof Error && error.message.includes('"N"');
+};
+
+describe("what an app decides", () => {
+  it("is as usual until the app is told something else", async () => {
+    await fc.assert(
+      fc.property(fc.nat(), days, days, fc.nat(), (usual, size, told, more) => {
+        const nothing = readFrom(undefined);
+        expect(Effect.runSync(nothing(Settings.amount("N", usual)))).toBe(
+          usual,
+        );
+        expect(Effect.runSync(nothing(Settings.size("N", size)))).toBe(size);
+        // A variable of a Worker is a text, or a number in its JSON.
+        for (const value of [more, String(more)]) {
+          const read = readFrom(value)(Settings.amount("N", usual));
+          expect(Effect.runSync(read)).toBe(more);
+        }
+        const span = readFrom(`${told} days`)(
+          Settings.span("N", Duration.days(size)),
+        );
+        expect(Duration.toDays(Effect.runSync(span))).toBe(told);
+      }),
+    );
+  });
+
+  it("is refused when it makes no sense, and not taken for the usual", async () => {
+    await fc.assert(
+      fc.property(days, days, (some, usual) => {
+        for (const wrong of [-some, some + 0.5, `${some} days`, "many"]) {
+          const read = readFrom(wrong);
+          expect(isRefused(read(Settings.amount("N", usual)))).toBe(true);
+          expect(isRefused(read(Settings.size("N", usual)))).toBe(true);
+        }
+        expect(isRefused(readFrom(0)(Settings.size("N", usual)))).toBe(true);
+        for (const wrong of [`-${some} days`, "0 days", "Infinity", some]) {
+          const read = readFrom(wrong)(Settings.span("N", "1 day"));
+          expect(isRefused(read)).toBe(true);
+        }
       }),
     );
   });

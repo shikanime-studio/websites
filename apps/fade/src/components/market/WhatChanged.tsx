@@ -34,7 +34,7 @@ export function WhatChanged({ before, after }: WhatChangedProps) {
           role="group"
         >
           {places.map((lines, place) => (
-            // eslint-disable-next-line react/no-array-index-key -- They never move.
+            // eslint-disable-next-line react/index-key -- They never move.
             <Place key={place} lines={lines} />
           ))}
         </div>

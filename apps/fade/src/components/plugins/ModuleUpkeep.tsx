@@ -6,11 +6,13 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { presetUpdateFor } from "../../lib/plugins/marketplace";
 import { presetsAtom } from "../../lib/presets/presets";
+import { ActionUpkeep } from "../actions/ActionUpkeep";
 import { EffectUpkeep } from "./EffectUpkeep";
 
 /** Updating and deleting what someone added. */
 export function ModuleUpkeep({ module }: { module: Module }) {
   if (module._tag === "effect") return <EffectUpkeep module={module} />;
+  if (module._tag === "action") return <ActionUpkeep module={module} />;
   if (module._tag !== "preset" || module.preset.origin === undefined) {
     return null;
   }

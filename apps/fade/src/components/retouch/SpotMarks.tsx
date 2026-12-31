@@ -66,7 +66,7 @@ export function SpotMarks() {
       )}
       {spots.map((spot, index) => (
         <SpotMark
-          // Spots have no name but their place in the list.
+          // eslint-disable-next-line react/index-key -- Spots have no other name.
           key={`spot ${String(index)}`}
           label={t("retouch.spot", { number: index + 1 })}
           index={index}

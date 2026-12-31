@@ -4,6 +4,7 @@ import { isTooFast } from "@shikanime-studio/flags/pace";
 import { ipAddress } from "@shikanime-studio/foundation/limits/address";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { Settings } from "@shikanime-studio/std";
 import {
   FeedbackRpcs,
   SenderUnknown,
@@ -15,12 +16,14 @@ import { accountsLayer } from "../lib/accounts";
 import { identity } from "../lib/auth";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { ticketPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import { accountsIdOf } from "../lib/tickets/helpers";
 import { openTicket } from "../lib/tickets/tickets";
 import { tellOfTicket } from "../lib/tickets/told";
 import { accounts } from "../schema";
 
+const decided = Settings.decided(env);
 const introduced = introducedTo({ accountsSite: ACCOUNTS_SITE, site: SITE });
 
 /**
@@ -64,7 +67,10 @@ const handlers = FeedbackRpcs.toLayer({
         : { _tag: "Stranger", replyEmail };
       const now = new Date(yield* Clock.currentTimeMillis);
       const written = { app, message, writer };
-      const id = yield* openTicket(createD1Database(), written, now);
+      const id = yield* openTicket(createD1Database(), written, {
+        ...(yield* decided(ticketPolicy)),
+        now,
+      });
       // Who wrote it does not wait until the studio hears of it.
       waitUntil(
         Effect.runPromise(

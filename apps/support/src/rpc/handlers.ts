@@ -4,11 +4,13 @@ import { isTooFast } from "@shikanime-studio/flags/pace";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { CurrentUser, Visitor } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { Settings } from "@shikanime-studio/std";
 import { NoTicket, SupportRpcs } from "@shikanime-studio/support-sdk/contract";
 import { env, waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { accountsLayer } from "../lib/accounts";
 import { createD1Database } from "../lib/db";
+import { ticketPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import {
   accountsIdOf,
@@ -28,6 +30,8 @@ import { tellHelpers, tellOfAssigned, tellWriter } from "../lib/tickets/told";
 import { accounts } from "../schema";
 
 const now = Effect.map(Clock.currentTimeMillis, (at) => new Date(at));
+
+const policy = Settings.decided(env)(ticketPolicy);
 
 /** Who answers has not to wait until the others hear of it. */
 const later = (
@@ -71,7 +75,9 @@ export const handlersLayer = SupportRpcs.toLayer({
       const { id } = yield* CurrentUser;
       const db = createD1Database();
       const me = yield* accountsIdOf(db, accounts, id);
-      return me === null ? [] : yield* Effect.promise(() => listOwn(db, me));
+      if (me === null) return [];
+      const options = yield* policy;
+      return yield* Effect.promise(() => listOwn(db, me, options));
     }),
   listTickets: ({ state, whose }) =>
     Effect.gen(function* () {
@@ -79,12 +85,15 @@ export const handlersLayer = SupportRpcs.toLayer({
       const db = createD1Database();
       const me = yield* onlyHelper(db, accounts, id);
       const helper = { anyone: undefined, me, nobody: null }[whose];
-      return yield* Effect.promise(() => listAll(db, { state, helper }));
+      const options = yield* policy;
+      return yield* Effect.promise(() =>
+        listAll(db, { state, helper }, options),
+      );
     }),
   getTicket: ({ id, as }) =>
     Effect.gen(function* () {
       const { db, opened } = yield* opening(id, as);
-      return (yield* readTicket(db, opened)).ticket;
+      return (yield* readTicket(db, opened, yield* policy)).ticket;
     }),
   answerTicket: ({ id, as, message }) =>
     Effect.gen(function* () {
@@ -96,7 +105,7 @@ export const handlersLayer = SupportRpcs.toLayer({
         db,
         opened,
         { author: me, message },
-        yield* now,
+        { ...(yield* policy), now: yield* now },
       );
       const about = { id, app, message };
       if (as === "writer") later(tellHelpers(about, helper));
@@ -105,7 +114,7 @@ export const handlersLayer = SupportRpcs.toLayer({
   settleTicket: ({ id, as, state }) =>
     Effect.gen(function* () {
       const { db, opened } = yield* opening(id, as);
-      yield* settleTicket(db, opened, state, yield* now);
+      yield* settleTicket(db, opened, state, { now: yield* now });
     }),
   listHelpers: () =>
     Effect.gen(function* () {
@@ -122,7 +131,7 @@ export const handlersLayer = SupportRpcs.toLayer({
           : (yield* helpers).find((one) => one.id === helper);
       // Someone may have given up the role a moment ago.
       if (chosen === undefined) return yield* new NotAuthorized();
-      const { app, title } = yield* assignTicket(db, id, chosen);
+      const { app, title } = yield* assignTicket(db, id, chosen, yield* policy);
       if (chosen !== null && chosen.id !== me.id) {
         later(tellOfAssigned({ id, app, message: title }, chosen.id));
       }

@@ -1,4 +1,5 @@
 import type {
+  ListedAction,
   ListedEffect,
   ListedPlugin,
   ListedPreset,
@@ -11,6 +12,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   aboutIn,
+  actionUpdateFor,
   listedPresets,
   presetUpdateFor,
   updateFor,
@@ -32,7 +34,11 @@ const preset: fc.Arbitrary<ListedPreset> = fc.record({
   ...said,
   ...{ _tag: fc.constant("preset" as const), modules },
 });
-const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, preset);
+const action: fc.Arbitrary<ListedAction> = fc.record({
+  ...said,
+  ...{ _tag: fc.constant("action" as const), source: fc.string() },
+});
+const listed: fc.Arbitrary<ListedPlugin> = fc.oneof(effect, preset, action);
 const byId = { selector: ({ id }: ListedPlugin) => id };
 const language = fc.constantFrom("en", "fr", "ja");
 
@@ -105,6 +111,22 @@ describe("presetUpdateFor", () => {
           ).toBe(undefined);
           expect(presetUpdateFor(mine, all)).toBe(undefined);
         }
+      }),
+    );
+  });
+});
+
+describe("the update of an action", () => {
+  it("is there once the marketplace has another text of it", async () => {
+    await fc.assert(
+      fc.property(action, line, fc.string(), (one, id, source) => {
+        expect(actionUpdateFor(one, one)).toBeUndefined();
+        expect(actionUpdateFor(one, undefined)).toBeUndefined();
+        expect(actionUpdateFor({ id: one.id, source }, one)).toBe(
+          source === one.source ? undefined : one,
+        );
+        fc.pre(id !== one.id);
+        expect(actionUpdateFor({ id, source }, one)).toBeUndefined();
       }),
     );
   });

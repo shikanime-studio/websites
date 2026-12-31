@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex --
+/* eslint-disable a11y/press-plain --
    What scrolls has to take the keyboard, and no role says "a photo to move". */
 import type { KeyboardEvent } from "react";
 import type { FileItem } from "../../lib/photos/fs";

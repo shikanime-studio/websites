@@ -17,7 +17,7 @@ import {
   settled,
   slider,
 } from "./folder";
-import { listedPlugins } from "./listed";
+import { listedLooks, listedPlugins } from "./listed";
 
 /** Finding modules, adding them, and what is done with them after that. */
 
@@ -217,7 +217,7 @@ const shownTools = plugins.filter(({ id }) => toolLooks[id]?.shown);
 /** By turns, so that no test takes too long. */
 const Turns = 4;
 const everyModule = [
-  ...listedPlugins.map((one) => ({ ...one, label: one.name })),
+  ...listedLooks.map((one) => ({ ...one, label: one.name })),
   ...shownTools,
 ];
 
@@ -307,7 +307,7 @@ test("the list shows modules before and after, and leads to their pages", async 
 });
 
 const [preset, effect] = [true, false].map((isPreset) =>
-  listedPlugins.find((one) => one.isPreset === isPreset)!,
+  listedLooks.find((one) => one.isPreset === isPreset)!,
 );
 for (const { label, id, slider: moved, isNew } of [
   { ...preset!, label: preset!.name, slider: "Strength", isNew: true },
@@ -397,7 +397,7 @@ test("a preset is added to the presets, used, and deleted", async ({
 });
 
 test("without a photo they are shown on a sample", async ({ page }) => {
-  const { name: label, id } = listedPlugins[0]!;
+  const { name: label, id } = listedLooks[0]!;
   await page.goto(`/modules/${id}`);
   const opened = page.getByRole("article", { name: label });
   await expect(opened.getByText("Trying it on a sample.")).toBeVisible();
@@ -415,14 +415,14 @@ test("without a photo they are shown on a sample", async ({ page }) => {
   await expect(listed(page, label)).toBeVisible();
 });
 
-test("every plugin there is can be added, and changes nothing at first", async ({
+test("every effect and preset there is can be added, and changes nothing at first", async ({
   page,
 }) => {
   test.slow();
   await openFolder(page, [camera]);
   const original = await settled(page, name);
   await openMarket(page);
-  for (const { name: label } of listedPlugins) await install(page, label);
+  for (const { name: label } of listedLooks) await install(page, label);
   await expect(page.getByRole("button", { name: "again" })).toHaveCount(0);
   await leavePlugins(page);
   expect(await settled(page, name)).toBe(original);

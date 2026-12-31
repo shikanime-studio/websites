@@ -1,9 +1,11 @@
 import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
+import type { Stores } from "../lib/stores";
 import { Mailer } from "@shikanime-studio/email";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import {
+  BoitesAway,
   TransferRefused,
   TransfertRpcs,
   WrongPassword,
@@ -11,9 +13,11 @@ import {
 import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { Context, Effect, Option, Schema } from "effect";
+import { Context, Effect, Option, Predicate, Schema } from "effect";
 import { Cookies } from "effect/http";
 import { identity } from "../lib/auth";
+import { boitesOfCaller } from "../lib/boites/boites-server";
+import { keepBehind } from "../lib/boites/keeping";
 import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { emailLink } from "../lib/emails/link-email";
@@ -29,8 +33,34 @@ import {
   sentTransfers,
   takeTransfer,
 } from "../lib/transfer-store";
-import { UploadIntentSchema } from "../lib/transfert";
+import { canZip, isOnDevice, UploadIntentSchema } from "../lib/transfert";
+import { workerStores } from "../lib/worker-stores";
 import { accounts, transfers } from "../schema";
+
+/** Has Boites keep the files of a new link, or leaves nothing of the link. */
+const keepOrRemove = Effect.fnUntraced(function* (stores: Stores, id: string) {
+  const link = yield* Effect.promise(() => findTransfer(stores.db, id));
+  if (!link) return yield* new BoitesAway();
+  const refuse = (reason: TransferRefused["reason"]) => () =>
+    Effect.andThen(
+      Effect.promise(() => removeTransfers(stores, eq(transfers.id, id))),
+      new TransferRefused({ reason }),
+    );
+  return yield* keepBehind(stores.db, link).pipe(
+    Effect.provide(boitesOfCaller),
+    Effect.scoped,
+    Effect.catchTags({
+      NotAllowed: refuse("notAllowed"),
+      Denied: refuse("notAllowed"),
+      NotFound: refuse("changed"),
+      Changed: refuse("changed"),
+    }),
+    // Accounts or Boites did not answer. It goes on from here the next time.
+    Effect.mapError((error) =>
+      Predicate.isTagged(error, "TransferRefused") ? error : new BoitesAway(),
+    ),
+  );
+});
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
@@ -57,16 +87,18 @@ export const handlersLayer = TransfertRpcs.toLayer({
       }
       const most = yield* Effect.orDie(sendingRules.mostFor(user.id));
       const mostOfAll = yield* sendingRules.mostOfAll;
+      const stores = workerStores();
       const taken = yield* Effect.promise(() =>
-        takeTransfer(
-          { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
-          user.id,
-          { ...parsed.value, most, mostOfAll },
-        ),
+        takeTransfer(stores, user.id, { ...parsed.value, most, mostOfAll }),
       );
-      return typeof taken === "string"
-        ? yield* new TransferRefused({ reason: taken })
-        : { url: `/t/${taken.id}`, arrived: taken.arrived };
+      if (typeof taken === "string") {
+        return yield* new TransferRefused({ reason: taken });
+      }
+      const { id, arrived } = taken;
+      const kept = parsed.value.files.every(isOnDevice)
+        ? []
+        : yield* keepOrRemove(stores, id);
+      return { url: `/t/${id}`, arrived: [...arrived, ...kept] };
     }),
   getTransferMeta: ({ id }) =>
     Effect.flatMap(Browser, ({ headers }) =>
@@ -90,6 +122,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
           title: transfer.title ?? "",
           message: transfer.message ?? "",
           expiresAt: transfer.expiresAt.toISOString(),
+          zip: canZip(files),
           files: files.map(({ position, filename, sizeBytes }) => ({
             id: fileId(transfer.id, position),
             filename,
@@ -200,7 +233,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
       const user = yield* CurrentUser;
       yield* Effect.promise(() =>
         removeTransfers(
-          { db: createD1Database(), bucket: cloudflareEnv.BUCKET },
+          workerStores(),
           and(eq(transfers.userId, user.id), eq(transfers.id, id)),
         ),
       );

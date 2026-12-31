@@ -20,7 +20,9 @@ const server = { ...requestsClient, store: storeFile };
 
 /** Sends files for a request, once or as often as someone has more. */
 export function useAnswering(request: string) {
-  const [stage, setStage] = useState<Stage>(Stage.Writing({ failure: null }));
+  const [stage, setStage] = useState<Stage>(() =>
+    Stage.Writing({ failure: null }),
+  );
   const [files, setFiles] = useState<readonly File[]>([]);
   // Trying again goes on with the same files, and others are another answer.
   const [id, setId] = useState(randomTransferId);
