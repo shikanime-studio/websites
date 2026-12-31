@@ -15,8 +15,8 @@ have.
 ## See an earlier version
 
 **Versions** is on the left of the photo, in Edit and in Export. If it's folded,
-press the clock at the top. On a phone, the clock shows the versions from the
-foot of the screen.
+press its icon or its name at the edge. On a phone, the clock at the top shows
+the versions from the foot of the screen.
 
 Choose a version. The small picture on each is the photo as it was in
 that version. Rest your mouse on it to see that version on the large photo. The

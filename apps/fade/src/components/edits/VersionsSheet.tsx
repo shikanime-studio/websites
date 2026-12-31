@@ -4,7 +4,7 @@ import { useWords } from "../../i18n/messages";
 import { Explain } from "../controls/Explain";
 import { VersionList } from "./VersionList";
 
-/** The versions over the photo, where there is no room beside it. */
+/** The versions over the photo on a phone, which has no panels. */
 export function VersionsSheet() {
   const t = useWords();
   const { modal, setModal } = useModal();

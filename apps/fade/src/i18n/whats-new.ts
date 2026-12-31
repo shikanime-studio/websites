@@ -322,15 +322,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Versions beside the photo, in Export too",
-        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. The clock at the top opens it when it is folded. Tabs that don't fit scroll with the wheel or a finger.",
+        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. Tabs that don't fit scroll with the wheel or a finger.",
       },
       fr: {
         title: "Les versions à côté de la photo, aussi à l'export",
-        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. L'horloge les ouvre quand elles sont repliées. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
+        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
       },
       ja: {
         title: "バージョンを写真の横に、書き出しでも",
-        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。たたんであるときは、上の時計で開きます。入りきらないタブは、ホイールや指でスクロールできます。",
+        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。入りきらないタブは、ホイールや指でスクロールできます。",
       },
     },
     picture: {
