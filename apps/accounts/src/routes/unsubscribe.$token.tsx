@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { UnsubscribePage } from "../components/pages/UnsubscribePage";
-import { createD1Database } from "../lib/db";
 import { stopEmailNews } from "../lib/email/choice";
 import { unsubscribing } from "../lib/email/unsubscribing";
+import { openDatabase } from "../platform";
 
 const isOutcome = Schema.is(Schema.Literals(["done", "failed"]));
 
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/unsubscribe/$token")({
     handlers: {
       POST: async ({ request, params }) => {
         const owner = unsubscribing().ownerOf(params.token);
-        if (owner !== null) await stopEmailNews(createD1Database(), owner);
+        if (owner !== null) await stopEmailNews(openDatabase(), owner);
         const isFromPage = (await request.text()).includes("page=");
         // A mail program asks without a page, and may not follow another.
         if (!isFromPage)

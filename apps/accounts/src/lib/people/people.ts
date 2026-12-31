@@ -1,13 +1,10 @@
 import type { FoundPerson } from "@shikanime-studio/accounts-sdk/people";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../../schema";
+import type { Database } from "@shikanime-studio/platform";
 import type { PeoplePolicy } from "../policy";
 import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { users, userSettings } from "../../schema";
-
-type Db = DrizzleD1Database<Schema>;
 
 const FirstLetters = /(?<=^|\s)\S/gu;
 
@@ -37,7 +34,7 @@ const spellings = (name: string) => {
 
 /** Those who agreed to it and have `name` in theirs, without `asker`. */
 export const findPeople = (
-  db: Db,
+  db: Database.Db,
   asker: string,
   name: string,
   { mostFound }: PeoplePolicy,
@@ -65,7 +62,7 @@ export const findPeople = (
 
 /** The name and address of someone who can still be found. */
 export const invitePerson = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
 ) {
   const [found] = yield* Effect.promise(() =>
@@ -80,7 +77,7 @@ export const invitePerson = Effect.fnUntraced(function* (
 
 /** When they agreed to be found, or nothing while they do not. */
 export const readFindableSince = (
-  db: Db,
+  db: Database.Db,
   person: string,
 ): Effect.Effect<Date | null> =>
   Effect.promise(async () => {
@@ -92,7 +89,7 @@ export const readFindableSince = (
   });
 
 export const setFindable = (
-  db: Db,
+  db: Database.Db,
   person: string,
   since: Date | null,
 ): Effect.Effect<void> =>

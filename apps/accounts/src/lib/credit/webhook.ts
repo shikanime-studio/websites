@@ -1,6 +1,6 @@
+import type { Database } from "@shikanime-studio/platform";
 import type { Config, Redacted } from "effect";
 import type { CreditPolicy } from "../policy";
-import type { Db } from "./ledger";
 import type { StripeEvent } from "./stripe-event";
 import { microsPerEuro } from "@shikanime-studio/accounts-sdk/prices";
 import { Effect, Match } from "effect";
@@ -10,7 +10,7 @@ import { readEvent } from "./stripe-event";
 const microsOf = (cents: number) => (cents * microsPerEuro) / 100;
 
 /** Changes the credit as Stripe says. What it said before changes nothing. */
-const apply = (db: Db) =>
+const apply = (db: Database.Db) =>
   Match.typeTags<StripeEvent>()({
     Paid: ({ cents, ...paid }) =>
       addPayment(db, { ...paid, micros: microsOf(cents) }),
@@ -28,7 +28,7 @@ const apply = (db: Db) =>
 const answer = (status: number) => new Response(null, { status });
 
 export interface StripeOptions extends Pick<CreditPolicy, "stripeClocksApart"> {
-  readonly db: Db;
+  readonly db: Database.Db;
   readonly secret: Effect.Effect<Redacted.Redacted, Config.ConfigError>;
 }
 

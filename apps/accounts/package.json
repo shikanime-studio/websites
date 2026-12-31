@@ -37,6 +37,7 @@
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
+    "@shikanime-studio/platform": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
@@ -53,7 +54,6 @@
   "devDependencies": {
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
-    "@shikanime-studio/platform": "workspace:*",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",

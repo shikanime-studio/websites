@@ -2,8 +2,8 @@ import type {
   AddedEuros,
   OwnCredit,
 } from "@shikanime-studio/accounts-sdk/own-credit";
+import type { Database } from "@shikanime-studio/platform";
 import type { CreditPolicy } from "../policy";
-import type { Db } from "./ledger";
 import { CreditClosed } from "@shikanime-studio/accounts-sdk/credit";
 import {
   CreditFull,
@@ -19,7 +19,7 @@ import { isOpenTo } from "./open";
 
 /** What someone has to pay with. Nothing is read while it is closed to them. */
 export const ownCredit = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   shown: Pick<CreditPolicy, "mostShown">,
 ) {
@@ -37,7 +37,7 @@ interface Adding extends Pick<CreditPolicy, "stripePatience"> {
 
 /** Starts a payment for more credit, unless they would have too much. */
 export const addCredit = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   { euros, ...patience }: Adding,
 ) {
