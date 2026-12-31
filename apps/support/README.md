@@ -3,7 +3,7 @@
 Where people tell the studio what they think of its apps, and where its admins
 read and answer it.
 
-**Address:** <https://support.shikanime.studio>, not live yet
+**Address:** <https://support.shikanime.studio>
 
 - A form for the whole studio or one app, which every other app can show too.
 - No account needed. Who wants an answer leaves an email address.

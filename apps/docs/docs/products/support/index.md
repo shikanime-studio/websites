@@ -9,8 +9,6 @@ Support is where people tell the studio what they think of its apps, and where
 its admins read and answer it. To use it, read its
 [guide](https://support.shikanime.studio/guide).
 
-> **Note:** Support is not live yet.
-
 ## What it does
 
 - **One form, in every app.** It is on the site itself and on the "News" page of
