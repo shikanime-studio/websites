@@ -100,7 +100,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | `src/lib/sortie/sharing.ts`  | tokens, guests, calendar links, `.ics`                     |
 | `src/lib/sortie/moment.ts` | whether a sortie is to come, on its day, or over     |
 | `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
-| `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
+| `src/lib/sortie/details.ts` | the guests, changed on its page                        |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
 | `src/lib/delivery/`   | the files of a sortie                                      |
 | `src/lib/sortie/new-sortie.ts` | making a sortie |

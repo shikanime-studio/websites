@@ -32,7 +32,6 @@ export function readDraft(
   const { title, about, place, days } = draft;
   return Result.succeed({
     title,
-    description: "",
     window: days ?? firstDays,
     ...placeOf(place),
     timezone: about?.timezone ?? timezone,

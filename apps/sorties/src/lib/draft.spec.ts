@@ -72,7 +72,7 @@ describe("a draft", async () => {
           expect(read(formDrafts.guests(one))).toEqual({ value: guests });
           // No place is a choice too, unlike no draft.
           expect(read(formDrafts.place(one))).toEqual({ value: place });
-          expect(read(formDrafts.notes(one))).toBeNull();
+          expect(read(formDrafts.days(one))).toBeNull();
           expect(read(formDrafts.guests(other))).toBeNull();
         },
       ),

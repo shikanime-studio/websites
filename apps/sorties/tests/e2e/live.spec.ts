@@ -218,7 +218,7 @@ test("nobody shares unaware, and a refusal says why", async ({ browser }) => {
   await expect(share(host.page)).toBeVisible();
 });
 
-test("the others hear in the bell who shares, and who has arrived", async ({
+test("the others hear in the bell each time someone shares, and who has arrived", async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -256,15 +256,26 @@ test("the others hear in the bell who shares, and who has arrived", async ({
   await stand(friend.page, at);
   await expect(onTheDay(friend.page).getByText(/ · There$/)).toBeVisible();
   await rings(host.page, 2);
+  // Whoever stops and begins again says so.
+  await onTheDay(friend.page).getByRole("button", { name: "Stop" }).click();
+  await share(friend.page).click();
+  await rings(host.page, 3);
   await rings(friend.page, 0);
 
   await whenAlive(host.page);
   await bell(host.page).click();
   const list = host.page.getByRole("dialog", { name: "Notifications" });
-  for (const said of ["Sharing where they are", "Arrived"]) {
-    const item = list.getByRole("link", { name: new RegExp(said) });
-    await expect(item).toContainText(`${friendName} · ${title}`);
+  for (const [said, times] of [
+    ["Sharing where they are", 1],
+    ["Arrived", 2],
+  ] as const) {
+    const items = list.getByRole("link", { name: new RegExp(said) });
+    await expect(items).toHaveCount(times);
+    await expect(items.first()).toContainText(`${friendName} · ${title}`);
   }
-  await list.getByRole("link", { name: /Arrived/ }).click();
+  await list
+    .getByRole("link", { name: /Arrived/ })
+    .first()
+    .click();
   await expect(host.page).toHaveURL(link);
 });

@@ -32,9 +32,9 @@ were last seen.
 
 ## Be told
 
-The others get a notification when you begin to share, and one when you arrive.
-Each comes once for a sortie, on its day, and doesn't say where you are. To
-turn them off, see
+The others get a notification each time you begin to share, and one when you
+arrive. Neither says where you are. They come in the bell of every app. To get
+them on your phone too, or to turn them off, see
 [Choose your notifications](https://accounts.shikanime.studio/guide/manage-account#choose-your-notifications).
 
 ## Stop

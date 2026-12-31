@@ -29,7 +29,7 @@ A sortie is over once its date has passed. Nobody has to say so.
 | --------------------- | ----------------------------------------------------------------- |
 | has the link          | date, place, names, and the positions people share                |
 | joined                | also the files, which they can send too, and who is free          |
-| runs it               | also the addresses of the guests, and chooses the date, the place and the notes. Later, finds who joined or was invited by name and address, to invite them again |
+| runs it               | also the addresses of the guests, and chooses the date and the place. Later, finds who joined or was invited by name and address, to invite them again |
 | looks for a guest     | the name and picture of people with a studio account who [agreed to be found](https://accounts.shikanime.studio/guide/manage-account), and the address of the one they pick |
 
 Google only tells Sorties *when* someone is busy, not why. Leaving a sortie

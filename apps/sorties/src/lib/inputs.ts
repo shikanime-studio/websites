@@ -43,9 +43,6 @@ export const ShareToken = Schema.String.check(
   isPattern(SHARE_TOKEN, { message: "Expected the end of a sortie's link" }),
 );
 
-/** What to know about a sortie. */
-export const Notes = line(2000);
-
 export const Guests = Schema.Array(
   Schema.Struct({ name: line(80), email: Email }),
 ).check(isMaxLength(20));
@@ -54,7 +51,6 @@ export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,
   shareToken: Schema.optional(ShareToken),
   title: line(120).check(isMinLength(1)),
-  description: Notes,
   startsLocal: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
@@ -95,7 +91,6 @@ export const PlaceQuery = line(120).check(isMinLength(3));
 /** Which field the page has for what is wrong. */
 const FIELDS = new Map<unknown, typeof Unfit.Type.field>([
   ["title", "title"],
-  ["description", "notes"],
   ["guests", "guests"],
 ]);
 

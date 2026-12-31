@@ -66,5 +66,5 @@ test("the page of a sortie is translated too", async ({ browser }) => {
   await makeQuickly(page, "Lanterns");
   await chooseInNavbar(page, "日本語");
   await expect(page.getByRole("region", { name: "ファイル" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "メモ" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "リンク" })).toBeVisible();
 });
