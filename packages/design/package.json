@@ -50,16 +50,16 @@
   "devDependencies": {
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
-    "@testing-library/react": "catalog:test",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "@vitest/browser-playwright": "catalog:test",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "jsdom": "catalog:test",
     "react-dom": "catalog:runtime",
     "typescript": "catalog:types",
-    "vitest": "catalog:test"
+    "vitest": "catalog:test",
+    "vitest-browser-react": "catalog:test"
   },
   "peerDependencies": {
     "@tanstack/react-router": "^1.170.0",

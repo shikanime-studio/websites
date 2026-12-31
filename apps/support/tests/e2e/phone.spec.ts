@@ -6,6 +6,7 @@ test.use(phone());
 testOnPhones([
   "/",
   "/inbox",
+  "/tickets/any",
   "/settings",
   "/guide",
   "/legal/privacy",

@@ -43,16 +43,28 @@ export class FeedbackFull extends Schema.TaggedError<FeedbackFull>()(
   {},
 ) {}
 
-/** What the page of every app may ask, whoever is there. */
+/** Accounts could not be asked who wrote, so nothing was kept. */
+export class SenderUnknown extends Schema.TaggedError<SenderUnknown>()(
+  "SenderUnknown",
+  {},
+) {}
+
+export const TicketId = Schema.NonEmptyString;
+
+/**
+ * What the page of every app may ask, whoever is there. Who has an account says
+ * so with an introduction of Accounts, or by being signed in to Support.
+ */
 export class FeedbackRpcs extends RpcGroup.make(
   Rpc.make("sendFeedback", {
     payload: {
       app: FeedbackApp,
       message: FeedbackMessage,
-      /** Null when they want no answer. */
+      /** For who has no account. Null when they want no answer. */
       replyEmail: Schema.NullOr(ReplyEmail),
     },
-    success: Schema.Void,
-    error: Schema.Union([FeedbackFull, TooFast]),
+    /** Their ticket, for who can open it: null without an account. */
+    success: Schema.NullOr(TicketId),
+    error: Schema.Union([FeedbackFull, SenderUnknown, TooFast]),
   }),
 ) {}

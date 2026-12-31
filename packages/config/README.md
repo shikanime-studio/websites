@@ -43,11 +43,19 @@ export default defineConfig({
 });
 
 // vitest.config.ts
-export default defineConfig({ test: componentTests });
+export default defineConfig({
+  test: componentTests({ pages: ["src/lib/draft.spec.ts"] }),
+});
 
 // playwright.config.ts
 export default studioBrowserTests({ app: "reiya" });
 ```
+
+`componentTests` runs each `.spec.tsx` in Chromium, and all other tests in Node.
+`pages` lists the others that need a page. An app also needs
+`@vitest/browser-playwright` and, to render, `vitest-browser-react`. The plugin
+of TanStack Start is not there, so `src/start-on-page.ts` stands in for what
+components use of it.
 
 Give the app a port of its own in `packages/design/src/ports.ts`. `pnpm dev`, the
 browser tests and the other apps all take it from there.

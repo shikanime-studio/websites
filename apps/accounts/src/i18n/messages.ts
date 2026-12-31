@@ -59,13 +59,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "Apps",
     "nav.people": "People",
     "role.user": "User",
+    "role.support": "Support",
     "role.developer": "Developer",
     "role.admin": "Admin",
     "role.closed": "This page needs another role",
     "role.closedHint": "An admin of the studio can give it to you.",
     "people.title": "People and roles",
     "people.lead":
-      "Developers can register apps and look after their own. Admins look after every app, and choose who has which role.",
+      "Support answers what people write to us. Developers can register apps and look after their own. Admins do all of it, look after every app, and choose who has which role.",
     "people.search": "Search by email address",
     "people.role": "Role of {name}",
     "people.own": "Another admin has to change your own role",
@@ -194,6 +195,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Find people who agreed to it by their name, to invite them",
     "scope.sorties.about.read":
       "See your sorties about what this app shows, such as a convention",
+    "scope.sorties.files.send":
+      "See which sorties you are on, and send files to everyone on them",
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
@@ -260,13 +263,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "Apps",
     "nav.people": "Personnes",
     "role.user": "Utilisateur",
+    "role.support": "Support",
     "role.developer": "Développeur",
     "role.admin": "Admin",
     "role.closed": "Cette page demande un autre rôle",
     "role.closedHint": "Un admin du studio peut vous le donner.",
     "people.title": "Personnes et rôles",
     "people.lead":
-      "Les développeurs peuvent enregistrer des apps et gérer les leurs. Les admins gèrent toutes les apps et choisissent le rôle de chacun.",
+      "Le support répond à ce que l'on nous écrit. Les développeurs peuvent enregistrer des apps et gérer les leurs. Les admins font tout cela, gèrent toutes les apps et choisissent le rôle de chacun.",
     "people.search": "Chercher par adresse e-mail",
     "people.role": "Rôle de {name}",
     "people.own": "Un autre admin doit changer votre propre rôle",
@@ -398,6 +402,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
     "scope.sorties.about.read":
       "Voir vos sorties liées à ce que montre cette app, comme une convention",
+    "scope.sorties.files.send":
+      "Voir à quelles sorties vous participez, et envoyer des fichiers à leurs participants",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
@@ -460,13 +466,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "アプリ",
     "nav.people": "メンバー",
     "role.user": "ユーザー",
+    "role.support": "サポート",
     "role.developer": "開発者",
     "role.admin": "管理者",
     "role.closed": "このページには別の権限が必要です",
     "role.closedHint": "スタジオの管理者が権限を付与できます。",
     "people.title": "メンバーと権限",
     "people.lead":
-      "開発者はアプリを登録し、自分のアプリを管理できます。管理者はすべてのアプリを管理し、各メンバーの権限を決めます。",
+      "サポートは届いたお問い合わせに返信できます。開発者はアプリを登録し、自分のアプリを管理できます。管理者はそのすべてに加え、全アプリを管理し、各メンバーの権限を決めます。",
     "people.search": "メールアドレスで検索",
     "people.role": "{name} の権限",
     "people.own": "自分の権限は、ほかの管理者だけが変更できます",
@@ -597,6 +604,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
     "scope.sorties.about.read":
       "このアプリのイベントなどについての、あなたの予定を見る",
+    "scope.sorties.files.send":
+      "あなたが参加する予定を見て、参加者全員にファイルを送る",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",

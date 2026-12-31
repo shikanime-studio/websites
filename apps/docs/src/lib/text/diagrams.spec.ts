@@ -1,14 +1,15 @@
-// @vitest-environment jsdom
-import { globSync, readFileSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { drawDiagram } from "./diagrams";
 import { saidIn, shownIn } from "./diagrams-fixture";
 
-const files = globSync(["docs/**/*.md", "../../packages/*/README.md"]);
-const written = files.flatMap((file) =>
+const files = import.meta.glob<string>(
+  ["/docs/**/*.md", "../../../../../packages/*/README.md"],
+  { eager: true, import: "default", query: "?raw" },
+);
+const written = Object.entries(files).flatMap(([file, text]) =>
   Array.from(
-    readFileSync(file, "utf8").matchAll(/^```mermaid\n([\s\S]*?)^```$/gm),
+    text.matchAll(/^```mermaid\n([\s\S]*?)^```$/gm),
     ([, source = ""], index) => ({
       name: `${file}, ${String(index + 1)}`,
       source,

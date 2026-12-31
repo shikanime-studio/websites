@@ -4,5 +4,30 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [typegpu()],
-  test: componentTests,
+  test: componentTests({
+    pages: [
+      "src/lib/ask/sign-in.spec.ts",
+      "src/lib/compatibility/checks.spec.ts",
+      "src/lib/edits/edit-session.spec.ts",
+      "src/lib/effects/slow-effects.spec.ts",
+      "src/lib/export/export.spec.ts",
+      "src/lib/export/exporters.spec.ts",
+      "src/lib/photos/gestures.spec.ts",
+      "src/lib/photos/viewer-atoms.spec.ts",
+      "src/lib/plugins/off-atoms.spec.ts",
+      "src/lib/plugins/plugin-atoms.spec.ts",
+      "src/lib/presets/presets.spec.ts",
+      "src/lib/scopes/scope-atoms.spec.ts",
+      "src/lib/settings.spec.ts",
+      "src/lib/shortcuts/saved-shortcuts.spec.ts",
+      "src/lib/shortcuts/shortcuts.spec.ts",
+      "src/lib/troubleshooting/recorder.spec.ts",
+      "src/lib/troubleshooting/watch-page.spec.ts",
+      "src/lib/troubleshooting/watch.spec.ts",
+      "src/lib/workspace/layout-atoms.spec.ts",
+      "src/lib/workspace/ready-layouts.spec.ts",
+      "src/lib/workspace/tools.spec.ts",
+      "src/lib/workspace/workspace-atoms.spec.ts",
+    ],
+  }),
 });

@@ -1,10 +1,8 @@
-// @vitest-environment jsdom
 import type {
   Handover,
   Outcome,
 } from "@shikanime-studio/transfert-sdk/handover";
 import type { FileToSend } from "../sending/files";
-import { Blob as CloneableBlob } from "node:buffer";
 import {
   HandoverRpcs,
   handoverUrl,
@@ -13,13 +11,10 @@ import {
 } from "@shikanime-studio/transfert-sdk/handover";
 import { Effect, Fiber, Result } from "effect";
 import * as fc from "fast-check";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { FileUnread } from "../sending/failures";
 import { answerPort } from "./answer";
 import { askOutcomes, handOver } from "./hand-over";
-
-// That of jsdom goes through no port.
-vi.stubGlobal("Blob", CloneableBlob);
 
 const site = "https://transfert.test";
 

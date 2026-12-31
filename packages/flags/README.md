@@ -136,7 +136,7 @@ of its places apart, and roughly: use `takeUse` for what a plan allows.
 | `1002`         | `PEOPLE_PACE` of every app: calls of one person      |
 | `1003`         | `ADDRESS_PACE` of every app: calls from one address  |
 | `1004`         | Transfert's `PASSWORD_PACE`: passwords for one link  |
-| `1005`         | Support's `FEEDBACK_PACE`: feedback from one address |
+| `1005`         | Support's `FEEDBACK_PACE`: new tickets of one address, answers of one person |
 
 ## Wiring an app
 

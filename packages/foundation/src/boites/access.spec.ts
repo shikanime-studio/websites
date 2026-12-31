@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { Access } from "./contract";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import {

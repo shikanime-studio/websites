@@ -1,15 +1,16 @@
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { messagesOf } from "@shikanime-studio/design/i18n";
-import { cleanup, render, screen } from "@testing-library/react";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
 import { catalogs } from "../../i18n/messages";
 import { CardPictures } from "./CardPictures";
 
 const title = fc.stringMatching(/^[a-z]{1,20}$/);
 const images = fc.uniqueArray(
   fc.record({
-    src: fc.webUrl(),
+    // Of the test itself, as a browser asks for them.
+    src: fc.uuid().map((name) => `/${name}.png`),
     width: fc.integer({ min: 1, max: 4000 }),
     height: fc.integer({ min: 1, max: 4000 }),
   }),
@@ -19,8 +20,9 @@ const images = fc.uniqueArray(
 describe("the pictures of an opened card", () => {
   it("are all there, or its name in their place", async () => {
     await fc.assert(
-      fc.property(title, images, (title, images) => {
-        render(
+      fc.asyncProperty(title, images, async (title, images) => {
+        await cleanup();
+        const { getByRole } = await render(
           <InternationalizationProvider
             locale="en"
             messages={messagesOf(catalogs)}
@@ -28,10 +30,9 @@ describe("the pictures of an opened card", () => {
             <CardPictures card={{ title, images }} />
           </InternationalizationProvider>,
         );
-        expect(screen.getAllByRole("img", { name: title })).toHaveLength(
-          Math.max(images.length, 1),
-        );
-        cleanup();
+        expect(
+          getByRole("img", { name: title, exact: true }).all(),
+        ).toHaveLength(Math.max(images.length, 1));
       }),
     );
   });

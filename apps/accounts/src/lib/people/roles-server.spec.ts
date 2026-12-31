@@ -34,8 +34,13 @@ const at = {
 } as const;
 
 /** Asks as Support does, with a token of its own. */
-const askAdmins = (token: string) =>
-  askApp(RolesRpcs, { ...at, token }, (app) => app.listAdmins()).pipe(
+const askHelpers = (token: string) =>
+  askApp(RolesRpcs, { ...at, token }, (app) =>
+    Effect.all([
+      app.may({ person: someone.id, right: "ticket:treat" }),
+      app.whoMay({ right: "ticket:treat" }),
+    ]),
+  ).pipe(
     Effect.provideService(FetchHttpClient.Fetch, send),
     Effect.runPromiseExit,
   );
@@ -85,9 +90,13 @@ describe("asking what someone is in the studio", () => {
           someone.id,
         );
         const isRole = roles.includes(role);
-        const isListed = role === "admin" && !isBanned;
-        expect(await askAdmins(token)).toEqual(
-          Exit.succeed(isListed ? [someone.id] : []),
+        const helps = (role === "admin" || role === "support") && !isBanned;
+        expect(await askHelpers(token)).toEqual(
+          Exit.succeed([
+            helps,
+            // Their name is their address, in these tests.
+            helps ? [{ id: someone.id, name: someone.email }] : [],
+          ]),
         );
         expect(await ask(token, someone.id)).toEqual(
           Exit.succeed(isRole && !isBanned ? role : "user"),

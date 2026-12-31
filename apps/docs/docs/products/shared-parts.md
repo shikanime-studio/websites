@@ -38,7 +38,7 @@ flowchart LR
 | `packages/sorties-sdk` | what Sorties answers its pages | Sorties |
 | `packages/boites-sdk` | what Boites answers its page and other apps | Boites, Fade |
 | `packages/reiya-sdk` | what Reiya answers, and how to ask it | Reiya |
-| `packages/support-sdk` | how to send feedback, and what Support answers its admins | every app that shows the form, Support |
+| `packages/support-sdk` | how to send feedback, and what Support answers its own pages | every app that shows the form, Support |
 | `packages/config`   | how a workspace is built, linted and tested                   | every app                         |
 | `packages/devtools` | the devtools of the libraries, in development only | Accounts, Fade, Reiya, Sorties, Support, Transfert |
 | `packages/offline`  | opens an app without a connection, and lets it be installed   | every app                         |

@@ -24,6 +24,7 @@ import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
+import { Route as RpcIntroductionRouteImport } from './routes/rpc/introduction'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
 import { Route as RpcPeopleRouteImport } from './routes/rpc/people'
 import { Route as RpcRolesRouteImport } from './routes/rpc/roles'
@@ -112,6 +113,11 @@ const RpcHandlesRoute = RpcHandlesRouteImport.update({
   path: '/rpc/handles',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcIntroductionRoute = RpcIntroductionRouteImport.update({
+  id: '/rpc/introduction',
+  path: '/rpc/introduction',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcNewsRoute = RpcNewsRouteImport.update({
   id: '/rpc/news',
   path: '/rpc/news',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
+  '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/rpc/roles': typeof RpcRolesRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
+  '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/rpc/roles': typeof RpcRolesRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
   '/rpc/handles': typeof RpcHandlesRoute
+  '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
   '/rpc/people': typeof RpcPeopleRoute
   '/rpc/roles': typeof RpcRolesRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
+    | '/rpc/introduction'
     | '/rpc/news'
     | '/rpc/people'
     | '/rpc/roles'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
+    | '/rpc/introduction'
     | '/rpc/news'
     | '/rpc/people'
     | '/rpc/roles'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/news/$id'
     | '/rpc/handles'
+    | '/rpc/introduction'
     | '/rpc/news'
     | '/rpc/people'
     | '/rpc/roles'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   LegalPageRoute: typeof LegalPageRoute
   NewsIdRoute: typeof NewsIdRoute
   RpcHandlesRoute: typeof RpcHandlesRoute
+  RpcIntroductionRoute: typeof RpcIntroductionRoute
   RpcNewsRoute: typeof RpcNewsRoute
   RpcPeopleRoute: typeof RpcPeopleRoute
   RpcRolesRoute: typeof RpcRolesRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/rpc/handles'
       fullPath: '/rpc/handles'
       preLoaderRoute: typeof RpcHandlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/introduction': {
+      id: '/rpc/introduction'
+      path: '/rpc/introduction'
+      fullPath: '/rpc/introduction'
+      preLoaderRoute: typeof RpcIntroductionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/news': {
@@ -605,6 +625,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   NewsIdRoute: NewsIdRoute,
   RpcHandlesRoute: RpcHandlesRoute,
+  RpcIntroductionRoute: RpcIntroductionRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   RpcRolesRoute: RpcRolesRoute,
