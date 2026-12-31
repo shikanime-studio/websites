@@ -106,7 +106,7 @@ test("a step holds all that is moved while it is chosen, until another is added"
   await step(page, "Global").click();
   await hasAll();
   await step(page, "Whole photo 1").click();
-  await changeStep(page, "Remove Whole photo 1");
+  await button(page, "Remove Whole photo 1").click();
   await hasSteps(page);
   await hasAll();
 });
@@ -156,7 +156,7 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await hasSteps(page, "Crop");
   await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await step(page, "Crop").click();
-  await changeStep(page, "Remove Crop");
+  await button(page, "Remove Crop").click();
   await hasSteps(page);
 });
 
@@ -500,8 +500,7 @@ test.describe("on a phone", () => {
     await expect.poll(() => picture(page, camera.name)).toBe(bright);
     await button(page, "Show edits").tap();
     await expect.poll(() => picture(page, camera.name)).toBe(edited);
-    // Its eye is in the menu here, where a finger has room for it.
-    await changeStep(page, "Hide Global");
+    await button(page, "Hide Global").tap();
     await expect.poll(() => picture(page, camera.name)).not.toBe(edited);
     await hasSteps(page, "Whole photo 1");
   });

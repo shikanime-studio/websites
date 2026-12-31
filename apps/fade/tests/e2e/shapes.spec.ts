@@ -182,12 +182,16 @@ test("the photo shows what a step covers", async ({ page }) => {
 
   await page.keyboard.press("o");
   await isVeiled(page, Middle, true);
-  await expect(page.getByRole("switch", { name: "Show mask" })).toBeChecked();
-  await page.keyboard.press("o");
+  const shown = page
+    .getByRole("group", { name: "Zoom" })
+    .getByRole("button", { name: "Show mask" });
+  await expect(shown).toHaveAttribute("aria-pressed", "true");
+  await shown.click();
   await isVeiled(page, Middle, false);
 
   // Another step is pointed at in the graph, and chosen on the photo.
   await button(page, "Global").click();
+  await expect(shown).toBeDisabled();
   await button(page, "Radial 1").hover();
   await isVeiled(page, Middle, true);
   await isVeiled(page, Corner, false);

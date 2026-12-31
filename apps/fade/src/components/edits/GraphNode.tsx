@@ -14,7 +14,7 @@ import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
 import { AddStep } from "./AddStep";
 import { PhotoNode } from "./PhotoNode";
-import { StepMore } from "./StepMore";
+import { StepBin } from "./StepBin";
 import { StepNode } from "./StepNode";
 
 interface GraphNodeProps {
@@ -103,7 +103,7 @@ function BranchNode({ id, ...choice }: Choice & { id: string }) {
       }`}
     >
       <AddStep branch={{ id, ...choice }} />
-      {isSelected && <StepMore />}
+      {isSelected && <StepBin />}
     </div>
   );
 }

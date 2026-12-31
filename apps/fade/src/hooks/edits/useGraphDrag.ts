@@ -31,6 +31,8 @@ interface Grab {
   readonly from: Point;
   readonly at: Point;
   readonly does: "nothing" | "pan" | "carry";
+  /** Whether a finger has stayed long enough, without going anywhere. */
+  readonly isHeld: boolean;
 }
 
 export interface Carried {
@@ -45,7 +47,19 @@ const nodeAt = ({ target }: PointerEvent): string | undefined =>
     target.closest(`[${NodeAttribute}]`)?.getAttribute(NodeAttribute)) ||
   undefined;
 
-/** Moves the graph by its background, and its steps to other places in it. */
+/** Asks for the menu of what is there, as a right click does. */
+const askMenu = ({ x, y }: Point) =>
+  document.elementFromPoint(x, y)?.dispatchEvent(
+    new MouseEvent("contextmenu", {
+      ...{ bubbles: true, cancelable: true },
+      ...{ clientX: x, clientY: y },
+    }),
+  );
+
+/**
+ * Moves the graph by its background, and its steps to other places in it. A
+ * finger that picks up a step and lets it go there asks for its menu.
+ */
 export function useGraphDrag(
   graphView: ReturnType<typeof useGraphView>,
   layout: GraphLayout,
@@ -58,6 +72,8 @@ export function useGraphDrag(
   const grabRef = useRef<Grab | null>(null);
   const holdRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wasDraggedRef = useRef(false);
+  /** Where a finger stayed and lifted, until its menu is asked for. */
+  const heldAtRef = useRef<Point | null>(null);
 
   /** As the pointer is now, which can be ahead of what is drawn. */
   const carriedNow = (): Carried | null => {
@@ -85,6 +101,12 @@ export function useGraphDrag(
     if (does === "carry") return carry();
     moved();
     pan();
+  };
+  /** The first step stays where it is, but has a menu too. */
+  const hold = () => {
+    if (!grabRef.current) return;
+    grabRef.current = { ...grabRef.current, isHeld: true };
+    if (grabRef.current.id) start("carry");
   };
   const release = () => {
     clearTimeout(holdRef.current);
@@ -134,8 +156,21 @@ export function useGraphDrag(
     const refuse = (event: TouchEvent) => {
       if (grabRef.current?.does === "carry") event.preventDefault();
     };
+    // Nor is it a tap, which would close the menu again.
+    const lift = (event: TouchEvent) => {
+      const at = heldAtRef.current;
+      if (!at) return;
+      heldAtRef.current = null;
+      wasDraggedRef.current = false;
+      event.preventDefault();
+      askMenu(at);
+    };
     element?.addEventListener("touchmove", refuse, { passive: false });
-    return () => element?.removeEventListener("touchmove", refuse);
+    element?.addEventListener("touchend", lift, { passive: false });
+    return () => {
+      element?.removeEventListener("touchmove", refuse);
+      element?.removeEventListener("touchend", lift);
+    };
   }, [viewRef]);
 
   const handlers = {
@@ -147,17 +182,18 @@ export function useGraphDrag(
       const id = node && isMovable(graph, node) ? node : undefined;
       grabRef.current = {
         ...{ pointer: event.pointerId, start: at, at },
-        ...{ id, from: pointOf(at), does: "nothing" },
+        ...{ id, from: pointOf(at), does: "nothing", isHeld: false },
       };
-      if (event.pointerType === "mouse" || !id) return;
-      holdRef.current = setTimeout(start, HoldDelay, "carry");
+      if (event.pointerType === "mouse" || !node) return;
+      holdRef.current = setTimeout(hold, HoldDelay);
     },
     onPointerMove: (event: PointerEvent) => {
       const grab = grabRef.current;
       if (grab?.pointer !== event.pointerId) return;
       const at = { x: event.clientX, y: event.clientY };
-      grabRef.current = { ...grab, at };
       const far = Math.hypot(at.x - grab.start.x, at.y - grab.start.y);
+      const isHeld = grab.isHeld && far < DragDistance;
+      grabRef.current = { ...grab, at, isHeld };
       if (grab.does === "carry") carry();
       if (grab.does === "pan") pan();
       if (grab.does !== "nothing" || far < DragDistance) return;
@@ -166,13 +202,15 @@ export function useGraphDrag(
     },
     onPointerUp: (event: PointerEvent) => {
       if (grabRef.current?.pointer !== event.pointerId) return;
-      const dropped = carriedNow();
+      const { isHeld, at } = grabRef.current;
+      const dropped = isHeld ? null : carriedNow();
       if (dropped) {
         const { id, slot } = dropped;
         if (slot) dispatch({ _tag: "moveStep", id, after: slot.after });
         dispatch({ _tag: "select", id });
       }
       release();
+      heldAtRef.current = isHeld ? at : null;
     },
     // The browser takes over a finger that scrolls.
     onPointerCancel: (event: PointerEvent) => {
