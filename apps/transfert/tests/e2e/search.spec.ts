@@ -7,7 +7,7 @@ import {
   lookFor,
   testStudioSearch,
 } from "@shikanime-studio/config/studio-search";
-import { sendAsSomeoneNew, smallFiles } from "./sending";
+import { sendAsSomeoneNew, smallFiles } from "../testings/sending";
 
 testStudioSearch("/");
 

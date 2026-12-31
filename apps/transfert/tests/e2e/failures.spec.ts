@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
-import { loseCalls } from "./calls";
-import { field, sendAsSomeoneNew, smallFiles, words } from "./sending";
+import { loseCalls } from "../testings/calls";
+import {
+  field,
+  sendAsSomeoneNew,
+  smallFiles,
+  words,
+} from "../testings/sending";
 
 /** What goes wrong is said, with what helps, and loses nothing. */
 

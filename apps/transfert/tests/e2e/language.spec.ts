@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
-import { SampleId } from "./sample";
+import { SampleId } from "../testings/sample";
 
 test("a link opens in the language the browser asks for", async ({
   browser,

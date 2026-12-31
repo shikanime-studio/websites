@@ -5,7 +5,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
 import { Schema } from "effect";
 import * as fc from "fast-check";
-import { sendAsSomeoneNew, smallFiles } from "./sending";
+import { sendAsSomeoneNew, smallFiles } from "../testings/sending";
 
 /** An assistant that looks after the links of someone. */
 

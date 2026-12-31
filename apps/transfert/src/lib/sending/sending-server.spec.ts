@@ -1,9 +1,8 @@
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
-import type { Schema } from "../../schema";
+import type { Platform } from "../../testings/platform";
 import type { ProfileType } from "./person";
 import type { SendingOptions } from "./sending-server";
-import { readdirSync, readFileSync } from "node:fs";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
@@ -20,13 +19,11 @@ import {
   fileUrl,
   MaxFileBytes,
 } from "@shikanime-studio/transfert-sdk/transfer";
-import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { getPlatformProxy } from "wrangler";
-import { plenty } from "../platform-fixture";
+import { plenty, startPlatform, storesOf } from "../../testings/platform";
 import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -39,19 +36,9 @@ vi.setConfig({ testTimeout: 60_000 });
  */
 
 const Site = "https://transfert.test";
-type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
-
+let platform: Platform;
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  platform = await startPlatform();
 }, 60_000);
 afterAll(() => platform.dispose());
 
@@ -76,8 +63,7 @@ interface Asking {
 const tokenOf = ({ app, person }: Asking) => `${app}/${person}`;
 
 const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
-  db: drizzle<Schema>(platform.env.DB),
-  bucket: platform.env.BUCKET,
+  ...storesOf(platform),
   ...plenty,
   site: Site,
   secret: Redacted.make("secret"),

@@ -1,9 +1,9 @@
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
-import { FakeBoites } from "./boites";
-import { signIn } from "./people";
-import { getLink, openSending, ready, smallFiles } from "./sending";
+import { FakeBoites } from "../testings/boites";
+import { signIn } from "../testings/people";
+import { getLink, openSending, ready, smallFiles } from "../testings/sending";
 
 /** Files that someone keeps in Boites are sent as those of their device. */
 

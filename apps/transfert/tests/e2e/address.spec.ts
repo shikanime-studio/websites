@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { phone } from "@shikanime-studio/config/phone-page";
-import { signIn } from "./people";
+import { signIn } from "../testings/people";
 import {
   field,
   openSending,
   sendAsSomeoneNew,
   smallFiles,
   words,
-} from "./sending";
+} from "../testings/sending";
 
 /** What is open over a page is in its address. */
 
