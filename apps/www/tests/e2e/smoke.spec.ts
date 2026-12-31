@@ -131,7 +131,7 @@ test("a section taller than the window can be read to its end", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 420 });
-  await page.goto("/#mission");
+  await page.goto("/#mission", { waitUntil: "networkidle" });
   const foot = page.locator("#mission dl > div").last();
   await page.mouse.move(195, 200);
   for (let i = 0; i < 12 && !(await seen(foot)); i++) {
@@ -171,7 +171,7 @@ for (const { theme, ground } of [
 }
 
 test("the ecosystem tells about the app that is chosen", async ({ page }) => {
-  await page.goto("/#ecosystem");
+  await page.goto("/#ecosystem", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Fade" })).toBeVisible();
 
   await page.getByRole("button", { name: "Sorties" }).click();
@@ -184,7 +184,7 @@ test("the ecosystem tells about the app that is chosen", async ({ page }) => {
 
 test("on a phone each app is one row that opens it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto("/#ecosystem");
+  await page.goto("/#ecosystem", { waitUntil: "networkidle" });
   const row = page.getByRole("row", { name: /Transfert/ });
   await expect(row).toContainText("Sending files");
   const href = await row
@@ -192,6 +192,8 @@ test("on a phone each app is one row that opens it", async ({ page }) => {
     .getAttribute("href");
   // Under its name too, which is no link by itself.
   const reached = async () => {
+    // Only what is on the screen can be reached.
+    await row.scrollIntoViewIfNeeded();
     const { x, y, height } = (await row.boundingBox())!;
     return page.evaluate(
       ([left, top]) =>

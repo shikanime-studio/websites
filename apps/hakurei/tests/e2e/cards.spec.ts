@@ -38,7 +38,10 @@ for (const address of ["/", "/fr/", "/ja/"]) {
     await expect(namesOf(page)).toHaveCount(4);
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 700 });
-      expect(await cutOff(namesOf(page)), `${String(width)}px`).toEqual([]);
+      // A new dev server may reload the page, just when it is measured.
+      await expect(async () => {
+        expect(await cutOff(namesOf(page)), `${String(width)}px`).toEqual([]);
+      }).toPass({ timeout: 10_000 });
     }
   });
 }

@@ -1,21 +1,8 @@
-{
-  callPackage,
-  gnumake,
-  iproute2,
-  lib,
-  liberation_ttf,
-  mesa,
-  node-gyp,
-  nodejs_24,
-  noto-fonts-cjk-sans,
-  noto-fonts-color-emoji,
-  python3,
-  stdenv,
-  testers,
-  util-linux,
-}:
+{ lib, testers }:
 
-# The browser tests of one app, against a server that they start.
+# The browser tests of one app, in a small NixOS of its own. It is a container,
+# so it needs no virtualization, only a Nix that may hand out user IDs: see
+# "Tests" in `apps/docs/docs/contributing/rules.md`.
 {
   # The app, as its folder in `apps` is called.
   app ? name,
@@ -25,94 +12,99 @@
   name,
   playwrightFlags ? [ ],
   # What is done in the folder of the app before the tests.
-  prepare ? "",
-  # Dependencies that are built here, as npm has no program for them.
-  rebuilt ? [ ],
+  prepare ? "true",
   # Whether the app reads the sources of every workspace.
   whole ? false,
 }:
 
-let
-  workspace = callPackage ./workspace.nix { };
-  common = workspace {
-    inherit whole;
-    names = map (name: "@shikanime-studio/${name}") ([ app ] ++ beside);
-  };
-in
-(testers.playwright (
-  common
-  // {
-    inherit browsers playwrightFlags;
-    env =
-      common.env
-      // lib.optionalAttrs (stdenv.hostPlatform.isLinux && browsers.withWebkit or false) {
-        # WebKit draws with it, and looks for it where other systems have it.
-        __EGL_VENDOR_LIBRARY_FILENAMES = "${mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
-      };
-    # What was on the page when a test failed.
-    failureHook = "tail -n +1 test-results/*/*.md || true";
-    # Pages are measured, also in Japanese, which is as wide as its letters.
-    fonts = [
-      liberation_ttf
-      noto-fonts-cjk-sans
-      noto-fonts-color-emoji
-    ];
-    name = "browser-tests-${name}";
-    nativeBuildInputs =
-      common.nativeBuildInputs
-      ++ lib.optionals stdenv.hostPlatform.isLinux [
-        iproute2
-        util-linux
-      ]
-      ++ lib.optionals (rebuilt != [ ]) [
-        gnumake
-        node-gyp
-        python3
-        stdenv.cc
-      ];
-    preBuild =
-      common.preBuild
-      + lib.concatMapStrings (name: ''
-        (
-          cd node_modules/.pnpm/${name}@*/node_modules/${name}
-          node-gyp rebuild --release --nodedir=${nodejs_24}
-        )
-      '') rebuilt
-      + lib.optionalString (prepare != "") ''
-        (cd apps/${app} && ${prepare})
-      ''
-      + lib.optionalString stdenv.hostPlatform.isLinux ''
-        # The sandbox has no network card, so a page would think that it is
-        # offline. This one leads nowhere.
-        withNetworkCard() {
-          unshare --user --map-root-user --net sh -c '
-            set -e
-            ip link set dev lo up
-            ip link add name nowhere type veth peer name other
-            ip address add 192.0.2.1/24 dev nowhere
-            ip link set dev nowhere up
-            ip link set dev other up
-            # WebKit asks for a way out, and not only for a card.
-            ip route add default dev nowhere
-            exec "$@"
-          ' sh "$@"
-        }
-        if withNetworkCard true; then
-          playwright() { withNetworkCard playwright "$@"; }
-        else
-          echo "No network card can be made here, so pages think they are offline."
-        fi
+testers.runNixOSTest (
+  { config, ... }:
+  let
+    # For the machine, which runs Linux also where the test is started on macOS.
+    linux = config.node.pkgs;
+    workspace = linux.callPackage ./workspace.nix { } {
+      inherit whole;
+      names = map (name: "@shikanime-studio/${name}") ([ app ] ++ beside);
+    };
+    run = linux.writeShellApplication {
+      name = "run-tests";
+      runtimeInputs = [ linux.playwright-test ];
+      text = ''
+        cp --recursive --no-preserve=mode ${workspace.src} source
+        cd source
+        ${workspace.install}
+        ${workspace.usePlaywright}
+        cd apps/${app}
+        ${prepare}
+        # NixOS's tests name a screen, which is not there. Chromium looks for it,
+        # and then draws without WebGPU.
+        unset DISPLAY
+        playwright test ${lib.escapeShellArgs playwrightFlags} && exit
+        # What was on the page when a test failed.
+        tail -n +1 test-results/*/*.md || true
+        exit 1
       '';
-    testRoot = "apps/${app}";
-  }
-)).overrideAttrs
+    };
+  in
   {
-    # The report also tells of a test that passed only the second time.
-    installPhase = ''
-      if [ -d playwright-report ]; then
-        cp --recursive playwright-report $out
-      else
-        touch $out
-      fi
+    containers.machine = {
+      environment = {
+        systemPackages = workspace.nativeBuildInputs;
+        variables = workspace.env // {
+          PLAYWRIGHT_BROWSERS_PATH = toString (
+            linux.playwright-driver.browsers.override (
+              {
+                withChromium = false;
+                withFirefox = false;
+                withWebkit = false;
+              }
+              // browsers
+            )
+          );
+        };
+      };
+      # Pages are measured, also in Japanese, which is as wide as its letters.
+      fonts.packages = [
+        linux.liberation_ttf
+        linux.noto-fonts-cjk-sans
+        linux.noto-fonts-color-emoji
+      ];
+      # WebKit draws with it.
+      hardware.graphics.enable = true;
+      # A page without a network card thinks that it is offline. This one leads
+      # nowhere. WebKit asks for a way out, and not only for a card.
+      networking = {
+        localCommands = ''
+          ip link add name nowhere type veth peer name other
+          ip address add 192.0.2.1/24 dev nowhere
+          ip link set dev nowhere up
+          ip link set dev other up
+          ip route add default dev nowhere
+        '';
+        useDHCP = false;
+      };
+      # Workerd comes from npm as a program for a usual Linux.
+      programs.nix-ld.enable = true;
+      users.users.tester.isNormalUser = true;
+      virtualisation.vlans = [ ];
+    };
+    globalTimeout = 3 * 60 * 60;
+    name = "browser-tests-${name}";
+    testScript = ''
+      import os
+      import shutil
+
+      machine.wait_for_unit("multi-user.target")
+      status, _ = machine.execute(
+          "su --login tester --command ${lib.getExe run} >&2", timeout=None
+      )
+      machine.copy_from_machine("/home/tester/source/apps/${app}/playwright-report")
+      if status != 0:
+          # Nix keeps the folder of a build that failed, but not what it made.
+          shutil.move(
+              machine.out_dir / "playwright-report", os.environ["NIX_BUILD_TOP"]
+          )
+      t.assertEqual(status, 0, "Some tests failed")
     '';
   }
+)
