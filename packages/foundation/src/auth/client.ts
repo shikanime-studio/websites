@@ -7,4 +7,4 @@ export {
   type StudioSession,
   studioSession,
 } from "./studio-session";
-export { useSignOut, useStudioUser } from "./use-session";
+export { SessionContext, useSignOut, useStudioUser } from "./use-session";

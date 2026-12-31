@@ -152,7 +152,9 @@ admin has looked at it.
 
 Reiya keeps your account. Once you allow it, it also shows you your plans in
 Sorties that go to a convention, and keeps a copy only on your device. The
-others keep nothing about you, apart from the reports below.
+site shows your photo in its header, which it asks Accounts for, and keeps a copy
+of your name, address and photo only on your device. Links and Docs keep nothing
+about you, apart from the reports below.
 
 ### Assistants
 

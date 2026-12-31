@@ -1,4 +1,5 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
+import type { ComponentType } from "react";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { StudioApps, StudioMark } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
@@ -6,10 +7,22 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { StudioSettingsPanel } from "@shikanime-studio/design/settings";
-import { useLocation } from "@tanstack/react-router";
+import { ClientOnly, useLocation } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { sections } from "../../data/sections";
 import { useSectionOnShow } from "../../hooks/useSectionOnShow";
 import { useWords } from "../../i18n/messages";
+
+/**
+ * Comes after the page, which is read without it too. The header keeps its
+ * place, and stays as it is when it can't be loaded.
+ */
+const SiteUser = lazy<ComponentType>(() =>
+  import("./SiteUser").then(
+    ({ SiteUser }) => ({ default: SiteUser }),
+    () => ({ default: () => null }),
+  ),
+);
 
 /** The bar over every page, which leads to the sections of the front page. */
 export function SiteHeader({ language }: { language: Language }) {
@@ -60,6 +73,13 @@ export function SiteHeader({ language }: { language: Language }) {
           </nav>
           <div className="studio-header__actions">
             <StudioSettingsPanel language={language} page={page} />
+            <div className="studio-header__user">
+              <ClientOnly>
+                <Suspense>
+                  <SiteUser />
+                </Suspense>
+              </ClientOnly>
+            </div>
           </div>
         </div>
       </header>

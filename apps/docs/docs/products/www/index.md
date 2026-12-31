@@ -31,6 +31,13 @@ browser asks for. Press the key with the two sliders in the header for the
 language and the theme. The other apps follow. Each language has its own
 address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
+## Sign in
+
+The last key in the header is **Sign in**, or your photo once you are signed in
+to Accounts. Signing in leads to Accounts and back to the page you were on. Your
+photo opens your account and **Sign out**, which signs you out of Accounts. The
+other apps stay open.
+
 ## Legal pages
 
 The [terms of use](https://shikanime.studio/legal/terms/), the

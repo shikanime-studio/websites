@@ -43,7 +43,7 @@ and this package puts the rest around it:
 | `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
 | `./feedback`       | `Feedback`: where people say what they think of the app, for Support            |
 | `./feedback/subject` | `subjectOf`: what feedback on an app is about, by name                        |
-| `./studio-pages`   | `forStudioPages`: lets the pages of our other apps call this one                |
+| `./studio-pages`   | `forStudioPages`: lets our other apps, and the studio's site, call this one     |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app

@@ -1,3 +1,5 @@
+import { studioSite } from "@shikanime-studio/design/apps";
+import { developmentSite } from "@shikanime-studio/design/ports";
 import { siteConfig } from "@shikanime-studio/sdk/site";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Effect } from "effect";
@@ -24,3 +26,8 @@ export const GOOGLE_CLIENT_ID = Effect.runSync(
     ),
   ),
 );
+
+/** The studio's own site, which people come back to after signing in. */
+export const STUDIO_SITE = import.meta.env.DEV
+  ? developmentSite("www")
+  : studioSite.href;
