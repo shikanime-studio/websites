@@ -33,6 +33,7 @@ of its own, so you can share it.
 Signed in, press **Show my sorties** on the page of a convention. Accounts asks
 once if Reiya may see them. After that, the page lists the sorties to this
 convention that you are on, with their day, their place and how many are going.
+On a computer they are beside the days and place, on a phone below the booths.
 Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
