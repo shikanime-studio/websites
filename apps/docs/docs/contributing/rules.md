@@ -30,6 +30,11 @@ its own.
   are. The skill
   [add-page](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-page/SKILL.md)
   has the details.
+- **States** that something goes through, such as sending a file, are a tagged
+  enum of Effect, with a function that says where each event leads, and an atom
+  that holds them. The skill
+  [add-state](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-state/SKILL.md)
+  has the details.
 - **Packages** of `websites` feel native where they are used. What our own code
   uses looks like [Effect](https://effect.website): one module for each concept,
   used as `OpenList.make`, with typed errors and no promises. What another tool

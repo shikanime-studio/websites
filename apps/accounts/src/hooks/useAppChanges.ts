@@ -2,12 +2,12 @@ import type { RegisteredApp } from "@shikanime-studio/accounts-sdk/contract";
 import type { Secret } from "../components/apps/AppSecret";
 import { useAtomSet } from "@effect/atom-react";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../i18n/messages";
 import { renewSecret } from "../lib/apps";
 import { Client } from "../rpc/client";
-import { useChange } from "./useChange";
 
 export interface AppChanges {
   readonly app: RegisteredApp;

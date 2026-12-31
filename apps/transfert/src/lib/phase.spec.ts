@@ -1,7 +1,7 @@
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { canSend, Phase, reduce, refusalOf } from "./phase";
+import { canSend, next, Phase, PhaseEvent, refusalOf } from "./phase";
 
 const problem = fc.constantFrom(
   "tooMany",
@@ -57,15 +57,15 @@ describe("refusalOf", () => {
   });
 });
 
-describe("reduce", () => {
+describe("next", () => {
   it("sends what fits, and nothing else, whatever came before", async () => {
     await fc.assert(
       fc.property(phase, files, (from, all) => {
-        const chosen = reduce(from, { _tag: "pick", files: all });
+        const chosen = next(from, PhaseEvent.Pick({ files: all }));
         const problem = refusalOf(all);
         expect(chosen).toEqual(Phase.Chosen({ problem }));
         expect(canSend(chosen)).toBe(problem === null);
-        expect(reduce(chosen, { _tag: "send" })).toEqual(
+        expect(next(chosen, PhaseEvent.Send())).toEqual(
           problem ? chosen : Phase.Uploading(),
         );
       }),
@@ -75,7 +75,9 @@ describe("reduce", () => {
   it("is back at the start once every file was left out", async () => {
     await fc.assert(
       fc.property(phase, (from) => {
-        expect(reduce(from, { _tag: "pick", files: [] })).toEqual(Phase.Idle());
+        expect(next(from, PhaseEvent.Pick({ files: [] }))).toEqual(
+          Phase.Idle(),
+        );
       }),
     );
   });
@@ -86,9 +88,9 @@ describe("reduce", () => {
         phase,
         fc.constantFrom("full", "noRoom", "notAllowed", "failed"),
         (from, reason) => {
-          const failed = reduce(from, { _tag: "fail", reason });
+          const failed = next(from, PhaseEvent.Fail({ reason }));
           expect(failed).toEqual(Phase.Chosen({ problem: { reason } }));
-          expect(reduce(failed, { _tag: "send" })).toEqual(Phase.Uploading());
+          expect(next(failed, PhaseEvent.Send())).toEqual(Phase.Uploading());
         },
       ),
     );
@@ -97,11 +99,11 @@ describe("reduce", () => {
   it("carries the link, and forgets it on reset or while files wait", async () => {
     await fc.assert(
       fc.property(phase, fc.string(), access, (from, id, access) => {
-        expect(reduce(from, { _tag: "linkReady", id, access })).toEqual(
+        expect(next(from, PhaseEvent.LinkReady({ id, access }))).toEqual(
           Phase.Done({ id, access }),
         );
-        expect(reduce(from, { _tag: "wait" })).toEqual(Phase.Idle());
-        expect(reduce(from, { _tag: "reset" })).toEqual(Phase.Idle());
+        expect(next(from, PhaseEvent.Wait())).toEqual(Phase.Idle());
+        expect(next(from, PhaseEvent.Reset())).toEqual(Phase.Idle());
       }),
     );
   });

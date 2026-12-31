@@ -1,6 +1,7 @@
 import type { Secret } from "../components/apps/AppSecret";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
+import { Task } from "@shikanime-studio/foundation/task";
+import { useTask } from "@shikanime-studio/foundation/use-task";
 import { Effect } from "effect";
 import { useState } from "react";
 import { registerApp } from "../lib/apps";
@@ -8,40 +9,29 @@ import { redirectsOf } from "../lib/redirects";
 
 /** An app that is typed, and sent to Accounts. It is empty again after that. */
 export function useRegistration(onRegistered: (secret: Secret) => void) {
-  const failure = useFailure();
   const [name, setName] = useState("");
   const [typed, setTyped] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [why, setWhy] = useState<string | null>(null);
+  const { run, task } = useTask();
   const { addresses, refused } = redirectsOf(typed);
 
-  const start = Effect.sync(() => {
-    setIsSending(true);
-    setWhy(null);
-  });
   const finish = (secret: Secret) => {
     setName("");
     setTyped("");
     onRegistered(secret);
   };
-  const register = start.pipe(
-    Effect.andThen(registerApp(name.trim(), addresses)),
-    Effect.matchCause({
-      onFailure: (cause) => setWhy(failure(cause, nothingOwn)),
-      onSuccess: finish,
-    }),
-    Effect.ensuring(Effect.sync(() => setIsSending(false))),
+  const register = Effect.tap(registerApp(name.trim(), addresses), (secret) =>
+    Effect.sync(() => finish(secret)),
   );
 
   return {
     canSend: name.trim() !== "" && addresses.length > 0 && refused.length === 0,
-    isSending,
+    isSending: Task.$is("Running")(task),
     name,
     refused,
-    send: () => void Effect.runPromise(register),
+    send: () => void run(register, nothingOwn),
     setName,
     setTyped,
     typed,
-    why,
+    why: Task.$is("Failed")(task) ? task.why : null,
   };
 }
