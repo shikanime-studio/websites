@@ -1,5 +1,5 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
-import type { CopyState } from "../use-copy";
+import type { Copying } from "../copying";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 /**
@@ -224,7 +224,7 @@ export type SendingWordKey = WordKey<typeof useSendingWords>;
 
 /** What the button that copies a link says. */
 export const copyLabel = {
-  rest: "link.copy",
-  copied: "link.copied",
-  refused: "link.notCopied",
-} as const satisfies Record<CopyState, SendingWordKey>;
+  Rest: "link.copy",
+  Copied: "link.copied",
+  Refused: "link.notCopied",
+} as const satisfies Record<Copying["_tag"], SendingWordKey>;
