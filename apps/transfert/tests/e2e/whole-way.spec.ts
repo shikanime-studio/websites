@@ -1,13 +1,13 @@
 import type { Browser, Page } from "@playwright/test";
-import type { Said } from "./sending";
+import type { Said } from "../testings/sending";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { unzipSync } from "fflate";
-import { expireTransfer } from "./people";
-import { sendAsSomeoneNew } from "./sending";
+import { expireTransfer } from "../testings/people";
+import { sendAsSomeoneNew } from "../testings/sending";
 
 /** Files from one person to another, with nothing made up in between. */
 

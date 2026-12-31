@@ -12,7 +12,7 @@ export default defineConfig({
     launchOptions: { env: { ...process.env, LC_ALL: "C.UTF-8" } },
   },
   webServer: {
-    command: "pnpm db:migrate:local && node tests/e2e/seed.ts && pnpm dev",
+    command: "pnpm db:migrate:local && node tests/testings/seed.ts && pnpm dev",
     url,
     reuseExistingServer: false,
     timeout: 120_000,

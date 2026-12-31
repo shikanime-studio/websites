@@ -8,8 +8,8 @@ import {
 } from "@shikanime-studio/config/phone-page";
 import { answerShareSheet } from "@shikanime-studio/config/share-sheet";
 import * as fc from "fast-check";
-import { signIn } from "./people";
-import { getLink } from "./sending";
+import { signIn } from "../testings/people";
+import { getLink } from "../testings/sending";
 
 /** Sending files from a phone, where a link goes on through its own sheet. */
 

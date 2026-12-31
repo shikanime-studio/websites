@@ -1,7 +1,6 @@
 import type { NewRequest } from "@shikanime-studio/transfert-sdk/requests";
 // @vitest-environment node
-import type { Schema } from "../../schema";
-import type { Platform } from "../platform-fixture";
+import type { Person, Platform } from "../../testings/platform";
 import type { SendingOptions } from "../sending/sending-server";
 import type { RequestsOptions } from "./requests-server";
 import { askApp } from "@shikanime-studio/sdk/ask";
@@ -27,12 +26,16 @@ import {
   fileUrl,
   newTransferId,
 } from "@shikanime-studio/transfert-sdk/transfer";
-import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Redacted, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { plenty, startPlatform } from "../platform-fixture";
+import {
+  newPerson,
+  plenty,
+  startPlatform,
+  storesOf,
+} from "../../testings/platform";
 import { receiveFile } from "../sending/sending-server";
 import { findTransfer, takeTransfer } from "../transfer-store";
 import { answerRequests } from "./requests-server";
@@ -49,24 +52,10 @@ beforeAll(async () => {
 afterAll(() => platform.dispose());
 
 const storeOf = () => ({
-  db: drizzle<Schema>(platform.env.DB),
-  bucket: platform.env.BUCKET,
+  ...storesOf(platform),
   secret: Redacted.make("a secret"),
   ...plenty,
 });
-
-let people = 0;
-async function newPerson(name = "Someone") {
-  const id = `asker-${String(people++)}`;
-  const email = `${id}@transfert.test`;
-  await platform.env.DB.prepare(
-    "insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 1, 0, 0)",
-  )
-    .bind(id, name, email)
-    .run();
-  return { id, name, email, image: null };
-}
-type Person = Awaited<ReturnType<typeof newPerson>>;
 
 const signedIn = (person: Person | null) =>
   Layer.succeed(SignedIn, (answer) =>
@@ -170,7 +159,7 @@ describe("a request for files", () => {
       fc.asyncProperty(
         ...[asking, text, fc.string({ maxLength: 60 }), id, contents],
         async (asked, from, message, id, contents) => {
-          const asker = await newPerson("Ana");
+          const asker = await newPerson(platform, "Ana");
           const mine = pageOf(asker);
           const request = await newRequest(asker, asked);
           const stranger = pageOf(null);
@@ -234,7 +223,7 @@ describe("a request for files", () => {
         contents,
         fc.boolean(),
         async (id, contents, isApp) => {
-          const asker = await newPerson();
+          const asker = await newPerson(platform);
           const store = storeOf();
           const files = filesOf(contents);
           await takeTransfer(store, asker.id, {
@@ -272,7 +261,10 @@ describe("a request for files", () => {
   it("is over when it is closed, and what was sent for it stays", async () => {
     await fc.assert(
       fc.asyncProperty(id, contents, async (id, contents) => {
-        const [asker, other] = [await newPerson(), await newPerson()];
+        const [asker, other] = [
+          await newPerson(platform),
+          await newPerson(platform),
+        ];
         const request = await newRequest(asker);
         const stranger = pageOf(null);
         const files = filesOf(contents);
@@ -316,7 +308,7 @@ describe("a request for files", () => {
   it("takes what fits in the plan of who asks, and not too much at once", async () => {
     await fc.assert(
       fc.asyncProperty(id, contents, fc.nat(80), async (id, contents, most) => {
-        const request = await newRequest(await newPerson());
+        const request = await newRequest(await newPerson(platform));
         const files = filesOf(contents);
         const size = files.reduce((sum, { size }) => sum + size, 0);
         const said = { request, id, from: "x", message: "", files };
