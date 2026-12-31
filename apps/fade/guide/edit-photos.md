@@ -144,16 +144,17 @@ The other gradients show as a dot in a ring. Click one to choose its step.
 - Rest the mouse on a step in the graph, or on its dot or its shape on the
   photo. The red veil goes when the mouse does.
 - With a finger, tap the step, or pull at its shape.
-- To keep the red veil on for the chosen step, press `o`, or switch on **Show
-  mask** in its settings.
+- To keep the red veil on for the chosen step, press `o`, or press the mask in
+  the bar over the photo.
 
 A step for [some colors](#edit-only-some-colors) shows them in color, and the
 rest in gray. A step without a mask covers all of the photo, and shows nothing.
 
 ### Arrange steps
 
-- To rename, move, split or remove a step, or to change where it works,
-  right-click it, or press the three dots on the chosen one.
+- To remove the chosen step, press its bin. The first step always stays.
+- To rename, move or split a step, or to change where it works, right-click it.
+  On a phone, keep a finger on it for a moment, and lift it.
 - To give a step another name, you can also double-click it, or press `F2`. Enter
   keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
@@ -217,11 +218,11 @@ but a door frame or tiles behind someone get a dent: look at them up close.
 
 A step can be for some colors only, such as the blue of a sky.
 
-1. Press **Add step** at the end of the graph, then **Color range**, or turn on
-   **Only a color range** in the settings of a step that has a mask.
-2. Click the color in the photo, or drag over several. Until the step changes
-   something, the photo shows what's in the range in color and the rest in gray.
-   To see that again later, press **Show mask**.
+1. Press **Add step** at the end of the graph, then **Color range**, or choose
+   that under **Applies to** in the settings of a step.
+2. Click the color in the photo, or drag over several. For a moment, the photo
+   shows what's in the range in color and the rest in gray. To see that again,
+   press the mask in the bar over the photo.
 3. To make the range larger, hold Shift or choose **Add**, and click again.
 4. Optional: adjust the hues, saturations and brightnesses with the sliders
    under the strips. **Range softness** lets the range fade out instead of
@@ -251,10 +252,10 @@ opens under the photo, and shows one tool at a time. A second tap on it leaves
 only the photo. Swipe across the photo to go to the next or the previous
 one, or press one in **Library**.
 
-In Color and Effects, **+** at the end of the graph adds a step. The three dots
-on the chosen step split, move, rename, hide or remove it, and show the photo up
-to there. Swipe the graph to move it. To drag a step, keep a finger on it for a
-moment first. The versions are behind the clock at the top.
+In Color and Effects, **+** at the end of the graph adds a step. Swipe the graph
+to move it. Keep a finger on a step for a moment, and drag it to another place.
+Or lift the finger, and a menu can split, move or rename the step, or show the
+photo up to there. The versions are behind the clock at the top.
 
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.

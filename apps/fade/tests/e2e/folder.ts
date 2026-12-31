@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
@@ -403,9 +403,44 @@ export async function addStep(page: Page, name: string, place = "Add step") {
   await item(name).click();
 }
 
-/** What the menu on the chosen step does with it. */
+/** A finger that stays on this for a moment, and lifts there. */
+export async function hold(page: Page, on: Locator) {
+  await on.scrollIntoViewIfNeeded();
+  // What still glides would take the finger for one that goes on scrolling.
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const [now, was] = [(await on.boundingBox())!.x, last];
+        last = now;
+        return now === was;
+      },
+      { intervals: [300] },
+    )
+    .toBe(true);
+  const { x, y, width, height } = (await on.boundingBox())!;
+  const seen = page.viewportSize()!.width;
+  const [left, right] = [Math.max(x, 0), Math.min(x + width, seen)];
+  const client = await page.context().newCDPSession(page);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: (left + right) / 2, y: y + height / 2 }],
+  });
+  await page.waitForTimeout(450);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+}
+
+/** What the menu of the chosen step does with it. */
 export async function changeStep(page: Page, name: string) {
-  await page.getByRole("button", { name: "Change steps", exact: true }).click();
+  const chosen = page
+    .getByRole("list", { name: "Graph" })
+    .locator("[aria-pressed=true]");
+  const hasMouse = await page.evaluate(() => matchMedia("(hover)").matches);
+  if (hasMouse) await chosen.click({ button: "right" });
+  else await hold(page, chosen);
   await page.getByRole("menuitem", { name, exact: true }).click();
 }
 

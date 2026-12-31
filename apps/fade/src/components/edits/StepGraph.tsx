@@ -36,7 +36,7 @@ const Wide: Metrics = {
 
 /** Every button in it is as large as a finger. */
 const Small: Metrics = {
-  node: { width: 184, height: 44 },
+  node: { width: 216, height: 44 },
   joint: { width: 144, height: 44 },
   next: { width: 44, height: 44 },
   gap: { x: 24, y: 8 },

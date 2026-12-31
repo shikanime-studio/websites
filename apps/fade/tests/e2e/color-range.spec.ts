@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { bitmapFile } from "./chart";
 import {
   addStep,
+  choose,
   colorsAt,
   openFolder,
   photo,
@@ -111,23 +112,25 @@ test("colors are picked as they were before the step", async ({ page }) => {
   await expect.poll(async () => (await seen(page))[0]).toEqual(Red);
 });
 
-test("a mask with a range is for those colors within it", async ({ page }) => {
+test("a step goes from a gradient to some colors, and back", async ({
+  page,
+}) => {
   await addStep(page, "Linear gradient");
   await press(page, "Softness", "Home");
   await press(page, "Exposure", "ArrowRight", 30);
-  await expect
-    .poll(async () => (await seen(page, 0.2))[0]![0])
-    .toBeGreaterThan(210);
-  await page.getByRole("switch", { name: "Only a color range" }).click();
+  const top = async (band: number) => (await seen(page, 0.2))[band]!;
+  await expect.poll(async () => (await top(0))[0]).toBeGreaterThan(210);
+  await choose(page, "Applies to", "Color range");
   await pick(page, 2);
-  await expect.poll(async () => (await seen(page, 0.2))[0]).toEqual(Red);
-  const above = await seen(page, 0.2);
-  expect(above[2]![2]).toBeGreaterThan(210);
-  expect(above[1]).toEqual(Green);
-  expect(await seen(page, 0.8)).toEqual(Bands);
-  // Without it, the mask is for everything again.
-  await page.getByRole("switch", { name: "Only a color range" }).click();
-  await expect
-    .poll(async () => (await seen(page, 0.2))[0]![0])
-    .toBeGreaterThan(210);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => top(0)).toEqual(Red);
+  // All of the photo has these colors, and not only the half of the gradient.
+  for (const y of [0.2, 0.8]) {
+    const now = await seen(page, y);
+    expect(now[2]![2]).toBeGreaterThan(210);
+    expect(now[1]).toEqual(Green);
+  }
+  await choose(page, "Applies to", "Linear gradient");
+  await expect(slider(page, "Range hue")).toHaveCount(0);
+  await expect.poll(async () => (await top(0))[0]).toBeGreaterThan(210);
 });

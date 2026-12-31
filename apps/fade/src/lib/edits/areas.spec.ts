@@ -1,5 +1,6 @@
 import type { Layer } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
+import { everyColor } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { areaOf, placeLayer } from "./areas";
@@ -97,19 +98,18 @@ describe("placeLayer", () => {
     );
   });
 
-  it("limits a mask to its colors in any other mask, but not the whole photo", () => {
-    const range = {
-      ...{ hue: 0.5, hueWidth: 0.1, softness: 0.1, inverted: false },
-      ...{ saturationLow: 0, saturationHigh: 1 },
-      ...{ brightnessLow: 0, brightnessHigh: 1 },
-    };
-    const radial = addLayer(createEdits(systemStamp), "radial", systemStamp, {
-      ...{ id: "one", range },
-    });
-    const to = (kind: (typeof PlaceKinds)[number]) =>
-      layerOf(placeLayer(radial, "one", kind, "new"), "one").range;
-    expect(to("linear")).toEqual(range);
-    expect(to("range")).toEqual(range);
-    expect(to("whole")).toBeUndefined();
+  it("works in the area that is chosen and nothing else, but keeps colors for a range", async () => {
+    await fc.assert(
+      fc.property(area, (to) => {
+        const range = { ...everyColor, hue: 0.5, hueWidth: 0.1 };
+        const start = createEdits(systemStamp);
+        const from = to === "radial" ? "linear" : "radial";
+        const limited = addLayer(start, from, systemStamp, {
+          ...{ id: "one", range },
+        });
+        const now = layerOf(placeLayer(limited, "one", to, "new"), "one");
+        expect(now.range).toEqual(to === "range" ? range : undefined);
+      }),
+    );
   });
 });
