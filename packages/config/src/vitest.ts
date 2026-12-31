@@ -57,6 +57,9 @@ export const componentTests = ({ pages = [] }: ComponentTestsOptions = {}) =>
         test: {
           name: "browser",
           include: [inPage, ...pages],
+          setupFiles: [
+            fileURLToPath(new URL("fresh-page.ts", import.meta.url)),
+          ],
           browser: {
             enabled: true,
             headless: true,
