@@ -2,7 +2,7 @@ import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useWords } from "../../i18n/messages";
 import { RareChoices } from "./RareChoices";
 
-/** What most exports go without, folded under the rest on a phone. */
+/** What most exports go without, folded under the rest. */
 export function MoreChoices() {
   const t = useWords();
   return (

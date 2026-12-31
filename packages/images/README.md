@@ -322,7 +322,7 @@ color on the vectorscope.
 
 ### Exporting
 
-`photo.export(overlays, options)` draws at full size, or as large as `resize`
+`photo.export(overlays, options)` draws at full size, or as large as `longEdge`
 says, and answers with a file, sharpened if asked. What each format can hold is
 in `output/formats.ts`, and `settleOptions` makes of any options what the format
 can do:
