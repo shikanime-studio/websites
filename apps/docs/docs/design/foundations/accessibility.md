@@ -5,7 +5,7 @@ position: 5
 # Accessibility
 
 Every part has to work with a finger, a keyboard and a screen reader, in both
-themes and in three languages. The shared parts already do. This page is what to
+themes and in every language. The shared parts already do. This page is what to
 check in your own.
 
 ## What the law asks

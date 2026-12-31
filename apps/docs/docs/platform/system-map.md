@@ -65,7 +65,7 @@ The apps and the private services have separate identities, on purpose:
 
 An account on one gives nothing on the other.
 
-## Two organizations on GitHub
+## Organizations on GitHub
 
 | Organization                                              | Holds                                  |
 | --------------------------------------------------------- | -------------------------------------- |

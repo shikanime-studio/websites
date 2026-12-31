@@ -119,8 +119,9 @@ and what to do.
   Use **Note** for what's good to know, and **Caution** for what loses data or
   can't be undone.
 
-- **Avoid numbers that change by themselves**, such as how many services there
-  are.
+- **Leave out what goes stale**, such as how many services there are, or which
+  version runs. Name the things, or link to the file that decides. Keep a number
+  only when the reader needs it to act: a limit, a minimum version, a size.
 
 > **Caution:** The site is public. Leave out secrets, addresses inside the
 > network, private details of the home, and security problems that aren't fixed.

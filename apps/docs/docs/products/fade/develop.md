@@ -7,7 +7,7 @@ label: Develop
 
 Run Fade on your computer, change it, and deploy it. The code is in
 [`apps/fade`](https://github.com/shikanime-studio/websites/tree/main/apps/fade).
-Three packages do the heavy work:
+These packages do the heavy work:
 [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images)
 reads and draws photos,
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people)

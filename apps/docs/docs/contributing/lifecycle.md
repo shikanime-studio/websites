@@ -104,9 +104,9 @@ depend on have some:
 
 | What               | Its version                                                 | Who takes it                                                 |
 | ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| `actions`          | a tag, such as `v10.1.0`                                    | the workflows of every repository                            |
+| `actions`          | a tag                                                       | the workflows of every repository                            |
 | `dashboards`       | a tag                                                       | `manifests`, which names it                                  |
-| images of `machines` | the last tag, the commits since, and the commit: `v1.0.4-331-gf0e657a9` | `manifests`, which pins it with its digest    |
+| images of `machines` | the last tag, the commits since, and the commit | `manifests`, which pins it with its digest    |
 | `devlib`, `skills` | a commit                                                    | the `flake.lock` of who uses them                            |
 
 So a change in one of these reaches nobody until a second pull request raises

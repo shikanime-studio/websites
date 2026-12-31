@@ -173,7 +173,7 @@ sequenceDiagram
   participant B as Bell, in any app
   S->>A: client secret
   A-->>S: a token for accounts.notify
-  S->>A: tellNews: who, words in three languages, page
+  S->>A: tellNews: who, words in every language, page
   A->>A: keep it for who uses the app and did not mute it
   B->>A: getNews, with the cookies of Accounts
   A-->>B: the last 50, and the muted apps

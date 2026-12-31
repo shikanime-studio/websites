@@ -10,10 +10,10 @@ first.
 
 - Every app shows what you change here. Look at two of them, one on a phone, and
   run their browser tests.
-- The words are in three languages, and every app shows them.
+- The words are in every language, and every app shows them.
 - Entries that end in `server`, and `src/auth/server.ts`, are for Workers. Never
   import them in a component.
 - The legal texts are in `src/legal/texts`. Change them only when the task says
-  what they should say, in all three languages, with the date.
+  what they should say, in every language, with the date.
 - To add an entry, add it to `exports` in `package.json` and to the table in
   `README.md`.
