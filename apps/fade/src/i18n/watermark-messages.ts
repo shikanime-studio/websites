@@ -20,6 +20,8 @@ export const watermarkMessages = {
     "watermark.chosen": "The chosen logo",
     "watermark.LogoUnreadable":
       "This browser can't read that picture. Try a PNG.",
+    "watermark.unchosen":
+      "Your watermark has no logo yet. Choose one in Watermark, or choose None.",
     "watermark.missing":
       "The logo is not in this browser any more. Choose it again in Watermark.",
     "watermark.anchor": "Position",
@@ -57,6 +59,8 @@ export const watermarkMessages = {
     "watermark.chosen": "Le logo choisi",
     "watermark.LogoUnreadable":
       "Ce navigateur ne peut pas lire cette image. Essayez un PNG.",
+    "watermark.unchosen":
+      "Votre filigrane n'a pas encore de logo. Choisissez-en un dans Filigrane, ou Aucun.",
     "watermark.missing":
       "Le logo n'est plus dans ce navigateur. Choisissez-le de nouveau dans Filigrane.",
     "watermark.anchor": "Position",
@@ -94,6 +98,8 @@ export const watermarkMessages = {
     "watermark.chosen": "選んだロゴ",
     "watermark.LogoUnreadable":
       "このブラウザではその画像を読み込めません。PNG を試してください。",
+    "watermark.unchosen":
+      "透かしのロゴがまだ選ばれていません。「透かし」でロゴか「なし」を選んでください。",
     "watermark.missing":
       "ロゴがこのブラウザにありません。「透かし」でもう一度選んでください。",
     "watermark.anchor": "位置",

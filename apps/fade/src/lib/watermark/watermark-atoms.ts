@@ -1,5 +1,5 @@
 import type { Watermark } from "@shikanime-studio/images";
-import type { FnContext } from "effect/reactivity/Atom";
+import type { AtomContext, FnContext } from "effect/reactivity/Atom";
 import type { Choice, Shown } from "./watermark";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { fitSize, openWatermark } from "@shikanime-studio/images";
@@ -14,7 +14,8 @@ import {
   withEquality,
   writable,
 } from "effect/reactivity/Atom";
-import { findPicture, keepPicture } from "../backdrops/pictures-store";
+import { keptPictureAtom } from "../backdrops/picture-atoms";
+import { keepPicture } from "../backdrops/pictures-store";
 import { shownPlaceAtom } from "../photos/zoom-atoms";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { keepStorage } from "../projects/place";
@@ -22,7 +23,9 @@ import { workspaceAtom } from "../workspace/workspace-atoms";
 import { readLogo } from "./logo";
 import {
   ChoiceSchema,
+  lacksLogo,
   layingOf,
+  LogoUnchosen,
   shownOf,
   UsualChoice,
   WatermarkId,
@@ -55,30 +58,37 @@ const wantedAtom = make((get): Shown | null =>
   get(hasWatermarkAtom) ? shownOf(get(watermarkChoiceAtom)) : null,
 ).pipe(withEquality(Equal.equals));
 
+/** Never the one before, which would be in the file of a hasty export. */
+const Settled = { suspendOnWaiting: true };
+
+/** The logo itself, from where the panel has it too. */
+const logoOf = (get: AtomContext, id: string) =>
+  get.result(keptPictureAtom(id), Settled).pipe(
+    Effect.map((picture): Watermark["shows"] => ({ _tag: "picture", picture })),
+    Effect.catchTag("PictureMissing", () => new WatermarkMissing({ id })),
+  );
+
 /** The same with the logo itself. */
-const readShown = Effect.fnUntraced(function* (
-  shown: Shown,
-): Effect.fn.Return<
-  Watermark["shows"],
-  Effect.Error<ReturnType<typeof findPicture>> | WatermarkMissing
-> {
-  if (shown._tag === "text") return shown;
-  const { id } = shown;
-  const picture = yield* findPicture(id);
-  if (!picture) return yield* new WatermarkMissing({ id });
-  return { _tag: "picture", picture };
-});
+const showsAtom = make(
+  Effect.fnUntraced(function* (get: AtomContext) {
+    const shown = get(wantedAtom);
+    return shown?._tag === "picture" ? yield* logoOf(get, shown.id) : shown;
+  }),
+);
 
-const showsAtom = make((get) => {
-  const shown = get(wantedAtom);
-  return shown ? readShown(shown) : Effect.succeed(null);
-});
+/** Whether the module waits for a logo, which nobody would see in the file. */
+const waitsForLogoAtom = make(
+  (get) => get(hasWatermarkAtom) && lacksLogo(get(watermarkChoiceAtom)),
+);
 
-/** What exports get now, or nothing. */
-export const watermarkAtom = make((get) =>
-  Effect.map(get.result(showsAtom), (shows): Watermark | undefined =>
-    shows ? { shows, ...layingOf(get(watermarkChoiceAtom)) } : undefined,
-  ),
+/** What exports get now, or nothing, or why there can be no export. */
+export const watermarkAtom = make(
+  Effect.fnUntraced(function* (get: AtomContext) {
+    if (get(waitsForLogoAtom)) return yield* new LogoUnchosen();
+    const shows = yield* get.result(showsAtom, Settled);
+    const laying = layingOf(get(watermarkChoiceAtom));
+    return shows ? ({ shows, ...laying } satisfies Watermark) : undefined;
+  }),
 );
 
 const openedAtom = make((get) =>
@@ -123,14 +133,14 @@ export const laidWatermarkAtom = make((get) => {
   };
 });
 
-/** Keeps a logo, and puts it on the photos. */
+/** Keeps a logo, which is on the photos unless someone chose a text or none. */
 export const chooseLogoAtom = fn(
   Effect.fnUntraced(function* (file: File, { registry }: FnContext) {
     const id = yield* keepPicture(yield* readLogo(file));
     // Firefox asks the user, and nothing here waits for the answer.
     yield* Effect.forkDetach(keepStorage);
-    registry.set(watermarkChoiceAtom, { kind: "picture", picture: id });
-    // The same one may have been missing until now.
-    registry.refresh(showsAtom);
+    // It may have been missing until now.
+    registry.refresh(keptPictureAtom(id));
+    registry.set(watermarkChoiceAtom, { picture: id });
   }),
 );

@@ -25,6 +25,7 @@ export default defineConfig({
       "src/lib/troubleshooting/recorder.spec.ts",
       "src/lib/troubleshooting/watch-page.spec.ts",
       "src/lib/troubleshooting/watch.spec.ts",
+      "src/lib/watermark/watermark-atoms.spec.ts",
       "src/lib/workspace/layout-atoms.spec.ts",
       "src/lib/workspace/ready-layouts.spec.ts",
       "src/lib/workspace/tools.spec.ts",

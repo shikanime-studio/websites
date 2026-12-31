@@ -26,8 +26,8 @@ const KeptLongEdge = 4096;
 /** A drawing that is under way still needs those of the one before. */
 const PictureRest = "10 seconds";
 
-/** A picture as it was kept. */
-const keptPictureAtom = family((id: string) =>
+/** A picture as it was kept. One that was missing is refreshed when it is back. */
+export const keptPictureAtom = family((id: string) =>
   make(
     Effect.flatMap(findPicture(id), (picture) =>
       picture ? Effect.succeed(picture) : new PictureMissing({ id }),

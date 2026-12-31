@@ -130,6 +130,9 @@ test("a logo is in the file where it is on the screen, and can be dragged", asyn
   await openPanel(page, "Watermark");
   await expect(onPhoto(page)).toHaveCount(0);
   await kind(page, "Logo").click();
+  // No photo leaves without the logo that someone wants.
+  await page.getByRole("button", { name: "This device" }).click();
+  await expect(page.getByText("has no logo yet")).toBeVisible();
   await chooseFile(page, "Choose a picture", flat("logo.bmp", 120, 60, ink));
   await expect(onPhoto(page)).toBeVisible();
   await slider(page, "Opacity").press("End");

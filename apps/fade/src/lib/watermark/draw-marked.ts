@@ -8,8 +8,9 @@ import { drawPhoto } from "../export/draw-photo";
 import { watermarkAtom } from "./watermark-atoms";
 
 /**
- * A photo as it leaves Fade, with the watermark that was chosen. Without a logo
- * that is gone it fails, as nobody would see that it is not there.
+ * A photo as it leaves Fade, with the watermark that was chosen. When its
+ * logo is gone, or was never chosen, it fails: nobody would see that it is not
+ * there.
  */
 export const drawMarked = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -17,6 +18,8 @@ export const drawMarked = Effect.fnUntraced(function* (
   graph: Graph,
   options: ExportOptions,
 ) {
-  const watermark = yield* getResult(registry, watermarkAtom);
+  const watermark = yield* getResult(registry, watermarkAtom, {
+    suspendOnWaiting: true,
+  });
   return yield* drawPhoto(registry, item, graph, { ...options, watermark });
 });

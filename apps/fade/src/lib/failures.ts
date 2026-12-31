@@ -30,7 +30,7 @@ import type {
   NothingPicked,
   ProjectGone,
 } from "./projects/project-atoms";
-import type { WatermarkMissing } from "./watermark/watermark";
+import type { LogoUnchosen, WatermarkMissing } from "./watermark/watermark";
 import { Cause, Match, Option } from "effect";
 
 /** An encoder has no room for so many pixels. */
@@ -52,6 +52,7 @@ export type Failure =
   | NoneFound
   | ProjectGone
   | PictureMissing
+  | LogoUnchosen
   | WatermarkMissing
   | UnreadablePhoto
   | NotesDamaged
@@ -86,6 +87,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   FindFailed: () => "people.failed",
   Full: () => "failed.full",
   KeyValueStoreError: () => "failed.browser",
+  LogoUnchosen: () => "watermark.unchosen",
   ModelUnavailable: () => "people.noModel",
   NameTaken: () => "failed.changed",
   NoGpu: () => "export.noGpu",

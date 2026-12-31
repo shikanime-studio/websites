@@ -109,6 +109,9 @@ so it looks the same on a small one. It is remembered in this browser for all
 projects, and **None** takes it off again. Your edits don't have it, and neither
 does the TIFF that Fade saves beside a photo.
 
+With **Logo** and no picture chosen, Fade doesn't export and says so, so that no
+photo leaves without your logo by mistake.
+
 In a TIFF with layers, it is the layer on top. Without that one, whoever gets
 the file has the photo without a watermark.
 

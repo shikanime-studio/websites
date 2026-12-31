@@ -37,6 +37,10 @@ export const UsualChoice: Choice = {
 export const usualText = (name: string | undefined, now: Date): string =>
   `© ${name ?? now.getFullYear()}`;
 
+/** Whether someone wants a logo, and has not chosen which. */
+export const lacksLogo = ({ kind, picture }: Choice): boolean =>
+  kind === "picture" && picture === undefined;
+
 /** What there is to see of a choice. */
 export type Shown =
   | (Pick<Choice, "text" | "letters" | "ink"> & { readonly _tag: "text" })
@@ -62,6 +66,12 @@ export const layingOf = ({
   margin,
   opacity,
 }: Choice): Laying => ({ anchor, size, margin, opacity });
+
+/** A logo is wanted, and nobody chose which. */
+export class LogoUnchosen extends Schema.TaggedError<LogoUnchosen>()(
+  "LogoUnchosen",
+  {},
+) {}
 
 /** The logo is not in this browser any more. */
 export class WatermarkMissing extends Schema.TaggedError<WatermarkMissing>()(
