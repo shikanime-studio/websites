@@ -5,10 +5,12 @@ import type { Drawing } from "../output/drawing";
 import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
+import type { Painter } from "./graph/drawing";
 import type { Graph } from "./graph/graph";
 import type { DrawnLayer } from "./graph/layers";
+import type { MemoryLimits } from "./graph/memory";
+import type { Overlay } from "./graph/overlay";
 import type { FoundPeople } from "./graph/people";
-import type { Step } from "./graph/plan";
 import type { Area, View } from "./part";
 import type { Look, Reader } from "./passes/deliver";
 import type { Framing, Size } from "./passes/framing";
@@ -33,10 +35,19 @@ import {
 import { longEdgeOf } from "../output/resize";
 import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
+import { createDrawing } from "./graph/drawing";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { layersOf } from "./graph/layers";
+import { createIdentities, createMemory, noMemory } from "./graph/memory";
 import { fitSize, planSteps } from "./graph/plan";
-import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
+import {
+  clampArea,
+  growArea,
+  inSteps,
+  partOf,
+  reachOf,
+  scaleSize,
+} from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
 import { createDeliverStage } from "./passes/deliver";
 import { createDemosaicStage } from "./passes/demosaic";
@@ -50,12 +61,7 @@ import {
 import { createLensReader, LensSchema, toShaderLens } from "./passes/lens";
 import { createReshapeStage, takenPointOf } from "./passes/reshape";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
-import {
-  checkPlugins,
-  compareStages,
-  paramValues,
-  WorkingFormat,
-} from "./plugin";
+import { checkPlugins, compareStages, WorkingFormat } from "./plugin";
 import { createHistogramStage } from "./scopes/histogram";
 import { createScopesStage } from "./scopes/scopes";
 
@@ -246,6 +252,20 @@ const SmallSizesKept = 4;
 const isSmall = ([width, height]: readonly [number, number]) =>
   Math.max(width, height) <= SmallSide;
 
+const PixelBytes = 8;
+
+/**
+ * Pictures of steps between two drawings. At the size of a phone they take some
+ * 15 MB each, and at that of a large screen up to 80. Of a photo that is zoomed
+ * in, the whole and the part in view each have a few.
+ */
+const PicturesKept: MemoryLimits = {
+  bytes: 256 * 1024 * 1024,
+  large: 6,
+  small: 32,
+  smallBytes: SmallSide * SmallSide * PixelBytes,
+};
+
 /** Working textures, handed out and taken back, for the last sizes drawn. */
 function createTexturePool(root: TgpuRoot) {
   interface Shelf {
@@ -326,6 +346,12 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   let readDrawing: ReturnType<typeof createDeliverStage> | undefined;
   const retouch = createRetouchStage(root, reshape);
   const pool = createTexturePool(root);
+  const memory = createMemory<WorkingTexture>({
+    limits: PicturesKept,
+    bytesOf: ({ props: { size } }) => size[0] * size[1] * PixelBytes,
+    drop: (texture) => texture.destroy(),
+  });
+  const identityOf = createIdentities();
   const canvas = new OffscreenCanvas(1, 1);
   const context = drawOn(canvas);
 
@@ -372,6 +398,15 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
 
   const largestSide = device.limits.maxTextureDimension2D;
 
+  /** With the photo goes all that was drawn of it. */
+  const heldBy = (texture: { destroy: () => void }, view: PhotoView) => ({
+    view,
+    destroy: () => {
+      memory.forget(view);
+      texture.destroy();
+    },
+  });
+
   function upload(source: PhotoSource): HeldPhoto {
     const { shortfall } = source;
     if (source.kind === "bitmap") {
@@ -392,8 +427,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       texture.generateMipmaps();
       return {
         ...{ width, height, quarterTurns: 0, shortfall },
-        view: texture.createView(d.texture2d(d.f32)),
-        destroy: () => texture.destroy(),
+        ...heldBy(texture, texture.createView(d.texture2d(d.f32))),
       };
     }
     const { sensor, quarterTurns } = source;
@@ -420,73 +454,24 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       width: isSideways ? height : width,
       height: isSideways ? width : height,
       ...{ quarterTurns, lens, shortfall },
-      view: texture.createView(d.texture2d(d.f32)),
-      destroy: () => texture.destroy(),
+      ...heldBy(texture, texture.createView(d.texture2d(d.f32))),
     };
   }
 
-  /**
-   * Puts the photo in its frame, and answers with that and with what draws the
-   * steps. Each draws into a new texture and gives the old one back.
-   */
+  /** Readies the GPU for a drawing, and answers with what draws its steps. */
   function begin(
     photo: LoadedPhoto,
-    { graph }: Chosen,
+    { graph, plugins }: Chosen,
     { frame, whole, area, scale, drawnPhoto }: Placement,
+    isKept: boolean,
   ) {
     const { width, height } = area;
     const framing = partOf(frame, area, whole);
     const overlays = overlaysOf(graph);
-    const current = pool.take();
-    /** Where a step in the upright photo goes in the one stored. */
-    const along = (step: readonly [number, number]) => {
-      const [x, y] = storedPlaceOf(photo.quarterTurns, step);
-      return [x - 0.5, y - 0.5] as const;
-    };
-    const [across, down] = [along([1.5, 0.5]), along([0.5, 1.5])];
-    turn.write({
-      x: d.vec2f(across[0], down[0]),
-      y: d.vec2f(across[1], down[1]),
-    });
-    framingBuffer.write(toShaderFraming(framing, photo, width));
-    reshape.update(frame.bent, photo);
-    const isSideways = photo.quarterTurns % 2 === 1;
-    const stored = isSideways
-      ? { width: photo.height, height: photo.width }
-      : photo;
-    lensBuffer.write(toShaderLens(framing.lens, stored));
-    intakePipeline
-      .with(
-        root.createBindGroup(intakeLayout, {
-          framing: framingBuffer,
-          turn,
-          lens: lensBuffer,
-          photo: photo.view,
-          linear: sampler,
-        }),
-      )
-      .with(reshape.group())
-      .withColorAttachment({ view: current })
-      .draw(3);
-
     const spots = overlays.flatMap(({ spots = [] }) => spots);
-    retouch(
-      current,
-      { ...photo, spots, photo, lens: framing.lens },
-      framing,
-      lensBuffer,
-    );
-
-    const into = (
-      input: WorkingTexture,
-      run: (output: WorkingTexture) => void,
-    ): WorkingTexture => {
-      const output = pool.take();
-      run(output);
-      pool.release(input);
-      return output;
-    };
-
+    const pictureOf = ({ picture: named = "" }: Overlay) =>
+      photo.pictures?.get(named) ?? null;
+    reshape.update(frame.bent, photo);
     develop.setFraming(framing, photo, width, {
       left: area.left / whole.width,
       top: area.top / whole.height,
@@ -495,104 +480,82 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     });
     develop.setOverlays(overlays, photo);
 
-    /** Draws an overlay at full strength, wherever its mask is. */
-    const drawAside = (
-      below: WorkingTexture,
-      { index, plugins }: Extract<Step, { kind: "passes" }>,
-    ) => {
-      let drawn = pool.take();
-      develop.draw(below, drawn, index, index + 1, false);
-      let covered: WorkingTexture | undefined;
-      const mask = () => {
-        if (!covered) {
-          covered = pool.take();
-          develop.cover(below, covered, index);
-        }
-        return covered;
+    /** The photo in its frame, with its spots healed. */
+    const intoFrame = (output: WorkingTexture) => {
+      /** Where a step in the upright photo goes in the one stored. */
+      const along = (step: readonly [number, number]) => {
+        const [x, y] = storedPlaceOf(photo.quarterTurns, step);
+        return [x - 0.5, y - 0.5] as const;
       };
-      for (const plugin of plugins) {
-        const { modules, picture: named = "" } = overlays[index]!;
-        const params = paramValues(plugin, modules);
-        const picture = photo.pictures?.get(named) ?? null;
-        const input = drawn;
-        drawn = into(input, (output) =>
-          effectOf(plugin)({
-            ...{ input, output, width, height, params, mask, picture },
-            ...{ photo: drawnPhoto, frame: whole, scale },
-            origin: { x: area.left, y: area.top },
+      const [across, down] = [along([1.5, 0.5]), along([0.5, 1.5])];
+      turn.write({
+        x: d.vec2f(across[0], down[0]),
+        y: d.vec2f(across[1], down[1]),
+      });
+      framingBuffer.write(toShaderFraming(framing, photo, width));
+      const isSideways = photo.quarterTurns % 2 === 1;
+      const stored = isSideways
+        ? { width: photo.height, height: photo.width }
+        : photo;
+      lensBuffer.write(toShaderLens(framing.lens, stored));
+      intakePipeline
+        .with(
+          root.createBindGroup(intakeLayout, {
+            framing: framingBuffer,
+            turn,
+            lens: lensBuffer,
+            photo: photo.view,
+            linear: sampler,
           }),
-        );
-      }
-      if (covered) pool.release(covered);
-      return drawn;
-    };
-
-    /** Draws an overlay aside, then lays it over the picture. */
-    const drawPasses = (
-      below: WorkingTexture,
-      step: Extract<Step, { kind: "passes" }>,
-    ) => {
-      const drawn = drawAside(below, step);
-      return into(drawn, (output) =>
-        develop.composite(below, drawn, output, step.index),
+        )
+        .with(reshape.group())
+        .withColorAttachment({ view: output })
+        .draw(3);
+      retouch(
+        output,
+        { ...photo, spots, photo, lens: framing.lens },
+        framing,
+        lensBuffer,
       );
     };
 
-    /** Draws every branch from the same picture, which is kept until then. */
-    const drawSplit = (
-      source: WorkingTexture,
-      split: Extract<Step, { kind: "split" }>,
-    ) => {
-      blend ??= createBlendStage(root);
-      let blended = source;
-      for (const [index, steps] of split.branches.entries()) {
-        const branch = drawSteps(source, steps);
-        const count = split.branches.length;
-        const output = pool.take();
-        blend(
-          blendAt(split.blend, split.opacity, index, count),
-          { source, blended, branch },
-          output,
-        );
-        if (branch !== source) pool.release(branch);
-        if (blended !== source) pool.release(blended);
-        blended = output;
-      }
-      return blended;
+    const painter: Painter<WorkingTexture> = {
+      take: pool.take,
+      release: pool.release,
+      frame: intoFrame,
+      color: develop.draw,
+      cover: develop.cover,
+      composite: develop.composite,
+      pass: ({ plugin, index, mask, ...drawn }) =>
+        effectOf(plugin)({
+          ...drawn,
+          ...{ width, height, photo: drawnPhoto, frame: whole, scale },
+          mask: () => {
+            if (plugin.looksAtMask) return mask();
+            throw new Error(`${plugin.id} does not say that it looks at masks`);
+          },
+          picture: pictureOf(overlays[index]!),
+          origin: { x: area.left, y: area.top },
+        }),
+      blend: ({ branches, blend: mode, opacity }, place, pictures, output) => {
+        blend ??= createBlendStage(root);
+        blend(blendAt(mode, opacity, place, branches.length), pictures, output);
+      },
     };
-
-    /** Leaves the picture it starts from, and answers with it if none is drawn. */
-    function drawSteps(
-      from: WorkingTexture,
-      steps: readonly Step[],
-    ): WorkingTexture {
-      let picture = from;
-      for (const step of steps) {
-        const before = picture;
-        if (step.kind === "color") {
-          picture = pool.take();
-          develop.draw(before, picture, step.from, step.to, true);
-        } else if (step.kind === "passes") {
-          picture = drawPasses(before, step);
-        } else {
-          picture = drawSplit(before, step);
-        }
-        if (before !== from) pool.release(before);
-      }
-      return picture;
-    }
-    return { framed: current, drawAside, drawSteps };
-  }
-
-  function draw(
-    photo: LoadedPhoto,
-    chosen: Chosen,
-    placement: Placement,
-  ): WorkingTexture {
-    const { framed, drawSteps } = begin(photo, chosen, placement);
-    const drawn = drawSteps(framed, planSteps(chosen.graph, chosen.plugins));
-    if (drawn !== framed) pool.release(framed);
-    return drawn;
+    if (isKept) memory.begin(photo.view);
+    return createDrawing({
+      ...{ painter, overlays, plugins, identityOf },
+      memory: isKept ? memory : noMemory<WorkingTexture>(),
+      photo: JSON.stringify([
+        identityOf(photo.view),
+        photo.people ? identityOf(photo.people) : null,
+        ...[frame, whole, area, scale, spots],
+      ]),
+      pictureOf: (overlay) => {
+        const picture = pictureOf(overlay);
+        return picture && identityOf(picture.view);
+      },
+    });
   }
 
   /** The last overlay of a graph at full strength, and what its mask covers. */
@@ -602,21 +565,20 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     placement: Placement,
   ): { readonly picture: WorkingTexture; readonly mask: WorkingTexture } {
     const { graph, plugins } = chosen;
-    const { framed, drawAside, drawSteps } = begin(photo, chosen, placement);
+    const drawing = begin(photo, chosen, placement, false);
     const before = graph.slice(0, -1);
     const index = overlaysOf(before).length;
-    const below = drawSteps(framed, planSteps(before, plugins));
+    const below = drawing.draw(planSteps(before, plugins));
     const [step] = planSteps(graph.slice(-1), plugins, index);
     let picture: WorkingTexture;
-    if (step?.kind === "passes") picture = drawAside(below, step);
+    if (step?.kind === "passes") picture = drawing.drawAside(below, step);
     else {
       picture = pool.take();
       develop.draw(below, picture, index, index + 1, false);
     }
     const mask = pool.take();
     develop.cover(below, mask, index);
-    if (below !== framed) pool.release(below);
-    pool.release(framed);
+    drawing.free(below);
     return { picture, mask };
   }
 
@@ -627,6 +589,21 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       .map(pluginOf);
     const all = [...installed, ...added].sort(compareStages);
     return choosePlugins(asked, all, options.plugins);
+  }
+
+  /**
+   * All of a graph. What stays the same is kept for the next drawing of it, and
+   * may be what this answers with: give it back with `free`.
+   */
+  function draw(
+    photo: LoadedPhoto,
+    chosen: Chosen,
+    placement: Placement,
+    isKept = false,
+  ) {
+    const { draw, free } = begin(photo, chosen, placement, isKept);
+    const picture = draw(planSteps(chosen.graph, chosen.plugins));
+    return { picture, free: () => free(picture) };
   }
 
   /** The same, and where in the photo that is. */
@@ -655,7 +632,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     };
     // What is around the view changes what is in it.
     const reach = reachOf(graph, plugins, { photo: drawnPhoto, scale });
-    const drawn = growArea(area, reach, whole);
+    const drawn = growArea(area, inSteps(reach), whole);
     const placement: Placement = {
       ...{ frame, whole, scale, drawnPhoto },
       area: drawn,
@@ -688,7 +665,9 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     const given = overlayShown?.range
       ? draw(photo, { graph: inputOf(graph, maskOf!), plugins }, placement)
       : null;
-    let image = draw(photo, chosen, placement);
+    const isKept = !options.once;
+    const drawing = draw(photo, chosen, placement, isKept);
+    let image = drawing.picture;
     const counting = histogram
       ? countHistogram(image, drawn.width, drawn.height)
       : null;
@@ -699,9 +678,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
         : null;
     if (overlayShown) {
       const revealed = pool.take();
-      develop.reveal(image, given ?? image, revealed, maskOf!);
-      if (given) pool.release(given);
-      pool.release(image);
+      develop.reveal(image, given?.picture ?? image, revealed, maskOf!);
       image = revealed;
     }
     start.write(d.vec2u(area.left - drawn.left, area.top - drawn.top));
@@ -720,8 +697,11 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       .withColorAttachment({ view: context })
       .draw(3);
     const bitmap = canvas.transferToImageBitmap();
-    pool.release(image);
-    if (options.once) pool.clear();
+    if (image !== drawing.picture) pool.release(image);
+    given?.free();
+    drawing.free();
+    if (isKept) memory.settle();
+    else pool.clear();
     const [counted, seen] = await Promise.all([counting, looking]);
     await othersDone(graph, options);
     return { bitmap, area, whole, histogram: counted, scopes: seen };
@@ -737,10 +717,12 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     const { chosen, placement } = plan(photo, asked, options, (size) =>
       longEdgeOf(size, resize),
     );
+    // A file takes far more memory than the screen.
+    memory.forget();
     pool.resize(placement.whole.width, placement.whole.height);
     const drawn = layer
       ? drawLayer(photo, chosen, placement, layer)
-      : { picture: draw(photo, chosen, placement), mask: null };
+      : { picture: draw(photo, chosen, placement).picture, mask: null };
     // Nothing is drawn at this size again, and it is a large one.
     pool.clear();
     await othersDone(chosen.graph, options);
@@ -773,7 +755,10 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     const frame = { ...own, ...{ size, x, y, center, lens } };
     return kind === "part"
       ? drawApart(photo, chosen, { ...placement, frame })
-      : { picture: draw(photo, chosen, { ...placement, frame }), mask: null };
+      : {
+          picture: draw(photo, chosen, { ...placement, frame }).picture,
+          mask: null,
+        };
   }
 
   /** Which layers there are, by what each step does to this photo. */
@@ -805,8 +790,15 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     textures.forEach((texture) => texture.destroy());
   }
 
+  /** Gives back what is only kept to be faster, if there is any. */
+  const makeRoom = () => {
+    pool.clear();
+    return memory.forget();
+  };
+
   return {
     largestSide,
+    makeRoom,
     upload,
     render,
     drawKept,
@@ -814,7 +806,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     tryEffect,
     finished,
     destroy() {
-      pool.clear();
+      makeRoom();
       root.destroy();
     },
   };
@@ -837,14 +829,14 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
     ({ destroy }) => Effect.sync(destroy),
   );
   const { largestSide, upload, render, drawKept, layers } = engine;
-  const { tryEffect, finished } = engine;
+  const { tryEffect, finished, makeRoom } = engine;
 
   /**
    * Without this, a texture that did not fit in memory would draw black. `run`
    * must do all its GPU work before it first waits, so that two photos never
    * read each other's errors.
    */
-  const checked = <A>(
+  const attempt = <A>(
     run: () => A | Promise<A>,
     discard: (result: A) => void,
   ): Effect.Effect<A, DrawFailed | OutOfGpuMemory> =>
@@ -864,6 +856,22 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
         discard(result);
         return Effect.fail(new OutOfGpuMemory());
       }),
+    );
+
+  /**
+   * The same, and once more without the pictures that were kept to be faster.
+   * They may be what the memory went to, and one that did not fit is empty.
+   */
+  const checked = <A>(
+    run: () => A | Promise<A>,
+    discard: (result: A) => void,
+  ): Effect.Effect<A, DrawFailed | OutOfGpuMemory> =>
+    attempt(run, discard).pipe(
+      Effect.catchTag("OutOfGpuMemory", (error) =>
+        Effect.suspend(() =>
+          makeRoom() ? attempt(run, discard) : Effect.fail(error),
+        ),
+      ),
     );
 
   /** The same for what is held on the GPU, until the scope closes. */

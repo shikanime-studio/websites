@@ -16,7 +16,7 @@ import {
   MaskKind,
   toCoverage,
 } from "../graph/overlay";
-import { shaderValues, WorkingFormat } from "../plugin";
+import { isActive, shaderValues, WorkingFormat } from "../plugin";
 import { createBrushStage } from "./brush";
 import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createPeopleStage } from "./people";
@@ -25,7 +25,13 @@ import { takenPointOf } from "./reshape";
 const Range = d.struct({ first: d.u32, end: d.u32, masked: d.u32 });
 
 /** An overlay as the shader sees it: a field per color plugin. */
-type ShaderOverlay = { coverage: Coverage } & Record<string, never>;
+type ShaderOverlay = { coverage: Coverage; used: number } & Record<
+  string,
+  never
+>;
+
+/** As many color plugins as `used` has bits. */
+const MostColors = 32;
 
 const mapValues = <A, B>(
   source: Readonly<Record<string, A>>,
@@ -42,7 +48,12 @@ function overlaySchema(plugins: readonly ColorPlugin[]) {
       prepared?.schema ?? d.struct(mapValues(params, () => d.f32)),
     ]),
   );
-  return d.struct({ coverage: CoverageSchema, ...modules });
+  return d.struct({
+    coverage: CoverageSchema,
+    /** A bit for each color plugin that does something in it. */
+    used: d.u32,
+    ...modules,
+  });
 }
 
 /**
@@ -51,6 +62,9 @@ function overlaySchema(plugins: readonly ColorPlugin[]) {
  */
 export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
   const colorPlugins = plugins.filter((plugin) => plugin.kind === "color");
+  if (colorPlugins.length > MostColors) {
+    throw new Error(`There are more than ${MostColors} color plugins`);
+  }
   const OverlaySchema = overlaySchema(colorPlugins);
 
   const layout = tgpu.bindGroupLayout({
@@ -74,6 +88,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
   // unrolled into one call per plugin.
   const byId = Object.fromEntries(colorPlugins.map((p) => [p.id, p]));
   const ids = colorPlugins.map(({ id }) => id);
+  const bits = Object.fromEntries(ids.map((id, i) => [id, i]));
 
   const applyModules = (source: d.v3f, index: number, at: Point): d.v3f => {
     "use gpu";
@@ -83,7 +98,10 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       // nothing can be checked in a shader.
       // eslint-disable-next-line ts/consistent-type-assertions
       const overlay = layout.$.overlays[index] as unknown as ShaderOverlay;
-      color = byId[id]!.apply(color, overlay[id]!, at);
+      // Most overlays use one or two, and each takes time for every pixel.
+      if (((overlay.used >> bits[id]!) & 1) === 1) {
+        color = byId[id]!.apply(color, overlay[id]!, at);
+      }
     }
     return color;
   };
@@ -179,8 +197,18 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
     return d.vec4f(color, image.w);
   });
 
+  /** The bits of the plugins that an overlay uses. */
+  const usedIn = ({ modules }: Pick<Overlay, "modules">): number =>
+    colorPlugins.reduce(
+      (used, plugin, i) =>
+        // As a number without a sign, which the last bit would be.
+        isActive(plugin, modules) ? (used | (1 << i)) >>> 0 : used,
+      0,
+    );
+
   return {
     colorPlugins,
+    usedIn,
     OverlaySchema,
     layout,
     compositeLayout,
@@ -265,6 +293,7 @@ export function createDevelopStage(
           overlay,
           (overlay.mask.kind === "people" ? found : painted)[index],
         ),
+        used: shaders.usedIn(overlay),
         ...Object.fromEntries(
           shaders.colorPlugins.map((plugin) => [
             plugin.id,

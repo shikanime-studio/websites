@@ -26,6 +26,39 @@ describe("createDevelopShaders", () => {
     );
   });
 
+  it("runs only the color plugins that an overlay uses", async () => {
+    const colors = builtinPlugins.filter(({ kind }) => kind === "color");
+    await fc.assert(
+      fc.property(
+        fc.shuffledSubarray(colors),
+        fc.shuffledSubarray(colors),
+        (used, idle) => {
+          const { colorPlugins, usedIn } = createDevelopShaders(builtinPlugins);
+          const defaults = (plugin: (typeof colors)[number]) =>
+            Object.fromEntries(
+              Object.entries(plugin.params).map(([id, one]) => [
+                id,
+                one.default,
+              ]),
+            );
+          const modules = Object.fromEntries([
+            ...idle.map((plugin) => [plugin.id, defaults(plugin)] as const),
+            ...used.map((plugin) => {
+              const values = defaults(plugin);
+              const [id = ""] = Object.keys(values);
+              return [plugin.id, { ...values, [id]: values[id]! + 1 }] as const;
+            }),
+          ]);
+          const bits = usedIn({ modules });
+          colorPlugins.forEach((plugin, i) => {
+            expect(((bits >>> i) & 1) === 1).toBe(used.includes(plugin));
+          });
+        },
+      ),
+      { numRuns: 20 },
+    );
+  });
+
   it("compiles the plugins of an app with the built-in ones", () => {
     const strength = {
       label: "Strength",
