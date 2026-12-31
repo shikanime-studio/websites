@@ -1,5 +1,5 @@
+import { Database } from "@shikanime-studio/platform";
 import { Cause, Effect, Exit, Layer, Option } from "effect";
-import { Database } from "../lib/database";
 import { Teller } from "../lib/news/news";
 import * as schema from "../schema";
 import { openDatabase } from "./database";
@@ -25,14 +25,14 @@ export async function studio() {
   }
   const told: string[] = [];
   const services = Layer.mergeAll(
-    Layer.succeed(Database, db),
+    Layer.succeed(Database.Database, db),
     Layer.succeed(Teller, (to, { words }) =>
       Effect.sync(() => {
         told.push(...to.map((id) => `${id}: ${words.en.title}`));
       }),
     ),
   );
-  const run = <A, E>(effect: Effect.Effect<A, E, Database | Teller>) =>
+  const run = <A, E>(effect: Effect.Effect<A, E, Database.Database | Teller>) =>
     Effect.runPromiseExit(Effect.provide(effect, services));
   return { db, run, told };
 }

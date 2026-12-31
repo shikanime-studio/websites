@@ -1,4 +1,5 @@
 import * as People from "@shikanime-studio/accounts-sdk/people";
+import { Database } from "@shikanime-studio/platform";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import * as Subjects from "@shikanime-studio/sdk/subjects";
 import { SortiesRpcs } from "@shikanime-studio/sorties-sdk/contract";
@@ -10,8 +11,6 @@ import {
   SUBJECT_SITES,
   TRANSFERT_SITE,
 } from "../lib/config";
-import { Database } from "../lib/database";
-import { createD1Database } from "../lib/db";
 import { decided } from "../lib/decided";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
@@ -20,6 +19,7 @@ import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
 import { calendarPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
+import { openDatabase } from "../platform";
 import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */
@@ -42,7 +42,7 @@ export const services = Layer.mergeAll(
   studioPeople(tokenOf).pipe(
     Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
   ),
-  Layer.sync(Database, () => createD1Database()),
+  Layer.sync(Database.Database, () => openDatabase()),
   Subjects.layer(SUBJECT_SITES),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),

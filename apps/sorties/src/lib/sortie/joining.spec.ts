@@ -1,5 +1,5 @@
-import { SortieNotFound } from "@shikanime-studio/sorties-sdk/contract";
 // @vitest-environment node
+import { SortieNotFound } from "@shikanime-studio/sorties-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";

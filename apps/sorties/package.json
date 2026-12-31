@@ -33,6 +33,7 @@
     "@shikanime-studio/guide": "workspace:*",
     "@shikanime-studio/links-sdk": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
+    "@shikanime-studio/platform": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/sorties-sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
@@ -51,7 +52,6 @@
   "devDependencies": {
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
-    "@shikanime-studio/platform": "workspace:*",
     "@types/google.maps": "catalog:types",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",

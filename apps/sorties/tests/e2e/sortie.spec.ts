@@ -9,6 +9,7 @@ import {
   dayFromNow,
   freeSlots,
   idOfSortie,
+  lastMinute,
   linkCalendar,
   makePhotoshoot,
   makeQuickly,
@@ -274,7 +275,7 @@ test("every part of a sortie is on its page, whatever the day", async ({
   const part = (name: string) => page.getByRole("region", { name });
   for (const day of [days, 0]) {
     await makeQuickly(page, `In ${String(day)} days`);
-    await setOwnDate(page, dayFromNow(day), "23:45");
+    await setOwnDate(page, dayFromNow(day), lastMinute);
     for (const name of ["Files", "On the day"]) {
       await expect(part(name)).toBeVisible();
     }
@@ -372,7 +373,7 @@ test("the page has its parts in the order of the moment", async ({
       "On the day",
     ]);
 
-  await setOwnDate(page, dayFromNow(0), "23:45");
+  await setOwnDate(page, dayFromNow(0), lastMinute);
   await page.reload();
   await whenAlive(page);
   await expect

@@ -5,6 +5,7 @@ import {
   studioIdentity,
 } from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
+import { openDatabase } from "../platform";
 import * as schema from "../schema";
 import {
   ACCOUNTS_SITE,
@@ -12,7 +13,6 @@ import {
   SITE,
   TRANSFERT_SITE,
 } from "./config";
-import { createD1Database } from "./db";
 import { FREE_BUSY_SCOPE } from "./scopes";
 import { accountsClient, authSecret, googleSecret } from "./secrets";
 
@@ -23,7 +23,7 @@ import { accountsClient, authSecret, googleSecret } from "./secrets";
 export function createAuth() {
   return betterAuth({
     ...studioAuth({
-      db: createD1Database(),
+      db: openDatabase(),
       schema,
       secret: authSecret,
       site: SITE,

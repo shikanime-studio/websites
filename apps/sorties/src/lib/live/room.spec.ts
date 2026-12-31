@@ -1,10 +1,10 @@
+// @vitest-environment node
 import type { Shared } from "./room";
 import { Duration, Effect, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { position } from "../../testings/places";
-// @vitest-environment node
 import { usual } from "../../testings/policy";
 import { makeRoom } from "./room";
 

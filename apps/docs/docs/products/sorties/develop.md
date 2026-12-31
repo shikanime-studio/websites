@@ -109,6 +109,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | Path                  | What it holds                                              |
 | --------------------- | ---------------------------------------------------------- |
 | `src/lib/sortie/sortie.ts`   | what a sortie can be, and where it is on a map              |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`           | the limits and times, each with its variable               |
 | `src/lib/planner/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |

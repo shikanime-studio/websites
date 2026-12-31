@@ -1,11 +1,12 @@
 import type { SortieRow } from "../database";
+import { Database } from "@shikanime-studio/platform";
 import { asc, desc, eq, inArray, or } from "drizzle-orm";
 import { Clock, Effect, Option, Schema } from "effect";
 import * as schema from "../../schema";
 import { added, membersOf, withoutAddresses } from "../database";
 import { ShareToken } from "../inputs";
 import { subjectsOf } from "../subject/sortie-subjects";
-import { query, sortieBy } from "./find";
+import { sortieBy } from "./find";
 import { statusAt } from "./moment";
 import { parseGuests } from "./sharing";
 
@@ -31,20 +32,7 @@ export const shownTo = (userId: string, sortie: SortieRow, now: number) => {
 /** Every sortie that someone is on. The one that changed last comes first. */
 export const listSorties = Effect.fnUntraced(function* (userId: string) {
   const { sorties, sortieAttendees, sortieCast } = schema;
-  const [cast, joined] = yield* query((db) =>
-    Promise.all([
-      db
-        .select({ sortieId: sortieCast.sortieId })
-        .from(sortieCast)
-        .where(eq(sortieCast.userId, userId)),
-      db
-        .select({ sortieId: sortieAttendees.sortieId })
-        .from(sortieAttendees)
-        .where(eq(sortieAttendees.userId, userId)),
-    ]),
-  );
-  const ids = new Set([...cast, ...joined].map(({ sortieId }) => sortieId));
-  const rows = yield* query((db) =>
+  const rows = yield* Database.query((db) =>
     db
       .select()
       .from(sorties)
@@ -52,7 +40,20 @@ export const listSorties = Effect.fnUntraced(function* (userId: string) {
         or(
           eq(sorties.ledBy, userId),
           eq(sorties.requestedBy, userId),
-          ...(ids.size > 0 ? [inArray(sorties.id, [...ids])] : []),
+          inArray(
+            sorties.id,
+            db
+              .select({ id: sortieCast.sortieId })
+              .from(sortieCast)
+              .where(eq(sortieCast.userId, userId)),
+          ),
+          inArray(
+            sorties.id,
+            db
+              .select({ id: sortieAttendees.sortieId })
+              .from(sortieAttendees)
+              .where(eq(sortieAttendees.userId, userId)),
+          ),
         ),
       )
       .orderBy(desc(sorties.updatedAt)),
@@ -64,7 +65,7 @@ export const listSorties = Effect.fnUntraced(function* (userId: string) {
 /** The photos that a sortie kept itself, once. */
 const photosOf = (sortieId: string) => {
   const { sortiePhotos: photos } = schema;
-  return query((db) =>
+  return Database.query((db) =>
     db
       .select({
         id: photos.id,
@@ -87,7 +88,7 @@ export const getShared = Effect.fnUntraced(
   function* (asked: string) {
     const token = yield* Effect.fromOption(readToken(asked));
     const sortie = yield* sortieBy(token);
-    const members = yield* query((db) => membersOf(db, sortie));
+    const members = yield* Database.query((db) => membersOf(db, sortie));
     const lead = members.find(({ id }) => id === sortie.ledBy);
     const now = yield* Clock.currentTimeMillis;
     // Field by field: the row has the addresses of guests too.

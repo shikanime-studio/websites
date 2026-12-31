@@ -1,8 +1,8 @@
 import { callersOf } from "@shikanime-studio/sdk/caller";
 import { createFileRoute } from "@tanstack/react-router";
 import { ACCOUNTS_SITE, SITE } from "../../lib/config";
-import { createD1Database } from "../../lib/db";
 import { answerSorties } from "../../lib/subject/sorties-server";
+import { openDatabase } from "../../platform";
 
 const callerOf = callersOf({
   accountsSite: ACCOUNTS_SITE,
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/rpc/sorties")({
   server: {
     handlers: {
       POST: ({ request }) =>
-        answerSorties(request, { db: createD1Database(), callerOf }),
+        answerSorties(request, { db: openDatabase(), callerOf }),
     },
   },
 });

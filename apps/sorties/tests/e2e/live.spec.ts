@@ -8,6 +8,7 @@ import * as fc from "fast-check";
 import { standInForMaps } from "../testings/google-maps";
 import {
   dayFromNow,
+  lastMinute,
   makeQuickly,
   person,
   setOwnDate,
@@ -64,7 +65,7 @@ async function outingToday({ page }: Person, title: string, at: Point) {
   await expect(
     page.getByRole("button", { name: "Change the place" }),
   ).toBeVisible();
-  await setOwnDate(page, dayFromNow(0), "23:45");
+  await setOwnDate(page, dayFromNow(0), lastMinute);
   await page.reload();
   await whenAlive(page);
   return page.url();

@@ -3,12 +3,13 @@ import type { Member, SortieRow } from "../database";
 import type { CalendarPolicy, PagePolicy } from "../policy";
 import type { CalendarEvent, LinkedAccount } from "./calendar";
 import type { Interval, SeenInterval } from "./planner";
+import { Database } from "@shikanime-studio/platform";
 import { NotAllowed, NotOffered } from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Duration, Effect } from "effect";
 import * as schema from "../../schema";
 import { SITE } from "../config";
-import { Database, membersOf } from "../database";
+import { membersOf } from "../database";
 import { sortieNews, Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { sortieBy } from "../sortie/find";
@@ -26,7 +27,7 @@ import { instantAt, wallTime } from "./zone";
 
 /** The sortie and its members, for one of them. */
 const asMember = Effect.fnUntraced(function* (token: string, userId: string) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const sortie = yield* sortieBy(token);
   const members = yield* Effect.promise(() => membersOf(db, sortie));
   const me = members.find((member) => member.id === userId);
@@ -47,26 +48,28 @@ const accountsWith = Effect.fnUntraced(function* (
   scope: string,
   userIds: readonly string[],
 ) {
-  const db = yield* Database;
-  const rows = yield* Effect.promise(() =>
-    db
-      .select({
-        id: schema.accounts.id,
-        userId: schema.accounts.userId,
-        scope: schema.accounts.scope,
-      })
-      .from(schema.accounts)
-      .where(
-        and(
-          eq(schema.accounts.providerId, "google"),
-          inArray(schema.accounts.userId, [...userIds]),
-        ),
-      )
-      // Of several, the one connected last is kept: the others may be old.
-      .orderBy(asc(schema.accounts.updatedAt)),
-  );
+  const linkedOf = (some: readonly string[]) =>
+    Database.query((db) =>
+      db
+        .select({
+          id: schema.accounts.id,
+          userId: schema.accounts.userId,
+          scope: schema.accounts.scope,
+        })
+        .from(schema.accounts)
+        .where(
+          and(
+            eq(schema.accounts.providerId, "google"),
+            inArray(schema.accounts.userId, [...some]),
+          ),
+        )
+        // Of several, the one connected last is kept: the others may be old.
+        .orderBy(asc(schema.accounts.updatedAt)),
+    );
+  const rows = yield* Effect.forEach(Database.partsOf(userIds), linkedOf);
   return new Map(
     rows
+      .flat()
       .filter((row) => row.scope?.includes(scope))
       .map(({ id, userId }) => [userId, { id, userId }]),
   );
@@ -177,7 +180,7 @@ export const getPlan = Effect.fnUntraced(function* (
   token: string,
   viewerId: string | null,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const sortie = yield* sortieBy(token);
   const members = yield* Effect.promise(() => membersOf(db, sortie));
   const me = members.find((member) => member.id === viewerId);
@@ -273,7 +276,7 @@ export const setWindow = Effect.fnUntraced(function* (
     durationMinutes: number;
   },
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const { sortie } = yield* asOwner(input.token, viewerId);
   const now = yield* Clock.currentTimeMillis;
   yield* Effect.promise(async () => {
@@ -299,7 +302,7 @@ export const setPlace = Effect.fnUntraced(function* (
   viewerId: string,
   { token, ...place }: { token: string } & typeof Place.Type,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const { sortie } = yield* asOwner(token, viewerId);
   const now = yield* Clock.currentTimeMillis;
   yield* Effect.promise(async () => {
@@ -352,7 +355,7 @@ const keepDate = Effect.fnUntraced(function* (
   { id }: SortieRow,
   startsLocal: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const now = new Date(yield* Clock.currentTimeMillis);
   yield* Effect.promise(async () => {
     await db
@@ -388,7 +391,7 @@ const eventOf = (
 /** Writes the event in the calendar of `viewerId`, and says whether it is. */
 const writeEvent = Effect.fnUntraced(
   function* (viewerId: string, { id }: SortieRow, event: CalendarEvent) {
-    const db = yield* Database;
+    const db = yield* Database.Database;
     const calendar = yield* Calendar;
     const accounts = yield* accountsWith(EVENTS_SCOPE, [viewerId]);
     const account = accounts.get(viewerId);
@@ -450,7 +453,7 @@ export const leaveSortie = Effect.fnUntraced(function* (
   viewerId: string,
   token: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const sortie = yield* sortieBy(token);
   const members = yield* Effect.promise(() => membersOf(db, sortie));
   // Someone who left already is told the same, in case an answer got lost.

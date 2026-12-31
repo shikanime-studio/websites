@@ -1,16 +1,16 @@
 import type { Access } from "@shikanime-studio/sdk/scopes";
+import { Database } from "@shikanime-studio/platform";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
-import { Database } from "../database";
 
 /** What someone allowed Sorties to do for them in another app, if they did. */
 export const permissionOf = Effect.fnUntraced(function* (
   access: Access,
   userId: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const [permission] = yield* Effect.promise(() =>
     db
       .select({ id: schema.accounts.id, userId: schema.accounts.userId })

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type { ToldNews } from "@shikanime-studio/accounts-sdk/news";
 import type {
   LivePerson,
@@ -11,7 +12,6 @@ import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
 import { position } from "../../testings/places";
-// @vitest-environment node
 import { usual } from "../../testings/policy";
 import { socketPair } from "../../testings/sockets";
 import { Teller } from "../news/news";
