@@ -1,4 +1,3 @@
-import * as Handles from "@shikanime-studio/accounts-sdk/handles";
 import * as People from "@shikanime-studio/accounts-sdk/people";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import * as Subjects from "@shikanime-studio/sdk/subjects";
@@ -7,20 +6,17 @@ import { Effect, Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import {
   ACCOUNTS_SITE,
-  FADE_SITE,
   GOOGLE_API,
   SUBJECT_SITES,
   TRANSFERT_SITE,
 } from "../lib/config";
 import { Database } from "../lib/database";
 import { createD1Database } from "../lib/db";
-import { fadeAt } from "../lib/delivery/fade";
 import { transfertAt } from "../lib/delivery/transfert";
 import { Teller } from "../lib/news/news";
 import { tell } from "../lib/news/tell";
 import { studioPeople } from "../lib/people/studio-people";
 import { googleCalendar } from "../lib/planner/calendar";
-import { accountsClient } from "../lib/secrets";
 import { telemetry } from "../lib/telemetry";
 import { handlersLayer } from "./handlers";
 
@@ -37,11 +33,9 @@ const tokenOf = async (account: { id: string; userId: string }) => {
 export const services = Layer.mergeAll(
   googleCalendar({ api: GOOGLE_API, tokenOf }),
   transfertAt({ site: TRANSFERT_SITE, tokenOf }),
-  fadeAt({ site: FADE_SITE, tokenOf }),
   studioPeople(tokenOf).pipe(
     Layer.provide(People.layer({ site: ACCOUNTS_SITE })),
   ),
-  Handles.layer(accountsClient),
   Layer.sync(Database, () => createD1Database()),
   Subjects.layer(SUBJECT_SITES),
   Layer.succeed(Teller, (userIds, news) =>

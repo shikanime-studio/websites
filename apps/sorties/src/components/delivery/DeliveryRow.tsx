@@ -1,4 +1,4 @@
-import type { Delivery, Making } from "../../lib/types";
+import type { Delivery } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { StudioLeavingButton } from "@shikanime-studio/design";
@@ -7,20 +7,15 @@ import { FileSize } from "@shikanime-studio/std";
 import { useRemoveDelivery } from "../../hooks/delivery/useRemoveDelivery";
 import { useWords } from "../../i18n/messages";
 import { formatTimestamp } from "../../lib/format";
-import { EditInFade } from "./EditInFade";
 
 /** What one person sent at once, to open or to take back. */
 export function DeliveryRow({
   delivery,
-  making,
   onRefused,
-  project,
   token,
 }: {
   delivery: Delivery;
-  making: Making;
   onRefused: () => void;
-  project: string | null;
   token: string;
 }) {
   const t = useWords();
@@ -62,16 +57,6 @@ export function DeliveryRow({
           target="_blank"
           variant="secondary"
         />
-        {delivery.isReady &&
-        !isExpired &&
-        (delivery.isMine || project !== null) ? (
-          <EditInFade
-            delivery={delivery}
-            making={delivery.isMine ? making : "none"}
-            project={project}
-            token={token}
-          />
-        ) : null}
         {delivery.isMine ? (
           <Button
             isLoading={isRemoving}

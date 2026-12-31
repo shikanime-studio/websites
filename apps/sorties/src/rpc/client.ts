@@ -1,7 +1,6 @@
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import {
-  PublicProfile,
   SharedSortie,
   SortiesRpcs,
 } from "@shikanime-studio/sorties-sdk/contract";
@@ -23,18 +22,11 @@ export const { call, Client, kept, runKept } = studioRpc(
   Layer.empty,
 );
 
-/** What the loaders below read. */
-export const profileCopy = (handle: string) =>
-  Copies.device.of(["getPublicProfile", handle], Schema.NullOr(PublicProfile));
+/** What the loader below reads. */
 export const sharedSortieCopy = (token: string) =>
   Copies.device.of(["getSharedSortie", token], Schema.NullOr(SharedSortie));
 
 /** For loaders. */
-export const getPublicProfile = (handle: string) =>
-  runKept(profileCopy(handle), (client) =>
-    client("getPublicProfile", { handle }),
-  );
-
 export const getSharedSortie = (token: string) =>
   runKept(sharedSortieCopy(token), (client) =>
     client("getSharedSortie", { token }),

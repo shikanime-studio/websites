@@ -26,14 +26,14 @@ export const tools = {
     edits: false,
     title: "List sorties",
     description:
-      "The shoots and outings that the user runs, asked for or takes part in: what, when, where, how far along, and the address of the page. The one that changed last comes first.",
+      "The sorties that the user runs or takes part in: what, when, where, whether each is being planned, has its date or is over, and the address of the page. The one that changed last comes first.",
     input: Schema.Struct({}),
   },
   get_sortie: {
     edits: false,
     title: "Get a sortie",
     description:
-      "One sortie with its notes, characters, what it is about in another app, such as reiya:<id of a convention>, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
+      "One sortie with its notes, what it is about in another app, such as reiya:<id of a convention>, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
     input: Schema.Struct({ sortie: SortieId }),
   },
   create_sortie: {
@@ -47,11 +47,6 @@ export const tools = {
         Schema.isMaxLength(120),
         Schema.isPattern(/\S/),
       ).annotate({ description: "What it is, in a few words" }),
-      kind: Schema.optionalKey(
-        Schema.Literals(["shoot", "outing"]).annotate({
-          description: "outing when left out",
-        }),
-      ),
       notes: Schema.optionalKey(
         text(2000, "What to know about it, such as what to bring"),
       ),

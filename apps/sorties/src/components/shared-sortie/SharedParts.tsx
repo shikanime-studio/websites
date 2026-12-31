@@ -19,12 +19,10 @@ import { SharedPeople } from "./SharedPeople";
 /** All that is below the title of a sortie, in the order it is read. */
 export function SharedParts({
   sortie,
-  invite,
   plan,
   isKnown,
 }: {
   sortie: SharedSortie;
-  invite: string | undefined;
   /** With who they are to this sortie. */
   plan: Plan | null;
   /** Whether that is known yet. */
@@ -34,11 +32,7 @@ export function SharedParts({
   const token = sortie.shareToken;
   const standing = plan?.viewer ?? "visitor";
   const moment = useMoment(sortie);
-  const has = sharedParts({
-    moment,
-    standing,
-    isInvited: invite !== undefined,
-  });
+  const has = sharedParts({ moment, standing });
   // No one to it, once they are signed out.
   const isViewerKnown = user === null || (user !== undefined && isKnown);
   // Until someone joins, sending the link is what there is to do.
@@ -61,7 +55,6 @@ export function SharedParts({
         ),
         answer: (
           <Invitation
-            invite={invite}
             isSignedIn={user !== null}
             sortie={sortie}
             standing={standing}
@@ -71,7 +64,6 @@ export function SharedParts({
         brief: <Brief text={sortie.description} />,
         people: (
           <SharedPeople
-            invite={invite}
             isOver={isOver}
             isAnswered={!has.answer}
             isSignedIn={user !== null}
@@ -81,10 +73,8 @@ export function SharedParts({
         ),
         subjects: <SubjectPanel subjects={sortie.subjects} />,
         photos: <SharedGallery sortie={sortie} />,
-        files: <FilesPanel sortieId={sortie.id} token={token} />,
-        notes: (
-          <NotesPart id={sortie.id} notes={sortie.description} token={token} />
-        ),
+        files: <FilesPanel token={token} />,
+        notes: <NotesPart notes={sortie.description} token={token} />,
         positions: (
           <LiveLocations
             canShare={standing !== "visitor"}

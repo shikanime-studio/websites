@@ -1,5 +1,3 @@
-import type { SortieKind, SortieStatus } from "../../schema";
-import { Handles } from "@shikanime-studio/accounts-sdk/handles";
 import { Cause, Effect, Exit, Layer, Option } from "effect";
 import * as schema from "../../schema";
 import { Database } from "../database";
@@ -33,37 +31,29 @@ export async function studio() {
         told.push(...to.map((id) => `${id}: ${words.en.title}`));
       }),
     ),
-    // Nobody chose one in Accounts, so the copy of each page counts.
-    Layer.succeed(Handles, {
-      holderOf: () => Effect.succeedNone,
-      handleOf: () => Effect.succeedNone,
-    }),
   );
-  const run = <A, E>(
-    effect: Effect.Effect<A, E, Database | Handles | Teller>,
-  ) => Effect.runPromiseExit(Effect.provide(effect, services));
+  const run = <A, E>(effect: Effect.Effect<A, E, Database | Teller>) =>
+    Effect.runPromiseExit(Effect.provide(effect, services));
   return { db, run, told };
 }
 
-/** A sortie that `client` asked of `owner`, and that `guest` joined. */
-export async function planned({
-  kind = "shoot",
-  status = "requested",
-}: { kind?: SortieKind; status?: SortieStatus } = {}) {
+type Row = typeof schema.sorties.$inferInsert;
+
+/** A sortie of `owner` that `guest` joined. `row` makes it one from before. */
+export async function planned(row: Partial<Row> = {}) {
   const made = await studio();
   const { db } = made;
   await db.insert(schema.sorties).values({
     id: "1",
     title: "Picnic",
-    kind,
-    status,
     ledBy: "owner",
-    requestedBy: "client",
+    requestedBy: "owner",
     timezone: "Europe/Paris",
     shareToken: TOKEN,
     guests: [],
     createdAt: NOW,
     updatedAt: NOW,
+    ...row,
   });
   await db
     .insert(schema.sortieAttendees)

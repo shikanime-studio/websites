@@ -4,7 +4,6 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
-import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
 import { startGoogle, tokenBusy, tokenNo } from "./google";
@@ -17,7 +16,6 @@ import {
   openOption,
   person,
   plan,
-  publish,
   setOwnDate,
   whenAlive,
 } from "./people";
@@ -71,7 +69,7 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   const [hostName, guestName] = await generated("Who", pair);
   const host = await person(browser, hostName!);
   const guest = await person(browser, guestName!);
-  const link = await plan(host, { kind: "Outing", title: "Tea" });
+  const link = await plan(host, { title: "Tea" });
   await join(guest, link);
   linkCalendar(host, "4-11");
   linkCalendar(guest, "13-22");
@@ -228,7 +226,7 @@ test("whose calendar cannot be read is told why, and what helps", async ({
   browser,
 }) => {
   const host = await person(browser, await generated("Who", word));
-  await plan(host, { kind: "Outing", title: "Picnic" });
+  await plan(host, { title: "Picnic" });
   linkCalendar(host, "4-11");
   const main = host.page.getByRole("main");
   const connect = main.getByRole("button", {
@@ -256,7 +254,7 @@ test("the days and the length can be changed, and the times follow", async ({
   browser,
 }) => {
   const host = await person(browser, await generated("Who", word));
-  const link = await plan(host, { kind: "Outing", title: "Long walk" });
+  const link = await plan(host, { title: "Long walk" });
   // Free from 7 to 9 only, in UTC: two hours fit, and four do not.
   linkCalendar(host, "0-7,9-24");
   const days = await generated("How many days", fc.integer({ min: 1, max: 3 }));
@@ -296,7 +294,7 @@ test("who leaves takes their calendar along", async ({ browser }) => {
   const [hostName, guestName] = await generated("Who", pair);
   const host = await person(browser, hostName!);
   const guest = await person(browser, guestName!);
-  const link = await plan(host, { kind: "Outing", title: "Cinema" });
+  const link = await plan(host, { title: "Cinema" });
   await join(guest, link);
   linkCalendar(host, "4-11");
   linkCalendar(guest, "11-24");
@@ -350,20 +348,6 @@ test("a list that got long can be searched by title and by status", async ({
   await expect(rows).toHaveCount(titles.length);
 });
 
-test("an outing is never on the page of who runs it", async ({ browser }) => {
-  const host = await person(browser, await generated("Who", word));
-  const [title, name] = [`Outing ${randomUUID()}`, `Shoot ${randomUUID()}`];
-  const handle = await publish(host);
-  await plan(host, { kind: "Outing", title });
-  // One they shoot themselves has nobody to accept it.
-  await plan(host, { kind: "Shoot", title: name });
-
-  const visitor = await (await ownBrowser(browser)).newPage();
-  await visitor.goto(`/${handle}`);
-  await expect(visitor.getByText(name)).toBeVisible();
-  await expect(visitor.getByText(title)).toHaveCount(0);
-});
-
 test("an outing is over once its day has passed, and nobody says so", async ({
   browser,
 }) => {
@@ -371,7 +355,7 @@ test("an outing is over once its day has passed, and nobody says so", async ({
   const host = await person(browser, hostName!);
   const guest = await person(browser, guestName!);
   const title = `Outing ${randomUUID()}`;
-  const link = await plan(host, { kind: "Outing", title });
+  const link = await plan(host, { title });
   await join(guest, link);
   await setOwnDate(host.page, dayFromNow(1), "14:30");
   await expect(

@@ -9,6 +9,7 @@ const { words: Words, path: Path } = NewsItemSchema.fields;
 const sortie = fc.record({
   // As they were before, and as they are made now.
   id: fc.oneof(fc.integer({ min: 1 }).map(String), fc.uuid()),
+  shareToken: fc.stringMatching(/^[a-f0-9]{24}$/),
   title: fc.string({ minLength: 1, maxLength: 600 }),
   startsLocal: fc.option(
     fc
@@ -21,16 +22,15 @@ const sortie = fc.record({
   ),
 });
 const kind = fc.constantFrom(...sortieNewsKinds);
-const by = fc.option(fc.string({ maxLength: 600 }), { nil: undefined });
 
 describe("what people are told about a sortie", () => {
   it("can be told, whatever people named it, and opens it", async () => {
     await fc.assert(
-      fc.property(kind, sortie, by, (kind, sortie, by) => {
-        const { words, path } = sortieNews(kind, sortie, by);
+      fc.property(kind, sortie, (kind, sortie) => {
+        const { words, path } = sortieNews(kind, sortie);
         expect(Schema.is(Words)(words)).toBe(true);
         expect(Schema.is(Path)(path)).toBe(true);
-        expect(path).toBe(`/sorties/${sortie.id}`);
+        expect(path).toBe(`/s/${sortie.shareToken}`);
         const titles = [words.en.title, words.fr.title, words.ja.title];
         expect(new Set(titles).size).toBe(3);
       }),

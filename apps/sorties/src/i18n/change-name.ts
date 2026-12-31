@@ -9,15 +9,11 @@ export function changeName(
   switch (change._tag) {
     case "createSortie":
       return `${t("form.title")}: ${change.title}`;
-    case "changeSortieStatus":
-      return t("status.accept");
     case "setWindow":
       return t("plan.changeWindow");
     case "joinSharedSortie":
       return t("join.cta");
     case "leaveSortie":
       return t("join.leave");
-    case "saveMyProfile":
-      return t("profile.title");
   }
 }

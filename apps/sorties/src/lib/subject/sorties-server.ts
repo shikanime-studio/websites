@@ -91,7 +91,7 @@ export async function sortiesAbout(
   return Promise.all(
     rows.map(async ({ sortie }) => ({
       title: sortie.title,
-      path: `/sorties/${sortie.id}`,
+      path: `/s/${sortie.shareToken}`,
       startsLocal: sortie.startsLocal,
       place: sortie.locationName,
       peopleCount: (await membersOf(db, sortie)).length,

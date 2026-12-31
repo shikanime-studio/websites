@@ -4,12 +4,9 @@ import { Effect, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  CharacterQuery,
   CoordinatesText,
-  NewInvite,
   NewSortie,
-  parseLinks,
-  Profile,
+  Notes,
   read,
   readId,
   ShareToken,
@@ -22,7 +19,6 @@ const takes = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
   Option.isSome(Schema.decodeUnknownOption(schema)(input));
 
 const sortie = {
-  kind: "shoot",
   title: "Autumn portraits",
   description: "",
   locationName: "",
@@ -30,40 +26,26 @@ const sortie = {
   timezone: "Europe/Paris",
   guests: [],
 };
-const profile = {
-  headline: "",
-  bio: "",
-  location: "",
-  instagram: "",
-  links: [],
-  acceptRequests: true,
-};
-
 describe("text from outside", () => {
   it("loses the spaces around it, and has a longest length", async () => {
     await fc.assert(
-      fc.property(space, fc.nat(100), space, (before, length, after) => {
+      fc.property(space, fc.nat(2100), space, (before, length, after) => {
         const text = "x".repeat(length);
         const input = `${before}${text}${after}`;
-        expect(takes(CharacterQuery, input)).toBe(length <= 80);
-        if (length <= 80) expect(read(CharacterQuery, input)).toBe(text);
+        expect(takes(Notes, input)).toBe(length <= 2000);
+        if (length <= 2000) expect(read(Notes, input)).toBe(text);
       }),
     );
   });
 
-  it("is the same address or handle in capitals", async () => {
+  it("is the same address in capitals", async () => {
     await fc.assert(
       fc.property(space, word, (before, name) => {
         const email = `${name}@example.com`;
-        const photographerEmail = `${before}${email.toUpperCase()}`;
-        expect(
-          read(NewSortie, { ...sortie, photographerEmail }).photographerEmail,
-        ).toBe(email);
-        const handle = `${name}-1`;
-        const photographerHandle = `${before}${handle.toUpperCase()}`;
-        expect(
-          read(NewSortie, { ...sortie, photographerHandle }).photographerHandle,
-        ).toBe(handle);
+        const typed = { name, email: `${before}${email.toUpperCase()}` };
+        expect(read(NewSortie, { ...sortie, guests: [typed] }).guests).toEqual([
+          { name, email },
+        ]);
       }),
     );
   });
@@ -117,16 +99,10 @@ describe("what is wrong", () => {
     [NewSortie, { ...sortie, title: " " }, "title"],
     [NewSortie, { ...sortie, timezone: "Mars/Olympus" }, "Unknown timezone"],
     [NewSortie, { ...sortie, startsLocal: "soon" }, "YYYY-MM-DD"],
-    [NewSortie, { ...sortie, photographerEmail: "mika" }, "an email address"],
     [
       NewSortie,
-      { ...sortie, photographerHandle: "é" },
-      "letters, digits or dashes",
-    ],
-    [
-      Profile,
-      { ...profile, links: [{ label: "", url: "mika" }] },
-      "Expected a link",
+      { ...sortie, guests: [{ name: "", email: "mika" }] },
+      "an email address",
     ],
     [ShareToken, "nope", "link"],
   ])("is said in words", (schema, input, words) => {
@@ -137,80 +113,27 @@ describe("what is wrong", () => {
 describe("what cannot be taken", () => {
   const long = (over: number) =>
     fc.stringMatching(new RegExp(`^x{${over},${over + 50}}$`));
-  const wrong = fc.oneof(
-    fc.record({
-      schema: fc.constant(NewSortie),
-      input: fc
-        .oneof(
-          fc.constantFrom(" ", "").map((title) => ({ field: "title", title })),
-          long(121).map((title) => ({ field: "title", title })),
-          long(2001).map((description) => ({ field: "notes", description })),
-          word.map((photographerEmail) => ({
-            field: "email",
-            photographerEmail,
-          })),
-          fc
-            .oneof(fc.constantFrom("é", "a", "a b"), long(49))
-            .map((photographerHandle) => ({
-              field: "handle",
-              photographerHandle,
-            })),
-          word.map((email) => ({
-            field: "guests",
-            guests: [{ name: "", email }],
-          })),
-          long(201).map((locationName) => ({ field: "other", locationName })),
-        )
-        .map((change) => ({ ...sortie, ...change })),
-    }),
-    fc.record({
-      schema: fc.constant(Profile),
-      input: fc
-        .oneof(
-          word.map((url) => ({ field: "links", links: [{ label: "", url }] })),
-          long(401).map((bio) => ({ field: "other", bio })),
-        )
-        .map((change) => ({ ...profile, ...change })),
-    }),
-  );
+  const wrong = fc
+    .oneof(
+      fc.constantFrom(" ", "").map((title) => ({ field: "title", title })),
+      long(121).map((title) => ({ field: "title", title })),
+      long(2001).map((description) => ({ field: "notes", description })),
+      word.map((email) => ({
+        field: "guests",
+        guests: [{ name: "", email }],
+      })),
+      long(201).map((locationName) => ({ field: "other", locationName })),
+    )
+    .map((change) => ({ ...sortie, ...change }));
 
   it("says which field it is", async () => {
     await fc.assert(
-      fc.asyncProperty(wrong, async ({ schema, input }) => {
+      fc.asyncProperty(wrong, async (input) => {
         const unfit = await Effect.runPromise(
-          Effect.flip(take<Schema.ConstraintDecoder<unknown>>(schema, input)),
+          Effect.flip(take(NewSortie, input)),
         );
         expect(unfit).toBeInstanceOf(Unfit);
         expect(unfit.field).toBe(input.field);
-      }),
-    );
-  });
-});
-
-it("gives an invitation no name and no end, unless asked", () => {
-  expect(read(NewInvite, { sortieId: "1", role: "assistant" })).toEqual({
-    sortieId: "1",
-    role: "assistant",
-    label: "",
-    days: 0,
-  });
-});
-
-describe("the links of a profile", () => {
-  it("come back as they were kept", async () => {
-    const link = fc.record({ label: fc.string(), url: fc.webUrl() });
-    await fc.assert(
-      fc.property(fc.array(link), (links) => {
-        expect(parseLinks(JSON.stringify(links))).toEqual(links);
-      }),
-    );
-  });
-
-  it("are none when they cannot be read", async () => {
-    await fc.assert(
-      fc.property(fc.string(), fc.integer(), (text, number) => {
-        expect(parseLinks(`${text}[`)).toEqual([]);
-        expect(parseLinks(JSON.stringify([number]))).toEqual([]);
       }),
     );
   });

@@ -1,5 +1,4 @@
 import type { BaseSQLiteDatabase, SQLiteTable } from "drizzle-orm/sqlite-core";
-import type { SortieStatus } from "./sortie/sortie";
 import { eq, sql } from "drizzle-orm";
 import { Context } from "effect";
 import * as schema from "../schema";
@@ -13,7 +12,7 @@ export class Database extends Context.Service<Database, Db>()(
 
 export type SortieRow = typeof schema.sorties.$inferSelect;
 
-/** Addresses of guests are for the two who run the sortie, and nobody else. */
+/** Addresses of guests are for who runs the sortie, and nobody else. */
 export const withoutAddresses = <
   Row extends Pick<SortieRow, "ledBy" | "requestedBy" | "guests">,
 >(
@@ -38,8 +37,9 @@ export interface Member {
 }
 
 /**
- * Everyone with an account who is on a sortie: the two who own it, the cast,
- * and those who joined by the link. Owners come first.
+ * Everyone with an account who is on a sortie: who runs it first, then those who
+ * joined. One that was a photoshoot is run by two, its photographer and who had
+ * asked, and those with a role on it are still there.
  */
 export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
   const person = {
@@ -47,7 +47,7 @@ export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
     name: schema.users.name,
     email: schema.users.email,
   };
-  const [photographer, client, cast, attendees] = await Promise.all([
+  const [lead, asker, cast, attendees] = await Promise.all([
     db
       .select(person)
       .from(schema.users)
@@ -72,7 +72,7 @@ export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
   ]);
   const members = new Map<string, Member>();
   for (const [standing, people] of [
-    ["owner", [...photographer, ...client]],
+    ["owner", [...lead, ...asker]],
     ["member", [...cast, ...attendees]],
   ] as const) {
     for (const each of people) {
@@ -90,9 +90,4 @@ export async function standingOf(
 ): Promise<Standing | null> {
   const members = await membersOf(db, sortie);
   return members.find((member) => member.id === userId)?.standing ?? null;
-}
-
-/** Choosing a date schedules what was agreed to, and changes nothing later. */
-export function statusOnceDated(status: SortieStatus): SortieStatus {
-  return status === "accepted" ? "scheduled" : status;
 }

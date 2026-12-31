@@ -1,5 +1,5 @@
 import { test as setup } from "@playwright/test";
-import { openShoot, person, plan } from "./people";
+import { person, plan } from "./people";
 
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev server compiles the app", async ({ browser }) => {
@@ -14,12 +14,9 @@ setup("the dev server compiles the app", async ({ browser }) => {
 
   const host = await person(browser, "Mika");
   const { page } = host;
-  for (const path of ["/", "/profile", `/s/${"0".repeat(24)}`]) {
+  for (const path of ["/", "/settings", `/s/${"0".repeat(24)}`]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
-  await plan(host, { kind: "Shoot", title: "Warm-up" });
-  await page.reload({ waitUntil: "networkidle" });
-  await openShoot(page);
-  await page.getByRole("button", { name: "Edit characters" }).waitFor();
+  await plan(host, { title: "Warm-up" });
   await page.reload({ waitUntil: "networkidle" });
 });

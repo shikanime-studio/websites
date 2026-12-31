@@ -10,10 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PhotographerRouteImport } from './routes/$photographer'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as NewRouteImport } from './routes/new'
-import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
@@ -29,16 +27,10 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiDeliveriesDeliveryPositionRouteImport } from './routes/api/deliveries/$delivery/$position'
 import { Route as ApiShareTokenCalendarRouteImport } from './routes/api/share/$token/calendar'
 import { Route as ApiShareTokenPhotosPhotoIdRouteImport } from './routes/api/share/$token/photos/$photoId'
-import { Route as ApiSortiesIdPhotosPhotoIdRouteImport } from './routes/api/sorties/$id/photos/$photoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PhotographerRoute = PhotographerRouteImport.update({
-  id: '/$photographer',
-  path: '/$photographer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const R404Route = R404RouteImport.update({
@@ -49,11 +41,6 @@ const R404Route = R404RouteImport.update({
 const NewRoute = NewRouteImport.update({
   id: '/new',
   path: '/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -133,19 +120,11 @@ const ApiShareTokenPhotosPhotoIdRoute =
     path: '/api/share/$token/photos/$photoId',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiSortiesIdPhotosPhotoIdRoute =
-  ApiSortiesIdPhotosPhotoIdRouteImport.update({
-    id: '/api/sorties/$id/photos/$photoId',
-    path: '/api/sorties/$id/photos/$photoId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$photographer': typeof PhotographerRoute
   '/404': typeof R404Route
   '/new': typeof NewRoute
-  '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
@@ -161,14 +140,11 @@ export interface FileRoutesByFullPath {
   '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
-  '/api/sorties/$id/photos/$photoId': typeof ApiSortiesIdPhotosPhotoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$photographer': typeof PhotographerRoute
   '/404': typeof R404Route
   '/new': typeof NewRoute
-  '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
@@ -184,15 +160,12 @@ export interface FileRoutesByTo {
   '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
-  '/api/sorties/$id/photos/$photoId': typeof ApiSortiesIdPhotosPhotoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$photographer': typeof PhotographerRoute
   '/404': typeof R404Route
   '/new': typeof NewRoute
-  '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
@@ -208,16 +181,13 @@ export interface FileRoutesById {
   '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
   '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
   '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
-  '/api/sorties/$id/photos/$photoId': typeof ApiSortiesIdPhotosPhotoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$photographer'
     | '/404'
     | '/new'
-    | '/profile'
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
@@ -233,14 +203,11 @@ export interface FileRouteTypes {
     | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/photos/$photoId'
-    | '/api/sorties/$id/photos/$photoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$photographer'
     | '/404'
     | '/new'
-    | '/profile'
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
@@ -256,14 +223,11 @@ export interface FileRouteTypes {
     | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/photos/$photoId'
-    | '/api/sorties/$id/photos/$photoId'
   id:
     | '__root__'
     | '/'
-    | '/$photographer'
     | '/404'
     | '/new'
-    | '/profile'
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
@@ -279,15 +243,12 @@ export interface FileRouteTypes {
     | '/api/deliveries/$delivery/$position'
     | '/api/share/$token/calendar'
     | '/api/share/$token/photos/$photoId'
-    | '/api/sorties/$id/photos/$photoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PhotographerRoute: typeof PhotographerRoute
   R404Route: typeof R404Route
   NewRoute: typeof NewRoute
-  ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
@@ -303,7 +264,6 @@ export interface RootRouteChildren {
   ApiDeliveriesDeliveryPositionRoute: typeof ApiDeliveriesDeliveryPositionRoute
   ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute
   ApiShareTokenPhotosPhotoIdRoute: typeof ApiShareTokenPhotosPhotoIdRoute
-  ApiSortiesIdPhotosPhotoIdRoute: typeof ApiSortiesIdPhotosPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -313,13 +273,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$photographer': {
-      id: '/$photographer'
-      path: '/$photographer'
-      fullPath: '/$photographer'
-      preLoaderRoute: typeof PhotographerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/404': {
@@ -334,13 +287,6 @@ declare module '@tanstack/react-router' {
       path: '/new'
       fullPath: '/new'
       preLoaderRoute: typeof NewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -448,22 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiShareTokenPhotosPhotoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/sorties/$id/photos/$photoId': {
-      id: '/api/sorties/$id/photos/$photoId'
-      path: '/api/sorties/$id/photos/$photoId'
-      fullPath: '/api/sorties/$id/photos/$photoId'
-      preLoaderRoute: typeof ApiSortiesIdPhotosPhotoIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PhotographerRoute: PhotographerRoute,
   R404Route: R404Route,
   NewRoute: NewRoute,
-  ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
@@ -479,7 +416,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDeliveriesDeliveryPositionRoute: ApiDeliveriesDeliveryPositionRoute,
   ApiShareTokenCalendarRoute: ApiShareTokenCalendarRoute,
   ApiShareTokenPhotosPhotoIdRoute: ApiShareTokenPhotosPhotoIdRoute,
-  ApiSortiesIdPhotosPhotoIdRoute: ApiSortiesIdPhotosPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

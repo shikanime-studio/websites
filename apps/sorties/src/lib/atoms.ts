@@ -5,22 +5,18 @@ import {
   Deliveries,
   Flags,
   KnownPerson,
-  MyProfile,
   Plan,
-  Release,
   Sortie,
-  SortieDetail,
 } from "@shikanime-studio/sorties-sdk/contract";
 import { flow, Schema } from "effect";
 import {
   family,
-  refreshOnWindowFocus,
   setIdleTTL,
   swr,
   withReactivity,
   withServerValueInitial,
 } from "effect/reactivity/Atom";
-import { Client, kept } from "../rpc/client";
+import { kept } from "../rpc/client";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -45,43 +41,15 @@ export const sortiesAtom = kept(
   (client) => client("listSorties", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
-export const sortieAtom = family((id: string) =>
-  kept(Copies.device.of(["getSortie", id], SortieDetail), (client) =>
-    client("getSortie", { id }),
-  ).pipe(withReactivity([{ sortie: [id] }]), revalidated),
-);
-
-export const myProfileAtom = kept(
-  Copies.device.of(["getMyProfile"], MyProfile),
-  (client) => client("getMyProfile", undefined),
-).pipe(
-  withReactivity(["myProfile"]),
-  // They come back from Accounts, where they chose their handle.
-  refreshOnWindowFocus,
-  withServerValueInitial,
-);
-
 export const knownPeopleAtom = kept(
   Copies.device.of(["listKnownPeople"], Schema.Array(KnownPerson)),
   (client) => client("listKnownPeople", undefined),
 ).pipe(withReactivity(["sorties"]), revalidated);
 
-export const searchCharactersAtom = family((query: string) =>
-  Client.query("searchCharacters", { query }),
-);
-
 export const planAtom = family((token: string) =>
   kept(Copies.device.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
-);
-
-/** Asked apart from the files, which are not to wait for Fade. */
-export const releasesAtom = family((token: string) =>
-  kept(
-    Copies.device.of(["listReleases", token], Schema.Array(Release)),
-    (client) => client("listReleases", { token }),
-  ).pipe(withReactivity([{ deliveries: [token] }]), revalidated),
 );
 
 export const deliveriesAtom = family((token: string) =>

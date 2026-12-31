@@ -8,10 +8,7 @@ import {
   useWaiting,
 } from "@shikanime-studio/foundation/outbox-atoms";
 import {
-  AlreadyAnswered,
-  NoPhotographer,
   NotAllowed,
-  NotTakingRequests,
   SortieNotFound,
   Unfit,
 } from "@shikanime-studio/sorties-sdk/contract";
@@ -21,14 +18,7 @@ import { session } from "./auth-client";
 import { Change, touchedBy } from "./changes";
 
 /** What the server answers to a change that it will not have. */
-const Refusal = Schema.Union([
-  AlreadyAnswered,
-  NoPhotographer,
-  NotAllowed,
-  NotTakingRequests,
-  SortieNotFound,
-  Unfit,
-]);
+const Refusal = Schema.Union([NotAllowed, SortieNotFound, Unfit]);
 
 /**
  * What means that it has to be sent again: who has to sign in keeps what they
@@ -46,11 +36,9 @@ const deliver = (
   Effect.flatMap(Client, (client) =>
     Match.valueTags(change, {
       createSortie: ({ _tag, ...asked }) => client(_tag, asked),
-      changeSortieStatus: ({ _tag, ...asked }) => client(_tag, asked),
       setWindow: ({ _tag, ...asked }) => client(_tag, asked),
       joinSharedSortie: ({ _tag, ...asked }) => client(_tag, asked),
       leaveSortie: ({ _tag, ...asked }) => client(_tag, asked),
-      saveMyProfile: ({ _tag, ...asked }) => client(_tag, asked),
     }),
   );
 

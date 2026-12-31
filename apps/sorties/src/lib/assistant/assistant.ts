@@ -14,7 +14,7 @@ import { Clock, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { Client } from "../../rpc/client";
-import { planAtom, sortieAtom, sortiesAtom } from "../atoms";
+import { planAtom, sortiesAtom } from "../atoms";
 import { SITE } from "../config";
 import { firstWindow } from "../planner/planner";
 import { createShareToken } from "../sortie/sharing";
@@ -38,12 +38,10 @@ const pageOf = (token: string) => `${SITE}/s/${token}`;
 const outlineOf = (sortie: SortieType) => ({
   id: sortie.id,
   title: sortie.title,
-  kind: sortie.kind,
   status: sortie.status,
   starts: sortie.startsLocal,
   timezone: sortie.timezone,
   place: sortie.locationName,
-  characters: sortie.characterNames,
   page: pageOf(sortie.shareToken),
 });
 
@@ -74,9 +72,9 @@ export const assistantChangesAtom = keepAlive(make(0));
 /** Has every page read again what was changed. */
 const touched = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  { id, shareToken }: SortieType,
+  { shareToken }: SortieType,
 ) {
-  yield* invalidate([{ plan: [shareToken] }, { sortie: [id] }, "sorties"]);
+  yield* invalidate([{ plan: [shareToken] }, "sorties"]);
   registry.update(assistantChangesAtom, (count) => count + 1);
 });
 
@@ -90,27 +88,23 @@ export const answersFor = (
     ),
 
   get_sortie: Effect.fnUntraced(function* ({ sortie: id }) {
-    const { shareToken } = yield* sortieOf(registry, id);
-    const [detail, plan] = yield* Effect.all(
+    const sortie = yield* sortieOf(registry, id);
+    const token = sortie.shareToken;
+    const client = yield* Client;
+    const [shared, plan] = yield* Effect.all(
       [
-        readNow(registry, sortieAtom(id)),
-        readNow(registry, planAtom(shareToken)),
+        client("getSharedSortie", { token }),
+        readNow(registry, planAtom(token)),
       ],
       { concurrency: "unbounded" },
     ).pipe(Effect.mapError(failed));
     return {
       value: {
-        ...outlineOf(detail),
-        about: detail.subjects.map(subjectText),
-        notes: detail.description,
+        ...outlineOf(sortie),
+        about: shared?.subjects.map(subjectText) ?? [],
+        notes: sortie.description,
         isRunByUser: plan.viewer === "owner",
-        characters: detail.characters.map(({ name, series }) => ({
-          ...{ name, series },
-        })),
-        people: [
-          ...detail.cast.map(({ name, role }) => ({ name, role })),
-          ...detail.attendees.map((name) => ({ name })),
-        ],
+        people: plan.people.map(({ name }) => ({ name })),
         lookingForDate: {
           firstDay: plan.windowStartsOn,
           days: plan.windowDays,
@@ -126,7 +120,6 @@ export const answersFor = (
     const client = yield* Client;
     const made = yield* client("createSortie", {
       shareToken: createShareToken(),
-      kind: asked.kind ?? "outing",
       title: asked.title.trim(),
       description: asked.notes ?? "",
       ...placeNamed(asked.place ?? ""),

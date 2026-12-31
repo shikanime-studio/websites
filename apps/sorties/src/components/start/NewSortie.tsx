@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNewSortie } from "../../hooks/useNewSortie";
 import { useWords } from "../../i18n/messages";
-import { withoutShoot, withoutSubject } from "../../lib/draft";
+import { withoutSubject } from "../../lib/draft";
 import { DraftLine } from "./DraftLine";
 
 /** What it is, and the link: all it takes. The rest is on its own page. */
@@ -36,19 +36,6 @@ export function NewSortie() {
             change(withoutSubject);
           }}
           text={draft.about.title}
-        />
-      ) : null}
-      {draft.kind === "shoot" ? (
-        <DraftLine
-          label={t("kind.shoot")}
-          onRemove={() => {
-            change(withoutShoot);
-          }}
-          text={
-            draft.photographer
-              ? t("start.asks", { name: draft.photographer.name })
-              : t("start.ownShoot")
-          }
         />
       ) : null}
       <Button

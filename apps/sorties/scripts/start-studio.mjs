@@ -1,6 +1,5 @@
 // Starts Sorties with the apps it needs, for the browser tests: Accounts, where
-// people sign in, and Transfert, which sends the files of a sortie and
-// keeps its folder.
+// people sign in, and Transfert, which sends the files of a sortie.
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -54,8 +53,8 @@ run("node", ["scripts/ensure-dev-vars.mjs"], "../accounts");
 for (const app of ["../accounts", "../transfert", "."]) {
   run("pnpm", ["db:migrate:local"], app);
 }
-/** What Sorties may do in the other apps. Fade itself is not started here. */
-const sortiesUses = ["transfert", "people", "fade-project-making"];
+/** What Sorties may do in the other apps. */
+const sortiesUses = ["transfert", "people"];
 const secrets = {
   sorties: register(
     "sorties",

@@ -12,8 +12,7 @@ import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
 import { added, Database, standingOf } from "../database";
 import { sortieBy } from "../sortie/find";
-import { projectFor } from "./project";
-import { maySend, permissionOf } from "./rights";
+import { permissionOf } from "./rights";
 import { tellOthers } from "./tell";
 import { Transfert } from "./transfert";
 
@@ -55,8 +54,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
   const sortie = yield* sortieBy(token);
   const standing = yield* Effect.promise(() => standingOf(db, sortie, userId));
   if (!standing) return yield* new NotAllowed();
-  const canSend = maySend(sortie, userId);
-  const permission = canSend ? yield* permissionOf("transfert", userId) : null;
+  const permission = yield* permissionOf("transfert", userId);
   const now = yield* Clock.currentTimeMillis;
   const rows = yield* Effect.promise(() =>
     db
@@ -87,10 +85,8 @@ export const listDeliveries = Effect.fnUntraced(function* (
       url: transferUrl(TRANSFERT_SITE, delivery.transferId),
     }));
   return {
-    canSend,
     isConnected: permission !== null,
     deliveries,
-    ...(yield* projectFor(sortie, userId)),
   };
 });
 
@@ -104,7 +100,7 @@ export const startDelivery = Effect.fnUntraced(function* (
   const transfert = yield* Transfert;
   const sortie = yield* sortieBy(token);
   const standing = yield* Effect.promise(() => standingOf(db, sortie, userId));
-  if (!standing || !maySend(sortie, userId)) return yield* new NotAllowed();
+  if (!standing) return yield* new NotAllowed();
   const permission = yield* permitted(userId);
   const now = yield* Clock.currentTimeMillis;
   const opened = yield* transfert.open(permission, {
