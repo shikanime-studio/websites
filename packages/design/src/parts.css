@@ -1782,8 +1782,61 @@ a.studio-cell:hover {
   line-height: 1.6;
 }
 
-.studio-feedback__note:empty {
-  display: none;
+.studio-feedback__note:focus {
+  outline: none;
+}
+
+/* The field and the person take the same room, as either may come later. */
+.studio-feedback__who {
+  display: grid;
+  align-items: center;
+  min-height: 4rem;
+}
+
+.studio-feedback__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.studio-feedback__names {
+  display: grid;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.studio-feedback__name,
+.studio-feedback__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-feedback__name {
+  font-weight: 600;
+}
+
+.studio-feedback__email {
+  color: var(--studio-muted);
+}
+
+.studio-feedback__message {
+  max-height: 12rem;
+  margin: 0;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--studio-hairline);
+  overflow-y: auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.studio-feedback__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 /* ---------------------------------------------------------------------------

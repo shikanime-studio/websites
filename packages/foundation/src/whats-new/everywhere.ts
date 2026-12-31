@@ -55,15 +55,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Tell us what you think",
-        text: "Write to us on this page, in any app, with an idea or something that doesn't work. You need no account. Leave your email if you want an answer.",
+        text: "Write to us on this page, in any app, with an idea or something that doesn't work. If you are signed in, the bell tells you when we answer, in your ticket on Support. You need no account to write.",
       },
       fr: {
         title: "Dites-nous ce que vous en pensez",
-        text: "Écrivez-nous sur cette page, dans n'importe quelle app : une idée, ou quelque chose qui ne marche pas. Pas besoin de compte. Laissez votre e-mail si vous voulez une réponse.",
+        text: "Écrivez-nous sur cette page, dans n'importe quelle app : une idée, ou quelque chose qui ne marche pas. Si vous êtes connecté, la cloche vous prévient de notre réponse, dans votre ticket sur Support. Pas besoin de compte pour écrire.",
       },
       ja: {
         title: "ご意見をお聞かせください",
-        text: "どのアプリでも、このページからアイデアや困ったことを送れます。アカウントはいりません。返信をご希望の場合は、メールアドレスをお書きください。",
+        text: "どのアプリでも、このページからアイデアや困ったことを送れます。ログインしていれば、返信があるとベルでお知らせし、Support のチケットで読めます。アカウントがなくても送れます。",
       },
     },
     picture: {
