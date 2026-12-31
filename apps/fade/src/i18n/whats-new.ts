@@ -121,15 +121,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Arrange your edits in steps, like layers",
-        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. Dragging moves the graph; to move a step, hold it for a moment first. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
       },
       fr: {
         title: "Organisez vos retouches en étapes, comme des calques",
-        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. Faire glisser déplace le graphe ; pour déplacer une étape, maintenez-la d'abord un instant. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
       },
       ja: {
         title: "編集をレイヤーのようにステップで整理",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
       },
     },
     picture: {

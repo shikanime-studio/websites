@@ -33,10 +33,16 @@ const middle = [
 const button = (page: Page, label: string) =>
   page.getByRole("button", { name: label, exact: true });
 /** Drag something to a point, without letting go. */
-async function drag(page: Page, what: Locator, to: { x: number; y: number }) {
+async function drag(
+  page: Page,
+  what: Locator,
+  to: { x: number; y: number },
+  isReady?: () => Promise<void>,
+) {
   const { x, y, width, height } = (await what.boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
   await page.mouse.down();
+  await isReady?.();
   await page.mouse.move(to.x, to.y, { steps: 5 });
 }
 const panel = (page: Page, name: string) =>
@@ -628,7 +634,7 @@ for (const look of ["open", "folded"] as const) {
     await page.reload();
     const tabs =
       look === "folded"
-        ? page.getByRole("button", { name: /^Show / })
+        ? page.locator("[data-folded-panel]")
         : page
             .locator('[role="tablist"]', { has: tab(page, "Vectorscope") })
             .getByRole("tab");
@@ -842,7 +848,7 @@ test("edits split in branches, blend, move, and join again", async ({
     .toEqual(["Photo without edits", "Global"]);
 });
 
-test("the graph is dragged by its background, and its steps to other places", async ({
+test("the graph is dragged at once, and a step once it is held", async ({
   page,
 }) => {
   const start = ["Photo without edits", "Global"];
@@ -880,22 +886,50 @@ test("the graph is dragged by its background, and its steps to other places", as
     "true",
   );
 
+  // By a step it is the same, so that nobody moves one by accident.
+  const radialNow = await boxOfStep("Radial 1");
+  await drag(page, button(page, "Radial 1"), {
+    x: radialNow.x + radialNow.width / 2 - by.x,
+    y: radialNow.y + radialNow.height / 2 - by.y,
+  });
+  await expect(page.locator("[data-graph-carried]")).toHaveCount(0);
+  await page.mouse.up();
+  const back = await boxOfStep("Radial 1");
+  expect(back.x - radial.x).toBeCloseTo(0, 0);
+  await order("Radial 1", "Linear 1");
+  await expect(button(page, "Linear 1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
   // A step goes in front of another, and is chosen.
   const slot = page.locator("[data-graph-slot]");
-  await drag(page, button(page, "Linear 1"), {
-    x: moved.x + 10,
-    y: moved.y + moved.height / 2,
-  });
+  const isHeld = () =>
+    expect(page.locator("[data-graph-carried]")).toHaveCount(1);
+  await drag(
+    page,
+    button(page, "Linear 1"),
+    {
+      x: back.x + 10,
+      y: back.y + back.height / 2,
+    },
+    isHeld,
+  );
   await expect(slot).toBeVisible();
   // Until it is let go, it can still stay where it was.
   await page.keyboard.press("Escape");
   await expect(slot).toHaveCount(0);
   await page.mouse.up();
   await order("Radial 1", "Linear 1");
-  await drag(page, button(page, "Linear 1"), {
-    x: moved.x + 10,
-    y: moved.y + moved.height / 2,
-  });
+  await drag(
+    page,
+    button(page, "Linear 1"),
+    {
+      x: back.x + 10,
+      y: back.y + back.height / 2,
+    },
+    isHeld,
+  );
   await page.mouse.up();
   await order("Linear 1", "Radial 1");
 
@@ -904,10 +938,15 @@ test("the graph is dragged by its background, and its steps to other places", as
   await changeStep(page, "Split");
   await order("Linear 1", "Radial 1", EmptyBranch, "Split 1: Add");
   const empty = await boxOfStep(EmptyBranch);
-  await drag(page, button(page, "Linear 1"), {
-    x: empty.x + empty.width / 2,
-    y: empty.y + empty.height / 2,
-  });
+  await drag(
+    page,
+    button(page, "Linear 1"),
+    {
+      x: empty.x + empty.width / 2,
+      y: empty.y + empty.height / 2,
+    },
+    isHeld,
+  );
   await page.mouse.up();
   await order("Radial 1", "Linear 1", "Split 1: Add");
   await expect(button(page, "Linear 1")).toHaveAttribute(
@@ -916,7 +955,7 @@ test("the graph is dragged by its background, and its steps to other places", as
   );
 
   // Let go outside of the graph, it stays.
-  await drag(page, button(page, "Linear 1"), { x: empty.x, y: 100 });
+  await drag(page, button(page, "Linear 1"), { x: empty.x, y: 100 }, isHeld);
   await expect(slot).toHaveCount(0);
   await page.mouse.up();
   await order("Radial 1", "Linear 1", "Split 1: Add");

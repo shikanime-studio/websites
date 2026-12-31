@@ -157,15 +157,15 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
   On a phone, keep a finger on it for a moment, and lift it.
 - To give a step another name, you can also double-click it, or press `F2`. Enter
   keeps the name, and `Escape` leaves the old one.
-- Drag a step to another place, also into a branch or out of it. A line shows
-  where it goes. Let go away from the graph, or press `Escape`, and it stays
-  where it was. **Move earlier** and **Move later** do the same, one place at a
-  time.
+- To move a step, hold it for a moment, until it lifts, and drag it to another
+  place, also into a branch or out of it. A line shows where it goes. Let go
+  away from the graph, or press `Escape`, and it stays where it was. **Move
+  earlier** and **Move later** do the same, one place at a time.
 - **To add a step in between**, rest the mouse on the graph, and press the plus
   on the wire where you want it. On a phone, choose the step before, then **Add
   after this** in its menu. Both can also add a split.
-- Drag the background to move the graph itself. Double-click it to go to the
-  last step.
+- Drag at once to move the graph itself, also when you start on a step.
+  Double-click its background to go to the last step.
 - The eye hides a step, or a whole split, without losing it.
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
