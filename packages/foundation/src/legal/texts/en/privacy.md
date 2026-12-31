@@ -1,7 +1,6 @@
 ---
 title: Privacy
-summary:
-  What our apps know about you, who else gets it, and how to have it deleted.
+summary: What our apps know about you, who else gets it, and how to have it deleted.
 updated: 2026-12-31
 ---
 
@@ -147,13 +146,26 @@ delete it, as others may still use it. We count how often one is added, not by
 whom. When you report one, we keep what you wrote, with your account, until an
 admin has looked at it.
 
-### Reiya, the site, Links and Docs
+### Links
+
+- What you put on your page: your links, their names and the words about you,
+  until you take them away. Everyone who has its address sees them, with your
+  name, picture and handle, once it has a link.
+- For a link to a [sortie](#sorties): its title and its date, which Links asks
+  Sorties for. Who opens your page can open the sortie too. Others no longer see
+  it once it is over.
+- The copy of your name, email address and picture. Links also asks Accounts for
+  your handle.
+- Search engines are asked not to show your page. Who only looks at a page needs
+  no account, and we keep nothing about them.
+
+### Reiya, the site and Docs
 
 Reiya keeps your account. Once you allow it, it also shows you your plans in
 Sorties that go to a convention, and keeps a copy only on your device. The
 site shows your photo in its header, which it asks Accounts for, and keeps a copy
-of your name, address and photo only on your device. Links and Docs keep nothing
-about you, apart from the reports below.
+of your name, address and photo only on your device. Docs keeps nothing about you,
+apart from the reports below.
 
 ### Assistants
 

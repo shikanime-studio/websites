@@ -28,7 +28,7 @@ flowchart LR
 | [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | deployed             |
 | [Support](./support/index.md)     | TanStack Start | `support`   | none        | deployed             |
 | [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
-| [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
+| [Links](./links/index.md)         | TanStack Start | `links`     | none        | deployed             |
 | [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |
 | [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | deployed             |
 
@@ -87,12 +87,12 @@ to the studio's own [observability](../infrastructure/observability.md).
 Open the Worker in Cloudflare, then **Observability**. The free plan keeps them
 for seven days. Each line of the log is an object that can be filtered:
 
-| To find                          | Filter                                   |
-| -------------------------------- | ---------------------------------------- |
-| what is wrong                    | `level` is `error`                       |
-| one kind of error                | `exception.type`, such as `TransfertAway` |
-| where in the code it was         | read `exception.stacktrace`              |
-| all that one request did         | the trace with its `trace_id`            |
+| To find                  | Filter                                    |
+| ------------------------ | ----------------------------------------- |
+| what is wrong            | `level` is `error`                        |
+| one kind of error        | `exception.type`, such as `TransfertAway` |
+| where in the code it was | read `exception.stacktrace`               |
+| all that one request did | the trace with its `trace_id`             |
 
 A trace has a span for each call, such as `getSortie`, with what it asked of the
 database below it. When another app asked for it, `caller.trace_id` is the trace
@@ -100,7 +100,7 @@ in that app. The fields are those of OpenTelemetry. Names, emails, positions,
 tokens and file names are not in them. How an app logs is in the README of
 [`packages/telemetry`](https://github.com/shikanime-studio/websites/tree/main/packages/telemetry).
 
-Fade and Links have little to do in their Workers, so there is little to read.
+Fade has little to do in its Worker, so there is little to read.
 The studio site and Docs only log which addresses were asked for.
 
 The free plan takes 0.5 GB of logs and traces a day, for all apps together. Past

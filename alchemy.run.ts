@@ -57,6 +57,10 @@ export default Alchemy.Stack(
         name: "fade",
         primaryLocationHint: "weur",
       }),
+      links: yield* Cloudflare.D1.Database("links", {
+        name: "links",
+        primaryLocationHint: "weur",
+      }),
       reiya: yield* Cloudflare.D1.Database("reiya", {
         name: "reiya",
         primaryLocationHint: "weur",
@@ -123,6 +127,7 @@ export default Alchemy.Stack(
         accounts: databases.accounts.databaseId,
         boites: databases.boites.databaseId,
         fade: databases.fade.databaseId,
+        links: databases.links.databaseId,
         reiya: databases.reiya.databaseId,
         sorties: databases.sorties.databaseId,
         support: databases.support.databaseId,

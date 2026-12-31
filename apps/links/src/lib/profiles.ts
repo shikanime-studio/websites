@@ -1,5 +1,5 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { Word } from "../i18n/messages";
+import type { MessageKey } from "../i18n/messages";
 import type { Service } from "./service-marks";
 
 export interface ProfileLink {
@@ -17,11 +17,14 @@ export interface Profile {
   /** The language the motto is written in, whatever that of the page. */
   readonly mottoLanguage: Language;
   /** What they do, for who finds the page elsewhere. The motto without it. */
-  readonly job?: Word;
+  readonly job?: Extract<MessageKey, "job">;
   readonly links: readonly ProfileLink[];
 }
 
-/** Everyone who has a page, by their handle, which is its address. */
+/**
+ * The pages that are written here, by their handle, which is their address.
+ * Whoever has the handle in Accounts and makes a page takes the place of it.
+ */
 const profiles = {
   shikanime: {
     name: "Shikanime",
@@ -71,5 +74,5 @@ export const handles: readonly string[] = [...byHandle.keys()];
 export const profileOf = (handle: string): Profile | undefined =>
   byHandle.get(handle);
 
-/** The address of someone's page, in the default language. */
-export const pageOf = (handle: string): string => `/${handle}/`;
+/** The address of someone's page. */
+export const pageOf = (handle: string): string => `/${handle}`;

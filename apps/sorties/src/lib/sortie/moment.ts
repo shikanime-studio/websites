@@ -5,17 +5,21 @@ import { dateRange, instantAt, wallTime } from "../planner/zone";
 /** Where a sortie is in time: still to come, on its day, or over. */
 export type Moment = "after" | "before" | "day";
 
-interface Timed {
-  /** What it was when it was read. Without a date, that is all there is. */
-  readonly status: SortieStatus;
+/** When a sortie is, and for how long. */
+interface Dated {
   /** A day, or a day and an hour, on the clocks of `timezone`. */
   readonly startsLocal: string | null;
   readonly timezone: string;
   readonly durationMinutes: number;
 }
 
+interface Timed extends Dated {
+  /** What it was when it was read. Without a date, that is all there is. */
+  readonly status: SortieStatus;
+}
+
 /** The end of the day on which it ends, which can be the day after. */
-function overAt(startsLocal: string, { timezone, durationMinutes }: Timed) {
+function overAt(startsLocal: string, { timezone, durationMinutes }: Dated) {
   const day = startsLocal.slice(0, 10);
   const last = startsLocal.includes("T")
     ? wallTime(
@@ -26,6 +30,12 @@ function overAt(startsLocal: string, { timezone, durationMinutes }: Timed) {
     : day;
   return instantAt(`${dateRange(last, 2)[1] ?? last}T00:00`, timezone);
 }
+
+/** When it is over, in milliseconds. Null until there is a date. */
+export const endOf = (sortie: Dated): number | null =>
+  sortie.startsLocal !== null && Day.isDay(sortie.startsLocal.slice(0, 10))
+    ? overAt(sortie.startsLocal, sortie)
+    : null;
 
 /**
  * The day begins and ends at midnight there, whatever the hour of the sortie:

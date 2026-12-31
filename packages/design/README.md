@@ -336,7 +336,7 @@ import {
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
-- The studio site, Links and Docs have nothing of their own to set:
+- The studio site and Docs have nothing of their own to set:
   `StudioSettingsPanel` opens over the page, and `StudioWrittenHead` goes in the
   head, as their pages are written when they are built.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
