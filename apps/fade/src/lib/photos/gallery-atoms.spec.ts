@@ -106,7 +106,7 @@ describe("a photo that is removed", () => {
   it("goes with what is beside it, and leaves the next one on screen", async () => {
     const place = await memoryPlace([
       ...["a.jpg", "b.jpg", "c.jpg"].map((name) => [name, jpeg] as const),
-      ["b.xmp", "<x/>"],
+      ["b.fade.tif", "<x/>"],
     ]);
     const registry = AtomRegistry.make();
     registry.mount(galleryFilesAtom);
@@ -114,7 +114,7 @@ describe("a photo that is removed", () => {
     registry.set(selectedNameAtom, "b.jpg");
     const before = await read(registry);
     expect(before.selectedFile?.sidecars.map(({ name }) => name)).toEqual([
-      "b.xmp",
+      "b.fade.tif",
     ]);
 
     registry.mount(removeCopiesAtom);

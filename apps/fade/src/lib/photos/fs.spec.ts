@@ -18,12 +18,12 @@ const folderOf = (files: ReadonlyMap<string, boolean>) =>
   );
 
 const stem = fc.constantFrom("a", "b", "c.d", "e");
-const extension = fc.constantFrom(".png", ".raf", ".arw", ".xmp", "");
+const extension = fc.constantFrom(".png", ".raf", ".arw", ".fade.tif", "");
 const files = fc
   .array(fc.tuple(stem, extension, fc.boolean()), { maxLength: 16 })
   .map((list) => new Map(list.map(([s, e, isPhoto]) => [s + e, isPhoto])));
 
-const base = (name: string) => name.replace(/\.[^.]*$/, "");
+const base = (name: string) => name.replace(/(?:\.fade)?\.[^.]*$/, "");
 const scan = ({ vfs }: Place) => Effect.runPromise(scanPlace(vfs));
 
 describe("scanPlace", () => {

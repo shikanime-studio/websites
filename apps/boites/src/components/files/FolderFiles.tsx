@@ -23,6 +23,21 @@ const views = {
 
 const nothing: ReadonlyMap<string, File> = new Map();
 
+/** Each file with what this device holds of it, and how it is previewed. */
+function useShown(address: string, files: readonly ShownFile[]) {
+  const held = getOrElse(useAtomValue(heldAtom(address)), () => nothing);
+  const shown = useMemo(
+    () =>
+      files.map((file) => {
+        const here = held.get(file.id);
+        return { file, here, preview: previewOf(file, here) };
+      }),
+    [files, held],
+  );
+  const previews = useMemo(() => shown.map(({ preview }) => preview), [shown]);
+  return { shown, previews };
+}
+
 /** The files of a folder, to look at. */
 export function FolderFiles({
   address,
@@ -35,18 +50,9 @@ export function FolderFiles({
   onDo: (doing: Doing) => void;
 }) {
   const t = useWords();
-  const held = getOrElse(useAtomValue(heldAtom(address)), () => nothing);
+  const { shown, previews } = useShown(address, files);
   const { File: Shown, className } = views[useAtomValue(viewAtom)];
   const [opened, open] = useWindowInAddress("open");
-  const shown = useMemo(
-    () =>
-      files.map((file) => {
-        const here = held.get(file.id);
-        return { file, here, preview: previewOf(file, here) };
-      }),
-    [files, held],
-  );
-  const previews = useMemo(() => shown.map(({ preview }) => preview), [shown]);
   const index = files.findIndex(
     ({ id, there }) => opened !== null && (id === opened || there === opened),
   );

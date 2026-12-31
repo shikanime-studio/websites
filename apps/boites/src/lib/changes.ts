@@ -38,14 +38,13 @@ function readCursor(text: string): Cursor | null {
     : { change: Number(change), forgotten: Number(forgotten), id };
 }
 
-export const changesSince = Effect.fnUntraced(function* (
+/** What changed after a cursor, and what the box had forgotten by then. */
+const readSince = Effect.fnUntraced(function* (
   { db }: Store,
-  { id: boxId }: OpenBox,
-  since: string | undefined,
-  length = PageLength,
-): Effect.fn.Return<Changes, Effect.Error<ReturnType<typeof attempt>>> {
-  const last = since === undefined ? null : readCursor(since);
-  if (since !== undefined && last === null) return { kind: "reset" };
+  boxId: string,
+  last: Cursor | null,
+  limit: number,
+) {
   const [[box], rows] = yield* attempt(() =>
     // One batch, so that both are of the same instant.
     db.batch([
@@ -64,31 +63,47 @@ export const changesSince = Effect.fnUntraced(function* (
           ),
         )
         .orderBy(asc(entries.lastChange), asc(entries.id))
-        .limit(length + 1),
+        .limit(limit),
     ]),
   );
-  const forgotten = box?.forgotten ?? 0;
-  // Something was forgotten since then that this device may not have heard of.
-  if (last && forgotten > last.forgotten) {
-    const isBefore =
-      last.change < forgotten ||
-      (last.change === forgotten && last.id !== Last);
-    if (isBefore) return { kind: "reset" };
-  }
+  return { forgotten: box?.forgotten ?? 0, rows };
+});
+
+/** Something was forgotten since then that this device may not have heard of. */
+const missedSome = (last: Cursor, forgotten: number): boolean =>
+  forgotten > last.forgotten &&
+  (last.change < forgotten || (last.change === forgotten && last.id !== Last));
+
+type EntryRow = typeof entries.$inferSelect;
+
+const sortOut = (rows: readonly EntryRow[]) => ({
+  changed: rows
+    .filter(({ deletedAt }) => deletedAt === null)
+    .map((row) => ({ folder: row.folderId, entry: toEntry(row) })),
+  removed: rows
+    .filter(({ deletedAt }) => deletedAt !== null)
+    .map(({ id }) => id),
+});
+
+export const changesSince = Effect.fnUntraced(function* (
+  store: Store,
+  { id: boxId }: OpenBox,
+  since: string | undefined,
+  length = PageLength,
+): Effect.fn.Return<Changes, Effect.Error<ReturnType<typeof attempt>>> {
+  const last = since === undefined ? null : readCursor(since);
+  if (since !== undefined && last === null) return { kind: "reset" };
+  const { forgotten, rows } = yield* readSince(store, boxId, last, length + 1);
+  if (last && missedSome(last, forgotten)) return { kind: "reset" };
   const isMore = rows.length > length;
   const page = rows.slice(0, length);
-  const change = page.at(-1)?.lastChange ?? last?.change ?? 0;
+  const end = page.at(-1);
   return {
     kind: "changes",
-    changed: page
-      .filter(({ deletedAt }) => deletedAt === null)
-      .map((row) => ({ folder: row.folderId, entry: toEntry(row) })),
-    removed: page
-      .filter(({ deletedAt }) => deletedAt !== null)
-      .map(({ id }) => id),
+    ...sortOut(page),
     next: write({
-      change,
-      id: isMore ? (page.at(-1)?.id ?? "") : Last,
+      change: end?.lastChange ?? last?.change ?? 0,
+      id: isMore ? (end?.id ?? "") : Last,
       forgotten,
     }),
     more: isMore ? "yes" : "no",

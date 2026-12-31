@@ -1,18 +1,13 @@
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../testings/platform";
 import { Buffer } from "node:buffer";
 import * as Files from "@shikanime-studio/boites-sdk/files";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
 import { Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import {
-  newPerson,
-  provideServer,
-  Site,
-  startPlatform,
-  storeOf,
-  tokenOf,
-} from "./boites-fixture";
+import { startPlatform } from "../testings/platform";
+import { provideServer, Site, tokenOf } from "../testings/service";
+import { newPerson, storeOf } from "../testings/stores";
 import { answerFile } from "./file-answer";
 
 vi.setConfig({ testTimeout: 60_000 });

@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
-import { filesIn, makeFolder, openFiles, signInWithRoom } from "../e2e/people";
+import {
+  filesIn,
+  makeFolder,
+  openFiles,
+  signInWithRoom,
+} from "../testings/people";
 
 /** Every picture of the news of Boites, each taken from Boites itself. */
 
