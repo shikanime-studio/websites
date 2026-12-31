@@ -25,7 +25,6 @@ import { exifSegment, profileSegment, withSegments } from "./jpeg";
 import { encodeLayers } from "./photoshop";
 import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodePng } from "./png";
-import { stepsPacket } from "./steps-packet";
 import { encodeTiff } from "./tiff";
 
 /** What of the camera's data goes in the file, and what the file adds. */
@@ -51,8 +50,8 @@ export interface Taken {
   readonly hasOpacity: boolean;
   /** For a file with layers, from the lowest. */
   readonly layers?: readonly TakenLayer[] | undefined;
-  /** The steps as JSON, for whoever can open them again. */
-  readonly steps?: string | undefined;
+  /** A packet of XMP, for a TIFF. */
+  readonly packet?: Uint8Array | undefined;
 }
 
 export interface TakenLayer {
@@ -252,7 +251,7 @@ const tiff: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
   const { width, height } = drawing;
   const { depth, space, range } = options;
   const look = lookOf(options, "linear");
-  const { layers = [], steps } = taken;
+  const { layers = [], packet } = taken;
   const channels = channelsOf(taken);
   const isHigh = range === "high";
   const whole = depth === 8 ? 8 : 16;
@@ -275,7 +274,7 @@ const tiff: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
     profile: iccProfile(colorSpaces[space], isHigh),
     tags: taken.tags,
     layers: drawn,
-    notes: drawn && steps !== undefined ? stepsPacket(steps) : undefined,
+    notes: packet && new Uint8Array(packet),
   });
 });
 

@@ -53,20 +53,40 @@ photo looks.
 
 Pins, notes and these marks go with your edits to a [synced folder](./sync-drive.md).
 
-## Take steps from a TIFF
+## Where your edits are kept
 
-A TIFF that Fade [exported with layers](./export.md) also has your steps, with
-all their sliders. That is a way to take them to another device, or to someone
-else who has the same photo.
+Fade keeps your edits in your browser. For photos in a folder on your computer,
+it also saves each one that you edit as a TIFF beside it, such as
+`DSC1.fade.tif` for `DSC1.RAF`. You don't have to do anything for that: Fade does
+it a few seconds after your last change. The photo itself isn't changed.
 
-1. Open the original photo in Fade.
-2. Under **Versions**, press **Take steps from a TIFF** and choose the file.
+The TIFF is your finished photo at full size, so any app that opens TIFFs can
+show it, print it or go on with it. All your edits are in it too, with every
+version. So they go where the folder goes:
 
-The steps are now on the photo as a new version, and what you had before is
-still in the list. Fade tells you when they were made for a photo with another
-name. What another editor changed in the file is not taken. If the steps are
-damaged, Fade says so and changes nothing. A picture behind people doesn't
-travel with the steps: choose it again.
+1. Copy the folder to another computer, with the `.fade.tif` files.
+2. [Make a project](./projects.md) of it in Fade there.
+
+A photo that is in two projects keeps the edits of each in the same file. The
+picture shows the ones you made last.
+
+- **Size:** a TIFF loses nothing, so it is large. A photo of 26 megapixels takes
+  about 130 MB.
+- **HDR:** the TIFF is in HDR when you turned that on in
+  [Export](./export.md).
+- **Layers:** the TIFF has none. [Export a TIFF with
+  layers](./export.md#go-on-in-another-editor-with-layers) when you need them.
+
+> **Important:** Fade writes the file again after your next edit. If you change
+> it in another app, save that under another name.
+
+The first time, your browser asks whether Fade may change files in the folder. If
+you say no, your edits are only in Fade. Press the warning sign and then **Allow
+changes** when you change your mind.
+
+> **Note:** Photos that you chose one by one, that are on another device or in a
+> drive have no such file. Those in a drive can be
+> [synced](./sync-drive.md).
 
 ## What's next
 

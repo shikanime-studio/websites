@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { add, newFiles, newNames } from "./new-files";
+import { add, newFiles, newNames } from "../testings/new-files";
 import {
   act,
   filesIn,
@@ -8,7 +8,7 @@ import {
   openFiles,
   openFolder,
   signInWithRoom,
-} from "./people";
+} from "../testings/people";
 
 test("a file is found from anywhere, and opens where it is", async ({
   context,

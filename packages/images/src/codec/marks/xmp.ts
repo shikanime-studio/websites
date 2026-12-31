@@ -50,11 +50,19 @@ export interface Written {
   readonly value: string;
 }
 
+/** A tag that holds values, with its name as it is written. */
+export interface Holder extends Span {
+  readonly name: string;
+  readonly isEmpty: boolean;
+}
+
 export interface XmpPacket {
   /** By their full names. */
   readonly written: ReadonlyMap<string, Written>;
   /** Behind the name of the first tag that can hold a value as an attribute. */
   readonly opening: number | null;
+  /** That whole tag, for a value that is an element in it. */
+  readonly holder: Holder | null;
   /** The prefixes that hold there. */
   readonly names: ReadonlyMap<string, string>;
   /** Behind the last tag. */
@@ -241,6 +249,7 @@ function read(xml: string): XmpPacket {
     written.set(name, value);
   };
   let opening: XmpPacket["opening"] = null;
+  let holder: Holder | null = null;
   let openingNames = KnownNames;
   /** The tags around, from the outside. */
   const around: Around[] = [];
@@ -286,6 +295,9 @@ function read(xml: string): XmpPacket {
       if (opening === null) {
         opening = tag.start + 1 + tag.name.length;
         openingNames = names;
+        const { start, end } = tag;
+        const isEmpty = tag.kind === "empty";
+        holder = { start, end, name: tag.name, isEmpty };
       }
       for (const [key, { value, raw, start, end }] of attributes) {
         const isProperty = !key.startsWith(Rdf) && !key.startsWith(Xmlns);
@@ -311,7 +323,7 @@ function read(xml: string): XmpPacket {
   if (!hasRoot) throw damaged("There is nothing in it");
   const outside = xml.slice(0, first) + xml.slice(last);
   if (!isRoom(outside)) throw damaged("There is text around it");
-  return { written, opening, names: openingNames, end: last };
+  return { written, opening, holder, names: openingNames, end: last };
 }
 
 /** All that is needed to change a packet without writing it anew. */

@@ -44,13 +44,16 @@ const byName = (a: FileItem, b: FileItem) => a.name.localeCompare(b.name);
 const Extension = /\.[^.]*$/;
 const Media = /^(?:image|video)\//;
 
-export const baseName = (name: string): string => name.replace(Extension, "");
-
-/** Ends the name of a file with what photo apps note about a photo. */
-export const SidecarEnding = ".xmp";
+/** Ends the name of the file with what Fade knows of a photo, and how it looks. */
+export const SidecarEnding = ".fade.tif";
 
 export const isSidecar = ({ name }: Pick<FileItem, "name">): boolean =>
   name.toLowerCase().endsWith(SidecarEnding);
+
+export const baseName = (name: string): string =>
+  isSidecar({ name })
+    ? name.slice(0, -SidecarEnding.length)
+    : name.replace(Extension, "");
 
 export const isPhoto = ({ mimeType }: Pick<FileItem, "mimeType">): boolean =>
   mimeType?.startsWith("image/") ?? false;
@@ -94,10 +97,12 @@ const identify = (
   const isKeyFixed = keyOf !== undefined;
   const { isOffline } = vfs.abilities;
   const named = mediaTypeOf(name) ?? (isOffline ? rawTypeOf(name) : undefined);
-  const type =
+  const byName =
     named === undefined && isOffline
       ? Effect.flatMap(read, typeByFirstBytes)
       : Effect.succeed(named);
+  // It goes with a photo, and is none by itself.
+  const type = isSidecar({ name }) ? Effect.succeed(undefined) : byName;
   return type.pipe(
     Effect.map((mimeType) => [
       {
@@ -212,11 +217,5 @@ export const pickFiles = pick({ multiple: true });
 /** The same for one photo. A RAF is not among images for every browser. */
 export const pickFile: Effect.Effect<File | undefined> = Effect.map(
   pick({ accept: "image/*,.raf,.arw" }),
-  ([file]) => file,
-);
-
-/** The same for a TIFF, which some phones only know by its type. */
-export const pickTiff: Effect.Effect<File | undefined> = Effect.map(
-  pick({ accept: "image/tiff,.tif,.tiff" }),
   ([file]) => file,
 );

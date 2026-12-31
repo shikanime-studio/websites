@@ -1,15 +1,17 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "../photos/fs";
+import type { NotWritten } from "../photos/sidecar";
 import type { ProjectPlace } from "../projects/project-place";
 import type { RatingChange, RatingChanges } from "./ratings";
-import type { WriteFailure } from "./write-files";
-import { browserTurn } from "@shikanime-studio/vfs";
+import type { DrawSmall, WriteFailure } from "./write-files";
+import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Option } from "effect";
-import { fn, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
 import { fileAtom } from "../photos/photo-atoms";
-import { permissionOf } from "../projects/folder-store";
-import { isHandle } from "../projects/place";
+import { engineRuntime } from "../photos/photo-engine";
+import { inTurn } from "../photos/sidecar";
+import { allowedAtom, askToWrite, mayWrite } from "../photos/write-access";
 import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
 import { keptRatingsAtom, noteChangesAtom, ratingAtom } from "./ratings-atoms";
@@ -19,7 +21,7 @@ import {
   loadRating,
   saveRating,
 } from "./ratings-store";
-import { hasFileFor, homeOf, writeRating } from "./write-files";
+import { hasFileFor, writeRating } from "./write-files";
 
 /** Rates photos, and sees to it that the ratings get into their files. */
 
@@ -34,21 +36,18 @@ type AllWaiting = ReadonlyMap<string, Waiting>;
 
 const waitingAtom = keepAlive(make<AllWaiting>(new Map()));
 
-/** A photo that was left as it is, and why. */
-export interface NotWritten {
-  readonly name: string;
-  readonly error: WriteFailure;
-}
 export const notWrittenAtom = keepAlive(
-  make<ReadonlyMap<string, NotWritten>>(new Map()),
+  make<ReadonlyMap<string, NotWritten<WriteFailure>>>(new Map()),
 );
 
-/** How many photos of the open project wait for a permission. */
-export const blockedCountAtom = make((get) => {
+/** The photos of the open project that wait for a permission, by their keys. */
+export const blockedRatingsAtom = make((get): ReadonlyMap<string, Waiting> => {
   const vfs = get(openPlaceAtom)?.vfs;
-  const all = [...get(waitingAtom).values()];
-  return all.filter(({ place, isBlocked }) => isBlocked && place.vfs === vfs)
-    .length;
+  return new Map(
+    [...get(waitingAtom)].filter(
+      ([, { place, isBlocked }]) => isBlocked && place.vfs === vfs,
+    ),
+  );
 });
 
 const changeMap = <A>(
@@ -62,44 +61,21 @@ const changeMap = <A>(
   return after;
 };
 
-/** Folders that the person said no to are not asked about again by themselves. */
-const refused = new WeakSet<FileSystemDirectoryHandle>();
-
-/** Whether the browser lets Fade write there. Only a click may ask. */
-const mayWrite = (
-  place: ProjectPlace,
-  item: FileItem,
-  how: "queryPermission" | "requestPermission",
-): Effect.Effect<boolean> => {
-  const kept = homeOf(place, item)?.kept;
-  return isHandle(kept)
-    ? permissionOf(kept, how, "readwrite")
-    : Effect.succeed(kept === "browser");
-};
-
-const ask = Effect.fnUntraced(function* (
-  photos: ReadonlyArray<Pick<Waiting, "place" | "item">>,
-  { isAgain }: { readonly isAgain: boolean },
-) {
-  // One question for each folder.
-  const byFolder = new Map(
-    photos.map((one) => [homeOf(one.place, one.item)?.kept, one] as const),
-  );
-  for (const [kept, { place, item }] of byFolder) {
-    if (!isHandle(kept) || (!isAgain && refused.has(kept))) continue;
-    if (yield* mayWrite(place, item, "queryPermission")) continue;
-    const isAllowed = yield* mayWrite(place, item, "requestPermission");
-    if (isAllowed) refused.delete(kept);
-    else refused.add(kept);
-  }
-});
-
-/** Only one tab writes at a time, and only one photo. */
-const inTurn = browserTurn("fade-photo-ratings");
-
 /** Not for want of anything that could be better the next time. */
 const isLasting = ({ _tag }: WriteFailure): boolean =>
   _tag === "NotesDamaged" || _tag === "XmpDamaged" || _tag === "PutBack";
+
+/** As large as a screen shows it, for a RAW that has no edits yet. */
+const SmallLongEdge = 1024;
+
+const smallPictures = Effect.map(
+  PhotoEngine,
+  (engine): DrawSmall =>
+    ({ read, mimeType }) =>
+      Effect.flatMap(read, (file) =>
+        engine.thumbnail({ file, mimeType }, SmallLongEdge),
+      ),
+);
 
 const writeOne = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -108,7 +84,7 @@ const writeOne = Effect.fnUntraced(function* (
 ) {
   const mark = (waiting: Waiting | null) =>
     registry.update(waitingAtom, (all) => changeMap(all, key, waiting));
-  if (!(yield* mayWrite(place, item, "queryPermission"))) {
+  if (!(yield* mayWrite({ place, item }))) {
     mark({ place, item, isBlocked: true });
     return;
   }
@@ -119,7 +95,10 @@ const writeOne = Effect.fnUntraced(function* (
     return;
   }
   const rating = { ...registry.get(ratingAtom(key)), ...kept };
-  const error = yield* writeRating(place, item, kept, rating).pipe(
+  const error = yield* writeRating(place, item, {
+    ...{ change: kept, rating },
+    draw: yield* smallPictures,
+  }).pipe(
     Effect.as(null),
     Effect.catch((error) =>
       Effect.as(
@@ -197,14 +176,17 @@ const save = (changes: RatingChanges, inFiles: ReadonlySet<string>) =>
 
 /** Each change by itself: a later one does not stop those before. */
 const keepChangesAtom = keepAlive(
-  fn(
+  engineRuntime.fn(
     Effect.fnUntraced(
       function* (changes: RatingChanges, { registry }) {
         const photos = photosOf(registry, (key) => changes.has(key));
         const inFiles = new Set(photos.map(({ item }) => item.key));
         // At once, as a browser lets nobody ask long after a click.
         yield* Effect.all(
-          [save(changes, inFiles), ask(photos, { isAgain: false })],
+          [
+            save(changes, inFiles),
+            askToWrite(registry, photos, { isAgain: false }),
+          ],
           { concurrency: "unbounded" },
         );
         if (photos.length === 0) return;
@@ -229,25 +211,17 @@ export const changeRatingsAtom = writable(
   },
 );
 
-/** Asks once more to write in the folders. Run it in the click. */
-export const allowWritingAtom = keepAlive(
-  fn(
-    Effect.fnUntraced(function* (_: void, { registry }) {
-      yield* ask([...registry.get(waitingAtom).values()], { isAgain: true });
-      yield* writeWaiting(registry);
-    }),
-  ),
-);
-
 /** Goes on with what a page that closed did not write. */
-export const resumeWritingAtom = make((get) => {
-  // Again for each place that is opened.
+export const resumeWritingAtom = engineRuntime.atom((get) => {
+  // Again for each place that is opened, and each folder that is allowed.
   get(galleryFilesAtom);
+  get(allowedAtom);
   return Effect.gen(function* () {
     const { waiting } = yield* get.result(keptRatingsAtom);
-    if (waiting.size === 0) return;
+    // Also what came since, for a folder that is allowed only now.
+    const { size } = get.registry.get(waitingAtom);
+    if (waiting.size + size === 0) return;
     const photos = photosOf(get.registry, (key) => waiting.has(key));
-    if (photos.length === 0) return;
     addWaiting(get.registry, photos);
     yield* writeWaiting(get.registry);
   });

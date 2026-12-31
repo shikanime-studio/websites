@@ -137,6 +137,11 @@ assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
 visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
+Pour les photos d'un dossier de votre ordinateur, Fade écrit aussi vos retouches
+dans un fichier à côté de chaque photo, si vous l'autorisez à modifier le
+dossier. La personne à qui vous donnez ce fichier peut les lire, avec vos notes
+sur les versions.
+
 Quand vous êtes connecté, vos propres appareils se trouvent tout seuls. Tant que
 Fade est ouvert avec un projet fait d'un dossier, notre serveur sait quel
 navigateur et quel système a cet appareil. Quand vous l'ouvrez depuis un autre,

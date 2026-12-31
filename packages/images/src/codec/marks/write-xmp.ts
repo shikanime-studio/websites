@@ -15,6 +15,11 @@ export interface XmpValue {
   readonly prefix: string;
   readonly name: string;
   readonly value: string | null;
+  /**
+   * How to write one that is not there yet. A long text is an element, where
+   * quotes stay as they are. Most values are attributes.
+   */
+  readonly kind?: "attribute" | "element";
 }
 
 const put = (xml: string, { start, end }: Span, text: string): string =>
@@ -22,14 +27,33 @@ const put = (xml: string, { start, end }: Span, text: string): string =>
 
 /** Also what a reader would take for room, or for another end of a line. */
 const Unsafe = /[&<>"'\t\n\r]|^ | $/g;
+/** The same between two tags, but for the room at both ends. */
+const UnsafeText = /[&<>\r]/g;
 
-function escape(value: string): string {
+const codeOf = (char: string): string => `&#${char.codePointAt(0)};`;
+const coded = (text: string): string => Array.from(text, codeOf).join("");
+
+function checked(value: string): string {
   for (const char of value) {
     if (!isCharacter(char.codePointAt(0)!)) {
       throw damaged("XML can't hold this value");
     }
   }
-  return value.replace(Unsafe, (char) => `&#${char.codePointAt(0)};`);
+  return value;
+}
+
+const escape = (value: string): string =>
+  checked(value).replace(Unsafe, codeOf);
+
+/** For between two tags, where a reader leaves out the room at both ends. */
+function escapeText(value: string): string {
+  const inner = checked(value).trim();
+  const start = value.length - value.trimStart().length;
+  return [
+    coded(value.slice(0, start)),
+    inner.replace(UnsafeText, codeOf),
+    coded(value.slice(start + inner.length)),
+  ].join("");
 }
 
 /** The prefix for a namespace, and what has to be said of it first. */
@@ -46,8 +70,21 @@ function prefixFor(
   return [free, ` xmlns:${free}="${escape(namespace)}"`];
 }
 
-const Around = /\s*$/;
 const Space = /\s/;
+
+/** The first tag that holds values, with one more element in it. */
+function addElement(
+  xml: string,
+  { holder }: XmpPacket,
+  name: string,
+  element: string,
+): string {
+  if (holder === null) throw damaged(`It has no place for "${name}"`);
+  const { end, isEmpty } = holder;
+  if (!isEmpty) return put(xml, { start: end, end }, `\n${element}`);
+  const around = { start: end - "/>".length, end };
+  return put(xml, around, `>\n${element}\n</${holder.name}>`);
+}
 
 function change(xml: string, packet: XmpPacket, wanted: XmpValue): string {
   const { namespace, name, value } = wanted;
@@ -56,12 +93,12 @@ function change(xml: string, packet: XmpPacket, wanted: XmpValue): string {
     if (!now) return xml;
     if (now.kind === "attribute") return put(xml, now.whole, "");
     // With the room before it, or an empty line would stay.
-    const [room = ""] = Around.exec(xml.slice(0, now.whole.start)) ?? [];
-    const start = now.whole.start - room.length;
+    const start = xml.slice(0, now.whole.start).trimEnd().length;
     return put(xml, { start, end: now.whole.end }, "");
   }
   if (now?.value === value && now.raw) return xml;
-  const text = escape(value);
+  const isElement = (now?.kind ?? wanted.kind) === "element";
+  const text = isElement ? escapeText(value) : escape(value);
   if (now?.raw) return put(xml, now.raw, text);
   if (now) {
     const { start, end } = now.whole;
@@ -74,6 +111,11 @@ function change(xml: string, packet: XmpPacket, wanted: XmpValue): string {
   }
   if (packet.opening === null) throw damaged("It has no place for a value");
   const [prefix, declared] = prefixFor(packet, wanted);
+  if (isElement) {
+    const tag = `${prefix}:${name}`;
+    const element = `<${tag}${declared}>${text}</${tag}>`;
+    return addElement(xml, packet, name, element);
+  }
   const at = { start: packet.opening, end: packet.opening };
   return put(xml, at, `${declared} ${prefix}:${name}="${text}"`);
 }

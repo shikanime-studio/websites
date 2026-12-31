@@ -702,6 +702,37 @@ where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
 shown, so a better limit needs no second look. So are the quality of a photo in
 `quality.ts`, and the stars that Fade suggests in `suggest.ts`.
 
+## A TIFF beside each photo
+
+Fade works with the edits in IndexedDB, which has them at once. For photos in a
+folder of the computer, `src/lib/edits/sidecar-atoms.ts` also saves each edited
+photo as `<name>.fade.tif` beside it. It does so when the edits rest for five
+seconds, or when someone goes on to another photo, as drawing takes seconds of
+the graphics card.
+
+- The TIFF is the finished photo at full size, drawn as an export is: with 16
+  bits, or in HDR when Export is set to that. It has no layers, which would make
+  it several times larger.
+- Its XMP has one element, `edits`, in the namespace
+  `https://fade.shikanime.studio/ns/1.0/`. It is JSON: for the id of each
+  project, and for the name of each file in it, the format and all versions.
+- A RAW and its JPEG share the file, and so do two projects with the same photo.
+  Each has its own place in the notes, and the picture is the look that was
+  edited last. What Fade can't read there, from a newer version, is never
+  written over.
+- When a project opens, the edits of the file and those of the browser are put
+  together like those of two devices, by `edits-merge.ts`. Nothing is lost when
+  the folder was used on another computer in between.
+- Edits of a project that this browser doesn't know are taken for a photo that
+  has none yet. That is how a folder brings its edits to another computer.
+
+The notes are the last part of the file. `changeTiffNotes` in
+`packages/images/src/codec/marks/tiff-notes.ts` reads only them, however large
+the picture is, and can change them without touching it. A TIFF without notes was
+made by another app, so Fade leaves it alone.
+
+The files of a drive and the copies in the browser have no such file yet.
+
 ## Rating and filtering
 
 Ratings are kept by the same key as the edits of a photo, but not in them: a
@@ -709,15 +740,17 @@ star is no version to go back to. Under them is what the files say, read once
 when a place opens:
 
 - `packages/images/src/codec/marks` reads stars and flags from the XMP and EXIF
-  of a JPEG, of the JPEG in a RAF, and from an `.xmp` file. XMP goes before
-  EXIF, since Lightroom changes only XMP. An `.xmp` file goes before what is in
+  of a JPEG, of the JPEG in a RAF, and of the TIFF beside a photo. XMP goes
+  before EXIF, since many apps change only XMP. The TIFF goes before what is in
   a RAW.
+- Stars are `xmp:Rating`. The standard has no flags, but it has good and bad
+  takes: `xmpDM:good`. A photo without it is unmarked.
 - Only what is not in the file yet is kept, so a flag from a file stays when Fade
   gives the stars, and what another app changes later is seen.
 - Files are not trusted. A packet is checked to its end before any of it is
   believed: tags that don't match, prefixes nobody declared, entities of its
   own, a value said twice, or more than 32 MB or 64 levels make it say nothing.
-- A project also shows `.xmp` files that came after its photos were added.
+- A project also shows TIFFs that came after its photos were added.
 
 `src/lib/ratings/writing-atoms.ts` writes them a second after the last one, one
 photo at a time. A rating is kept on the device first, with a note that it goes

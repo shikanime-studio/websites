@@ -3,8 +3,13 @@ import { expect, test } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
 import { Schema } from "effect";
-import { add, newFiles, newNames } from "./new-files";
-import { filesIn, openFiles, openFolder, signInWithRoom } from "./people";
+import { add, newFiles, newNames } from "../testings/new-files";
+import {
+  filesIn,
+  openFiles,
+  openFolder,
+  signInWithRoom,
+} from "../testings/people";
 
 /** An assistant that sorts the files of someone. */
 

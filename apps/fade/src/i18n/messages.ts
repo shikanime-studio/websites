@@ -255,7 +255,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "Delete",
     "project.deleteTitle": "Delete “{name}”?",
     "project.deleteWhy":
-      "Its edits are deleted for good. The photos you chose stay where they are.",
+      "The photos you chose stay where they are, with the edits beside them. All other edits are deleted for good.",
     "project.deleteFailed": "The project could not be deleted.",
     "project.name": "Name",
     "project.nameHint": "Name of the shoot",
@@ -280,9 +280,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.one": "Remove from project",
     "remove.many": "Remove {count} photos from project",
     "remove.oneWhy":
-      "Its edits in this project are deleted for good. The photo you chose stays where it is.",
+      "The photo you chose stays where it is, with the edits beside it. All its other edits in this project are deleted for good.",
     "remove.manyWhy":
-      "Their edits in this project are deleted for good. The photos you chose stay where they are.",
+      "The photos you chose stay where they are, with the edits beside them. All their other edits in this project are deleted for good.",
     "remove.oneTitle": "Remove {name}?",
     "remove.manyTitle": "Remove {count} photos?",
     "remove.copy": "Remove from this browser",
@@ -440,7 +440,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The studio's storage is full at the moment. Your photos stay on this device.",
     "sync.BadName": "The drive can't keep a file of this name.",
     "sync.EditsTooNew": "A newer version of Fade edited it. Refresh this page.",
-    "sync.EditsUnreadable": "The edits in the drive can't be read.",
+    "sync.EditsUnreadable": "The edits in its file can't be read.",
     "sync.KeyValueStoreError": "This browser could not read or save its edits.",
     "sync.changed": "It changed in the meantime. Fade tries again.",
     "sync.sending":
@@ -618,11 +618,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Pick",
     "rating.unreject": "No longer reject",
     "rating.reject": "Reject",
-    "rating.blocked":
-      "{count, plural, one {The rating of # photo is} other {The ratings of # photos are}} only in Fade, because the browser may not change the folder.",
-    "rating.allow": "Allow changes",
-    "rating.notWritten":
-      "Fade kept the ratings of these photos to itself: {names}.",
+    "files.blocked":
+      "What you did to {count, plural, one {# photo} other {# photos}} is only in Fade, because the browser may not change the folder.",
+    "files.allow": "Allow changes",
+    "files.notWritten":
+      "What you did to these photos is only in Fade: {names}.",
     "rating.damaged":
       "What is noted in the file is damaged, so Fade left the file as it is.",
     "rating.putBack":
@@ -977,17 +977,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note on {version}",
     "version.noteDone": "Close the note on {version}",
     "version.notePlaceholder": "What makes it matter?",
-    "version.fromFile": "Take steps from a TIFF",
-    "version.fromFileName": "Steps from a file",
-    "version.fromFileDone": "The steps are on this photo, as a new version.",
-    "version.fromFileOther":
-      "These steps were made for {photo}, and are on this photo now, as a new version.",
-    "version.fromFileNone":
-      "There are no steps of Fade in this file. It must be a TIFF that Fade exported with layers.",
-    "version.fromFileDamaged":
-      "The steps in this file are damaged, so none were taken.",
-    "version.fromFileTooNew":
-      "A newer Fade wrote this file. Reload the page to update Fade, and try again.",
     "backdrop.choose": "Choose a photo",
     "backdrop.other": "Choose another",
     "backdrop.remove": "Remove the photo",
@@ -1574,7 +1563,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "Supprimer",
     "project.deleteTitle": "Supprimer « {name} » ?",
     "project.deleteWhy":
-      "Ses retouches sont supprimées définitivement. Les photos que vous avez choisies restent où elles sont.",
+      "Les photos que vous avez choisies restent où elles sont, avec les retouches à côté d'elles. Toutes les autres retouches sont supprimées définitivement.",
     "project.deleteFailed": "Le projet n'a pas pu être supprimé.",
     "project.name": "Nom",
     "project.nameHint": "Nom de la séance",
@@ -1600,9 +1589,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.one": "Retirer du projet",
     "remove.many": "Retirer {count} photos du projet",
     "remove.oneWhy":
-      "Ses retouches dans ce projet sont supprimées définitivement. La photo que vous avez choisie reste où elle est.",
+      "La photo que vous avez choisie reste où elle est, avec les retouches à côté d'elle. Toutes ses autres retouches dans ce projet sont supprimées définitivement.",
     "remove.manyWhy":
-      "Leurs retouches dans ce projet sont supprimées définitivement. Les photos que vous avez choisies restent où elles sont.",
+      "Les photos que vous avez choisies restent où elles sont, avec les retouches à côté d'elles. Toutes leurs autres retouches dans ce projet sont supprimées définitivement.",
     "remove.oneTitle": "Retirer {name} ?",
     "remove.manyTitle": "Retirer {count} photos ?",
     "remove.copy": "Retirer de ce navigateur",
@@ -1767,7 +1756,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.BadName": "Le drive ne peut pas garder un fichier de ce nom.",
     "sync.EditsTooNew":
       "Une version plus récente de Fade l'a modifiée. Rechargez cette page.",
-    "sync.EditsUnreadable": "Les retouches du drive ne sont pas lisibles.",
+    "sync.EditsUnreadable":
+      "Les retouches dans son fichier ne sont pas lisibles.",
     "sync.KeyValueStoreError":
       "Ce navigateur n'a pas pu lire ou enregistrer ses retouches.",
     "sync.changed": "Il y a eu un changement entre-temps. Fade réessaie.",
@@ -1948,11 +1938,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "Retenir",
     "rating.unreject": "Ne plus rejeter",
     "rating.reject": "Rejeter",
-    "rating.blocked":
-      "{count, plural, one {La note de # photo n'est} other {Les notes de # photos ne sont}} que dans Fade, car le navigateur ne peut pas modifier le dossier.",
-    "rating.allow": "Autoriser",
-    "rating.notWritten":
-      "Fade a gardé pour lui les notes de ces photos : {names}.",
+    "files.blocked":
+      "Votre travail sur {count, plural, one {# photo} other {# photos}} n'est que dans Fade, car le navigateur ne peut pas modifier le dossier.",
+    "files.allow": "Autoriser",
+    "files.notWritten":
+      "Votre travail sur ces photos n'est que dans Fade : {names}.",
     "rating.damaged":
       "Les informations dans le fichier sont abîmées, alors Fade n'y a pas touché.",
     "rating.putBack":
@@ -2312,18 +2302,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note sur {version}",
     "version.noteDone": "Fermer la note sur {version}",
     "version.notePlaceholder": "Pourquoi compte-t-elle ?",
-    "version.fromFile": "Reprendre les étapes d'un TIFF",
-    "version.fromFileName": "Étapes d'un fichier",
-    "version.fromFileDone":
-      "Les étapes sont sur cette photo, dans une nouvelle version.",
-    "version.fromFileOther":
-      "Ces étapes ont été faites pour {photo}. Elles sont maintenant sur cette photo, dans une nouvelle version.",
-    "version.fromFileNone":
-      "Ce fichier ne contient pas d'étapes de Fade. Il faut un TIFF exporté par Fade avec ses calques.",
-    "version.fromFileDamaged":
-      "Les étapes de ce fichier sont endommagées : aucune n'a été reprise.",
-    "version.fromFileTooNew":
-      "Une version plus récente de Fade a écrit ce fichier. Rechargez la page pour mettre Fade à jour, puis réessayez.",
     "backdrop.choose": "Choisir une photo",
     "backdrop.other": "En choisir une autre",
     "backdrop.remove": "Retirer la photo",
@@ -2911,7 +2889,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.delete": "削除",
     "project.deleteTitle": "「{name}」を削除しますか？",
     "project.deleteWhy":
-      "編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "選んだ写真と、その横にある編集は元の場所に残ります。ほかの編集は完全に削除されます。",
     "project.deleteFailed": "プロジェクトを削除できませんでした。",
     "project.name": "名前",
     "project.nameHint": "撮影の名前",
@@ -2936,9 +2914,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "remove.one": "プロジェクトから外す",
     "remove.many": "写真{count}枚をプロジェクトから外す",
     "remove.oneWhy":
-      "このプロジェクトでの編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "選んだ写真と、その横にある編集は元の場所に残ります。このプロジェクトでのほかの編集は完全に削除されます。",
     "remove.manyWhy":
-      "このプロジェクトでの編集は完全に削除されます。選んだ写真は元の場所に残ります。",
+      "選んだ写真と、その横にある編集は元の場所に残ります。このプロジェクトでのほかの編集は完全に削除されます。",
     "remove.oneTitle": "{name}を削除しますか？",
     "remove.manyTitle": "写真{count}枚を外しますか？",
     "remove.copy": "このブラウザーから削除",
@@ -3102,7 +3080,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.BadName": "この名前のファイルはドライブに保存できません。",
     "sync.EditsTooNew":
       "新しいバージョンの Fade で編集されています。このページを再読み込みしてください。",
-    "sync.EditsUnreadable": "ドライブ内の編集を読み込めません。",
+    "sync.EditsUnreadable": "ファイル内の編集を読み込めません。",
     "sync.KeyValueStoreError":
       "このブラウザーで編集を読み書きできませんでした。",
     "sync.changed": "途中で変更されました。Fade がもう一度試します。",
@@ -3276,10 +3254,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "rating.pick": "採用する",
     "rating.unreject": "不採用を取り消す",
     "rating.reject": "不採用にする",
-    "rating.blocked":
-      "ブラウザーがフォルダーを変更できないため、{count}枚の写真の評価は Fade の中だけにあります。",
-    "rating.allow": "変更を許可",
-    "rating.notWritten": "次の写真の評価は Fade の中だけにあります：{names}",
+    "files.blocked":
+      "ブラウザーがフォルダーを変更できないため、{count}枚の写真への変更は Fade の中だけにあります。",
+    "files.allow": "変更を許可",
+    "files.notWritten": "次の写真への変更は Fade の中だけにあります：{names}",
     "rating.damaged":
       "ファイル内の情報が壊れているため、Fade はファイルをそのままにしました。",
     "rating.putBack":
@@ -3624,18 +3602,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "{version}のメモ",
     "version.noteDone": "{version}のメモを閉じる",
     "version.notePlaceholder": "このバージョンのポイントは？",
-    "version.fromFile": "TIFF からステップを取り込む",
-    "version.fromFileName": "ファイルのステップ",
-    "version.fromFileDone":
-      "この写真に、新しいバージョンとしてステップを取り込みました。",
-    "version.fromFileOther":
-      "これは {photo} 用のステップです。この写真に、新しいバージョンとして取り込みました。",
-    "version.fromFileNone":
-      "このファイルに Fade のステップはありません。Fade がレイヤー付きで書き出した TIFF を選んでください。",
-    "version.fromFileDamaged":
-      "このファイルのステップは壊れているため、取り込みませんでした。",
-    "version.fromFileTooNew":
-      "このファイルは新しい Fade で作られています。ページを再読み込みして Fade を更新し、もう一度お試しください。",
     "backdrop.choose": "写真を選ぶ",
     "backdrop.other": "別の写真を選ぶ",
     "backdrop.remove": "写真を外す",

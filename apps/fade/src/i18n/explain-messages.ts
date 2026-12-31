@@ -28,7 +28,7 @@ export const explainMessages = {
     "explain.ownEffects":
       "Effects that you write yourself in TypeScript, with sliders of their own.\nOpen an example to see how one is made.",
     "explain.steps":
-      "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.",
+      "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.\nTo move a step, hold it for a moment and drag it.",
     "explain.versions":
       "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
     "explain.histogram":
@@ -108,7 +108,7 @@ export const explainMessages = {
     "explain.ownEffects":
       "Des effets que vous écrivez vous-même en TypeScript, avec leurs propres curseurs.\nOuvrez un exemple pour voir comment c'est fait.",
     "explain.steps":
-      "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.",
+      "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.\nPour déplacer une étape, maintenez-la un instant, puis faites-la glisser.",
     "explain.versions":
       "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
     "explain.histogram":
@@ -188,7 +188,7 @@ export const explainMessages = {
     "explain.ownEffects":
       "TypeScriptで自分で書く効果です。専用のスライダーも付けられます。\n例を開くと、作り方がわかります。",
     "explain.steps":
-      "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。",
+      "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。\nステップを動かすには、少し押したままにしてからドラッグします。",
     "explain.versions":
       "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
     "explain.histogram":

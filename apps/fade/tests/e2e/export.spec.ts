@@ -1,5 +1,4 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
@@ -414,50 +413,6 @@ test("a TIFF has each step as a layer, and they make up the photo", async ({
   expect(compared).toBeGreaterThan(covered.length);
   // Less than one of the 256 levels that a screen has.
   expect(furthest).toBeLessThan(257);
-
-  // For Fade there are the steps themselves.
-  const packet = String.fromCharCode(...file.bytesOf(700));
-  expect(packet).toContain('"photo":"_DSC0385.JPG"');
-  expect(packet).toContain('"name":"Radial 1"');
-});
-
-test("the steps in a TIFF go on where they were, and a broken one says so", async ({
-  page,
-}) => {
-  test.slow();
-  const exposure = await press(page, "Exposure", "ArrowRight", 4);
-  const value = await exposure.getAttribute("aria-valuenow");
-  await addStep(page, "Radial gradient");
-  await forgetPicker(page);
-  const tools = await openExport(page);
-  await choose(page, "Format", "TIFF");
-  await tools.getByRole("switch", { name: "Layers" }).click();
-  const layered = await download(page, "tif");
-
-  // Start again without them.
-  await enter(page, "Color");
-  await versions(page)
-    .getByRole("button", { name: /^Original/ })
-    .click();
-  const graph = page.getByRole("list", { name: "Graph" });
-  await expect(graph.getByText("Radial 1")).toBeHidden();
-
-  const open = async (buffer: Buffer) => {
-    const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Take steps from a TIFF" }).click();
-    const file = { name: "steps.tif", mimeType: "image/tiff", buffer };
-    await (await chooser).setFiles(file);
-  };
-  const said = page.getByRole("status", { name: "Take steps from a TIFF" });
-  await open(layered.subarray(0, layered.length / 2));
-  await expect(said).toContainText("damaged");
-  await expect(graph.getByText("Radial 1")).toBeHidden();
-
-  await open(layered);
-  await expect(said).toContainText("The steps are on this photo");
-  await expect(graph.getByText("Radial 1")).toBeVisible();
-  await graph.getByRole("button", { name: "Global", exact: true }).click();
-  await expect(exposure).toHaveAttribute("aria-valuenow", `${value}`);
 });
 
 test("a photo is made smaller by its sides, its pixels or its share", async ({
