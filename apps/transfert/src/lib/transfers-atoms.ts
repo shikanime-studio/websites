@@ -4,7 +4,12 @@ import {
   TransferRowSchema,
 } from "@shikanime-studio/transfert-sdk/contract";
 import { Schema } from "effect";
-import { family, make, withReactivity } from "effect/reactivity/Atom";
+import {
+  family,
+  make,
+  withReactivity,
+  withServerValueInitial,
+} from "effect/reactivity/Atom";
 import { client } from "../rpc/client";
 
 /** What has to be read again after files are sent. */
@@ -19,7 +24,12 @@ export const transfersAtom = make(
   }),
 ).pipe(withReactivity([transfersKey]));
 
-/** What is behind the link of this id. A link that is gone is an answer too. */
+/**
+ * What is behind the link of this id. A link that is gone is an answer too.
+ *
+ * The server can't ask, so what it draws waits for an answer, as the page does
+ * when it starts.
+ */
 export const transferAtom = family((id: string) =>
   make(
     Copies.deviceFirst({
@@ -27,5 +37,5 @@ export const transferAtom = family((id: string) =>
       ask: client.getTransferMeta(id),
       away: ({ _tag }) => _tag === "NoAnswer",
     }),
-  ),
+  ).pipe(withServerValueInitial),
 );

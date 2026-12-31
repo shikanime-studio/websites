@@ -1,6 +1,11 @@
 import type { Wanted } from "../access/begin";
 import { Effect, Schema } from "effect";
-import { fn, keepAlive, make } from "effect/reactivity/Atom";
+import {
+  fn,
+  keepAlive,
+  make,
+  withServerValueInitial,
+} from "effect/reactivity/Atom";
 import { beginAt } from "../access/begin";
 import { boitesAccess } from "./access";
 
@@ -65,25 +70,26 @@ const askFor = (missing: keyof typeof wantedFor, asked: string | null) =>
     return yield* Effect.never;
   });
 
-/** What that window does, once for each time that its page is loaded. */
-export const allowedAtom = keepAlive(
-  make(
-    Effect.gen(function* () {
-      const search = new URLSearchParams(window.location.search);
-      if (search.has("error")) return yield* new Refused();
-      const asked = search.get("asked");
-      yield* boitesAccess.pipe(
-        Effect.catchTags({
-          NotSignedIn: () => askFor("NotSignedIn", asked),
-          NotAllowed: () => askFor("NotAllowed", asked),
-        }),
-      );
-      yield* Effect.sync(() => {
-        const channel = new BroadcastChannel(Channel);
-        channel.postMessage("done");
-        channel.close();
-        window.close();
-      });
-    }),
-  ),
-);
+/**
+ * What that window does, once for each time that its page is loaded. The server
+ * has no window, so what it draws waits as that does at first.
+ */
+export const allowedAtom = make(
+  Effect.gen(function* () {
+    const search = new URLSearchParams(window.location.search);
+    if (search.has("error")) return yield* new Refused();
+    const asked = search.get("asked");
+    yield* boitesAccess.pipe(
+      Effect.catchTags({
+        NotSignedIn: () => askFor("NotSignedIn", asked),
+        NotAllowed: () => askFor("NotAllowed", asked),
+      }),
+    );
+    yield* Effect.sync(() => {
+      const channel = new BroadcastChannel(Channel);
+      channel.postMessage("done");
+      channel.close();
+      window.close();
+    });
+  }),
+).pipe(keepAlive, withServerValueInitial);
