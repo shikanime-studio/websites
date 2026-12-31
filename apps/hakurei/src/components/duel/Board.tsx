@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { KeyboardEvent, RefObject } from "react";
 import type { Cell, Turn } from "../../lib/duel";
 import reimu from "../../assets/people/reimu.webp?h=412&as=meta:src;width;height";
 import foe from "../../assets/people/remilia.webp?h=356&as=meta:src;width;height";
@@ -28,15 +28,15 @@ const drawn = (picture: { src: string; width: number; height: number }) => ({
 });
 const pictures = { reimu: drawn(reimu), remilia: drawn(foe) };
 
-export function Board({
-  turn,
-  strikes,
-  isReady,
-  board,
-  canvas,
-  onTurn,
-  onEnd,
-}: {
+/** Both, with whoever stands further down the board in front. */
+function peopleOn(hero: Cell) {
+  const foe = { who: "remilia", cell: remilia } as const;
+  const own = { who: "reimu", cell: hero } as const;
+  const isBehind = hero.x + hero.y < remilia.x + remilia.y;
+  return isBehind ? [own, foe] : [foe, own];
+}
+
+interface BoardProps {
   turn: Turn;
   strikes: { readonly reimu: number; readonly remilia: number };
   isReady: boolean;
@@ -45,18 +45,9 @@ export function Board({
   canvas: RefObject<HTMLCanvasElement | null>;
   onTurn: (next: Turn) => void;
   onEnd: () => void;
-}) {
-  const words = useWords();
-  const { hero } = turn;
-  const people = [
-    { who: "remilia", cell: remilia } as const,
-    { who: "reimu", cell: hero } as const,
-  ];
-  // Whoever stands further down the board stands in front.
-  if (hero.x + hero.y < remilia.x + remilia.y) people.reverse();
-  const walkTo = (to: Cell) => {
-    if (!same(to, hero)) onTurn(walk(turn, to));
-  };
+}
+
+export function Board({ canvas, ...field }: BoardProps) {
   return (
     <div className="board">
       <Scene
@@ -64,47 +55,74 @@ export function Board({
         picture={hall}
         sizes="(max-width: 64rem) 178vw, 100vw"
       />
-      <svg
-        aria-label={words["duel.board"]}
-        data-board
-        data-over={turn.answer !== undefined || undefined}
-        onKeyDown={(event) => {
-          const by = arrows[event.key];
-          if (by) {
-            event.preventDefault();
-            walkTo({ x: hero.x + by.x, y: hero.y + by.y });
-          }
-          if (event.key === "Enter") onEnd();
-        }}
-        preserveAspectRatio="xMidYMid slice"
-        ref={board}
-        role="application"
-        tabIndex={0}
-        viewBox={`0 0 ${String(size.width)} ${String(size.height)}`}
-      >
-        <defs>
-          <pattern
-            height="16"
-            id="hatch"
-            patternTransform="rotate(-27)"
-            patternUnits="userSpaceOnUse"
-            width="16"
-          >
-            <path d="M0 4H16" stroke="#ff9ad5" strokeWidth="3" />
-          </pattern>
-        </defs>
-        <Ground onWalk={walkTo} turn={isReady ? turn : undefined} />
-        {people.map(({ who, cell }) => (
-          <Person
-            cell={cell}
-            key={who}
-            picture={pictures[who]}
-            strikes={strikes[who]}
-            who={who}
-          />
-        ))}
-      </svg>
+      <Field {...field} />
       <canvas aria-hidden="true" ref={canvas} />
     </div>
+  );
+}
+
+/** The cells and who stands on them, played with a finger or the keyboard. */
+function Field({
+  turn,
+  strikes,
+  isReady,
+  board,
+  onTurn,
+  onEnd,
+}: Omit<BoardProps, "canvas">) {
+  const words = useWords();
+  const { hero } = turn;
+  const walkTo = (to: Cell) => {
+    if (!same(to, hero)) onTurn(walk(turn, to));
+  };
+  const press = (event: KeyboardEvent) => {
+    const by = arrows[event.key];
+    if (by) {
+      event.preventDefault();
+      walkTo({ x: hero.x + by.x, y: hero.y + by.y });
+    }
+    if (event.key === "Enter") onEnd();
+  };
+  return (
+    <svg
+      aria-label={words["duel.board"]}
+      data-board
+      data-over={turn.answer !== undefined || undefined}
+      onKeyDown={press}
+      preserveAspectRatio="xMidYMid slice"
+      ref={board}
+      role="application"
+      tabIndex={0}
+      viewBox={`0 0 ${String(size.width)} ${String(size.height)}`}
+    >
+      <Hatching />
+      <Ground onWalk={walkTo} turn={isReady ? turn : undefined} />
+      {peopleOn(hero).map(({ who, cell }) => (
+        <Person
+          cell={cell}
+          key={who}
+          picture={pictures[who]}
+          strikes={strikes[who]}
+          who={who}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** The lines that fill a cell, by the name that the styles use. */
+function Hatching() {
+  return (
+    <defs>
+      <pattern
+        height="16"
+        id="hatch"
+        patternTransform="rotate(-27)"
+        patternUnits="userSpaceOnUse"
+        width="16"
+      >
+        <path d="M0 4H16" stroke="#ff9ad5" strokeWidth="3" />
+      </pattern>
+    </defs>
   );
 }

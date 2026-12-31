@@ -7,8 +7,12 @@ import { useState } from "react";
 
 export default function Example() {
   const [projects, setProjects] = useState(["Autumn portraits"]);
-  const [name, setName] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+
+  const make = (name: string) => {
+    setProjects((before) => [...new Set([name, ...before])]);
+    setIsOpen(false);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -33,41 +37,51 @@ export default function Example() {
         purpose="form"
         width="min(24rem, 90vw)"
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            setProjects((before) => [...new Set([name.trim(), ...before])]);
-            setName("");
-            setIsOpen(false);
-          }}
-        >
-          <Layout
-            content={
-              <LayoutContent>
-                <TextInput
-                  label="Name"
-                  onChange={setName}
-                  value={name}
-                  width="100%"
-                />
-              </LayoutContent>
-            }
-            footer={
-              <LayoutFooter>
-                <Button
-                  isDisabled={name.trim() === ""}
-                  label="Make it"
-                  type="submit"
-                  variant="primary"
-                />
-              </LayoutFooter>
-            }
-            header={
-              <DialogHeader onOpenChange={setIsOpen} title="New project" />
-            }
-          />
-        </form>
+        <NewProject onClose={() => setIsOpen(false)} onMake={make} />
       </Dialog>
     </div>
+  );
+}
+
+function NewProject({
+  onClose,
+  onMake,
+}: {
+  onClose: () => void;
+  onMake: (name: string) => void;
+}) {
+  const [name, setName] = useState("");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onMake(name.trim());
+        setName("");
+      }}
+    >
+      <Layout
+        content={
+          <LayoutContent>
+            <TextInput
+              label="Name"
+              onChange={setName}
+              value={name}
+              width="100%"
+            />
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter>
+            <Button
+              isDisabled={name.trim() === ""}
+              label="Make it"
+              type="submit"
+              variant="primary"
+            />
+          </LayoutFooter>
+        }
+        header={<DialogHeader onOpenChange={onClose} title="New project" />}
+      />
+    </form>
   );
 }

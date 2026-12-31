@@ -12,21 +12,11 @@ import { useWords } from "../../i18n/messages";
 
 /** The bar over every page, which leads to the sections of the front page. */
 export function SiteHeader({ language }: { language: Language }) {
-  const words = useWords();
   const shared = useStudioWords();
   const page = useLocation({ select: ({ pathname }) => pathname });
   const home = pathIn(language, "/");
   // The sections are on the front page only. The other pages lead there.
   const front = pathIn(language, page) === home ? "" : home;
-  const onShow = useSectionOnShow();
-  const links = [
-    { id: "home", label: shared.home, href: `${front}#home` },
-    ...sections.map(({ id }) => ({
-      id,
-      label: words[id],
-      href: `${front}#${id}`,
-    })),
-  ];
   return (
     <>
       <div aria-hidden="true" className="studio-blueprint ground" />
@@ -43,24 +33,38 @@ export function SiteHeader({ language }: { language: Language }) {
             </RouterLink>
             <StudioApps current={studioSite.name} />
           </div>
-          <nav aria-label={words.sections} className="studio-header__links">
-            {links.map(({ id, label, href }) => (
-              <RouterLink
-                aria-current={id === onShow ? "true" : undefined}
-                className="studio-nav-link"
-                data-section-link={id}
-                href={href}
-                key={id}
-              >
-                {label}
-              </RouterLink>
-            ))}
-          </nav>
+          <SectionLinks front={front} />
           <div className="studio-header__actions">
             <StudioSettingsPanel language={language} page={page} />
           </div>
         </div>
       </header>
     </>
+  );
+}
+
+/** The sections of the front page, with the one on show marked. */
+function SectionLinks({ front }: { front: string }) {
+  const words = useWords();
+  const shared = useStudioWords();
+  const onShow = useSectionOnShow();
+  const links = [
+    { id: "home", label: shared.home },
+    ...sections.map(({ id }) => ({ id, label: words[id] })),
+  ];
+  return (
+    <nav aria-label={words.sections} className="studio-header__links">
+      {links.map(({ id, label }) => (
+        <RouterLink
+          aria-current={id === onShow ? "true" : undefined}
+          className="studio-nav-link"
+          data-section-link={id}
+          href={`${front}#${id}`}
+          key={id}
+        >
+          {label}
+        </RouterLink>
+      ))}
+    </nav>
   );
 }

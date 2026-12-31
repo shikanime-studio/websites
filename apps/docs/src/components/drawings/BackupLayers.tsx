@@ -18,20 +18,8 @@ export default function BackupLayers() {
         <text className="drawing__note" x="12" y="212">
           private network
         </text>
-        {devices.map(({ name, x }) => (
-          <g key={name}>
-            <path className="drawing__line" d={`M${x} 58 L160 140`} />
-            <rect
-              className="drawing__shape"
-              height="36"
-              width="88"
-              x={x - 44}
-              y="22"
-            />
-            <text textAnchor="middle" x={x} y="45">
-              {name}
-            </text>
-          </g>
+        {devices.map((device) => (
+          <Device key={device.name} {...device} />
         ))}
         <path className="drawing__line" d="M160 170 L160 276" />
         <Cube size={30} x={160} y={150} />
@@ -44,20 +32,41 @@ export default function BackupLayers() {
         <text className="drawing__note" x="170" y="248">
           every day
         </text>
-        <rect
-          className="drawing__shape"
-          height="40"
-          width="140"
-          x="90"
-          y="276"
-        />
-        <text textAnchor="middle" x="160" y="301">
-          cloud storage
-        </text>
+        <CloudStorage />
       </svg>
       <figcaption>
         Files on the devices, a copy at home, and a copy somewhere else.
       </figcaption>
     </figure>
+  );
+}
+
+/** One that keeps the same files as the Raspberry Pi. */
+function Device({ name, x }: { name: string; x: number }) {
+  return (
+    <g>
+      <path className="drawing__line" d={`M${x} 58 L160 140`} />
+      <rect
+        className="drawing__shape"
+        height="36"
+        width="88"
+        x={x - 44}
+        y="22"
+      />
+      <text textAnchor="middle" x={x} y="45">
+        {name}
+      </text>
+    </g>
+  );
+}
+
+function CloudStorage() {
+  return (
+    <>
+      <rect className="drawing__shape" height="40" width="140" x="90" y="276" />
+      <text textAnchor="middle" x="160" y="301">
+        cloud storage
+      </text>
+    </>
   );
 }
