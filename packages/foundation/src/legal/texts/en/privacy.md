@@ -264,6 +264,10 @@ the law requires it.
 - **Stripe** takes the payments, if you are one of the few people who try paying.
   It gets the amount, the number of your account here, and what you type on its
   page. We never see your card.
+- **Discord** gets something only if you open our server there from a link in an
+  app. It is an American company that keeps what you write in the United States,
+  under [its own privacy policy](https://discord.com/privacy). Everyone on the
+  server can read your messages. We don't send it anything about you.
 - **The people you share with**, as said for each app above.
 
 We don't sell or rent your data to anyone.

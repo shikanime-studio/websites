@@ -130,6 +130,11 @@ const en = {
   roadmapNow: "We are making",
   roadmapNext: "After that",
   roadmapNote: "Plans can change. What is ready moves to the news.",
+  community: "Talk to us",
+  communityPublic:
+    "Ask, suggest or report a fault on Discord. Everyone on the server can read it.",
+  communityOpen: "Open Discord",
+  communityPrivate: "About your account, your files or a payment, write to",
   feedback: "Feedback",
   feedbackAsk: "What do you think of {app}?",
   feedbackHint: "An idea, or something that doesn't work.",
@@ -304,6 +309,12 @@ export const studioWords = {
     roadmapNext: "Ensuite",
     roadmapNote:
       "Ces projets peuvent changer. Ce qui est prêt passe dans les nouveautés.",
+    community: "Parlez-nous",
+    communityPublic:
+      "Posez une question, proposez une idée ou signalez un problème sur Discord. Tout le monde sur le serveur peut le lire.",
+    communityOpen: "Ouvrir Discord",
+    communityPrivate:
+      "Pour votre compte, vos fichiers ou un paiement, écrivez à",
     feedback: "Votre avis",
     feedbackAsk: "Que pensez-vous de {app} ?",
     feedbackHint: "Une idée, ou quelque chose qui ne marche pas.",
@@ -468,6 +479,12 @@ export const studioWords = {
     roadmapNext: "その次",
     roadmapNote:
       "予定は変わることがあります。完成したものは新着情報に移ります。",
+    community: "スタジオと話す",
+    communityPublic:
+      "質問、アイデア、不具合の報告は Discord へどうぞ。書いた内容は、サーバーの全員が読めます。",
+    communityOpen: "Discord を開く",
+    communityPrivate:
+      "アカウント、ファイル、お支払いについては、こちらへメールをお送りください。",
     feedback: "ご意見",
     feedbackAsk: "{app} はいかがですか？",
     feedbackHint: "アイデアや、うまく動かないことをお書きください。",

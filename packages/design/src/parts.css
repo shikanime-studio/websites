@@ -1754,6 +1754,43 @@ button.studio-apps__link {
 }
 
 /* ---------------------------------------------------------------------------
+ * Talking with the studio
+ * ------------------------------------------------------------------------- */
+
+.studio-community {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scroll-margin-top: calc(var(--studio-header-height) + 1rem);
+}
+
+/* Beside the news, it is a card like the roadmap. */
+.studio-news-page__side .studio-community {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
+}
+
+.studio-community__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.studio-community__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.studio-community__text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------------------------------------------------------------------------
  * Saying what one thinks of an app
  * ------------------------------------------------------------------------- */
 
@@ -1762,13 +1799,6 @@ button.studio-apps__link {
   flex-direction: column;
   gap: 0.75rem;
   scroll-margin-top: calc(var(--studio-header-height) + 1rem);
-}
-
-/* Beside the news, it is a card like the roadmap. */
-.studio-news-page__side .studio-feedback {
-  padding: 1.25rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background-body);
 }
 
 .studio-feedback__title {

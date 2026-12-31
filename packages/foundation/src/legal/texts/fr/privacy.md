@@ -295,6 +295,11 @@ l'exige.
 - **Stripe** reçoit les paiements, si vous faites partie des quelques personnes
   qui essaient de payer. Il reçoit le montant, le numéro de votre compte ici, et
   ce que vous écrivez sur sa page. Nous ne voyons jamais votre carte.
+- **Discord** ne reçoit quelque chose que si vous ouvrez notre serveur là-bas,
+  depuis un lien dans une app. C'est une entreprise américaine qui garde ce que
+  vous écrivez aux États-Unis, selon
+  [sa propre politique de confidentialité](https://discord.com/privacy). Tout le
+  monde sur le serveur peut lire vos messages. Nous ne lui envoyons rien sur vous.
 - **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
   app.
 

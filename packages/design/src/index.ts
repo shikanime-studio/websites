@@ -1,4 +1,10 @@
-export { type StudioApp, studioApps, studioSite } from "./apps";
+export {
+  type StudioApp,
+  studioApps,
+  studioContact,
+  studioDiscord,
+  studioSite,
+} from "./apps";
 export { StudioContextMenu } from "./components/editing/StudioContextMenu";
 export { StudioEditableText } from "./components/editing/StudioEditableText";
 export {
