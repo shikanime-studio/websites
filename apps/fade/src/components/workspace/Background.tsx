@@ -2,7 +2,8 @@ import { useAtomInitialValues, useAtomMount } from "@effect/atom-react";
 import { ownAssistantTools } from "../../lib/assistant/assistant";
 import { assistantLinkAtom } from "../../lib/assistant/assistant-link";
 import { ownAssistantToolsAtom } from "../../lib/assistant/assistant-tools";
-import { sendWaitingAtom, syncAtom } from "../../lib/drive/drive-atoms";
+import { syncBoxAtom } from "../../lib/box/box-atoms";
+import { sendWaitingAtom } from "../../lib/drive/drive-atoms";
 import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
 import { editSessionAtom } from "../../lib/edits/edit-session";
 import { keepBesideAtom } from "../../lib/edits/sidecar-atoms";
@@ -15,6 +16,7 @@ import {
 } from "../../lib/projects/project-atoms";
 import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { AssistantExport } from "../assistant/AssistantExport";
+import { BoxStopped } from "../attention/BoxStopped";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { NotInFiles } from "../attention/NotInFiles";
@@ -31,7 +33,7 @@ export function Background() {
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);
   useAtomMount(keepBesideAtom);
-  useAtomMount(syncAtom);
+  useAtomMount(syncBoxAtom);
   useAtomMount(sendWaitingAtom);
   useAtomMount(sendEffectsAtom);
   useAtomMount(rememberProjectAtom);
@@ -42,6 +44,7 @@ export function Background() {
   return (
     <>
       <AssistantExport />
+      <BoxStopped />
       <DriveStopped />
       <LeftOutEffects />
       <NotInFiles />

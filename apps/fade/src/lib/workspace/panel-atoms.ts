@@ -36,8 +36,6 @@ export interface Panel extends PanelSpot, PanelName {
   readonly startsIn: "any" | "medium" | "wide" | "asked";
   /** Whether it has something to show for the chosen photo. */
   readonly isFor?: (photo: FileItem | null) => boolean;
-  /** Whether there is nothing to show without a drive. */
-  readonly isForDrive?: boolean;
   /** The panel is only there while this holds. Without it, always. */
   readonly isNeeded?: Atom<boolean>;
   readonly Show: ComponentType<PanelProps>;

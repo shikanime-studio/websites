@@ -7,22 +7,41 @@ import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { deleteProjectAtom } from "../../lib/projects/project-atoms";
 
+/** Nobody else is in it, others are, or it is of someone else. */
+export type Standing = "alone" | "owner" | "guest";
+
+const words = {
+  alone: { action: "project.delete", why: "project.deleteWhy" },
+  owner: { action: "project.delete", why: "sharing.deleteBody" },
+  guest: { action: "sharing.leave", why: "sharing.leaveBody" },
+} as const;
+
 interface AskProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  readonly project: Project;
+  readonly onDone?: () => void;
+  readonly project: Pick<Project, "id" | "name">;
+  /** Whose it is. Who is only a guest leaves it. */
+  readonly standing: Standing;
 }
 
 /** Asks before a project is deleted. */
-export function DeleteProject({ isOpen, onClose, project }: AskProps) {
+export function DeleteProject({
+  isOpen,
+  onClose,
+  onDone,
+  project,
+  standing,
+}: AskProps) {
   const t = useWords();
   const why = useWhy();
   const [deleting, run] = useAtom(deleteProjectAtom, { mode: "promiseExit" });
   const toast = useToast();
+  const { action, why: reason } = words[standing];
   return (
     <AlertDialog
-      actionLabel={t("project.delete")}
-      description={t("project.deleteWhy")}
+      actionLabel={t(action)}
+      description={t(reason)}
       isActionLoading={deleting.waiting}
       isOpen={isOpen}
       onAction={async () => {
@@ -34,9 +53,15 @@ export function DeleteProject({ isOpen, onClose, project }: AskProps) {
           });
         }
         onClose();
+        if (Exit.isSuccess(exit)) onDone?.();
       }}
       onOpenChange={(open) => (open ? null : onClose())}
-      title={t("project.deleteTitle", { name: project.name })}
+      title={t(
+        standing === "guest" ? "sharing.leaveTitle" : "project.deleteTitle",
+        {
+          name: project.name,
+        },
+      )}
     />
   );
 }

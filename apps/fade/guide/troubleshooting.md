@@ -16,6 +16,7 @@ Press it to read what it is, and what helps. It tells of:
 - what your browser can't do;
 - effects that your photo uses and that are switched off, with **Switch on**;
 - a drive that you're signed out of, with **Connect again**;
+- a project that no longer syncs, such as when Boites is full;
 - a lost connection.
 
 What can't be used is greyed where it is, with a label such as **Not in this

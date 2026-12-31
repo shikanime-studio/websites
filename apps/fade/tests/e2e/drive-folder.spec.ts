@@ -2,21 +2,13 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive } from "./drive";
-import {
-  fixture,
-  openDetails,
-  pageTab,
-  photo,
-  slider,
-  startProject,
-} from "./folder";
+import { fixture, pageTab, photo, slider, startProject } from "./folder";
 
 /** Working on photos of the drive on a phone, which has no folder of its own. */
 
 const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const at = (name: string) => `Fade/shoot/${name}`;
-/** Named after the photo, as the first device does. */
-const editsOf = (name: string) => `${at(name)}.fade.json`;
+const exported = (name: string) => `Fade/Exports/${name}`;
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -66,7 +58,6 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
   await page.getByRole("button", { name: "Color", exact: true }).click();
   await page.getByRole("tab", { name: "Light" }).click();
   await slider(page, "Exposure").press("ArrowRight");
-  await expect.poll(() => drive.files.has(editsOf(first))).toBe(true);
   const value = await slider(page, "Exposure").getAttribute("aria-valuenow");
   expect(value).not.toBe("0");
 
@@ -77,18 +68,7 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
     value!,
   );
   expect(drive.downloads.get(at(first))).toBe(1);
-  // Only edits were added, and the photos are as they were.
-  expect([...drive.files.keys()].sort()).toEqual(
-    [at(first), editsOf(first), at(second)].sort(),
-  );
-
-  await pageTab(page, "Library").click();
-  await openDetails(page);
-  await page.getByRole("tab", { name: "Drive" }).click();
-  await expect(page.getByText("Everything is synced")).toBeVisible();
-  await expect(
-    page.getByRole("switch", { name: "Sync this project" }),
-  ).toBeChecked();
+  expect([...drive.files.keys()].sort()).toEqual([at(first), at(second)]);
 });
 
 test("a drive that does not answer can be asked again", async ({
@@ -107,7 +87,7 @@ test("a drive that does not answer can be asked again", async ({
   await expect(photo(page, first)).toBeVisible();
 });
 
-test("an export goes beside the photos, and replaces none", async ({
+test("an export goes to a folder of its own, and replaces none", async ({
   context,
   page,
 }) => {
@@ -118,10 +98,7 @@ test("an export goes beside the photos, and replaces none", async ({
   const save = page.getByRole("button", { name: "Boites" });
   const result = page.getByRole("status", { name: "Drive result" });
   const isJpeg = (name: string) =>
-    drive.files
-      .get(at(`Exports/${name}`))
-      ?.subarray(0, 2)
-      .toString("hex") === "ffd8";
+    drive.files.get(exported(name))?.subarray(0, 2).toString("hex") === "ffd8";
   for (const name of ["_DSC0385.jpg", "_DSC0385 (2).jpg"]) {
     await save.click();
     await expect.poll(() => isJpeg(name)).toBe(true);
@@ -154,18 +131,16 @@ test("without a network, seen photos open and exports wait for the drive", async
   // It opens where it was left, which was at the export.
   await save.click();
   await expect(result).toContainText("Kept 1 photo in this browser");
-  const exported = at("Exports/_DSC0385 (2).jpg");
-  expect(drive.files.has(exported)).toBe(false);
+  const waiting = exported("_DSC0385 (2).jpg");
+  expect(drive.files.has(waiting)).toBe(false);
 
   // Also when Fade was closed in the meantime.
   await page.reload();
   await expect(photo(page, first)).toBeVisible();
   drive.isReachable = true;
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect.poll(() => drive.files.has(exported)).toBe(true);
-  expect(drive.files.get(exported)!.subarray(0, 2).toString("hex")).toBe(
-    "ffd8",
-  );
+  await expect.poll(() => drive.files.has(waiting)).toBe(true);
+  expect(drive.files.get(waiting)!.subarray(0, 2).toString("hex")).toBe("ffd8");
 });
 
 test("all photos are exported to the drive at once", async ({
@@ -184,7 +159,7 @@ test("all photos are exported to the drive at once", async ({
     "Saved 2 photos in the drive, under Exports.",
   );
   const exports = Array.from(drive.files.keys()).filter((path) =>
-    path.startsWith(at("Exports/")),
+    path.startsWith(exported("")),
   );
   expect(exports).toHaveLength(2);
 
@@ -200,7 +175,7 @@ test("all photos are exported to the drive at once", async ({
     .poll(
       () =>
         Array.from(drive.files.keys()).filter((path) =>
-          path.startsWith(at("Exports/")),
+          path.startsWith(exported("")),
         ).length,
     )
     .toBe(4);

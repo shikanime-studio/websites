@@ -1,4 +1,4 @@
-import type { Project } from "../../lib/projects/projects";
+import type { ProjectEntry } from "../../lib/projects/project-entries";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { Cause, Exit } from "effect";
@@ -7,7 +7,7 @@ import { renameProjectAtom } from "../../lib/projects/project-atoms";
 import { useWhy } from "../useWhy";
 
 /** Gives a project another name, and says so when it can't. */
-export function useRenameProject({ id }: Pick<Project, "id">) {
+export function useRenameProject({ id }: Pick<ProjectEntry, "id">) {
   const t = useWords();
   const why = useWhy();
   const rename = useAtomSet(renameProjectAtom, { mode: "promiseExit" });

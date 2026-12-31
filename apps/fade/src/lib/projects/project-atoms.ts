@@ -2,7 +2,6 @@ import type { FileEntry, ReadError, WriteError } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "../photos/fs";
-import type { SyncedPlace } from "./folder-store";
 import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
@@ -10,6 +9,7 @@ import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { projectFolders } from "@shikanime-studio/vfs/drive";
 import { Root as SharedRoot } from "@shikanime-studio/vfs/server";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   batch,
   family,
@@ -19,6 +19,8 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
+import { takeOut } from "../box/box-files";
+import { forgetAgreed } from "../box/box-ratings";
 import { TRANSFERT_SITE } from "../config";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
@@ -30,22 +32,19 @@ import { galleryViewAtom } from "../photos/gallery-atoms";
 import { galleryAtom, listingAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { drivesAtom } from "../plugins/plugin-atoms";
+import { askProject, endOnline, renameOnline } from "../sharing/ask-server";
+import { Projects } from "../sharing/sharing-atoms";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import {
-  askForFolder,
-  isSamePlace,
-  loadSynced,
-  saveSynced,
-} from "./folder-store";
+import { askForFolder, isSamePlace } from "./folder-store";
 import { forgetOldReleases } from "./old-releases";
 import {
   addFiles,
   isInDrive,
   isProject,
-  kindOf,
   openBrowserPlace,
   openDrivePlace,
 } from "./place";
+import { projectFromBox } from "./project-entries";
 import { isProjectPlace, openProjectPlace } from "./project-place";
 import {
   addPhotos,
@@ -54,7 +53,6 @@ import {
   moveSource,
   photosOf,
   projectKey,
-  removePhotos,
   renameProject,
   sourceOf,
 } from "./projects";
@@ -249,39 +247,6 @@ export const withAdditions = Effect.fnUntraced(function* (
   return project;
 });
 
-/**
- * A project of one whole folder goes on with the sync of that folder, or with
- * the drive when that is where the folder is.
- */
-const inheritSync = Effect.fnUntraced(function* (
-  { id }: Project,
-  additions: readonly Addition[],
-) {
-  const [whole] = additions;
-  if (!whole?.isWhole || additions.length > 1) return;
-  const { kept } = whole;
-  // Others get the finished photos, and not what is tried on the way there.
-  if (kept !== "browser" && isInDrive(kept) && kept.shared !== undefined)
-    return;
-  const synced = yield* loadSynced;
-  const mine = { project: id };
-  if (isInDrive(kept)) {
-    const isTaken = synced.some(
-      (one) => one.folder === kept.drive && kindOf(one) === kindOf(kept),
-    );
-    if (isTaken) return;
-    const { drive: folder } = kept;
-    yield* saveSynced([...synced, { kept: mine, folder, kind: kindOf(kept) }]);
-    return;
-  }
-  const after: SyncedPlace[] = [];
-  for (const one of synced) {
-    const isSame = yield* isSamePlace(one.kept, kept);
-    after.push(isSame ? { ...one, kept: mine } : one);
-  }
-  yield* saveSynced(after);
-});
-
 /** Where the user is in the open project, which is saved with it. */
 const whereNow = (registry: AtomRegistry) => ({
   shown: registry.get(selectedNameAtom),
@@ -344,6 +309,28 @@ export const show = Effect.fnUntraced(function* (
   registry.refresh(projectsAtom);
 });
 
+/**
+ * Shows the open project as it is now, after others changed it. Nothing is asked
+ * and nobody is moved: that is for who clicks.
+ */
+export const refreshOpened = Effect.fnUntraced(function* (
+  project: Project,
+  registry: AtomRegistry,
+) {
+  const place = yield* placeOf(project, registry);
+  // Another one may have been opened meanwhile.
+  if (registry.get(openedProjectAtom)?.id !== project.id) return;
+  const view = AsyncResult.value(registry.get(galleryViewAtom));
+  batch(() => {
+    // The first photo may be another one now.
+    if (registry.get(selectedNameAtom) === null && Option.isSome(view)) {
+      registry.set(selectedNameAtom, view.value.selectedFile?.name ?? null);
+    }
+    registry.set(openPlaceAtom, place);
+  });
+  registry.refresh(projectsAtom);
+});
+
 /** Nothing that was picked could be added. */
 export class NothingPicked extends Schema.TaggedError<NothingPicked>()(
   "NothingPicked",
@@ -385,9 +372,6 @@ export const createProjectAtom = projectRuntime.fn(
       registry,
     );
     yield* saveProject(project);
-    yield* Effect.catch(inheritSync(project, additions), (error) =>
-      Effect.logWarning("The project does not sync yet:", error),
-    );
     if (isOfOpen) {
       const shown = registry.get(selectedNameAtom);
       const isThere = project.photos.some(({ name }) => name === shown);
@@ -438,14 +422,31 @@ export const addToProjectAtom = projectRuntime.fn(
   }),
 );
 
+/**
+ * The project with this id, here or on the server. One that this device has
+ * nothing of starts empty, and sync brings its photos.
+ */
+const projectOf = Effect.fnUntraced(function* (id: string) {
+  const here = yield* loadProject(id);
+  if (Option.isSome(here)) return here.value;
+  const known = (yield* listProjects).find(({ shared }) => shared === id);
+  if (known) return known;
+  const online = yield* Effect.catchTags(askProject(id), {
+    ProjectNotFound: () => Effect.fail(new ProjectGone()),
+    NotSignedIn: () => Effect.fail(new ProjectGone()),
+  });
+  const project = projectFromBox(online, systemStamp);
+  yield* saveProject(project);
+  return project;
+});
+
 /** Opens a project. Run it in a click: the browser may want to ask. */
 export const openProjectAtom = fn(
   Effect.fnUntraced(function* (id: string, { registry }: FnContext) {
     yield* leaveOpened(registry);
-    const project = yield* loadProject(id);
-    if (Option.isNone(project)) return yield* new ProjectGone();
-    yield* show(project.value, registry);
-    return project.value;
+    const project = yield* projectOf(id);
+    yield* show(project, registry);
+    return project;
   }),
 );
 
@@ -542,22 +543,40 @@ export const moveSourceAtom = fn(
   }),
 );
 
-export const renameProjectAtom = fn(
+/** Calls a project something else on this device. */
+export const nameProject = Effect.fnUntraced(function* (
+  id: string,
+  wanted: string,
+  registry: AtomRegistry,
+) {
+  const before = yield* loadProject(id);
+  if (Option.isNone(before) || before.value.name === wanted) return;
+  const after = yield* changeProject(id, (project) =>
+    renameProject(project, wanted),
+  );
+  const place = registry.get(openPlaceAtom);
+  if (isProjectPlace(place) && place.project.id === id) {
+    const { name } = Option.getOrElse(after, () => place);
+    const project = { ...place.project, name };
+    registry.set(openPlaceAtom, { ...place, name, project });
+  }
+  registry.refresh(projectsAtom);
+});
+
+/** Renames it for everyone in it. */
+export const renameProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (
     { id, name }: { id: string; name: string },
     { registry }: FnContext,
   ) {
-    const after = yield* changeProject(id, (project) =>
-      renameProject(project, name),
-    );
-    const place = registry.get(openPlaceAtom);
-    if (isProjectPlace(place) && place.project.id === id) {
-      const { name } = Option.getOrElse(after, () => place);
-      const project = { ...place.project, name };
-      registry.set(openPlaceAtom, { ...place, name, project });
+    const project = Option.getOrNull(yield* loadProject(id));
+    const online = project ? project.shared : id;
+    if (online !== undefined && name.trim()) {
+      yield* renameOnline(online, name.trim());
     }
-    registry.refresh(projectsAtom);
+    yield* nameProject(id, name, registry);
   }),
+  { reactivityKeys: Projects },
 );
 
 /** Deletes the copies in the browser that no project has any more. */
@@ -589,6 +608,20 @@ const dropEdits = (project: Project, photos: Iterable<string>) =>
     );
   });
 
+/** Drops what only photos had that are no longer in a project. */
+export const dropGone = Effect.fnUntraced(function* (before: Project) {
+  const after = yield* loadProject(before.id);
+  if (Option.isNone(after)) return;
+  const still = new Set(after.value.photos.map(({ id }) => id));
+  const gone = before.photos.filter(({ id }) => !still.has(id));
+  if (gone.length === 0) return;
+  yield* dropEdits(
+    before,
+    gone.map(({ id }) => id),
+  );
+  yield* dropCopies(before);
+});
+
 /** Takes photos out of the open project, with the edits they have in it. */
 export const removeFromProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (
@@ -611,7 +644,7 @@ export const removeFromProjectAtom = projectRuntime.fn(
     ];
     const shown = rest.find(({ name }) => !names.has(name))?.name ?? null;
     const after = yield* changeProject(opened.id, (project) =>
-      removePhotos(project, ids),
+      takeOut(project, ids),
     );
     if (Option.isNone(after)) return yield* new ProjectGone();
     yield* show({ ...after.value, shown }, registry);
@@ -620,7 +653,10 @@ export const removeFromProjectAtom = projectRuntime.fn(
   }),
 );
 
-/** Deletes a project and its edits. The photos stay where they are. */
+/**
+ * Deletes a project and its edits, or leaves one of someone else. The photos
+ * stay where they are, but for those that only the project had.
+ */
 export const deleteProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (id: string, { registry }: FnContext) {
     const project = yield* loadProject(id);
@@ -628,13 +664,14 @@ export const deleteProjectAtom = projectRuntime.fn(
       registry.set(openPlaceAtom, null);
       registry.set(selectedNameAtom, null);
     }
+    const online = Option.isSome(project) ? project.value.shared : id;
+    if (online !== undefined) yield* endOnline(online);
     yield* forgetProject(id);
     yield* Effect.catch(forgetOldReleases(id), (error) =>
       Effect.logWarning("Could not delete its old releases:", error),
     );
-    const synced = yield* loadSynced;
-    yield* saveSynced(
-      synced.filter(({ kept }) => !isProject(kept) || kept.project !== id),
+    yield* Effect.catch(forgetAgreed(id), (error) =>
+      Effect.logWarning("Could not forget its ratings:", error),
     );
     registry.refresh(projectsAtom);
     if (Option.isNone(project)) return;
@@ -645,6 +682,7 @@ export const deleteProjectAtom = projectRuntime.fn(
     );
     yield* dropCopies(project.value);
   }),
+  { reactivityKeys: Projects },
 );
 
 /** Changes in a row are kept together. */

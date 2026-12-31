@@ -1,5 +1,5 @@
+import type { ReadError, WriteError } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
-import type { DriveProblem } from "./drive-atoms";
 import type { DriveChange, DriveEffect, ReadFiles } from "./drive-effects";
 import { Effect, Stream } from "effect";
 import { fn, keepAlive, make, withEquality } from "effect/reactivity/Atom";
@@ -18,7 +18,7 @@ interface EffectsInDrive {
   readonly offers: readonly DriveEffect[];
   readonly changes: ReadonlyMap<string, DriveChange>;
   /** Why the last look at the drive did not work. */
-  readonly stopped: DriveProblem | null;
+  readonly stopped: ReadError | WriteError | null;
   /** Whether it worked at least once. */
   readonly isRead: boolean;
 }
