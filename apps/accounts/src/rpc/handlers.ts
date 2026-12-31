@@ -9,6 +9,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
 import { SITE, TRANSFERT_SITE } from "../lib/config";
+import { addCredit, ownCredit } from "../lib/credit/own-credit";
 import { createD1Database } from "../lib/db";
 import { readEmailNews } from "../lib/email/choice";
 import { mailer } from "../lib/email/mailer";
@@ -236,6 +237,12 @@ export const handlersLayer = AccountsRpcs.toLayer({
           return signed.token;
         },
       }),
+    ),
+  getCredit: () =>
+    Effect.flatMap(CurrentUser, ({ id }) => ownCredit(createD1Database(), id)),
+  addCredit: ({ euros }) =>
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      addCredit(createD1Database(), id, euros),
     ),
   findable: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>

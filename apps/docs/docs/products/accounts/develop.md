@@ -38,6 +38,8 @@ in your local database.
 | ------------------------------ | -------------------- | ----------------------- |
 | `BETTER_AUTH_SECRET`           | secret / `.dev.vars` | signs the sessions      |
 | `GOOGLE_CLIENT_SECRET`         | secret / `.dev.vars` | signing in with Google  |
+| `STRIPE_SECRET_KEY`            | secret / `.dev.vars` | starting payments. Only a key of the test mode works |
+| `STRIPE_WEBHOOK_SECRET`        | secret / `.dev.vars` | checking what Stripe says |
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional      | another Google client   |
 | `VITE_SITE`                    | build, optional      | the address of the site |
 
@@ -63,6 +65,7 @@ in your local database.
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/people/`             | who can be found by name, and the API for it        |
 | `src/lib/handles/`            | the one handle of a person, and the API for it      |
+| `src/lib/credit/`             | what people paid ahead, and the payments at Stripe  |
 | `src/lib/news.ts`             | what the apps told people, and who muted what       |
 | `src/lib/push/`               | the devices that show news with no app open         |
 | `src/lib/origins.ts`          | which pages of other apps may ask for it            |
@@ -71,6 +74,36 @@ in your local database.
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese           |
 | `src/schema.ts`               | the tables                                          |
+
+## Try payments
+
+The page `/settings/usage` has the credit. A development server can't read flags,
+so it is open to everyone there. To pay with Stripe's test cards:
+
+1. Put the secret key of a [sandbox](https://docs.stripe.com/sandboxes) in
+   `.dev.vars`, as `STRIPE_SECRET_KEY`.
+2. Run `stripe listen --forward-to localhost:3101/api/stripe`, and put the secret
+   that it prints in `.dev.vars`, as `STRIPE_WEBHOOK_SECRET`.
+3. Start `pnpm dev`, and pay with the card `4242 4242 4242 4242`.
+
+The browser tests need no Stripe: they sign what it would say with the secret of
+`.dev.vars`.
+
+To open it to someone on the live site, once its two secrets and the migration
+are there:
+
+1. In a sandbox of Stripe, add a webhook to
+   `https://accounts.shikanime.studio/api/stripe`, with snapshot events:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded` and
+   `charge.refunded`.
+
+2. Create the flag, with their id in Accounts:
+
+   ```sh
+   wrangler flagship flags create 022a4cc6-d6d3-4e4a-b8e6-0271836f3c64 \
+     pay-as-you-go --default off \
+     --rule "serve=on; when=targetingKey in [<ID_IN_ACCOUNTS>]"
+   ```
 
 ## Known pitfalls
 

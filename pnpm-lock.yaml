@@ -356,6 +356,9 @@ importers:
       '@shikanime-studio/email':
         specifier: workspace:*
         version: link:../../packages/email
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../../packages/flags
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation

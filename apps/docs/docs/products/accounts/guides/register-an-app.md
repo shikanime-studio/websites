@@ -49,6 +49,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses sorties-files` | the same for sending files to the people on their sorties. Its `--redirect` ends in `accounts-sorties-files` |
 | `--own boxes`      | lets the app open the boxes that it made in Boites in its own name, with nobody signed in. No person is asked, so give it only to an app that needs it. Without it, the permission is taken away |
 | `--own roles`      | lets the app ask what someone is in the studio, and who the admins are, for pages that only admins see. Only Fade and Support do |
+| `--own credit`     | lets the app take from the credit of people for what they use. No app does yet |
 | `--local`          | changes the local database                                           |
 
 Running the script again with `--out` changes the app's secret, and the app

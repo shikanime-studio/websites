@@ -19,10 +19,12 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
+import { Route as ApiStripeRouteImport } from './routes/api/stripe'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as NewsIdRouteImport } from './routes/news.$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcCreditRouteImport } from './routes/rpc/credit'
 import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
 import { Route as RpcIntroductionRouteImport } from './routes/rpc/introduction'
 import { Route as RpcNewsRouteImport } from './routes/rpc/news'
@@ -89,6 +91,11 @@ const ApiFailuresRoute = ApiFailuresRouteImport.update({
   path: '/api/failures',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStripeRoute = ApiStripeRouteImport.update({
+  id: '/api/stripe',
+  path: '/api/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuideSplatRoute = GuideSplatRouteImport.update({
   id: '/guide/$',
   path: '/guide/$',
@@ -107,6 +114,11 @@ const NewsIdRoute = NewsIdRouteImport.update({
 const RpcIndexRoute = RpcIndexRouteImport.update({
   id: '/rpc/',
   path: '/rpc/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcCreditRoute = RpcCreditRouteImport.update({
+  id: '/rpc/credit',
+  path: '/rpc/credit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcHandlesRoute = RpcHandlesRouteImport.update({
@@ -196,9 +208,11 @@ export interface FileRoutesByFullPath {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
+  '/api/stripe': typeof ApiStripeRoute
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/credit': typeof RpcCreditRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -226,9 +240,11 @@ export interface FileRoutesByTo {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
+  '/api/stripe': typeof ApiStripeRoute
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/credit': typeof RpcCreditRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -258,9 +274,11 @@ export interface FileRoutesById {
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
+  '/api/stripe': typeof ApiStripeRoute
   '/guide/$': typeof GuideSplatRoute
   '/legal/$page': typeof LegalPageRoute
   '/news/$id': typeof NewsIdRoute
+  '/rpc/credit': typeof RpcCreditRoute
   '/rpc/handles': typeof RpcHandlesRoute
   '/rpc/introduction': typeof RpcIntroductionRoute
   '/rpc/news': typeof RpcNewsRoute
@@ -291,9 +309,11 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/api/failures'
+    | '/api/stripe'
     | '/guide/$'
     | '/legal/$page'
     | '/news/$id'
+    | '/rpc/credit'
     | '/rpc/handles'
     | '/rpc/introduction'
     | '/rpc/news'
@@ -321,9 +341,11 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/api/failures'
+    | '/api/stripe'
     | '/guide/$'
     | '/legal/$page'
     | '/news/$id'
+    | '/rpc/credit'
     | '/rpc/handles'
     | '/rpc/introduction'
     | '/rpc/news'
@@ -352,9 +374,11 @@ export interface FileRouteTypes {
     | '/sign-in-failed'
     | '/whats-new'
     | '/api/failures'
+    | '/api/stripe'
     | '/guide/$'
     | '/legal/$page'
     | '/news/$id'
+    | '/rpc/credit'
     | '/rpc/handles'
     | '/rpc/introduction'
     | '/rpc/news'
@@ -384,9 +408,11 @@ export interface RootRouteChildren {
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
+  ApiStripeRoute: typeof ApiStripeRoute
   GuideSplatRoute: typeof GuideSplatRoute
   LegalPageRoute: typeof LegalPageRoute
   NewsIdRoute: typeof NewsIdRoute
+  RpcCreditRoute: typeof RpcCreditRoute
   RpcHandlesRoute: typeof RpcHandlesRoute
   RpcIntroductionRoute: typeof RpcIntroductionRoute
   RpcNewsRoute: typeof RpcNewsRoute
@@ -470,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFailuresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/stripe': {
+      id: '/api/stripe'
+      path: '/api/stripe'
+      fullPath: '/api/stripe'
+      preLoaderRoute: typeof ApiStripeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guide/$': {
       id: '/guide/$'
       path: '/guide/$'
@@ -496,6 +529,13 @@ declare module '@tanstack/react-router' {
       path: '/rpc'
       fullPath: '/rpc/'
       preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/credit': {
+      id: '/rpc/credit'
+      path: '/rpc/credit'
+      fullPath: '/rpc/credit'
+      preLoaderRoute: typeof RpcCreditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/handles': {
@@ -641,9 +681,11 @@ const rootRouteChildren: RootRouteChildren = {
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
+  ApiStripeRoute: ApiStripeRoute,
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
   NewsIdRoute: NewsIdRoute,
+  RpcCreditRoute: RpcCreditRoute,
   RpcHandlesRoute: RpcHandlesRoute,
   RpcIntroductionRoute: RpcIntroductionRoute,
   RpcNewsRoute: RpcNewsRoute,

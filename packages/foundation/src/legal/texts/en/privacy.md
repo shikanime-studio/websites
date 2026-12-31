@@ -51,6 +51,10 @@ If you turn on notifications by email, Accounts keeps since when, and the langua
 to write in. It also keeps that an email was sent, without its words, and erases
 that after 30 days, the next time that it sends one.
 
+A few people can try to pay for what they use, with credit that they add. It is
+a test, and no real money is taken. If you are one of them, Accounts keeps what
+you added and used, and when, until your account is deleted.
+
 ### Sorties
 
 - What you write in a plan: its title, text, date, place, and the names and
@@ -242,6 +246,9 @@ the law requires it.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.
 - **Mixpanel** no longer gets anything from us. It may still have what it recorded
   [before](#cookies-and-earlier-recordings), in the European Union.
+- **Stripe** takes the payments, if you are one of the few people who try paying.
+  It gets the amount, the number of your account here, and what you type on its
+  page. We never see your card.
 - **The people you share with**, as said for each app above.
 
 We don't sell or rent your data to anyone.

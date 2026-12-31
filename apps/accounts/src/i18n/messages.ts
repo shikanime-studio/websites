@@ -156,6 +156,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Your drive is kept there. Google also counts your other files, mail and photos.",
     "usage.googleAway": "Google Drive did not answer. Try again later.",
     "usage.away": "{app} did not answer. Try again later.",
+    credit: "Credit",
+    "credit.experiment": "Experiment",
+    "credit.left": "{left} left",
+    "credit.arriving": "Your payment is on its way. {left} until then.",
+    "credit.late":
+      "{left} left. If you just paid, it is added once Stripe confirms it.",
+    "credit.add": "Add {amount}",
+    "credit.test":
+      "This is a test: no real card works, and no money is taken. Stripe takes the payments.",
+    "credit.storagePrice": "Files past the free part: {price} per GB a month",
+    "credit.computePrice":
+      "AI on our servers: {price} per 1,000 neurons, its unit of work",
+    "credit.entries": "What was added and used",
+    "credit.added": "Added",
+    "credit.compute": "AI on our servers",
+    "credit.storage": "Files",
+    "credit.returned": "Given back, as it did not work",
+    "credit.refunded": "Refunded",
+    "credit.closed": "Paying is not open to you yet.",
+    "credit.full":
+      "You can have {most} at most. Use some of it, or add a smaller amount.",
+    "credit.paymentsAway":
+      "Stripe did not answer, and nothing was paid. Try again later.",
     "security.devices": "Where you're signed in",
     "security.signOutOthers": "Sign out other devices",
     "security.thisDevice": "This device",
@@ -359,6 +382,30 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Votre drive y est gardé. Google compte aussi vos autres fichiers, e-mails et photos.",
     "usage.googleAway": "Google Drive n'a pas répondu. Réessayez plus tard.",
     "usage.away": "{app} n'a pas répondu. Réessayez plus tard.",
+    credit: "Crédit",
+    "credit.experiment": "Expérience",
+    "credit.left": "Il reste {left}",
+    "credit.arriving": "Votre paiement arrive. {left} en attendant.",
+    "credit.late":
+      "Il reste {left}. Si vous venez de payer, ce sera ajouté dès que Stripe le confirme.",
+    "credit.add": "Ajouter {amount}",
+    "credit.test":
+      "C'est un test : aucune vraie carte ne marche, et rien n'est prélevé. Stripe reçoit les paiements.",
+    "credit.storagePrice":
+      "Fichiers au-delà de la part gratuite : {price} par Go et par mois",
+    "credit.computePrice":
+      "IA sur nos serveurs : {price} pour 1 000 neurones, son unité de travail",
+    "credit.entries": "Ce qui a été ajouté et utilisé",
+    "credit.added": "Ajouté",
+    "credit.compute": "IA sur nos serveurs",
+    "credit.storage": "Fichiers",
+    "credit.returned": "Rendu, car cela n'a pas marché",
+    "credit.refunded": "Remboursé",
+    "credit.closed": "Le paiement ne vous est pas encore ouvert.",
+    "credit.full":
+      "Vous pouvez avoir {most} au plus. Utilisez-en une partie, ou ajoutez moins.",
+    "credit.paymentsAway":
+      "Stripe n'a pas répondu, et rien n'a été payé. Réessayez plus tard.",
     "security.devices": "Où vous êtes connecté(e)",
     "security.signOutOthers": "Déconnecter les autres appareils",
     "security.thisDevice": "Cet appareil",
@@ -557,6 +604,29 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "usage.googleAway":
       "Google ドライブから応答がありません。後でもう一度お試しください。",
     "usage.away": "{app} から応答がありません。後でもう一度お試しください。",
+    credit: "クレジット",
+    "credit.experiment": "実験中",
+    "credit.left": "残り {left}",
+    "credit.arriving": "お支払いを確認しています。現在の残りは {left} です。",
+    "credit.late":
+      "残り {left}。お支払い済みの場合は、Stripe の確認後に追加されます。",
+    "credit.add": "{amount} を追加",
+    "credit.test":
+      "これはテストです。実際のカードは使えず、お金は引き落とされません。支払いは Stripe が受け付けます。",
+    "credit.storagePrice": "無料分を超えるファイル: 1 GB あたり月 {price}",
+    "credit.computePrice":
+      "サーバーでの AI: 1,000 ニューロン（処理量の単位）あたり {price}",
+    "credit.entries": "追加と使用の履歴",
+    "credit.added": "追加",
+    "credit.compute": "サーバーでの AI",
+    "credit.storage": "ファイル",
+    "credit.returned": "失敗したため返却",
+    "credit.refunded": "返金",
+    "credit.closed": "支払いはまだご利用いただけません。",
+    "credit.full":
+      "クレジットは {most} までです。使ってから追加するか、金額を減らしてください。",
+    "credit.paymentsAway":
+      "Stripe から応答がなく、支払いは行われていません。後でもう一度お試しください。",
     "security.devices": "ログイン中の端末",
     "security.signOutOthers": "ほかの端末からログアウト",
     "security.thisDevice": "この端末",

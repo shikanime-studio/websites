@@ -41,6 +41,8 @@ export const ownScopes = {
   boxes: "boites.own",
   /** Ask what someone is in the studio, for pages that only admins see. */
   roles: "accounts.roles.read",
+  /** Take from the credit of people, for what they use of the app. */
+  credit: "accounts.credit.take",
 } as const;
 
 export type OwnAccess = keyof typeof ownScopes;
@@ -49,6 +51,7 @@ export type OwnAccess = keyof typeof ownScopes;
 export const ownAccessApps = {
   boxes: "boites",
   roles: "accounts",
+  credit: "accounts",
 } as const satisfies Record<OwnAccess, SiteName>;
 
 export const isOwnAccess = (name: string): name is OwnAccess =>

@@ -21,6 +21,9 @@ const found = (token: string) =>
 | `./handles`                 | `Handles`: who has a handle, and the handle of someone                 |
 | `./role`                    | What someone can be in the studio, and the rights that other apps ask about |
 | `./roles`                   | `Roles`: what someone is in the studio, what that allows, and whom else |
+| `./credit`                  | `Credit`: takes from what someone paid ahead, before work that costs   |
+| `./prices`                  | what each use costs                                                    |
+| `./own-credit`              | the credit of someone, as Accounts shows it to them                    |
 | `./handle`                  | what a handle looks like, and which ones nobody can take               |
 | `./news`                    | `NewsRpcs`: the news of every app, for the bell and the settings       |
 | `./newsroom`                | `Newsroom`: how the server of an app tells people something            |
@@ -33,9 +36,9 @@ const found = (token: string) =>
 | `./usage`                   | `AppUsage`: what someone uses of an app, as Accounts shows it          |
 | `./visitor` | `VisitorRpcs`: who is signed in, for the studio's own site; `siteSignIn` |
 
-Other apps use `./people`, `./handles`, `./roles` and `./newsroom` on their
-servers only. `People` takes the token that someone allowed. The others speak in
-the name of the app, with a token that they get and keep.
+Other apps use `./people`, `./handles`, `./roles`, `./credit` and `./newsroom`
+on their servers only. `People` takes the token that someone allowed. The others
+speak in the name of the app, with a token that they get and keep.
 
 Someone who can't be found is a `NobodyFound`, and a handle that nobody has is an
 `Option.none()`. When Accounts does not answer, that is an `AppAway`. Telling
