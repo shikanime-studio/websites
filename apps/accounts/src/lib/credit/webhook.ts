@@ -1,0 +1,55 @@
+import type { Config, Redacted } from "effect";
+import type { Db } from "./ledger";
+import type { StripeEvent } from "./stripe-event";
+import { microsPerEuro } from "@shikanime-studio/accounts-sdk/prices";
+import { Effect, Match } from "effect";
+import { addPayment, refundPayment } from "./ledger";
+import { readEvent } from "./stripe-event";
+
+const microsOf = (cents: number) => (cents * microsPerEuro) / 100;
+
+/** Changes the credit as Stripe says. What it said before changes nothing. */
+const apply = (db: Db) =>
+  Match.typeTags<StripeEvent>()({
+    Paid: ({ cents, ...paid }) =>
+      addPayment(db, { ...paid, micros: microsOf(cents) }),
+    Refunded: ({ payment, cents }) =>
+      refundPayment(db, { payment, refundedMicros: microsOf(cents) }),
+    Other: () => Effect.succeed(false),
+  });
+
+const answer = (status: number) => new Response(null, { status });
+
+/**
+ * Answers Stripe. It sends again what is not answered with a 2xx, for three
+ * days, so what this app can't read is not lost while it is mended.
+ */
+export const answerStripe = (
+  request: Request,
+  {
+    db,
+    secret,
+  }: {
+    readonly db: Db;
+    readonly secret: Effect.Effect<Redacted.Redacted, Config.ConfigError>;
+  },
+): Effect.Effect<Response> =>
+  Effect.gen(function* () {
+    const body = yield* Effect.promise(() => request.text());
+    const signature = request.headers.get("stripe-signature");
+    const event = yield* readEvent({ body, signature }, yield* secret);
+    yield* apply(db)(event);
+    return answer(204);
+  }).pipe(
+    Effect.catchTags({
+      NotFromStripe: () => Effect.succeed(answer(400)),
+      UnknownEvent: (error) =>
+        Effect.logError("Stripe said something unknown:", error).pipe(
+          Effect.as(answer(422)),
+        ),
+      ConfigError: (error) =>
+        Effect.logError("There is no secret of Stripe:", error).pipe(
+          Effect.as(answer(503)),
+        ),
+    }),
+  );

@@ -57,6 +57,11 @@ Si vous activez les notifications par e-mail, Accounts garde depuis quand et la
 langue à utiliser. Il garde aussi le fait qu'un e-mail a été envoyé, sans son
 texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 
+Quelques personnes peuvent essayer de payer ce qu'elles utilisent, avec un crédit
+qu'elles ajoutent. C'est un test, et aucun argent réel n'est prélevé. Si vous en
+faites partie, Accounts garde ce que vous avez ajouté et utilisé, et quand,
+jusqu'à la suppression de votre compte.
+
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
@@ -281,6 +286,9 @@ l'exige.
 - **Mixpanel** ne reçoit plus rien de nous. Il peut encore avoir ce qu'il a
   enregistré [auparavant](#cookies-et-anciens-enregistrements), dans l'Union
   européenne.
+- **Stripe** reçoit les paiements, si vous faites partie des quelques personnes
+  qui essaient de payer. Il reçoit le montant, le numéro de votre compte ici, et
+  ce que vous écrivez sur sa page. Nous ne voyons jamais votre carte.
 - **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
   app.
 

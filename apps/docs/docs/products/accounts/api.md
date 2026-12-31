@@ -64,6 +64,31 @@ The calls are Effect RPC at `/rpc/roles`:
 
 A banned person, or one who doesn't exist, is a `user`, and in no list.
 
+## Credit
+
+What someone paid ahead, which an app takes from for what isn't free. See [how it
+works](./architecture.md#credit). The contract is
+`@shikanime-studio/accounts-sdk/credit`, whose service `Credit` makes the calls,
+and the scope is `accounts.credit.take`. An app asks in its own name, and only
+one that was registered with `--own credit` may.
+
+The calls are Effect RPC at `/rpc/credit`:
+
+| Call           | What it does                                                    |
+| -------------- | --------------------------------------------------------------- |
+| `creditOf`     | takes the id of a `person`, gives what they have left           |
+| `takeCredit`   | takes a `person`, a `meter`, how many `units` and a `key`, and gives what they have left after it |
+| `returnCredit` | takes a `person` and a `key`, and gives back what was taken under it |
+
+Amounts are in millionths of a euro. The meters are `compute`, in neurons of
+Cloudflare, and `storage`, in bytes kept for a day.
+
+| Error             | When                                                          |
+| ----------------- | ------------------------------------------------------------- |
+| `CreditClosed`    | the experiment isn't open to them: treat them as without credit |
+| `NotEnoughCredit` | it costs more than they have. Nothing was taken               |
+| `CreditReturned`  | the key was given back before. Take a new one to try again    |
+
 ## Permissions
 
 To see how a permission works, read

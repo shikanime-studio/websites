@@ -9,6 +9,8 @@ const written = existsSync(".dev.vars")
 const missing = Object.entries({
   BETTER_AUTH_SECRET: () => randomBytes(32).toString("base64url"),
   GOOGLE_CLIENT_SECRET: () => "not-a-real-secret",
+  STRIPE_SECRET_KEY: () => "sk_test_not_a_real_key",
+  STRIPE_WEBHOOK_SECRET: () => randomBytes(32).toString("base64url"),
 }).filter(([name]) => !new RegExp(`^${name}=`, "m").test(written));
 
 if (missing.length > 0) {

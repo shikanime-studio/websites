@@ -2,6 +2,7 @@ import type {
   NewsWords,
   TellingApp,
 } from "@shikanime-studio/accounts-sdk/news";
+import { CreditReasonSchema } from "@shikanime-studio/accounts-sdk/own-credit";
 import { relations } from "drizzle-orm";
 import {
   index,
@@ -335,6 +336,38 @@ export const pushDevices = sqliteTable(
   ],
 );
 
+/**
+ * The credit of people, as a list that is only added to. Each row says what was
+ * left after it, so the last one of a person is all they have.
+ */
+export const creditEntries = sqliteTable(
+  "credit_entry",
+  {
+    /** Named after what it is for, so that nothing counts twice. */
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Counts up for each person, from 1. */
+    position: integer("position").notNull(),
+    reason: text("reason", { enum: CreditReasonSchema.literals }).notNull(),
+    /** In millionths of a euro, and below zero for what was taken. */
+    amountMicros: integer("amount_micros").notNull(),
+    leftMicros: integer("left_micros").notNull(),
+    /** How much was used, in the units of `reason`. Null for a payment. */
+    unitCount: integer("unit_count"),
+    /** The app that took it. Null for a payment. */
+    clientId: text("client_id"),
+    /** What Stripe calls the payment. Null for what an app took. */
+    stripePaymentId: text("stripe_payment_id"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("credit_entry_latest").on(table.userId, table.position),
+    index("credit_entry_payment").on(table.stripePaymentId),
+  ],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
@@ -371,6 +404,7 @@ export interface Schema extends Record<string, unknown> {
   oauthClientResources: typeof oauthClientResources;
   news: typeof news;
   mutedApps: typeof mutedApps;
+  creditEntries: typeof creditEntries;
   usersRelations: typeof usersRelations;
   sessionsRelations: typeof sessionsRelations;
   accountsRelations: typeof accountsRelations;

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./contract": "./src/contract.ts",
+    "./credit": "./src/credit.ts",
     "./devices": "./src/devices.ts",
     "./email-news": "./src/email-news.ts",
     "./handle": "./src/handle.ts",
@@ -14,7 +15,9 @@
     "./news": "./src/news.ts",
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
+    "./own-credit": "./src/own-credit.ts",
     "./people": "./src/people.ts",
+    "./prices": "./src/prices.ts",
     "./role": "./src/role.ts",
     "./roles": "./src/roles.ts",
     "./scopes": "./src/scopes.ts",

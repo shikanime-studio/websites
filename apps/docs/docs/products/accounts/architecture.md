@@ -95,6 +95,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | `accounts.notify`       | tell people something                   | every app  |
 | `accounts.handles.read` | ask who has a handle                    | every app  |
 | `accounts.roles.read`   | ask what someone is, what their role allows, and who else it allows that | Fade, Support |
+| `accounts.credit.take`  | take from the [credit](#credit) of someone | no app yet |
 | `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
@@ -257,6 +258,52 @@ studio.
 - `sent_email` holds a hash of what was sent for a month, never the words or the
   address.
 
+## Credit
+
+An experiment, in Stripe's test mode: someone adds credit, and the apps take
+from it for what goes past what is free. It is there only for who the flag
+`pay-as-you-go` names.
+
+```mermaid
+sequenceDiagram
+  participant P as Page of Accounts
+  participant A as Accounts
+  participant S as Stripe
+  participant B as Server of an app
+  P->>A: addCredit: 5, 10 or 20 euros
+  A->>S: start a payment, for the id of the person
+  S-->>A: where it is taken
+  A-->>P: go there
+  P->>S: pay
+  S->>A: paid, signed
+  A->>A: add it, once
+  B->>A: takeCredit: who, how much, a key
+  A-->>B: what is left, or not enough
+  B->>B: do the work
+  opt it failed
+    B->>A: returnCredit: the same key
+  end
+```
+
+- **Asked first:** an app takes the credit before it does the work, so nobody
+  owes anything and there is no bill. At zero, it stops.
+- **Counted here:** Stripe has credits of its own, which it takes off only when
+  an invoice is closed. They can't stop anyone in time.
+- **Only added to:** `credit_entry` says in each row what is left after it. One
+  statement reads the last row and adds the next, so two uses at the same time
+  never spend the same credit.
+- **Once each:** a payment is named after its session at Stripe, and a use after
+  the key that the app gives it. What is told twice counts once.
+- **Refunds** are made in Stripe's dashboard, and Accounts takes them off. What
+  is left can then be below zero, when it was used already.
+- **No real money:** a key that isn't one of the test mode is never sent, and what
+  Stripe says of real money is refused. Opening it takes a change in the code.
+- **What Stripe learns:** the id of the person here and the amount. Whatever else
+  it knows, they typed on its page.
+- **Not handled yet:** a payment that someone disputes with their bank.
+
+The prices are in `packages/accounts-sdk/src/prices.ts`.
+
 ## The data
 
 | Tables                                       | Hold                                           |
@@ -268,6 +315,7 @@ studio.
 | `jwks`                                       | the keys that sign tokens                      |
 | `news`, `muted_app`                          | what the apps told, and who turned which off   |
 | `push_device`                                | the browsers that show news with no app open   |
+| `credit_entry`                               | what was paid, used and refunded, and what is left |
 | `sent_email`                                 | which emails went out, so that none goes twice |
 | `rate_limits`                                | how often `/api/auth` was asked                |
 

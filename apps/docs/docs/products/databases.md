@@ -108,6 +108,8 @@ which may be gone, so the code that reads it handles that.
 | `project_release.transfer_id` in Fade | `transfer.id` of Transfert | the row stays until the link would have ended, as Transfert doesn't tell |
 | `project.made_with` in Fade | `oauth_client.client_id` of Accounts | the project stays |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
+| `credit_entry.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | the row stays, as it says what was paid for |
+| `credit_entry.stripe_payment_id` in Accounts | a payment at Stripe | the row stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
 | `sortie_subject.subject_key` in Sorties | `event.slug` of Reiya, where `client_id` is `reiya` | the sortie opens, and says that Reiya does not have it any more |
@@ -187,6 +189,7 @@ does.
 | ------------------------ | ------------------------------------------ | ----------------------------------- |
 | `news`                   | what an app told someone                   | goes with `user`                    |
 | `muted_app`              | an app that someone turned off             | goes with `user`                    |
+| `credit_entry`           | what was paid ahead, used or refunded      | goes with `user`                    |
 | `user_settings`          | what someone chose for their account       | goes with `user`                    |
 | `push_device`            | a browser that shows news with no app open | goes with `user` and with `session` |
 | `sent_email`             | that an email went out, for a month | `user.id`, without a foreign key |

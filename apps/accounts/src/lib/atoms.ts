@@ -65,6 +65,11 @@ export const usageAtom = revalidated(
   Client.query("getUsage", undefined, { timeToLive: KEPT }),
 );
 
+/** Apps take from it at any time, so it is read again each time. */
+export const creditAtom = revalidated(
+  Client.query("getCredit", undefined, { timeToLive: KEPT }),
+);
+
 export const appsAtom = revalidated(
   Client.query("listApps", undefined, { timeToLive: KEPT }),
 );
