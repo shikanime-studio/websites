@@ -17,6 +17,7 @@ export function WorkList({
   const isEmpty = work.size === 0 && !oldest;
   return (
     <TroublePart
+      heading="h4"
       title={t("trouble.work")}
       empty={isEmpty && t("trouble.workNone")}
     >

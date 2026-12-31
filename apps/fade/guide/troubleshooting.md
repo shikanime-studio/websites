@@ -43,7 +43,7 @@ Below it, graphs show how Fade is doing. Orange is what went wrong or was slow:
   smooth.
 - **Storage**: how much of the room that your browser gives Fade is used.
 
-For the errors and all the times behind it, open **Technical details**:
+**Technical details** has the errors and all the times behind it:
 
 - **Errors**: as Fade noted them, the last one first. They are still there after
   a reload, and so is a note when Fade ended in the middle of its work.

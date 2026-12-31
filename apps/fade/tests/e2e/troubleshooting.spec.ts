@@ -23,9 +23,6 @@ const part = (page: Page, title: string) =>
 
 const isFine = (page: Page) => part(page, "Nothing is wrong");
 const isWrong = (page: Page) => part(page, "1 thing needs attention");
-/** What Fade noted, for who wants to know more. */
-const openDetails = (page: Page) =>
-  page.getByRole("button", { name: "Technical details" }).click();
 
 /** Something that nobody in Fade catches. */
 const fail = (page: Page, message: string) =>
@@ -52,8 +49,6 @@ test("a panel follows what Fade does while a photo is edited", async ({
   await openFolder(page, [fixture(name)]);
   await search(page, "troubleshooting");
   await expect(isFine(page)).toBeVisible();
-  await expect(part(page, "How long things take")).toBeHidden();
-  await openDetails(page);
   await expect(part(page, "How long things take")).toContainText("render");
   const pace = part(page, "While you drag");
   await expect(pace).toContainText("Drag a slider");
@@ -135,7 +130,6 @@ test("the report says what went wrong, and not what photos are called", async ({
 
   // That helped, and the error is still there for who asks.
   await expect(isFine(page)).toBeVisible();
-  await openDetails(page);
   const wrong = part(page, "Errors");
   await expect(wrong.getByRole("listitem")).toHaveCount(1);
   await expect(wrong).toContainText("(2 times)");
@@ -178,7 +172,6 @@ test("the report leaves out the names of photos that the filter hides", async ({
 
   await fail(page, `${word} in ${name}`);
   await openSettings(page, "troubleshooting");
-  await openDetails(page);
   await expect(part(page, "Errors")).toContainText(word);
   await page
     .getByRole("region", { name: "Troubleshooting" })
@@ -212,7 +205,6 @@ test.describe("on a phone", () => {
     ).toBeDisabled();
     await expect(isFine(page)).toBeInViewport();
     await expect(part(page, "The last minute").getByRole("img")).toBeVisible();
-    await openDetails(page);
     await expect(part(page, "How long things take")).toContainText("render");
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,
