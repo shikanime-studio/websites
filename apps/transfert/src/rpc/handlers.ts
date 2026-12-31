@@ -20,9 +20,11 @@ import { boitesOfCaller } from "../lib/boites/boites-server";
 import { keepBehind } from "../lib/boites/keeping";
 import { SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
+import { emailPolicy } from "../lib/policy";
 import { removeTransfers } from "../lib/remove-transfers";
 import { authSecret } from "../lib/secrets";
 import {
@@ -189,6 +191,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
         db,
         { site: SITE, sender, link, language },
         addresses,
+        yield* decided(emailPolicy),
       ).pipe(Effect.provide(Mailer.layerCloudflare(cloudflareEnv.EMAIL)));
     }),
   listMyTransfers: () =>

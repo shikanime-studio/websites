@@ -5,6 +5,7 @@ import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { getPlatformProxy } from "wrangler";
+import { usualLetGo } from "./policy";
 
 /** What the tests share: Cloudflare's own database and bucket. */
 
@@ -33,6 +34,7 @@ export const storesOf = ({ env: { DB, BUCKET } }: Platform): Stores => ({
   db: drizzle<Schema>(DB),
   bucket: BUCKET,
   letGo: () => Effect.void,
+  policy: usualLetGo,
 });
 
 let people = 0;

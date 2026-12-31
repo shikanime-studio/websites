@@ -3,6 +3,7 @@ import type {
   EmailOutcome,
   Recipient,
 } from "@shikanime-studio/transfert-sdk/recipients";
+import type { EmailPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { OpenedTransfer } from "../transfer-store";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
@@ -14,9 +15,6 @@ import { filledIn } from "../../i18n/messages";
 import { transferRecipients } from "../../schema";
 
 /** The emails that bring people a link, one to each of them. */
-
-/** How many someone sends in 24 hours. */
-export const mostEmails = 50;
 
 const from = {
   name: "Shikanime Studio",
@@ -88,7 +86,12 @@ const outOfPlan: ReadonlySet<string> = new Set([
 ]);
 
 /** Tells one person, and says how it went. It never fails. */
-const tell = (db: Stores["db"], email: LinkEmail, to: Email.Address) =>
+const tell = (
+  db: Stores["db"],
+  email: LinkEmail,
+  to: Email.Address,
+  { mostEmails }: Pick<EmailPolicy, "mostEmails">,
+) =>
   Effect.gen(function* () {
     const mailer = yield* Effect.serviceOption(Mailer.Mailer);
     if (Option.isNone(mailer)) return "unreachable" as const;
@@ -150,15 +153,16 @@ export const emailLink = Effect.fn("emailLink")(function* (
   db: Stores["db"],
   email: LinkEmail,
   addresses: readonly Email.Address[],
+  policy: EmailPolicy,
 ) {
   return yield* Effect.forEach(
     addresses,
     (to) =>
       Effect.gen(function* () {
-        const outcome = yield* tell(db, email, to);
+        const outcome = yield* tell(db, email, to, policy);
         yield* keep(db, email.link.transfer.id, to, outcome);
         return { email: to, outcome } satisfies Recipient;
       }),
-    { concurrency: 5 },
+    { concurrency: policy.emailsTogether },
   );
 });

@@ -1,4 +1,5 @@
 import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
+import type { RequestPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { Db } from "../transfer-store";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
@@ -24,12 +25,6 @@ import { findTransfer, liveOf } from "../transfer-store";
 import { expiryDate } from "../transfert";
 
 /** The requests for files, and what came by them. */
-
-/** How long files stay that came by a request, once they are all there. */
-export const KeptInDays: Lifetime = 30;
-
-/** Enough to send them, for files that may never be whole. */
-export const UnfinishedInDays: Lifetime = 1;
 
 const isOpen = () => gt(fileRequests.expiresAt, new Date());
 
@@ -124,6 +119,7 @@ export async function requestsOf(db: Db, userId: string) {
 export async function handOver(
   { db, bucket }: Stores,
   id: string,
+  { keptInDays }: Pick<RequestPolicy, "keptInDays">,
 ): Promise<
   | "missing"
   | ({ readonly userId: string; readonly isNew: boolean } & {
@@ -154,7 +150,7 @@ export async function handOver(
       ? [
           db
             .update(transfers)
-            .set({ expiresAt: expiryDate(now, KeptInDays) })
+            .set({ expiresAt: expiryDate(now, keptInDays) })
             .where(eq(transfers.id, id)),
         ]
       : []),
