@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   emptyRecord,
   MostDrags,
+  MostPast,
   MostTimes,
   note,
   oldestOf,
@@ -28,6 +29,7 @@ const drags = fc
     frames: gaps.length,
     lasted: gaps.reduce((sum, gap) => sum + gap, 0),
     longest: Math.max(...gaps),
+    gaps,
   }));
 
 const run = (notes: readonly Note[], from = emptyRecord): RecordOfFade =>
@@ -100,6 +102,33 @@ describe("work", () => {
         );
         expect(work.get("render")?.took ?? []).toEqual(times.slice(-MostTimes));
       }),
+    );
+  });
+
+  it("remembers when the last ones were, however they ended", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.tuple(names, time, time, endings), {
+          maxLength: MostPast + 10,
+        }),
+        (all) => {
+          const { past } = run(
+            all.flatMap(([name, since, took, ending], index): Note[] => {
+              const id = String(index);
+              return [
+                { _tag: "started", id, name, since },
+                { _tag: "ended", id, at: since + took, ending },
+              ];
+            }),
+          );
+          expect(past).toEqual(
+            all.slice(-MostPast).map(([name, since, took, ending]) => ({
+              ...{ name, since, until: since + took, ending: ending._tag },
+            })),
+          );
+        },
+      ),
+      { numRuns: 20 },
     );
   });
 

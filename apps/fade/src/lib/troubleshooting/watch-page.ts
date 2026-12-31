@@ -1,5 +1,6 @@
 import type { Drag } from "./record";
 import type { Recorder } from "./recorder";
+import { last, MostGaps } from "./record";
 import { uncaught } from "./trouble";
 
 /** Adds up the times between frames. */
@@ -7,9 +8,10 @@ export const withGap = (drag: Drag, gap: number): Drag => ({
   frames: drag.frames + 1,
   lasted: drag.lasted + gap,
   longest: Math.max(drag.longest, gap),
+  gaps: last(drag.gaps, gap, MostGaps),
 });
 
-const noDrag: Drag = { frames: 0, lasted: 0, longest: 0 };
+export const noDrag: Drag = { frames: 0, lasted: 0, longest: 0, gaps: [] };
 
 /** Counts frames while a finger or the mouse drags something, and only then. */
 function watchDrags(to: Recorder, signal: AbortSignal) {

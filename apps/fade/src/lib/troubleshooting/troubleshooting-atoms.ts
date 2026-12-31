@@ -53,11 +53,17 @@ export const recordAtom = make((get) => {
 /** Work that hangs says nothing, so somebody has to look at the clock. */
 const LookAgainEvery = 5000;
 
-const nowAtom = make((get) => {
-  const timer = setInterval(() => get.setSelf(Date.now()), LookAgainEvery);
-  get.addFinalizer(() => clearInterval(timer));
-  return Date.now();
-});
+const clockAtom = (every: number) =>
+  make((get) => {
+    const timer = setInterval(() => get.setSelf(Date.now()), every);
+    get.addFinalizer(() => clearInterval(timer));
+    return Date.now();
+  });
+
+const nowAtom = clockAtom(LookAgainEvery);
+
+/** What the graph of the last minute ends at, while someone looks at it. */
+export const secondAtom = clockAtom(1000);
 
 /** When the photo engine was last started again here, in milliseconds. */
 export const restartedAtom = keepAlive(make(0));
@@ -76,7 +82,7 @@ export const clearRecordAtom = writable(
 );
 
 /** What the browser lets Fade store, or null where it does not tell. */
-const storageAtom = make(
+export const storageAtom = make(
   Effect.tryPromise(() => navigator.storage.estimate()).pipe(
     Effect.map(({ usage, quota }) =>
       usage === undefined || quota === undefined

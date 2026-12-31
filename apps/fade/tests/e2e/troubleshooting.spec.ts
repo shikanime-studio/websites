@@ -55,12 +55,37 @@ test("a panel follows what Fade does while a photo is edited", async ({
   await expect(part(page, "How long things take")).toBeHidden();
   await openDetails(page);
   await expect(part(page, "How long things take")).toContainText("render");
-  await expect(part(page, "While you drag")).toContainText("Drag a slider");
+  const pace = part(page, "While you drag");
+  await expect(pace).toContainText("Drag a slider");
 
   await drag(page, "Exposure");
-  await expect(part(page, "While you drag")).toContainText(
-    /\d+ frames a second, stood still for \d/,
+  await expect(pace.getByRole("img")).toHaveAccessibleName(
+    /^\d+ frames? a second$/,
   );
+  await expect(pace).toContainText(/stood still for \d/);
+});
+
+test("the graph of the last minute says how long the work took that is pointed at", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(name)]);
+  await search(page, "troubleshooting");
+  const minute = part(page, "The last minute");
+  const plot = minute.getByRole("img", { name: /^Fade did \d+ things?/ });
+  await expect(plot).toBeVisible();
+  await expect(minute).toContainText("Failed");
+  // Drawing is the first of five rows, and the photo was drawn just now.
+  await expect(async () => {
+    const box = (await plot.boundingBox())!;
+    for (let share = 0.99; share > 0.5; share -= 0.02) {
+      await page.mouse.move(
+        ...([box.x + box.width * share, box.y + box.height / 10] as const),
+      );
+      if (/\d (?:ms|sec)/.test((await minute.textContent()) ?? "")) return;
+    }
+    throw new Error("Nothing was drawn");
+  }).toPass();
+  await expect(minute).not.toContainText("Failed");
 });
 
 test("the photo engine can be restarted, and the edits stay", async ({
@@ -186,6 +211,7 @@ test.describe("on a phone", () => {
       page.getByRole("switch", { name: "Show in the editor" }),
     ).toBeDisabled();
     await expect(isFine(page)).toBeInViewport();
+    await expect(part(page, "The last minute").getByRole("img")).toBeVisible();
     await openDetails(page);
     await expect(part(page, "How long things take")).toContainText("render");
     const width = await page.evaluate(

@@ -30,17 +30,28 @@ export interface Drag {
   readonly lasted: number;
   /** The longest that the screen stood still. */
   readonly longest: number;
+  /** How long each of the last frames took. */
+  readonly gaps: readonly number[];
+}
+
+/** One request that is over, and when it was. In milliseconds. */
+export interface Past extends Running {
+  readonly until: number;
+  readonly ending: Ending["_tag"];
 }
 
 export interface RecordOfFade {
   readonly troubles: readonly Trouble[];
   readonly work: ReadonlyMap<string, Work>;
   readonly running: ReadonlyMap<string, Running>;
+  /** The last requests, in the order that they ended. */
+  readonly past: readonly Past[];
   readonly drags: readonly Drag[];
 }
 
 export const emptyRecord: RecordOfFade = {
-  ...{ troubles: [], work: new Map(), running: new Map(), drags: [] },
+  ...{ troubles: [], work: new Map(), running: new Map() },
+  ...{ past: [], drags: [] },
 };
 
 export type Ending =
@@ -64,9 +75,16 @@ export type Note =
 /** Enough for a median, and to forget how it was a while ago. */
 export const MostTimes = 100;
 export const MostDrags = 20;
+/** Of a drag, as many frames as there is room to draw. */
+export const MostGaps = 120;
+/** A folder that opens asks for hundreds in a minute. */
+export const MostPast = 500;
 
-const last = <A>(all: readonly A[], next: A, most: number): readonly A[] =>
-  [...all, next].slice(-most);
+export const last = <A>(
+  all: readonly A[],
+  next: A,
+  most: number,
+): readonly A[] => [...all, next].slice(-most);
 
 const without = <V>(map: ReadonlyMap<string, V>, id: string) =>
   new Map([...map].filter(([key]) => key !== id));
@@ -103,11 +121,17 @@ export function note(record: RecordOfFade, next: Note): RecordOfFade {
       const started = record.running.get(id);
       if (!started) return record;
       const { name, since } = started;
+      const until = Math.max(since, at);
       const before = record.work.get(name) ?? noWork;
-      const after = addWork(before, Math.max(0, at - since), ending);
+      const after = addWork(before, until - since, ending);
       return {
         ...record,
         running: without(record.running, id),
+        past: last(
+          record.past,
+          { name, since, until, ending: ending._tag },
+          MostPast,
+        ),
         work:
           after === before
             ? record.work

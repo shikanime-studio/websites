@@ -9,6 +9,7 @@ import {
   fixture,
   openFolder,
   openSettings,
+  search,
 } from "../e2e/folder";
 
 /** The pictures of the news: those of every app, and Fade's own. */
@@ -121,6 +122,23 @@ test("Boites as the drive, in the settings", async ({ context, page }) => {
   ).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "boites");
+});
+
+test("how Fade is doing, in graphs", async ({ page }) => {
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await openFolder(page, ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture));
+  await search(page, "troubleshooting");
+  // Any drag is measured, and one over the header draws no photo.
+  await page.mouse.move(600, 10);
+  await page.mouse.down();
+  await page.mouse.move(604, 14, { steps: 40 });
+  await page.waitForTimeout(1500);
+  await page.mouse.up();
+  await expect(
+    page.getByRole("img", { name: /frames a second/ }),
+  ).toBeVisible();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "graphs");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {
