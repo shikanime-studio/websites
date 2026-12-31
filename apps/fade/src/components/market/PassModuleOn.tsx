@@ -14,7 +14,7 @@ export function PassModuleOn({
 }) {
   const t = useWords();
   const { by, state, passOn } = usePassOn({ module, name });
-  const CopyIcon = state === "copied" ? Check : Link2;
+  const CopyIcon = state._tag === "Copied" ? Check : Link2;
   const Icon = by === "sheet" ? Share2 : CopyIcon;
   return (
     <Button
@@ -25,7 +25,7 @@ export function PassModuleOn({
       variant="secondary"
     >
       <span aria-live="polite">
-        {t(by === "sheet" ? "market.linkSend" : copyLabel[state])}
+        {t(by === "sheet" ? "market.linkSend" : copyLabel[state._tag])}
       </span>
     </Button>
   );

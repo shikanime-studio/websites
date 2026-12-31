@@ -1,4 +1,4 @@
-import type { CopyState } from "@shikanime-studio/foundation/use-copy";
+import type { Copying } from "@shikanime-studio/foundation/copying";
 import { useShareSheet } from "@shikanime-studio/design";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { useRouter } from "@tanstack/react-router";
@@ -6,7 +6,7 @@ import { useRouter } from "@tanstack/react-router";
 interface PassOn {
   /** Through the phone's own sheet, or with a copy of the link. */
   readonly by: "copy" | "sheet";
-  readonly state: CopyState;
+  readonly state: Copying;
   readonly passOn: () => Promise<void>;
 }
 
