@@ -80,7 +80,8 @@ test("a link in a page leads to the page it names", async ({ page }) => {
   const toFile = /\]\(\.{1,2}\/[^)#]*\.md/;
   const { path } = await generated("The page", anyPage(toFile));
   await page.goto(addressOf(path));
-  const links = page.locator(".prose a[href^='/']");
+  // An example also opens by itself, and that is not a page of the site.
+  const links = page.locator(".prose a[href^='/']:not([href^='/examples/'])");
   const count = await links.count();
   const link = links.nth(await generated("The link", nat(count - 1)));
   const to = (await link.getAttribute("href"))!;
