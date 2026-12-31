@@ -1,6 +1,7 @@
 import { orNothing, text } from "@shikanime-studio/foundation/address";
 import { TransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Schema } from "effect";
+import { Ways } from "./judging/ways";
 import { ModuleTags } from "./plugins/module-tags";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
@@ -82,6 +83,7 @@ export const editorSearch = Schema.toStandardSchemaV1(
     only: orNothing(text),
     modal: oneOf(["fullscreen", "versions", "add", "share", "sortie"]),
     details: oneOf(["open"]),
+    way: oneOf(Ways),
   }),
 );
 

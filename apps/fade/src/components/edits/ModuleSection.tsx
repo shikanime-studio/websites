@@ -1,9 +1,6 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { use } from "react";
-import { useEditWords } from "../../i18n/edit-words";
-import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { moduleLayerAtom } from "../../lib/edits/edits-atoms";
@@ -23,38 +20,17 @@ const startsFolded = (plugin: RenderPlugin): boolean =>
 
 /** The settings of one plugin, on the chosen overlay if it can have them. */
 export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
-  const t = useWords();
   const modules = useModuleWords();
-  const { step } = useEditWords();
   const layer = useAtomValue(moduleLayerAtom(plugin.id));
   const { openModules } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
   const isAlone = use(AloneContext);
   if (!layer) return null;
-  const { maskedName, ...edited } = layer;
 
-  if (isAlone) {
-    return (
-      <>
-        {maskedName !== null && (
-          <Text type="supporting">
-            {t("step.onlyOn", { name: step(maskedName) })}
-          </Text>
-        )}
-        <ModuleControls plugin={plugin} {...edited} />
-      </>
-    );
-  }
+  if (isAlone) return <ModuleControls plugin={plugin} {...layer} />;
   return (
     <Section
-      title={
-        maskedName === null
-          ? modules.label(plugin)
-          : t("step.module", {
-              module: modules.label(plugin),
-              name: step(maskedName),
-            })
-      }
+      title={modules.label(plugin)}
       icon={toolIcon(plugin.id)}
       isOpen={openModules?.[plugin.id] ?? !startsFolded(plugin)}
       onOpenChange={(isOpen) =>
@@ -65,7 +41,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} {...edited} />
+      <ModuleControls plugin={plugin} {...layer} />
     </Section>
   );
 }

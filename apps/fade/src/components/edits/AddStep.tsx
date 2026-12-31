@@ -1,7 +1,7 @@
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Plus } from "lucide-react";
 import { memo } from "react";
-import { useAddOptions } from "../../hooks/edits/useStepOptions";
+import { AddMenuStyle, useAddOptions } from "../../hooks/edits/useStepOptions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 
@@ -42,6 +42,7 @@ export const AddStep = memo(({ branch }: AddStepProps) => {
       alignment="end"
       {...(branch && { onClick: branch.onChoose })}
       items={options}
+      style={AddMenuStyle}
     />
   );
 });

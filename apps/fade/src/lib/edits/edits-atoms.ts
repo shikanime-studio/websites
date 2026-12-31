@@ -115,8 +115,7 @@ function shownSettings(layer: Layer, module: string, tried: Layer | null) {
 
 /**
  * The settings of one module, and the overlay that it changes: the lens is that
- * of the whole photo, and all else is for the edited one. It says the name of a
- * step for a part of the photo only: the others are for all of it. It stays the
+ * of the whole photo, and all else is for the edited one. It stays the
  * same while other modules change, so that one slider does not draw all others anew.
  * What is `shown` differs from its settings while a preset is pointed at.
  */
@@ -130,9 +129,8 @@ export const moduleLayerAtom = family((module: string) =>
     if (!layer) return null;
     const { [module]: settings = {} } = layer.modules;
     const { id, picture } = layer;
-    const maskedName = isMasked(layer) ? layer.name : null;
     const shown = shownSettings(layer, module, get(pointedLayerAtom));
-    return { id, maskedName, picture, settings, shown };
+    return { id, picture, settings, shown };
   }).pipe(withEquality(Equal.equals)),
 );
 

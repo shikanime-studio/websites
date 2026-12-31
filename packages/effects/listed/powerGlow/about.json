@@ -1,0 +1,15 @@
+{
+  "name": "Power glow",
+  "author": "Shikanime Studio",
+  "tags": ["cosplay", "light"],
+  "about": {
+    "en": "Lets one color shine: a blade, a gem, lenses or lamps in a costume.",
+    "fr": "Fait briller une couleur : une lame, une gemme, des lentilles ou les lampes d'un costume.",
+    "ja": "剣、宝石、カラーコンタクト、衣装のライトなど、選んだ色だけを光らせます。"
+  },
+  "shown": {
+    "strength": 0.9,
+    "hue": 10,
+    "range": 45
+  }
+}

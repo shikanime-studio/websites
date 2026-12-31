@@ -121,9 +121,11 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * A mask must be of the same kind. An overlay of the kind "range" is for
    * colors of the whole photo, and any other can have a range too. "skin",
    * "eyes", "teeth", "undereyes", "lips", "blush", "eyeshadow", "brows",
-   * "haircolor", "clothescolor", "eyecolor", "eyeliner" and "contour" have a mask of people, and retouch from the
-   * start. So do "backdrop", which puts a color
-   * behind them, and "blur", which blurs what is there. "faceshape" has one of
+   * "haircolor", "clothescolor", "eyecolor", "eyeliner" and "contour" have a mask
+   * of people, and retouch from the start. So do "wigshine", "flyaways" and
+   * "hairline", which mend a wig, "backdrop", which puts a color behind them,
+   * and "blur", which blurs what is there. "relight" is for the whole photo, and
+   * puts a lamp in it. "faceshape" has one of
    * faces, and changes nothing until the module "face" is set. "bodyshape" is the
    * same for bodies, with the module "body". One of the kind "whole" is for the
    * whole photo, for edits that are to be apart from those before.

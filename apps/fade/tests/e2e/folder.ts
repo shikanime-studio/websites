@@ -374,16 +374,22 @@ const Parts = [
   ...["People", "Color range"],
 ];
 
+const Cosplay = [
+  ...["Fix wig shine", "Remove loose strands", "Blend the hairline"],
+  "Relight the scene",
+];
+
 /**
- * Opens the retouches in the menu of steps. The pointer opens them by itself,
+ * Opens the retouches in the menu of steps, or those for a costume. The pointer opens them by itself,
  * and a click over half a second later shuts them, as on a slow machine.
  */
 export async function openRetouches(page: Page, name: string) {
   const retouch = page.getByRole("menuitem", { name, exact: true });
+  const group = Cosplay.includes(name) ? "Cosplay" : "Retouch people";
   await expect(async () => {
     if (!(await retouch.isVisible())) {
       await page
-        .getByRole("menuitem", { name: "Retouch people", exact: true })
+        .getByRole("menuitem", { name: group, exact: true })
         .click({ timeout: 5000 });
     }
     await expect(retouch).toBeVisible({ timeout: 2000 });

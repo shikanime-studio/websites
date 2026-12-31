@@ -19,11 +19,24 @@ const changes = (modules: Overlay["modules"], what: readonly Shaped[]) =>
     );
   });
 
+/** Whether any of these modules goes by where people are. */
+const looksAtPeople = (modules: Overlay["modules"]) =>
+  Object.keys(modules).some((id) => {
+    const plugin = findPlugin(id);
+    return (
+      plugin?.kind === "pass" &&
+      plugin.looksAtPeople === true &&
+      isActive(plugin, modules)
+    );
+  });
+
 /** Whether anything goes by who is in the photo, or by what of them is where. */
 export const usesPeople = (overlays: Graph): boolean =>
   overlaysOf(overlays).some(
     ({ mask, modules }) =>
-      mask.kind === "people" || changes(modules, ["faces", "bodies"]),
+      mask.kind === "people" ||
+      looksAtPeople(modules) ||
+      changes(modules, ["faces", "bodies"]),
   );
 
 /** Whether their bodies have to be found as well, which takes one more model. */

@@ -7,10 +7,6 @@ import type { SiteName } from "./site";
 export const accessScopes = {
   /** Send files, and take them back. */
   transfert: "transfert.send",
-  /** See which shared projects of Fade someone is in, and with whom. */
-  "fade-projects": "fade.projects.read",
-  /** Make shared projects in Fade, and say who is in those it made. */
-  "fade-project-making": "fade.projects.make",
   /** Find people who agreed to it by their name, to invite them. */
   people: "accounts.people.find",
   /** Keep files in someone's boxes, and read them. */
@@ -27,8 +23,6 @@ export type Access = keyof typeof accessScopes;
 /** The app where each of them counts. */
 export const accessApps = {
   transfert: "transfert",
-  "fade-projects": "fade",
-  "fade-project-making": "fade",
   people: "accounts",
   files: "boites",
   sorties: "sorties",

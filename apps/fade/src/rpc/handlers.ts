@@ -29,7 +29,6 @@ import {
   listInvitations,
   listInvited,
 } from "../lib/sharing/invitations";
-import { keepRelease, listReleases } from "../lib/sharing/project-releases";
 import {
   changeRole,
   deleteProject,
@@ -41,7 +40,7 @@ import {
 } from "../lib/sharing/shared-projects";
 import { accounts } from "../schema";
 
-/** Who asks, by their id in Accounts too. Fade reaches all their projects. */
+/** Who asks, by their id in Accounts too. */
 const asking = Effect.gen(function* () {
   const { id: user, image, name } = yield* CurrentUser;
   const db = createD1Database();
@@ -56,7 +55,7 @@ const asking = Effect.gen(function* () {
   );
   // Nobody signs in to Fade in another way.
   if (!account) return yield* Effect.die("Nobody of Accounts");
-  return { db, who: { user, name, image, person: account.person, app: null } };
+  return { db, who: { user, name, image, person: account.person } };
 });
 
 /** The same for what only an admin of the studio does. */
@@ -71,7 +70,6 @@ export const handlersLayer = FadeRpcs.toLayer({
       return {
         ...(yield* getProject(db, who, project)),
         invited: yield* listInvited(db, who, project),
-        releases: yield* listReleases(db, who, project),
         you: who.person,
       };
     }),
@@ -87,10 +85,6 @@ export const handlersLayer = FadeRpcs.toLayer({
     ),
   deleteProject: ({ project }) =>
     Effect.flatMap(asking, ({ db, who }) => deleteProject(db, who, project)),
-  keepRelease: ({ project, release }) =>
-    Effect.flatMap(asking, ({ db, who }) =>
-      keepRelease(db, who, project, release),
-    ),
   changeRole: ({ project, person, role }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       changeRole(db, who, project, person, role),

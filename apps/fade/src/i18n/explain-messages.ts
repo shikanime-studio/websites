@@ -74,6 +74,10 @@ export const explainMessages = {
       "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.makeup":
       "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Add step, Retouch people, then choose the color on the wheel.",
+    "explain.wig":
+      "Makes a wig look like hair: it takes off the plastic shine, and loose strands against a calm backdrop.\nAdd it with Retouch people. Paint a mask where hair isn't found.",
+    "explain.relight":
+      "Puts another lamp in the scene. People are lit as round, and what is behind them as a wall.\nMove the lamp behind them for a bright rim, and darken the scene to see it better.",
     "explain.recolor":
       "Gives hair, clothes or eyes another color, and keeps their light and shade.\nAdd it with Add step, Retouch people. A light color shows on dark hair only once you bleach it, as in real life.",
     "explain.backdrop":
@@ -154,6 +158,10 @@ export const explainMessages = {
       "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.makeup":
       "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, puis choisissez la couleur sur la roue.",
+    "explain.wig":
+      "Rend une perruque plus naturelle : enlève le brillant plastique, et les mèches folles devant un fond calme.\nAjoutez-le avec Retoucher les personnes. Peignez un masque là où les cheveux ne sont pas trouvés.",
+    "explain.relight":
+      "Ajoute une lampe à la scène. Les personnes sont éclairées en relief, et ce qui est derrière comme un mur.\nPlacez la lampe derrière elles pour un contour lumineux, et assombrissez la scène pour mieux la voir.",
     "explain.recolor":
       "Donne une autre couleur aux cheveux, aux vêtements ou aux yeux, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes. Sur des cheveux foncés, une couleur claire ne se voit qu'après les avoir décolorés, comme en vrai.",
     "explain.backdrop":
@@ -234,6 +242,10 @@ export const explainMessages = {
       "歯の黄ばみや目の赤みを取ります。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.makeup":
       "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\n「ステップを追加」の「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+    "explain.wig":
+      "ウィッグを自然な髪に近づけます。人工的なテカリと、落ち着いた背景にはみ出た毛を抑えます。\n「人物をレタッチ」から追加できます。髪が見つからない所はマスクを塗ってください。",
+    "explain.relight":
+      "シーンにライトを足します。人物は立体として、後ろは壁として照らされます。\nライトを後ろに置くと輪郭が光ります。全体を暗くすると効果がよく見えます。",
     "explain.recolor":
       "光と影を残したまま、髪、服、目の色を変えます。\n「ステップを追加」の「人物をレタッチ」から追加してください。暗い髪に明るい色をのせるには、本物の髪と同じように、先に脱色が必要です。",
     "explain.backdrop":

@@ -32,11 +32,12 @@ worker starts with the first photo, and goes when it has been idle for a minute.
    large part of someone without a face is a person too. There are at most
    eight, from left to right.
 4. In each face, a second model tells where 478 points are, from which come the
-   outlines of eyes, irises, brows, eyelids, lashes, cheeks, lips and teeth, and
-   where the eyes, nose, mouth and jaw are to bend them (`outlines.ts`). It
-   needs a face upright and in the middle, so it looks once to see how the face
-   is turned, and once more with that undone. A face that is not upright enough
-   for the first look is tried on its sides and upside down.
+   outlines of eyes, irises, brows, eyelids, lashes, cheeks, lips, teeth and
+   the hairline, and where the eyes, nose, mouth and jaw are to bend them
+   (`outlines.ts`). It needs a face upright and in the middle, so it looks once
+   to see how the face is turned, and once more with that undone. A face that
+   is not upright enough for the first look is tried on its sides and upside
+   down.
 
 `internal/find/find-people.ts` does this with anything that can tell the parts
 of an area (`Look`) and the points of a face (`FaceLook`). Tests give it drawn
