@@ -55,9 +55,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
       return answer;
     });
   const handlers = ImageRpcs.toLayer({
-    exif: () => Effect.succeed([]),
     gpu: () => Effect.succeed({ largestSide: 8192 }),
-    thumbnail: () => Effect.succeed(new Blob([])),
     load: () => Effect.succeed({ photo: "7", width: 30, height: 20 }),
     render: ({ options }) =>
       note("render", options.longEdge, frameOf(options.longEdge)).pipe(

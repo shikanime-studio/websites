@@ -17,8 +17,6 @@ const find = (
   checks[feature].pipe(
     Effect.provideService(PhotoEngine, {
       gpu,
-      exif: unasked,
-      thumbnail: unasked,
       open: unasked,
       tryEffect: unasked,
       edit: unasked,
