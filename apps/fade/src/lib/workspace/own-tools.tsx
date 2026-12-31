@@ -18,7 +18,9 @@ import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { MatchSection } from "../../components/shoot/MatchSection";
 import { SortSection } from "../../components/shoot/SortSection";
+import { WatermarkChoices } from "../../components/watermark/WatermarkChoices";
 import { ScopeIds } from "../scopes/scopes";
+import { WatermarkId } from "../watermark/watermark";
 import { ModuleOrder, StepToolId } from "./tools";
 import { workspaceOf } from "./workspaces";
 
@@ -111,5 +113,10 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "export", label: "export", workspaces: ["export"], order: 10 },
     render: () => <ExportSection />,
+  },
+  {
+    ...{ id: WatermarkId, label: "watermark", workspaces: ["export"] },
+    ...{ order: 20, module: WatermarkId },
+    render: () => <WatermarkChoices />,
   },
 ];

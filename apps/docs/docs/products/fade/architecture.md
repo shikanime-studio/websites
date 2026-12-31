@@ -1025,6 +1025,12 @@ other app reaches projects.
   up to 32 bits, in the colors of the file, and not through a canvas, which has
   8 bits and stops at white. What was chosen for one format stays as it was, and
   each format takes of it what it can do.
+- **A watermark is no edit.** It belongs to who exports, not to the photo, so it
+  is in no version and in no step. `drawMarked` gives it to each export at the
+  last moment, and `engine/passes/deliver.ts` of `packages/images` lays it on
+  the finished photo, in the colors and at the white of the file. The page draws
+  it over the preview with the same functions. When its logo is gone, the export
+  fails and says so, because nobody would notice a missing watermark in time.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

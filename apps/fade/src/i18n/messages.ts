@@ -5,12 +5,14 @@ import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
+import { watermarkMessages } from "./watermark-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...accessWords.en,
     ...sendingWords.en,
     ...moduleMessages.en,
+    ...watermarkMessages.en,
     ...marketMessages.en,
     ...explainMessages.en,
     guide: "Guide",
@@ -1098,7 +1100,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.cosplay": "Cosplay",
     "tag.preset": "Preset",
     "tag.preview": "Preview",
-    "tag.export": "Export format",
+    "tag.export": "Export",
     "tag.assistant": "Assistant",
     "plugins.notFound": "No module matches “{query}” with these tags.",
     "plugins.marketWhy":
@@ -1295,6 +1297,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...accessWords.fr,
     ...sendingWords.fr,
     ...moduleMessages.fr,
+    ...watermarkMessages.fr,
     ...marketMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
@@ -2410,7 +2413,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.cosplay": "Cosplay",
     "tag.preset": "Préréglage",
     "tag.preview": "Aperçu",
-    "tag.export": "Format d'export",
+    "tag.export": "Export",
     "tag.assistant": "Assistant",
     "plugins.notFound":
       "Aucun module ne correspond à « {query} » avec ces étiquettes.",
@@ -2618,6 +2621,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...accessWords.ja,
     ...sendingWords.ja,
     ...moduleMessages.ja,
+    ...watermarkMessages.ja,
     ...marketMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
@@ -3696,7 +3700,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.cosplay": "コスプレ",
     "tag.preset": "プリセット",
     "tag.preview": "プレビュー",
-    "tag.export": "書き出し形式",
+    "tag.export": "書き出し",
     "tag.assistant": "アシスタント",
     "plugins.notFound": "「{query}」とこのタグに合うモジュールはありません。",
     "plugins.marketWhy":

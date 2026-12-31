@@ -78,6 +78,7 @@ import {
   SprayCan,
   Square,
   SquarePen,
+  Stamp,
   Sun,
   SunDim,
   Sunset,
@@ -136,6 +137,7 @@ const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["presets", Bookmark],
   ...Object.entries(ScopeIcons),
   ["export", FileDown],
+  ["watermark", Stamp],
 ]);
 
 /** What a rendering module can name as its icon, as Lucide names them. */

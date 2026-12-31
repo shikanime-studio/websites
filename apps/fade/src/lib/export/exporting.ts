@@ -8,7 +8,7 @@ import { changeEdits } from "../edits/change-edits";
 import { commit, systemStamp } from "../edits/edits";
 import { noteExport } from "../edits/exports";
 import { editsKeyOf } from "../photos/fs";
-import { drawPhoto } from "./draw-photo";
+import { drawMarked } from "../watermark/draw-marked";
 
 /** Exporting photos, wherever they go: each version knows that it went out. */
 
@@ -33,7 +33,7 @@ export const drawNow = Effect.fnUntraced(function* (
   );
   // What is edited while it is drawn comes later than this.
   const at = Date.now();
-  const file = yield* drawPhoto(registry, item, graph, options);
+  const file = yield* drawMarked(registry, item, graph, options);
   note({ graph, at });
   return file;
 });

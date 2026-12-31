@@ -9,6 +9,7 @@ import { useWords } from "../../i18n/messages";
 import { hasMaskAtom } from "../../lib/edits/edits-atoms";
 import { isHandTakenAtom } from "../../lib/photos/tool-atom";
 import { closeUpAtom, shownScaleAtom } from "../../lib/photos/zoom-atoms";
+import { isWatermarkBelowAtom } from "../../lib/watermark/watermark-atoms";
 import {
   isEditingAtom,
   workspaceAtom,
@@ -99,9 +100,14 @@ function ZoomButtons({
   );
 }
 
-/** Alone, what keeps the mask in sight is in a corner: a shape has handles. */
-const placeClass = (hasZoom: boolean) =>
-  `absolute bottom-2 ${hasZoom ? "left-1/2 -translate-x-1/2" : "right-2"}`;
+/**
+ * Alone, what keeps the mask in sight is in a corner: a shape has handles. A
+ * watermark along the bottom is looked at and dragged, so all make room for it.
+ */
+const placeClass = (hasZoom: boolean, isWatermarkBelow: boolean) => {
+  if (isWatermarkBelow) return "absolute top-2 right-2";
+  return `absolute bottom-2 ${hasZoom ? "left-1/2 -translate-x-1/2" : "right-2"}`;
+};
 
 interface ZoomControlsProps {
   /** The id of the words that say why it can't zoom, where it can't. */
@@ -118,6 +124,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const steps = useZoomSteps();
   const hasScale = useAtomValue(shownScaleAtom) !== null;
   const { hasZoom, hasTools, hasMaskToggle } = useParts();
+  const isWatermarkBelow = useAtomValue(isWatermarkBelowAtom);
   const isOff = offBecause !== undefined;
   if (!hasScale && !isOff) return null;
   if (!hasZoom && !hasMaskToggle) return null;
@@ -127,7 +134,7 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
       role="group"
       aria-label={t("zoom")}
       aria-describedby={offBecause}
-      className={`bg-surface border-border flex items-center gap-1 border ${hasZoom ? "p-1" : ""} ${isOff ? "" : placeClass(hasZoom)}`}
+      className={`bg-surface border-border flex items-center gap-1 border ${hasZoom ? "p-1" : ""} ${isOff ? "" : placeClass(hasZoom, isWatermarkBelow)}`}
     >
       {hasTools && (
         <>

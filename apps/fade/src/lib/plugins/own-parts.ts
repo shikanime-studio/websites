@@ -1,5 +1,5 @@
 import type { PartModule } from "./modules";
-import { Bot, FileDown } from "lucide-react";
+import { Bot, FileDown, Stamp } from "lucide-react";
 import { ownAssistantTools } from "../assistant/assistant";
 import { assistantSwitch } from "../assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../export/exporters";
@@ -7,13 +7,15 @@ import { LayerIcons } from "../icons";
 import { PeoplePluginId } from "../people/people";
 import { ownViewers } from "../photos/own-viewers";
 import { switchOf } from "../photos/viewer-atoms";
+import { WatermarkId } from "../watermark/watermark";
 
 const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
   !isAlwaysOn;
 
 /**
- * What finds people, shows the files that are not photos, writes exports, and
- * answers an assistant, but for those that Fade is of no use without.
+ * What finds people, shows the files that are not photos, marks and writes
+ * exports, and answers an assistant, but for those that Fade is of no use
+ * without.
  */
 export const ownParts: readonly PartModule[] = [
   {
@@ -26,6 +28,11 @@ export const ownParts: readonly PartModule[] = [
     ...{ title: viewer.title, name: viewer.id, about: "plugins.aboutPreview" },
     ...{ icon: viewer.icon, tags: ["preview"] },
   })),
+  {
+    ...{ _tag: "part", id: WatermarkId, switchId: WatermarkId },
+    ...{ title: "watermark", name: WatermarkId, about: "watermark.about" },
+    ...{ icon: Stamp, tags: ["export"] },
+  },
   ...ownExporters.filter(isOptional).map((exporter): PartModule => ({
     ...{ _tag: "part", id: `exporter.${exporter.extension}` },
     ...{ switchId: exporterSwitch(exporter), icon: FileDown },

@@ -91,6 +91,34 @@ before your retouching. It is also several times larger: a photo of 26
 megapixels with five steps can take 800 MB. If a phone or an older computer
 can't do it, choose a smaller size. A TIFF in HDR has no layers.
 
+## Put a watermark on your photos
+
+A watermark is a text or a logo on every photo that leaves Fade, in any format
+and also when you send a link.
+
+![A name in the corner of a photo, and the panel Watermark beside it.](./images/watermark.webp)
+
+1. Press **Export**, and open the tab **Watermark**.
+2. Choose **Text** and write it, or choose **Logo** and a picture. A PNG or an
+   SVG without a background looks best.
+3. Drag it on the photo to a side, a corner or the middle, or choose its
+   **Position**.
+4. Set its **Size**, its **Margin** to the side and its **Opacity**.
+
+You see it on the photo as it will be in the file. Its size goes by the photo,
+so it looks the same on a small one. It is remembered in this browser for all
+projects, and **None** takes it off again. Your edits don't have it, and neither
+does the TIFF that Fade saves beside a photo.
+
+With **Logo** and no picture chosen, Fade doesn't export and says so, so that no
+photo leaves without your logo by mistake.
+
+In a TIFF with layers, it is the layer on top. Without that one, whoever gets
+the file has the photo without a watermark.
+
+If you don't need it, turn off the [module](./modules.md#turn-modules-off)
+**Watermark**, and its tab is gone.
+
 ## More options
 
 Press **More options**, under the size.
