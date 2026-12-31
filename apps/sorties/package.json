@@ -51,6 +51,7 @@
   "devDependencies": {
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
+    "@shikanime-studio/platform": "workspace:*",
     "@types/google.maps": "catalog:types",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",

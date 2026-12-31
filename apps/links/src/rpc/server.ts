@@ -1,8 +1,8 @@
 import { LinksRpcs } from "@shikanime-studio/links-sdk/contract";
+import { Database } from "@shikanime-studio/platform";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Layer } from "effect";
 import { identity } from "../lib/auth";
-import { Database } from "../lib/links/database";
 import { services } from "../lib/services";
 import { telemetry } from "../lib/telemetry";
 import { openDatabase } from "../platform";
@@ -15,7 +15,7 @@ export const handleRpc = (request: Request): Promise<Response> =>
     Layer.mergeAll(
       Layer.provide(
         handlersLayer,
-        Layer.merge(services, Layer.sync(Database, openDatabase)),
+        Layer.merge(services, Layer.sync(Database.Database, openDatabase)),
       ),
       identity.layer,
       telemetry,
