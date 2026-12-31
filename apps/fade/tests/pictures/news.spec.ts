@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
-import { openLook } from "@shikanime-studio/config/settings-page";
+import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
+import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { FakeDrive } from "../e2e/drive";
 import {
   addStep,
@@ -43,6 +44,18 @@ test("the theme and the language, behind the settings", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await openLook(page);
   await shoot(News, page, "look");
+});
+
+test("the search, and where a found thing is", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/guide");
+  await page.waitForLoadState("networkidle");
+  await lookFor(page, "notifications");
+  await expectPointed(page, settingsKey(page), "marked");
+  await page.mouse.move(0, 0);
+  // The line slides to it.
+  await page.waitForTimeout(500);
+  await shoot(News, page, "search");
 });
 
 test("the guide and the news, apart from the apps", async ({ page }) => {

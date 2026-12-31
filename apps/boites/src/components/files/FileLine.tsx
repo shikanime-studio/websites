@@ -6,6 +6,7 @@ import { FileSize } from "@shikanime-studio/std";
 import { useEntryMenu } from "../../hooks/files/useEntryMenu";
 import { useFileMenu } from "../../hooks/files/useFileMenu";
 import { useWords } from "../../i18n/messages";
+import { EntryAttribute } from "../../lib/files/addresses";
 import { FileState } from "./FileState";
 
 /** One file on a line of its own, with when it was last changed. */
@@ -24,7 +25,10 @@ export function FileLine({
     dateStyle: "medium",
   });
   return (
-    <li className="border-border flex min-w-0 items-center gap-2 border-b py-1">
+    <li
+      className="border-border flex min-w-0 items-center gap-2 border-b py-1"
+      {...{ [EntryAttribute]: file.there ?? file.id }}
+    >
       <button
         aria-label={t("files.preview", { name: file.name })}
         className="hover:bg-surface flex min-w-0 grow cursor-pointer items-center gap-3 text-left"

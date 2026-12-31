@@ -35,13 +35,12 @@ test("the header offers one studio sign-in", async ({ page }) => {
 
   const header = page.locator("header");
   await expect(header.getByRole("button", { name: /sign in/i })).toHaveCount(1);
-  await expect(header.getByRole("search").getByRole("textbox")).toBeVisible();
   // No Google button: the Accounts Center owns every factor.
   await expect(header.getByRole("button", { name: /google/i })).toHaveCount(0);
 });
 
 test("search carries the query into explore", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/explore");
   const field = page.getByRole("search").getByRole("textbox");
   await field.fill("silk");
   await field.press("Enter");

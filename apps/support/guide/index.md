@@ -26,6 +26,13 @@ answer: it then comes by email.
 
 A ticket is erased a year after its last change.
 
+## Find anything
+
+Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
+part of a name. It finds one of your tickets, a page or a setting. A line on the
+page shows where it is. `Enter` takes you there. On a phone, press the name of
+the app, then **Search**.
+
 ## For who answers
 
 You need the role **Support** or **Admin**. An admin of

@@ -1,18 +1,21 @@
 import type { SearchEntry } from "./search";
-import { slidersOf } from "@shikanime-studio/images";
+import { SearchText } from "@shikanime-studio/std";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { plugins } from "../plugins/plugins";
 import { amountIn, search } from "./search";
 
 const run = () => undefined;
-const sliders: readonly SearchEntry[] = plugins.flatMap((plugin) => {
-  const { id, label: detail } = plugin;
-  return slidersOf(plugin).map(([param, { label, min, max }]) => ({
-    ...{ id: `${id}.${param}`, label, detail, group: "Sliders", run },
-    range: { min, max },
-  }));
-});
+const labelAt = String;
+const sliders: readonly SearchEntry[] = [
+  ["Light", "Exposure"],
+  ["Light", "Contrast"],
+  ["Mixer, Blue", "Saturation"],
+  ["Mixer, Red", "Saturation"],
+  ["Grain", "Grain size"],
+].map(([detail = "", label = ""], index) => ({
+  ...{ id: `${detail}.${label}`, label, detail, group: "Sliders", run },
+  range: { min: -index - 1, max: index + 1, labelAt },
+}));
 const photos: readonly SearchEntry[] = ["_DSC0385.JPG", "beach 2.jpg"].map(
   (label) => ({ id: label, label, group: "Photos", isSearchedOnly: true, run }),
 );
@@ -61,10 +64,30 @@ describe("search", () => {
   });
 });
 
+describe("what takes any words", () => {
+  it("comes last with them, and only once there are some", async () => {
+    const anywhere: SearchEntry = {
+      ...{ id: "anywhere", label: "", group: "Everywhere", run },
+      taking: (label) => ({ label, run }),
+    };
+    await fc.assert(
+      fc.property(fc.string(), (query) => {
+        const found = search(query, [anywhere, ...entries]);
+        const own = search(query, entries);
+        const isTyped = SearchText.words(query).length > 0;
+        expect(found.slice(0, own.length)).toEqual(own);
+        expect(found.slice(own.length).map(({ label }) => label)).toEqual(
+          isTyped ? [query.trim()] : [],
+        );
+      }),
+    );
+  });
+});
+
 describe("search, in other languages", () => {
   const named = (label: string): SearchEntry => ({
     ...{ id: label, label, group: "Sliders", run },
-    range: { min: -5, max: 5 },
+    range: { min: -5, max: 5, labelAt },
   });
   const words = [named("Température"), named("ノイズ軽減"), named("露光量")];
   const found = (query: string) =>

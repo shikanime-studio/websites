@@ -2,6 +2,7 @@ import type { SendFilesType } from "../../lib/waiting/send-files";
 import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useWords } from "../../i18n/messages";
 import { outbox } from "../../lib/waiting/outbox";
+import { LinkAttribute } from "../links/LinkRow";
 
 /** The files on this device that have no link yet. */
 export function WaitingFiles({
@@ -19,8 +20,9 @@ export function WaitingFiles({
       <h2 className="studio-label">{t("waiting.title")}</h2>
       {transfers.map(({ id, files }) => (
         <div
-          className="border-border flex w-full flex-col gap-2 border-b py-2"
           key={id}
+          {...{ [LinkAttribute]: id }}
+          className="border-border flex w-full flex-col gap-2 border-b py-2"
         >
           <span className="truncate text-sm">
             {t("waiting.files", {
