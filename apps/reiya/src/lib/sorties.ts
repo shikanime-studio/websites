@@ -7,8 +7,8 @@ import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import * as About from "@shikanime-studio/sorties-sdk/about";
 import { and, eq } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
+import { openDatabase } from "../platform";
 import { accounts } from "../schema";
-import { createD1Database } from "./db";
 
 /** What someone allowed Reiya in Sorties: the id of that account of theirs. */
 export interface Permission {
@@ -58,7 +58,7 @@ export const layer = (
 export async function sortiesPermission(
   userId: string,
 ): Promise<Permission | null> {
-  const [permission] = await createD1Database()
+  const [permission] = await openDatabase()
     .select({ id: accounts.id, userId: accounts.userId })
     .from(accounts)
     .where(

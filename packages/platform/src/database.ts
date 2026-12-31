@@ -1,3 +1,4 @@
+import type { SQLWrapper } from "drizzle-orm";
 import type { BatchItem, BatchResponse } from "drizzle-orm/batch";
 import type { BaseSQLiteDatabase, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { getTableColumns } from "drizzle-orm";
@@ -12,12 +13,20 @@ export type Statements = readonly [
   ...BatchItem<"sqlite">[],
 ];
 
+/** Written-out SQL that goes together. There is at least one. */
+export type Writes = readonly [SQLWrapper, ...SQLWrapper[]];
+
 /** Runs statements together. */
 export interface Batching {
   /** Runs all of them in their order, or none when one fails. */
   readonly batch: <const T extends Statements>(
     statements: T,
   ) => Promise<BatchResponse<T>>;
+  /**
+   * The same for SQL that was written out, which `batch` can't take from
+   * Drizzle on every host. Its answer is not the same everywhere, so use none.
+   */
+  readonly writeAll: (writes: Writes) => Promise<unknown>;
 }
 
 /** A database that speaks SQLite, as Drizzle writes to it. */

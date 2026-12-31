@@ -13,7 +13,6 @@ import {
   readWebsite,
   soonestFirst,
 } from "../lib/conventions";
-import { createD1Database } from "../lib/db";
 import { decided } from "../lib/decided";
 import {
   findCharacters,
@@ -30,6 +29,7 @@ import {
 import { shownPolicy } from "../lib/policy";
 import { readPrice } from "../lib/price";
 import { Sorties, sortiesPermission } from "../lib/sorties";
+import { openDatabase } from "../platform";
 import { categories } from "../schema";
 
 type Card = (typeof CardData)["Type"];
@@ -168,24 +168,24 @@ const showcaseCard = (item: RecentItem): Card => ({
 });
 
 export const getCategoriesRows = async () => {
-  const db = createD1Database();
+  const db = openDatabase();
   const rows = await db.select().from(categories);
   return rows.slice(0, 8);
 };
 
 export const getMerchCards = async () =>
-  (await getItemsWithMakers(createD1Database())).map(merchCard);
+  (await getItemsWithMakers(openDatabase())).map(merchCard);
 export const getArtistCards = async () =>
-  (await getAllMakers(createD1Database())).map(artistCard);
+  (await getAllMakers(openDatabase())).map(artistCard);
 export const getEventCards = async () =>
   soonestFirst(
-    await getAllEvents(createD1Database()),
+    await getAllEvents(openDatabase()),
     new Date().toISOString().slice(0, 10),
   ).map(eventCard);
 export const getConvention = async (
   slug: string,
 ): Promise<ConventionType | null> => {
-  const db = createD1Database();
+  const db = openDatabase();
   const event = await getEvent(db, slug);
   if (!event) return null;
   const [booths, made] = await Promise.all([
@@ -214,21 +214,21 @@ const shown = decided(shownPolicy);
 const getCharacterCards = Effect.gen(function* () {
   const policy = yield* shown;
   const found = yield* Effect.promise(() =>
-    getBestKnownCharacters(createD1Database(), policy),
+    getBestKnownCharacters(openDatabase(), policy),
   );
   return found.map(characterCard);
 });
 const findCharacterCards = Effect.fnUntraced(function* (words: string) {
   const policy = yield* shown;
   const found = yield* Effect.promise(() =>
-    findCharacters(createD1Database(), { words, ...policy }),
+    findCharacters(openDatabase(), { words, ...policy }),
   );
   return found.map(characterCard);
 });
 const getShowcaseCards = Effect.gen(function* () {
   const { mostShowcases } = yield* shown;
   const recent = yield* Effect.promise(() =>
-    getRecentItems(createD1Database(), mostShowcases),
+    getRecentItems(openDatabase(), mostShowcases),
   );
   return recent.map(showcaseCard);
 });

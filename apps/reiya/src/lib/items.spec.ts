@@ -1,7 +1,7 @@
 // @vitest-environment node
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { databaseInMemory } from "../testings/database";
+import { openDatabase } from "../testings/database";
 import { findCharacters, getBestKnownCharacters } from "./items";
 
 // Few letters, so that names begin alike.
@@ -34,7 +34,7 @@ const holds = ({ name, japaneseName }: Names, searched: readonly string[]) =>
 const roomy = 60;
 
 function reiya({ series, characters }: Shelf, mostCharacters = roomy) {
-  const { sqlite, tables } = databaseInMemory();
+  const { sqlite, db } = openDatabase();
   for (const [at, one] of series.entries()) {
     sqlite
       .prepare("INSERT INTO series (id, name, japanese_name) VALUES (?, ?, ?)")
@@ -56,10 +56,10 @@ function reiya({ series, characters }: Shelf, mostCharacters = roomy) {
   return {
     sqlite,
     find: async (searched: string) =>
-      (await findCharacters(tables, { words: searched, mostCharacters }))
+      (await findCharacters(db, { words: searched, mostCharacters }))
         .map(({ id }) => id)
         .sort(),
-    best: () => getBestKnownCharacters(tables, { mostCharacters }),
+    best: () => getBestKnownCharacters(db, { mostCharacters }),
   };
 }
 

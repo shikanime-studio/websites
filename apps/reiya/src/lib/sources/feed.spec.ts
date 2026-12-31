@@ -5,7 +5,7 @@ import { Effect, Exit, Layer, Option, Schema } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { databaseInMemory } from "../../testings/database";
+import { openDatabase } from "../../testings/database";
 import { feedPolicy } from "../policy";
 import { feed } from "./feed";
 import { ExternalId, SourceFailed } from "./source";
@@ -74,7 +74,7 @@ const noNetwork = Layer.succeed(
 );
 
 // Made once: the migrations take longer than all that a test does with it.
-const { sqlite, layer, all } = databaseInMemory();
+const { sqlite, layer, all } = openDatabase();
 
 const usual = Effect.runSync(Settings.decided({})(feedPolicy));
 
