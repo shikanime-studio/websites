@@ -7,8 +7,8 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-react";
 import { messages } from "../../i18n/messages";
 import { ContactSection } from "./ContactSection";
 
@@ -29,20 +29,23 @@ describe("contact section", () => {
         history,
         trailingSlash: "preserve",
       });
-      render(<RouterProvider router={router} />);
+      const { getByRole } = await render(<RouterProvider router={router} />);
 
-      expect(
-        await screen.findByRole("heading", {
-          name: new RegExp(`^${messages[code]["contact.title"]}`),
-        }),
-      ).toBeVisible();
-      expect(
-        screen.getByRole("link", { name: "contact@shikanime.studio" }),
-      ).toHaveAttribute("href", "mailto:contact@shikanime.studio");
+      await expect
+        .element(
+          getByRole("heading", {
+            name: new RegExp(`^${messages[code]["contact.title"]}`),
+          }),
+        )
+        .toBeVisible();
+      await expect
+        .element(getByRole("link", { name: "contact@shikanime.studio" }))
+        .toHaveAttribute("href", "mailto:contact@shikanime.studio");
       for (const page of legalPages) {
-        expect(
-          screen.getByRole("link", { name: messages[code][`legal.${page}`] }),
-        ).toHaveAttribute("href", legalPath(page, code));
+        const name = messages[code][`legal.${page}`];
+        await expect
+          .element(getByRole("link", { name, exact: true }))
+          .toHaveAttribute("href", legalPath(page, code));
       }
     },
   );

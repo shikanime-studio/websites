@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "vitest";
@@ -18,7 +17,6 @@ it("ends once the page is there, and leaves nothing behind", async () => {
 it("gives up on a page that never comes", async () => {
   const exit = await Effect.runPromise(
     Effect.gen(function* () {
-      // jsdom loads no page of another site.
       const fiber = yield* Effect.forkChild(
         openQuietly("https://never.test/"),
         { startImmediately: true },

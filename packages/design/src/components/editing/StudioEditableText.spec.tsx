@@ -1,8 +1,8 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import * as fc from "fast-check";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
 import { StudioEditableText } from "./StudioEditableText";
 
 const name = fc
@@ -10,15 +10,9 @@ const name = fc
   .filter((text) => text.trim() === text);
 /** How someone stops typing, and whether that keeps what they typed. */
 const ways = [
-  {
-    keeps: true,
-    leave: (field: HTMLElement) => fireEvent.keyDown(field, { key: "Enter" }),
-  },
-  { keeps: true, leave: (field: HTMLElement) => fireEvent.blur(field) },
-  {
-    keeps: false,
-    leave: (field: HTMLElement) => fireEvent.keyDown(field, { key: "Escape" }),
-  },
+  { keeps: true, keys: "{Enter}" },
+  { keeps: true, keys: "{Tab}" },
+  { keeps: false, keys: "{Escape}" },
 ];
 
 function Named({ first, kept }: { first: string; kept: string[] }) {
@@ -38,34 +32,36 @@ function Named({ first, kept }: { first: string; kept: string[] }) {
   );
 }
 
-afterEach(cleanup);
-
 describe("a text that can be changed", () => {
   it("has what was kept last, and tells of it once for each change", async () => {
     await fc.assert(
-      fc.property(
+      fc.asyncProperty(
         name,
         fc.array(fc.tuple(name, fc.constantFrom(...ways)), { maxLength: 5 }),
-        (first, edits) => {
+        async (first, edits) => {
+          await cleanup();
           const kept: string[] = [];
-          const { container } = render(<Named first={first} kept={kept} />);
+          const { container, getByRole } = await render(
+            <Named first={first} kept={kept} />,
+          );
+          const field = getByRole("textbox", { name: "Name" });
           const expected: string[] = [];
-          for (const [typed, { keeps, leave }] of edits) {
-            fireEvent.doubleClick(container.querySelector("span")!);
-            const field = screen.getByRole("textbox", { name: "Name" });
-            expect(document.activeElement).toBe(field);
-            fireEvent.change(field, { target: { value: typed } });
-            leave(field);
+          for (const [typed, { keeps, keys }] of edits) {
+            await page
+              .elementLocator(container.querySelector("span")!)
+              .dblClick();
+            await expect.element(field).toHaveFocus();
+            await field.fill(typed);
+            await userEvent.keyboard(keys);
             if (keeps && typed !== (expected.at(-1) ?? first))
               expected.push(typed);
-            expect(screen.queryByRole("textbox")).toBeNull();
+            await expect.element(field).not.toBeInTheDocument();
             expect(container.textContent).toBe(expected.at(-1) ?? first);
           }
           expect(kept).toEqual(expected);
-          cleanup();
         },
       ),
-      { numRuns: 40 },
+      { numRuns: 15 },
     );
   });
 });

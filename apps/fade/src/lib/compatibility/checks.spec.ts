@@ -110,9 +110,10 @@ it("asks the browser for its pickers", async () => {
     saving: "showSaveFilePicker",
   } as const;
   for (const feature of ["folders", "saving"] as const) {
-    expect((await find(feature)).isWorking).toBe(false);
     vi.stubGlobal(pickers[feature], () => {});
     expect((await find(feature)).isWorking).toBe(true);
+    Reflect.deleteProperty(window, pickers[feature]);
+    expect((await find(feature)).isWorking).toBe(false);
   }
 });
 
@@ -128,6 +129,6 @@ it("takes a PNG for no WebP", async () => {
     const { isWorking } = await find("webp");
     expect(isWorking).toBe(type === "image/webp");
   }
-  vi.unstubAllGlobals();
+  vi.stubGlobal("OffscreenCanvas", undefined);
   expect((await find("webp")).isWorking).toBe(false);
 });
