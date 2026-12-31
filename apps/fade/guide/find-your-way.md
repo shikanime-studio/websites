@@ -17,8 +17,10 @@ other guides use.
    of the photos you choose.
 2. **The photo**, always with your edits. Scroll over it with
    `Ctrl` held to zoom, and double-click it to see it alone. Drag it wherever
-   you like, with `Space` held while you use a brush or another tool on it.
-   **Fit** puts it back.
+   you like, and **Fit** puts it back. In the bar over the photo, the arrow
+   (`V`) selects steps and pulls at their shapes, and turns into the brush or
+   the tool you use. The hand (`H`) only moves the photo, whatever lies on it.
+   Hold `Space` to have the hand for a moment.
 3. **Photos** has the others. Press one to go to it.
 4. **Steps** shows what you did to the photo, from left to right.
 5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top. Press
@@ -39,8 +41,10 @@ At the foot of the screen are **Projects**, **Library**, **Edit** and
 **Color** and **Effects**. Press one to open it under the photo, and press it
 again to see only the photo. Two fingers zoom the photo, and also move it while
 you use a brush. One finger moves a photo that is zoomed in, and goes to the
-next one otherwise. The versions are behind the clock at the top. To read this
-guide, press the name **Fade** at the top, then **Guide**.
+next one otherwise. The hand is in the bar over a photo that is zoomed in or
+shown alone, and with it one finger only moves the photo. The versions are
+behind the clock at the top. To read this guide, press the name **Fade** at the
+top, then **Guide**.
 
 ## Words to know
 

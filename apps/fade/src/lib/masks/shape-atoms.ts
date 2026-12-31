@@ -11,7 +11,7 @@ import {
 } from "../edits/edits-atoms";
 import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
-import { photoToolAtom } from "../photos/tool-atom";
+import { editToolAtom } from "../photos/tool-atom";
 import { shownPlaceAtom } from "../photos/zoom-atoms";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
@@ -34,7 +34,7 @@ export const shownShapesAtom = make((get): ShownShapes => {
   const isBusy =
     !hasSteps(get(workspaceAtom)) ||
     get(shownUpToAtom) !== null ||
-    get(photoToolAtom) !== null;
+    get(editToolAtom) !== null;
   if (isBusy) return { chosen: null, others: [] };
   const visible = filterSteps(get(stackAtom), (step) => step.visible);
   const steps = layersIn(visible).flatMap(({ id, name, mask }) =>

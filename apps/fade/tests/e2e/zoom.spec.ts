@@ -299,6 +299,25 @@ test("Space moves the photo while healing, and heals nothing", async ({
   await expect(spots).toHaveCount(1);
 });
 
+test("the hand is taken over a brush, and the brush is back after it", async ({
+  page,
+}) => {
+  await goToPlace(page, "frame");
+  await page.getByRole("button", { name: "Heal spots" }).click();
+  await expect(level(page)).toBeVisible();
+  const spots = page.locator('circle[aria-label^="Spot"]');
+  const start = await middleOfPhoto(page);
+  await controls(page).getByRole("button", { name: "Move the photo" }).click();
+  await dragBy(page, [80, 40]);
+  await expectMoved(page, start, [80, 40]);
+  await expect(spots).toHaveCount(0);
+
+  await controls(page).getByRole("button", { name: "Heal" }).click();
+  const { x, y } = await around(page);
+  await page.mouse.click(x, y);
+  await expect(spots).toHaveCount(1);
+});
+
 test("Space still presses the button that the keyboard is on", async ({
   page,
 }) => {

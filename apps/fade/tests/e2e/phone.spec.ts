@@ -158,6 +158,39 @@ test("a finger moves a photo up close, and turns to no other", async ({
   await expect(photo(page, other.name)).toBeVisible();
 });
 
+test("with the hand, a finger moves a whole photo and turns to no other", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  const shown = photo(page, camera.name);
+  const whole = (await shown.boundingBox())!;
+  const from = {
+    x: whole.x + whole.width / 2,
+    y: whole.y + whole.height / 2,
+  };
+  const by = { x: -120, y: 30 };
+  await button(page, "Move the photo").tap();
+  await swipe(page, from, by);
+  await expect
+    .poll(async () => {
+      const now = (await shown.boundingBox())!;
+      return Math.hypot(now.x - whole.x - by.x, now.y - whole.y - by.y);
+    })
+    .toBeLessThan(2);
+
+  // Chrome takes a tap right after a swipe for the end of it, and not a press.
+  const select = button(page, "Select");
+  await expect(async () => {
+    await select.tap();
+    await expect(select).toHaveAttribute("aria-pressed", "true", {
+      timeout: 1000,
+    });
+  }).toPass();
+  await button(page, "Fit").tap();
+  await swipe(page, from, { x: -100, y: 0 });
+  await expect(photo(page, other.name)).toBeVisible();
+});
+
 test("the Frame tab starts cropping, and leaving it ends that", async ({
   page,
 }) => {

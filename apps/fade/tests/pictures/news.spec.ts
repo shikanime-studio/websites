@@ -4,6 +4,7 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook } from "@shikanime-studio/config/settings-page";
 import { FakeDrive } from "../e2e/drive";
 import {
+  addStep,
   choose,
   enter,
   fixture,
@@ -108,6 +109,19 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await expect(layers).toBeChecked();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "layers");
+});
+
+test("the hand beside the arrow", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await addStep(page, "Radial gradient");
+  const hand = page.getByRole("button", { name: "Move the photo" });
+  await page.keyboard.press("h");
+  await hand.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  // What the new step covers shows for a moment.
+  await page.waitForTimeout(2000);
+  await shoot(FadeNews, page, "hand");
 });
 
 test("the page of Halation", async ({ page }) => {
