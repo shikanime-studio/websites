@@ -72,6 +72,15 @@ export {
 export { StudioFacts } from "./components/panel/StudioFacts";
 export { StudioPanel } from "./components/panel/StudioPanel";
 export {
+  StudioAvatar,
+  type StudioAvatarProps,
+} from "./components/picture/StudioAvatar";
+export {
+  StudioPicture,
+  type StudioPictureProps,
+} from "./components/picture/StudioPicture";
+export { StudioPictureLoading } from "./components/picture/StudioPictureLoading";
+export {
   type ReadingGroup,
   type ReadingPage,
   type ReadingPart,
@@ -96,6 +105,9 @@ export {
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
+export { markOf, Picture } from "./picture/picture";
+export { usePicture } from "./picture/usePicture";
+export { useWrittenPictures } from "./picture/useWrittenPictures";
 export { useElementSize } from "./useElementSize";
 export { type FilePickerOptions, useFilePicker } from "./useFilePicker";
 export { useIsNarrow } from "./useIsNarrow";

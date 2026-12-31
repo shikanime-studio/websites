@@ -1,4 +1,5 @@
 import type { Caster } from "../../lib/danmaku";
+import { StudioPicture } from "@shikanime-studio/design";
 import { useRef } from "react";
 import cirno from "../../assets/people/cirno.webp?h=440&withoutEnlargement";
 import marisa from "../../assets/people/marisa.webp?h=440&withoutEnlargement";
@@ -27,7 +28,7 @@ export function Card({
   return (
     <li data-name={name || undefined} ref={cardRef}>
       <p className="who">{words[`who.${caster}`]}</p>
-      <img
+      <StudioPicture
         alt=""
         className="person"
         decoding="async"
