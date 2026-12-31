@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { startGoogle } from "./google";
-import { add, newFiles } from "./new-files";
+import { startGoogle } from "../testings/google";
+import { add, newFiles } from "../testings/new-files";
 import {
   connectGoogle,
   filesIn,
@@ -8,7 +8,7 @@ import {
   openStorage,
   signIn,
   signInWithRoom,
-} from "./people";
+} from "../testings/people";
 
 /** Files in someone's own Google Drive, on the phone that most people use. */
 
@@ -43,7 +43,7 @@ test("someone without room keeps their files in their own Google Drive", async (
   expect(scopes).toEqual(["https://www.googleapis.com/auth/drive.file"]);
   expect(asked.searchParams.get("access_type")).toBe("offline");
 
-  connectGoogle(someone);
+  await connectGoogle(someone);
   await openFiles(page);
   const files = await newFiles(1);
   const [file] = files;
@@ -84,7 +84,7 @@ test("who has room too can say where new files go", async ({
 }) => {
   const someone = await signInWithRoom(context, baseURL);
   // As when they took the permission back at Google.
-  connectGoogle(someone, "taken back");
+  await connectGoogle(someone, "taken back");
   await openStorage(page, "Your Google Drive did not let Boites in.");
   await page.getByRole("button", { name: "Use the studio's storage" }).click();
   await expect(

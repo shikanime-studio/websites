@@ -58,8 +58,8 @@ const roomClass = (isPanel: boolean): string =>
 /**
  * The steps of the edit, from the photo on the left to the picture on the
  * right, and after the last a place for the next one. What is chosen here is what
- * the tools change. The graph is moved by its background, and a step by dragging
- * it to another place. A double click on the background goes to the last step.
+ * the tools change. The graph is moved by dragging it, and a step by
+ * staying on it first. A double click on the background goes to the last step.
  */
 export function StepGraph({ isPanel = false }: { isPanel?: boolean }) {
   const t = useWords();

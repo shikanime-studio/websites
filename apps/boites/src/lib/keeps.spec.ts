@@ -1,8 +1,9 @@
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../testings/platform";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { newBox, startPlatform } from "./boites-fixture";
+import { startPlatform } from "../testings/platform";
+import { newBox } from "../testings/stores";
 import { keep } from "./keeps";
 import { begin, fill, finish } from "./uploads";
 

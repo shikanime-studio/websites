@@ -439,6 +439,12 @@ test("a finger moves the graph, and one that stays moves a step", async ({
   await expect
     .poll(async () => (await middle("Linear 1")).x)
     .toBeGreaterThan(before.x + 40);
+  // A finger that comes down to stop it, and stays, takes no step along.
+  await swipe(page, before, { x: 20, y: 0 });
+  await swipe(page, before, { x: 0, y: 0 }, async () => {
+    await page.waitForTimeout(700);
+    await expect(page.locator("[data-graph-carried]")).toHaveCount(0);
+  });
   // Enough of it to put a finger on.
   await expect(step("Radial 1")).toBeInViewport({ ratio: 0.6 });
   const isFirst = async (name: string, other: string) =>
@@ -448,9 +454,11 @@ test("a finger moves the graph, and one that stays moves a step", async ({
   // Once it is picked up, it goes past the other.
   const from = await rest("Radial 1");
   const to = await middle("Linear 1");
-  await swipe(page, from, { x: to.x + 60 - from.x, y: 0 }, () =>
-    expect(page.locator("[data-graph-carried]")).toHaveCount(1),
-  );
+  await swipe(page, from, { x: to.x + 60 - from.x, y: 0 }, async () => {
+    await expect(page.locator("[data-graph-carried]")).toHaveCount(1);
+    // While it is only held, close to the edge, the graph stays.
+    expect((await rest("Linear 1")).x).toBeCloseTo(to.x, 0);
+  });
   await expect.poll(() => isFirst("Linear 1", "Radial 1")).toBe(true);
   await expect(step("Radial 1")).toHaveAttribute("aria-pressed", "true");
   await expect(step("Radial 1")).toBeInViewport({ ratio: 1 });
