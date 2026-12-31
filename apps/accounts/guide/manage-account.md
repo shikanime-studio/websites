@@ -125,6 +125,5 @@ You don't have to sign in for that.
 ## Change the language and the theme
 
 Accounts is in English, French and Japanese. It starts in the language your
-browser asks for. Press the globe in the header for the language, and the
-half-filled circle for the theme. On a phone, both are behind the key with the
-two sliders. The other apps follow.
+browser asks for. Press the key with the two sliders in the header for the
+language and the theme. The other apps follow.

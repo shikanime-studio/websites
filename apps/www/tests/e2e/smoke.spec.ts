@@ -2,7 +2,7 @@ import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   chooseInNavbar,
-  openInNavbar,
+  openLook,
 } from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 
@@ -161,7 +161,7 @@ for (const { theme, ground } of [
 
       await page.reload({ waitUntil: "networkidle" });
       expect(await shown()).toBe(ground);
-      const themes = await openInNavbar(page, "theme");
+      const themes = await openLook(page);
       await expect(themes.getByRole("radio", { name: theme })).toBeChecked();
       await page.keyboard.press("Escape");
 

@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Whereabouts } from "../../lib/pointing/whereabouts";
 import type { SearchEntry } from "../../lib/workspace/search";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -75,11 +76,13 @@ import {
 } from "../../lib/workspace/workspaces";
 import { useStepActions } from "../edits/useStepActions";
 import { useGallery } from "../photos/useGallery";
+import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useIsPhone } from "../useIsPhone";
 import { useGoToTool } from "./useGoToTool";
 import { useGroupTitle } from "./useGroupTitle";
 import { usePanelActions } from "./usePanelActions";
 import { usePanels } from "./usePanels";
+import { NewGroup } from "./useToolDrag";
 import { useToolGroups } from "./useToolGroups";
 import { useTools } from "./useTools";
 import { useTroubleshoot } from "./useTroubleshoot";
@@ -100,11 +103,13 @@ function useToolEntries(): readonly SearchEntry[] {
   const plugins = useAtomValue(pluginsAtom);
   const allPlaces = useAtomValue(placesAtom);
   const allTools = useTools();
+  const where = useWhereabouts();
 
   const workspaces = Workspaces.map((id) => ({
     id: `workspace:${id}`,
     ...{ group: t("workspaces"), label: t(`workspace.${id}`) },
     icon: WorkspaceIcons[id],
+    where: isEditGroup(id) ? where.panel(id) : where.place(id),
     run: () => {
       if (isPhone || !isEditGroup(id)) {
         open(id);
@@ -120,6 +125,7 @@ function useToolEntries(): readonly SearchEntry[] {
     .map(({ id, title, icon }) => ({
       id: `place:${id}`,
       ...{ group: t("workspaces"), label: t(title), icon },
+      where: where.place(id),
       run: () => openPlace(id),
     }));
   if (files.length === 0) return [...places, ...workspaces];
@@ -132,6 +138,7 @@ function useToolEntries(): readonly SearchEntry[] {
         ...{ group: t("panel.tools"), detail: t(`workspace.${workspace}`) },
         label: titleOf(label),
         icon: toolIcon(id),
+        where: where.tool(workspace, id),
         run: () => goTo(workspace, { tool: id }),
       })),
   );
@@ -153,6 +160,7 @@ function useToolEntries(): readonly SearchEntry[] {
             })
           : modules.label(plugin),
         isSearchedOnly: true,
+        where: where.tool(workspaceOf(plugin), plugin.id, param),
         run: (value?: number) => {
           goTo(workspaceOf(plugin), { tool: plugin.id, param });
           if (value === undefined) return;
@@ -178,6 +186,7 @@ function useGroupEntries(): readonly SearchEntry[] {
   const seek = useAtomSet(soughtAtom);
   const tools = useTools();
   const { files } = useGallery();
+  const where = useWhereabouts();
   if (useIsPhone() || files.length === 0) return [];
   const group = t("groups");
   return [
@@ -186,6 +195,7 @@ function useGroupEntries(): readonly SearchEntry[] {
       .map((own) => ({
         ...{ id: `group:${own.id}`, group, label: groupTitle(own) },
         icon: groupIcon(own),
+        where: where.panel(own.id),
         run: () => {
           show(own.id);
           seek({ tool: soughtGroup(own.id) });
@@ -193,6 +203,7 @@ function useGroupEntries(): readonly SearchEntry[] {
       })),
     {
       ...{ id: "groups:new", group, label: t("groups.new"), icon: Plus },
+      where: where.panel(NewGroup),
       run: () => ask({ isNew: true, tools: [] }),
     },
     // What a drag does with a mouse.
@@ -200,6 +211,7 @@ function useGroupEntries(): readonly SearchEntry[] {
       ...{ id: `out:${one.id}`, group, icon: groupIcon(one) },
       label: t("panel.pullOut", { panel: groupTitle(one) }),
       isSearchedOnly: true,
+      where: where.panel(one.id),
       run: () =>
         change({
           ...{ _tag: "move", place: "edit", ids: [one.id] },
@@ -213,6 +225,7 @@ function useGroupEntries(): readonly SearchEntry[] {
         ...{ id: `alone:${id}`, group, icon: toolIcon(id) },
         label: t("panel.pullOut", { panel: titleOf(label) }),
         isSearchedOnly: true,
+        where: where.tool("color", id),
         run: () =>
           standAlone(id, { _tag: "beside", panel: "tools", side: "bottom" }),
       })),
@@ -234,6 +247,7 @@ function useEditEntries(): readonly SearchEntry[] {
   const choose = useAtomSet(chooseAtom);
   const undoAll = useAtomSet(undoAllAtom);
   const canUndoAll = useAtomValue(lastSharedChangeAtom) !== null;
+  const where = useWhereabouts();
   if (!active) return [];
 
   const does = (
@@ -241,9 +255,19 @@ function useEditEntries(): readonly SearchEntry[] {
     icon: LucideIcon,
     run: () => void,
     isOffered = true,
+    at: Whereabouts = [],
   ): readonly SearchEntry[] =>
     isOffered
-      ? [{ id: `do:${label}`, group: t("search.edit"), label, icon, run }]
+      ? [
+          {
+            id: `do:${label}`,
+            group: t("search.edit"),
+            label,
+            icon,
+            where: at,
+            run,
+          },
+        ]
       : [];
   const { id: shown } = shownVersion(active.edits);
   // Those of this fork, and what is pinned in the others.
@@ -253,9 +277,15 @@ function useEditEntries(): readonly SearchEntry[] {
   ]);
   return [
     ...actions.flatMap(({ label, icon, run, isDisabled }) =>
-      does(label, icon, run, !isDisabled),
+      does(label, icon, run, !isDisabled, where.panel("steps")),
     ),
-    ...does(t("ask"), WandSparkles, () => openAsk(true)),
+    ...does(
+      t("ask"),
+      WandSparkles,
+      () => openAsk(true),
+      true,
+      where.key("ask"),
+    ),
     ...does(t("copy"), toolIcon("copy"), copy),
     ...does(t("copy.pasteEdits"), ClipboardPaste, paste, canPaste),
     ...does(t("chosen.all"), CheckCheck, () => choose("all")),
@@ -267,6 +297,7 @@ function useEditEntries(): readonly SearchEntry[] {
         label: words.step(step.name),
         isSearchedOnly: true,
       },
+      where: where.step(step.id),
       icon: "branches" in step ? Split : LayerIcons[step.mask.kind],
       run: () => dispatch({ _tag: "select", id: step.id }),
     })),
@@ -274,6 +305,7 @@ function useEditEntries(): readonly SearchEntry[] {
       id: `version:${version.id}`,
       ...{ group: t("panel.versions"), isSearchedOnly: true },
       label: words.version(active.edits, version),
+      where: where.version(version.id),
       icon: History,
       detail:
         version.id === shown
@@ -292,6 +324,7 @@ function usePanelEntries(): readonly SearchEntry[] {
   const actionsOf = usePanelActions();
   const layouts = useAtomValue(savedLayoutsAtom)[place];
   const choose = useAtomSet(isChoosingLayoutAtom);
+  const where = useWhereabouts();
   if (useIsPhone()) return [];
   const group = t("panels");
   return [
@@ -308,6 +341,7 @@ function usePanelEntries(): readonly SearchEntry[] {
         {
           ...{ id: `panel:${id}`, group, icon },
           label: t(isOpen ? "panel.hide" : "panel.show", name),
+          where: where.panel(id),
           run: () =>
             change(
               isOpen
@@ -316,11 +350,21 @@ function usePanelEntries(): readonly SearchEntry[] {
             ),
         },
       ];
+      const itself: readonly SearchEntry[] = [
+        {
+          ...{ id: `at:${id}`, group, icon, label: name.panel },
+          isSearchedOnly: true,
+          where: where.panel(id),
+          run: () => change({ _tag: "reveal", place, id }),
+        },
+      ];
       return [
+        ...(space ? itself : []),
         ...(canSwitch ? switches : []),
         ...actionsOf(panel).map((action) => ({
           ...{ ...action, id: `panel:${action.id}` },
           ...{ group, icon, isSearchedOnly: true },
+          where: where.panel(id),
         })),
       ];
     }),
@@ -332,6 +376,7 @@ function usePanelEntries(): readonly SearchEntry[] {
     {
       ...{ id: "layouts", group, icon: LayoutDashboard },
       ...{ label: t("layouts"), isSearchedOnly: true },
+      where: where.key("layouts"),
       run: () => choose(true),
     },
     ...(layouts?.ready ?? [])
@@ -370,6 +415,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
   const navigate = useNavigate();
   const words = useStudioWords();
   const troubleshoot = useTroubleshoot();
+  const where = useWhereabouts();
   return [
     ...useToolEntries(),
     ...useGroupEntries(),
@@ -380,26 +426,31 @@ export function useSearchEntries(): readonly SearchEntry[] {
       id: `photo:${name}`,
       ...{ group: t("photos"), label: name, isSearchedOnly: true },
       icon: Image,
+      where: where.photo(name),
       run: () => selectFile(index),
     })),
     {
       ...{ id: "projects", group: "Fade", label: t("fade.projects") },
       icon: toolIcon("project"),
+      where: where.page("/"),
       run: () => void navigate({ to: "/" }),
     },
     {
       ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
+      where: where.page("/"),
       run: () => void navigate({ to: "/", search: { new: true } }),
     },
     {
       ...{ id: "plugins", group: "Fade", label: t("plugins") },
       icon: Puzzle,
+      where: where.page("/modules"),
       run: () => void navigate({ to: "/modules", search: { workspace } }),
     },
     {
       ...{ id: "marketplace", group: "Fade", label: t("plugins.look") },
       icon: Store,
+      where: where.page("/modules"),
       run: () =>
         void navigate({
           to: "/modules",
@@ -409,11 +460,13 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "troubleshooting", group: "Fade", label: t("trouble") },
       icon: Bug,
+      where: where.panel("troubleshooting"),
       run: troubleshoot,
     },
     {
       ...{ id: "shortcuts", group: "Fade", label: t("shortcuts") },
       icon: Keyboard,
+      where: where.page("/settings"),
       run: () =>
         void navigate({
           to: "/settings",
@@ -428,6 +481,7 @@ export function useSearchEntries(): readonly SearchEntry[] {
     {
       ...{ id: "settings", group: "Fade", label: t("fade.settings") },
       icon: Settings,
+      where: where.page("/settings"),
       run: () => void navigate({ to: "/settings", search: { workspace } }),
     },
   ];

@@ -15,6 +15,7 @@ import {
 } from "../../hooks/workspace/useTabScroll";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
+import { FoldedAttribute } from "../../lib/pointing/whereabouts";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 
 /** A folded space: a title in a column, and in a row an icon for each panel. */
@@ -66,7 +67,11 @@ function FoldedPanel({
   const open = () => change({ _tag: "reveal", place, id: panel.id });
   if (look === "strip") {
     return (
-      <div className="shrink-0" {...handlers}>
+      <div
+        {...{ [FoldedAttribute]: panel.id }}
+        className="shrink-0"
+        {...handlers}
+      >
         <StudioIconButton
           icon={<Icon className="h-4 w-4" />}
           label={label}
@@ -80,6 +85,7 @@ function FoldedPanel({
     <button
       type="button"
       aria-label={label}
+      {...{ [FoldedAttribute]: panel.id }}
       className={`${isInScroll ? scrolledGripClass : gripClass} studio-label max-w-full shrink-0 grow px-3`}
       {...handlers}
       onClick={open}

@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Whereabouts } from "../pointing/whereabouts";
 import { SearchText } from "@shikanime-studio/std";
 
 /** Finding what can be done by its name, and setting a slider by typing. */
@@ -15,6 +16,8 @@ export interface SearchEntry {
   readonly isSearchedOnly?: boolean;
   /** What a number typed after its name can be, for a slider. */
   readonly range?: { readonly min: number; readonly max: number };
+  /** Where it is on the page, if it is anywhere. */
+  readonly where?: Whereabouts;
   readonly run: (amount?: number) => void;
 }
 

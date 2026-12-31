@@ -6,6 +6,7 @@ import { useIsPhone } from "../../hooks/useIsPhone";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import { KeyAttribute } from "../../lib/pointing/whereabouts";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
 import { AskButton } from "../ask/AskButton";
 import { LayoutsButton } from "../layouts/LayoutsButton";
@@ -47,6 +48,7 @@ export function ToolBarActions({
       <AskButton />
       {(isPhone || !hasVersions) && (
         <StudioIconButton
+          {...{ [KeyAttribute]: "versions" }}
           icon={<History />}
           label={t("panel.versions")}
           isDisabled={!hasEdits}

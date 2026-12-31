@@ -32,8 +32,8 @@ StudioHeader
 - A page that can't be opened yet stays, greyed, with the reason in its
   `disabledMessage`.
 - Give it the same `links` on every page, so that nothing moves or goes away.
-- It adds the theme and the language itself. Under 768 px both are in a panel
-  that the key of the settings opens.
+- It adds the key of the settings itself. It opens the theme, the language and
+  the way to all settings, so neither has a key of its own.
 - Every icon in it is 16 px, whatever size it was given.
 - It adds **Home** itself, so `links` never has the first page.
 - The name of the app opens the list of all apps, from

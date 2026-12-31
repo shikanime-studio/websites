@@ -1,6 +1,7 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { GroupTabAttribute } from "../../hooks/workspace/useToolDrag";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
@@ -47,6 +48,7 @@ export function EditTabs() {
         return (
           <button
             key={id}
+            {...{ [GroupTabAttribute]: id }}
             aria-expanded={id === workspace}
             className="text-secondary aria-expanded:text-primary flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1.5 font-mono text-xs uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--studio-signal)]"
             disabled={!selectedFile}

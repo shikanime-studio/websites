@@ -6,6 +6,7 @@ import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
+import { KeyAttribute } from "../../lib/pointing/whereabouts";
 
 /**
  * Opens the field to ask for an edit in, and closes it again. A phone has no
@@ -20,6 +21,7 @@ export function AskButton() {
   if (isPhone && connected.size > 0) return null;
   return (
     <StudioIconButton
+      {...{ [KeyAttribute]: "ask" }}
       aria-expanded={isOpen}
       icon={<WandSparkles />}
       isDisabled={!hasEdits}

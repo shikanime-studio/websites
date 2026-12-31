@@ -214,7 +214,6 @@ const navbarOf = (page: Page) =>
     return [
       ...places(".studio-brand__home, .studio-header__links > *"),
       ...places(".studio-news__key, .studio-settings-key"),
-      ...places(".studio-settings-way > *"),
     ];
   });
 

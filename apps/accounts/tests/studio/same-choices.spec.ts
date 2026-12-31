@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test";
 import type { AppName } from "@shikanime-studio/design/ports";
 import { expect, test } from "@playwright/test";
+import {
+  chooseInNavbar,
+  settingsKey,
+} from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import {
@@ -11,7 +15,6 @@ import { leaveGoogleOut } from "../e2e/without-google";
 
 /** What someone chooses in one app, and the way from each app to the others. */
 
-const settings = /^(?:Settings|Réglages|設定)$/;
 const themes = {
   dark: /^(?:Dark|Sombre|ダーク)$/,
   light: /^(?:Light|Clair|ライト)$/,
@@ -28,36 +31,22 @@ const isTranslated = (app: AppName) => app !== "docs";
 const addressOf = (app: AppName) =>
   `${developmentSite(app)}${app === "links" ? "/shikanime" : "/"}`;
 
-/**
- * Chooses a language and a theme where the settings are: on a page of their
- * own, or over the page in the sites that have nothing else to set.
- */
+/** Chooses a language and a theme behind the settings, over the page. */
 async function choose(page: Page, language: string, theme: "dark" | "light") {
-  const key = page.getByRole("banner").getByRole("link", { name: settings });
-  const overKey = page
-    .getByRole("banner")
-    .getByRole("button", { name: settings });
-  await expect(key.or(overKey)).toBeVisible();
-  const isOver = await overKey.isVisible();
-  const themeChoice = page.getByRole("radio", { name: themes[theme] });
+  const look = page.locator(".studio-settings-panel:popover-open");
+  const choice = look.getByRole("radio", { name: themes[theme] });
   // A press before the page's scripts run changes nothing.
   await expect(async () => {
-    if (!(await themeChoice.isVisible())) await key.or(overKey).click();
-    // In the sites that open them over the page, its own label lies over it.
-    await themeChoice.check({ force: true, timeout: 2000 });
+    if (!(await look.isVisible())) await settingsKey(page).click();
+    // Its own label lies over it.
+    await choice.check({ force: true, timeout: 2000 });
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme, {
       timeout: 1000,
     });
   }).toPass({ timeout: 60_000 });
-  if (isOver) {
-    await page.getByRole("link", { name: language, exact: true }).click();
-    return;
-  }
-  const choice = page.getByRole("radio", { name: language, exact: true });
-  await expect(async () => {
-    await choice.click();
-    await expect(choice).toBeChecked({ timeout: 1000 });
-  }).toPass();
+  await page.keyboard.press("Escape");
+  await expect(look).toHaveCount(0);
+  await chooseInNavbar(page, language);
 }
 
 test.beforeEach(({ context }) => leaveGoogleOut(context));
@@ -113,7 +102,7 @@ for (const width of [1280, 800, 360]) {
         .or(banner.getByRole("link", { name: "Sign in" }));
       const keys = [
         banner.getByRole("button", { name: "Notifications" }),
-        banner.getByRole("link", { name: settings }),
+        settingsKey(page),
         signIn,
       ];
       await expect(signIn).toBeVisible();

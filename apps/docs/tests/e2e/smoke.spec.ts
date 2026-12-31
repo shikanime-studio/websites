@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { testOwnLogo } from "@shikanime-studio/config/own-logo";
 import {
   chooseInNavbar,
-  openInNavbar,
+  openLook,
 } from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
@@ -130,7 +130,7 @@ test("the system map draws its diagram, in the theme that is chosen", async ({
 
   // The choice stays for the next page.
   await page.goto("/products/");
-  const themes = await openInNavbar(page, "theme");
+  const themes = await openLook(page);
   await expect(themes.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 
