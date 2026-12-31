@@ -1,4 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useArtistName } from "../../hooks/useArtistName";
 import { useWords } from "../../i18n/messages";
 
@@ -19,23 +20,21 @@ export function CardAbout({ card }: { card: Card }) {
       {card.source && (
         <p className="border-t border-border pt-4 text-sm text-secondary">
           {t("card.source")}{" "}
-          <a
+          <StudioLeavingLink
             className="text-accent hover:underline"
             href={card.source.url}
-            rel="noreferrer"
             target="_blank"
           >
             {card.source.name}
-          </a>
+          </StudioLeavingLink>
           {", "}
-          <a
+          <StudioLeavingLink
             className="text-accent hover:underline"
             href={card.source.licenseUrl}
-            rel="noreferrer"
             target="_blank"
           >
             {card.source.licenseName}
-          </a>
+          </StudioLeavingLink>
         </p>
       )}
     </div>

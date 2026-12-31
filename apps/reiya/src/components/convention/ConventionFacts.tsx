@@ -1,5 +1,9 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
-import { StudioFact, StudioFacts } from "@shikanime-studio/design";
+import {
+  StudioFact,
+  StudioFacts,
+  StudioLeavingLink,
+} from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 import { daysText } from "../../lib/conventions";
@@ -24,14 +28,13 @@ export function ConventionFacts({
         </StudioFact>
         {website ? (
           <StudioFact label={t("convention.website")}>
-            <a
+            <StudioLeavingLink
               className="underline"
               href={website}
-              rel="noopener noreferrer"
               target="_blank"
             >
               {new URL(website).hostname}
-            </a>
+            </StudioLeavingLink>
           </StudioFact>
         ) : null}
       </StudioFacts>

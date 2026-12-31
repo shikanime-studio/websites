@@ -1,5 +1,6 @@
 import type { PlaceType, Point } from "../../lib/place/place";
 import { Button } from "@astryxdesign/core/Button";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useRef, useState } from "react";
 import { useHasMap } from "../../hooks/useHasMap";
 import { useWords } from "../../i18n/messages";
@@ -57,14 +58,13 @@ export function PlaceField({
         ) : (
           <LocateMe onFound={chooseAt} />
         )}
-        <a
+        <StudioLeavingLink
           className="text-secondary ml-auto flex min-h-10 items-center text-xs underline"
           href="https://www.openstreetmap.org/copyright"
-          rel="noopener noreferrer"
           target="_blank"
         >
           {SOURCE}
-        </a>
+        </StudioLeavingLink>
       </div>
     </div>
   );

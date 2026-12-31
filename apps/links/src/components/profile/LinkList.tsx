@@ -1,4 +1,5 @@
 import type { LinkIconName } from "./LinkIcon";
+import { StudioLeaving } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { LinkIcon } from "./LinkIcon";
 
@@ -21,9 +22,7 @@ export function LinkList({ links }: { links: readonly ListedLink[] }) {
             <span className="min-w-0 flex-1 font-medium wrap-anywhere">
               {name}
             </span>
-            <span aria-hidden="true" className="studio-label">
-              ↗
-            </span>
+            <StudioLeaving to={href} />
           </RouterLink>
         </li>
       ))}

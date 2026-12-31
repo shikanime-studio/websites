@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
-import { StudioHero } from "@shikanime-studio/design";
+import { StudioHero, StudioLeavingButton } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { OneTapPrompt } from "@shikanime-studio/foundation/one-tap-prompt";
@@ -61,7 +61,7 @@ function HomePage() {
             variant="primary"
             size="lg"
           />
-          <Button
+          <StudioLeavingButton
             href="https://shikanime.studio"
             label={t("home.studio")}
             variant="secondary"

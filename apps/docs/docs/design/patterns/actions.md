@@ -25,6 +25,8 @@ Actions
   button or the `disabledMessage` of a field. Don't hide it.
 - When it lacks something, such as a feature of the browser, name that need with
   [`Off`](../components/off.md): it greys the action, and says why.
+- When it leaves the app, for another app of the studio too, mark it with
+  [`Leaving`](../components/leaving.md).
 - Show the work of a button on the button: `clickAction` does that by itself.
 - Ask before something that can't be undone, with `AlertDialog`. Name what is
   lost, and give the key the verb: "Delete the folder", not "OK".

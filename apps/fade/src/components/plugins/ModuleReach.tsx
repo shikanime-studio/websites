@@ -1,5 +1,5 @@
 import type { EffectModule, NewModule } from "../../lib/plugins/modules";
-import { Link } from "@astryxdesign/core/Link";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 
 const Listed =
@@ -18,14 +18,12 @@ export function ModuleReach({ module }: { module: EffectModule | NewModule }) {
       </p>
       <p className="studio-setting__hint m-0">{t("plugins.reachNot")}</p>
       {listed && (
-        <Link
-          className="flex min-h-11 items-center sm:min-h-0"
-          hasUnderline
+        <StudioLeavingLink
+          className="flex min-h-11 items-center text-sm underline sm:min-h-0"
           href={`${Listed}/${listed.id}`}
-          size="sm"
         >
           {t(isPreset ? "plugins.settings" : "plugins.code")}
-        </Link>
+        </StudioLeavingLink>
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import type { PlaceShown } from "../../lib/sortie/sortie";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { mapLinkUrl, whereabouts } from "../../lib/sortie/sortie";
 
@@ -8,14 +9,13 @@ export function PlaceLink({ sortie }: { sortie: PlaceShown }) {
   const found = whereabouts(sortie);
   if (!found) return t("detail.locationTbd");
   return (
-    <a
+    <StudioLeavingLink
       className="underline"
       href={mapLinkUrl(found)}
-      rel="noopener noreferrer"
       target="_blank"
       title={t("detail.openMaps")}
     >
       {sortie.locationName || sortie.locationAddress || found}
-    </a>
+    </StudioLeavingLink>
   );
 }

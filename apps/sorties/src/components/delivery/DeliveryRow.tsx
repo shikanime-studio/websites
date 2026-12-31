@@ -1,6 +1,7 @@
 import type { Delivery, Making } from "../../lib/types";
 import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { useRemoveDelivery } from "../../hooks/delivery/useRemoveDelivery";
@@ -51,17 +52,14 @@ export function DeliveryRow({
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button
+        <StudioLeavingButton
           {...(isExpired || !delivery.isReady
             ? { isDisabled: true }
-            : {
-                href: delivery.url,
-                rel: "noopener noreferrer",
-                target: "_blank",
-              })}
+            : { href: delivery.url })}
           label={t("files.open")}
           {...onlineOnly}
           size="sm"
+          target="_blank"
           variant="secondary"
         />
         {delivery.isReady &&

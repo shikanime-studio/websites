@@ -8,6 +8,7 @@ import { wayIn } from "../../way-in";
 import { Icon } from "../icons/Icon";
 import { StudioIconButton } from "../icons/StudioIconButton";
 import { StudioByWidth } from "./StudioByWidth";
+import { StudioLeaving } from "./StudioLeaving";
 
 /** Where the account that every app shares is kept. */
 const accountPage = "https://accounts.shikanime.studio/settings";
@@ -37,9 +38,7 @@ export function StudioUserMenu({
   user,
   signIn,
   onSignOut,
-  onAccount = () => {
-    window.location.assign(accountPage);
-  },
+  onAccount,
   items = [],
 }: StudioUserMenuProps) {
   const words = useStudioWords();
@@ -102,7 +101,14 @@ export function StudioUserMenu({
             {
               label: name,
               description: user.email ?? undefined,
-              onClick: onAccount,
+              ...(onAccount
+                ? { onClick: onAccount }
+                : {
+                    endContent: <StudioLeaving to={accountPage} />,
+                    onClick: () => {
+                      window.location.assign(accountPage);
+                    },
+                  }),
             },
             ...items,
             { type: "divider" },

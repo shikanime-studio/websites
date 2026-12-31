@@ -62,6 +62,18 @@ test("the settings", async ({ page }) => {
   await shoot(News, page, "settings");
 });
 
+test("the arrow of what leaves the app", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await page.goto("/settings?section=notifications");
+  const leaving = page.getByRole("link", { name: "Choose in Accounts" });
+  await expect(leaving.first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await leaving.last().scrollIntoViewIfNeeded();
+  await leaving.first().hover();
+  await expect(page.getByText("Opens Accounts").first()).toBeVisible();
+  await shoot(News, page, "leaving");
+});
+
 test("a TIFF with layers in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);

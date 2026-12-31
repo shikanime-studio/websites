@@ -33,6 +33,8 @@ const en = {
   changeRefused: "The server refused this change.",
   discard: "Discard",
   needsConnection: "This needs a connection.",
+  leaving: "Opens {site}",
+  leavingInNewTab: "Opens {site} in a new tab",
   signOutUnsent: "Sign out and lose your changes?",
   signOutUnsentBody:
     "Some changes were not sent yet. Signing out erases them from this device.",
@@ -178,6 +180,8 @@ export const studioWords = {
     changeRefused: "Le serveur a refusé cette modification.",
     discard: "Abandonner",
     needsConnection: "Il faut une connexion.",
+    leaving: "Ouvre {site}",
+    leavingInNewTab: "Ouvre {site} dans un nouvel onglet",
     signOutUnsent: "Se déconnecter et perdre vos modifications ?",
     signOutUnsentBody:
       "Des modifications n'ont pas encore été envoyées. La déconnexion les efface de cet appareil.",
@@ -321,6 +325,8 @@ export const studioWords = {
     changeRefused: "サーバーがこの変更を受け付けませんでした。",
     discard: "破棄",
     needsConnection: "接続が必要です。",
+    leaving: "{site} を開きます",
+    leavingInNewTab: "{site} を新しいタブで開きます",
     signOutUnsent: "変更を破棄してログアウトしますか？",
     signOutUnsentBody:
       "まだ送信していない変更があります。ログアウトすると、この端末から消えます。",

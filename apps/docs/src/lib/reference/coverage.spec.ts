@@ -14,6 +14,7 @@ const without = [
   "AssistantIcon",
   "BellIcon",
   "GuideIcon",
+  "LeavingIcon",
   "ListIcon",
   "NewIcon",
   "WarningIcon",

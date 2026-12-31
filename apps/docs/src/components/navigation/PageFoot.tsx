@@ -1,4 +1,5 @@
 import type { DocsPage } from "../../lib/pages";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { addressOf } from "../../lib/addresses";
 import { neighborsOf } from "../../lib/navigation";
@@ -11,9 +12,9 @@ export function PageFoot({ page: { file, path } }: { page: DocsPage }) {
   const { previous, next } = neighborsOf(docsPages, path);
   return (
     <footer className="docs__foot">
-      <a className="docs__edit" href={`${source}${file}`}>
+      <StudioLeavingLink className="docs__edit" href={`${source}${file}`}>
         Edit this page
-      </a>
+      </StudioLeavingLink>
       <nav aria-label="Previous and next page" className="docs__next">
         {previous ? (
           <RouterLink

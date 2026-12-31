@@ -2,7 +2,7 @@ import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
 import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioLeaving, StudioLoading } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { NotConnected } from "@shikanime-studio/reiya-sdk/contract";
@@ -94,6 +94,7 @@ function Lines({ sorties }: { sorties: readonly SortieLine[] }) {
               <span className="min-w-0 truncate font-semibold">{title}</span>
               <span className="text-secondary shrink-0 font-mono text-xs">
                 {t("sorties.people", { count: peopleCount })}
+                <StudioLeaving to={`${SORTIES_SITE}${path}`} />
               </span>
             </span>
             <span className="text-secondary truncate text-sm">

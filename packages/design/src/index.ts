@@ -5,6 +5,7 @@ export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { AssistantIcon } from "./components/icons/AssistantIcon";
 export { BellIcon } from "./components/icons/BellIcon";
 export { GuideIcon } from "./components/icons/GuideIcon";
+export { LeavingIcon } from "./components/icons/LeavingIcon";
 export { ListIcon } from "./components/icons/ListIcon";
 export { NewIcon } from "./components/icons/NewIcon";
 export { StudioExplain } from "./components/icons/StudioExplain";
@@ -20,6 +21,9 @@ export {
   type StudioHome,
   type StudioMorePage,
 } from "./components/navigation/StudioHeader";
+export { StudioLeaving } from "./components/navigation/StudioLeaving";
+export { StudioLeavingButton } from "./components/navigation/StudioLeavingButton";
+export { StudioLeavingLink } from "./components/navigation/StudioLeavingLink";
 export {
   StudioPath,
   type StudioPathLevel,

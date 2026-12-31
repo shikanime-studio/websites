@@ -1,7 +1,7 @@
 import type { MessageKey } from "../../i18n/messages";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Link } from "@astryxdesign/core/Link";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { Cause, Predicate } from "effect";
 import { useWords } from "../../i18n/messages";
 import { sharedPage } from "../../lib/drive/shared-atoms";
@@ -34,9 +34,12 @@ export function SharedProblem({
       title={t(words)}
       description={
         isThere && (
-          <Link href={sharedPage(window.location.href)} isExternalLink>
+          <StudioLeavingLink
+            href={sharedPage(window.location.href)}
+            target="_blank"
+          >
             {t("shared.goTo")}
-          </Link>
+          </StudioLeavingLink>
         )
       }
       endContent={

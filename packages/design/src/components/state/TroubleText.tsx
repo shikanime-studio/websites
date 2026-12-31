@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@astryxdesign/core/Link";
+import { StudioLeaving } from "../navigation/StudioLeaving";
 
 /** What is wrong, in the words of whoever is in front of it. */
 export interface TroubleWords {
@@ -24,6 +25,7 @@ export function TroubleText({ what, help, link, actions }: TroubleWords) {
       {link ? (
         <Link color="inherit" hasUnderline href={link.href} size="sm">
           {link.label}
+          <StudioLeaving to={link.href} />
         </Link>
       ) : null}
       {actions ? (

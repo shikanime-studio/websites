@@ -1,4 +1,5 @@
 import type { PublicProfile } from "../../lib/types";
+import { StudioLeaving } from "@shikanime-studio/design";
 
 const WWW_PREFIX = /^www\./;
 
@@ -23,6 +24,7 @@ export function PhotographerLinks({
           </span>
           <span className="text-secondary text-xs">
             {new URL(link.url).hostname.replace(WWW_PREFIX, "")}
+            <StudioLeaving target="_blank" to={link.url} />
           </span>
         </a>
       ))}

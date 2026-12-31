@@ -1,6 +1,7 @@
 import type { MeasuringProject } from "./useMeasuringQuestion";
 import { Button } from "@astryxdesign/core/Button";
 import { useId } from "react";
+import { StudioLeavingLink } from "../components/navigation/StudioLeavingLink";
 import { useLanguage } from "../i18n/current";
 import { useStudioWords } from "../i18n/words";
 import { legalAddress } from "../legal/legal";
@@ -26,7 +27,9 @@ export function StudioMeasuringPrompt(project: MeasuringProject) {
       </h2>
       <p>
         {words.measuringWhat}{" "}
-        <a href={legalAddress("privacy", language)}>{words["legal.privacy"]}</a>
+        <StudioLeavingLink href={legalAddress("privacy", language)}>
+          {words["legal.privacy"]}
+        </StudioLeavingLink>
       </p>
       <div className="studio-measuring__answers">
         <Button

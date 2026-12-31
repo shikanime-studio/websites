@@ -1,5 +1,5 @@
 import type { Delivery, Making } from "../../lib/types";
-import { Button } from "@astryxdesign/core/Button";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { takeLinkUrl } from "@shikanime-studio/fade-sdk/take-link";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useConnect } from "../../hooks/delivery/useConnect";
@@ -28,7 +28,7 @@ export function EditInFade({
     token,
   });
   return (
-    <Button
+    <StudioLeavingButton
       {...(making === "none"
         ? { href: takeLinkUrl(FADE_SITE, delivery.transfer, project) }
         : {
@@ -38,6 +38,7 @@ export function EditInFade({
             },
           })}
       label={t("files.edit")}
+      to={FADE_SITE}
       {...onlineOnly}
       size="sm"
       variant="secondary"

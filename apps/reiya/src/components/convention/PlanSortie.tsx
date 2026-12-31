@@ -1,5 +1,5 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
-import { Button } from "@astryxdesign/core/Button";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { subjectText } from "@shikanime-studio/sdk/subjects";
 import { useWords } from "../../i18n/messages";
 import { SORTIES_SITE } from "../../lib/config";
@@ -12,7 +12,7 @@ export function PlanSortie({ convention }: { convention: ConventionType }) {
   const isPast = isOver(convention.days, today);
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button
+      <StudioLeavingButton
         href={`${SORTIES_SITE}/?about=${subjectText({ app: "reiya", key: convention.slug })}`}
         isDisabled={isPast}
         label={t("convention.plan")}

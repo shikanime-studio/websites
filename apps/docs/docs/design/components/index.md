@@ -25,6 +25,7 @@ with its code, its options, and when to use it. Import them from
 | [Loading](./loading.md) | what shows until the rest is there |
 | [Not found](./not-found.md) | an address that has no page |
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
+| [Leaving](./leaving.md) | the arrow of what leads out of the app |
 | [Explain](./explain.md) | a question mark that opens a few sentences |
 | [Attention](./attention.md)     | the warning sign of the header, and its list  |
 | [Off](./off.md)                 | what can't be used now, greyed, with a label  |
