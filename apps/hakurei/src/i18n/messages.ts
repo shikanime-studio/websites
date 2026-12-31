@@ -352,8 +352,9 @@ export const messages: Catalogs<Word> = {
     "cards.some": "名前が戻りました。残りはまだ白紙です。",
     "cards.all": "四枚とも戻りました。幻想郷の残りも待っています。",
     "card.reimu": "夢想封印",
-    "card.marisa": "マスタースパーク",
-    "card.cirno": "アイシクルフォール",
+    // A name may only break where its second word starts.
+    "card.marisa": "マスター\u200Bスパーク",
+    "card.cirno": "アイシクル\u200Bフォール",
     "card.remilia": "ブラド・ツェペシュの呪い",
     "who.reimu": "霊夢",
     "who.marisa": "魔理沙",

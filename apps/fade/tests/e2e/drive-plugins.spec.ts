@@ -6,7 +6,7 @@ import { FakeDrive } from "./drive";
 /** The effects of someone on two computers, by way of their drive. */
 
 test.beforeEach(() => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
 });
 
 /** Those of the list that this device has from someone. */
@@ -17,12 +17,27 @@ const added = (page: Page) =>
     .filter({ hasText: "Added by you" });
 const offers = (page: Page) =>
   page.getByRole("list", { name: "In your drive" }).getByRole("listitem");
-const button = (page: Page, name: string) => page.getByRole("button", { name });
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name });
 /** What leads to the page of one that was added. */
 const pageOf = (of: Page, name: string) =>
   added(of).getByRole("link", { name, exact: true });
 const keeps = (page: Page) =>
   page.getByRole("switch", { name: "Keep what I added in my drive" });
+
+/**
+ * Waits until an effect draws. Without a graphics card, on a busy machine, the
+ * first drawing can take longer than Fade waits. It says so, and then this does
+ * what a person would: try again.
+ */
+async function made(page: Page, name: string) {
+  const again = button(page, /^Try .+ again$/);
+  const effect = page.getByRole("switch", { name });
+  await expect(async () => {
+    if (await again.isVisible()) await again.click();
+    await expect(effect).toBeChecked({ timeout: 5_000 });
+  }).toPass({ timeout: 90_000 });
+}
 
 async function start(context: BrowserContext, drive: FakeDrive) {
   await drive.serve(context);
@@ -50,7 +65,7 @@ test("an effect goes to another computer when both sides say so", async ({
   const mine = await start(await browser.newContext(), drive);
   await mine.goto("/modules");
   await button(mine, "Add Pixelate").click();
-  await expect(mine.getByText("Adding…")).toBeHidden({ timeout: 40_000 });
+  await made(mine, "Pixelate");
   await mine.goto("/modules");
   await expect(mine.getByText("The drive has nothing")).toBeVisible();
   expect(drive.files.size).toBe(0);
@@ -66,9 +81,7 @@ test("an effect goes to another computer when both sides say so", async ({
   await offers(theirs).getByRole("button", { name: "Add Pixelate" }).click();
   await expect(added(theirs)).toHaveCount(1);
   await expect(offers(theirs)).toHaveCount(0);
-  await expect(theirs.getByRole("switch", { name: "Pixelate" })).toBeChecked({
-    timeout: 40_000,
-  });
+  await made(theirs, "Pixelate");
 
   // The other one changes its code, and this one is asked.
   drive.replace(path, Buffer.from(text.replaceAll("Pixelate", "Mosaic")));
@@ -79,9 +92,7 @@ test("an effect goes to another computer when both sides say so", async ({
   ).toBeVisible();
   expect(fileOf(drive).text).toContain("Mosaic");
   await button(theirs, "Take the other version of Pixelate").click();
-  await expect(theirs.getByRole("switch", { name: "Mosaic" })).toBeVisible({
-    timeout: 40_000,
-  });
+  await made(theirs, "Mosaic");
 
   // On the first, its own can be kept, and goes to the drive again.
   await mine.reload();

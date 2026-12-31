@@ -1,4 +1,15 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+
+const namesOf = (page: Page) => page.locator(".cards .called");
+
+/** The names that stick out of their card, which cuts them off. */
+const cutOff = (names: Locator) =>
+  names.evaluateAll((all) =>
+    all
+      .filter((name) => name.scrollWidth > name.parentElement!.clientWidth)
+      .map(({ textContent }) => textContent),
+  );
 
 test("a card is called once its name is written", async ({ page }) => {
   await page.goto("/");
@@ -20,6 +31,17 @@ test("a card is called once its name is written", async ({ page }) => {
     "All four hold. The rest of Gensokyo is waiting.",
   );
 });
+
+for (const address of ["/", "/fr/", "/ja/"]) {
+  test(`every name fits its card at ${address}`, async ({ page }) => {
+    await page.goto(address);
+    await expect(namesOf(page)).toHaveCount(4);
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      expect(await cutOff(namesOf(page)), `${String(width)}px`).toEqual([]);
+    }
+  });
+}
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
