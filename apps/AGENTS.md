@@ -76,6 +76,6 @@ one. The same goes for `packages/*/src`.
   the branch `live`, which follows `main` every two hours, and applies the
   migrations before it deploys
 - The terms, the privacy page and the legal notice are in
-  `packages/foundation/src/legal/texts`, in three languages. A change to what an
+  `packages/foundation/src/legal/texts`, in every language. A change to what an
   app keeps about people, for how long, or who else gets it also changes the
   privacy page, and its date

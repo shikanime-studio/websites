@@ -70,7 +70,7 @@ again. Never draw it, and never show a real person's name, address or files.
 
 The page shows a picture whole under its text, 16 wide to 10 high. A narrow
 strip gets too small to read: show more around it. `alt` says what is on it, in
-all three languages.
+every language.
 
 Leave the picture out only when there is nothing to see, such as a message that
 comes sooner.

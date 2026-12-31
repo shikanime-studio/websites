@@ -39,7 +39,7 @@ in the apps, their guides and their news.
 message is about the assistant when it names it, or when its key has `ask`,
 `making` or `assistant` in it. Guides have no such check.
 
-## Write it in three languages
+## Write it in every language
 
 - Write whole sentences, never pieces to glue together. The order of words
   differs between languages.

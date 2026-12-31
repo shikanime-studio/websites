@@ -42,7 +42,7 @@ export const albums = sqliteTable(
 - The old code runs on the changed tables for a while. So add first. Drop in a
   later pull request, once nothing live reads the column.
 - A new thing that is kept about people also goes in the privacy page
-  (`packages/foundation/src/legal/texts`), in three languages, with its date.
+  (`packages/foundation/src/legal/texts`), in every language, with its date.
 
 ## Databases
 
