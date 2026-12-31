@@ -164,8 +164,8 @@ test("whom an admin searched for is still there after a refresh, and not in the 
 test("a developer looks after their own app, and an admin after all", async ({
   browser,
 }) => {
-  // Three people, one after the other.
-  test.setTimeout(60_000);
+  // Four people, one after the other.
+  test.slow();
   const developer = await someone(browser, "developer");
   const name = nameOf(developer.page);
   const back = `https://${word}.example/back`;
