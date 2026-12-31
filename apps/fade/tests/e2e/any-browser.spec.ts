@@ -225,7 +225,7 @@ test(
     }
     await drive.serve(context);
     await page.evaluate(() =>
-      localStorage.setItem("fade-drive-kind", `"studio"`),
+      localStorage.setItem("fade-drive-kind", `"boites"`),
     );
     await page.goto("/?new=true");
     await page.getByRole("button", { name: "Choose from drive" }).click();

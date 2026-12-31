@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { FakeDrive } from "./drive";
+import * as fc from "fast-check";
+import { answerForAccounts } from "./accounts";
+import { accessCalls, FakeDrive } from "./drive";
 import {
   enter,
   enterDetails,
@@ -24,7 +26,9 @@ test.beforeEach(() => {
 
 async function connect(page: Page) {
   await openSettings(page, "drive");
-  await page.getByRole("button", { name: "Connect drive" }).click();
+  await page
+    .getByRole("button", { name: "Connect drive", exact: true })
+    .click();
 }
 
 async function connectAndSync(page: Page) {
@@ -100,7 +104,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   await drive.serve(context);
   let asked = 0;
   context.on("request", (request) => {
-    if (request.url().includes("/api/drive/")) asked++;
+    if (/\/rpc\/boites|:3108/.test(request.url())) asked++;
   });
   await openFolder(page, [camera]);
   await enterDetails(page);
@@ -109,6 +113,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   expect(asked).toBe(0);
 
   await connect(page);
+  // They may leave before it is connected.
   await leaveSettings(page);
   await enterDetails(page);
   await expect(sync).not.toBeChecked();
@@ -127,7 +132,7 @@ test("nothing is uploaded before a folder is turned on", async ({
   expect(drive.files.size).toBe(0);
 });
 
-test("someone without a drive is told, and led to Transfert", async ({
+test("who does not allow it is told, and led to Boites", async ({
   context,
   page,
 }) => {
@@ -135,14 +140,92 @@ test("someone without a drive is told, and led to Transfert", async ({
   drive.isOpen = false;
   await drive.serve(context);
   await openFolder(page, [camera]);
+  const asking = page.waitForEvent("popup");
   await connect(page);
-  await expect(page.getByText("could not open a drive")).toBeVisible();
+  // They change their mind, and come back.
+  await (await asking).close();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.getByText("Boites is not connected")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Open Transfert to sign in" }),
-  ).toHaveAttribute("href", "http://localhost:5173/drive");
+    page.getByRole("link", { name: "Open Boites to choose" }),
+  ).toHaveAttribute("href", "http://localhost:3108");
   await leaveSettings(page);
   await enterDetails(page);
   await expect(
     page.getByRole("switch", { name: "Sync this project" }),
   ).toHaveCount(0);
+});
+
+test("someone signed out allows Boites in a window, and stays here", async ({
+  context,
+  page,
+}) => {
+  const [sub] = await fc.sample(fc.uuid(), { numRuns: 1 });
+  const person = {
+    ...{ sub: sub!, name: "Aiko", email_verified: true },
+    email: `${sub}@example.com`,
+  };
+  const accounts = await answerForAccounts(person);
+  try {
+    // Fade's own server says who it is, and only Boites is the test's.
+    await new FakeDrive().serve(context);
+    await context.unroute(accessCalls);
+    await openFolder(page, [camera]);
+    const asking = page.waitForEvent("popup");
+    await connect(page);
+    const asked = await asking;
+    await expect(
+      page.getByRole("button", { name: "Disconnect drive" }),
+    ).toBeVisible();
+    await expect.poll(() => asked.isClosed()).toBe(true);
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("fade-drive-owner-boites"),
+      ),
+    ).toBe(sub);
+    await leaveSettings(page);
+    await expect(photo(page, camera.name)).toBeVisible();
+  } finally {
+    accounts.close();
+  }
+});
+
+test("a drive from before still has its files, and Boites is offered", async ({
+  context,
+  page,
+}) => {
+  const [before, now] = [new FakeDrive(), new FakeDrive()];
+  await before.serveInTransfert(context);
+  await now.serve(context);
+  await page.addInitScript(() => {
+    if (localStorage.getItem("fade-drive-kind") !== null) return;
+    localStorage.setItem("fade-drive-kind", `"studio"`);
+    localStorage.setItem("fade-drive-owner", "someone");
+  });
+  await openFolder(page, [camera]);
+  await enterDetails(page);
+  await page.getByRole("switch", { name: "Sync this project" }).click();
+  await expect(page.getByText("Everything is synced")).toBeVisible();
+  const path = `Fade/shoot/${camera.name}`;
+  expect(before.files.has(path)).toBe(true);
+
+  // An export waits for that drive while they connect the other one.
+  await enter(page, "Export");
+  const save = page.getByRole("button", { name: "Save to drive" });
+  const result = page.getByRole("status", { name: "Drive result" });
+  const exports = () =>
+    [...before.files.keys()].filter((name) => name.includes("/Exports/"));
+  await save.click();
+  await expect(result).toContainText("Saved 1 photo in the drive");
+  before.isReachable = false;
+  await save.click();
+  await expect(result).toContainText("Kept 1 photo in this browser");
+  expect(exports()).toHaveLength(1);
+  await page.keyboard.press("Escape");
+  await connect(page);
+  await expect(page.getByText("Your files are in Boites")).toBeVisible();
+  before.isReachable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => exports().length).toBe(2);
+  expect(now.files.size).toBe(0);
 });

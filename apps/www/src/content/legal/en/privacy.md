@@ -33,10 +33,6 @@ and the time. You see them in Accounts, where you can sign the others out.
 If you choose a handle, Accounts keeps it, and it is public: it is in the
 addresses of your pages. The studio's apps can look up whose it is.
 
-Shared projects were in Accounts before, and are in Fade now. Accounts still has
-the old copy: their names, who was in them, and the email addresses that were
-invited. We erase it once we know that everything arrived.
-
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
 plans and files can be in them. You see them for 90 days. Then they are erased
@@ -106,7 +102,8 @@ that after 30 days, the next time that it sends one.
 ### Boites
 
 - Your folders and files, with their names, sizes and the time of their last
-  change, until you delete them. Only you see them.
+  change, until you delete them. Only you see them, and the apps that you let use
+  Boites, such as Fade.
 - What you delete, for 30 days in the bin. You can erase it earlier.
 - If you connect your Google Drive, new files are kept there. We keep their names
   and folders, and the permission that Google gives us. See
@@ -118,12 +115,12 @@ Fade works without an account. If you sign in, it keeps the copy of your name,
 email address and picture, and where you are signed in.
 
 Photos and edits stay in your browser. They leave it in five cases, and only if
-you start it: when you sync a project with your drive, when you open a folder of
-one of your devices on another, when you send finished photos to a shared
-project, whose people then see them, when you send photos with a link, which
-[Transfert](#transfert) then keeps, and when you connect an assistant, whose
-maker then gets the previews that it asks for. Finding faces and people in a
-photo happens on your device, and recognises nobody.
+you start it: when you sync a project with your drive in [Boites](#boites), when
+you open a folder of one of your devices on another, when you send finished
+photos to a shared project, whose people then see them, when you send photos
+with a link, which [Transfert](#transfert) then keeps, and when you connect an
+assistant, whose maker then gets the previews that it asks for. Finding faces
+and people in a photo happens on your device, and recognises nobody.
 
 When you let your other devices in, our server knows, while Fade is open, which
 browser and system each one has, and passes on the network addresses with which
@@ -192,11 +189,8 @@ those files. On their way, the files pass through our servers. When you
 disconnect it, we erase the permission, and the files stay with you.
 
 Boites does the same with a Google Drive that you connect there: it only reaches
-the files that it made, and uses the permission when you open or change them, and
-to erase them once they are out of the bin.
-
-Where Fade itself offers Google Drive, it only reaches the files that it made
-there. The key stays in your browser tab, and we never get it.
+the files that it made, and uses the permission when you, or an app that you let
+use Boites, open or change them, and to erase them once they are out of the bin.
 
 The use and transfer of information received from Google APIs follows the
 [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),

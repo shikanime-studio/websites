@@ -23,7 +23,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showDirectoryPicker");
-    localStorage.setItem("fade-drive-kind", `"studio"`);
+    localStorage.setItem("fade-drive-kind", `"boites"`);
   });
 });
 
@@ -132,7 +132,7 @@ test("an export goes beside the photos, and replaces none", async ({
 
   drive.isOpen = false;
   await save.click();
-  await expect(result).toContainText("signed out of Transfert");
+  await expect(result).toContainText("Boites needs you to connect again");
 });
 
 test("without a network, seen photos open and exports wait for the drive", async ({
@@ -208,5 +208,5 @@ test("all photos are exported to the drive at once", async ({
   // What stops one stops all, and says why.
   drive.isOpen = false;
   await save.click();
-  await expect(result).toContainText("signed out of Transfert");
+  await expect(result).toContainText("Boites needs you to connect again");
 });

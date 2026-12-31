@@ -65,10 +65,10 @@ named after the app and what it lets others do.
 | Permission             | Lets an app                                          | Used by       |
 | ---------------------- | ---------------------------------------------------- | ------------- |
 | `transfert.send`       | send files, email their link, and revoke those       | Sorties       |
-| `boites.files`         | keep files, and open those                           | no app yet    |
+| `boites.files`         | keep files, and open those                           | Fade          |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert     |
-| `fade.projects.make`   | make projects in Fade, and see and change those      | none yet      |
+| `fade.projects.make`   | make projects in Fade, and see and change those      | Sorties       |
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
 
 - It is asked apart from signing in, when someone first needs it.
@@ -232,18 +232,17 @@ studio.
 
 ## The data
 
-| Tables                                            | Hold                                           |
-| ------------------------------------------------- | ---------------------------------------------- |
-| `user`, `session`, `account`, `verification`      | people, their role, how they sign in           |
-| `oauth_client`                                    | the apps, with a hash of their secret          |
-| `oauth_consent`                                   | who allowed what to which app                  |
-| `oauth_access_token`, `oauth_refresh_token`       | what apps were given                           |
-| `project`, `project_member`, `project_invitation` | what moved to Fade, until it is erased         |
-| `jwks`                                            | the keys that sign tokens                      |
-| `news`, `muted_app`                               | what the apps told, and who turned which off   |
-| `push_device`                                     | the browsers that show news with no app open   |
-| `sent_email`                                      | which emails went out, so that none goes twice |
-| `rate_limits`                                     | how often `/api/auth` was asked                |
+| Tables                                       | Hold                                           |
+| -------------------------------------------- | ---------------------------------------------- |
+| `user`, `session`, `account`, `verification` | people, their role, how they sign in           |
+| `oauth_client`                               | the apps, with a hash of their secret          |
+| `oauth_consent`                              | who allowed what to which app                  |
+| `oauth_access_token`, `oauth_refresh_token`  | what apps were given                           |
+| `jwks`                                       | the keys that sign tokens                      |
+| `news`, `muted_app`                          | what the apps told, and who turned which off   |
+| `push_device`                                | the browsers that show news with no app open   |
+| `sent_email`                                 | which emails went out, so that none goes twice |
+| `rate_limits`                                | how often `/api/auth` was asked                |
 
 ## Why it is like this
 

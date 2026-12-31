@@ -39,11 +39,6 @@ Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
 figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
 appartient.
 
-Les projets partagés étaient auparavant dans Accounts, et sont maintenant dans
-Fade. Accounts en a encore l'ancienne copie : leur nom, qui en faisait partie et
-les adresses e-mail invitées. Nous l'effaçons dès que nous savons que tout est
-arrivé.
-
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
 personnes, de sorties et de fichiers peuvent y figurer. Vous les voyez
@@ -119,7 +114,8 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 ### Boites
 
 - Vos dossiers et vos fichiers, avec leurs noms, leurs tailles et la date de leur
-  dernière modification, jusqu'à ce que vous les supprimiez. Vous seul les voyez.
+  dernière modification, jusqu'à ce que vous les supprimiez. Vous seul les voyez,
+  avec les apps que vous autorisez à utiliser Boites, comme Fade.
 - Ce que vous supprimez, pendant 30 jours dans la corbeille. Vous pouvez
   l'effacer plus tôt.
 - Si vous connectez votre Google Drive, les nouveaux fichiers y sont conservés.
@@ -133,12 +129,13 @@ nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
 cinq cas, et seulement si vous le lancez : quand vous synchronisez un projet
-avec votre drive, quand vous ouvrez un dossier d'un de vos appareils sur un
-autre, quand vous envoyez des photos terminées à un projet partagé,
-dont les membres les voient alors, quand vous envoyez des photos avec un lien,
-que [Transfert](#transfert) garde alors, et quand vous connectez un assistant,
-dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les visages et
-les personnes dans une photo se fait sur votre appareil, et n'identifie personne.
+avec votre drive dans [Boites](#boites), quand vous ouvrez un dossier d'un de
+vos appareils sur un autre, quand vous envoyez des photos terminées à un projet
+partagé, dont les membres les voient alors, quand vous envoyez des photos avec
+un lien, que [Transfert](#transfert) garde alors, et quand vous connectez un
+assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
+visages et les personnes dans une photo se fait sur votre appareil, et
+n'identifie personne.
 
 Quand vous laissez entrer vos autres appareils, notre serveur sait, tant que Fade
 est ouvert, quel navigateur et quel système a chacun, et transmet les adresses
@@ -210,12 +207,9 @@ nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
 
 Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
-les fichiers qu'il a créés, et se sert de l'autorisation quand vous les ouvrez ou
-les modifiez, et pour les effacer une fois sortis de la corbeille.
-
-Là où Fade propose lui-même Google Drive, il n'atteint que les fichiers qu'il
-y a créés. La clé reste dans l'onglet de votre navigateur, et nous ne la recevons
-jamais.
+les fichiers qu'il a créés, et se sert de l'autorisation quand vous, ou une app
+que vous autorisez à utiliser Boites, les ouvrez ou les modifiez, et pour les
+effacer une fois sortis de la corbeille.
 
 L'utilisation et le transfert des informations reçues des API Google respectent
 les

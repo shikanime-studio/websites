@@ -719,6 +719,9 @@ importers:
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
         version: link:../../packages/accounts-sdk
+      '@shikanime-studio/boites-sdk':
+        specifier: workspace:*
+        version: link:../../packages/boites-sdk
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design

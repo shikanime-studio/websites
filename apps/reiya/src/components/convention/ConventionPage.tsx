@@ -26,10 +26,15 @@ export function ConventionPage({ convention }: { convention: ConventionType }) {
           lede={convention.description}
           title={convention.name}
         />
-        <ConventionFacts convention={convention} />
-        <PlanSortie convention={convention} />
-        <YourSorties slug={convention.slug} />
-        <Booths booths={convention.booths} />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <ConventionFacts convention={convention} />
+            <PlanSortie convention={convention} />
+            <Booths booths={convention.booths} />
+          </div>
+          {/* They come after the page, so they stand beside or below the rest. */}
+          <YourSorties slug={convention.slug} />
+        </div>
         <BoothMerch merch={convention.merch} />
       </PageShell>
     </>
