@@ -24,6 +24,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { plenty, startPlatform, storesOf } from "../../testings/platform";
+import { usualEmails } from "../../testings/policy";
 import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -66,6 +67,7 @@ const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   ...storesOf(platform),
   ...plenty,
   site: Site,
+  emails: usualEmails,
   secret: Redacted.make("secret"),
   mailer: Layer.empty,
   callerOf,

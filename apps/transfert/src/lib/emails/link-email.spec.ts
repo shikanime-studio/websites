@@ -8,12 +8,13 @@ import { Effect, Layer, Schema as S } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { newPerson, startPlatform, storesOf } from "../../testings/platform";
+import { usualEmails } from "../../testings/policy";
 import {
   findTransfer,
   reserveTransfer,
   sentTransfers,
 } from "../transfer-store";
-import { emailLink, mostEmails } from "./link-email";
+import { emailLink } from "./link-email";
 
 /** Emailing links, with Cloudflare's own database, run here. */
 
@@ -90,7 +91,10 @@ describe("a link that is emailed", () => {
           const { db, link } = await newLink(sender, said);
           const { sent, layer } = service(takesAll);
           const email = { site: Site, sender, link, language };
-          const tell = Effect.provide(emailLink(db, email, to), layer);
+          const tell = Effect.provide(
+            emailLink(db, email, to, usualEmails),
+            layer,
+          );
           const all = to.map((email) => ({ email, outcome: "sent" }));
           expect(await Effect.runPromise(tell)).toEqual(all);
           // Asking again sends nothing again.
@@ -148,7 +152,7 @@ describe("a link that is emailed", () => {
           }));
           expect(
             await Effect.runPromise(
-              Effect.provide(emailLink(db, email, to), layer),
+              Effect.provide(emailLink(db, email, to, usualEmails), layer),
             ),
           ).toEqual(told);
           const kept = async () =>
@@ -161,7 +165,7 @@ describe("a link that is emailed", () => {
 
           const later = service(takesAll);
           await Effect.runPromise(
-            Effect.provide(emailLink(db, email, to), later.layer),
+            Effect.provide(emailLink(db, email, to, usualEmails), later.layer),
           );
           expect(later.sent).toHaveLength(
             told.filter(({ outcome }) => outcome !== "sent").length,
@@ -181,33 +185,40 @@ describe("a link that is emailed", () => {
         const sender = await newSender();
         const { db, link } = await newLink(sender);
         const email = { site: Site, sender, link, language: "en" as const };
-        expect(await Effect.runPromise(emailLink(db, email, to))).toEqual(
-          to.map((email) => ({ email, outcome: "unreachable" })),
-        );
+        expect(
+          await Effect.runPromise(emailLink(db, email, to, usualEmails)),
+        ).toEqual(to.map((email) => ({ email, outcome: "unreachable" })));
       }),
       runs,
     );
   });
 
   it("goes to so many in a day, whatever links they are of", async () => {
-    const sender = await newSender();
-    const { sent, layer } = service(takesAll);
-    const outcomes: EmailOutcome[] = [];
-    for (let at = 0; at < 3; at++) {
-      const { db, link } = await newLink(sender);
-      const to = Array.from({ length: 20 }, (_, one) =>
-        toAddress(`friend-${String(one)}@example.com`),
-      );
-      const email = { site: Site, sender, link, language: "en" as const };
-      const told = await Effect.runPromise(
-        Effect.provide(emailLink(db, email, to), layer),
-      );
-      outcomes.push(...told.map(({ outcome }) => outcome));
-    }
-    expect(sent).toHaveLength(mostEmails);
-    expect(outcomes.filter((one) => one === "sent")).toHaveLength(mostEmails);
-    expect(outcomes.filter((one) => one === "tooMany")).toHaveLength(
-      60 - mostEmails,
+    const all = 3 * 6;
+    const people = Array.from({ length: 6 }, (_, one) =>
+      toAddress(`friend-${String(one)}@example.com`),
+    );
+    await fc.assert(
+      fc.asyncProperty(fc.nat(all), async (mostEmails) => {
+        const policy = { ...usualEmails, mostEmails };
+        const sender = await newSender();
+        const { sent, layer } = service(takesAll);
+        const outcomes: EmailOutcome[] = [];
+        for (let at = 0; at < 3; at++) {
+          const { db, link } = await newLink(sender);
+          const email = { site: Site, sender, link, language: "en" as const };
+          const told = await Effect.runPromise(
+            Effect.provide(emailLink(db, email, people, policy), layer),
+          );
+          outcomes.push(...told.map(({ outcome }) => outcome));
+        }
+        const count = (which: EmailOutcome) =>
+          outcomes.filter((one) => one === which).length;
+        expect(sent).toHaveLength(mostEmails);
+        expect(count("sent")).toBe(mostEmails);
+        expect(count("tooMany")).toBe(all - mostEmails);
+      }),
+      runs,
     );
   });
 });

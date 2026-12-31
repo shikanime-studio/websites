@@ -1,5 +1,6 @@
 import type { SignedIn } from "@shikanime-studio/sdk/session";
 import type { Redacted } from "effect";
+import type { RequestPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { SendingRules } from "../transfer-store";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
@@ -26,10 +27,9 @@ import {
   handOver,
   makeRequest,
   requestsOf,
-  UnfinishedInDays,
 } from "./request-store";
 
-export interface RequestsOptions extends Stores, SendingRules {
+export interface RequestsOptions extends Stores, SendingRules, RequestPolicy {
   /** Who asks: `identity.layer` of the app. */
   readonly identity: Layer.Layer<SignedIn>;
   /** Only this server knows it. */
@@ -115,7 +115,12 @@ const Handlers = RequestRpcs.toLayer({
         takeTransfer(store, userId, {
           id,
           files: files.map(({ name, size }) => ({ filename: name, size })),
-          details: { title, message, password: null, days: UnfinishedInDays },
+          details: {
+            title,
+            message,
+            password: null,
+            days: store.unfinishedInDays,
+          },
           answers: { fileRequestId: request, senderName: from },
           most,
           mostOfAll,
@@ -140,7 +145,7 @@ const Handlers = RequestRpcs.toLayer({
         uploadKey,
       );
       if (!isTheirs) return yield* new LinkGone();
-      const handed = yield* Effect.promise(() => handOver(store, id));
+      const handed = yield* Effect.promise(() => handOver(store, id, store));
       if (handed === "missing") return yield* new LinkGone();
       if (handed.isNew) {
         store.tell(

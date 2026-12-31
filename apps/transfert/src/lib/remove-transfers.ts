@@ -5,9 +5,6 @@ import { Effect } from "effect";
 import { boitesKeeps, transferFiles, transfers } from "../schema";
 import { inBucket } from "./stores";
 
-/** The links that Boites is asked about at once. Others wait for the next. */
-const Together = 10;
-
 const emptyBucket = async (
   { db, bucket }: Stores,
   which: SQL | undefined,
@@ -25,7 +22,7 @@ const emptyBucket = async (
 
 /** Has Boites let go of what it kept for these links, as far as it answers. */
 const leaveBoites = async (
-  { db, letGo }: Stores,
+  { db, letGo, policy }: Stores,
   which: SQL | undefined,
 ): Promise<void> => {
   const kept = await db
@@ -37,7 +34,7 @@ const leaveBoites = async (
     .from(boitesKeeps)
     .innerJoin(transfers, eq(transfers.id, boitesKeeps.transferId))
     .where(which)
-    .limit(Together);
+    .limit(policy.mostLetGo);
   if (kept.length === 0) return;
   const ids = kept.map(({ transferId }) => transferId);
   // Nobody opens them any more, also when Boites is away just now.
@@ -57,7 +54,7 @@ const leaveBoites = async (
           Effect.andThen(forget(keep)),
           Effect.ignore({ log: true }),
         ),
-      { concurrency: 5, discard: true },
+      { concurrency: policy.letGoTogether, discard: true },
     ),
   );
 };

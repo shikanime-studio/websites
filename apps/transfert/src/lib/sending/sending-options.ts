@@ -5,7 +5,9 @@ import { callersOf } from "@shikanime-studio/sdk/caller";
 import { env } from "cloudflare:workers";
 import { Effect, Option, Schema } from "effect";
 import { ACCOUNTS_SITE, SITE } from "../config";
+import { decided } from "../decided";
 import { sendingRules } from "../plan-limits";
+import { emailPolicy } from "../policy";
 import { authSecret } from "../secrets";
 import { telemetry } from "../telemetry";
 import { workerStores } from "../worker-stores";
@@ -36,6 +38,7 @@ export const sendingOptions = (): SendingOptions => ({
   secret: Effect.runSync(authSecret),
   mailer: Mailer.layerCloudflare(env.EMAIL),
   ...sendingRules,
+  emails: Effect.runSync(decided(emailPolicy)),
   telemetry,
   sized: (body, size) => body.pipeThrough(new FixedLengthStream(size)),
 });

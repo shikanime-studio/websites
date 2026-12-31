@@ -2,6 +2,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
 import type { Schema } from "../schema";
 import type { Keep } from "./boites/keeping";
+import type { LetGoPolicy } from "./policy";
 import { eq } from "drizzle-orm";
 import { transferFiles } from "../schema";
 
@@ -11,6 +12,7 @@ export interface Stores {
   readonly bucket: R2Bucket;
   /** Has Boites forget the files that it kept for a link. */
   readonly letGo: (keep: Keep) => Effect.Effect<void, unknown>;
+  readonly policy: Pick<LetGoPolicy, "mostLetGo" | "letGoTogether">;
 }
 
 /** The files that take room here. Those in Boites take that of their sender. */

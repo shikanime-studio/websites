@@ -8,11 +8,16 @@ import { NoAnswer } from "@shikanime-studio/foundation/sending/failures";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { TransfertRpcs } from "@shikanime-studio/transfert-sdk/contract";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../lib/config";
 
 type Calls = RpcGroup.Rpcs<typeof TransfertRpcs>;
 
 const ask = <A, E>(use: Parameters<typeof askApp<Calls, A, E>>[2]) =>
-  askApp(TransfertRpcs, { url: "/rpc", within: "30 seconds" }, use);
+  askApp(
+    TransfertRpcs,
+    { url: "/rpc", within: PAGE_POLICY.answersWithin },
+    use,
+  );
 
 const silence = {
   AppAway: (cause: unknown) => new NoAnswer({ cause }),
