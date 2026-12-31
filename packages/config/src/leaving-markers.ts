@@ -20,7 +20,10 @@ const unmarked = (page: Page) =>
 /** Every link on the page that leaves the app says so. */
 export async function expectLeavingMarked(page: Page) {
   await expect(page.locator("main").first()).toBeVisible();
-  await expect.poll(() => unmarked(page)).toEqual([]);
+  // The dev server may load the page again while it is being read.
+  await expect(async () => {
+    expect(await unmarked(page)).toEqual([]);
+  }).toPass();
 }
 
 /** What the links of every app have to do, on each of these pages. */
