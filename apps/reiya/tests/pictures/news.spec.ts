@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
-import { signInWithSorties } from "../signed-in";
+import { signInWithSorties } from "../testings/signed-in";
 
 /** Every picture of the news of Reiya, each taken from Reiya itself. */
 

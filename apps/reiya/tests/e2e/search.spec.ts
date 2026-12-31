@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test";
-import type { ShownCard } from "./cards";
+import type { ShownCard } from "../testings/cards";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { everyCard, shownCards } from "./cards";
+import { everyCard, shownCards } from "../testings/cards";
 
 const field = (page: Page) =>
   page.getByRole("banner").getByRole("search").getByRole("textbox");

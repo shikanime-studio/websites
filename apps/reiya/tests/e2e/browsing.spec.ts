@@ -7,7 +7,7 @@ import {
 } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { KINDS } from "../../src/lib/kinds";
-import { shownCards } from "./cards";
+import { shownCards } from "../testings/cards";
 
 /** A convention has a page of its own: conventions.spec.ts looks at those. */
 const IN_A_WINDOW = KINDS.filter((tab) => tab !== "events");

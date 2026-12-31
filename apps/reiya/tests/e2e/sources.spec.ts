@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { shownCards } from "./cards";
+import { shownCards } from "../testings/cards";
 
 /** Those that the seed takes from its made-up source, by their Japanese name. */
 const sample = fc.nat(9).map((half) => ({
