@@ -170,6 +170,15 @@ et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adress
 e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
 réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
+### Support
+
+Quand vous nous envoyez un avis, depuis n'importe quelle app, Support garde ce que
+vous avez écrit, l'app dont il s'agit et la date d'envoi. Il ne garde votre
+adresse e-mail que si vous la laissez pour recevoir une réponse, et rien qui relie
+le message à votre compte. Seuls les administrateurs du studio le lisent. Il est
+effacé au bout d'un an, au prochain envoi d'un avis. Si vous vous connectez à
+Support, il garde la copie de votre nom, de votre adresse e-mail et de votre photo.
+
 ### Quand quelque chose casse
 
 Quand une page d'une app casse, votre navigateur indique à notre serveur le type
@@ -278,6 +287,7 @@ n'est plus chargé. Si vous aviez dit oui, vous pouvez faire supprimer ce qui a
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
 - **Les fichiers** : comme indiqué sous Transfert et Boites.
+- **Les avis** : un an, comme indiqué sous Support.
 - **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les anciens enregistrements de visites** : 30 jours pour ce qui peut
   être rejoué, et jusqu'à cinq ans pour le reste.

@@ -84,6 +84,18 @@ test("the arrow of what leaves the app", async ({ page }) => {
   await shoot(News, page, "leaving");
 });
 
+test("the form for feedback", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/whats-new");
+  await page.waitForLoadState("networkidle");
+  const form = page.getByRole("region", { name: "Feedback" });
+  await form
+    .getByRole("textbox", { name: "What do you think" })
+    .fill("The crop tool is great. Could it keep the last ratio I used?");
+  await form.scrollIntoViewIfNeeded();
+  await shoot(News, page, "feedback");
+});
+
 test("a TIFF with layers in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);

@@ -96,6 +96,7 @@ const withPeople = [
   "fade",
   "reiya",
   "sorties",
+  "support",
   "transfert",
 ] as const;
 

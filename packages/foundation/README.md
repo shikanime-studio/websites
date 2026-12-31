@@ -40,6 +40,9 @@ and this package puts the rest around it:
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
+| `./feedback`       | `Feedback`: where people say what they think of the app, for Support            |
+| `./feedback/subject` | `subjectOf`: what feedback on an app is about, by name                        |
+| `./studio-pages`   | `forStudioPages`: lets the pages of our other apps call this one                |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app
@@ -362,6 +365,12 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
 How to write one is in `.claude/skills/whats-new/SKILL.md`.
+
+### Feedback
+
+On the same page people say what they think of the app. `WhatsNew` has the form,
+`./feedback`, for the `app` that it is given. Support keeps what they send, and
+tells the admins of the studio. It works for who is not signed in too.
 
 ## The legal pages
 

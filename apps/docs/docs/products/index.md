@@ -27,6 +27,9 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 [Boites](./boites/index.md) keeps people's files, for its own page and for the
 other apps. It is not live yet.
 
+[Support](./support/index.md) takes what people say about the apps, and shows it
+to the admins. It is not live yet.
+
 ## Game
 
 [Hakurei](./hakurei/index.md) is an online tactical game in the world of Touhou.

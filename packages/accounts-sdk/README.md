@@ -19,7 +19,8 @@ const found = (token: string) =>
 | --------------------------- | ---------------------------------------------------------------------- |
 | `./people`                  | `People`: finds who agreed to it by their name, and invites them       |
 | `./handles`                 | `Handles`: who has a handle, and the handle of someone                 |
-| `./roles`                   | `Roles`: what someone is in the studio, for pages that only admins see |
+| `./role`                    | What someone can be in the studio: user, developer or admin            |
+| `./roles`                   | `Roles`: what someone is in the studio, and who its admins are         |
 | `./handle`                  | what a handle looks like, and which ones nobody can take               |
 | `./news`                    | `NewsRpcs`: the news of every app, for the bell and the settings       |
 | `./newsroom`                | `Newsroom`: how the server of an app tells people something            |

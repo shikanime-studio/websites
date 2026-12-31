@@ -49,7 +49,7 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses files`     | the same for keeping files in Boites. Its `--redirect` ends in `accounts-files` |
 | `--uses sorties` | the same for seeing people's sorties about a thing of the app. Its `--redirect` ends in `accounts-sorties` |
 | `--own boxes`      | lets the app open the boxes that it made in Boites in its own name, with nobody signed in. No person is asked, so give it only to an app that needs it. Without it, the permission is taken away |
-| `--own roles`      | lets the app ask what someone is in the studio, for pages that only admins see. Only Fade does |
+| `--own roles`      | lets the app ask what someone is in the studio, and who the admins are, for pages that only admins see. Only Fade and Support do |
 | `--local`          | changes the local database                                           |
 
 Running the script again with `--out` changes the app's secret, and the app
@@ -68,6 +68,7 @@ the permission `accounts.notify`, and read [handles](../api.md#handles), with
 | Fade      | `fade`      | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
+| Support   | `support`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
 
 Sorties also uses Transfert, Fade uses `files`, and Transfert uses
