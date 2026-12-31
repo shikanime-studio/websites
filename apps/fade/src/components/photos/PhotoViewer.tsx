@@ -9,6 +9,7 @@ import { drawingAtom } from "../../lib/photos/photo-atoms";
 import { LesserPhoto } from "../attention/LesserPhoto";
 import { EditedPhoto } from "./EditedPhoto";
 import { PlainPhoto } from "./PlainPhoto";
+import { StillDrawing } from "./StillDrawing";
 import { WholeWindow } from "./WholeWindow";
 
 /** A photo of any format, drawn with its edits. */
@@ -33,7 +34,10 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
           />
         ),
         onSuccess: ({ value }) => (
-          <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
+          <>
+            <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
+            <StillDrawing fileItem={fileItem} />
+          </>
         ),
       })}
       {!AsyncResult.isFailure(drawing) && (

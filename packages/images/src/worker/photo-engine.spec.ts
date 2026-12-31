@@ -98,6 +98,7 @@ describe("photoEngine", () => {
         const { layer, asked, moved } = fakeWorker(Queue.take(finish));
         // The same, said with two variables.
         const expected: number[] = [];
+        const done: number[] = [];
         let isDrawing = false;
         let waiting: number | null = null;
         const start = () => {
@@ -110,7 +111,12 @@ describe("photoEngine", () => {
           const photo = yield* (yield* PhotoEngine).open(source);
           const drawings = yield* Queue.unbounded<Drawing, Cause.Done>();
           const fiber = yield* Effect.forkScoped(
-            Stream.runCollect(photo.frames(Stream.fromQueue(drawings))),
+            Stream.runCollect(
+              photo.frames(Stream.fromQueue(drawings), {
+                onDrawn: ({ options }) =>
+                  Effect.sync(() => done.push(options.longEdge)),
+              }),
+            ),
           );
           for (const [i, event] of list.entries()) {
             if (event === "ask") {
@@ -135,6 +141,7 @@ describe("photoEngine", () => {
           (frame) => Result.getOrThrow(frame).bitmap.width,
         );
         expect(drawn).toEqual(expected);
+        expect(done).toEqual(expected);
         const last = list.lastIndexOf("ask");
         if (last >= 0) expect(drawn.at(-1)).toBe(last);
         // Frames are moved out of the worker, not copied.
