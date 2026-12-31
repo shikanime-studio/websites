@@ -24,7 +24,6 @@ flowchart LR
   end
   subgraph T["transfert"]
     TA[account]
-    TE[drive_entry]
     TT[transfer]
   end
   subgraph F["fade"]
@@ -58,7 +57,6 @@ flowchart LR
   FM -->|person_id| AU
   FR -->|transfer_id| TT
   SF -->|project_id| FP
-  TE -->|project| FP
   TT -->|sent_with| AC
   SD -->|transfer_id| TT
   SS -->|subject_key| RE
@@ -84,7 +82,6 @@ One app owns each thing that several apps use. Only the owner changes it.
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
 | Files behind a link | Transfert | `transfer`, `transfer_file`      | `transfer.id`                |
-| Files of a project | Transfert | `drive_entry`                     | the id of the project        |
 
 Everything else belongs to one app and stays in it. One table looks shared and
 isn't: Reiya and Sorties each have a `character`, with no link between them.
@@ -102,7 +99,6 @@ which may be gone, so the code that reads it handles that.
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
 | `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
-| `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Fade | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
 | `project_release.sender_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
 | `project_release.transfer_id` in Fade | `transfer.id` of Transfert | the row stays until the link would have ended, as Transfert doesn't tell |
@@ -155,9 +151,9 @@ erDiagram
   someone do the same.
 - **A permission** to use another app is one more `account` row of the same
   person. Its `provider_id` is `accounts-` and the name of the permission, such
-  as `accounts-fade-projects`.
+  as `accounts-files`.
 - **Google** is an `account` row too: in Accounts to sign in, in Sorties to read
-  a calendar, and in Boites and Transfert to keep files in a Google Drive.
+  a calendar, and in Boites to keep files in a Google Drive.
 
 ## The tables that every app has
 
@@ -298,17 +294,8 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | `file_request` | a link where others send files    | `user`                    |
 | `received_transfer` | that a transfer came by one, and who sent it | goes with `transfer`. `file_request`, until that is gone |
 | `sent_email`   | that an email went out, for a month | `user.id` of Accounts, without a foreign key |
-| `drive_entry`  | a file or a folder of a drive     | `user`, as owner and as who added it |
-| `drive_upload` | a file on its way into a drive    | `user`, as owner and as who added it |
-| `drive_part`   | a part of it that has arrived     | goes with `drive_upload`  |
-| `drive_home`   | a folder at the top of someone's Google Drive | `user`, as owner |
 
-`google_id` is what a row is in the Google Drive of its owner, and is empty for
-what is in R2.
-
-Two columns hold an id without a foreign key: `folder` is the `drive_entry` that
-a file is in, or `root`, and `entry` of `drive_upload` is the one that it
-replaces. See [Transfert architecture](./transfert/architecture.md#the-data).
+See [Transfert architecture](./transfert/architecture.md#the-data).
 
 ## Link a table to another app
 

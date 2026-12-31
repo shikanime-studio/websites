@@ -10,13 +10,13 @@ import { WebSocketConstructor } from "effect/socket/Socket";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { openDatabase } from "../../testings/database";
+import { position } from "../../testings/places";
+import { socketPair } from "../../testings/sockets";
 import { Teller } from "../news/news";
 import { answerSocket } from "./answer-socket";
-import { position } from "./live-fixture";
 import { keepLive } from "./live-link";
 import { LiveRoom, makeRoom } from "./room";
-import { socketPair } from "./socket-fixture";
 
 const names = ["aiko", "ren", "mika"] as const;
 type Name = (typeof names)[number];

@@ -59,20 +59,25 @@ does nothing until another is moved has to be named in `Needs`.
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                  |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                 |
 | `VITE_BOITES_SITE`       | build, optional      | the address of Boites, where files go    |
+| `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties                   |
 
 The editor works without the two secrets. Only signing in needs them.
 
-The client `fade` in Accounts uses Boites. To change it, run this in
+The client `fade` in Accounts uses Boites and Sorties. To change it, run this in
 `apps/accounts`, which replaces its redirects and permissions. Without `--local`
 it changes the live database. Leave out `--out`, so that Fade keeps its secret:
 
 ```sh
+live=https://fade.shikanime.studio/api/auth/callback
+local=http://localhost:3000/api/auth/callback
 node scripts/register-client.mjs --id fade --name Fade \
-  --redirect https://fade.shikanime.studio/api/auth/callback/accounts \
-  --redirect https://fade.shikanime.studio/api/auth/callback/accounts-files \
-  --redirect http://localhost:3000/api/auth/callback/accounts \
-  --redirect http://localhost:3000/api/auth/callback/accounts-files \
-  --uses files --own roles
+  --redirect $live/accounts \
+  --redirect $live/accounts-files \
+  --redirect $live/accounts-sorties-files \
+  --redirect $local/accounts \
+  --redirect $local/accounts-files \
+  --redirect $local/accounts-sorties-files \
+  --uses files --uses sorties-files --own roles
 ```
 
 ## Put it online the first time
@@ -132,7 +137,7 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   types then ask for its line in `exporters.ts` and for what the panel says of
   it. The export, the settings and the assistant go by those.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
-  as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
+  as the others by `testings/laws.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.

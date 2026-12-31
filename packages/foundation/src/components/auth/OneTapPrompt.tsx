@@ -1,5 +1,7 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { RefObject } from "react";
+import type { StudioSession } from "../../auth/studio-session";
 import { RegistryContext } from "@effect/atom-react";
 import {
   oneTapPage,
@@ -22,75 +24,105 @@ export interface OneTap {
   onSignedIn?: (registry: AtomRegistry) => unknown;
 }
 
+/** Whether to offer it: who has just signed out is not asked to come back. */
+function useOffer() {
+  const user = useStudioUser();
+  const [isOver, setIsOver] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem(wasInKey) !== null,
+  );
+  useEffect(() => {
+    if (user) window.sessionStorage.setItem(wasInKey, "true");
+  }, [user]);
+  return {
+    isOffered: user === null && !isOver,
+    end: () => {
+      setIsOver(true);
+    },
+  };
+}
+
+/** Signs in to the app who Accounts knows, and tells whether it worked. */
+const enterQuietly = ({ quietSignIn, isSignedIn }: StudioSession) =>
+  quietSignIn.pipe(
+    Effect.flatMap(openQuietly),
+    Effect.flatMap(() => Effect.tryPromise(isSignedIn)),
+    Effect.orElseSucceed(() => false),
+  );
+
+/** What follows once they agreed in the prompt. */
+function useEntering({ app, onSignedIn }: Pick<OneTap, "app" | "onSignedIn">) {
+  const session = useSession();
+  const { signIn } = useDoors();
+  const registry = use(RegistryContext);
+  const router = useRouter();
+  return async () => {
+    // In Accounts itself, the prompt is all it takes.
+    const isIn =
+      app === "accounts" || (await Effect.runPromise(enterQuietly(session)));
+    // Accounts has something to ask, on a page of its own.
+    if (!isIn) {
+      await signIn();
+      return;
+    }
+    registry.refresh(session.userAtom);
+    onSignedIn?.(registry);
+    await router.invalidate();
+  };
+}
+
+/** Listens to the prompt in the frame, and gives the height it asks for. */
+function usePrompt(
+  frameRef: RefObject<HTMLIFrameElement | null>,
+  {
+    accountsSite,
+    isOffered,
+    onAgreed,
+  }: { accountsSite: string; isOffered: boolean; onAgreed: () => void },
+) {
+  const [height, setHeight] = useState(0);
+  const hear = useEffectEvent((event: MessageEvent) => {
+    const isFromPrompt =
+      event.origin === new URL(accountsSite).origin &&
+      event.source === frameRef.current?.contentWindow;
+    const message = isFromPrompt ? readOneTapMessage(event.data) : null;
+    if (message === null) return;
+    if ("height" in message) setHeight(message.height);
+    else onAgreed();
+  });
+  useEffect(() => {
+    if (!isOffered) return;
+    const listen = (event: MessageEvent) => {
+      hear(event);
+    };
+    window.addEventListener("message", listen);
+    return () => {
+      window.removeEventListener("message", listen);
+    };
+  }, [isOffered]);
+  return height;
+}
+
 /**
  * Lets who is signed out in with one tap, without leaving the page. What is in
  * it comes from Accounts, which knows them or asks Google: an app never sees
  * who it could be before they agree.
  */
 export function OneTapPrompt({ accountsSite, app, onSignedIn }: OneTap) {
-  const session = useSession();
-  const { signIn } = useDoors();
-  const user = useStudioUser();
-  const registry = use(RegistryContext);
-  const router = useRouter();
   const words = useStudioWords();
   const language = useLanguage();
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(0);
-  // Who has just signed out is not asked to come back.
-  const [isOver, setIsOver] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem(wasInKey) !== null,
-  );
-  const isOffered = user === null && !isOver;
-
-  useEffect(() => {
-    if (user) window.sessionStorage.setItem(wasInKey, "true");
-  }, [user]);
-
-  const enter = useEffectEvent(async () => {
-    setIsOver(true);
-    // In Accounts itself, the prompt is all it takes.
-    if (app !== "accounts") {
-      const isIn = await Effect.runPromise(
-        session.quietSignIn.pipe(
-          Effect.flatMap(openQuietly),
-          Effect.flatMap(() => Effect.tryPromise(session.isSignedIn)),
-          Effect.orElseSucceed(() => false),
-        ),
-      );
-      // Accounts has something to ask, on a page of its own.
-      if (!isIn) {
-        await signIn();
-        return;
-      }
-    }
-    registry.refresh(session.userAtom);
-    onSignedIn?.(registry);
-    await router.invalidate();
+  const { isOffered, end } = useOffer();
+  const enter = useEntering({ app, ...(onSignedIn && { onSignedIn }) });
+  const height = usePrompt(frameRef, {
+    accountsSite,
+    isOffered,
+    onAgreed: () => {
+      end();
+      void enter();
+    },
   });
-
-  useEffect(() => {
-    if (!isOffered) return;
-    const { origin } = new URL(accountsSite);
-    const listen = (event: MessageEvent) => {
-      if (
-        event.origin !== origin ||
-        event.source !== frameRef.current?.contentWindow
-      ) {
-        return;
-      }
-      const message = readOneTapMessage(event.data);
-      if (message === null) return;
-      if ("height" in message) setHeight(message.height);
-      else void enter();
-    };
-    window.addEventListener("message", listen);
-    return () => {
-      window.removeEventListener("message", listen);
-    };
-  }, [accountsSite, isOffered]);
 
   if (!isOffered) return null;
   return (

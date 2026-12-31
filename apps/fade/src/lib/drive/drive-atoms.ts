@@ -29,7 +29,6 @@ import { EditsEnding } from "../photos/fs";
 import { drivesAtom } from "../plugins/plugin-atoms";
 import { driveOf, keepStorage } from "../projects/place";
 import { saveExport } from "./drive-export";
-import { keptOwner } from "./drive-owner";
 import { BoitesDrive, findDrive, nearDrive } from "./drives";
 import { stopsAll } from "./folders";
 
@@ -124,11 +123,7 @@ export const driveFolderListAtom = family(
  * first that can be.
  */
 export const exportDriveAtom = make((get): Drive | null => {
-  const isOffered = ({ isFormer }: Drive) => isFormer !== true;
-  const connected = get(connectedDriveAtom);
-  return connected && isOffered(connected)
-    ? connected
-    : (get(drivesAtom).find(isOffered) ?? null);
+  return get(connectedDriveAtom) ?? get(drivesAtom)[0] ?? null;
 });
 
 /** Another one each time that a file was kept for the drive. */
@@ -146,27 +141,9 @@ const NothingWaits: WaitingState = { count: 0, stopped: null, by: null };
 /** Those of each drive. */
 const waitingOfAtom = family((_: Drive) => keepAlive(make(NothingWaits)));
 
-/**
- * The drives that files can wait for: the connected one, and one that was
- * connected before Fade had another.
- */
-const waitedForAtom = make((get) => {
-  const connected = get(connectedDriveAtom);
-  return get(drivesAtom).filter(
-    (drive) =>
-      drive === connected ||
-      (drive.isFormer === true && keptOwner(drive.id) !== null),
-  );
-});
-
 export const waitingAtom = make((get): WaitingState => {
-  const all = get(waitedForAtom).map((drive) => get(waitingOfAtom(drive)));
-  const stopped = all.find(({ count, stopped }) => count > 0 && stopped);
-  return {
-    count: all.reduce((sum, { count }) => sum + count, 0),
-    stopped: stopped?.stopped ?? null,
-    by: stopped?.by ?? null,
-  };
+  const drive = get(connectedDriveAtom);
+  return drive ? get(waitingOfAtom(drive)) : NothingWaits;
 });
 
 /** Files that could not be sent are tried again after this. */
@@ -206,15 +183,12 @@ const sendTo = Effect.fnUntraced(function* (
   }
 });
 
-/** Sends what waits for the drives, for as long as something mounts this. */
+/** Sends what waits for the drive, for as long as something mounts this. */
 export const sendWaitingAtom = make((get) => {
-  const drives = get(waitedForAtom);
-  const { registry } = get;
-  if (drives.some(({ isRenewed }) => isRenewed)) get(accessAtom);
-  return Effect.forEach(drives, (drive) => sendTo(drive, registry), {
-    concurrency: "unbounded",
-    discard: true,
-  });
+  const drive = get(connectedDriveAtom);
+  if (!drive) return Effect.void;
+  if (drive.isRenewed) get(accessAtom);
+  return sendTo(drive, get.registry);
 });
 
 /** What became of an export, and whether the drive has all of it yet. */

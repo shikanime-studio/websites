@@ -5,10 +5,10 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Denied, NotFound } from "../errors";
 import { makeMemory } from "../memory";
+import { channelPair, isSameBytes, joined } from "../testings/channel";
 import { contentsOf } from "../vfs";
 import { answerDevice } from "./answer";
 import { socketOf } from "./channel";
-import { channelPair, isSameBytes, joined } from "./channel-fixture";
 import { openDevice } from "./client";
 import { DeviceAway } from "./contract";
 

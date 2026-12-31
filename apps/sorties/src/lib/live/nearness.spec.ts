@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { point, position } from "./live-fixture";
+import { point, position } from "../../testings/places";
 import { isThere, metersBetween, THERE_METERS } from "./nearness";
 
 const HALF_WAY_ROUND = Math.PI * 6_371_000;

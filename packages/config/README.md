@@ -26,7 +26,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./drizzle`          | `studioDatabase`                                                   | `drizzle.config.ts` of a D1 database    |
 | `./tables`           | `faultsOfSchema`                                                   | `src/schema.spec.ts` of a database      |
 | `./database-in-memory` | `databaseInMemory` | tests of what a D1 database keeps |
-| `./local-database` | `changeRows`, `changeDatabase` | `tests/testings` |
+| `./local-database` | `changeRows`, `askDatabase`, `changeDatabase` | `tests/testings` |
+| `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
 ## A new app

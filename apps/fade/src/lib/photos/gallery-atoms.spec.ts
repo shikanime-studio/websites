@@ -57,7 +57,9 @@ describe("a place that opens over another", () => {
     };
   };
   const project = (id: string) => ({ project: id });
-  const drive = (id: string) => ({ drive: id, name: "shoot" });
+  const drive = (id: string) => ({
+    ...{ drive: id, kind: "boites", name: "shoot" },
+  });
 
   /** Opens both, the second of which is not read yet. */
   const openBoth = async (before: Place["kept"], after: Place["kept"]) => {
@@ -79,7 +81,7 @@ describe("a place that opens over another", () => {
   it.each([
     [project("one"), project("other")],
     [drive("one"), drive("other")],
-    [drive("one"), { ...drive("one"), kind: "google" as const }],
+    [drive("one"), { ...drive("one"), kind: "google" }],
     [project("one"), "browser" as const],
   ])("takes the photos of the one before away: %j, %j", async (one, other) => {
     const { shown, answer } = await openBoth(one, other);

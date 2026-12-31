@@ -6,6 +6,29 @@ import { RouterLink } from "../../router/RouterLink";
 import { Icon } from "../icons/Icon";
 import { StudioLeaving } from "../navigation/StudioLeaving";
 
+function WayWords({
+  id,
+  name,
+  hint,
+}: {
+  id: string;
+  name: string;
+  hint: string | undefined;
+}) {
+  return (
+    <span className="studio-setting-way__words">
+      <span className="studio-setting__name" id={`${id}name`}>
+        {name}
+      </span>
+      {hint ? (
+        <span className="studio-setting__hint" id={`${id}hint`}>
+          {hint}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** A row that leads somewhere: a section, a page, or another site. */
 export function StudioSettingWay({
   href,
@@ -37,16 +60,7 @@ export function StudioSettingWay({
       {...(hint ? { "aria-describedby": `${id}hint` } : {})}
     >
       {icon ? <span className="studio-setting-way__icon">{icon}</span> : null}
-      <span className="studio-setting-way__words">
-        <span className="studio-setting__name" id={`${id}name`}>
-          {name}
-        </span>
-        {hint ? (
-          <span className="studio-setting__hint" id={`${id}hint`}>
-            {hint}
-          </span>
-        ) : null}
-      </span>
+      <WayWords hint={hint} id={id} name={name} />
       {leaving !== null ? (
         <>
           <StudioLeaving to={href} />

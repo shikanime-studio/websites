@@ -5,8 +5,8 @@ label: Transfert
 
 # Transfert
 
-Transfert sends files with a link that ends on the day its sender chose, and
-keeps files in a drive.
+Transfert sends files with a link that ends on the day its sender chose. Files
+that stay are in [Boites](../boites/index.md).
 
 Open Transfert at [transfert.shikanime.studio](https://transfert.shikanime.studio).
 To learn to use it, read its

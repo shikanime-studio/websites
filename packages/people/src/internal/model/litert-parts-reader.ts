@@ -1,6 +1,7 @@
 import type { Model } from "../../model";
 import type { PeopleError } from "../../people-error";
 import type { FaceArea } from "../find/faces";
+import type { Area } from "../find/part-map";
 import { Effect, Layer, Semaphore } from "effect";
 import * as Models from "../../model";
 import { FindFailed, fromUnknown } from "../../people-error";
@@ -111,14 +112,45 @@ const drawArea =
     context.drawImage(photo, -x * photo.height, -y * photo.height);
   };
 
+/** Draws an area as it is, stretched to the square that a look is at. */
+const drawPart =
+  (photo: ImageBitmap, { left, top, width, height }: Area) =>
+  (context: OffscreenCanvasRenderingContext2D) =>
+    context.drawImage(
+      photo,
+      ...([left * photo.width, top * photo.height] as const),
+      ...([width * photo.width, height * photo.height] as const),
+      ...([0, 0, LookSide, LookSide] as const),
+    );
+
+type Draw = (context: OffscreenCanvasRenderingContext2D) => void;
+type ToInput = (pixels: Uint8ClampedArray) => Float32Array;
+
+/** A canvas of so many pixels a side, which gives what is drawn on it. */
+const pixelsOn = (side: number) => {
+  const canvas = new OffscreenCanvas(side, side);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  return (draw: Draw, toInput: ToInput) =>
+    context
+      ? Effect.try({
+          try: () => {
+            context.reset();
+            context.imageSmoothingQuality = "high";
+            draw(context);
+            return toInput(context.getImageData(0, 0, side, side).data);
+          },
+          catch: fromUnknown,
+        })
+      : Effect.fail(new FindFailed({ message: "There is no canvas here" }));
+};
+
 const make = Effect.gen(function* () {
   const store = yield* ModelStore;
   const starting = yield* Semaphore.make(1);
 
   /** A model and what it looks at. Both are made for the first picture. */
   const viewerOf = (model: Model, side: number) => {
-    const canvas = new OffscreenCanvas(side, side);
-    const context = canvas.getContext("2d", { willReadFrequently: true });
+    const inputOf = pixelsOn(side);
     let started: Run | undefined;
     // Once, and again the next time if it could not.
     const start = Effect.gen(function* () {
@@ -127,44 +159,22 @@ const make = Effect.gen(function* () {
     }).pipe(starting.withPermits(1));
 
     return Effect.fnUntraced(function* (
-      draw: (context: OffscreenCanvasRenderingContext2D) => void,
-      toInput: (pixels: Uint8ClampedArray) => Float32Array,
+      draw: Draw,
+      toInput: ToInput,
     ): Effect.fn.Return<Answers, PeopleError> {
       const run = yield* start;
-      if (!context)
-        return yield* new FindFailed({ message: "There is no canvas here" });
-      const input = yield* Effect.try({
-        try: () => {
-          context.reset();
-          context.imageSmoothingQuality = "high";
-          draw(context);
-          return toInput(context.getImageData(0, 0, side, side).data);
-        },
-        catch: fromUnknown,
-      });
-      return yield* run(input);
+      return yield* run(yield* inputOf(draw, toInput));
     });
   };
   const viewParts = viewerOf(Models.parts, LookSide);
   const viewFace = viewerOf(Models.facePoints, FaceSide);
   const viewBody = viewerOf(Models.bodyPoints, BodySide);
   return PartsReader.of({
-    look:
-      (photo) =>
-      ({ left, top, width, height }) =>
-        viewParts(
-          (context) =>
-            context.drawImage(
-              photo,
-              ...([left * photo.width, top * photo.height] as const),
-              ...([width * photo.width, height * photo.height] as const),
-              ...([0, 0, LookSide, LookSide] as const),
-            ),
-          toInput,
-        ).pipe(
-          Effect.flatMap((answers) => answerOf(answers, 0)),
-          Effect.map(toShares),
-        ),
+    look: (photo) => (area) =>
+      viewParts(drawPart(photo, area), toInput).pipe(
+        Effect.flatMap((answers) => answerOf(answers, 0)),
+        Effect.map(toShares),
+      ),
     lookAtFace: (photo) => (area) =>
       viewFace(drawArea(photo, area, FaceSide), toFaceInput).pipe(
         Effect.flatMap(bothOf),

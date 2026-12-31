@@ -8,6 +8,7 @@ import { useFormDraft } from "../../hooks/useFormDraft";
 import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
 import { formDrafts } from "../../lib/draft";
+import { SaveOrCancel } from "../page/SaveOrCancel";
 import { GuestField } from "./GuestField";
 import { GuestNames } from "./GuestNames";
 
@@ -63,13 +64,13 @@ function GuestEditor({
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const { isBusy, saveGuests } = useDetailCalls(token);
-  const {
-    value: chosen,
-    change,
-    forget,
-  } = useFormDraft(formDrafts.guests(token), guests);
+  const draft = useFormDraft(formDrafts.guests(token), guests);
   const [picked, setPicked] = useState<readonly GuestItem[]>([]);
   const [unfinished, setUnfinished] = useState("");
+  const close = () => {
+    draft.forget();
+    onDone();
+  };
   return (
     <form
       className="flex flex-col gap-4"
@@ -77,39 +78,26 @@ function GuestEditor({
         event.preventDefault();
         // Someone who was typed and not found would stay behind unseen.
         if (unfinished || picked.length > 0) return;
-        void saveGuests(chosen).then((isSaved) => {
-          if (!isSaved) return;
-          forget();
-          onDone();
+        void saveGuests(draft.value).then((isSaved) => {
+          if (isSaved) close();
         });
       }}
     >
       <GuestField
-        onChange={change}
+        onChange={draft.change}
         onPicked={setPicked}
         onUnfinished={setUnfinished}
         picked={picked}
         unfinished={unfinished}
-        value={chosen}
+        value={draft.value}
       />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          // Accounts is still telling the address of someone.
-          isLoading={isBusy || picked.length > 0}
-          label={t("invitePeople.save")}
-          type="submit"
-          variant="secondary"
-          {...onlineOnly}
-        />
-        <Button
-          label={t("place.cancel")}
-          onClick={() => {
-            forget();
-            onDone();
-          }}
-          variant="ghost"
-        />
-      </div>
+      <SaveOrCancel
+        // Accounts is still telling the address of someone.
+        isSaving={isBusy || picked.length > 0}
+        label={t("invitePeople.save")}
+        onCancel={close}
+        {...onlineOnly}
+      />
     </form>
   );
 }

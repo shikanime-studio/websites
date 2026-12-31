@@ -20,7 +20,7 @@ import {
   moveSourceAtom,
   sourcesAtom,
 } from "../../lib/projects/project-atoms";
-import { countPhotos, photosOf } from "../../lib/projects/projects";
+import { countPhotos, isFormer, photosOf } from "../../lib/projects/projects";
 import { Needing } from "../attention/Needing";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
@@ -39,9 +39,9 @@ function problemOf(
 ): MessageKey | null {
   const { reach, missing, source } = state;
   if (reach === "here") return missing > 0 ? "source.missing" : null;
+  if (isFormer(source)) return "source.former";
   if (source.kind === BoxKind) return box ?? "source.drive";
   if (source.kind === "drive") return "source.drive";
-  if (source.kind === "shared") return "source.shared";
   return isAsking(state) ? "source.asks" : "source.away";
 }
 
@@ -75,7 +75,7 @@ export function SourceList({ project }: { project: Project }) {
                 {t(problem, { count: missing })}
               </p>
             )}
-            {reach !== "here" && !canFind && (
+            {reach !== "here" && !canFind && !isFormer(source) && (
               <Button
                 label={t(isAsking(state) ? "source.allow" : "fade.tryAgain")}
                 aria-label={t(

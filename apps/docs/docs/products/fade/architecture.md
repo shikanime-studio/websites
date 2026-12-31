@@ -116,10 +116,10 @@ version and the time it was made. The latest mark of a version counts, on every
 device. Unpinning and emptying a note leave a mark too, so that a device which
 has not heard of it does not bring the old one back.
 
-An export that arrived, on this device, in the drive or in a shared project,
-leaves a mark as well, on the version that was drawn. The mark is out of date
-once the line of that version went on after the export and looks another way.
-That is worked out when it is shown, and not saved.
+An export that arrived, on this device or in the drive, leaves a mark as well,
+on the version that was drawn. The mark is out of date once the line of that
+version went on after the export and looks another way. That is worked out when
+it is shown, and not saved.
 
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
@@ -143,7 +143,7 @@ flowchart LR
 ## Projects point to photos
 
 A project is a list of photos and the sources they come from. It holds no files.
-A source is a kind of place, such as `folder`, `drive` or `shared`, with data
+A source is a kind of place, such as `folder`, `drive` or `box`, with data
 that finds it again. Fade reads a project through one `Vfs` that puts its
 sources together, so the filmstrip, the assistant and sync do not know about
 them.
@@ -152,7 +152,7 @@ them.
 flowchart LR
   F[Folder] --> V[One Vfs]
   D[Drive] --> V
-  T[Folder of a shared project] --> V
+  T[Box of the project in Boites] --> V
   B[Copies in the browser] --> V
   V --> E[Editor]
   S[(Edits, by project and photo)] --> E
@@ -403,7 +403,7 @@ sequenceDiagram
 ## Exports
 
 Every photo that goes out does so through `exportOne`, whether to files, to a
-drive, to Transfert or to a shared project. Its steps become a version first, and
+drive or to Transfert. Its steps become a version first, and
 that version is marked once the photo has arrived. So the mark is on what is in
 the file, even when someone edits during the export.
 
@@ -737,7 +737,8 @@ after a change, and every 30 seconds while the page is seen.
 - **`compareBox` in `box-files.ts`** tells which photos came, went, or are still
   to be sent. Each photo of the project remembers its file in the box, so what
   has gone from there was removed by someone, and what the box never had is new.
-  An empty box takes nothing away.
+  An empty box takes away only the photos that were nowhere but there. What the
+  device has in a folder of its own stays, and is sent again.
 - **`box-sidecars.ts`** does the edits and the rating of each photo. They are in
   the notes of `<name>.fade.tif`, as beside a photo on the computer. A write names
   the revision that it read. Whoever comes second is refused, reads again and
@@ -938,10 +939,9 @@ server reads the settings of a preset, but never runs an effect: that is made in
 the seal, on the device of who sends, reviews or adds it. Only the number of
 times that a module was added is counted.
 
-Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
-when the photos are for a shared project. Fade copies them into the browser's
-storage, into the one project that this browser has for that shared one. A link
-that was taken in before is only opened. The page asks Transfert itself at
+Another app leads here with `/?link=<transfer>`. Fade copies the photos into the
+browser's storage, into a project of their own. A link that was taken in before
+is only opened. The page asks Transfert itself at
 `/rpc/links`, with the calls of
 `packages/transfert-sdk/src/links.ts`, and takes the
 files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
@@ -975,6 +975,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/boites`          | a token for Boites, for a page of Fade         |
 | `/boites`              | the window where someone lets Fade use Boites  |
+| `/rpc/sorties`         | someone's sorties, and sending photos to one  |
+| `/sorties`             | the window where someone lets Fade send to them |
 | `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
@@ -1020,15 +1022,6 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   in
   [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
   and `src/lib/drive/drives.ts` puts them together.
-- **A shared project is another folder in Transfert.** Fade knows its id and
-  nothing of the app that made it, so any app can lead here with
-  `/?shared=<id>`. It is a kind of source of its own: a Fade that does
-  not know it must not look for the photos in the person's own drive.
-- **Edits don't go to a folder in Transfert.** What was sent there, and the edits
-  it was drawn with, is kept in the project here. To share edits, a project is
-  shared itself.
-- **Finished photos do not wait in the outbox.** To take its old place, a photo
-  has to know which file that is, and who can still write is only known there.
 - **Synced edits do not wait in the browser's outbox.** Their sync has to hear
   from the drive that another device was first, so that it can merge. They are
   in IndexedDB in any case.
@@ -1036,7 +1029,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   keeps the permission that Accounts gave, and hands the page a token that counts
   for Boites only and for ten minutes. So files cost Fade no processor time, and
   a page never holds a key that lasts. The page asks for it in
-  `src/lib/boites/access.ts`, and `/rpc/boites` answers.
+  `packages/foundation/src/boites/access.ts`, and `/rpc/boites` answers.
 - **The files of a project are in the Boites of its owner.** They are in one box
   with the id of the project. Boites knows no projects, so Fade's server looks up
   the role of who asks, uses what the owner allowed, and hands the page a pass for
@@ -1048,11 +1041,16 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
-  window is the page `/boites`, which signs someone in first where that is
-  needed.
-- **Transfert's drive is there for what is in it.** Fade kept files there before
-  Boites. It is no longer offered, but its folders open, and exports that wait
-  for it still go there. Whose files wait is kept for each drive by itself.
+  window is the page `/boites`, or `/sorties`, which signs someone in first where
+  that is needed. Both are a `permissionFor`, in
+  `packages/foundation/src/access/permission.ts`.
+- **Photos for a sortie go straight to Transfert.** Fade's server asks Sorties,
+  which makes the link and hands back a key that only fills that one. The page
+  puts the photos there itself, and nobody on the sortie hears of them before the
+  last one arrived. The token for Sorties never leaves the server.
+- **Fade no longer opens the drive that Transfert had.** A project from then
+  keeps its photos and their edits, and says why the photos don't show. It is
+  `isFormer`, in `src/lib/projects/projects.ts`, that tells.
 - **Only copies can be removed.** Fade deletes nothing in a folder that the user
   picked.
 - **Of an original only its rating is changed**, and never of a RAW: other apps

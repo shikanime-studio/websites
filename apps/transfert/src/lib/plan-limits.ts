@@ -6,8 +6,8 @@ import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";
 import { accounts } from "../schema";
+import { attempt } from "./attempt";
 import { createD1Database } from "./db";
-import { attempt } from "./drive/attempt";
 
 /** What the plan of someone allows, by their id in this app. */
 export const limitFor = (userId: string, limit: LimitName) =>

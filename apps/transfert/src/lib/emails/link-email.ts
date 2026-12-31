@@ -3,7 +3,7 @@ import type {
   EmailOutcome,
   Recipient,
 } from "@shikanime-studio/transfert-sdk/recipients";
-import type { DriveFiles } from "../drive/drive-store";
+import type { Stores } from "../stores";
 import type { OpenedTransfer } from "../transfer-store";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
@@ -88,7 +88,7 @@ const outOfPlan: ReadonlySet<string> = new Set([
 ]);
 
 /** Tells one person, and says how it went. It never fails. */
-const tell = (db: DriveFiles["db"], email: LinkEmail, to: Email.Address) =>
+const tell = (db: Stores["db"], email: LinkEmail, to: Email.Address) =>
   Effect.gen(function* () {
     const mailer = yield* Effect.serviceOption(Mailer.Mailer);
     if (Option.isNone(mailer)) return "unreachable" as const;
@@ -127,7 +127,7 @@ const tell = (db: DriveFiles["db"], email: LinkEmail, to: Email.Address) =>
   );
 
 const keep = (
-  db: DriveFiles["db"],
+  db: Stores["db"],
   transferId: string,
   email: string,
   outcome: EmailOutcome,
@@ -147,7 +147,7 @@ const keep = (
  * own, and the sender is told how each went.
  */
 export const emailLink = Effect.fn("emailLink")(function* (
-  db: DriveFiles["db"],
+  db: Stores["db"],
   email: LinkEmail,
   addresses: readonly Email.Address[],
 ) {

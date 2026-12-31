@@ -165,12 +165,14 @@ test("nothing is uploaded before sync is turned on", async ({
   expect(asked).toBe(0);
   await openShare(page);
   await expect(sync(page)).not.toBeChecked();
+  await leaveShare(page);
 
   await connect(page);
   // They may leave before it is connected.
   await leaveSettings(page);
   await openShare(page);
   await expect(sync(page)).not.toBeChecked();
+  await leaveShare(page);
   await page.getByRole("button", { name: "Add photos" }).click();
   await page.getByRole("button", { name: "Choose from drive" }).click();
   const drives = page.getByRole("dialog", { name: "Choose from drive" });
@@ -250,27 +252,21 @@ test("someone signed out allows Boites in a window, and stays here", async ({
   }
 });
 
-test("a drive from before still opens, and exports go to Boites", async ({
+test("who had the drive of Transfert is offered Boites", async ({
   context,
   page,
 }) => {
-  const [before, now] = [new FakeDrive(), new FakeDrive()];
-  await before.serveInTransfert(context);
-  await now.serve(context);
+  const boites = new FakeDrive();
+  await boites.serve(context);
   await page.addInitScript(() => {
     if (localStorage.getItem("fade-drive-kind") !== null) return;
     localStorage.setItem("fade-drive-kind", `"studio"`);
-    localStorage.setItem("fade-drive-owner", "someone");
   });
   await openFolder(page, [camera]);
   await enter(page, "Export");
-  await expect(
-    page.getByRole("button", { name: "Transfert", exact: true }),
-  ).toHaveCount(0);
   await page.getByRole("button", { name: "Boites", exact: true }).click();
   await expect(page.getByRole("status", { name: "Drive result" })).toHaveText(
     "Saved 1 photo in the drive, under Exports.",
   );
-  expect([...now.files.keys()]).toEqual(["Fade/Exports/_DSC0385.jpg"]);
-  expect(before.files.size).toBe(0);
+  expect([...boites.files.keys()]).toEqual(["Fade/Exports/_DSC0385.jpg"]);
 });

@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { makeDirectory } from "./directory";
-import { fakeDirectory } from "./directory-fixture";
-import { describeLaws } from "./laws-fixture";
+import { fakeDirectory } from "./testings/directory";
+import { describeLaws } from "./testings/laws";
 
 describeLaws(
   "files in a folder of the browser",

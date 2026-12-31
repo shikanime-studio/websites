@@ -1,11 +1,11 @@
 import type { SQL } from "drizzle-orm";
-import type { DriveFiles } from "./drive/drive-store";
+import type { Stores } from "./stores";
 import { inArray } from "drizzle-orm";
 import { transferFiles, transfers } from "../schema";
 
 /** Deletes links with their files and the contents of these. */
 export async function removeTransfers(
-  { db, bucket }: DriveFiles,
+  { db, bucket }: Stores,
   which: SQL | undefined,
 ): Promise<void> {
   const ids = db.select({ id: transfers.id }).from(transfers).where(which);

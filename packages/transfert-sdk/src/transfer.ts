@@ -13,6 +13,17 @@ export const TransferId = Schema.String.check(
   Schema.isPattern(/^[a-z0-9]{20}$/, { message: "Expected a transfer" }),
 );
 
+const Length = 20;
+
+/** An id for a transfer, made of ten random bytes. */
+export const newTransferId = (random: () => Uint8Array): string =>
+  Array.from(random(), (byte) => byte.toString(36).padStart(2, "0"))
+    .join("")
+    .slice(0, Length);
+
+export const randomTransferId = (): string =>
+  newTransferId(() => crypto.getRandomValues(new Uint8Array(10)));
+
 export const SentFile = Schema.Struct({
   name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
   size: Schema.Int.check(

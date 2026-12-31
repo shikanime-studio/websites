@@ -3,8 +3,8 @@ import { Unfit } from "@shikanime-studio/sorties-sdk/contract";
 import { Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { emailOf, planned, refusalIn, TOKEN } from "../../testings/sorties";
 import { setGuests, setNotes } from "./details";
-import { emailOf, planned, refusalIn, TOKEN } from "./sortie-fixture";
 
 const word = fc.stringMatching(/^[a-z]{1,8}$/);
 const guest = fc.record({ name: word, email: word.map(emailOf) });

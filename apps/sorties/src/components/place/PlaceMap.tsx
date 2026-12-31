@@ -1,5 +1,6 @@
 import type { Point } from "../../lib/place/place";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useGoogleMap } from "../../hooks/useGoogleMap";
 import { useWords } from "../../i18n/messages";
 import { openMap, showPin } from "../../lib/place/google-map";
 
@@ -12,32 +13,16 @@ export function PlaceMap({
   onPick: (point: Point) => void;
 }) {
   const t = useWords();
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  const [isMissing, setIsMissing] = useState(false);
   // The map is made once, and calls what is current.
   const pickRef = useRef(onPick);
   useEffect(() => {
     pickRef.current = onPick;
   });
-
-  useEffect(() => {
-    if (!hostRef.current) return;
-    let isGone = false;
-    openMap(hostRef.current, (tapped) => {
+  const { hostRef, map, isMissing } = useGoogleMap((host) =>
+    openMap(host, (tapped) => {
       pickRef.current(tapped);
-    }).then(
-      (opened) => {
-        if (!isGone) setMap(opened);
-      },
-      () => {
-        if (!isGone) setIsMissing(true);
-      },
-    );
-    return () => {
-      isGone = true;
-    };
-  }, []);
+    }),
+  );
 
   const lat = point?.lat;
   const lng = point?.lng;
