@@ -17,6 +17,7 @@ import {
   transferRecipients,
   transfers,
 } from "../schema";
+import { inBucket } from "./stores";
 import { clearExpired, studioHasRoom } from "./studio-room";
 import { expiryDate } from "./transfert";
 
@@ -52,7 +53,15 @@ export interface SendingRules {
 interface Named {
   readonly filename: string;
   readonly size: number;
+  /** What Boites calls its contents, for a file that stays there. */
+  readonly revision?: string | undefined;
 }
+
+/** The columns that say where the contents are, or are to come. */
+const placeOf = (transfer: string, position: number, revision?: string) =>
+  revision === undefined
+    ? ({ storedIn: "bucket", objectKey: fileId(transfer, position) } as const)
+    : ({ storedIn: "boites", objectKey: revision } as const);
 
 /** The sender has no room left, or everyone together has none. */
 type Refused = "full" | "studioFull";
@@ -72,13 +81,13 @@ export interface NewTransfer {
 
 export type Answers = Pick<Received, "fileRequestId" | "senderName">;
 
-/** The bytes that the links of someone hold. */
+/** The bytes that the links of someone hold here, not in Boites. */
 async function usedBy(db: Db, userId: string): Promise<number> {
   const [used] = await db
     .select({ total: sum(transferFiles.sizeBytes).mapWith(Number) })
     .from(transferFiles)
     .innerJoin(transfers, eq(transfers.id, transferFiles.transferId))
-    .where(liveOf(userId));
+    .where(and(liveOf(userId), inBucket));
   return used?.total ?? 0;
 }
 
@@ -89,7 +98,9 @@ async function refusalOf(
   files: readonly Named[],
   { most, mostOfAll }: Pick<NewTransfer, "most" | "mostOfAll">,
 ): Promise<Refused | null> {
-  const requested = files.reduce((total, { size }) => total + size, 0);
+  const requested = files
+    .filter(({ revision }) => revision === undefined)
+    .reduce((total, { size }) => total + size, 0);
   if ((await usedBy(store.db, userId)) + requested > most) return "full";
   return (await studioHasRoom(store, requested, mostOfAll))
     ? null
@@ -111,16 +122,16 @@ const detailsRow = async ({ title, message, password }: Details) => ({
   passwordHash: password === null ? null : await hashPassword(password),
 });
 
-/** D1 takes 100 values in a statement, and a row has five. */
-const RowsAtOnce = 20;
+/** D1 takes 100 values in a statement, and a row has six. */
+const RowsAtOnce = 16;
 
 const insertFiles = (db: Db, id: string, files: readonly Named[]) => {
-  const rows = files.map(({ filename, size }, position) => ({
+  const rows = files.map(({ filename, size, revision }, position) => ({
     transferId: id,
     position,
     filename,
     sizeBytes: size,
-    objectKey: fileId(id, position),
+    ...placeOf(id, position, revision),
   }));
   return Arr.chunksOf(rows, RowsAtOnce).map((some) =>
     db.insert(transferFiles).values(some),
@@ -204,13 +215,16 @@ export interface TakenTransfer extends Omit<NewTransfer, "id"> {
 }
 
 const holdsSame = (
+  id: string,
   kept: readonly TransferFile[],
   files: readonly Named[],
 ): boolean =>
   kept.length === files.length &&
   kept.every(
-    ({ filename, sizeBytes }, at) =>
-      filename === files[at]?.filename && sizeBytes === files[at].size,
+    ({ filename, sizeBytes, objectKey }, at) =>
+      filename === files[at]?.filename &&
+      sizeBytes === files[at].size &&
+      objectKey === placeOf(id, at, files[at].revision).objectKey,
   );
 
 /** Who answers a request must not reach another link of who asked. */
@@ -228,7 +242,7 @@ const isSame = (
   transfer.userId === userId &&
   transfer.sentWith === (asked.sentWith ?? null) &&
   answersSame(received, asked.answers) &&
-  holdsSame(files, asked.files);
+  holdsSame(transfer.id, files, asked.files);
 
 /** Which files of a link have their contents, by their place in it. */
 async function arrivedOf(

@@ -1,4 +1,5 @@
 import type { Draft } from "@shikanime-studio/foundation/sending/draft";
+import type { ChosenFile } from "../lib/boites/picking";
 import type { Handed } from "../lib/handover/handovers";
 import { useAtom } from "@effect/atom-react";
 import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
@@ -14,7 +15,7 @@ import { useSendFiles } from "./useSendFiles";
 
 // Kept while another page shows, such as the settings: an upload goes on.
 const phaseAtom = keepAlive(make<Phase>(Phase.Idle()));
-const pickedAtom = keepAlive(make<readonly File[]>([]));
+const pickedAtom = keepAlive(make<readonly ChosenFile[]>([]));
 const draftAtom = keepAlive(make<Draft>(noDraft));
 
 /** Erases what was handed over long ago and never sent. */
@@ -32,7 +33,7 @@ function useKeptForm(maxBytes: number) {
   const navigate = useNavigate({ from: "/" });
   return {
     ...{ phase, setPhase, picked, draft, setDraft, handed },
-    choose: (files: readonly File[]) => {
+    choose: (files: readonly ChosenFile[]) => {
       setPicked(files);
       setPhase((current) => reduce(current, { _tag: "pick", files, maxBytes }));
     },
@@ -103,7 +104,7 @@ export function useTransfertForm(maxBytes: number, arrived: Handed | null) {
   return {
     ...{ phase, picked, draft, setDraft, handed },
     upload: useUpload(form),
-    add: (files: readonly File[]) => {
+    add: (files: readonly ChosenFile[]) => {
       if (files.length > 0) form.choose([...picked, ...files]);
     },
     remove: (index: number) => {

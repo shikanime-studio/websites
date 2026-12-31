@@ -174,6 +174,57 @@ describe("sendFiles", () => {
   });
 });
 
+describe("files that stay in Boites", () => {
+  it("are left where they are, and the others go in their places", async () => {
+    const file = fc.record({
+      text: fc.string({ minLength: 1 }),
+      isHere: fc.boolean(),
+    });
+    await fc.assert(
+      fc.asyncProperty(
+        transferId,
+        fc.array(file, { minLength: 1, maxLength: 8 }),
+        async (id, files) => {
+          const { server, stored, told } = unreliable([]);
+          const { files: all, ...rest } = transferOf(
+            id,
+            files.map(({ text }) => text),
+          );
+          const transfer = SendFiles.make({
+            ...rest,
+            files: all.map((one, at) =>
+              files[at]?.isHere ? one : { ...one, revision: "in Boites" },
+            ),
+          });
+          const inBoites = files.flatMap(({ isHere }, at) =>
+            isHere ? [] : [at],
+          );
+          const here = files.filter(({ isHere }) => isHere);
+          const progress: SendingProgress[] = [];
+          await Effect.runPromise(
+            sendFiles(
+              { ...server, reserve: () => Effect.succeed(inBoites) },
+              () => Effect.succeed(here.map(({ text }) => new Blob([text]))),
+              (now) => progress.push(now),
+            )(transfer),
+          );
+          expect([...stored]).toEqual(
+            files.flatMap(({ text, isHere }, at) =>
+              isHere ? [[`${id}/${String(at)}`, text]] : [],
+            ),
+          );
+          expect(told).toEqual([here.length]);
+          const total = new Blob(here.map(({ text }) => text)).size;
+          for (const { totalBytes, sentBytes } of progress) {
+            expect(totalBytes).toBe(total);
+            expect(sentBytes).toBeLessThan(total);
+          }
+        },
+      ),
+    );
+  });
+});
+
 describe("what is kept of files to send", () => {
   it("is read back as it was kept", async () => {
     const codec = Schema.fromJsonString(SendFiles);

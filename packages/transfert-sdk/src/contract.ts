@@ -45,6 +45,8 @@ const OpenTransferSchema = Schema.TaggedStruct("open", {
       size: Schema.Number,
     }),
   ),
+  /** Whether they can be saved as one zip. Large ones go one by one. */
+  zip: Schema.Boolean,
   title: Schema.String,
   message: Schema.String,
   expiresAt: Schema.String,
@@ -73,10 +75,25 @@ export class TransferRefused extends Schema.TaggedError<TransferRefused>()(
   {
     /**
      * They are not files that can be sent, the sender has no room left for
-     * them or everyone together has none, or the link has other files.
+     * them or everyone together has none, or the link has other files. For
+     * files in Boites: one changed or is gone, or the sender does not let
+     * Transfert have them any more.
      */
-    reason: Schema.Literals(["invalid", "full", "studioFull", "taken"]),
+    reason: Schema.Literals([
+      "invalid",
+      "full",
+      "studioFull",
+      "taken",
+      "changed",
+      "notAllowed",
+    ]),
   },
+) {}
+
+/** Boites did not say whether it keeps the files. Asking again goes on. */
+export class BoitesAway extends Schema.TaggedError<BoitesAway>()(
+  "BoitesAway",
+  {},
 ) {}
 
 const link = { id: TransferId };
@@ -84,12 +101,20 @@ const Password = Schema.String.check(Schema.isMaxLength(MAX_PASSWORD_LENGTH));
 
 /** What the pages of Transfert ask its server about links. */
 export class TransfertRpcs extends RpcGroup.make(
-  /** Reserves the files. Their contents go to `/api/t`. */
+  /**
+   * Reserves the files. Their contents go to `/api/t`, but for those that stay
+   * in the sender's own Boites.
+   */
   Rpc.make("createTransfer", {
     payload: {
       id: Schema.optional(Schema.String),
       files: Schema.Array(
-        Schema.Struct({ filename: Schema.String, size: Schema.Number }),
+        Schema.Struct({
+          filename: Schema.String,
+          size: Schema.Number,
+          /** What Boites calls the contents of a file that is there. */
+          revision: Schema.optional(Schema.String),
+        }),
       ),
       details: Schema.optional(DetailsSchema),
       recipients: Schema.optional(Schema.Array(Schema.String)),
@@ -99,7 +124,7 @@ export class TransfertRpcs extends RpcGroup.make(
       /** The positions of the files whose contents are there already. */
       arrived: Schema.Array(Schema.Number),
     }),
-    error: Schema.Union([TransferRefused, TooFast]),
+    error: Schema.Union([TransferRefused, TooFast, BoitesAway]),
   }),
   Rpc.make("changeTransfer", {
     payload: { ...link, change: DetailsChangeSchema },

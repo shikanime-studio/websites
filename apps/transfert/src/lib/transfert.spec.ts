@@ -2,7 +2,12 @@ import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { expiryDate, MAX_UPLOAD_SIZE, UploadIntentSchema } from "./transfert";
+import {
+  canZip,
+  expiryDate,
+  MAX_UPLOAD_SIZE,
+  UploadIntentSchema,
+} from "./transfert";
 
 describe("expiryDate", () => {
   it("is as many days later as were chosen, or seven", async () => {
@@ -42,6 +47,16 @@ describe("uploadIntentSchema", () => {
     );
   });
 
+  it("has no limit for the size of a file that stays in Boites", async () => {
+    await fc.assert(
+      fc.property(fc.uuid(), fc.maxSafeInteger(), (revision, size) => {
+        const file = { filename: "film.mov", size };
+        expect(takes([{ ...file, revision }])).toBe(size >= 1);
+        expect(takes([{ ...file, revision: "here" }])).toBe(false);
+      }),
+    );
+  });
+
   it("takes 1 to 50 of them", async () => {
     await fc.assert(
       fc.property(fc.nat(60), (count) => {
@@ -50,6 +65,24 @@ describe("uploadIntentSchema", () => {
           size: 1,
         });
         expect(takes(files)).toBe(count >= 1 && count <= 50);
+      }),
+    );
+  });
+});
+
+describe("canZip", () => {
+  const file = fc.record({
+    sizeBytes: fc.nat({ max: MAX_UPLOAD_SIZE }),
+    storedIn: fc.constantFrom("bucket", "boites"),
+  });
+
+  it("takes all that came from a device, and nothing larger", async () => {
+    await fc.assert(
+      fc.property(fc.array(file, { maxLength: 50 }), (files) => {
+        const total = files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0);
+        const own = files.filter(({ storedIn }) => storedIn === "bucket");
+        if (total > MAX_UPLOAD_SIZE) expect(canZip(files)).toBe(false);
+        else expect(canZip(own)).toBe(true);
       }),
     );
   });
