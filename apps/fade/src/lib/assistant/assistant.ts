@@ -272,6 +272,7 @@ const answers: Answers = {
       value: {
         modules: registry
           .get(pluginsAtom)
+          .filter(({ kind }) => kind !== "patch")
           .map(({ id, label, hint, kind, params }) => ({
             ...{ id, label, hint },
             // These are of the whole photo, whichever step says so.

@@ -12,6 +12,7 @@ import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { trackGradient } from "../../lib/edits/track-gradient";
+import { isFilledAtom } from "../../lib/fill/fill-atoms";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
@@ -50,15 +51,10 @@ export function ModuleControls({
   const shown = params.filter(([, spec]) => (spec.group ?? "") === group);
   const plain = shown.filter(([, { place }]) => place !== "folded");
   const folded = shown.filter(([, { place }]) => place === "folded");
-  const pictured = pictureControlOf(plugin);
-  const hasPictures = pictured?.group === group;
-  const hasPeople = useAtomValue(hasPeopleAtom);
-  const whyNot =
-    hasPictures && picture === undefined
-      ? t("backdrop.none")
-      : plugin.kind === "shape" && !hasPeople
-        ? t("people.off")
-        : undefined;
+  const hasPictures = pictureControlOf(plugin)?.group === group;
+  const isFilled = useAtomValue(isFilledAtom);
+  const ownPicture = isFilled ? undefined : picture;
+  const whyNot = useHurdle(plugin, hasPictures && ownPicture === undefined);
   const set = (param: string, value: number) =>
     dispatch({ _tag: "adjust", module: plugin.id, param, value });
   const sliderOf = ([param, spec]: (typeof params)[number]) => (
@@ -90,7 +86,12 @@ export function ModuleControls({
         onChange={setGroup}
       />
       {hasPictures && (
-        <PictureControl plugin={plugin} layer={id} picture={picture} />
+        <PictureControl
+          plugin={plugin}
+          layer={id}
+          picture={ownPicture}
+          whyNot={isFilled ? t("fill.hurdle.otherPicture") : undefined}
+        />
       )}
       {plain.map(sliderOf)}
       {folded.length > 0 && (
@@ -107,6 +108,15 @@ export function ModuleControls({
         )}
     </div>
   );
+}
+
+/** Why its sliders do nothing now, if that is so. */
+function useHurdle(plugin: RenderPlugin, needsPicture: boolean) {
+  const t = useWords();
+  const hasPeople = useAtomValue(hasPeopleAtom);
+  if (needsPicture) return t("backdrop.none");
+  if (plugin.kind === "shape" && !hasPeople) return t("people.off");
+  return undefined;
 }
 
 /** The groups of what can be set, and the one on show. */

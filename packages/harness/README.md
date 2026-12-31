@@ -42,6 +42,7 @@ some 65 kB: load it with `import()` once it is needed.
 | `Model`        | what answers: a function from what was said to a reply    |
 | `BuiltInModel` | the model of Chrome: is it there, get it, ask it          |
 | `OwnKey`       | a model at a provider where the person signed in          |
+| `PictureModel` | a model there that changes a picture                       |
 | `SignIn`       | signing in there, which gives a key with nothing to copy  |
 | `Conversation` | asks one thing after another, and tells what happens      |
 
@@ -94,6 +95,24 @@ encoded: encrypt it before it is kept, as `access-store.ts` of Fade does.
 
 These models are told all of a conversation, not the last asks: they check that
 what they said before is unchanged.
+
+## Changing a picture
+
+```ts
+const [first] = yield* PictureModel.models(access); // those that take pictures
+const options = { pictures: 1, size: "1K", megapixels: 1 };
+const dollars = yield* PictureModel.priceOf(access, first.id, options); // or null
+const made = yield* PictureModel.make(access, {
+  model: first.id,
+  prompt: "Make the wall blue",
+  pictures: [{ bytes, type: "image/jpeg" }],
+});
+```
+
+Only OpenRouter has these. Every request asks for companies that keep nothing of
+what they are sent, and a model that none of them runs is `missing`. OpenRouter
+wants more than $1 of credit for any picture, and else it is `unpaid`. `made.cost`
+is what it took.
 
 ## Another model
 

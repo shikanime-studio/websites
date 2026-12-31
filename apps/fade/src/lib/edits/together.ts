@@ -1,21 +1,22 @@
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { PhotoEdits, Stamp } from "./edits";
 import { Result } from "effect";
-import { findPlugin } from "../plugins/plugins";
 import { run } from "./edit-commands";
 import { placesIn } from "./edit-graph";
+import { isForOne } from "./edits";
 
 /** Doing to several photos what was done to one, as data. */
 
 /**
- * Whether a command suits any photo. A crop, healed spots and what bends it
- * are made for one, and so is its history.
+ * Whether a command suits any photo. A crop, healed spots, what fills a part and
+ * what bends it are made for one, and so is its history.
  */
 export function isForAll(command: EditCommand): command is DraftCommand {
   switch (command._tag) {
     case "crop":
     case "heal":
     case "reshape":
+    case "fillLayer":
     case "showVersion":
     case "fork":
     case "switchFork":
@@ -24,7 +25,7 @@ export function isForAll(command: EditCommand): command is DraftCommand {
     case "note":
       return false;
     case "adjust":
-      return findPlugin(command.module)?.kind !== "frame";
+      return !isForOne(command.module);
     default:
       return true;
   }

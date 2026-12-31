@@ -36,8 +36,8 @@ A provider passes what you ask on to a model. These two are companies of their
 own, not a part of us:
 
 - [OpenRouter](https://openrouter.ai) has hundreds of models of many companies.
-- [Hugging Face](https://huggingface.co) has open models, and gives an account a
-  small credit each month.
+- [Hugging Face](https://huggingface.co) has open models. You pay for them, and only its
+  paid plan comes with a small credit each month.
 
 1. Open a photo and open the tab **Ask** beside
    **Versions**. On a phone, **Ask for an edit** is in the bar at the top.

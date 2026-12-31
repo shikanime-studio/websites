@@ -76,6 +76,8 @@ export const explainMessages = {
       "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Add step, Retouch people, then choose the color on the wheel.",
     "explain.wig":
       "Makes a wig look like hair: it takes off the plastic shine, and loose strands against a calm backdrop.\nAdd it with Retouch people. Paint a mask where hair isn't found.",
+    "explain.aifill":
+      "Puts something else where you paint, or takes away what is there. The assistant does it with a model at OpenRouter, on an account of yours.\nPaint a little over the edge, say what should be there, and press Fill. Your edits stay on top of it.",
     "explain.relight":
       "Puts another lamp in the scene. People are lit as round, and what is behind them as a wall.\nMove the lamp behind them for a bright rim, and darken the scene to see it better.",
     "explain.recolor":
@@ -160,6 +162,8 @@ export const explainMessages = {
       "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, puis choisissez la couleur sur la roue.",
     "explain.wig":
       "Rend une perruque plus naturelle : enlève le brillant plastique, et les mèches folles devant un fond calme.\nAjoutez-le avec Retoucher les personnes. Peignez un masque là où les cheveux ne sont pas trouvés.",
+    "explain.aifill":
+      "Met autre chose là où vous peignez, ou enlève ce qui s'y trouve. L'assistant s'en charge avec un modèle chez OpenRouter, sur votre propre compte.\nPeignez un peu au-delà du bord, dites ce qui doit s'y trouver, puis appuyez sur Remplir. Vos retouches restent par-dessus.",
     "explain.relight":
       "Ajoute une lampe à la scène. Les personnes sont éclairées en relief, et ce qui est derrière comme un mur.\nPlacez la lampe derrière elles pour un contour lumineux, et assombrissez la scène pour mieux la voir.",
     "explain.recolor":
@@ -244,6 +248,8 @@ export const explainMessages = {
       "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\n「ステップを追加」の「人物をレタッチ」から追加し、ホイールで色を選んでください。",
     "explain.wig":
       "ウィッグを自然な髪に近づけます。人工的なテカリと、落ち着いた背景にはみ出た毛を抑えます。\n「人物をレタッチ」から追加できます。髪が見つからない所はマスクを塗ってください。",
+    "explain.aifill":
+      "塗った部分を別のものに置き換えるか、そこにあるものを消します。アシスタントが OpenRouter のモデルを使い、あなたのアカウントで作ります。\n縁を少し越えて塗り、何を置くかを書いて「塗りつぶす」を押してください。編集はその上に残ります。",
     "explain.relight":
       "シーンにライトを足します。人物は立体として、後ろは壁として照らされます。\nライトを後ろに置くと輪郭が光ります。全体を暗くすると効果がよく見えます。",
     "explain.recolor":

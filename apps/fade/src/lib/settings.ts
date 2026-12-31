@@ -54,6 +54,8 @@ export const SettingsSchema = Schema.Struct({
   /** What the user knows by now that this browser can't do, by id. */
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** The model that fills parts of photos, as its provider calls it. */
+  fillModel: Schema.optional(Schema.String),
   /** Whether the editor has a panel that says how Fade is doing. */
   troubleshooting: Flag,
   /** Whether the effects that were added are sent to the drive. */
