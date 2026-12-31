@@ -20,7 +20,7 @@ const names = fc
 const shade = fc.integer({ min: 40, max: 200 });
 
 const linkButton = (page: Page) =>
-  page.getByRole("button", { name: "Send with a link", exact: true });
+  page.getByRole("button", { name: "A Transfert link", exact: true });
 
 /** Three small photos. */
 async function openThree(page: Page) {

@@ -154,7 +154,7 @@ test("the export is bent as well", async ({ page }) => {
   await expect(tools.getByText(`${Width} × ${Height} pixels`)).toBeVisible();
   await choose(page, "Format", "PNG");
   const download = page.waitForEvent("download");
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   const file = await readFile(await (await download).path());
   const color = await page.evaluate(
     async ({ base64, at: [x, y] }) => {
