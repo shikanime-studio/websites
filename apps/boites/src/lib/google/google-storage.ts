@@ -5,7 +5,7 @@ import { Unavailable } from "@shikanime-studio/vfs";
 import { GoogleRoot } from "@shikanime-studio/vfs/google";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { and, eq, sql } from "drizzle-orm";
-import { Effect, Stream } from "effect";
+import { Effect } from "effect";
 import { people } from "../../schema";
 import { attempt } from "../attempt";
 import { MostParts } from "../storage";
@@ -123,16 +123,9 @@ const readFrom =
   ({ storageName }, part) =>
     storageName === null
       ? Effect.succeed(null)
-      : google.read(storageName, part).pipe(
-          Effect.map((body) =>
-            Stream.fromReadableStream({
-              evaluate: () => body,
-              onError: () =>
-                new Unavailable({ message: "The file was cut off." }),
-            }),
-          ),
-          Effect.catchTag("NotFound", () => Effect.succeed(null)),
-        );
+      : google
+          .read(storageName, part)
+          .pipe(Effect.catchTag("NotFound", () => Effect.succeed(null)));
 
 export const googleStorage = (
   { db }: Pick<Store, "db">,

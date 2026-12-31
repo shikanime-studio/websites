@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
+import { unzipped } from "@shikanime-studio/std/unzipped";
 import * as fc from "fast-check";
-import { unzipSync } from "fflate";
 import { signIn } from "../testings/people";
 import {
   choose,
@@ -83,9 +83,9 @@ test("who opens a link reads its name, its message and its last day", async ({
   await other.getByRole("link", { name: /^Download all/ }).click();
   const saved = await saving;
   expect(saved.suggestedFilename()).toBe(`${said.title}.zip`);
-  expect(
-    Object.keys(unzipSync(readFileSync(await saved.path()))).sort(),
-  ).toEqual(files.map(({ name }) => name).sort());
+  expect([...unzipped(readFileSync(await saved.path())).keys()].sort()).toEqual(
+    files.map(({ name }) => name).sort(),
+  );
 });
 
 test("a link with a password gives nothing without it", async ({

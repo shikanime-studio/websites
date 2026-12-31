@@ -43,8 +43,8 @@ afterAll(() => fade.dispose());
 const Calls = BoxRpcs.omit(
   ...(["box", "changes", "list", "stat", "read", "makeFolder"] as const),
   ...(["move", "remove", "bin", "putBack", "erase", "begin"] as const),
-  ...(["fill", "finish", "cancel", "keep", "letGo"] as const),
-  "readRevision",
+  ...(["fill", "finish", "cancel", "keep", "showKept"] as const),
+  ...(["letGo", "readRevision"] as const),
 );
 const handlers = Layer.merge(
   Calls.toLayer({

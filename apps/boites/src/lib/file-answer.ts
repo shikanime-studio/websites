@@ -8,7 +8,7 @@ import {
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
 import { Denied } from "@shikanime-studio/vfs";
-import { Effect, ErrorReporter, Stream } from "effect";
+import { Effect, ErrorReporter } from "effect";
 import { openBox } from "./boxes";
 import { readContent } from "./contents";
 import { findFile } from "./entries";
@@ -19,7 +19,7 @@ export interface FileOptions {
   readonly telemetry: Layer.Layer<never>;
 }
 
-const refuse = (status: number) => () =>
+export const refuse = (status: number) => () =>
   Effect.succeed(
     new Response(null, {
       status,
@@ -61,23 +61,26 @@ function askedPart(request: Request, size: number) {
   } as const;
 }
 
-const readFile = Effect.fnUntraced(function* (
+export interface Answered {
+  /** For who asks, where it is not found. */
+  readonly id: string;
+  readonly revision: string;
+  readonly name: string;
+  readonly size: number;
+}
+
+/** The bytes of a file, or the part that is asked for. */
+export const answerContent = Effect.fnUntraced(function* (
   store: Store,
-  box: OpenBox,
+  box: Pick<OpenBox, "id" | "owner">,
   request: Request,
-  id: string,
+  { id, revision, name, size }: Answered,
 ) {
-  const {
-    name,
-    sizeBytes: size,
-    contentId: revision,
-  } = yield* findFile(store, box, id);
   const { status, headers, range } = askedPart(request, size);
   const all = headersFor(request, name);
   for (const [key, value] of Object.entries(headers)) all.set(key, value);
   if (!range) return new Response(null, { status, headers: all });
-  const bytes = yield* readContent(store, box, { id, revision }, range);
-  const body = yield* Stream.toReadableStreamEffect(bytes);
+  const body = yield* readContent(store, box, { id, revision }, range);
   return new Response(body, { status, headers: all });
 });
 
@@ -95,7 +98,11 @@ export const answerFile = (
     const caller = yield* callerOf(request.headers);
     if (!caller) return yield* new Denied();
     const box = yield* openBox(store, caller, DriveBox);
-    return yield* readFile(store, box, request, id);
+    const file = yield* findFile(store, box, id);
+    return yield* answerContent(store, box, request, {
+      ...{ id, revision: file.contentId },
+      ...{ name: file.name, size: file.sizeBytes },
+    });
   }).pipe(
     Effect.catchTags({
       Denied: refuse(403),

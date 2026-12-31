@@ -1,7 +1,7 @@
 import type { Incoming, Storage } from "./storage";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/server";
-import { Effect, Stream } from "effect";
+import { Effect } from "effect";
 import { attempt } from "./attempt";
 import { MostParts } from "./storage";
 
@@ -55,12 +55,6 @@ const complete = async (
   return null;
 };
 
-const streamOf = ({ body }: R2ObjectBody) =>
-  Stream.fromReadableStream({
-    evaluate: () => body,
-    onError: () => new Unavailable({ message: "The file was cut off." }),
-  });
-
 export const r2Storage = (bucket: R2Bucket): Storage => ({
   largest: MostParts * PartSize,
   together: 3,
@@ -95,7 +89,7 @@ export const r2Storage = (bucket: R2Bucket): Storage => ({
   read: ({ id }, range) =>
     Effect.map(
       attempt(() => bucket.get(keyOf(id), { range })),
-      (object) => object && streamOf(object),
+      (object) => object && object.body,
     ),
   erase: (contents) =>
     attempt(() => bucket.delete(contents.map(({ id }) => keyOf(id)))),

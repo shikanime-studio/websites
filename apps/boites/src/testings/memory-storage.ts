@@ -1,11 +1,11 @@
 import type { Storage } from "../lib/storage";
 import { Buffer } from "node:buffer";
 import { PartSize } from "@shikanime-studio/vfs/server";
-import { Effect, Stream } from "effect";
+import { Effect } from "effect";
 
 /** Another storage, to see that nothing outside of R2's needs R2. */
 export function memoryStorage() {
-  const contents = new Map<string, Uint8Array>();
+  const contents = new Map<string, Uint8Array<ArrayBuffer>>();
   const sessions = new Map<string, Map<string, Uint8Array>>();
   let last = 0;
 
@@ -42,7 +42,7 @@ export function memoryStorage() {
       Effect.sync(() => {
         const bytes = contents.get(id);
         return bytes
-          ? Stream.succeed(bytes.slice(offset, offset + length))
+          ? new Blob([bytes.slice(offset, offset + length)]).stream()
           : null;
       }),
     erase: (gone) =>

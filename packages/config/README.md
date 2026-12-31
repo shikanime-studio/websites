@@ -8,6 +8,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint` | `eslint.config.ts`                      |
 | `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
 | `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
+| `./sized-pictures`   | `sizedPictures`, which makes pictures smaller                      | `vite.config.ts`                        |
 | `./vitest`           | `componentTests`, `moduleTests`                                    | `vitest.config.ts`                      |
 | `./playwright`       | `studioBrowserTests`                                               | `playwright.config.ts`                  |
 | `./settings-page`    | `testSharedSettings`, `chooseInNavbar`, `openSettings`             | `tests/e2e`                             |

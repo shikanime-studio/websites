@@ -13,7 +13,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { entries } from "../schema";
 import { attempt, attemptOnce } from "./attempt";
-import { readContent } from "./contents";
+import { readContent, streamOf } from "./contents";
 import { asKept, countChange, thisChange } from "./store";
 
 /**
@@ -278,4 +278,5 @@ export const read = (store: Store, box: OpenBox, id: string, part: Asked) =>
     ),
     // It may have been replaced between the two questions.
     Effect.retry({ times: 1, while: ({ _tag }) => _tag === "NotFound" }),
+    Effect.map(streamOf),
   );

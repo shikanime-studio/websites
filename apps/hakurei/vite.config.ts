@@ -1,6 +1,6 @@
+import { sizedPictures } from "@shikanime-studio/config/sized-pictures";
 import { studioApp } from "@shikanime-studio/config/vite";
 import { defineConfig } from "vite";
-import { imagetools } from "vite-imagetools";
 
 const typeface = /\.woff2?$/;
 
@@ -10,5 +10,5 @@ export default defineConfig({
     // would otherwise all be in the styles, which hold up the first paint.
     assetsInlineLimit: (file) => (typeface.test(file) ? false : undefined),
   },
-  plugins: [imagetools(), studioApp({ app: "hakurei", pages: ["/"] })],
+  plugins: [sizedPictures(), studioApp({ app: "hakurei", pages: ["/"] })],
 });

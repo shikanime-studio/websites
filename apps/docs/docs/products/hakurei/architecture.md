@@ -45,9 +45,9 @@ The rules are pure functions, and `src/components/duel/` draws what they return.
 
 ## The pictures
 
-`vite-imagetools` makes each picture smaller when the site is built, in the
-widths and formats that its import asks for. A browser takes the one that fits
-its screen.
+`sizedPictures` of `packages/config` makes each picture smaller when the site is
+built, in the widths and formats that its import asks for. A browser takes the
+one that fits its screen.
 
 ## The fonts
 

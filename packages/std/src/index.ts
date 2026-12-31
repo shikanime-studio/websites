@@ -16,3 +16,5 @@ export * as Settings from "./settings";
 export * as Signature from "./signature";
 /** Secrets for links that nobody can guess. */
 export * as Token from "./token";
+/** Puts files into one zip while it is sent. */
+export * as Zip from "./zip";

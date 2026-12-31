@@ -1,4 +1,14 @@
-import type { Picture } from "vite-imagetools";
+/** A picture in several sizes, as `sizedPictures` makes them. */
+export interface Picture {
+  /** By format, the addresses with their widths. */
+  readonly sources: Readonly<Record<string, string>>;
+  /** The widest, for a browser that knows no other. */
+  readonly img: {
+    readonly src: string;
+    readonly w: number;
+    readonly h: number;
+  };
+}
 
 /** A picture of the game, which says nothing that the text doesn't. */
 export function Scene({

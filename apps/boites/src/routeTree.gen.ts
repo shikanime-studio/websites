@@ -22,6 +22,7 @@ import { Route as GuideSplatRouteImport } from './routes/guide/$'
 import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiFilesIdRouteImport } from './routes/api/files/$id'
+import { Route as ApiKeptPassRevisionRouteImport } from './routes/api/kept/$pass.$revision'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const ApiFilesIdRoute = ApiFilesIdRouteImport.update({
   path: '/api/files/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKeptPassRevisionRoute = ApiKeptPassRevisionRouteImport.update({
+  id: '/api/kept/$pass/$revision',
+  path: '/api/kept/$pass/$revision',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
+  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
+  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/legal/$page': typeof LegalPageRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/files/$id': typeof ApiFilesIdRoute
+  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
+    | '/api/kept/$pass/$revision'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
+    | '/api/kept/$pass/$revision'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/api/auth/$'
     | '/api/files/$id'
+    | '/api/kept/$pass/$revision'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   LegalPageRoute: typeof LegalPageRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiFilesIdRoute: typeof ApiFilesIdRoute
+  ApiKeptPassRevisionRoute: typeof ApiKeptPassRevisionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFilesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/kept/$pass/$revision': {
+      id: '/api/kept/$pass/$revision'
+      path: '/api/kept/$pass/$revision'
+      fullPath: '/api/kept/$pass/$revision'
+      preLoaderRoute: typeof ApiKeptPassRevisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesIdRoute: ApiFilesIdRoute,
+  ApiKeptPassRevisionRoute: ApiKeptPassRevisionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

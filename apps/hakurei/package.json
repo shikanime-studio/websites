@@ -45,7 +45,6 @@
     "fast-check": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
-    "vite-imagetools": "catalog:build",
     "vitest": "catalog:test",
     "wrangler": "catalog:infra"
   },
