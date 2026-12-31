@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoitesRouteImport } from './routes/boites'
-import { Route as HandedOverRouteImport } from './routes/handed-over'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
@@ -42,11 +41,6 @@ const IndexRoute = IndexRouteImport.update({
 const BoitesRoute = BoitesRouteImport.update({
   id: '/boites',
   path: '/boites',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HandedOverRoute = HandedOverRouteImport.update({
-  id: '/handed-over',
-  path: '/handed-over',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -159,7 +153,6 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/boites': typeof BoitesRoute
-  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -185,7 +178,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/boites': typeof BoitesRoute
-  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -212,7 +204,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/boites': typeof BoitesRoute
-  '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -240,7 +231,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/boites'
-    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -266,7 +256,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/boites'
-    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -292,7 +281,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/boites'
-    | '/handed-over'
     | '/projects'
     | '/settings'
     | '/sign-in-failed'
@@ -319,7 +307,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BoitesRoute: typeof BoitesRoute
-  HandedOverRoute: typeof HandedOverRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
@@ -357,13 +344,6 @@ declare module '@tanstack/react-router' {
       path: '/boites'
       fullPath: '/boites'
       preLoaderRoute: typeof BoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/handed-over': {
-      id: '/handed-over'
-      path: '/handed-over'
-      fullPath: '/handed-over'
-      preLoaderRoute: typeof HandedOverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -519,7 +499,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoitesRoute: BoitesRoute,
-  HandedOverRoute: HandedOverRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,

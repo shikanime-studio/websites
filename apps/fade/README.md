@@ -51,9 +51,7 @@ device of yours, or let an assistant see them.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
 - Every edit is a version. Go back to any of them, or fork from it. Pin those
-  that matter, and write notes on them.
-- Every export of a project is kept as a release, with the edits of that moment.
-  Look at it, export it again, or take its edits back.
+  that matter, and write notes on them. The version you exported says when.
 - Fade starts with your projects. After a refresh the same project, photo and
   filter are open again. When the browser
   wants to ask first, one button does it.

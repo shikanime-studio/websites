@@ -1,6 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answerForAccounts } from "./accounts";
 
@@ -18,16 +17,6 @@ const story = fc.record({
   owner: someone,
   guest: someone,
   project: fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/),
-});
-
-const sent = fc.record({
-  id: fc.stringMatching(/^[a-z0-9]{20}$/),
-  number: fc.integer({ min: 1, max: 99 }),
-  name: fc.stringMatching(/^[A-Z][a-z]{3,9}$/),
-  photos: fc.integer({ min: 1, max: 50 }),
-  expiresAt: fc
-    .integer({ min: 1, max: 30 })
-    .map((days) => Date.now() + days * 86_400_000),
 });
 
 const phone = { width: 390, height: 844 };
@@ -75,23 +64,6 @@ test("someone shares a project, and a guest joins it", async ({ browser }) => {
     mine.getByRole("list", { name: "Invited" }).getByText(guest.email),
   ).toBeVisible();
 
-  // A release that was sent is there until its link ends.
-  const id = mine.url().split("/").at(-1);
-  const release = await generated("Release", sent);
-  await mine.evaluate(
-    async ([project, release]) => {
-      const call = {
-        ...{ _tag: "Request", id: "1", tag: "keepRelease", headers: [] },
-        payload: { project, release },
-      };
-      const headers = { "content-type": "application/json" };
-      const body = JSON.stringify([call]);
-      await fetch("/rpc", { method: "POST", headers, body });
-    },
-    [id, release] as const,
-  );
-  await mine.reload();
-
   const theirs = await enter(browser, guest);
   await expect(
     theirs.getByText(`${owner.name} invites you to ${project}`),
@@ -99,14 +71,6 @@ test("someone shares a project, and a guest joins it", async ({ browser }) => {
   await theirs.getByRole("button", { name: "Join" }).click();
   await theirs.getByRole("link", { name: new RegExp(project) }).click();
   await expect(theirs.getByText(`${guest.name} (you)`)).toBeVisible();
-  const releases = theirs.getByRole("list", { name: "Sent photos" });
-  await expect(releases).toContainText(
-    `Release ${release.number}: ${release.name}`,
-  );
-  await expect(releases).toContainText(`from ${owner.name}`);
-  await expect(releases.getByRole("link")).toHaveAttribute(
-    ...(["href", new RegExp(`/t/${release.id}$`)] as const),
-  );
   // They see what only the owner does, and can't do it.
   await expect(theirs.getByLabel("Email address")).toBeDisabled();
   await expect(theirs.getByRole("button", { name: "Rename" })).toBeDisabled();

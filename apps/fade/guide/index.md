@@ -52,7 +52,7 @@ behind the name **Fade**.
   some of them
 - [Edit several photos](./edit-several-photos.md) in the same way
 - [Export photos](./export.md) as files, and
-  [return to an export](./releases.md)
+  [find an export again](./export.md#find-an-export-again)
 
 ### Work with others and on other devices
 

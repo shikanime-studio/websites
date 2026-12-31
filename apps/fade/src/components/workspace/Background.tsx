@@ -6,6 +6,7 @@ import { sendWaitingAtom, syncAtom } from "../../lib/drive/drive-atoms";
 import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
 import { editSessionAtom } from "../../lib/edits/edit-session";
 import { editTogetherAtom } from "../../lib/edits/together-atoms";
+import { keepOldReleasesAtom } from "../../lib/projects/old-releases-atoms";
 import {
   makeCoverAtom,
   makeMadeCoverAtom,
@@ -17,12 +18,11 @@ import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { RatingsNotWritten } from "../attention/RatingsNotWritten";
 import { DeviceDoor } from "../devices/DeviceDoor";
-import { SettleLinks } from "../releases/SettleLinks";
 
 /**
  * What goes on whichever page is open: the edits of the photo, its project, the
- * drive, an assistant with what it asks, the other devices of the person, and the
- * links that were made in Transfert. It tells the warning sign as well.
+ * drive, an assistant with what it asks, and the other devices of the person. It tells
+ * the warning sign as well.
  */
 export function Background() {
   useAtomInitialValues([[ownAssistantToolsAtom, ownAssistantTools]]);
@@ -33,6 +33,7 @@ export function Background() {
   useAtomMount(sendWaitingAtom);
   useAtomMount(sendEffectsAtom);
   useAtomMount(rememberProjectAtom);
+  useAtomMount(keepOldReleasesAtom);
   useAtomMount(makeCoverAtom);
   useAtomMount(makeMadeCoverAtom);
   useAtomMount(resumeWritingAtom);
@@ -43,7 +44,6 @@ export function Background() {
       <LeftOutEffects />
       <RatingsNotWritten />
       <DeviceDoor />
-      <SettleLinks />
     </>
   );
 }

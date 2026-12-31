@@ -31,7 +31,6 @@ import type {
   ProjectGone,
 } from "./projects/project-atoms";
 import type { PutBack } from "./ratings/write-files";
-import type { ReleaseEmpty } from "./releases/release-atoms";
 import { Cause, Match, Option } from "effect";
 
 /** An encoder has no room for so many pixels. */
@@ -51,7 +50,6 @@ export type Failure =
   | NothingPicked
   | NoneFound
   | ProjectGone
-  | ReleaseEmpty
   | PictureMissing
   | UnreadablePhoto
   | NotesDamaged
@@ -98,7 +96,6 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PickFailed: () => "add.folderFailed",
   PictureMissing: () => "backdrop.missing",
   ProjectGone: () => "failed.projectGone",
-  ReleaseEmpty: () => "failed.releaseEmpty",
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",

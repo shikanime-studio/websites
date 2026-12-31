@@ -37,11 +37,8 @@ put there.
 
 ## Send the photos with a link
 
-[Send them with a link](./export.md#send-photos-with-a-link), or a whole
-[release](./releases.md#send-a-release-with-a-link). When all the photos are from
-one shared project, everyone in it finds the link on the project's page in Fade,
-under **Sent photos**, until it ends. Who can only look at the project can send
-photos too, but the others don't see that link.
+[Send them with a link](./export.md#send-photos-with-a-link) to anyone, also to
+who isn't in the project. Who can only look at the project can do that too.
 
 ## Know what the others get
 

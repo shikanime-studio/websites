@@ -74,8 +74,8 @@ you're in, and **Open** in the message takes you to the new one.
 
 Double-click its name, type another one, and press `Enter`. The dots on its card
 rename and delete it too, and so does a right click. On a phone, use the dots, or
-hold a finger on the card. Deleting a project deletes its edits and
-[releases](./releases.md), and never the photos.
+hold a finger on the card. Deleting a project deletes its edits, and never the
+photos.
 
 ## Work without folders
 
