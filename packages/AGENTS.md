@@ -28,11 +28,11 @@ which has a `build`. Apps use its TypeScript as it is.
 ## Which may use which
 
 ```text
-std, design  <-  sdk, email, vfs  <-  <app>-sdk  <-  foundation  <-  apps
+std, design, platform  <-  sdk, email, vfs  <-  <app>-sdk  <-  foundation  <-  apps
 ```
 
-Never import against the arrows. `packages/std` and `packages/design` know no
-other package of ours.
+Never import against the arrows. `packages/std`, `packages/design` and
+`packages/platform` know no other package of ours.
 
 ## Packages of an app's calls
 

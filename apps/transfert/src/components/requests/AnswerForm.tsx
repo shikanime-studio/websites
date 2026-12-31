@@ -1,4 +1,5 @@
 import type { AskedFor } from "@shikanime-studio/transfert-sdk/requests";
+import type { ComponentProps, PropsWithChildren } from "react";
 import type { Said } from "./AnswerFields";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
@@ -9,46 +10,58 @@ import { useAnswering } from "../../hooks/requests/useAnswering";
 import { useDay } from "../../hooks/useDay";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useWords } from "../../i18n/messages";
+import { Answering } from "../../lib/requests/answering";
 import { PickedFiles } from "../sending/PickedFiles";
 import { AnswerFields } from "./AnswerFields";
 
 /** Sends files to who asked for them. It takes no account. */
 export function AnswerForm({ asked }: { asked: AskedFor }) {
-  const { stage, files, choose, send, stop } = useAnswering(asked.id);
+  const { answering, choose, send, stop } = useAnswering(asked.id);
   const [said, setSaid] = useState<Said>({ from: null, message: "" });
-  switch (stage._tag) {
-    case "Working":
-      return (
-        <SendingFiles count={files.length} onStop={stop} step={stage.step} />
-      );
-    case "Sent":
-      return (
-        <AnswerSent
-          count={stage.count}
+  return Answering.$match(answering, {
+    Choosing: () => <ToAnswer asked={asked} files={[]} onChoose={choose} />,
+    Writing: ({ files, failure }) => (
+      <ToAnswer asked={asked} files={files} onChoose={choose}>
+        <AnswerFields
+          failure={failure}
           name={asked.from}
-          onMore={() => {
-            choose([]);
-            setSaid({ ...said, message: "" });
-          }}
+          onSaid={setSaid}
+          onSend={send}
+          said={said}
         />
-      );
-    case "Writing":
-      return (
-        <div className="flex w-full flex-col gap-4">
-          <WhatIsAsked asked={asked} />
-          <AnswerFiles files={files} onChoose={choose} />
-          {files.length > 0 ? (
-            <AnswerFields
-              failure={stage.failure}
-              name={asked.from}
-              onSaid={setSaid}
-              onSend={send}
-              said={said}
-            />
-          ) : null}
-        </div>
-      );
-  }
+      </ToAnswer>
+    ),
+    Working: ({ files, step }) => (
+      <SendingFiles count={files.length} onStop={stop} step={step} />
+    ),
+    Sent: ({ count }) => (
+      <AnswerSent
+        count={count}
+        name={asked.from}
+        onMore={() => {
+          choose([]);
+          setSaid({ ...said, message: "" });
+        }}
+      />
+    ),
+  });
+}
+
+/** What is asked for, the files for it, and what goes with them. */
+function ToAnswer({
+  asked,
+  children,
+  ...picking
+}: PropsWithChildren<
+  { asked: AskedFor } & ComponentProps<typeof AnswerFiles>
+>) {
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <WhatIsAsked asked={asked} />
+      <AnswerFiles {...picking} />
+      {children}
+    </div>
+  );
 }
 
 function WhatIsAsked({

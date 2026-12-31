@@ -16,6 +16,7 @@ description:
    | sign-in, header, settings, error words  | `packages/foundation`     |
    | what an app answers                     | `packages/<app>-sdk`      |
    | how apps call each other                | `packages/sdk`            |
+   | what an app needs of its host | `packages/platform` |
    | lint, build and test setup              | `packages/config`         |
    | only one app needs it                   | that app, not a package   |
 

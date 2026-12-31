@@ -1,7 +1,5 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "./schema";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
 
 /**
  * All that Fade has from Cloudflare, under names that say what it is for. Only
@@ -14,9 +12,7 @@ export { tracing } from "cloudflare:workers";
 export const told: object = env;
 
 /** The database of this app. */
-export type Database = DrizzleD1Database<Schema>;
-
-export const openDatabase = (): Database => drizzle<Schema>(env.DB);
+export const openDatabase = () => openD1(env.DB);
 
 /** How often something may be asked. */
 export const paces = {
