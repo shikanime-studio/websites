@@ -1,6 +1,7 @@
 import { useExportedSize } from "../../hooks/export/useExportedSize";
 import { useWords } from "../../i18n/messages";
 import { Needing } from "../attention/Needing";
+import { SendToSortie } from "../sortie/SendToSortie";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
 import { ExportTo } from "./ExportTo";
@@ -22,6 +23,7 @@ export function SaveAndSend() {
               <SaveHere {...save} />
               <SaveToDrive {...save} />
               <SendLink {...save} />
+              <SendToSortie {...save} />
             </ExportTo>
           );
         }}

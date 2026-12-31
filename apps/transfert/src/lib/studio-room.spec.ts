@@ -1,6 +1,7 @@
 import type { Schema } from "../schema";
 import type { Platform } from "./drive/drive-fixture";
 import type { DriveFiles } from "./drive/drive-store";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import * as fc from "fast-check";
@@ -17,7 +18,6 @@ import { newPerson, startPlatform } from "./drive/drive-fixture";
 import { makeDriveStore } from "./drive/drive-store";
 import { studioHasRoom } from "./studio-room";
 import { takeTransfer } from "./transfer-store";
-import { randomTransferId } from "./transfert";
 
 // On a database and a bucket that are Cloudflare's own, run here.
 vi.setConfig({ testTimeout: 60_000 });

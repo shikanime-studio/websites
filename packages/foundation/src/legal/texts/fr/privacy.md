@@ -131,10 +131,12 @@ Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
 quatre cas, et seulement si vous le lancez : quand vous synchronisez ou
 partagez un projet, dont les fichiers sont alors dans [Boites](#boites), chez son
 propriétaire, et vus par tous ses membres, quand vous ouvrez un dossier d'un de
-vos appareils sur un autre, quand vous envoyez des photos avec
-un lien, que [Transfert](#transfert) garde alors, et quand vous connectez un
-assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
-visages et les personnes dans une photo se fait sur votre appareil, et
+vos appareils sur un autre, quand vous envoyez des photos avec un lien ou à une
+[sortie](#sorties), que [Transfert](#transfert) garde alors, et quand vous
+connectez un assistant, dont l'éditeur reçoit alors les aperçus qu'il demande.
+Les photos envoyées à une sortie sont vues par tous ses participants. Fade ne
+voit vos sorties que si vous l'y autorisez, et n'en garde pas la liste. Trouver
+les visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo

@@ -15,3 +15,6 @@ export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 /** Where people keep their files. */
 export const BOITES_SITE = siteOf("boites", "VITE_BOITES_SITE");
+
+/** Where people plan what they do together, and get its photos. */
+export const SORTIES_SITE = siteOf("sorties", "VITE_SORTIES_SITE");

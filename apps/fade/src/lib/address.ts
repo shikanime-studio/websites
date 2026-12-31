@@ -80,7 +80,7 @@ export const editorSearch = Schema.toStandardSchemaV1(
     workspace,
     photo: orNothing(text),
     only: orNothing(text),
-    modal: oneOf(["fullscreen", "versions", "add", "share"]),
+    modal: oneOf(["fullscreen", "versions", "add", "share", "sortie"]),
     details: oneOf(["open"]),
   }),
 );

@@ -7,6 +7,7 @@ import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { DriveFiles } from "./drive/drive-store";
 import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
+import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
 import {
@@ -16,7 +17,7 @@ import {
   transfers,
 } from "../schema";
 import { clearExpired, studioHasRoom } from "./studio-room";
-import { expiryDate, randomTransferId } from "./transfert";
+import { expiryDate } from "./transfert";
 
 /** The links, their files, and the contents of these in the bucket. */
 
