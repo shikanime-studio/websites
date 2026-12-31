@@ -1,22 +1,13 @@
 ---
-position: 4
+position: 10
+label: Films and music
 ---
 
-# Photos and media
+# Films, series and music
 
-Two groups of services keep photos, and films, series and music.
-
-## Photos
-
-Immich keeps photos from phones and cameras. It has four parts: the server, a
-service that recognizes faces and things, a PostgreSQL database and a Valkey
-queue. The photos are on a volume with backups every day.
-
-It is not where [Fade](../products/fade/index.md) or
-[Transfert](../products/transfert/index.md) keep their files. Those apps run on
-Cloudflare and know nothing of the cluster.
-
-## Films, series and music
+One service plays the library, and the others fill it and keep it in order.
+People need only two of them: Jellyfin to watch, and Seerr to ask for something.
+Photos are in [Immich](./immich.md).
 
 ```mermaid
 flowchart TB
@@ -30,16 +21,29 @@ flowchart TB
   L --> J[Jellyfin] --> W[Watching]
 ```
 
-| Step     | Service                        | Does                                            |
-| -------- | ------------------------------ | ----------------------------------------------- |
-| ask      | Seerr                          | takes requests                                  |
-| manage   | Radarr, Sonarr, Lidarr         | films, series and music; they own the library   |
-| search   | Prowlarr                       | knows where to look, for all of them            |
-| download | qBittorrent                    | downloads; a job clears broken ones             |
-| complete | Bazarr, Metatube               | subtitles and descriptions                      |
-| clean    | Maintainerr                    | removes what nobody watches                     |
-| watch    | Jellyfin                       | plays the library                               |
+| Step     | Service                | Does                                                              |
+| -------- | ---------------------- | ----------------------------------------------------------------- |
+| ask      | Seerr                  | takes requests                                                    |
+| manage   | Radarr, Sonarr, Lidarr | films, series and music; they own the library                     |
+| choose   | Profilarr              | tells Radarr and Sonarr which quality to prefer                   |
+| search   | Prowlarr               | knows where to look, for all of them                              |
+| download | qBittorrent            | downloads; a job clears broken ones                               |
+| complete | Bazarr, Metatube       | subtitles and descriptions                                        |
+| clean    | Maintainerr            | removes what nobody watches                                       |
+| watch    | Jellyfin               | plays the library, in a browser, on a phone or on a television    |
 
-- Downloads and the library are separate volumes. A file reaches the library
-  only when its manager has renamed and sorted it.
+## At a glance
+
+| About | In short |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Used from   | the Jellyfin apps, or a browser                                                              |
+| Sign-in     | the people in [lldap](./foundation.md#sign-in) for Jellyfin and Seerr, Authelia for most of the others       |
+| Data        | the library on large [volumes](../infrastructure/storage.md#volumes); settings on small ones, and databases for most |
+| If it stops | without Jellyfin nobody can watch; without the others, nothing new arrives                   |
+| Folders     | `jellyfin`, `seerr`, `servarr`, `prowlarr`, `qbittorrent`, and one for each of the others    |
+
+## Good to know
+
+- A file reaches the library only when its manager has renamed and sorted it.
+  Downloads are in a folder of the same volume, so it doesn't have to be copied.
 - Jellyfin converts video on the graphics chip of the machine it runs on.

@@ -35,10 +35,40 @@ It is described in two places:
 | settings, accounts, access           | `apps/hermes-agent` in `manifests`    |
 | the program and its tools, as an image | `machines`                          |
 
-Its skills come from [`skills`](../contributing/skills.md), and it updates them
-by itself. Its memory, sessions and jobs are on its volume.
+Its memory, sessions, jobs and skills are on its volume.
 
 **Never run a second `automata`** with the same accounts: both would answer.
+
+### How it uses the skills
+
+`automata` keeps a clone of the [skills](../contributing/skills.md) and updates
+it by itself. The agent that people talk to loads none of them. It hands work to
+other roles of the same program, which do:
+
+```mermaid
+flowchart TB
+  P[Person] -->|request| M[Main agent]
+  W[Webhook] -->|event| M
+  M -->|card on the board| O[orchestrator]
+  O --> C[coder]
+  O --> D[designer]
+  O --> R[reviewer]
+  C --> S[(Clone of skills)]
+  D --> S
+  R --> S
+```
+
+| Role           | Does                                                       | Begins with     |
+| -------------- | ---------------------------------------------------------- | --------------- |
+| the main agent | talks with people, decides whether an event needs work     | no skill        |
+| `orchestrator` | plans, starts the others, checks what they made            | what the card names |
+| `coder`        | writes and repairs code                                    | `sks-harness`   |
+| `designer`     | makes what people see                                      | `sks-harness`   |
+| `reviewer`     | reviews changes, sorts issues                              | `sks-harness`   |
+
+`sks-harness` leads to the skill that fits the task. The agents on the machines
+keep a clone in the same way. To set up another agent like this, see
+[Give skills to a service agent](./guides/give-skills-to-an-agent.md).
 
 ## The agents on the machines
 
