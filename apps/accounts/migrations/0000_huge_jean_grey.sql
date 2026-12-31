@@ -16,7 +16,6 @@ CREATE TABLE `account` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `jwks` (
     `id` text PRIMARY KEY NOT NULL,
     `public_key` text NOT NULL,
@@ -26,7 +25,6 @@ CREATE TABLE `jwks` (
     `alg` text,
     `crv` text
 );
---> statement-breakpoint
 CREATE TABLE `oauth_access_token` (
     `id` text PRIMARY KEY NOT NULL,
     `token` text NOT NULL,
@@ -53,16 +51,13 @@ CREATE TABLE `oauth_access_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_access_token_token_unique` ON `oauth_access_token` (
     `token`
 );
---> statement-breakpoint
 CREATE TABLE `oauth_client_assertion` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `oauth_client_resource` (
     `id` text PRIMARY KEY NOT NULL,
     `client_id` text NOT NULL,
@@ -76,7 +71,6 @@ CREATE TABLE `oauth_client_resource` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `oauth_client` (
     `id` text PRIMARY KEY NOT NULL,
     `client_id` text NOT NULL,
@@ -118,11 +112,9 @@ CREATE TABLE `oauth_client` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_client_client_id_unique` ON `oauth_client` (
     `client_id`
 );
---> statement-breakpoint
 CREATE TABLE `oauth_consent` (
     `id` text PRIMARY KEY NOT NULL,
     `client_id` text NOT NULL,
@@ -140,7 +132,6 @@ CREATE TABLE `oauth_consent` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `oauth_refresh_token` (
     `id` text PRIMARY KEY NOT NULL,
     `token` text NOT NULL,
@@ -170,10 +161,8 @@ CREATE TABLE `oauth_refresh_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_refresh_token_token_unique`
 ON `oauth_refresh_token` (`token`);
---> statement-breakpoint
 CREATE TABLE `oauth_resource` (
     `id` text PRIMARY KEY NOT NULL,
     `identifier` text NOT NULL,
@@ -191,18 +180,15 @@ CREATE TABLE `oauth_resource` (
     `policy_version` integer DEFAULT 1,
     `metadata` text
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_resource_identifier_unique` ON `oauth_resource` (
     `identifier`
 );
---> statement-breakpoint
 CREATE TABLE `rate_limits` (
     `id` text PRIMARY KEY NOT NULL,
     `key` text,
     `count` integer,
     `last_request` integer
 );
---> statement-breakpoint
 CREATE TABLE `session` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL,
@@ -216,9 +202,7 @@ CREATE TABLE `session` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);
---> statement-breakpoint
 CREATE TABLE `user` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -228,9 +212,7 @@ CREATE TABLE `user` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);
---> statement-breakpoint
 CREATE TABLE `verification` (
     `id` text PRIMARY KEY NOT NULL,
     `identifier` text NOT NULL,

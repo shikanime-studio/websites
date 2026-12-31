@@ -94,10 +94,17 @@ function FoundLine({
           {icon}
         </span>
       )}
-      <span className="flex-1 truncate">
-        {amount === undefined || !range ? label : range.labelAt(amount)}
+      {/* The detail goes below the name where both don't fit on a line. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+        <span className="max-w-full grow truncate">
+          {amount === undefined || !range ? label : range.labelAt(amount)}
+        </span>
+        {detail && (
+          <Text maxLines={1} type="supporting">
+            {detail}
+          </Text>
+        )}
       </span>
-      {detail && <Text type="supporting">{detail}</Text>}
       {leadsTo !== undefined && <StudioLeaving to={leadsTo} />}
     </span>
   );

@@ -2,7 +2,7 @@
 import type { Reply, Request } from "@shikanime-studio/mcp";
 import type { DraftCommand } from "../edits/edit-commands";
 import type { PhotoEdits } from "../edits/edits";
-import { fileURLToPath } from "node:url";
+import { expectBuilt } from "@shikanime-studio/design/testings/built-file";
 import { Effect, Layer, Option } from "effect";
 import { Tool } from "effect/ai";
 import * as fc from "fast-check";
@@ -69,11 +69,13 @@ const exposures = fc.uniqueArray(
 
 describe("the commands an assistant is told of", () => {
   it("are those that Fade has", async () => {
-    // Run the tests with -u to write it again after a command has changed.
+    // Run the tests with -u to write it again after a command has changed, then
+    // `nix fmt`.
     const file = "../../../../../packages/mcp/src/apps/fade-commands.json";
     const schema = Tool.getJsonSchemaFromSchema(DraftCommandSchema);
-    await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot(
-      fileURLToPath(new URL(file, import.meta.url)),
+    await expectBuilt(
+      `${JSON.stringify(schema, null, 2)}\n`,
+      new URL(file, import.meta.url),
     );
   });
 });

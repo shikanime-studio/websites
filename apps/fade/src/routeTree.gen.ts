@@ -8,511 +8,511 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as BoitesRouteImport } from './routes/boites'
-import { Route as ProjectsRouteImport } from './routes/projects'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as SignedInRouteImport } from './routes/signed-in'
-import { Route as SortiesRouteImport } from './routes/sorties'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as DotwellKnownOauthCimdRouteImport } from './routes/[.]well-known/oauth-cimd'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as ModulesIndexRouteImport } from './routes/modules/index'
-import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
-import { Route as ModulesReviewRouteImport } from './routes/modules/review'
-import { Route as ModulesSendRouteImport } from './routes/modules/send'
-import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
-import { Route as RpcIndexRouteImport } from './routes/rpc/index'
-import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
-import { Route as RpcSortiesRouteImport } from './routes/rpc/sorties'
-import { Route as SharedIndexRouteImport } from './routes/shared/index'
-import { Route as SharedProjectRouteImport } from './routes/shared/$project'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as BoitesRouteImport } from "./routes/boites";
+import { Route as ProjectsRouteImport } from "./routes/projects";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as SignedInRouteImport } from "./routes/signed-in";
+import { Route as SortiesRouteImport } from "./routes/sorties";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as DotwellKnownOauthCimdRouteImport } from "./routes/[.]well-known/oauth-cimd";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as ModulesIndexRouteImport } from "./routes/modules/index";
+import { Route as ModulesModuleRouteImport } from "./routes/modules/$module";
+import { Route as ModulesReviewRouteImport } from "./routes/modules/review";
+import { Route as ModulesSendRouteImport } from "./routes/modules/send";
+import { Route as ProjectChar123ProjectChar125RouteImport } from "./routes/project/{-$project}";
+import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as RpcBoitesRouteImport } from "./routes/rpc/boites";
+import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
+import { Route as SharedIndexRouteImport } from "./routes/shared/index";
+import { Route as SharedProjectRouteImport } from "./routes/shared/$project";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as ApiModelsIdRouteImport } from "./routes/api/models/$id";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BoitesRoute = BoitesRouteImport.update({
-  id: '/boites',
-  path: '/boites',
+  id: "/boites",
+  path: "/boites",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProjectsRoute = ProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
+  id: "/projects",
+  path: "/projects",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignedInRoute = SignedInRouteImport.update({
-  id: '/signed-in',
-  path: '/signed-in',
+  id: "/signed-in",
+  path: "/signed-in",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SortiesRoute = SortiesRouteImport.update({
-  id: '/sorties',
-  path: '/sorties',
+  id: "/sorties",
+  path: "/sorties",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DotwellKnownOauthCimdRoute = DotwellKnownOauthCimdRouteImport.update({
-  id: '/.well-known/oauth-cimd',
-  path: '/.well-known/oauth-cimd',
+  id: "/.well-known/oauth-cimd",
+  path: "/.well-known/oauth-cimd",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ModulesIndexRoute = ModulesIndexRouteImport.update({
-  id: '/modules/',
-  path: '/modules/',
+  id: "/modules/",
+  path: "/modules/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ModulesModuleRoute = ModulesModuleRouteImport.update({
-  id: '/modules/$module',
-  path: '/modules/$module',
+  id: "/modules/$module",
+  path: "/modules/$module",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ModulesReviewRoute = ModulesReviewRouteImport.update({
-  id: '/modules/review',
-  path: '/modules/review',
+  id: "/modules/review",
+  path: "/modules/review",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ModulesSendRoute = ModulesSendRouteImport.update({
-  id: '/modules/send',
-  path: '/modules/send',
+  id: "/modules/send",
+  path: "/modules/send",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProjectChar123ProjectChar125Route =
   ProjectChar123ProjectChar125RouteImport.update({
-    id: '/project/{-$project}',
-    path: '/project/{-$project}',
+    id: "/project/{-$project}",
+    path: "/project/{-$project}",
     getParentRoute: () => rootRouteImport,
-  } as any)
+  } as any);
 const RpcIndexRoute = RpcIndexRouteImport.update({
-  id: '/rpc/',
-  path: '/rpc/',
+  id: "/rpc/",
+  path: "/rpc/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcBoitesRoute = RpcBoitesRouteImport.update({
-  id: '/rpc/boites',
-  path: '/rpc/boites',
+  id: "/rpc/boites",
+  path: "/rpc/boites",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcSortiesRoute = RpcSortiesRouteImport.update({
-  id: '/rpc/sorties',
-  path: '/rpc/sorties',
+  id: "/rpc/sorties",
+  path: "/rpc/sorties",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SharedIndexRoute = SharedIndexRouteImport.update({
-  id: '/shared/',
-  path: '/shared/',
+  id: "/shared/",
+  path: "/shared/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SharedProjectRoute = SharedProjectRouteImport.update({
-  id: '/shared/$project',
-  path: '/shared/$project',
+  id: "/shared/$project",
+  path: "/shared/$project",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
-  id: '/api/models/$id',
-  path: '/api/models/$id',
+  id: "/api/models/$id",
+  path: "/api/models/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/boites': typeof BoitesRoute
-  '/projects': typeof ProjectsRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/signed-in': typeof SignedInRoute
-  '/sorties': typeof SortiesRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/modules/$module': typeof ModulesModuleRoute
-  '/modules/review': typeof ModulesReviewRoute
-  '/modules/send': typeof ModulesSendRoute
-  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/shared/$project': typeof SharedProjectRoute
-  '/modules/': typeof ModulesIndexRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/shared/': typeof SharedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/models/$id': typeof ApiModelsIdRoute
+  "/": typeof IndexRoute;
+  "/boites": typeof BoitesRoute;
+  "/projects": typeof ProjectsRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/signed-in": typeof SignedInRoute;
+  "/sorties": typeof SortiesRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/modules/$module": typeof ModulesModuleRoute;
+  "/modules/review": typeof ModulesReviewRoute;
+  "/modules/send": typeof ModulesSendRoute;
+  "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/shared/$project": typeof SharedProjectRoute;
+  "/modules/": typeof ModulesIndexRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/shared/": typeof SharedIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/models/$id": typeof ApiModelsIdRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/boites': typeof BoitesRoute
-  '/projects': typeof ProjectsRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/signed-in': typeof SignedInRoute
-  '/sorties': typeof SortiesRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/modules/$module': typeof ModulesModuleRoute
-  '/modules/review': typeof ModulesReviewRoute
-  '/modules/send': typeof ModulesSendRoute
-  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/shared/$project': typeof SharedProjectRoute
-  '/modules': typeof ModulesIndexRoute
-  '/rpc': typeof RpcIndexRoute
-  '/shared': typeof SharedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/models/$id': typeof ApiModelsIdRoute
+  "/": typeof IndexRoute;
+  "/boites": typeof BoitesRoute;
+  "/projects": typeof ProjectsRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/signed-in": typeof SignedInRoute;
+  "/sorties": typeof SortiesRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/modules/$module": typeof ModulesModuleRoute;
+  "/modules/review": typeof ModulesReviewRoute;
+  "/modules/send": typeof ModulesSendRoute;
+  "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/shared/$project": typeof SharedProjectRoute;
+  "/modules": typeof ModulesIndexRoute;
+  "/rpc": typeof RpcIndexRoute;
+  "/shared": typeof SharedIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/models/$id": typeof ApiModelsIdRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/boites': typeof BoitesRoute
-  '/projects': typeof ProjectsRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/signed-in': typeof SignedInRoute
-  '/sorties': typeof SortiesRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/modules/$module': typeof ModulesModuleRoute
-  '/modules/review': typeof ModulesReviewRoute
-  '/modules/send': typeof ModulesSendRoute
-  '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/shared/$project': typeof SharedProjectRoute
-  '/modules/': typeof ModulesIndexRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/shared/': typeof SharedIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/models/$id': typeof ApiModelsIdRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/boites": typeof BoitesRoute;
+  "/projects": typeof ProjectsRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/signed-in": typeof SignedInRoute;
+  "/sorties": typeof SortiesRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/modules/$module": typeof ModulesModuleRoute;
+  "/modules/review": typeof ModulesReviewRoute;
+  "/modules/send": typeof ModulesSendRoute;
+  "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/shared/$project": typeof SharedProjectRoute;
+  "/modules/": typeof ModulesIndexRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/shared/": typeof SharedIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/models/$id": typeof ApiModelsIdRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/boites'
-    | '/projects'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/signed-in'
-    | '/sorties'
-    | '/whats-new'
-    | '/.well-known/oauth-cimd'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/modules/$module'
-    | '/modules/review'
-    | '/modules/send'
-    | '/project/{-$project}'
-    | '/rpc/boites'
-    | '/rpc/sorties'
-    | '/shared/$project'
-    | '/modules/'
-    | '/rpc/'
-    | '/shared/'
-    | '/api/auth/$'
-    | '/api/models/$id'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/boites"
+    | "/projects"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/signed-in"
+    | "/sorties"
+    | "/whats-new"
+    | "/.well-known/oauth-cimd"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/modules/$module"
+    | "/modules/review"
+    | "/modules/send"
+    | "/project/{-$project}"
+    | "/rpc/boites"
+    | "/rpc/sorties"
+    | "/shared/$project"
+    | "/modules/"
+    | "/rpc/"
+    | "/shared/"
+    | "/api/auth/$"
+    | "/api/models/$id";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/boites'
-    | '/projects'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/signed-in'
-    | '/sorties'
-    | '/whats-new'
-    | '/.well-known/oauth-cimd'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/modules/$module'
-    | '/modules/review'
-    | '/modules/send'
-    | '/project/{-$project}'
-    | '/rpc/boites'
-    | '/rpc/sorties'
-    | '/shared/$project'
-    | '/modules'
-    | '/rpc'
-    | '/shared'
-    | '/api/auth/$'
-    | '/api/models/$id'
+    | "/"
+    | "/boites"
+    | "/projects"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/signed-in"
+    | "/sorties"
+    | "/whats-new"
+    | "/.well-known/oauth-cimd"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/modules/$module"
+    | "/modules/review"
+    | "/modules/send"
+    | "/project/{-$project}"
+    | "/rpc/boites"
+    | "/rpc/sorties"
+    | "/shared/$project"
+    | "/modules"
+    | "/rpc"
+    | "/shared"
+    | "/api/auth/$"
+    | "/api/models/$id";
   id:
-    | '__root__'
-    | '/'
-    | '/boites'
-    | '/projects'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/signed-in'
-    | '/sorties'
-    | '/whats-new'
-    | '/.well-known/oauth-cimd'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/modules/$module'
-    | '/modules/review'
-    | '/modules/send'
-    | '/project/{-$project}'
-    | '/rpc/boites'
-    | '/rpc/sorties'
-    | '/shared/$project'
-    | '/modules/'
-    | '/rpc/'
-    | '/shared/'
-    | '/api/auth/$'
-    | '/api/models/$id'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/boites"
+    | "/projects"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/signed-in"
+    | "/sorties"
+    | "/whats-new"
+    | "/.well-known/oauth-cimd"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/modules/$module"
+    | "/modules/review"
+    | "/modules/send"
+    | "/project/{-$project}"
+    | "/rpc/boites"
+    | "/rpc/sorties"
+    | "/shared/$project"
+    | "/modules/"
+    | "/rpc/"
+    | "/shared/"
+    | "/api/auth/$"
+    | "/api/models/$id";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  BoitesRoute: typeof BoitesRoute
-  ProjectsRoute: typeof ProjectsRoute
-  SettingsRoute: typeof SettingsRoute
-  SignInFailedRoute: typeof SignInFailedRoute
-  SignedInRoute: typeof SignedInRoute
-  SortiesRoute: typeof SortiesRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  ModulesModuleRoute: typeof ModulesModuleRoute
-  ModulesReviewRoute: typeof ModulesReviewRoute
-  ModulesSendRoute: typeof ModulesSendRoute
-  ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
-  RpcBoitesRoute: typeof RpcBoitesRoute
-  RpcSortiesRoute: typeof RpcSortiesRoute
-  SharedProjectRoute: typeof SharedProjectRoute
-  ModulesIndexRoute: typeof ModulesIndexRoute
-  RpcIndexRoute: typeof RpcIndexRoute
-  SharedIndexRoute: typeof SharedIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiModelsIdRoute: typeof ApiModelsIdRoute
+  IndexRoute: typeof IndexRoute;
+  BoitesRoute: typeof BoitesRoute;
+  ProjectsRoute: typeof ProjectsRoute;
+  SettingsRoute: typeof SettingsRoute;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  SignedInRoute: typeof SignedInRoute;
+  SortiesRoute: typeof SortiesRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  ModulesModuleRoute: typeof ModulesModuleRoute;
+  ModulesReviewRoute: typeof ModulesReviewRoute;
+  ModulesSendRoute: typeof ModulesSendRoute;
+  ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route;
+  RpcBoitesRoute: typeof RpcBoitesRoute;
+  RpcSortiesRoute: typeof RpcSortiesRoute;
+  SharedProjectRoute: typeof SharedProjectRoute;
+  ModulesIndexRoute: typeof ModulesIndexRoute;
+  RpcIndexRoute: typeof RpcIndexRoute;
+  SharedIndexRoute: typeof SharedIndexRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiModelsIdRoute: typeof ApiModelsIdRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boites': {
-      id: '/boites'
-      path: '/boites'
-      fullPath: '/boites'
-      preLoaderRoute: typeof BoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects': {
-      id: '/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof ProjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signed-in': {
-      id: '/signed-in'
-      path: '/signed-in'
-      fullPath: '/signed-in'
-      preLoaderRoute: typeof SignedInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sorties': {
-      id: '/sorties'
-      path: '/sorties'
-      fullPath: '/sorties'
-      preLoaderRoute: typeof SortiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-cimd': {
-      id: '/.well-known/oauth-cimd'
-      path: '/.well-known/oauth-cimd'
-      fullPath: '/.well-known/oauth-cimd'
-      preLoaderRoute: typeof DotwellKnownOauthCimdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/modules/': {
-      id: '/modules/'
-      path: '/modules'
-      fullPath: '/modules/'
-      preLoaderRoute: typeof ModulesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/modules/$module': {
-      id: '/modules/$module'
-      path: '/modules/$module'
-      fullPath: '/modules/$module'
-      preLoaderRoute: typeof ModulesModuleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/modules/review': {
-      id: '/modules/review'
-      path: '/modules/review'
-      fullPath: '/modules/review'
-      preLoaderRoute: typeof ModulesReviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/modules/send': {
-      id: '/modules/send'
-      path: '/modules/send'
-      fullPath: '/modules/send'
-      preLoaderRoute: typeof ModulesSendRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/project/{-$project}': {
-      id: '/project/{-$project}'
-      path: '/project/{-$project}'
-      fullPath: '/project/{-$project}'
-      preLoaderRoute: typeof ProjectChar123ProjectChar125RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/': {
-      id: '/rpc/'
-      path: '/rpc'
-      fullPath: '/rpc/'
-      preLoaderRoute: typeof RpcIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/boites': {
-      id: '/rpc/boites'
-      path: '/rpc/boites'
-      fullPath: '/rpc/boites'
-      preLoaderRoute: typeof RpcBoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/sorties': {
-      id: '/rpc/sorties'
-      path: '/rpc/sorties'
-      fullPath: '/rpc/sorties'
-      preLoaderRoute: typeof RpcSortiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shared/': {
-      id: '/shared/'
-      path: '/shared'
-      fullPath: '/shared/'
-      preLoaderRoute: typeof SharedIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shared/$project': {
-      id: '/shared/$project'
-      path: '/shared/$project'
-      fullPath: '/shared/$project'
-      preLoaderRoute: typeof SharedProjectRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/models/$id': {
-      id: '/api/models/$id'
-      path: '/api/models/$id'
-      fullPath: '/api/models/$id'
-      preLoaderRoute: typeof ApiModelsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/boites": {
+      id: "/boites";
+      path: "/boites";
+      fullPath: "/boites";
+      preLoaderRoute: typeof BoitesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/projects": {
+      id: "/projects";
+      path: "/projects";
+      fullPath: "/projects";
+      preLoaderRoute: typeof ProjectsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/signed-in": {
+      id: "/signed-in";
+      path: "/signed-in";
+      fullPath: "/signed-in";
+      preLoaderRoute: typeof SignedInRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sorties": {
+      id: "/sorties";
+      path: "/sorties";
+      fullPath: "/sorties";
+      preLoaderRoute: typeof SortiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/.well-known/oauth-cimd": {
+      id: "/.well-known/oauth-cimd";
+      path: "/.well-known/oauth-cimd";
+      fullPath: "/.well-known/oauth-cimd";
+      preLoaderRoute: typeof DotwellKnownOauthCimdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/modules/": {
+      id: "/modules/";
+      path: "/modules";
+      fullPath: "/modules/";
+      preLoaderRoute: typeof ModulesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/modules/$module": {
+      id: "/modules/$module";
+      path: "/modules/$module";
+      fullPath: "/modules/$module";
+      preLoaderRoute: typeof ModulesModuleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/modules/review": {
+      id: "/modules/review";
+      path: "/modules/review";
+      fullPath: "/modules/review";
+      preLoaderRoute: typeof ModulesReviewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/modules/send": {
+      id: "/modules/send";
+      path: "/modules/send";
+      fullPath: "/modules/send";
+      preLoaderRoute: typeof ModulesSendRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/project/{-$project}": {
+      id: "/project/{-$project}";
+      path: "/project/{-$project}";
+      fullPath: "/project/{-$project}";
+      preLoaderRoute: typeof ProjectChar123ProjectChar125RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/": {
+      id: "/rpc/";
+      path: "/rpc";
+      fullPath: "/rpc/";
+      preLoaderRoute: typeof RpcIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/boites": {
+      id: "/rpc/boites";
+      path: "/rpc/boites";
+      fullPath: "/rpc/boites";
+      preLoaderRoute: typeof RpcBoitesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/sorties": {
+      id: "/rpc/sorties";
+      path: "/rpc/sorties";
+      fullPath: "/rpc/sorties";
+      preLoaderRoute: typeof RpcSortiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/shared/": {
+      id: "/shared/";
+      path: "/shared";
+      fullPath: "/shared/";
+      preLoaderRoute: typeof SharedIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/shared/$project": {
+      id: "/shared/$project";
+      path: "/shared/$project";
+      fullPath: "/shared/$project";
+      preLoaderRoute: typeof SharedProjectRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/models/$id": {
+      id: "/api/models/$id";
+      path: "/api/models/$id";
+      fullPath: "/api/models/$id";
+      preLoaderRoute: typeof ApiModelsIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -541,17 +541,17 @@ const rootRouteChildren: RootRouteChildren = {
   SharedIndexRoute: SharedIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

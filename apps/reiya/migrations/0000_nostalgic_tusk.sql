@@ -16,13 +16,11 @@ CREATE TABLE `account` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `categories` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `name` text NOT NULL,
     `icon` text NOT NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `categories_name_unique` ON `categories` (`name`);
 CREATE TABLE `characters` (
     `id` integer PRIMARY KEY NOT NULL,
@@ -32,7 +30,6 @@ CREATE TABLE `characters` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `events` (
     `id` integer PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -48,7 +45,6 @@ CREATE TABLE `events` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `events_to_makers` (
     `event_id` integer NOT NULL,
     `maker_id` integer NOT NULL,
@@ -60,7 +56,6 @@ CREATE TABLE `events_to_makers` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `items` (
     `id` integer PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -76,7 +71,6 @@ CREATE TABLE `items` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `items_to_licenses` (
     `item_id` integer NOT NULL,
     `license_id` integer NOT NULL,
@@ -88,7 +82,6 @@ CREATE TABLE `items_to_licenses` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `licenses` (
     `id` integer PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -97,7 +90,6 @@ CREATE TABLE `licenses` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `makers` (
     `id` integer PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -112,7 +104,6 @@ CREATE TABLE `makers` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `notifications` (
     `id` integer PRIMARY KEY NOT NULL,
     `user_id` text,
@@ -127,14 +118,12 @@ CREATE TABLE `notifications` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `rate_limits` (
     `id` text PRIMARY KEY NOT NULL,
     `key` text,
     `count` integer,
     `last_request` integer
 );
---> statement-breakpoint
 CREATE TABLE `session` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL,
@@ -148,7 +137,6 @@ CREATE TABLE `session` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);
 CREATE TABLE `user` (
     `id` text PRIMARY KEY NOT NULL,
@@ -159,7 +147,6 @@ CREATE TABLE `user` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);
 CREATE TABLE `users_to_characters` (
     `user_id` text NOT NULL,
@@ -173,7 +160,6 @@ CREATE TABLE `users_to_characters` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `users_to_licenses` (
     `user_id` text NOT NULL,
     `license_id` integer NOT NULL,
@@ -186,7 +172,6 @@ CREATE TABLE `users_to_licenses` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `users_to_makers` (
     `user_id` text NOT NULL,
     `maker_id` integer NOT NULL,
@@ -199,7 +184,6 @@ CREATE TABLE `users_to_makers` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `verification` (
     `id` text PRIMARY KEY NOT NULL,
     `identifier` text NOT NULL,
@@ -208,7 +192,6 @@ CREATE TABLE `verification` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE TABLE `votes` (
     `id` integer PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,

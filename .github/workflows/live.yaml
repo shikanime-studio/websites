@@ -1,0 +1,29 @@
+%YAML 1.1
+---
+# Cloudflare deploys what the branch `live` holds. It follows `main` in rounds,
+# since a build for each merge would need more than the free minutes. Start this
+# by hand to go live at once.
+concurrency:
+  group: live
+jobs:
+  round:
+    name: Round
+    permissions:
+      contents: write
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+      # Without force: `live` only ever goes forward to a commit of `main`.
+      - run: git push origin HEAD:refs/heads/live
+        shell: bash
+name: Live
+"on":
+  schedule:
+    # Off the full hour, when GitHub is busy and late.
+    - cron: 23 */2 * * *
+  workflow_dispatch: {}
+permissions:
+  contents: read

@@ -9,6 +9,5 @@ CREATE TABLE `commission_locations` (
     FOREIGN KEY (`commission_id`) REFERENCES `commissions` (`id`),
     FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `commission_locations_user_idx`
 ON `commission_locations` (`commission_id`, `user_id`);

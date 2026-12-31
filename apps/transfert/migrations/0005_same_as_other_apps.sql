@@ -17,7 +17,6 @@ CREATE TABLE `__new_drive_entry` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `__new_drive_entry` (
     `id`,
     `user_id`,
@@ -44,11 +43,8 @@ SELECT
     nullif(`project`, '') AS `project`,
     nullif(`added_by`, '') AS `added_by`
 FROM `drive_entry`;
---> statement-breakpoint
 DROP TABLE `drive_entry`;
---> statement-breakpoint
 ALTER TABLE `__new_drive_entry` RENAME TO `drive_entry`;
---> statement-breakpoint
 CREATE TABLE `__new_transfer` (
     `id` text PRIMARY KEY NOT NULL,
     `filename` text NOT NULL,
@@ -66,7 +62,6 @@ CREATE TABLE `__new_transfer` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `__new_transfer` (
     `id`,
     `filename`,
@@ -95,11 +90,8 @@ SELECT
     `created_at`,
     `expires_at`
 FROM `transfer`;
---> statement-breakpoint
 DROP TABLE `transfer`;
---> statement-breakpoint
 ALTER TABLE `__new_transfer` RENAME TO `transfer`;
---> statement-breakpoint
 CREATE TABLE `__new_drive_upload` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -119,7 +111,6 @@ CREATE TABLE `__new_drive_upload` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `__new_drive_upload` (
     `id`,
     `user_id`,
@@ -146,38 +137,29 @@ SELECT
     nullif(`project`, '') AS `project`,
     nullif(`added_by`, '') AS `added_by`
 FROM `drive_upload`;
---> statement-breakpoint
 -- Dropping the uploads takes their parts along, so these wait elsewhere.
 CREATE TABLE `__kept_part` AS SELECT
     `upload`,
     `part`,
     `etag`
 FROM `drive_part`;
---> statement-breakpoint
 DROP TABLE `drive_upload`;
---> statement-breakpoint
 ALTER TABLE `__new_drive_upload` RENAME TO `drive_upload`;
---> statement-breakpoint
 INSERT INTO `drive_part` (`upload`, `part`, `etag`)
 SELECT
     `upload`,
     `part`,
     `etag`
 FROM `__kept_part`;
---> statement-breakpoint
 DROP TABLE `__kept_part`;
---> statement-breakpoint
 CREATE UNIQUE INDEX `drive_entry_name` ON `drive_entry` (
     `user_id`, `folder`, `name`
 )
 WHERE "drive_entry"."deleted_at" IS null AND "drive_entry"."project" IS null;
---> statement-breakpoint
 CREATE UNIQUE INDEX `drive_entry_project_name` ON `drive_entry` (
     `user_id`, `project`, `folder`, `name`
 )
 WHERE
     "drive_entry"."deleted_at" IS null AND "drive_entry"."project" IS NOT null;
---> statement-breakpoint
 CREATE INDEX `drive_entry_deleted` ON `drive_entry` (`user_id`, `deleted_at`);
---> statement-breakpoint
 CREATE INDEX `drive_upload_user` ON `drive_upload` (`user_id`);

@@ -124,7 +124,7 @@ describe("useEditWords", () => {
     expect(names.map((version) => ja!.version(radial, version))).toEqual([
       "オリジナル",
       "露光量 0.50",
-      "円形 1を追加",
+      `${ja!.step("Radial 1")}を追加`,
     ]);
     expect(fr!.step("Global")).toBe("Global");
     expect(ja!.step("Whole 2")).toBe("写真全体 2");

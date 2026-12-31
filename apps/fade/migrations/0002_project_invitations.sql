@@ -13,9 +13,7 @@ CREATE TABLE `project_invitation` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `project_invitation_address` ON `project_invitation` (
     `project_id`, `email`
 );
---> statement-breakpoint
 CREATE INDEX `project_invitation_email` ON `project_invitation` (`email`);

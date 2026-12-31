@@ -16,7 +16,6 @@ CREATE TABLE `account` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `box` (
     `id` text PRIMARY KEY NOT NULL,
     `person_id` text NOT NULL,
@@ -29,9 +28,7 @@ CREATE TABLE `box` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
-CREATE INDEX `box_person` ON `box` (`person_id`);--> statement-breakpoint
---> statement-breakpoint
+CREATE INDEX `box_person` ON `box` (`person_id`);
 CREATE UNIQUE INDEX `box_drive` ON `box` (`person_id`)
 WHERE "box"."kind" = 'drive';
 CREATE TABLE `content` (
@@ -46,9 +43,7 @@ CREATE TABLE `content` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
-CREATE INDEX `content_box` ON `content` (`box_id`);--> statement-breakpoint
---> statement-breakpoint
+CREATE INDEX `content_box` ON `content` (`box_id`);
 CREATE INDEX `content_unused` ON `content` (`unused_since`);
 CREATE TABLE `entry` (
     `id` text PRIMARY KEY NOT NULL,
@@ -65,14 +60,11 @@ CREATE TABLE `entry` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `entry_name` ON `entry` (`box_id`, `folder_id`, `name`)
 WHERE "entry"."deleted_at" IS null;
---> statement-breakpoint
 CREATE INDEX `entry_change` ON `entry` (`box_id`, `last_change`, `id`);
-CREATE INDEX `entry_content` ON `entry` (`content_id`);--> statement-breakpoint
-CREATE INDEX `entry_deleted` ON `entry` (`deleted_at`);--> statement-breakpoint
+CREATE INDEX `entry_content` ON `entry` (`content_id`);
+CREATE INDEX `entry_deleted` ON `entry` (`deleted_at`);
 CREATE TABLE `person` (
     `id` text PRIMARY KEY NOT NULL,
     `storage_since` integer,
@@ -80,14 +72,12 @@ CREATE TABLE `person` (
     `chosen_storage` text DEFAULT 'studio' NOT NULL,
     `google_folder_id` text
 );
---> statement-breakpoint
 CREATE TABLE `rate_limits` (
     `id` text PRIMARY KEY NOT NULL,
     `key` text,
     `count` integer,
     `last_request` integer
 );
---> statement-breakpoint
 CREATE TABLE `retention_content` (
     `retention_id` text NOT NULL,
     `content_id` text NOT NULL,
@@ -99,8 +89,6 @@ CREATE TABLE `retention_content` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE INDEX `retention_content_content` ON `retention_content` (`content_id`);
 CREATE TABLE `retention` (
     `id` text PRIMARY KEY NOT NULL,
@@ -111,8 +99,7 @@ CREATE TABLE `retention` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
-CREATE INDEX `retention_box` ON `retention` (`box_id`);--> statement-breakpoint
+CREATE INDEX `retention_box` ON `retention` (`box_id`);
 CREATE TABLE `session` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL,
@@ -126,8 +113,6 @@ CREATE TABLE `session` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);
 CREATE TABLE `upload_part` (
     `upload_id` text NOT NULL,
@@ -138,7 +123,6 @@ CREATE TABLE `upload_part` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE TABLE `upload` (
     `id` text PRIMARY KEY NOT NULL,
     `box_id` text NOT NULL,
@@ -157,9 +141,7 @@ CREATE TABLE `upload` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
-CREATE INDEX `upload_box` ON `upload` (`box_id`);--> statement-breakpoint
---> statement-breakpoint
+CREATE INDEX `upload_box` ON `upload` (`box_id`);
 CREATE INDEX `upload_created` ON `upload` (`created_at`);
 CREATE TABLE `user` (
     `id` text PRIMARY KEY NOT NULL,
@@ -170,8 +152,6 @@ CREATE TABLE `user` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);
 CREATE TABLE `verification` (
     `id` text PRIMARY KEY NOT NULL,

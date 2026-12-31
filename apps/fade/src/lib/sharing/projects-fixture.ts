@@ -1,7 +1,7 @@
 import type { Schema } from "../../schema";
 import type { Guest } from "./invitations";
 import type { Database } from "./shared-projects";
-import { readdirSync, readFileSync } from "node:fs";
+import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 
@@ -20,13 +20,7 @@ export async function openDatabase() {
     persist: false,
   });
   const { DB } = platform.env;
-  const files = readdirSync(migrations).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, migrations), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => DB.prepare(statement));
-    await DB.batch(statements);
-  }
+  await applyMigrations(DB, migrations);
   const db: Database = drizzle<Schema>(DB);
   const query = (sql: string, ...values: unknown[]) =>
     DB.prepare(sql)

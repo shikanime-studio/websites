@@ -105,12 +105,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -150,12 +146,8 @@
           "name": "boites_keep_transfer_id_transfer_id_fk",
           "tableFrom": "boites_keep",
           "tableTo": "transfer",
-          "columnsFrom": [
-            "transfer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["transfer_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -213,10 +205,7 @@
       "indexes": {
         "file_request_made": {
           "name": "file_request_made",
-          "columns": [
-            "user_id",
-            "expires_at"
-          ],
+          "columns": ["user_id", "expires_at"],
           "isUnique": false
         }
       },
@@ -225,12 +214,8 @@
           "name": "file_request_user_id_user_id_fk",
           "tableFrom": "file_request",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -312,9 +297,7 @@
       "indexes": {
         "received_transfer_request": {
           "name": "received_transfer_request",
-          "columns": [
-            "file_request_id"
-          ],
+          "columns": ["file_request_id"],
           "isUnique": false
         }
       },
@@ -323,12 +306,8 @@
           "name": "received_transfer_transfer_id_transfer_id_fk",
           "tableFrom": "received_transfer",
           "tableTo": "transfer",
-          "columnsFrom": [
-            "transfer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["transfer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -336,12 +315,8 @@
           "name": "received_transfer_file_request_id_file_request_id_fk",
           "tableFrom": "received_transfer",
           "tableTo": "file_request",
-          "columnsFrom": [
-            "file_request_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["file_request_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -378,17 +353,12 @@
       "indexes": {
         "sent_email_account": {
           "name": "sent_email_account",
-          "columns": [
-            "account_id",
-            "sent_at"
-          ],
+          "columns": ["account_id", "sent_at"],
           "isUnique": false
         },
         "sent_email_sent": {
           "name": "sent_email_sent",
-          "columns": [
-            "sent_at"
-          ],
+          "columns": ["sent_at"],
           "isUnique": false
         }
       },
@@ -460,9 +430,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -471,12 +439,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -538,22 +502,15 @@
           "name": "transfer_file_transfer_id_transfer_id_fk",
           "tableFrom": "transfer_file",
           "tableTo": "transfer",
-          "columnsFrom": [
-            "transfer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["transfer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "transfer_file_transfer_id_position_pk": {
-          "columns": [
-            "transfer_id",
-            "position"
-          ],
+          "columns": ["transfer_id", "position"],
           "name": "transfer_file_transfer_id_position_pk"
         }
       },
@@ -592,22 +549,15 @@
           "name": "transfer_recipient_transfer_id_transfer_id_fk",
           "tableFrom": "transfer_recipient",
           "tableTo": "transfer",
-          "columnsFrom": [
-            "transfer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["transfer_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "transfer_recipient_transfer_id_email_pk": {
-          "columns": [
-            "transfer_id",
-            "email"
-          ],
+          "columns": ["transfer_id", "email"],
           "name": "transfer_recipient_transfer_id_email_pk"
         }
       },
@@ -693,10 +643,7 @@
       "indexes": {
         "transfer_sent": {
           "name": "transfer_sent",
-          "columns": [
-            "user_id",
-            "expires_at"
-          ],
+          "columns": ["user_id", "expires_at"],
           "isUnique": false
         }
       },
@@ -705,12 +652,8 @@
           "name": "transfer_user_id_user_id_fk",
           "tableFrom": "transfer",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -775,9 +718,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

@@ -208,7 +208,7 @@ export const marketMessages = {
     "market.author": "みんなに表示されるあなたの名前",
     "market.about": "できることを一文で",
     "market.aboutHint": "影を持ち上げ、色をやわらかくします。",
-    "market.tagsHint": "タグ（1つ以上）",
+    "market.tagsHint": "タグ（1 つ以上）",
     "market.pictureHint":
       "ほかの人には、このスライダーの位置で、その人自身の写真に最初に表示されます。",
     "market.checks": "確認結果",
@@ -228,7 +228,7 @@ export const marketMessages = {
     "market.sent": "送信しました。スタジオの確認後に追加できるようになります。",
     "market.signIn":
       "送るにはログインしてください。ここに入力した名前がみんなに表示されます。",
-    "market.tooMany": "1人が共有できる数の上限に達しました。",
+    "market.tooMany": "1 人が共有できる数の上限に達しました。",
     "market.unfit":
       "このページを開いてから Fade が更新されました。再読み込みして、確認の結果をもう一度見てください。",
     "market.notYours": "これは別の人が共有したものです。",

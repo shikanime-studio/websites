@@ -2,6 +2,7 @@ import type { Box } from "./whereabouts";
 import { useAtom } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
 import { pointedAtom } from "./pointing-atoms";
+import { isPinned, moveTo, positionOf } from "./scrolling";
 import { boxInSight, bringUp, findFirst, scrollerOf } from "./whereabouts";
 
 /** How long what was chosen stays pointed at, in milliseconds. */
@@ -36,24 +37,27 @@ export function usePointedBox() {
       setTurn((now) => now + 1);
       const scroller = element && scrollerOf(element);
       if (!scroller) return;
-      if (!scrolled.has(scroller)) scrolled.set(scroller, scroller.scrollTop);
+      if (!scrolled.has(scroller)) scrolled.set(scroller, positionOf(scroller));
       bringUp(element, scroller);
     };
 
     if (!pointed) {
-      for (const [scroller, top] of scrolled) scroller.scrollTop = top;
+      for (const [scroller, top] of scrolled) moveTo(scroller, top);
       scrolled.clear();
       show(null);
       return;
     }
     const isChosen = pointed.state === "chosen";
     let last: Element | null = null;
+    let wasPinned = isPinned();
     let since = performance.now();
     let frame = 0;
     const follow = () => {
       const element = findFirst(pointed.where);
-      if (element !== last) {
+      // The page goes back to where it was as the search closes.
+      if (element !== last || isPinned() !== wasPinned) {
         last = element;
+        wasPinned = isPinned();
         since = performance.now();
         start(element);
       }

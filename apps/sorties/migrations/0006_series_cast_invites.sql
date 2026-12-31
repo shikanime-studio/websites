@@ -3,9 +3,7 @@ CREATE TABLE `series` (
     `name` text NOT NULL,
     `created_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `series_name_idx` ON `series` (`name`);
---> statement-breakpoint
 CREATE TABLE `characters` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `name` text NOT NULL,
@@ -15,16 +13,12 @@ CREATE TABLE `characters` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `characters_name_series_idx`
 ON `characters` (`name`, `series_id`);
---> statement-breakpoint
 CREATE UNIQUE INDEX `characters_name_noseries_idx`
 ON `characters` (`name`)
 WHERE `series_id` IS NULL;
---> statement-breakpoint
 CREATE INDEX `characters_series_idx` ON `characters` (`series_id`);
---> statement-breakpoint
 CREATE TABLE `commission_characters` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `commission_id` integer NOT NULL,
@@ -37,10 +31,8 @@ CREATE TABLE `commission_characters` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `commission_characters_unique_idx`
 ON `commission_characters` (`commission_id`, `character_id`);
---> statement-breakpoint
 CREATE TABLE `commission_cast` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `commission_id` integer NOT NULL,
@@ -55,13 +47,10 @@ CREATE TABLE `commission_cast` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `commission_cast_user_idx`
 ON `commission_cast` (`commission_id`, `role`, `user_id`);
---> statement-breakpoint
 CREATE INDEX `commission_cast_commission_idx`
 ON `commission_cast` (`commission_id`);
---> statement-breakpoint
 CREATE TABLE `commission_invites` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `commission_id` integer NOT NULL,
@@ -79,14 +68,11 @@ CREATE TABLE `commission_invites` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `commission_invites_token_idx`
 ON `commission_invites` (`token`);
---> statement-breakpoint
 CREATE INDEX `commission_invites_commission_idx`
 ON `commission_invites` (`commission_id`);
 
---> statement-breakpoint
 INSERT INTO `commission_cast` (
     `commission_id`, `role`, `user_id`, `display_name`, `created_at`
 )
@@ -104,7 +90,6 @@ WHERE NOT EXISTS (
         `x`.`commission_id` = `c`.`id`
         AND `x`.`user_id` = `c`.`photographer_id`
 );
---> statement-breakpoint
 INSERT INTO `commission_cast` (
     `commission_id`, `role`, `user_id`, `display_name`, `created_at`
 )
@@ -124,7 +109,6 @@ WHERE
             `x`.`commission_id` = `c`.`id`
             AND `x`.`user_id` = `c`.`client_id`
     );
---> statement-breakpoint
 INSERT INTO `commission_cast` (
     `commission_id`, `role`, `user_id`, `display_name`, `created_at`
 )

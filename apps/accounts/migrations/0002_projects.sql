@@ -14,13 +14,10 @@ CREATE TABLE `project_invitation` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE INDEX `project_invitation_project` ON `project_invitation` (
     `project_id`
 );
---> statement-breakpoint
 CREATE INDEX `project_invitation_email` ON `project_invitation` (`email`);
---> statement-breakpoint
 CREATE TABLE `project_member` (
     `id` text PRIMARY KEY NOT NULL,
     `project_id` text NOT NULL,
@@ -34,16 +31,12 @@ CREATE TABLE `project_member` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `project_member_once` ON `project_member` (
     `project_id`, `user_id`
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `project_member_owner` ON `project_member` (`project_id`)
 WHERE "project_member"."role" = 'owner';
---> statement-breakpoint
 CREATE INDEX `project_member_user` ON `project_member` (`user_id`);
---> statement-breakpoint
 CREATE TABLE `project` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -53,7 +46,5 @@ CREATE TABLE `project` (
     `made_with` text,
     `created_at` integer NOT NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `project_slug_unique` ON `project` (`slug`);
---> statement-breakpoint
 ALTER TABLE `session` ADD `active_organization_id` text;

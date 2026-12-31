@@ -11,7 +11,6 @@ CREATE TABLE `shared_module_report` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE TABLE `shared_module_version` (
     `module_id` text NOT NULL,
     `number` integer NOT NULL,
@@ -34,16 +33,13 @@ CREATE TABLE `shared_module_version` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE SET NULL
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `shared_module_version_waiting` ON `shared_module_version` (
     `module_id`
 )
 WHERE "shared_module_version"."state" = 'waiting';
---> statement-breakpoint
 CREATE INDEX `shared_module_version_state` ON `shared_module_version` (
     `state`, `sent_at`
 );
---> statement-breakpoint
 CREATE TABLE `shared_module` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -61,5 +57,4 @@ CREATE TABLE `shared_module` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE SET NULL
 );
---> statement-breakpoint
 CREATE INDEX `shared_module_sent` ON `shared_module` (`user_id`);
