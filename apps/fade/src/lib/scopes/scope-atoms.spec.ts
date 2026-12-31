@@ -1,9 +1,9 @@
-import type { Space } from "../workspace/grid";
-import type { Look } from "../workspace/grid-boxes";
+import type { Space } from "@shikanime-studio/design/tiles/grid";
+import type { Look } from "@shikanime-studio/design/tiles/grid-boxes";
+import { frontOf } from "@shikanime-studio/design/tiles/grid";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
-import { frontOf } from "../workspace/grid";
 import { placedAtom } from "../workspace/panel-atoms";
 import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
 import { Workspaces } from "../workspace/workspaces";

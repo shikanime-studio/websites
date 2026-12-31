@@ -1,11 +1,11 @@
+import type { Side } from "@shikanime-studio/design/tiles/grid";
 import type { MessageKey } from "../../i18n/messages";
-import type { Side } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
+import { Sides, spaceOf } from "@shikanime-studio/design/tiles/grid";
+import { startsWithin } from "@shikanime-studio/design/tiles/panels";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
-import { Sides, spaceOf } from "../../lib/workspace/grid";
 import { nameIn } from "../../lib/workspace/panel-atoms";
-import { startsWithin } from "../../lib/workspace/panels";
 import { usePanels } from "./usePanels";
 
 const MoveWords: Readonly<Record<Side, MessageKey>> = {

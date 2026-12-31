@@ -201,7 +201,7 @@ export function triedOf(module: Module): Tried | undefined {
     }
     case "effect": {
       const { effect } = module.effect;
-      const shown = module.listed?.shown;
+      const shown = module.effect.shown ?? module.listed?.shown;
       if (!effect) return undefined;
       const { id } = effect.declaration;
       return { _tag: "own", id, effect, ...(shown && { shown }) };

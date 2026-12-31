@@ -1,6 +1,7 @@
+import type { LogLevel } from "effect";
 import type { WorkerTracing } from "./internal/worker-tracer";
 import { Cause, ErrorReporter, Layer, Logger, Tracer } from "effect";
-import { recordOf } from "./internal/log-record";
+import { exceptionIn, recordOf } from "./internal/log-record";
 import { workerTracer } from "./internal/worker-tracer";
 
 export interface WorkerOptions {
@@ -15,6 +16,23 @@ const logger = (service: string) =>
   Logger.withLeveledConsole(
     Logger.make<unknown, unknown>((options) => recordOf(service, options)),
   );
+
+const isWrong = (level: LogLevel.LogLevel): boolean =>
+  level === "Error" || level === "Fatal";
+
+/**
+ * Marks the request as failed in its trace. What has a span of its own says
+ * there how it ended, so this is for the pages, which have none.
+ */
+const marker = (tracing: WorkerTracing) =>
+  Logger.make<unknown, void>((options) => {
+    if (!isWrong(options.logLevel) || options.fiber.cache.span) return;
+    const exception = exceptionIn(options);
+    const shown = exception && tracing.getActiveSpan();
+    if (!shown) return;
+    shown.recordException(exception);
+    shown.setStatus({ code: "error" });
+  });
 
 /**
  * Logs what a call died of. An error with a type is an answer, such as a name
@@ -46,7 +64,7 @@ export const layerWorker = ({
   tracing,
 }: WorkerOptions): Layer.Layer<never> =>
   Layer.mergeAll(
-    Logger.layer([logger(service)]),
+    Logger.layer([logger(service), marker(tracing)]),
     ErrorReporter.layer([reporter]),
     Layer.succeed(Tracer.Tracer, workerTracer(tracing)),
   );

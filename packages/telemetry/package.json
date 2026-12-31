@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "typescript": "catalog:types",

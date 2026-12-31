@@ -3,17 +3,24 @@ import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  axes,
+  earlierIds,
+  grids,
+  ids,
+  panelLists,
+  spots,
+} from "../testings/grids";
+import { expectWhole } from "../testings/whole-grid";
+import {
   axisOf,
   complete,
   fold,
-  fromStored,
   frontOf,
   holdsPreview,
   mend,
   only,
   panelsIn,
   PartSchema,
-  previewPart,
   put,
   resize,
   reveal,
@@ -22,35 +29,11 @@ import {
   succeed,
   take,
 } from "./grid";
-import {
-  axes,
-  earlierIds,
-  grids,
-  ids,
-  panelLists,
-  spots,
-} from "./grid.arbitrary";
 import { heirsOf, PreviewId, startsAsTab, startsWithin } from "./panels";
 
-const whole = grids.map((stored) => mend(fromStored(stored)));
+const whole = grids.map(mend);
 const idLists = fc.uniqueArray(ids);
 
-/** What always holds of a grid, whatever is done to it. */
-function expectWhole(grid: Part) {
-  const placed = panelsIn(grid);
-  expect(placed).toContain(PreviewId);
-  expect(new Set(placed).size).toBe(placed.length);
-  for (const { panels } of spacesIn(grid)) expect(panels).not.toEqual([]);
-  const expectLines = (part: Part) => {
-    if (part._tag !== "line") return;
-    expect(part.parts.length).toBeGreaterThan(1);
-    for (const one of part.parts) {
-      if (one._tag === "line") expect(one.axis).not.toBe(part.axis);
-      expectLines(one);
-    }
-  };
-  expectLines(grid);
-}
 const sorted = (list: readonly string[]) => [...list].sort();
 
 /** From left to right or from top to bottom, where one is to another. */
@@ -68,11 +51,10 @@ describe("mend", () => {
   it("makes any stored grid whole, and leaves out no panel", async () => {
     await fc.assert(
       fc.property(grids, (stored) => {
-        const now = fromStored(stored);
-        const grid = mend(now);
+        const grid = mend(stored);
         expectWhole(grid);
         expect(sorted(panelsIn(grid))).toEqual(
-          sorted([...new Set([...panelsIn(now), PreviewId])]),
+          sorted([...new Set([...panelsIn(stored), PreviewId])]),
         );
       }),
     );
@@ -82,17 +64,6 @@ describe("mend", () => {
     await fc.assert(
       fc.property(whole, (grid) => {
         expect(mend(grid)).toEqual(grid);
-      }),
-    );
-  });
-
-  it("has the preview where an earlier Fade had the photo", async () => {
-    await fc.assert(
-      fc.property(grids, (stored) => {
-        const text = JSON.stringify(stored);
-        const now = JSON.stringify(fromStored(stored));
-        const preview = JSON.stringify(previewPart);
-        expect(now).toBe(text.replaceAll('{"_tag":"photo"}', preview));
       }),
     );
   });

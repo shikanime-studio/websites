@@ -8,6 +8,7 @@ import { useModuleWords } from "../../i18n/module-words";
 import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
 import { isRewritten } from "../../lib/effects/own-effects";
 import { toolIcon } from "../../lib/icons";
+import { creditIn } from "../../lib/making/credit";
 import {
   aboutIn,
   actionUpdateFor,
@@ -76,7 +77,12 @@ export function useModules(): readonly ShownModule[] {
   const fromOf = (module: Module): string | undefined => {
     if (module._tag === "tool" || module._tag === "part") return undefined;
     if (module._tag === "effect" && !module.effect.origin) {
-      return t("plugins.yours");
+      const credit = creditIn(module.effect.source);
+      if (!credit) return t("plugins.yours");
+      const { name, author } = credit;
+      return author === undefined
+        ? t("making.from", { name })
+        : t("making.fromBy", { name, author });
     }
     if (!module.listed) {
       return module.tags.includes("added")

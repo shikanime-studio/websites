@@ -10,10 +10,13 @@ import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { faultsOfSchema } from "./tables";
 
+/** Words with a meaning in the rules, some of them once an "s" follows. */
+const known = ["since", "new", "serie", "setting"];
+
 /** A word that nothing here has an opinion on: no "s" at its end. */
 const word = fc
   .stringMatching(/^[a-z]{2,8}[a-rt-z]$/)
-  .filter((made) => !["at", "by", "is", "since"].includes(made));
+  .filter((made) => !known.includes(made));
 
 const name = fc
   .array(word, { minLength: 1, maxLength: 3 })

@@ -2,9 +2,9 @@ import type { Space } from "./grid";
 import type { Box, Measures, Placed } from "./grid-boxes";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { grids, ids, panelLists } from "../testings/grids";
 import {
   complete,
-  fromStored,
   frontOf,
   holdsPreview,
   mend,
@@ -23,7 +23,6 @@ import {
   targetAt,
   targetAtTab,
 } from "./grid-boxes";
-import { grids, ids, panelLists } from "./grid.arbitrary";
 import { PreviewId } from "./panels";
 
 /** Not smaller than a window with panels is. */
@@ -37,7 +36,7 @@ const screens = fc
   .tuple(grids, panelLists, areas, fc.boolean())
   .map(([stored, panels, area, isFoldedAtFirst]) => {
     const seen = new Set(panels.map(({ id }) => id));
-    const grid = only(complete(mend(fromStored(stored)), panels), seen);
+    const grid = only(complete(mend(stored), panels), seen);
     const measures: Measures = {
       panel: (id) => panels.find((one) => one.id === id),
       isFolded: ({ isFolded }) => isFolded ?? isFoldedAtFirst,

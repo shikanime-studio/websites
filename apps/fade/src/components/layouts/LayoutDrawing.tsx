@@ -1,9 +1,9 @@
+import type { Part } from "@shikanime-studio/design/tiles/grid";
+import type { PlacedSpace } from "@shikanime-studio/design/tiles/grid-boxes";
 import type { LucideIcon } from "lucide-react";
-import type { Part } from "../../lib/workspace/grid";
-import type { PlacedSpace } from "../../lib/workspace/grid-boxes";
+import { frontOf, holdsPreview } from "@shikanime-studio/design/tiles/grid";
+import { BarHeight, placeIn } from "@shikanime-studio/design/tiles/grid-boxes";
 import { usePanels } from "../../hooks/workspace/usePanels";
-import { frontOf, holdsPreview } from "../../lib/workspace/grid";
-import { BarHeight, placeIn } from "../../lib/workspace/grid-boxes";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 
 /** The window that it is drawn for, in pixels. */

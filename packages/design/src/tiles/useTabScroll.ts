@@ -1,10 +1,6 @@
 import type { WheelEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
-/** The class of a row that moves on without a bar, which has no room there. */
-export const tabScrollClass =
-  "overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none]";
-
 /** Has the wheel of a mouse, which only goes up and down, move a row. */
 function scrollAcross({
   currentTarget: row,
@@ -32,7 +28,7 @@ export function useTabScroll(front?: string) {
     const look = () => setIsOver(row.scrollWidth > row.clientWidth + 1);
     const observer = new ResizeObserver(look);
     observer.observe(row);
-    for (const tab of row.children) observer.observe(tab);
+    for (const tab of Array.from(row.children)) observer.observe(tab);
     return () => observer.disconnect();
   });
   useEffect(() => {
