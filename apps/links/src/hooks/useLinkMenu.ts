@@ -1,9 +1,9 @@
 import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import { useAtomSet } from "@effect/atom-react";
 import { useIsOnline } from "@shikanime-studio/design";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useWords } from "../i18n/messages";
 import { moveLinkAtom, PageKeys } from "../rpc/client";
-import { useChange } from "./useChange";
 import { useRefusal } from "./useRefusal";
 
 export interface LinkPlace {

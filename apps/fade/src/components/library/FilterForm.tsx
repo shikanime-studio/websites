@@ -16,7 +16,7 @@ import {
   withView,
 } from "../../lib/library/filter";
 import { filterAtom } from "../../lib/library/shown-atoms";
-import { sortedShootAtom } from "../../lib/shoot/findings-atoms";
+import { isShootKnownAtom } from "../../lib/shoot/findings-atoms";
 import { OrderChoice } from "./OrderChoice";
 import { StarsFilter } from "./StarsFilter";
 
@@ -82,7 +82,7 @@ function UndoneFilter() {
 function TraitsFilter({ facet }: { facet: (typeof Shown)[number] }) {
   const t = useWords();
   const [filter, setFilter] = useAtom(filterAtom);
-  const isChecked = useAtomValue(sortedShootAtom) !== null;
+  const isChecked = useAtomValue(isShootKnownAtom);
   const isKnown = facet !== "found" || isChecked;
   const title = t(`filter.${facet}`);
   return (

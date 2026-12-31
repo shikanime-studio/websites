@@ -2,12 +2,15 @@ import type { Kind } from "../../lib/shoot/shoot";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
+import { failureOf } from "../../lib/failures";
 import { toolIcon } from "../../lib/icons";
 import { faultsOf } from "../../lib/shoot/faults";
 import {
   rememberShootAtom,
   sortedShootAtom,
+  sortingAtom,
 } from "../../lib/shoot/findings-atoms";
 import { outOfHundred } from "../../lib/shoot/quality";
 import { Kinds } from "../../lib/shoot/shoot";
@@ -40,7 +43,15 @@ export function SortSection() {
 function KindList() {
   const t = useWords();
   const sorted = useAtomValue(sortedShootAtom);
+  const sorting = useAtomValue(sortingAtom);
   const choose = useAtomSet(chooseKindAtom);
+  if (AsyncResult.isFailure(sorting)) {
+    return (
+      <Text type="supporting" role="alert">
+        {t(failureOf(sorting.cause))}
+      </Text>
+    );
+  }
   if (!sorted) return null;
   const { sets } = sorted.by;
   const label = (kind: Kind) =>

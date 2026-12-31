@@ -8,9 +8,8 @@ import type {
   ProjectAction,
 } from "@shikanime-studio/fade-sdk/roles";
 import type { SQL } from "drizzle-orm";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import type { Schema } from "../../schema";
+import type { Database } from "../../platform";
 import {
   NotAllowedInProject,
   PersonNotFound,
@@ -27,8 +26,6 @@ import { accounts, projectMembers, projects, users } from "../../schema";
  * The projects that people share. Each change says in its own statement who may
  * do it: nobody can lose the right between the question and the change.
  */
-
-export type Database = DrizzleD1Database<Schema>;
 
 /** The most people in one project. */
 export const MostPeople = 100;

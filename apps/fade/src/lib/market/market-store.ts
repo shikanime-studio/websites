@@ -6,7 +6,7 @@ import type {
   SentModule,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
-import type { Database } from "../sharing/shared-projects";
+import type { Database } from "../../platform";
 import {
   KeptContentSchema,
   NoLongerWaiting,

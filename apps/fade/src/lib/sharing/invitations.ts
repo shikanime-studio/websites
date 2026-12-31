@@ -2,7 +2,8 @@ import type {
   GivenRole,
   ProjectAction,
 } from "@shikanime-studio/fade-sdk/roles";
-import type { Asker, Database } from "./shared-projects";
+import type { Database } from "../../platform";
+import type { Asker } from "./shared-projects";
 import {
   AlreadyInProject,
   InvitationNotFound,

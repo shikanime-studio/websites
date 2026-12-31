@@ -1,7 +1,7 @@
 import type { WrittenLinkType } from "@shikanime-studio/links-sdk/contract";
 import { useAtomSet } from "@effect/atom-react";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { addLinkAtom, changeLinkAtom, PageKeys } from "../rpc/client";
-import { useChange } from "./useChange";
 import { useRefusal } from "./useRefusal";
 
 /** Adds a link, or changes the one with this id. Says whether it worked. */

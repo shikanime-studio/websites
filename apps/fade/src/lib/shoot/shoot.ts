@@ -30,13 +30,19 @@ export type Findings = typeof FindingsSchema.Type;
 export const Kinds = ["best", "similar", "copies", "blurry", "closed"] as const;
 export type Kind = (typeof Kinds)[number];
 
-/** The photos of each kind, by their places in the shoot. */
-export type Sorted = Readonly<Record<Kind, readonly number[]>> & {
+/** Photos by their places in the shoot. */
+const Places = Schema.Array(Schema.Int);
+
+/** The photos of each kind. */
+export const SortedSchema = Schema.Struct({
+  ...{ best: Places, similar: Places, copies: Places },
+  ...{ blurry: Places, closed: Places },
   /** Those that show nearly the same, with at least two in each. */
-  readonly sets: ReadonlyArray<readonly number[]>;
+  sets: Schema.Array(Places),
   /** How good each is, or nothing for what was not checked. */
-  readonly quality: ReadonlyArray<number | undefined>;
-};
+  quality: Schema.Array(Schema.UndefinedOr(Schema.Finite)),
+});
+export type Sorted = typeof SortedSchema.Type;
 
 /** A photo on its side is another photo. */
 const MostStretched = 1.1;

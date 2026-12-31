@@ -8,10 +8,12 @@
     "./browser": "./src/browser.ts",
     "./cloned": "./src/cloned.ts",
     "./inside": "./src/inside.ts",
+    "./machine": "./src/machine.ts",
     "./out-of-capacity": "./src/out-of-capacity.ts",
     "./rpc": "./src/rpc.ts",
     "./unzipped": "./src/unzipped.ts",
-    "./web-socket": "./src/web-socket.ts"
+    "./web-socket": "./src/web-socket.ts",
+    "./worker-service": "./src/worker-service.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -21,6 +23,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@effect/platform-browser": "catalog:runtime",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

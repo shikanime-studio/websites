@@ -37,6 +37,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Go on working while Fade looks through your photos",
+        text: "Fade no longer stands still while it checks a shoot, sorts it, or finds blemishes and lint. You can scroll, open other photos and move sliders meanwhile.",
+      },
+      fr: {
+        title: "Continuez à travailler pendant que Fade examine vos photos",
+        text: "Fade ne se fige plus pendant qu'il vérifie et trie une séance, ou qu'il cherche les imperfections et les peluches. En attendant, vous pouvez faire défiler, ouvrir d'autres photos et bouger les curseurs.",
+      },
+      ja: {
+        title: "Fade が写真を調べている間も作業を続けられます",
+        text: "撮影した写真の確認や並べ替え、肌の気になる点や服のほこりを探している間も、Fade は止まりません。その間にスクロールしたり、ほかの写真を開いたり、スライダーを動かしたりできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Heal spots without a mouse",
         text: "Press Heal spots, then Tab until a circle shows on the photo. The arrow keys move it, and Enter heals what is under it.",
       },
