@@ -20,7 +20,7 @@ it keep files. It runs before each call, so it can renew the token.
 | Entry | Gives |
 | --- | --- |
 | `./files` | the files of someone, or of a box, as a `Vfs` of `packages/vfs` |
-| `./boxes` | `Boxes`: every call an app may make, and what they say |
+| `./boxes` | `Boxes`: every call an app may make, and what they say. `keptUrl`: where a browser gets a file that an app keeps |
 | `./contract` | `BoitesRpcs`: what else the page of Boites asks its server |
 
 Other apps leave `./contract` alone. Boites can change it on any day.

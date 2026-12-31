@@ -143,9 +143,14 @@ export class FakeBoites {
       },
       ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
       ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },
-      ...{ keep: unasked, letGo: unasked, remove: unasked, begin: unasked },
-      ...{ makeFolder: unasked, fill: unasked, finish: unasked },
-      cancel: unasked,
+      ...{ keep: unasked, showKept: unasked, letGo: unasked },
+      ...{
+        remove: unasked,
+        begin: unasked,
+        makeFolder: unasked,
+        fill: unasked,
+      },
+      ...{ finish: unasked, cancel: unasked },
       readRevision: () => Stream.die("Transfert does not ask for this"),
       list: ({ id }) => Effect.succeed(this.#within(id)),
       stat: ({ id }) => {

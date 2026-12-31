@@ -97,6 +97,7 @@ const requests = (
     create: api.begin({ ...fresh(), what: create }),
     replace: api.begin({ ...fresh(), what: replace }),
     keep: api.keep({ ...fresh(), revisions: [file] }),
+    showKept: api.showKept({ box, id: file }),
     move: api.move({ box, id: file, ...make }),
     putBack: api.putBack({ box, id: file }),
     remove: api.remove({ box, id: file }),
@@ -298,7 +299,9 @@ describe("an app that asks in its own name", () => {
                   ...(reader && { reader }),
                 };
                 yield* api.keep(what);
-                yield* api.keep(what);
+                expect(yield* api.keep(what)).toEqual([
+                  { revision, size: id.length },
+                ]);
                 expect(
                   yield* Effect.flip(api.keep({ ...what, reader: "reiya" })),
                 ).toMatchObject({ _tag: "Changed" });
@@ -316,9 +319,12 @@ describe("an app that asks in its own name", () => {
                   ]);
                 } else {
                   expect(yield* Effect.flip(read)).toMatchObject(denied);
-                  expect(
-                    yield* Effect.flip(transfert.letGo({ box, id })),
-                  ).toMatchObject(denied);
+                  for (const request of [
+                    transfert.showKept({ box, id }),
+                    transfert.letGo({ box, id }),
+                  ]) {
+                    expect(yield* Effect.flip(request)).toMatchObject(denied);
+                  }
                 }
                 expect(
                   yield* Effect.flip(collect(stranger.readRevision(asked))),
@@ -367,7 +373,7 @@ describe("a pass", () => {
     );
 
   const looks = ["box", "changes", "list", "stat", "read"];
-  const owns = ["readRevision", "keep", "putBack"];
+  const owns = ["readRevision", "keep", "showKept", "putBack"];
 
   it("allows what it is for, in its box only", () =>
     fc.assert(

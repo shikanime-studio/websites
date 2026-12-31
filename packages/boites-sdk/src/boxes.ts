@@ -72,6 +72,12 @@ export const PassSchema = Schema.Struct({
   lasts: Count,
 });
 
+/** A version that is kept, and the bytes that it has. */
+export const KeptSchema = Schema.Struct({
+  revision: Schema.String,
+  size: Count,
+});
+
 /** An upload that waits for parts, or the file that it became. */
 export const BegunSchema = Schema.Union([
   Schema.Struct({
@@ -283,7 +289,17 @@ export class BoxRpcs extends RpcGroup.make(
       ),
       reader: Schema.optional(App),
     },
+    success: Schema.Array(KeptSchema),
     error: Schema.Union([...ReadErrors, Changed]),
+  }),
+  /**
+   * What opens the revisions that are kept under this id, at `keptUrl`, for
+   * anyone who has it. It ends after some minutes, or once they are let go.
+   */
+  QuietRpc.make("showKept", {
+    payload: byNewId,
+    success: PassSchema,
+    error: Schema.Union(ReadErrors),
   }),
   QuietRpc.make("letGo", { payload: byNewId, error: ReadError }),
   /**
@@ -300,6 +316,28 @@ export class BoxRpcs extends RpcGroup.make(
 
 /** Where Boites answers. */
 export const RpcPath = "/rpc";
+
+/**
+ * Where a browser gets a revision that is kept, with a pass of `showKept`. It
+ * takes a `Range`. `name` is what the file is called for whoever saves it.
+ */
+export const keptUrl = (
+  site: string,
+  pass: string,
+  { revision, name, use }: KeptFile,
+): string => {
+  const said = new URLSearchParams({ name });
+  if (use === "show") said.set("preview", "");
+  const path = [pass, revision].map(encodeURIComponent).join("/");
+  return `${site}/api/kept/${path}?${said}`;
+};
+
+export interface KeptFile {
+  readonly revision: string;
+  readonly name: string;
+  /** Saves it to the device, or shows it on a page. */
+  readonly use: "save" | "show";
+}
 
 /** How both sides write a call: as bytes, since most of it is bytes. */
 export const layerBoxSerialization = RpcSerialization.layerSchemaBinary();

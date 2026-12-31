@@ -190,7 +190,7 @@ export class FakeDrive {
       ...{ apps: unasked, places: unasked },
       ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
       ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },
-      ...{ keep: unasked, letGo: unasked },
+      ...{ keep: unasked, showKept: unasked, letGo: unasked },
       readRevision: () => Stream.die("Fade does not ask for this"),
       box: ({ box }) =>
         Effect.succeed({ id: box, storage: "studio", used: 0, quota: 1000 }),

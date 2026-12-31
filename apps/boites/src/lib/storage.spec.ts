@@ -2,7 +2,7 @@ import type { Platform } from "../testings/platform";
 import type { Held, Storage } from "./storage";
 import { Buffer } from "node:buffer";
 import { partCount, PartSize } from "@shikanime-studio/vfs/server";
-import { Effect, Stream } from "effect";
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { newGoogle } from "../testings/google";
@@ -47,7 +47,9 @@ const held = Effect.fnUntraced(function* (
   part: { offset: number; length: number },
 ) {
   const stream = yield* storage.read(content, part);
-  return stream && Buffer.concat([...(yield* Stream.runCollect(stream))]);
+  if (!stream) return null;
+  const bytes = yield* Effect.promise(() => new Response(stream).arrayBuffer());
+  return Buffer.from(bytes);
 });
 
 describe.each([
