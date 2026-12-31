@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { StudioFrame, StudioWrittenHead } from "@shikanime-studio/design";
-import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
-import { registerWorker } from "@shikanime-studio/offline/register";
+import { StudioWrittenRoot } from "@shikanime-studio/foundation/written-root";
 import {
   createRootRoute,
   HeadContent,
@@ -13,7 +11,6 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { NotFound } from "../components/pages/NotFound";
@@ -30,16 +27,14 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const language = usePageLanguage(links);
-  useEffect(registerWorker, []);
-  useEffect(followBubbles, []);
   return (
-    <InternationalizationProvider locale={language}>
+    <StudioWrittenRoot language={language}>
       <StudioFrame header={<Navbar language={language} name={APP_NAME} />}>
         <div className="studio-shell studio-shell--narrow my-auto flex flex-col gap-6 py-8">
           <Outlet />
         </div>
       </StudioFrame>
-    </InternationalizationProvider>
+    </StudioWrittenRoot>
   );
 }
 
@@ -47,7 +42,11 @@ function RootDocument({ children }: { children: ReactNode }) {
   const path = useLocation({ select: ({ pathname }) => pathname });
   return (
     // The browser puts the chosen theme on it before React is there.
-    <html lang={usePageLanguage(links)} suppressHydrationWarning>
+    <html
+      data-astryx-theme="studio"
+      lang={usePageLanguage(links)}
+      suppressHydrationWarning
+    >
       <head>
         <StudioWrittenHead
           name={APP_NAME}

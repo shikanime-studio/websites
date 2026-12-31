@@ -9,8 +9,7 @@ Run the studio site on your computer, change what it says, and deploy it. The
 code is in
 [`apps/www`](https://github.com/shikanime-studio/websites/tree/main/apps/www).
 It's on TanStack Start with Tailwind, [like the other apps](../shared-parts.md),
-and takes the CSS of `@shikanime-studio/design`. No page needs a component of
-Astryx, which keeps it light.
+and has the look of Astryx from `@shikanime-studio/design`, as every app has.
 
 ## Before you begin
 
@@ -27,12 +26,12 @@ pnpm build
 
 ## Change what it says
 
-| To change                     | Edit                                          |
-| ----------------------------- | --------------------------------------------- |
-| the words, in every language  | `src/i18n/messages.ts`                        |
-| a section                     | its component in `src/components`             |
+| To change                     | Edit                                                  |
+| ----------------------------- | ----------------------------------------------------- |
+| the words, in every language  | `src/i18n/messages.ts`                                |
+| a section                     | its component in `src/components`                     |
 | the name or address of an app | `packages/design/src/apps.ts`, which every app shares |
-| what an app is for            | `packages/design/src/i18n/studio-words.ts`    |
+| what an app is for            | `packages/design/src/i18n/studio-words.ts`            |
 
 ## Add a section
 
@@ -66,17 +65,17 @@ true, so a change to that in any app comes with a change to the page.
 
 ## Source map
 
-| Path                          | What it holds                                   |
-| ----------------------------- | ----------------------------------------------- |
-| `src/components/pages/FrontPage.tsx` | the page, section by section, once for each language |
-| `src/routes/` | the addresses: the page and the legal pages in each language |
-| `src/data/pages.ts`           | every page that the build writes                |
-| `src/data/sections.ts`        | the sections that the header leads to           |
-| `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
-| `src/components/navigation/SiteHeader.tsx` | the header                                  |
-| `src/hooks/useSectionOnShow.ts` | the section on show                           |
-| `src/components/sections/`    | the sections, with the table of apps            |
-| `src/routes/__root.tsx`       | head, icons            |
+| Path                                       | What it holds                                                |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `src/components/pages/FrontPage.tsx`       | the page, section by section, once for each language         |
+| `src/routes/`                              | the addresses: the page and the legal pages in each language |
+| `src/data/pages.ts`                        | every page that the build writes                             |
+| `src/data/sections.ts`                     | the sections that the header leads to                        |
+| `src/i18n/messages.ts`                     | the texts in English, French and Japanese                    |
+| `src/components/navigation/SiteHeader.tsx` | the header                                                   |
+| `src/hooks/useSectionOnShow.ts`            | the section on show                                          |
+| `src/components/sections/`                 | the sections, with the table of apps                         |
+| `src/routes/__root.tsx`                    | head, icons                                                  |
 
 ## Deploy
 

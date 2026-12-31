@@ -8,8 +8,7 @@ label: Develop
 Run Links on your computer, change a page, and deploy it. The code is in
 [`apps/links`](https://github.com/shikanime-studio/websites/tree/main/apps/links).
 It's on TanStack Start with Tailwind, [like the other apps](../shared-parts.md),
-and takes the CSS of `@shikanime-studio/design`. No page needs a component of
-Astryx, which keeps it light.
+and has the look of Astryx from `@shikanime-studio/design`, as every app has.
 
 ## Before you begin
 
@@ -36,16 +35,16 @@ link names its service, whose mark is in `src/lib/service-marks.ts`.
 
 ## Source map
 
-| Path                            | What it holds                   |
-| ------------------------------- | ------------------------------- |
-| `src/lib/profiles.ts`           | everyone's name, motto and links |
-| `src/lib/addresses.ts`          | which page is at an address, and in which language |
-| `src/routes/{-$language}/$handle.tsx` | one person's page, in each language |
-| `src/routes/__root.tsx`         | head, header |
-| `src/routes/index.ts`           | sends `/` to shikanime.studio   |
-| `src/lib/service-marks.ts`      | the marks of the services linked to |
-| `src/i18n/messages.ts`          | the texts in English, French and Japanese |
-| `src/components/profile/`       | the face, the name, the motto and the links |
+| Path                                  | What it holds                                      |
+| ------------------------------------- | -------------------------------------------------- |
+| `src/lib/profiles.ts`                 | everyone's name, motto and links                   |
+| `src/lib/addresses.ts`                | which page is at an address, and in which language |
+| `src/routes/{-$language}/$handle.tsx` | one person's page, in each language                |
+| `src/routes/__root.tsx`               | head, header                                       |
+| `src/routes/index.ts`                 | sends `/` to shikanime.studio                      |
+| `src/lib/service-marks.ts`            | the marks of the services linked to                |
+| `src/i18n/messages.ts`                | the texts in English, French and Japanese          |
+| `src/components/profile/`             | the face, the name, the motto and the links        |
 
 ## Deploy
 

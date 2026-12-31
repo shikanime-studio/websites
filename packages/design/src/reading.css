@@ -31,8 +31,8 @@
   top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
   z-index: 40;
   display: flex;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-body);
 }
 
 .studio-reading__key {
@@ -41,7 +41,7 @@
   gap: 0.625rem;
   min-height: 44px;
   padding-inline: 1rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   text-align: start;
   cursor: pointer;
 }
@@ -54,12 +54,12 @@
 .studio-reading__key--parts {
   flex-shrink: 0;
   margin-inline-start: auto;
-  border-inline-start: 1px solid var(--studio-hairline);
+  border-inline-start: 1px solid var(--color-border);
   font-size: 0.875rem;
 }
 
 .studio-reading__key:focus-visible {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: -2px;
 }
 
@@ -91,15 +91,14 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-top: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
   scrollbar-width: thin;
 }
 
 .studio-reading__side:popover-open {
-  animation: studio-reading-in var(--studio-motion-arrive)
-    var(--studio-motion-ease);
+  animation: studio-reading-in var(--duration-medium-min) var(--ease-standard);
 }
 
 .studio-reading__side::backdrop {
@@ -131,7 +130,7 @@
 
 .studio-reading__list .studio-reading__list {
   margin-inline-start: 0.75rem;
-  border-inline-start: 1px solid var(--studio-hairline);
+  border-inline-start: 1px solid var(--color-border);
 }
 
 .studio-reading__link {
@@ -139,7 +138,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0.25rem 0.75rem;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.9375rem;
   line-height: 1.4;
   text-decoration: none;
@@ -150,14 +149,14 @@
 }
 
 .studio-reading__link:hover {
-  background: var(--studio-surface);
-  color: var(--studio-ink);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
 }
 
 /* The page that is open, or the part on show, has its light on. */
 .studio-reading__link[aria-current] {
-  box-shadow: inset 2px 0 0 var(--studio-signal);
-  color: var(--studio-ink);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  color: var(--color-text-primary);
   font-weight: 500;
 }
 
@@ -174,7 +173,7 @@
   align-content: start;
   min-height: 44px;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
   color: inherit;
   text-decoration: none;
 }

@@ -27,6 +27,7 @@ and this package puts the rest around it:
 | `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
+| `./written-root`   | `StudioWrittenRoot`: the same for a site written when it is built               |
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |

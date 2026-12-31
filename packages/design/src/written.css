@@ -1,0 +1,21 @@
+/*
+ * For the sites that are read more than used, after `styles.css`. Astryx gives
+ * a paragraph the size that it has in an app. Here it has that of what it
+ * stands in, as in print.
+ */
+@layer base {
+  body {
+    line-height: 1.5;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, small, code, pre) {
+    color: inherit;
+    line-height: inherit;
+  }
+
+  :where(p) {
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: inherit;
+  }
+}

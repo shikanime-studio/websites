@@ -1,8 +1,5 @@
-@layer theme, base, components, utilities;
-
-@import "tailwindcss";
-@import "@shikanime-studio/design/tokens.css";
-@import "@shikanime-studio/design/parts.css" layer(components);
+@import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/design/written.css";
 @import "@fontsource/yuji-boku";
 @import "@fontsource/zen-antique";
 @import "./parts/beam.css";
@@ -42,8 +39,6 @@
     env(safe-area-inset-right)
   );
   --out: cubic-bezier(0.22, 0.8, 0.3, 1);
-
-  color-scheme: light dark;
 }
 
 .paper {
@@ -59,7 +54,12 @@
   body {
     background: var(--night);
     color: var(--ink);
-    font: 1.0625rem/1.6 var(--studio-font-sans);
+    font: 1.0625rem/1.6 var(--font-family-body);
+  }
+
+  /* Astryx's theme lies in between, with an ink of its own. */
+  main {
+    color: var(--ink);
   }
 
   :lang(ja) body,

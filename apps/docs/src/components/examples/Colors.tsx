@@ -7,7 +7,7 @@ export default function Example() {
         <li className="flex items-center gap-3" key={name}>
           <span
             className="border-border size-12 shrink-0 border"
-            style={{ backgroundColor: `var(--studio-${name})` }}
+            style={{ backgroundColor: `light-dark(${light}, ${dark})` }}
           />
           <span className="flex flex-col text-sm">
             <strong>{name}</strong>

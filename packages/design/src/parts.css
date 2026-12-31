@@ -1,7 +1,7 @@
 /*
- * The studio's parts, as plain classes that need `tokens.css` and nothing
- * else. The React components of this package use them, and the sites without
- * React write them by hand.
+ * The studio's parts, for what Astryx has no component for. The React
+ * components of this package use them. Colours, fonts, corners and speeds are
+ * Astryx's variables.
  */
 
 /* ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@
   flex-direction: column;
   gap: 1rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .studio-page__heading {
@@ -95,7 +95,7 @@
 .studio-page__lede {
   max-width: 40rem;
   margin: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
@@ -103,25 +103,23 @@
   max-width: var(--studio-measure);
 }
 
-/* A part of a page in the colours of the dark panel, whatever the mode. */
-.studio-inverse {
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
-  color-scheme: dark;
-}
-
 /* The drawing board: hairlines every 48px, in the margins only. The column of
    the page lies on it as a blank sheet, so that no line runs behind what is
    read. A site with a wider column says so in `--studio-sheet`. */
 .studio-frame,
 .studio-blueprint {
+  --studio-grid-line: color-mix(
+    in srgb,
+    var(--color-text-primary) 6%,
+    transparent
+  );
   --studio-margin: calc(50% - var(--studio-sheet, var(--studio-page)) / 2);
 
   background-image:
     linear-gradient(
       to right,
       transparent calc(var(--studio-margin) - 3rem),
-      var(--studio-canvas) var(--studio-margin)
+      var(--color-background-body) var(--studio-margin)
         calc(100% - var(--studio-margin)),
       transparent calc(100% - var(--studio-margin) + 3rem)
     ),
@@ -144,7 +142,7 @@
 
 /* The largest line of a page: one per page. */
 .studio-display {
-  font-family: var(--studio-font-sans);
+  font-family: var(--font-family-body);
   font-size: clamp(2.75rem, 9vw, 5.25rem);
   font-weight: 600;
   line-height: 0.95;
@@ -153,7 +151,7 @@
 }
 
 .studio-title {
-  font-family: var(--studio-font-sans);
+  font-family: var(--font-family-body);
   font-size: clamp(1.75rem, 5vw, 3rem);
   font-weight: 600;
   line-height: 1.05;
@@ -163,7 +161,7 @@
 
 /* Any smaller heading. Its size comes from where it stands. */
 .studio-heading {
-  font-family: var(--studio-font-sans);
+  font-family: var(--font-family-body);
   font-size: 1.625rem;
   font-weight: 600;
   line-height: 1.15;
@@ -173,8 +171,8 @@
 
 /* An engraved label: what a thing is, its number, its state. */
 .studio-label {
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.875rem;
   line-height: 1.5;
   letter-spacing: 0.08em;
@@ -185,7 +183,7 @@
 .studio-lede {
   max-width: 40rem;
   padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 2px solid var(--studio-signal);
+  border-left: 2px solid var(--color-accent);
   font-size: 1.125rem;
   line-height: 1.6;
 }
@@ -200,7 +198,7 @@
 }
 
 .studio-kicker__index {
-  color: var(--studio-signal-ink);
+  color: var(--color-text-accent);
   font-weight: 600;
 }
 
@@ -209,7 +207,7 @@
   width: 2rem;
   height: 1px;
   margin-left: 0.75rem;
-  background: var(--studio-hairline);
+  background: var(--color-border);
   content: "";
   vertical-align: middle;
 }
@@ -226,11 +224,11 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--studio-signal);
+  background: var(--color-accent);
 }
 
 .studio-led--off {
-  background: var(--studio-muted);
+  background: var(--color-text-secondary);
 }
 
 /* Toasts lie across the window, or they would not reach its other end: a
@@ -250,7 +248,7 @@
    list ended a pixel below the window. The line takes no room here. */
 [popover] .astryx-selector-popup:not(:has(input)) {
   border-width: 0 !important;
-  outline: 1px solid var(--studio-hairline);
+  outline: 1px solid var(--color-border);
   outline-offset: -1px;
 }
 
@@ -258,7 +256,7 @@
    after ten rows, which looks like all there is. */
 [popover="manual"] > .astryx-dropdown-menu {
   max-height: clamp(12rem, 100dvh - 17rem, 33rem);
-  outline: 1px solid var(--studio-hairline);
+  outline: 1px solid var(--color-border);
   outline-offset: -1px;
 }
 
@@ -270,15 +268,15 @@
 /* A step on a track: ink once done, orange now, a line until then. */
 .studio-step {
   height: 0.25rem;
-  background: var(--studio-hairline);
+  background: var(--color-border);
 }
 
 .studio-step[data-state="done"] {
-  background: var(--studio-ink);
+  background: var(--color-text-primary);
 }
 
 .studio-step[data-state="current"] {
-  background: var(--studio-signal);
+  background: var(--color-accent);
 }
 
 .studio-step-number {
@@ -288,34 +286,34 @@
   justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 1px solid var(--studio-hairline);
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
 }
 
 .studio-step-number[data-state="done"] {
-  border-color: var(--studio-ink);
-  background: var(--studio-ink);
-  color: var(--studio-canvas);
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: var(--color-background-body);
 }
 
 .studio-step-number[data-state="current"] {
-  border-color: var(--studio-signal);
-  background: var(--studio-signal);
-  color: var(--studio-on-signal);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .studio-key--signal:hover {
-  border-color: var(--studio-ink);
-  background: var(--studio-signal);
+  border-color: var(--color-text-primary);
+  background: var(--color-accent);
 }
 
 .studio-tag {
   display: inline-block;
   padding: 0.125rem 0.375rem;
-  border: 1px solid var(--studio-hairline);
-  border-radius: var(--studio-radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-element);
   font-size: 0.75rem;
 }
 
@@ -358,7 +356,7 @@
 .studio-mark {
   display: block;
   flex-shrink: 0;
-  fill: var(--studio-signal);
+  fill: var(--color-accent);
 }
 
 /* ---------------------------------------------------------------------------
@@ -370,8 +368,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1px;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-hairline);
+  border: 1px solid var(--color-border);
+  background: var(--color-border);
 }
 
 .studio-cell {
@@ -379,15 +377,14 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem;
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
   text-decoration: none;
-  transition: background-color var(--studio-motion-change)
-    var(--studio-motion-ease);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 a.studio-cell:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-cell__head {
@@ -400,7 +397,7 @@ a.studio-cell:hover {
 /* What a thing is set to, line by line. For a `dl` of `div`s. */
 .studio-readout {
   margin: 0;
-  font-family: var(--studio-font-mono);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
 }
 
@@ -409,11 +406,11 @@ a.studio-cell:hover {
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.375rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .studio-readout dt {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   text-transform: uppercase;
 }
 
@@ -433,25 +430,25 @@ a.studio-cell:hover {
   gap: 0.5rem;
   min-height: 2.5rem;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--studio-ink);
-  border-radius: var(--studio-radius);
-  background: var(--studio-surface);
-  color: var(--studio-ink);
+  border: 1px solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
   cursor: pointer;
-  font-family: var(--studio-font-mono);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;
   transition:
-    transform var(--studio-motion-change) var(--studio-motion-ease),
-    background-color var(--studio-motion-change) var(--studio-motion-ease),
-    border-color var(--studio-motion-change) var(--studio-motion-ease);
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .studio-key:hover {
-  background: var(--studio-hairline);
+  background: var(--color-border);
 }
 
 .studio-key:active {
@@ -459,14 +456,14 @@ a.studio-cell:hover {
 }
 
 .studio-key:focus-visible {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: 2px;
 }
 
 .studio-key--signal {
-  border-color: var(--studio-signal);
-  background: var(--studio-signal);
-  color: var(--studio-on-signal);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* ---------------------------------------------------------------------------
@@ -476,8 +473,8 @@ a.studio-cell:hover {
 .studio-hero {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--studio-hairline);
-  color: var(--studio-ink);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
 }
 
 .studio-hero__inner {
@@ -555,8 +552,8 @@ a.studio-cell:hover {
   z-index: 50;
   /* Below the notch, where the app fills the screen. */
   padding-top: env(safe-area-inset-top);
-  border-bottom: 1px solid var(--studio-hairline);
-  background: color-mix(in srgb, var(--studio-canvas) 90%, transparent);
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-background-body) 90%, transparent);
   backdrop-filter: blur(4px);
 }
 
@@ -578,8 +575,8 @@ a.studio-cell:hover {
   flex-shrink: 0;
   align-items: center;
   gap: 0.75rem;
-  color: var(--studio-ink);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -588,7 +585,7 @@ a.studio-cell:hover {
 }
 
 .studio-brand__studio {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-weight: 400;
 }
 
@@ -764,15 +761,15 @@ a.studio-cell:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.375rem 0.625rem;
-  border-radius: var(--studio-radius);
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  border-radius: var(--radius-element);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color var(--studio-motion-change) var(--studio-motion-ease);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 /* A wide window has words, as the site has. */
@@ -829,7 +826,7 @@ a.studio-cell:hover {
 }
 
 .studio-nav-link:not([aria-disabled]):hover {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 .studio-nav-link[aria-disabled] {
@@ -839,8 +836,8 @@ a.studio-cell:hover {
 
 /* The page that is open has its light on. */
 .studio-nav-link[aria-current="page"] {
-  color: var(--studio-ink);
-  box-shadow: inset 0 -2px 0 var(--studio-signal);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
 /* The way to the studio and its other apps, from any header. */
@@ -852,7 +849,7 @@ a.studio-cell:hover {
   min-height: 2.5rem;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: var(--studio-radius);
+  border-radius: var(--radius-element);
   background: none;
   color: inherit;
   font: inherit;
@@ -870,7 +867,7 @@ a.studio-cell:hover {
 }
 
 .studio-apps__key:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-apps__arrow {
@@ -895,11 +892,11 @@ a.studio-cell:hover {
   overflow-y: auto;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
   /* It lies inside the logo's letters, and is not written in them. */
-  font-family: var(--studio-font-sans);
+  font-family: var(--font-family-body);
   letter-spacing: normal;
   text-transform: none;
 }
@@ -924,15 +921,15 @@ a.studio-cell:hover {
   height: var(--size-element-sm, 2.5rem);
   padding: 0;
   border: 0;
-  border-radius: var(--studio-radius);
+  border-radius: var(--radius-element);
   background: none;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
 .studio-news__key:hover,
 .studio-news__key:has(+ .studio-news:popover-open) {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-news__key .studio-led {
@@ -966,9 +963,9 @@ a.studio-cell:hover {
   padding: 0;
   overflow-y: auto;
   border: 0;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
   overscroll-behavior: contain;
 }
 
@@ -985,7 +982,7 @@ a.studio-cell:hover {
       1rem auto auto;
     width: 24rem;
     max-height: min(40rem, calc(100dvh - var(--studio-header-height) - 1.5rem));
-    border: 1px solid var(--studio-hairline);
+    border: 1px solid var(--color-border);
   }
 
   .studio-news::backdrop {
@@ -1002,8 +999,8 @@ a.studio-cell:hover {
   gap: 1rem;
   min-height: 3rem;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-body);
 }
 
 .studio-news__title {
@@ -1017,8 +1014,8 @@ a.studio-cell:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--studio-signal-ink);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-accent);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1046,13 +1043,13 @@ a.studio-cell:hover {
   grid-template-columns: 1fr auto;
   gap: 0.25rem 0.75rem;
   padding: 0.75rem 1rem 0.75rem 2.25rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
   color: inherit;
   text-decoration: none;
 }
 
 .studio-news__item:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-news__item[data-unread]::before {
@@ -1062,7 +1059,7 @@ a.studio-cell:hover {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--studio-signal);
+  background: var(--color-accent);
   content: "";
 }
 
@@ -1076,15 +1073,15 @@ a.studio-cell:hover {
 }
 
 .studio-news__time {
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
   line-height: 1.5rem;
 }
 
 .studio-news__body {
   margin: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
@@ -1101,7 +1098,7 @@ a.studio-cell:hover {
   gap: 1rem;
   margin: 0;
   padding: 1.5rem 1rem;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.9375rem;
 }
 
@@ -1110,33 +1107,33 @@ a.studio-cell:hover {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
 }
 
 .studio-apps__link + .studio-apps__link {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .studio-apps__link:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 /* The app's own pages, apart from the other apps. */
 .studio-apps__group + .studio-apps__group {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .studio-apps__label {
   display: none;
   margin: 0;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1168,14 +1165,14 @@ a.studio-cell:hover {
 
 /* The app that is open has its light on. */
 .studio-apps__link[aria-current] {
-  box-shadow: inset 2px 0 0 var(--studio-signal);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
 .studio-apps__purpose {
   margin-left: auto;
   text-align: right;
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   font-weight: 400;
 }
@@ -1189,9 +1186,9 @@ a.studio-cell:hover {
   min-height: 2.5rem;
   padding: 0;
   border: 0;
-  border-radius: var(--studio-radius);
+  border-radius: var(--radius-element);
   background: none;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   cursor: pointer;
 }
 
@@ -1204,7 +1201,7 @@ a.studio-cell:hover {
 
 .studio-settings-key:hover,
 .studio-choice:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-settings-key svg {
@@ -1224,9 +1221,9 @@ a.studio-cell:hover {
   overflow-y: auto;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-  color: var(--studio-ink);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
 }
 
 /* Under its key, where the browser can tell where that is. */
@@ -1241,7 +1238,7 @@ a.studio-cell:hover {
 }
 
 .studio-choice--all {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .studio-choices {
@@ -1252,7 +1249,7 @@ a.studio-cell:hover {
 }
 
 .studio-choices + .studio-choices {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 /* A legend would sit in the line over it, and break it. */
@@ -1275,7 +1272,7 @@ a.studio-cell:hover {
   display: flex;
   align-items: center;
   padding: 0.625rem 1rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
@@ -1285,11 +1282,11 @@ a.studio-cell:hover {
 /* What is chosen has its light on, as the app that is open has. */
 .studio-choice[aria-current],
 .studio-choice:has(:checked) {
-  box-shadow: inset 2px 0 0 var(--studio-signal);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
 .studio-choice:has(:focus-visible) {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: -2px;
 }
 
@@ -1309,10 +1306,10 @@ a.studio-cell:hover {
   top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
   z-index: 40;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1338,7 +1335,7 @@ a.studio-cell:hover {
 
 .studio-path__level + .studio-path__level::before {
   padding-inline: 0.5rem;
-  color: var(--studio-outline);
+  color: var(--color-border-emphasized);
   content: "/" / "";
 }
 
@@ -1353,7 +1350,7 @@ a.studio-cell:hover {
 
 .studio-path__link:hover,
 .studio-path__name[aria-current] {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 .studio-path__name[aria-current] {
@@ -1361,7 +1358,7 @@ a.studio-cell:hover {
 }
 
 .studio-path__link:focus-visible {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: -2px;
 }
 
@@ -1386,7 +1383,7 @@ a.studio-cell:hover {
 .studio-settings__title {
   margin: 0 0 0.75rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
   font-weight: inherit;
 }
 
@@ -1433,7 +1430,7 @@ a.studio-cell:hover {
 
 .studio-setting__hint {
   margin: 0.125rem 0 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.8125rem;
 }
 
@@ -1441,13 +1438,13 @@ a.studio-cell:hover {
 .studio-settings-rows {
   margin: 0;
   padding: 0;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
   list-style: none;
 }
 
 .studio-settings-rows > * + * {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .studio-settings-rows .studio-setting,
@@ -1462,22 +1459,22 @@ a.studio-cell:hover {
   gap: 0.875rem;
   min-height: 3rem;
   padding: 0.75rem 1rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   text-decoration: none;
 }
 
 .studio-setting-way:hover {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-setting-way:focus-visible {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: -2px;
 }
 
 .studio-setting-way > svg {
   flex-shrink: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
 }
 
 .studio-setting-way__icon {
@@ -1525,7 +1522,7 @@ a.studio-cell:hover {
 .studio-settings-section__lede {
   max-width: 40rem;
   margin: 0.5rem 0 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -1544,12 +1541,12 @@ a.studio-cell:hover {
   gap: 0.5rem;
   min-height: 2.75rem;
   margin-block: -1rem -0.75rem;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   text-decoration: none;
 }
 
 .studio-settings-page__back:hover {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 @media (min-width: 900px) {
@@ -1574,8 +1571,8 @@ a.studio-cell:hover {
   }
 
   .studio-settings-list .studio-setting-way[aria-current] {
-    background: var(--studio-surface);
-    box-shadow: inset 3px 0 var(--studio-signal);
+    background: var(--color-background-muted);
+    box-shadow: inset 3px 0 var(--color-accent);
   }
 }
 
@@ -1611,7 +1608,7 @@ a.studio-cell:hover {
 .studio-changes__day {
   margin: 0;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
   font-weight: inherit;
 }
 
@@ -1631,8 +1628,8 @@ a.studio-cell:hover {
   width: 100%;
   aspect-ratio: 16 / 10;
   margin-top: 0.75rem;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-surface);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-muted);
   object-fit: contain;
 }
 
@@ -1644,7 +1641,7 @@ a.studio-cell:hover {
 
 .studio-changes__text {
   margin: 0.25rem 0 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
@@ -1661,8 +1658,8 @@ a.studio-cell:hover {
   align-items: center;
   min-height: 44px;
   padding-inline: 0.875rem;
-  border: 1px solid var(--studio-hairline);
-  color: var(--studio-ink);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   font-size: 0.9375rem;
   text-decoration: none;
 }
@@ -1683,8 +1680,8 @@ a.studio-cell:hover {
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.25rem;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
   scroll-margin-top: calc(var(--studio-header-height) + 1rem);
 }
 
@@ -1706,11 +1703,11 @@ a.studio-cell:hover {
 .studio-roadmap__list > li {
   margin-top: 0.75rem;
   padding-left: 0.875rem;
-  border-left: 2px solid var(--studio-hairline);
+  border-left: 2px solid var(--color-border);
 }
 
 .studio-roadmap section:first-of-type .studio-roadmap__list > li {
-  border-color: var(--studio-signal);
+  border-color: var(--color-accent);
 }
 
 .studio-roadmap__name {
@@ -1725,7 +1722,7 @@ a.studio-cell:hover {
 
 .studio-roadmap__note {
   margin: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.8125rem;
 }
 
@@ -1766,8 +1763,8 @@ a.studio-cell:hover {
 /* Beside the news, it is a card like the roadmap. */
 .studio-news-page__side .studio-feedback {
   padding: 1.25rem;
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
 }
 
 .studio-feedback__title {
@@ -1819,14 +1816,14 @@ a.studio-cell:hover {
 }
 
 .studio-feedback__email {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
 }
 
 .studio-feedback__message {
   max-height: 12rem;
   margin: 0;
   padding-left: 0.875rem;
-  border-left: 2px solid var(--studio-hairline);
+  border-left: 2px solid var(--color-border);
   overflow-y: auto;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -1881,8 +1878,8 @@ a.studio-cell:hover {
   grid-auto-flow: column;
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-body);
   view-transition-name: studio-tabs;
 }
 
@@ -1902,9 +1899,9 @@ a.studio-cell:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
-  font-family: var(--studio-font-mono);
+  font-family: var(--font-family-code);
   /* Eight letters still fit a fifth of the narrowest phone. */
   font-size: 0.75rem;
   text-align: center;
@@ -1926,11 +1923,11 @@ a.studio-cell:hover {
 }
 
 .studio-tab:active {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .studio-tab:focus-visible {
-  outline: 2px solid var(--studio-signal-ink);
+  outline: 2px solid var(--color-text-accent);
   outline-offset: -2px;
 }
 
@@ -1940,8 +1937,8 @@ a.studio-cell:hover {
 
 /* The tab that is open has its light on, where the thumb does not cover it. */
 .studio-tab[aria-current="page"] {
-  box-shadow: inset 0 2px 0 var(--studio-signal);
-  color: var(--studio-ink);
+  box-shadow: inset 0 2px 0 var(--color-accent);
+  color: var(--color-text-primary);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1960,7 +1957,7 @@ a.studio-cell:hover {
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
-  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
+  animation: studio-arrive var(--duration-medium-min) var(--ease-standard)
     backwards;
 }
 
@@ -1972,8 +1969,8 @@ a.studio-cell:hover {
   width: 100%;
   min-height: 100%;
   padding-block: 1rem;
-  animation: studio-arrive var(--studio-motion-arrive) var(--studio-motion-ease)
-    0.2s backwards;
+  animation: studio-arrive var(--duration-medium-min) var(--ease-standard) 0.2s
+    backwards;
 }
 
 /* Astryx only slows its ring down. The part that is lit says enough at rest. */
@@ -1981,26 +1978,6 @@ a.studio-cell:hover {
   .astryx-spinner svg {
     animation: none;
   }
-}
-
-/* ---------------------------------------------------------------------------
- * What a key without words does
- * ------------------------------------------------------------------------- */
-
-/* As the tooltips of Astryx, for a site made without it. */
-.studio-bubble {
-  position: fixed;
-  inset: auto;
-  max-width: 18.75rem;
-  margin: 0;
-  padding: 0.25rem 0.5rem;
-  border: 0;
-  border-radius: var(--studio-radius);
-  background: var(--studio-ink);
-  color: var(--studio-canvas);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  overflow-wrap: break-word;
 }
 
 /* ---------------------------------------------------------------------------
@@ -2025,8 +2002,8 @@ a.studio-cell:hover {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--studio-motion-arrive);
-  animation-timing-function: var(--studio-motion-ease);
+  animation-duration: var(--duration-medium-min);
+  animation-timing-function: var(--ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2073,7 +2050,7 @@ a.studio-cell:hover {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 /* A light, and the word for it. */
@@ -2159,7 +2136,7 @@ a.studio-cell:hover {
 }
 
 .studio-trouble__help {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
 }
 
 /* On a line of its own, high enough for a finger. */
@@ -2181,7 +2158,7 @@ a.studio-cell:hover {
   grid-template-columns: auto 1fr;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--studio-hairline);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .studio-attention__item > .studio-warning-icon {
@@ -2283,8 +2260,8 @@ a.studio-cell:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-align: start;
@@ -2294,12 +2271,12 @@ a.studio-cell:hover {
 
 .studio-off__key > span {
   padding: 0.125rem 0.375rem;
-  border: 1px solid var(--studio-hairline);
-  border-radius: var(--studio-radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-element);
 }
 
 .studio-off__key:hover {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 @media (pointer: fine) {
@@ -2333,7 +2310,7 @@ a.studio-cell:hover {
 }
 
 .studio-steps > [data-state="upcoming"] {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
 }
 
 @media (min-width: 640px) {
@@ -2357,7 +2334,7 @@ a.studio-cell:hover {
 
 .studio-cell__body {
   margin: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
 }
 

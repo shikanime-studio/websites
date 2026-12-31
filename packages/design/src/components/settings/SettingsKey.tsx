@@ -1,6 +1,4 @@
 import type { RenderLink } from "../navigation/StudioHeader";
-import { useEffect } from "react";
-import { followBubbles } from "../../bubbles/bubbles";
 import { useStudioWords } from "../../i18n/words";
 import { SettingsIcon } from "../icons/SettingsIcon";
 import { LookChoices } from "./LookChoices";
@@ -19,7 +17,6 @@ export function SettingsKey({
   renderLink: RenderLink;
 }) {
   const words = useStudioWords();
-  useEffect(followBubbles, []);
   return (
     <PanelKey
       icon={<SettingsIcon />}

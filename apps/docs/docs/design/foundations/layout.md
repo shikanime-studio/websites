@@ -14,7 +14,7 @@ runs from edge to edge. Parts are divided by lines of one pixel.
 | `--studio-header-height` | the header                                       | `48px`  |
 | `--studio-path-height`   | the line that leads back                         | `40px`  |
 | `--studio-tabs-height`   | the tabs at the foot of a phone                  | `56px`  |
-| `--studio-radius`        | the corners of keys and fields. Panels have none | `2px`   |
+| `--radius-element`       | the corners of keys and fields. Panels have none | `2px`   |
 
 ## Build a page
 

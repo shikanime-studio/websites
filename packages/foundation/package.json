@@ -95,6 +95,7 @@
     "./whats-new/faults": "./src/whats-new/faults.ts",
     "./whats-new/plan": "./src/whats-new/plan.ts",
     "./whats-new/plan-everywhere": "./src/whats-new/plan-everywhere.ts",
+    "./written-root": "./src/written-root.tsx",
     "./written-site": "./src/written-site.ts"
   },
   "scripts": {

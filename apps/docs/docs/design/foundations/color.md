@@ -13,26 +13,26 @@ Colors
 
 ## Which color to use
 
-| Color        | For                                                |
-| ------------ | -------------------------------------------------- |
-| `canvas`     | the ground of a page                               |
-| `surface`    | a raised or pointed-at part                        |
-| `ink`        | text                                               |
-| `muted`      | second-rank text and labels                        |
-| `hairline`   | the lines of the frame                             |
-| `outline`    | the edge of a field, which is seen without text    |
-| `signal`     | filling with orange                                |
-| `on-signal`  | writing on the orange                              |
-| `signal-ink` | writing in orange. It's darker on a light ground   |
+| Color        | Variable                    | For                                              |
+| ------------ | --------------------------- | ------------------------------------------------ |
+| `canvas`     | `--color-background-body`   | the ground of a page                             |
+| `surface`    | `--color-background-muted`  | a raised or pointed-at part                      |
+| `ink`        | `--color-text-primary`      | text                                             |
+| `muted`      | `--color-text-secondary`    | second-rank text and labels                      |
+| `hairline`   | `--color-border`            | the lines of the frame                           |
+| `outline`    | `--color-border-emphasized` | the edge of a field, which is seen without text  |
+| `signal`     | `--color-accent`            | filling with orange                              |
+| `on-signal`  | `--color-on-accent`         | writing on the orange                            |
+| `signal-ink` | `--color-text-accent`       | writing in orange. It's darker on a light ground |
 
 ## In code
 
-| Where                | Write                                                   |
-| -------------------- | ------------------------------------------------------- |
+| Where                | Write                                                                      |
+| -------------------- | -------------------------------------------------------------------------- |
 | Tailwind, in an app  | `bg-body`, `bg-surface`, `text-primary`, `text-secondary`, `border-border` |
-| Tailwind, for orange | `bg-accent-bg` to fill, `text-accent` to write          |
-| CSS                  | `var(--studio-ink)`                                     |
-| TypeScript           | `palette`, from `@shikanime-studio/design/palette`      |
+| Tailwind, for orange | `bg-accent-bg` to fill, `text-accent` to write                             |
+| CSS                  | `var(--color-text-primary)`                                                |
+| TypeScript           | `palette`, from `@shikanime-studio/design/palette`                         |
 
 ## Rules
 

@@ -7,14 +7,6 @@ import { studioTheme } from "./studio";
 
 const sheet = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
-const css = sheet("../tokens.css");
-
-/** What `tokens.css` calls a colour, in light and in dark mode. */
-function siteColor(name: string): string[] | undefined {
-  return new RegExp(`--studio-${name}: light-dark\\((#\\w{6}), (#\\w{6})\\);`)
-    .exec(css)
-    ?.slice(1);
-}
 
 const mode = fc.constantFrom("light" as const, "dark" as const);
 
@@ -46,42 +38,23 @@ function hex(tokens: Tokens, token: Token): string {
 }
 
 describe("studio theme", () => {
-  it("shares every colour of the palette with the sites without Astryx", async () => {
-    const names = Object.keys(palette) as Array<keyof typeof palette>;
-    expect(css.match(/light-dark\(#/g)).toHaveLength(names.length);
-    await fc.assert(
-      fc.property(fc.constantFrom(...names), (name) => {
-        expect(siteColor(name), name).toEqual([...palette[name]]);
-      }),
-    );
-  });
-
-  it("writes in the fonts of `tokens.css`", () => {
-    const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
-    const font = (name: string) =>
-      new RegExp(`--studio-font-${name}:\\s+("[^"]+")`).exec(css)?.[1] ?? "?";
-
-    expect(tokens["--font-family-body"].startsWith(font("sans"))).toBe(true);
-    expect(tokens["--font-family-heading"].startsWith(font("sans"))).toBe(true);
-    expect(tokens["--font-family-code"].startsWith(font("mono"))).toBe(true);
-  });
-
   it("cuts panels square and eases keys by 2px", () => {
     const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
 
     expect(tokens["--radius-container"]).toBe("0px");
     expect(tokens["--radius-page"]).toBe("0px");
-    expect(css).toContain(`--studio-radius: ${tokens["--radius-element"]};`);
+    expect(tokens["--radius-element"]).toBe("2px");
   });
 
-  it("moves at the two speeds of `tokens.css`", () => {
-    const tokens = resolveThemeTokens(studioTheme, { mode: "light" });
-    const motion = (name: string) =>
-      new RegExp(`--studio-motion-${name}: ([^;]+);`).exec(css)?.[1];
-
-    expect(motion("change")).toBe(tokens["--duration-fast"]);
-    expect(motion("arrive")).toBe(tokens["--duration-medium-min"]);
-    expect(motion("ease")).toBe(tokens["--ease-standard"]);
+  it("is the only place for colours: the sheets write none of their own", () => {
+    for (const path of [
+      "../styles.css",
+      "../parts.css",
+      "../prose.css",
+      "../reading.css",
+    ])
+      for (const [color] of Object.values(palette))
+        expect(sheet(path).toLowerCase(), path).not.toContain(color);
   });
 
   it("keeps fields and the focus line visible (3:1)", async () => {
@@ -133,17 +106,12 @@ describe("studio theme", () => {
   });
 
   it("draws a line around every key that shows on every ground (3:1)", async () => {
-    // What the apps load is the built theme, and other sites the parts.
-    const inApp =
+    // What the apps load is the built theme.
+    const line =
       /\.astryx-button\.secondary \{[^}]*border-color: var\((--[\w-]+)\)/.exec(
         sheet("./studio.css"),
       )?.[1];
-    const onSite =
-      /\.studio-key \{[^}]*border: 1px solid var\(--studio-(\w+)\)/.exec(
-        sheet("../parts.css"),
-      )?.[1];
-    expect(inApp).toBe("--color-text-primary");
-    expect(onSite).toBe("ink");
+    expect(line).toBe("--color-text-primary");
     await fc.assert(
       fc.property(
         mode,

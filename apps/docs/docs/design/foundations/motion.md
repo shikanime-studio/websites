@@ -10,11 +10,11 @@ Motion is short, and says what changed. There are two speeds.
 Motion
 ```
 
-| Variable                 | For                                | Value   |
-| ------------------------ | ---------------------------------- | ------- |
-| `--studio-motion-change` | what changes in its place          | `125ms` |
-| `--studio-motion-arrive` | what comes in                      | `225ms` |
-| `--studio-motion-ease`   | the curve of both                  |         |
+| Variable                | For                       | Value   |
+| ----------------------- | ------------------------- | ------- |
+| `--duration-fast`       | what changes in its place | `125ms` |
+| `--duration-medium-min` | what comes in             | `225ms` |
+| `--ease-standard`       | the curve of both         |         |
 
 In an app, Tailwind's `transition-*` has the first speed by itself. What comes
 in takes `animate-fade-in`, and what rises from the foot of a phone takes

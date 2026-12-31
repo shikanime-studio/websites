@@ -1,5 +1,5 @@
-import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { studioHead } from "@shikanime-studio/foundation/head";
+import { StudioWrittenRoot } from "@shikanime-studio/foundation/written-root";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import siteCss from "../assets/global.css?url";
 import { SectionTabs } from "../components/navigation/SectionTabs";
@@ -21,10 +21,10 @@ function SiteLayout() {
   const page = useLocation({ select: ({ pathname }) => pageAt(pathname) });
   const [section] = page?.path.split("/") ?? [];
   return (
-    <InternationalizationProvider locale={docsSite.language}>
+    <StudioWrittenRoot language={docsSite.language}>
       <SiteHeader section={section} />
       <Outlet />
       <SectionTabs section={section} />
-    </InternationalizationProvider>
+    </StudioWrittenRoot>
   );
 }

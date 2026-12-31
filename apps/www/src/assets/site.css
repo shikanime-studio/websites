@@ -7,13 +7,13 @@
 
 /* The section on show has its light on. */
 .studio-nav-link[aria-current="true"] {
-  color: var(--studio-ink);
-  box-shadow: inset 0 -2px 0 var(--studio-signal);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
 /* What ends a title. */
 .stop {
-  color: var(--studio-signal);
+  color: var(--color-accent);
 }
 
 /* The front page. */
@@ -36,7 +36,7 @@ html:has(.manifesto) {
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--studio-header-height));
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
   scroll-snap-align: start;
 }
 
@@ -138,7 +138,7 @@ html:has(.manifesto) {
   display: grid;
   gap: 0.375rem 3rem;
   padding-block: 1rem;
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .mission dt {
@@ -149,7 +149,7 @@ html:has(.manifesto) {
 .mission dd {
   max-width: 42rem;
   margin: 0;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 1.0625rem;
   line-height: 1.6;
 }
@@ -177,14 +177,14 @@ html:has(.manifesto) {
 
 .index table {
   width: 100%;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
   border-collapse: collapse;
-  background: var(--studio-canvas);
+  background: var(--color-background-body);
   text-align: left;
 }
 
 .index thead tr {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .index th,
@@ -197,25 +197,24 @@ html:has(.manifesto) {
 }
 
 .index tbody tr {
-  border-top: 1px solid var(--studio-hairline);
+  border-top: 1px solid var(--color-border);
   cursor: pointer;
-  transition: background-color var(--studio-motion-change)
-    var(--studio-motion-ease);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .index tbody tr:hover,
 .index tbody tr:has([aria-pressed="true"]) {
-  background: var(--studio-surface);
+  background: var(--color-background-muted);
 }
 
 .index tbody tr:has([aria-pressed="true"]) td:first-child {
-  box-shadow: inset 2px 0 0 var(--studio-signal);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
 .index__meta,
 .index__open {
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.75rem;
 }
 
@@ -235,12 +234,12 @@ html:has(.manifesto) {
 }
 
 .index__open a:hover {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
 }
 
 .index__readouts {
-  border: 1px solid var(--studio-hairline);
-  background: var(--studio-surface);
+  border: 1px solid var(--color-border);
+  background: var(--color-background-muted);
 }
 
 .index__readout:not([hidden]) {
@@ -258,7 +257,7 @@ html:has(.manifesto) {
 }
 
 .index__text {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -271,12 +270,12 @@ html:has(.manifesto) {
 .index__brief {
   display: flex;
   flex-direction: column;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.9375rem;
 }
 
 .index__label {
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   font-size: 1.0625rem;
   font-weight: 600;
 }
@@ -328,6 +327,12 @@ html:has(.manifesto) {
   }
 }
 
+/* Dark, whatever the mode of the page. */
+.contact {
+  background-color: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
 .contact__title {
   font-size: clamp(2.5rem, 10vw, 7rem);
 }
@@ -339,19 +344,19 @@ html:has(.manifesto) {
 .contact__email {
   align-self: flex-start;
   padding-block: 0.5rem;
-  border-bottom: 2px solid var(--studio-signal);
+  border-bottom: 2px solid var(--color-accent);
   font-size: clamp(1.25rem, 4vw, 2.25rem);
   font-weight: 500;
   letter-spacing: -0.02em;
-  transition: color var(--studio-motion-change) var(--studio-motion-ease);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 
 .contact__email:hover {
-  color: var(--studio-signal-ink);
+  color: var(--color-text-accent);
 }
 
 .contact__careers {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 1rem;
 }
 
@@ -366,9 +371,9 @@ html:has(.manifesto) {
 .contact__careers a {
   display: inline-block;
   padding-block: 0.625rem;
-  color: var(--studio-ink);
+  color: var(--color-text-primary);
   text-decoration: underline;
-  text-decoration-color: var(--studio-outline);
+  text-decoration-color: var(--color-border-emphasized);
   text-underline-offset: 0.25em;
 }
 
