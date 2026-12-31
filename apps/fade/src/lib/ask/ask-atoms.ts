@@ -1,9 +1,8 @@
 import type { Language } from "@shikanime-studio/design/i18n";
+import type { Exit } from "effect";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { Asked, Ending, Working } from "./asked";
-import { BuiltInModel, Model } from "@shikanime-studio/harness";
-import { createClientOnlyFn } from "@tanstack/react-start";
-import { Cause, Effect, Exit, Option, Stream } from "effect";
+import { Effect, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { idOf } from "../assistant/assistant-photos";
 import { editsRuntime } from "../edits/edit-session";
@@ -15,11 +14,11 @@ import {
 } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
-import { openAccess } from "./access-store";
-import { answererAtom, optionsFor } from "./ask-model";
+import { answererAtom } from "./ask-model";
 import { askTool, workAtom } from "./ask-tools";
 import { askable, Instructions, situationOf } from "./ask-words";
 import { begin, end, heard, NoAsk } from "./asked";
+import { endingOf, loadConversation, openModel } from "./open-model";
 
 /** Asking for an edit of the photo on screen, in words. */
 
@@ -28,11 +27,6 @@ export const isAskOpenAtom = keepAlive(make(false));
 
 /** The last ask, and what came of it. */
 export const askedAtom = keepAlive(make<Asked>(NoAsk));
-
-/** Large, so it comes with the first use, and never to the server. */
-const loadConversation = createClientOnlyFn(
-  () => import("@shikanime-studio/harness/conversation"),
-);
 
 /** Which photo is on screen, by what its edits are kept under. */
 const keyAtom = make((get) => get(activeEditsAtom)?.key ?? null);
@@ -57,13 +51,7 @@ export const conversationAtom = family((language: Language) =>
       const answerer = get(answererAtom(language));
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
-        model:
-          answerer._tag === "Provider"
-            ? {
-                ...(yield* openAccess(answerer.account.access)),
-                model: answerer.model,
-              }
-            : BuiltInModel.make(optionsFor(language)),
+        model: yield* openModel(answerer, language),
         instructions: Instructions,
         tools: yield* Effect.forEach(modules, (module) =>
           askTool(module, get.registry),
@@ -73,14 +61,6 @@ export const conversationAtom = family((language: Language) =>
     }),
   ),
 );
-
-/** How it ended, unless it was cut short. */
-const endingOf = (exit: Exit.Exit<unknown, unknown>): Ending => {
-  if (Exit.isSuccess(exit)) return "done";
-  if (Cause.hasInterruptsOnly(exit.cause)) return "stopped";
-  const failure = Option.getOrNull(Cause.findErrorOption(exit.cause));
-  return failure instanceof Model.ModelFailed ? failure.reason : "broken";
-};
 
 export interface NewAsk {
   readonly text: string;

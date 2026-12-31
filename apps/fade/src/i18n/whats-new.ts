@@ -21,6 +21,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
+import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -32,6 +33,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Change an effect by saying what it should do",
+        text: "Open an effect in Modules and type what you want under Change it by asking, such as “keep the colors of the light parts”. You see the new version on your photo, and keep it or undo it. An AI model does this: the one of your browser, or one where you sign in.",
+      },
+      fr: {
+        title: "Changez un effet en disant ce qu'il doit faire",
+        text: "Ouvrez un effet dans Modules et écrivez ce que vous voulez sous Le changer en demandant, par exemple « garde les couleurs des parties claires ». Vous voyez la nouvelle version sur votre photo, et vous la gardez ou l'annulez. Un modèle d'IA s'en charge : celui de votre navigateur, ou un autre où vous vous connectez.",
+      },
+      ja: {
+        title: "言葉でエフェクトを変える",
+        text: "「モジュール」でエフェクトを開き、「言葉で変える」に「明るい部分の色は残して」のように入力します。新しいバージョンを自分の写真で確かめて、残すか元に戻すかを選べます。変更するのは、ブラウザの AI モデル、またはログインして使うモデルです。",
+      },
+    },
+    picture: {
+      src: changedByAsking,
+      alt: {
+        en: "The effect Duotone on a photo, with a new version that only colors the shadows, and the buttons Keep and Undo",
+        fr: "L'effet Duotone sur une photo, avec une nouvelle version qui ne colore que les ombres, et les boutons Garder et Annuler",
+        ja: "写真にかけた Duotone。影だけに色を付ける新しいバージョンと、「残す」「元に戻す」のボタン",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

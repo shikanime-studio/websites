@@ -3,6 +3,7 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
+import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
 import { watermarkMessages } from "./watermark-messages";
@@ -14,6 +15,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.en,
     ...watermarkMessages.en,
     ...marketMessages.en,
+    ...makingMessages.en,
     ...explainMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
@@ -1323,6 +1325,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.fr,
     ...watermarkMessages.fr,
     ...marketMessages.fr,
+    ...makingMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
     "app.description":
@@ -2670,6 +2673,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.ja,
     ...watermarkMessages.ja,
     ...marketMessages.ja,
+    ...makingMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
     "app.description":
