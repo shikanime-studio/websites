@@ -1,6 +1,7 @@
 import type { Invitation } from "@shikanime-studio/sorties-sdk/invitation";
 import type { PagePolicy } from "../policy";
 import { NoSortie, SortiesAway } from "@shikanime-studio/links-sdk/contract";
+import { Database } from "@shikanime-studio/platform";
 import {
   Invitations,
   MostInvitations,
@@ -9,7 +10,6 @@ import {
 import { eq } from "drizzle-orm";
 import { Array, Duration, Effect, Option } from "effect";
 import { linkSorties, pageLinks } from "../../schema";
-import { query } from "./database";
 
 /** The links of a page that open sorties, and what Sorties says of them. */
 
@@ -49,12 +49,12 @@ export const keepSortie = Effect.fn("keepSortie")(function* (
   sortie: Option.Option<Invitation>,
   { now }: { readonly now: Date },
 ) {
-  yield* query((db) =>
+  yield* Database.query((db) =>
     db.delete(linkSorties).where(eq(linkSorties.linkId, linkId)),
   );
   if (Option.isNone(sortie)) return;
   const { value } = sortie;
-  yield* query((db) =>
+  yield* Database.query((db) =>
     db
       .insert(linkSorties)
       .values({ linkId, shareToken: value.token, ...keptOf(value, now) }),
@@ -84,11 +84,11 @@ const renewed = Effect.fnUntraced(function* (
   now: Date,
 ) {
   const kept = keptOf(told, now);
-  yield* query((db) =>
+  yield* Database.query((db) =>
     db.update(linkSorties).set(kept).where(eq(linkSorties.linkId, link.id)),
   );
   if (told.title !== link.name) {
-    yield* query((db) =>
+    yield* Database.query((db) =>
       db
         .update(pageLinks)
         .set({ name: told.title })

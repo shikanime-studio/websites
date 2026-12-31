@@ -18,6 +18,7 @@ const Told = {
   "Could not draw the photo": "draw",
   "Could not draw the photo up close": "draw",
   "Could not export a photo": "export",
+  "Could not fill a part of a photo": "change",
   "Could not find the bodies in a photo": "find",
   "Could not find the people in a photo": "find",
   "Could not keep the effect": "save",

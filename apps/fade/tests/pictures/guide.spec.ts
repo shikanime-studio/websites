@@ -5,6 +5,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
+import { takeModel } from "../testings/browser-model";
 import { FakeDrive } from "../testings/drive";
 import {
   addStep,
@@ -22,6 +23,7 @@ import {
   slider,
   unopened,
 } from "../testings/folder";
+import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
 import { drawn, Guide, saveBeside } from "./picture";
 
@@ -360,6 +362,46 @@ test("retouching people", async ({ page }) => {
     page.getByRole("menu").last(),
     panel(page, "Steps"),
   ]);
+});
+
+test("a part to fill", async ({ context, page }) => {
+  await takeModel(context);
+  await playSignIn(context, "OpenRouter", {
+    ...{
+      key: `sk-or-v1-${"0".repeat(64)}`,
+      code: "guide-".repeat(4),
+      answers: [],
+    },
+    pictures: {
+      names: ["Some image model"],
+      make: () => Promise.resolve({ status: 503 }),
+    },
+  });
+  await openFolder(page, [dancer], "effects");
+  await settled(page, dancer.name);
+  await addStep(page, "Fill");
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Sign in with OpenRouter" }).click();
+  const other = await opened;
+  if (!other.isClosed()) await other.waitForEvent("close");
+  const wanted = page.getByRole("textbox", { name: "What should be there" });
+  await wanted.fill("a paper lantern");
+  const places = [
+    [0.16, 0.2],
+    [0.17, 0.26],
+    [0.16, 0.32],
+  ] as const;
+  for (const [at, place] of places.entries()) {
+    await page.mouse.move(...(await placeOf(page, dancer.name, place)), {
+      steps: 5,
+    });
+    if (at === 0) await page.mouse.down();
+  }
+  await page.mouse.up();
+  await wanted.scrollIntoViewIfNeeded();
+  await rest(page);
+  await settled(page, dancer.name);
+  await shoot(Guide, page, "fill");
 });
 
 test("the export", async ({ page }) => {

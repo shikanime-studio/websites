@@ -99,6 +99,7 @@ const overlay = {
 | `makeup` | a color laid over lips, cheeks, eyelids or eyebrows, for a mask of people |
 | `face` | the shape of faces, for everyone or for the person of a mask |
 | `body` | the shape of bodies, in the same way |
+| `aifill` | a picture that was made for a part of the photo |
 | `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
 | `wig` | a wig without plastic shine or loose strands, for a mask of people |
@@ -180,6 +181,13 @@ fractions of the photo, and answers with moves (`pushMoves`, `pushBothMoves`,
 `growMoves`). Its overlay's mask of people says whose, and nothing else of the
 mask counts.
 
+A patch plugin (`definePatchPlugin`) covers a part of the photo with the
+`picture` of its overlay. Its `area` says where that lies, in fractions of the
+photo as it was taken, or `null` for nowhere. It is laid on the photo after
+healed spots and before all overlays, so everything else applies to it too, and
+shows through its overlay's mask and opacity. A control of the kind `made` tells
+an app that the settings come with the picture, and `slidersOf` leaves them out.
+
 Give the list to `serveImageWorker(plugins)`. The parameters describe the
 sliders, so a panel can be built from the same list; those with the same `group`
 are shown together. Defaults must leave the
@@ -200,10 +208,10 @@ lowest value to its highest, for its slider to show. A color plugin that would
 work out the same for every pixel does it once in `prepared`, and its shader is
 given that in place of the parameters.
 
-`stage` says when it runs: `frame`, `lens`, `shape`, `tone`, `color`, `detail`,
-`effect` or `finish`, in this order (`compareStages`). Without it, a color plugin
-is `color` and a pass is `effect`. The engine draws in the order of the list it
-is given, so sort that when it comes from several places.
+`stage` says when it runs: `frame`, `lens`, `shape`, `patch`, `tone`, `color`,
+`detail`, `effect` or `finish`, in this order (`compareStages`). Without it, a
+color plugin is `color` and a pass is `effect`. The engine draws in the order of
+the list it is given, so sort that when it comes from several places.
 
 With `plugins`, a list of ids, a frame or an export is drawn as if only those
 were there (`choosePlugins`). The graph can still hold settings of the others.

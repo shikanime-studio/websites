@@ -6,8 +6,8 @@ import type {
   SentModule,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
+import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
-import type { Database } from "../../platform";
 import {
   KeptContentSchema,
   NoLongerWaiting,
@@ -68,7 +68,7 @@ const timeNow = Effect.map(Clock.currentTimeMillis, (now) => new Date(now));
 const newer = alias(versions, "newer");
 
 /** The number of the version that everyone can add. */
-const shownNumber = (db: Database) =>
+const shownNumber = (db: Database.Db) =>
   db
     .select({ number: sql<number>`max(${newer.number})` })
     .from(newer)
@@ -76,7 +76,7 @@ const shownNumber = (db: Database) =>
 
 /** Whether there is a version of a module that is one of these. */
 export const hasVersion = (
-  db: Database,
+  db: Database.Db,
   states: readonly Version["state"][],
 ): SQL =>
   exists(
@@ -95,7 +95,7 @@ const toAdd = ["accepted", "linked"] as const;
 export const emptied = { source: null, settings: null } as const;
 
 /** What everyone can add, and what no device may use any more. */
-export const listMarket = Effect.fnUntraced(function* (db: Database) {
+export const listMarket = Effect.fnUntraced(function* (db: Database.Db) {
   const [rows, stopped] = yield* Effect.promise(() =>
     db.batch([
       db
@@ -135,7 +135,7 @@ export const listMarket = Effect.fnUntraced(function* (db: Database) {
 
 /** What is behind a link, for who has it. */
 export const openModule = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   module: string,
 ) {
   const rows = yield* Effect.promise(() =>
@@ -160,7 +160,7 @@ export const openModule = Effect.fnUntraced(function* (
 
 /** What someone shared, the latest first, with how it fared. */
 export const listSent = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   user: string,
 ) {
   // What the studio does with one matters more than a link that came after it.
@@ -209,7 +209,7 @@ export const listSent = Effect.fnUntraced(function* (
 
 /** Offers it to nobody any more. Who has it keeps it. */
 export const leaveMarket = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   user: string,
   module: string,
 ) {
@@ -238,7 +238,7 @@ export const leaveMarket = Effect.fnUntraced(function* (
 });
 
 /** One more added it. Of one that is not offered, nothing is counted. */
-export const countAdded = (db: Database, module: string) =>
+export const countAdded = (db: Database.Db, module: string) =>
   Effect.asVoid(
     Effect.promise(() =>
       db
@@ -250,7 +250,7 @@ export const countAdded = (db: Database, module: string) =>
 
 /** Says what is wrong with one. Said again, the last words count. */
 export const reportModule = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   user: string,
   module: string,
   reason: string,
@@ -291,7 +291,7 @@ export const reportModule = Effect.fnUntraced(function* (
   if (kept.length === 0) return yield* new SharedModuleNotFound();
 });
 
-const lastWords = (db: Database) =>
+const lastWords = (db: Database.Db) =>
   db
     .select({ name: newer.name })
     .from(newer)
@@ -300,7 +300,7 @@ const lastWords = (db: Database) =>
     .limit(1);
 
 /** Versions that wait, each with the one that everyone has now. */
-function selectWaiting(db: Database) {
+function selectWaiting(db: Database.Db) {
   const before = alias(versions, "before");
   return db
     .select({ version: versions, before })
@@ -314,17 +314,17 @@ function selectWaiting(db: Database) {
     .orderBy(asc(versions.sentAt), asc(versions.moduleId));
 }
 
-const lastName = (db: Database) =>
+const lastName = (db: Database.Db) =>
   sql<string>`coalesce((${lastWords(db)}), '')`;
 
-const selectReported = (db: Database) =>
+const selectReported = (db: Database.Db) =>
   db
     .select({ module: shared.id, name: lastName(db), reason: reports.reason })
     .from(reports)
     .innerJoin(shared, eq(shared.id, reports.moduleId))
     .orderBy(asc(shared.id), asc(reports.reportedAt));
 
-const selectStopped = (db: Database) =>
+const selectStopped = (db: Database.Db) =>
   db
     .select({
       ...{ module: shared.id, name: lastName(db) },
@@ -335,7 +335,7 @@ const selectStopped = (db: Database) =>
     .orderBy(asc(shared.id));
 
 /** All that an admin has to look at. */
-export const listToReview = Effect.fnUntraced(function* (db: Database) {
+export const listToReview = Effect.fnUntraced(function* (db: Database.Db) {
   const [rows, said, stopped] = yield* Effect.promise(() =>
     // Not a batch, which mixes up two columns of the same name.
     Promise.all([selectWaiting(db), selectReported(db), selectStopped(db)]),
@@ -375,7 +375,7 @@ const waitingAs = ({ module, number }: SeenVersion) =>
 
 /** Lets everyone have the version that an admin saw. */
 export const acceptVersion = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   admin: string,
   seen: SeenVersion,
 ) {
@@ -426,7 +426,7 @@ export const acceptVersion = Effect.fnUntraced(function* (
 
 /** Sends a version back to its author, with what is wrong with it. */
 export const returnVersion = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   admin: string,
   seen: SeenVersion,
   note: string,
@@ -444,7 +444,7 @@ export const returnVersion = Effect.fnUntraced(function* (
 
 /** Takes it from everyone, on every device that has it. */
 export const stopModule = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   admin: string,
   module: string,
   stopReason: string,
@@ -471,7 +471,7 @@ export const stopModule = Effect.fnUntraced(function* (
 
 /** Gives one back that was stopped by mistake, as it was. */
 export const resumeModule = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   module: string,
 ) {
   const resumed = yield* Effect.promise(() =>
@@ -485,7 +485,7 @@ export const resumeModule = Effect.fnUntraced(function* (
 });
 
 /** Nothing is wrong with it after all. */
-export const dismissReports = (db: Database, module: string) =>
+export const dismissReports = (db: Database.Db, module: string) =>
   Effect.asVoid(
     Effect.promise(() =>
       db.delete(reports).where(eq(reports.moduleId, module)),

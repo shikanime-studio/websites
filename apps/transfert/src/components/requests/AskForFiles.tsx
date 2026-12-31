@@ -1,21 +1,20 @@
-import type { SendFailure } from "@shikanime-studio/foundation/sending/failures";
 import type { Asked } from "./AskedFields";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomRefresh } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { FailureNote } from "@shikanime-studio/foundation/sending/failure-note";
 import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { USUAL_LIFETIME } from "@shikanime-studio/transfert-sdk/details";
-import { Effect } from "effect";
+import { Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { requestUrl } from "../../lib/requests/request-url";
-import { requestsAtom } from "../../lib/requests/requests-atoms";
-import { requestsClient } from "../../lib/requests/requests-client";
+import { askForFilesAtom } from "../../lib/requests/requests-atoms";
 import { AskedFields } from "./AskedFields";
 
 /** Makes a link where anyone can send files to who asks. */
@@ -58,42 +57,19 @@ export function AskForFiles() {
 
 const nothingAsked: Asked = { title: "", message: "", days: USUAL_LIFETIME };
 
-/** Makes the link, and answers its id or why there is none. */
-function useAsking() {
-  const refresh = useAtomRefresh(requestsAtom);
-  const [failure, setFailure] = useState<SendFailure | null>(null);
-  const [made, setMade] = useState<string | null>(null);
-  const ask = ({ title, message, days }: Asked) =>
-    Effect.runPromise(
-      Effect.match(
-        requestsClient.make({
-          title: title.trim(),
-          message: message.trim(),
-          days,
-        }),
-        {
-          onFailure: setFailure,
-          onSuccess: ({ id }) => {
-            setMade(id);
-            refresh();
-          },
-        },
-      ),
-    );
-  return { ask, failure, made };
-}
-
 function AskForm({ onClose }: { onClose: () => void }) {
   const t = useWords();
   const [asked, setAsked] = useState(nothingAsked);
-  const { ask, failure, made } = useAsking();
-  if (made !== null) {
+  const [askAtom] = useState(askForFilesAtom);
+  const [answer, ask] = useAtom(askAtom, { mode: "promiseExit" });
+  const made = AsyncResult.value(answer);
+  if (Option.isSome(made)) {
     return (
       <LinkReady
         again={t("ask.again")}
         hint={t("ask.ready")}
         onAgain={onClose}
-        url={requestUrl(made)}
+        url={requestUrl(made.value.id)}
       />
     );
   }
@@ -102,13 +78,13 @@ function AskForm({ onClose }: { onClose: () => void }) {
       <Text color="secondary">{t("ask.lead")}</Text>
       <AskedFields asked={asked} onChange={setAsked} />
       <Button
-        clickAction={() => ask(asked)}
+        clickAction={async () => void (await ask(asked))}
         isDisabled={asked.title.trim() === ""}
         label={t("ask.make")}
         variant="primary"
         width="100%"
       />
-      <FailureNote failure={failure} />
+      <FailureNote failure={Option.getOrNull(AsyncResult.error(answer))} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { trackGradient } from "../../lib/edits/track-gradient";
+import { isFilledAtom } from "../../lib/fill/fill-atoms";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { PictureControl } from "../backdrops/PictureControl";
@@ -37,10 +38,13 @@ interface ModuleControlsProps {
 /** What a plugin has to set, a group at a time where it has many. */
 export function ModuleControls(props: ModuleControlsProps) {
   const { plugin, id, settings, shown, picture } = props;
+  const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
   const ownKeys = useOwnKeys();
   const { groups, group, setGroup, sought } = useParamGroups(plugin);
   const hasPictures = pictureControlOf(plugin)?.group === group;
+  const isFilled = useAtomValue(isFilledAtom);
+  const ownPicture = isFilled ? undefined : picture;
   const isAtWork = isActive(plugin, { [plugin.id]: settings });
   return (
     <div className="flex flex-col gap-2 max-md:portrait:gap-4" {...ownKeys}>
@@ -60,11 +64,16 @@ export function ModuleControls(props: ModuleControlsProps) {
         onChange={setGroup}
       />
       {hasPictures && (
-        <PictureControl plugin={plugin} layer={id} picture={picture} />
+        <PictureControl
+          plugin={plugin}
+          layer={id}
+          picture={ownPicture}
+          whyNot={isFilled ? t("fill.hurdle.otherPicture") : undefined}
+        />
       )}
       <GroupSliders
         {...{ plugin, group, sought, shown }}
-        isWithoutPicture={hasPictures && picture === undefined}
+        isWithoutPicture={hasPictures && ownPicture === undefined}
       />
       {plugin.kind === "shape" && isAtWork && <ShapeStatus of={plugin.of} />}
     </div>

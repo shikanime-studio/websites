@@ -1,0 +1,12 @@
+{
+  // A database for the tests of this package. Nothing is deployed from here.
+  "name": "platform-tests",
+  "compatibility_date": "2026-09-07",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "platform-tests",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+}

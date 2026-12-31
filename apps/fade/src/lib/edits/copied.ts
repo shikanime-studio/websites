@@ -1,9 +1,22 @@
-import type { Graph, Step } from "./edit-graph";
+import type { Graph, Layer, Step } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import type { PhotoPart } from "./photo-parts";
 import { Equal } from "effect";
-import { isMasked, isSplit, withNewIds } from "./edit-graph";
-import { GlobalLayerId, globalLayerOf, replaceDraft } from "./edits";
+import {
+  filterSteps,
+  isMasked,
+  isSplit,
+  layersIn,
+  mapSteps,
+  withNewIds,
+} from "./edit-graph";
+import {
+  GlobalLayerId,
+  globalLayerOf,
+  isFilled,
+  replaceDraft,
+  unfilled,
+} from "./edits";
 import { stepOfPart, withoutPart } from "./photo-parts";
 
 /** Taking the edits of one photo to others, as data. */
@@ -35,6 +48,16 @@ const OwnParts = [
 const withoutOwn = (graph: Graph): Graph =>
   OwnParts.reduce((left, [part]) => withoutPart(left, part), graph);
 
+const isOnlyFilled = (layer: Layer): boolean =>
+  isFilled(layer) && Object.keys(unfilled(layer).modules).length === 0;
+
+/** The steps as another photo can have them: what fills a part is of this one. */
+const withoutFills = (graph: Graph): Graph =>
+  mapSteps(
+    filterSteps(graph, (step) => isSplit(step) || !isOnlyFilled(step)),
+    (step) => (isSplit(step) ? step : unfilled(step)),
+  );
+
 const isForPhoto = (step: Step): boolean => !isSplit(step) && !isMasked(step);
 
 const othersOf = (stack: Graph) =>
@@ -57,13 +80,16 @@ export function pasteInto(
   stamp: Stamp,
   author?: Author,
 ): PhotoEdits {
-  const [bare, own] = [withoutOwn(copied), withoutOwn(edits.draft)];
+  const own = withoutOwn(edits.draft);
+  const bare = withoutFills(withoutOwn(copied));
   /** These steps of the other photo, unless this one has the same already. */
   const taken = (isWanted: (step: Step) => boolean): Graph => {
     const before = othersOf(own).filter(isWanted);
     const after = othersOf(bare).filter(isWanted);
     return alike(before, after) ? before : withNewIds(after, stamp.id);
   };
+  // Someone paid for what fills a part of this photo.
+  const fills = options.overlays ? layersIn(own).filter(isFilled) : [];
   const steps = options.overlays
     ? taken(() => true)
     : [
@@ -79,7 +105,10 @@ export function pasteInto(
     if (!step) return [];
     return options[option] ? withNewIds([step], stamp.id) : [step];
   });
-  const stack = [globalLayerOf(bare), ...steps, ...parts];
+  const kept = fills.filter(
+    ({ id }) => !layersIn(steps).some((one) => one.id === id),
+  );
+  const stack = [globalLayerOf(bare), ...steps, ...kept, ...parts];
   if (alike(stack, edits.draft)) return edits;
   return replaceDraft(edits, stack, "Paste edits", stamp, author);
 }

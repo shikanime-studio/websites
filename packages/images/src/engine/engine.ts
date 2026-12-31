@@ -26,9 +26,11 @@ import {
   drawingOf,
   withErrors,
 } from "./gpu-work";
+import { overlaysOf } from "./graph/graph";
 import { layersOf } from "./graph/layers";
 import { createStages } from "./painting";
 import { framingOf } from "./passes/framing";
+import { patchesOf } from "./passes/patch";
 import { createChooser, planOf } from "./planner";
 import { checkPlugins } from "./plugin";
 import { createUpload } from "./upload";
@@ -120,7 +122,9 @@ const layers =
     return layersOf(
       graph,
       plugins,
-      (steps) => framingOf(steps, plugins, photo).bent?.moves.length ?? 0,
+      (steps) =>
+        (framingOf(steps, plugins, photo).bent?.moves.length ?? 0) +
+        patchesOf(overlaysOf(steps), plugins).length,
     );
   };
 

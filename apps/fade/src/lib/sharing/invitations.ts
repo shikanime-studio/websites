@@ -2,7 +2,7 @@ import type {
   GivenRole,
   ProjectAction,
 } from "@shikanime-studio/fade-sdk/roles";
-import type { Database } from "../../platform";
+import type { Database } from "@shikanime-studio/platform";
 import type { Asker } from "./shared-projects";
 import {
   AlreadyInProject,
@@ -37,7 +37,7 @@ const InvitationMs = 14 * 24 * 60 * 60 * 1000;
 const open = () => gt(projectInvitations.expiresAt, new Date());
 
 /** Inside a statement: it is for them, and their address was checked. */
-const isFor = (db: Database, { user }: Guest) =>
+const isFor = (db: Database.Db, { user }: Guest) =>
   exists(
     db
       .select({ one: sql`1` })
@@ -52,7 +52,7 @@ const isFor = (db: Database, { user }: Guest) =>
   );
 
 /** Who signs in with this address is in the project already. */
-const isIn = async (db: Database, project: string, email: string) => {
+const isIn = async (db: Database.Db, project: string, email: string) => {
   const found = await db
     .select({ one: sql`1` })
     .from(projectMembers)
@@ -86,7 +86,7 @@ interface Inviting {
 const mayInvite: ProjectAction = { invitation: ["create"] };
 const seconds = (at: number) => Math.floor(at / 1000);
 
-const dropExpired = (db: Database, { project, now }: Inviting) =>
+const dropExpired = (db: Database.Db, { project, now }: Inviting) =>
   db
     .delete(projectInvitations)
     .where(
@@ -97,7 +97,7 @@ const dropExpired = (db: Database, { project, now }: Inviting) =>
     );
 
 /** Whether they may, and there are not too many for others already. */
-const hasRoomFor = (db: Database, { guest, project, email }: Inviting) =>
+const hasRoomFor = (db: Database.Db, { guest, project, email }: Inviting) =>
   and(
     eq(projects.id, project),
     allowed(db, guest, project, mayInvite),
@@ -109,7 +109,7 @@ const hasRoomFor = (db: Database, { guest, project, email }: Inviting) =>
     ),
   );
 
-const insertInvitation = (db: Database, inviting: Inviting) => {
+const insertInvitation = (db: Database.Db, inviting: Inviting) => {
   const { guest, email, role, now } = inviting;
   return db
     .insert(projectInvitations)
@@ -142,7 +142,7 @@ const insertInvitation = (db: Database, inviting: Inviting) => {
 
 /** An invitation again, for the same address, takes the place of the first. */
 export const invite = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   guest: Guest,
   project: string,
   invited: { readonly email: string; readonly role: GivenRole },
@@ -163,7 +163,7 @@ export const invite = Effect.fnUntraced(function* (
 });
 
 /** Who has not answered yet. Only for who may invite. */
-export const listInvited = (db: Database, asker: Asker, project: string) =>
+export const listInvited = (db: Database.Db, asker: Asker, project: string) =>
   Effect.promise(() =>
     db
       .select({
@@ -183,7 +183,7 @@ export const listInvited = (db: Database, asker: Asker, project: string) =>
   );
 
 export const cancelInvitation = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   invitation: string,
 ) {
@@ -210,7 +210,7 @@ export const cancelInvitation = Effect.fnUntraced(function* (
 });
 
 /** What someone was invited to, once their address was checked. */
-export const listInvitations = (db: Database, guest: Guest) =>
+export const listInvitations = (db: Database.Db, guest: Guest) =>
   Effect.promise(() =>
     db
       .select({
@@ -226,11 +226,11 @@ export const listInvitations = (db: Database, guest: Guest) =>
       .orderBy(desc(projectInvitations.createdAt), asc(projectInvitations.id)),
   );
 
-const mineAndOpen = (db: Database, guest: Guest, invitation: string) =>
+const mineAndOpen = (db: Database.Db, guest: Guest, invitation: string) =>
   and(eq(projectInvitations.id, invitation), open(), isFor(db, guest));
 
 export const declineInvitation = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   guest: Guest,
   invitation: string,
 ) {
@@ -244,7 +244,7 @@ export const declineInvitation = Effect.fnUntraced(function* (
 });
 
 /** Puts them in the project, if there is room in it and for them. */
-const joinInvited = (db: Database, guest: Guest, invitation: string) =>
+const joinInvited = (db: Database.Db, guest: Guest, invitation: string) =>
   db
     .insert(projectMembers)
     .select(
@@ -278,7 +278,7 @@ const joinInvited = (db: Database, guest: Guest, invitation: string) =>
     .onConflictDoNothing();
 
 /** Removes the invitation, once they are in the project. */
-const removeAccepted = (db: Database, guest: Guest, invitation: string) => {
+const removeAccepted = (db: Database.Db, guest: Guest, invitation: string) => {
   const membership = db
     .select({ one: sql`1` })
     .from(projectMembers)
@@ -296,7 +296,7 @@ const removeAccepted = (db: Database, guest: Guest, invitation: string) => {
 
 /** Puts them in the project and removes the invitation, or does neither. */
 export const acceptInvitation = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   guest: Guest,
   invitation: string,
 ) {

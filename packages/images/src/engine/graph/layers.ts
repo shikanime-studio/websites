@@ -21,14 +21,14 @@ export interface DrawnLayer {
 
 /**
  * The layers of a graph, from the lowest. A step that changes no pixel by
- * itself, such as a crop, has none. `movesIn` counts what bends the photo in
- * some steps: that and healing are done to the photo below all steps, so they
- * change every pixel above.
+ * itself, such as a crop, has none. `changesIn` counts what bends the photo in
+ * some steps, and what covers parts of it: that and healing are done to the photo
+ * below all steps, so they change every pixel above.
  */
 export function layersOf(
   graph: Graph,
   plugins: readonly RenderPlugin[],
-  movesIn: (steps: Graph) => number,
+  changesIn: (steps: Graph) => number,
 ): readonly DrawnLayer[] {
   const layers: DrawnLayer[] = [{ upTo: 0, kind: "whole", opacity: 1 }];
   for (const [index, step] of graph.entries()) {
@@ -36,7 +36,7 @@ export function layersOf(
     const upTo = index + 1;
     const isBelow =
       overlaysOf([step]).some(({ spots = [] }) => spots.length > 0) ||
-      movesIn(graph.slice(0, upTo)) !== movesIn(before);
+      changesIn(graph.slice(0, upTo)) !== changesIn(before);
     if (!isBelow && planSteps([step], plugins).length === 0) continue;
     const isWhole =
       isBelow ||

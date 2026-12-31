@@ -6,8 +6,9 @@ import type {
   SQLiteTable,
 } from "drizzle-orm/sqlite-core";
 import * as Newsroom from "@shikanime-studio/accounts-sdk/newsroom";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, inArray } from "drizzle-orm";
-import { Array, Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 
 /** The part of an app's database that says who someone is in Accounts. */
 export type LinkedAccounts = SQLiteTable & {
@@ -33,8 +34,7 @@ export async function accountsIdsOf(
   userIds: readonly string[],
 ): Promise<string[]> {
   const found: string[] = [];
-  // D1 takes 100 values in a statement.
-  for (const some of Array.chunksOf(Array.dedupe(userIds), 90)) {
+  for (const some of Database.partsOf(new Set(userIds))) {
     const rows = await db
       .select({ id: accounts.accountId })
       .from(accounts)

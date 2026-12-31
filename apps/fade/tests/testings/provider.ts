@@ -42,6 +42,56 @@ const signIns = {
 };
 export type SignInName = keyof typeof signIns;
 
+/** Makes a picture of what is asked, or says no with a status. */
+export type PictureMaker = (body: string) => Promise<
+  | { readonly status: number }
+  /** What it made, as base64. */
+  | { readonly status: 200; readonly png: string }
+>;
+
+/** What a filled part costs with the model below, in dollars. */
+export const FillPrice = 0.021;
+
+const pictureModel = (name: string) => ({
+  ...{ id: `some/${idOf(name)}`, name },
+  architecture: {
+    ...{ input_modalities: ["text", "image"], output_modalities: ["image"] },
+  },
+  supported_parameters: {
+    aspect_ratio: { type: "enum", values: ["1:1", "4:3", "3:4"] },
+    resolution: { type: "enum", values: ["1K", "2K"] },
+    input_references: { type: "range", min: 0, max: 4 },
+  },
+});
+
+/** What OpenRouter answers about pictures, or null for any other address. */
+async function answerPictures(
+  path: string,
+  body: string,
+  { names, make }: { names: ReadonlyArray<string>; make: PictureMaker },
+) {
+  if (path === "/api/v1/images/models") {
+    return { status: 200, json: { data: names.map(pictureModel) } };
+  }
+  if (path.startsWith("/api/v1/images/models/")) {
+    const pricing = [
+      ["output_image", FillPrice - 0.002],
+      ["input_image", 0.001],
+    ].map(([billable, cost]) => ({ billable, unit: "image", cost_usd: cost }));
+    return { status: 200, json: { endpoints: [{ pricing }] } };
+  }
+  if (path !== "/api/v1/images") return null;
+  const made = await make(body);
+  if (!("png" in made)) return { status: made.status, json: {} };
+  return {
+    status: 200,
+    json: {
+      ...{ created: 1, usage: { cost: FillPrice } },
+      data: [{ b64_json: made.png, media_type: "image/png" }],
+    },
+  };
+}
+
 /**
  * A provider with its page to sign in. It gives its key only to who began the
  * sign-in, and takes only the headers that it says a page may send.
@@ -55,6 +105,7 @@ export async function playSignIn(
     answers,
     models = ["Some model"],
     returns = "agreed",
+    pictures,
   }: {
     key: string;
     code: string;
@@ -63,6 +114,8 @@ export async function playSignIn(
     models?: ReadonlyArray<string>;
     /** How the person comes back. */
     returns?: "agreed" | "access_denied" | "server_error";
+    /** The models that make pictures, and how they make them. */
+    pictures?: { names: ReadonlyArray<string>; make: PictureMaker };
   },
 ): Promise<ReadonlyArray<Sent>> {
   const at = signIns[provider];
@@ -115,6 +168,9 @@ export async function playSignIn(
         json: { data: models.map((name) => at.model(name)) },
       });
     }
+    const pictured =
+      pictures && (await answerPictures(url.pathname, body, pictures));
+    if (pictured) return route.fulfill({ ...pictured, headers: cors });
     const { calls, say } = answers[said++] ?? { calls: [], say: "" };
     const chunk = {
       ...{ id: "gen-1", object: "chat.completion.chunk", created: 1 },

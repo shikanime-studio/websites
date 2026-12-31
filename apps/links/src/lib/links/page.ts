@@ -2,10 +2,10 @@ import type { PublicPageType } from "@shikanime-studio/links-sdk/contract";
 import type { PagePolicy } from "../policy";
 import { Handles } from "@shikanime-studio/accounts-sdk/handles";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, ne } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { accounts, pages, users } from "../../schema";
-import { query } from "./database";
 import { listLinks } from "./links";
 
 /** The page of someone, for themselves and for everyone else. */
@@ -14,7 +14,9 @@ type Reading = Pick<PagePolicy, "sortieKnownFor"> & { readonly now: Date };
 
 const pageOf = (userId: string) =>
   Effect.map(
-    query((db) => db.select().from(pages).where(eq(pages.userId, userId))),
+    Database.query((db) =>
+      db.select().from(pages).where(eq(pages.userId, userId)),
+    ),
     ([page]) => page,
   );
 
@@ -25,14 +27,14 @@ const keepHandle = Effect.fnUntraced(function* (
 ) {
   if (handle !== null) {
     // Whoever had it before gave it up in Accounts.
-    yield* query((db) =>
+    yield* Database.query((db) =>
       db
         .update(pages)
         .set({ handle: null })
         .where(and(eq(pages.handle, handle), ne(pages.userId, userId))),
     );
   }
-  yield* query((db) =>
+  yield* Database.query((db) =>
     db
       .insert(pages)
       .values({ userId, handle })
@@ -53,7 +55,9 @@ const handleOf = Effect.fnUntraced(function* (
   userId: string,
   known: string | null,
 ) {
-  const [person] = yield* query((db) => accountsIdsOf(db, accounts, [userId]));
+  const [person] = yield* Database.query((db) =>
+    accountsIdsOf(db, accounts, [userId]),
+  );
   if (person === undefined) return known;
   const answer = yield* told((yield* Handles).handleOf(person));
   if (Option.isNone(answer)) return known;
@@ -80,7 +84,7 @@ export const setAbout = Effect.fn("setAbout")(function* (
   written: string,
 ) {
   const about = written || null;
-  yield* query((db) =>
+  yield* Database.query((db) =>
     db
       .insert(pages)
       .values({ userId, about })
@@ -90,7 +94,7 @@ export const setAbout = Effect.fn("setAbout")(function* (
 
 const holderByCopy = (handle: string) =>
   Effect.map(
-    query((db) =>
+    Database.query((db) =>
       db
         .select({ userId: pages.userId })
         .from(pages)
@@ -102,7 +106,7 @@ const holderByCopy = (handle: string) =>
 /** Someone of this app by their id in Accounts. */
 const userOf = (person: string) =>
   Effect.map(
-    query((db) =>
+    Database.query((db) =>
       db
         .select({ userId: accounts.userId })
         .from(accounts)
@@ -136,7 +140,7 @@ export const readPage = Effect.fn("readPage")(function* (
   const links = (yield* listLinks(userId, reading)).filter(
     ({ sortie }) => sortie?.state !== "over",
   );
-  const [person] = yield* query((db) =>
+  const [person] = yield* Database.query((db) =>
     db
       .select({ name: users.name, picture: users.image })
       .from(users)

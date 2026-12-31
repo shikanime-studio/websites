@@ -1,8 +1,6 @@
 import type { Guest } from "../lib/sharing/invitations";
-import type { Database } from "../platform";
-import type { Schema } from "../schema";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
-import { drizzle } from "drizzle-orm/d1";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { getPlatformProxy } from "wrangler";
 
 const migrations = new URL("../../migrations/", import.meta.url);
@@ -21,7 +19,7 @@ export async function openDatabase() {
   });
   const { DB } = platform.env;
   await applyMigrations(DB, migrations);
-  const db: Database = drizzle<Schema>(DB);
+  const db = openD1(DB);
   const query = (sql: string, ...values: unknown[]) =>
     DB.prepare(sql)
       .bind(...values)
