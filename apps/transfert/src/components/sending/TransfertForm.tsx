@@ -2,6 +2,7 @@ import type { ChosenFile } from "../../lib/boites/picking";
 import type { Handed } from "../../lib/handover/handovers";
 import type { Phase } from "../../lib/phase";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioFilePicker } from "@shikanime-studio/design";
 import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useTransfertForm } from "../../hooks/useTransfertForm";
@@ -10,7 +11,6 @@ import { FromBoites } from "../boites/FromBoites";
 import { LinkEmails } from "../emailing/LinkEmails";
 import { BackToApp } from "../handover/BackToApp";
 import { ChosenFiles } from "./ChosenFiles";
-import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
 import { SendingProgress } from "./SendingProgress";
 
@@ -30,7 +30,12 @@ function FirstFiles({
     <div
       className={`border-border border border-dashed p-4 ${column} ${isOver ? "bg-surface" : ""}`}
     >
-      <FilePicker label={t("send.choose")} onPick={onPick} variant="primary" />
+      <StudioFilePicker
+        width="100%"
+        label={t("send.choose")}
+        onPick={onPick}
+        variant="primary"
+      />
       <FromBoites onPick={onPick} />
       <span className="hidden text-center pointer-fine:block">
         <Text color="secondary" size="sm">
