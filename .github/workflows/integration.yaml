@@ -9,16 +9,19 @@ jobs:
   browser:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Browser
     uses: ./.github/workflows/browser.yaml
   javascript:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: JavaScript
     secrets:
       OPERATOR_PRIVATE_KEY: ${{ secrets.OPERATOR_PRIVATE_KEY }}
     uses: ./.github/workflows/javascript.yaml
   nix:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Nix
     permissions:
       contents: read
       packages: write
@@ -31,6 +34,7 @@ jobs:
   unit:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Unit
     uses: ./.github/workflows/unit.yaml
 name: Integration
 "on":
