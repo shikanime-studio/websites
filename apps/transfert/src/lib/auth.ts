@@ -6,7 +6,7 @@ import {
 import { betterAuth } from "better-auth";
 import { Effect, Option, Redacted } from "effect";
 import * as schema from "../schema";
-import { FADE_SITE, SITE } from "./config";
+import { BOITES_SITE, FADE_SITE, SITE } from "./config";
 import { createD1Database } from "./db";
 import { GoogleScope } from "./drive/drive-host";
 import { accountsClient, authSecret, googleClient } from "./secrets";
@@ -28,7 +28,7 @@ export function createAuth() {
       accounts: {
         ...accountsClient,
         // Fade says who may open the folder of a project.
-        uses: { "fade-projects": FADE_SITE },
+        uses: { "fade-projects": FADE_SITE, files: BOITES_SITE },
       },
     }),
     account: {

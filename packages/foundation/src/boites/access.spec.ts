@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { Access } from "./contract";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import {
@@ -22,10 +23,10 @@ type Answer = Access | "NotAllowed" | "NotSignedIn" | "AccountsAway";
 /** Effect looks for `fetch` once, so it stays the same one. */
 let serving: (request: Request) => Promise<Response>;
 vi.stubGlobal("fetch", (input: string | URL, init?: RequestInit) =>
-  serving(new Request(new URL(input, "https://fade.test"), init)),
+  serving(new Request(new URL(input, "https://app.test"), init)),
 );
 
-/** Fade's server, with this answer. */
+/** The app's server, with this answer. */
 function serve(answer: Answer) {
   const asked = vi.fn();
   const handlers = Layer.merge(

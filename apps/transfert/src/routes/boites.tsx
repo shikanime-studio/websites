@@ -1,0 +1,20 @@
+import { Allowed } from "@shikanime-studio/foundation/boites/allowed";
+import { createFileRoute } from "@tanstack/react-router";
+import { Panel } from "../components/pages/Panel";
+import { useWords } from "../i18n/messages";
+
+const APP_NAME = "Transfert";
+
+export const Route = createFileRoute("/boites")({ component: AllowBoites });
+
+/** Leads to Accounts, where someone lets Transfert read files of Boites. */
+function AllowBoites() {
+  const t = useWords();
+  return (
+    <Panel label={t("pick.title")} title={APP_NAME}>
+      <div className="flex flex-col items-start gap-4">
+        <Allowed app={APP_NAME} home="/" />
+      </div>
+    </Panel>
+  );
+}

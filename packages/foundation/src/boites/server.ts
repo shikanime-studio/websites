@@ -1,14 +1,14 @@
-import type { AccessOptions } from "@shikanime-studio/foundation/access/token";
 import type { SignedIn } from "@shikanime-studio/sdk/session";
 import type { Layer as LayerType } from "effect";
-import { findAccess } from "@shikanime-studio/foundation/access/token";
+import type { AccessOptions } from "../access/access-token";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Clock, Effect, Layer } from "effect";
+import { findAccess } from "../access/access-token";
 import { AccountsAway, BoitesAccessRpcs, NotAllowed } from "./contract";
 
 export interface BoitesAccessOptions extends AccessOptions {
-  /** Who asks: `identity.layer` of Fade. */
+  /** Who asks: `identity.layer` of the app. */
   readonly identity: LayerType.Layer<SignedIn>;
 }
 

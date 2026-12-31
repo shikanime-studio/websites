@@ -1,12 +1,12 @@
-import type { Wanted } from "@shikanime-studio/foundation/access/begin";
-import { beginAt } from "@shikanime-studio/foundation/access/begin";
+import type { Wanted } from "../access/begin";
 import { Effect, Schema } from "effect";
-import { keepAlive, make } from "effect/reactivity/Atom";
+import { fn, keepAlive, make } from "effect/reactivity/Atom";
+import { beginAt } from "../access/begin";
 import { boitesAccess } from "./access";
 
 /**
- * Letting Fade keep files in Boites, in a window of its own, so that the open
- * photos stay where they are. That window signs someone in first, where that is
+ * Letting an app use someone's files in Boites, in a window of its own, so that
+ * what is open stays where it is. That window signs someone in first, where that is
  * needed.
  */
 
@@ -14,7 +14,7 @@ import { boitesAccess } from "./access";
 export const boitesPage = "/boites";
 
 /** The window tells the others here that it is done. */
-const Channel = "fade-boites";
+const Channel = "boites";
 
 /** They said no, or came back without it. */
 export class Refused extends Schema.TaggedError<Refused>()("Refused", {}) {}
@@ -45,7 +45,10 @@ export const openBoites: Effect.Effect<void, NoWindow> = Effect.gen(
   },
 );
 
-/** What the window asks for, in the order that Fade's server needs it. */
+/** The same, for a button. */
+export const allowFilesAtom = fn(() => openBoites);
+
+/** What the window asks for, in the order that the app's server needs it. */
 const wantedFor = {
   NotSignedIn: "account",
   NotAllowed: "files",

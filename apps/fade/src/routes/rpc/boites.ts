@@ -1,6 +1,6 @@
+import { answerBoitesAccess } from "@shikanime-studio/foundation/boites/server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createAuth, identity } from "../../lib/auth";
-import { answerBoitesAccess } from "../../lib/boites/server";
 import { createD1Database } from "../../lib/db";
 import { accounts } from "../../schema";
 

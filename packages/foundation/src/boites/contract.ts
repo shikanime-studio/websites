@@ -2,10 +2,10 @@ import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 
-/** Where Fade's server answers its own pages about Boites. */
+/** Where the server of an app answers its own pages about Boites. */
 export const boitesPath = "/rpc/boites";
 
-/** They did not let Fade keep files in Boites, or not any more. */
+/** They did not let the app use their files in Boites, or not any more. */
 export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
   "NotAllowed",
   {},
@@ -29,7 +29,7 @@ export type Access = typeof AccessSchema.Type;
 
 /**
  * What a page needs to ask Boites itself. Files go straight there, and not
- * through the server of Fade.
+ * through the server of the app.
  */
 export class BoitesAccessRpcs extends RpcGroup.make(
   Rpc.make("access", {

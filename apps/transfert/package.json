@@ -27,6 +27,7 @@
     "@astryxdesign/core": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",
+    "@shikanime-studio/boites-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/fade-sdk": "workspace:*",

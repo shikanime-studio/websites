@@ -12,6 +12,7 @@ import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { useWords } from "../../i18n/messages";
 import { canSend } from "../../lib/phase";
+import { FromBoites } from "../boites/FromBoites";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
 
@@ -55,6 +56,7 @@ export function ChosenFiles({
       </Text>
       <PickedFiles onRemove={onRemove} picked={files} />
       <FilePicker label={t("send.more")} onPick={onAdd} variant="secondary" />
+      <FromBoites onPick={onAdd} />
       <RecipientsField
         onChange={(recipients) => onDraft({ ...draft, recipients })}
         value={draft.recipients}

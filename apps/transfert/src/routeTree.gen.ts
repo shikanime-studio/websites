@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
+import { Route as BoitesRouteImport } from './routes/boites'
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
@@ -24,6 +25,7 @@ import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsSplatRouteImport } from './routes/projects/$'
 import { Route as RIdRouteImport } from './routes/r/$id'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
 import { Route as RpcLinksRouteImport } from './routes/rpc/links'
 import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
 import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
@@ -45,6 +47,11 @@ const IndexRoute = IndexRouteImport.update({
 const R404Route = R404RouteImport.update({
   id: '/404',
   path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoitesRoute = BoitesRouteImport.update({
+  id: '/boites',
+  path: '/boites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HandoverRoute = HandoverRouteImport.update({
@@ -112,6 +119,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcBoitesRoute = RpcBoitesRouteImport.update({
+  id: '/rpc/boites',
+  path: '/rpc/boites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcLinksRoute = RpcLinksRouteImport.update({
   id: '/rpc/links',
   path: '/rpc/links',
@@ -177,6 +189,7 @@ const ProjectsProjectApiDriveSplatRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/boites': typeof BoitesRoute
   '/handover': typeof HandoverRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -188,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/legal/$page': typeof LegalPageRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
@@ -206,6 +220,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/boites': typeof BoitesRoute
   '/handover': typeof HandoverRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -217,6 +232,7 @@ export interface FileRoutesByTo {
   '/legal/$page': typeof LegalPageRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
@@ -236,6 +252,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
+  '/boites': typeof BoitesRoute
   '/handover': typeof HandoverRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
@@ -247,6 +264,7 @@ export interface FileRoutesById {
   '/legal/$page': typeof LegalPageRoute
   '/projects/$': typeof ProjectsSplatRoute
   '/r/$id': typeof RIdRoute
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/links': typeof RpcLinksRoute
   '/rpc/requests': typeof RpcRequestsRoute
   '/rpc/sending': typeof RpcSendingRoute
@@ -267,6 +285,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/404'
+    | '/boites'
     | '/handover'
     | '/settings'
     | '/sign-in-failed'
@@ -278,6 +297,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/boites'
     | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
@@ -296,6 +316,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/404'
+    | '/boites'
     | '/handover'
     | '/settings'
     | '/sign-in-failed'
@@ -307,6 +328,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/boites'
     | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
@@ -325,6 +347,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/404'
+    | '/boites'
     | '/handover'
     | '/settings'
     | '/sign-in-failed'
@@ -336,6 +359,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/projects/$'
     | '/r/$id'
+    | '/rpc/boites'
     | '/rpc/links'
     | '/rpc/requests'
     | '/rpc/sending'
@@ -355,6 +379,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
+  BoitesRoute: typeof BoitesRoute
   HandoverRoute: typeof HandoverRoute
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
@@ -366,6 +391,7 @@ export interface RootRouteChildren {
   LegalPageRoute: typeof LegalPageRoute
   ProjectsSplatRoute: typeof ProjectsSplatRoute
   RIdRoute: typeof RIdRoute
+  RpcBoitesRoute: typeof RpcBoitesRoute
   RpcLinksRoute: typeof RpcLinksRoute
   RpcRequestsRoute: typeof RpcRequestsRoute
   RpcSendingRoute: typeof RpcSendingRoute
@@ -396,6 +422,13 @@ declare module '@tanstack/react-router' {
       path: '/404'
       fullPath: '/404'
       preLoaderRoute: typeof R404RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boites': {
+      id: '/boites'
+      path: '/boites'
+      fullPath: '/boites'
+      preLoaderRoute: typeof BoitesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/handover': {
@@ -489,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/boites': {
+      id: '/rpc/boites'
+      path: '/rpc/boites'
+      fullPath: '/rpc/boites'
+      preLoaderRoute: typeof RpcBoitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/links': {
       id: '/rpc/links'
       path: '/rpc/links'
@@ -579,6 +619,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  BoitesRoute: BoitesRoute,
   HandoverRoute: HandoverRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
@@ -590,6 +631,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   ProjectsSplatRoute: ProjectsSplatRoute,
   RIdRoute: RIdRoute,
+  RpcBoitesRoute: RpcBoitesRoute,
   RpcLinksRoute: RpcLinksRoute,
   RpcRequestsRoute: RpcRequestsRoute,
   RpcSendingRoute: RpcSendingRoute,

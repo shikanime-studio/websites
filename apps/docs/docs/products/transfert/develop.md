@@ -39,6 +39,7 @@ database, and answer for the API when they send some.
 | `GOOGLE_CLIENT_SECRET`   | secret / `.dev.vars`, optional | its secret                                                     |
 | `VITE_SITE`              | build, optional                | the address of the site                                        |
 | `VITE_ACCOUNTS_SITE`     | build, optional                | the address of Accounts                                        |
+| `VITE_BOITES_SITE`       | build, optional                | the address of Boites, whose files people can send             |
 | `VITE_FADE_SITE`         | build, optional                | the address of Fade, which may use the drive                   |
 | `VITE_SORTIES_SITE`      | build, optional                | the address of Sorties, which may use the folders of projects  |
 
@@ -51,6 +52,26 @@ in a minute is `SENDING_PACE` in `wrangler.jsonc`, and how many passwords are
 tried on a link is `PASSWORD_PACE`. Without both settings of
 Google, **Connect Google Drive** is greyed out, and only the people in
 `DRIVE_OWNERS` have a drive.
+
+### Use Boites
+
+The client `transfert` in Accounts uses Boites, so that people can send files
+that they keep there. To change it, run this in `apps/accounts`, which replaces
+its redirects and permissions. Without `--local` it changes the live database.
+Leave out `--out`, so that Transfert keeps its secret:
+
+```sh
+live=https://transfert.shikanime.studio/api/auth/callback
+local=http://localhost:5173/api/auth/callback
+node scripts/register-client.mjs --id transfert --name Transfert \
+  --redirect $live/accounts \
+  --redirect $live/accounts-fade-projects \
+  --redirect $live/accounts-files \
+  --redirect $local/accounts \
+  --redirect $local/accounts-fade-projects \
+  --redirect $local/accounts-files \
+  --uses fade-projects --uses files
+```
 
 ### Set up Google Drive
 
@@ -88,6 +109,7 @@ of the studio:
 | `src/lib/emails/`                 | emailing a link, and how that went for each address  |
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
+| `src/lib/boites/picking.ts`       | files that someone keeps in Boites, to send them     |
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
 | `src/i18n/messages.ts`            | the texts in English, French and Japanese            |
 | `src/lib/drive/drive-server.ts`   | who may use the drive, and its requests              |
