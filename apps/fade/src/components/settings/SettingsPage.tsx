@@ -13,21 +13,15 @@ import { TabBar } from "../navigation/TabBar";
 /** As the list has it, in the language of the page. */
 function entryOf(
   { id, title, lede, within, icon: Icon, opens }: SettingsSection,
-  search: string,
   t: Say,
 ): StudioSettingsEntry {
-  const shown = {
+  return {
     ...{ id, title: t(title) },
     icon: <Icon size={16} strokeWidth={1.5} />,
+    ...(lede ? { lede: t(lede) } : {}),
+    ...(within === undefined ? {} : { within }),
+    content: opens.render(),
   };
-  return "page" in opens
-    ? { ...shown, href: `${opens.page}${search}` }
-    : {
-        ...shown,
-        ...(lede ? { lede: t(lede) } : {}),
-        ...(within === undefined ? {} : { within }),
-        content: opens.render(),
-      };
 }
 
 /** What holds for all photos. The open ones stay open behind this page. */
@@ -44,7 +38,7 @@ export function SettingsPage({
       <AppSettings
         accountsSite={ACCOUNTS_SITE}
         app="fade"
-        sections={sections.map((section) => entryOf(section, search, t))}
+        sections={sections.map((section) => entryOf(section, t))}
       />
     </StudioFrame>
   );

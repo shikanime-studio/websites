@@ -9,7 +9,8 @@ Fade is made of modules: its effects and color tools, the crop, the lens, and
 what shows and exports your files. **Modules** lists them all, those that come
 with Fade and those you can add. Each one can be turned off.
 
-To get there, open **Settings** and press **Modules**, or search for `modules`.
+To get there, press **Modules** at the top of the window. On a phone, press
+**Fade** at the top, and then **Modules**.
 
 ## Find a module
 
@@ -25,10 +26,13 @@ Three more tags follow what you do:
 
 ## See what a module does
 
-1. Open a photo, and then **Modules**.
-2. Press a module. Its page shows your photo without it on the left, and with it
-   on the right.
-3. Move the line on the photo, and the sliders beside it. Nothing is saved.
+1. Open a photo, and then **Modules**. Each module shows your photo without it
+   on the left, and with it on the right.
+2. Drag the line on a photo to compare.
+3. Press a module to open its page. There you see the photo larger, and can move
+   the module's sliders. Nothing is saved.
+
+![The modules, each on the open photo, without it on the left of a line and with it on the right](./images/modules.webp)
 
 Without an open photo, Fade shows a picture of its own. Modules that need people
 in the photo, the crop, and those that aren't about how a photo looks have no

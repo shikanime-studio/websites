@@ -492,11 +492,12 @@ someone adds it. Its tags are written with it: those of a rendering module in
 `tool-looks.ts`, those of a listed plugin in its `about.json`. Whether it is
 off, added or has an update are tags as well, worked out each time.
 
-Each has a page that shows it on the open photo, also before anyone adds it. An
-effect is made and tried for that as if it were added, and its picture has a
-graph of its own, so the edits are not touched. A module of Fade is drawn with
-the sliders that `tool-looks.ts` names, even while it is off. Without an open
-photo there is one that Fade draws.
+The list and the page of each show it on the open photo, also before anyone adds
+it. A card in the list is drawn small, and once it's on screen. An effect is
+made and tried for that as if it were added, and its picture has a graph of its
+own, so the edits are not touched. A module of Fade is drawn with the sliders
+that `tool-looks.ts` names, even while it is off. Without an open photo there is
+one that Fade draws.
 
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).

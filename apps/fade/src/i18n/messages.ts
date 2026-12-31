@@ -1148,6 +1148,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.before": "Before",
     "plugins.after": "After",
     "plugins.compare": "How much of the photo is before",
+    "plugins.shownOn":
+      "Shown on {name}, the photo you have open. It stays on your device.",
+    "plugins.shownOnSample":
+      "Shown on a sample. Open a photo to see them on yours.",
+    "plugins.noPicture": "No picture",
+    "plugins.purpose": "Add effects",
     "plugins.picture": "The photo with {name}",
     "plugins.trying": "Trying it on your photo. Nothing is saved.",
     "plugins.tryingSample": "Trying it on a sample. Nothing is saved.",
@@ -2498,6 +2504,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.before": "Avant",
     "plugins.after": "Après",
     "plugins.compare": "Part de la photo montrée avant",
+    "plugins.shownOn":
+      "Montrés sur {name}, la photo ouverte. Elle reste sur votre appareil.",
+    "plugins.shownOnSample":
+      "Montrés sur un exemple. Ouvrez une photo pour les voir sur la vôtre.",
+    "plugins.noPicture": "Pas d'image",
+    "plugins.purpose": "Ajouter des effets",
     "plugins.picture": "La photo avec {name}",
     "plugins.trying": "Essai sur votre photo. Rien n'est enregistré.",
     "plugins.tryingSample": "Essai sur un exemple. Rien n'est enregistré.",
@@ -3822,6 +3834,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.before": "適用前",
     "plugins.after": "適用後",
     "plugins.compare": "適用前を表示する範囲",
+    "plugins.shownOn":
+      "開いている写真（{name}）で表示しています。写真は端末の外に出ません。",
+    "plugins.shownOnSample":
+      "サンプルで表示しています。写真を開くと、その写真で見られます。",
+    "plugins.noPicture": "画像なし",
+    "plugins.purpose": "効果を追加",
     "plugins.picture": "{name}を適用した写真",
     "plugins.trying": "あなたの写真で試しています。何も保存されません。",
     "plugins.tryingSample": "サンプルで試しています。何も保存されません。",

@@ -1,4 +1,5 @@
-import { useId } from "react";
+import type { PointerEvent } from "react";
+import { useId, useRef } from "react";
 import { useWords } from "../../i18n/messages";
 import { PhotoCanvas } from "../photos/PhotoCanvas";
 
@@ -11,7 +12,12 @@ interface PluginPictureProps {
   split: number;
   /** Lets the line between the two be moved. */
   onSplit?: (split: number) => void;
+  /** What a press does that doesn't move the line. Without it, that moves it. */
+  onPress?: () => void;
 }
+
+/** How far a finger moves, in pixels, before it is no longer a press. */
+const Still = 4;
 
 /** A photo without a plugin on the left, and with it on the right. */
 export function PluginPicture({
@@ -20,9 +26,16 @@ export function PluginPicture({
   name,
   split,
   onSplit,
+  onPress,
 }: PluginPictureProps) {
   const t = useWords();
   const id = useId();
+  const pressRef = useRef<{ x: number; isMoved: boolean } | null>(null);
+  const isPress = () => !!onPress && pressRef.current?.isMoved === false;
+  const follow = ({ clientX }: PointerEvent) => {
+    const press = pressRef.current;
+    if (press && Math.abs(clientX - press.x) > Still) press.isMoved = true;
+  };
   const place = `${split * 100}%`;
   if (!before || !after) return null;
   return (
@@ -45,11 +58,24 @@ export function PluginPicture({
       {onSplit && (
         <input
           aria-label={t("plugins.compare")}
-          className="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+          className="absolute inset-0 z-[1] m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
           id={id}
           max={1}
           min={0}
-          onChange={({ target }) => onSplit(target.valueAsNumber)}
+          onChange={({ target }) => {
+            if (!isPress()) onSplit(target.valueAsNumber);
+          }}
+          onPointerCancel={() => (pressRef.current = null)}
+          onPointerDown={({ clientX }) =>
+            (pressRef.current = { x: clientX, isMoved: false })
+          }
+          onPointerMoveCapture={follow}
+          // A finger on a slider makes no click.
+          onPointerUp={() => {
+            const wasPress = isPress();
+            pressRef.current = null;
+            if (wasPress) onPress?.();
+          }}
           step={0.01}
           type="range"
           value={split}
