@@ -3,7 +3,6 @@ import type {
   Project,
   ProjectWithPeople,
 } from "@shikanime-studio/fade-sdk/project";
-import type { NewPerson } from "@shikanime-studio/fade-sdk/projects";
 import type {
   GivenRole,
   ProjectAction,
@@ -19,18 +18,7 @@ import {
   TooMany,
 } from "@shikanime-studio/fade-sdk/project";
 import { mayInProject, rolesThatMay } from "@shikanime-studio/fade-sdk/roles";
-import {
-  and,
-  asc,
-  count,
-  eq,
-  exists,
-  inArray,
-  lt,
-  ne,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, eq, exists, inArray, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { Effect } from "effect";
 import { accounts, projectMembers, projects, users } from "../../schema";
@@ -51,11 +39,9 @@ export const MostProjects = 500;
 export interface Asker {
   /** The person, by their id in Accounts. */
   readonly person: string;
-  /** The app that may only reach what it made, or null for all of them. */
-  readonly app: string | null;
 }
 
-/** Who asks, with what to call them: they may not be known here yet. */
+/** Who asks, with what to call them. */
 export interface NamedAsker extends Asker {
   readonly name: string;
   readonly image: string | null;
@@ -67,8 +53,8 @@ const owner = alias(projectMembers, "owner");
 /** `project_member`, under any of its names in a statement. */
 type PersonColumns = Record<"personId" | "name" | "image", SQLiteColumn>;
 
-/** What Fade knows of someone goes before what an app said of them. */
-export const known = (column: SQLiteColumn, person: SQLiteColumn) =>
+/** What Fade knows of someone goes before what it was told once. */
+const known = (column: SQLiteColumn, person: SQLiteColumn) =>
   sql`(select ${column} from ${users}
     inner join ${accounts} on ${accounts.userId} = ${users.id}
     where ${accounts.providerId} = 'accounts'
@@ -79,10 +65,6 @@ const imageOf = (table: PersonColumns) =>
   sql<
     string | null
   >`coalesce(${known(users.image, table.personId)}, ${table.image})`;
-
-/** What this app may reach at all. */
-const reached = ({ app }: Asker): SQL | undefined =>
-  app === null ? undefined : eq(projects.madeWith, app);
 
 /** What everyone in a project is told about it. */
 const mine = (db: Database, asker: Asker, which?: SQL) =>
@@ -102,9 +84,9 @@ const mine = (db: Database, asker: Asker, which?: SQL) =>
       owner,
       and(eq(owner.projectId, projects.id), eq(owner.role, "owner")),
     )
-    .where(and(reached(asker), which));
+    .where(which);
 
-/** Inside a statement: this project is reached, and the role allows it. */
+/** Inside a statement: they are in this project, and their role allows it. */
 export const allowed = (
   db: Database,
   asker: Asker,
@@ -121,7 +103,6 @@ export const allowed = (
           eq(projects.id, project),
           eq(me.personId, asker.person),
           inArray(me.role, rolesThatMay(action)),
-          reached(asker),
         ),
       ),
   );
@@ -237,10 +218,7 @@ export const makeProject = Effect.fnUntraced(function* (
       db.batch([
         db
           .insert(projects)
-          .values({
-            ...{ id, name: name.trim(), createdAt: now },
-            madeWith: asker.app,
-          })
+          .values({ id, name: name.trim(), createdAt: now })
           .onConflictDoNothing(),
         db
           .insert(projectMembers)
@@ -297,64 +275,6 @@ export const deleteProject = Effect.fnUntraced(function* (
   if (gone.length === 0) yield* refusal(db, asker, project, action);
 });
 
-/** Puts someone in a project, or gives them another role. Never its owner. */
-export const putPerson = Effect.fnUntraced(function* (
-  db: Database,
-  asker: Asker,
-  project: string,
-  { id: person, image, name, role }: NewPerson,
-) {
-  const action: ProjectAction = { member: ["create", "update"] };
-  const people = alias(projectMembers, "people");
-  const isIn = and(eq(people.projectId, project), eq(people.personId, person));
-  const put = yield* Effect.promise(() =>
-    db
-      .insert(projectMembers)
-      .select(
-        db
-          .select({
-            projectId: projects.id,
-            personId: sql`${person}`.as("person_id"),
-            name: sql`${name}`.as("name"),
-            image: sql`${image}`.as("image"),
-            role: sql`${role}`.as("role"),
-            joinedAt: sql`unixepoch()`.as("joined_at"),
-          })
-          .from(projects)
-          .where(
-            and(
-              eq(projects.id, project),
-              allowed(db, asker, project, action),
-              or(
-                exists(
-                  db
-                    .select({ one: sql`1` })
-                    .from(people)
-                    .where(isIn),
-                ),
-                lt(
-                  sql`(select count(*) from ${projectMembers} as inside
-                    where inside.project_id = ${project})`,
-                  MostPeople,
-                ),
-              ),
-            ),
-          ),
-      )
-      .onConflictDoUpdate({
-        target: [projectMembers.projectId, projectMembers.personId],
-        set: { name, image, role },
-        setWhere: ne(projectMembers.role, "owner"),
-      })
-      .returning({ id: projectMembers.personId }),
-  );
-  if (put.length > 0) return;
-  yield* refusal(db, asker, project, action);
-  // They may, so it is about the person: the owner is who asks.
-  if (person === asker.person) return yield* new NotAllowedInProject();
-  return yield* new TooMany();
-});
-
 /** Another role for someone who is in the project. Never for its owner. */
 export const changeRole = Effect.fnUntraced(function* (
   db: Database,
@@ -394,7 +314,7 @@ export const removePerson = Effect.fnUntraced(function* (
 ) {
   const action: ProjectAction = { member: ["delete"] };
   // Whoever may look can leave.
-  const leaving: ProjectAction = { file: ["read"] };
+  const leaving: ProjectAction = { photo: ["look"] };
   const isLeaving = person === asker.person;
   const gone = yield* Effect.promise(() =>
     db

@@ -148,7 +148,7 @@ export class FakeStudio {
         getProject: ({ project }) =>
           Effect.map(find(project), ({ project, role }) => ({
             ...told(project),
-            ...{ you: me.id, releases: [] },
+            you: me.id,
             people: this.#peopleOf(project),
             invited:
               role === "owner"
@@ -210,7 +210,6 @@ export class FakeStudio {
           ),
         acceptInvitation: ({ invitation }) => answer(invitation, true),
         declineInvitation: ({ invitation }) => answer(invitation, false),
-        keepRelease: unasked,
         ...{ sendModule: unasked, leaveMarket: unasked, reportModule: unasked },
         ...{ acceptModule: unasked, returnModule: unasked },
         ...{ stopModule: unasked, resumeModule: unasked },

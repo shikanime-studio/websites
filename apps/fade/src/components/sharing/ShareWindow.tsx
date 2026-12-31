@@ -26,7 +26,6 @@ const onlyMe = (
   return {
     ...{ id: boxIdOf(project), name: project.name, role: "owner", owner: me },
     ...{ people: [{ ...me, role: "owner" }], invited: [], you: id },
-    releases: [],
   };
 };
 

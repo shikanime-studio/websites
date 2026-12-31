@@ -1,23 +1,15 @@
 import { createAccessControl } from "better-auth/plugins/access";
 import { Schema } from "effect";
 
-/**
- * What people may do in a project that the apps of the studio share. Fade
- * keeps who has which role, and the app where something is done checks it here.
- */
+/** What people may do in a project. Its pages and its server ask it here. */
 
 export const projectAccess = createAccessControl({
   // The first three are what Better Auth asks for by itself.
   organization: ["update", "delete"],
   member: ["create", "update", "delete"],
   invitation: ["create", "cancel"],
-  /** The photos of a project in Fade, with their stars and edits. */
-  photo: ["edit"],
-  /**
-   * The folder of a project in Transfert. `change` is for what others added:
-   * everyone may change their own.
-   */
-  file: ["read", "add", "change"],
+  /** With their stars and edits. */
+  photo: ["look", "edit"],
 });
 
 export const projectRoles = {
@@ -26,16 +18,12 @@ export const projectRoles = {
     organization: ["update", "delete"],
     member: ["create", "update", "delete"],
     invitation: ["create", "cancel"],
-    photo: ["edit"],
-    file: ["read", "add", "change"],
+    photo: ["look", "edit"],
   }),
   /** Can edit: all that is done to the photos, but not who is in it. */
-  editor: projectAccess.newRole({
-    photo: ["edit"],
-    file: ["read", "add"],
-  }),
+  editor: projectAccess.newRole({ photo: ["look", "edit"] }),
   /** Can look. */
-  viewer: projectAccess.newRole({ file: ["read"] }),
+  viewer: projectAccess.newRole({ photo: ["look"] }),
 };
 
 /** The roles that can be given to someone. */
