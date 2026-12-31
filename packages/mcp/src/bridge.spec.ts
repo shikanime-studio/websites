@@ -1,10 +1,12 @@
 import type { Layer } from "effect";
-import type { AppBridge } from "./bridge";
+import type { AppBridge, BridgeOptions } from "./bridge";
 import type { ToldTool } from "./messages";
 import type { Reply, Request } from "./page";
 import { NodeSocketServer } from "@effect/platform-node";
+import { Settings } from "@shikanime-studio/std";
 import {
   Deferred,
+  Duration,
   Effect,
   Equal,
   Exit,
@@ -22,6 +24,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { appNames } from "./apps";
 import { Bridge } from "./bridge";
+import { bridgePolicy } from "./lib/policy";
 import { ToBridgeSchema, ToPageSchema } from "./messages";
 import { servePage } from "./page";
 import { makeCode, prove } from "./pairing";
@@ -32,6 +35,7 @@ import { toldTools } from "./testings/told-tools";
 
 const code = Effect.runSync(makeCode);
 const app = "fade";
+const patience = Effect.runSync(Settings.decided({})(bridgePolicy));
 
 const withBridge = <A, E>(
   use: (
@@ -42,6 +46,7 @@ const withBridge = <A, E>(
     E,
     Scope.Scope | Layer.Success<typeof layerWebSocketConstructorGlobal>
   >,
+  options: Partial<BridgeOptions> = {},
 ) =>
   Effect.gen(function* () {
     const bridge = (yield* Bridge)[app];
@@ -55,7 +60,10 @@ const withBridge = <A, E>(
     return yield* use(bridge, address.port);
   }).pipe(
     Effect.scoped,
-    Effect.provide([Bridge.layer(code), layerWebSocketConstructorGlobal]),
+    Effect.provide([
+      Bridge.layer({ code, ...patience, ...options }),
+      layerWebSocketConstructorGlobal,
+    ]),
     Effect.runPromise,
   );
 
@@ -205,6 +213,20 @@ describe("the bridge", () => {
     expect(JSON.stringify(exit)).toContain("replaced");
   });
 
+  it("waits for an answer as long as it was told, and no longer", async () => {
+    const error = await withBridge(
+      (bridge, port) =>
+        Effect.gen(function* () {
+          yield* openPage(port, () => Effect.never);
+          return yield* bridge
+            .ask({ tool: "t", input: {}, by: "" })
+            .pipe(Effect.flip, Effect.timeout("4 seconds"));
+        }),
+      { answer: Duration.millis(50) },
+    );
+    expect(error._tag).toBe("PageFailed");
+  });
+
   it("does not wait for a tab that closed", async () => {
     const error = await withBridge((bridge, port) =>
       Effect.gen(function* () {
@@ -317,7 +339,10 @@ describe("the bridge", () => {
       expect(answers.map(({ value }) => value)).toEqual(appNames);
     }).pipe(
       Effect.scoped,
-      Effect.provide([Bridge.layer(code), layerWebSocketConstructorGlobal]),
+      Effect.provide([
+        Bridge.layer({ code, ...patience }),
+        layerWebSocketConstructorGlobal,
+      ]),
       Effect.runPromise,
     );
   });

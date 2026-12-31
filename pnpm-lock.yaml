@@ -2200,6 +2200,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
