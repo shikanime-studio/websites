@@ -1,6 +1,6 @@
 import type { Platform } from "./platform";
 import { makeGoogleContents } from "@shikanime-studio/vfs/google";
-import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
+import { makeGoogleServer } from "@shikanime-studio/vfs/testings/google";
 import { Effect } from "effect";
 import { googleStorage } from "../lib/google/google-storage";
 import { chooseStorage } from "../lib/storages";

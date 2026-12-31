@@ -1,9 +1,30 @@
+import type { Ref } from "react";
 import { Popover } from "@astryxdesign/core/Popover";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useRef } from "react";
 import { Icon } from "./Icon";
 import { StudioIconButton } from "./StudioIconButton";
+
+const QuestionIcon = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="6.25" />
+    <path d="M6 6.25a2 2 0 1 1 2.75 1.85c-.5.2-.75.5-.75 1.15M8 11.5v.01" />
+  </Icon>
+);
+
+/** A paragraph a line. It can take the focus, so that it is read out. */
+function Words({ text, ref }: { text: string; ref: Ref<HTMLDivElement> }) {
+  return (
+    <VStack ref={ref} gap={2} style={{ outline: "none" }} tabIndex={-1}>
+      {text.split("\n").map((paragraph) => (
+        <Text as="p" key={paragraph}>
+          {paragraph}
+        </Text>
+      ))}
+    </VStack>
+  );
+}
 
 /**
  * A question mark beside something that its name does not explain. It opens a
@@ -32,28 +53,10 @@ export function StudioExplain({
         if (isOpen) requestAnimationFrame(() => wordsRef.current?.focus());
       }}
       width="min(20rem, calc(100vw - 2rem))"
-      content={
-        <VStack
-          ref={wordsRef}
-          gap={2}
-          style={{ outline: "none" }}
-          tabIndex={-1}
-        >
-          {text.split("\n").map((paragraph) => (
-            <Text as="p" key={paragraph}>
-              {paragraph}
-            </Text>
-          ))}
-        </VStack>
-      }
+      content={<Words ref={wordsRef} text={text} />}
     >
       <StudioIconButton
-        icon={
-          <Icon>
-            <circle cx="8" cy="8" r="6.25" />
-            <path d="M6 6.25a2 2 0 1 1 2.75 1.85c-.5.2-.75.5-.75 1.15M8 11.5v.01" />
-          </Icon>
-        }
+        icon={<QuestionIcon />}
         label={label}
         size="sm"
         variant="ghost"

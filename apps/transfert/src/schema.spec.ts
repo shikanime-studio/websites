@@ -229,3 +229,20 @@ it("keeps every link and its files once a link is a row of its own", async () =>
     }),
   );
 });
+
+it("forgets who let it into Google Drive or Fade once the drive is gone, and no one else", () => {
+  const { sqlite, migrate } = migrated("0010");
+  const providers = ["accounts", "accounts-files", "accounts-fade-projects"];
+  sqlite.exec("INSERT INTO user VALUES ('a', 'A', 'a@a', 1, NULL, 0, 0)");
+  const put = sqlite.prepare(
+    `INSERT INTO account (id, account_id, provider_id, user_id, created_at,
+       updated_at) VALUES (?, 'a', ?, 'a', 0, 0)`,
+  );
+  for (const provider of [...providers, "google"]) put.run(provider, provider);
+
+  migrate("0011");
+
+  expect(
+    sqlite.prepare("SELECT provider_id AS id FROM account ORDER BY id").all(),
+  ).toMatchObject([{ id: "accounts" }, { id: "accounts-files" }]);
+});

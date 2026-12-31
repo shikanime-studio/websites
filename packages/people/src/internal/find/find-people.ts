@@ -118,6 +118,83 @@ function isBeside(small: Region, large: Region): boolean {
 /** How large a person without a head is, at least, next to the largest one. */
 const LeastOfPerson = 0.25;
 
+/** The heads that show enough of a face, the largest first. */
+function headsWithFace(
+  { regions, labels }: Regions,
+  isFace: (at: number) => boolean,
+): Region[] {
+  const faceCells = regions.map(() => 0);
+  labels.forEach((head, at) => {
+    if (head !== None && isFace(at)) faceCells[head]!++;
+  });
+  return regions
+    .filter(
+      ({ size }, index) =>
+        size >= Smallest && faceCells[index]! >= Smallest / 4,
+    )
+    .sort((a, b) => b.size - a.size);
+}
+
+/** People as they are found, and whose the cells are that they were found by. */
+function claimsOn(map: Size, bodies: Regions) {
+  const labels = new Int32Array(map.width * map.height).fill(None);
+  const found: Region[] = [];
+  const taken = new Set<number>();
+  /** Makes a region a person of its own, or part of one that is there. */
+  const claim = (
+    { regions, labels: from }: Regions,
+    one: Region,
+    as = found.push(one) - 1,
+  ) => {
+    const index = regions.indexOf(one);
+    from.forEach((label, at) => {
+      if (label !== index) return;
+      labels[at] = as;
+      const body = bodies.labels[at]!;
+      if (body !== None) taken.add(body);
+    });
+  };
+  return {
+    ...{ labels, found, claim },
+    isFull: () => found.length >= MostPeople,
+    isTaken: (body: Region) => taken.has(bodies.regions.indexOf(body)),
+  };
+}
+
+type Claims = ReturnType<typeof claimsOn>;
+
+/** Each head is a person, but for a bit of one that lies beside it. */
+function claimHeads(
+  { claim, found, isFull }: Claims,
+  heads: Regions,
+  withFace: Region[],
+) {
+  for (const head of withFace) {
+    const whole = found.findIndex(
+      (other) => head.size < BitOfHead * other.size && isBeside(head, other),
+    );
+    if (whole >= 0) claim(heads, head, whole);
+    else if (!isFull()) claim(heads, head);
+  }
+}
+
+/** Bodies without a head that is known, if they are large enough. */
+function claimBodies({ claim, isFull, isTaken }: Claims, bodies: Regions) {
+  const largest = Math.max(0, ...bodies.regions.map(({ size }) => size));
+  for (const body of worthwhile(bodies.regions)) {
+    if (isFull() || body.size < LeastOfPerson * largest) break;
+    if (!isTaken(body)) claim(bodies, body);
+  }
+}
+
+/** The number of each person, counted from the left. */
+function fromTheLeft(found: readonly Region[]): number[] {
+  const order = found
+    .map(({ middle: [x, y] }, index) => ({ x, y, index }))
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  return found.map((_, index) => order.findIndex((one) => one.index === index));
+}
+
 /**
  * Whose every cell is. A person is known by a face, and what is joined to it is
  * theirs. Those of whom no face shows are known by being apart from the others.
@@ -125,58 +202,17 @@ const LeastOfPerson = 0.25;
 export function tellApart(
   map: PartGrids,
 ): Pick<FoundPeople, "count" | "people"> {
-  const { width, height } = map;
   const { isPerson, isHead, isFace } = partsOf(map);
   const bodies = regionsIn(map, isPerson);
   const heads = regionsIn(map, isHead);
-  const labels = new Int32Array(width * height).fill(None);
+  const claims = claimsOn(map, bodies);
+  claimHeads(claims, heads, headsWithFace(heads, isFace));
+  claimBodies(claims, bodies);
 
-  const faceCells = heads.regions.map(() => 0);
-  heads.labels.forEach((head, at) => {
-    if (head !== None && isFace(at)) faceCells[head]!++;
-  });
-  const withFace = heads.regions.filter(
-    ({ size }, index) => size >= Smallest && faceCells[index]! >= Smallest / 4,
-  );
-  const found: Region[] = [];
-  const isTaken = new Set<number>();
-  /** Makes a region a person of its own, or part of one that is there. */
-  const claim = (
-    { regions, labels: from }: Regions,
-    one: Region,
-    as: number,
-  ) => {
-    const index = regions.indexOf(one);
-    from.forEach((label, at) => {
-      if (label !== index) return;
-      labels[at] = as;
-      const body = bodies.labels[at]!;
-      if (body !== None) isTaken.add(body);
-    });
-  };
-  for (const head of withFace.sort((a, b) => b.size - a.size)) {
-    const whole = found.findIndex(
-      (other) => head.size < BitOfHead * other.size && isBeside(head, other),
-    );
-    if (whole < 0 && found.length >= MostPeople) continue;
-    claim(heads, head, whole < 0 ? found.push(head) - 1 : whole);
-  }
-  const largest = Math.max(0, ...bodies.regions.map(({ size }) => size));
-  for (const body of worthwhile(bodies.regions)) {
-    if (found.length >= MostPeople) break;
-    if (body.size < LeastOfPerson * largest) break;
-    if (isTaken.has(bodies.regions.indexOf(body))) continue;
-    claim(bodies, body, found.push(body) - 1);
-  }
-
-  spread(labels, isPerson, width);
-  spread(labels, () => true, width);
-  const order = found
-    .map(({ middle: [x, y] }, index) => ({ x, y, index }))
-    .sort((a, b) => a.x - b.x || a.y - b.y);
-  const numbers = found.map((_, index) =>
-    order.findIndex((one) => one.index === index),
-  );
+  const { labels, found } = claims;
+  spread(labels, isPerson, map.width);
+  spread(labels, () => true, map.width);
+  const numbers = fromTheLeft(found);
   return {
     count: found.length,
     people: Uint8Array.from(labels, (label) => numbers[label] ?? 0),

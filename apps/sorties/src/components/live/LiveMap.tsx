@@ -1,6 +1,7 @@
 import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../../lib/place/place";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useGoogleMap } from "../../hooks/useGoogleMap";
 import { useWords } from "../../i18n/messages";
 import {
   fitEveryone,
@@ -8,37 +9,17 @@ import {
   showEveryone,
 } from "../../lib/live/live-map";
 
-/** Everyone who shares, and the place, on one map that follows them. */
-export function LiveMap({
-  now,
-  people,
-  place,
-}: {
+interface LiveMapProps {
   now: number;
   people: readonly LivePerson[];
   place: Point | null;
-}) {
-  const t = useWords();
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  const [isMissing, setIsMissing] = useState(false);
+}
 
-  useEffect(() => {
-    if (!hostRef.current) return;
-    let isGone = false;
-    openLiveMap(hostRef.current).then(
-      (opened) => {
-        if (!isGone) setMap(opened);
-      },
-      () => {
-        if (!isGone) setIsMissing(true);
-      },
-    );
-    return () => {
-      isGone = true;
-    };
-  }, []);
-
+/** Keeps the map as things are, and moves it for who comes or goes. */
+function useFollowed(
+  map: google.maps.Map | null,
+  { now, people, place }: LiveMapProps,
+) {
   const lat = place?.lat;
   const lng = place?.lng;
   useEffect(() => {
@@ -47,8 +28,7 @@ export function LiveMap({
     showEveryone(map, { people, place: at }, now);
   }, [map, now, people, lat, lng]);
 
-  // It moves by itself for who comes or goes, not for each step: someone may
-  // be looking at one corner of it.
+  // Not for each step: someone may be looking at one corner of it.
   const latestRef = useRef({ people, place });
   useEffect(() => {
     latestRef.current = { people, place };
@@ -58,7 +38,13 @@ export function LiveMap({
   useEffect(() => {
     if (map) fitEveryone(map, latestRef.current);
   }, [map, crowd, lat, lng]);
+}
 
+/** Everyone who shares, and the place, on one map that follows them. */
+export function LiveMap(props: LiveMapProps) {
+  const t = useWords();
+  const { hostRef, map, isMissing } = useGoogleMap(openLiveMap);
+  useFollowed(map, props);
   if (isMissing) {
     return <p className="text-secondary text-sm">{t("place.noMap")}</p>;
   }

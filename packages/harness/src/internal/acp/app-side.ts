@@ -65,15 +65,13 @@ export const serverOf =
     );
   };
 
-/** Starts a conversation with the harness at the other end of `stream`. */
-export const connect = Effect.fnUntraced(function* (
-  tools: ReadonlyArray<Tool>,
+/** The connection to the harness, closed again with the scope. */
+const openWith = (
+  provider: McpOverAcpProvider,
   onUpdate: (update: SessionUpdate) => void,
   stream: AcpStream,
-  run: Run,
-) {
-  const provider = new McpOverAcpProvider();
-  const { agent } = yield* Effect.acquireRelease(
+) =>
+  Effect.acquireRelease(
     Effect.sync(() =>
       client({ name: "app" })
         .onRequest(methods.client.mcp.message, provider.handleRequest)
@@ -84,6 +82,20 @@ export const connect = Effect.fnUntraced(function* (
     ),
     (connection) => Effect.sync(() => connection.close()),
   );
+
+/** What someone says, as ACP has it. */
+const promptOf = (parts: ReadonlyArray<string>): PromptRequest["prompt"] =>
+  parts.map((text) => ({ ...{ type: "text", text } }));
+
+/** Starts a conversation with the harness at the other end of `stream`. */
+export const connect = Effect.fnUntraced(function* (
+  tools: ReadonlyArray<Tool>,
+  onUpdate: (update: SessionUpdate) => void,
+  stream: AcpStream,
+  run: Run,
+) {
+  const provider = new McpOverAcpProvider();
+  const { agent } = yield* openWith(provider, onUpdate, stream);
   const server = provider.registerServer(agent, {
     name: "app",
     handler: serverOf(tools, run),
@@ -107,10 +119,7 @@ export const connect = Effect.fnUntraced(function* (
     prompt: (parts: ReadonlyArray<string>) =>
       Effect.tryPromise({
         try: () => {
-          const prompt: PromptRequest["prompt"] = parts.map((text) => ({
-            ...{ type: "text", text },
-          }));
-          const asked: PromptRequest = { sessionId, prompt };
+          const asked: PromptRequest = { sessionId, prompt: promptOf(parts) };
           return agent.request(methods.agent.session.prompt, asked);
         },
         catch: (cause) => cause,

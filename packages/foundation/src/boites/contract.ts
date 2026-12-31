@@ -1,21 +1,10 @@
 import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { AccountsAway, NotAllowed } from "../access/contract";
 
 /** Where the server of an app answers its own pages about Boites. */
 export const boitesPath = "/rpc/boites";
-
-/** They did not let the app use their files in Boites, or not any more. */
-export class NotAllowed extends Schema.TaggedError<NotAllowed>()(
-  "NotAllowed",
-  {},
-) {}
-
-/** Accounts did not renew it. Why is in the logs of the server. */
-export class AccountsAway extends Schema.TaggedError<AccountsAway>()(
-  "AccountsAway",
-  {},
-) {}
 
 const AccessSchema = Schema.Struct({
   /** For Boites and nothing else, and for some minutes. */

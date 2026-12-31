@@ -11,10 +11,8 @@ import {
   RpcPath,
 } from "@shikanime-studio/boites-sdk/boxes";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import {
-  BoitesAccessRpcs,
-  NotAllowed,
-} from "@shikanime-studio/foundation/boites/contract";
+import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
+import { BoitesAccessRpcs } from "@shikanime-studio/foundation/boites/contract";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
 import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";

@@ -1,17 +1,17 @@
 import type { WriteError } from "../errors";
+import type { Fault, GoogleServer } from "../testings/google";
 import type { Vfs } from "../vfs";
-import type { Fault, GoogleServer } from "./server-fixture";
 import { Effect, Fiber, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Denied } from "../errors";
-import { describeLaws } from "../laws-fixture";
+import { makeGoogleServer } from "../testings/google";
+import { describeLaws } from "../testings/laws";
 import { contentsOf } from "../vfs";
 import { makeGoogle } from "./client";
 import { quoted } from "./contract";
-import { makeGoogleServer } from "./server-fixture";
 
 type Place = typeof Vfs.Service;
 

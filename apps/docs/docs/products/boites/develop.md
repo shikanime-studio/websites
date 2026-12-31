@@ -33,7 +33,7 @@ pnpm exec wrangler d1 execute boites --local --command \
 
 `pnpm test` runs it on a local D1 and R2, and takes about half a minute. The
 same laws as for every other place for files are in
-`packages/vfs/src/laws-fixture.ts`.
+`packages/vfs/src/testings/laws.ts`.
 
 `pnpm test:e2e` goes through the page in a browser, and `pnpm test:offline`
 through a build of it without a connection. They sign people in by writing to the

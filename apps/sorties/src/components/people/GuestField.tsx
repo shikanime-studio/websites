@@ -1,111 +1,50 @@
+import type { GuestPicks } from "../../hooks/useGuestPicks";
 import type { GuestItem } from "../../lib/people/guests";
 import type { Guest } from "../../lib/sortie/sharing";
-import { useToast } from "@astryxdesign/core/Toast";
 import { Tokenizer } from "@astryxdesign/core/Tokenizer";
-import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
-import { Cause, Exit, Option } from "effect";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef } from "react";
+import { MostGuests, useGuestPicks } from "../../hooks/useGuestPicks";
 import { useGuestSource } from "../../hooks/useGuestSource";
-import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
-import { guestItem, guestsOf, withGuests } from "../../lib/people/guests";
+import { guestItem, guestsOf } from "../../lib/people/guests";
 import { GUESTS_OPEN } from "../../lib/sortie/page-search";
-import { parseGuestInput } from "../../lib/sortie/sharing";
-import { invitePerson } from "../../rpc/client";
 import { Connect } from "../delivery/Connect";
 import { GuestLine } from "./GuestLine";
 
-/** As many as a sortie takes. */
-const MOST = 20;
+interface GuestFieldProps extends GuestPicks {
+  value: readonly Guest[];
+  unfinished: string;
+  picked: readonly GuestItem[];
+}
+
+const isOption = (next: EventTarget | null) =>
+  next instanceof HTMLElement && next.role === "option";
+
+/** Asks to be allowed to find people in Accounts. */
+function ConnectPeople() {
+  const t = useWords();
+  return (
+    <Connect
+      access="people"
+      hint={t("guest.connectHint")}
+      label={t("guest.connect")}
+      backTo={GUESTS_OPEN}
+    />
+  );
+}
 
 /** Whom to invite: people from earlier sorties, of the studio, or any address. */
 export function GuestField({
   value,
-  onChange,
   unfinished,
-  onUnfinished,
   picked,
-  onPicked,
-}: {
-  value: readonly Guest[];
-  onChange: (next: (guests: readonly Guest[]) => readonly Guest[]) => void;
-  /** What was typed and names nobody. The form is not sent without a word. */
-  unfinished: string;
-  onUnfinished: (text: string) => void;
-  /** Those who were picked, until Accounts tells their address. */
-  picked: readonly GuestItem[];
-  onPicked: (next: (picked: readonly GuestItem[]) => GuestItem[]) => void;
-}) {
+  ...picks
+}: GuestFieldProps) {
   const t = useWords();
-  const why = useWhy();
-  const toast = useToast();
+  const invalid = t("form.guestsInvalid", { list: unfinished });
   const { source, isRefused } = useGuestSource();
   const connectRef = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState("");
-  // A new field is an empty one: the text belongs to the field itself.
-  const [round, setRound] = useState(0);
-
-  function add(guests: readonly Guest[]) {
-    onChange((now) => withGuests(now, guests).slice(0, MOST));
-    setTyped("");
-    onUnfinished("");
-  }
-
-  async function pick(item: GuestItem) {
-    if (item.auxiliaryData?.kind !== "studio") {
-      add(guestsOf(item));
-      return;
-    }
-    add([]);
-    onPicked((others) => [...others, item]);
-    const { id: person, name } = item.auxiliaryData.person;
-    const answer = await invitePerson(person);
-    onPicked((all) => all.filter((each) => each !== item));
-    if (Exit.isSuccess(answer)) {
-      onChange((now) => withGuests(now, [answer.value]).slice(0, MOST));
-      return;
-    }
-    const isGone = Option.exists(
-      Cause.findErrorOption(answer.cause),
-      (error) => error instanceof NobodyFound,
-    );
-    toast({
-      body: isGone ? t("guest.gone", { name }) : why(answer.cause),
-      type: "error",
-    });
-  }
-
-  /** An address that was typed and not picked counts too. */
-  function finish(event: React.FocusEvent) {
-    const next = event.relatedTarget;
-    if (next instanceof HTMLElement && next.role === "option") return;
-    // What is said of the text would move the button away from the finger.
-    if (connectRef.current?.contains(next)) return;
-    const { guests, invalid } = parseGuestInput(typed);
-    if (guests.length > 0 && invalid.length === 0) {
-      add(guests);
-      setRound((current) => current + 1);
-      return;
-    }
-    onUnfinished(typed.trim());
-  }
-
-  /** Leaving the page does not always leave the field first. */
-  const keepTyped = useEffectEvent(() => {
-    const { guests, invalid } = parseGuestInput(typed);
-    if (guests.length > 0 && invalid.length === 0) add(guests);
-  });
-  useEffect(() => {
-    const keep = () => {
-      keepTyped();
-    };
-    window.addEventListener("pagehide", keep);
-    return () => {
-      window.removeEventListener("pagehide", keep);
-      keep();
-    };
-  }, []);
-
+  const { round, setTyped, pick, finish } = useGuestPicks(picks);
   return (
     <>
       <Tokenizer<GuestItem>
@@ -116,39 +55,28 @@ export function GuestField({
         hasEntriesOnFocus
         isOptional
         label={t("form.guests")}
-        maxEntries={MOST}
+        maxEntries={MostGuests}
         // As wide as the field: a long address is cut, not the list.
         menuWidth={0}
-        onBlur={finish}
+        onBlur={({ relatedTarget: next }) => {
+          // What is said of the text would move the button from the finger.
+          if (isOption(next) || connectRef.current?.contains(next)) return;
+          finish();
+        }}
         onChange={(items, change) => {
-          if (change.type === "add") {
-            void pick(change.item);
-            return;
-          }
-          onChange(() => items.flatMap(guestsOf));
+          if (change.type === "add") pick(change.item);
+          else picks.onChange(() => items.flatMap(guestsOf));
         }}
         onChangeQuery={setTyped}
         placeholder={t("form.guestsPlaceholder")}
         renderItem={(item) => <GuestLine item={item} />}
         searchSource={source}
-        {...(unfinished
-          ? {
-              status: {
-                type: "error" as const,
-                message: t("form.guestsInvalid", { list: unfinished }),
-              },
-            }
-          : {})}
+        {...(unfinished && { status: { type: "error", message: invalid } })}
         value={[...value.map((guest) => guestItem(guest)), ...picked]}
       />
       {isRefused ? (
         <div ref={connectRef}>
-          <Connect
-            access="people"
-            hint={t("guest.connectHint")}
-            label={t("guest.connect")}
-            backTo={GUESTS_OPEN}
-          />
+          <ConnectPeople />
         </div>
       ) : null}
     </>

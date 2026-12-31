@@ -45,59 +45,75 @@ export function exportedBy(source: string) {
   return attempt("failed", () => interpret(program, { modules: Modules }));
 }
 
+/** The effect that a plugin exports, and not one of its actions. */
+function effectOf(exported: unknown) {
+  if (!isRecord(exported)) {
+    throw shapeProblem('Write "export default PhotoEffect.make({ … })"');
+  }
+  if ("run" in exported) {
+    throw shapeProblem("This is an action, which draws nothing");
+  }
+  return exported;
+}
+
+/** The names that the shaders of an effect can use, and its passes. */
+function partsOf({ sliders, passes = {} }: Readonly<Record<string, unknown>>) {
+  if (!isRecord(sliders)) throw shapeProblem("sliders must hold the sliders");
+  if (!isRecord(passes)) throw shapeProblem("passes must hold the passes");
+  return {
+    passes,
+    named: { sliders: Object.keys(sliders), passes: Object.keys(passes) },
+  };
+}
+
+/** The same `pixel`, but it can only answer with a function for the GPU. */
+const checkedBy =
+  (forGpu: WeakSet<object>) =>
+  <Tools, DrawAt extends object>(
+    called: string,
+    pixel: (tools: Tools) => DrawAt,
+  ) =>
+  (tools: Tools): DrawAt => {
+    const drawAt = attempt("failed", () => pixel(tools));
+    if (forGpu.has(drawAt)) return drawAt;
+    throw shapeProblem(
+      `${called} must return a function that starts with "use gpu"`,
+    );
+  };
+
+/** The shaders of an effect: one for each pass, and the one for the photo. */
+function shadersOf(
+  pixel: unknown,
+  { passes, named }: ReturnType<typeof partsOf>,
+  forGpu: WeakSet<object>,
+) {
+  const checked = checkedBy(forGpu);
+  const draw = (drawn: Drawn) =>
+    attempt("shader", () => shaderOf(drawn, named));
+  const made = Object.entries(passes).map(([name, pass]) => {
+    const called = `pixel of the pass "${name}"`;
+    const pixel = isRecord(pass) ? pass.pixel : undefined;
+    if (!isPassPixel(pixel)) {
+      throw shapeProblem(`${called} must be a function`);
+    }
+    return { name, ...draw({ kind: "pass", pixel: checked(called, pixel) }) };
+  });
+  if (!isPhotoPixel(pixel)) throw shapeProblem("pixel must be a function");
+  const photo = draw({ kind: "photo", pixel: checked("pixel", pixel) });
+  return { photo, passes: made };
+}
+
 export function compile(source: string): Answer {
   let declaration: unknown;
   try {
-    const { exported: effect, forGpu } = exportedBy(source);
-    if (!isRecord(effect)) {
-      throw shapeProblem('Write "export default PhotoEffect.make({ … })"');
-    }
-    if ("run" in effect) {
-      throw shapeProblem("This is an action, which draws nothing");
-    }
-    const { pixel, ...rest } = effect;
+    const { exported, forGpu } = exportedBy(source);
+    const { pixel, ...rest } = effectOf(exported);
     declaration = attempt("shape", () => plainOf(rest));
-    const { sliders, passes = {} } = rest;
-    if (!isRecord(sliders)) throw shapeProblem("sliders must hold the sliders");
-    if (!isRecord(passes)) throw shapeProblem("passes must hold the passes");
-    const named = {
-      sliders: Object.keys(sliders),
-      passes: Object.keys(passes),
-    };
-    /** The same, but it can only answer with a function for the GPU. */
-    const checked =
-      <Tools, DrawAt extends object>(
-        called: string,
-        pixel: (tools: Tools) => DrawAt,
-      ) =>
-      (tools: Tools): DrawAt => {
-        const drawAt = attempt("failed", () => pixel(tools));
-        if (forGpu.has(drawAt)) return drawAt;
-        throw shapeProblem(
-          `${called} must return a function that starts with "use gpu"`,
-        );
-      };
-    const draw = (drawn: Drawn) =>
-      attempt("shader", () => shaderOf(drawn, named));
-    const made = Object.entries(passes).map(([name, pass]) => {
-      const called = `pixel of the pass "${name}"`;
-      const pixel = isRecord(pass) ? pass.pixel : undefined;
-      if (!isPassPixel(pixel)) {
-        throw shapeProblem(`${called} must be a function`);
-      }
-      return {
-        name,
-        ...draw({ kind: "pass", pixel: checked(called, pixel) }),
-      };
-    });
-    if (!isPhotoPixel(pixel)) throw shapeProblem("pixel must be a function");
-    const { code, reads } = draw({
-      kind: "photo",
-      pixel: checked("pixel", pixel),
-    });
-    return made.length === 0
+    const { photo, passes } = shadersOf(pixel, partsOf(rest), forGpu);
+    const { code, reads } = photo;
+    return passes.length === 0
       ? { declaration, code }
-      : { declaration, code, reads, passes: made };
+      : { declaration, code, reads, passes };
   } catch (error) {
     return { declaration, problem: problemFrom(error) };
   }

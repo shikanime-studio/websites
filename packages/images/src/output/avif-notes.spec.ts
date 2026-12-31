@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import * as fc from "fast-check";
 import { beforeAll, describe, expect, it } from "vitest";
 import { encodeAvifWith } from "../../../encoders/src/avif";
-import { programAt } from "../../../encoders/src/programs-fixture";
+import { programAt } from "../../../encoders/src/testings/programs";
 import { withAvifNotes } from "./avif-notes";
 
 let program: WebAssembly.Module;

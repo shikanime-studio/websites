@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
-import { makeQuickly, person, whenAlive } from "./people";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { makeQuickly, person } from "../testings/people";
 
 const TITLES = {
   English: "A date everyone has free.",

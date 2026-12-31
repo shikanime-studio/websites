@@ -26,15 +26,13 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | `layerDirectory(handle)` | a folder that the user picked | no | yes | no |
 | `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
 | `layerMemory` | the page, for tests | no | yes | yes |
-| `layerDrive({ url })` | the studio's drive in Transfert, for who is signed in | yes | no | yes |
 | `Files.layer({ site, token })` | a box in Boites, for an app that someone allowed | yes | no | yes |
 | `layerGoogle({ token })` | someone's Google Drive | yes | no | no |
 | `openDevice(dial)` | another device of the person, to look at only | yes | no | yes |
 
-`Files.layer` is in [`@shikanime-studio/boites-sdk/files`](../boites-sdk), and
-`layerDrive` is in `@shikanime-studio/vfs/drive`, with the contract that
-Transfert answers to. `layerGoogle` is in `@shikanime-studio/vfs/google`, and
-`openDevice` in `@shikanime-studio/vfs/device`.
+`Files.layer` is in [`@shikanime-studio/boites-sdk/files`](../boites-sdk),
+`layerGoogle` in `@shikanime-studio/vfs/google`, and `openDevice` in
+`@shikanime-studio/vfs/device`.
 
 `vfs.abilities` holds the last three columns. Guarded means that two writes at
 the same instant can't both win: elsewhere, `over` catches a change that was
@@ -107,7 +105,7 @@ Writing:
   taken.
 - Every failure is a typed error of `errors.ts`.
 
-`laws-fixture.ts` checks this over generated files and actions.
+`testings/laws.ts` checks this over generated files and actions.
 
 ## Adding a place
 

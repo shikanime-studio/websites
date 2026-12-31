@@ -9,10 +9,13 @@ import { ownScopes } from "@shikanime-studio/sdk/scopes";
 import { Cause, Effect, Exit } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openAccounts } from "../../testings/accounts";
 import { tokenFor } from "../../testings/tokens";
 import { answerRoles } from "./roles-server";
+
+// Each request goes to a real database, and there are hundreds.
+vi.setConfig({ testTimeout: 120_000 });
 
 const app = "fade";
 let accounts: TestAccounts;

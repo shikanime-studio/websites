@@ -41,7 +41,7 @@ export const MostChoices = 50;
  */
 export const filesPath = (token: string) => `/s/${token}#files`;
 
-const StartSchema = Schema.Struct({
+export const StartSchema = Schema.Struct({
   token: Schema.String,
   /**
    * Made by who sends, so that asking twice makes one link and goes on from

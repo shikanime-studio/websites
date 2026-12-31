@@ -13,7 +13,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { openDatabase } from "../../testings/database";
 import { answerSorties } from "./sorties-server";
 
 const now = new Date(0);

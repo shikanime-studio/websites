@@ -21,6 +21,7 @@ import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import layers from "../../whats-new/images/layers.webp";
+import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
@@ -71,24 +72,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Export to this device, to Boites or as a link",
-        text: "All the places that your photos can go to are now together at the end of Export. Boites is there from the start: the first time you press it, a window asks whether Fade may keep files there.",
+        title: "Send photos to everyone on a sortie",
+        text: "Press Export, then A sortie, and choose which one. Everyone on it finds the photos on its page. This device, Boites and a Transfert link are beside it: all the places that your photos can go to are now together, at the end of Export.",
       },
       fr: {
-        title: "Exportez vers cet appareil, vers Boites ou en lien",
-        text: "Tous les endroits où vos photos peuvent aller sont maintenant réunis à la fin d'Exporter. Boites y est d'emblée : au premier appui, une fenêtre demande si Fade peut y garder des fichiers.",
+        title: "Envoyez vos photos à toute une sortie",
+        text: "Appuyez sur Exporter, puis sur Une sortie, et choisissez laquelle. Tous les participants trouvent les photos sur sa page. Cet appareil, Boites et un lien Transfert sont à côté : tous les endroits où vos photos peuvent aller sont maintenant réunis, à la fin d'Exporter.",
       },
       ja: {
-        title: "この端末、Boites、リンクから書き出し先を選ぶ",
-        text: "写真の書き出し先が、書き出し画面の最後にまとまりました。Boites は最初から選べます。初めて押すと、Fade がファイルを保存してよいかを確認するウィンドウが開きます。",
+        title: "予定の参加者全員に写真を送る",
+        text: "書き出し画面で「Sorties の予定」を押し、送りたい予定を選びます。参加者全員が、その予定のページで写真を受け取れます。この端末、Boites、Transfert のリンクも並び、写真の書き出し先が画面の最後にまとまりました。",
       },
     },
     picture: {
-      src: exporting,
+      src: sortie,
       alt: {
-        en: "The Export panel, with the places that photos can go to",
-        fr: "Le panneau Exporter, avec les endroits où les photos peuvent aller",
-        ja: "写真の書き出し先が並ぶ書き出しパネル",
+        en: "The window that sends 2 photos to a sortie, with three to choose from",
+        fr: "La fenêtre qui envoie 2 photos à une sortie, avec trois au choix",
+        ja: "2 枚の写真を送る予定を 3 件から選ぶ画面",
       },
     },
   },

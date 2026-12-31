@@ -52,7 +52,7 @@ flowchart LR
 | `packages/flags`    | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API |
 | `packages/email`    | writes an email and sends it once                             | Accounts, Transfert               |
 | `packages/telemetry` | logs, failures and traces of a Worker, without private data | Accounts, Boites, Fade, Links, Reiya, Sorties, Support, Transfert |
-| `packages/vfs`      | one way to files: folders, browser storage, the drive         | Transfert                         |
+| `packages/vfs`      | one way to files: folders, browser storage, a drive | Boites, Fade, Transfert |
 | `packages/std`      | general helpers that Effect does not have: prints of files, sizes, names in order | Accounts, Fade, Sorties, Transfert |
 | `packages/harness` | lets an AI model use the tools of an app, over ACP | Fade |
 | `packages/mcp` | lets an assistant use the apps that are open | Accounts, Fade, Reiya, Sorties, Transfert |

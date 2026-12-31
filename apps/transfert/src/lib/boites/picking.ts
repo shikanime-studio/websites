@@ -1,7 +1,7 @@
 import type {
   AccountsAway,
   NotAllowed,
-} from "@shikanime-studio/foundation/boites/contract";
+} from "@shikanime-studio/foundation/access/contract";
 import type { Common } from "@shikanime-studio/foundation/failure";
 import type { AppAway } from "@shikanime-studio/sdk/ask";
 import type { Entry, FileEntry, ReadError } from "@shikanime-studio/vfs";

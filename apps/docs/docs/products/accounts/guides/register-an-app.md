@@ -73,8 +73,7 @@ the permission `accounts.notify`, and read [handles](../api.md#handles), with
 | Support   | `support`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
 
-Sorties also uses Transfert, Fade uses `files`, and Transfert uses
-`fade-projects`.
+Sorties also uses Transfert. Fade and Transfert use `files`.
 
 ## What's next
 

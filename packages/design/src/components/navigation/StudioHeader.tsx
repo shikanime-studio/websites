@@ -5,6 +5,8 @@ import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
 import { StudioMark } from "../icons/StudioMark";
 import { SettingsKey } from "../settings/SettingsKey";
+import { browserLink } from "./browser-link";
+import { PageLink } from "./PageLink";
 import { StudioApps } from "./StudioApps";
 import { StudioMoreLink } from "./StudioMoreLink";
 
@@ -51,12 +53,6 @@ export interface RenderLinkProps {
 
 export type RenderLink = (props: RenderLinkProps) => ReactNode;
 
-const anchor: RenderLink = ({ href, className, children, ...rest }) => (
-  <a className={className} href={href} {...rest}>
-    {children}
-  </a>
-);
-
 export interface StudioHeaderProps {
   /** The app, and its first page behind the logo and the first tab. */
   brand: StudioHome & { name: string };
@@ -98,114 +94,142 @@ export function StudioHeader({
   links = [],
   more = [],
   center,
-  actions,
-  attention,
-  news,
-  settings,
-  user,
   menu,
-  renderLink = anchor,
+  renderLink = browserLink,
+  ...keys
 }: StudioHeaderProps) {
   const words = useStudioWords();
-  const isNarrow = useMediaQuery(IconsOnly);
-  const { label: homeLabel = words.home, icon: homeIcon = <HomeIcon /> } =
-    brand;
-  const tabs: StudioHeaderLink[] = [
-    { ...brand, label: homeLabel, icon: homeIcon },
-    ...links,
-    ...more,
-  ];
-  const behindName = [...links.filter(isMorePage), ...more];
+  const home = {
+    icon: <HomeIcon />,
+    ...brand,
+    label: brand.label ?? words.home,
+  };
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
-        <div className="studio-brand">
-          <Tooltip content={homeLabel}>
-            {renderLink({
-              href: brand.href,
-              className: "studio-brand__home",
-              children: <StudioMark app={brand.name} size={24} />,
-              "aria-label": brand.name,
-            })}
-          </Tooltip>
-          <StudioApps current={brand.name}>
-            {behindName.length > 0
-              ? behindName.map((page) => (
-                  <StudioMoreLink
-                    key={page.href}
-                    page={page}
-                    renderLink={renderLink}
-                  />
-                ))
-              : null}
-          </StudioApps>
-        </div>
-
-        <nav aria-label={brand.name} className="studio-header__links">
-          {tabs.map((link) => (
-            <HeaderLink
-              isNarrow={isNarrow}
-              key={link.href}
-              link={link}
-              renderLink={renderLink}
-            />
-          ))}
-        </nav>
-
+        <Brand
+          home={home}
+          pages={[...links.filter(isMorePage), ...more]}
+          renderLink={renderLink}
+        />
+        <HeaderLinks
+          label={brand.name}
+          links={[home, ...links, ...more]}
+          renderLink={renderLink}
+        />
         {menu ? <div className="studio-header__menu">{menu}</div> : null}
-
         {center ? <div className="studio-header__center">{center}</div> : null}
-
-        <div className="studio-header__actions">
-          <div className="studio-header__own">{actions}</div>
-          <div className="studio-header__group">
-            {attention ? (
-              <div className="studio-attention">{attention}</div>
-            ) : null}
-            {news}
-            <SettingsKey href={settings} renderLink={renderLink} />
-          </div>
-          {user ? <div className="studio-header__user">{user}</div> : null}
-        </div>
+        <HeaderKeys {...keys} renderLink={renderLink} />
       </div>
     </header>
   );
 }
 
+/** The logo, which leads home, and the name, with the pages behind it. */
+function Brand({
+  home,
+  pages,
+  renderLink,
+}: {
+  home: StudioHeaderLink & { name: string };
+  pages: readonly StudioMorePage[];
+  renderLink: RenderLink;
+}) {
+  return (
+    <div className="studio-brand">
+      <Tooltip content={home.label}>
+        {renderLink({
+          href: home.href,
+          className: "studio-brand__home",
+          children: <StudioMark app={home.name} size={24} />,
+          "aria-label": home.name,
+        })}
+      </Tooltip>
+      <StudioApps current={home.name}>
+        {pages.length > 0
+          ? pages.map((page) => (
+              <StudioMoreLink
+                key={page.href}
+                page={page}
+                renderLink={renderLink}
+              />
+            ))
+          : null}
+      </StudioApps>
+    </div>
+  );
+}
+
+function HeaderLinks({
+  label,
+  links,
+  renderLink,
+}: {
+  label: string;
+  links: readonly StudioHeaderLink[];
+  renderLink: RenderLink;
+}) {
+  const isNarrow = useMediaQuery(IconsOnly);
+  return (
+    <nav aria-label={label} className="studio-header__links">
+      {links.map((link) => (
+        <HeaderLink
+          isNarrow={isNarrow}
+          key={link.href}
+          link={link}
+          renderLink={renderLink}
+        />
+      ))}
+    </nav>
+  );
+}
+
 function HeaderLink({
   isNarrow,
-  link: { href, label, icon, active, disabledMessage },
+  link,
   renderLink,
 }: {
   isNarrow: boolean;
   link: StudioHeaderLink;
   renderLink: RenderLink;
 }) {
-  const children = (
-    <>
-      {icon}
-      <span className="studio-nav-link__label">{label}</span>
-    </>
+  const page = (
+    <PageLink className="studio-nav-link" link={link} renderLink={renderLink}>
+      {link.icon}
+      <span className="studio-nav-link__label">{link.label}</span>
+    </PageLink>
   );
-  return disabledMessage === undefined ? (
-    <Tooltip content={label} isEnabled={isNarrow}>
-      {renderLink({
-        href,
-        className: "studio-nav-link",
-        children,
-        ...(active ? { "aria-current": "page" as const } : {}),
-      })}
+  // One that is grey has a bubble of its own.
+  return link.disabledMessage === undefined ? (
+    <Tooltip content={link.label} isEnabled={isNarrow}>
+      {page}
     </Tooltip>
   ) : (
-    <Tooltip content={`${label}: ${disabledMessage}`}>
-      <span
-        aria-disabled="true"
-        className="studio-nav-link"
-        role="link"
-        tabIndex={0}
-      >
-        {children}
-      </span>
-    </Tooltip>
+    page
+  );
+}
+
+/** The app's own keys, those that every app has, and the user. */
+function HeaderKeys({
+  actions,
+  attention,
+  news,
+  settings,
+  user,
+  renderLink,
+}: Pick<
+  StudioHeaderProps,
+  "actions" | "attention" | "news" | "settings" | "user"
+> & { renderLink: RenderLink }) {
+  return (
+    <div className="studio-header__actions">
+      <div className="studio-header__own">{actions}</div>
+      <div className="studio-header__group">
+        {attention ? <div className="studio-attention">{attention}</div> : null}
+        {news}
+        <SettingsKey href={settings} renderLink={renderLink} />
+      </div>
+      {user ? <div className="studio-header__user">{user}</div> : null}
+    </div>
   );
 }

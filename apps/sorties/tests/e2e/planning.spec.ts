@@ -1,12 +1,13 @@
 import type { Server } from "node:http";
-import type { Person } from "./people";
-import { execFileSync } from "node:child_process";
+import type { Person } from "../testings/people";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { changeRows } from "@shikanime-studio/config/local-database";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { startGoogle, tokenBusy, tokenNo } from "./google";
+import { startGoogle, tokenBusy, tokenNo } from "../testings/google";
 import {
   dayFromNow,
   freeSlots,
@@ -17,8 +18,7 @@ import {
   person,
   plan,
   setOwnDate,
-  whenAlive,
-} from "./people";
+} from "../testings/people";
 
 /** What happens to a date after it was looked for, and to a list that grows. */
 
@@ -36,23 +36,16 @@ test.afterAll(() => {
 const word = fc.stringMatching(/^[A-Z][a-zéàü]{2,9}$/);
 const pair = fc.uniqueArray(word, { minLength: 2, maxLength: 2 });
 
-/** Someone gets busy at other hours, in UTC, than when they were read. */
-const fillCalendar = (who: Person, hours: string) => {
-  setToken(who, tokenBusy(hours));
-};
-
 /** What Google goes by when it answers for someone. */
-function setToken({ email }: Person, token: string) {
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      "--command",
-      `update account set access_token = '${token}' where provider_id = 'google' and user_id = (select id from user where email = '${email}')`,
-    ],
-    { stdio: "pipe" },
+const setToken = ({ email }: Person, token: string) =>
+  changeRows(
+    "sorties",
+    `update account set access_token = '${token}' where provider_id = 'google' and user_id = (select id from user where email = '${email}')`,
   );
-}
+
+/** Someone gets busy at other hours, in UTC, than when they were read. */
+const fillCalendar = (who: Person, hours: string) =>
+  setToken(who, tokenBusy(hours));
 
 const options = ({ page }: Person, choice: string) => openOption(page, choice);
 
@@ -71,8 +64,8 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   const guest = await person(browser, guestName!);
   const link = await plan(host, { title: "Tea" });
   await join(guest, link);
-  linkCalendar(host, "4-11");
-  linkCalendar(guest, "13-22");
+  await linkCalendar(host, "4-11");
+  await linkCalendar(guest, "13-22");
   await host.page.reload();
   await whenAlive(host.page);
   const slot = freeSlots(host.page, 2).first();
@@ -88,7 +81,7 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   const clash = "Someone is no longer free";
   await expect(host.page.getByText(clash)).toHaveCount(0);
 
-  fillCalendar(guest, "0-24");
+  await fillCalendar(guest, "0-24");
   await options(host, "Read the calendars again");
   await expect(host.page.getByText(clash)).toBeVisible();
   await expect(host.page.getByText(`${guestName!} is now busy`)).toBeVisible();
@@ -97,7 +90,7 @@ test("who gets busy after the date was chosen is named to everyone", async ({
   await expect(guest.page.getByText(clash)).toBeVisible();
 
   // They can make it after all.
-  fillCalendar(guest, "13-22");
+  await fillCalendar(guest, "13-22");
   await options(host, "Read the calendars again");
   await expect(host.page.getByText(clash)).toHaveCount(0);
 });
@@ -227,24 +220,24 @@ test("whose calendar cannot be read is told why, and what helps", async ({
 }) => {
   const host = await person(browser, await generated("Who", word));
   await plan(host, { title: "Picnic" });
-  linkCalendar(host, "4-11");
+  await linkCalendar(host, "4-11");
   const main = host.page.getByRole("main");
   const connect = main.getByRole("button", {
     name: "Connect Google Calendar again",
   });
   for (const { reason, says, again } of noes) {
-    setToken(host, tokenNo(reason));
+    await setToken(host, tokenNo(reason));
     await host.page.reload();
     await expect(main.getByText(says)).toBeVisible();
     await expect(connect).toHaveCount(again ? 1 : 0);
   }
 
   // Google does not answer, and then it does.
-  setToken(host, tokenNo("backendError"));
+  await setToken(host, tokenNo("backendError"));
   await host.page.reload();
   await whenAlive(host.page);
   await expect(main.getByText("Google did not answer")).toBeVisible();
-  fillCalendar(host, "4-11");
+  await fillCalendar(host, "4-11");
   await main.getByRole("button", { name: "Read the calendars again" }).click();
   await expect(main.getByText("Calendar read", { exact: true })).toBeVisible();
   await expect(main.getByText("Google did not answer")).toHaveCount(0);
@@ -256,7 +249,7 @@ test("the days and the length can be changed, and the times follow", async ({
   const host = await person(browser, await generated("Who", word));
   const link = await plan(host, { title: "Long walk" });
   // Free from 7 to 9 only, in UTC: two hours fit, and four do not.
-  linkCalendar(host, "0-7,9-24");
+  await linkCalendar(host, "0-7,9-24");
   const days = await generated("How many days", fc.integer({ min: 1, max: 3 }));
   await host.page.reload();
   await whenAlive(host.page);
@@ -296,8 +289,8 @@ test("who leaves takes their calendar along", async ({ browser }) => {
   const guest = await person(browser, guestName!);
   const link = await plan(host, { title: "Cinema" });
   await join(guest, link);
-  linkCalendar(host, "4-11");
-  linkCalendar(guest, "11-24");
+  await linkCalendar(host, "4-11");
+  await linkCalendar(guest, "11-24");
   await host.page.reload();
   // Between them they are busy all day.
   await expect(
@@ -362,7 +355,7 @@ test("an outing is over once its day has passed, and nobody says so", async ({
     host.page.getByRole("button", { name: /done|move to/i }),
   ).toHaveCount(0);
 
-  letItPass(title);
+  await letItPass(title);
   for (const { page } of [host, guest]) {
     await page.goto("/");
     await expect(
