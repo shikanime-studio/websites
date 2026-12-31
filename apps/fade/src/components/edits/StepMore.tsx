@@ -1,12 +1,11 @@
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Eye, EyeOff, Image } from "lucide-react";
-import { useStepChanges } from "../../hooks/edits/useStepChanges";
+import { useStepOptions } from "../../hooks/edits/useStepOptions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { shownUpToAtom } from "../../lib/edits/edits-atoms";
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
-import { menuOf } from "../../lib/menu";
 
 interface StepMoreProps {
   /** Leaves the step out of the photo, or puts it back in. */
@@ -22,7 +21,6 @@ interface StepMoreProps {
 export function StepMore({ onShow, visible = true, name = "" }: StepMoreProps) {
   const t = useWords();
   const isSmall = useIsSmall();
-  const changes = useStepChanges();
   const { id } = useAtomValue(chosenStepAtom);
   const showUpTo = useAtomSet(shownUpToAtom);
   const looks =
@@ -38,13 +36,14 @@ export function StepMore({ onShow, visible = true, name = "" }: StepMoreProps) {
           },
         ]
       : [];
+  const options = useStepOptions(looks);
   return (
     <MoreMenu
       label={t("graph.change")}
       size="sm"
       placement="above"
       alignment="end"
-      items={menuOf([...looks, ...changes])}
+      items={options}
     />
   );
 }

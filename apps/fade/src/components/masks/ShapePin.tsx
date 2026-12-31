@@ -44,7 +44,7 @@ export function ShapePin({
       onPointerDown={(event) => {
         // The photo below would take the pointer.
         event.stopPropagation();
-        onPointerDown();
+        onPointerDown(event);
       }}
       onClick={choose}
       onKeyDown={(event: KeyboardEvent) => {

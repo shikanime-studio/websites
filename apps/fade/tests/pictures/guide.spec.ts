@@ -244,8 +244,9 @@ test("a part of the photo", async ({ page }) => {
   await settled(page, singer.name);
   const before = await drawn(page, singer.name);
   await addStep(page, "Radial gradient");
-  await rest(page);
-  await page.waitForTimeout(1000);
+  // Its color shows while the mouse is on it.
+  await page.locator('[data-part="center"]').hover();
+  await page.waitForTimeout(2000);
   await shoot(Guide, page, "gradient", [
     panel(page, "Preview"),
     panel(page, "Steps"),
@@ -275,6 +276,11 @@ test("steps and versions", async ({ page }) => {
   await page.mouse.up();
   await page.waitForTimeout(1000);
   await rest(page);
+  // On the wire at the start, for the pluses between the steps.
+  const photoStep = page.getByRole("button", { name: "Photo without edits" });
+  const start = (await photoStep.boundingBox())!;
+  await page.mouse.move(start.x + start.width + 12, start.y + 20);
+  await page.waitForTimeout(500);
   await shoot(Guide, page, "steps", [panel(page, "Steps")]);
   await button(page, "Pin Exposure 0.30").click();
   await rest(page);

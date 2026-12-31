@@ -18,6 +18,7 @@ import {
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
+import { hasArea, placeLayer } from "./areas";
 import {
   FewestBranches,
   isSplit,
@@ -39,6 +40,7 @@ import {
   NewLayerKinds,
   patchLayer,
   patchSplit,
+  PlaceKinds,
   removeBranch,
   removeStep,
   replaceDraft,
@@ -144,6 +146,16 @@ export const DraftCommandSchema = Schema.TaggedUnion({
       /** A picture that other edits name already, or with null none. */
       picture: Schema.optionalKey(Schema.NullOr(PictureIdSchema)),
     }),
+  },
+  /**
+   * Change where an overlay works, and keep what it does. The global one covers
+   * the whole photo, so what it does goes into a new one after it, known by the
+   * id in `to`. "range" is for some colors of the whole photo.
+   */
+  placeLayer: {
+    id: Schema.String,
+    area: Schema.Literals(PlaceKinds),
+    to: Schema.optionalKey(Text),
   },
   /**
    * Add a split, whose branches start from the same picture and are blended
@@ -480,6 +492,22 @@ const rules: Rules = {
       checkOpacity(patch.opacity) ??
       checkColors(patch.range),
     perform: (edits, { id, patch }) => patchLayer(edits, id, patch),
+  },
+  placeLayer: {
+    refuse: (edits, { id, to }) => {
+      const layers = layersIn(edits.draft);
+      const layer = layers.find((one) => one.id === id);
+      return (
+        checkId("overlay", layers, id) ??
+        refuseIf(
+          layer !== undefined && !hasArea(layer),
+          "What this step does is for the whole photo",
+        ) ??
+        checkNew(edits, [to])
+      );
+    },
+    perform: (edits, { id, area, to }, stamp) =>
+      placeLayer(edits, id, area, to ?? stamp.id()),
   },
   addSplit: {
     refuse: (edits, { id, branches = [], after }) =>

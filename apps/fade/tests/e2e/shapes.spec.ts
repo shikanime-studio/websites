@@ -166,10 +166,17 @@ test("a linear mask is moved, softened and turned on the photo", async ({
 
 test("the photo shows what a step covers", async ({ page }) => {
   const Corner: Place = [0.03, 0.03];
-  // Until it changes something, there is nothing else to see of it.
+  // For a moment as it is added, and then only while something points at it.
   await addStep(page, "Radial gradient");
   await isVeiled(page, Middle, true);
   await isVeiled(page, Corner, false);
+  await isVeiled(page, Middle, false);
+  await expect(part(page, "center")).toBeVisible();
+  await part(page, "center").hover();
+  await isVeiled(page, [0.4, 0.4], true);
+  await isVeiled(page, Corner, false);
+  await page.mouse.move(0, 0);
+  await isVeiled(page, Middle, false);
   await press(page, "Exposure", "ArrowRight", 10);
   await isVeiled(page, Middle, false);
 
@@ -239,7 +246,10 @@ test("a finger moves a shape, and not the photo", async ({ page }) => {
   // Not quite on it, as a finger is.
   await touch("Start", [x + 10, y + 8]);
   for (const by of [30, 60, 90]) await touch("Move", [x + 10 + by, y + 8]);
+  // What it covers shows while it is held.
+  await isVeiled(page, [0.4, 0.4], true);
   await touch("End");
+  await isVeiled(page, [0.4, 0.4], false);
   await expect
     .poll(async () => Math.abs((await placeOf(page, "center"))[0] - x - 90))
     .toBeLessThan(2);

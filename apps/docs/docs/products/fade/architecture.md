@@ -52,6 +52,9 @@ A step holds as many edits as someone likes, as a layer does.
   place of this one. While one of them is chosen, the tools show and change the
   last overlay for the whole photo that does (`editedLayerAtom`), and the first
   edit chooses it.
+- `areas.ts` changes where an overlay works (`placeLayer`), and keeps its
+  modules, opacity, place and a name that someone typed. Other code counts on a
+  first overlay for the whole photo, so what that does goes into a new one.
 - Who names no step, such as "Ask for an edit", changes the last one for the
   whole photo that has the setting, or else the last one that takes edits.
 

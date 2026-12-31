@@ -1,7 +1,7 @@
 import type { Metrics, Place, Slot } from "../../lib/edits/graph-layout";
 import { useAtomValue } from "@effect/atom-react";
 import { useMemo } from "react";
-import { useGraphDrag } from "../../hooks/edits/useGraphDrag";
+import { NodeAttribute, useGraphDrag } from "../../hooks/edits/useGraphDrag";
 import { useGraphView } from "../../hooks/edits/useGraphView";
 import { useRenameKey } from "../../hooks/edits/useRenameKey";
 import { useIsSmall } from "../../hooks/useIsPhone";
@@ -18,6 +18,7 @@ import { Explain } from "../controls/Explain";
 import { AddStep } from "./AddStep";
 import { GraphNodes } from "./GraphNodes";
 import { GraphWires } from "./GraphWires";
+import { InsertStep } from "./InsertStep";
 import { StepMenu } from "./StepMenu";
 
 const styleOf = ({ x, y, width, height }: Place) => ({
@@ -56,23 +57,26 @@ const roomClass = (isPanel: boolean): string =>
 
 /**
  * The steps of the edit, from the photo on the left to the picture on the
- * right, and after the last a place for the next one. What is chosen here is what the tools change. The graph is moved by
- * its background, and a step by dragging it to another place.
+ * right, and after the last a place for the next one. What is chosen here is what
+ * the tools change. The graph is moved by its background, and a step by dragging
+ * it to another place. A double click on the background goes to the last step.
  */
 export function StepGraph({ isPanel = false }: { isPanel?: boolean }) {
   const t = useWords();
-  const metrics = useIsSmall() ? Small : Wide;
+  const isSmall = useIsSmall();
+  const metrics = isSmall ? Small : Wide;
   const graph = useAtomValue(stackAtom);
   const { id: chosen } = useAtomValue(selectedNodeAtom);
   const selected =
     useAtomValue(shownUpToAtom) === PhotoNodeId ? PhotoNodeId : chosen;
   const layout = useMemo(() => layoutGraph(graph, metrics), [graph, metrics]);
-  const { width, height, nodes, wires, next } = layout;
+  const { width, height, nodes, wires, next, between } = layout;
   const view = useGraphView(
     layout,
     nodes.find(({ id }) => id === selected),
+    graph.at(-1)?.id,
   );
-  const { panelRef, viewRef, graphRef, onScroll } = view;
+  const { panelRef, viewRef, graphRef, onScroll, toLastStep } = view;
   const { carried, handlers } = useGraphDrag(view, layout, metrics, graph);
   useRenameKey();
 
@@ -89,10 +93,21 @@ export function StepGraph({ isPanel = false }: { isPanel?: boolean }) {
             isPanel ? "[container-type:size]" : "[container-type:inline-size]"
           } ${carried ? "cursor-grabbing **:cursor-grabbing" : "cursor-grab active:cursor-grabbing"}`}
           onScroll={onScroll}
+          onDoubleClick={({ target }) => {
+            // On a step it is to give that another name.
+            const isOnStep =
+              target instanceof Element &&
+              target.closest(`button, [${NodeAttribute}]`) !== null;
+            if (!isOnStep) toLastStep();
+          }}
           {...handlers}
         >
           <div className={`w-max overflow-clip ${roomClass(isPanel)}`}>
-            <div ref={graphRef} className="relative" style={{ width, height }}>
+            <div
+              ref={graphRef}
+              className="group/graph relative"
+              style={{ width, height }}
+            >
               <GraphWires wires={wires} width={width} height={height} />
               <GraphNodes
                 nodes={nodes}
@@ -101,6 +116,10 @@ export function StepGraph({ isPanel = false }: { isPanel?: boolean }) {
                 carried={carried}
                 moving={carried ? placesOf(graph, carried.id) : []}
               />
+              {!isSmall &&
+                between.map((place) => (
+                  <InsertStep key={place.after} {...place} />
+                ))}
               <div
                 className="border-border absolute border border-dashed"
                 style={styleOf(next)}

@@ -52,6 +52,8 @@ export interface GraphLayout {
   readonly nodes: readonly PlacedNode[];
   readonly wires: readonly Wire[];
   readonly slots: readonly Slot[];
+  /** A point on each wire between two steps, to put another there. */
+  readonly between: readonly (Point & Pick<Slot, "after">)[];
   /** Where the next step can go, after the last one. */
   readonly next: Place;
 }
@@ -93,6 +95,8 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   const nodes: PlacedNode[] = [];
   const wires: Wire[] = [];
   const slots: Slot[] = [];
+  const between: GraphLayout["between"][number][] = [];
+  const last = graph.at(-1)?.id;
   const size = sizeOf(graph, metrics);
   const height = Math.max(size.height, joint.height, metrics.next.height);
 
@@ -107,11 +111,14 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
     return { x, y: y - of.height / 2, width: of.width, height: of.height };
   };
 
-  const line = (after: string, x: number, y: number) =>
+  const line = (after: string, x: number, y: number, button = x) => {
     slots.push({
       ...{ after, x: x - LineWidth / 2, y: y - node.height / 2 },
       ...{ width: LineWidth, height: node.height },
     });
+    // After the last step is the place for the next one.
+    if (after !== last) between.push({ after, x: button, y });
+  };
 
   /**
    * The start of a branch. Where splits start in splits their starts lie on one
@@ -130,7 +137,7 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
     start: Point,
   ): Point => {
     let [x, from] = [left, start];
-    for (const step of steps) {
+    for (const [index, step] of steps.entries()) {
       if (isSplit(step)) {
         const { width, height } = sizeOf([step], metrics);
         let top = y - height / 2;
@@ -168,7 +175,10 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
         x += node.width;
       }
       from = { x, y };
-      line(step.id, x + gap.x / 4, y);
+      const following = steps[index + 1];
+      // A wire that goes to branches bends, with places of theirs on it.
+      const isStraight = following && !isSplit(following);
+      line(step.id, x + gap.x / 4, y, x + gap.x / (isStraight ? 2 : 4));
       x += gap.x;
     }
     return from;
@@ -179,5 +189,8 @@ export function layoutGraph(graph: Graph, metrics: Metrics): GraphLayout {
   const start = { x: joint.width, y: middle };
   const end = place(graph, joint.width + gap.x, middle, start);
   const next = box([end], end.x + gap.x, middle, metrics.next);
-  return { width: next.x + next.width, height, nodes, wires, slots, next };
+  return {
+    ...{ width: next.x + next.width, height },
+    ...{ nodes, wires, slots, between, next },
+  };
 }
