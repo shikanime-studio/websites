@@ -518,3 +518,55 @@ test.describe("on a phone", () => {
     await expect(slider(page, "Crop left")).toBeInViewport();
   });
 });
+
+test("the steps stay in sight, however far they are moved", async ({
+  page,
+}) => {
+  const other = fixture("_DSC0455.JPG");
+  await openFolder(page, [camera, other]);
+  const more = await generated("steps", fc.integer({ min: 1, max: 5 }));
+  for (let i = 0; i < more; i++) await addStep(page, "Radial gradient");
+  const panel = page
+    .getByRole("region", { name: "Steps" })
+    .filter({ has: graph(page) })
+    .last();
+  const boxOf = async (place: Locator) => (await place.boundingBox())!;
+  const middle = async (place: Locator) => {
+    const { x, width } = await boxOf(place);
+    return x + width / 2;
+  };
+  /** How far a place is from the middle of the panel. */
+  const aside = async (place: Locator) =>
+    Math.abs((await middle(place)) - (await middle(panel)));
+  const swipe = async (x: number, y: number) => {
+    const { y: top, height } = await boxOf(panel);
+    await page.mouse.move(await middle(panel), top + height / 2);
+    await page.mouse.wheel(x, y);
+  };
+  const [first, next] = [
+    step(page, "Photo without edits"),
+    button(page, "Add step"),
+  ];
+  const far = await generated("a swipe", fc.integer({ min: 3000, max: 9000 }));
+  await swipe(far, far);
+  await expect.poll(() => aside(next)).toBeLessThan(2);
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await swipe(-far, -far);
+  // Its button leaves room for the eye.
+  await expect.poll(() => aside(first)).toBeLessThan(40);
+  await expect(first).toBeInViewport({ ratio: 1 });
+
+  // In a smaller window it is no other.
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await expect(first).toBeInViewport({ ratio: 1 });
+
+  // Another photo does not start where this one was left.
+  const { width } = await boxOf(panel);
+  await page.keyboard.press("ArrowRight");
+  await expect(step(page, "Radial 1")).toHaveCount(0);
+  const [start, end] = [await boxOf(first), await boxOf(next)];
+  if (end.x + end.width - start.x < width) {
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await expect(next).toBeInViewport({ ratio: 1 });
+  } else await expect(step(page, "Global")).toBeInViewport({ ratio: 1 });
+});
