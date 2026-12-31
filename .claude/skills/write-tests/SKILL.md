@@ -106,6 +106,3 @@ module there is named after what it gives (`people.ts`, `tokens.ts`). What a
 second workspace needs goes to `src/testings` of `packages/config`, with an
 entry of its own: `migrated`, `changeRows`. What one test needs stays in
 it.
-
-Older helpers are a `<module>-fixture.ts` beside their module, until their
-workspace is brought in line.
