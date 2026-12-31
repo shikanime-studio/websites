@@ -17,18 +17,13 @@ export const sharedParts = ({
     // Whoever has the link can find the others, on the day alone.
     positions: moment === "day" || (isOnIt && moment === "before"),
     link: standing === "owner",
-    // Who writes the notes reads them where they are written.
-    notes: standing === "owner",
-    brief: standing !== "owner",
   };
 };
 
 export type PartName =
   | "answer"
-  | "brief"
   | "files"
   | "link"
-  | "notes"
   | "people"
   | "photos"
   | "positions"
@@ -56,9 +51,7 @@ export function pageOrder({
     ...(isLinkNext ? (["link"] as const) : []),
     ...(moment === "after" ? files : []),
     "whenWhere",
-    "brief",
     "people",
-    "notes",
     "subjects",
     ...(moment === "after" ? [] : files),
     ...(isLinkNext ? [] : (["link"] as const)),

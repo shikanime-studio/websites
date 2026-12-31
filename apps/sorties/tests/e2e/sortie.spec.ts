@@ -157,34 +157,6 @@ test("the start asks one thing", async ({ browser }) => {
   await expect(start.getByRole("button")).toHaveCount(1);
 });
 
-test("an outing gets its notes on its page", async ({ browser }) => {
-  const host = await person(browser, "Nami");
-  const guest = await person(browser, "Jun");
-  const { page } = host;
-  await page.setViewportSize({ width: 390, height: 844 });
-  const notes = await generated(
-    "The notes",
-    fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/),
-  );
-  await makeQuickly(page, "Lanterns");
-  const save = page.getByRole("button", { name: "Save the notes" });
-  // There is nothing to save until something is written.
-  await expect(save).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Notes" }).fill(notes);
-  await save.click();
-  await expect(page.getByText("The notes are saved.").first()).toBeVisible();
-  await expect(save).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Notes" })).toHaveCount(1);
-
-  await guest.page.goto(page.url());
-  await expect(guest.page.getByRole("region", { name: "Notes" })).toContainText(
-    notes,
-  );
-  await expect(
-    guest.page.getByRole("button", { name: "Invite people" }),
-  ).toHaveCount(0);
-});
-
 test("friends find a date that suits their calendars", async ({ browser }) => {
   const host = await person(browser, "Aiko");
   const guest = await person(browser, "Ren");
@@ -303,7 +275,7 @@ test("every part of a sortie is on its page, whatever the day", async ({
   for (const day of [days, 0]) {
     await makeQuickly(page, `In ${String(day)} days`);
     await setOwnDate(page, dayFromNow(day), "23:45");
-    for (const name of ["Notes", "Files", "On the day"]) {
+    for (const name of ["Files", "On the day"]) {
       await expect(part(name)).toBeVisible();
     }
     // Each has its own drawing, which is not read out.
@@ -396,7 +368,6 @@ test("the page has its parts in the order of the moment", async ({
       "The link",
       "When and where",
       "Who is coming",
-      "Notes",
       "Files",
       "On the day",
     ]);

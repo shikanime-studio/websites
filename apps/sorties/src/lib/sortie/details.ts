@@ -3,12 +3,11 @@ import { eq } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import * as schema from "../../schema";
 import { Database } from "../database";
-import { Guests, Notes, take } from "../inputs";
+import { Guests, take } from "../inputs";
 import { asOwner } from "../planner/plan";
 
 /** What is said of a sortie once it exists, by who runs it. */
 
-const NotesField = Schema.Struct({ description: Notes });
 const GuestsField = Schema.Struct({ guests: Guests });
 
 const update = Effect.fnUntraced(function* (
@@ -23,18 +22,6 @@ const update = Effect.fnUntraced(function* (
       .set({ ...change, updatedAt })
       .where(eq(schema.sorties.id, sortie.id));
   });
-});
-
-/** What to bring, or where to meet. */
-export const setNotes = Effect.fnUntraced(function* (
-  viewerId: string,
-  { token, notes }: { token: string; notes: string },
-) {
-  const { sortie } = yield* asOwner(token, viewerId);
-  const { description } = yield* take(NotesField, {
-    description: notes,
-  });
-  yield* update(sortie, { description: description || null });
 });
 
 /** Everyone who gets the event of the calendar, in the place of the last. */

@@ -366,9 +366,7 @@ const eventOf = (
   const invited = [...others, ...parseGuests(sortie.guests)];
   return {
     title: sortie.title,
-    details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
-      .filter(Boolean)
-      .join("\n\n"),
+    details: `${SITE}/s/${sortie.shareToken}`,
     location: sortie.locationName ?? sortie.locationAddress ?? "",
     timeZone: sortie.timezone,
     startsAt,

@@ -4,11 +4,11 @@ position: 18
 
 # Connect an assistant
 
-An assistant such as Claude can tell you what is coming up, start a sortie for
-you, and keep its notes in order.
+An assistant such as Claude can tell you what is coming up, and start a sortie
+for you.
 
-> **Note:** The assistant sees titles, notes, places and the names of
-> people. They go to the company that runs the assistant. Email addresses and
+> **Note:** The assistant sees titles, places and the names of people.
+> They go to the company that runs the assistant. Email addresses and
 > calendars are left out.
 
 ## Connect it
@@ -28,8 +28,8 @@ open: the assistant works through it. While it is connected, the header says so.
 
 ## What it can do
 
-With **Look and edit**, it can start a sortie, and change the notes, the place
-and the days of one that you run. It tells nobody. You invite people and choose
+With **Look and edit**, it can start a sortie, and change the place and the
+days of one that you run. It tells nobody. You invite people and choose
 the date yourself, on the page of the sortie.
 
 ## Disconnect it

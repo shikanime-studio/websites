@@ -49,7 +49,11 @@ describe("what people are told about a sortie", () => {
 
 describe("what people are told about a position", () => {
   const positionKind = fc.constantFrom("arrived", "position_shared");
-  const person = fc.record({ id: fc.uuid(), name: fc.string() });
+  const person = fc.record({
+    id: fc.uuid(),
+    name: fc.string(),
+    since: fc.nat(Number.MAX_SAFE_INTEGER),
+  });
 
   it("can be told, whatever people are called, and is told once", async () => {
     await fc.assert(
@@ -63,14 +67,15 @@ describe("what people are told about a position", () => {
     );
   });
 
-  it("has a key for each person, sortie and kind", async () => {
+  it("has a key for each person, sortie, kind and time they begin", async () => {
     const about = fc.tuple(positionKind, sortie, person);
     await fc.assert(
       fc.property(about, about, (one, other) => {
         const isSame =
           one[0] === other[0] &&
           one[1].id === other[1].id &&
-          one[2].id === other[2].id;
+          one[2].id === other[2].id &&
+          one[2].since === other[2].since;
         expect(positionNews(...one).key === positionNews(...other).key).toBe(
           isSame,
         );

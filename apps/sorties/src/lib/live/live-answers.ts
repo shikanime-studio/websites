@@ -7,9 +7,8 @@ import type { PositionNewsKind } from "../news/news";
 import type { Shared } from "./room";
 import { NotAllowed } from "@shikanime-studio/sorties-sdk/contract";
 import { LiveRpcs } from "@shikanime-studio/sorties-sdk/live";
-import { Clock, Context, Effect, Stream } from "effect";
+import { Context, Effect, Stream } from "effect";
 import { positionNews, Teller } from "../news/news";
-import { momentOf } from "../sortie/moment";
 import { isThere } from "./nearness";
 import { LiveRoom } from "./room";
 
@@ -29,11 +28,6 @@ export class LiveSeat extends Context.Service<
     readonly seated: Effect.Effect<Seated | null>;
   }
 >()("@shikanime-studio/sorties/LiveSeat") {}
-
-/** Without a date, whoever sets out is on their way. */
-const isForToday = (sortie: SortieRow, now: number) =>
-  sortie.startsLocal === null ||
-  momentOf({ ...sortie, status: "scheduled" }, now) === "day";
 
 /**
  * What the others hear about, for this position: that someone shares it, or
@@ -72,18 +66,22 @@ export const liveAnswers = LiveRpcs.toLayer(
     );
 
     /**
-     * Accounts leaves out what it was told before, however long ago. What was
-     * said is kept here too, or it would be asked with every step they take.
+     * Each time that someone begins to share, and once they are there. Accounts
+     * leaves out what it was told before, as when a connection was lost. What
+     * was said is kept here too, or it would be asked with every step they take.
      */
     const tellOthers = Effect.fnUntraced(function* (
       { user, sortie, others }: Seated,
       position: LivePosition,
+      since: number,
     ) {
-      if (!isForToday(sortie, yield* Clock.currentTimeMillis)) return;
+      const news = (kind: PositionNewsKind) =>
+        positionNews(kind, sortie, { ...user, since });
       const kind = newsOfPosition(sortie, position);
-      const isNew = yield* room.isFirst(`${kind} ${user.id}`);
-      if (kind === "arrived") yield* room.isFirst(`position_shared ${user.id}`);
-      if (isNew) yield* tell(others, positionNews(kind, sortie, user));
+      const told = news(kind);
+      const isNew = yield* room.isFirst(told.key);
+      if (kind === "arrived") yield* room.isFirst(news("position_shared").key);
+      if (isNew) yield* tell(others, told);
     });
 
     return {
@@ -95,11 +93,11 @@ export const liveAnswers = LiveRpcs.toLayer(
             ),
           ),
         ),
-      sharePosition: Effect.fnUntraced(function* (position: LivePosition) {
+      sharePosition: Effect.fnUntraced(function* ({ position, since }) {
         const seat = yield* onIt;
         const { id: userId, name } = seat.user;
         yield* room.share({ userId, name, position, connection });
-        yield* tellOthers(seat, position);
+        yield* tellOthers(seat, position, since);
       }),
       forgetMe: () => Effect.flatMap(onIt, ({ user }) => room.forget(user.id)),
     };
