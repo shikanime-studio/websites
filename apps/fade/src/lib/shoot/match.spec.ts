@@ -4,12 +4,7 @@ import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  createEdits,
-  history,
-  setParam,
-  systemStamp,
-} from "../edits/edits";
+import { createEdits, history, setParam, systemStamp } from "../edits/edits";
 import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
 import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
