@@ -109,8 +109,8 @@ const faultsOfTable = (table: SQLiteTable): string[] => {
 };
 
 /**
- * What sets the tables of an app apart from those of the others. AGENTS.md says
- * the rules, under "Databases".
+ * What sets the tables of an app apart from those of the others. The skill
+ * `change-database` says the rules.
  */
 export const faultsOfSchema = (schema: Record<string, unknown>): string[] =>
   Object.values(schema)

@@ -374,7 +374,7 @@ closes.
 
 So does how a page is looked at: its tab, filter or order. `useViewInAddress`
 keeps one of these, and a change takes the place of the one before, so going back
-leaves the page. "What the address says" in `AGENTS.md` has the rules.
+leaves the page. The skill `add-page` has the rules.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
@@ -412,8 +412,8 @@ is signed out, before it is known.
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
   not flash.
 - An outline is as tall as what takes its place, so that nothing below it moves.
-  Where that is not known, what is below waits too ("Nothing jumps" in the root
-  `AGENTS.md`).
+  Where that is not known, what is below waits too ("Nothing jumps" in the
+  skill `add-page`).
 - `useStudioUser()` is `undefined` until it is known who is there. That is
   loading, not signed out.
 

@@ -126,6 +126,13 @@ in
     # Tailwind looks for class names in all that is not ignored, and reloads the
     # page when that changes.
     ++ [ (root + "/.gitignore") ]
+    # A test checks what agents read. It stands beside the workspaces.
+    ++ lib.optionals whole [
+      (root + "/.claude")
+      (root + "/AGENTS.md")
+      (root + "/apps/AGENTS.md")
+      (root + "/packages/AGENTS.md")
+    ]
     ++ map (name: root + "/${workspaces.${name}}") (if whole then lib.attrNames workspaces else chosen)
   );
 }

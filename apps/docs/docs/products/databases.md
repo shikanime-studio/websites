@@ -314,9 +314,8 @@ See [Transfert architecture](./transfert/architecture.md#the-data).
 5. Add the column to [Relations between apps](#relations-between-apps), in the
    same pull request.
 
-How to name tables and store dates, choices and people is in the repository's
-[AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md),
-under "Databases".
+How to name tables and store dates, choices and people is in the
+skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/change-database/SKILL.md).
 
 ## What's next
 
