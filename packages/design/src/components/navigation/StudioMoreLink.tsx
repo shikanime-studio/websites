@@ -18,7 +18,7 @@ export function StudioMoreLink({
   };
   return (
     // The link in it is what is pressed, by a finger and by a keyboard.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    // eslint-disable-next-line a11y/press-keys, a11y/press-role
     <div onClick={close}>
       {renderLink({
         href,

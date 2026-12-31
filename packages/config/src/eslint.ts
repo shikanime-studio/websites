@@ -1,4 +1,5 @@
 import type { Linter } from "eslint";
+import type { Case } from "./rules/file-name";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
 import { iconTooltip } from "./icon-tooltip";
@@ -25,25 +26,21 @@ const ignored = [
   "test-results/**",
 ];
 
-const nameOf = (
-  files: string[],
-  cases: Record<string, true>,
-): Linter.Config => ({
+const nameOf = (files: string[], way: Case): Linter.Config => ({
   files,
-  rules: { "unicorn/filename-case": ["error", { cases }] },
+  rules: { "files/name": ["error", way] },
 });
 
 /** How files are called, by the folder they are in. See `AGENTS.md`. */
 const named: Linter.Config[] = [
-  nameOf(["src/{lib,rpc,i18n,workers,data,scripts,testings}/**/*.{ts,tsx}"], {
-    kebabCase: true,
-  }),
+  nameOf(
+    ["src/{lib,rpc,i18n,workers,data,scripts,testings}/**/*.{ts,tsx}"],
+    "kebab",
+  ),
   // Each is called after the component it holds. What is not one is elsewhere.
-  nameOf(["src/components/**/*.{ts,tsx}"], {
-    pascalCase: true,
-  }),
-  nameOf(["src/hooks/**/*.{ts,tsx}"], { camelCase: true }),
-  nameOf(["scripts/**/*", "tests/**/*.ts"], { kebabCase: true }),
+  nameOf(["src/components/**/*.{ts,tsx}"], "pascal"),
+  nameOf(["src/hooks/**/*.{ts,tsx}"], "camel"),
+  nameOf(["scripts/**/*", "tests/**/*.ts"], "kebab"),
 ];
 
 const only = "ExportNamedDeclaration[declaration.type='FunctionDeclaration']";
@@ -168,7 +165,7 @@ const restricted = (
 
 /** A package is written, and is used, like a package of Effect. */
 const effectStyle: Linter.Config[] = [
-  nameOf(["src/**/*.{ts,tsx}"], { kebabCase: true }),
+  nameOf(["src/**/*.{ts,tsx}"], "kebab"),
   {
     // A schema and its type share a name. The compiler refuses the rest.
     files: ["src/**/*.ts"],
@@ -223,7 +220,7 @@ export function appLint(...more: Linter.Config[]): Lint {
     },
     {
       files: ["**/routes/**/*.{ts,tsx}"],
-      rules: { "react-refresh/only-export-components": "off" },
+      rules: { "react/fast-refresh": "off" },
     },
     ...more,
     ...pluginRouter.configs["flat/recommended"],

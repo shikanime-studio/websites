@@ -4,7 +4,7 @@ export function WrittenText({ html }: { html: string }) {
     <div
       className="prose__part"
       // Written by us, and made into HTML when the site is built.
-      // eslint-disable-next-line react-dom/no-dangerously-set-innerhtml
+      // eslint-disable-next-line react/html
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

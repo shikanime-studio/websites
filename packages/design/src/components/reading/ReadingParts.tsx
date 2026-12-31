@@ -10,7 +10,7 @@ export function ReadingParts({ parts }: { parts: readonly ReadingPart[] }) {
   const onShow = usePartOnShow(parts);
   return (
     // The links in it are what is pressed, by mouse and by keyboard.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    // eslint-disable-next-line a11y/press-keys, a11y/press-plain
     <nav
       aria-label={words.onThisPage}
       className="studio-reading__side studio-reading__side--parts"

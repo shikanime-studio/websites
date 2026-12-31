@@ -26,7 +26,7 @@ export function nameOf(key: unknown): string {
 
 /** Where the methods of a value are, also those of a number or a text. */
 export const objectOf = (value: NonNullable<unknown>): object =>
-  // eslint-disable-next-line unicorn/new-for-builtins -- It keeps an object.
+  // eslint-disable-next-line modern/with-new -- It keeps an object.
   Object(value);
 
 export function readFrom(value: unknown, key: unknown): unknown {
