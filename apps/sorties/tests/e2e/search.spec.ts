@@ -6,7 +6,8 @@ import {
   lookFor,
   testStudioSearch,
 } from "@shikanime-studio/config/studio-search";
-import { makeQuickly, person, whenAlive } from "./people";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { makeQuickly, person } from "../testings/people";
 
 testStudioSearch("/");
 
