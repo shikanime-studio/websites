@@ -2,16 +2,19 @@ import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { adopt } from "alchemy/AdoptPolicy";
 import * as Namespace from "alchemy/Namespace";
+import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import { AppBuilds, AppBuildsProvider } from "./infra/app-builds.ts";
 import { buildOf } from "./packages/config/src/app-builds.ts";
 import { appsIn, workspacesIn } from "./packages/config/src/apps.ts";
 
-// What surrounds the apps: their databases, the flood rule, and the builds that
-// Cloudflare runs to deploy each app. The apps themselves, with
-// their addresses and DNS records, come from their `wrangler.jsonc`, and those
-// builds apply their migrations. This is deployed by hand, part by part.
+// What surrounds the apps: their databases, the flood rule, who an experiment is
+// open to, and the builds that Cloudflare runs to deploy each app. The apps
+// themselves, with their addresses and DNS records, come from their
+// `wrangler.jsonc`, and those builds apply their migrations. This is deployed by
+// hand, part by part.
 //
 // The domain is here only so that the rule below can point at it: `adopt` takes
 // it as it is, and Alchemy never deletes a domain.
@@ -34,6 +37,29 @@ const buildToken = "Workers Builds - 2025-12-02 20:16";
 const variables: Record<string, string[]> = {
   sorties: ["VITE_PUBLIC_GOOGLE_MAPS_KEY"],
 };
+
+/** The studio's app in Flagship, as in the `wrangler.jsonc` of each app. */
+const flagship = "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64";
+
+/**
+ * Who can add credit and pay with it: ids of Accounts, with a comma between
+ * them. They are people, so they are not written here. Without any, it is closed
+ * to everyone.
+ */
+const creditOpenTo = Config.option(
+  Config.NonEmptyString("CREDIT_OPEN_TO"),
+).pipe(
+  Config.map(
+    Option.match({
+      onNone: () => [],
+      onSome: (ids) =>
+        ids
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => id !== ""),
+    }),
+  ),
+);
 
 export default Alchemy.Stack(
   "websites",
@@ -104,6 +130,27 @@ export default Alchemy.Stack(
         },
       ],
     });
+
+    const people = yield* creditOpenTo;
+    yield* Cloudflare.Flagship.Flag("pay-as-you-go", {
+      appId: flagship,
+      key: "pay-as-you-go",
+      description: "Who can add credit in Accounts, in Stripe's test mode",
+      variations: { on: true, off: false },
+      defaultVariation: "off",
+      rules:
+        people.length === 0
+          ? []
+          : [
+              {
+                priority: 1,
+                conditions: [
+                  { attribute: "targetingKey", operator: "in", value: people },
+                ],
+                serveVariation: "on",
+              },
+            ],
+    }).pipe(Namespace.push("flags"));
 
     const workspaces = workspacesIn(root);
     yield* Effect.forEach(appsIn(root), (app) =>
