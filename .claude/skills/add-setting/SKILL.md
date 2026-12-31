@@ -103,6 +103,8 @@ in one place. Which place depends on who decides:
 - **With a schema** — `Settings.amount`, `Settings.size` and `Settings.span` of
   `packages/std` read it, or a schema of its own. A wrong one is a defect with
   its name, and never the usual value in silence
+- **A page and its Worker** — What both follow has a variable of the build,
+  `VITE_…`, and is read in `src/lib/config.ts`, so that they never differ
 - **At the edge** — `src/rpc` reads the policy with `Settings.decided(told)`,
   and gives each function what it needs of it:
   `openTicket(db, written, { now, keptFor, mostOpened })`. Below it nobody reads

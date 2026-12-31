@@ -31,6 +31,7 @@ pnpm -C apps/boites test:e2e
 | `src/lib/uploads.ts` | files on their way, in parts |
 | `src/lib/storage.ts` | what a storage has to do |
 | `src/lib/files` | what this browser has of someone's files |
+| `src/lib/policy.ts` | its limits and times |
 | `src/rpc` | who may ask, and what answers each call |
 | `packages/boites-sdk` | the contract and the client |
 

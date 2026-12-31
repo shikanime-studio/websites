@@ -2,6 +2,7 @@ import type { LightboxMedia } from "@astryxdesign/core/Lightbox";
 import type { MouseEvent } from "react";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
+import { useWrittenPictures } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Spot } from "@shikanime-studio/guide";
 import { Option } from "effect";
@@ -44,6 +45,7 @@ function useTextAt({ html, spot }: Pick<GuideTextProps, "html" | "spot">) {
 export function GuideText({ html, spot, onOpen }: GuideTextProps) {
   const words = useStudioWords();
   const textRef = useTextAt({ html, spot });
+  useWrittenPictures(textRef, html);
   const [picture, setPicture] = useState<LightboxMedia>();
 
   const follow = (event: MouseEvent) => {

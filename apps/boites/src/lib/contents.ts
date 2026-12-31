@@ -15,10 +15,8 @@ import { findStorage, needStorage } from "./storages";
  * goes on from there, and no bytes stay that nobody knows of.
  */
 
-/** What our storage erases at once. */
+/** What R2 erases at once, and no more. */
 const Together = 1000;
-/** The same for those that people brought, which are asked for each. */
-const TogetherElsewhere = 20;
 
 /** No file points at it, not even a deleted one, and nobody keeps it. */
 const isUnneeded = sql`not exists (
@@ -41,7 +39,7 @@ export const dropUnneeded = ({ db }: Store, box?: string) =>
 
 /** What is marked, of our storage or of those that people brought. */
 const findDropped = (
-  { db }: Store,
+  { db, policy }: Store,
   whose: "studio" | "own",
   box: string | undefined,
 ) => {
@@ -65,7 +63,7 @@ const findDropped = (
       )
       // A storage that is away should not keep the others waiting each time.
       .orderBy(isStudio ? contents.unusedSince : sql`random()`)
-      .limit(isStudio ? Together : TogetherElsewhere),
+      .limit(isStudio ? Together : policy.mostErasedElsewhere),
   );
 };
 type Dropped = Effect.Success<ReturnType<typeof findDropped>>[number];

@@ -46,6 +46,7 @@ function Picture({ tried, name, onOpen }: CardPictureProps) {
       <PluginPicture
         after={getOrElse(after, () => null)}
         before={getOrElse(before, () => null)}
+        isWaiting
         name={name}
         onPress={onOpen}
         onSplit={setSplit}

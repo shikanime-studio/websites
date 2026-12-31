@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import {
+  comeBack,
+  invitation,
+  offerInstall,
+} from "@shikanime-studio/config/install-page";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
@@ -45,6 +50,14 @@ async function openApps(page: Page) {
   }).toPass();
   await page.mouse.move(0, 0);
 }
+
+test("the invitation to install the app", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await comeBack(page, "/projects");
+  await offerInstall(page);
+  await expect(invitation(page)).toBeVisible();
+  await shoot(News, page, "to-install");
+});
 
 test("the theme and the language, behind the settings", async ({ page }) => {
   await page.setViewportSize(Small);
@@ -119,18 +132,6 @@ test("the arrow of what leaves the app", async ({ page }) => {
   await shoot(News, page, "leaving");
 });
 
-test("the form for feedback", async ({ page }) => {
-  await page.setViewportSize(Wide);
-  await page.goto("/whats-new");
-  await page.waitForLoadState("networkidle");
-  const form = page.getByRole("region", { name: "Feedback" });
-  await form
-    .getByRole("textbox", { name: "What do you think" })
-    .fill("The crop tool is great. Could it keep the last ratio I used?");
-  await form.scrollIntoViewIfNeeded();
-  await shoot(News, page, "feedback");
-});
-
 test("a TIFF with layers in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);
@@ -166,6 +167,19 @@ test("the sizes in Export", async ({ page }) => {
     .scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "size");
+});
+
+test("modules whose pictures are on their way", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/modules");
+  await page.locator("[data-picture]").first().waitFor();
+  await page.evaluate(() => scrollBy(0, 340));
+  // They are drawn one after the other.
+  await page
+    .getByRole("img", { name: /^The photo with/ })
+    .first()
+    .waitFor();
+  await shoot(News, page, "loading");
 });
 
 test("the page of Halation", async ({ page }) => {

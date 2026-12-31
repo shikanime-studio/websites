@@ -169,10 +169,10 @@ jusqu'à ce qu'un admin l'ait regardé.
 
 ### Links
 
-- Ce que vous mettez sur votre page : vos liens, leurs noms et les mots sur
+- Ce que vous mettez sur votre page : vos liens, leurs noms et les mots sur
   vous, jusqu'à ce que vous les retiriez. Toute personne qui a son adresse les
   voit, avec votre nom, votre photo et votre identifiant, dès qu'elle a un lien.
-- Pour un lien vers une [sortie](#sorties) : son titre et sa date, que Links
+- Pour un lien vers une [sortie](#sorties) : son titre et sa date, que Links
   demande à Sorties. Toute personne qui ouvre votre page peut aussi ouvrir la
   sortie. Les autres ne la voient plus une fois terminée.
 - La copie de votre nom, de votre adresse e-mail et de votre photo. Links demande
@@ -295,6 +295,11 @@ l'exige.
 - **Stripe** reçoit les paiements, si vous faites partie des quelques personnes
   qui essaient de payer. Il reçoit le montant, le numéro de votre compte ici, et
   ce que vous écrivez sur sa page. Nous ne voyons jamais votre carte.
+- **Discord** ne reçoit quelque chose que si vous ouvrez notre serveur là-bas,
+  depuis un lien dans une app. C'est une entreprise américaine qui garde ce que
+  vous écrivez aux États-Unis, selon
+  [sa propre politique de confidentialité](https://discord.com/privacy). Tout le
+  monde sur le serveur peut lire vos messages. Nous ne lui envoyons rien sur vous.
 - **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
   app.
 

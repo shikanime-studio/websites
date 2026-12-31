@@ -28,8 +28,8 @@ pnpm build
 
 ## Change the words
 
-They are in `src/i18n/messages.ts`, in all three languages. The class `written`
-gives a name the font of the brush.
+They are in `src/i18n/messages.ts`, in every language. The class `written` gives
+a name the font of the brush.
 
 The styles of each part are in `src/assets/parts`, under the class of that part.
 
@@ -57,6 +57,7 @@ page.
 | `src/components/terms/`    | what the game promises                        |
 | `src/components/closing/`  | the state of the game, and the notices        |
 | `src/assets/parts/`        | the styles of each of these                   |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/danmaku.ts`       | the shapes and the paths of the bullets       |
 | `src/lib/duel.ts`          | the rules of the turn                         |
 

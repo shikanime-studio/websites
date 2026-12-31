@@ -29,7 +29,7 @@ Do all of it, in this order.
    | what people can do in an app     | `apps/<app>/guide`, and the skill `whats-new` |
    | how an app is built or set up, or what its calls answer | `apps/docs/docs/products/<app>` |
    | how to run it                    | its `README.md`                             |
-   | what is kept about people        | the privacy page, in three languages        |
+   | what is kept about people        | the privacy page, in every language        |
    | a path that an `AGENTS.md` names | that `AGENTS.md`                            |
 
    Whoever uses the app sees something new, even one word on a screen? Then the

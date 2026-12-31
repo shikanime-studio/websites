@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioPicture, StudioPictureLoading } from "@shikanime-studio/design";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ImagePlus } from "lucide-react";
@@ -58,12 +59,14 @@ function Logo({ id }: { readonly id: string }) {
   return (
     // As light as dark logos need, and as dark as light ones do.
     <div className="h-10 w-14 shrink-0 bg-neutral-500 p-1">
-      {AsyncResult.isSuccess(url) && (
-        <img
+      {AsyncResult.isSuccess(url) ? (
+        <StudioPicture
           alt={t("watermark.chosen")}
           className="h-full w-full object-contain"
           src={url.value}
         />
+      ) : (
+        <StudioPictureLoading />
       )}
     </div>
   );

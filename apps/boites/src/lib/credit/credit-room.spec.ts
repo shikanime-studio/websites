@@ -2,14 +2,14 @@ import type { Platform } from "../../testings/platform";
 import { Credit, CreditClosed } from "@shikanime-studio/accounts-sdk/credit";
 import { costOf } from "@shikanime-studio/accounts-sdk/prices";
 import { AppAway } from "@shikanime-studio/sdk/ask";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { miscounted, startPlatform } from "../../testings/platform";
-import { newBox } from "../../testings/stores";
+import { newBox, usualPolicy } from "../../testings/stores";
 import { describeBox } from "../boxes";
 import { begin } from "../uploads";
-import { bytesFor, creditRoomOf, DaysAhead } from "./credit-room";
+import { bytesFor, creditRoomOf } from "./credit-room";
 
 let platform: Platform;
 beforeAll(async () => {
@@ -19,17 +19,15 @@ afterAll(() => platform.dispose());
 
 const micros = fc.integer({ min: -10_000_000, max: 100_000_000 });
 
-it("gives the room that credit pays for 30 days, and no more", () =>
+it("gives the room that credit pays for as long as it lasts, and no more", () =>
   fc.assert(
-    fc.property(micros, (left) => {
-      const bytes = bytesFor(left);
-      expect(costOf("storage", bytes) * DaysAhead).toBeLessThanOrEqual(
+    fc.property(micros, fc.integer({ min: 1, max: 365 }), (left, days) => {
+      const bytes = bytesFor(left, { creditLasts: Duration.days(days) });
+      expect(costOf("storage", bytes) * days).toBeLessThanOrEqual(
         Math.max(0, left),
       );
       // Another megabyte, the least that is counted, would not last.
-      expect(costOf("storage", bytes + 1_000_000) * DaysAhead).toBeGreaterThan(
-        left,
-      );
+      expect(costOf("storage", bytes + 1_000_000) * days).toBeGreaterThan(left);
     }),
   ));
 
@@ -37,7 +35,7 @@ it("gives none while paying is closed, or Accounts is away", async () => {
   const unused = () => Effect.die("Nothing is taken here.");
   const roomWith = (of: (typeof Credit)["Service"]["of"]) =>
     Effect.runPromise(
-      Effect.provideService(creditRoomOf("someone"), Credit, {
+      Effect.provideService(creditRoomOf("someone", usualPolicy), Credit, {
         of,
         take: unused,
         giveBack: unused,

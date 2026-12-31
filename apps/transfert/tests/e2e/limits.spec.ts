@@ -112,9 +112,24 @@ test("when Transfert itself is full, that is what it says", async ({
   });
   await input(page).setInputFiles(file("a.bin", 10));
   await getLink(page).click();
-  await expect(
-    page.getByText("Transfert is full at the moment."),
-  ).toBeVisible();
+  await expect(page.getByText("The service is out of capacity.")).toBeVisible();
   await page.unrouteAll();
   await sendsWhatFits(page);
+});
+
+test("when nothing more is free for today, that is what it says", async ({
+  page,
+}) => {
+  const until = Date.UTC(2099, 0, 1);
+  await page.route("**/rpc/", (route) =>
+    route.fulfill({ status: 503, json: { _tag: "OutOfCapacity", until } }),
+  );
+  await input(page).setInputFiles(file("a.bin", 10));
+  await getLink(page).click();
+  // Nothing is lost: the files stay on the device, and go another time.
+  await expect(
+    page
+      .getByRole("region")
+      .getByText(/^The service is out of capacity\. .* Kept on this device\./),
+  ).toBeVisible();
 });

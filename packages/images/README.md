@@ -10,6 +10,8 @@ GPU, off the main thread.
 | --- | --- | --- |
 | Codec | `src/codec` | field model, decoding and encoding, RAF and ARW sensor data |
 | Engine | `src/engine` | rendering: plugins, graph, demosaic, histogram, scopes |
+| Reader | `src/reader` | the same boundary for thumbnails and the camera's data |
+| Encoder | `src/encoder` | the same boundary for writing AVIF and JPEG XL |
 | Filler | `src/filler` | the same boundary for finding what covers a removed object |
 | Worker | `src/worker` | the off-thread boundary: contract, photo engine, darkroom, working copies |
 
@@ -425,6 +427,14 @@ cross by reference, and frames are moved, not copied.
 | `Darkroom` | the engine, and the photos on it |
 | `Workspace` | working copies, one scope and one lock each |
 | `PrivateFiles` | the browser's private file system, which tests replace |
+
+Two workers of their own keep others from waiting for this one:
+
+- `PhotoReader` (`@shikanime-studio/images/reader`) makes thumbnails and reads
+  EXIF. A dozen thumbnails kept a frame waiting for two seconds.
+- `PictureEncoder` (`@shikanime-studio/images/encoder`) writes AVIF and JPEG XL,
+  which takes seconds. The image worker starts it, when it is told how:
+  `serveImageWorker(plugins, { spawnEncoder })`. Without that it encodes itself.
 
 When the device is lost, everything that was on it is let go. The next `render`
 starts a new one and loads the photo again.

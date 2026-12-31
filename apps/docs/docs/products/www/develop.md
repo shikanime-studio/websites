@@ -56,7 +56,7 @@ Each page is one file per language in `packages/foundation/src/legal/texts`. The
 site shows them in each language, and every app that people sign in to shows them
 inside, at `/legal/terms`, `/legal/privacy` and `/legal/notice`.
 
-1. Change all three languages together. A browser test finds a part that one of
+1. Change every language together. A browser test finds a part that one of
    them misses. Where they differ, the French one counts.
 2. Change the date at the top of each file.
 
@@ -73,6 +73,7 @@ true, so a change to that in any app comes with a change to the page.
 | `src/routes/`                              | the addresses: the page and the legal pages in each language |
 | `src/data/pages.ts`                        | every page that the build writes                             |
 | `src/data/sections.ts`                     | the sections that the header leads to                        |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/i18n/messages.ts`                     | the texts in English, French and Japanese                    |
 | `src/components/navigation/SiteHeader.tsx` | the header                                                   |
 | `src/hooks/useSectionOnShow.ts`            | the section on show                                          |

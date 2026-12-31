@@ -38,19 +38,6 @@ To run it with Accounts, as the tests across apps do, use
 | `VITE_SITE`              | build, optional      | the address of the site              |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts              |
 
-## Show the form in an app
-
-```tsx
-import { Feedback } from "@shikanime-studio/foundation/feedback";
-
-<Feedback app="fade" />;
-```
-
-It draws a section with the id `feedback`, and sends to Support from the page
-that it is on. Who is signed in is known by their account. For
-an app that Support doesn't know, add it to `subjects` in
-`packages/support-sdk/src/feedback.ts`.
-
 ## Change a limit
 
 Each limit has a usual value and the name of a variable in `src/lib/policy.ts`.

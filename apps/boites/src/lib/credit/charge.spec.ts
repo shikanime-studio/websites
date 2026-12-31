@@ -92,3 +92,33 @@ it("takes a day of what is past the free part, once, from who can pay", async ()
     { numRuns: 25 },
   );
 }, 60_000);
+
+it("asks as many in one go as was decided, those with the most first", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.uniqueArray(fc.integer({ min: 1, max: 1000 }), {
+        minLength: 1,
+        maxLength: 5,
+      }),
+      fc.integer({ min: 1, max: 6 }),
+      async (kept, mostCharged) => {
+        await platform.env.DB.prepare("update person set used_bytes = 0").run();
+        const answers = new Map<string, keyof typeof refusals>();
+        for (const used of kept) {
+          const id = await newPerson(platform);
+          await keepBytes(id, used);
+          answers.set(id, "pays");
+        }
+        const { credit, taken } = accountsOf(answers);
+        const store = storeOf(platform, { quota: 0, policy: { mostCharged } });
+        await Effect.runPromise(
+          Effect.provideService(chargeRoom(store), Credit, credit),
+        );
+        expect(Array.from(taken.values(), ({ units }) => units)).toEqual(
+          kept.toSorted((one, other) => other - one).slice(0, mostCharged),
+        );
+      },
+    ),
+    { numRuns: 15 },
+  );
+}, 60_000);

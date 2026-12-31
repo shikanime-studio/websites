@@ -86,6 +86,8 @@ export interface StudioHeaderProps {
   search?: StudioSearch;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
+  /** Puts the app on the device, in what the key of the settings opens. */
+  install?: ReactNode;
   /** The address of the app's `StudioSettings`, in what its key opens. */
   settings?: string;
   /** A `StudioUserMenu`, in an app that people sign in to. */
@@ -236,6 +238,7 @@ function HeaderLink({
 function HeaderKeys({
   actions,
   attention,
+  install,
   news,
   settings,
   user,
@@ -243,7 +246,7 @@ function HeaderKeys({
   search,
 }: Pick<
   StudioHeaderProps,
-  "actions" | "attention" | "news" | "settings" | "user"
+  "actions" | "attention" | "install" | "news" | "settings" | "user"
 > & { renderLink: RenderLink; search: StudioSearch | undefined }) {
   return (
     <div className="studio-header__actions">
@@ -252,7 +255,11 @@ function HeaderKeys({
         {attention ? <div className="studio-attention">{attention}</div> : null}
         {search ? <StudioSearchKey {...search} /> : null}
         {news}
-        <SettingsKey href={settings} renderLink={renderLink} />
+        <SettingsKey
+          href={settings}
+          install={install}
+          renderLink={renderLink}
+        />
       </div>
       {user ? <div className="studio-header__user">{user}</div> : null}
     </div>
