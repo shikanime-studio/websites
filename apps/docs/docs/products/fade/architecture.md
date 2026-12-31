@@ -191,14 +191,19 @@ sequenceDiagram
 - **The room** is a Durable Object, one for each person, by their id
   (`src/lib/devices/device-room.ts`). It keeps nothing. The platform holds the
   sockets and answers their heartbeat, so the object sleeps while nobody asks.
-  Awake all day, it would use most of the free plan of all apps.
+  Awake all day, it would use most of the free plan of all apps. A day in the
+  room is about a hundred of the 100,000 free requests, at most.
 - **The connection** is a WebRTC data channel, encrypted between the two
   browsers. All they say is Effect RPC with three calls, `list`, `stat` and
   `read`. It is `packages/vfs/src/device`, which gives the other device as a `Vfs`.
 - **There is no relay.** Where two networks keep the devices apart, Fade says so.
   A relay would have a price, as every photo would go through it.
 - **What is shared** is the folders of the projects, those that the browser lets
-  Fade read without a question. It is off until the person turns it on.
+  Fade read without a question. Whoever is signed in has it, without a switch.
+  Only a browser with such a folder waits in the room, and only one of its tabs.
+- **When it does not work** the warning sign of the header says so, after a few
+  tries. Being offline is no reason for it. Fade tries again by itself, less
+  often the longer it takes, up to five minutes apart.
 - **For the rest of Fade** a device is a drive that can't be written to, so its
   photos are kept in memory and in the browser as those of a drive.
 

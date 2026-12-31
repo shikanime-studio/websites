@@ -123,10 +123,12 @@ with a link, which [Transfert](#transfert) then keeps, and when you connect an
 assistant, whose maker then gets the previews that it asks for. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
-When you let your other devices in, our server knows, while Fade is open, which
-browser and system each one has, and passes on the network addresses with which
-they find each other. It keeps none of it. The photos go straight from one device
-to the other, encrypted, and we never get them.
+When you are signed in, your own devices find each other by themselves. While
+Fade is open with a project made of a folder, our server knows which browser and
+system that device has. When you open it from another one, our server passes on
+the network addresses with which they reach each other. It keeps none of it. The
+photos go straight from one device to the other, encrypted, and we never get
+them.
 
 For a project that you share, Fade keeps its name, and the name, picture and role
 of each person in it. They all see that, and so do the apps of the studio that

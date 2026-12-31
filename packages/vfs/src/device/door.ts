@@ -69,7 +69,8 @@ const keepOne = Effect.fnUntraced(function* (
 
 /** Seconds until the next try, after one that did not even open. */
 const Soonest = 1;
-const Latest = 60;
+/** A room that stays away is not asked all day by every page that is open. */
+const Latest = 300;
 
 /**
  * Lets the other devices of a person read a place, for as long as this runs.
