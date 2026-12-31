@@ -6,7 +6,7 @@ import { Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { keptFor, once } from "./outgoing";
+import { once } from "./outgoing";
 import * as schema from "./tables";
 
 function newDatabase() {
@@ -43,6 +43,7 @@ const at = (
 
 const person = fc.constantFrom("a", "b");
 const key = fc.constantFrom("1", "2", "3", "4", "5");
+const days = fc.integer({ min: 1, max: 40 });
 const most = fc.integer({ min: 0, max: 4 });
 
 describe("what is sent once", () => {
@@ -58,7 +59,9 @@ describe("what is sent once", () => {
           { maxLength: 30 },
         ),
         most,
-        async (calls, most) => {
+        days,
+        async (calls, most, days) => {
+          const keptFor = days * Day;
           const db = newDatabase();
           const sent: { person: string; key: string; now: number }[] = [];
           let now = 0;
@@ -73,7 +76,7 @@ describe("what is sent once", () => {
             const answer = await at(
               db,
               now,
-              { person, key, most },
+              { person, key, most, keptFor },
               fails ? Effect.fail({ _tag: "Failed" }) : Effect.succeed("sent"),
             );
             if (known) expect(answer).toBe("AlreadySent");
@@ -129,12 +132,18 @@ describe("what is sent once", () => {
 
   it("keeps nothing of the key, nor for longer than it has to", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.uuid(), person, async (key, person) => {
+      fc.asyncProperty(fc.uuid(), person, days, async (key, person, days) => {
+        const keptFor = days * Day;
         const db = newDatabase();
         await at(db, 0, { key, person, most: 1 });
         const [row] = await db.select().from(schema.sentEmails);
         expect(JSON.stringify(row)).not.toContain(key);
-        await at(db, keptFor + 1000, { key: "other", person, most: 1 });
+        await at(db, keptFor + 1000, {
+          key: "other",
+          person,
+          most: 1,
+          keptFor,
+        });
         expect(await db.select().from(schema.sentEmails)).toHaveLength(1);
       }),
     );

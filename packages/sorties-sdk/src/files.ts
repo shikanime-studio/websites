@@ -1,3 +1,4 @@
+import type { FilesPatience } from "./usual";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
@@ -16,6 +17,7 @@ import {
   TransfertAway,
   TransfertFull,
 } from "./contract";
+import { usualFiles } from "./usual";
 
 /**
  * Sending files to everyone on a sortie, from another app and in someone's name.
@@ -130,22 +132,27 @@ export class Files extends Context.Service<
 const away = (cause: unknown) => Effect.fail(new AppAway({ cause }));
 
 /** Asks Sorties, which is at `site`. */
-export const layer = ({ site }: { readonly site: string }) => {
+export const layer = ({
+  site,
+  patience = usualFiles,
+}: {
+  readonly site: string;
+  readonly patience?: FilesPatience;
+}) => {
   const url = `${site}${filesRpcPath}`;
   return Layer.succeed(Files, {
     list: Effect.fn("Files.list")(({ token }) =>
-      askApp(FilesRpcs, { url, token, within: "5 seconds" }, (sorties) =>
+      askApp(FilesRpcs, { url, token, within: patience.list }, (sorties) =>
         sorties.list(),
       ).pipe(Effect.catchTag("RpcClientError", away)),
     ),
-    // Sorties waits for Transfert in turn.
     start: Effect.fn("Files.start")(({ token, to }) =>
-      askApp(FilesRpcs, { url, token, within: "25 seconds" }, (sorties) =>
+      askApp(FilesRpcs, { url, token, within: patience.start }, (sorties) =>
         sorties.start(to),
       ).pipe(Effect.catchTag("RpcClientError", away)),
     ),
     finish: Effect.fn("Files.finish")(({ token, delivery }) =>
-      askApp(FilesRpcs, { url, token, within: "10 seconds" }, (sorties) =>
+      askApp(FilesRpcs, { url, token, within: patience.finish }, (sorties) =>
         sorties.finish({ delivery }),
       ).pipe(Effect.catchTag("RpcClientError", away)),
     ),

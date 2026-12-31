@@ -1,7 +1,8 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
-import { Clock, Effect, Schema } from "effect";
+import { Clock, Duration, Effect, Schema } from "effect";
 import { sentEmails } from "./tables";
+import { usualKeptFor } from "./usual";
 
 type Db = Pick<
   BaseSQLiteDatabase<"async", unknown, Record<string, unknown>>,
@@ -27,11 +28,11 @@ export interface Once {
   readonly person: string;
   /** How many may count for them in 24 hours. */
   readonly most: number;
+  /** For how long a key is known: a day or more, as `most` counts them. */
+  readonly keptFor?: Duration.Input;
 }
 
-const Day = 24 * 60 * 60 * 1000;
-/** For how long a key is known. */
-export const keptFor = 30 * Day;
+const Day = Duration.toMillis(Duration.days(1));
 
 const attempt = <A>(ask: () => Promise<A>) =>
   Effect.tryPromise(ask).pipe(
@@ -57,14 +58,15 @@ const idOf = (key: string) =>
  */
 export const once = Effect.fn("Outgoing.once")(function* <A, E, R>(
   db: Db,
-  { key, person, most }: Once,
+  { key, person, most, keptFor = usualKeptFor }: Once,
   send: Effect.Effect<A, E, R>,
 ) {
   const id = yield* idOf(key);
   const now = yield* Clock.currentTimeMillis;
   const since = new Date(now - Day);
+  const longAgo = new Date(now - Duration.toMillis(keptFor));
   yield* attempt(() =>
-    db.delete(sentEmails).where(lt(sentEmails.sentAt, new Date(now - keptFor))),
+    db.delete(sentEmails).where(lt(sentEmails.sentAt, longAgo)),
   );
   const sentLately = and(
     eq(sentEmails.accountId, person),

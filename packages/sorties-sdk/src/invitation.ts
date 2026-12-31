@@ -1,7 +1,9 @@
+import type { Duration } from "effect";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { SortieLineSchema } from "./about";
+import { usualInvitations } from "./usual";
 
 /**
  * What the link of a sortie says to whoever has it, for an app that shows the
@@ -74,13 +76,18 @@ export class Invitations extends Context.Service<
 >()("@shikanime-studio/sorties-sdk/Invitations") {}
 
 /** Asks Sorties, which is at `site`. */
-export const layer = ({ site }: { readonly site: string }) =>
+export const layer = ({
+  site,
+  within = usualInvitations,
+}: {
+  readonly site: string;
+  readonly within?: Duration.Input;
+}) =>
   Layer.succeed(Invitations, {
     read: Effect.fn("Invitations.read")((tokens: readonly string[]) =>
       askApp(
         InvitationRpcs,
-        // Someone waits for a page, which has the copy that the app keeps.
-        { url: `${site}${invitationsPath}`, within: "3 seconds" },
+        { url: `${site}${invitationsPath}`, within },
         (sorties) => sorties.read({ tokens }),
       ).pipe(
         Effect.catchTag("RpcClientError", (cause) =>

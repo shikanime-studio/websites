@@ -2,6 +2,7 @@ import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { RpcClient } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { Meter } from "./prices";
+import type { Patience } from "./usual";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
@@ -10,6 +11,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { PersonId } from "./people";
 import { MeterSchema, UnitsSchema } from "./prices";
+import { usualPatience } from "./usual";
 
 /**
  * The credit that someone added, which the servers of the apps take from for
@@ -116,7 +118,10 @@ const isRefusal = Schema.is(
 );
 
 /** Asks Accounts in the name of the app itself. */
-export const layer = (accounts: AccountsClient) => {
+export const layer = (
+  accounts: AccountsClient,
+  { call: within }: Pick<Patience, "call"> = usualPatience,
+) => {
   const token = ownToken({ accounts, scope: ownScopes.credit });
   const url = `${accounts.accountsSite}${creditPath}`;
 
@@ -124,7 +129,7 @@ export const layer = (accounts: AccountsClient) => {
   const ask = <A, E>(call: (accounts: CreditClient) => Effect.Effect<A, E>) =>
     token.get.pipe(
       Effect.flatMap((token) =>
-        askApp(CreditRpcs, { url, token, within: "3 seconds" }, call),
+        askApp(CreditRpcs, { url, token, within }, call),
       ),
       // The token may be one that Accounts no longer takes.
       Effect.tapError((error) =>

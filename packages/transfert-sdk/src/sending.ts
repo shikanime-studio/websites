@@ -1,3 +1,4 @@
+import type { Duration } from "effect";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
@@ -6,6 +7,7 @@ import { FetchHttpClient } from "effect/http";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { EmailLink, Recipient } from "./recipients";
 import { fileUrl, NewTransfer, OpenedTransfer, TransferId } from "./transfer";
+import { usualPatience } from "./usual";
 
 /**
  * What Transfert does for the other apps: sending files in someone's name.
@@ -124,10 +126,37 @@ export class Sending extends Context.Service<
 const asAway = (cause: unknown) => new AppAway({ cause });
 const away = (cause: unknown) => Effect.fail(asAway(cause));
 
+const storeAt = (site: string) =>
+  Effect.fn("Sending.store")(function* ({ token, id, position, size, body }) {
+    const send = yield* FetchHttpClient.Fetch;
+    // Passed on as it comes in: a file is larger than what fits in memory.
+    const request: RequestInit & { duplex: "half" } = {
+      method: "PUT",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-length": String(size),
+      },
+      body,
+      duplex: "half",
+    };
+    const { ok, status } = yield* Effect.tryPromise({
+      try: (signal) =>
+        send(fileUrl(site, id, position), { ...request, signal }),
+      catch: asAway,
+    });
+    if (status === 401) return yield* new NotAuthorized();
+    if (!ok) return yield* asAway(status);
+  });
+
 /** Asks Transfert, which is at `site`. */
-export const layer = ({ site }: { readonly site: string }) => {
+export const layer = ({
+  site,
+  within = usualPatience,
+}: {
+  readonly site: string;
+  readonly within?: Duration.Input;
+}) => {
   const url = `${site}${sendingPath}`;
-  const within = "20 seconds";
   return Layer.succeed(Sending, {
     open: Effect.fn("Sending.open")(({ token, ...transfer }) =>
       askApp(SendingRpcs, { url, token, within }, (transfert) =>
@@ -144,31 +173,6 @@ export const layer = ({ site }: { readonly site: string }) => {
         transfert.revoke({ id }),
       ).pipe(Effect.catchTag("RpcClientError", away)),
     ),
-    store: Effect.fn("Sending.store")(function* ({
-      token,
-      id,
-      position,
-      size,
-      body,
-    }) {
-      const send = yield* FetchHttpClient.Fetch;
-      // Passed on as it comes in: a file is larger than what fits in memory.
-      const request: RequestInit & { duplex: "half" } = {
-        method: "PUT",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-length": String(size),
-        },
-        body,
-        duplex: "half",
-      };
-      const { ok, status } = yield* Effect.tryPromise({
-        try: (signal) =>
-          send(fileUrl(site, id, position), { ...request, signal }),
-        catch: asAway,
-      });
-      if (status === 401) return yield* new NotAuthorized();
-      if (!ok) return yield* asAway(status);
-    }),
+    store: storeAt(site),
   });
 };

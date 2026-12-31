@@ -2,6 +2,7 @@ import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { RpcClient } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { Role, StudioRight } from "./role";
+import type { Patience } from "./usual";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
@@ -10,6 +11,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { PersonId } from "./people";
 import { RoleSchema, StudioRightSchema } from "./role";
+import { usualPatience } from "./usual";
 
 /**
  * What someone is in the studio, for the server of an app that keeps some of
@@ -66,13 +68,16 @@ type RolesClient = RpcClient.RpcClient<
 >;
 
 /** Asks Accounts in the name of the app itself. */
-export const layer = (accounts: AccountsClient) => {
+export const layer = (
+  accounts: AccountsClient,
+  { call: patience, whole }: Patience = usualPatience,
+) => {
   const token = ownToken({ accounts, scope: ownScopes.roles });
   const url = `${accounts.accountsSite}${rolesPath}`;
   const ask = <A, E>(call: (accounts: RolesClient) => Effect.Effect<A, E>) =>
     token.get.pipe(
       Effect.flatMap((token) =>
-        askApp(RolesRpcs, { url, token, within: "3 seconds" }, call),
+        askApp(RolesRpcs, { url, token, within: patience }, call),
       ),
       // The token may be one that Accounts no longer takes.
       Effect.tapError(() => token.forget),
@@ -80,7 +85,7 @@ export const layer = (accounts: AccountsClient) => {
         times: 1,
         while: (error) => error instanceof NotAuthorized,
       }),
-      Effect.timeout("4 seconds"),
+      Effect.timeout(whole),
       Effect.mapError((cause) => new AppAway({ cause })),
     );
 

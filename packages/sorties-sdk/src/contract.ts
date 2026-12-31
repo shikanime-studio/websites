@@ -92,6 +92,7 @@ export const Sortie = Schema.Struct({
   timezone: Schema.String,
   shareToken: Schema.String,
   windowStartsOn: Schema.NullOr(Schema.String),
+  /** From half an hour to fifteen hours. */
   durationMinutes: Schema.Number,
   guests: Schema.Array(Guest),
   locationName: Schema.NullOr(Schema.String),
@@ -137,6 +138,7 @@ export const SharedSortie = Schema.Struct({
   shareToken: Schema.String,
   subjects: Schema.Array(SubjectSchema),
   windowStartsOn: Schema.NullOr(Schema.String),
+  /** From half an hour to fifteen hours. */
   durationMinutes: Schema.Number,
   /** Who runs it. */
   organiserName: Schema.String,
@@ -182,6 +184,7 @@ export const Plan = Schema.Struct({
   viewer: Schema.Literals(["visitor", "member", "owner"]),
   windowStartsOn: Schema.NullOr(Schema.String),
   windowDays: Schema.Number,
+  /** From half an hour to fifteen hours. */
   durationMinutes: Schema.Number,
   timezone: Schema.String,
   startsLocal: Schema.NullOr(Schema.String),
@@ -231,8 +234,9 @@ export const Window = Schema.Struct({
   windowDays: Schema.Int.check(
     Schema.isBetween({ minimum: 1, maximum: MAX_WINDOW_DAYS }),
   ),
+  /** From half an hour to fifteen hours. */
   durationMinutes: Schema.Int.check(
-    Schema.isBetween({ minimum: 30, maximum: 15 * 60 }),
+    Schema.isBetween({ minimum: 30, maximum: 900 }),
   ),
 });
 

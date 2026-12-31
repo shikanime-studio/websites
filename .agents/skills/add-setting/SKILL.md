@@ -102,7 +102,7 @@ in one place. Which place depends on who decides:
 | where it runs                       | `src/lib/config.ts` and `src/lib/secrets.ts`, as above                  |
 | nobody ahead of time, or it grows   | a table of the database                                                 |
 
-- **With a schema** — `Settings.amount`, `Settings.size` and `Settings.span` of
+- **With a schema** — `Settings.amount`, `size`, `span` and `share` of
   `packages/std` read it, or a schema of its own. A wrong one is a defect with
   its name, and never the usual value in silence
 - **A page and its Worker** — What both follow has a variable of the build,
@@ -111,8 +111,8 @@ in one place. Which place depends on who decides:
   and gives each function what it needs of it:
   `addLink(userId, written, { now, site, mostLinks })`. Below it nobody reads
   a policy, so a test hands in generated ones
-- **A package** — Takes options and decides nothing for the app. What has a
-  usual value says so in its options
+- **A package** — Takes options and decides nothing for the app. The usual
+  values of those that can be left out are together in its `src/usual.ts`
 - **Facts stay** — What nobody can choose is a named constant beside its use: a
   number of a file format, the radius of the earth, what a contract allows
 

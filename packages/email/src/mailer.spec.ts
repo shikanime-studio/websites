@@ -1,6 +1,6 @@
 import type { Email } from "./email";
 import type { Binding } from "./mailer";
-import { Effect, Fiber } from "effect";
+import { Duration, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -9,10 +9,13 @@ import { layerCloudflare, Mailer } from "./mailer";
 
 type Taken = Parameters<Binding["send"]>[0];
 
-const send = (email: Email, binding: Binding) =>
+const send = (
+  email: Email,
+  ...cloudflare: Parameters<typeof layerCloudflare>
+) =>
   Mailer.pipe(
     Effect.flatMap((mailer) => mailer.send(email)),
-    Effect.provide(layerCloudflare(binding)),
+    Effect.provide(layerCloudflare(...cloudflare)),
   );
 
 const lineEnd = /[\n\r]/;
@@ -78,18 +81,32 @@ describe("cloudflare Email Service", () => {
 
   it("does not wait for ever", async () => {
     await fc.assert(
-      fc.asyncProperty(emails, async (email) => {
-        const failure = await Effect.runPromise(
-          Effect.gen(function* () {
-            const sending = yield* Effect.forkChild(
-              Effect.flip(send(email, { send: () => new Promise(() => {}) })),
-            );
-            yield* TestClock.adjust("15 seconds");
-            return yield* Fiber.join(sending);
-          }).pipe(Effect.provide(TestClock.layer())),
-        );
-        expect(failure).toMatchObject({ _tag: "Unavailable", code: "TIMEOUT" });
-      }),
+      fc.asyncProperty(
+        emails,
+        fc.integer({ min: 1, max: 100 }),
+        async (email, seconds) => {
+          const patience = Duration.seconds(seconds);
+          const failure = await Effect.runPromise(
+            Effect.gen(function* () {
+              const sending = yield* Effect.forkChild(
+                Effect.flip(
+                  send(
+                    email,
+                    { send: () => new Promise(() => {}) },
+                    { patience },
+                  ),
+                ),
+              );
+              yield* TestClock.adjust(patience);
+              return yield* Fiber.join(sending);
+            }).pipe(Effect.provide(TestClock.layer())),
+          );
+          expect(failure).toMatchObject({
+            _tag: "Unavailable",
+            code: "TIMEOUT",
+          });
+        },
+      ),
       { numRuns: 20 },
     );
   });

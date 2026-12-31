@@ -1,10 +1,12 @@
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { NewsWords, ToldNews } from "./news";
+import type { Patience } from "./usual";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
 import { Array, Context, Effect, Layer } from "effect";
 import { longest, mostPeople, newsPath, NewsRpcs } from "./news";
 import { newsScope } from "./scopes";
+import { usualTelling } from "./usual";
 
 type Language = keyof NewsWords;
 
@@ -45,7 +47,10 @@ export class Newsroom extends Context.Service<
 >()("@shikanime-studio/accounts-sdk/Newsroom") {}
 
 /** Tells Accounts, as the app that it knows as `accounts`. */
-export const layer = (accounts: AccountsClient) => {
+export const layer = (
+  accounts: AccountsClient,
+  { call: within, whole }: Patience = usualTelling,
+) => {
   const token = ownToken({ accounts, scope: newsScope });
   const url = `${accounts.accountsSite}${newsPath}`;
 
@@ -56,13 +61,13 @@ export const layer = (accounts: AccountsClient) => {
         (some) =>
           token.get.pipe(
             Effect.flatMap((token) =>
-              askApp(NewsRpcs, { url, token, within: "10 seconds" }, (app) =>
+              askApp(NewsRpcs, { url, token, within }, (app) =>
                 app.tellNews({ to: some, ...news }),
               ),
             ),
             // The token may be one that Accounts no longer takes.
             Effect.tapError(() => token.forget),
-            Effect.timeout("10 seconds"),
+            Effect.timeout(whole),
             Effect.retry({ times: 2 }),
           ),
         { discard: true },
