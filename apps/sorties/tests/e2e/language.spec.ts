@@ -54,7 +54,7 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
   await page.reload();
   await whenAlive(page);
   await expect(title(page, TITLES.Français)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Réglages" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Réglages" })).toBeVisible();
   await page.goto("/profile");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   expect(errors).toEqual([]);

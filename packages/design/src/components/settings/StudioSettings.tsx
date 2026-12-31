@@ -24,7 +24,7 @@ import { SettingsSection } from "./SettingsSection";
  * The settings page of every app: a list of sections, and the one that is open.
  * The list begins with what all apps share, and goes on with the app's own. The
  * open section is in the address, as `?section=drive`, which the route has to
- * let through. The theme and the language are in the header. A phone shows the list first, and then the section in its place.
+ * let through. The theme and the language are in the header, behind its key. A phone shows the list first, and then the section in its place.
  *
  * What is `above` makes the line that leads back; Fade leaves it out, for the
  * room.

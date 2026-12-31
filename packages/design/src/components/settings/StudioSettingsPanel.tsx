@@ -3,13 +3,13 @@ import { useStudioWords } from "../../i18n/words";
 import { legalAddress, legalPages } from "../../legal/legal";
 import { SettingsIcon } from "../icons/SettingsIcon";
 import { StudioLeaving } from "../navigation/StudioLeaving";
-import { LookChoices, LookKeys } from "./LookKeys";
+import { LookChoices } from "./LookChoices";
 import { PanelKey } from "./PanelKey";
 
 /**
  * The end of the header of an app that has nothing of its own to set and whose
- * pages were written ahead of time: the theme, the language, and the settings,
- * which open over the page. `StudioSettings` is the page of the others.
+ * pages were written ahead of time: one key, which opens the theme, the
+ * language and the few settings over the page. `StudioSettings` is the page of the others.
  */
 export function StudioSettingsPanel({
   language,
@@ -29,30 +29,27 @@ export function StudioSettingsPanel({
       ? { isTranslated: false }
       : { page: { language, path: page } };
   return (
-    <>
-      <LookKeys {...look} />
-      <PanelKey
-        icon={<SettingsIcon />}
-        id="studio-settings"
-        label={words.settings}
-      >
-        <LookChoices {...look} />
-        <nav aria-label={words.legal} className="studio-choices">
-          <p aria-hidden="true" className="studio-label">
-            {words.legal}
-          </p>
-          {legalPages.map((each) => (
-            <a
-              className="studio-choice"
-              href={legalAddress(each, language)}
-              key={each}
-            >
-              {words[`legal.${each}`]}
-              <StudioLeaving to={legalAddress(each, language)} />
-            </a>
-          ))}
-        </nav>
-      </PanelKey>
-    </>
+    <PanelKey
+      icon={<SettingsIcon />}
+      id="studio-settings"
+      label={words.settings}
+    >
+      <LookChoices {...look} />
+      <nav aria-label={words.legal} className="studio-choices">
+        <p aria-hidden="true" className="studio-label">
+          {words.legal}
+        </p>
+        {legalPages.map((each) => (
+          <a
+            className="studio-choice"
+            href={legalAddress(each, language)}
+            key={each}
+          >
+            {words[`legal.${each}`]}
+            <StudioLeaving to={legalAddress(each, language)} />
+          </a>
+        ))}
+      </nav>
+    </PanelKey>
   );
 }

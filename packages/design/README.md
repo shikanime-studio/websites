@@ -146,7 +146,7 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 
 An app that people sign in to takes `AppHeader` of `packages/foundation`
 instead, which brings the bell, the settings and the user by itself. The header
-adds the theme and the language.
+adds the theme and the language, behind the key of the settings.
 
 `renderLink` is how a router participates: the components never import
 TanStack Router, so the same header works in a static page, a
@@ -169,16 +169,16 @@ client-only editor or a server-rendered app.
 
 - **The header** has one order in every app: the logo, the app's name, **Home**,
   the app's other pages (`links`), and then keys in groups: what the app itself
-  needs (`actions`), the bell (`news`), the theme, the language and the
-  `settings`, and the `user` in the corner. The links are the same on every page
-  of an app: what can't be opened yet is greyed. Every icon is 16 px. An app
-  without accounts leaves out the bell and the user. The others never do. The
-  logo and Home lead to the app's first page, `brand.href`, and the name opens
-  the list of apps. What isn't opened every day comes last (`more`: the guide
-  and what is new). On a phone it is in that list, in a part of its own above
-  the apps. The header adds Home itself: `links` never has the first page. An
-  app whose first page has a better name gives `brand` its `label` and `icon`,
-  as Fade does with Projects.
+  needs (`actions`), what every app has (the warning sign, the bell (`news`) and
+  the `settings`, which open the theme and the language too), and the `user` in
+  the corner. The links are the same on every page of an app: what can't be
+  opened yet is greyed. Every icon is 16 px. An app without accounts leaves out
+  the bell and the user. The others never do. The logo and Home lead to the
+  app's first page, `brand.href`, and the name opens the list of apps. What
+  isn't opened every day comes last (`more`: the guide and what is new). On a
+  phone it is in that list, in a part of its own above the apps. The header adds
+  Home itself: `links` never has the first page. An app whose first page has a
+  better name gives `brand` its `label` and `icon`, as Fade does with Projects.
 - **Words in a wide window, icons in a narrow one.** Every link has both, and
   the header turns from one to the other at the same width in every app. A page
   that can't be opened yet is greyed with the reason (`disabledMessage`), so the
