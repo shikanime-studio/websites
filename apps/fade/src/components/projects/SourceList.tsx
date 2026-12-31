@@ -3,17 +3,24 @@ import type { SourceState } from "../../lib/projects/project-place";
 import type { Project } from "../../lib/projects/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtom, useAtomSet, useAtomSuspense } from "@effect/atom-react";
+import {
+  useAtom,
+  useAtomSet,
+  useAtomSuspense,
+  useAtomValue,
+} from "@effect/atom-react";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useWords } from "../../i18n/messages";
+import { boxStateAtom } from "../../lib/box/box-atoms";
+import { boxTrouble } from "../../lib/box/box-message";
 import { pickDirectory } from "../../lib/photos/fs";
-import { folderPlace } from "../../lib/projects/place";
+import { BoxKind, folderPlace } from "../../lib/projects/place";
 import {
   askAgainAtom,
   moveSourceAtom,
   sourcesAtom,
 } from "../../lib/projects/project-atoms";
-import { countPhotos, photosOf } from "../../lib/projects/projects";
+import { countPhotos, isFormer, photosOf } from "../../lib/projects/projects";
 import { Needing } from "../attention/Needing";
 
 const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
@@ -22,12 +29,19 @@ const isFolder = ({ source }: SourceState): boolean => source.kind === "folder";
 const isAsking = (state: SourceState): boolean =>
   isFolder(state) && state.reach === "asks";
 
-/** Why some photos do not show, or nothing when all of them do. */
-function problemOf(state: SourceState): MessageKey | null {
+/**
+ * Why some photos do not show, or nothing when all of them do. `box` is what
+ * keeps the project from its files in Boites.
+ */
+function problemOf(
+  state: SourceState,
+  box: MessageKey | null,
+): MessageKey | null {
   const { reach, missing, source } = state;
   if (reach === "here") return missing > 0 ? "source.missing" : null;
+  if (isFormer(source)) return "source.former";
+  if (source.kind === BoxKind) return box ?? "source.drive";
   if (source.kind === "drive") return "source.drive";
-  if (source.kind === "shared") return "source.shared";
   return isAsking(state) ? "source.asks" : "source.away";
 }
 
@@ -36,6 +50,7 @@ export function SourceList({ project }: { project: Project }) {
   const t = useWords();
   const states = useAtomSuspense(sourcesAtom).value;
   const askAgain = useAtomSet(askAgainAtom);
+  const box = boxTrouble(useAtomValue(boxStateAtom));
   return (
     <ul
       aria-label={t("source")}
@@ -43,7 +58,7 @@ export function SourceList({ project }: { project: Project }) {
     >
       {states.map((state) => {
         const { source, reach, missing } = state;
-        const problem = problemOf(state);
+        const problem = problemOf(state, box);
         const canFind = isFolder(state) && (reach === "away" || missing > 0);
         return (
           <li key={source.id} className="flex flex-col items-start gap-1.5">
@@ -60,7 +75,7 @@ export function SourceList({ project }: { project: Project }) {
                 {t(problem, { count: missing })}
               </p>
             )}
-            {reach !== "here" && !canFind && (
+            {reach !== "here" && !canFind && !isFormer(source) && (
               <Button
                 label={t(isAsking(state) ? "source.allow" : "fade.tryAgain")}
                 aria-label={t(

@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent } from "react";
 import { openProjectAtom } from "../../lib/projects/project-atoms";
 import { projectIdOf } from "../../lib/projects/project-place";
 import { currentPlaceAtom, rememberedFolderAtom } from "../../lib/ui-atoms";
+import { firstPageOf } from "../../lib/workspace/workspaces";
 import { useWhy } from "../useWhy";
 
 export type Standing =
@@ -34,7 +35,14 @@ export function useProjectInAddress(asked: string | undefined): Standing {
   const open = useEffectEvent(async (id: string) => {
     if (id === project) return;
     const exit = await run(id);
-    if (Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return;
+    if (Exit.isSuccess(exit)) {
+      // It has another id here than the one that others know it by.
+      if (exit.value.id !== id) {
+        void navigate({ ...firstPageOf(exit.value.id), replace: true });
+      }
+      return;
+    }
+    if (Cause.hasInterruptsOnly(exit.cause)) return;
     toast({ body: why(exit.cause), type: "error" });
     void navigate({ to: "/", replace: true });
   });

@@ -18,18 +18,6 @@ export class XmpDamaged extends Schema.TaggedError<XmpDamaged>()("XmpDamaged", {
   reason: Schema.String,
 }) {}
 
-/** A file that has no steps of Fade in it, or is no TIFF. */
-export class StepsMissing extends Schema.TaggedError<StepsMissing>()(
-  "StepsMissing",
-  {},
-) {}
-
-/** The steps in a file are not as Fade writes them. None is believed. */
-export class StepsDamaged extends Schema.TaggedError<StepsDamaged>()(
-  "StepsDamaged",
-  { reason: Schema.String },
-) {}
-
 /** The notes of a photo don't fit together, such as a length past its end. */
 export class NotesDamaged extends Schema.TaggedError<NotesDamaged>()(
   "NotesDamaged",

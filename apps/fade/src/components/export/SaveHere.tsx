@@ -12,11 +12,9 @@ import {
 export function SaveHere({
   describedBy,
   isReady,
-  variant,
 }: {
   describedBy: string | undefined;
   isReady: boolean;
-  variant: "primary" | "secondary";
 }) {
   const t = useWords();
   const options = useAtomValue(usedOptionsAtom);
@@ -25,7 +23,7 @@ export function SaveHere({
   return (
     <Button
       aria-describedby={describedBy}
-      variant={variant}
+      variant="primary"
       icon={<Download aria-hidden className="h-4 w-4" />}
       label={t("export.here")}
       isLoading={result.waiting}

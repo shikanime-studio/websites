@@ -1,3 +1,5 @@
+import type { FileItem } from "../photos/fs";
+import type { Place } from "../projects/place";
 import type { Found } from "./found";
 import type { Ratings } from "./ratings";
 import { Effect } from "effect";
@@ -5,6 +7,7 @@ import { getOrElse, map } from "effect/reactivity/AsyncResult";
 import { make } from "effect/reactivity/Atom";
 import { isPhoto } from "../photos/fs";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
+import { isProjectPlace } from "../projects/project-place";
 import { openPlaceAtom } from "../ui-atoms";
 import { findNoted } from "./found";
 import { withChanges } from "./ratings";
@@ -12,13 +15,18 @@ import { withChanges } from "./ratings";
 const noRatings: Ratings = new Map();
 const noTimes: Found["times"] = new Map();
 
-/**
- * All at once, so that photos in the order of their stars move only one time.
- * Not in a place that is far away, where it would download each photo.
- */
-const findingAtom = make((get) => {
-  const isNear = get(openPlaceAtom)?.vfs.abilities.isOffline ?? false;
-  const photos = isNear ? get(galleryFilesAtom).filter(isPhoto) : [];
+/** Not of one that is far away, which would have to be downloaded. */
+const isNear = (place: Place | null, { id }: FileItem): boolean => {
+  const vfs = isProjectPlace(place) ? place.originOf(id)?.vfs : place?.vfs;
+  return vfs?.abilities.isOffline ?? false;
+};
+
+/** All at once, so that photos in the order of their stars move only one time. */
+export const findingAtom = make((get) => {
+  const place = get(openPlaceAtom);
+  const photos = get(galleryFilesAtom).filter(
+    (photo) => isPhoto(photo) && isNear(place, photo),
+  );
   return Effect.map(findNoted(photos), ({ ratings, times }) => ({
     ratings: withChanges(noRatings, ratings),
     times,

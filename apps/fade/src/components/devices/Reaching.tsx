@@ -72,7 +72,7 @@ export function Reaching({
             <FolderPath
               above={{ name: t("devices.others"), open: onBack }}
               onPath={() => {}}
-              path={[{ drive: "", name }]}
+              path={[{ drive: "", kind: "", name }]}
             />
             {state()}
           </div>

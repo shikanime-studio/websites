@@ -21,18 +21,22 @@ export const editsOfPhoto = Effect.fnUntraced(function* (
   return Option.getOrNull(yield* load(key));
 });
 
+interface WithPacket {
+  /** A packet of XMP to put in a TIFF. */
+  readonly packet?: Uint8Array;
+}
+
 /** A photo with these steps as a file, whether it is on screen or not. */
 export const drawPhoto = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   graph: Graph,
-  options: ExportOptions,
+  { packet, ...options }: ExportOptions & WithPacket,
 ) {
   const opened = openPhotoAtom(item);
   // It leaves the graphics card with the last who holds it.
   yield* mount(registry, opened);
   const { photo } = yield* getResult(registry, opened);
-  const named =
-    options.layers === "steps" ? namedSteps(item.name, graph) : undefined;
-  return yield* photo.export(drawnGraph(graph), { ...options, named });
+  const named = options.layers === "steps" ? namedSteps(graph) : undefined;
+  return yield* photo.export(drawnGraph(graph), { ...options, named, packet });
 }, Effect.scoped);

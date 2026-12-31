@@ -19,12 +19,15 @@ const text = fc.string({
     ),
 });
 /** Some are in the packets, and one of the prefixes means something else. */
-const place = fc.constantFrom(
+const named = fc.constantFrom(
   { namespace: "http://ns.adobe.com/xap/1.0/", prefix: "xmp", name: "Rating" },
   { namespace: "http://ns.adobe.com/xap/1.0/", prefix: "xmp", name: "Label" },
   { namespace: "http://shikanime.studio/a&b/", prefix: "dc", name: "steps" },
   { namespace: "http://shikanime.studio/c/", prefix: "fade", name: "steps" },
 );
+const place = fc
+  .tuple(named, fc.constantFrom("attribute", "element"))
+  .map(([name, kind]) => ({ ...name, kind }) as const);
 
 describe("setXmp", () => {
   it("sets a value, takes it out, and says all else as before", async () => {
@@ -39,6 +42,19 @@ describe("setXmp", () => {
         const others = new Map(read(before));
         others.delete(name);
         expect(read(without)).toEqual(others);
+      }),
+    );
+  });
+
+  it("keeps the room at both ends of a value, and inside it", async () => {
+    const room = fc
+      .tuple(fc.constantFrom(" ", "\t", "\n", "\r", "\u{A0}"), fc.nat(20_000))
+      .map(([char, count]) => char.repeat(count));
+    await fc.assert(
+      fc.property(place, room, text, room, text, room, (at, ...parts) => {
+        const value = parts.join("");
+        const after = Result.getOrThrow(setXmp(emptyXmp, [{ ...at, value }]));
+        expect(read(after).get(at.namespace + at.name) === value).toBe(true);
       }),
     );
   });
@@ -60,7 +76,6 @@ describe("setXmp", () => {
       {},
       {
         ...{ isElement: true, xmp: "xmp", quote: '"', other: "" },
-        hasPick: true,
       },
     );
     for (const [before, value] of [

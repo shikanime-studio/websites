@@ -59,6 +59,9 @@ export default studioBrowserTests({ app: "reiya" });
 of TanStack Start is not there, so `src/start-on-page.ts` stands in for what
 components use of it.
 
+Each of those files starts with nothing in `localStorage` and `sessionStorage`
+(`src/empty-storage.ts`), as they share one page address.
+
 Give the app a port of its own in `packages/design/src/ports.ts`. `pnpm dev`, the
 browser tests and the other apps all take it from there.
 

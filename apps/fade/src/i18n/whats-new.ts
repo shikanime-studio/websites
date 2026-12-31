@@ -15,6 +15,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
@@ -24,6 +25,48 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Share any project, and edit it together",
+        text: "Open a project, press Share in the Library, and invite someone by their email address. You both see the same photos, stars and edits. Sync is in the same window, for your own other devices. All your projects are on one page, which says where their photos are and who is in them. Folders of projects in Transfert no longer open in Fade.",
+      },
+      fr: {
+        title: "Partagez tous vos projets, et retouchez à plusieurs",
+        text: "Ouvrez un projet, appuyez sur Partager dans la Bibliothèque, et invitez quelqu'un avec son adresse e-mail. Vous voyez les mêmes photos, étoiles et retouches. La synchronisation est dans la même fenêtre, pour vos autres appareils. Tous vos projets sont sur une seule page, qui dit où sont leurs photos et qui y participe. Les dossiers de projets dans Transfert ne s'ouvrent plus dans Fade.",
+      },
+      ja: {
+        title: "どのプロジェクトも共有して一緒に編集",
+        text: "プロジェクトを開き、ライブラリの「共有」を押して、メールアドレスで招待します。写真、星、編集内容を全員で共有できます。自分のほかの端末との同期も同じ画面にあります。プロジェクトは一つのページにまとまり、写真の場所と参加している人がわかります。Transfert のプロジェクトフォルダーは Fade で開けなくなりました。",
+      },
+    },
+    picture: {
+      src: share,
+      alt: {
+        en: "The window Share, with an address to invite and three people in the project",
+        fr: "La fenêtre Partager, avec une adresse à inviter et trois personnes dans le projet",
+        ja: "招待するアドレスと、プロジェクトの参加者 3 人を表示した共有の画面",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Your edits save themselves beside your photos",
+        text: "When you edit a photo from a folder on your computer, Fade saves the finished photo as a TIFF beside it. Other apps can open that file. Copy the folder to another computer, make a project of it in Fade, and all your edits are there too.",
+      },
+      fr: {
+        title: "Vos retouches s'enregistrent à côté de vos photos",
+        text: "Quand vous retouchez une photo d'un dossier de votre ordinateur, Fade enregistre la photo finie en TIFF juste à côté. D'autres applications peuvent ouvrir ce fichier. Copiez le dossier sur un autre ordinateur, faites-en un projet dans Fade, et toutes vos retouches y sont aussi.",
+      },
+      ja: {
+        title: "編集が写真の横に自動で保存",
+        text: "パソコンのフォルダーにある写真を編集すると、Fade は仕上がった写真を TIFF として元の写真の横に保存します。このファイルはほかのアプリでも開けます。フォルダーを別のパソコンにコピーして Fade でプロジェクトにすると、編集内容もすべて引き継がれます。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -389,15 +432,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Your ratings are in your photos",
-        text: "Stars and flags you give in Fade now go into the photo itself, or into an .xmp file beside a RAW, so Lightroom and other apps show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into a TIFF beside a RAW, so other apps can show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
       },
       fr: {
         title: "Vos notes sont dans vos photos",
-        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un fichier .xmp à côté d'un RAW : Lightroom et les autres applications les montrent aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un TIFF à côté d'un RAW : d'autres applications peuvent les montrer aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
       },
       ja: {
         title: "評価が写真の中に入ります",
-        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の .xmp ファイルに書き込まれ、Lightroom などでも表示されます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
+        text: "Fade で付けた星と印が、写真そのもの、または RAW の横の TIFF に書き込まれ、ほかのアプリでも表示できます。最初にブラウザーが確認します。Fade は評価だけを書き込み、その後写真全体を確かめます。RAW は変更しません。",
       },
     },
   },
@@ -405,16 +448,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "See the stars from your camera and Lightroom",
-        text: "The library now shows the stars that your photos already have, and which ones you picked or rejected in Lightroom. Fade reads them in the photo, or in the .xmp file beside a RAW.",
+        title: "See the stars from your camera",
+        text: "The library now shows the stars that your photos already have, from your camera or from another app that writes them into the photo.",
       },
       fr: {
-        title: "Retrouvez les étoiles de votre appareil et de Lightroom",
-        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, et celles que vous avez retenues ou rejetées dans Lightroom. Fade les lit dans la photo, ou dans le fichier .xmp à côté d'un RAW.",
+        title: "Retrouvez les étoiles de votre appareil",
+        text: "La bibliothèque montre maintenant les étoiles que vos photos ont déjà, données par votre appareil ou par une autre application qui les écrit dans la photo.",
       },
       ja: {
-        title: "カメラや Lightroom の星をそのまま表示",
-        text: "写真にすでに付いている星と、Lightroom で採用・除外した印がライブラリに表示されます。写真の中、または RAW の横にある .xmp ファイルから読み取ります。",
+        title: "カメラで付けた星をそのまま表示",
+        text: "カメラやほかのアプリが写真に書き込んだ星が、ライブラリに表示されます。",
       },
     },
   },
@@ -423,15 +466,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Take your steps to another editor, and back",
-        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. Take steps from a TIFF, under Versions, brings them back with their sliders. The file gets much larger, and whoever opens it can also see the photo without your edits.",
+        text: "A TIFF can now have each of your steps as a layer, with its name and mask, for editors that read Photoshop's layers. Choose TIFF in Export and turn on Layers. The file gets much larger, and whoever opens it can also see the photo without your edits.",
       },
       fr: {
         title: "Emportez vos étapes dans un autre éditeur, et reprenez-les",
-        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Reprendre les étapes d'un TIFF, sous Versions, les ramène avec leurs curseurs. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
+        text: "Un TIFF peut maintenant contenir chacune de vos étapes comme calque, avec son nom et son masque, pour les éditeurs qui lisent les calques de Photoshop. Dans Exporter, choisissez TIFF et activez Calques. Le fichier devient bien plus gros, et la personne qui l'ouvre peut aussi voir la photo sans vos retouches.",
       },
       ja: {
         title: "ステップをほかの編集ソフトへ、そしてまた Fade へ",
-        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。「バージョン」の「TIFF からステップを取り込む」で、スライダーごと戻せます。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
+        text: "TIFF に各ステップを名前とマスク付きのレイヤーとして保存できるようになりました。Photoshop のレイヤーを読めるソフトで開けます。書き出しで TIFF を選び、「レイヤー」をオンにしてください。ファイルはかなり大きくなり、受け取った人は編集前の写真も見られます。",
       },
     },
     picture: {

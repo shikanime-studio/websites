@@ -1,12 +1,12 @@
 ---
 position: 31
 group: Share and sync
-label: Sync with a drive
+label: Sync a project
 ---
 
-# Sync with a drive
+# Sync a project
 
-Sync puts the photos of a project and their edits in your drive, so that you can
+Sync keeps the photos of a project and their edits in Boites, so that you can
 continue on another device. Each project is synced on its own, while Fade is
 open.
 
@@ -17,46 +17,57 @@ open.
   Choose there where it keeps them, such as in
   [your own Google Drive](https://boites.shikanime.studio/guide/google-drive).
 
-## Connect your drive
+## Turn on sync
 
-1. In Fade, open **Settings**, go to **Drive**, and press **Connect drive**.
-2. In the window that opens, sign in and let Fade use Boites. It closes by
-   itself.
+1. Open the project, go to the **Library**, and press **Share**.
+2. Turn on **Sync with Boites**. The first time, a window asks whether Fade may
+   keep files there. It closes by itself.
 
-This uploads nothing. Fade can then open and change your files in Boites.
+**Everything is synced** says when all of it has arrived. The photos go up as
+they are. Each photo with edits or stars gets a TIFF beside it, with a small
+picture and all its versions. The finished photo at full size is only
+[beside the photos on your computer](./versions.md#where-your-edits-are-kept).
 
-If you used the drive in Transfert before, the folders that you have there still
-open in Fade. What you sync or export from now on goes to Boites, once you
-connect it.
+## Continue on another device
 
-## Sync a project
+Sign in to Fade there with the same account. The project is on the page of your
+projects, marked **Synced**. Open it, and the photos arrive as you look at them.
 
-1. Open the project, go to the **Library**, and open **Drive** beside the
-   photos. On a phone it is under **Details**.
-2. Turn on **Sync this project**.
+Edits go both ways, within about half a minute.
 
-The photos go to `Fade/<project>` in the drive, with the edits of each in a file
-beside it.
+## Where a project is
 
-To continue on another computer, make a project of the same name with the same
-photos there, and turn on sync. Edits go both ways, within about half a minute.
+Its card on the page of your projects says so:
+
+- **On this device:** only here, in your folders or in this browser.
+- **Synced:** here and in Boites. The pictures beside it are the people who are
+  in it.
+- **In your drive:** made of a folder of your drive.
+- **On another device:** made of a folder of
+  [another device](./other-devices.md) of yours.
 
 ## Open a folder of the drive
 
 On a phone, or a computer without the folder, start a project with **Choose from
-drive**. Its edits are saved in the drive, beside the photos, unless another
-project here already does that.
+drive**. Fade asks for [Boites](https://boites.shikanime.studio/guide/get-started)
+the first time. You can also connect it under **Settings**, **Drive**, which
+uploads nothing. Turn on sync to have your edits elsewhere too.
 
 A photo is downloaded when Fade first shows it. The browser keeps about 4 GB of
 them for the next visit, where it can. Without a network, the folder opens as
 you last saw it, with the photos that were shown before.
 
-## How sync handles conflicts
+Fade no longer opens the drive that Transfert had. Photos of a project that were
+there don't show any more. Their edits are still in the project.
+
+## What sync changes
 
 - **Two devices edited the same photo:** nothing is lost. One line of edits goes
   on, and the other becomes a fork in
   [**Versions**](./versions.md).
-- **You delete something:** sync never deletes anything, on either side. What
-  you delete in one place stays in the other.
-- **Another photo in the drive has the same name:** yours is left alone, and
-  Fade says so.
+- **You remove a photo from the project:** it goes on your other devices too. In
+  Boites it stays in the bin for 30 days. The files in your own folders stay.
+- **Another photo of the project has the same name:** both stay. The second is
+  called `DSC1 (2).JPG`.
+- **You turn sync off:** what is in Boites stays there, and nothing more goes. It
+  can't be off while others are [in the project](./share-projects.md).

@@ -17,7 +17,7 @@ const actions = Object.entries(projectAccess.statements).flatMap(
 );
 
 describe("what people may do in a project", () => {
-  it("grows from who looks, to who adds, to who owns", () => {
+  it("grows from who looks, to who edits, to who owns", () => {
     for (const action of actions) {
       const [owner, editor, viewer] = ProjectRoleSchema.literals.map((role) =>
         mayInProject(role, action),
@@ -28,11 +28,15 @@ describe("what people may do in a project", () => {
     }
   });
 
-  it("is to look at files and no more, unless the role says so", () => {
+  it("is about files and no more, unless it is theirs", () => {
     const allowed = (role: ProjectRole) =>
       actions.filter((action) => mayInProject(role, action));
     expect(allowed("viewer")).toEqual([{ file: ["read"] }]);
-    expect(allowed("editor")).toEqual([{ file: ["read"] }, { file: ["add"] }]);
+    expect(allowed("editor")).toEqual([
+      { photo: ["edit"] },
+      { file: ["read"] },
+      { file: ["add"] },
+    ]);
   });
 
   it("is nothing for what nobody thought of", async () => {

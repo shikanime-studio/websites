@@ -1,3 +1,4 @@
+import type { TransferMeta } from "@shikanime-studio/transfert-sdk/contract";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import * as Address from "@shikanime-studio/foundation/address";
@@ -22,32 +23,35 @@ function DownloadPage() {
   const { id } = Route.useParams();
   const t = useWords();
   const read = useAtomValue(transferAtom(id));
-  const refresh = useAtomRefresh(transferAtom(id));
   const label = t("receive.label");
   const transfer = getOrElse(read, () => null);
+  if (transfer !== null) return <Received id={id} transfer={transfer} />;
+  return isFailure(read) ? (
+    <Panel label={label} title={t("receive.unknown")}>
+      <Text color="secondary">{t("receive.noAnswer")}</Text>
+    </Panel>
+  ) : (
+    <Panel label={label} title={null} />
+  );
+}
 
-  if (transfer === null) {
-    return isFailure(read) ? (
-      <Panel label={label} title={t("receive.unknown")}>
-        <Text color="secondary">{t("receive.noAnswer")}</Text>
-      </Panel>
-    ) : (
-      <Panel label={label} title={null} />
-    );
-  }
+/** What a link leads to, for who is allowed to see it. */
+function Received({ id, transfer }: { id: string; transfer: TransferMeta }) {
+  const t = useWords();
+  const refresh = useAtomRefresh(transferAtom(id));
+  const label = t("receive.label");
   switch (transfer._tag) {
-    case "open":
+    case "open": {
+      const count = transfer.files.length;
       return (
         <Panel
           label={label}
-          title={
-            transfer.title ||
-            t("receive.ready", { count: transfer.files.length })
-          }
+          title={transfer.title || t("receive.ready", { count })}
         >
           <ReceivedFiles id={id} transfer={transfer} />
         </Panel>
       );
+    }
     case "locked":
       return (
         <Panel label={label} title={t("receive.locked")}>

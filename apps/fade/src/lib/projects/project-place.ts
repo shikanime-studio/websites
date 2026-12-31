@@ -71,7 +71,7 @@ const renamed = (file: File, name: string): File =>
       });
 
 /**
- * The `.xmp` files beside the photos of a project that are not in it, each as
+ * The TIFFs beside the photos of a project that are not in it, each as
  * one more file of the project, named after its photo.
  */
 function lateSidecars(
@@ -104,8 +104,8 @@ export function makeProjectPlace(
   let states: readonly SourceState[] = [];
 
   /**
-   * Files that say how photos were rated, and came after those were added:
-   * another app makes them once it has something to say.
+   * Files that say what was done to photos, and came after those were added:
+   * Fade makes them once there is something to say.
    */
   let latecomers: ReadonlyMap<string, ProjectPhoto> = new Map();
 

@@ -10,10 +10,9 @@ import { leaveGoogleOut } from "../testings/without-google";
 const pages: Partial<Record<AppName, readonly string[]>> = {
   accounts: ["/login", "/settings", "/consent"],
   boites: ["/bin", "/settings"],
-  fade: ["/shared"],
+  fade: ["/?new=true"],
   reiya: ["/explore"],
   support: ["/inbox"],
-  transfert: ["/projects", "/drive"],
 };
 
 const isApp = (name: string): name is AppName =>

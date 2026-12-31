@@ -8,6 +8,7 @@ import { editsSavedAtom } from "../ui-atoms";
 import { commit, createEdits, systemStamp } from "./edits";
 import { activeEditsAtom, shownUpToAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
+import { noteStored } from "./stored-atoms";
 
 /** A drag of a slider is one version: it is recorded once it rests this long. */
 export const RestDelay = "500 millis";
@@ -34,7 +35,10 @@ export const editPhoto = Effect.fnUntraced(function* (
     registry.set(activeEditsAtom, { key, edits, saved: edits });
     return Effect.andThen(
       store.save(key, edits),
-      Effect.sync(() => registry.update(editsSavedAtom, (count) => count + 1)),
+      Effect.sync(() => {
+        registry.update(editsSavedAtom, (count) => count + 1);
+        noteStored(registry, key);
+      }),
     );
   }).pipe(
     Effect.catch((error) =>

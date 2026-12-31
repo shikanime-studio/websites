@@ -225,7 +225,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.none":
       "No project has a folder yet. Projects are made in Fade, and one has a folder when its owner has a drive.",
     "projects.manage": "Manage projects",
-    "projects.openInFade": "Open in Fade",
     "projects.mine": "Yours",
     "projects.of": "By {name}",
     "projects.deniedTitle": "This project is not open to you",
@@ -488,7 +487,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.none":
       "Aucun projet n'a encore de dossier. Les projets se créent dans Fade, et un projet a un dossier quand son propriétaire a un drive.",
     "projects.manage": "Gérer les projets",
-    "projects.openInFade": "Ouvrir dans Fade",
     "projects.mine": "Le vôtre",
     "projects.of": "Par {name}",
     "projects.deniedTitle": "Ce projet ne vous est pas ouvert",
@@ -739,7 +737,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "projects.none":
       "フォルダーのあるプロジェクトはまだありません。プロジェクトはFadeで作成でき、オーナーがドライブを持っているとフォルダーができます。",
     "projects.manage": "プロジェクトを管理",
-    "projects.openInFade": "Fade で開く",
     "projects.mine": "自分のプロジェクト",
     "projects.of": "{name}さんのプロジェクト",
     "projects.deniedTitle": "このプロジェクトは開けません",

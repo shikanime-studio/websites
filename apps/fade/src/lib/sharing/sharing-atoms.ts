@@ -11,12 +11,12 @@ const revalidated = swr({ staleTime: "5 seconds" });
 export const Projects = ["shared-projects"];
 const options = { timeToLive: KEPT, reactivityKeys: Projects } as const;
 
-export const projectsAtom = revalidated(
+export const onlineProjectsAtom = revalidated(
   Client.query("listProjects", undefined, options),
 );
 export const invitationsAtom = revalidated(
   Client.query("listInvitations", undefined, options),
 );
-export const projectAtom = family((project: string) =>
+export const onlineProjectAtom = family((project: string) =>
   revalidated(Client.query("getProject", { project }, options)),
 );

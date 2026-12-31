@@ -2,7 +2,7 @@
 
 Develops photos in the browser. It gathers photos in projects, draws JPEG, Sony
 RAW and Fujifilm RAW files on your graphics card, and exports the result. The
-photos stay on your computer, unless you sync a project, open them on another
+photos stay on your computer, unless you sync or share a project, open them on another
 device of yours, or let an assistant see them.
 
 **Live:** <https://fade.shikanime.studio>
@@ -44,19 +44,23 @@ device of yours, or let an assistant see them.
   them.
 - Photos get stars and marks with one key or tap. The library is filtered,
   and ordered by those, by name, by edits and by what was found.
-  They are kept in the photo itself, or in an `.xmp` file beside a RAW, where
-  Lightroom and other apps read and write them too.
+  They are kept in the photo itself, where other apps find them too, or in a
+  TIFF beside a RAW.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
+- Every edited photo of a folder on the computer is saved by itself as a TIFF
+  beside the original, with all its edits in it. They go where the folder goes.
 - Every edit is a version. Go back to any of them, or fork from it. Pin those
   that matter, and write notes on them. The version you exported says when.
 - Fade starts with your projects. After a refresh the same project, photo and
   filter are open again. When the browser
   wants to ask first, one button does it.
-- A project can be synced with a drive in Transfert: photos go up, edits go both
-  ways. It can also be made of a folder of the drive.
+- Any project can be synced with Boites: photos, stars and edits go both ways. It
+  can also be made of a folder of a drive.
+- Any project can be shared: invited people work on the same photos, or only look
+  at them.
 - A folder of a computer can be opened on another device of the same person,
   such as a phone, while Fade is open on both. The photos go straight from one
   to the other.

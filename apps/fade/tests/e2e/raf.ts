@@ -8,7 +8,7 @@ import { LensTag } from "../../../../packages/images/src/codec/raf/raf-lens";
 const [width, height, black] = [120, 96, 1000];
 
 /** Orange and blue squares, through a lens that keeps light from the corners. */
-export const lensRaf = (): FolderFile => ({
+export const lensRaf = (jpeg?: Uint8Array): FolderFile => ({
   name: "lens.RAF",
   bytes: buildRaf({
     ...{ width, height, black, pattern: XTrans },
@@ -21,6 +21,7 @@ export const lensRaf = (): FolderFile => ({
       const seen = color[XTrans[(y % 6) * 6 + (x % 6)]!]!;
       return black + Math.round(seen * (1 - 0.5 * distance));
     }),
+    ...(jpeg && { jpeg }),
     whiteBalance: [300, 300, 300],
     lens: [
       [LensTag.distortion, [0, 5000, 10_000, 0, 0]],
