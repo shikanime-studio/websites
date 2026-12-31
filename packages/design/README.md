@@ -19,12 +19,14 @@ measures that it has no word for begin with `--studio-`.
 | Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Tiles    | `src/tiles.css`        | `StudioTiles`, for an app that has them, after `styles.css` |
+| Graph    | `src/graph.css`        | `StudioGraph`, for an app that has it, after `styles.css` |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
 | React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Tiles    | `src/tiles/`           | Panels in tiles that people move: the grid, and where it is |
+| Graph    | `src/graph/`           | Steps with branches: the places, the drawing, and dragging |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
@@ -372,7 +374,7 @@ closes.
 
 So does how a page is looked at: its tab, filter or order. `useViewInAddress`
 keeps one of these, and a change takes the place of the one before, so going back
-leaves the page. "What the address says" in `AGENTS.md` has the rules.
+leaves the page. The skill `add-page` has the rules.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
@@ -391,6 +393,8 @@ is signed out, before it is known.
 | The next page                   | `StudioPageLoading`, through the router |
 | What stands under a known title | `StudioContentLoading`                  |
 | A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
+| A picture with an address       | `StudioPicture`, `StudioAvatar`         |
+| A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
 | The work of a button            | Its own `isLoading`                     |
 
@@ -410,8 +414,10 @@ is signed out, before it is known.
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
   not flash.
 - An outline is as tall as what takes its place, so that nothing below it moves.
-  Where that is not known, what is below waits too ("Nothing jumps" in the root
-  `AGENTS.md`).
+  Where that is not known, what is below waits too ("Nothing jumps" in the
+  skill `add-page`).
+- A picture has a ring in its place until it is there, and an icon if it can't be
+  shown. Lint refuses an `img` or an `Avatar` with an address of its own.
 - `useStudioUser()` is `undefined` until it is known who is there. That is
   loading, not signed out.
 

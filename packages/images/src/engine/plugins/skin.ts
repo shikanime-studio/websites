@@ -1,4 +1,4 @@
-import type { TgpuRoot } from "typegpu";
+import type { TgpuBindGroup, TgpuRoot } from "typegpu";
 import type { Size } from "../passes/framing";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
@@ -301,6 +301,36 @@ const cellSide = (photo: Size, size: number) =>
     (Math.max(photo.width, photo.height) / MapSide) * 4 ** (2 * size - 1),
   );
 
+type Stage = ReturnType<typeof createStage>;
+type SkinMaps = ReturnType<Stage["mapsOf"]>;
+type SkinGroup = TgpuBindGroup<(typeof layout)["entries"]>;
+
+/** Fills the maps, each from one before it. */
+function drawMaps(
+  root: TgpuRoot,
+  { pipelines }: Stage,
+  group: SkinGroup,
+  maps: SkinMaps,
+) {
+  const read = (map: SkinMaps["cells"]) =>
+    root.createBindGroup(mapLayout, {
+      map: map.createView(d.texture2d(d.f32)),
+    });
+  pipelines.shrink
+    .with(group)
+    .withColorAttachment({ view: maps.cells })
+    .draw(3);
+  const steps = [
+    [pipelines.describe, maps.cells, maps.sharp],
+    [pipelines.blur, maps.sharp, maps.shapes],
+    [pipelines.widen, maps.cells, maps.wide],
+    [pipelines.findTone, maps.wide, maps.tones],
+  ] as const;
+  for (const [pipeline, from, to] of steps) {
+    pipeline.with(read(from)).withColorAttachment({ view: to }).draw(3);
+  }
+}
+
 export const skin = definePassPlugin({
   id: "skin",
   label: "Skin",
@@ -321,28 +351,16 @@ export const skin = definePassPlugin({
     return { width: reach, height: reach };
   },
   create: (root) => {
-    const { linear, settings, pipelines, mapsOf } = createStage(root);
-    type Map = ReturnType<typeof mapsOf>["cells"];
-    const read = (map: Map) =>
-      root.createBindGroup(mapLayout, {
-        map: map.createView(d.texture2d(d.f32)),
-      });
+    const stage = createStage(root);
+    const { linear, settings, pipelines, mapsOf } = stage;
     return ({ input, output, width, height, photo, origin, params }) => {
       const cell = cellSide(photo, params.size);
       // Wide cells stay where they are in the frame, whichever part is drawn.
       const wide = cell * Wide;
       const [left, top] = [origin.x % wide, origin.y % wide];
-      const maps = mapsOf([
-        Math.ceil((left + width) / cell),
-        Math.ceil((top + height) / cell),
-      ]);
+      const { smooth, even, shine, lines } = params;
       settings.write({
-        strength: d.vec4f(
-          params.smooth,
-          params.even,
-          params.shine,
-          params.lines,
-        ),
+        strength: d.vec4f(smooth, even, shine, lines),
         cell,
         first: d.vec2f(-left, -top),
       });
@@ -350,19 +368,11 @@ export const skin = definePassPlugin({
         settings,
         source: input.createView(d.texture2d(d.f32)),
       });
-      pipelines.shrink
-        .with(group)
-        .withColorAttachment({ view: maps.cells })
-        .draw(3);
-      const steps = [
-        [pipelines.describe, maps.cells, maps.sharp],
-        [pipelines.blur, maps.sharp, maps.shapes],
-        [pipelines.widen, maps.cells, maps.wide],
-        [pipelines.findTone, maps.wide, maps.tones],
-      ] as const;
-      for (const [pipeline, from, to] of steps) {
-        pipeline.with(read(from)).withColorAttachment({ view: to }).draw(3);
-      }
+      const maps = mapsOf([
+        Math.ceil((left + width) / cell),
+        Math.ceil((top + height) / cell),
+      ]);
+      drawMaps(root, stage, group, maps);
       const known = root.createBindGroup(finishLayout, {
         cells: maps.cells.createView(d.texture2d(d.f32)),
         shapes: maps.shapes.createView(d.texture2d(d.f32)),

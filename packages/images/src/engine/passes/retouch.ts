@@ -108,66 +108,81 @@ export interface Outline {
   readonly spacing: number;
 }
 
+/** A piece as where it starts and what it goes along. */
+interface Line {
+  readonly from: Pair;
+  readonly x: number;
+  readonly y: number;
+  readonly length: number;
+}
+type Places = Outline["places"];
+
+const lineThrough = ({ start, end }: Piece): Line => {
+  const [x, y] = [end.x - start.x, end.y - start.y];
+  return { from: [start.x, start.y], x, y, length: Math.hypot(x, y) };
+};
+
+/** How far a place is from a line. */
+function awayFrom({ from, x, y, length }: Line, [atX, atY]: Pair): number {
+  const [across, down] = [atX - from[0], atY - from[1]];
+  const along = (across * x + down * y) / Math.max(length ** 2, 1e-20);
+  const nearest = Math.min(Math.max(along, 0), 1);
+  return Math.hypot(across - x * nearest, down - y * nearest);
+}
+
+/** Where pieces meet, and both ends. A dot is all one place. */
+function jointsOf(lines: readonly Line[]): Pair[] {
+  const { from, x, y, length } = lines.at(-1)!;
+  const starts = lines.map((line) => line.from);
+  return length > 0 ? [...starts, [from[0] + x, from[1] + y]] : starts;
+}
+
+/** Places all around a joint. */
+function arcOf([x, y]: Pair, radius: number, spacing: number): Places {
+  const round = Math.max(8, Math.ceil((2 * Math.PI * radius) / spacing));
+  return Array.from({ length: round }, (_, i) => {
+    const angle = (i * 2 * Math.PI) / round;
+    return {
+      at: [x + radius * Math.cos(angle), y + radius * Math.sin(angle)],
+      weight: (2 * Math.PI * radius) / round,
+    };
+  });
+}
+
+/** Places along both sides of a line. */
+function sidesOf(
+  { from, x, y, length }: Line,
+  radius: number,
+  spacing: number,
+): Places {
+  const count = Math.ceil(length / spacing);
+  return [1, -1].flatMap((side) =>
+    Array.from({ length: count }, (_, i) => {
+      const part = (i + 0.5) / count;
+      return {
+        at: [
+          from[0] + x * part - (side * radius * y) / length,
+          from[1] + y * part + (side * radius * x) / length,
+        ] as const,
+        weight: length / count,
+      };
+    }),
+  );
+}
+
 /** The places around all of the pieces of a spot, and in none of them. */
 export function outlineOf(pieces: readonly Piece[], radius: number): Outline {
-  const lines = pieces.map(({ start, end }) => {
-    const [x, y] = [end.x - start.x, end.y - start.y];
-    const from: Pair = [start.x, start.y];
-    return { from, x, y, length: Math.hypot(x, y) };
-  });
+  const lines = pieces.map(lineThrough);
   const total = lines.reduce((sum, { length }) => sum + 2 * length, 0);
   const spacing = Math.max(
     (2 * Math.PI * radius) / RoundPlaces,
     (total + 2 * Math.PI * radius) / MostPlaces,
   );
+  const arcs = jointsOf(lines).flatMap((at) => arcOf(at, radius, spacing));
+  const sides = lines.flatMap((line) => sidesOf(line, radius, spacing));
   // Those on another piece are in the middle of the spot.
-  const isOutside = ([x, y]: Pair) =>
-    lines.every((line) => {
-      const [across, down] = [x - line.from[0], y - line.from[1]];
-      const along =
-        (across * line.x + down * line.y) / Math.max(line.length ** 2, 1e-20);
-      const nearest = Math.min(Math.max(along, 0), 1);
-      const away = Math.hypot(
-        across - line.x * nearest,
-        down - line.y * nearest,
-      );
-      return away > radius * 0.999;
-    });
-  const last = lines.at(-1)!;
-  const joints = [
-    ...lines.map(({ from }) => from),
-    ...(last.length > 0
-      ? [[last.from[0] + last.x, last.from[1] + last.y] as const]
-      : []),
-  ];
-  const round = Math.max(8, Math.ceil((2 * Math.PI * radius) / spacing));
-  const arcs = joints.flatMap(([x, y]) =>
-    Array.from({ length: round }, (_, i) => {
-      const angle = (i * 2 * Math.PI) / round;
-      return {
-        at: [
-          x + radius * Math.cos(angle),
-          y + radius * Math.sin(angle),
-        ] as const,
-        weight: (2 * Math.PI * radius) / round,
-      };
-    }),
-  );
-  const sides = lines.flatMap(({ from, x, y, length }) => {
-    const count = Math.ceil(length / spacing);
-    return [1, -1].flatMap((side) =>
-      Array.from({ length: count }, (_, i) => {
-        const part = (i + 0.5) / count;
-        return {
-          at: [
-            from[0] + x * part - (side * radius * y) / length,
-            from[1] + y * part + (side * radius * x) / length,
-          ] as const,
-          weight: length / count,
-        };
-      }),
-    );
-  });
+  const isOutside = (at: Pair) =>
+    lines.every((line) => awayFrom(line, at) > radius * 0.999);
   return {
     places: [...arcs, ...sides].filter(({ at }) => isOutside(at)),
     spacing,
@@ -485,10 +500,92 @@ export function placeSpots(spots: readonly Spot[], photo: Size) {
   return { shapes, places, pieces, edges, cells };
 }
 
-/** Draws the spots over the photo, before its overlays. */
-export function createRetouchStage(root: TgpuRoot, reshape: ReshapeStage) {
+type Lens = TgpuBuffer<typeof LensSchema> & UniformFlag;
+
+/** What of the spots stays on the GPU. */
+function sendSpots(root: TgpuRoot, { spots, photo }: Retouched) {
+  const { shapes, ...lists } = placeSpots(spots, photo);
+  const places = root
+    .createBuffer(d.arrayOf(SpotPlaceSchema, lists.places.length), lists.places)
+    .$usage("storage");
+  const pieces = root
+    .createBuffer(d.arrayOf(PieceSchema, lists.pieces.length), lists.pieces)
+    .$usage("storage");
+  // A buffer can't be empty, and removed objects have no edges.
+  const edges = root
+    .createBuffer(
+      d.arrayOf(EdgeSchema, Math.max(1, lists.edges.length)),
+      lists.edges.length > 0 ? lists.edges : undefined,
+    )
+    .$usage("storage");
+  const cells = root
+    .createBuffer(
+      d.arrayOf(CellSchema, Math.max(1, lists.cells.length)),
+      lists.cells.length > 0 ? lists.cells : undefined,
+    )
+    .$usage("storage");
+  return {
+    ...{ shapes, places, pieces, edges, cells },
+    edgeCount: lists.edges.length,
+    destroy: () => [places, pieces, edges, cells].forEach((it) => it.destroy()),
+  };
+}
+
+/** Compares the edges, which only changes with the spots or the photo. */
+function createComparing(root: TgpuRoot) {
   const compare = root.createComputePipeline({ compute: compareEdges });
-  const pipeline = root.createRenderPipeline({
+  const stored = root.createBuffer(PhotoSchema).$usage("uniform");
+  const linear = root.createSampler({
+    magFilter: "linear",
+    minFilter: "linear",
+    mipmapFilter: "linear",
+  });
+  const prepare = (wanted: Retouched, lens: Lens) => {
+    const { places, edgeCount, ...sent } = sendSpots(root, wanted);
+    const photoGroup = root.createBindGroup(photoLayout, {
+      ...{ spots: places, stored, photo: wanted.view, linear, lens },
+    });
+    if (edgeCount > 0) {
+      compare
+        .with(photoGroup)
+        .with(root.createBindGroup(compareLayout, { edges: sent.edges }))
+        .dispatchWorkgroups(Math.ceil(edgeCount / CompareGroup));
+    }
+    return { ...sent, photoGroup };
+  };
+  let last: { of: Retouched; prepared: ReturnType<typeof prepare> } | undefined;
+
+  return (wanted: Retouched, lens: Lens) => {
+    stored.write(storedAs(wanted));
+    const isSame =
+      last?.of.view === wanted.view &&
+      Equal.equals(last.of.spots, wanted.spots) &&
+      Equal.equals(last.of.lens, wanted.lens);
+    if (!last || !isSame) {
+      last?.prepared.destroy();
+      last = { of: wanted, prepared: prepare(wanted, lens) };
+    }
+    return last.prepared;
+  };
+}
+
+/** Where one step across or down the photo goes in the one stored. */
+function storedAs({
+  photo,
+  quarterTurns,
+}: Retouched): d.InferInput<typeof PhotoSchema> {
+  const [acrossX, acrossY] = storedPlaceOf(quarterTurns, [1.5, 0.5]);
+  const [downX, downY] = storedPlaceOf(quarterTurns, [0.5, 1.5]);
+  return {
+    x: d.vec2f(acrossX - 0.5, downX - 0.5),
+    y: d.vec2f(acrossY - 0.5, downY - 0.5),
+    aspect: photo.width / photo.height,
+    height: photo.height,
+  };
+}
+
+const spotPipeline = (root: TgpuRoot) =>
+  root.createRenderPipeline({
     vertex: spotVertex,
     fragment: spotFragment,
     targets: {
@@ -504,91 +601,22 @@ export function createRetouchStage(root: TgpuRoot, reshape: ReshapeStage) {
       },
     },
   });
-  const linear = root.createSampler({
-    magFilter: "linear",
-    minFilter: "linear",
-    mipmapFilter: "linear",
-  });
-  const stored = root.createBuffer(PhotoSchema).$usage("uniform");
+
+/** Draws the spots over the photo, before its overlays. */
+export function createRetouchStage(root: TgpuRoot, reshape: ReshapeStage) {
+  const pipeline = spotPipeline(root);
+  const prepared = createComparing(root);
   const framingBuffer = root.createBuffer(FramingSchema).$usage("uniform");
-
-  /** Compare the edges, which only changes with the spots or the photo. */
-  function prepare(
-    { spots, photo, view }: Retouched,
-    lens: TgpuBuffer<typeof LensSchema> & UniformFlag,
-  ) {
-    const { shapes, ...lists } = placeSpots(spots, photo);
-    const places = root
-      .createBuffer(
-        d.arrayOf(SpotPlaceSchema, lists.places.length),
-        lists.places,
-      )
-      .$usage("storage");
-    const pieces = root
-      .createBuffer(d.arrayOf(PieceSchema, lists.pieces.length), lists.pieces)
-      .$usage("storage");
-    // A buffer can't be empty, and removed objects have no edges.
-    const edges = root
-      .createBuffer(
-        d.arrayOf(EdgeSchema, Math.max(1, lists.edges.length)),
-        lists.edges.length > 0 ? lists.edges : undefined,
-      )
-      .$usage("storage");
-    const cells = root
-      .createBuffer(
-        d.arrayOf(CellSchema, Math.max(1, lists.cells.length)),
-        lists.cells.length > 0 ? lists.cells : undefined,
-      )
-      .$usage("storage");
-    const photoGroup = root.createBindGroup(photoLayout, {
-      ...{ spots: places, stored, photo: view, linear, lens },
-    });
-    if (lists.edges.length > 0) {
-      compare
-        .with(photoGroup)
-        .with(root.createBindGroup(compareLayout, { edges }))
-        .dispatchWorkgroups(Math.ceil(lists.edges.length / CompareGroup));
-    }
-    return {
-      ...{ shapes, pieces, edges, cells, photoGroup },
-      destroy: () =>
-        [places, pieces, edges, cells].forEach((it) => it.destroy()),
-    };
-  }
-  let last: { of: Retouched; prepared: ReturnType<typeof prepare> } | undefined;
-
   return (
     image: WorkingTexture,
     wanted: Retouched,
     framing: Framing,
-    lens: TgpuBuffer<typeof LensSchema> & UniformFlag,
+    lens: Lens,
   ) => {
-    const { spots, photo, quarterTurns, view } = wanted;
+    const { spots, photo } = wanted;
     if (spots.length === 0) return;
-    /** Where one step across or down the photo goes in the one stored. */
-    const along = (step: Pair) => {
-      const [x, y] = storedPlaceOf(quarterTurns, step);
-      return { x: x - 0.5, y: y - 0.5 };
-    };
-    const across = along([1.5, 0.5]);
-    const down = along([0.5, 1.5]);
-    stored.write({
-      x: d.vec2f(across.x, down.x),
-      y: d.vec2f(across.y, down.y),
-      aspect: photo.width / photo.height,
-      height: photo.height,
-    });
     framingBuffer.write(toShaderFraming(framing, photo, framing.size.width));
-
-    const isSame =
-      last?.of.view === view &&
-      Equal.equals(last.of.spots, spots) &&
-      Equal.equals(last.of.lens, wanted.lens);
-    if (!last || !isSame) {
-      last?.prepared.destroy();
-      last = { of: wanted, prepared: prepare(wanted, lens) };
-    }
-    const { shapes, pieces, edges, cells, photoGroup } = last.prepared;
+    const { shapes, pieces, edges, cells, photoGroup } = prepared(wanted, lens);
     const boxes = root
       .createBuffer(
         d.arrayOf(d.vec4f, shapes.length),

@@ -1,5 +1,5 @@
 import type { PublicPageType } from "@shikanime-studio/links-sdk/contract";
-import { Avatar } from "@astryxdesign/core/Avatar";
+import { StudioAvatar } from "@shikanime-studio/design";
 import { useSortieDate } from "../../hooks/useSortieDate";
 import { iconOf } from "../../lib/links/service-of";
 import { Handle } from "./Handle";
@@ -18,7 +18,7 @@ export function PersonCard({
   return (
     <>
       <div className="flex items-center gap-5">
-        <Avatar name={name} size="lg" src={picture ?? ""} />
+        <StudioAvatar name={name} size="lg" src={picture} />
         <div className="@container min-w-0 flex-1">
           <Handle handle={handle} />
           <p className="mt-2 text-secondary wrap-anywhere">{about || name}</p>

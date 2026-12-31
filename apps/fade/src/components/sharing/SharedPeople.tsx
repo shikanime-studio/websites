@@ -1,9 +1,8 @@
 import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet } from "@effect/atom-react";
-import { StudioIconButton } from "@shikanime-studio/design";
+import { StudioAvatar, StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
@@ -39,7 +38,7 @@ export function SharedPeople({ project }: { project: ProjectPage }) {
             key={person.id}
             className="border-border flex flex-wrap items-center gap-3 border-t py-3 first:border-t-0"
           >
-            <Avatar name={person.name} src={person.image ?? ""} size="sm" />
+            <StudioAvatar name={person.name} src={person.image} size="sm" />
             <div className="min-w-0 flex-1 basis-40">
               <Text size="sm" weight="medium" maxLines={1}>
                 {person.id === you

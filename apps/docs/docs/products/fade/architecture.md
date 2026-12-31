@@ -7,7 +7,8 @@ label: Architecture
 
 Everything that touches a photo happens in the browser. The page keeps React and
 the edits. One web worker reads files and owns the graphics card. Another finds
-the people in a photo, once a mask asks for them.
+the people in a photo, once a mask asks for them. What else takes long is done
+by [small services](#small-services), each in a worker of its own.
 
 ```mermaid
 flowchart LR
@@ -35,6 +36,36 @@ flowchart LR
   ATOMS -->|small photo| FIND
   FIND -->|maps| ATOMS
 ```
+
+## Small services
+
+The page only draws itself. What reads many pixels, or compares many photos, is
+asked of a service in a web worker, so that sliders and scrolling go on.
+
+| Service        | Its one job                                              | Worker                  |
+| -------------- | -------------------------------------------------------- | ----------------------- |
+| `PhotoEngine`  | draws and exports photos, keeps their notes | `images.worker.ts`      |
+| `PhotoReader`  | makes thumbnails, reads the camera's data | `photo-reader.worker.ts` |
+| `PictureEncoder` | writes AVIF and JPEG XL, for `PhotoEngine` | `picture-encoder.worker.ts` |
+| `PeopleFinder` | finds people and their bodies                            | `people.worker.ts`      |
+| `ObjectFiller` | finds what covers a removed object                       | `filler.worker.ts`      |
+| `ShootJudge`   | looks at the photos of a shoot, and sorts them           | `shoot-judge.worker.ts` |
+| `SpotFinder`   | finds blemishes, lint and people in the background       | `spot-finder.worker.ts` |
+
+- Each has a contract of its own (`RpcGroup`), and shares nothing with the
+  others: what it needs is in the question. So it can be tested, changed and
+  replaced alone.
+- All but `PhotoEngine` use `WorkerService` of `packages/std`. They start with
+  the first question, and go after a minute without one, with their memory.
+- Only `PhotoEngine` has the graphics card, so nothing else that takes long is
+  done there: a photo has to be drawn again within a frame.
+- A picture is moved to the worker and not copied. A file goes by reference, and
+  is read there.
+- When a worker breaks, its question fails with `ServiceLost`, the page says so,
+  and the next question gets a new worker.
+
+In a service of Fade, `<name>-rpcs.ts` is the contract, `<name>-server.ts` what
+the worker does, and `<name>.ts` what the page asks.
 
 ## Edits are data
 
@@ -67,7 +98,8 @@ leaves alone.
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
 links to go wrong, since a split holds its branches. On
-screen they are a graph, laid out by `graph-layout.ts`.
+screen they are a graph, drawn by `StudioGraph` of the
+[design system](../../design/components/graph.md).
 
 ```mermaid
 flowchart LR
@@ -87,11 +119,10 @@ edits rest for a moment. It draws one at a time, so that the photo on screen
 goes first, and a node is drawn again only when something before it changed. The
 versions have such pictures too, each drawn once it is scrolled to.
 
-`graph-view.ts` decides which part of the graph is in sight. A graph that fits
-is in the middle of its whole panel. Of a longer one, the chosen step is. After
-the last step, `graph-layout.ts` has a place for the next one, `AddStep`, which
-puts it there. An empty branch is such a place too. The search adds a step after
-the chosen one instead.
+`StudioGraph` decides which part of the graph is in sight. `StepGraph.tsx` tells
+it what a step says and does. After the last step is a place for the next one,
+`AddStep`, which puts it there. An empty branch is such a place too. The search
+adds a step after the chosen one instead.
 
 The first node is the photo itself. `shownUpToAtom` shows the photo without its
 edits, or with those up to one step: `shownOverlaysAtom` has only these then,
@@ -965,14 +996,23 @@ not known there.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-It keeps **what people share on the marketplace** too, in `src/lib/market`. A
-module keeps its id, and each time it is sent is a new version. An admin accepts
-one version, the one that they saw, and it never changes after that. A version
-that nobody looks at any more loses its code. Whether someone is an admin is
-asked of Accounts each time, and nothing happens while Accounts is away. The
-server reads the settings of a preset, but never runs an effect: that is made in
-the seal, on the device of who sends, reviews or adds it. Only the number of
-times that a module was added is counted.
+It keeps **what people share** too, in `src/lib/market`. A module keeps its id,
+and each time it is sent is a new version, for one of two audiences:
+
+- **The marketplace.** An admin accepts one version, the one that they saw, and
+  it never changes after that.
+- **Who has the link**, which is the address `/modules/<id>`. The version is
+  there at once, and the page says **Not reviewed**, as nobody at the studio
+  looked at it. A newer one takes its place. It is on no list, but it can be
+  reported and stopped like the others. Once the marketplace has a version, the
+  link leads to that, and there is no other one behind it.
+
+A version that nobody looks at any more loses its code. Whether someone is an
+admin is asked of Accounts each time, and nothing happens while Accounts is
+away. The server reads the settings of a preset, but never runs an effect: that
+is made in the seal, on the device of who sends, reviews or adds it. This is why
+an effect that nobody looked at can do no more than one that was accepted. Only
+the number of times that a module was added is counted.
 
 Another app leads here with `/?link=<transfer>`. Fade copies the photos into the
 browser's storage, into a project of their own. A link that was taken in before
@@ -993,7 +1033,7 @@ other app reaches projects.
 | `/projects`            | leads to `/`, for links from before            |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
-| `/modules/<id>`        | what one does to the open photo, and its switch |
+| `/modules/<id>`        | what one does to the open photo, and its switch. The link to one that is shared |
 | `/modules/send`        | sharing one's own, and how what one sent fared; `?module=` chooses |
 | `/modules/review`      | what people sent and reported, for admins |
 | `/api/models/<id>`     | hands on a model that finds people             |

@@ -5,10 +5,10 @@ import type {
 import { Button } from "@astryxdesign/core/Button";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { useAtomSet } from "@effect/atom-react";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { longestFeedback } from "@shikanime-studio/support-sdk/feedback";
 import { useState } from "react";
-import { useChange } from "../../hooks/useChange";
 import { useRefusal } from "../../hooks/useRefusal";
 import { useWords } from "../../i18n/messages";
 import { answerTicketAtom, TicketKeys } from "../../rpc/client";

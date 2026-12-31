@@ -1,6 +1,5 @@
 import type { Result, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
-import type { ExifTagEntry } from "../codec/exif/exif";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
 import type {
@@ -19,7 +18,6 @@ import type {
   PhotoChanged,
   StorageFailed,
   TooManyPixels,
-  UnreadablePhoto,
 } from "../errors";
 import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
@@ -134,18 +132,62 @@ function inTime<A, E, R>(
 
 type Picked = ImageSource & { readonly file: File };
 
+type Client = Effect.Success<typeof newClient>;
+const newClient = RpcClient.make(ImageRpcs);
+
+/** Decodes a photo, and lets it go with the scope. */
+const openPhoto = (client: Client) =>
+  Effect.fnUntraced(function* (source: Picked) {
+    const { photo, width, height, lens, shortfall } =
+      yield* Effect.acquireRelease(client.load(source), (loaded) =>
+        Effect.ignore(client.unload(loaded)),
+      );
+    const render = (drawing: Drawing) => client.render({ photo, ...drawing });
+    return {
+      ...{ id: photo, width, height, lens, shortfall },
+      render: (drawing) => inTime(drawing, render(drawing)),
+      setPeople: (found) => client.people({ photo, found }),
+      export: (overlays, options) =>
+        client.export({ photo, overlays, options }),
+      frames: (drawings) =>
+        drawings.pipe(
+          Stream.buffer({ capacity: 1, strategy: "sliding" }),
+          Stream.mapEffect((drawing) =>
+            inTime(
+              drawing,
+              render(drawing).pipe(Effect.retry(AfterGpuLoss)),
+            ).pipe(Effect.result),
+          ),
+        ),
+    } satisfies OpenPhoto;
+  });
+
+/** Opens a working copy, and closes it with the scope. */
+const editPhoto = (client: Client) =>
+  Effect.fnUntraced(function* (source: Picked) {
+    let isDiscarded = false;
+    const { session, status, fields } = yield* Effect.acquireRelease(
+      client.open(source),
+      (opened) =>
+        Effect.suspend(() =>
+          client.close({ session: opened.session, discard: isDiscarded }),
+        ).pipe(Effect.ignore),
+    );
+    return {
+      status,
+      fields,
+      setField: (id, value) => client.edit({ session, id, value }),
+      save: (target) => client.save({ session, target }),
+      discard: Effect.sync(() => {
+        isDiscarded = true;
+      }),
+    } satisfies WorkingCopy;
+  });
+
 /** The engine as an app uses it. Messages and ids stay behind it. */
 export class PhotoEngine extends Context.Service<
   PhotoEngine,
   {
-    readonly exif: (
-      source: Picked,
-    ) => Effect.Effect<readonly ExifTagEntry[], UnreadablePhoto | WorkerGone>;
-    /** A small WebP of the photo as the camera made it. */
-    readonly thumbnail: (
-      source: Picked,
-      longEdge: number,
-    ) => Effect.Effect<Blob, UnreadablePhoto | WorkerGone>;
     /** Whether photos can be drawn here. Fails as `open` does. */
     readonly gpu: Effect.Effect<GpuInfo, DrawError | WorkerGone>;
     /** Decode a photo to draw it. Fails with `NoGpu` without WebGPU. */
@@ -165,67 +207,14 @@ export class PhotoEngine extends Context.Service<
     >;
   }
 >()("@shikanime-studio/images/worker/PhotoEngine") {
-  static readonly make = Effect.gen(function* () {
-    const client = yield* RpcClient.make(ImageRpcs);
-
-    return PhotoEngine.of({
-      exif: (source) => client.exif(source),
-      thumbnail: (source, longEdge) =>
-        client.thumbnail({ ...source, longEdge }),
+  static readonly make = Effect.map(newClient, (client) =>
+    PhotoEngine.of({
       gpu: client.gpu(),
-
       tryEffect: (effect) => client.tryEffect({ effect }),
-
-      open: Effect.fnUntraced(function* (source) {
-        const { photo, width, height, lens, shortfall } =
-          yield* Effect.acquireRelease(client.load(source), (loaded) =>
-            Effect.ignore(client.unload(loaded)),
-          );
-        const render = (drawing: Drawing) =>
-          client.render({ photo, ...drawing });
-        return {
-          ...{ id: photo, width, height, lens, shortfall },
-          render: (drawing) => inTime(drawing, render(drawing)),
-          setPeople: (found) => client.people({ photo, found }),
-          export: (overlays, options) =>
-            client.export({ photo, overlays, options }),
-          frames: (drawings) =>
-            drawings.pipe(
-              Stream.buffer({ capacity: 1, strategy: "sliding" }),
-              Stream.mapEffect((drawing) =>
-                inTime(
-                  drawing,
-                  render(drawing).pipe(Effect.retry(AfterGpuLoss)),
-                ).pipe(Effect.result),
-              ),
-            ),
-        };
-      }),
-
-      edit: Effect.fnUntraced(function* (source) {
-        let isDiscarded = false;
-        const { session, status, fields } = yield* Effect.acquireRelease(
-          client.open(source),
-          (opened) =>
-            Effect.suspend(() =>
-              client.close({
-                session: opened.session,
-                discard: isDiscarded,
-              }),
-            ).pipe(Effect.ignore),
-        );
-        return {
-          status,
-          fields,
-          setField: (id, value) => client.edit({ session, id, value }),
-          save: (target) => client.save({ session, target }),
-          discard: Effect.sync(() => {
-            isDiscarded = true;
-          }),
-        };
-      }),
-    });
-  });
+      open: openPhoto(client),
+      edit: editPhoto(client),
+    }),
+  );
 
   /** The engine in a worker of its own, stopped when the layer is. */
   static readonly layer = (spawn: () => Worker | MessagePort) =>

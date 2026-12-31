@@ -1,9 +1,9 @@
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
+import { buildArw } from "../testings/arw";
+import { buildRaf } from "../testings/raf";
 import { ArwDataView } from "./arw/arw";
-import { buildArw } from "./arw/arw-fixture";
 import { RafDataView } from "./raf/raf";
-import { buildRaf } from "./raf/raf-fixture";
 import { openRawImage } from "./raw";
 
 const size = { width: 32, height: 6, data: new Uint16Array(32 * 6) };

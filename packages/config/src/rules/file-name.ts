@@ -22,7 +22,7 @@ export function isNamedIn(way: Case, path: string): boolean {
   return words.every((word) => cases[way].test(word));
 }
 
-/** Files are called in the way given as its option. See `AGENTS.md`. */
+/** Files are called in the way given as its option. See `apps/AGENTS.md`. */
 export const fileName: Rule.RuleModule = {
   meta: {
     type: "suggestion",

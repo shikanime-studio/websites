@@ -4,8 +4,9 @@ import { ModuleSettingsSchema } from "@shikanime-studio/images/module-settings";
 import { Schema } from "effect";
 
 /**
- * What people send to the marketplace from Fade. A module keeps its id, and
- * each time it is sent is one version of it, which an admin accepts or not.
+ * What people share from Fade. A module keeps its id, and each time it is sent
+ * is one version of it. An admin accepts one for the marketplace, or not. One
+ * behind a link is there at once, and nobody looks at it.
  */
 
 /** A text that someone typed, without what is around it. */
@@ -31,10 +32,8 @@ export const WordsSchema = Schema.Struct({
   author: typed(longest.author),
   /** What it does, in one sentence, in any language. */
   about: typed(longest.about),
-  tags: Schema.Array(Schema.Literals(LookTags)).check(
-    Schema.isMinLength(1),
-    Schema.isUnique(),
-  ),
+  /** What the marketplace finds it by. Who has a link needs none. */
+  tags: Schema.Array(Schema.Literals(LookTags)).check(Schema.isUnique()),
 });
 export type SharedWords = typeof WordsSchema.Type;
 
@@ -71,11 +70,21 @@ export const KeptContentSchema = Schema.Union([
 ]);
 export type KeptContent = typeof KeptContentSchema.Type;
 
+/** For whom a version is: who has its link, or everyone once it is accepted. */
+export const Audiences = ["link", "market"] as const;
+export type Audience = (typeof Audiences)[number];
+
 export const NewVersionSchema = Schema.Struct({
   module: SharedModuleId,
+  audience: Schema.Literals(Audiences),
   words: WordsSchema,
   content: ContentSchema,
-});
+}).check(
+  Schema.makeFilter(
+    ({ audience, words }) => audience === "link" || words.tags.length > 0,
+    { message: "Expected a tag for the marketplace" },
+  ),
+);
 export type NewVersion = typeof NewVersionSchema.Type;
 
 export const VersionStates = [
@@ -84,6 +93,8 @@ export const VersionStates = [
   "returned",
   /** Its author sent another one, or took it back, before anyone looked. */
   "replaced",
+  /** For who has its link. Nobody of the studio looked at it. */
+  "linked",
 ] as const;
 
 const version = {
@@ -100,6 +111,13 @@ export const SharedModuleSchema = Schema.Struct({
   added: Schema.Int,
 });
 export type SharedModule = typeof SharedModuleSchema.Type;
+
+/** What is behind a link, and whether someone of the studio looked at it. */
+export const OpenedModuleSchema = Schema.Struct({
+  ...SharedModuleSchema.fields,
+  state: Schema.Literals(["accepted", "linked"]),
+});
+export type OpenedModule = typeof OpenedModuleSchema.Type;
 
 /** One that an admin stopped, on every device that has it, and why. */
 export const StoppedModuleSchema = Schema.Struct({
@@ -124,6 +142,8 @@ export const SentModuleSchema = Schema.Struct({
   note: Schema.NullOr(Schema.String),
   /** The version that everyone can add, if there is one. */
   shown: Schema.NullOr(Schema.Int),
+  /** The version behind its link, if nobody looked at that one. */
+  linked: Schema.NullOr(Schema.Int),
   /** Why an admin stopped it, if one did. */
   stopped: Schema.NullOr(Schema.String),
   added: Schema.Int,
@@ -170,6 +190,12 @@ export class SharedModuleNotFound extends Schema.TaggedError<SharedModuleNotFoun
 /** An admin stopped it, so there is no next version of it. */
 export class SharedModuleStopped extends Schema.TaggedError<SharedModuleStopped>()(
   "SharedModuleStopped",
+  {},
+) {}
+
+/** Everyone can add it already, so its address is the link. */
+export class AlreadyOnMarket extends Schema.TaggedError<AlreadyOnMarket>()(
+  "AlreadyOnMarket",
   {},
 ) {}
 

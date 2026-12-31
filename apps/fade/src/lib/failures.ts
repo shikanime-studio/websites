@@ -16,6 +16,7 @@ import type {
 } from "@shikanime-studio/images";
 import type { PeopleError } from "@shikanime-studio/people";
 import type { NotSignedIn } from "@shikanime-studio/sdk/session";
+import type { ServiceLost } from "@shikanime-studio/std/worker-service";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
 import type {
   DeviceAway,
@@ -38,6 +39,7 @@ import type {
   ProjectGone,
 } from "./projects/project-atoms";
 import type { LogoUnchosen, WatermarkMissing } from "./watermark/watermark";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Cause, Match, Option } from "effect";
 
 /** An encoder has no room for so many pixels. */
@@ -82,6 +84,7 @@ export type Failure =
   | ProjectNotFound
   | TooMany
   | RpcClientError
+  | ServiceLost
   | WorkerError;
 
 /** Why, and what helps. One without words does not compile. */
@@ -122,10 +125,12 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
+  ServiceLost: () => "failed.helper",
   StudioFull: () => "sync.StudioFull",
   TooMany: () => "sharing.tooMany",
   TooManyPixels: () => "export.TooManyPixels",
-  Unavailable: () => "failed.away",
+  Unavailable: (error) =>
+    capacityIn(error, Date.now()) ? "failed.outOfCapacity" : "failed.away",
   UnreadablePhoto: () => "failed.unreadable",
   WorkerError: () => "failed.engine",
   WrongSize: () => "failed.changed",

@@ -18,7 +18,7 @@ export const hiddenChoice: Rule.RuleModule = {
     schema: [],
     messages: {
       hidden:
-        "Take it as an option, and decide it in src/lib/policy.ts. See “What an app decides” in AGENTS.md.",
+        "Take it as an option, and decide it in src/lib/policy.ts. See .claude/skills/add-setting/SKILL.md.",
     },
   },
   create: (context) => {

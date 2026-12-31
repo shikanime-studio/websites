@@ -350,12 +350,17 @@ export interface BoxesOptions {
    * request, so it can renew it. Null when there is none.
    */
   readonly token: Effect.Effect<string | null>;
+  /**
+   * Whether a call says which trace it is a part of. That is for servers: a page
+   * may not send those headers to Boites, and nobody keeps its traces.
+   */
+  readonly isTraced?: boolean;
 }
 
 /** A client of Boites, for these calls. It works until its scope closes. */
 export const clientOf = <Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
-  { site, token }: BoxesOptions,
+  { site, token, isTraced = false }: BoxesOptions,
 ) =>
   RpcClient.make(group).pipe(
     Effect.provide(
@@ -370,12 +375,11 @@ export const clientOf = <Rpcs extends Rpc.Any>(
                   : HttpClientRequest.bearerToken(request, found),
               ),
             ),
-            // The headers of a trace would need Boites to allow them.
             HttpClient.transform((answer) =>
               Effect.provideService(
                 answer,
                 HttpClient.TracerPropagationEnabled,
-                false,
+                isTraced,
               ),
             ),
           ),

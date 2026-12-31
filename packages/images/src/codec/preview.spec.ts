@@ -1,9 +1,9 @@
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildRaf, XTrans } from "../testings/raf";
 import { readPreview, readRawPreview } from "./preview";
 import { RafDataView } from "./raf/raf";
-import { buildRaf, XTrans } from "./raf/raf-fixture";
 
 const read = (file: File, mimeType: string) =>
   Effect.runPromise(Effect.result(readPreview({ mimeType, file })));

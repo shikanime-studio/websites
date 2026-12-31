@@ -27,12 +27,21 @@ its own.
 - **What someone looks at** is in the address of the page: what is open over it,
   a tab, a filter or a search. A refresh, the back button and a sent link then
   show the same. Names of people and files, email addresses and messages never
-  are. "What the address says" in the `AGENTS.md` of `websites` has the details.
+  are. The skill
+  [add-page](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-page/SKILL.md)
+  has the details.
+- **States** that something goes through, such as sending a file, are a tagged
+  enum of Effect, with a function that says where each event leads, and an atom
+  that holds them. The skill
+  [add-state](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-state/SKILL.md)
+  has the details.
 - **Packages** of `websites` feel native where they are used. What our own code
   uses looks like [Effect](https://effect.website): one module for each concept,
   used as `OpenList.make`, with typed errors and no promises. What another tool
   uses looks like that tool's own: a Vite plugin in `./vite`, a component for a
-  page. "Packages" in its `AGENTS.md` has the details.
+  page. The skill
+  [write-package](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/write-package/SKILL.md)
+  has the details.
 - **Secrets** are never written in clear. See
   [Identity and secrets](../infrastructure/identity-secrets.md#secrets).
 
@@ -59,15 +68,26 @@ the browsers once with `pnpm exec playwright install`, in the folder of an app:
 ```sh
 pnpm test                       # in the folder of an app or a package
 pnpm test:e2e                   # in the folder of an app
-nix build -L .#tests.unit             # the unit tests of all of them
-nix build -L .#tests.browser.sorties  # the browser tests of an app
+nix build -L .#checks.x86_64-linux.unit-tests             # all unit tests
+nix build -L .#checks.x86_64-linux.browser-tests-sorties  # those of an app
 ```
 
-They are in `pkgs/tests`. The browser tests use `testers.playwright` of
-[`devlib`](https://github.com/shikanime-labs/devlib), which brings the browsers,
-so there is nothing to install. The dependencies come from `pnpm-lock.yaml`, and
-a new one needs no change in Nix. Tests that passed aren't run again until
-something that they use changes.
+They are checks of the flake, so `nix flake check` runs them all, which takes
+long. They are in `pkgs/tests`. The browser tests use `testers.runNixOSTest`: each
+app runs in a small NixOS, with the browsers in it, so there is nothing to
+install. The dependencies come from `pnpm-lock.yaml`, and a new one needs no
+change in Nix. Tests that passed aren't run again until something that they use
+changes.
+
+That NixOS is a container. It needs no virtualization, but a Nix with these lines
+in `/etc/nix/nix.conf`, and Linux. On a Mac, `nix flake check` runs only the unit
+tests.
+
+```ini
+auto-allocate-uids = true
+extra-experimental-features = auto-allocate-uids cgroups
+extra-system-features = uid-range
+```
 
 A test must not need the internet, as there is none in Nix.
 

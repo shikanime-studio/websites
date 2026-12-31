@@ -27,12 +27,55 @@ import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
 import layers from "../../whats-new/images/layers.webp";
+import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Send an effect or a preset to a friend by link",
+        text: "In Modules, press Share your own, choose Anyone with the link, and press Share. Your friend sees what it does to a photo of their own, and can add it. Its page says Not reviewed, as the studio hasn't looked at it.",
+      },
+      fr: {
+        title: "Envoyez un effet ou un préréglage par lien",
+        text: "Dans Modules, appuyez sur « Partager le vôtre », choisissez « Toute personne qui a le lien », puis « Partager ». On voit ce qu'il donne sur sa propre photo, et on peut l'ajouter. Sa page indique « Non relu », car le studio ne l'a pas regardé.",
+      },
+      ja: {
+        title: "エフェクトやプリセットをリンクで送る",
+        text: "「モジュール」で「自作のものを共有」を押し、「リンクを知っている人」を選んで「共有」を押します。受け取った人は自分の写真で効果を確かめて、追加できます。スタジオが確認していないため、ページには「未確認」と表示されます。",
+      },
+    },
+    picture: {
+      src: sharedByLink,
+      alt: {
+        en: "The page of the effect Soft ink, marked Not reviewed, with a photo before and after, and the button Add",
+        fr: "La page de l'effet Soft ink, marquée Non relu, avec une photo avant et après, et le bouton Ajouter",
+        ja: "「未確認」と表示されたエフェクト Soft ink のページ。使う前と後の写真と「追加」のボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Go on working while Fade looks through your photos",
+        text: "Fade no longer stands still while it checks a shoot, sorts it, or finds blemishes and lint. You can scroll, open other photos and move sliders meanwhile. The photo you edit no longer waits for thumbnails either, or for an AVIF or JPEG XL file that is being made.",
+      },
+      fr: {
+        title: "Continuez à travailler pendant que Fade examine vos photos",
+        text: "Fade ne se fige plus pendant qu'il vérifie et trie une séance, ou qu'il cherche les imperfections et les peluches. En attendant, vous pouvez faire défiler, ouvrir d'autres photos et bouger les curseurs. La photo que vous retouchez n'attend plus non plus les vignettes, ni un fichier AVIF ou JPEG XL en cours de création.",
+      },
+      ja: {
+        title: "Fade が写真を調べている間も作業を続けられます",
+        text: "撮影した写真の確認や並べ替え、肌の気になる点や服のほこりを探している間も、Fade は止まりません。その間にスクロールしたり、ほかの写真を開いたり、スライダーを動かしたりできます。サムネイルや、AVIF・JPEG XL ファイルの作成中でも、編集中の写真を待たせません。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

@@ -19,6 +19,7 @@ All paths are in
 | `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
@@ -42,10 +43,6 @@ All paths are in
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
-| `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
-| `src/lib/edits/graph-view.ts`    | which part of the graph its panel shows. Pure       |
-| `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
-| `src/hooks/edits/useGraphDrag.ts` | dragging the graph and its steps, by mouse or finger |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
 | `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
@@ -129,6 +126,7 @@ All paths are in
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |
+| `src/platform.ts`                | all that Fade has from Cloudflare, but the class of that object |
 | `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
 | `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
 | `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
@@ -172,7 +170,9 @@ All paths are in
 | `src/lib/troubleshooting/graphs.ts` | the shapes of the graphs, from those notes. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
-| `src/lib/market/market-store.ts` | what people share on the marketplace, in the database: sending, reviewing and stopping |
+| `src/lib/market/market-store.ts` | what people share, in the database: listing, opening a link, reviewing and stopping |
+| `src/lib/market/send-version.ts` | sending a module or its next version, for a link or for the marketplace |
+| `src/lib/market/sent.ts` | whether what was sent has a link, and for whom the next version is. Pure |
 | `src/lib/market/settings-faults.ts` | what keeps a preset from working for everyone. Pure |
 | `src/lib/market/market-atoms.ts` | what the server says of shared modules, and the copy on the device |
 | `src/lib/market/sendable.ts` | what someone made and can share. Pure |
@@ -190,6 +190,10 @@ All paths are in
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
+| `src/workers/photo-reader.worker.ts` | another, for thumbnails and the camera's data |
+| `src/workers/picture-encoder.worker.ts` | another, which `images.worker.ts` starts to write AVIF and JPEG XL |
+| `src/workers/shoot-judge.worker.ts` | another, which checks and sorts a shoot |
+| `src/workers/spot-finder.worker.ts` | another, which finds blemishes, lint and people in the background |
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |

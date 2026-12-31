@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { BitWriter } from "../../testings/bits";
 import { BitReader } from "./bit-reader";
-import { BitWriter } from "./bits-fixture";
 
 /** Numbers with their bits, and rows of zeros that end with a one. */
 const piece = fc.oneof(

@@ -1,6 +1,6 @@
 import type { Details } from "@shikanime-studio/transfert-sdk/details";
 import type { ChosenFile } from "../lib/boites/picking";
-import type { PhaseEvent, Problem } from "../lib/phase";
+import type { Problem } from "../lib/phase";
 import type { SendFilesType } from "../lib/waiting/send-files";
 import { useAtomSet } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
@@ -10,6 +10,7 @@ import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Cause, Effect, Exit, Predicate, Schema } from "effect";
 import { isOfBoites } from "../lib/boites/picking";
 import { dropContents, noteSentAs } from "../lib/handover/handovers";
+import { PhaseEvent } from "../lib/phase";
 import {
   bytesToSend,
   MAX_UPLOAD_SIZE,
@@ -43,7 +44,7 @@ const problemOf = (error: unknown): Problem => {
     : "failed";
 };
 
-const failed: PhaseEvent = { _tag: "fail", reason: "failed" };
+const failed = PhaseEvent.Fail({ reason: "failed" });
 
 const toSend = (file: ChosenFile) => ({
   ...{ filename: file.name, size: file.size },
@@ -135,12 +136,12 @@ export function useSendFiles() {
       await note.sentAs(null);
       const reason = problemOf(Cause.squash(exit.cause));
       const needsBoites = isLarge && reason === "notAllowed";
-      return { _tag: "fail", reason: needsBoites ? "needsBoites" : reason };
+      return PhaseEvent.Fail({ reason: needsBoites ? "needsBoites" : reason });
     }
     if (isLarge) await note.sentAs(id);
     await note.sent();
-    if (exit.value === "waiting") return { _tag: "wait" };
+    if (exit.value === "waiting") return PhaseEvent.Wait();
     const access = details.password === null ? "link" : "password";
-    return { _tag: "linkReady", id, access };
+    return PhaseEvent.LinkReady({ id, access });
   };
 }

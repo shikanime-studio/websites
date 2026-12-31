@@ -4,13 +4,13 @@ import { generated } from "@shikanime-studio/config/generated";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { constantFrom, stringMatching } from "fast-check";
 import { addressOf, libraryId } from "../../src/lib/addresses";
+import { libraries } from "../../src/lib/reference/packages";
 
 /** What someone who builds an app looks up. */
 
 const examples = readdirSync("src/components/examples").map((file) =>
   file.replace(".tsx", ""),
 );
-const libraries = readdirSync("../../packages");
 
 for (const width of [320, 1280]) {
   test(`every example draws at ${String(width)} pixels, and fits`, async ({
@@ -132,6 +132,6 @@ test("a library has its page, with what it gives", async ({ page }) => {
     .getByRole("link", { name: "Reference" })
     .click();
   await expect(
-    page.locator("#reference ~ table").first().getByRole("row").nth(1),
+    page.locator("#reference ~ .prose__table").first().getByRole("row").nth(1),
   ).toBeInViewport();
 });

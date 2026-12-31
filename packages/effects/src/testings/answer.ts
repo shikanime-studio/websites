@@ -1,5 +1,5 @@
 import type { Answer } from "../sealed/answer";
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import * as fc from "fast-check";
 import { ProblemKinds } from "../sealed/answer";
 

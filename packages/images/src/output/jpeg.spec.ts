@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyJpeg, readNotes } from "../testings/jpeg";
 import { exifSegment, profileSegment, withSegments } from "./jpeg";
-import { anyJpeg, readNotes } from "./jpeg-fixture";
 
 const bytes = fc
   .uint8Array({ maxLength: 200 })

@@ -4,6 +4,7 @@ import type * as Atom from "effect/reactivity/Atom";
 import type { AuthError } from "../auth-words";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioUserOf } from "@shikanime-studio/sdk/session";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Effect, Option, Schema } from "effect";
 import { AuthErrorSchema } from "../auth-words";
 import { signInFailedPage } from "../failure-code";
@@ -22,10 +23,15 @@ export class SessionFailure extends Schema.TaggedError<SessionFailure>()(
 const readAnswer = Schema.decodeUnknownOption(AuthErrorSchema);
 
 /** An answer that can't be read is one that says nothing. */
-const failureOf = (answer: unknown) =>
-  new SessionFailure({
-    answer: Option.getOrElse(readAnswer(answer), () => ({})),
+const failureOf = (answer: unknown) => {
+  const { message } = capacityIn(answer, Date.now()) ?? {};
+  return new SessionFailure({
+    answer:
+      message === undefined
+        ? Option.getOrElse(readAnswer(answer), () => ({}))
+        : { message },
   });
+};
 
 /** How the pages of an app know who is there, and let them in and out. */
 export interface StudioSession {

@@ -1,4 +1,5 @@
 import type { Change } from "../../whats-new/change";
+import { StudioPicture } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { byDay, dayIn } from "../../whats-new/change";
 
@@ -31,7 +32,7 @@ function Note({ change: { words, picture } }: { change: Change }) {
       <h3 className="studio-changes__title">{title}</h3>
       <p className="studio-changes__text">{text}</p>
       {picture ? (
-        <img
+        <StudioPicture
           alt={picture.alt[language]}
           className="studio-changes__picture"
           decoding="async"

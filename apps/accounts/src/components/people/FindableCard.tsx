@@ -2,7 +2,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useAtomSet, useAtomSuspense } from "@effect/atom-react";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { useChange } from "../../hooks/useChange";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useWords } from "../../i18n/messages";
 import { Findable, findableAtom } from "../../lib/atoms";
 import { Client } from "../../rpc/client";

@@ -3,18 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./added-effect": "./src/engine/added/added-effect.ts",
-    "./effect-fixture": "./src/engine/added/added-effect-fixture.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
+    "./encoder": "./src/encoder/index.ts",
     "./filler": "./src/filler/index.ts",
     "./module-settings": "./src/engine/module-settings.ts",
     "./people": "./src/engine/graph/people.ts",
-    "./plugin-fixture": "./src/engine/plugin-fixture.ts",
-    "./port-fixture": "./src/worker/port-fixture.ts",
     "./preview": "./src/codec/preview.ts",
-    "./testings/tiff-with-notes": "./src/testings/tiff-with-notes.ts",
+    "./reader": "./src/reader/index.ts",
+    "./testings/*": "./src/testings/*.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {

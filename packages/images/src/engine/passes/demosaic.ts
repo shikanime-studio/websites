@@ -77,6 +77,29 @@ export function createDemosaicKernels(sensor: SensorReader) {
   return { green, isInside };
 }
 
+/**
+ * A measured red or blue also tells about green there: the difference its
+ * neighbours agree on, taken off, gives detail the greens around missed.
+ */
+const withMeasured = (
+  own: number,
+  value: number,
+  green: number,
+  redOver: number,
+  blueOver: number,
+): d.v3f => {
+  "use gpu";
+  if (own === Cfa.green) {
+    return d.vec3f(green + redOver, green, green + blueOver);
+  }
+  const over = std.select(blueOver, redOver, own === Cfa.red);
+  const refined = std.max(0, std.mix(green, value - over, Refinement));
+  if (own === Cfa.red) {
+    return d.vec3f(value, refined, refined + blueOver);
+  }
+  return d.vec3f(refined + redOver, refined, value);
+};
+
 /** Red and blue, once green is known everywhere. */
 export function createChromaKernel(
   sensor: SensorReader,
@@ -111,22 +134,13 @@ export function createChromaKernel(
         }
       }
     }
-    const redOver = red.x / std.max(red.y, 1e-9);
-    const blueOver = blue.x / std.max(blue.y, 1e-9);
-
-    // A measured red or blue also tells about green there: the difference its
-    // neighbours agree on, taken off, gives detail the greens around missed.
-    const own = sensor.color(x, y);
-    if (own === Cfa.green) {
-      return d.vec3f(center + redOver, center, center + blueOver);
-    }
-    const value = sensor.value(x, y);
-    const over = std.select(blueOver, redOver, own === Cfa.red);
-    const refined = std.max(0, std.mix(center, value - over, Refinement));
-    if (own === Cfa.red) {
-      return d.vec3f(value, refined, refined + blueOver);
-    }
-    return d.vec3f(refined + redOver, refined, value);
+    return withMeasured(
+      sensor.color(x, y),
+      sensor.value(x, y),
+      center,
+      red.x / std.max(red.y, 1e-9),
+      blue.x / std.max(blue.y, 1e-9),
+    );
   };
 }
 
@@ -295,6 +309,70 @@ export const finishPass = tgpu.computeFn({
   }
 });
 
+/** What the shaders have to know of a sensor. */
+function uniformsOf(sensor: SensorImage): d.Infer<typeof Uniforms> {
+  const { whiteBalance, colorMatrix, black, white, crop } = sensor;
+  // The smallest gain is 1, so that every channel can reach white.
+  const lowest = Math.min(...whiteBalance);
+  const [r, g, b] = whiteBalance;
+  const cell = (i: number) => colorMatrix[i] ?? 0;
+  const row = (i: number) =>
+    d.vec3f(cell(i * 3), cell(i * 3 + 1), cell(i * 3 + 2));
+  return {
+    balance: d.vec3f(r / lowest, g / lowest, b / lowest),
+    black,
+    range: white - black,
+    ...{ toRed: row(0), toGreen: row(1), toBlue: row(2) },
+    crop: d.vec2u(crop.x, crop.y),
+  };
+}
+
+/** A sensor image on the GPU, for as long as it is drawn. */
+function sendSensor(root: TgpuRoot, sensor: SensorImage) {
+  const raw = root
+    .createTexture({
+      size: [sensor.width, sensor.height],
+      format: "r16uint",
+    })
+    .$usage("sampled");
+  raw.write(sensor.data);
+  const uniforms = root
+    .createBuffer(Uniforms, uniformsOf(sensor))
+    .$usage("uniform");
+  const pattern = root
+    .createBuffer(d.arrayOf(d.u32, 36), [...sensor.pattern])
+    .$usage("storage");
+  return {
+    group: root.createBindGroup(sensorLayout, {
+      uniforms,
+      pattern,
+      sensor: raw,
+    }),
+    destroy: () => [raw, uniforms, pattern].forEach((it) => it.destroy()),
+  };
+}
+
+/** What one step leaves for the next. */
+function createSteps(root: TgpuRoot, { width, height, crop }: SensorImage) {
+  const greens = root
+    .createTexture({ size: [width, height], format: "r32float" })
+    .$usage("sampled", "storage");
+  const camera = root
+    .createTexture({
+      size: [crop.width, crop.height],
+      format: WorkingFormat,
+    })
+    .$usage("sampled", "storage");
+  return {
+    greens,
+    camera,
+    destroy: () => [greens, camera].forEach((it) => it.destroy()),
+  };
+}
+
+const groupsOf = ({ width, height }: { width: number; height: number }) =>
+  [Math.ceil(width / Group), Math.ceil(height / Group)] as const;
+
 export function createDemosaicStage(root: TgpuRoot) {
   const greenPipeline = root.createComputePipeline({ compute: greenPass });
   const colorPipeline = root.createComputePipeline({ compute: colorPass });
@@ -307,64 +385,21 @@ export function createDemosaicStage(root: TgpuRoot) {
       d.WgslStorageTexture2d<typeof WorkingFormat, "write-only">
     >,
   ) => {
-    const size = [sensor.width, sensor.height] as const;
-    const raw = root
-      .createTexture({ size, format: "r16uint" })
-      .$usage("sampled");
-    raw.write(sensor.data);
-    const greens = root
-      .createTexture({ size, format: "r32float" })
-      .$usage("sampled", "storage");
-    const camera = root
-      .createTexture({
-        size: [sensor.crop.width, sensor.crop.height],
-        format: WorkingFormat,
-      })
-      .$usage("sampled", "storage");
-    // The smallest gain is 1, so that every channel can reach white.
-    const lowest = Math.min(...sensor.whiteBalance);
-    const [r, g, b] = sensor.whiteBalance;
-    const cell = (i: number) => sensor.colorMatrix[i] ?? 0;
-    const row = (i: number) =>
-      d.vec3f(cell(i * 3), cell(i * 3 + 1), cell(i * 3 + 2));
-    const uniforms = root
-      .createBuffer(Uniforms, {
-        balance: d.vec3f(r / lowest, g / lowest, b / lowest),
-        black: sensor.black,
-        range: sensor.white - sensor.black,
-        toRed: row(0),
-        toGreen: row(1),
-        toBlue: row(2),
-        crop: d.vec2u(sensor.crop.x, sensor.crop.y),
-      })
-      .$usage("uniform");
-    const pattern = root
-      .createBuffer(d.arrayOf(d.u32, 36), [...sensor.pattern])
-      .$usage("storage");
-    const group = root.createBindGroup(sensorLayout, {
-      uniforms,
-      pattern,
-      sensor: raw,
-    });
-    const groups = (width: number, height: number) =>
-      [Math.ceil(width / Group), Math.ceil(height / Group)] as const;
-    const cropGroups = groups(sensor.crop.width, sensor.crop.height);
+    const sent = sendSensor(root, sensor);
+    const { greens, camera, destroy } = createSteps(root, sensor);
     greenPipeline
-      .with(group)
+      .with(sent.group)
       .with(root.createBindGroup(greenLayout, { green: greens }))
-      .dispatchWorkgroups(...groups(sensor.width, sensor.height));
+      .dispatchWorkgroups(...groupsOf(sensor));
     colorPipeline
-      .with(group)
+      .with(sent.group)
       .with(root.createBindGroup(colorLayout, { green: greens, camera }))
-      .dispatchWorkgroups(...cropGroups);
+      .dispatchWorkgroups(...groupsOf(sensor.crop));
     finishPipeline
-      .with(group)
+      .with(sent.group)
       .with(root.createBindGroup(finishLayout, { camera, image: output }))
-      .dispatchWorkgroups(...cropGroups);
-    raw.destroy();
-    greens.destroy();
-    camera.destroy();
-    uniforms.destroy();
-    pattern.destroy();
+      .dispatchWorkgroups(...groupsOf(sensor.crop));
+    sent.destroy();
+    destroy();
   };
 }

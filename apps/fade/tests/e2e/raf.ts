@@ -1,8 +1,5 @@
 import type { FolderFile } from "./folder";
-import {
-  buildRaf,
-  XTrans,
-} from "../../../../packages/images/src/codec/raf/raf-fixture";
+import { buildRaf, XTrans } from "@shikanime-studio/images/testings/raf";
 import { LensTag } from "../../../../packages/images/src/codec/raf/raf-lens";
 
 const [width, height, black] = [120, 96, 1000];

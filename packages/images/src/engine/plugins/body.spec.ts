@@ -1,8 +1,8 @@
 import type { Body, BodyPart } from "../graph/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyBody } from "../../testings/people";
 import { BodyParts } from "../graph/people";
-import { anyBody } from "../graph/people-fixture";
 import { followedBody, movesOfShapes } from "../passes/shape-moves";
 import { body } from "./body";
 

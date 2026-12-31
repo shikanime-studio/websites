@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { readingOrder } from "@shikanime-studio/guide/order";
 import { constantFrom } from "fast-check";
 import { libraryId, pathOf } from "../../src/lib/addresses";
+import { libraries } from "../../src/lib/reference/packages";
 
 /** A page as its file in `docs/` has it, to compare the site with. */
 export interface WrittenPage extends Placed {
@@ -49,20 +50,18 @@ const inDocs: readonly WrittenPage[] = readdirSync(docs, {
   });
 
 /** A package has its README as its page. */
-const inPackages: readonly WrittenPage[] = readdirSync(packages).map(
-  (library) => {
-    const file = `${library}/README.md`;
-    const text = readFileSync(`${packages}${file}`, "utf8");
-    return {
-      file: `packages/${file}`,
-      title: valueOf(heading, text, file),
-      text,
-      path: libraryId(library),
-      label: library,
-      position: 2,
-    };
-  },
-);
+const inPackages: readonly WrittenPage[] = libraries.map((library) => {
+  const file = `${library}/README.md`;
+  const text = readFileSync(`${packages}${file}`, "utf8");
+  return {
+    file: `packages/${file}`,
+    title: valueOf(heading, text, file),
+    text,
+    path: libraryId(library),
+    label: library,
+    position: 2,
+  };
+});
 
 export const written: readonly WrittenPage[] = [...inDocs, ...inPackages];
 

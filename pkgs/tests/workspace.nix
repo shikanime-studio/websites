@@ -1,17 +1,15 @@
 {
-  autoPatchelfHook,
-  cacert,
   callPackage,
   lib,
   nodejs_24,
+  playwright-test,
   pnpm_10,
-  stdenv,
 }:
 
 # What every test of this repository starts from: the sources of some
-# workspaces and of all that they use, with their dependencies installed. It
-# gives the arguments of a derivation, and not a derivation: an installed copy
-# has 2 GB, which nobody wants to keep in a store for each change.
+# workspaces and of all that they use, and how to install their dependencies. It
+# is no derivation: an installed copy has 2 GB, which nobody wants to keep in a
+# store for each change.
 
 let
   pnpm = pnpm_10.override { nodejs-slim = nodejs_24; };
@@ -82,50 +80,53 @@ let
   chosen = if names == [ ] then lib.attrNames workspaces else withUsed names;
 in
 {
-  # Tests listen on ports of the machine, which macOS has to be told.
-  __darwinAllowLocalNetworking = true;
-  configurePhase = ''
-    runHook preConfigure
-    export HOME="$TMPDIR"
-    node ${./serve-registry.mjs} ${registry} "$TMPDIR/registry" &
-    while [ ! -s "$TMPDIR/registry" ]; do sleep 0.1; done
-    # The version of pnpm in `package.json` would have to be downloaded. In a
-    # file, this also reaches a pnpm that a test starts.
-    mkdir -p "$HOME/.config/pnpm"
-    echo manage-package-manager-versions=false > "$HOME/.config/pnpm/rc"
-    export npm_config_registry="$(<"$TMPDIR/registry")"
-    pnpm install --frozen-lockfile --ignore-scripts --reporter=append-only ${
-      lib.escapeShellArgs (lib.optionals (names != [ ]) (map (name: "--filter=${name}") chosen))
-    }
-    kill %1
-    patchShebangs node_modules/.pnpm >/dev/null
-    runHook postConfigure
-  '';
   env = {
     CI = "true";
     # Nobody answers in the sandbox.
     CLOUDFLARE_CF_FETCH_ENABLED = "false";
     WRANGLER_SEND_METRICS = "false";
   };
+  # Installs the dependencies, in a copy of `src`.
+  install = ''
+    node ${./serve-registry.mjs} ${registry} "$HOME/registry" &
+    while [ ! -s "$HOME/registry" ]; do sleep 0.1; done
+    # The version of pnpm in `package.json` would have to be downloaded. In a
+    # file, this also reaches a pnpm that a test starts.
+    mkdir -p "$HOME/.config/pnpm"
+    echo manage-package-manager-versions=false > "$HOME/.config/pnpm/rc"
+    npm_config_registry="$(<"$HOME/registry")"
+    export npm_config_registry
+    pnpm install --frozen-lockfile --ignore-scripts --reporter=append-only ${
+      lib.escapeShellArgs (lib.optionals (names != [ ]) (map (name: "--filter=${name}") chosen))
+    }
+    kill %1
+  '';
   nativeBuildInputs = [
-    # Workerd does not start without, also when it asks nobody.
-    cacert
     nodejs_24
     pnpm
-  ]
-  ++ lib.optional stdenv.hostPlatform.isLinux autoPatchelfHook;
-  # Workerd comes from npm as a program for a usual Linux, and looks for its
-  # loader and libraries. What Node loads into itself finds them there, and
-  # sharp breaks when it is changed.
-  preBuild = lib.optionalString stdenv.hostPlatform.isLinux ''
-    addAutoPatchelfSearchPath ${lib.getLib stdenv.cc.cc}/lib
-    autoPatchelf node_modules/.pnpm/@cloudflare+workerd-*
-  '';
+  ];
   src = sourceOf (
     manifests
     # Tailwind looks for class names in all that is not ignored, and reloads the
     # page when that changes.
     ++ [ (root + "/.gitignore") ]
+    # A test checks what agents read. It stands beside the workspaces.
+    ++ lib.optionals whole [
+      (root + "/.claude")
+      (root + "/AGENTS.md")
+      (root + "/apps/AGENTS.md")
+      (root + "/packages/AGENTS.md")
+    ]
     ++ map (name: root + "/${workspaces.${name}}") (if whole then lib.attrNames workspaces else chosen)
   );
+  # A browser only works with the Playwright that it was built for, so the one
+  # of the project gives way to that of nixpkgs.
+  usePlaywright = ''
+    for package in @playwright/test playwright playwright-core; do
+      for installed in node_modules/.pnpm/*/node_modules/"$package"; do
+        rm -r "$installed"
+        ln -s ${playwright-test}/lib/node_modules/$package "$installed"
+      done
+    done
+  '';
 }

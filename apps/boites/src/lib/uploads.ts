@@ -221,29 +221,30 @@ const quotaOf = (store: Store, box: OpenBox) =>
 
 /** In a statement: there is room for it, for its owner and for everyone. */
 const hasRoom = (
-  store: Store,
   { owner }: OpenBox,
   size: number,
   quota: number | null,
+  mostOfAll: number,
 ) =>
   quota === null
     ? sql`true`
     : sql`${usedBy(owner)} + ${size} <= ${quota}
-        and ${usedByAll} + ${size} <= ${store.mostOfAll}`;
+        and ${usedByAll} + ${size} <= ${mostOfAll}`;
 
 /** Writes the upload down and counts its bytes, if there is room for it. */
-const register = (
+const register = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
   id: string,
   what: Upload,
   quota: number | null,
-) => {
+) {
   const { db } = store;
+  const mostOfAll = yield* store.mostOfAll;
   const { kind, size } = what;
   const { entry, over, folder, name } = placeOf(what);
   const known = sql`exists (select 1 from upload where id = ${id})`;
-  return attemptOnce(() =>
+  return yield* attemptOnce(() =>
     db.batch([
       // One that is there already fails here, so that it is not counted twice.
       // Every column, in the order of the schema.
@@ -251,7 +252,7 @@ const register = (
           ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
           ${size}, null, ${asKept(Date.now())}, null, null,
           ${box.storage}
-        where ${known} or (${hasRoom(store, box, size, quota)}
+        where ${known} or (${hasRoom(box, size, quota, mostOfAll)}
           and not exists (select 1 from content where id = ${id}))`),
       db
         .update(people)
@@ -259,7 +260,7 @@ const register = (
         .where(and(eq(people.id, box.owner), known)),
     ]),
   );
-};
+});
 
 /** Whose room was too small: that of its owner, or that of everyone. */
 const whoseIsFull = (
@@ -546,9 +547,6 @@ export const finish = Effect.fnUntraced(function* (
   return yield* Effect.tapError(place, () => forgetStray(store, storage, row));
 });
 
-/** How many are given up in one go. Each is asked of the storage by itself. */
-const Together = 50;
-
 interface GivenUp {
   readonly row: UploadRow;
   readonly owner: string;
@@ -556,7 +554,7 @@ interface GivenUp {
 
 /** What was given up and is not erased yet, in one box or in all of them. */
 const findGivenUp = (
-  { db }: Store,
+  { db, policy }: Store,
   box: string | undefined,
 ): Effect.Effect<GivenUp[], Unavailable> =>
   attempt(() =>
@@ -572,7 +570,7 @@ const findGivenUp = (
       )
       // A storage that is away should not keep the others waiting each time.
       .orderBy(sql`random()`)
-      .limit(Together),
+      .limit(policy.mostGivenUp),
   );
 
 /** Whether its bytes are gone. A storage that is away is asked another time. */

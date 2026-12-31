@@ -8,8 +8,10 @@ import {
   layerRoom,
   roomCalls,
 } from "@shikanime-studio/vfs/device";
-import { DurableObject, env } from "cloudflare:workers";
+// eslint-disable-next-line platform/host-import -- The room is a part of the host.
+import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer, Option, Schema } from "effect";
+import { deviceRoomOf } from "../../platform";
 import { identity } from "../auth";
 import { telemetry } from "../telemetry";
 import { deviceAt, DevicesPath } from "./device-address";
@@ -142,5 +144,5 @@ export async function answerDevices(
   if (refusal) return refusal;
   const user = await identity.userOf(request.headers);
   if (!user) return new Response("Not signed in", { status: 401 });
-  return env.DEVICE_ROOMS.getByName(user.id).fetch(request);
+  return deviceRoomOf(user.id).fetch(request);
 }

@@ -6,7 +6,16 @@ import * as Files from "@shikanime-studio/boites-sdk/files";
 import { contentsOf, Unavailable, Vfs } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { describeLaws } from "@shikanime-studio/vfs/testings/laws";
-import { Context, Effect, Layer, Predicate, Result, Stream } from "effect";
+import {
+  Context,
+  Effect,
+  Layer,
+  Option,
+  Predicate,
+  Result,
+  Stream,
+  Tracer,
+} from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -512,6 +521,36 @@ describe("who may ask", () => {
     const callerOf = () => new Unavailable({ message: "down" });
     const error = await send({}, { callerOf });
     expect(error).toMatchObject({ _tag: "Unavailable" });
+  });
+
+  it("goes on from the trace of the app that asks", async () => {
+    const callers: unknown[] = [];
+    const tracer = Tracer.make({
+      span: (made) => {
+        const parent = Option.getOrUndefined(made.parent);
+        if (parent?._tag === "ExternalSpan") callers.push(parent.traceId);
+        return new Tracer.NativeSpan(made);
+      },
+    });
+    const asked = Effect.gen(function* () {
+      const { traceId } = yield* Effect.orDie(Effect.currentSpan);
+      const api = yield* clientOf(BoitesRpcs, {
+        site: Site,
+        token: Effect.succeed(null),
+        isTraced: true,
+      });
+      yield* Effect.flip(api.box({ box: "drive" }));
+      return traceId;
+    });
+    const traceId = await asked.pipe(
+      Effect.scoped,
+      Effect.withSpan("asks"),
+      provideServer(platform, {
+        telemetry: Layer.succeed(Tracer.Tracer, tracer),
+      }),
+      Effect.runPromise,
+    );
+    expect(new Set(callers)).toEqual(new Set([traceId]));
   });
 
   it("answers no page that it does not know", async () => {

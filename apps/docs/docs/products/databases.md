@@ -70,8 +70,8 @@ flowchart LR
 
 The studio site and Docs have no database. Fade's knows who is
 signed in, the projects that people share, and the effects and presets that they
-send to the marketplace. Photos and edits stay on the device or in a box of
-Boites.
+share by link or on the marketplace. Photos and edits stay on the device or in a
+box of Boites.
 
 Projects were in Accounts before, and kept their ids.
 
@@ -314,9 +314,30 @@ See [Transfert architecture](./transfert/architecture.md#the-data).
 5. Add the column to [Relations between apps](#relations-between-apps), in the
    same pull request.
 
-How to name tables and store dates, choices and people is in the repository's
-[AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md),
-under "Databases".
+How to name tables and store dates, choices and people is in the
+skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/change-database/SKILL.md).
+
+## When a free limit is reached
+
+The studio stays on Cloudflare's free plan. D1 reads 5 million rows and writes
+100,000 a day for all apps together, and Workers AI has 10,000 neurons a day.
+Past that, both refuse until midnight UTC. Nothing works around it: every app
+says **The service is out of capacity**, and when it works again.
+
+- `capacityIn` of `packages/std/src/out-of-capacity.ts` finds it in an error,
+  however often that was wrapped.
+- `answerRpc` then answers with status 503 and `Retry-After`. A page takes it for
+  no answer: it shows the copy that it has, and sends changes again later.
+- `toWords` of `packages/foundation/src/failure.ts` has the words. A new error
+  needs none of its own for it, as long as it keeps its cause or its message.
+- What was refused isn't paid for with credit.
+
+R2 has no such limit: past 10 GB it bills. The limits `limit-studio-*` of
+`packages/flags` stop it before.
+
+Past 100,000 requests a day, Cloudflare answers with an error page of its own,
+number 1027, before any app is asked. Only a page that is open already can say
+it in the words above.
 
 ## What's next
 

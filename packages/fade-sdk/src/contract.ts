@@ -18,11 +18,13 @@ import {
 } from "./project";
 import { GivenRoleSchema, ProjectRoleSchema } from "./roles";
 import {
+  AlreadyOnMarket,
   MarketSchema,
   NewVersionSchema,
   NoLongerWaiting,
   NotAnAdmin,
   Note,
+  OpenedModuleSchema,
   ReviewSchema,
   RoleUnknown,
   SentModuleSchema,
@@ -97,6 +99,7 @@ const market = RpcGroup.make(
     /** Which version of it this is. */
     success: Schema.Int,
     error: Schema.Union([
+      AlreadyOnMarket,
       SharedModuleNotFound,
       SharedModuleStopped,
       SharesTooMany,
@@ -202,9 +205,14 @@ const people = RpcGroup.make(
   }),
 );
 
-/** Everyone sees and adds what is on the marketplace. */
+/** Everyone sees and adds what is on the marketplace, or behind a link. */
 const visitors = RpcGroup.make(
   Rpc.make("listMarket", { success: MarketSchema }),
+  Rpc.make("openModule", {
+    payload: Schema.Struct(inModule),
+    success: OpenedModuleSchema,
+    error: SharedModuleNotFound,
+  }),
   Rpc.make("countAdded", { payload: Schema.Struct(inModule) }),
 ).middleware(Visited);
 

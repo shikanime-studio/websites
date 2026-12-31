@@ -36,8 +36,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The file is not there any more. It may have been moved or deleted.",
     "failed.engine":
       "What draws the photos stopped. Reload the page: your edits are kept.",
+    "failed.helper":
+      "A part of Fade that works in the background stopped. Try again, or reload the page.",
     "failed.projectGone":
       "This project is not here any more, or it is from a newer Fade. Reload the page.",
+    "failed.outOfCapacity": "The service is out of capacity. Try again later.",
     "failed.away":
       "The place where the photos are did not answer. Check your connection, then try again.",
     "failed.unreadable":
@@ -405,7 +408,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.Unavailable": "The drive did not answer. Fade tries again.",
     "sync.Full": "There is no room left in the drive.",
     "sync.StudioFull":
-      "The studio's storage is full at the moment. Your photos stay on this device.",
+      "The service is out of capacity. Your photos stay on this device.",
     "sync.BadName": "The drive can't keep a file of this name.",
     "sync.EditsTooNew": "A newer version of Fade edited it. Refresh this page.",
     "sync.EditsUnreadable": "The edits in its file can't be read.",
@@ -1347,8 +1350,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le fichier n'est plus là. Il a peut-être été déplacé ou supprimé.",
     "failed.engine":
       "Ce qui dessine les photos s'est arrêté. Rechargez la page : vos retouches sont gardées.",
+    "failed.helper":
+      "Une partie de Fade qui travaille en arrière-plan s'est arrêtée. Réessayez, ou rechargez la page.",
     "failed.projectGone":
       "Ce projet n'est plus là, ou vient d'un Fade plus récent. Rechargez la page.",
+    "failed.outOfCapacity": "Le service est saturé. Réessayez plus tard.",
     "failed.away":
       "L'endroit où sont les photos n'a pas répondu. Vérifiez votre connexion, puis réessayez.",
     "failed.unreadable":
@@ -1730,7 +1736,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.Unavailable": "Le drive n'a pas répondu. Fade réessaie.",
     "sync.Full": "Il n'y a plus de place dans le drive.",
     "sync.StudioFull":
-      "L'espace du studio est plein pour le moment. Vos photos restent sur cet appareil.",
+      "Le service est saturé. Vos photos restent sur cet appareil.",
     "sync.BadName": "Le drive ne peut pas garder un fichier de ce nom.",
     "sync.EditsTooNew":
       "Une version plus récente de Fade l'a modifiée. Rechargez cette page.",
@@ -2697,8 +2703,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ファイルが見つかりません。移動または削除された可能性があります。",
     "failed.engine":
       "写真を描画する機能が停止しました。ページを再読み込みしてください。編集は保存されています。",
+    "failed.helper":
+      "バックグラウンドで動く Fade の一部が止まりました。もう一度試すか、ページを再読み込みしてください。",
     "failed.projectGone":
       "このプロジェクトはもうないか、新しい Fade で作られています。ページを再読み込みしてください。",
+    "failed.outOfCapacity":
+      "サービスの容量が上限に達しています。しばらくしてからもう一度お試しください。",
     "failed.away":
       "写真の保存先から応答がありません。接続を確認して、もう一度お試しください。",
     "failed.unreadable":
@@ -3066,7 +3076,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ドライブが応答しませんでした。Fade がもう一度試します。",
     "sync.Full": "ドライブに空きがありません。",
     "sync.StudioFull":
-      "現在、スタジオの保存容量がいっぱいです。写真はこの端末に残っています。",
+      "サービスの容量が上限に達しています。写真はこの端末に残っています。",
     "sync.BadName": "この名前のファイルはドライブに保存できません。",
     "sync.EditsTooNew":
       "新しいバージョンの Fade で編集されています。このページを再読み込みしてください。",

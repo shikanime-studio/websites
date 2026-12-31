@@ -13,7 +13,7 @@ export const hostImport: Rule.RuleModule = {
     type: "problem",
     schema: [],
     messages: {
-      host: "Take it from src/platform.ts. See “Where an app runs” in AGENTS.md.",
+      host: "Take it from src/platform.ts. See .claude/skills/add-setting/SKILL.md.",
     },
   },
   create: (context) => ({

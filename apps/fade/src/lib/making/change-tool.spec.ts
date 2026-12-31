@@ -2,7 +2,7 @@ import type { AddedEffect } from "@shikanime-studio/images";
 import type { Trouble } from "../effects/own-effects";
 import type { Made } from "./change-tool";
 import { ProblemKinds } from "@shikanime-studio/effects";
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import { Effect, Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

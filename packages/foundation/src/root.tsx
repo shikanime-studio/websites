@@ -2,12 +2,15 @@ import type { Catalogs } from "@shikanime-studio/design/i18n";
 import type { ReactNode } from "react";
 import type { StudioSession } from "./auth/studio-session";
 import type { OneTap } from "./components/auth/OneTapPrompt";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
 import { ToastViewport } from "@astryxdesign/core/Toast";
 import { RegistryProvider } from "@effect/atom-react";
-import { StudioHead, StudioThemeColor } from "@shikanime-studio/design";
+import {
+  StudioHead,
+  StudioThemeColor,
+  useIsNarrow,
+} from "@shikanime-studio/design";
 import { StudioI18n, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import {
@@ -22,6 +25,8 @@ import { useEffect } from "react";
 import { SessionContext } from "./auth/use-session";
 import { OneTapPrompt } from "./components/auth/OneTapPrompt";
 import { isShell } from "./shell";
+// Listens from the start, as a browser offers to install the app only once.
+import "./install/offers";
 
 export interface StudioSurfaceProps {
   /** The app's words. */
@@ -41,7 +46,7 @@ const ON_A_PHONE = { position: "topEnd", inset: { top: 48 } } as const;
  * it comes from above. Only the parts inside it find this place.
  */
 function Messages({ children }: { children: ReactNode }) {
-  const isPhone = useMediaQuery("(max-width: 767.98px)");
+  const isPhone = useIsNarrow();
   return (
     <ToastViewport maxVisible={4} {...(isPhone && ON_A_PHONE)}>
       {children}

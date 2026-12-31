@@ -1,8 +1,8 @@
 import type { TicketType } from "@shikanime-studio/support-sdk/contract";
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { useChange } from "../../hooks/useChange";
 import { useRefusal } from "../../hooks/useRefusal";
 import { useWords } from "../../i18n/messages";
 import { assignTicketAtom, helpersAtom, TicketKeys } from "../../rpc/client";

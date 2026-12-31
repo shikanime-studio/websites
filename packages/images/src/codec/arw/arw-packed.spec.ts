@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { packBlock } from "./arw-fixture";
+import { packBlock } from "../../testings/arw";
 import { readPackedPixels, shiftOf, toneCurveOf } from "./arw-packed";
 
 const Highest = 0x7ff;

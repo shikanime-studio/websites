@@ -34,6 +34,9 @@ and this package puts the rest around it:
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
+| `./task`           | `Task`: how far something is that someone asked for                             |
+| `./use-task`       | `useTask`: does it, and tells how far it is                                     |
+| `./use-change`     | `useChange`: the same, with a toast when it fails                               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
@@ -77,6 +80,22 @@ An app whose state is read outside of its pages too, such as Fade, takes
 Both also hold the place where `useToast` shows its messages: at the foot of the
 window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## Installing the app
+
+`AppHeader` has a line for it behind the key of the settings, and on the first
+page of the app a card for who comes back on a later day. `src/install` decides
+what they say:
+
+| The browser                          | They                                    |
+| ------------------------------------ | --------------------------------------- |
+| lets a page ask (Chrome, Edge)       | open its window                         |
+| has a menu for it (Firefox on Android, Safari) | say what to press             |
+| says nothing                         | no card. The line says where to look    |
+| shows the app in a window of its own | are gone                                |
+
+The device remembers the first day and the answer, in `studio-install`.
+`testInstall` of `config/install-page` checks it in an app.
 
 ## The search
 
@@ -360,13 +379,18 @@ const refusals = Match.typeTags<NameTaken | Full, string>()({
 });
 
 function useRename() {
-  const failure = useFailure();
-  return async (name: string) => {
-    const exit = await rename({ payload: { name } }); // in "promiseExit" mode
-    if (Exit.isFailure(exit)) toast({ body: failure(exit.cause, refusals) });
+  const { change, isChanging } = useChange();
+  return {
+    isRenaming: isChanging,
+    // In "promiseExit" mode. A toast says what went wrong.
+    rename: (name: string) =>
+      change(() => rename({ payload: { name } }), refusals),
   };
 }
 ```
+
+Where the words belong on the page and not in a toast, `useTask` gives a `Task`:
+`Idle`, `Running`, `Done`, or `Failed` with `why`.
 
 `<FailureText cause={…} own={refusals} />` stands in place of what could not be
 read. A feature without errors of its own gives `nothingOwn`.
@@ -407,13 +431,12 @@ and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
 How to write one is in `.claude/skills/whats-new/SKILL.md`.
 
-### Feedback
+### Talking with the studio
 
-On the same page people say what they think of the app. `WhatsNew` has the form,
-`./feedback`, for the `app` that it is given. Support makes a ticket of it.
-Who is signed in is known by their account, which Accounts vouches for, and reads
-the answer in the ticket. Who isn't can leave an email address. Once it is sent,
-only the message is left of the form.
+On the same page, `WhatsNew` links to the studio's server on Discord, and says
+where to write in private. The invitation is `studioDiscord` of
+`packages/design`. `./feedback`, the form that opens a ticket, is left for the
+page of Support.
 
 ## The legal pages
 
@@ -528,7 +551,7 @@ tell(userIds, {
 });
 ```
 
-- `newsWords` writes it in all three languages, as only the reader's page knows
+- `newsWords` writes it in every language, as only the reader's page knows
   which one is theirs. It cuts what is too long.
 - `key` is what it is about. With `replaces`, news with the same key takes the
   place of the last. Without, it is told once.

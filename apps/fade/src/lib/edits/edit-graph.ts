@@ -2,6 +2,8 @@ import type { Graph as DrawnGraph } from "@shikanime-studio/images";
 import { BlendModeSchema, OverlaySchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 
+export { placeBeside, placesIn } from "@shikanime-studio/design/graph/places";
+
 /**
  * The steps of an edit, and how to find and move them. A graph is a series of
  * steps. A step is an overlay, or a split with branches that are series again.
@@ -100,20 +102,6 @@ export const stepsIn = (graph: Graph): readonly Step[] =>
 export const layersIn = (graph: Graph): readonly Layer[] =>
   stepsIn(graph).filter((step): step is Layer => !isSplit(step));
 
-/**
- * What can be followed by a step: the steps, and the starts of branches. They
- * are in the order of the drawing, so a split comes after what is in it.
- */
-export const placesIn = (graph: Graph): readonly string[] =>
-  graph.flatMap((step) =>
-    isSplit(step)
-      ? [
-          ...step.branches.flatMap(({ id, steps }) => [id, ...placesIn(steps)]),
-          step.id,
-        ]
-      : [step.id],
-  );
-
 const mapBranches = (
   split: Split,
   change: (branch: Branch) => Graph,
@@ -185,33 +173,6 @@ export function graphUpTo(graph: Graph, id: string): Graph | undefined {
     }
   }
   return undefined;
-}
-
-/** The places in a step, which go where it goes. Its own is the last. */
-export const placesOf = (graph: Graph, id: string): readonly string[] =>
-  placesIn(stepsIn(graph).filter((step) => step.id === id));
-
-/** What a step follows now. None for the first of the graph. */
-export function placeBefore(graph: Graph, id: string): string | undefined {
-  const [first] = placesOf(graph, id);
-  const places = placesIn(graph);
-  return first === undefined ? undefined : places[places.indexOf(first) - 1];
-}
-
-/**
- * What a step has to follow to go one place earlier or later: past its
- * neighbour, or in or out of a branch. None at the ends of the graph.
- */
-export function placeBeside(
-  graph: Graph,
-  id: string,
-  by: -1 | 1,
-): string | undefined {
-  const own = placesOf(graph, id);
-  const now = placeBefore(graph, id);
-  if (now === undefined) return undefined;
-  const places = placesIn(graph).filter((place) => !own.includes(place));
-  return places[places.indexOf(now) + by];
 }
 
 /** The same graph, with ids of its own. */

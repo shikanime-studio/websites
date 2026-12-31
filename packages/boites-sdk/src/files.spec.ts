@@ -51,3 +51,28 @@ it("takes whatever is not an answer of Boites for no answer", async () => {
     ),
   );
 });
+
+it("says which trace a call is a part of only when it is told to", async () => {
+  const site = "https://boites.test";
+  await fc.assert(
+    fc.asyncProperty(
+      fc.option(fc.boolean(), { nil: undefined }),
+      async (isTraced) => {
+        const asked: Request[] = [];
+        const token = Effect.succeed(null);
+        const options = {
+          site,
+          token,
+          ...(isTraced === undefined ? {} : { isTraced }),
+        };
+        await listing(options, (input, init) => {
+          asked.push(new Request(input, init));
+          return Promise.resolve(new Response(null, { status: 503 }));
+        });
+        expect(asked.map(({ headers }) => headers.has("traceparent"))).toEqual([
+          isTraced === true,
+        ]);
+      },
+    ),
+  );
+});

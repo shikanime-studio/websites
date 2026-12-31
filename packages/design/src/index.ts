@@ -1,6 +1,16 @@
-export { type StudioApp, studioApps, studioSite } from "./apps";
+export {
+  type StudioApp,
+  studioApps,
+  studioContact,
+  studioDiscord,
+  studioSite,
+} from "./apps";
 export { StudioContextMenu } from "./components/editing/StudioContextMenu";
 export { StudioEditableText } from "./components/editing/StudioEditableText";
+export {
+  StudioFilePicker,
+  type StudioFilePickerProps,
+} from "./components/editing/StudioFilePicker";
 export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { AssistantIcon } from "./components/icons/AssistantIcon";
 export { BellIcon } from "./components/icons/BellIcon";
@@ -68,6 +78,15 @@ export {
 export { StudioFacts } from "./components/panel/StudioFacts";
 export { StudioPanel } from "./components/panel/StudioPanel";
 export {
+  StudioAvatar,
+  type StudioAvatarProps,
+} from "./components/picture/StudioAvatar";
+export {
+  StudioPicture,
+  type StudioPictureProps,
+} from "./components/picture/StudioPicture";
+export { StudioPictureLoading } from "./components/picture/StudioPictureLoading";
+export {
   type ReadingGroup,
   type ReadingPage,
   type ReadingPart,
@@ -92,7 +111,12 @@ export {
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
+export { markOf, Picture } from "./picture/picture";
+export { usePicture } from "./picture/usePicture";
+export { useWrittenPictures } from "./picture/useWrittenPictures";
 export { useElementSize } from "./useElementSize";
+export { type FilePickerOptions, useFilePicker } from "./useFilePicker";
+export { useIsNarrow } from "./useIsNarrow";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
 export { useTypedText } from "./useTypedText";

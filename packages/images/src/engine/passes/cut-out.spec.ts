@@ -1,9 +1,9 @@
-import type { Color } from "../kernel-fixture";
+import type { Color } from "../../testings/kernel";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor } from "../../testings/plugin";
 import { PeopleParts, PhotoParts } from "../graph/people";
-import { anyColor } from "../plugin-fixture";
 import {
   againFragment,
   decided,

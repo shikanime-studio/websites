@@ -30,6 +30,7 @@ const Told = {
   "Could not remove people from the background": "change",
   "Could not save the edits": "save",
   "Could not save the edits of the assistant": "save",
+  "Could not sort the photos": "find",
   "Could not undo a change": "change",
   "Fade ended in the middle of its work": "ended",
 } as const;

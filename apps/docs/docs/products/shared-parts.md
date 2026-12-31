@@ -87,8 +87,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
   what they are for: `catalog:runtime` or `catalog:test`, never a bare
   `catalog:`. An app never names a version itself. A test refuses both.
 
-The rules for folders, files and tests are in the repository's
-[AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/AGENTS.md).
+The rules for folders and files are in
+[apps/AGENTS.md](https://github.com/shikanime-studio/websites/blob/main/apps/AGENTS.md),
+and those for each kind of change in the [skills](../contributing/skills.md).
 
 ## What's next
 

@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import { d, std } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { hueColor, hueOf, luma } from "../color-math";
 import { paramValues, slidersOf } from "../plugin";
-import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
 import { levelCurveOf, LevelSteps } from "./level-curve";
 import { mixer } from "./mixer";
 

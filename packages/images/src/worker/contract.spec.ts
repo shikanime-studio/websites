@@ -2,13 +2,13 @@ import type { Rpc, RpcGroup } from "effect/rpc";
 import { Exit, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyAddedEffect } from "../engine/added/added-effect-fixture";
-import { anyGraph } from "../engine/graph/graph-fixture";
 import { PhotoParts } from "../engine/graph/people";
-import { anyPeople } from "../engine/graph/people-fixture";
-import { anyReshape } from "../engine/passes/reshape-fixture";
 import { ScopeKinds } from "../engine/scopes/scopes";
 import * as errors from "../errors";
+import { anyAddedEffect } from "../testings/added-effect";
+import { anyGraph } from "../testings/graph";
+import { anyPeople } from "../testings/people";
+import { anyReshape } from "../testings/reshape";
 import { ImageRpcs } from "./contract";
 
 type Requests = RpcGroup.Rpcs<typeof ImageRpcs>;
@@ -87,10 +87,8 @@ const payloads: {
   [K in Tag]: fc.Arbitrary<Rpc.Payload<Extract<Requests, { _tag: K }>>>;
 } = {
   gpu: fc.constant(undefined),
-  exif: fc.record(photo),
   open: fc.record(photo),
   load: fc.record(photo),
-  thumbnail: fc.record({ ...photo, longEdge: number }),
   render: fc.record({
     photo: text,
     overlays: anyGraph(overlay),

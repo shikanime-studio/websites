@@ -10,17 +10,18 @@ import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelTagId } from "../codec/exif/exif";
-import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
 import { readExif } from "../codec/exif/exif-read";
-import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
-import { anyPeople } from "../engine/graph/people-fixture";
 import { fitSize } from "../engine/graph/plan";
 import { NoGpu, OutOfGpuMemory } from "../errors";
-import { drawingOf } from "../output/drawing-fixture";
 import { LayersSchema } from "../output/formats";
-import { readLayers } from "../output/photoshop-fixture";
-import { readTiff } from "../output/tiff-fixture";
-import { Darkroom, Gpu } from "./darkroom";
+import { drawingOf } from "../testings/drawing";
+import { buildTiff, wrapJpeg } from "../testings/exif";
+import { anyPeople } from "../testings/people";
+import { readLayers } from "../testings/photoshop";
+import { buildRaf, XTrans } from "../testings/raf";
+import { readTiff } from "../testings/tiff";
+import { Gpu } from "./bench";
+import { Darkroom } from "./darkroom";
 
 const source = {
   mimeType: "image/x-fujifilm-raf",

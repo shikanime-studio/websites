@@ -109,9 +109,9 @@ Our own storage has two limits, with an error for each:
 - **For each person**, `boxBytes` of the
   [usage plans](https://github.com/shikanime-studio/websites/tree/main/packages/flags),
   which is 1 GiB.
-- **For everyone together**, `STUDIO_ROOM_BYTES` in `wrangler.jsonc`, which is
-  1 GiB until the old buckets are empty. Without it, nothing new is taken. R2
-  is free up to 10 GB for all apps, and bills the rest without a limit.
+- **For everyone together**, `boitesBytes` of the same package, which is 5 GB, with
+  what is paid by credit in it. R2 is free up to 10 GB for all apps, and bills the
+  rest without a limit.
 
 `begin` takes the room in the statement that checks both, so several files at
 once can't share the last of it. The room is given back once the bytes are
@@ -239,6 +239,9 @@ Once a day, at 3:17 UTC, Boites also:
 - forgets what was deleted 30 days ago,
 - forgets the uploads that arrived 30 days ago,
 - takes a day of what people keep [past what is free](#past-what-is-free).
+
+These times and the other limits are in `src/lib/policy.ts`. See
+[Change a limit](./develop.md#change-a-limit).
 
 ## What's next
 

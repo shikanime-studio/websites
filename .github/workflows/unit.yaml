@@ -7,20 +7,17 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - uses: shikanime-labs/actions/nix/setup@v9
-      - name: Fetch the dependencies
-        # There are nearly a thousand. One that hangs is stopped, and asked again.
-        run: |
-          for attempt in 1 2 3; do
-            nix build --accept-flake-config --keep-going --max-silent-time 60 \
-              --no-link .#tests.dependencies && break
-          done
-        shell: bash
-      - run: nix build --accept-flake-config --print-build-logs .#tests.unit
-        shell: bash
+      - uses: ./.github/actions/nix-test
+        with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          installable: .#checks.x86_64-linux.unit-tests
+          name: unit-tests
 name: Unit
 "on":
-  workflow_call: {}
+  workflow_call:
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: false
   workflow_dispatch: {}
 permissions:
   contents: read

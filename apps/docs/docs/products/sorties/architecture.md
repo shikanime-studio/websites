@@ -42,9 +42,11 @@ erDiagram
 
 A sortie used to be an outing or a photoshoot, which had a photographer, a
 client, roles, characters, a public page and a project in Fade. Now there is one
-kind. Nothing that was stored is deleted, and nothing new is written to it:
+kind. What was stored is kept, except the notes, and nothing new is written to
+it:
 
-- `sortie.description` has the notes that a sortie could have.
+- `sortie.description` had the notes of a sortie. They are deleted, and the
+  column is empty.
 - `sortie.kind` and `sortie.status` are kept. `completed` and `delivered` still
   say that a sortie without a date is over.
 - `sortie.requested_by` is the one who made it. On a photoshoot it is the client,

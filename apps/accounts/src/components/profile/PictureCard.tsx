@@ -1,8 +1,8 @@
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense } from "@effect/atom-react";
+import { StudioAvatar } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { useWords } from "../../i18n/messages";
 import { session as studio } from "../../lib/auth-client";
@@ -18,9 +18,9 @@ export function PictureCard() {
   return (
     <Card padding={0} xstyle={styles.clip}>
       <div className="flex items-center gap-4 px-5 py-5">
-        <Avatar
+        <StudioAvatar
           name={user?.name ?? user?.email ?? t("yourAccount")}
-          src={user?.image ?? ""}
+          src={user?.image}
           size="lg"
         />
         <div className="flex min-w-0 flex-col gap-1">

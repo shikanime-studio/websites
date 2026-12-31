@@ -60,4 +60,5 @@ pnpm install
 ```
 
 direnv users: run `direnv allow` once, the Nix flake dev shell loads on
-every directory change. Conventions live in [AGENTS.md](AGENTS.md).
+every directory change. Conventions live in [AGENTS.md](AGENTS.md),
+and the steps for each kind of change in [`.claude/skills`](.claude/skills).

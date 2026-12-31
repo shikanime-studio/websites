@@ -1,3 +1,4 @@
+import type { Cause } from "effect";
 import type { ByteStore } from "../codec/store";
 import {
   Context,
@@ -84,6 +85,9 @@ interface Session {
   isBroken: boolean;
 }
 
+/** The copies that are open, by their ids. */
+type Sessions = Map<string, Session>;
+
 const RootName = "working-copies";
 const DataName = "data";
 const MetaName = "meta.json";
@@ -162,6 +166,273 @@ export class PrivateFiles extends Context.Service<
   });
 }
 
+const removeCopy = (root: FileSystemDirectoryHandle, id: string) =>
+  storage(() => root.removeEntry(id, { recursive: true }));
+
+/** The names of all copies. */
+const namesIn = (root: FileSystemDirectoryHandle) =>
+  storage(async () => {
+    const all: string[] = [];
+    for await (const name of root.keys()) {
+      all.push(name);
+    }
+    return all;
+  });
+
+/** Find the unsaved edits of this photo, and drop finished copies. */
+const findUnsaved = Effect.fnUntraced(function* (
+  sessions: Sessions,
+  root: FileSystemDirectoryHandle,
+  origin: Origin,
+) {
+  let found: { id: string; edits: FieldValues } | null = null;
+  for (const id of yield* namesIn(root)) {
+    if (sessions.has(id)) continue;
+    const directory = yield* storage(() => root.getDirectoryHandle(id));
+    const meta = Option.getOrNull(yield* readMeta(directory));
+    if (meta && hasEdits(meta)) {
+      if (sameOrigin(meta.origin, origin)) {
+        found = { id, edits: meta.edits };
+      }
+      continue;
+    }
+    // Another tab may have it open, in which case the browser refuses.
+    yield* Effect.ignore(removeCopy(root, id));
+  }
+  return found;
+});
+
+/** A file only this worker can touch, let go when the scope closes. */
+const access = (directory: FileSystemDirectoryHandle, name: string) =>
+  Effect.acquireRelease(
+    storage(async () => {
+      const handle = await directory.getFileHandle(name, {
+        create: true,
+      });
+      if (!isOpfsFile(handle)) throw new Error("Not in a worker");
+      return handle.createSyncAccessHandle();
+    }),
+    (store) => Effect.sync(() => store.close()),
+  );
+
+const start = Effect.fnUntraced(function* (
+  root: FileSystemDirectoryHandle,
+  id: string,
+  meta: Meta,
+  file: File,
+  mimeType: string | undefined,
+) {
+  const directory = yield* storage(() =>
+    root.getDirectoryHandle(id, { create: true }),
+  );
+  const store = yield* access(directory, DataName);
+  yield* copyInto(store, file);
+  const metaStore = yield* access(directory, MetaName);
+  const view = new FileDataView(store);
+  yield* storageSync(() => {
+    writeMeta(metaStore, meta);
+    metaStore.flush();
+    view.setAnalysis(analyze(view, mimeType));
+    if (!view.analysis) return;
+    for (const [field, value] of Object.entries(meta.edits)) {
+      view.setField(field, value);
+    }
+  });
+  // Also when the worker stops: this runs before the files are let go.
+  yield* Effect.addFinalizer(() => Effect.sync(() => metaStore.flush()));
+  const flushing = yield* FiberHandle.make<void>();
+  const oneAtATime = yield* Semaphore.make(1);
+  return { metaStore, view, flushing, oneAtATime };
+});
+
+/** Closes what was begun, and takes away a copy that nothing was kept in. */
+const undoStart = (
+  scope: Scope.Closeable,
+  cause: Cause.Cause<unknown>,
+  remove: Effect.Effect<void, StorageFailed>,
+) =>
+  Effect.ignore(
+    Effect.andThen(Scope.close(scope, Exit.failCause(cause)), remove),
+  );
+
+/** Everyone who works on a copy, and where the copies are. */
+interface Desk {
+  readonly files: typeof PrivateFiles.Service;
+  readonly scope: Scope.Scope;
+  readonly sessions: Sessions;
+}
+
+const isOpen = (sessions: Sessions, origin: Origin) =>
+  [...sessions.values()].some(({ meta }) => sameOrigin(meta.origin, origin));
+
+const open = Effect.fnUntraced(function* (
+  { files, scope, sessions }: Desk,
+  file: File,
+  mimeType: string | undefined,
+): Effect.fn.Return<OpenedCopy, AlreadyOpen | StorageFailed> {
+  const origin = originOf(file);
+  if (isOpen(sessions, origin)) {
+    return yield* new AlreadyOpen({ file: file.name });
+  }
+  const privateRoot = yield* files.root;
+  const root = yield* storage(() =>
+    privateRoot.getDirectoryHandle(RootName, { create: true }),
+  );
+  const unsaved = yield* findUnsaved(sessions, root, origin);
+  const id = unsaved?.id ?? crypto.randomUUID();
+  const meta = { origin, edits: unsaved?.edits ?? {} };
+
+  const sessionScope = yield* Scope.fork(scope);
+  const started = yield* start(root, id, meta, file, mimeType).pipe(
+    Scope.provide(sessionScope),
+    Effect.onError((cause) =>
+      undoStart(
+        sessionScope,
+        cause,
+        unsaved ? Effect.void : removeCopy(root, id),
+      ),
+    ),
+  );
+  sessions.set(id, {
+    ...{ id, root, meta, ...started },
+    ...{ scope: sessionScope, isBroken: false },
+  });
+  return {
+    session: id,
+    status: unsaved ? "restored" : "fresh",
+    fields: fieldsOf(started.view),
+  };
+});
+
+/** The value of a field, in the copy and in what is kept of it. */
+const writeField = (session: Session, id: string, value: number | string) => {
+  const { view, meta } = session;
+  return Effect.try({
+    try: () => {
+      // Recorded first, so a crash in the write does not lose the edit.
+      setMeta(session, { ...meta, edits: { ...meta.edits, [id]: value } });
+      return view.setField(id, value);
+    },
+    catch: () => new CopyDamaged(),
+  }).pipe(
+    Effect.tapError(() =>
+      Effect.sync(() => {
+        session.isBroken = true;
+        setMeta(session, meta);
+      }),
+    ),
+  );
+};
+
+/** Each edit starts the wait over. */
+const flushSoon = ({ flushing, metaStore }: Session) =>
+  FiberHandle.run(
+    flushing,
+    Effect.andThen(
+      Effect.sleep(FlushDelay),
+      Effect.sync(() => metaStore.flush()),
+    ),
+  );
+
+const edit = Effect.fnUntraced(function* (
+  session: Session,
+  id: string,
+  value: number | string,
+) {
+  if (session.isBroken) return yield* new CopyDamaged();
+  const { view, meta } = session;
+  if (!view.analysis) {
+    return yield* new EditRefused({ reason: "unsupportedFormat" });
+  }
+  if (!isEditable(id)) {
+    return yield* new EditRefused({ reason: "unknownField" });
+  }
+  const plan = yield* writeField(session, id, value);
+  if (plan._tag !== "ok" && plan._tag !== "relocated") {
+    setMeta(session, meta);
+    return yield* new EditRefused({ reason: plan._tag });
+  }
+  yield* flushSoon(session);
+  return view.getField(id);
+});
+
+/** Writes the bytes that changed. Says how many there were. */
+const writeChanges = Effect.fnUntraced(function* (
+  view: FileDataView,
+  writable: FileSystemWritableFileStream,
+) {
+  let bytesWritten = 0;
+  for (const { start: from, end } of view.dirty) {
+    for (let at = from; at < end; at += ChunkSize) {
+      const data = view.getBytes(at, Math.min(ChunkSize, end - at));
+      yield* storage(() =>
+        writable.write({ type: "write", position: at, data }),
+      );
+      bytesWritten += data.length;
+    }
+  }
+  yield* storage(() => writable.truncate(view.byteLength));
+  return bytesWritten;
+});
+
+/** Replaces the photo with all changes in it, or leaves it as it is. */
+const replace = (view: FileDataView, target: FileSystemFileHandle) =>
+  Effect.acquireUseRelease(
+    storage(() => target.createWritable({ keepExistingData: true })),
+    (writable) =>
+      // Closing is what replaces the photo: it comes last, or not at all.
+      Effect.tap(
+        writeChanges(view, writable),
+        storage(() => writable.close()),
+      ),
+    (writable, exit) =>
+      Exit.isSuccess(exit)
+        ? Effect.void
+        : Effect.ignore(storage(() => writable.abort())),
+  );
+
+const save = Effect.fnUntraced(function* (
+  session: Session,
+  target: FileSystemFileHandle,
+) {
+  if (session.isBroken) return yield* new CopyDamaged();
+  const { view, meta } = session;
+  const current = yield* storage(() => target.getFile());
+  if (!sameOrigin(originOf(current), meta.origin)) {
+    return yield* new PhotoChanged();
+  }
+  if (view.dirty.length === 0) return { bytesWritten: 0 };
+  const bytesWritten = yield* replace(view, target);
+  view.clearDirty();
+  const saved = yield* storage(() => target.getFile());
+  yield* storageSync(() =>
+    setMeta(session, { origin: originOf(saved), edits: {} }),
+  );
+  return { bytesWritten };
+});
+
+const close = Effect.fnUntraced(function* (
+  sessions: Sessions,
+  { id, root, scope, meta }: Session,
+  discard: boolean,
+) {
+  sessions.delete(id);
+  yield* Scope.close(scope, Exit.void);
+  if (discard || !hasEdits(meta)) yield* removeCopy(root, id);
+});
+
+/** Runs something on an open copy, once nothing else does. */
+const withSession = <A, E>(
+  sessions: Sessions,
+  id: string,
+  run: (session: Session) => Effect.Effect<A, E>,
+): Effect.Effect<A, E | NotOpen> =>
+  Effect.suspend((): Effect.Effect<A, E | NotOpen> => {
+    const session = sessions.get(id);
+    if (!session) return Effect.fail(new NotOpen({ id }));
+    return Semaphore.withPermit(session.oneAtATime, run(session));
+  });
+
 export class Workspace extends Context.Service<
   Workspace,
   {
@@ -197,255 +468,24 @@ export class Workspace extends Context.Service<
     Effect.gen(function* () {
       const files = yield* PrivateFiles;
       const scope = yield* Effect.scope;
-      const sessions = new Map<string, Session>();
+      const sessions: Sessions = new Map();
       // So that two opens of one photo cannot both miss its copy.
       const opening = yield* Semaphore.make(1);
-
-      const withSession = <A, E>(
-        id: string,
-        run: (session: Session) => Effect.Effect<A, E>,
-      ): Effect.Effect<A, E | NotOpen> =>
-        Effect.suspend((): Effect.Effect<A, E | NotOpen> => {
-          const session = sessions.get(id);
-          if (!session) return Effect.fail(new NotOpen({ id }));
-          return Semaphore.withPermit(session.oneAtATime, run(session));
-        });
-
-      /** Find the unsaved edits of this photo, and drop finished copies. */
-      const findUnsaved = Effect.fnUntraced(function* (
-        root: FileSystemDirectoryHandle,
-        origin: Origin,
-      ) {
-        const names = yield* storage(async () => {
-          const all: string[] = [];
-          for await (const name of root.keys()) {
-            all.push(name);
-          }
-          return all;
-        });
-        let found: { id: string; edits: FieldValues } | null = null;
-        for (const id of names) {
-          if (sessions.has(id)) continue;
-          const directory = yield* storage(() => root.getDirectoryHandle(id));
-          const meta = Option.getOrNull(yield* readMeta(directory));
-          if (meta && hasEdits(meta)) {
-            if (sameOrigin(meta.origin, origin)) {
-              found = { id, edits: meta.edits };
-            }
-            continue;
-          }
-          // Another tab may have it open, in which case the browser refuses.
-          yield* Effect.ignore(
-            storage(() => root.removeEntry(id, { recursive: true })),
-          );
-        }
-        return found;
-      });
-
-      /** A file only this worker can touch, let go when the scope closes. */
-      const access = (directory: FileSystemDirectoryHandle, name: string) =>
-        Effect.acquireRelease(
-          storage(async () => {
-            const handle = await directory.getFileHandle(name, {
-              create: true,
-            });
-            if (!isOpfsFile(handle)) throw new Error("Not in a worker");
-            return handle.createSyncAccessHandle();
-          }),
-          (store) => Effect.sync(() => store.close()),
-        );
-
-      const start = Effect.fnUntraced(function* (
-        root: FileSystemDirectoryHandle,
-        id: string,
-        meta: Meta,
-        file: File,
-        mimeType: string | undefined,
-      ) {
-        const directory = yield* storage(() =>
-          root.getDirectoryHandle(id, { create: true }),
-        );
-        const store = yield* access(directory, DataName);
-        yield* copyInto(store, file);
-        const metaStore = yield* access(directory, MetaName);
-        const view = new FileDataView(store);
-        yield* storageSync(() => {
-          writeMeta(metaStore, meta);
-          metaStore.flush();
-          view.setAnalysis(analyze(view, mimeType));
-          if (!view.analysis) return;
-          for (const [field, value] of Object.entries(meta.edits)) {
-            view.setField(field, value);
-          }
-        });
-        // Also when the worker stops: this runs before the files are let go.
-        yield* Effect.addFinalizer(() => Effect.sync(() => metaStore.flush()));
-        const flushing = yield* FiberHandle.make<void>();
-        const oneAtATime = yield* Semaphore.make(1);
-        return { metaStore, view, flushing, oneAtATime };
-      });
-
-      const open = Effect.fnUntraced(function* (
-        file: File,
-        mimeType: string | undefined,
-      ): Effect.fn.Return<OpenedCopy, AlreadyOpen | StorageFailed> {
-        const origin = originOf(file);
-        for (const { meta } of sessions.values()) {
-          if (sameOrigin(meta.origin, origin)) {
-            return yield* new AlreadyOpen({ file: file.name });
-          }
-        }
-        const privateRoot = yield* files.root;
-        const root = yield* storage(() =>
-          privateRoot.getDirectoryHandle(RootName, { create: true }),
-        );
-        const unsaved = yield* findUnsaved(root, origin);
-        const id = unsaved?.id ?? crypto.randomUUID();
-        const meta = { origin, edits: unsaved?.edits ?? {} };
-
-        const sessionScope = yield* Scope.fork(scope);
-        const started = yield* start(root, id, meta, file, mimeType).pipe(
-          Scope.provide(sessionScope),
-          Effect.onError((cause) =>
-            Effect.gen(function* () {
-              yield* Scope.close(sessionScope, Exit.failCause(cause));
-              if (unsaved) return;
-              yield* storage(() => root.removeEntry(id, { recursive: true }));
-            }).pipe(Effect.ignore),
-          ),
-        );
-        sessions.set(id, {
-          ...{ id, root, meta, ...started },
-          ...{ scope: sessionScope, isBroken: false },
-        });
-        return {
-          session: id,
-          status: unsaved ? "restored" : "fresh",
-          fields: fieldsOf(started.view),
-        };
-      });
-
-      const edit = Effect.fnUntraced(function* (
-        session: Session,
-        id: string,
-        value: number | string,
-      ) {
-        if (session.isBroken) return yield* new CopyDamaged();
-        const { view, meta, metaStore, flushing } = session;
-        if (!view.analysis) {
-          return yield* new EditRefused({ reason: "unsupportedFormat" });
-        }
-        if (!isEditable(id)) {
-          return yield* new EditRefused({ reason: "unknownField" });
-        }
-        const plan = yield* Effect.try({
-          try: () => {
-            // Recorded first, so a crash in the write does not lose the edit.
-            setMeta(session, {
-              ...meta,
-              edits: { ...meta.edits, [id]: value },
-            });
-            return view.setField(id, value);
-          },
-          catch: () => new CopyDamaged(),
-        }).pipe(
-          Effect.tapError(() =>
-            Effect.sync(() => {
-              session.isBroken = true;
-              setMeta(session, meta);
-            }),
-          ),
-        );
-        if (plan._tag !== "ok" && plan._tag !== "relocated") {
-          setMeta(session, meta);
-          return yield* new EditRefused({ reason: plan._tag });
-        }
-        // Each edit starts the wait over.
-        yield* FiberHandle.run(
-          flushing,
-          Effect.andThen(
-            Effect.sleep(FlushDelay),
-            Effect.sync(() => metaStore.flush()),
-          ),
-        );
-        return view.getField(id);
-      });
-
-      const save = Effect.fnUntraced(function* (
-        session: Session,
-        target: FileSystemFileHandle,
-      ) {
-        if (session.isBroken) return yield* new CopyDamaged();
-        const { view, meta } = session;
-        const current = yield* storage(() => target.getFile());
-        if (!sameOrigin(originOf(current), meta.origin)) {
-          return yield* new PhotoChanged();
-        }
-        if (view.dirty.length === 0) return { bytesWritten: 0 };
-
-        const write = Effect.fnUntraced(function* (
-          writable: FileSystemWritableFileStream,
-        ) {
-          let bytesWritten = 0;
-          for (const { start: from, end } of view.dirty) {
-            for (let at = from; at < end; at += ChunkSize) {
-              const data = view.getBytes(at, Math.min(ChunkSize, end - at));
-              yield* storage(() =>
-                writable.write({ type: "write", position: at, data }),
-              );
-              bytesWritten += data.length;
-            }
-          }
-          yield* storage(() => writable.truncate(view.byteLength));
-          return bytesWritten;
-        });
-        const bytesWritten = yield* Effect.acquireUseRelease(
-          storage(() => target.createWritable({ keepExistingData: true })),
-          (writable) =>
-            // Closing is what replaces the photo: it comes last, or not at all.
-            Effect.tap(
-              write(writable),
-              storage(() => writable.close()),
-            ),
-          (writable, exit) =>
-            Exit.isSuccess(exit)
-              ? Effect.void
-              : Effect.ignore(storage(() => writable.abort())),
-        );
-        view.clearDirty();
-        const saved = yield* storage(() => target.getFile());
-        yield* storageSync(() =>
-          setMeta(session, { origin: originOf(saved), edits: {} }),
-        );
-        return { bytesWritten };
-      });
-
-      const close = Effect.fnUntraced(function* (
-        session: Session,
-        discard: boolean,
-      ) {
-        const { id, root } = session;
-        sessions.delete(id);
-        yield* Scope.close(session.scope, Exit.void);
-        if (discard || !hasEdits(session.meta)) {
-          yield* storage(() => root.removeEntry(id, { recursive: true }));
-        }
-      });
-
       return Workspace.of({
         open: (file, mimeType) =>
-          Effect.uninterruptible(
-            Semaphore.withPermit(opening, open(file, mimeType)),
+          open({ files, scope, sessions }, file, mimeType).pipe(
+            Semaphore.withPermit(opening),
+            Effect.uninterruptible,
           ),
         edit: (id, field, value) =>
-          withSession(id, (session) => edit(session, field, value)),
+          withSession(sessions, id, (session) => edit(session, field, value)),
         save: (id, target) =>
-          withSession(id, (session) =>
+          withSession(sessions, id, (session) =>
             Effect.uninterruptible(save(session, target)),
           ),
         close: (id, discard) =>
-          withSession(id, (session) =>
-            Effect.uninterruptible(close(session, discard)),
+          withSession(sessions, id, (session) =>
+            Effect.uninterruptible(close(sessions, session, discard)),
           ),
       });
     }),

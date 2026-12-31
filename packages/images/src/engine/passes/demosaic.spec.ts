@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { XTrans } from "../../codec/raf/raf-fixture";
+import { XTrans } from "../../testings/raf";
 import {
   colorPass,
   createChromaKernel,

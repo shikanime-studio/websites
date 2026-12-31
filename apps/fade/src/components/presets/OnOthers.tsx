@@ -1,7 +1,7 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
@@ -45,11 +45,12 @@ function OnOther({
   const none = { before: null, after: null };
   return (
     <div
-      aria-busy={drawn._tag === "Initial"}
+      aria-busy={isInitial(drawn)}
       className="bg-muted relative aspect-[4/3] overflow-hidden"
     >
       <PluginPicture
         {...getOrElse(drawn, () => none)}
+        isWaiting={isInitial(drawn) || drawn.waiting}
         name={fileItem.name}
         split={0.5}
       />

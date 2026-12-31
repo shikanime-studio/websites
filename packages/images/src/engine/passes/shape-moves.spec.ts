@@ -2,7 +2,7 @@ import type { Mask, Overlay } from "../graph/overlay";
 import type { Face } from "../graph/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyFace } from "../graph/people-fixture";
+import { anyFace } from "../../testings/people";
 import { builtinPlugins } from "../plugins";
 import { frameUvOf, framingOf, photoUvOf } from "./framing";
 import { movesOfShapes } from "./shape-moves";

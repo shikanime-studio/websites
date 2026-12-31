@@ -3,10 +3,11 @@ import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { Duration } from "effect";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { DaysInBin } from "../../lib/bin/days-left";
+import { PAGE_POLICY } from "../../lib/config";
 import { BinRow } from "./BinRow";
 import { EraseDialog } from "./EraseDialog";
 
@@ -30,7 +31,9 @@ export function BinView({ items }: { items: readonly BinItem[] }) {
             {...(isEmpty ? { isDisabled: true } : online)}
           />
         }
-        lede={t("bin.lead", { days: DaysInBin })}
+        lede={t("bin.lead", {
+          days: Math.ceil(Duration.toDays(PAGE_POLICY.binKeptFor)),
+        })}
         title={t("bin.title")}
       />
       {isEmpty ? (

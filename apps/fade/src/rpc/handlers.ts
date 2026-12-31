@@ -4,7 +4,6 @@ import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createAuth } from "../lib/auth";
 import { BOITES_SITE } from "../lib/config";
-import { createD1Database } from "../lib/db";
 import { adminOnly, isAdmin } from "../lib/market/admins";
 import {
   acceptVersion,
@@ -14,12 +13,13 @@ import {
   listMarket,
   listSent,
   listToReview,
+  openModule,
   reportModule,
   resumeModule,
   returnVersion,
-  sendVersion,
   stopModule,
 } from "../lib/market/market-store";
+import { sendVersion } from "../lib/market/send-version";
 import { openFiles } from "../lib/project-files/server";
 import {
   acceptInvitation,
@@ -38,12 +38,13 @@ import {
   removePerson,
   renameProject,
 } from "../lib/sharing/shared-projects";
+import { openDatabase } from "../platform";
 import { accounts } from "../schema";
 
 /** Who asks, by their id in Accounts too. */
 const asking = Effect.gen(function* () {
   const { id: user, image, name } = yield* CurrentUser;
-  const db = createD1Database();
+  const db = openDatabase();
   const [account] = yield* Effect.promise(() =>
     db
       .select({ person: accounts.accountId })
@@ -113,8 +114,9 @@ export const handlersLayer = FadeRpcs.toLayer({
     Effect.flatMap(asking, ({ db, who }) =>
       declineInvitation(db, who, invitation),
     ),
-  listMarket: () => listMarket(createD1Database()),
-  countAdded: ({ module }) => countAdded(createD1Database(), module),
+  listMarket: () => listMarket(openDatabase()),
+  openModule: ({ module }) => openModule(openDatabase(), module),
+  countAdded: ({ module }) => countAdded(openDatabase(), module),
   sendModule: (version) =>
     Effect.flatMap(asking, ({ db, who }) => sendVersion(db, who.user, version)),
   listSentModules: () =>

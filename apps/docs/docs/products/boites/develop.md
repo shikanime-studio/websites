@@ -39,11 +39,25 @@ same laws as for every other place for files are in
 through a build of it without a connection. They sign people in by writing to the
 local database, so Accounts doesn't have to run.
 
+## Change a limit
+
+Each limit and time has a usual value and the name of a variable in
+`src/lib/policy.ts`. Change the usual value there, or set the variable:
+
+- `VITE_…` is read when the app is built, as the pages follow it too. An example
+  is `VITE_BIN_KEPT_FOR`, for how long the bin keeps something.
+- The others are in `vars` of `wrangler.jsonc`, for the Worker alone. An example
+  is `UPLOAD_GIVEN_UP_AFTER: "3 days"`.
+
+The guide says how long the bin keeps things, so change it as well. How much one
+person can keep is a flag: see `packages/flags`.
+
 ## Where things are
 
 | Path                      | What                                           |
 | ------------------------- | ---------------------------------------------- |
 | `src/server.ts`           | the calls, the pages and the daily clean-up    |
+| `src/lib/policy.ts`       | the limits and times, each with its variable   |
 | `src/routes`              | the pages, and files for the browser itself    |
 | `src/components`          | what the pages are made of, by subject         |
 | `src/lib/files/`          | what this browser has of someone's files, and what waits |
@@ -65,7 +79,6 @@ local database, so Accounts doesn't have to run.
 | `src/lib/places.ts`       | where new files go, which people choose        |
 | `src/lib/storage/`        | what the settings show of that                 |
 | `src/lib/storages.ts`     | which storage a person or a content has        |
-| `src/lib/studio-room.ts`  | the room for everyone together                 |
 | `src/lib/credit/`         | what credit pays for, and taking it by the day |
 | `src/lib/changes.ts`      | what changed since                             |
 | `src/lib/keeps.ts`        | versions that are kept                         |
@@ -109,13 +122,12 @@ one of `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. That client has to stay in the
 same project at Google as Transfert's, or files that Transfert put there are
 out of reach. A new secret there touches no other app.
 
-To change the room for everyone, change `STUDIO_ROOM_BYTES` in `wrangler.jsonc`.
-Keep all buckets of the studio within 10 GB.
+To change the room for everyone, change `boitesBytes` of `studioLimits` in
+`packages/flags`. A test keeps all apps together within what Cloudflare gives.
 
 To let people keep more with [credit](./architecture.md#past-what-is-free),
-register Boites again in Accounts with `--own credit`, and make
-`STUDIO_ROOM_BYTES` larger than the free part of one person. Until both are done,
-nobody has more than what is free.
+register Boites again in Accounts with `--own credit`. Until that is done, nobody
+has more than what is free.
 
 To give someone room, run the command above with `--remote` in place of
 `--local`.

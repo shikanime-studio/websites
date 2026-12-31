@@ -1,7 +1,8 @@
+import type { TiffFixture } from "../../testings/exif";
 import type { ExifType } from "./exif";
-import type { TiffFixture } from "./exif-fixture";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildTiff } from "../../testings/exif";
 import {
   AsciiExifType,
   ByteExifType,
@@ -17,7 +18,6 @@ import {
   SLongExifType,
   SRationalExifType,
 } from "./exif";
-import { buildTiff } from "./exif-fixture";
 
 const Orientation = 0x0112;
 

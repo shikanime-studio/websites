@@ -51,21 +51,21 @@ export type Phase = Data.TaggedEnum<{
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Phase = Data.taggedEnum<Phase>();
 
-export type PhaseEvent =
-  | {
-      readonly _tag: "pick";
-      /** All that are chosen now. */
-      readonly files: readonly Picked[];
-    }
-  | { readonly _tag: "send" }
-  | {
-      readonly _tag: "linkReady";
-      readonly id: string;
-      readonly access: Access;
-    }
-  | { readonly _tag: "fail"; readonly reason: Problem }
-  | { readonly _tag: "wait" }
-  | { readonly _tag: "reset" };
+/** What moves someone on. */
+export type PhaseEvent = Data.TaggedEnum<{
+  /** With all files that are chosen now. */
+  Pick: { readonly files: readonly Picked[] };
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Send: {};
+  LinkReady: { readonly id: string; readonly access: Access };
+  Fail: { readonly reason: Problem };
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Wait: {};
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Reset: {};
+}>;
+// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
+export const PhaseEvent = Data.taggedEnum<PhaseEvent>();
 
 /** What is wrong with the files themselves, and stays so until they change. */
 const lasting: ReadonlySet<Problem> = new Set(["tooMany", "empty", "changed"]);
@@ -74,22 +74,17 @@ export const canSend = (phase: Phase): boolean =>
   phase._tag === "Chosen" &&
   (phase.problem === null || !lasting.has(phase.problem.reason));
 
-/** Pure phase machine: every UI event maps to the next phase. */
-export function reduce(phase: Phase, event: PhaseEvent): Phase {
-  switch (event._tag) {
-    case "pick":
-      return event.files.length === 0
+/** Every event leads to a phase, from every phase. */
+export const next = (phase: Phase, event: PhaseEvent): Phase =>
+  PhaseEvent.$match(event, {
+    Pick: ({ files }) =>
+      files.length === 0
         ? Phase.Idle()
-        : Phase.Chosen({ problem: refusalOf(event.files) });
-    case "send":
-      return canSend(phase) ? Phase.Uploading() : phase;
-    case "linkReady":
-      return Phase.Done({ id: event.id, access: event.access });
-    case "fail":
-      return Phase.Chosen({ problem: { reason: event.reason } });
+        : Phase.Chosen({ problem: refusalOf(files) }),
+    Send: () => (canSend(phase) ? Phase.Uploading() : phase),
+    LinkReady: ({ id, access }) => Phase.Done({ id, access }),
+    Fail: ({ reason }) => Phase.Chosen({ problem: { reason } }),
     // They are on the device, so others can be chosen in the meantime.
-    case "wait":
-    case "reset":
-      return Phase.Idle();
-  }
-}
+    Wait: () => Phase.Idle(),
+    Reset: () => Phase.Idle(),
+  });

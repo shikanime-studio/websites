@@ -1,14 +1,13 @@
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import { effectTracing } from "@shikanime-studio/devtools/effect";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Effect, Layer } from "effect";
-import {
-  Fetch,
-  layer as FetchHttpClientLayer,
-} from "effect/http/FetchHttpClient";
+import { Fetch } from "effect/http/FetchHttpClient";
 import { Service as AtomRpcService } from "effect/reactivity/AtomRpc";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import * as Copies from "./copies";
+import { hearingClient } from "./hearing-client";
 
 /** On the server nothing goes over the network, so that address leads nowhere. */
 const ownUrl =
@@ -23,7 +22,7 @@ const protocolOf = <Needs>(
   RpcClient.layerProtocolHttp({ url }).pipe(
     // Its own: atoms share a layer that is the same, and with it the `send` of
     // whichever client was first on the page.
-    Layer.provideMerge(Layer.fresh(FetchHttpClientLayer)),
+    Layer.provideMerge(Layer.fresh(hearingClient)),
     // Picked at the first call, as it differs on the server.
     Layer.provideMerge(Layer.sync(Fetch, send)),
     Layer.provideMerge(RpcSerialization.layerJson),
@@ -71,7 +70,13 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
 
   const run = <A, E>(use: (client: Calls) => Effect.Effect<A, E>): Promise<A> =>
     // eslint-disable-next-line no-restricted-syntax -- a loader takes a promise
-    Effect.runPromise(call(use));
+    Effect.runPromise(
+      // A page is told only this much of an error of its loader.
+      Effect.mapError(
+        call(use),
+        (error) => capacityIn(error, Date.now()) ?? error,
+      ),
+    );
 
   /** An atom that shows the copy on the device, then what the server says. */
   const kept = <A, E>(

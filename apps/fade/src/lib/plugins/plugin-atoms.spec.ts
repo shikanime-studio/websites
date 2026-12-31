@@ -1,6 +1,6 @@
 import type { Panel } from "../workspace/panel-atoms";
 import { crop, toRenderPlugin } from "@shikanime-studio/images";
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";

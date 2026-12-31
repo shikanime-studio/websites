@@ -7,11 +7,11 @@ import type {
 import { useAtomSet } from "@effect/atom-react";
 import { mostCreditMicros } from "@shikanime-studio/accounts-sdk/own-credit";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Exit, Match } from "effect";
 import { useWords } from "../i18n/messages";
 import { moneyOf } from "../lib/credit/money";
 import { Client } from "../rpc/client";
-import { useChange } from "./useChange";
 
 /** Goes to Stripe to add credit, and says why when it can't. */
 export function useAddCredit() {

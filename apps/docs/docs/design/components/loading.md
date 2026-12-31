@@ -18,6 +18,7 @@ StudioLoading
 | the next page                   | `StudioPageLoading`, through the router  |
 | what stands under a known title | `StudioContentLoading`                   |
 | a list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`   |
+| a picture, or someone's photo   | `StudioPicture`, `StudioAvatar`          |
 | a photo, a tool, an answer      | `StudioLoading`                          |
 | the work of a button            | its own `isLoading`                      |
 
