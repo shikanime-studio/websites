@@ -8,11 +8,10 @@ import { openProjectAtom } from "../../lib/projects/project-atoms";
 import { firstPageOf } from "../../lib/workspace/workspaces";
 import { useWhy } from "../useWhy";
 
-/** Opens a project in the Library, and says so when it can't. Run it in a click. */
-export function useOpenProject({
-  id,
-  name,
-}: Pick<ProjectEntry, "id" | "name">) {
+type Named = Pick<ProjectEntry, "id" | "name">;
+
+/** Opens any project in the Library, and says so when it can't. Run it in a click. */
+export function useOpenProjects() {
   const t = useWords();
   const why = useWhy();
   const [{ waiting: isOpening }, run] = useAtom(openProjectAtom, {
@@ -20,7 +19,7 @@ export function useOpenProject({
   });
   const navigate = useNavigate();
   const toast = useToast();
-  const open = async () => {
+  const open = async ({ id, name }: Named) => {
     const exit = await run(id);
     if (Exit.isSuccess(exit)) {
       void navigate(firstPageOf(exit.value.id));
@@ -32,4 +31,10 @@ export function useOpenProject({
     }
   };
   return { open, isOpening };
+}
+
+/** Opens this project. */
+export function useOpenProject(project: Named) {
+  const { open, isOpening } = useOpenProjects();
+  return { open: () => open(project), isOpening };
 }

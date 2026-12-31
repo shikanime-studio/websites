@@ -51,14 +51,12 @@ const byName = Order.mapInput(
   ({ entry }: Found) => entry.name,
 );
 
-/** What has every word of `query` in its name, wherever it is. */
-export function find(
+/** What there is, each with the way to it, but for what no way leads to. */
+export function withPaths(
   placed: readonly Placed[],
   root: string,
-  query: string,
+  isWanted: (entry: Entry) => boolean = () => true,
 ): readonly Found[] {
-  const words = SearchText.words(query);
-  if (words.length === 0) return [];
   const folders = new Map(
     placed.flatMap(({ entry, folder }) =>
       entry.kind === "folder" ? [[entry.id, { entry, folder }] as const] : [],
@@ -79,10 +77,23 @@ export function find(
   };
   return placed
     .flatMap(({ entry, folder }): Found[] => {
-      const name = SearchText.fold(entry.name);
-      if (!words.every((word) => name.includes(word))) return [];
+      if (!isWanted(entry)) return [];
       const path = pathOf(folder);
       return path ? [{ entry, path }] : [];
     })
     .sort(byName);
+}
+
+/** What has every word of `query` in its name, wherever it is. */
+export function find(
+  placed: readonly Placed[],
+  root: string,
+  query: string,
+): readonly Found[] {
+  const words = SearchText.words(query);
+  if (words.length === 0) return [];
+  return withPaths(placed, root, (entry) => {
+    const name = SearchText.fold(entry.name);
+    return words.every((word) => name.includes(word));
+  });
 }

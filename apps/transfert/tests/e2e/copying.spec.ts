@@ -2,8 +2,8 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { signIn } from "./people";
-import { getLink } from "./sending";
+import { signIn } from "../testings/people";
+import { getLink } from "../testings/sending";
 
 /** Handing over the link, now and another day. */
 

@@ -1,5 +1,5 @@
 import type { LimitName } from "@shikanime-studio/flags/plans";
-import type { Platform } from "./platform-fixture";
+import type { Platform } from "../testings/platform";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,8 +9,8 @@ import { Effect, Struct } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import { inAccounts, newPerson, startPlatform } from "../testings/platform";
 import { limitFor, sendingRules } from "./plan-limits";
-import { newPerson, startPlatform } from "./platform-fixture";
 
 /**
  * The limits as the app reads them, with a database, flags and a pace that are
@@ -47,13 +47,12 @@ const flag = (key: string, ...options: string[]) =>
 beforeAll(async () => {
   writeFileSync(config, JSON.stringify({ name: "flags-of-the-tests" }));
   platform = await startPlatform();
-  lucky = await newPerson(platform);
+  ({ id: lucky } = await newPerson(platform));
   flag(
     "plan",
     ...["-V", "standard=standard", "-V", "studio=studio"],
     ...["--default", "standard"],
-    // The fixture names people in Accounts so.
-    ...["--rule", `serve=studio; when=targetingKey in [accounts-${lucky}]`],
+    ...["--rule", `serve=studio; when=targetingKey in [${inAccounts(lucky)}]`],
   );
   flag(
     limits.transferBytes.key,
@@ -97,7 +96,7 @@ describe("what the plan of someone allows", () => {
     await fc.assert(
       fc.asyncProperty(limit, fc.boolean(), async (limit, isKnown) => {
         const person = isKnown
-          ? await newPerson(platform)
+          ? (await newPerson(platform)).id
           : crypto.randomUUID();
         expect(await run(limitFor(person, limit))).toBe(limits[limit].standard);
       }),

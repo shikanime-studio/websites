@@ -61,7 +61,7 @@ export function SearchResults({ query }: { query: string }) {
   const count = isSearching || missing ? null : cards.length;
   return (
     <PageShell>
-      <div className="lg:hidden">
+      <div className="max-w-xl">
         <SearchField />
       </div>
       <ResultsHeader count={count} query={query} />

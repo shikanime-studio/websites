@@ -2,14 +2,13 @@ import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
-import { copyLabel } from "@shikanime-studio/foundation/sending/words";
-import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
-import { Check, Link2, Mail, Pencil, Trash2 } from "lucide-react";
+import { Mail, Pencil, Trash2 } from "lucide-react";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
 import { EmailLink } from "../emailing/EmailLink";
 import { ChangeLink } from "../links/ChangeLink";
+import { CopyLinkButton } from "../links/CopyLinkButton";
 import { LinkRow } from "../links/LinkRow";
 
 /** How an app is called, from what Accounts knows it by. */
@@ -50,22 +49,6 @@ function Downloads({ row: { unseen, downloads } }: { row: TransferRow }) {
   );
 }
 
-function CopyButton({ row }: { row: TransferRow }) {
-  const t = useWords();
-  const { state, copy } = useCopy();
-  const Icon = state === "copied" ? Check : Link2;
-  return (
-    <StudioIconButton
-      icon={<Icon className="h-4 w-4" />}
-      label={t("home.copy", { name: nameOf(row) })}
-      onClick={() => copy(`${window.location.origin}/t/${row.id}`)}
-      size="sm"
-      tooltip={t(copyLabel[state])}
-      variant="ghost"
-    />
-  );
-}
-
 function Actions({
   row,
   onChange,
@@ -97,7 +80,7 @@ function Actions({
         tooltip={t("change.title")}
         variant="ghost"
       />
-      <CopyButton row={row} />
+      <CopyLinkButton id={row.id} name={name} />
       <StudioIconButton
         icon={<Trash2 className="h-4 w-4" />}
         label={t("home.revoke", { name })}
@@ -125,6 +108,7 @@ export function TransferRowItem({
   const [emailed, email] = useWindowInAddress("email");
   return (
     <LinkRow
+      id={row.id}
       name={nameOf(row)}
       about={
         <>

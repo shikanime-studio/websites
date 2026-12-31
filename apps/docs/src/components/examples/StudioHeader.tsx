@@ -18,6 +18,7 @@ export default function Example() {
         },
         { href: "/following", label: "Following", icon: <BellIcon /> },
       ]}
+      search={{ keys: "Ctrl+K", onOpen: () => {} }}
       settings="/settings"
       user={<StudioUserMenu onSignOut={() => {}} signIn="/login" user={null} />}
     />

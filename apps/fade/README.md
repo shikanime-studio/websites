@@ -59,6 +59,8 @@ device of yours, or let an assistant see them.
   beside the original, with all its edits in it. They go where the folder goes.
 - Every edit is a version. Go back to any of them, or fork from it. Pin those
   that matter, and write notes on them. The version you exported says when.
+- A text or a logo as a watermark on every photo that is exported, dragged to
+  its place on the photo.
 - Fade starts with your projects. After a refresh the same project, photo and
   filter are open again. When the browser
   wants to ask first, one button does it.

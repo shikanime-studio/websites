@@ -698,9 +698,14 @@ middle, and the wheel and the keys take it no further out.
 - A mouse also moves a photo that shows whole. A finger doesn't, as it sweeps to
   the next photo there. A photo that was only moved leaves the others in the
   middle.
-- While Space is held, a drag moves the photo with any tool, in `tool-atom.ts`.
-  The tool waits, and its marks go, so that nothing on the photo catches the
-  pointer.
+- With the hand, a drag moves the photo whatever tool is in use, in
+  `tool-atom.ts`. It is taken in the bar over the photo or with `H`, and lent
+  while Space is held. The tool waits, its marks go, and shapes stay in sight but
+  don't catch the pointer.
+- The other button of the bar, or `V`, goes back to what waits: selecting, or the
+  tool in use, whose icon it has. Taking another tool or leaving Edit puts the
+  hand away as well.
+- Selecting still moves the photo by a drag that starts on no shape.
 - Space presses the control that the keyboard is on. It only moves the photo
   once the pointer goes over it, or while no control has the focus.
 
@@ -1020,6 +1025,12 @@ other app reaches projects.
   up to 32 bits, in the colors of the file, and not through a canvas, which has
   8 bits and stops at white. What was chosen for one format stays as it was, and
   each format takes of it what it can do.
+- **A watermark is no edit.** It belongs to who exports, not to the photo, so it
+  is in no version and in no step. `drawMarked` gives it to each export at the
+  last moment, and `engine/passes/deliver.ts` of `packages/images` lays it on
+  the finished photo, in the colors and at the white of the file. The page draws
+  it over the preview with the same functions. When its logo is gone, the export
+  fails and says so, because nobody would notice a missing watermark in time.
 - **Each drive is a plugin.** It says how to reach its files, how to connect it
   and what to tell when that fails, and the settings, the sync, the exports and
   the projects go by that. A project keeps the id of the drive that its photos

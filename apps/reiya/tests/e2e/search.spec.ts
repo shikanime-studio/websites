@@ -6,9 +6,10 @@ import * as fc from "fast-check";
 import { everyCard, shownCards } from "../testings/cards";
 
 const field = (page: Page) =>
-  page.getByRole("banner").getByRole("search").getByRole("textbox");
+  page.getByRole("main").getByRole("search").getByRole("textbox");
 
 async function search(page: Page, words: string) {
+  if (!(await field(page).isVisible())) await page.goto("/explore");
   await page.waitForLoadState("networkidle");
   await field(page).fill(words);
   await field(page).press("Enter");

@@ -20,7 +20,7 @@ The name of each tool begins with its app, so no two are the same.
 | App       | It can look at                                      | It can change                                          |
 | --------- | --------------------------------------------------- | ------------------------------------------------------ |
 | Fade      | photos, their edits and versions, previews          | edits, as versions that you can undo. It asks to export |
-| Sorties   | your sorties, their notes, people's names, the days | a new sortie, the notes, the place, the days           |
+| Sorties   | your sorties, people's names, the days              | a new sortie, the place, the days                      |
 | Transfert | the links you sent, without their passwords         | what a link says, and when it ends                     |
 | Boites    | the names and sizes of your files and folders       | folders, names, and where things are                   |
 | Reiya     | conventions, merch, characters                      | nothing                                                |

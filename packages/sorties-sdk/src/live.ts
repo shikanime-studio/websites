@@ -35,9 +35,16 @@ export class LiveRpcs extends RpcGroup.make(
     error: NotAllowed,
     stream: true,
   }),
-  /** Closing the socket takes the position away again. */
+  /**
+   * Closing the socket takes the position away again. `since` is when they
+   * began to share, in milliseconds: it stays the same when a connection is
+   * lost, so that the others hear of it once each time that someone begins.
+   */
   QuietRpc.make("sharePosition", {
-    payload: LivePositionSchema,
+    payload: {
+      position: LivePositionSchema,
+      since: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    },
     error: NotAllowed,
   }),
   /** For who stopped while their connection was lost. */

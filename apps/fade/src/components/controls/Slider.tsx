@@ -3,7 +3,7 @@ import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
-import { SliderAttribute, sliderId } from "../../lib/pointing/whereabouts";
+import { SliderAttribute, sliderId } from "../../lib/pointing/marks";
 import { SliderValue } from "./SliderValue";
 
 const tint = (

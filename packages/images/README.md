@@ -356,6 +356,12 @@ engine goes on with that, and a layer can't hold it. That is also why a file in
 HDR has none. `named` gives the names. Each layer is drawn, read and let go
 before the next, and a file ends at 4 GB.
 
+With `watermark`, a text or a picture is laid on the finished photo, at a side,
+in a corner or in the middle. Its `size`, the share of the photo that it may
+fill, and its `margin` go by the photo, so it looks the same in every size.
+`output/watermark.ts` says where it lies, and `openWatermark` draws it, also for
+a page that shows it beforehand. In a TIFF with layers it is the one on top.
+
 `packet` puts XMP in a TIFF, as the last part of the file. `xmpOfTiff` reads it
 again and `changeTiffNotes` changes it, both without the picture
 (`codec/marks/tiff-notes.ts`). They take the file for one from outside: they open

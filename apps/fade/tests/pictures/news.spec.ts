@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
-import { openLook } from "@shikanime-studio/config/settings-page";
+import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
+import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { FakeDrive } from "../e2e/drive";
 import {
+  addStep,
   choose,
   enter,
   fixture,
@@ -42,6 +44,18 @@ test("the theme and the language, behind the settings", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await openLook(page);
   await shoot(News, page, "look");
+});
+
+test("the search, and where a found thing is", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/guide");
+  await page.waitForLoadState("networkidle");
+  await lookFor(page, "notifications");
+  await expectPointed(page, settingsKey(page), "marked");
+  await page.mouse.move(0, 0);
+  // The line slides to it.
+  await page.waitForTimeout(500);
+  await shoot(News, page, "search");
 });
 
 test("the guide and the news, apart from the apps", async ({ page }) => {
@@ -119,6 +133,19 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await expect(layers).toBeChecked();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "layers");
+});
+
+test("the hand beside the arrow", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await addStep(page, "Radial gradient");
+  const hand = page.getByRole("button", { name: "Move the photo" });
+  await page.keyboard.press("h");
+  await hand.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  // What the new step covers shows for a moment.
+  await page.waitForTimeout(2000);
+  await shoot(FadeNews, page, "hand");
 });
 
 test("the sizes in Export", async ({ page }) => {

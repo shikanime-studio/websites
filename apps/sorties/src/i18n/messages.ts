@@ -24,8 +24,6 @@ const en = {
   "start.submit": "Get the link",
   "start.list": "Your sorties",
   "start.remove": "Remove",
-  "notes.save": "Save the notes",
-  "notes.saved": "The notes are saved.",
   "invitePeople.open": "Invite people",
   "invitePeople.save": "Save the guests",
 
@@ -156,8 +154,6 @@ const en = {
   "form.title": "New sortie",
   "form.fieldTitle": "Title",
   "form.fieldTitlePlaceholder": "Saturday at the river",
-  "form.fieldNotes": "Notes",
-  "form.fieldNotesPlaceholder": "What to bring, where to meet…",
   "form.fieldRequired": "This field is required.",
   "form.sending": "Creating…",
   "form.guests": "Who to invite",
@@ -253,17 +249,14 @@ const en = {
     "Transfert is full at the moment. Try again in a few days, when older links have expired.",
   "failed.unfit.guests":
     "Invite at most 20 people, each with a full email address.",
-  "failed.unfit.notes":
-    "These notes are too long. Keep them under 2,000 letters.",
   "failed.unfit.other":
     "Something you filled in can't be saved as it is. Shorten it and try again.",
   "failed.unfit.title": "Give the sortie a title of 1 to 120 letters.",
   "assistant.why":
-    "Let an assistant such as Claude use Sorties as you. What it reads, such as titles, notes, places and the names of people, goes to the company that runs the assistant. Email addresses and calendars stay here. It tells nobody anything: inviting people and choosing the date stay with you.",
+    "Let an assistant such as Claude use Sorties as you. What it reads, such as titles, places and the names of people, goes to the company that runs the assistant. Email addresses and calendars stay here. It tells nobody anything: inviting people and choosing the date stay with you.",
   "assistant.tool.list_sorties": "List sorties",
   "assistant.tool.get_sortie": "Get a sortie",
   "assistant.tool.create_sortie": "Create a sortie",
-  "assistant.tool.set_notes": "Change the notes",
   "assistant.tool.set_place": "Change the place",
   "assistant.tool.set_days": "Change the days",
 } as const;
@@ -291,8 +284,6 @@ const fr: Record<keyof typeof en, string> = {
   "start.submit": "Obtenir le lien",
   "start.list": "Vos sorties",
   "start.remove": "Retirer",
-  "notes.save": "Enregistrer les notes",
-  "notes.saved": "Les notes sont enregistrées.",
   "invitePeople.open": "Inviter des gens",
   "invitePeople.save": "Enregistrer les invités",
 
@@ -425,8 +416,6 @@ const fr: Record<keyof typeof en, string> = {
   "form.title": "Nouvelle sortie",
   "form.fieldTitle": "Titre",
   "form.fieldTitlePlaceholder": "Samedi au bord de l'eau",
-  "form.fieldNotes": "Notes",
-  "form.fieldNotesPlaceholder": "Quoi apporter, où se retrouver…",
   "form.fieldRequired": "Ce champ est obligatoire.",
   "form.sending": "Création…",
   "form.guests": "Qui inviter",
@@ -528,17 +517,14 @@ const fr: Record<keyof typeof en, string> = {
     "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
   "failed.unfit.guests":
     "Invitez 20 personnes au plus, chacune avec une adresse e-mail complète.",
-  "failed.unfit.notes":
-    "Ces notes sont trop longues. Restez sous 2 000 caractères.",
   "failed.unfit.other":
     "Un champ ne peut pas être enregistré tel quel. Raccourcissez-le et réessayez.",
   "failed.unfit.title": "Donnez à la sortie un titre de 1 à 120 caractères.",
   "assistant.why":
-    "Laissez un assistant comme Claude utiliser Sorties en votre nom. Ce qu'il lit, comme les titres, les notes, les lieux et les noms des participants, est envoyé à l'entreprise qui gère l'assistant. Les adresses e-mail et les agendas restent ici. Il ne prévient personne : inviter et choisir la date restent à vous.",
+    "Laissez un assistant comme Claude utiliser Sorties en votre nom. Ce qu'il lit, comme les titres, les lieux et les noms des participants, est envoyé à l'entreprise qui gère l'assistant. Les adresses e-mail et les agendas restent ici. Il ne prévient personne : inviter et choisir la date restent à vous.",
   "assistant.tool.list_sorties": "Lister les sorties",
   "assistant.tool.get_sortie": "Lire une sortie",
   "assistant.tool.create_sortie": "Créer une sortie",
-  "assistant.tool.set_notes": "Changer les notes",
   "assistant.tool.set_place": "Changer le lieu",
   "assistant.tool.set_days": "Changer les jours",
 };
@@ -566,8 +552,6 @@ const ja: Record<keyof typeof en, string> = {
   "start.submit": "リンクを取得",
   "start.list": "あなたの予定",
   "start.remove": "外す",
-  "notes.save": "メモを保存",
-  "notes.saved": "メモを保存しました。",
   "invitePeople.open": "人を招待",
   "invitePeople.save": "招待する人を保存",
 
@@ -696,8 +680,6 @@ const ja: Record<keyof typeof en, string> = {
   "form.title": "新しい予定",
   "form.fieldTitle": "タイトル",
   "form.fieldTitlePlaceholder": "土曜の川べり",
-  "form.fieldNotes": "メモ",
-  "form.fieldNotesPlaceholder": "持ち物、集合場所など…",
   "form.fieldRequired": "この項目は必須です。",
   "form.sending": "作成中…",
   "form.guests": "招待する人",
@@ -797,16 +779,14 @@ const ja: Record<keyof typeof en, string> = {
     "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
   "failed.unfit.guests":
     "招待は20人までです。それぞれ正しいメールアドレスを入力してください。",
-  "failed.unfit.notes": "メモが長すぎます。2,000文字以内にしてください。",
   "failed.unfit.other":
     "入力内容をそのまま保存できません。短くして、もう一度お試しください。",
   "failed.unfit.title": "予定のタイトルを1〜120文字で入力してください。",
   "assistant.why":
-    "Claude などのアシスタントが、あなたとして Sorties を使えるようにします。アシスタントが読んだタイトル、メモ、場所、参加者の名前などは、アシスタントの運営会社に送られます。メールアドレスとカレンダーは送られません。誰かに連絡することもありません。招待と日程の決定は、ご自身で行います。",
+    "Claude などのアシスタントが、あなたとして Sorties を使えるようにします。アシスタントが読んだタイトル、場所、参加者の名前などは、アシスタントの運営会社に送られます。メールアドレスとカレンダーは送られません。誰かに連絡することもありません。招待と日程の決定は、ご自身で行います。",
   "assistant.tool.list_sorties": "予定を一覧表示",
   "assistant.tool.get_sortie": "予定を取得",
   "assistant.tool.create_sortie": "予定を作成",
-  "assistant.tool.set_notes": "メモを変更",
   "assistant.tool.set_place": "場所を変更",
   "assistant.tool.set_days": "候補日を変更",
 };

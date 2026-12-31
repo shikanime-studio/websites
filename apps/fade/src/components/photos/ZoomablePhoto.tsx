@@ -16,6 +16,8 @@ import {
   isEnlargedAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
+import { isEditingAtom } from "../../lib/workspace/workspace-atoms";
+import { WatermarkOnPhoto } from "../watermark/WatermarkOnPhoto";
 import { CloseUp } from "./CloseUp";
 import { PartialEditsNotice } from "./PartialEditsNotice";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -38,6 +40,12 @@ const cursors: Readonly<Record<PhotoTool, string>> = {
   pick: "cursor-crosshair",
 };
 
+/** Where there is something to select, the pointer is an arrow. */
+const cursorOf = (tool: PhotoTool | null, isEditing: boolean) =>
+  tool === null && isEditing
+    ? "cursor-default active:cursor-grabbing"
+    : cursors[tool ?? "hand"];
+
 /** The photo, to look at as a whole or up close. */
 export function ZoomablePhoto({
   fileItem,
@@ -51,6 +59,7 @@ export function ZoomablePhoto({
   const isClose = useAtomValue(closeUpAtom) !== null;
   const pointers = usePhotoPointers(usePhotoTool(isClose));
   const tool = useAtomValue(photoToolAtom);
+  const cursor = cursorOf(tool, useAtomValue(isEditingAtom));
   const isEnlarged = useAtomValue(isEnlargedAtom);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -68,7 +77,7 @@ export function ZoomablePhoto({
         role="group"
         aria-label={t(isEnlarged ? "photos.viewClose" : "photos.view")}
         tabIndex={isEnlarged ? 0 : -1}
-        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursors[tool ?? "hand"]}`}
+        className={`relative flex h-full w-full touch-none items-center justify-center ${isClose ? "overflow-hidden" : ""} ${cursor}`}
         {...pointers}
         onKeyDown={onKeyDown}
         onDoubleClick={tool ? undefined : onDoubleClick}
@@ -83,6 +92,7 @@ export function ZoomablePhoto({
           />
         )}
         <ToolMarks bitmap={bitmap} />
+        <WatermarkOnPhoto />
       </div>
       <PartialEditsNotice />
       <ZoomControls />

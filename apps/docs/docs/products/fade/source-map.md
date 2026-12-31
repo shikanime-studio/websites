@@ -86,6 +86,10 @@ All paths are in
 | `src/lib/edits/kept-looks.ts`    | pinning a look that was kept elsewhere. Pure        |
 | `src/lib/projects/old-releases-atoms.ts` | turning the releases of before into pinned versions |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
+| `src/lib/watermark/watermark.ts` | what was chosen for the watermark, and what exports get of it. Pure |
+| `src/lib/watermark/watermark-atoms.ts` | keeping that choice, and the watermark over the photo on screen |
+| `src/lib/watermark/logo.ts` | a chosen picture as a logo that is small enough to keep |
+| `src/lib/watermark/draw-marked.ts` | a photo as a file, with the watermark on it |
 | `src/lib/box/box-files.ts`       | which photos came to a box, went, or are to be sent. Pure |
 | `src/lib/box/box-ratings.ts`     | putting two ratings together by the last one agreed on |
 | `src/lib/box/box-sidecars.ts`    | the edits and rating of one photo in its box        |
@@ -184,6 +188,7 @@ All paths are in
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
 | `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
+| `src/hooks/shortcuts/useKeyTip.ts` | the keys of a shortcut, for the bubble of its button |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
@@ -198,11 +203,10 @@ All paths are in
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
-| `src/lib/workspace/search.ts`        | finding entries by name, and amounts. Pure          |
 | `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
 | `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
-| `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
-| `src/lib/pointing/whereabouts.ts` | where a found thing is on the page, by its attributes |
+| `src/hooks/workspace/useSearchEntries.ts` | what the search finds in the editor. The search itself is in [`foundation`](../../../../../packages/foundation/README.md#the-search) |
+| `src/lib/pointing/marks.ts` | the attributes that mark where a found thing is on the page |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
 | `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |
@@ -217,7 +221,7 @@ All paths are in
 | ------------------------ | -------------- | ---------------------------------- |
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
-| `fade-pictures`          | IndexedDB      | photos that edits put behind people                |
+| `fade-pictures`          | IndexedDB      | photos that edits put behind people, and the logo of the watermark |
 | `fade-releases`          | IndexedDB      | releases of before, until their photos have them   |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
@@ -240,6 +244,7 @@ All paths are in
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |
+| `fade-watermark`         | `localStorage` | the watermark that exports get     |
 | `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
 | `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
 | `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |

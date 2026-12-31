@@ -27,9 +27,11 @@ export function useGoToTool(): (workspace: Workspace, sought: Sought) => void {
   return (workspace, sought) => {
     // A split has no settings. The whole photo always does.
     if (!layer) dispatch({ _tag: "select", id: GlobalLayerId });
-    // It is all there is to see there.
+    // Each tool is a panel there, and a phone shows one at a time.
     if (workspace === "export") {
       open(workspace);
+      change({ _tag: "reveal", place: placeOf(workspace), id: sought.tool });
+      showTool({ workspace, tool: sought.tool });
       return;
     }
     // The step is with the tools, also when all groups are pulled out.

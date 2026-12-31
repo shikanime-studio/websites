@@ -19,10 +19,8 @@
   },
   "dependencies": {
     "effect": "catalog:runtime",
-    "github-slugger": "catalog:build",
     "satteri": "catalog:build",
-    "shiki": "catalog:build",
-    "yaml": "catalog:build"
+    "shiki": "catalog:build"
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",

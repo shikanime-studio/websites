@@ -1,5 +1,10 @@
-import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import {
+  expectPointed,
+  lookFor,
+  searchField,
+  testStudioSearch,
+} from "@shikanime-studio/config/studio-search";
 import {
   enter,
   fixture,
@@ -70,34 +75,7 @@ test("photos, versions, steps and panels are found by name", async ({
     .toBeGreaterThan(width / 2);
 });
 
-const field = (page: Page) =>
-  page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
-
-/** Types into the search without choosing anything. */
-async function lookFor(page: Page, query: string) {
-  await page.keyboard.press("Control+k");
-  await field(page).fill(query);
-}
-
-/** Whether the line on the page is around this, give or take its own room. */
-const expectPointed = (page: Page, thing: Locator, state: string) =>
-  expect
-    .poll(async () => {
-      const line = await page
-        .locator(`.spotlight[data-state=${state}]`)
-        .boundingBox({ timeout: 1000 })
-        .catch(() => null);
-      const box = await thing.boundingBox();
-      if (!line || !box) return "nothing";
-      const isAround =
-        line.x <= box.x + 1 &&
-        line.y <= box.y + 1 &&
-        line.x + line.width >= box.x + box.width - 1 &&
-        line.y + line.height >= box.y + box.height - 1;
-      const isClose = line.height <= box.height + 60;
-      return isAround && isClose ? "around" : "elsewhere";
-    })
-    .toBe("around");
+testStudioSearch("/guide/export");
 
 test("a result is pointed at where it is, before and after it is chosen", async ({
   page,
@@ -112,9 +90,9 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await lookFor(page, "exposure");
   await expectPointed(page, slider(page, "Exposure"), "marked");
   // Behind a tab, and on another page.
-  await field(page).fill("grain size");
+  await searchField(page).fill("grain size");
   await expectPointed(page, groupTab(page, "Effects"), "marked");
-  await field(page).fill("export");
+  await searchField(page).fill("export");
   const exporting = page
     .getByRole("banner")
     .getByRole("link", { name: "Export", exact: true, includeHidden: true });

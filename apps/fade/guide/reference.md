@@ -77,7 +77,9 @@ looks closer.
 | `Home` / `End`             | first, last photo                   |
 | `+` / `-`                  | zoom in, zoom out                   |
 | `z`                        | whole photo or 100%                 |
-| `Space`, held              | drag the photo with any tool        |
+| `v`                        | select, or use the tool in hand     |
+| `h`                        | the hand, which only moves the photo |
+| `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
 | `F2`                       | rename the chosen step              |
 | `1` to `5`, `0`            | give stars, take them away          |

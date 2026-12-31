@@ -59,6 +59,7 @@ function ReceivedItem({ row }: { row: ReceivedRow }) {
   const { id, title, from } = row;
   return (
     <LinkRow
+      id={id}
       about={
         <>
           <span>
@@ -106,6 +107,7 @@ function RequestItem({ request }: { request: MyRequest }) {
   const Icon = state === "copied" ? Check : Link2;
   return (
     <LinkRow
+      id={id}
       about={
         <>
           <span>{t("home.ends", { date: day(request.expiresAt) })}</span>

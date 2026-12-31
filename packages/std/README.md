@@ -24,6 +24,7 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 | `Settings`     | what a Worker or a page is told, through the Config of Effect |
 | `Signature`    | what only one server can have written, so that it keeps no copy |
 | `Token`        | a secret for a link                                           |
+| `Zip`          | one zip of many files, made while it is sent                  |
 
 `@shikanime-studio/std/browser` has what needs a page:
 
@@ -35,6 +36,9 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 `@shikanime-studio/std/rpc` has a `make` for the contract of a service. It is
 `Rpc.make` of Effect, for a call that tells the other side that something broke
 on the server, and never what: that is in the log.
+
+`@shikanime-studio/std/unzipped` reads a zip in a test, with Node. It trusts the
+zip, so it is not for one that somebody sent.
 
 `@shikanime-studio/std/cloned` has `cloned`, the schema of a value that goes to
 a worker or another page as it is, such as a file.

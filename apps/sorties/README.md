@@ -5,7 +5,7 @@ choose a date that everyone has free.
 
 **Live:** <https://sorties.shikanime.studio>
 
-- One kind of sortie: a date, a place, notes, and who is coming.
+- One kind of sortie: a date, a place, and who is coming.
 - Sends files of any kind to everyone on it, through
   [Transfert](../transfert/README.md), for a week.
 - Starts from a convention in [Reiya](../reiya/README.md).

@@ -1,14 +1,12 @@
 import type { Details } from "@shikanime-studio/transfert-sdk/details";
-import type { Schema } from "../schema";
-import { readdirSync, readFileSync } from "node:fs";
+import type { Platform } from "../testings/platform";
 import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { newTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { getPlatformProxy } from "wrangler";
 import { transfers } from "../schema";
+import { newPerson, startPlatform, storesOf } from "../testings/platform";
 import { removeTransfers } from "./remove-transfers";
 import {
   changeTransfer,
@@ -24,37 +22,15 @@ import {
 vi.setConfig({ testTimeout: 30_000 });
 const runs = { numRuns: 25 };
 
-type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
-
+let platform: Platform;
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  platform = await startPlatform();
 }, 60_000);
 afterAll(() => platform.dispose());
 
-const storeOf = () => ({
-  db: drizzle<Schema>(platform.env.DB),
-  bucket: platform.env.BUCKET,
-});
+const storeOf = () => storesOf(platform);
 
-let people = 0;
-async function newPerson(): Promise<string> {
-  const id = `sender-${String(people++)}`;
-  await platform.env.DB.prepare(
-    "insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 1, 0, 0)",
-  )
-    .bind(id, id, `${id}@transfert.test`)
-    .run();
-  return id;
-}
+const newSender = async () => (await newPerson(platform)).id;
 
 const rowsOf = async (userId: string) => {
   const { results } = await platform.env.DB.prepare(
@@ -87,7 +63,7 @@ describe("takeTransfer", () => {
         files,
         fc.array(fc.boolean(), { minLength: 12, maxLength: 12 }),
         async (id, files, isThere) => {
-          const [store, sender] = [storeOf(), await newPerson()];
+          const [store, sender] = [storeOf(), await newSender()];
           const ask = { id, files, most, mostOfAll };
           const first = await takeTransfer(store, sender, ask);
           expect(first).toMatchObject({ id, arrived: [] });
@@ -115,7 +91,7 @@ describe("takeTransfer", () => {
         fc.boolean(),
         async (id, files, others, isSameSender) => {
           fc.pre(JSON.stringify(files) !== JSON.stringify(others));
-          const [store, sender] = [storeOf(), await newPerson()];
+          const [store, sender] = [storeOf(), await newSender()];
           await takeTransfer(store, sender, { id, files, most, mostOfAll });
           const asked = isSameSender
             ? takeTransfer(store, sender, {
@@ -124,7 +100,7 @@ describe("takeTransfer", () => {
                 most,
                 mostOfAll,
               })
-            : takeTransfer(store, await newPerson(), {
+            : takeTransfer(store, await newSender(), {
                 id,
                 files,
                 most,
@@ -146,7 +122,7 @@ describe("takeTransfer", () => {
         fc.integer({ min: -2, max: 2 }),
         async (id, most, over) => {
           fc.pre(most + over > 0);
-          const [store, sender] = [storeOf(), await newPerson()];
+          const [store, sender] = [storeOf(), await newSender()];
           const files = [{ filename: "a", size: most + over }];
           const taken = await takeTransfer(store, sender, {
             ...{ id, files, most, mostOfAll },
@@ -178,7 +154,7 @@ async function newLink(
   files: readonly { filename: string; size: number }[],
   said?: Details,
 ) {
-  const [store, sender] = [storeOf(), await newPerson()];
+  const [store, sender] = [storeOf(), await newSender()];
   await takeTransfer(store, sender, {
     id,
     files,
@@ -239,7 +215,7 @@ describe("a link", () => {
         async (id, files, said, change, isMine) => {
           const { store, sender } = await newLink(id, files, said);
           const before = await findTransfer(store.db, id);
-          const who = isMine ? sender : await newPerson();
+          const who = isMine ? sender : await newSender();
           expect(await changeTransfer(store.db, who, id, change)).toBe(isMine);
           const after = await findTransfer(store.db, id);
           if (!isMine) {

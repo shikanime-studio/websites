@@ -6,6 +6,7 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useModal } from "../../hooks/useModal";
 import { useWords } from "../../i18n/messages";
 import { isCroppingAtom } from "../../lib/edits/edits-atoms";
+import { shownWatermarkAtom } from "../../lib/watermark/watermark-atoms";
 import { PhotoCanvas } from "./PhotoCanvas";
 
 interface WholeWindowProps {
@@ -22,6 +23,7 @@ interface WholeWindowProps {
 export function WholeWindow({ fileItem, bitmap }: WholeWindowProps) {
   const t = useWords();
   const isCropping = useAtomValue(isCroppingAtom);
+  const watermark = useAtomValue(shownWatermarkAtom);
   const { modal, setModal } = useModal();
   const { files, selectedIndex, navigateNext, navigatePrevious } = useGallery();
   return (
@@ -35,6 +37,7 @@ export function WholeWindow({ fileItem, bitmap }: WholeWindowProps) {
       {bitmap ? (
         <PhotoCanvas
           bitmap={bitmap}
+          watermark={watermark}
           label={fileItem.name}
           className="max-h-full max-w-full object-contain"
         />

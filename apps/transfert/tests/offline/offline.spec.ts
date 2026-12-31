@@ -5,7 +5,7 @@ import {
   saysWhenOffline,
   visit,
 } from "@shikanime-studio/config/offline-tests";
-import { SampleId, samples } from "../e2e/sample";
+import { SampleId, samples } from "../testings/sample";
 
 opensOffline({
   "/": "Transfert",

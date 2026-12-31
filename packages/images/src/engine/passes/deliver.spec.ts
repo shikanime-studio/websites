@@ -7,6 +7,7 @@ import { ColorSpaceIdSchema } from "../../output/color-space";
 import { luma } from "../color-math";
 import {
   GainOffset,
+  lay,
   lookOf,
   rowsAtATime,
   sharpen,
@@ -116,6 +117,53 @@ describe("rowsAtATime", () => {
           expect(rows * rowBytes).toBeLessThanOrEqual(2 ** 25);
         },
       ),
+    );
+  });
+});
+
+describe("lay", () => {
+  const color = fc.tuple(edited, edited, edited, shown);
+  /** Multiplied by its opacity, as the canvas gives it. */
+  const over = fc
+    .tuple(shown, shown, shown, shown)
+    .map(([r, g, b, a]) => [r * a, g * a, b * a, a] as const);
+
+  it("changes nothing where there is no watermark", async () => {
+    await fc.assert(
+      fc.property(color, (below) => {
+        const found = lay(d.vec4f(...below), d.vec4f(0));
+        expect([...found]).toEqual([...d.vec4f(...below)]);
+      }),
+    );
+  });
+
+  it("is between the watermark and what it lies over", async () => {
+    await fc.assert(
+      fc.property(color, over, (below, above) => {
+        const opacity = above[3];
+        fc.pre(opacity > 0.01);
+        const found = lay(d.vec4f(...below), d.vec4f(...above));
+        expect(found.w).toBeGreaterThanOrEqual(
+          Math.max(opacity, below[3]) - 1e-5,
+        );
+        expect(found.w).toBeLessThanOrEqual(1 + 1e-5);
+        for (const i of [0, 1, 2] as const) {
+          const [a, b] = [above[i] / opacity, below[i]];
+          expect(found[i]).toBeGreaterThanOrEqual(Math.min(a, b) - 1e-3);
+          expect(found[i]).toBeLessThanOrEqual(Math.max(a, b) + 1e-3);
+        }
+      }),
+    );
+  });
+
+  it("shows as much of an opaque photo as the watermark lets through", async () => {
+    await fc.assert(
+      fc.property(fc.tuple(edited, edited, edited), over, (rgb, above) => {
+        const found = lay(d.vec4f(...rgb, 1), d.vec4f(...above));
+        for (const i of [0, 1, 2] as const) {
+          expect(found[i]).toBeCloseTo(above[i] + rgb[i] * (1 - above[3]), 4);
+        }
+      }),
     );
   });
 });

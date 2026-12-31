@@ -1,13 +1,15 @@
-import type { Key, Whereabouts } from "../../lib/pointing/whereabouts";
+import type { Whereabouts } from "@shikanime-studio/foundation/pointing";
+import type { Key } from "../../lib/pointing/marks";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomValue } from "@effect/atom-react";
+import * as Pointing from "@shikanime-studio/foundation/pointing";
 import {
   FoldedAttribute,
   KeyAttribute,
   SliderAttribute,
   sliderId,
   VersionAttribute,
-} from "../../lib/pointing/whereabouts";
+} from "../../lib/pointing/marks";
 import { projectIdOf } from "../../lib/projects/project-place";
 import { currentPlaceAtom } from "../../lib/ui-atoms";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
@@ -32,7 +34,7 @@ const panel = (id: string): Whereabouts =>
     (by) => ({ by, id }),
   );
 
-const page = (href: string): Whereabouts => [{ by: "href", id: href }];
+const page = (href: string): Whereabouts => [Pointing.page(href)];
 
 /** Where on the page each thing is that the search finds. */
 export function useWhereabouts() {

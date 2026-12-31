@@ -22,7 +22,7 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
-import { setGuests, setNotes } from "../lib/sortie/details";
+import { setGuests } from "../lib/sortie/details";
 import { joinByLink } from "../lib/sortie/joining";
 import { createSortie } from "../lib/sortie/new-sortie";
 import { getShared, listSorties } from "../lib/sortie/shown";
@@ -71,8 +71,6 @@ export const handlersLayer = SortiesRpcs.toLayer({
     Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
   setPlace: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setPlace(id, payload)),
-  setNotes: (payload) =>
-    Effect.flatMap(CurrentUser, ({ id }) => setNotes(id, payload)),
   setGuests: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setGuests(id, payload)),
   chooseDate: (payload) =>

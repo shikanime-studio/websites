@@ -40,6 +40,7 @@ function connect({ isSharing, hasSharedRef, token, ...on }: Connection) {
     keepLive({
       url: addressOf(token),
       mine,
+      since: Date.now(),
       hasStopped: hasSharedRef.current,
       onPeople: on.onPeople,
       onState: on.onState,

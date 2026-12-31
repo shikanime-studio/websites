@@ -5,9 +5,9 @@ import type {
 } from "satteri";
 import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
-import Slugger from "github-slugger";
 import { markdownToHtml } from "satteri";
-import { parse } from "yaml";
+import { readFields } from "#markdown/front-matter";
+import { headingIds } from "#markdown/heading-ids";
 
 /** A file that can't be brought into a page as it is. */
 export class Unreadable extends Schema.TaggedError<Unreadable>()("Unreadable", {
@@ -50,10 +50,10 @@ export const frontOf = Effect.fnUntraced(function* (
 ) {
   const written = front.exec(source)?.[1];
   if (written === undefined) return {};
-  return yield* Effect.try({
-    try: (): unknown => parse(written),
-    catch: (cause) => new Unreadable({ file, cause }),
-  });
+  return yield* Effect.mapError(
+    readFields(written),
+    (cause) => new Unreadable({ file, cause }),
+  );
 });
 
 /** The title that a text begins with. */
@@ -61,8 +61,8 @@ export const titleOf = (source: string): string | undefined =>
   heading.exec(source.replace(front, ""))?.[1];
 
 /** Gives each heading an id of its own, and remembers it. */
-function headingIds() {
-  const slugger = new Slugger();
+function namedHeadings() {
+  const idOf = headingIds();
   const headings: Heading[] = [];
   const plugin: HastPluginDefinition = {
     name: "heading-ids",
@@ -70,7 +70,7 @@ function headingIds() {
       filter: levels,
       visit(node, context) {
         const text = context.textContent(node);
-        const id = slugger.slug(text);
+        const id = idOf(text);
         headings.push({ depth: levels.indexOf(node.tagName) + 1, id, text });
         context.setProperty(node, "id", id);
       },
@@ -97,7 +97,7 @@ export const render = Effect.fn("Markdown.render")(function* (
   source: string,
   { mdast = [], hast = [] }: Options = {},
 ) {
-  const { headings, plugin: ids } = headingIds();
+  const { headings, plugin: ids } = namedHeadings();
   const { found, plugin: first } = firstParagraph();
   const { html } = yield* Effect.tryPromise({
     // It gives a promise only when one of the plugins does.

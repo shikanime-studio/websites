@@ -3,9 +3,9 @@ import {
   chooseInNavbar,
   openSettings,
 } from "@shikanime-studio/config/settings-page";
-import { answerCalls } from "./calls";
-import { SampleId, samples } from "./sample";
-import { getLink, openSending } from "./sending";
+import { answerCalls } from "../testings/calls";
+import { SampleId, samples } from "../testings/sample";
+import { getLink, openSending } from "../testings/sending";
 
 /**
  * Sending files. Signing in takes the accounts app, so the answers of the API

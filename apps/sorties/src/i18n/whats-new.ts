@@ -11,6 +11,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Know when someone shares where they are",
+        text: "Everyone on a sortie gets a notification each time someone begins to share where they are, on any day. Before, it came only once, on the day itself. Notes are gone from sorties, which now fit on a shorter page.",
+      },
+      fr: {
+        title: "Sachez quand quelqu'un partage sa position",
+        text: "Tous les participants à une sortie reçoivent une notification chaque fois que quelqu'un commence à partager sa position, quel que soit le jour. Avant, elle ne venait qu'une fois, le jour même. Les notes ont disparu des sorties, dont la page est plus courte.",
+      },
+      ja: {
+        title: "誰かが現在地を共有したら、すぐにわかる",
+        text: "誰かが現在地の共有を始めるたびに、日にちに関係なく、予定の参加者全員に通知が届きます。これまでは当日の一度だけでした。予定のメモはなくなり、ページが短くなりました。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Every sortie works the same way",
         text: "Choose a date and a place, see who is coming, find each other on the day, and send files. Everyone on a sortie can now send them. Photoshoots have become sorties like any other, with their people and their photos. Public pages and Edit in Fade are gone.",
       },
