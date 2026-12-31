@@ -5,6 +5,136 @@ workspace monorepo.
 
 **Language:** TypeScript
 
+## Start here
+
+A merge to `main` goes live by itself, within about two hours, for the apps that
+Cloudflare builds. A merged migration changes the live database.
+
+1. Start from the newest `main`:
+
+   ```sh
+   git fetch origin
+   git switch -c fix/<short-name> origin/main
+   ```
+
+   The name starts with `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `ci/`,
+   `build/`, `perf/` or `chore/`, in small letters. GitHub refuses others.
+   Without a network, start from what you have, and name that commit.
+
+2. Get the tools with `direnv allow`, once, or with
+   `nix develop --accept-flake-config --no-pure-eval`. When one tool is still
+   missing, borrow it: `nix shell nixpkgs#<tool> -c <command>`.
+
+3. Install the packages with `pnpm install`, at the root.
+
+4. Read the `README.md` of the app or package, and the sections below that
+   [Find the rule](#find-the-rule) names for your change. You don't need all.
+
+5. Look before you write. Search the name with `git grep -n "<name>"`, read the
+   whole file, then the closest file that does the same job, and copy its shape.
+
+6. Change only what the task asks for. One pull request has one subject.
+
+7. Run [Check](#check). Then read your own `git diff` once more.
+
+8. Open the pull request, and stop there. A person decides on the merge.
+
+**When you are not sure:**
+
+- Never make up a name, an option, a version or a path. Look it up in this
+  repository or in the documentation of the tool. If you can't find it, say so.
+- The same check fails twice for the same reason: stop. Report the command, its
+  last lines and what you tried.
+- The files don't look as the task or this file says: trust the files, and say
+  what differs.
+- Write only what you ran and saw. "Not checked" is a good answer.
+
+## Find the rule
+
+| Your change | Read below |
+| --- | --- |
+| a new file, or where one goes | [Inside an app](#inside-an-app) |
+| a component or a page | [Components](#components), [Nothing jumps](#nothing-jumps), [What the screen says](#what-the-screen-says) |
+| a link, a tab, a filter, a window | [What the address says](#what-the-address-says) |
+| data from a server, a form or a file | [What comes in](#what-comes-in) |
+| an error, or words for one | [What goes wrong](#what-goes-wrong) |
+| a limit, a time, a size | [What an app decides](#what-an-app-decides) |
+| an address, a key, a variable | [Settings and secrets](#settings-and-secrets) |
+| a table or a column | [Databases](#databases) |
+| something that two apps need | [Packages](#packages) |
+| a call between apps | [The SDK of an app](#the-sdk-of-an-app) |
+| a test | [Test helpers](#test-helpers) |
+
+What people notice also needs a note on the page "News": follow
+`.claude/skills/whats-new/SKILL.md`.
+
+## Check
+
+Run these for each workspace that you changed, such as `links` or `design`:
+
+```sh
+pnpm --filter @shikanime-studio/<name> run check   # types
+pnpm --filter @shikanime-studio/<name> run lint
+pnpm --filter @shikanime-studio/<name> run test
+nix fmt               # run it again: the second run changes nothing
+```
+
+- After a change in `packages/`, run the first three for who uses it too:
+  `pnpm --filter '...@shikanime-studio/<name>' run check`.
+- `eslint` refuses something: change the code. Never switch a rule off.
+- For a change on the screen, start the app with `pnpm dev` in its folder, and
+  look at the page at the width of a phone and of a computer.
+- For a change that a person can click through, also run `test:e2e` of that app.
+  Don't count on GitHub to run it.
+
+## Commit and pull request
+
+```text
+Say what changes, capitalized, at most 72 characters
+
+Why it was needed, and what someone would not see in the diff. Lines of at
+most 80 characters.
+
+Related: #12
+```
+
+- Commit with `git commit -s`. It adds the `Signed-off-by` line, and the Git
+  hook refuses a commit without it. No `feat:` or `fix:` before the title. An
+  agent adds one `Co-authored-by` line below it, with its own name, and what else
+  its tool asks for.
+- A hook refuses the commit: fix what it names. Never use `--no-verify`.
+- Push with `git push -u origin HEAD`, then `gh pr create --base main`. The
+  title is the commit's. The body says why, what changes, what restarts or moves
+  when it's merged, and which checks you ran.
+- A draft skips nearly all checks. Mark it ready before you trust a green result.
+- `main` needs green checks, an approval, no open conversation, and a branch
+  level with `main`. There is no merge queue.
+- A bot never answers comments. When you review its pull request, give the verdict
+  at once: approve a clean one, and fix or close a broken one.
+
+## Ask first
+
+Do none of these without a clear yes in this task:
+
+- Merge, push to `main`, force-push to a branch that isn't yours, or go around a
+  required check.
+- Delete data, or something that only looks unused. It may be kept on purpose.
+- Run anything against the live site or database: `deploy`, `db:migrate:remote`,
+  `pnpm alchemy deploy`.
+- Add a dependency, or a plan to the roadmap.
+- Change what an app keeps about people, or who gets it. The privacy page and its
+  date change with it.
+
+## Never
+
+- Commit a secret, or print one, not even a part of it.
+- Delete `pnpm-lock.yaml`. Use `pnpm install --no-frozen-lockfile` if it must
+  change.
+- Edit a generated file: `*.gen.ts`, `worker-configuration.d.ts`, or a migration
+  that is already on `main`. Add a new migration with `db:generate`.
+- Put a name, an email address, a message or a password in an address or a log.
+- Weaken or skip a test to make it pass.
+
 ## Structure
 
 - `apps/*` — One deployable app per folder. A change to an app also updates its
@@ -406,28 +536,11 @@ Better Auth are Better Auth's, and come from
 the tables of the code and keep what is in them. Merging a migration changes the
 live database: the merge is the go-ahead.
 
-## Commit Style
+## Learn more
 
-- Plain-text capitalized title, no conventional-commit prefix
-- Body with labels: `Design:`, `Related:`, `Closes #`
-- Keep Markdown lines wrapped at 80 columns and run `nix fmt` before shipping
-- Bot PRs: the reviewer takes the lead — the bot author never acts on
-  review comments, so apply the verdict at review time (merge clean PRs,
-  fix or close broken ones) instead of commenting and waiting.
-
-## Protect `main`
-
-- Require 1 approving review
-- Require linear history (no merge commits)
-- Require signed commits
-- Squash+rebase merge only
-
-_Never delete `pnpm-lock.yaml` — use `--no-frozen-lockfile` if needed_
-
-## Environment
-
-This repository ships a `.envrc` for direnv. Run `direnv allow` once after
-cloning; direnv then loads the Nix flake dev shell automatically on every
-directory change (`.envrc` runs
-`use flake . --accept-flake-config --no-pure-eval`). Without direnv, enter
-the same shell manually with `nix develop`.
+- [Make a change](https://docs.shikanime.studio/contributing), with where to edit
+- [Development lifecycle](https://docs.shikanime.studio/contributing/lifecycle):
+  from an idea to what runs
+- [Checks](https://docs.shikanime.studio/contributing/ci): what GitHub runs, and
+  when
+- [Fix a failed check](https://docs.shikanime.studio/contributing/fix-a-failed-check)
