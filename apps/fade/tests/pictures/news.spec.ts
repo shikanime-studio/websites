@@ -49,6 +49,16 @@ test("the guide and the news, apart from the apps", async ({ page }) => {
   await shoot(News, page, "apps");
 });
 
+test("a page of the guide, between the lists", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/guide/export");
+  await expect(
+    page.getByRole("navigation", { name: "On this page" }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await shoot(News, page, "reading");
+});
+
 test("the settings", async ({ page }) => {
   await page.setViewportSize(Wide);
   await page.goto("/settings");

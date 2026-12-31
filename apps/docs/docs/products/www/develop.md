@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Develop
+position: 2
+label: Develop
 ---
 
 # Develop the studio site
@@ -58,11 +58,15 @@ reader's language.
 
 ## Change a legal page
 
-Each page is one file per language in `src/content/legal`.
+Each page is one file per language in `packages/foundation/src/legal/texts`. The
+site shows them in each language, and every app that people sign in to shows them
+inside, at `/legal/terms`, `/legal/privacy` and `/legal/notice`.
 
 1. Change all three languages together. A browser test finds a part that one of
    them misses. Where they differ, the French one counts.
 2. Change the date at the top of each file.
+
+A changed text is on the site and in each app once that one is published again.
 
 The privacy page says what each app keeps, and who else gets it. It has to be
 true, so a change to that in any app comes with a change to the page.
@@ -73,9 +77,7 @@ true, so a change to that in any app comes with a change to the page.
 | ----------------------------- | ----------------------------------------------- |
 | `src/components/pages/FrontPage.tsx` | the page, section by section, once for each language |
 | `src/routes/` | the addresses: the page and the legal pages in each language |
-| `src/content/legal`           | their texts, in a folder for each language      |
 | `src/data/pages.ts`           | every page that the build writes                |
-| `src/lib/legal/`              | how those texts are read                        |
 | `src/data/sections.ts`        | the sections that the header leads to           |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese       |
 | `src/components/navigation/SiteHeader.tsx` | the header                                  |

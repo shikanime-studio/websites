@@ -1,5 +1,5 @@
 ---
-sidebar_position: 12
+position: 12
 ---
 
 # Steps

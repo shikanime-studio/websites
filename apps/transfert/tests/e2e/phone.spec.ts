@@ -15,7 +15,7 @@ import { getLink } from "./sending";
 
 test.use(phone());
 
-testOnPhones(["/", "/settings", "/whats-new"]);
+testOnPhones(["/", "/settings", "/legal/privacy", "/whats-new"]);
 
 test("the drive fits the narrowest phone", async ({ page }) => {
   await signIn(page, DriveOwner);

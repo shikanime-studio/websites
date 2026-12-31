@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Guides
+position: 5
+label: Guides
 ---
 
 # Service guides

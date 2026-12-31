@@ -1,5 +1,5 @@
 ---
-sidebar_position: 22
+position: 22
 ---
 
 # Leaving

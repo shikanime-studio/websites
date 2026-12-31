@@ -1,11 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioLeavingLink, StudioMark } from "@shikanime-studio/design";
-import { useLanguage } from "@shikanime-studio/design/i18n";
-import { legalAddress } from "@shikanime-studio/design/legal";
+import { StudioMark } from "@shikanime-studio/design";
+import { ownLegalPath } from "@shikanime-studio/design/legal";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -50,17 +50,12 @@ function LoginPage() {
 /** What signing in agrees to, and what happens to their data. */
 function Agreement() {
   const t = useWords();
-  const language = useLanguage();
   return (
     <Text color="secondary" size="sm">
       {t("login.agree")}{" "}
-      <StudioLeavingLink href={legalAddress("terms", language)}>
-        {t("login.terms")}
-      </StudioLeavingLink>
+      <Link href={ownLegalPath("terms")}>{t("login.terms")}</Link>
       {" · "}
-      <StudioLeavingLink href={legalAddress("privacy", language)}>
-        {t("login.privacy")}
-      </StudioLeavingLink>
+      <Link href={ownLegalPath("privacy")}>{t("login.privacy")}</Link>
     </Text>
   );
 }

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 1
-sidebar_label: Make a change
+position: 1
+label: Make a change
 ---
 
 # Make a change

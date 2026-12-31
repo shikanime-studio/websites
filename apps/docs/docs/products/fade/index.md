@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-sidebar_label: Fade
+position: 10
+label: Fade
 ---
 
 # Fade

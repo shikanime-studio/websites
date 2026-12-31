@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { languages } from "@shikanime-studio/design/i18n/languages";
-import { legalAddress, legalPages } from "@shikanime-studio/design/legal";
+import { legalPages, ownLegalPath } from "@shikanime-studio/design/legal";
 import { measuringCookieName } from "@shikanime-studio/design/measuring/answer";
 import { testOwnLogo } from "./own-logo";
 import { testReportedFailure } from "./reported-failure";
@@ -236,7 +236,7 @@ export function testSharedSettings(
       await openSection(page, "legal");
       for (const name of legalPages) {
         await expect(
-          page.locator(`main a[href="${legalAddress(name, code)}"]`),
+          page.locator(`main a[href="${ownLegalPath(name)}"]`),
         ).toBeVisible();
       }
     });

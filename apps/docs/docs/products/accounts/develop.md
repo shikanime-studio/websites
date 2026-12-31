@@ -1,6 +1,6 @@
 ---
-sidebar_position: 4
-sidebar_label: Develop
+position: 4
+label: Develop
 ---
 
 # Develop Accounts

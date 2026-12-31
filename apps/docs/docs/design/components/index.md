@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+position: 3
 ---
 
 # Components
@@ -13,6 +13,7 @@ with its code, its options, and when to use it. Import them from
 | [Page](./page.md) | the frame, the column and the title of a page |
 | [Header](./header.md) | the bar on top of every app |
 | [Path](./path.md) | the line that leads back |
+| [Reading](./reading.md) | a page of text, its parts, and the pages around it |
 | [Tab bar](./tab-bar.md) | the pages of an app, at the foot of a phone |
 | [User menu](./user-menu.md) | who is signed in, or the way to do it |
 | [Tabs](./tabs.md) | several lists in one place, one at a time |

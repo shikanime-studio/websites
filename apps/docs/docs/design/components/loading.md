@@ -1,5 +1,5 @@
 ---
-sidebar_position: 13
+position: 13
 ---
 
 # Loading

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 7
-sidebar_label: Source map
+position: 7
+label: Source map
 ---
 
 # Fade source map

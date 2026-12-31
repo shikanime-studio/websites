@@ -363,6 +363,41 @@ and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
 How to write one is in `.claude/skills/whats-new/SKILL.md`.
 
+## The legal pages
+
+The terms, the privacy page and the legal notice are here once for all apps, in
+`src/legal/texts`, one file for each language. An app shows them at
+`/legal/terms`, `/legal/privacy` and `/legal/notice`, so nobody leaves it to
+read them.
+
+```ts
+// vite.config.ts
+plugins: [studioApp({ app: "fade" }), legalTexts()];
+
+```
+
+```ts
+// src/routes/legal/$page.tsx
+export const Route = createFileRoute("/legal/$page")({
+  loader: ({ params }) => openLegalPage(params.page),
+  head: ({ loaderData }) => legalHead(loaderData, "Fade"),
+  component: Legal,
+});
+```
+
+```tsx
+<LegalPage {...found} />
+```
+
+- `legalTexts` is in `./legal/vite`, `openLegalPage` and `legalHead` in
+  `./legal/route`, and `LegalPage` in `./legal/page`.
+- `ownLegalPath` of `packages/design` writes the address. An app without these
+  pages leads to the studio's site with `legalAddress`.
+- Search engines find them on the studio's site alone, which has an address for
+  each language.
+- Its browser tests are `testLegalPages` of `packages/config`.
+- An app shows a changed text once it is published again.
+
 ## Limits on the APIs
 
 Nobody can ask an app too often. There are two limits, and an app declares

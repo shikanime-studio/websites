@@ -34,6 +34,7 @@ const server = {
 opensOffline({
   "/": "A date everyone has free.",
   "/guide/get-started": "Get started with Sorties",
+  "/legal/privacy": "Privacy",
   "/whats-new": "News",
 });
 saysWhenOffline();
