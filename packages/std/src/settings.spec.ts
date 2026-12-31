@@ -105,4 +105,18 @@ describe("what an app decides", () => {
       }),
     );
   });
+
+  it("takes a part of a whole, and no more than the whole", async () => {
+    const part = fc.double({ min: 0, max: 1, noNaN: true });
+    await fc.assert(
+      fc.property(part, part, days, (usual, told, more) => {
+        const share = Settings.share("N", usual);
+        expect(Effect.runSync(readFrom(undefined)(share))).toBe(usual);
+        expect(Effect.runSync(readFrom(String(told))(share))).toBeCloseTo(told);
+        for (const wrong of [1 + more, -more, "NaN"]) {
+          expect(isRefused(readFrom(wrong)(share))).toBe(true);
+        }
+      }),
+    );
+  });
 });

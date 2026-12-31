@@ -3,13 +3,10 @@ import { Effect, Schema } from "effect";
 import { family, make, setIdleTTL, swr } from "effect/reactivity/Atom";
 import { Client } from "../rpc/client";
 import { authClient } from "./auth-client";
+import { PAGE_POLICY } from "./config";
 
-/**
- * Kept for a while after its page is left, so that coming back shows it at
- * once. It is then read again behind what is on the screen.
- */
-const KEPT = "5 minutes";
-const revalidated = swr({ staleTime: "5 seconds" });
+const KEPT = PAGE_POLICY.answersKeptFor;
+const revalidated = swr({ staleTime: PAGE_POLICY.answersNewFor });
 
 export const authorizedClientsAtom = revalidated(
   Client.query("listAuthorizedClients", undefined, { timeToLive: KEPT }),
@@ -86,9 +83,6 @@ const People = Schema.Struct({
   total: Schema.Number,
 });
 
-/** How many people are shown at once. The search finds the others. */
-export const PEOPLE_SHOWN = 50;
-
 /** D1 refuses a longer LIKE than 50 bytes, of which two are the wildcards. */
 const LONGEST_SEARCH = 48;
 
@@ -97,11 +91,11 @@ export const peopleAtom = family((search: string) =>
   make(
     Effect.gen(function* () {
       // Left at the next letter, so that a word typed is asked for once.
-      if (search) yield* Effect.sleep("250 millis");
+      if (search) yield* Effect.sleep(PAGE_POLICY.typingPause);
       const data = yield* askAuth(() =>
         authClient.admin.listUsers({
           query: {
-            limit: PEOPLE_SHOWN,
+            limit: PAGE_POLICY.mostPeople,
             sortBy: "createdAt",
             sortDirection: "desc",
             ...(search

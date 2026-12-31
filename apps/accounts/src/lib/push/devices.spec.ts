@@ -3,7 +3,7 @@ import type { Device } from "@shikanime-studio/accounts-sdk/devices";
 import { Buffer } from "node:buffer";
 import { createECDH } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { Effect, Redacted } from "effect";
+import { Duration, Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { pushDevices, sessions } from "../../schema";
@@ -21,7 +21,10 @@ const signIns = people.flatMap((userId) =>
   })),
 );
 const site = "https://accounts.example";
-const sender = pushSender(Redacted.make("a secret"), site);
+const sender = pushSender(Redacted.make("a secret"), {
+  site,
+  headerHoldsFor: Duration.hours(1),
+});
 
 const browser = createECDH("prime256v1");
 browser.generateKeys();
@@ -129,6 +132,9 @@ const show = (db: Accounts, told: readonly string[], send: typeof fetch) =>
       site,
       now: start.getTime(),
       send,
+      waitsFor: Duration.hours(1),
+      patience: Duration.seconds(10),
+      devicesTogether: 2,
     }),
   );
 

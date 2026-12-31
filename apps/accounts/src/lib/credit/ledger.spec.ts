@@ -113,25 +113,32 @@ const doneIn = (db: ReturnType<typeof openDatabase>) => async (step: Step) => {
 
 it("counts each payment, use, return and refund once, and never lends", async () => {
   await fc.assert(
-    fc.asyncProperty(fc.array(step, { maxLength: 25 }), async (steps) => {
-      const db = openDatabase();
-      await addPeople(db, people);
-      const run = doneIn(db);
-      const model = simplest();
-      for (const step of steps) {
-        expect(await run(step)).toBe(model.run(step));
-      }
-      for (const name of people) {
-        const left = await Effect.runPromise(leftOf(db, name));
-        expect(left).toBe(model.left.get(name));
-        const entries = await Effect.runPromise(entriesOf(db, name));
-        // Fewer steps than a page shows of them make the whole of it.
-        if (steps.length <= 20) {
-          const sum = entries.reduce((all, one) => all + one.amountMicros, 0);
-          expect(sum).toBe(left);
+    fc.asyncProperty(
+      fc.array(step, { maxLength: 25 }),
+      fc.integer({ min: 1, max: 25 }),
+      async (steps, mostShown) => {
+        const db = openDatabase();
+        await addPeople(db, people);
+        const run = doneIn(db);
+        const model = simplest();
+        for (const step of steps) {
+          expect(await run(step)).toBe(model.run(step));
         }
-      }
-    }),
+        for (const name of people) {
+          const left = await Effect.runPromise(leftOf(db, name));
+          expect(left).toBe(model.left.get(name));
+          const entries = await Effect.runPromise(
+            entriesOf(db, name, { mostShown }),
+          );
+          expect(entries.length).toBeLessThanOrEqual(mostShown);
+          // Fewer steps than a page shows of them make the whole of it.
+          if (steps.length <= mostShown) {
+            const sum = entries.reduce((all, one) => all + one.amountMicros, 0);
+            expect(sum).toBe(left);
+          }
+        }
+      },
+    ),
     { numRuns: 100 },
   );
 });

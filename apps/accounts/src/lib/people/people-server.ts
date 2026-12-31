@@ -1,6 +1,7 @@
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Schema } from "../../schema";
+import type { PeoplePolicy } from "../policy";
 import {
   PeopleAccess,
   PeopleCaller,
@@ -13,7 +14,7 @@ import { Context, Effect, Layer } from "effect";
 import { isStillAllowed } from "../consents";
 import { findPeople, invitePerson } from "./people";
 
-export interface PeopleServerOptions {
+export interface PeopleServerOptions extends PeoplePolicy {
   readonly db: DrizzleD1Database<Schema>;
   /** Which app asks and for whom, if it may look for people. */
   readonly caller: FindCaller;
@@ -48,9 +49,9 @@ const Access = Layer.effect(
 const Handlers = PeopleRpcs.toLayer({
   find: ({ name }) =>
     Effect.gen(function* () {
-      const { db } = yield* PeopleServer;
+      const { db, mostFound } = yield* PeopleServer;
       const { person } = yield* PeopleCaller;
-      return yield* findPeople(db, person, name);
+      return yield* findPeople(db, person, name, { mostFound });
     }),
   invite: ({ person }) =>
     Effect.flatMap(PeopleServer, ({ db }) => invitePerson(db, person)),

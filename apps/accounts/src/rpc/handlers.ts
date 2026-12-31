@@ -11,11 +11,13 @@ import { createAuth } from "../lib/auth";
 import { SITE, TRANSFERT_SITE } from "../lib/config";
 import { addCredit, ownCredit } from "../lib/credit/own-credit";
 import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import { readEmailNews } from "../lib/email/choice";
 import { mailer } from "../lib/email/mailer";
 import { chooseEmailNews } from "../lib/email/news-email";
 import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
+import { creditPolicy, emailPolicy, tokenPolicy } from "../lib/policy";
 import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
@@ -229,21 +231,32 @@ export const handlersLayer = AccountsRpcs.toLayer({
       Effect.asVoid,
     ),
   getUsage: () =>
-    Effect.flatMap(CurrentUser, ({ id }) =>
-      usageOf(id, {
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      return yield* usageOf(id, {
+        ...(yield* decided(tokenPolicy)),
         sites: { transfert: TRANSFERT_SITE },
         sign: async (payload) => {
           const signed = await createAuth().api.signJWT({ body: { payload } });
           return signed.token;
         },
-      }),
-    ),
+      });
+    }),
   getCredit: () =>
-    Effect.flatMap(CurrentUser, ({ id }) => ownCredit(createD1Database(), id)),
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const policy = yield* decided(creditPolicy);
+      return yield* ownCredit(createD1Database(), id, policy);
+    }),
   addCredit: ({ euros }) =>
-    Effect.flatMap(CurrentUser, ({ id }) =>
-      addCredit(createD1Database(), id, euros),
-    ),
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const { stripePatience } = yield* decided(creditPolicy);
+      return yield* addCredit(createD1Database(), id, {
+        euros,
+        stripePatience,
+      });
+    }),
   findable: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.map(
@@ -289,6 +302,7 @@ export const handlersLayer = AccountsRpcs.toLayer({
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       yield* chooseEmailNews(createD1Database(), id, choice, {
+        ...(yield* decided(emailPolicy)),
         site: SITE,
         unsubscribing: unsubscribing(),
       });

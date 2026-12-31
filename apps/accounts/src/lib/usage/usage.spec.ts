@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { usageScope } from "@shikanime-studio/sdk/usage";
-import { Effect, Schema } from "effect";
+import { Duration, Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { usageOf } from "./usage";
@@ -17,7 +17,7 @@ const readTimes = Schema.decodeUnknownSync(
 );
 const sites = { transfert: "https://transfert.test" };
 
-it("asks each app in its own name for one minute, and goes on without who does not answer", async () => {
+it("asks each app in its own name for as long as was decided, and goes on without who does not answer", async () => {
   const silence = fc.constantFrom<() => Promise<Response>>(
     () => Promise.reject(new TypeError("unreachable")),
     () => Promise.resolve(new Response("<html>", { status: 502 })),
@@ -25,27 +25,36 @@ it("asks each app in its own name for one minute, and goes on without who does n
   );
   vi.spyOn(console, "error").mockImplementation(() => {});
   await fc.assert(
-    fc.asyncProperty(fc.uuid(), silence, async (person, answer) => {
-      asked.mockClear();
-      asked.mockImplementation(answer);
-      const sign = vi.fn((_: Record<string, unknown>) =>
-        Promise.resolve("token"),
-      );
-      expect(await Effect.runPromise(usageOf(person, { sites, sign }))).toEqual(
-        [{ _tag: "Away", app: "transfert" }],
-      );
-      expect(sign).toHaveBeenCalledWith(
-        expect.objectContaining({
-          ...{ sub: person, aud: sites.transfert, scope: usageScope },
-          client_id: "accounts",
-        }),
-      );
-      const { iat, exp } = readTimes(sign.mock.calls[0]?.[0]);
-      expect(exp - iat).toBe(60);
-      expect(String(asked.mock.calls[0]?.[0])).toMatch(
-        /^https:\/\/transfert\.test\/rpc\/usage\/?$/,
-      );
-    }),
+    fc.asyncProperty(
+      fc.uuid(),
+      fc.integer({ min: 1, max: 3600 }),
+      silence,
+      async (person, holds, answer) => {
+        const usageHoldsFor = Duration.seconds(holds);
+        const usagePatience = Duration.seconds(10);
+        asked.mockClear();
+        asked.mockImplementation(answer);
+        const sign = vi.fn((_: Record<string, unknown>) =>
+          Promise.resolve("token"),
+        );
+        expect(
+          await Effect.runPromise(
+            usageOf(person, { sites, sign, usageHoldsFor, usagePatience }),
+          ),
+        ).toEqual([{ _tag: "Away", app: "transfert" }]);
+        expect(sign).toHaveBeenCalledWith(
+          expect.objectContaining({
+            ...{ sub: person, aud: sites.transfert, scope: usageScope },
+            client_id: "accounts",
+          }),
+        );
+        const { iat, exp } = readTimes(sign.mock.calls[0]?.[0]);
+        expect(exp - iat).toBe(holds);
+        expect(String(asked.mock.calls[0]?.[0])).toMatch(
+          /^https:\/\/transfert\.test\/rpc\/usage\/?$/,
+        );
+      },
+    ),
     { numRuns: 12 },
   );
 });

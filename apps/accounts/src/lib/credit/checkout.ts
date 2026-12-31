@@ -1,5 +1,6 @@
 import type { AddedEuros } from "@shikanime-studio/accounts-sdk/own-credit";
 import type { Config } from "effect";
+import type { CreditPolicy } from "../policy";
 import {
   CheckoutSchema,
   PaymentsAway,
@@ -15,7 +16,7 @@ const address = "https://api.stripe.com/v1/checkout/sessions";
 /** A key for real money does nothing here: only the test mode is open. */
 const testKey = /^(?:sk|rk)_test_/;
 
-export interface Payment {
+export interface Payment extends Pick<CreditPolicy, "stripePatience"> {
   /** Their id in Accounts. Stripe learns nothing else about them from us. */
   readonly person: string;
   readonly euros: AddedEuros;
@@ -73,4 +74,4 @@ export const startPayment = (
       response.json(),
     );
     return yield* Schema.decodeUnknownEffect(CheckoutSchema)(answer);
-  }).pipe(Effect.timeout("10 seconds"), Effect.catch(away));
+  }).pipe(Effect.timeout(payment.stripePatience), Effect.catch(away));

@@ -6,6 +6,7 @@ import type { Meter } from "@shikanime-studio/accounts-sdk/prices";
 import type { SQL } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../../schema";
+import type { CreditPolicy } from "../policy";
 import {
   CreditReturned,
   NotEnoughCredit,
@@ -30,9 +31,6 @@ export class UnknownPayment extends Schema.TaggedError<UnknownPayment>()(
   "UnknownPayment",
   {},
 ) {}
-
-/** What a page shows. Older entries are still there. */
-export const mostShown = 20;
 
 const ask = <A>(question: () => Promise<A>) => Effect.promise(question);
 
@@ -112,6 +110,7 @@ export const leftOf = (db: Db, person: string): Effect.Effect<number> =>
 export const entriesOf = (
   db: Db,
   person: string,
+  { mostShown }: Pick<CreditPolicy, "mostShown">,
 ): Effect.Effect<readonly CreditEntry[]> =>
   Effect.map(
     ask(() =>
