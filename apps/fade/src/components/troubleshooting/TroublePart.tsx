@@ -5,18 +5,25 @@ interface TroublePartProps {
   title: string;
   /** Said instead of the rest while there is nothing to list. */
   empty?: string | false;
+  /** One level lower where it stands under a title of its own. */
+  heading?: "h3" | "h4";
   children: ReactNode;
 }
 
 /** One question about Fade, with its answer. */
-export function TroublePart({ title, empty, children }: TroublePartProps) {
+export function TroublePart({
+  title,
+  empty,
+  heading: Heading = "h3",
+  children,
+}: TroublePartProps) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1">
-      <h3 id={id} className="m-0 font-medium">
+      <Heading id={id} className="m-0 font-medium">
         {title}
-      </h3>
-      {empty ? <p className="text-secondary m-0">{empty}</p> : children}
+      </Heading>
+      {empty ? <p className="text-secondary m-0 text-xs">{empty}</p> : children}
     </section>
   );
 }
