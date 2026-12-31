@@ -41,7 +41,7 @@ const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
 export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
 /** An id in Accounts. */
-const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
+export const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
 /** An app, as Accounts knows it. */
 export const App = Person;
 const NewId = Schema.String.check(Schema.isUUID());
@@ -54,7 +54,10 @@ export const BoxSchema = Schema.Struct({
   id: BoxId,
   /** Where new files go: our storage, or the one of its owner. */
   storage: StorageSchema,
-  /** Bytes in all boxes of its owner, or in all of their own storage. */
+  /**
+   * Bytes in all boxes of its owner, or in all of their own storage. Nobody
+   * else is told, and hears of no room only when there is none.
+   */
   used: Count,
   /** What it can hold together. Null when there is no end to it. */
   quota: Schema.NullOr(Count),
@@ -184,7 +187,10 @@ export class BoxRpcs extends RpcGroup.make(
     success: EntrySchema,
     error: ReadError,
   }),
-  /** Into the bin, with all it holds. */
+  /**
+   * Into the bin, with all it holds. `Denied` when some of that was added by
+   * someone else, for who may not change it.
+   */
   QuietRpc.make("remove", { payload: byId, error: ReadError }),
   /** Another name, another folder, or both. A folder goes with all it holds. */
   QuietRpc.make("move", {

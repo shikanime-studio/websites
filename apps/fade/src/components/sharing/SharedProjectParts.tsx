@@ -1,19 +1,24 @@
 import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { useSharedAbout } from "../../hooks/sharing/useSharedAbout";
 import { useWords } from "../../i18n/messages";
-import { TRANSFERT_SITE } from "../../lib/config";
 import { EndShared } from "./EndShared";
 import { InviteSomeone } from "./InviteSomeone";
+import { SharedFiles } from "./SharedFiles";
 import { SharedName } from "./SharedName";
 import { SharedPeople } from "./SharedPeople";
 import { SharedReleases } from "./SharedReleases";
 
 /** The people of a project, its files, and what its owner can change. */
-export function SharedProjectParts({ project }: { project: ProjectPage }) {
+export function SharedProjectParts({
+  project,
+  folder,
+}: {
+  readonly project: ProjectPage;
+  readonly folder: string | undefined;
+}) {
   const t = useWords();
   const about = useSharedAbout();
   return (
@@ -27,24 +32,7 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
           </div>
         </Card>
         <Card padding={5}>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <Text weight="semibold">{t("sharing.files")}</Text>
-              <Text size="sm" color="secondary">
-                {t("sharing.filesHint")}
-              </Text>
-            </div>
-            <Button
-              href={`/?shared=${project.id}`}
-              label={t("sharing.openPhotos")}
-              variant="primary"
-            />
-            <Button
-              href={`${TRANSFERT_SITE}/projects/${project.id}`}
-              label={t("sharing.openFiles")}
-              variant="secondary"
-            />
-          </div>
+          <SharedFiles folder={folder} project={project} />
         </Card>
         <Card padding={5}>
           <div className="flex flex-col gap-3">

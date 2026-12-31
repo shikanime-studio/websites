@@ -40,13 +40,14 @@ function readCursor(text: string): Cursor | null {
 
 export const changesSince = Effect.fnUntraced(function* (
   { db }: Store,
-  { id: boxId }: OpenBox,
+  box: OpenBox,
   since: string | undefined,
   length = PageLength,
 ): Effect.fn.Return<Changes, Effect.Error<ReturnType<typeof attempt>>> {
+  const { id: boxId } = box;
   const last = since === undefined ? null : readCursor(since);
   if (since !== undefined && last === null) return { kind: "reset" };
-  const [[box], rows] = yield* attempt(() =>
+  const [[found], rows] = yield* attempt(() =>
     // One batch, so that both are of the same instant.
     db.batch([
       db
@@ -67,7 +68,7 @@ export const changesSince = Effect.fnUntraced(function* (
         .limit(length + 1),
     ]),
   );
-  const forgotten = box?.forgotten ?? 0;
+  const forgotten = found?.forgotten ?? 0;
   // Something was forgotten since then that this device may not have heard of.
   if (last && forgotten > last.forgotten) {
     const isBefore =
@@ -82,7 +83,7 @@ export const changesSince = Effect.fnUntraced(function* (
     kind: "changes",
     changed: page
       .filter(({ deletedAt }) => deletedAt === null)
-      .map((row) => ({ folder: row.folderId, entry: toEntry(row) })),
+      .map((row) => ({ folder: row.folderId, entry: toEntry(box, row) })),
     removed: page
       .filter(({ deletedAt }) => deletedAt !== null)
       .map(({ id }) => id),

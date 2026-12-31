@@ -1,9 +1,9 @@
 import type { BoxCaller } from "@shikanime-studio/boites-sdk/boxes";
 import type { Apps } from "@shikanime-studio/boites-sdk/contract";
-import type { Unavailable } from "@shikanime-studio/vfs";
+import type { May } from "@shikanime-studio/boites-sdk/people";
 import type { OpenBox, Store } from "./store";
 import { DriveBox } from "@shikanime-studio/boites-sdk/boxes";
-import { Denied } from "@shikanime-studio/vfs";
+import { Denied, Unavailable } from "@shikanime-studio/vfs";
 import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { boxes, contents, people, retentions } from "../schema";
@@ -31,12 +31,19 @@ const columns = {
   storage: people.chosenStorage,
 };
 
+type Found = Pick<OpenBox, "id" | "owner" | "storage"> & {
+  readonly storageSince: Date | null;
+};
+
 /** A box that was found, as what opens it needs it. */
-const opened = ({
-  storageSince,
-  ...box
-}: Omit<OpenBox, "room"> & { storageSince: Date | null }): OpenBox => ({
+const opened = (
+  { storageSince, ...box }: Found,
+  asker: string | null,
+  may: May,
+): OpenBox => ({
   ...box,
+  asker,
+  may,
   room: box.storage === "studio" && storageSince === null ? "none" : "some",
 });
 
@@ -107,6 +114,50 @@ const add = (
       .onConflictDoNothing(),
   );
 
+/** One that an app made for several people, whoever asks. */
+const findShared = ({ db }: Store, app: string, id: string) =>
+  attempt(async () => {
+    const [box] = await db
+      .select(columns)
+      .from(boxes)
+      .innerJoin(people, eq(people.id, boxes.personId))
+      .where(
+        and(eq(boxes.id, id), eq(boxes.kind, "app"), eq(boxes.madeWith, app)),
+      )
+      .limit(1);
+    return box;
+  });
+
+/**
+ * Opens a box for someone that its app lets in. The app says whose it is, so
+ * nobody else can make it theirs, and it is made when it is first opened.
+ */
+const openShared = Effect.fnUntraced(function* (
+  store: Store,
+  app: string,
+  person: string,
+  id: string,
+) {
+  const members = store.peopleOf.get(app);
+  if (!members) return yield* new Denied();
+  const member = yield* members
+    .memberOf(id, person)
+    .pipe(
+      Effect.mapError(
+        () => new Unavailable({ message: `${app} did not say who may.` }),
+      ),
+    );
+  if (!member) return yield* new Denied();
+  const { owner, may } = member;
+  let box = yield* findShared(store, app, id);
+  if (!box) {
+    yield* add(store, app, { id, kind: "app", personId: owner });
+    box = yield* findShared(store, app, id);
+  }
+  // Not there when its owner has no room.
+  return box?.owner === owner ? opened(box, person, may) : yield* new Denied();
+});
+
 /**
  * Opens a box, and refuses the same way when there is none and when it is of
  * someone else. The one for the drive is made when it is first asked for.
@@ -125,12 +176,17 @@ export const openBox = Effect.fnUntraced(function* (
     });
     box = yield* find(store, caller, id);
   }
-  return box ? opened(box) : yield* new Denied();
+  // Whoever has it, or the app that made it, may do everything in it.
+  if (box) return opened(box, caller.person, "change");
+  return caller.person === null || id === DriveBox
+    ? yield* new Denied()
+    : yield* openShared(store, caller.app, caller.person, id);
 });
 
 /**
  * Makes a box for an app, unless it is there. A person can only make one for
- * themselves, and an app that asks in its own name says for whom.
+ * themselves, and an app that asks in its own name says for whom. Where the app
+ * says who is in its boxes, it also says whose this one is.
  */
 export const makeBox = Effect.fnUntraced(function* (
   store: Store,
@@ -141,7 +197,9 @@ export const makeBox = Effect.fnUntraced(function* (
   if (owner === null || (caller.person ?? owner) !== owner) {
     return yield* new Denied();
   }
-  yield* add(store, caller.app, { id, kind: "app", personId: owner });
+  if (caller.person === null || !store.peopleOf.has(caller.app)) {
+    yield* add(store, caller.app, { id, kind: "app", personId: owner });
+  }
   const box = yield* openBox(store, caller, id);
   // The id is of a box that it made for someone else.
   return box.owner === owner ? box : yield* new Denied();
@@ -180,7 +238,7 @@ export const openKept = Effect.fnUntraced(function* (
       )
       .limit(1),
   );
-  return box ? opened(box) : yield* new Denied();
+  return box ? opened(box, null, "change") : yield* new Denied();
 });
 
 /**
@@ -228,6 +286,10 @@ export const describeBox = Effect.fnUntraced(function* (
   box: OpenBox,
 ) {
   const { id, storage } = box;
+  // How full someone's storage is, is no business of who shares a box with them.
+  if (box.asker !== null && box.asker !== box.owner) {
+    return { id, storage, used: 0, quota: null };
+  }
   const { room } = yield* needStorage(store, box);
   if (room) return { id, storage, ...(yield* room) };
   const { used } = yield* attempt(() =>

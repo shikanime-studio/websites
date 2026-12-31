@@ -1,4 +1,4 @@
-import type { ProjectFolder } from "@shikanime-studio/vfs/drive";
+import type { Project } from "@shikanime-studio/fade-sdk/project";
 import type { DriveFolder } from "../../lib/projects/place";
 import { DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -18,7 +18,7 @@ export function SharedProjects({
   readonly onPick: (folder: DriveFolder) => Promise<void>;
 }) {
   const t = useWords();
-  const [opened, setOpened] = useState<ProjectFolder | null>(null);
+  const [opened, setOpened] = useState<Project | null>(null);
   const title = t("add.shared");
   if (opened) {
     const { id: shared, name } = opened;

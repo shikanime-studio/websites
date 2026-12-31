@@ -1,8 +1,10 @@
 import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { OpenBox, Store } from "./store";
+import { isEnough } from "@shikanime-studio/boites-sdk/people";
 import {
   BadName,
+  Denied,
   InsideItself,
   isName,
   NameTaken,
@@ -34,23 +36,40 @@ export type FileRow = Row & { readonly contentId: string };
 export const isFile = (row: Row): row is FileRow =>
   row.kind === "file" && row.contentId !== null;
 
-export const toFile = ({
-  id,
-  name,
-  sizeBytes,
-  modifiedAt,
-  contentId,
-}: FileRow): FileEntry => ({
-  kind: "file",
-  id,
-  name,
-  size: sizeBytes,
-  modifiedAt: modifiedAt.getTime(),
-  revision: contentId,
-});
+/** Whether whoever opened the box may change what this person added. */
+export const mayChange = (
+  { asker, may }: OpenBox,
+  { addedById }: Pick<Row, "addedById">,
+): boolean =>
+  isEnough(may, "change") ||
+  (isEnough(may, "add") && asker !== null && addedById === asker);
 
-export const toEntry = (row: Row): Entry =>
-  isFile(row) ? toFile(row) : { kind: "folder", id: row.id, name: row.name };
+/** The same in a statement, of an entry under any name. */
+const isTheirs = ({ asker, may }: OpenBox, addedById: SQL): SQL =>
+  isEnough(may, "change")
+    ? sql`true`
+    : sql`${addedById} is ${isEnough(may, "add") ? asker : ""}`;
+
+const lockOf = (box: OpenBox, row: Row) =>
+  mayChange(box, row) ? {} : { isLocked: true };
+
+export const toFile = (box: OpenBox, row: FileRow): FileEntry => {
+  const { id, name, sizeBytes, modifiedAt, contentId } = row;
+  return {
+    ...lockOf(box, row),
+    kind: "file",
+    id,
+    name,
+    size: sizeBytes,
+    modifiedAt: modifiedAt.getTime(),
+    revision: contentId,
+  };
+};
+
+export const toEntry = (box: OpenBox, row: Row): Entry =>
+  isFile(row)
+    ? toFile(box, row)
+    : { ...lockOf(box, row), kind: "folder", id: row.id, name: row.name };
 
 const rootEntry: FolderEntry = { kind: "folder", id: Root, name: "" };
 
@@ -148,13 +167,13 @@ export const list = Effect.fnUntraced(function* (
       )
       .orderBy(asc(entries.name)),
   );
-  return rows.map(toEntry);
+  return rows.map((row) => toEntry(box, row));
 });
 
 export const stat = (store: Store, box: OpenBox, id: string) =>
   id === Root
     ? Effect.succeed<Entry>(rootEntry)
-    : Effect.map(find(store, box, id), toEntry);
+    : Effect.map(find(store, box, id), (row) => toEntry(box, row));
 
 export const makeFolder = Effect.fnUntraced(function* (
   store: Store,
@@ -183,7 +202,7 @@ export const makeFolder = Effect.fnUntraced(function* (
       // Every column, in the order of the schema.
       db.insert(entries).select(sql`select
           ${id}, ${box.id}, ${folder}, ${name}, 'folder', 0, null,
-          ${asKept(Date.now())}, null, ${thisChange(box)}
+          ${asKept(Date.now())}, null, ${thisChange(box)}, ${box.asker}
         where ${isFolderOf(box, folder)}`),
     ]),
   );
@@ -213,9 +232,10 @@ export const move = Effect.fnUntraced(function* (
   { folder, name }: { readonly folder: string; readonly name: string },
 ) {
   const before = yield* find(store, box, id);
+  if (!mayChange(box, before)) return yield* new Denied();
   // Also when it is asked again.
   if (before.folderId === folder && before.name === name) {
-    return toEntry(before);
+    return toEntry(box, before);
   }
   if (!isName(name)) return yield* new BadName({ name });
   yield* checkFolder(store, box, folder);
@@ -237,7 +257,7 @@ export const move = Effect.fnUntraced(function* (
   );
   if (result === "taken") return yield* new NameTaken({ name });
   const now = yield* find(store, box, id);
-  if (now.folderId === folder && now.name === name) return toEntry(now);
+  if (now.folderId === folder && now.name === name) return toEntry(box, now);
   yield* checkFolder(store, box, folder);
   return yield* new InsideItself({ id });
 });
@@ -249,6 +269,13 @@ export const remove = Effect.fnUntraced(function* (
   id: string,
 ) {
   const { db } = store;
+  const inside = sql`with recursive gone(id) as (
+    select id from entry where id = ${id} and box_id = ${box.id}
+      and deleted_at is null
+    union
+    select child.id from entry as child
+      join gone on child.folder_id = gone.id
+      where child.box_id = ${box.id} and child.deleted_at is null)`;
   const [, gone] = yield* attempt(() =>
     db.batch([
       countChange(store, box),
@@ -256,19 +283,17 @@ export const remove = Effect.fnUntraced(function* (
         .update(entries)
         .set({ deletedAt: new Date(), lastChange: thisChange(box) })
         .where(
-          sql`${entries.id} in (
-            with recursive gone(id) as (
-              select id from entry where id = ${id} and box_id = ${box.id}
-                and deleted_at is null
-              union
-              select child.id from entry as child
-                join gone on child.folder_id = gone.id
-                where child.box_id = ${box.id} and child.deleted_at is null)
-            select id from gone)`,
+          sql`${entries.id} in (${inside} select id from gone)
+            and not exists (${inside} select 1 from gone
+              join entry as held on held.id = gone.id
+              where not (${isTheirs(box, sql`held.added_by_id`)}))`,
         ),
     ]),
   );
-  if (gone.meta.changes === 0) return yield* new NotFound({ id });
+  if (gone.meta.changes === 0) {
+    yield* find(store, box, id);
+    return yield* new Denied();
+  }
 });
 
 export const read = (store: Store, box: OpenBox, id: string, part: Asked) =>

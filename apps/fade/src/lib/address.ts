@@ -70,6 +70,11 @@ export const editorSearch = Schema.toStandardSchemaV1(
   }),
 );
 
+/** Which folder of a shared project is open, by its id. */
+export const sharedSearch = Schema.toStandardSchemaV1(
+  Schema.Struct({ folder: orNothing(text) }),
+);
+
 /**
  * `new` asks for a name and photos at once. `shared` opens the photos of a
  * shared project, for the apps that lead here. `link` takes in the photos behind

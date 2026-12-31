@@ -1546,6 +1546,9 @@ importers:
 
   packages/boites-sdk:
     dependencies:
+      '@shikanime-studio/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../std

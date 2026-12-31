@@ -374,7 +374,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.device": "Choose from another device",
     "add.shared": "Choose from a shared project",
     "source.shared":
-      "The shared project does not answer. You may be signed out of Transfert, or not in it any more. Their edits are safe.",
+      "The shared project does not answer. You may be signed out, or not in it any more. Their edits are safe.",
     shared: "Shared projects",
     "sharing.none": "No projects yet",
     "sharing.name": "Name of the project",
@@ -424,23 +424,28 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.notShared":
       "The people in the shared project don't see this link. Send it to them yourself.",
     "sharing.files": "Its files",
-    "sharing.filesHint":
-      "They are in Transfert, once the owner has a drive there.",
-    "sharing.openFiles": "Open in Transfert",
+    "sharing.filesHint": "Everyone in the project sees them.",
     "sharing.failed": "That did not work. Try again.",
     "sharing.title": "Shared projects",
     "sharing.openPhotos": "Open its photos",
     "sharing.signIn": "Sign in to share projects and answer invitations.",
-    "shared.none": "Nobody shares a project with files with you yet.",
-    "shared.mine": "Yours",
-    "shared.of": "From {owner}",
-    "shared.ofLooking": "From {owner}, you can only look",
     "shared.notAllowed":
-      "Transfert may not see your projects yet. Allow it there once, then try again.",
-    "shared.signedOut":
-      "Sign in to Transfert to see the projects that you share.",
-    "shared.silent": "Transfert did not answer. Try again.",
-    "shared.notIn": "You are not in this project, or it has no folder.",
+      "Fade needs your permission to open these files in Boites.",
+    "shared.signedOut": "Sign in to see the projects that you share.",
+    "shared.silent": "Boites did not answer. Try again.",
+    "shared.notIn": "You are not in this project.",
+    "shared.noFolder":
+      "You are not in this project any more, or its owner has no room in Boites yet.",
+    "sharing.noFiles": "There are no files yet.",
+    "sharing.allFiles": "All files",
+    "sharing.addFiles": "Add files",
+    "sharing.filesToAdd": "Files to add",
+    "sharing.adding": "Adding {number} of {total}",
+    "sharing.full": "The owner of the project has no room left in Boites.",
+    "sharing.download": "Download {name}",
+    "sharing.deleteFile": "Delete {name}",
+    "sharing.deleteFileBody": "It goes for everyone in the project.",
+    "sharing.notYours": "Only its owner, or who added it, can delete this.",
     "shared.empty": "There are no photos in this project yet.",
     "shared.failed": "The shared project could not be opened.",
     "link.taking": "Taking in photo {number} of {total}",
@@ -454,7 +459,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
     "link.open": "Open the link",
-    "shared.goTo": "Open Transfert",
     "shared.opening": "Opening the shared project",
     "export.send": "Send to the project",
     "export.sendMany": "Send {count} photos to the project",
@@ -464,7 +468,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "You can look at {names}, but not add files to it. Ask its owner.",
     "export.sendNone": "This photo is not from a shared project.",
     "export.sendDenied":
-      "Nothing more was sent. You may be signed out of Transfert, or can't add files to {names} any more.",
+      "Nothing more was sent. You may be signed out, or can't add files to {names} any more.",
     "export.sendResult": "Project result",
     "export.sentAt": "Sent {when}.",
     "export.sentChanged":
@@ -1704,7 +1708,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.device": "Choisir sur un autre appareil",
     "add.shared": "Choisir dans un projet partagé",
     "source.shared":
-      "Le projet partagé ne répond pas. Vous êtes peut-être déconnecté(e) de Transfert, ou n'en faites plus partie. Leurs retouches sont conservées.",
+      "Le projet partagé ne répond pas. Vous êtes peut-être déconnecté(e), ou n'en faites plus partie. Leurs retouches sont conservées.",
     shared: "Projets partagés",
     "sharing.none": "Aucun projet pour l'instant",
     "sharing.name": "Nom du projet",
@@ -1755,26 +1759,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.notShared":
       "Les personnes du projet partagé ne voient pas ce lien. Envoyez-le-leur vous-même.",
     "sharing.files": "Ses fichiers",
-    "sharing.filesHint":
-      "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
-    "sharing.openFiles": "Ouvrir dans Transfert",
+    "sharing.filesHint": "Tous les membres du projet les voient.",
     "sharing.failed": "Cela n'a pas marché. Réessayez.",
     "sharing.title": "Projets partagés",
     "sharing.openPhotos": "Ouvrir ses photos",
     "sharing.signIn":
       "Connectez-vous pour partager des projets et répondre aux invitations.",
-    "shared.none":
-      "Aucun projet avec des fichiers n'est partagé avec vous pour l'instant.",
-    "shared.mine": "À vous",
-    "shared.of": "De {owner}",
-    "shared.ofLooking": "De {owner}, en lecture seule",
     "shared.notAllowed":
-      "Transfert n'a pas encore accès à vos projets. Autorisez-le là-bas une fois, puis réessayez.",
+      "Fade a besoin de votre autorisation pour ouvrir ces fichiers dans Boites.",
     "shared.signedOut":
-      "Connectez-vous à Transfert pour voir les projets que vous partagez.",
-    "shared.silent": "Transfert n'a pas répondu. Réessayez.",
-    "shared.notIn":
-      "Vous ne faites pas partie de ce projet, ou il n'a pas de dossier.",
+      "Connectez-vous pour voir les projets que vous partagez.",
+    "shared.silent": "Boites n'a pas répondu. Réessayez.",
+    "shared.notIn": "Vous ne faites pas partie de ce projet.",
+    "shared.noFolder":
+      "Vous ne faites plus partie de ce projet, ou son propriétaire n'a pas encore d'espace dans Boites.",
+    "sharing.noFiles": "Il n'y a pas encore de fichiers.",
+    "sharing.allFiles": "Tous les fichiers",
+    "sharing.addFiles": "Ajouter des fichiers",
+    "sharing.filesToAdd": "Fichiers à ajouter",
+    "sharing.adding": "Ajout de {number} sur {total}",
+    "sharing.full": "Le propriétaire du projet n'a plus de place dans Boites.",
+    "sharing.download": "Télécharger {name}",
+    "sharing.deleteFile": "Supprimer {name}",
+    "sharing.deleteFileBody": "Il disparaît pour tous les membres du projet.",
+    "sharing.notYours":
+      "Seuls le propriétaire du projet et la personne qui l'a ajouté peuvent le supprimer.",
     "shared.empty": "Il n'y a pas encore de photos dans ce projet.",
     "shared.failed": "Impossible d'ouvrir le projet partagé.",
     "link.taking": "Import de la photo {number} sur {total}",
@@ -1788,7 +1797,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
     "link.open": "Ouvrir le lien",
-    "shared.goTo": "Ouvrir Transfert",
     "shared.opening": "Ouverture du projet partagé",
     "export.send": "Envoyer au projet",
     "export.sendMany": "Envoyer {count} photos au projet",
@@ -1798,7 +1806,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Vous pouvez consulter {names}, mais pas y ajouter de fichiers. Demandez à son propriétaire.",
     "export.sendNone": "Cette photo ne vient pas d'un projet partagé.",
     "export.sendDenied":
-      "Rien d'autre n'a été envoyé. Vous êtes peut-être déconnecté(e) de Transfert, ou ne pouvez plus ajouter de fichiers à {names}.",
+      "Rien d'autre n'a été envoyé. Vous êtes peut-être déconnecté(e), ou ne pouvez plus ajouter de fichiers à {names}.",
     "export.sendResult": "Résultat de l'envoi au projet",
     "export.sentAt": "Envoyé le {when}.",
     "export.sentChanged":
@@ -3047,7 +3055,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.device": "別の端末から選択",
     "add.shared": "共有プロジェクトから選ぶ",
     "source.shared":
-      "共有プロジェクトが応答しません。Transfert からログアウトしているか、メンバーではなくなった可能性があります。編集内容は残っています。",
+      "共有プロジェクトが応答しません。ログアウトしているか、メンバーではなくなった可能性があります。編集内容は残っています。",
     shared: "共有プロジェクト",
     "sharing.none": "プロジェクトはまだありません",
     "sharing.name": "プロジェクト名",
@@ -3097,25 +3105,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.notShared":
       "共有プロジェクトの人にはこのリンクが見えません。ご自分で送ってください。",
     "sharing.files": "ファイル",
-    "sharing.filesHint":
-      "オーナーがTransfertにドライブを持っていれば、そこにあります。",
-    "sharing.openFiles": "Transfertで開く",
+    "sharing.filesHint": "プロジェクトの全員が見られます。",
     "sharing.failed": "うまくいきませんでした。もう一度お試しください。",
     "sharing.title": "共有プロジェクト",
     "sharing.openPhotos": "写真を開く",
     "sharing.signIn":
       "ログインすると、プロジェクトを共有したり、招待に答えたりできます。",
-    "shared.none": "ファイルのある共有プロジェクトはまだありません。",
-    "shared.mine": "自分のプロジェクト",
-    "shared.of": "{owner}さんのプロジェクト",
-    "shared.ofLooking": "{owner}さんのプロジェクト（閲覧のみ）",
     "shared.notAllowed":
-      "Transfert はまだプロジェクトを見られません。Transfert で一度許可してから、もう一度お試しください。",
+      "Boites にあるこれらのファイルを開くには、許可が必要です。",
     "shared.signedOut":
-      "共有しているプロジェクトを見るには、Transfert にログインしてください。",
-    "shared.silent": "Transfert が応答しませんでした。もう一度お試しください。",
-    "shared.notIn":
-      "このプロジェクトのメンバーではないか、フォルダーがありません。",
+      "共有しているプロジェクトを見るには、ログインしてください。",
+    "shared.silent": "Boites が応答しませんでした。もう一度お試しください。",
+    "shared.notIn": "このプロジェクトのメンバーではありません。",
+    "shared.noFolder":
+      "このプロジェクトのメンバーではなくなったか、オーナーが Boites にまだ容量を持っていません。",
+    "sharing.noFiles": "ファイルはまだありません。",
+    "sharing.allFiles": "すべてのファイル",
+    "sharing.addFiles": "ファイルを追加",
+    "sharing.filesToAdd": "追加するファイル",
+    "sharing.adding": "追加中（{number}/{total}）",
+    "sharing.full": "オーナーの Boites に空きがありません。",
+    "sharing.download": "{name} をダウンロード",
+    "sharing.deleteFile": "{name} を削除",
+    "sharing.deleteFileBody": "プロジェクトの全員から見えなくなります。",
+    "sharing.notYours":
+      "削除できるのは、プロジェクトのオーナーと、追加した本人だけです。",
     "shared.empty": "このプロジェクトにはまだ写真がありません。",
     "shared.failed": "共有プロジェクトを開けませんでした。",
     "link.taking": "写真を取り込んでいます（{number}/{total}）",
@@ -3130,7 +3144,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
     "link.failed": "写真を取り込めませんでした。",
     "link.open": "リンクを開く",
-    "shared.goTo": "Transfert を開く",
     "shared.opening": "共有プロジェクトを開いています",
     "export.send": "プロジェクトに送る",
     "export.sendMany": "写真{count}枚をプロジェクトに送る",
@@ -3140,7 +3153,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{names} は閲覧のみで、ファイルは追加できません。所有者に頼んでください。",
     "export.sendNone": "この写真は共有プロジェクトのものではありません。",
     "export.sendDenied":
-      "これ以上は送れませんでした。Transfert からログアウトしているか、{names} にファイルを追加できなくなった可能性があります。",
+      "これ以上は送れませんでした。ログアウトしているか、{names} にファイルを追加できなくなった可能性があります。",
     "export.sendResult": "プロジェクトへの送信結果",
     "export.sentAt": "{when}に送信しました。",
     "export.sentChanged":

@@ -25,6 +25,7 @@ import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
 import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
+import { Route as RpcBoxesRouteImport } from './routes/rpc/boxes'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
 import { Route as SharedProjectRouteImport } from './routes/shared/$project'
@@ -112,6 +113,11 @@ const RpcBoitesRoute = RpcBoitesRouteImport.update({
   path: '/rpc/boites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcBoxesRoute = RpcBoxesRouteImport.update({
+  id: '/rpc/boxes',
+  path: '/rpc/boxes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcProjectsRoute = RpcProjectsRouteImport.update({
   id: '/rpc/projects',
   path: '/rpc/projects',
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
+  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
+  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules': typeof ModulesIndexRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
+  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
+    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
+    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
+    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -295,6 +307,7 @@ export interface RootRouteChildren {
   ModulesModuleRoute: typeof ModulesModuleRoute
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
   RpcBoitesRoute: typeof RpcBoitesRoute
+  RpcBoxesRoute: typeof RpcBoxesRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
   SharedProjectRoute: typeof SharedProjectRoute
   ModulesIndexRoute: typeof ModulesIndexRoute
@@ -418,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcBoitesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/boxes': {
+      id: '/rpc/boxes'
+      path: '/rpc/boxes'
+      fullPath: '/rpc/boxes'
+      preLoaderRoute: typeof RpcBoxesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/projects': {
       id: '/rpc/projects'
       path: '/rpc/projects'
@@ -471,6 +491,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModulesModuleRoute: ModulesModuleRoute,
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
+  RpcBoxesRoute: RpcBoxesRoute,
   RpcProjectsRoute: RpcProjectsRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,

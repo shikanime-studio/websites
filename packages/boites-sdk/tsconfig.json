@@ -2,7 +2,7 @@
   "compilerOptions": {
     "lib": ["DOM", "DOM.AsyncIterable", "DOM.Iterable", "ES2023"],
     "noUncheckedIndexedAccess": true,
-    "types": []
+    "types": ["node", "vite/client"]
   },
   "extends": "@shikanime-studio/config/tsconfig/library.json"
 }

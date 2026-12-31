@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## En bref
@@ -116,6 +116,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 - Vos dossiers et vos fichiers, avec leurs noms, leurs tailles et la date de leur
   dernière modification, jusqu'à ce que vous les supprimiez. Vous seul les voyez,
   avec les apps que vous autorisez à utiliser Boites, comme Fade.
+- Les fichiers d'un projet que vous partagez dans Fade, dans l'espace de son
+  propriétaire, et qui a ajouté chacun. Les membres du projet les voient. Quand
+  son propriétaire supprime le projet, ils vont à la corbeille en un jour au plus.
 - Ce que vous supprimez, pendant 30 jours dans la corbeille. Vous pouvez
   l'effacer plus tôt.
 - Si vous connectez votre Google Drive, les nouveaux fichiers y sont conservés.
@@ -207,9 +210,9 @@ nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
 
 Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
-les fichiers qu'il a créés, et se sert de l'autorisation quand vous, ou une app
-que vous autorisez à utiliser Boites, les ouvrez ou les modifiez, et pour les
-effacer une fois sortis de la corbeille.
+les fichiers qu'il a créés, et se sert de l'autorisation quand vous, une app que
+vous autorisez à utiliser Boites ou les membres de vos projets les ouvrent ou les
+modifient, et pour les effacer une fois sortis de la corbeille.
 
 L'utilisation et le transfert des informations reçues des API Google respectent
 les

@@ -95,41 +95,44 @@ const studio: Drive = {
   },
 };
 
-/**
- * The folder that the people of a shared project have in Transfert, as a drive
- * of its own. Anyone in the project can open it, without a drive.
- */
-export const sharedDrive = (project: string): Drive => ({
-  ...studio,
-  id: `shared-${encodeURIComponent(project)}`,
-  files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE, project })),
-  isDirect: true,
-});
-
 /** Nobody chose yet where their files in Boites go, or there is no room. */
 export class NoPlace extends Schema.TaggedError<NoPlace>()("NoPlace", {}) {}
 
 const boitesOptions = { site: BOITES_SITE, token: boitesToken };
 
-/** Its client works for as long as its scope is open, which is the page's. */
-const boitesFiles = Effect.runSync(
-  Effect.cached(
-    Effect.uninterruptible(
-      Effect.map(
-        Layer.buildWithScope(Files.layer(boitesOptions), Scope.makeUnsafe()),
-        (services) => Context.get(services, Vfs),
+/** The client works for as long as its scope is open, which is the page's. */
+const filesOf = (box: string) =>
+  Effect.runSync(
+    Effect.cached(
+      Effect.uninterruptible(
+        Effect.map(
+          Layer.buildWithScope(
+            Files.layer({ ...boitesOptions, box }),
+            Scope.makeUnsafe(),
+          ),
+          (services) => Context.get(services, Vfs),
+        ),
       ),
     ),
-  ),
+  );
+
+const boxOf = Effect.fnUntraced(
+  function* (box: string) {
+    const api = yield* Boxes.Boxes;
+    return yield* api.box({ box });
+  },
+  Effect.provide(Boxes.layer(boitesOptions)),
+  Effect.timeout("20 seconds"),
 );
 
 const findPlace = Effect.gen(function* () {
-  const api = yield* Boxes.Boxes;
-  const { quota } = yield* api.box({ box: Boxes.DriveBox });
+  const { quota } = yield* boxOf(Boxes.DriveBox);
   if (quota === 0) return yield* new NoPlace();
-}).pipe(
-  Effect.provide(Boxes.layer(boitesOptions)),
-  Effect.timeout("20 seconds"),
+});
+
+/** Asks for the permission, unless it is there. Run it in a click. */
+const letIn = Effect.suspend(() =>
+  hasBoitesAccess() ? Effect.void : openBoites,
 );
 
 const boites: Drive = {
@@ -137,14 +140,14 @@ const boites: Drive = {
   name: "Boites",
   page: BOITES_SITE,
   order: 10,
-  files: boitesFiles,
+  files: filesOf(Boxes.DriveBox),
   // Whoever has access already needs no window.
   prepare: boitesPerson.pipe(
     Effect.catchTag("Denied", () => Effect.void),
     Effect.ignore({ log: true }),
   ),
   connect: Effect.gen(function* () {
-    if (!hasBoitesAccess()) yield* openBoites;
+    yield* letIn;
     const person = yield* boitesPerson;
     yield* findPlace;
     yield* keepOwner("boites", person);
@@ -159,6 +162,35 @@ const boites: Drive = {
     signedOut: "drive.signedOut.boites",
     silent: "drive.silent.boites",
   },
+};
+
+/**
+ * The files of a shared project, which are in a box of Boites of the same id. It
+ * is a drive of its own, that everyone in the project can open.
+ */
+const openShared = (project: string): Drive => ({
+  ...boites,
+  id: `shared-${encodeURIComponent(project)}`,
+  files: filesOf(project),
+  isDirect: true,
+  connect: Effect.gen(function* () {
+    yield* letIn;
+    yield* boxOf(project);
+  }).pipe(Effect.mapError((cause) => new ConnectFailed({ cause }))),
+  says: {
+    notConnected: "shared.noFolder",
+    signedOut: "shared.notAllowed",
+    silent: "drive.silent.boites",
+  },
+});
+
+const shared = new Map<string, Drive>();
+
+/** There is one of each for the whole page. */
+export const sharedDrive = (project: string): Drive => {
+  const drive = shared.get(project) ?? openShared(project);
+  shared.set(project, drive);
+  return drive;
 };
 
 /** The drives that Fade comes with. Only one is connected at a time. */

@@ -1,9 +1,11 @@
 import type { FileEntry, Vfs, WriteError } from "@shikanime-studio/vfs";
 import { contentsOf } from "@shikanime-studio/vfs";
-import { FinishedFolder } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
 import { createFree } from "./drive-export";
 import { folderIn } from "./drive-sync";
+
+/** For photos that are done, apart from those that they were made from. */
+export const FinishedFolder = "Finished";
 
 /**
  * Puts a finished photo in the folder of a shared project. It takes the place of

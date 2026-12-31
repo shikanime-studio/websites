@@ -1,4 +1,5 @@
 import type { BrowserContext, Route } from "@playwright/test";
+import type { Project } from "@shikanime-studio/fade-sdk/project";
 import type { Entry, FileEntry, FolderEntry } from "@shikanime-studio/vfs";
 import type { Upload as What } from "@shikanime-studio/vfs/server";
 import { Buffer } from "node:buffer";
@@ -10,17 +11,23 @@ import {
   RpcPath,
 } from "@shikanime-studio/boites-sdk/boxes";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
+import { ProjectSchema } from "@shikanime-studio/fade-sdk/project";
+import {
+  CurrentUser,
+  NotSignedIn,
+  SignedIn,
+} from "@shikanime-studio/sdk/session";
 import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
-import { Effect, Layer, Stream } from "effect";
+import { Effect, Layer, Schema, Stream } from "effect";
+import { Rpc, RpcGroup } from "effect/rpc";
 import { BoitesAccessRpcs, NotAllowed } from "../../src/lib/boites/contract";
 import { answerCall } from "./calls";
 
 /**
  * The files that someone has in Boites, as far as Fade asks for them, kept by
- * the test. The same files can be in Transfert, where the folders of shared
- * projects are, and where Fade kept files before. The real ones are held to the
- * same contract by their own tests.
+ * the test, or those of a project that people share. The same files can be in
+ * Transfert, where Fade kept files before. The real ones are held to the same
+ * contract by their own tests.
  */
 
 const Site = developmentSite("transfert");
@@ -73,26 +80,37 @@ const fulfill = async (route: Route, answer: Response, headers = {}) =>
     body: Buffer.from(await answer.arrayBuffer()),
   });
 
-export interface FakeProject {
-  readonly id: string;
-  readonly name: string;
-  readonly canAdd: boolean;
-}
+/** Where the pages of Fade ask its server. */
+const ownCalls = /\/rpc\/?$/;
 
-/** The projects that the person is in, or why Transfert does not say. */
+const me = { id: "me", name: "Me", email: "me@example.com", image: null };
+
+class ProjectList extends RpcGroup.make(
+  Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
+).middleware(SignedIn) {}
+
+/** The projects that the person is in. Null for who is not signed in. */
 export async function serveProjects(
   context: BrowserContext,
-  answer: () => readonly FakeProject[] | "NotConnected" | "Denied",
+  answer: () => readonly Project[] | null,
 ) {
-  await context.route(`${Site}/api/projects`, async (route) => {
-    const headers = await allowing(route);
-    const found = answer();
-    if (typeof found === "string") {
-      const status = found === "Denied" ? 403 : 409;
-      return route.fulfill({ status, headers, json: { _tag: found } });
+  await context.route(ownCalls, async (route) => {
+    if (!route.request().postData()?.includes("listProjects")) {
+      return route.fallback();
     }
-    const json = found.map((one) => ({ ...one, owner: "Aiko", isMine: false }));
-    return route.fulfill({ headers, json });
+    const found = answer();
+    const layer = Layer.merge(
+      ProjectList.toLayer({ listProjects: () => Effect.succeed(found ?? []) }),
+      Layer.succeed(SignedIn, (call) =>
+        found === null
+          ? Effect.fail(new NotSignedIn())
+          : Effect.provideService(call, CurrentUser, me),
+      ),
+    );
+    return fulfill(
+      route,
+      await answerCall(ProjectList, layer, requestOf(route)),
+    );
   });
 }
 
@@ -101,6 +119,8 @@ export class FakeDrive {
   isOpen = true;
   /** Whether there is a network at all. */
   isReachable = true;
+  /** The paths of what someone else added, which the person can't change. */
+  readonly locked = new Set<string>();
   readonly #nodes = new Map<string, Node>();
   readonly #uploads = new Map<string, { what: What; parts: Uint8Array[] }>();
   #count = 0;
@@ -154,12 +174,9 @@ export class FakeDrive {
     );
   }
 
-  /** As the folder of a project in Transfert, or as the drive there. */
-  async serveInTransfert(context: BrowserContext, project?: string) {
-    const place = project === undefined ? "" : `/projects/${project}`;
-    await context.route(`${Site}${place}/api/drive/**`, (route) =>
-      this.#answer(route),
-    );
+  /** As the drive that the person has in Transfert. */
+  async serveInTransfert(context: BrowserContext) {
+    await context.route(`${Site}/api/drive/**`, (route) => this.#answer(route));
   }
 
   /** What Fade's own server says of the permission. */
@@ -173,9 +190,7 @@ export class FakeDrive {
             : Effect.fail(new NotAllowed()),
       }),
       Layer.succeed(SignedIn, (call) =>
-        Effect.provideService(call, CurrentUser, {
-          ...{ id: "me", name: "Me", email: "me@example.com", image: null },
-        }),
+        Effect.provideService(call, CurrentUser, me),
       ),
     );
     return fulfill(
@@ -261,10 +276,15 @@ export class FakeDrive {
   #next = () => `n${++this.#count}`;
 
   #entry(id: string): Entry {
-    const { name, bytes, revision } = this.#nodes.get(id)!;
+    const node = this.#nodes.get(id)!;
+    const { name, bytes, revision } = node;
+    const lock = this.locked.has(this.#pathOf(node)) ? { isLocked: true } : {};
     return bytes
-      ? { kind: "file", id, name, size: bytes.length, modifiedAt: 1, revision }
-      : { kind: "folder", id, name };
+      ? {
+          ...{ kind: "file", id, name, size: bytes.length, modifiedAt: 1 },
+          ...{ revision, ...lock },
+        }
+      : { kind: "folder", id, name, ...lock };
   }
 
   #within = (folder: string) =>

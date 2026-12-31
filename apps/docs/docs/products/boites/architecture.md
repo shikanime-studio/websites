@@ -39,13 +39,48 @@ A call names a box:
 | ------------------- | ------------------------------------------- |
 | `drive`             | its owner, in every app that they allowed   |
 | one that an app made | its owner, in the app that made it         |
+| one of a project    | the people that the app names, in that app  |
 
 An app can also ask in its own name, with the permission `boites.own`, for when
 nobody is signed in. It then opens the boxes that it made, whoever they are for,
 and no drive. It has to check itself who may see what is in them.
 
 A box of someone else is refused like one that does not exist. A box has one
-owner, whose room its files take. Boites does not know projects.
+owner, whose room its files take.
+
+### Boxes for several people
+
+Boites does not know projects. It asks the app whose box it is, in its own name,
+what someone may do:
+
+```mermaid
+sequenceDiagram
+  participant P as Page of Fade
+  participant B as Boites
+  participant F as Fade
+  P->>B: list this box
+  B->>F: what may this person do in it?
+  F->>B: the owner, and look, add or change
+  B->>P: the files, and which ones are locked
+```
+
+- The id of the box is that of the project. Boites makes the box when one of its
+  people first opens it, in the room of the owner that the app named. So nobody
+  can make it theirs.
+- `look` opens files. `add` also adds some, and changes what the same person
+  added. `change` is for everything, and the owner always has it.
+- `entry` and `upload` keep who added them, in `added_by_id`. The others get
+  `isLocked` with it, and `Denied` when they try.
+- An answer is remembered for 30 seconds, so that many photos are one question.
+  Who is taken out of a project loses its files after that.
+- Once a day Boites asks which of the boxes are of nothing any more. Their files
+  go to the bin, and from there like all others.
+- The owner alone hears how full their storage is.
+- The bin of such a box, and versions that are kept, are for its owner.
+
+Which apps may be asked is in `src/lib/people-of.ts`. Such an app answers
+`BoxPeopleRpcs` of `packages/boites-sdk/src/people.ts` at `/rpc/boxes`, for the
+permission `fade.boxes.read`.
 
 ## The data
 

@@ -53,6 +53,7 @@ flowchart LR
   FR -->|transfer_id| TT
   SF -->|project_id| FP
   TE -->|project| FP
+  BB -->|id| FP
   TT -->|sent_with| AC
   SD -->|transfer_id| TT
   SS -->|subject_key| RE
@@ -78,7 +79,7 @@ One app owns each thing that several apps use. Only the owner changes it.
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
 | Conventions       | Reiya     | `event`                            | `event.slug`                |
 | Files behind a link | Transfert | `transfer`, `transfer_file`      | `transfer.id`                |
-| Files of a project | Transfert | `drive_entry`                     | the id of the project        |
+| Files of a project | Boites    | `box`, `entry`                    | the id of the project        |
 
 Everything else belongs to one app and stays in it. One table looks shared and
 isn't: Reiya and Sorties each have a `character`, with no link between them.
@@ -93,6 +94,8 @@ which may be gone, so the code that reads it handles that.
 | `account.account_id` in Boites, Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `person.id` in Boites                      | `user.id` of Accounts          | the row and the files stay |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
+| `box.id` in Boites, of a box made with Fade | `project.id` of Fade           | the files go to the bin within a day, for 30 days |
+| `entry.added_by_id`, `upload.added_by_id` in Boites | `user.id` of Accounts | the files stay |
 | `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Fade | the files are deleted when the owner next lists their projects, and kept 30 days |

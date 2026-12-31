@@ -4,6 +4,7 @@ import type { Held, Storage } from "./storage";
 import type { OpenBox, Store } from "./store";
 import {
   Changed,
+  Denied,
   Full,
   NameTaken,
   NotFound,
@@ -32,6 +33,7 @@ import {
   inBox,
   isFile,
   isFolderOf,
+  mayChange,
   toFile,
 } from "./entries";
 import { findStorage, needStorage } from "./storages";
@@ -62,7 +64,10 @@ const findUpload = Effect.fnUntraced(function* (
   id: string,
 ) {
   const row = yield* lookUp(store, id);
-  return row?.boxId === box.id && row.cancelledAt === null
+  // It is of who began it.
+  return row?.boxId === box.id &&
+    row.cancelledAt === null &&
+    mayChange(box, row)
     ? row
     : yield* new NotFound({ id });
 });
@@ -85,7 +90,7 @@ const isSame = (row: UploadRow, what: Upload): boolean => {
 
 /** The file that an upload became, as it is now. */
 const arrived = (store: Store, box: OpenBox, { id, entryId }: UploadRow) =>
-  Effect.map(findFile(store, box, entryId ?? id), toFile);
+  Effect.map(findFile(store, box, entryId ?? id), (file) => toFile(box, file));
 
 /** What the storage has to know of it. */
 const incoming = ({
@@ -146,7 +151,7 @@ const goOn = Effect.fnUntraced(function* (
   Changed | Full | NotFound | StudioFull | Unavailable
 > {
   const { id } = row;
-  if (row.boxId !== box.id || !isSame(row, what)) {
+  if (row.boxId !== box.id || !isSame(row, what) || !mayChange(box, row)) {
     return yield* new Changed({ id });
   }
   if (row.cancelledAt !== null) {
@@ -177,7 +182,9 @@ const check = Effect.fnUntraced(function* (
   const { largest } = yield* needStorage(store, box);
   if (what.size > largest) return yield* new Full();
   if (what.kind === "create") return yield* checkFree(store, box, what);
-  const { contentId: revision } = yield* findFile(store, box, what.id);
+  const file = yield* findFile(store, box, what.id);
+  if (!mayChange(box, file)) return yield* new Denied();
+  const { contentId: revision } = file;
   if (what.over !== undefined && what.over !== revision) {
     return yield* new Changed({ id: what.id });
   }
@@ -197,7 +204,7 @@ export const begin = Effect.fnUntraced(function* (
     if (file) {
       if (file.deletedAt !== null) return yield* new NotFound({ id });
       if (!isFile(file)) return yield* new Changed({ id });
-      const done: Begun = { kind: "done", file: toFile(file) };
+      const done: Begun = { kind: "done", file: toFile(box, file) };
       return done;
     }
   }
@@ -233,7 +240,7 @@ export const begin = Effect.fnUntraced(function* (
       db.insert(uploads).select(sql`select
           ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
           ${size}, null, ${asKept(Date.now())}, null, null,
-          ${box.storage}
+          ${box.storage}, ${box.asker}
         where ${known} or (${fits}
           and not exists (select 1 from content where id = ${id}))`),
       db
@@ -371,7 +378,7 @@ const placeNew = Effect.fnUntraced(function* (
       // Every column, in the order of the schema.
       db.insert(entries).select(sql`select
           ${id}, ${box.id}, ${folder}, ${name}, 'file', ${size}, ${id},
-          ${asKept(Date.now())}, null, ${thisChange(box)}
+          ${asKept(Date.now())}, null, ${thisChange(box)}, ${row.addedById}
         where ${isFolderOf(box, folder)} and ${isOpen(id)}`),
       ...settle(store, box, row, id),
     ]),
@@ -522,6 +529,8 @@ export const cancel = Effect.fnUntraced(function* (
   box: OpenBox,
   id: string,
 ) {
+  const before = yield* lookUp(store, id);
+  if (before && !mayChange(box, before)) yield* new Denied();
   yield* attempt(() =>
     store.db
       .update(uploads)

@@ -15,10 +15,36 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import boites from "../../whats-new/images/boites.webp";
 import layers from "../../whats-new/images/layers.webp";
+import sharedFiles from "../../whats-new/images/shared-files.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Add files to a shared project in Fade",
+        text: "The page of a shared project now has its files. Add yours, download those of the others, and press Open its photos to edit them. They are in Boites, in the room of the project's owner, and Fade asks for your permission once.",
+      },
+      fr: {
+        title: "Ajoutez des fichiers à un projet partagé dans Fade",
+        text: "La page d'un projet partagé contient maintenant ses fichiers. Ajoutez les vôtres, téléchargez ceux des autres, et appuyez sur Ouvrir ses photos pour les retoucher. Ils sont dans Boites, dans l'espace du propriétaire du projet, et Fade demande votre autorisation une fois.",
+      },
+      ja: {
+        title: "共有プロジェクトのファイルを Fade で追加",
+        text: "共有プロジェクトのページに、ファイルが表示されるようになりました。自分のファイルを追加し、ほかの人のファイルをダウンロードして、「写真を開く」で編集できます。ファイルは Boites の、オーナーの容量に保存されます。許可を求めるのは一度だけです。",
+      },
+    },
+    picture: {
+      src: sharedFiles,
+      alt: {
+        en: "The page of a shared project, with its files and a key to add some",
+        fr: "La page d'un projet partagé, avec ses fichiers et un bouton pour en ajouter",
+        ja: "共有プロジェクトのページ。ファイルの一覧と、追加するボタン",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {

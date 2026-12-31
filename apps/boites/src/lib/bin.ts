@@ -50,7 +50,7 @@ export const listBin = Effect.fnUntraced(function* (
   return {
     items: page.map((row) => ({
       folder: row.folderId,
-      entry: toEntry(row),
+      entry: toEntry(box, row),
       deletedAt: row.deletedAt?.getTime() ?? 0,
     })),
     next: rows.length > length ? (page.at(-1)?.lastChange ?? null) : null,
@@ -84,7 +84,7 @@ export const putBack = Effect.fnUntraced(function* (
     if (!row) return yield* new NotFound({ id });
     // Also when it is asked again.
     if (row.deletedAt === null) {
-      return { folder: row.folderId, entry: toEntry(row) };
+      return { folder: row.folderId, entry: toEntry(box, row) };
     }
     const { isThere } = yield* attempt(() =>
       db.get<{ isThere: number }>(

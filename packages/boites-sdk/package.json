@@ -6,7 +6,8 @@
   "exports": {
     "./boxes": "./src/boxes.ts",
     "./contract": "./src/contract.ts",
-    "./files": "./src/files.ts"
+    "./files": "./src/files.ts",
+    "./people": "./src/people.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -16,6 +17,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/vfs": "workspace:*",
     "effect": "catalog:runtime"

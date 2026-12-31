@@ -6,6 +6,7 @@ import { boxes, entries, uploads } from "../schema";
 import { attempt } from "./attempt";
 import { DaysInBin } from "./bin/days-left";
 import { dropUnneeded, eraseDropped } from "./contents";
+import { retireGone } from "./gone-boxes";
 import { asKept, Day } from "./store";
 import { eraseGivenUp } from "./uploads";
 
@@ -29,7 +30,10 @@ const untilNone = (some: Effect.Effect<number, Unavailable>) =>
     return total;
   });
 
-/** Once a day: what was deleted long ago, given up, or is needed no more. */
+/**
+ * Once a day: what was deleted long ago, given up, or is needed no more. What
+ * was of a box that is no more goes to its bin first.
+ */
 export const clean = Effect.fnUntraced(function* (store: Store) {
   const { db } = store;
   const now = Date.now();
@@ -67,6 +71,11 @@ export const clean = Effect.fnUntraced(function* (store: Store) {
     ]),
   );
   return {
+    // The clean-up goes on when an app does not answer. It is asked tomorrow.
+    boxes: yield* Effect.orElseSucceed(
+      Effect.tapError(retireGone(store), Effect.logWarning),
+      () => 0,
+    ),
     uploads: yield* untilNone(eraseGivenUp(store)),
     contents: yield* untilNone(eraseDropped(store)),
   };

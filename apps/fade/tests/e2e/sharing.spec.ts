@@ -1,8 +1,10 @@
 import type { Browser, Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { answerForAccounts } from "./accounts";
+import { enterShared } from "./accounts";
+import { FakeDrive } from "./drive";
 
 /** Sharing a project with someone. The test answers as Accounts. */
 
@@ -30,29 +32,9 @@ const sent = fc.record({
     .map((days) => Date.now() + days * 86_400_000),
 });
 
-const phone = { width: 390, height: 844 };
-
-/** The page of shared projects, for who just signed in there. */
-async function enter(
-  browser: Browser,
-  person: { readonly sub: string; readonly name: string },
-): Promise<Page> {
-  const context = await browser.newContext({ viewport: phone });
-  const page = await context.newPage();
-  const accounts = await answerForAccounts(person);
-  try {
-    await page.goto("/shared");
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: "Sign in" })
-      .click();
-    await expect(page.getByLabel("Name of the project")).toBeVisible();
-  } finally {
-    accounts.closeAllConnections();
-    accounts.close();
-  }
-  return page;
-}
+/** On a phone. */
+const enter = (browser: Browser, person: Parameters<typeof enterShared>[1]) =>
+  enterShared(browser, person, { width: 390, height: 844 });
 
 test("someone shares a project, and a guest joins it", async ({ browser }) => {
   test.slow();
@@ -65,9 +47,11 @@ test("someone shares a project, and a guest joins it", async ({ browser }) => {
 
   await mine.getByLabel("Email address").fill("nobody");
   await mine.getByRole("button", { name: "Invite", exact: true }).click();
-  await expect(mine.getByRole("alert")).toHaveText(
-    "This is not an email address.",
-  );
+  await expect(
+    mine
+      .getByRole("alert")
+      .filter({ hasText: "This is not an email address." }),
+  ).toBeVisible();
   // As people write it on a phone.
   await mine.getByLabel("Email address").fill(guest.email.toUpperCase());
   await mine.getByRole("button", { name: "Invite", exact: true }).click();
@@ -221,4 +205,55 @@ test("someone leaves a project, which is then closed to them", async ({
   await mine.reload();
   await expect(people(mine)).toHaveCount(1);
   await expect(mine.getByText(guest.name)).toHaveCount(0);
+});
+
+test("the files of a project are on its page, for everyone in it", async ({
+  browser,
+}) => {
+  test.slow();
+  const { mine, theirs, project } = await invitation(browser);
+  await theirs.getByRole("button", { name: "Join" }).click();
+  await theirs.getByRole("link", { name: new RegExp(project) }).click();
+  const drive = new FakeDrive();
+  drive.put("theirs.jpg", Buffer.from("theirs"));
+  drive.put("Finished/done.jpg", Buffer.from("done"));
+  drive.locked.add("theirs.jpg");
+  for (const page of [mine, theirs]) await drive.serve(page.context());
+
+  await mine.reload();
+  const files = mine.getByRole("list", { name: "Its files" });
+  await expect(files.getByRole("listitem")).toHaveCount(2);
+  await expect(
+    mine.getByRole("button", { name: "Delete theirs.jpg" }),
+  ).toBeDisabled();
+  await mine.getByLabel("Files to add").setInputFiles([
+    { name: "a.jpg", mimeType: "image/jpeg", buffer: Buffer.from("a") },
+    { name: "theirs.jpg", mimeType: "image/jpeg", buffer: Buffer.from("b") },
+  ]);
+  await expect(files.getByRole("listitem")).toHaveCount(4);
+  // Nothing takes the place of what someone else added.
+  await expect(files).toContainText("theirs (2).jpg");
+  const [saved] = await Promise.all([
+    mine.waitForEvent("download"),
+    mine.getByRole("button", { name: "Download a.jpg" }).click(),
+  ]);
+  expect(saved.suggestedFilename()).toBe("a.jpg");
+  await mine.getByRole("button", { name: "Delete a.jpg" }).click();
+  await mine
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
+  await expect(files.getByRole("listitem")).toHaveCount(3);
+
+  await files.getByRole("link", { name: "Finished" }).click();
+  await expect(files).toContainText("done.jpg");
+  await mine.reload();
+  await expect(files).toContainText("done.jpg");
+  await mine.getByRole("link", { name: "All files" }).click();
+  await expect(files).toContainText("Finished");
+
+  await theirs.reload();
+  await expect(theirs.getByRole("list", { name: "Its files" })).toContainText(
+    "theirs (2).jpg",
+  );
 });

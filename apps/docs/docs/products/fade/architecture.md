@@ -147,7 +147,7 @@ them.
 flowchart LR
   F[Folder] --> V[One Vfs]
   D[Drive] --> V
-  T[Folder of a shared project] --> V
+  T[Files of a shared project] --> V
   B[Copies in the browser] --> V
   V --> E[Editor]
   S[(Edits, by project and photo)] --> E
@@ -875,6 +875,10 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - A project has one owner, which the database checks. Making it again with the
   same id gives the one that is there.
 
+Boites asks at `/rpc/boxes`, in its own name, who may open the files of a project,
+and which projects are gone. See
+[Boxes for several people](../boites/architecture.md#boxes-for-several-people).
+
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the projects; `?new=true` starts one           |
@@ -884,11 +888,12 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
 | `/modules/<id>`        | what one does to the open photo, and its switch |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/shared`, `/shared/<id>` | shared projects, their people, files and invitations |
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/boites`          | a token for Boites, for a page of Fade         |
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/projects`        | shared projects, for the other apps            |
+| `/rpc/boxes`           | who may open the files of one, for Boites      |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
@@ -933,10 +938,10 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   in
   [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
   and `src/lib/drive/drives.ts` puts them together.
-- **A shared project is another folder in Transfert.** Fade knows its id and
-  nothing of the app that made it, so any app can lead here with
-  `/?shared=<id>`. It is a kind of source of its own: a Fade that does
-  not know it must not look for the photos in the person's own drive.
+- **The files of a shared project are a box in Boites.** The box has the id of the
+  project, and nothing of the app that made it matters, so any app can lead here
+  with `/?shared=<id>`. It is a kind of source of its own: a Fade that does not
+  know it must not look for the photos in the person's own drive.
 - **Edits are not synced with a shared project.** Two people would work in each
   other's versions. What was sent, and the edits it was drawn with, is kept in
   the project here, so another device sends a photo of its own.

@@ -21,6 +21,7 @@ it keep files. It runs before each call, so it can renew the token.
 | --- | --- |
 | `./files` | the files of someone, or of a box, as a `Vfs` of `packages/vfs` |
 | `./boxes` | `Boxes`: every call an app may make, and what they say |
+| `./people` | `BoxPeople`: what Boites asks an app whose boxes are for several people |
 | `./contract` | `BoitesRpcs`: what else the page of Boites asks its server |
 
 Other apps leave `./contract` alone. Boites can change it on any day.

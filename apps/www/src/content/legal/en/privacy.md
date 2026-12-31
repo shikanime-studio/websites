@@ -2,7 +2,7 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## In short
@@ -104,6 +104,9 @@ that after 30 days, the next time that it sends one.
 - Your folders and files, with their names, sizes and the time of their last
   change, until you delete them. Only you see them, and the apps that you let use
   Boites, such as Fade.
+- The files of a project that you share in Fade, in the room of its owner, and who
+  added each. The people in the project see them. When its owner deletes the
+  project, they go to the bin within a day.
 - What you delete, for 30 days in the bin. You can erase it earlier.
 - If you connect your Google Drive, new files are kept there. We keep their names
   and folders, and the permission that Google gives us. See
@@ -189,8 +192,9 @@ those files. On their way, the files pass through our servers. When you
 disconnect it, we erase the permission, and the files stay with you.
 
 Boites does the same with a Google Drive that you connect there: it only reaches
-the files that it made, and uses the permission when you, or an app that you let
-use Boites, open or change them, and to erase them once they are out of the bin.
+the files that it made, and uses the permission when you, an app that you let
+use Boites, or the people of your projects open or change them, and to erase them
+once they are out of the bin.
 
 The use and transfer of information received from Google APIs follows the
 [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),

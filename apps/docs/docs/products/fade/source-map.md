@@ -84,7 +84,7 @@ All paths are in
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
-| `src/lib/drive/shared-atoms.ts`  | shared projects, and what was sent to them          |
+| `src/lib/drive/shared-atoms.ts`  | what was sent to shared projects                    |
 | `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
 | `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
@@ -155,6 +155,8 @@ All paths are in
 | `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
 | `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
 | `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
+| `src/lib/sharing/files-atoms.ts` | the files of a shared project, on its page |
+| `src/lib/sharing/box-people-server.ts` | what Boites asks about who may open them |
 | `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
 | `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |
 | `src/schema.ts`            | the tables of its database                          |

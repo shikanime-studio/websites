@@ -54,6 +54,9 @@ local database, so Accounts doesn't have to run.
 | `src/lib/file-answer.ts`  | a file as the browser saves or shows it        |
 | `src/rpc/`                | who may ask, what answers each call, and how the page asks |
 | `src/lib/boxes.ts`        | opening a box, and the room of its owner       |
+| `src/lib/people-of.ts`    | the apps that say who is in their boxes        |
+| `src/lib/remembering.ts`  | asking them once for many files                |
+| `src/lib/gone-boxes.ts`   | the files of what an app deleted               |
 | `src/lib/entries.ts`      | files and folders                              |
 | `src/lib/bin.ts`          | what was deleted, putting it back, erasing it  |
 | `src/lib/uploads.ts`      | files on their way                             |
@@ -99,6 +102,17 @@ Merging to `main` does **not** deploy it. After each merge, in `apps/boites`:
 ```sh
 pnpm db:migrate:remote         # only when there is a new migration
 pnpm build && pnpm run deploy
+```
+
+Its client in Accounts asks Fade who is in a project. To change it, run this in
+`apps/accounts`, which replaces its redirects and permissions. Without `--local`
+it changes the live database. Leave out `--out`, so that Boites keeps its secret:
+
+```sh
+node scripts/register-client.mjs --id boites --name Boites \
+  --redirect https://boites.shikanime.studio/api/auth/callback/accounts \
+  --redirect http://localhost:3108/api/auth/callback/accounts \
+  --own fade-boxes
 ```
 
 Its database, its bucket, its client in Accounts and its two secrets are there.
