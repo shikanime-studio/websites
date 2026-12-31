@@ -34,6 +34,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The file is not there any more. It may have been moved or deleted.",
     "failed.engine":
       "What draws the photos stopped. Reload the page: your edits are kept.",
+    "failed.helper":
+      "A part of Fade that works in the background stopped. Try again, or reload the page.",
     "failed.projectGone":
       "This project is not here any more, or it is from a newer Fade. Reload the page.",
     "failed.away":
@@ -1345,6 +1347,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le fichier n'est plus là. Il a peut-être été déplacé ou supprimé.",
     "failed.engine":
       "Ce qui dessine les photos s'est arrêté. Rechargez la page : vos retouches sont gardées.",
+    "failed.helper":
+      "Une partie de Fade qui travaille en arrière-plan s'est arrêtée. Réessayez, ou rechargez la page.",
     "failed.projectGone":
       "Ce projet n'est plus là, ou vient d'un Fade plus récent. Rechargez la page.",
     "failed.away":
@@ -2694,6 +2698,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ファイルが見つかりません。移動または削除された可能性があります。",
     "failed.engine":
       "写真を描画する機能が停止しました。ページを再読み込みしてください。編集は保存されています。",
+    "failed.helper":
+      "バックグラウンドで動く Fade の一部が止まりました。もう一度試すか、ページを再読み込みしてください。",
     "failed.projectGone":
       "このプロジェクトはもうないか、新しい Fade で作られています。ページを再読み込みしてください。",
     "failed.away":

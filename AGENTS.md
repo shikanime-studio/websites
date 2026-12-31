@@ -58,6 +58,11 @@ workspace monorepo.
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
   with another: a contract of schemas (`RpcGroup`) that both sides take their
   types from, never a `postMessage` of its own
+- What computes for longer than a frame (16 ms on a slow phone) is not done in
+  the page. It goes to a web worker that is a small service: one job, a contract
+  of its own, nothing shared with others. `packages/std/worker-service` starts
+  it with the first question, and ends it when it is idle. `ShootJudge` of Fade
+  is the example
 
 ### Inside an app
 

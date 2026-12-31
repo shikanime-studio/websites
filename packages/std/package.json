@@ -9,7 +9,8 @@
     "./cloned": "./src/cloned.ts",
     "./rpc": "./src/rpc.ts",
     "./unzipped": "./src/unzipped.ts",
-    "./web-socket": "./src/web-socket.ts"
+    "./web-socket": "./src/web-socket.ts",
+    "./worker-service": "./src/worker-service.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -19,6 +20,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@effect/platform-browser": "catalog:runtime",
     "effect": "catalog:runtime"
   },
   "devDependencies": {
