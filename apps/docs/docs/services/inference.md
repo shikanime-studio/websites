@@ -62,8 +62,19 @@ of names is in
 
 ## Tools
 
-The gateway also serves MCP: agents reach Kubernetes, Flux, Grafana and GitHub
-through it. The tools can only read.
+The gateway also serves tools, over MCP. A client needs only its key for the
+gateway, except where the table says more:
+
+| Server     | Lets an agent                                       |
+| ---------- | --------------------------------------------------- |
+| Kubernetes | read what runs in the cluster, but not its secrets  |
+| Flux       | see whether Git has been applied                    |
+| Grafana    | read dashboards, metrics and logs                   |
+| GitHub     | read repositories, with the agent's own GitHub token |
+| Honcho     | use its [memory](./agents.md#memory), with its own token |
+| Z.ai       | search the web and read pages                       |
+
+The first four can only read.
 
 ## What's next
 
