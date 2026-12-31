@@ -192,6 +192,7 @@ All paths are in
 | `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
 | `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
 | `src/hooks/workspace/useSearchEntries.ts` | everything the search can find and do          |
+| `src/lib/pointing/whereabouts.ts` | where a found thing is on the page, by its attributes |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
 | `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |

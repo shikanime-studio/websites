@@ -30,14 +30,16 @@ that you see all of them. You can also
 
 What each tool does is in the [reference](./reference.md#tools).
 
-![The search, where exposure 0.5 is found as a slider to set.](./images/search.webp)
+![The search for exposure 0.5, and a line around that slider in the tools.](./images/search.webp)
 
-To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. Enter takes
-the first result.
+To find anything by its name, press **Ctrl K**, or **⌘ K** on a Mac. A line on the
+page shows where the marked result is, or the tab that it is behind. Enter takes
+the result, opens where it is and shows it once more.
 
 | Type                                                     | To                                            |
 | -------------------------------------------------------- | --------------------------------------------- |
 | `exposure`                                               | go to the slider, ready for the arrow keys    |
+| `versions`                                               | show that panel                               |
 | `exposure 0.5`                                           | set it. In French, `exposition 0,5` works too |
 | `add radial`, `hide versions`, `move photos to the left` | do what they say                              |
 

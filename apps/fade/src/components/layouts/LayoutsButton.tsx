@@ -5,6 +5,7 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { LayoutDashboard } from "lucide-react";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
+import { KeyAttribute } from "../../lib/pointing/whereabouts";
 import { isChoosingLayoutAtom } from "../../lib/workspace/layout-atoms";
 import { Layouts } from "./Layouts";
 
@@ -16,6 +17,7 @@ export function LayoutsButton() {
   return (
     <>
       <StudioIconButton
+        {...{ [KeyAttribute]: "layouts" }}
         icon={<LayoutDashboard />}
         // The preview is one, and has nothing to be arranged with alone.
         isDisabled={panels.length < 2}

@@ -3,6 +3,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import type { Tool } from "../../lib/workspace/tools";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
+import { ToolAttribute } from "../../hooks/workspace/useToolDrag";
 import { ToolContext } from "../../lib/workspace/tool-context";
 
 /** In a wide panel, tools under each other go on in further columns. */
@@ -33,7 +34,7 @@ function ToolItem({ id, children }: { id: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, id);
   return (
-    <div ref={ref} className={toolItem}>
+    <div ref={ref} {...{ [ToolAttribute]: id }} className={toolItem}>
       <ToolContext value={id}>{children}</ToolContext>
     </div>
   );
