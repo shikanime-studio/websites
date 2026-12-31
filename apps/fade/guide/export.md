@@ -106,7 +106,8 @@ and also when you send a link.
 
 You see it on the photo as it will be in the file. Its size goes by the photo,
 so it looks the same on a small one. It is remembered in this browser for all
-projects, and **None** takes it off again. Your edits don't have it.
+projects, and **None** takes it off again. Your edits don't have it, and neither
+does the TIFF that Fade saves beside a photo.
 
 In a TIFF with layers, it is the layer on top. Without that one, whoever gets
 the file has the photo without a watermark.
