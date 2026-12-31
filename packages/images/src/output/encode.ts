@@ -15,6 +15,7 @@ import {
   rightsTags,
   writeExif,
 } from "../codec/exif/exif-write";
+import { PictureEncoder } from "../encoder/picture-encoder";
 import { WhiteNits } from "../engine/passes/deliver";
 import { DrawFailed, messageOf } from "../errors";
 import { withAvifNotes } from "./avif-notes";
@@ -298,19 +299,19 @@ const jxl: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
     words,
     (value) => value,
   );
-  const { encodeJxl } = yield* attempt(
-    () => import("@shikanime-studio/encoders/jxl"),
-  );
+  const encoder = yield* PictureEncoder;
   const isHigh = range === "high";
-  const file = yield* encodeJxl({
-    ...{ width, height, channels, pixels },
-    depth: depth === 32 ? 16 : depth,
-    chromaticities: [white, red, green, blue].flat(),
-    transfer: isHigh ? "pq" : curve,
-    ...(isHigh && { peakNits: WhiteNits * 2 ** headroom }),
-    distance: loss === "none" ? 0 : distanceOf(quality),
-    exif: writeExif(taken.tags),
-  }).pipe(Effect.mapError(refused));
+  const file = yield* encoder
+    .jxl({
+      ...{ width, height, channels, pixels },
+      depth: depth === 32 ? 16 : depth,
+      chromaticities: [white, red, green, blue].flat(),
+      transfer: isHigh ? "pq" : curve,
+      ...(isHigh && { peakNits: WhiteNits * 2 ** headroom }),
+      distance: loss === "none" ? 0 : distanceOf(quality),
+      exif: writeExif(taken.tags),
+    })
+    .pipe(Effect.mapError(refused));
   return new Blob([file], { type: "image/jxl" });
 });
 
@@ -327,16 +328,16 @@ const avif: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
       depth === 8 ? new Uint8Array(length) : new Uint16Array(length),
     (value) => toDepth(value, depth),
   );
-  const { encodeAvif } = yield* attempt(
-    () => import("@shikanime-studio/encoders/avif"),
-  );
-  const file = yield* encodeAvif({
-    width,
-    height,
-    depth,
-    quality,
-    pixels,
-  }).pipe(Effect.mapError(refused));
+  const encoder = yield* PictureEncoder;
+  const file = yield* encoder
+    .avif({
+      width,
+      height,
+      depth,
+      quality,
+      pixels,
+    })
+    .pipe(Effect.mapError(refused));
   const codes = codesOf(options) ?? [1, CurveCodes.standard];
   return yield* Effect.try({
     try: () =>

@@ -264,24 +264,109 @@ export function uploadWatermark(
   };
 }
 
+/** Rows as they are in a texture, and as they are copied out of it. */
+interface Rows {
+  readonly size: Size;
+  /** Bytes of a row, and from where one begins to where the next does. */
+  readonly bytes: number;
+  readonly stride: number;
+  /** How many are read at a time. */
+  readonly count: number;
+}
+
+function rowsOf(size: Size, pixelBytes: number): Rows {
+  const bytes = size.width * pixelBytes;
+  const stride = Math.ceil(bytes / RowStep) * RowStep;
+  return { size, bytes, stride, count: rowsAtATime(stride, size.height) };
+}
+
+/** A pipeline for each kind of number that a file holds. */
+function createPipelines(root: TgpuRoot) {
+  const vertex = common.fullScreenTriangle;
+  return {
+    whole: root.createRenderPipeline({
+      vertex,
+      fragment: deliverWhole,
+      targets: { format: "rgba16uint" },
+    }),
+    fraction: root.createRenderPipeline({
+      vertex,
+      fragment: deliverFraction,
+      targets: { format: "rgba32float" },
+    }),
+  };
+}
+
+/** Where rows are drawn, and where they are read from. */
+const createTargets = (
+  device: GPUDevice,
+  { size, stride, count }: Rows,
+  format: GPUTextureFormat,
+) => ({
+  target: device.createTexture({
+    size: [size.width, count],
+    format,
+    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+  }),
+  buffer: device.createBuffer({
+    size: stride * count,
+    usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+  }),
+});
+
+type Targets = ReturnType<typeof createTargets>;
+
+/** Copies the rows that were drawn to where they can be read. */
+function copyRows(
+  device: GPUDevice,
+  { target, buffer }: Targets,
+  { size, stride }: Rows,
+  count: number,
+) {
+  const encoder = device.createCommandEncoder();
+  encoder.copyTextureToBuffer(
+    { texture: target },
+    { buffer, bytesPerRow: stride },
+    [size.width, count],
+  );
+  device.queue.submit([encoder.finish()]);
+}
+
+/** The rows, without what is between them in the buffer. */
+async function takeRows(
+  buffer: GPUBuffer,
+  { bytes, stride }: Rows,
+  count: number,
+): Promise<ArrayBuffer> {
+  await buffer.mapAsync(GPUMapMode.READ, 0, stride * count);
+  const mapped = new Uint8Array(buffer.getMappedRange(0, stride * count));
+  const packed = new Uint8Array(bytes * count);
+  for (let row = 0; row < count; row++) {
+    const from = row * stride;
+    packed.set(mapped.subarray(from, from + bytes), row * bytes);
+  }
+  buffer.unmap();
+  return packed.buffer;
+}
+
+/** What the shader is told: the look, where the watermark is, and the rows. */
+const createTold = (
+  root: TgpuRoot,
+  look: Look,
+  cover: LaidWatermark["cover"],
+) => ({
+  look: root.createBuffer(LookSchema, toShaderLook(look)).$usage("uniform"),
+  cover: root.createBuffer(Cover, cover).$usage("uniform"),
+  part: root.createBuffer(Part).$usage("uniform"),
+});
+
+const Linear = { magFilter: "linear", minFilter: "linear" } as const;
+
 /** What reads a finished drawing from the GPU, a few rows at a time. */
 export function createDeliverStage(root: TgpuRoot) {
-  const vertex = common.fullScreenTriangle;
-  const whole = root.createRenderPipeline({
-    vertex,
-    fragment: deliverWhole,
-    targets: { format: "rgba16uint" },
-  });
-  const fraction = root.createRenderPipeline({
-    vertex,
-    fragment: deliverFraction,
-    targets: { format: "rgba32float" },
-  });
-  const linear = root.createSampler({
-    magFilter: "linear",
-    minFilter: "linear",
-  });
   const { device } = root;
+  const pipelines = createPipelines(root);
+  const linear = root.createSampler(Linear);
   const empty = createEmpty(device);
 
   /**
@@ -291,75 +376,43 @@ export function createDeliverStage(root: TgpuRoot) {
   return (
     image: WorkingTexture,
     look: Look,
-    { width, height }: Size,
+    size: Size,
     { texture, cover }: LaidWatermark = empty,
   ): Reader => {
     const isFraction = look.encoding === "linear";
-    const pixelBytes = isFraction ? 16 : 8;
-    const rowBytes = width * pixelBytes;
-    const stride = Math.ceil(rowBytes / RowStep) * RowStep;
-    const rows = rowsAtATime(stride, height);
-    const target = device.createTexture({
-      size: [width, rows],
-      format: isFraction ? "rgba32float" : "rgba16uint",
-      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+    const rows = rowsOf(size, isFraction ? 16 : 8);
+    const format = isFraction ? "rgba32float" : "rgba16uint";
+    const targets = createTargets(device, rows, format);
+    const { target, buffer } = targets;
+    const told = createTold(root, look, cover);
+    const group = root.createBindGroup(layout, {
+      ...{ ...told, linear, watermark: texture.createView() },
+      image: image.createView(d.texture2d(d.f32)),
     });
-    const buffer = device.createBuffer({
-      size: stride * rows,
-      usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
-    });
-    const lookBuffer = root
-      .createBuffer(LookSchema, toShaderLook(look))
-      .$usage("uniform");
-    const coverBuffer = root.createBuffer(Cover, cover).$usage("uniform");
-    const part = root.createBuffer(Part).$usage("uniform");
-    const pipeline = (isFraction ? fraction : whole).with(
-      root.createBindGroup(layout, {
-        look: lookBuffer,
-        ...{ part, linear, cover: coverBuffer },
-        watermark: texture.createView(),
-        image: image.createView(d.texture2d(d.f32)),
-      }),
-    );
-    let top = 0;
-
-    const next = async () => {
-      if (top >= height) return null;
-      const count = Math.min(rows, height - top);
-      part.write({
-        ...{ size: d.vec2f(width, height), top },
-        sharpness: look.sharpness,
+    const pipeline = pipelines[isFraction ? "fraction" : "whole"].with(group);
+    const drawFrom = (top: number) => {
+      const { sharpness } = look;
+      told.part.write({
+        size: d.vec2f(size.width, size.height),
+        top,
+        sharpness,
       });
       pipeline.withColorAttachment({ view: target.createView() }).draw(3);
-      const encoder = device.createCommandEncoder();
-      encoder.copyTextureToBuffer(
-        { texture: target },
-        { buffer, bytesPerRow: stride },
-        [width, count],
-      );
-      device.queue.submit([encoder.finish()]);
-      top += count;
-      await buffer.mapAsync(GPUMapMode.READ, 0, stride * count);
-      const mapped = new Uint8Array(buffer.getMappedRange(0, stride * count));
-      const bytes = new Uint8Array(rowBytes * count);
-      for (let row = 0; row < count; row++) {
-        const from = row * stride;
-        bytes.set(mapped.subarray(from, from + rowBytes), row * rowBytes);
-      }
-      buffer.unmap();
-      return isFraction
-        ? new Float32Array(bytes.buffer)
-        : new Uint16Array(bytes.buffer);
     };
-
+    let top = 0;
     return {
-      next,
+      async next() {
+        if (top >= size.height) return null;
+        const count = Math.min(rows.count, size.height - top);
+        drawFrom(top);
+        copyRows(device, targets, rows, count);
+        top += count;
+        const taken = await takeRows(buffer, rows, count);
+        return isFraction ? new Float32Array(taken) : new Uint16Array(taken);
+      },
       destroy() {
-        target.destroy();
-        buffer.destroy();
-        lookBuffer.destroy();
-        coverBuffer.destroy();
-        part.destroy();
+        const { look, cover, part } = told;
+        [target, buffer, look, cover, part].forEach((held) => held.destroy());
       },
     };
   };

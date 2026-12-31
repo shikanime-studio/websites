@@ -33,7 +33,7 @@ test("the face smiles when it is asked to", async ({ page }) => {
   await page.goto("/shikanime");
   const smile = page.getByRole("checkbox", { name: "Smile" });
   const face = page.locator("label").filter({ has: smile });
-  const happy = face.locator("img").last();
+  const happy = face.locator(".studio-picture").last();
   await expect(happy).toHaveCSS("opacity", "0");
   await face.click();
   await expect(smile).toBeChecked();

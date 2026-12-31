@@ -1,8 +1,9 @@
-import type { WordKey } from "@shikanime-studio/design/i18n";
+import type { Language, WordKey } from "@shikanime-studio/design/i18n";
 import type { useSendingWords } from "./words";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { FileSize } from "@shikanime-studio/std";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { NotKept } from "@shikanime-studio/transfert-sdk/handover";
 import {
   LinkGone,
@@ -15,6 +16,7 @@ import {
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
 import { Match, Schema } from "effect";
+import { capacityWords } from "../capacity-words";
 
 /**
  * Everything that can keep files from being sent with a link. Each keeps its
@@ -80,7 +82,6 @@ export const SendFailure = Schema.Union([
 export type SendFailure = (typeof SendFailure)["Type"];
 
 type Say = ReturnType<typeof useSendingWords>;
-type Language = Parameters<typeof FileSize.format>[1];
 type FailureKey = Extract<
   WordKey<typeof useSendingWords>,
   `failure.${SendFailure["_tag"]}`
@@ -106,7 +107,10 @@ export const failureWords = (
       }),
     FileUnread: named,
     LinkGone: plain,
-    NoAnswer: plain,
+    NoAnswer: (failure) => {
+      const met = capacityIn(failure, Date.now());
+      return met === null ? plain(failure) : capacityWords(met, language);
+    },
     NoRoom: plain,
     NotKept: plain,
     NotSignedIn: plain,

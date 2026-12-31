@@ -9,6 +9,7 @@ import {
   Visited,
   Visitor,
 } from "@shikanime-studio/sdk/session";
+import { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import { genericOAuth, jwt } from "better-auth/plugins";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
@@ -47,13 +48,13 @@ const someone = fc.record({
 });
 
 /** An app where the cookie is the id of who is asking. */
-function appWith(people: StudioUser[], isBroken = false) {
+function appWith(people: StudioUser[], broken: Error | null = null) {
   let answered = 0;
   const identity = studioIdentity(() => ({
     handler: () => Promise.resolve(new Response()),
     api: {
       getSession: ({ headers }) => {
-        if (isBroken) return Promise.reject(new Error("No database"));
+        if (broken) return Promise.reject(broken);
         const user = people.find(({ id }) => id === headers.get("cookie"));
         return Promise.resolve(user ? { user } : null);
       },
@@ -110,9 +111,43 @@ describe("who is asking", () => {
   });
 
   it("is no one when the session can't be read", async () => {
-    const app = appWith([], true);
+    const app = appWith([], new Error("No database"));
     await expect(app.mine("a")).rejects.toBeInstanceOf(NotSignedIn);
     expect(app.answered()).toBe(0);
+  });
+});
+
+describe("without capacity", () => {
+  const cause = new Error("D1's free tier daily row read limit");
+
+  it("tells nobody that they are signed out", async () => {
+    const app = appWith([], new Error("Failed query", { cause }));
+    await expect(app.mine("a")).rejects.toBeInstanceOf(OutOfCapacity);
+    await expect(app.anyone("a")).rejects.toBeInstanceOf(OutOfCapacity);
+    expect(app.answered()).toBe(0);
+  });
+
+  it("says so where Better Auth has no more than a status", async () => {
+    const answerTo = async (error: Error) => {
+      const { onAPIError } = studioAuth({
+        db: {},
+        schema: { rateLimits: {} },
+        secret: Effect.succeed(Redacted.make("secret")),
+        site: "https://reiya.shikanime.studio",
+      });
+      const { handlers } = studioIdentity(() => ({
+        handler: () => {
+          onAPIError.onError(error, { logger: { error: () => undefined } });
+          return Promise.resolve(new Response(null, { status: 500 }));
+        },
+        api: { getSession: () => Promise.resolve(null) },
+      }));
+      return handlers.GET({ request: new Request("https://app.test") });
+    };
+    const met = await answerTo(new Error("Failed query", { cause }));
+    expect(met.status).toBe(503);
+    expect(await met.json()).toMatchObject({ _tag: "OutOfCapacity" });
+    expect((await answerTo(new Error("Broken"))).status).toBe(500);
   });
 });
 

@@ -8,10 +8,12 @@
     ".": "./src/index.ts",
     "./added-effect": "./src/engine/added/added-effect.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
+    "./encoder": "./src/encoder/index.ts",
     "./filler": "./src/filler/index.ts",
     "./module-settings": "./src/engine/module-settings.ts",
     "./people": "./src/engine/graph/people.ts",
     "./preview": "./src/codec/preview.ts",
+    "./reader": "./src/reader/index.ts",
     "./testings/*": "./src/testings/*.ts",
     "./worker": "./src/worker/index.ts"
   },

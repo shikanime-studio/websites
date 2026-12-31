@@ -2,6 +2,7 @@ import type { FileItem } from "../../lib/photos/fs";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
+import { StudioPicture } from "@shikanime-studio/design";
 import { sectionAddress } from "@shikanime-studio/design/settings";
 import { NoPreview } from "@shikanime-studio/preview";
 import { useIsPhone } from "../../hooks/useIsPhone";
@@ -32,7 +33,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
 
   return (
     <figure className="m-0 flex h-full flex-col items-center justify-center gap-4">
-      <img
+      <StudioPicture
         src={url}
         alt={fileItem.name}
         className="min-h-0 max-w-full object-contain"

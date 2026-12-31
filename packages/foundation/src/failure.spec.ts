@@ -1,11 +1,14 @@
+import { languages } from "@shikanime-studio/design/i18n/languages";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import { Cause, Effect, Exit, Match, Schema } from "effect";
 import { RpcClientDefect, RpcClientError } from "effect/rpc/RpcClientError";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { capacityWords } from "./capacity-words";
 import { ChangeLost } from "./failed-change";
 import { askAuth, AuthAway, AuthRefused, toWords } from "./failure";
 
@@ -19,10 +22,12 @@ const own = Match.typeTags<Full | NameTaken, string>()({
   NameTaken: ({ name }) => `${name} is taken.`,
 });
 
-const reader = fc.record({
-  words: fc.constantFrom(...Object.values(studioWords)),
-  isOnline: fc.boolean(),
-});
+const reader = fc
+  .record({
+    language: fc.constantFrom(...languages.map(({ code }) => code)),
+    isOnline: fc.boolean(),
+  })
+  .map((at) => ({ ...at, words: studioWords[at.language] }));
 const text = fc.string({ minLength: 1 });
 const refusal = fc.record({
   status: fc.oneof(
@@ -100,6 +105,58 @@ describe("toWords", () => {
         );
         expect(say(Cause.fail(new TooFast()))).toBe(words.failedTooFast);
         expect(say(Cause.die(new Error(secret)))).toBe(words.failedUnknown);
+      }),
+    );
+  });
+});
+
+describe("a service without capacity", () => {
+  const met = fc
+    .option(fc.integer({ min: 0, max: Date.UTC(2100, 0) }))
+    .map((until) => new OutOfCapacity({ until }));
+
+  it("is the one thing said, whichever error it came in", async () => {
+    class Away extends Schema.TaggedError<Away>()("Away", {
+      message: Schema.String,
+    }) {}
+    await fc.assert(
+      fc.property(reader, met, (at, error) => {
+        const sent: unknown = Schema.encodeSync(OutOfCapacity)(error);
+        const call = new RpcClientError({
+          reason: new RpcClientDefect({ message: "No array", cause: sent }),
+        });
+        const own = () => "Away";
+        const said = capacityWords(error, at.language);
+        expect(toWords(Cause.fail(error), own, at)).toBe(said);
+        expect(toWords(Cause.fail(call), own, at)).toBe(said);
+        expect(
+          toWords(Cause.fail(new Away({ message: error.message })), own, at),
+        ).toBe(said);
+        expect(said).not.toContain("{time}");
+      }),
+    );
+  });
+
+  it("says when it works again on the clock of who reads it", () => {
+    const midnight = new OutOfCapacity({ until: Date.UTC(2027, 0, 1) });
+    expect(capacityWords(midnight, "en", "Europe/Paris")).toBe(
+      "The service is out of capacity. It works again from 01:00.",
+    );
+    expect(capacityWords(midnight, "ja", "Asia/Tokyo")).toContain("9:00");
+  });
+
+  it("is told from too much at once, which passes in a minute", async () => {
+    await fc.assert(
+      fc.property(reader, (at) => {
+        const call = new RpcClientError({
+          reason: new RpcClientDefect({
+            message: "No array",
+            cause: new TooFast(),
+          }),
+        });
+        expect(toWords(Cause.fail(call), own, { ...at, isOnline: true })).toBe(
+          at.words.failedTooFast,
+        );
       }),
     );
   });

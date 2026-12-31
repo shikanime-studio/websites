@@ -1,4 +1,5 @@
 import type { PointerEvent } from "react";
+import { StudioPictureLoading } from "@shikanime-studio/design";
 import { useId, useRef } from "react";
 import { useWords } from "../../i18n/messages";
 import { PhotoCanvas } from "../photos/PhotoCanvas";
@@ -7,6 +8,8 @@ interface PluginPictureProps {
   /** The photo without the plugin and with it, once they are drawn. */
   before: ImageBitmap | null;
   after: ImageBitmap | null;
+  /** Whether they are being drawn, for the ring in their place. */
+  isWaiting: boolean;
   name: string;
   /** How much of the photo is without it, from the left, from 0 to 1. */
   split: number;
@@ -23,6 +26,7 @@ const Still = 4;
 export function PluginPicture({
   before,
   after,
+  isWaiting,
   name,
   split,
   onSplit,
@@ -37,7 +41,7 @@ export function PluginPicture({
     if (press && Math.abs(clientX - press.x) > Still) press.isMoved = true;
   };
   const place = `${split * 100}%`;
-  if (!before || !after) return null;
+  if (!before || !after) return isWaiting ? <StudioPictureLoading /> : null;
   return (
     <>
       <PhotoCanvas

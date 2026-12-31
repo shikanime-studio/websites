@@ -1,5 +1,5 @@
 import type { FileItem } from "./fs";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect } from "effect";
 
 /** As large as a screen shows it, where a whole photo would be too much. */
@@ -10,8 +10,8 @@ export const smallPicture = Effect.fnUntraced(function* ({
   read,
   mimeType,
 }: FileItem) {
-  const engine = yield* PhotoEngine;
-  return yield* engine.thumbnail(
+  const reader = yield* PhotoReader;
+  return yield* reader.thumbnail(
     { file: yield* read, mimeType },
     SmallLongEdge,
   );

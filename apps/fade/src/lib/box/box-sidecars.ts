@@ -13,6 +13,7 @@ import {
   withRoom,
   xmpOfTiff,
 } from "@shikanime-studio/images";
+import { Bytes } from "@shikanime-studio/std";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Result } from "effect";
 import { isOvertaken } from "../drive/folders";
@@ -30,7 +31,7 @@ import { isSameRating, mergeRating, ratingChange } from "./box-ratings";
  */
 
 type Files = typeof Vfs.Service;
-type Bytes = Uint8Array<ArrayBuffer>;
+type FileBytes = Uint8Array<ArrayBuffer>;
 
 /** Why a photo could not be drawn, which can also be that it is away. */
 export type DrawFailure = Effect.Error<ReturnType<typeof drawForBox>>;
@@ -54,7 +55,7 @@ export interface Device<R = never> {
   readonly draw: (
     key: string,
     edits: PhotoEdits | undefined,
-    notes: Bytes,
+    notes: FileBytes,
   ) => Effect.Effect<Blob, DrawFailure, R>;
 }
 
@@ -122,7 +123,7 @@ const isKnown = (before: Same | undefined, now: Same): boolean =>
 
 interface Held {
   readonly tiff: Blob;
-  readonly notes: Bytes;
+  readonly notes: FileBytes;
 }
 
 /** What the box has of a photo already. */
@@ -135,7 +136,7 @@ const heldIn = Effect.fnUntraced(function* (vfs: Files, there: FileEntry) {
 });
 
 /** The edits that the box has. */
-const editsIn = (notes: Bytes, { id }: Box, { files }: BoxPhoto) =>
+const editsIn = (notes: FileBytes, { id }: Box, { files }: BoxPhoto) =>
   Result.gen(function* () {
     const edited = new Map<string, PhotoEdits>();
     for (const { key, fileName } of files) {
@@ -157,7 +158,7 @@ const takeOver = <R>(theirs: Edited, mine: Edited, device: Device<R>) =>
 
 /** The notes with this rating and these edits, or as they are. */
 const noted = (
-  notes: Bytes,
+  notes: FileBytes,
   { id }: Box,
   { files }: BoxPhoto,
   { rating, edits }: Pick<Same, "rating" | "edits">,
@@ -173,9 +174,6 @@ const noted = (
     }
     return after;
   });
-
-const isEqual = (one: Uint8Array, other: Uint8Array): boolean =>
-  one.length === other.length && one.every((byte, i) => byte === other[i]);
 
 const put = Effect.fnUntraced(function* (
   { vfs }: Box,
@@ -199,7 +197,7 @@ const isSameLook = (
 ): boolean => (one && other ? sameHistory(one, other) : one === other);
 
 /** The same picture with other notes. */
-const withNotes = Effect.fnUntraced(function* (tiff: Blob, notes: Bytes) {
+const withNotes = Effect.fnUntraced(function* (tiff: Blob, notes: FileBytes) {
   const change = yield* changeTiffNotes(tiff, ({ length }) =>
     Result.succeed({ offset: 0, length, bytes: notes }),
   );
@@ -215,7 +213,7 @@ const tiffWith = Effect.fnUntraced(function* <R>(
   photo: BoxPhoto,
   held: (Held & { readonly edits: Edited }) | null,
   edits: Edited,
-  notes: Bytes,
+  notes: FileBytes,
   device: Device<R>,
 ) {
   const key = pictured(photo, edits);
@@ -254,7 +252,7 @@ const syncOnce = Effect.fnUntraced(function* <R>(
   const next = yield* Effect.fromResult(
     noted(before, box, photo, { rating: wanted, edits }),
   );
-  if (!box.mayChange || isEqual(next, before)) {
+  if (!box.mayChange || Bytes.isSame(next, before)) {
     agreed.set(key, box.mayChange ? wanted : theirs);
     same.set(base, { revision, rating: wanted, edits });
     return;

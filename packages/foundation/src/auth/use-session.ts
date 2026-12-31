@@ -4,11 +4,13 @@ import type { SessionFailure, StudioSession } from "./studio-session";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
 import { useIsOnline } from "@shikanime-studio/design";
-import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Effect } from "effect";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { createContext, use, useSyncExternalStore } from "react";
 import { refusalOf } from "../auth-words";
+import { capacityWords } from "../capacity-words";
 import { returnPath } from "./studio-session";
 
 /** The session of the app around. `StudioRoot` gives it. */
@@ -41,6 +43,7 @@ export function useStudioUser(): StudioUser | null | undefined {
 export function useDoors() {
   const session = useSession();
   const words = useStudioWords();
+  const language = useLanguage();
   const isOnline = useIsOnline();
   const toast = useToast();
   const away = isOnline ? words.failedNoAnswer : words.failedOffline;
@@ -50,7 +53,11 @@ export function useDoors() {
   ) => {
     const failure = await Effect.runPromise(
       Effect.match(step, {
-        onFailure: ({ answer }) => (answer ? refusalOf(answer, own) : away),
+        onFailure: ({ answer }) => {
+          const met = capacityIn(answer, Date.now());
+          if (met !== null) return capacityWords(met, language);
+          return answer ? refusalOf(answer, own) : away;
+        },
         onSuccess: () => null,
       }),
     );

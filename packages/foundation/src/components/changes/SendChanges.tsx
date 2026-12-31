@@ -14,7 +14,7 @@ export function SendChanges<C, R, E>({
   outbox,
   nameOf,
 }: {
-  outbox: Omit<StudioOutbox<C, R, E>, "performAtom">;
+  outbox: Omit<StudioOutbox<C, R, E>, "performAtom" | "saturation">;
   /** What a change is, in the words of the app. */
   nameOf: (change: C) => string;
 }) {

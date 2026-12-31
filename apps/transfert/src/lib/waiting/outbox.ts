@@ -26,7 +26,7 @@ const crawl = 16 * 1024;
 const answeredIn = <A, E>(ask: Effect.Effect<A, E>, seconds: number) =>
   Effect.timeoutOrElse(ask, {
     duration: `${seconds} seconds`,
-    orElse: () => Effect.fail(new NoAnswer()),
+    orElse: () => Effect.fail(new NoAnswer({})),
   });
 
 const formOf = (file: Blob) => {
@@ -40,7 +40,7 @@ const refusalIn = (status: number): NoAnswer | FilesRefused | null =>
     ? null
     : // Who has to sign in again keeps their files until then.
       status === 401 || status >= 500
-      ? new NoAnswer()
+      ? new NoAnswer({})
       : new FilesRefused({ reason: String(status) });
 
 /** The answer of the server, as far as it can be told from having none. */
@@ -53,7 +53,7 @@ const server: TransferServer = {
             error._tag === "TransferRefused"
               ? new FilesRefused({ reason: error.reason })
               : // Who has to sign in again keeps their files until then.
-                new NoAnswer(),
+                new NoAnswer({ cause: error }),
           ),
         ),
         ({ arrived }) => arrived,
@@ -70,7 +70,7 @@ const server: TransferServer = {
         body: formOf(file),
         onSent,
       }).pipe(
-        Effect.mapError(() => new NoAnswer()),
+        Effect.mapError(() => new NoAnswer({})),
         Effect.map(refusalIn),
         Effect.flatMap((refusal) =>
           refusal ? Effect.fail(refusal) : Effect.void,

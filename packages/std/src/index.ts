@@ -1,3 +1,5 @@
+/** Compares what files hold. */
+export * as Bytes from "./bytes";
 /** Where something is on the globe. */
 export * as Coordinates from "./coordinates";
 /** A day of the calendar, as people write it: `2027-07-08`. */

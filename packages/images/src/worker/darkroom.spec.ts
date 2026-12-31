@@ -20,7 +20,8 @@ import { anyPeople } from "../testings/people";
 import { readLayers } from "../testings/photoshop";
 import { buildRaf, XTrans } from "../testings/raf";
 import { readTiff } from "../testings/tiff";
-import { Darkroom, Gpu } from "./darkroom";
+import { Gpu } from "./bench";
+import { Darkroom } from "./darkroom";
 
 const source = {
   mimeType: "image/x-fujifilm-raf",

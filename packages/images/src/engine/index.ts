@@ -20,6 +20,7 @@ export { outlineOf, pathOf, spotPieces } from "./passes/retouch";
 export * from "./photo-source";
 export * from "./plugin";
 export * from "./plugins";
+export * from "./render-engine";
 export * from "./scopes/histogram";
 export * from "./scopes/scopes";
 export type { Ground, Track } from "./tracks";
