@@ -1,14 +1,8 @@
 import type { Language } from "../../i18n/languages";
 import { useStudioWords } from "../../i18n/words";
 import { legalAddress, legalPages } from "../../legal/legal";
-import {
-  chooseMeasuring,
-  useMeasuring,
-} from "../../measuring/current-measuring";
-import { measuringAnswers } from "../../measuring/measuring";
 import { SettingsIcon } from "../icons/SettingsIcon";
 import { StudioLeaving } from "../navigation/StudioLeaving";
-import { Choices } from "./Choices";
 import { LookChoices, LookKeys } from "./LookKeys";
 import { PanelKey } from "./PanelKey";
 
@@ -30,7 +24,6 @@ export function StudioSettingsPanel({
   page?: string;
 }) {
   const words = useStudioWords();
-  const measuring = useMeasuring();
   const look =
     page === undefined
       ? { isTranslated: false }
@@ -44,14 +37,6 @@ export function StudioSettingsPanel({
         label={words.settings}
       >
         <LookChoices {...look} />
-        <Choices
-          chosen={measuring === "yes" ? "yes" : "no"}
-          labelOf={(value) => words[`measuring.${value}`]}
-          name="studio-measuring"
-          onChoose={chooseMeasuring}
-          title={words.measuring}
-          values={measuringAnswers}
-        />
         <nav aria-label={words.legal} className="studio-choices">
           <p aria-hidden="true" className="studio-label">
             {words.legal}

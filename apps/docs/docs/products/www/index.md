@@ -42,8 +42,7 @@ show them inside, from their **Settings**.
 
 ## Privacy
 
-The site records visits with Mixpanel only when you say yes. It asks once, and
-you can change your answer in **Settings** of any app.
+The site does not record your visits.
 
 ## Learn more
 

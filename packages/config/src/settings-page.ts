@@ -2,7 +2,6 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import { legalPages, ownLegalPath } from "@shikanime-studio/design/legal";
-import { measuringCookieName } from "@shikanime-studio/design/measuring/answer";
 import { testOwnLogo } from "./own-logo";
 import { testReportedFailure } from "./reported-failure";
 
@@ -241,36 +240,6 @@ export function testSharedSettings(
       }
     });
   }
-
-  test("the settings keep whether visits may be recorded", async ({ page }) => {
-    await page.goto(from);
-    await openSettings(page);
-    await openSection(page, "legal");
-    const answer = (name: string) =>
-      page
-        .getByRole("radiogroup", { name: "Recording of visits" })
-        .getByRole("radio", { name });
-    await expect(answer("Off")).toBeChecked();
-    for (const [name, value] of [
-      ["On", "yes"],
-      ["Off", "no"],
-    ] as const) {
-      await expect(async () => {
-        await answer(name).click();
-        await expect(answer(name)).toBeChecked({ timeout: 1000 });
-      }).toPass();
-      // The cookie comes a moment after the choice is on screen.
-      await expect
-        .poll(async () => {
-          const cookies = await page.context().cookies();
-          return cookies.find(({ name }) => name === measuringCookieName)
-            ?.value;
-        })
-        .toBe(value);
-      await page.reload();
-      await expect(answer(name)).toBeChecked();
-    }
-  });
 
   test("the settings fit the narrowest phone, in any language", async ({
     page,

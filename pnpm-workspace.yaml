@@ -75,7 +75,6 @@ catalogs:
     effect: 4.1.2
     fflate: 0.8.3
     lucide-react: ^0.577.0
-    mixpanel-browser: ^2.82.1
     react: ^19.2.8
     react-dom: ^19.2.8
     tailwindcss: ^4.3.3

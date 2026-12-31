@@ -8,6 +8,23 @@ import settings from "./images/settings.webp";
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
   {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Your visits are no longer recorded",
+        text: "Fade, Links and shikanime.studio no longer ask whether they may record your visit, because none of them does. The choice is gone from Settings too.",
+      },
+      fr: {
+        title: "Vos visites ne sont plus enregistrées",
+        text: "Fade, Links et shikanime.studio ne demandent plus s'ils peuvent enregistrer votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
+      },
+      ja: {
+        title: "操作の記録をやめました",
+        text: "Fade、Links、shikanime.studio は操作を記録しなくなったため、記録してよいかをたずねることもありません。設定からもこの項目がなくなりました。",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-30",
     words: {
       en: {

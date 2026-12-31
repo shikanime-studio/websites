@@ -13,7 +13,7 @@ flowchart LR
   DESIGN[packages/design: look, parts, list of apps] --> PAGES
   PAGES -->|build| HTML[HTML, CSS, scripts]
   HTML --> EDGE[Cloudflare Worker and assets]
-  EDGE --> B[Browser] -->|after a yes| MP[Mixpanel]
+  EDGE --> B[Browser]
 ```
 
 - **Made ahead of time.** Every page is written when the site is built, once in

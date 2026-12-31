@@ -4,7 +4,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { answeredNo } from "@shikanime-studio/config/answered";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "./drive";
 import { fixture, openDetails, slider, startProject } from "./folder";
@@ -26,9 +25,6 @@ const test = base.extend<{ context: BrowserContext }>({
       folder,
       { ...launchOptions, ...contextOptions, baseURL: baseURL! },
     );
-    // A context with a folder of its own takes no `storageState`, and on a phone
-    // the question about visits would lie over the project to open.
-    await context.addCookies(answeredNo("fade").cookies);
     await context.addInitScript(() => {
       Reflect.deleteProperty(window, "showDirectoryPicker");
       Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");

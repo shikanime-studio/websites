@@ -1,6 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { answeredNo } from "@shikanime-studio/config/answered";
 import * as fc from "fast-check";
 import { answerForAccounts } from "./accounts";
 import {
@@ -58,7 +57,6 @@ async function device(
   viewport?: typeof phone,
 ) {
   const context = await browser.newContext({
-    storageState: answeredNo("fade"),
     ...(viewport && { viewport }),
   });
   const page = await context.newPage();
