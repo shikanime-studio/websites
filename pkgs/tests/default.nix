@@ -29,6 +29,11 @@ let
     '';
   };
 
+  # Every app that has browser tests, so that a new one needs nothing here.
+  apps = lib.filter (name: lib.pathExists (../../apps + "/${name}/playwright.config.ts")) (
+    lib.attrNames (builtins.readDir ../../apps)
+  );
+
   # The browser tests of Fade are many, so GitHub shares them among machines.
   parts = 6;
   part =
@@ -43,13 +48,13 @@ let
 in
 {
   browser = lib.mapAttrs (name: options: browser ({ inherit name; } // options)) (
-    {
+    lib.genAttrs apps (_: { })
+    // {
       accounts = {
         beside = [ "transfert" ];
         # `pnpm test:e2e` does this before it starts the tests.
         prepare = "node scripts/ensure-dev-vars.mjs";
       };
-      boites = { };
       # It describes every package from its sources.
       docs.whole = true;
       fade = fade // {
@@ -60,8 +65,6 @@ in
         browsers.withFirefox = true;
         playwrightFlags = [ "--config=playwright.short.config.ts" ];
       };
-      hakurei = { };
-      links = { };
       reiya.rebuilt = [ "better-sqlite3" ];
       sorties.beside = [
         "accounts"
@@ -69,7 +72,6 @@ in
       ];
       # Its tests send one of Fade's sample photos.
       transfert.beside = [ "fade" ];
-      www = { };
     }
     // lib.listToAttrs (map part (lib.range 1 parts))
   );

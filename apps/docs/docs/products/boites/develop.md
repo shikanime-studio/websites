@@ -51,6 +51,7 @@ local database, so Accounts doesn't have to run.
 | `src/lib/apps/`           | the apps that keep files for someone           |
 | `src/lib/bin/`            | what the page of the bin shows                 |
 | `src/lib/callers.ts`      | who asks: an app by its token, or the page by its cookie |
+| `src/lib/passes.ts`       | what opens one box for someone else, for some minutes |
 | `src/lib/file-answer.ts`  | a file as the browser saves or shows it        |
 | `src/rpc/`                | who may ask, what answers each call, and how the page asks |
 | `src/lib/boxes.ts`        | opening a box, and the room of its owner       |

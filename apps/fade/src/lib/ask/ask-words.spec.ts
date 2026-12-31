@@ -51,12 +51,7 @@ describe("what a model is told of the photo", () => {
           ...{ module: module.id, param, value },
         };
         const edits = Result.getOrThrow(
-          runAll(
-            start,
-            [command],
-            { onSteps: onItsStep },
-            systemStamp,
-          ),
+          runAll(start, [command], { onSteps: onItsStep }, systemStamp),
         );
         expect(situationOf(edits, plugins)).toBe(
           `The sliders that were moved are at ${moduleToolId(module)}: ${param} ${value + 0}.`,

@@ -7,6 +7,7 @@ import type { ProfileType } from "./person";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { Signature } from "@shikanime-studio/std";
 import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import {
   LinkGone,
@@ -23,7 +24,6 @@ import { Context, Effect, Layer } from "effect";
 import { transfers, users } from "../../schema";
 import { emailLink } from "../emails/link-email";
 import { removeTransfers } from "../remove-transfers";
-import { isSigned, sign } from "../signature";
 import { findTransfer, takeTransfer } from "../transfer-store";
 import { personOf } from "./person";
 
@@ -105,7 +105,7 @@ const Handlers = SendingRpcs.toLayer({
         id,
         arrived,
         expiresAt: expiresAt.getTime(),
-        uploadKey: yield* Effect.promise(() => sign(store.secret, keyTo(id))),
+        uploadKey: yield* Signature.sign(store.secret, keyTo(id)),
       };
     }),
   email: ({ id, addresses, language }) =>
@@ -184,7 +184,9 @@ async function fillable(
 ): Promise<OpenedTransfer | 401 | 404> {
   const { db, secret } = options;
   const [, key] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
-  const hasKey = await isSigned(secret, keyTo(id), key);
+  const hasKey = await Effect.runPromise(
+    Signature.isSigned(secret, keyTo(id), key),
+  );
   const sender = hasKey
     ? null
     : await Effect.runPromise(senderOf(headers, options));

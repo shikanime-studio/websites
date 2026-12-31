@@ -7,6 +7,7 @@ import { Effect, ErrorReporter } from "effect";
 import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
+import { byPass } from "./lib/passes";
 import { authSecret } from "./lib/secrets";
 import { telemetry } from "./lib/telemetry";
 import { workerStore } from "./lib/worker-store";
@@ -16,6 +17,7 @@ const limit = {
   site: SITE,
   askers: [
     bySession({ site: SITE, secret: authSecret }),
+    byPass(authSecret),
     byToken({ accountsSite: ACCOUNTS_SITE, site: SITE }),
   ],
   people: env.PEOPLE_PACE,
@@ -35,6 +37,7 @@ export default {
         ? handleRpc(request, {
             ...workerStore(),
             callerOf,
+            secret: Effect.runSync(authSecret),
             pages: PAGES,
             telemetry,
           })

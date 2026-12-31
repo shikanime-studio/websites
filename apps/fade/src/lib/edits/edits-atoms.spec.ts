@@ -132,7 +132,8 @@ describe("editActionAtom", () => {
         (make, more, values) => {
           const { registry, act } = open();
           const stack = () => layersIn(registry.get(stackAtom));
-          for (let i = 0; i < more; i++) act({ _tag: "addLayer", kind: "whole" });
+          for (let i = 0; i < more; i++)
+            act({ _tag: "addLayer", kind: "whole" });
           const last = stack().at(-1)!;
           act(make);
           const made = stack().find(

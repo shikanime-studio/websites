@@ -98,9 +98,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   });
   expect(details).toMatchObject({
     camera: { make: "SONY" },
-    steps: [
-      { id: "global", modules: { light: { exposure: 0.2 } } },
-    ],
+    steps: [{ id: "global", modules: { light: { exposure: 0.2 } } }],
     versions: [{ label: "Exposure 0.20" }, { label: "Original" }],
   });
   const original = readDetails(details).versions![1]!.id;

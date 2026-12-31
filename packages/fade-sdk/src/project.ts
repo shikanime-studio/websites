@@ -73,3 +73,29 @@ export class PersonNotFound extends Schema.TaggedError<PersonNotFound>()(
 
 /** As many projects, or people in one, as there can be. */
 export class TooMany extends Schema.TaggedError<TooMany>()("TooMany", {}) {}
+
+/** What a page needs to ask Boites for the files of a project itself. */
+export const ProjectFilesSchema = Schema.Struct({
+  /** For the files of this project and nothing else. */
+  token: Schema.NonEmptyString,
+  /** For how much longer, in milliseconds. */
+  lasts: Schema.Finite,
+});
+
+/** Its owner did not let Fade keep files in Boites, or not any more. */
+export class FilesNotAllowed extends Schema.TaggedError<FilesNotAllowed>()(
+  "FilesNotAllowed",
+  {},
+) {}
+
+/** Its owner has no room for files in Boites. */
+export class NoRoomForFiles extends Schema.TaggedError<NoRoomForFiles>()(
+  "NoRoomForFiles",
+  {},
+) {}
+
+/** Accounts or Boites did not answer. Why is in the logs of the server. */
+export class FilesAway extends Schema.TaggedError<FilesAway>()(
+  "FilesAway",
+  {},
+) {}

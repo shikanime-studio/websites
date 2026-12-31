@@ -206,7 +206,8 @@ export class FakeDrive {
   /** Only what Fade asks for. */
   readonly #boites = Layer.merge(
     BoxRpcs.toLayer({
-      ...{ makeBox: unasked, apps: unasked, places: unasked },
+      ...{ makeBox: unasked, pass: unasked },
+      ...{ apps: unasked, places: unasked },
       ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
       ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },
       ...{ keep: unasked, letGo: unasked },

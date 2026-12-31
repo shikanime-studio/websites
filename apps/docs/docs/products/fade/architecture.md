@@ -953,6 +953,16 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   for Boites only and for ten minutes. So files cost Fade no processor time, and
   a page never holds a key that lasts. The page asks for it in
   `src/lib/boites/access.ts`, and `/rpc/boites` answers.
+- **The files of a project are in the Boites of its owner.** They are in one box
+  with the id of the project. Boites knows no projects, so Fade's server looks up
+  the role of who asks, uses what the owner allowed, and hands the page a pass for
+  that box: to look for a viewer, to change for the others. This is `openFiles`,
+  in `src/lib/project-files/server.ts`, and `projectDrive` puts the files behind
+  the interface of a drive. No page uses it yet: the list of the project's photos
+  still comes from its folder in Transfert.
+- **The owner allows it once, by letting Fade use Boites.** It holds while they
+  are away. It ends when they take it back in Accounts, or when nobody used it for
+  30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
   window is the page `/boites`, which signs someone in first where that is
