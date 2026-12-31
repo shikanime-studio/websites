@@ -7,6 +7,7 @@ import type {
   RenderPlugin,
 } from "../engine";
 import type { DrawFailed, NoGpu } from "../errors";
+import type { PictureLimits } from "../usual";
 import type { DrawError, WithPictures } from "./darkroom";
 import { Context, Duration, Effect, Exit, Layer, ScopedCache } from "effect";
 import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
@@ -23,11 +24,14 @@ export class Gpu extends Context.Service<
     >;
   }
 >()("@shikanime-studio/images/worker/Gpu") {
-  static readonly layer = (plugins: readonly RenderPlugin[]) =>
+  static readonly layer = (
+    plugins: readonly RenderPlugin[],
+    pictures?: PictureLimits,
+  ) =>
     Layer.succeed(Gpu, {
       start: Effect.gen(function* () {
         const device = yield* requestRenderDevice;
-        const engine = yield* makeRenderEngine(device, plugins);
+        const engine = yield* makeRenderEngine(device, plugins, pictures);
         return { engine, lost: Effect.promise(() => device.lost) };
       }),
     });

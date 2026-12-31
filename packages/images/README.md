@@ -121,7 +121,8 @@ edits too, and in the branches of a split.
   back to a picture that is still there.
 - `graph/drawing.ts` finds the last picture that is kept, draws the rest, and
   keeps the last one that the drawings before went through as well.
-- At most 256 MB of pictures are kept, and six large ones. The ones that were
+- At most 256 MB of pictures are kept, and six large ones, unless the worker is
+  told otherwise: `serveImageWorker(plugins, { pictures })`. The ones that were
   not used for longest go first. An export lets go of all of them, and so does a
   graphics card without room.
 - What follows the edit that changes is drawn again, as it starts from another
@@ -235,8 +236,9 @@ beside `plugins`, with a frame or an export. Nothing in them is trusted:
   Passes, and the times they are drawn, share these.
 - `tryEffect` draws a small picture with each slider at its start, its least and
   its most. It fails with `EffectRefused` and the words of the compiler.
-- A drawing with added effects that takes more than 20 seconds fails with
-  `EffectTooSlow`. The GPU still works on it, and what comes next has to wait.
+- A drawing with added effects that takes more than 20 seconds, or what
+  `PhotoEngine.layer(spawn, { added, again })` says, fails with `EffectTooSlow`.
+  The GPU still works on it, and what comes next has to wait.
 
 ### Branches
 
