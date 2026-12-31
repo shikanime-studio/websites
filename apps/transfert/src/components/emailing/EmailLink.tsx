@@ -3,11 +3,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { EmailOutcomes } from "@shikanime-studio/foundation/sending/email-outcomes";
-import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients-field";
 import {
-  addressesIn,
-  areRecipientsWrong,
-} from "@shikanime-studio/transfert-sdk/recipients";
+  areWrong,
+  everyoneIn,
+  noRecipients,
+} from "@shikanime-studio/foundation/sending/recipients";
+import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients-field";
 import { useState } from "react";
 import { useEmailLink } from "../../hooks/useEmailLink";
 import { useWords } from "../../i18n/messages";
@@ -46,17 +47,17 @@ export function EmailLink({ row, isOpen, onClose }: EmailLinkProps) {
 
 function EmailForm({ row: { id, recipients } }: Pick<EmailLinkProps, "row">) {
   const t = useWords();
-  const [written, setWritten] = useState("");
+  const [written, setWritten] = useState(noRecipients);
   const email = useEmailLink(id);
-  const { addresses } = addressesIn(written);
+  const addresses = everyoneIn(written);
   return (
     <div className="flex flex-col gap-4">
       <RecipientsField onChange={setWritten} value={written} />
       <Button
         clickAction={async () => {
-          if (await email(addresses)) setWritten("");
+          if (await email(addresses)) setWritten(noRecipients);
         }}
-        isDisabled={addresses.length === 0 || areRecipientsWrong(written)}
+        isDisabled={addresses.length === 0 || areWrong(written)}
         label={t("emails.send")}
         variant="primary"
         width="100%"

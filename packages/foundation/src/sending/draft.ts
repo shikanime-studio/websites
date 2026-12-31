@@ -2,11 +2,12 @@ import type {
   Details,
   Lifetime,
 } from "@shikanime-studio/transfert-sdk/details";
+import type { Recipients } from "./recipients";
 import {
   MIN_PASSWORD_LENGTH,
   USUAL_LIFETIME,
 } from "@shikanime-studio/transfert-sdk/details";
-import { areRecipientsWrong } from "@shikanime-studio/transfert-sdk/recipients";
+import { areWrong, noRecipients } from "./recipients";
 
 /** What is written of a link, as long as it is not sent or saved. */
 export interface Draft {
@@ -16,8 +17,8 @@ export interface Draft {
   readonly password: string;
   /** Null to leave the end where it is. */
   readonly days: Lifetime | null;
-  /** Who gets it by email, as it was written. */
-  readonly recipients: string;
+  /** Who gets it by email. */
+  readonly recipients: Recipients;
 }
 
 export const noDraft: Draft = {
@@ -25,7 +26,7 @@ export const noDraft: Draft = {
   message: "",
   password: "",
   days: USUAL_LIFETIME,
-  recipients: "",
+  recipients: noRecipients,
 };
 
 /** A password was begun that is not long enough to be one. */
@@ -34,7 +35,7 @@ export const isPasswordShort = ({ password }: Draft): boolean =>
 
 /** Whether a link can be made of it as it is. */
 export const isReady = (draft: Draft): boolean =>
-  !isPasswordShort(draft) && !areRecipientsWrong(draft.recipients);
+  !isPasswordShort(draft) && !areWrong(draft.recipients);
 
 /** What is said of a new link. */
 export const detailsOf = ({
