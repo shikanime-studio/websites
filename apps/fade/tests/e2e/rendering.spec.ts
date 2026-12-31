@@ -869,6 +869,11 @@ test("what is remembered of a photo looks like one that is drawn anew", async ({
       },
     ],
     (amount) => [{ ...base, spots }, local, sharp(amount)],
+    // Colors alone, which are otherwise drawn in one go.
+    (amount) => [
+      ...[overlay({ light: { exposure: 0.4 } }), local, local],
+      overlay({ color: { temperature: amount } }, mask),
+    ],
     (amount) => [overlay({ crop: { left: amount / 4 } }), base, local],
   ];
   const graphs = drags.flatMap((drag) => amounts.map(drag));
@@ -886,7 +891,7 @@ test("what is remembered of a photo looks like one that is drawn anew", async ({
       const [frame] = anew!.frames as [Frame];
       const kept: Frame = session!.frames[index]!;
       expect([kept.width, kept.height]).toEqual([frame.width, frame.height]);
-      expect(worstOf(kept, frame, 0, 0), `${index}`).toBeLessThanOrEqual(1);
+      expect(worstOf(kept, frame, 0, 0), `${index}`).toBe(0);
     }
   }
 });
