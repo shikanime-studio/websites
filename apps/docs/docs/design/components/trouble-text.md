@@ -1,5 +1,5 @@
 ---
-sidebar_position: 21
+position: 21
 ---
 
 # Trouble text

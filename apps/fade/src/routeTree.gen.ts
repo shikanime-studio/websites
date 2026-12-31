@@ -20,12 +20,12 @@ import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as DotwellKnownOauthCimdRouteImport } from './routes/[.]well-known/oauth-cimd'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
 import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
-import { Route as RpcBoxesRouteImport } from './routes/rpc/boxes'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
 import { Route as SharedProjectRouteImport } from './routes/shared/$project'
@@ -87,6 +87,11 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModulesIndexRoute = ModulesIndexRouteImport.update({
   id: '/modules/',
   path: '/modules/',
@@ -111,11 +116,6 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
 const RpcBoitesRoute = RpcBoitesRouteImport.update({
   id: '/rpc/boites',
   path: '/rpc/boites',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RpcBoxesRoute = RpcBoxesRouteImport.update({
-  id: '/rpc/boxes',
-  path: '/rpc/boxes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RpcProjectsRoute = RpcProjectsRouteImport.update({
@@ -156,10 +156,10 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -180,10 +180,10 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules': typeof ModulesIndexRoute
@@ -205,10 +205,10 @@ export interface FileRoutesById {
   '/.well-known/oauth-cimd': typeof DotwellKnownOauthCimdRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
   '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/boxes': typeof RpcBoxesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -231,10 +231,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
-    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -255,10 +255,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
-    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules'
@@ -279,10 +279,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-cimd'
     | '/api/failures'
     | '/guide/$'
+    | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
     | '/rpc/boites'
-    | '/rpc/boxes'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -304,10 +304,10 @@ export interface RootRouteChildren {
   DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
   GuideSplatRoute: typeof GuideSplatRoute
+  LegalPageRoute: typeof LegalPageRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
   RpcBoitesRoute: typeof RpcBoitesRoute
-  RpcBoxesRoute: typeof RpcBoxesRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
   SharedProjectRoute: typeof SharedProjectRoute
   ModulesIndexRoute: typeof ModulesIndexRoute
@@ -396,6 +396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/modules/': {
       id: '/modules/'
       path: '/modules'
@@ -429,13 +436,6 @@ declare module '@tanstack/react-router' {
       path: '/rpc/boites'
       fullPath: '/rpc/boites'
       preLoaderRoute: typeof RpcBoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/boxes': {
-      id: '/rpc/boxes'
-      path: '/rpc/boxes'
-      fullPath: '/rpc/boxes'
-      preLoaderRoute: typeof RpcBoxesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rpc/projects': {
@@ -488,10 +488,10 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   GuideSplatRoute: GuideSplatRoute,
+  LegalPageRoute: LegalPageRoute,
   ModulesModuleRoute: ModulesModuleRoute,
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
-  RpcBoxesRoute: RpcBoxesRoute,
   RpcProjectsRoute: RpcProjectsRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,

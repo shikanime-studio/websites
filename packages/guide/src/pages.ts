@@ -2,9 +2,10 @@
 import type { Page } from "./page";
 import { Array, Effect, Schema } from "effect";
 import pages from "virtual:guide";
-import { besides, inGroups } from "#guide/internal/groups";
+import { inGroups } from "#guide/internal/groups";
+import { besides } from "#guide/order";
 
-export type { Page } from "./page";
+export type { Page, Text } from "./page";
 
 /** The text of a page did not come, as without a connection. */
 export class NotLoaded extends Schema.TaggedError<NotLoaded>()("NotLoaded", {
@@ -25,11 +26,10 @@ export const around = (path: string) => besides(all, path);
 export const find = (path: string) =>
   Array.findFirst(all, (page) => page.path === path);
 
-/** The text of a page, as HTML. */
+/** The text of a page, as HTML, with the titles in it. */
 export const read = Effect.fn("Pages.read")(function* (page: Page) {
-  const { html } = yield* Effect.tryPromise({
+  return yield* Effect.tryPromise({
     try: () => page.load(),
     catch: (cause) => new NotLoaded({ path: page.path, cause }),
   });
-  return html;
 });

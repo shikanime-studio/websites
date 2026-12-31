@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Architecture
+position: 5
+label: Architecture
 ---
 
 # Fade architecture
@@ -43,15 +43,17 @@ edits start from. Others cover it too, or have a mask, a range of colors, or
 both. An overlay names the modules it uses and their settings, and holds no
 pixels.
 
-Each edit is a step of its own. `transactions.ts` decides which one a slider
-changes:
+A step holds as many edits as someone likes, as a layer does.
+`transactions.ts` decides which one a slider changes:
 
-- An overlay with a mask keeps all that is done to its part of the photo.
-- For the whole photo, what is moved as one has one overlay: a slider, a wheel,
-  a curve, or an effect whose sliders do nothing alone. Moving it again changes
-  the chosen overlay if it is for that, and else adds one after it.
-- An overlay made for a slider goes away once that is back at its default,
-  unless someone gave it a name.
+- It is the chosen overlay, whatever the tool. Only people and assistants add
+  one, never a tool that is used.
+- The preset and the parts below take no edits, since the next preset takes the
+  place of this one. While one of them is chosen, the tools show and change the
+  last overlay for the whole photo that does (`editedLayerAtom`), and the first
+  edit chooses it.
+- Who names no step, such as "Ask for an edit", changes the last one for the
+  whole photo that has the setting, or else the last one that takes edits.
 
 The crop, the lens, healed spots and bends exist once in a photo.
 `photo-parts.ts` keeps each in an overlay with nothing else. Edits of an earlier
@@ -66,7 +68,7 @@ screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
-  P[Photo] --> G[Global] --> E[Exposure]
+  P[Photo] --> G[Global] --> E[Whole photo 1]
   subgraph S["Split 1"]
     L[Linear 1]
     R[Radial 1]
@@ -147,7 +149,7 @@ them.
 flowchart LR
   F[Folder] --> V[One Vfs]
   D[Drive] --> V
-  T[Files of a shared project] --> V
+  T[Folder of a shared project] --> V
   B[Copies in the browser] --> V
   V --> E[Editor]
   S[(Edits, by project and photo)] --> E
@@ -876,10 +878,6 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 - A project has one owner, which the database checks. Making it again with the
   same id gives the one that is there.
 
-Boites asks at `/rpc/boxes`, in its own name, who may open the files of a project,
-and which projects are gone. See
-[Boxes for several people](../boites/architecture.md#boxes-for-several-people).
-
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
 | `/`                    | the projects; `?new=true` starts one           |
@@ -889,12 +887,11 @@ and which projects are gone. See
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
 | `/modules/<id>`        | what one does to the open photo, and its switch |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/shared`, `/shared/<id>` | shared projects, their people, files and invitations |
+| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/boites`          | a token for Boites, for a page of Fade         |
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/projects`        | shared projects, for the other apps            |
-| `/rpc/boxes`           | who may open the files of one, for Boites      |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
@@ -939,10 +936,10 @@ and which projects are gone. See
   in
   [`packages/vfs`](https://github.com/shikanime-studio/websites/tree/main/packages/vfs#tiers),
   and `src/lib/drive/drives.ts` puts them together.
-- **The files of a shared project are a box in Boites.** The box has the id of the
-  project, and nothing of the app that made it matters, so any app can lead here
-  with `/?shared=<id>`. It is a kind of source of its own: a Fade that does not
-  know it must not look for the photos in the person's own drive.
+- **A shared project is another folder in Transfert.** Fade knows its id and
+  nothing of the app that made it, so any app can lead here with
+  `/?shared=<id>`. It is a kind of source of its own: a Fade that does
+  not know it must not look for the photos in the person's own drive.
 - **Edits are not synced with a shared project.** Two people would work in each
   other's versions. What was sent, and the edits it was drawn with, is kept in
   the project here, so another device sends a photo of its own.
@@ -956,6 +953,16 @@ and which projects are gone. See
   for Boites only and for ten minutes. So files cost Fade no processor time, and
   a page never holds a key that lasts. The page asks for it in
   `src/lib/boites/access.ts`, and `/rpc/boites` answers.
+- **The files of a project are in the Boites of its owner.** They are in one box
+  with the id of the project. Boites knows no projects, so Fade's server looks up
+  the role of who asks, uses what the owner allowed, and hands the page a pass for
+  that box: to look for a viewer, to change for the others. This is `openFiles`,
+  in `src/lib/project-files/server.ts`, and `projectDrive` puts the files behind
+  the interface of a drive. No page uses it yet: the list of the project's photos
+  still comes from its folder in Transfert.
+- **The owner allows it once, by letting Fade use Boites.** It holds while they
+  are away. It ends when they take it back in Accounts, or when nobody used it for
+  30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
   window is the page `/boites`, which signs someone in first where that is

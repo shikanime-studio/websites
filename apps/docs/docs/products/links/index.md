@@ -1,6 +1,6 @@
 ---
-sidebar_position: 17
-sidebar_label: Links
+position: 17
+label: Links
 ---
 
 # Links

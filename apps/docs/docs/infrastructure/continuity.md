@@ -1,6 +1,6 @@
 ---
-sidebar_position: 10
-sidebar_label: Continuity
+position: 10
+label: Continuity
 ---
 
 # Continuity and recovery

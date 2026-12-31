@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readingOrder } from "@shikanime-studio/guide/order";
 import { describe, expect, it } from "vitest";
 import { pathOf } from "../lib/addresses";
-import { readingOrder } from "../lib/navigation";
 import { sections } from "./sections";
 
 const paths = readdirSync(

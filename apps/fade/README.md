@@ -55,7 +55,7 @@ of yours, or let an assistant see them.
 - Fade starts with your projects. After a refresh the same project, photo and
   filter are open again. When the browser
   wants to ask first, one button does it.
-- A project can be synced with a drive in Boites: photos go up, edits go both
+- A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
 - A folder of a computer can be opened on another device of the same person, such
   as a phone, while Fade is open on both. The photos go straight from one to the

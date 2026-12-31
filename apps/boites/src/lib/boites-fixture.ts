@@ -8,7 +8,7 @@ import { clientOf } from "@shikanime-studio/boites-sdk/boxes";
 import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect, Scope, Stream } from "effect";
+import { Effect, Redacted, Scope, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { getPlatformProxy } from "wrangler";
 import { handleRpc } from "../rpc/server";
@@ -36,6 +36,8 @@ export async function startPlatform(): Promise<Platform> {
 
 export const Site = "https://boites.test";
 export const Fade = "https://fade.test";
+/** Signs the passes. */
+export const Secret = Redacted.make("secret of the tests");
 export const Quota = 32 * 1024 * 1024;
 
 interface Room {
@@ -45,7 +47,6 @@ interface Room {
   /** What they brought. */
   readonly ownOf?: Storages["ownOf"];
   readonly google?: Storages["google"];
-  readonly peopleOf?: Store["peopleOf"];
 }
 
 export const storeOf = (
@@ -55,14 +56,12 @@ export const storeOf = (
     mostOfAll = Number.MAX_SAFE_INTEGER,
     google = "offered",
     ownOf = () => Effect.succeed(null),
-    peopleOf = new Map(),
   }: Room = {},
 ): Store => ({
   db: drizzle<Schema>(env.DB),
   storages: { studio: r2Storage(env.BUCKET), google, ownOf },
   quotaOf: () => Effect.succeed(quota),
   mostOfAll,
-  peopleOf,
 });
 
 let people = 0;
@@ -99,6 +98,7 @@ export const ask = (
   handleRpc(request, {
     ...storeOf(platform),
     pages: [Fade],
+    secret: Secret,
     callerOf: (headers) => {
       const [, app, person] =
         Bearer.exec(headers.get("authorization") ?? "") ?? [];

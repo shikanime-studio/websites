@@ -2,10 +2,11 @@ import type { ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "../photos/fs";
 import type { Draw } from "../releases/release-export";
-import { mayInProject } from "@shikanime-studio/fade-sdk/roles";
+import { projectFolders } from "@shikanime-studio/vfs/drive";
 import { Effect, Equal, Option } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { keepAlive, make } from "effect/reactivity/Atom";
+import { TRANSFERT_SITE } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { globalLayer } from "../edits/edits";
@@ -18,13 +19,19 @@ import { openedProjectAtom } from "../projects/project-atoms";
 import { destinationsOf, markSent } from "../projects/projects";
 import { changeProject, loadProject } from "../projects/projects-store";
 import { releasing } from "../releases/release-export";
-import { projectsAtom } from "../sharing/sharing-atoms";
 import { editsSavedAtom } from "../ui-atoms";
 import { stopsAll } from "./drive-export";
 import { sharedDrive } from "./drives";
 import { sendFinished } from "./send-back";
 
-/** Finished photos for the people of a shared project. */
+/** The folders that people share in a project, and finished photos for them. */
+
+/** Where people see those folders, and let Transfert show them. It leads back. */
+export const sharedPage = (from: string) =>
+  `${TRANSFERT_SITE}/projects?from=${encodeURIComponent(from)}`;
+
+/** Asked only by what shows them, since it needs an account. */
+export const sharedFoldersAtom = make(projectFolders({ url: TRANSFERT_SITE }));
 
 /** Where each photo of the open project goes when it is done, by its id. */
 const destinationsAtom = make((get) => {
@@ -47,20 +54,18 @@ export interface SendingState {
 /** What sending would do now, with the photos that are chosen to export. */
 export const sendingAtom = make((get): SendingState => {
   const destinations = get(destinationsAtom);
-  const projects = getOrElse(get(projectsAtom), () => []);
+  const folders = getOrElse(get(sharedFoldersAtom), () => []);
   const items = get(exportedItemsAtom).filter(({ id }) => destinations.has(id));
   const names = new Map<string, string>();
   for (const { id } of items) {
     const { shared, name } = destinations.get(id)!;
-    const project = projects.find((one) => one.id === shared);
-    names.set(shared, project?.name ?? name);
+    const folder = folders.find((one) => one.id === shared);
+    names.set(shared, folder?.name ?? name);
   }
   return {
     items,
     names: [...names.values()],
-    isLookingOnly: projects.some(
-      ({ id, role }) => names.has(id) && !mayInProject(role, { file: ["add"] }),
-    ),
+    isLookingOnly: folders.some(({ id, canAdd }) => names.has(id) && !canAdd),
   };
 });
 

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 1
-sidebar_label: Home
+position: 1
+label: Home
 ---
 
 # Shikanime Studio documentation

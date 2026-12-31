@@ -123,7 +123,7 @@
                 autocorrect.excludes = [
                   "*.ts"
                   "*.tsx"
-                  "apps/www/src/content/*"
+                  "packages/foundation/src/legal/texts/*"
                 ];
                 # Drizzle reads its own files again, in the order it wrote them.
                 dyff-json.excludes = [ "apps/*/migrations/*" ];

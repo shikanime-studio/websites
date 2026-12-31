@@ -4,7 +4,6 @@ import { env } from "cloudflare:workers";
 import { hasGoogle } from "./auth";
 import { createD1Database } from "./db";
 import { googleOf } from "./google/google-of";
-import { peopleOf } from "./people-of";
 import { r2Storage } from "./r2-storage";
 import { studioRoom } from "./studio-room";
 
@@ -20,5 +19,4 @@ export const workerStore = (): Store => ({
   quotaOf: (person) =>
     limitOf({ binding: env.FLAGS, person, limit: "boxBytes" }),
   mostOfAll: studioRoom(env.STUDIO_ROOM_BYTES),
-  peopleOf,
 });

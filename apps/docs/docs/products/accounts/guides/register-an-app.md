@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+position: 4
 ---
 
 # Register an app
@@ -49,7 +49,6 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--uses files`     | the same for keeping files in Boites. Its `--redirect` ends in `accounts-files` |
 | `--uses sorties` | the same for seeing people's sorties about a thing of the app. Its `--redirect` ends in `accounts-sorties` |
 | `--own boxes`      | lets the app open the boxes that it made in Boites in its own name, with nobody signed in. No person is asked, so give it only to an app that needs it. Without it, the permission is taken away |
-| `--own fade-boxes` | lets the app ask Fade who may open the files of a project. Only Boites does |
 | `--own roles`      | lets the app ask what someone is in the studio, for pages that only admins see. Only Fade does |
 | `--local`          | changes the local database                                           |
 

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 3
-sidebar_label: Architecture
+position: 3
+label: Architecture
 ---
 
 # Accounts architecture
@@ -95,7 +95,6 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | `accounts.handles.read` | ask who has a handle                    | every app  |
 | `accounts.roles.read`   | ask what someone is in the studio       | Fade       |
 | `boites.own`            | open the boxes that it made, for anyone | no app yet |
-| `fade.boxes.read`       | ask who may open the files of a project | Boites     |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
 secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app

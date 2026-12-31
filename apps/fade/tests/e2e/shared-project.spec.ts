@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Project } from "@shikanime-studio/fade-sdk/project";
+import type { FakeProject } from "./drive";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive, serveProjects } from "./drive";
@@ -9,9 +9,8 @@ import { goToTransfert, serveTransfert } from "./transfert";
 /** Photos that people share in a project, on a phone. */
 
 const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
-const outing: Project = {
-  ...{ id: "p1", name: "Figure exhibition", role: "editor" },
-  owner: { id: "aiko", name: "Aiko" },
+const outing: FakeProject = {
+  ...{ id: "p1", name: "Figure exhibition", canAdd: true },
 };
 const finished = "Finished/_DSC0385.jpg";
 
@@ -53,7 +52,7 @@ test("photos of a shared project open, and go back when they are done", async ({
   page,
 }) => {
   const drive = shared();
-  await drive.serve(context);
+  await drive.serveInTransfert(context, outing.id);
   await serveProjects(context, () => [outing]);
   // Someone else has finished the same photo.
   drive.put(finished, Buffer.from("theirs"));
@@ -95,7 +94,7 @@ test("a link to its photos is told to everyone in the project", async ({
   context,
   page,
 }) => {
-  await shared().serve(context);
+  await shared().serveInTransfert(context, outing.id);
   await serveProjects(context, () => [outing]);
   const transfert = await serveTransfert(page);
   const told: string[] = [];
@@ -125,9 +124,8 @@ test("a shared project is chosen from a list, and some only to look at", async (
   page,
 }) => {
   const drive = shared();
-  await drive.serve(context);
-  drive.isOpen = false;
-  let answer: Parameters<typeof serveProjects>[1] = () => null;
+  await drive.serveInTransfert(context, outing.id);
+  let answer: Parameters<typeof serveProjects>[1] = () => "NotConnected";
   await serveProjects(context, () => answer());
   const dialog = page.getByRole("dialog", {
     name: "Choose from a shared project",
@@ -139,14 +137,17 @@ test("a shared project is chosen from a list, and some only to look at", async (
       .click({ timeout: 20_000 });
     await expect(dialog).toBeVisible();
   }).toPass({ timeout: 120_000 });
-  await expect(dialog).toContainText("Sign in to see the projects");
-  answer = () => [{ ...outing, role: "viewer" }];
+  await expect(dialog).toContainText("may not see your projects yet");
+  // Transfert leads back to this page.
+  await expect(
+    dialog.getByRole("link", { name: "Open Transfert" }),
+  ).toHaveAttribute(
+    "href",
+    new RegExp(`/projects\\?from=${encodeURIComponent(page.url())}$`),
+  );
+  answer = () => [{ ...outing, canAdd: false }];
   await dialog.getByRole("button", { name: "Try again" }).click();
   await dialog.getByRole("button", { name: outing.name }).click();
-  // Its files are in Boites, which asks once.
-  await expect(dialog).toContainText("Fade needs your permission");
-  drive.isOpen = true;
-  await dialog.getByRole("button", { name: "Connect Boites" }).click();
   await expect(dialog.getByText("2 files")).toBeVisible();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
   await expect(dialog).toBeHidden();
@@ -168,22 +169,4 @@ test("someone who left a shared project is told so", async ({
     timeout: 60_000,
   });
   await expect(page).toHaveURL(/shared=p1/);
-});
-
-test("a project whose files Boites does not open yet asks for it", async ({
-  context,
-  page,
-}) => {
-  const drive = shared();
-  drive.isOpen = false;
-  await drive.serve(context);
-  await serveProjects(context, () => [outing]);
-  await page.goto(`/?shared=${outing.id}`);
-  const connect = page.getByRole("button", { name: "Connect Boites" });
-  await expect(connect).toBeVisible({ timeout: 60_000 });
-  drive.isOpen = true;
-  await connect.click();
-  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible({
-    timeout: 60_000,
-  });
 });

@@ -40,7 +40,7 @@ import {
 import { holderOf, isCropStep, isPhotoPart } from "./photo-parts";
 import { presetLookOf, presetStepOf, withPreset } from "./preset-step";
 import { isForAll, withIds } from "./together";
-import { adjusting, applying } from "./transactions";
+import { editedStep, lastForPhoto, stepFor } from "./transactions";
 
 export interface ActiveEdits {
   readonly key: string;
@@ -58,18 +58,6 @@ export const stackAtom = make(
   (get): Graph => get(activeEditsAtom)?.edits.draft ?? [globalLayer],
 );
 
-/** Whether the sliders for the whole photo can say what a step does. */
-const isForPhoto = (step: Step): boolean =>
-  !isSplit(step) &&
-  !isMasked(step) &&
-  !isPhotoPart(step) &&
-  // What is moved by hand stays once another preset takes its place.
-  step.preset === undefined;
-
-/** Where edits of the whole photo go on: its last step that is for all of it. */
-const lastForPhoto = (graph: Graph): Step =>
-  [...graph].reverse().find(isForPhoto) ?? graph[0] ?? globalLayer;
-
 /**
  * What is chosen in the graph: an overlay, a split, or a branch with nothing in
  * it yet. The last step for the whole photo if nothing is, or the choice is gone.
@@ -79,10 +67,16 @@ export const selectedNodeAtom = make((get): Step | Branch => {
   return (id === null ? undefined : nodeOf(graph, id)) ?? lastForPhoto(graph);
 });
 
-/** The overlay the panel edits, if one is chosen. */
+/** The overlay that is chosen, if it is one. */
 export const selectedLayerAtom = make((get): Layer | null => {
   const node = get(selectedNodeAtom);
   return "modules" in node ? node : null;
+});
+
+/** The overlay that the tools change, which may be another: see `transactions.ts`. */
+export const editedLayerAtom = make((get): Layer | null => {
+  const chosen = get(selectedLayerAtom);
+  return chosen && editedStep(get(stackAtom), chosen);
 });
 
 /** Whether edits have loaded, and whether an overlay is chosen in them. */
@@ -113,25 +107,15 @@ const pointedLayerAtom = make((get): Layer | null => {
 });
 
 /** Where the sliders are while a preset is pointed at. Nothing is changed. */
-function shownSettings(
-  layer: Layer,
-  module: string,
-  pointed: PointedPreset | null,
-  tried: Layer | null,
-) {
+function shownSettings(layer: Layer, module: string, tried: Layer | null) {
   const { [module]: own = {} } = layer.modules;
   // A mask has a part of the photo, and a preset is for all of it.
-  if (pointed === null || isMasked(layer)) return own;
-  const isPreset = layer.preset !== undefined;
-  if (isPreset && pointed === "given") return own;
-  // The pointed one would take the place of the chosen one.
-  const base = isPreset ? {} : own;
-  return tried ? lookWith(module, base, tried) : base;
+  return tried && !isMasked(layer) ? lookWith(module, own, tried) : own;
 }
 
 /**
  * The settings of one module, and the overlay that it changes: the lens is that
- * of the whole photo, and all else is for the chosen one. It says the name of a
+ * of the whole photo, and all else is for the edited one. It says the name of a
  * step for a part of the photo only: the others are for all of it. It stays the
  * same while other modules change, so that one slider does not draw all others anew.
  * What is `shown` differs from its settings while a preset is pointed at.
@@ -139,17 +123,15 @@ function shownSettings(
 export const moduleLayerAtom = family((module: string) =>
   make((get) => {
     const isWhole = findPlugin(module)?.kind === "lens";
-    const chosen = get(selectedLayerAtom);
+    const edited = get(editedLayerAtom);
     const layer = isWhole
       ? (holderOf(get(stackAtom), "lens") ?? globalLayer)
-      : chosen;
+      : edited;
     if (!layer) return null;
     const { [module]: settings = {} } = layer.modules;
     const { id, picture } = layer;
     const maskedName = isMasked(layer) ? layer.name : null;
-    const pointed = get(pointedPresetAtom);
-    const tried = get(pointedLayerAtom);
-    const shown = shownSettings(layer, module, pointed, tried);
+    const shown = shownSettings(layer, module, get(pointedLayerAtom));
     return { id, maskedName, picture, settings, shown };
   }).pipe(withEquality(Equal.equals)),
 );
@@ -287,20 +269,14 @@ export const shownEditsAtom = make((get) => {
 });
 
 type Adjust = Extract<EditCommand, { _tag: "adjust" }>;
-type Apply = Extract<EditCommand, { _tag: "applyModules" }>;
 
 /**
  * What the panel does: a command, or something that has to find its step first.
  * Without a `layer`, that follows from the chosen one: see `transactions.ts`.
  */
 export type EditAction =
-  | Exclude<EditCommand, Adjust | Apply>
+  | Exclude<EditCommand, Adjust>
   | (Omit<Adjust, "layer"> & { readonly layer?: string })
-  | (Omit<Apply, "layer"> & {
-      readonly layer?: string;
-      /** What a new step for it is called. */
-      readonly name?: string;
-    })
   | { readonly _tag: "rename"; readonly id: string; readonly name: string }
   | { readonly _tag: "select"; readonly id: string };
 
@@ -329,20 +305,14 @@ function toCommands(
   graph: Graph,
   selected: Layer | null,
 ): readonly EditCommand[] {
-  const { id: newId } = systemStamp;
   switch (action._tag) {
     case "rename":
       return renaming(graph, action.id, action.name);
     case "adjust": {
-      const { layer } = action;
-      if (layer !== undefined) return [{ ...action, layer }];
-      return selected ? adjusting(selected, action, newId) : [];
-    }
-    case "applyModules": {
-      const { layer, modules, name } = action;
-      const { _tag } = action;
-      if (layer !== undefined) return [{ _tag, layer, modules }];
-      return selected ? applying(selected, modules, name, newId) : [];
+      const layer =
+        action.layer ??
+        (selected && stepFor(graph, selected, action.module));
+      return layer === null ? [] : [{ ...action, layer }];
     }
     default:
       return [action];
@@ -351,7 +321,7 @@ function toCommands(
 
 /**
  * What to choose after a change: what is new, or what was before the rest. A
- * mask stays in hand when the photo is cropped or healed meanwhile.
+ * step stays in hand when the photo is cropped or healed meanwhile.
  */
 function chosenAfter(before: Graph, after: Graph, chosen: string): string {
   const known = new Set(placesIn(before));
@@ -361,10 +331,7 @@ function chosenAfter(before: Graph, after: Graph, chosen: string): string {
   const isForPart = layersIn(after).some(
     (layer) => layer.id === fresh && isPhotoPart(layer),
   );
-  const isMaskHeld = layersIn(after).some(
-    (layer) => layer.id === chosen && isMasked(layer),
-  );
-  if (isForPart && isMaskHeld) return chosen;
+  if (isForPart && isNode(chosen)) return chosen;
   if (fresh !== undefined) return fresh;
   if (isNode(chosen)) return chosen;
   const places = placesIn(before);
@@ -488,6 +455,15 @@ const runCommandAtom = writable(
     const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
     if (command._tag === "adjust") ctx.set(triedStepAtom, command.layer);
+    // From a step that takes no edits, the one that did is what to go on with.
+    const { id: edited } = ctx.get(editedLayerAtom) ?? {};
+    if (
+      command._tag === "adjust" &&
+      command.layer === edited &&
+      edited !== id
+    ) {
+      ctx.set(selectedIdAtom, edited);
+    }
     const { draft } = active.edits;
     if (KeepsChosen.has(command._tag) || samePlaces(draft, edits.draft)) return;
     ctx.set(selectedIdAtom, chosenAfter(draft, edits.draft, id));

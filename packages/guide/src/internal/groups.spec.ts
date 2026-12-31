@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { besides, inGroups } from "./groups";
+import { inGroups } from "./groups";
 
 const pages = fc.uniqueArray(
   fc.record({
@@ -27,29 +27,6 @@ describe("inGroups", () => {
           expect(pages.every(({ group }) => group === name)).toBe(true);
           if (index > 0) expect(groups[index - 1]?.name).not.toBe(name);
         }
-      }),
-    );
-  });
-});
-
-describe("besides", () => {
-  it("leads from page to page and back", async () => {
-    await fc.assert(
-      fc.property(pages, (all) => {
-        for (const page of all) {
-          const { after } = besides(all, page.path);
-          if (after) expect(besides(all, after.path).before).toBe(page);
-          else expect(all.at(-1)).toBe(page);
-        }
-      }),
-    );
-  });
-
-  it("knows nothing around a page that there is not", async () => {
-    await fc.assert(
-      fc.property(pages, fc.string(), (all, path) => {
-        fc.pre(all.every((page) => page.path !== path));
-        expect(besides(all, path)).toEqual({});
       }),
     );
   });

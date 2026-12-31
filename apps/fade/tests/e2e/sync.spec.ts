@@ -83,11 +83,7 @@ test("edits made on two computers reach both, and none is lost", async ({
 
   // It looks for what others did every half a minute.
   await expect(versions(mine)).toHaveCount(3, { timeout: 60_000 });
-  // It came as a step of its own, and what is chosen here stays so.
-  await mine
-    .getByRole("list", { name: "Graph" })
-    .getByRole("button", { name: "Contrast", exact: true })
-    .click();
+  // It came into the step that is chosen here.
   await expect(slider(mine, "Contrast")).not.toHaveAttribute(
     "aria-valuenow",
     "0",
@@ -223,7 +219,13 @@ test("a drive from before still has its files, and Boites is offered", async ({
   expect(exports()).toHaveLength(1);
   await page.keyboard.press("Escape");
   await connect(page);
-  await expect(page.getByText("Your files are in Boites")).toBeVisible();
+  // What is offered is the one that is not connected.
+  await expect(
+    page.getByRole("button", { name: "Connect drive", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Drive" })).toContainText(
+    "Boites",
+  );
   before.isReachable = true;
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect.poll(() => exports().length).toBe(2);

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 9
-sidebar_label: Browsers
+position: 9
+label: Browsers
 ---
 
 # What Fade needs of a browser

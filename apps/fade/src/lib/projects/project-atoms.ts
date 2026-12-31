@@ -7,6 +7,7 @@ import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { projectFolders } from "@shikanime-studio/vfs/drive";
 import { Root as SharedRoot } from "@shikanime-studio/vfs/server";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import {
@@ -18,7 +19,7 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
-import { boitesAccess } from "../boites/access";
+import { TRANSFERT_SITE } from "../config";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -30,7 +31,6 @@ import { galleryAtom, listingAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { drivesAtom } from "../plugins/plugin-atoms";
 import { forgetReleases } from "../releases/releases-store";
-import { projectsAtom as sharedProjectsAtom } from "../sharing/sharing-atoms";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import {
   askForFolder,
@@ -475,14 +475,10 @@ export const openSharedAtom = projectRuntime.fn(
       yield* show(before, registry);
       return before;
     }
-    const all = yield* getResult(registry, sharedProjectsAtom, {
-      suspendOnWaiting: true,
-    });
-    const found = all.find(({ id }) => id === shared);
-    if (!found) return yield* new NotShared();
-    const { name } = found;
-    // Or it can't be told from files that Boites refuses to show.
-    yield* boitesAccess;
+    const folders = yield* projectFolders({ url: TRANSFERT_SITE });
+    const folder = folders.find(({ id }) => id === shared);
+    if (!folder) return yield* new NotShared();
+    const { name } = folder;
     const place = yield* Effect.provideService(
       openDrivePlace({ drive: SharedRoot, shared, name }),
       Drives,

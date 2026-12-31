@@ -9,7 +9,6 @@ apps ask it for the people who allowed them.
   connection.
 - Files in the storage of the studio, or in each person's own Google Drive.
 - A box for the drive of each person, and boxes that an app makes for itself.
-- Boxes for the people of a project, who may look, add or change.
 - Files as large as the room that is left, sent in parts that can be sent again.
 - What changed since a device last asked.
 - Versions that an app keeps, whatever happens to the files.

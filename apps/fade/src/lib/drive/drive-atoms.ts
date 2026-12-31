@@ -76,8 +76,7 @@ export const connectDriveAtom = fn((drive: Drive, { registry }) =>
   Effect.gen(function* () {
     yield* drive.connect;
     registry.update(accessAtom, (count) => count + 1);
-    // The files of a project are open beside the drive, and do not replace it.
-    if (!drive.isDirect) registry.set(keptDriveAtom, drive.id);
+    registry.set(keptDriveAtom, drive.id);
   }).pipe(
     Effect.forkDetach({ startImmediately: true }),
     Effect.flatMap(Fiber.join),

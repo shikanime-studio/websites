@@ -1,6 +1,6 @@
 ---
-sidebar_position: 3
-sidebar_label: API
+position: 3
+label: API
 ---
 
 # Boites API
@@ -43,6 +43,7 @@ only, and are in `./contract` of the package.
 | -------------- | ------------------------- | ----------------------------------- |
 | `box`          |                           | which storage, bytes used, and the limit, which can be null |
 | `makeBox`      | `owner`                   | makes a box for this app. In its own name, it says whose room it takes |
+| `pass`         | `may`                     | what opens a box of this app for someone else, to `look` or to `change`, for ten minutes |
 | `apps`         |                           | the apps with files for this person, and the bytes of each. |
 | `places` | | where new files can go and go now: `google`, `studio` and `chosen` |
 | `choosePlace` | `storage` | sends new files to `google` or `studio` |
@@ -64,6 +65,11 @@ only, and are in `./contract` of the package.
 | `keep`         | `id`, `revisions`, `reader` | keeps up to 5,000 versions, also for the app `reader` |
 | `letGo`        | `id`                      | stops keeping them                  |
 | `readRevision` | `id`, `offset`, `length`  | the bytes of a version              |
+
+A [pass](./architecture.md#a-pass-for-someone-else) is shown as the token. With
+one for `look`, only `box`, `changes`, `list`, `stat` and `read` answer. With one
+for `change`, so do `makeFolder`, `remove`, `move`, `begin`, `fill`, `finish` and
+`cancel`.
 
 `makeBox`, `makeFolder`, `begin` and `keep` take a new UUID. Sent again with the
 same one, they do nothing twice.

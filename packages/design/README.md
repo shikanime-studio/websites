@@ -16,6 +16,7 @@ the apps.
 | Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
 | Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
+| Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
@@ -332,8 +333,9 @@ import {
   list, or on a phone in its place. The first group, "Every app", has the theme
   and the language, and what people agree to: whether visits may be recorded,
   and links to the terms, the privacy page and the legal notice
-  (`legalAddress`). They are on the studio's site, once for all apps, in
-  `apps/www/src/content/legal`.
+  (`ownLegalPath`). An app that people sign in to has them inside, at
+  `/legal/privacy`. The others lead to the studio's site (`legalAddress`). The
+  texts are once for all, in `packages/foundation/src/legal/texts`.
 - The open section is in the address, as `?section=drive`. A route that checks
   its search has to let `section` through. `sectionAddress` writes a link to
   one.

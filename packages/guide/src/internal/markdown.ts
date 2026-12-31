@@ -46,6 +46,7 @@ export interface PageText {
   readonly pieces: readonly string[];
   /** The files of the pictures. Each is there twice: shown, and linked to. */
   readonly pictures: readonly string[];
+  readonly headings: readonly Markdown.Heading[];
 }
 
 /** They stand for a picture until its file is read, and has an address. */
@@ -128,7 +129,7 @@ export const renderPage = Effect.fnUntraced(function* ({
   base,
 }: Written) {
   const { pictures, plugin } = addressing({ file, folder, base });
-  const { html: code } = yield* Markdown.render(file, text, {
+  const { html: code, headings } = yield* Markdown.render(file, text, {
     mdast: [plugin],
     hast: [elements],
   }).pipe(Effect.mapError(unreadable(file)));
@@ -144,6 +145,7 @@ export const renderPage = Effect.fnUntraced(function* ({
   );
   const pieces = html.split(marks);
   return {
+    headings,
     // Splitting puts the numbers of the pictures between the pieces.
     pieces: pieces.filter((_, index) => index % 2 === 0),
     pictures: pieces

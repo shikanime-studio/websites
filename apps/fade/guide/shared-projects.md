@@ -6,14 +6,16 @@ label: Work on a shared project
 
 # Work on a shared project
 
-People who [share a project](./share-projects.md) have its files in one place.
-Edit its photos in Fade, and send the finished ones back to everyone.
+People who [share a project](./share-projects.md) have a
+folder for it in Transfert. Edit its photos in Fade, and send the finished ones
+back to everyone.
 
 ## Before you begin
 
-- You're in the project, and signed in. You need no room of your own.
-- Its files are in Boites. Press **Connect Boites** when Fade asks: it needs your
-  permission once.
+- You're in the project. You need no drive of your own.
+- Sign in to Transfert in the same browser, and
+  [let it see your projects](https://transfert.shikanime.studio/guide/project-folders#open-the-folder).
+  It asks once.
 
 ## Open the photos
 
@@ -21,7 +23,7 @@ Edit its photos in Fade, and send the finished ones back to everyone.
 2. Press **Choose from a shared project**.
 3. Choose the project, and the folder in it.
 
-**Open its photos**, on the page of the project, does the same in one step.
+**Open in Fade**, in Transfert, does the same in one step.
 
 ## Send the finished photos
 

@@ -16,7 +16,6 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import boites from "../../whats-new/images/boites.webp";
 import layers from "../../whats-new/images/layers.webp";
-import sharedFiles from "../../whats-new/images/shared-files.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
@@ -25,24 +24,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Add files to a shared project in Fade",
-        text: "The page of a shared project now has its files. Add yours, download those of the others, and press Open its photos to edit them. They are in Boites, in the room of the project's owner, and Fade asks for your permission once.",
+        title: "Several edits in one step",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. To keep edits apart, press Add step, then Whole photo, or choose a part of the photo.",
       },
       fr: {
-        title: "Ajoutez des fichiers à un projet partagé dans Fade",
-        text: "La page d'un projet partagé contient maintenant ses fichiers. Ajoutez les vôtres, téléchargez ceux des autres, et appuyez sur Ouvrir ses photos pour les retoucher. Ils sont dans Boites, dans l'espace du propriétaire du projet, et Fade demande votre autorisation une fois.",
+        title: "Plusieurs retouches dans une étape",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. Pour séparer des retouches, appuyez sur Ajouter une étape, puis sur Toute la photo, ou choisissez une partie de la photo.",
       },
       ja: {
-        title: "共有プロジェクトのファイルを Fade で追加",
-        text: "共有プロジェクトのページに、ファイルが表示されるようになりました。自分のファイルを追加し、ほかの人のファイルをダウンロードして、「写真を開く」で編集できます。ファイルは Boites の、オーナーの容量に保存されます。許可を求めるのは一度だけです。",
+        title: "ひとつのステップに複数の編集",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。編集を分けたいときは「ステップを追加」から「写真全体」か、写真の一部を選んでください。",
       },
     },
     picture: {
-      src: sharedFiles,
+      src: editing,
       alt: {
-        en: "The page of a shared project, with its files and a key to add some",
-        fr: "La page d'un projet partagé, avec ses fichiers et un bouton pour en ajouter",
-        ja: "共有プロジェクトのページ。ファイルの一覧と、追加するボタン",
+        en: "Fade with a photo open, and its steps under it",
+        fr: "Fade avec une photo ouverte, et ses étapes en dessous",
+        ja: "写真を開いた Fade。写真の下にステップが並ぶ",
       },
     },
   },
@@ -886,32 +885,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Matched colors are a step too",
-        text: "When a photo takes the colors of another, or an assistant edits it, the change is in a step that you can hide or remove. On a phone, Frame shows the steps too.",
+        text: "When a photo takes the colors of another, the change is in a step that you can hide or remove. On a phone, Frame shows the steps too.",
       },
       fr: {
         title: "Les couleurs harmonisées sont aussi une étape",
-        text: "Quand une photo prend les couleurs d'une autre, ou qu'un assistant la retouche, le changement est dans une étape que vous pouvez masquer ou retirer. Sur téléphone, Cadrage montre aussi les étapes.",
+        text: "Quand une photo prend les couleurs d'une autre, le changement est dans une étape que vous pouvez masquer ou retirer. Sur téléphone, Cadrage montre aussi les étapes.",
       },
       ja: {
         title: "色合わせもステップに",
-        text: "ほかの写真に色を合わせたり、アシスタントが編集したりすると、その変更は隠したり消したりできるステップになります。スマートフォンでは「構図」にもステップが表示されます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Every edit is a step",
-        text: "Each edit has a step of its own, with a name and a small picture. Hide, move or remove one without touching the others.",
-      },
-      fr: {
-        title: "Chaque retouche est une étape",
-        text: "Chaque retouche a sa propre étape, avec un nom et une petite image. Masquez, déplacez ou retirez-en une sans toucher aux autres.",
-      },
-      ja: {
-        title: "編集ごとにひとつのステップ",
-        text: "編集はそれぞれ、名前と小さな画像の付いたステップになります。ほかの編集はそのままで、隠す、動かす、消すことができます。",
+        text: "ほかの写真に色を合わせると、その変更は隠したり消したりできるステップになります。スマートフォンでは「構図」にもステップが表示されます。",
       },
     },
   },

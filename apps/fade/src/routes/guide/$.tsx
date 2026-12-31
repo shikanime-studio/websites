@@ -19,7 +19,7 @@ function Guide() {
   const { _splat } = Route.useParams();
   return (
     <StudioFrame header={<Navbar />} tabs={<TabBar />}>
-      <GuidePage html={Route.useLoaderData()} path={_splat} />
+      <GuidePage path={_splat} text={Route.useLoaderData()} />
     </StudioFrame>
   );
 }

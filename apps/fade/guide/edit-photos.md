@@ -43,21 +43,25 @@ the first result.
 
 ## Edit the whole photo
 
-Open a tool, and move its sliders. Each thing that you change becomes a step in
-the graph under the photo, named after it, such as **Exposure**. The small
-picture on a step is the photo with that step and all before it.
+Open a tool, and move its sliders. All that you change goes into the step that
+is chosen in the graph under the photo, as with a layer. A photo starts with one
+step, **Global**. The small picture on a step is the photo with that step and
+all before it.
 
-- **To go on with a change**, choose its step, and move the same slider. The
-  sliders show what the chosen step does. Another slider starts another step,
-  after the chosen one.
+- **To keep edits apart**, press **Add step** at the end of the graph, then
+  **Whole photo**. What you change next goes into the new step, so that you can
+  hide, weaken or remove it alone.
+- **To go on with an earlier step**, choose it. The sliders show what the chosen
+  step does.
 - **To check a step**, rest your mouse on its small picture: the large photo shows
   what it looked like by then.
-- **To take a change back**, remove its step, or put its slider back.
+- **To take a change back**, put its slider back, or remove a step with all that
+  is in it.
 - **To see the photo without edits**, press **Photo**, at the start of the graph.
   Press it again, or choose a step, to have your edits back. Nothing is lost.
 - **Presets** are steps too, and are in a row under the photo. Try several: each
-  takes the place of the one before, and what you change by hand stays in steps
-  of its own. See [Use presets](./presets.md).
+  takes the place of the one before, and what you change by hand stays in your
+  own steps. See [Use presets](./presets.md).
 - **Wheels:** drag the dot towards a hue, and the photo goes the same way. The
   bar under it makes that part brighter or darker.
 - **Tone curve:** press the curve to add a point, up to eight, and drag it any
@@ -91,11 +95,13 @@ picture on a step is the photo with that step and all before it.
   added to the tone curve goes away.
 
 The crop, the lens, healed spots and shaping each have one step for the photo,
-whichever step you chose. Hide or remove it like any other.
+whichever step you chose. Hide or remove it like any other. While you have one
+of them chosen, or the preset, the sliders are those of your last step for the
+whole photo.
 
 ## Edit a part of the photo
 
-![The steps of a photo: the exposure, then a split in two branches that are added up.](./images/steps.webp)
+![The steps of a photo: the global one, then a split in two branches that are added up.](./images/steps.webp)
 
 A step can be for a part of the photo. It keeps all that you do to that part, so
 that there is one mask to change.

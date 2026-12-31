@@ -25,6 +25,7 @@ label: Export
 | ----------------------------------- | ------------------------------------------------- |
 | `Spot`, from `@shikanime-studio/guide` | where someone is: a page, and a heading in it. `Spot.toAddress` and `Spot.fromAddress` turn it into an address and back |
 | `Pages`, from `…/guide/pages`       | the pages: `all`, `find` one by its path, and `read` its text |
+| `…/guide/order`                     | the order that files are read in, by their folders and `position`, and the pages before and after one. Docs uses it too |
 | `guide`, from `…/guide/vite`        | the plugin for Vite                               |
 
 `Pages` has a file of its own as only what Vite builds can load it.

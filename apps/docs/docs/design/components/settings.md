@@ -1,5 +1,5 @@
 ---
-sidebar_position: 15
+position: 15
 ---
 
 # Settings

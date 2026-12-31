@@ -1,6 +1,6 @@
 ---
-sidebar_position: 7
-sidebar_label: Libraries
+position: 7
+label: Libraries
 ---
 
 # Libraries

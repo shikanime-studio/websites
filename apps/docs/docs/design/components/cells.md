@@ -1,5 +1,5 @@
 ---
-sidebar_position: 10
+position: 10
 ---
 
 # Cells

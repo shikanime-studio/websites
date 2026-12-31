@@ -5,6 +5,7 @@ import type { SendingRules } from "../transfer-store";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { Signature } from "@shikanime-studio/std";
 import {
   RequestGone,
   RequestRpcs,
@@ -18,7 +19,6 @@ import {
 import { Context, Effect, Layer } from "effect";
 import { receivedNews } from "../news";
 import { keyTo } from "../sending/sending-server";
-import { isSigned, sign } from "../signature";
 import { takeTransfer } from "../transfer-store";
 import {
   closeRequest,
@@ -128,14 +128,16 @@ const Handlers = RequestRpcs.toLayer({
         id: taken.id,
         arrived: taken.arrived,
         expiresAt: taken.expiresAt.getTime(),
-        uploadKey: yield* Effect.promise(() => sign(store.secret, keyTo(id))),
+        uploadKey: yield* Signature.sign(store.secret, keyTo(id)),
       };
     }),
   finish: ({ id, uploadKey }) =>
     Effect.gen(function* () {
       const store = yield* Requests;
-      const isTheirs = yield* Effect.promise(() =>
-        isSigned(store.secret, keyTo(id), uploadKey),
+      const isTheirs = yield* Signature.isSigned(
+        store.secret,
+        keyTo(id),
+        uploadKey,
       );
       if (!isTheirs) return yield* new LinkGone();
       const handed = yield* Effect.promise(() => handOver(store, id));

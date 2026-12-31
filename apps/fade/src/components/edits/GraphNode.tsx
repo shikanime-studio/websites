@@ -93,7 +93,7 @@ export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
   }
 }, isSame);
 
-/** A branch without a step: a slider fills it, or what its menu adds. */
+/** A branch without a step. What its menu adds fills it. */
 function BranchNode({ id, ...choice }: Choice & { id: string }) {
   const { isSelected } = choice;
   return (

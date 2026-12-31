@@ -1,3 +1,4 @@
+import type { Redacted } from "effect";
 import type { FindCaller } from "../lib/boxes";
 import type { Store } from "../lib/store";
 import {
@@ -11,10 +12,13 @@ import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { Denied } from "@shikanime-studio/vfs";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Layer } from "effect";
+import { readPass } from "../lib/passes";
 import { handlersOf } from "./handlers";
 
 export interface BoitesOptions extends Store {
   readonly callerOf: FindCaller;
+  /** Signs the passes. */
+  readonly secret: Redacted.Redacted;
   /** The sites whose pages may ask. */
   readonly pages: readonly string[];
   /** Where its logs and traces go. */
@@ -24,10 +28,12 @@ export interface BoitesOptions extends Store {
 /** The largest call: a part of a file, and what is said about it. */
 const Largest = PartSize + 64 * 1024;
 
-const accessOf = ({ callerOf }: BoitesOptions) =>
+const accessOf = ({ callerOf, secret }: BoitesOptions) =>
   Layer.succeed(BoxAccess, (call, { headers }) =>
     Effect.gen(function* () {
-      const caller = yield* callerOf(new Headers(headers));
+      const shown = new Headers(headers);
+      const caller =
+        (yield* readPass(secret, shown)) ?? (yield* callerOf(shown));
       if (!caller) return yield* new Denied();
       return yield* Effect.provideService(call, BoxCaller, caller);
     }),
@@ -70,7 +76,7 @@ export async function handleRpc(
   const answer = await answerRpc(
     BoitesRpcs,
     Layer.mergeAll(
-      handlersOf(options),
+      handlersOf(options, options.secret),
       accessOf(options),
       options.telemetry ?? Layer.empty,
     ),

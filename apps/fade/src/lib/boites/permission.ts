@@ -1,7 +1,7 @@
 import type { Wanted } from "@shikanime-studio/foundation/access/begin";
 import { beginAt } from "@shikanime-studio/foundation/access/begin";
 import { Effect, Schema } from "effect";
-import { fn, keepAlive, make } from "effect/reactivity/Atom";
+import { keepAlive, make } from "effect/reactivity/Atom";
 import { boitesAccess } from "./access";
 
 /**
@@ -44,9 +44,6 @@ export const openBoites: Effect.Effect<void, NoWindow> = Effect.gen(
     yield* comeBack;
   },
 );
-
-/** The same, for a button. */
-export const allowFilesAtom = fn(() => openBoites);
 
 /** What the window asks for, in the order that Fade's server needs it. */
 const wantedFor = {

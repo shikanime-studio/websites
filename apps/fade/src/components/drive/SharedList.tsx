@@ -1,38 +1,44 @@
-import type { Project } from "@shikanime-studio/fade-sdk/project";
+import type { ProjectFolder } from "@shikanime-studio/vfs/drive";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, Users } from "lucide-react";
-import { useSharedAbout } from "../../hooks/sharing/useSharedAbout";
 import { useWords } from "../../i18n/messages";
-import { projectsAtom } from "../../lib/sharing/sharing-atoms";
+import { sharedFoldersAtom } from "../../lib/drive/shared-atoms";
 import { SharedProblem } from "./SharedProblem";
 
-/** Each project, with whose it is and what one may do in it. */
-export function SharedList({ onOpen }: { onOpen: (project: Project) => void }) {
+/** Each project, with whose it is and whether one may add to it. */
+export function SharedList({
+  onOpen,
+}: {
+  onOpen: (folder: ProjectFolder) => void;
+}) {
   const t = useWords();
-  const about = useSharedAbout();
-  const result = useAtomValue(projectsAtom);
-  const again = useAtomRefresh(projectsAtom);
+  const result = useAtomValue(sharedFoldersAtom);
+  const again = useAtomRefresh(sharedFoldersAtom);
+  const about = ({ isMine, canAdd, owner }: ProjectFolder) => {
+    if (isMine) return t("shared.mine");
+    return t(canAdd ? "shared.of" : "shared.ofLooking", { owner });
+  };
   if (AsyncResult.isFailure(result) && !result.waiting) {
     return <SharedProblem cause={result.cause} onAgain={again} />;
   }
   if (!AsyncResult.isSuccess(result)) {
     return <StudioLoading />;
   }
-  if (result.value.length === 0) return <Text>{t("sharing.none")}</Text>;
+  if (result.value.length === 0) return <Text>{t("shared.none")}</Text>;
   return (
     <List>
-      {result.value.map((project) => (
+      {result.value.map((folder) => (
         <ListItem
-          key={project.id}
-          label={project.name}
-          description={about(project)}
+          key={folder.id}
+          label={folder.name}
+          description={about(folder)}
           startContent={<Users className="h-4 w-4" />}
           endContent={<ChevronRight className="h-4 w-4" />}
-          onClick={() => onOpen(project)}
+          onClick={() => onOpen(folder)}
         />
       ))}
     </List>

@@ -60,6 +60,15 @@ export {
 export { StudioFacts } from "./components/panel/StudioFacts";
 export { StudioPanel } from "./components/panel/StudioPanel";
 export {
+  type ReadingGroup,
+  type ReadingPage,
+  type ReadingPart,
+} from "./components/reading/reading";
+export {
+  StudioReading,
+  type StudioReadingProps,
+} from "./components/reading/StudioReading";
+export {
   StudioAttention,
   type Trouble,
 } from "./components/state/StudioAttention";

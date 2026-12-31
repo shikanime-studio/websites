@@ -87,8 +87,6 @@ export const entries = sqliteTable(
     deletedAt: integer("deleted_at", { mode: "timestamp" }),
     /** Which change of the box made it as it is. */
     lastChange: integer("last_change").notNull(),
-    /** Who added it, by their id in Accounts. Null when no person did. */
-    addedById: text("added_by_id"),
   },
   (table) => [
     uniqueIndex("entry_name")
@@ -150,8 +148,6 @@ export const uploads = sqliteTable(
     cancelledAt: integer("cancelled_at", { mode: "timestamp" }),
     /** Where it goes. */
     storage: text("storage", { enum: storages }).notNull().default("studio"),
-    /** Who began it, by their id in Accounts. Null when no person did. */
-    addedById: text("added_by_id"),
   },
   (table) => [
     index("upload_box").on(table.boxId),

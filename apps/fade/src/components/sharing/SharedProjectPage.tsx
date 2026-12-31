@@ -8,22 +8,16 @@ import { projectAtom } from "../../lib/sharing/sharing-atoms";
 import { SharedFrame } from "./SharedFrame";
 import { SharedProjectParts } from "./SharedProjectParts";
 
-interface SharedProjectPageProps {
-  readonly project: string;
-  /** Which of its folders is open. */
-  readonly folder: string | undefined;
-}
-
 /** One shared project, for who is in it. */
-export function SharedProjectPage({ project, folder }: SharedProjectPageProps) {
+export function SharedProjectPage({ project }: { project: string }) {
   return (
     <SharedFrame address={`/shared/${project}`}>
-      <Found folder={folder} project={project} />
+      <Found project={project} />
     </SharedFrame>
   );
 }
 
-function Found({ project, folder }: SharedProjectPageProps) {
+function Found({ project }: { project: string }) {
   const t = useWords();
   const failed = (isGone: boolean) => (
     <EmptyState
@@ -37,8 +31,6 @@ function Found({ project, folder }: SharedProjectPageProps) {
     onInitial: () => <Skeleton height={320} />,
     onError: ({ _tag }) => failed(_tag === "ProjectNotFound"),
     onDefect: () => failed(false),
-    onSuccess: ({ value }) => (
-      <SharedProjectParts folder={folder} project={value} />
-    ),
+    onSuccess: ({ value }) => <SharedProjectParts project={value} />,
   });
 }

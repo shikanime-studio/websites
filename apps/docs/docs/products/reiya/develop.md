@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Develop
+position: 2
+label: Develop
 ---
 
 # Develop Reiya
@@ -42,7 +42,6 @@ come from `seeds/conventions.sql`.
 | Layer     | Choice                                                        |
 | --------- | ------------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
-| Images    | `unpic`                                                       |
 | API       | Effect RPC at `/rpc`                                          |
 | Data      | D1 through Drizzle                                            |
 | Sign-in   | better-auth, with Accounts                                    |

@@ -1,22 +1,19 @@
 import type { MessageKey } from "../../i18n/messages";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { Cause, Predicate } from "effect";
 import { useWords } from "../../i18n/messages";
-import { AllowFiles } from "./AllowFiles";
+import { sharedPage } from "../../lib/drive/shared-atoms";
 
-/** What went wrong, what to tell someone, and what helps besides trying again. */
+/** What went wrong, what to tell someone, and whether Transfert can help. */
 const Problems = [
-  ["NotAllowed", "shared.notAllowed", "allow"],
-  ["NotSignedIn", "shared.signedOut", "projects"],
-  ["Denied", "shared.noFolder", "projects"],
-  ["NotShared", "shared.notIn", "projects"],
-  ["NothingPicked", "shared.empty", "projects"],
-  ["Unavailable", "shared.silent", null],
-  ["AccountsAway", "boites.away", null],
-] as const satisfies ReadonlyArray<
-  readonly [string, MessageKey, "allow" | "projects" | null]
->;
+  ["NotConnected", "shared.notAllowed", true],
+  ["Denied", "shared.signedOut", true],
+  ["NotShared", "shared.notIn", true],
+  ["NothingPicked", "shared.empty", true],
+  ["Unavailable", "shared.silent", false],
+] as const satisfies ReadonlyArray<readonly [string, MessageKey, boolean]>;
 
 /** Why shared projects do not show, and the way out. */
 export function SharedProblem({
@@ -28,34 +25,30 @@ export function SharedProblem({
 }) {
   const t = useWords();
   const error = Cause.squash(cause);
-  const [, words, help] =
+  const [, words, isThere] =
     Problems.find(([tag]) => Predicate.isTagged(error, tag)) ??
-    (["", "shared.failed", null] as const);
+    (["", "shared.failed", false] as const);
   return (
     <Banner
       status="warning"
       title={t(words)}
+      description={
+        isThere && (
+          <StudioLeavingLink
+            href={sharedPage(window.location.href)}
+            target="_blank"
+          >
+            {t("shared.goTo")}
+          </StudioLeavingLink>
+        )
+      }
       endContent={
-        <div className="flex flex-wrap gap-2">
-          {help === "allow" ? (
-            <AllowFiles onAllowed={onAgain} />
-          ) : (
-            <Button
-              label={t("fade.tryAgain")}
-              onClick={onAgain}
-              size="sm"
-              variant="secondary"
-            />
-          )}
-          {help === "projects" && (
-            <Button
-              href="/shared"
-              label={t("sharing.title")}
-              size="sm"
-              variant="secondary"
-            />
-          )}
-        </div>
+        <Button
+          label={t("fade.tryAgain")}
+          onClick={onAgain}
+          size="sm"
+          variant="secondary"
+        />
       }
     />
   );

@@ -8,8 +8,9 @@ group: Make a photo better
 Find what's wrong with your photo, and what to do about it. Each fix takes a
 minute, and you can combine them.
 
-All of them start in **Edit**. Each slider that you move becomes a step in
-**Steps**, so you can take back one fix and keep the others.
+All of them start in **Edit**. To take back one fix and keep the others, give it
+a step of its own: press **Add step** under the photo, then **Whole photo**,
+before you start.
 
 ## It's too dark or too bright
 

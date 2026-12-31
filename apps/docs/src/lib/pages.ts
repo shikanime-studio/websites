@@ -1,4 +1,4 @@
-import type { Page } from "./navigation";
+import type { Placed } from "@shikanime-studio/guide/order";
 import type { DocsFront } from "./text/front";
 import { addressOf, libraryId, pathOf } from "./addresses";
 
@@ -17,8 +17,10 @@ const libraries = import.meta.glob<Intro<unknown>>(
   { eager: true, import: "default", query: "?intro" },
 );
 
-export interface DocsPage extends Page {
+export interface DocsPage extends Placed {
   title: string;
+  /** Its name in a list, which is often shorter. */
+  label: string;
   /** Its file in the repository. */
   file: string;
   /** The package it is about, when it is the README of one. */
@@ -45,11 +47,11 @@ function docsPage([path, { front, title }]: [
   const name = titled(file, title);
   return {
     title: name,
-    // The path as it is written, which is also its place in the sidebar.
+    // The path as it is written, which is also its place in the list.
     path: pathOf(id),
     file,
-    label: front.sidebar_label ?? name,
-    position: front.sidebar_position,
+    label: front.label ?? name,
+    position: front.position,
   };
 }
 

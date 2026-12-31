@@ -1,10 +1,8 @@
-import type { Browser, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { setTimeout } from "node:timers/promises";
-import { expect } from "@playwright/test";
 import {
   developmentPorts,
   developmentSite,
@@ -93,27 +91,4 @@ export async function answerForAccounts(person: { readonly sub: string }) {
       await setTimeout(250);
     }
   }
-}
-
-/** The page of shared projects, for who just signed in there. */
-export async function enterShared(
-  browser: Browser,
-  person: { readonly sub: string; readonly name: string },
-  viewport: { readonly width: number; readonly height: number },
-): Promise<Page> {
-  const context = await browser.newContext({ viewport });
-  const page = await context.newPage();
-  const accounts = await answerForAccounts(person);
-  try {
-    await page.goto("/shared");
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: "Sign in" })
-      .click();
-    await expect(page.getByLabel("Name of the project")).toBeVisible();
-  } finally {
-    accounts.closeAllConnections();
-    accounts.close();
-  }
-  return page;
 }
