@@ -281,6 +281,27 @@ describe("syncRound", () => {
     expect(again.map(({ name }) => name).sort()).toEqual([...names].sort());
   });
 
+  it("takes away the last photo too, where it was only in the box", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.shuffledSubarray([...names], { minLength: 1 }),
+        async (added) => {
+          const box = await runPromise(makeMemory);
+          const [owner, guest] = [device(box), device(box)] as const;
+          for (const name of added) owner.add(name, `photo ${name}`);
+          await settle([owner, guest]);
+          expect(guest.names()).toHaveLength(added.length);
+          for (const name of added) owner.remove(name);
+          await settle([owner, guest]);
+          expect(owner.names()).toEqual([]);
+          expect(guest.names()).toEqual([]);
+          expect(await runPromise(box.list(box.root))).toEqual([]);
+        },
+      ),
+      { numRuns: 7 },
+    );
+  });
+
   it("never touches what it does not know, nor takes it for a photo", async () => {
     const box = await runPromise(makeMemory);
     const contents = contentsOf(new Blob(["?"]));
