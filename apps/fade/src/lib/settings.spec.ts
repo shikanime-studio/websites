@@ -7,14 +7,6 @@ import { grids } from "./workspace/grid.arbitrary";
 
 afterEach(() => localStorage.clear());
 
-const arrangement = fc.record({
-  left: fc.array(fc.string()),
-  right: fc.array(fc.string()),
-  bottom: fc.array(fc.string()),
-});
-/** Of any panel, also of one that this Fade does not have. */
-const panels = fc.dictionary(fc.constantFrom("tools", "future"), fc.boolean());
-
 const places = fc.constantFrom("library", "edit", "future");
 
 const settings: fc.Arbitrary<Settings> = fc.record(
@@ -25,9 +17,7 @@ const settings: fc.Arbitrary<Settings> = fc.record(
     shownGroup: fc.string(),
     sidebarSectionCollapsedCrop: fc.boolean(),
     openModules: fc.dictionary(fc.string(), fc.boolean()),
-    panels,
-    arrangement,
-    layouts: fc.dictionary(places, grids),
+    grids: fc.dictionary(places, grids),
     savedLayouts: fc.dictionary(
       places,
       fc.array(fc.record({ name: fc.string(), grid: grids }), { maxLength: 3 }),
@@ -73,9 +63,8 @@ describe("what is remembered between visits", () => {
   it("keeps what another Fade put there, and loses nothing else to it", async () => {
     const unread = fc.constantFrom(
       { scopes: "all" },
-      { panels: { versions: "maybe" } },
-      { arrangement: { left: [1], right: [], bottom: [] } },
-      { layouts: { edit: { _tag: "line", axis: "around", parts: [] } } },
+      { layouts: { edit: { _tag: "space", panels: ["tools"] } } },
+      { grids: { edit: { _tag: "line", axis: "around", parts: [] } } },
       { notYet: [1, 2] },
     );
     await fc.assert(

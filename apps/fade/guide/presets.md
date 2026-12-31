@@ -15,7 +15,7 @@ photo, and for saving your own.
 
 1. Open a photo.
 
-2. Under it, press **Presets**, next to **Photos**. Each preset is drawn on your
+2. Under it, press **Presets**, next to **Steps**. Each preset is drawn on your
    own photo, with everything you did to it so far.
 
 3. Press one. With a mouse, rest on it first to see it on the large photo. The

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { bitmapFile, grayRamp } from "./chart";
-import { openFolder, photo, press } from "./folder";
+import { openFolder, photo, press, search } from "./folder";
 
 /** What the scopes tell of a photo of which every pixel is known. */
 
@@ -46,6 +46,7 @@ test("the scopes show the levels and the hues of the photo", async ({
   await openFolder(page, [bands]);
   await expect(scope(page, "Histogram")).toBeVisible();
 
+  await tab(page, "Vectorscope").click();
   // Three colors, so three places: the middle, towards red, towards blue.
   await expect
     .poll(async () => (await lit(page, "Vectorscope")).length)
@@ -98,8 +99,11 @@ test("the color under the pointer is told, and marked on the scopes", async ({
   page,
 }) => {
   await openFolder(page, [bands]);
-  const box = (await photo(page, bands.name).boundingBox())!;
   const panel = (name: string) => page.getByRole("region", { name });
+  // Out of the tabs, to see both at once.
+  await search(page, "Move Vectorscope to the left");
+  await expect(panel("Vectorscope")).toBeVisible();
+  const box = (await photo(page, bands.name).boundingBox())!;
   const readout = (name: string) =>
     panel(name).getByLabel("Color under the pointer");
   const marks = panel("Levels").or(panel("Vectorscope")).locator("[data-mark]");
@@ -122,11 +126,12 @@ test("each scope is a panel, and the chosen one is there after a refresh", async
 }) => {
   await openFolder(page, [bands]);
   await expect(scope(page, "Histogram")).toBeVisible();
+  await tab(page, "Vectorscope").click();
   await expect(scope(page, "Vectorscope")).toBeVisible();
   await tab(page, "Parade").click();
   await expect(scope(page, "Histogram")).toHaveCount(0);
   await expect(scope(page, "RGB parade")).toBeVisible();
-  await expect(scope(page, "Vectorscope")).toBeVisible();
+  await expect(scope(page, "Vectorscope")).toHaveCount(0);
   await openFolder(page, [bands]);
   await expect(scope(page, "RGB parade")).toBeVisible();
   await expect(scope(page, "Histogram")).toHaveCount(0);

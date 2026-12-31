@@ -19,7 +19,8 @@ other guides use.
    `Ctrl` held to zoom, and double-click it to see it alone. Drag it wherever
    you like, with `Space` held while you use a brush or another tool on it.
    **Fit** puts it back.
-3. **Photos** has the others. Press one to go to it.
+3. **Photos** has all of them. Press one to go to it. **Versions**, under it, has
+   how the photo was before.
 4. **Steps** shows what you did to the photo, from left to right.
 5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top. Press
    one to see its tools.

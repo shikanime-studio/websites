@@ -4,7 +4,7 @@ import { FilterPanel } from "../../components/library/FilterPanel";
 import { LibraryTool } from "../../components/library/LibraryTool";
 import { toolIcon } from "../icons";
 import { ownTools } from "./own-tools";
-import { FilterId, PreviewId } from "./panels";
+import { FilterId, PreviewId, SideWidth } from "./panels";
 import { allToolsOf } from "./tools";
 
 /** What was released before is seen with the project, and goes from Fade. */
@@ -35,7 +35,7 @@ const toolPanels = allToolsOf(
     {
       ...{ id, title: label, icon: toolIcon(id), order },
       ...{ side: "right", places: ["library"], stretch: 10 },
-      ...{ width: 280, height: 260, startsIn: "asked" },
+      ...{ width: SideWidth.right, height: 260, startsIn: "asked" },
       ...(host !== undefined && { tabOf: host }),
       ...(isFor && {
         isFor: (photo) => photo !== null && isFor(photo),
@@ -52,7 +52,7 @@ export const libraryPanels: readonly Panel[] = [
     // A key over the photos opens it, until it is given a place of its own.
     within: PreviewId,
     ...{ side: "left", places: ["library"], order: 5, stretch: 10 },
-    ...{ width: 260, height: 260, startsIn: "any" },
+    ...{ width: SideWidth.left, height: 260, startsIn: "any" },
     Show: FilterPanel,
   },
 ];

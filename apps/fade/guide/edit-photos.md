@@ -234,12 +234,12 @@ Press **Pick** again to drag the photo as before.
 ## Judge colors with scopes
 
 Scopes measure the colors of the photo with its edits, so you don't need to
-trust your eyes or your screen. Each scope is a panel: press the tab **Levels**,
-**Waveform** or **Parade** beside the photo, with **Vectorscope** under them. To
-see several at once, [drag their tabs apart](./customize.md#arrange-the-panels).
-To choose one, see the [list of scopes](./reference.md#scopes).
+trust your eyes or your screen. They are tabs over the tools: press **Levels**,
+**Waveform**, **Parade** or **Vectorscope**. To see two at once, and larger,
+press **Layouts** in the header and choose **Color**. To choose a scope, see the
+[list of scopes](./reference.md#scopes).
 
-![The levels of a photo, and the vectorscope under them.](./images/scopes.webp)
+![The layout for color, with the vectorscope and the waveform beside the tools.](./images/scopes.webp)
 
 Point at the photo with the mouse to read a color in numbers and to see where it
 is on every scope. H is its hue in degrees, S how far it is from gray, and L how

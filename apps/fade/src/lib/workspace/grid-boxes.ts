@@ -128,7 +128,9 @@ export function placeIn(
   const isFolded = isShut(part, measures);
   // What is folded as a whole shares the one bar or strip that is left of it.
   const lengths = isFolded
-    ? shares(parts, isRow ? box.width : box.height)
+    ? look === "strip" && !isRow
+      ? stacked(parts, box.height)
+      : shares(parts, isRow ? box.width : box.height)
     : lengthsOf(part, isRow ? box.width : box.height, measures);
   const rest = restOf(parts, measures);
   const restAt = rest ? parts.indexOf(rest) : parts.length;
@@ -174,6 +176,21 @@ function shares(parts: readonly Part[], room: number): readonly number[] {
   const counts = parts.map((part) => panelsIn(part).length);
   const all = counts.reduce((sum, one) => sum + one, 0);
   return counts.map((one) => (room * one) / all);
+}
+
+/** In a column of icons: one of them, and the room after those of a space. */
+const IconRoom = 32;
+const GroupGap = 12;
+
+/** Icons from the top on, close to each other. The last has what is left. */
+function stacked(parts: readonly Part[], room: number): readonly number[] {
+  const wanted = parts.map(
+    (part) => panelsIn(part).length * IconRoom + GroupGap,
+  );
+  const before = wanted.slice(0, -1).reduce((sum, one) => sum + one, 0);
+  const last = wanted.at(-1) ?? 0;
+  if (before + last > room) return shares(parts, room);
+  return [...wanted.slice(0, -1), room - before];
 }
 
 const inside = ({ x, y }: Point, { left, top, width, height }: Box) =>

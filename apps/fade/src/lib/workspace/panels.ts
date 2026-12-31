@@ -9,6 +9,9 @@ export const PreviewId = "preview";
 /** The filter of the Library, which is a menu until it is made a panel. */
 export const FilterId = "filter";
 
+/** In pixels. The same in every place, so that the photo stays where it is. */
+export const SideWidth = { left: 280, right: 300 } as const;
+
 /** What a panel says about where it goes, before anyone moves it. */
 export interface PanelSpot {
   readonly id: string;

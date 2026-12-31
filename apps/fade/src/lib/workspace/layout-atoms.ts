@@ -10,7 +10,6 @@ import { settingActionAtom, settingsAtom } from "../settings";
 import {
   complete,
   fold,
-  fromDocks,
   fromStored,
   frontOf,
   mend,
@@ -23,7 +22,7 @@ import {
   take,
 } from "./grid";
 import { allPanelsAtom } from "./group-atoms";
-import { heirsOf, isIn } from "./panels";
+import { isIn } from "./panels";
 import { readyLayouts } from "./ready-layouts";
 import { frameToolAtom } from "./workspace-atoms";
 
@@ -36,20 +35,12 @@ const whole = (stored: StoredPart, here: readonly Panel[]): Part =>
 
 /** The grid of a place: as it is stored, with what is new since then. */
 export function gridOf(
-  { layouts, arrangement, panels: shown = {} }: Settings,
+  { grids }: Settings,
   panels: readonly Panel[],
   place: string,
 ): Part {
   const here = inPlace(panels, place);
-  const stored = layouts?.[place];
-  if (stored) return whole(stored, here);
-
-  // Before there was a grid, there was one arrangement for all places.
-  const docks = arrangement ?? { left: [], right: [], bottom: [] };
-  return Object.entries(shown).reduce(
-    (one, [id, isShown]) => fold(one, heirsOf(id, here), !isShown),
-    whole(fromDocks(docks), here),
-  );
+  return whole(grids?.[place] ?? previewPart, here);
 }
 
 /** The panel that a panel is seen in: itself, unless it is within another. */
@@ -164,8 +155,8 @@ export const layoutAtom = writable(
     const after = change(before, action, panels, saved);
     ctx.set(settingActionAtom, {
       _tag: "set",
-      id: "layouts",
-      value: { ...ctx.get(settingsAtom).layouts, [place]: after },
+      id: "grids",
+      value: { ...ctx.get(settingsAtom).grids, [place]: after },
     });
     if (
       place === "edit" &&

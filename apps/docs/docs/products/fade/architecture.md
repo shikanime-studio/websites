@@ -292,8 +292,7 @@ flowchart LR
 The Library, Edit and Export are plugins. A place has a name, an icon and what
 its preview shows, which is the chosen photo unless it says something else. It
 gets a link in the header, an entry in the search, panels where people put them
-and saved layouts of its own. The Library has no panels. A panel says in which
-places it is, by their ids.
+and saved layouts of its own. A panel says in which places it is, by their ids.
 
 - The id of a place is also its address, as in `?workspace=library`. One that is
   not there now opens Edit.
@@ -327,6 +326,12 @@ tests hold them to this for any grid:
 - One that says that it is a `tabOf` another starts behind it, in its space.
 - One that says what it `was` takes the place of that panel in what an earlier
   Fade stored. The four scopes were one panel, `scopes`.
+
+All places start from one plan, so that nothing changes sides between them: what
+is worked on is at the left, what changes it at the right, and the photo in the
+middle, over its steps. Each side is as wide everywhere (`SideWidth`), which
+keeps the photo where it is from Edit to Export. The layouts in
+`ready-layouts.ts` only say what of that plan is open. A new one keeps to it.
 
 `grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
 it with no gap and nothing over anything else. All panels are next to each
