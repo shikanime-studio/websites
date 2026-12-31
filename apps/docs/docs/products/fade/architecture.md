@@ -67,7 +67,8 @@ leaves alone.
 Overlays follow each other, and a **split** holds branches that start from the
 same picture and are blended again. A branch can split too. There are no loose
 links to go wrong, since a split holds its branches. On
-screen they are a graph, laid out by `graph-layout.ts`.
+screen they are a graph, drawn by `StudioGraph` of the
+[design system](../../design/components/graph.md).
 
 ```mermaid
 flowchart LR
@@ -87,11 +88,10 @@ edits rest for a moment. It draws one at a time, so that the photo on screen
 goes first, and a node is drawn again only when something before it changed. The
 versions have such pictures too, each drawn once it is scrolled to.
 
-`graph-view.ts` decides which part of the graph is in sight. A graph that fits
-is in the middle of its whole panel. Of a longer one, the chosen step is. After
-the last step, `graph-layout.ts` has a place for the next one, `AddStep`, which
-puts it there. An empty branch is such a place too. The search adds a step after
-the chosen one instead.
+`StudioGraph` decides which part of the graph is in sight. `StepGraph.tsx` tells
+it what a step says and does. After the last step is a place for the next one,
+`AddStep`, which puts it there. An empty branch is such a place too. The search
+adds a step after the chosen one instead.
 
 The first node is the photo itself. `shownUpToAtom` shows the photo without its
 edits, or with those up to one step: `shownOverlaysAtom` has only these then,

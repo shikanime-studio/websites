@@ -1,5 +1,8 @@
-/** Which part of a graph its panel shows, along one side of it. */
+import type { GraphLayout, Place, PlacedNode } from "./graph-layout";
 
+/** Which part of a graph its panel shows. */
+
+/** Along one side of it. */
 interface Sight {
   /** How long the graph is. */
   readonly graph: number;
@@ -30,4 +33,28 @@ export function middleOfSight({ graph, chosen, view, aside }: Sight): number {
   }
   const most = Math.max(0, spare - Edge);
   return graph / 2 - clamp(aside, -most, most);
+}
+
+/** Whether these places share a part. */
+export const touches = (a: Place, b: Place): boolean =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+/** Whether the first is all in the second. */
+export const isWithin = (a: Place, b: Place): boolean =>
+  a.x >= b.x &&
+  a.y >= b.y &&
+  a.x + a.width <= b.x + b.width &&
+  a.y + a.height <= b.y + b.height;
+
+/** The step that was added since, if it is one, chosen or not. */
+export function addedSince(
+  before: GraphLayout,
+  now: GraphLayout,
+): PlacedNode | undefined {
+  const known = new Set(before.nodes.map(({ id }) => id));
+  const added = now.nodes.filter(({ id }) => !known.has(id));
+  return added.length === 1 ? added[0] : undefined;
 }

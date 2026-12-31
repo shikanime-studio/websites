@@ -19,12 +19,14 @@ measures that it has no word for begin with `--studio-`.
 | Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Tiles    | `src/tiles.css`        | `StudioTiles`, for an app that has them, after `styles.css` |
+| Graph    | `src/graph.css`        | `StudioGraph`, for an app that has it, after `styles.css` |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
 | React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Tiles    | `src/tiles/`           | Panels in tiles that people move: the grid, and where it is |
+| Graph    | `src/graph/`           | Steps with branches: the places, the drawing, and dragging |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 

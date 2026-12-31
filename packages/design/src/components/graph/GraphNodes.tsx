@@ -1,40 +1,41 @@
-import type { Carried } from "../../hooks/edits/useGraphDrag";
-import type { PlacedNode } from "../../lib/edits/graph-layout";
-import { NodeAttribute } from "../../hooks/edits/useGraphDrag";
-import { GraphNode } from "./GraphNode";
+import type { ReactNode } from "react";
+import type { Carried } from "../../graph/grab";
+import type { PlacedNode } from "../../graph/graph-layout";
+import { NodeAttribute } from "../../graph/marks";
+import { styleOf } from "./style-of";
 
 /** Every node in its place, or where it is dragged to. */
 export function GraphNodes({
   nodes,
   label,
-  selected,
   carried,
   moving,
+  renderNode,
 }: {
   nodes: readonly PlacedNode[];
   label: string;
-  selected: string;
   carried: Carried | null;
   /** What is dragged, with all that is in it. */
   moving: readonly string[];
+  renderNode: (id: string) => ReactNode;
 }) {
   return (
-    <ol aria-label={label} className="relative m-0 list-none p-0">
+    <ol aria-label={label} className="studio-graph__nodes">
       {nodes.map((node) => {
-        const { id, x, y, width, height } = node;
+        const { id } = node;
         const by = moving.includes(id) ? carried?.by : undefined;
         return (
           <li
             key={id}
             {...{ [NodeAttribute]: id }}
             data-graph-carried={by ? true : undefined}
-            className={`absolute ${by ? "z-10 opacity-80 shadow-lg" : ""}`}
+            className="studio-graph__node"
             style={{
-              ...{ left: x, top: y, width, height },
+              ...styleOf(node),
               transform: by && `translate(${by.x}px, ${by.y}px)`,
             }}
           >
-            <GraphNode node={node} isSelected={id === selected} />
+            {renderNode(id)}
           </li>
         );
       })}

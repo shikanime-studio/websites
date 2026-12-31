@@ -1,21 +1,44 @@
-import type { Graph } from "./edit-graph";
-import type { GraphLayout, Metrics, Point, Slot } from "./graph-layout";
-import { placeBefore, placesOf } from "./edit-graph";
-import { GlobalLayerId } from "./edits";
+import type {
+  GraphLayout,
+  GraphMetrics,
+  Place,
+  Point,
+  Slot,
+} from "./graph-layout";
+import type { Graph } from "./places";
+import { placeBefore, placesOf } from "./places";
 
 /** Moving a step of the graph by dragging it. */
 
 /** Branches are close to each other, and steps are far apart. */
 const Upright = 4;
 
-const middleOf = ({ x, y, width, height }: Slot): Point => ({
+export const middleOf = ({ x, y, width, height }: Place): Point => ({
   x: x + width / 2,
   y: y + height / 2,
 });
 
-/** Whether it can go elsewhere. The photo and the global overlay stay. */
-export const isMovable = (graph: Graph, id: string): boolean =>
-  id !== GlobalLayerId && placeBefore(graph, id) !== undefined;
+/** What an app says of a graph: how large it is drawn, and which steps stay. */
+export interface Rules {
+  readonly metrics: GraphMetrics;
+  readonly isFixed: (id: string) => boolean;
+}
+
+/** Whether it can go elsewhere, as what is fixed and the start can't. */
+export const isMovable = (
+  graph: Graph,
+  id: string,
+  isFixed: Rules["isFixed"],
+): boolean => !isFixed(id) && placeBefore(graph, id) !== undefined;
+
+const closestTo = (slots: readonly Slot[], point: Point) =>
+  slots
+    .map((slot) => {
+      const { x, y } = middleOf(slot);
+      const [across, down] = [Math.abs(x - point.x), Math.abs(y - point.y)];
+      return { slot, across, down, far: Math.hypot(across, down * Upright) };
+    })
+    .sort((a, b) => a.far - b.far)[0];
 
 /**
  * Where a step goes if it is let go at this point: the closest place, or none
@@ -23,20 +46,13 @@ export const isMovable = (graph: Graph, id: string): boolean =>
  */
 export function slotAt(
   { slots }: GraphLayout,
-  { node }: Metrics,
+  { metrics: { node }, isFixed }: Rules,
   graph: Graph,
   id: string,
   point: Point,
 ): Slot | undefined {
-  if (!isMovable(graph, id)) return undefined;
-  const [closest] = slots
-    .map((slot) => {
-      const { x, y } = middleOf(slot);
-      const [across, down] = [Math.abs(x - point.x), Math.abs(y - point.y)];
-      return { slot, across, down, far: Math.hypot(across, down * Upright) };
-    })
-    .sort((a, b) => a.far - b.far);
-  if (!closest) return undefined;
+  const closest = closestTo(slots, point);
+  if (!closest || !isMovable(graph, id, isFixed)) return undefined;
   const { slot, across, down } = closest;
   const isNear = across <= node.width && down <= node.height * 1.5;
   const isSame =

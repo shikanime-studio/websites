@@ -32,8 +32,8 @@ const item = (page: Page, name: string | RegExp) =>
   });
 const field = (page: Page, name: string) =>
   page.getByRole("textbox", { name, exact: true });
-const inStrip = (page: Page, name: string) =>
-  page.getByRole("group", { name: "Filmstrip" }).getByRole("button", {
+const inPhotos = (page: Page, name: string) =>
+  page.getByRole("group", { name: "All photos" }).getByRole("button", {
     name: `Select ${name}`,
   });
 const graph = (page: Page) => page.getByRole("list", { name: "Graph" });
@@ -146,23 +146,23 @@ test("a right click on a photo goes there, and marks it", async ({ page }) => {
   await expect(photo(page, camera.name)).toBeVisible();
   await press(page, "Exposure", "ArrowRight", 5);
   const moved = await slider(page, "Exposure").getAttribute("aria-valuenow");
-  await ask(page, inStrip(page, camera.name));
+  await ask(page, inPhotos(page, camera.name));
   await item(page, "Copy edits").click();
 
-  await ask(page, inStrip(page, other.name));
+  await ask(page, inPhotos(page, other.name));
   await expect(photo(page, other.name)).toBeVisible();
   await item(page, "Paste edits").click();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     moved!,
   );
-  await ask(page, inStrip(page, other.name));
+  await ask(page, inPhotos(page, other.name));
   await item(page, "Pick").click();
-  await ask(page, inStrip(page, other.name));
+  await ask(page, inPhotos(page, other.name));
   await expect(item(page, "No longer pick")).toBeVisible();
   await item(page, "Stars").hover();
   await item(page, "3 stars").click();
-  await expect(inStrip(page, other.name)).toHaveAccessibleDescription(
+  await expect(inPhotos(page, other.name)).toHaveAccessibleDescription(
     /3 stars/,
   );
 });

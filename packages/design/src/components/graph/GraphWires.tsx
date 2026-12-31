@@ -1,4 +1,4 @@
-import type { Wire } from "../../lib/edits/graph-layout";
+import type { Wire } from "../../graph/graph-layout";
 
 /** The lines between the steps. */
 export function GraphWires({
@@ -13,7 +13,7 @@ export function GraphWires({
   return (
     <svg
       aria-hidden
-      className="text-secondary pointer-events-none absolute"
+      className="studio-graph__wires"
       fill="none"
       height={height}
       stroke="currentColor"
@@ -21,7 +21,7 @@ export function GraphWires({
     >
       {wires.map((wire) => {
         const path = pathOf(wire);
-        return <path key={path} d={path} opacity={0.6} />;
+        return <path key={path} d={path} />;
       })}
     </svg>
   );
