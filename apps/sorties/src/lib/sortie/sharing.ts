@@ -102,7 +102,6 @@ const dateStamp = (date: string): string => date.replace(DASHES, "");
 
 export interface CalendarInput {
   title: string;
-  details: string;
   location: string;
   startsLocal: string;
   timeZone: string;
@@ -129,9 +128,6 @@ function calendarRange(input: CalendarInput): {
   return { start: utcStamp(instant), end: utcStamp(end), allDay: false };
 }
 
-const notesWithLink = ({ details, url }: CalendarInput): string =>
-  [details, `Recap: ${url}`].filter(Boolean).join("\n\n");
-
 /**
  * Google Calendar template link. Guests ride on the undocumented-but-stable
  * `add` parameter; Google sends the invitations when the event is saved.
@@ -142,7 +138,7 @@ export function shareCalendarUrl(input: CalendarInput): string {
     action: "TEMPLATE",
     text: input.title,
     dates: `${range.start}/${range.end}`,
-    details: notesWithLink(input),
+    details: input.url,
     location: input.location,
   });
   if (input.guests.length > 0) {
@@ -205,7 +201,7 @@ export function buildIcs(input: CalendarInput, uid: string): string {
     range.allDay ? `DTEND;VALUE=DATE:${range.end}` : `DTEND:${range.end}`,
     `SUMMARY:${escapeIcs(input.title)}`,
     `LOCATION:${escapeIcs(input.location)}`,
-    `DESCRIPTION:${escapeIcs(notesWithLink(input))}`,
+    `DESCRIPTION:${escapeIcs(input.url)}`,
     ...input.guests.map(
       (guest) =>
         `ATTENDEE;CN=${quoteIcs(guest.name || guest.email)};RSVP=TRUE:mailto:${guest.email}`,

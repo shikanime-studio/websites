@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   CoordinatesText,
   NewSortie,
-  Notes,
+  PlaceQuery,
   read,
   readId,
   ShareToken,
@@ -20,20 +20,20 @@ const takes = (schema: Schema.ConstraintDecoder<unknown>, input: unknown) =>
 
 const sortie = {
   title: "Autumn portraits",
-  description: "",
   locationName: "",
   locationAddress: "",
   timezone: "Europe/Paris",
   guests: [],
 };
 describe("text from outside", () => {
-  it("loses the spaces around it, and has a longest length", async () => {
+  it("loses the spaces around it, and is neither too short nor too long", async () => {
     await fc.assert(
-      fc.property(space, fc.nat(2100), space, (before, length, after) => {
+      fc.property(space, fc.nat(150), space, (before, length, after) => {
         const text = "x".repeat(length);
         const input = `${before}${text}${after}`;
-        expect(takes(Notes, input)).toBe(length <= 2000);
-        if (length <= 2000) expect(read(Notes, input)).toBe(text);
+        expect(takes(PlaceQuery, input)).toBe(length >= 3 && length <= 120);
+        if (takes(PlaceQuery, input))
+          expect(read(PlaceQuery, input)).toBe(text);
       }),
     );
   });
@@ -117,7 +117,6 @@ describe("what cannot be taken", () => {
     .oneof(
       fc.constantFrom(" ", "").map((title) => ({ field: "title", title })),
       long(121).map((title) => ({ field: "title", title })),
-      long(2001).map((description) => ({ field: "notes", description })),
       word.map((email) => ({
         field: "guests",
         guests: [{ name: "", email }],

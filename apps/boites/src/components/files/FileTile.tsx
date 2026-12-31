@@ -8,6 +8,7 @@ import { FileSize } from "@shikanime-studio/std";
 import { useEntryMenu } from "../../hooks/files/useEntryMenu";
 import { useFileMenu } from "../../hooks/files/useFileMenu";
 import { useWords } from "../../i18n/messages";
+import { EntryAttribute } from "../../lib/files/addresses";
 import { FileState } from "./FileState";
 
 export interface ShownFileProps {
@@ -32,7 +33,10 @@ export function FileTile({
   const ofFile = useFileMenu(file, held);
   const ofAny = useEntryMenu(file, onDo);
   return (
-    <li className="border-border bg-body flex min-w-0 flex-col border">
+    <li
+      className="border-border bg-body flex min-w-0 flex-col border"
+      {...{ [EntryAttribute]: file.there ?? file.id }}
+    >
       <button
         aria-label={t("files.preview", { name: file.name })}
         className="bg-surface relative block aspect-square w-full cursor-pointer overflow-hidden"

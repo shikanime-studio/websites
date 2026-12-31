@@ -26,7 +26,7 @@ import {
   TooManyPixels,
   UnreadablePhoto,
 } from "../errors";
-import { ExportOptionsSchema } from "../output";
+import { ExportOptionsSchema, WatermarkSchema } from "../output";
 
 /** Everything the image worker can be asked, and what it answers with. */
 
@@ -150,6 +150,7 @@ export class ImageRpcs extends RpcGroup.make(
         ...drawnWith,
         named: Schema.optional(NamedStepsSchema),
         packet: Schema.optional(Schema.Uint8Array),
+        watermark: Schema.optional(WatermarkSchema),
       }),
     },
     success: BlobSchema,

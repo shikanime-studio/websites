@@ -30,6 +30,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "following.kicker": "Your list",
     "search.label": "Search merch, artists, characters and conventions",
     "search.placeholder": "Search merch, artists, conventions",
+    "search.everywhere": "Search all of Reiya for “{query}”",
     "search.clear": "Clear search",
     "search.kicker": "Search",
     "search.count":
@@ -195,6 +196,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.label":
       "Chercher du merch, des artistes, des personnages et des conventions",
     "search.placeholder": "Merch, artistes, conventions",
+    "search.everywhere": "Chercher « {query} » dans tout Reiya",
     "search.clear": "Effacer la recherche",
     "search.kicker": "Recherche",
     "search.count":
@@ -360,6 +362,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "following.kicker": "あなたのリスト",
     "search.label": "グッズ、アーティスト、キャラクター、イベントを検索",
     "search.placeholder": "グッズ、アーティスト、イベントを検索",
+    "search.everywhere": "Reiya全体で「{query}」を検索",
     "search.clear": "検索をクリア",
     "search.kicker": "検索",
     "search.count":

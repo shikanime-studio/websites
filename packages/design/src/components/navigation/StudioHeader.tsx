@@ -9,6 +9,8 @@ import { browserLink } from "./browser-link";
 import { PageLink } from "./PageLink";
 import { StudioApps } from "./StudioApps";
 import { StudioMoreLink } from "./StudioMoreLink";
+import { StudioSearchKey } from "./StudioSearchKey";
+import { StudioSearchLine } from "./StudioSearchLine";
 
 /** The first page of an app. It is called Home where the app gives no name. */
 export interface StudioHome {
@@ -40,6 +42,13 @@ const isMorePage = (
   page: StudioHeaderLink | StudioMorePage,
 ): page is StudioMorePage => "purpose" in page;
 
+/** How the search of the app is opened. */
+export interface StudioSearch {
+  onOpen: () => void;
+  /** The keys that open it too, as they are called on this device. */
+  keys?: string | undefined;
+}
+
 /** Lets each app keep its own router for internal navigation. */
 export interface RenderLinkProps {
   href: string;
@@ -69,6 +78,11 @@ export interface StudioHeaderProps {
   actions?: ReactNode;
   /** The warning sign, there only while something is wrong. */
   attention?: ReactNode;
+  /**
+   * Opens the search of the app. It has a key of its own, and on a phone it is
+   * behind the app's name.
+   */
+  search?: StudioSearch;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
   /** The address of the app's `StudioSettings`, in what its key opens. */
@@ -94,6 +108,7 @@ export function StudioHeader({
   links = [],
   more = [],
   center,
+  search,
   menu,
   renderLink = browserLink,
   ...keys
@@ -111,6 +126,7 @@ export function StudioHeader({
           home={home}
           pages={[...links.filter(isMorePage), ...more]}
           renderLink={renderLink}
+          search={search}
         />
         <HeaderLinks
           label={brand.name}
@@ -119,7 +135,7 @@ export function StudioHeader({
         />
         {menu ? <div className="studio-header__menu">{menu}</div> : null}
         {center ? <div className="studio-header__center">{center}</div> : null}
-        <HeaderKeys {...keys} renderLink={renderLink} />
+        <HeaderKeys {...keys} renderLink={renderLink} search={search} />
       </div>
     </header>
   );
@@ -130,10 +146,12 @@ function Brand({
   home,
   pages,
   renderLink,
+  search,
 }: {
   home: StudioHeaderLink & { name: string };
   pages: readonly StudioMorePage[];
   renderLink: RenderLink;
+  search: StudioSearch | undefined;
 }) {
   return (
     <div className="studio-brand">
@@ -146,15 +164,18 @@ function Brand({
         })}
       </Tooltip>
       <StudioApps current={home.name}>
-        {pages.length > 0
-          ? pages.map((page) => (
+        {search || pages.length > 0 ? (
+          <>
+            {search ? <StudioSearchLine {...search} /> : null}
+            {pages.map((page) => (
               <StudioMoreLink
                 key={page.href}
                 page={page}
                 renderLink={renderLink}
               />
-            ))
-          : null}
+            ))}
+          </>
+        ) : null}
       </StudioApps>
     </div>
   );
@@ -217,15 +238,17 @@ function HeaderKeys({
   settings,
   user,
   renderLink,
+  search,
 }: Pick<
   StudioHeaderProps,
   "actions" | "attention" | "news" | "settings" | "user"
-> & { renderLink: RenderLink }) {
+> & { renderLink: RenderLink; search: StudioSearch | undefined }) {
   return (
     <div className="studio-header__actions">
       <div className="studio-header__own">{actions}</div>
       <div className="studio-header__group">
         {attention ? <div className="studio-attention">{attention}</div> : null}
+        {search ? <StudioSearchKey {...search} /> : null}
         {news}
         <SettingsKey href={settings} renderLink={renderLink} />
       </div>

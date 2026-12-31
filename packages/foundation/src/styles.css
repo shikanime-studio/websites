@@ -1,2 +1,72 @@
 /* Tailwind does not look for class names in packages by itself. */
 @source "./";
+
+/* A thin line with heavy corners, as in a viewfinder. */
+.spotlight {
+  --corner: linear-gradient(var(--color-accent), var(--color-accent));
+  --long: min(18px, 40%);
+  --thick: 4px;
+
+  position: absolute;
+  border: 1px solid var(--color-accent);
+  background:
+    var(--corner) 0 0 / var(--long) var(--thick),
+    var(--corner) 0 0 / var(--thick) var(--long),
+    var(--corner) 100% 0 / var(--long) var(--thick),
+    var(--corner) 100% 0 / var(--thick) var(--long),
+    var(--corner) 0 100% / var(--long) var(--thick),
+    var(--corner) 0 100% / var(--thick) var(--long),
+    var(--corner) 100% 100% / var(--long) var(--thick),
+    var(--corner) 100% 100% / var(--thick) var(--long);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+}
+
+/* It dims the page itself, all but what it is around. */
+.spotlight[data-state="marked"] {
+  box-shadow: 0 0 0 200vmax var(--color-overlay);
+  transition: all var(--duration-fast) var(--ease-standard);
+  transition-property: left, top, width, height;
+}
+
+body:has(.spotlight[data-state="marked"]) dialog::backdrop {
+  background-color: transparent !important;
+}
+
+/* Clear enough to see where something is, while the search is open. */
+dialog:has([data-search])::backdrop {
+  /* Astryx says it with seven ids, to win from any other style. */
+  backdrop-filter: none !important;
+}
+
+/* It flickers three times and goes by itself. That is no more than three
+   flashes in a second, which is as fast as is safe for everyone. */
+.spotlight[data-state="chosen"] {
+  animation: spotlight 2400ms linear both;
+}
+
+@keyframes spotlight {
+  0%,
+  14%,
+  28%,
+  42%,
+  85% {
+    opacity: 1;
+  }
+
+  7%,
+  21%,
+  35% {
+    opacity: 0.1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight[data-state="chosen"] {
+    animation: none;
+  }
+}

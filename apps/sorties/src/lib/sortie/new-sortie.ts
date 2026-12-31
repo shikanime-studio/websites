@@ -47,7 +47,6 @@ export const createSortie = Effect.fnUntraced(function* (
       .values({
         ...input,
         ...window,
-        description: input.description || null,
         locationName: input.locationName || null,
         locationAddress: input.locationAddress || null,
         kind: "outing",

@@ -44,6 +44,7 @@ A sortie used to be an outing or a photoshoot, which had a photographer, a
 client, roles, characters, a public page and a project in Fade. Now there is one
 kind. Nothing that was stored is deleted, and nothing new is written to it:
 
+- `sortie.description` has the notes that a sortie could have.
 - `sortie.kind` and `sortie.status` are kept. `completed` and `delivered` still
   say that a sortie without a date is over.
 - `sortie.requested_by` is the one who made it. On a photoshoot it is the client,
@@ -202,8 +203,10 @@ sequenceDiagram
   which is read again after a minute.
 - A page is connected only while its map was seen and the tab is in front, or
   while it shares.
-- Each kind of news has one key for each person and sortie. Accounts leaves out
-  what it was told before.
+- The others are told each time that someone begins to share, and once when that
+  person arrives. The page sends when they began with each position. That is part
+  of the key of the news, and Accounts leaves out what it was told before. So
+  connecting again tells nobody.
 
 ## Changes without a connection
 

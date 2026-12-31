@@ -238,6 +238,44 @@ test("a shape stays under the pointer in a turned, zoomed photo", async ({
   expect(await valueOf(page, "Center Y")).toBeLessThan(0.5);
 });
 
+test("the hand moves the photo by a shape, and the arrow moves the shape", async ({
+  page,
+}) => {
+  await addStep(page, "Radial gradient");
+  const tool = (name: string) =>
+    page.getByRole("group", { name: "Zoom" }).getByRole("button", { name });
+  const isInUse = (name: string) =>
+    expect(tool(name)).toHaveAttribute("aria-pressed", "true");
+  const by = await generated("way", fc.integer({ min: 30, max: 60 }));
+  const dragCenter = async () => {
+    const from = await placeOf(page, "center");
+    const to: Place = [from[0] + by, from[1] - by];
+    await drag(page, from, to);
+    await expect
+      .poll(async () => {
+        const [x, y] = await placeOf(page, "center");
+        return Math.hypot(x - to[0], y - to[1]);
+      })
+      .toBeLessThan(2);
+  };
+  const middle = () => onPage(page, Middle);
+
+  await isInUse("Select");
+  await page.keyboard.press("h");
+  await isInUse("Move the photo");
+  const start = await middle();
+  await dragCenter();
+  expect((await middle())[0]).toBeCloseTo(start[0] + by, 0);
+  await expectValue(page, "Center X", 0.5);
+
+  await page.keyboard.press("v");
+  await isInUse("Select");
+  const moved = await middle();
+  await dragCenter();
+  expect(await middle()).toEqual(moved);
+  expect(await valueOf(page, "Center X")).toBeGreaterThan(0.5);
+});
+
 test("a finger moves a shape, and not the photo", async ({ page }) => {
   await addStep(page, "Radial gradient");
   const [x, y] = await placeOf(page, "center");

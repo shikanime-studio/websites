@@ -50,6 +50,15 @@ export const workspaceAtom = writable(
   },
 );
 
+/**
+ * Whether a photo is worked on, and not only looked at. A phone that shows only
+ * the photo is still in Edit.
+ */
+export const isEditingAtom = make((get) => {
+  const workspace = get(workspaceAtom);
+  return workspace !== "library" && workspace !== "export";
+});
+
 const shownToolsAtom = keepAlive(
   make<Partial<Readonly<Record<Workspace, string>>>>({}),
 );

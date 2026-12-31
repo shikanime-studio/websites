@@ -15,7 +15,7 @@ const Panels = {
     ...["histogram", "waveform", "parade", "vectorscope"],
     ...["frame", "color", "effects"],
   ],
-  Export: ["export", "exportTo", "versions"],
+  Export: ["export", "exportTo", "watermark", "versions"],
   Library: ["project", "sort", "copy", "filter"],
 };
 const cases = fc.oneof(
@@ -38,9 +38,10 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
       space(["preview"], false),
       { ...space([id], false), size },
       space(
-        [...Panels.Edit, ...Panels.Library, "exportTo"].filter(
-          (one) => one !== id,
-        ),
+        [
+          ...[...Panels.Edit, ...Panels.Library],
+          ...["exportTo", "watermark"],
+        ].filter((one) => one !== id),
         true,
       ),
     ],

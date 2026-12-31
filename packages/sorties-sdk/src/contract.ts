@@ -18,7 +18,6 @@ import { Rpc, RpcGroup } from "effect/rpc";
 /** What the server can find wrong with what someone filled in. */
 export const Field = Schema.Literals([
   "guests",
-  "notes",
   "title",
   // Too long, mostly.
   "other",
@@ -88,7 +87,6 @@ export const Guest = Schema.Struct({
 export const Sortie = Schema.Struct({
   id: Schema.String,
   title: Schema.String,
-  description: Schema.NullOr(Schema.String),
   status: Status,
   startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
@@ -129,7 +127,6 @@ export const StudioPerson = Schema.Struct({
 export const SharedSortie = Schema.Struct({
   id: Schema.String,
   title: Schema.String,
-  description: Schema.NullOr(Schema.String),
   status: Status,
   startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
@@ -258,7 +255,6 @@ export const CreateSortieInput = Schema.Struct({
   shareToken: Schema.optional(Schema.String),
   window: Schema.optional(Window),
   title: Schema.String,
-  description: Schema.String,
   startsLocal: Schema.optional(Schema.String),
   locationName: Schema.String,
   locationAddress: Schema.String,
@@ -314,10 +310,6 @@ const mine = RpcGroup.make(
   Rpc.make("setPlace", {
     payload: Schema.Struct({ token: Schema.String, ...Place.fields }),
     error: Schema.Union([SortieNotFound, NotAllowed]),
-  }),
-  Rpc.make("setNotes", {
-    payload: Schema.Struct({ token: Schema.String, notes: Schema.String }),
-    error: Schema.Union([SortieNotFound, NotAllowed, Unfit]),
   }),
   Rpc.make("setGuests", {
     payload: Schema.Struct({

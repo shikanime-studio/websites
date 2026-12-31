@@ -1,13 +1,17 @@
 import type { StudioHeaderProps, StudioHome } from "@shikanime-studio/design";
 import type { SiteName } from "@shikanime-studio/sdk/site";
+import type { Searched } from "../../search/search";
+import type { SearchHotkey } from "../../search/use-open-search";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { StudioHeader } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useHelpPages } from "../../guide/use-help-pages";
+import { useOpenSearch } from "../../search/use-open-search";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { Attention } from "../attention/Attention";
 import { SessionMenu } from "../auth/SessionMenu";
 import { NewsBell } from "../news/NewsBell";
+import { AppSearch } from "../search/AppSearch";
 
 export interface AppHeaderProps extends Pick<
   StudioHeaderProps,
@@ -19,6 +23,12 @@ export interface AppHeaderProps extends Pick<
   home: StudioHome;
   /** Opens their account, in Accounts itself. */
   onAccount?: () => void;
+  /** What the search finds here, with the pages and settings of every app. */
+  searched?: Searched;
+  /** The keys of the search, for an app where they can be changed. */
+  searchHotkey?: SearchHotkey;
+  /** What the search can be asked for, when it is more than names. */
+  searchHint?: string;
   settings?: string;
   /** Where they sign in, when the app has a page for it. Null when on it. */
   signInPage?: string | null;
@@ -37,39 +47,54 @@ export function AppHeader({
   home,
   links = [],
   onAccount,
+  searched,
+  searchHotkey,
+  searchHint,
   settings = "/settings",
   signInPage,
   ...own
 }: AppHeaderProps) {
   const help = useHelpPages();
+  const search = useOpenSearch(searchHotkey);
   return (
-    <StudioHeader
-      {...own}
-      actions={
-        <>
-          {actions}
-          <AssistantButton settings={settings} />
-        </>
-      }
-      attention={<Attention />}
-      brand={{ name: oneTapApps[app], ...home }}
-      links={links}
-      more={help}
-      news={
-        <NewsBell
-          accountsSite={accountsSite}
-          app={app}
-          signInPage={signInPage}
-        />
-      }
-      renderLink={RouterLink}
-      settings={settings}
-      user={
-        <SessionMenu
-          signInPage={signInPage}
-          {...(onAccount ? { onAccount } : {})}
-        />
-      }
-    />
+    <>
+      <AppSearch
+        app={oneTapApps[app]}
+        hint={searchHint}
+        home={home}
+        pages={[...links, ...help]}
+        searched={searched}
+        settings={settings}
+      />
+      <StudioHeader
+        {...own}
+        actions={
+          <>
+            {actions}
+            <AssistantButton settings={settings} />
+          </>
+        }
+        attention={<Attention />}
+        brand={{ name: oneTapApps[app], ...home }}
+        links={links}
+        more={help}
+        news={
+          <NewsBell
+            accountsSite={accountsSite}
+            app={app}
+            signInPage={signInPage}
+          />
+        }
+        renderLink={RouterLink}
+        search={search}
+        settings={settings}
+        user={
+          <SessionMenu
+            signInPage={signInPage}
+            {...(onAccount ? { onAccount } : {})}
+          />
+        }
+      />
+    </>
   );
 }

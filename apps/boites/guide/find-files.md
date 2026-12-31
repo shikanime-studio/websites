@@ -16,6 +16,13 @@ It looks through all your folders at once, and at names only. Capitals and
 accents don't matter. It works without a connection too, for all that Boites had
 when you last opened it, and for what still waits on your device.
 
+## Search from any page
+
+Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
+part of a name. It finds your files and folders, the pages and the settings. A
+line on the page shows where it is. `Enter` takes you there. On a phone, press
+the name of the app, then **Search**.
+
 ## See files as a list
 
 Press the button beside **New folder** to go from pictures to a list, and back.

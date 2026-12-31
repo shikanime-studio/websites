@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { usePointedBox } from "../../hooks/pointing/usePointedBox";
+import { usePointedBox } from "../../pointing/use-pointed-box";
 
 /**
  * Shows where a found thing is. It lies over the whole page, and under the

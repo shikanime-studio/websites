@@ -39,7 +39,6 @@ const moments = fc.tuple(instants, zones).map(([instant, timeZone]) => ({
 }));
 const events = fc.record<CalendarInput>({
   title: texts,
-  details: texts,
   location: texts,
   startsLocal: moments.map(({ wall }) => wall),
   timeZone: zones,
@@ -206,7 +205,7 @@ describe("the link to Google Calendar", () => {
         const said = read(event);
         expect(said.get("text")).toBe(event.title);
         expect(said.get("location")).toBe(event.location);
-        expect(said.get("details")?.endsWith(event.url)).toBe(true);
+        expect(said.get("details")).toBe(event.url);
         expect(said.get("dates")).toBe(rangeOf(event).join("/"));
         expect(said.get("add")).toBe(
           event.guests.map(({ email }) => email).join(",") || null,
@@ -251,7 +250,7 @@ describe("the calendar file", () => {
         expect(valueOf(lines, "UID")).toBe(uid);
         expect(valueOf(lines, "SUMMARY")).toBe(kept(event.title));
         expect(valueOf(lines, "LOCATION")).toBe(kept(event.location));
-        expect(valueOf(lines, "DESCRIPTION")?.endsWith(event.url)).toBe(true);
+        expect(valueOf(lines, "DESCRIPTION")).toBe(event.url);
         expect(valueOf(lines, "DTSTART")).toBe(start);
         expect(valueOf(lines, "DTEND")).toBe(end);
       }),
@@ -302,7 +301,6 @@ describe("the calendar file", () => {
       buildIcs(
         {
           title: "",
-          details: "",
           location: "",
           startsLocal: "2026-11-14T15:30",
           timeZone: "UTC",

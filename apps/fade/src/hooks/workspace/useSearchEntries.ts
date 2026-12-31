@@ -1,15 +1,10 @@
+import type { Whereabouts } from "@shikanime-studio/foundation/pointing";
+import type { SearchEntry as Entry } from "@shikanime-studio/foundation/search";
 import type { LucideIcon } from "lucide-react";
-import type { Whereabouts } from "../../lib/pointing/whereabouts";
-import type { SearchEntry } from "../../lib/workspace/search";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { GuideAddress } from "@shikanime-studio/foundation/guide";
-import { Spot } from "@shikanime-studio/guide";
-import * as Pages from "@shikanime-studio/guide/pages";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
-  BookOpen,
   Bug,
   CheckCheck,
   ClipboardPaste,
@@ -17,16 +12,14 @@ import {
   Image,
   Keyboard,
   LayoutDashboard,
-  Megaphone,
   Plus,
-  Puzzle,
   RotateCcw,
-  Settings,
   Split,
   Store,
   Undo2,
   WandSparkles,
 } from "lucide-react";
+import { useAmount } from "../../i18n/amounts";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
@@ -56,7 +49,7 @@ import {
   WorkspaceIcons,
 } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
-import { placesAtom, pluginsAtom } from "../../lib/plugins/plugin-atoms";
+import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
 import { askedGroupAtom } from "../../lib/workspace/group-atoms";
 import {
@@ -69,7 +62,6 @@ import { canChange, isOwnGroup } from "../../lib/workspace/tool-groups";
 import { allToolsOf } from "../../lib/workspace/tools";
 import {
   isEditGroup,
-  isWorkspace,
   modulesOf,
   workspaceOf,
   Workspaces,
@@ -88,11 +80,17 @@ import { useTools } from "./useTools";
 import { useTroubleshoot } from "./useTroubleshoot";
 import { useWorkspace } from "./useWorkspace";
 
+/** An entry of Fade, whose icon is drawn once it is found. */
+export interface SearchEntry extends Omit<Entry, "icon"> {
+  readonly icon?: LucideIcon;
+}
+
 /** The workspaces, their tools, and every slider of those. */
 function useToolEntries(): readonly SearchEntry[] {
   const t = useWords();
   const modules = useModuleWords();
-  const { open, openPlace } = useWorkspace();
+  const amount = useAmount();
+  const { open } = useWorkspace();
   const titleOf = useTitles();
   const { show } = useToolGroups();
   const { files } = useGallery();
@@ -101,34 +99,27 @@ function useToolEntries(): readonly SearchEntry[] {
   const goTo = useGoToTool();
   const dispatch = useAtomSet(editActionAtom);
   const plugins = useAtomValue(pluginsAtom);
-  const allPlaces = useAtomValue(placesAtom);
   const allTools = useTools();
   const where = useWhereabouts();
 
-  const workspaces = Workspaces.map((id) => ({
-    id: `workspace:${id}`,
-    ...{ group: t("workspaces"), label: t(`workspace.${id}`) },
-    icon: WorkspaceIcons[id],
-    where: isEditGroup(id) ? where.panel(id) : where.place(id),
-    run: () => {
-      if (isPhone || !isEditGroup(id)) {
-        open(id);
-        return;
-      }
-      show(id);
-      seek({ tool: soughtGroup(id) });
-    },
-  }));
-  // The Library is a workspace as well. A phone has only those.
-  const places = allPlaces
-    .filter(({ id }) => !isPhone && !isWorkspace(id))
-    .map(({ id, title, icon }) => ({
-      id: `place:${id}`,
-      ...{ group: t("workspaces"), label: t(title), icon },
-      where: where.place(id),
-      run: () => openPlace(id),
-    }));
-  if (files.length === 0) return [...places, ...workspaces];
+  // Where there is room for panels, the others are pages of the header.
+  const workspaces = Workspaces.filter((id) => isPhone || isEditGroup(id)).map(
+    (id) => ({
+      id: `workspace:${id}`,
+      ...{ group: t("workspaces"), label: t(`workspace.${id}`) },
+      icon: WorkspaceIcons[id],
+      where: isEditGroup(id) ? where.panel(id) : where.place(id),
+      run: () => {
+        if (isPhone || !isEditGroup(id)) {
+          open(id);
+          return;
+        }
+        show(id);
+        seek({ tool: soughtGroup(id) });
+      },
+    }),
+  );
+  if (files.length === 0) return workspaces;
 
   const tools = Workspaces.flatMap((workspace) =>
     allToolsOf(workspace, allTools)
@@ -150,8 +141,16 @@ function useToolEntries(): readonly SearchEntry[] {
       .filter(([param]) => plugin.id !== crop.id || param === "angle")
       .map(([param, { group, min, max }]) => ({
         id: `slider:${plugin.id}.${param}`,
-        ...{ group: t("search.sliders"), range: { min, max } },
+        ...{ group: t("search.sliders"), isSearchedOnly: true },
         label: modules.param(plugin, param),
+        range: {
+          ...{ min, max },
+          labelAt: (value: number) =>
+            t("search.setTo", {
+              label: modules.param(plugin, param),
+              amount: amount(value),
+            }),
+        },
         icon: toolIcon(plugin.id),
         detail: group
           ? t("search.inGroup", {
@@ -159,7 +158,6 @@ function useToolEntries(): readonly SearchEntry[] {
               group: modules.group(group),
             })
           : modules.label(plugin),
-        isSearchedOnly: true,
         where: where.tool(workspaceOf(plugin), plugin.id, param),
         run: (value?: number) => {
           goTo(workspaceOf(plugin), { tool: plugin.id, param });
@@ -172,7 +170,7 @@ function useToolEntries(): readonly SearchEntry[] {
         },
       })),
   );
-  return [...places, ...workspaces, ...tools, ...sliders];
+  return [...workspaces, ...tools, ...sliders];
 }
 
 /** The groups that people made, and what makes more of them. A phone has none. */
@@ -408,25 +406,12 @@ function usePanelEntries(): readonly SearchEntry[] {
   ];
 }
 
-/** The pages of the guide, by what they are about. */
-function useGuideEntries(): readonly SearchEntry[] {
-  const t = useWords();
-  const navigate = useNavigate();
-  return Pages.all.map(({ path, title }) => ({
-    id: `guide:${path}`,
-    ...{ group: t("guide"), label: title, isSearchedOnly: true },
-    icon: BookOpen,
-    run: () => void navigate({ href: Spot.toAddress(GuideAddress, { path }) }),
-  }));
-}
-
 /** Everything that the search can find and do now. */
 export function useSearchEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { files, selectFile } = useGallery();
   const { workspace } = useSearch({ from: "/project/{-$project}" });
   const navigate = useNavigate();
-  const words = useStudioWords();
   const troubleshoot = useTroubleshoot();
   const where = useWhereabouts();
   return [
@@ -434,7 +419,6 @@ export function useSearchEntries(): readonly SearchEntry[] {
     ...useGroupEntries(),
     ...useEditEntries(),
     ...usePanelEntries(),
-    ...useGuideEntries(),
     ...files.map(({ name }, index) => ({
       id: `photo:${name}`,
       ...{ group: t("photos"), label: name, isSearchedOnly: true },
@@ -443,22 +427,10 @@ export function useSearchEntries(): readonly SearchEntry[] {
       run: () => selectFile(index),
     })),
     {
-      ...{ id: "projects", group: "Fade", label: t("fade.projects") },
-      icon: toolIcon("project"),
-      where: where.page("/"),
-      run: () => void navigate({ to: "/" }),
-    },
-    {
       ...{ id: "new-project", group: "Fade", label: t("project.new") },
       icon: Plus,
       where: where.page("/"),
       run: () => void navigate({ to: "/", search: { new: true } }),
-    },
-    {
-      ...{ id: "plugins", group: "Fade", label: t("plugins") },
-      icon: Puzzle,
-      where: where.page("/modules"),
-      run: () => void navigate({ to: "/modules", search: { workspace } }),
     },
     {
       ...{ id: "marketplace", group: "Fade", label: t("plugins.look") },
@@ -485,17 +457,6 @@ export function useSearchEntries(): readonly SearchEntry[] {
           to: "/settings",
           search: { workspace, section: "shortcuts" },
         }),
-    },
-    {
-      ...{ id: "whats-new", group: "Fade", label: words.whatsNew },
-      icon: Megaphone,
-      run: () => void navigate({ to: "/whats-new", search: { workspace } }),
-    },
-    {
-      ...{ id: "settings", group: "Fade", label: t("fade.settings") },
-      icon: Settings,
-      where: where.page("/settings"),
-      run: () => void navigate({ to: "/settings", search: { workspace } }),
     },
   ];
 }

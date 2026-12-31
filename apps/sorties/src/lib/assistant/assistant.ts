@@ -104,7 +104,6 @@ const readingAnswers = (
       value: {
         ...outlineOf(sortie),
         about: shared?.subjects.map(subjectText) ?? [],
-        notes: sortie.description,
         isRunByUser: plan.viewer === "owner",
         people: plan.people.map(({ name }) => ({ name })),
         lookingForDate: {
@@ -127,7 +126,6 @@ const creatingAnswers = (
     const made = yield* client("createSortie", {
       shareToken: createShareToken(),
       title: asked.title.trim(),
-      description: asked.notes ?? "",
       ...placeNamed(asked.place ?? ""),
       timezone: timeZone,
       guests: [],
@@ -144,7 +142,7 @@ const creatingAnswers = (
 
 const changingAnswers = (
   registry: AtomRegistry,
-): Pick<Answers, "set_days" | "set_notes" | "set_place"> => {
+): Pick<Answers, "set_days" | "set_place"> => {
   /** Has one of the user's sorties changed by its token. */
   const changing = Effect.fnUntraced(function* <
     A,
@@ -156,11 +154,6 @@ const changingAnswers = (
     yield* touched(registry, sortie);
   });
   return {
-    set_notes: Effect.fnUntraced(function* ({ sortie, notes }) {
-      const client = yield* Client;
-      yield* changing(sortie, (token) => client("setNotes", { token, notes }));
-      return { value: { sortie, notes } };
-    }),
     set_place: Effect.fnUntraced(function* ({ sortie, place }) {
       const client = yield* Client;
       yield* changing(sortie, (token) =>

@@ -18,8 +18,6 @@ describe("sharedParts", () => {
           files: false,
           positions: of.moment === "day",
           link: false,
-          notes: false,
-          brief: true,
         });
       }),
     );
@@ -39,20 +37,10 @@ describe("sharedParts", () => {
       ),
     );
   });
-
-  it("shows the notes once, to write or to read", async () => {
-    await fc.assert(
-      fc.property(shared, (of) => {
-        const { notes, brief } = sharedParts(of);
-        expect(notes).toBe(!brief);
-        expect(notes).toBe(of.standing === "owner");
-      }),
-    );
-  });
 });
 
 /** All there are. */
-const PARTS = 10;
+const PARTS = 8;
 
 describe("pageOrder", () => {
   const asked = fc.record({
@@ -74,9 +62,9 @@ describe("pageOrder", () => {
     await fc.assert(
       fc.property(asked, (of) => {
         const read = pageOrder(of).filter((name) =>
-          ["whenWhere", "people", "notes", "subjects"].includes(name),
+          ["whenWhere", "people", "subjects"].includes(name),
         );
-        expect(read).toEqual(["whenWhere", "people", "notes", "subjects"]);
+        expect(read).toEqual(["whenWhere", "people", "subjects"]);
       }),
     );
   });

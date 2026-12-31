@@ -33,7 +33,7 @@ export const tools = {
     edits: false,
     title: "Get a sortie",
     description:
-      "One sortie with its notes, what it is about in another app, such as reiya:<id of a convention>, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
+      "One sortie: what it is about in another app, such as reiya:<id of a convention>, the names of who takes part, and the days that a date is looked for in. Email addresses and calendars are left out.",
     input: Schema.Struct({ sortie: SortieId }),
   },
   create_sortie: {
@@ -47,23 +47,10 @@ export const tools = {
         Schema.isMaxLength(120),
         Schema.isPattern(/\S/),
       ).annotate({ description: "What it is, in a few words" }),
-      notes: Schema.optionalKey(
-        text(2000, "What to know about it, such as what to bring"),
-      ),
       place: Schema.optionalKey(text(200, "Where, by its name or address")),
       firstDay: Schema.optionalKey(Day),
       days: Schema.optionalKey(days),
       minutes: Schema.optionalKey(minutes),
-    }),
-  },
-  set_notes: {
-    edits: true,
-    title: "Change the notes",
-    description:
-      "Put these notes in the place of those of a sortie that the user runs. Read them with get_sortie first, to keep what is still right.",
-    input: Schema.Struct({
-      sortie: SortieId,
-      notes: text(2000, "All of the new notes"),
     }),
   },
   set_place: {

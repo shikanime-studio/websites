@@ -16,7 +16,7 @@ import {
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
 /** Letters that do nothing before. */
-const free = [..."bcdefgijklmnqrstvwy"];
+const free = [..."bcdefgijklmnqrstwy"];
 
 /** The keys of a shortcut, which a press changes. */
 const keysOf = (page: Page, name: string) =>
@@ -158,6 +158,27 @@ test("the header says which keys search has now", async ({ page }) => {
   await expect(page.getByRole("tooltip")).toContainText(key.toUpperCase());
   await page.keyboard.press(`Alt+${key}`);
   await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+});
+
+test("the bar over the photo says which keys its tools have now", async ({
+  page,
+}) => {
+  const key = await generated("the new key", fc.constantFrom(...free));
+  const hand = page.getByRole("button", { name: "Move the photo" });
+  const isSaid = async (keys: string) => {
+    await hand.hover();
+    await expect(page.getByRole("tooltip")).toHaveText(
+      `Move the photo (${keys})`,
+    );
+  };
+  await isSaid("H");
+  await openSettings(page, "shortcuts");
+  await keysOf(page, "Move the photo with the hand").click();
+  await page.keyboard.press(key);
+  await leaveSettings(page);
+  await isSaid(key.toUpperCase());
+  await page.keyboard.press(key);
+  await expect(hand).toHaveAttribute("aria-pressed", "true");
 });
 
 test.describe("on a phone", () => {
