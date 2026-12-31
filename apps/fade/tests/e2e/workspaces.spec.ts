@@ -207,7 +207,7 @@ test("leaving Frame ends the crop", async ({ page }) => {
 test("an edge makes panels larger, folds them, and brings them back", async ({
   page,
 }) => {
-  const left = edge(page, "Width of Versions");
+  const left = edge(page, "Width of Photos");
   const widthOf = async () => (await boxOf(page, "Versions")).width;
   const photoHeight = async () =>
     (await photo(page, name).boundingBox())!.height;
@@ -222,20 +222,20 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await expect(versions(page)).toHaveCount(0);
 
   // The keyboard does the same.
-  const photos = edge(page, "Height of Photos");
+  const under = edge(page, "Height of Steps");
   const height = await photoHeight();
-  await photos.focus();
+  await under.focus();
   await page.keyboard.press("Enter");
-  await expect(button(page, `Select ${name}`)).toHaveCount(0);
+  await expect(panel(page, "Steps")).toHaveCount(0);
   await expect.poll(photoHeight).toBeGreaterThan(height + 30);
 
   // It is remembered.
   await openFolder(page, [{ name, bytes }]);
-  await expect(button(page, `Select ${name}`)).toHaveCount(0);
+  await expect(panel(page, "Steps")).toHaveCount(0);
   await expect(versions(page)).toHaveCount(0);
-  await photos.focus();
+  await under.focus();
   await page.keyboard.press("Enter");
-  await expect(button(page, `Select ${name}`)).toBeVisible();
+  await expect(panel(page, "Steps")).toBeVisible();
 
   // The Library has no versions, and the header has no key for them.
   const clock = page
@@ -279,7 +279,7 @@ test("a panel is dragged by its tab to anywhere around the photo", async ({
   await dragPanel(page, "Versions", { x: width - 5, y: 300 });
   await expect
     .poll(async () => (await boxOf(page, "Versions")).x)
-    .toBeGreaterThan((await boxOf(page, "Vectorscope")).x);
+    .toBeGreaterThan((await boxOf(page, "Edit")).x);
   await dragPanel(page, "Photos", { x: x + size.width / 2, y: y + 10 });
   await expect
     .poll(async () => (await boxOf(page, "Photos")).y)
@@ -322,9 +322,7 @@ test("the preview is a panel that is dragged like the others", async ({
   await expect.poll(() => xOf("Preview")).toBe(0);
   expect(await xOf("Versions")).toBeGreaterThan(0);
   await dragPanel(page, "Preview", { x: width - 3, y: height / 2 });
-  await expect
-    .poll(() => xOf("Preview"))
-    .toBeGreaterThan(await xOf("Vectorscope"));
+  await expect.poll(() => xOf("Preview")).toBeGreaterThan(await xOf("Edit"));
   // It still shows the photo, which was never taken away and put back.
   await expect(photo(page, name)).toBeVisible();
   await expect(stage).toHaveAttribute("data-kept", "yes");
@@ -351,26 +349,27 @@ test("the preview is a panel that is dragged like the others", async ({
 test("panels share a space as tabs, and fold to a title or icons", async ({
   page,
 }) => {
-  const scope = await boxOf(page, "Vectorscope");
+  const scope = await boxOf(page, "Levels");
   await dragPanel(page, "Versions", { x: scope.x + 200, y: scope.y + 10 });
   await expect(tab(page, "Versions")).toHaveAttribute("aria-selected", "true");
-  await expect(panel(page, "Vectorscope")).toHaveCount(0);
+  await expect(panel(page, "Levels")).toHaveCount(0);
   await tab(page, "Vectorscope").click();
   await expect(panel(page, "Vectorscope")).toBeVisible();
   await expect(versions(page)).toHaveCount(0);
   // The keyboard goes on from the tab that it chose.
   await expect(tab(page, "Vectorscope")).toBeFocused();
 
-  // Beside others they fold to a title, and the whole side to icons.
+  // Over others they fold to a row, and the whole side to a column of icons.
   await tab(page, "Vectorscope").dblclick();
   const icon = button(page, "Show Vectorscope");
   await expect(panel(page, "Vectorscope")).toHaveCount(0);
-  expect((await icon.boundingBox())!.width).toBeGreaterThan(60);
-  await button(page, "Hide Levels").click();
+  const other = button(page, "Show Levels");
+  const isBeside = async (along: "x" | "y") =>
+    (await icon.boundingBox())![along] !== (await other.boundingBox())![along];
+  expect([await isBeside("x"), await isBeside("y")]).toEqual([true, false]);
   await button(page, "Hide Edit").click();
-  await expect
-    .poll(async () => (await icon.boundingBox())!.width)
-    .toBeLessThan(60);
+  await expect.poll(() => isBeside("y")).toBe(true);
+  expect(await isBeside("x")).toBe(false);
   await button(page, "Show Versions").click();
   await expect(versions(page)).toHaveCount(1);
 
@@ -393,48 +392,51 @@ test("tabs are put in another order, and move together by their bar", async ({
       .first()
       .getByRole("tab")
       .evaluateAll((tabs) => tabs.map((one) => one.getAttribute("aria-label")));
-  expect(await names("Levels")).toEqual(["Levels", "Waveform", "Parade"]);
+  const started = ["Levels", "Waveform", "Parade", "Vectorscope"];
+  expect(await names("Levels")).toEqual(started);
 
   // Before the tab that it is let go on, and after it.
   const levels = (await tab(page, "Levels").boundingBox())!;
   await dragPanel(page, "Parade", { x: levels.x + 20, y: levels.y + 10 });
   await expect
     .poll(() => names("Parade"))
-    .toEqual(["Parade", "Levels", "Waveform"]);
+    .toEqual(["Parade", "Levels", "Waveform", "Vectorscope"]);
   const last = (await tab(page, "Waveform").boundingBox())!;
   await dragPanel(page, "Parade", {
     x: last.x + last.width - 5,
     y: last.y + 10,
   });
-  await expect
-    .poll(() => names("Parade"))
-    .toEqual(["Levels", "Waveform", "Parade"]);
+  await expect.poll(() => names("Parade")).toEqual(started);
 
   await drag(page, panel(page, "Parade").locator("[data-panel-grip]"), {
     ...{ x: 5, y: 300 },
   });
   await page.mouse.up();
   await expect.poll(async () => (await boxOf(page, "Parade")).x).toBe(0);
-  expect(await names("Parade")).toEqual(["Levels", "Waveform", "Parade"]);
+  expect(await names("Parade")).toEqual(started);
 
   await openFolder(page, [{ name, bytes }]);
   await expect.poll(async () => (await boxOf(page, "Parade")).x).toBe(0);
-  expect(await names("Parade")).toEqual(["Levels", "Waveform", "Parade"]);
+  expect(await names("Parade")).toEqual(started);
 });
 
-test("panels stay where an earlier Fade had them, for each place", async ({
+test("panels that this Fade does not have keep their spot", async ({
   page,
 }) => {
   await page.evaluate(() => {
-    const settings = {
-      panels: { versions: false, future: true },
-      arrangement: {
-        left: ["future", "scopes", "versions"],
-        right: ["tools"],
-        bottom: ["photos", "steps"],
-      },
-    };
-    localStorage.setItem("fade-settings", JSON.stringify(settings));
+    const space = (panel: string, isFolded = false) => ({
+      ...{ _tag: "space", panels: [panel], isFolded },
+    });
+    const column = (...parts: readonly object[]) => ({
+      ...{ _tag: "line", axis: "column", parts },
+    });
+    const parts = [
+      column(space("future"), space("scopes"), space("versions", true)),
+      column(space("preview"), space("photos"), space("steps")),
+      space("tools"),
+    ];
+    const grids = { edit: { _tag: "line", axis: "row", parts } };
+    localStorage.setItem("fade-settings", JSON.stringify({ grids }));
   });
   await openFolder(page, [{ name, bytes }]);
   // What was one panel then are tabs in its place.
@@ -484,9 +486,9 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
       ...{ minLength: 2, maxLength: 2 },
     }),
   );
-  const start = await boxOf(page, "Vectorscope");
-  await dragPanel(page, "Vectorscope", { x: 5, y: 300 });
-  await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
+  const start = await boxOf(page, "Levels");
+  await dragPanel(page, "Levels", { x: 5, y: 300 });
+  await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
 
   await open();
   await expect(layout("Fade's own")).not.toBeChecked();
@@ -495,7 +497,7 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(layout(first!)).toBeChecked();
   await choose("Fade's own");
-  await expect.poll(() => boxOf(page, "Vectorscope")).toEqual(start);
+  await expect.poll(() => boxOf(page, "Levels")).toEqual(start);
 
   // It gets another name, but not that of another one.
   await open();
@@ -516,7 +518,7 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   // It is there on the next visit, and the search knows it by its name.
   await openFolder(page, [{ name, bytes }]);
   await search(page, `use the layout ${second}`);
-  await expect.poll(async () => (await boxOf(page, "Vectorscope")).x).toBe(0);
+  await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
 
   // The Library has layouts of its own.
   await enter(page, "Library");
@@ -531,7 +533,7 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await expect(layout(second!)).toHaveCount(0);
   await page.keyboard.press("Escape");
   // The panels stay where they are.
-  expect((await boxOf(page, "Vectorscope")).x).toBe(0);
+  expect((await boxOf(page, "Levels")).x).toBe(0);
 });
 
 /** What is in front in each layout that comes with Fade, but the preview. */
@@ -542,9 +544,7 @@ const InFront = {
   },
   Color: {
     Simple: ["Edit"],
-    Color: ["Color", "Waveform", "Vectorscope", "Steps", "Versions"],
-    Retouching: ["Frame", "Versions"],
-    Sorting: ["Photos"],
+    Color: ["Edit", "Waveform", "Vectorscope", "Steps"],
   },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
 
@@ -605,14 +605,20 @@ const AllTabs = [
   ...["versions", "ask", "steps", "photos", "presets", "histogram", "waveform"],
   ...["parade", "vectorscope", "color", "effects", "frame"],
 ];
-/** One space with these tabs beside the photo, or folded under it. */
-const tabsIn = (panels: readonly string[], isFolded: boolean) => ({
-  ...{ _tag: "line", axis: isFolded ? "column" : "row" },
-  parts: [
-    { _tag: "space", panels: ["preview"], isFolded: false },
-    { _tag: "space", panels, isFolded, size: 180 },
-  ],
-});
+/** One space with these tabs beside the photo, or folded under the tools. */
+const tabsIn = (panels: readonly string[], isFolded: boolean) => {
+  const tabs = { _tag: "space", panels, isFolded, size: 180 };
+  const tools = { _tag: "space", panels: ["tools"], isFolded: false };
+  return {
+    ...{ _tag: "line", axis: "row" },
+    parts: [
+      { _tag: "space", panels: ["preview"], isFolded: false },
+      isFolded
+        ? { _tag: "line", axis: "column", parts: [tools, tabs], size: 180 }
+        : tabs,
+    ],
+  };
+};
 
 for (const look of ["open", "folded"] as const) {
   test(`tabs that have no room scroll, by wheel and finger, ${look}`, async ({
@@ -622,12 +628,11 @@ for (const look of ["open", "folded"] as const) {
       "the order of the tabs",
       fc.shuffledSubarray(AllTabs, { minLength: AllTabs.length }),
     );
-    // Folded, they have their names, for which this window is too narrow.
     await page.setViewportSize({ width: 800, height: 720 });
     await page.evaluate(
       (grid) => {
-        const layouts = { edit: grid };
-        localStorage.setItem("fade-settings", JSON.stringify({ layouts }));
+        const grids = { edit: grid };
+        localStorage.setItem("fade-settings", JSON.stringify({ grids }));
       },
       tabsIn(ids, look === "folded"),
     );
@@ -682,8 +687,8 @@ test("panels give way in a small window, and are as before after it", async ({
       { _tag: "line", axis: "row", parts: around },
       space(["color", "effects", "tools", "export", "photos"], 320),
     ];
-    const layouts = { edit: { _tag: "line", axis: "column", parts } };
-    localStorage.setItem("fade-settings", JSON.stringify({ layouts }));
+    const grids = { edit: { _tag: "line", axis: "column", parts } };
+    localStorage.setItem("fade-settings", JSON.stringify({ grids }));
   });
   await openFolder(page, [{ name, bytes }]);
   await expect(panel(page, "Color")).toBeVisible();
@@ -880,7 +885,8 @@ test("the graph is dragged at once, and a step once it is held", async ({
   await page.mouse.up();
   const moved = await boxOfStep("Radial 1");
   expect(moved.x - radial.x).toBeCloseTo(by.x, 0);
-  expect(moved.y - radial.y).toBeCloseTo(by.y, 0);
+  // It fits from top to bottom, and stays there.
+  expect(moved.y - radial.y).toBeCloseTo(0, 0);
   await expect(button(page, "Linear 1")).toHaveAttribute(
     "aria-pressed",
     "true",

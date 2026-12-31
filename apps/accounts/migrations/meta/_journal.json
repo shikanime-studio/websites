@@ -78,6 +78,13 @@
       "when": 1798654332239,
       "tag": "0011_projects_left",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798692297374,
+      "tag": "0012_credit",
+      "breakpoints": true
     }
   ]
 }

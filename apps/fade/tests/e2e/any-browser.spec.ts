@@ -141,7 +141,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   }
 
   for (const name of ["Levels", "Vectorscope"])
-    await expect(page.getByRole("region", { name })).toContainText(/no WebGPU/);
+    await expect(await openPanel(page, name)).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
   await page.getByRole("banner").getByRole("link", { name: "Export" }).click();

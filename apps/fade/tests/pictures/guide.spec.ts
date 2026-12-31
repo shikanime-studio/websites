@@ -247,11 +247,13 @@ test("a wrong color", async ({ page }) => {
   await press(page, "Tint", "ArrowRight", 25);
   await settled(page, yellow.name);
   await saveBeside("wrong-color", [before, await drawn(page, yellow.name)]);
+  await button(page, "Layouts").click();
+  const layouts = page.getByRole("dialog", { name: "Layouts" });
+  await layouts.getByText("Color", { exact: true }).click();
+  await expect(layouts).toHaveCount(0);
   await rest(page);
-  await shoot(Guide, page, "scopes", [
-    panel(page, "Levels"),
-    panel(page, "Vectorscope"),
-  ]);
+  await page.waitForTimeout(3000);
+  await shoot(Guide, page, "scopes");
 });
 
 test("a part of the photo", async ({ page }) => {

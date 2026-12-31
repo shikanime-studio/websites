@@ -6,9 +6,6 @@ import { PartSchema } from "./workspace/grid";
 import { ToolGroupSchema } from "./workspace/tool-groups";
 
 const Flag = Schema.optional(Schema.Boolean);
-const Stack = Schema.Array(Schema.String);
-const Shown = Schema.Record(Schema.String, Schema.Boolean);
-const Arranged = Schema.Struct({ left: Stack, right: Stack, bottom: Stack });
 
 /** Where the panels are, under a name of the user's own. */
 const SavedLayoutSchema = Schema.Struct({
@@ -19,15 +16,15 @@ export type SavedLayout = typeof SavedLayoutSchema.Type;
 
 /** What fade remembers between sessions. */
 export const SettingsSchema = Schema.Struct({
-  /** For each place, where its panels are around the photo. */
-  layouts: Schema.optional(Schema.Record(Schema.String, PartSchema)),
+  /**
+   * For each place, where its panels are around the photo. It was `layouts`
+   * until all places had one plan, so that everyone starts from that once.
+   */
+  grids: Schema.optional(Schema.Record(Schema.String, PartSchema)),
   /** For each place, those to go back to, oldest first. */
   savedLayouts: Schema.optional(
     Schema.Record(Schema.String, Schema.Array(SavedLayoutSchema)),
   ),
-  /** The same for all places, from before there was a grid. Only read. */
-  panels: Schema.optional(Shown),
-  arrangement: Schema.optional(Arranged),
   /** In which order the photos of every place are. */
   libraryOrder: Schema.optional(OrderSchema),
   /** What a phone has under the photo: the others, or the presets. */

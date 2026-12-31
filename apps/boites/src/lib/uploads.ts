@@ -23,7 +23,7 @@ import {
   uploads,
 } from "../schema";
 import { attempt, attemptOnce } from "./attempt";
-import { quotaFor, usedBy, usedByAll } from "./boxes";
+import { quotaFor, quotaWithCredit, usedBy, usedByAll } from "./boxes";
 import { eraseDropped } from "./contents";
 import {
   checkFree,
@@ -275,6 +275,25 @@ const whoseIsFull = (
     ({ used }) => (used + size > (quota ?? 0) ? new Full() : new StudioFull()),
   );
 
+/** Writes it down in what is free or else, for who has credit, past that. */
+const registerPaid = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+  id: string,
+  what: Upload,
+) {
+  const free = yield* quotaOf(store, box);
+  const result = yield* register(store, box, id, what, free);
+  const row = yield* lookUp(store, id);
+  if (row || result === "taken" || free === null) {
+    return { row, result, quota: free };
+  }
+  const quota = yield* quotaWithCredit(store, box);
+  if (quota <= free) return { row, result, quota };
+  const again = yield* register(store, box, id, what, quota);
+  return { row: yield* lookUp(store, id), result: again, quota };
+});
+
 const beginNew = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
@@ -283,9 +302,7 @@ const beginNew = Effect.fnUntraced(function* (
 ) {
   yield* check(store, box, what);
   yield* checkUnused(store, id);
-  const quota = yield* quotaOf(store, box);
-  const result = yield* register(store, box, id, what, quota);
-  const row = yield* lookUp(store, id);
+  const { row, result, quota } = yield* registerPaid(store, box, id, what);
   if (row) return yield* goOn(store, box, row, what);
   if (result === "taken") {
     return yield* new Unavailable({ message: "It was given up just now." });

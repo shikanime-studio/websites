@@ -356,6 +356,9 @@ importers:
       '@shikanime-studio/email':
         specifier: workspace:*
         version: link:../../packages/email
+      '@shikanime-studio/flags':
+        specifier: workspace:*
+        version: link:../../packages/flags
       '@shikanime-studio/foundation':
         specifier: workspace:*
         version: link:../../packages/foundation
@@ -453,6 +456,9 @@ importers:
       '@effect/platform-browser':
         specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../../packages/accounts-sdk
       '@shikanime-studio/boites-sdk':
         specifier: workspace:*
         version: link:../../packages/boites-sdk

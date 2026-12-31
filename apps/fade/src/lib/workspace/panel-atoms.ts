@@ -44,6 +44,15 @@ export interface Panel extends PanelSpot, PanelName {
 export const nameIn = (panel: Panel, place: string): PanelName =>
   panel.names?.[place] ?? panel;
 
+/** Room for an icon and a name of usual length. */
+const NamedWidth = 110;
+
+/** Whether a bar of tabs can say what each of them is, or has icons. */
+export const hasRoomForNames = (
+  panels: readonly Panel[],
+  width: number,
+): boolean => width >= panels.length * NamedWidth;
+
 /** The panels there are to put around the photo. */
 export class PanelList extends Context.Service<
   PanelList,

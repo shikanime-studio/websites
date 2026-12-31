@@ -10,6 +10,7 @@ app asks it who someone is and keeps no password of its own.
 - Settings: name, active sessions, and the apps that use the account.
 - Roles: developers register apps, admins look after them all and give roles.
 - Keeps the notifications of every app, which the bell in each of them shows.
+- Credit to pay for what isn't free, as an experiment in Stripe's test mode.
 - Asks before an app may use an account for the first time.
 - In English, French and Japanese.
 

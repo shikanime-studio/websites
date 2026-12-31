@@ -66,6 +66,7 @@ local database, so Accounts doesn't have to run.
 | `src/lib/storage/`        | what the settings show of that                 |
 | `src/lib/storages.ts`     | which storage a person or a content has        |
 | `src/lib/studio-room.ts`  | the room for everyone together                 |
+| `src/lib/credit/`         | what credit pays for, and taking it by the day |
 | `src/lib/changes.ts`      | what changed since                             |
 | `src/lib/keeps.ts`        | versions that are kept                         |
 | `src/lib/clean.ts`        | what is done once a day                        |
@@ -103,20 +104,22 @@ pnpm build && pnpm run deploy
 ```
 
 Its database, its bucket, its client in Accounts and its two secrets are there.
-Two things are left:
 
-- **Google Drive** is greyed out until `GOOGLE_CLIENT_SECRET` is set, with
-  `pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET --name boites`. It is the
-  secret of Boites' own client in the
-  [Google Cloud console](https://console.cloud.google.com/apis/credentials), the
-  one of `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. That client has to stay in the
-  same project at Google as Transfert's, or files that Transfert put there are
-  out of reach. A new secret there touches no other app.
-- **The menu** of the apps doesn't have it. Add it to `studioApps` in
-  `packages/design`.
+**Google Drive** is greyed out until `GOOGLE_CLIENT_SECRET` is set, with
+`pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET --name boites`. It is the
+secret of Boites' own client in the
+[Google Cloud console](https://console.cloud.google.com/apis/credentials), the
+one of `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. That client has to stay in the
+same project at Google as Transfert's, or files that Transfert put there are
+out of reach. A new secret there touches no other app.
 
 To change the room for everyone, change `STUDIO_ROOM_BYTES` in `wrangler.jsonc`.
 Keep all buckets of the studio within 10 GB.
+
+To let people keep more with [credit](./architecture.md#past-what-is-free),
+register Boites again in Accounts with `--own credit`, and make
+`STUDIO_ROOM_BYTES` larger than the free part of one person. Until both are done,
+nobody has more than what is free.
 
 To give someone room, run the command above with `--remote` in place of
 `--local`.

@@ -10,8 +10,6 @@ place. It has a page of its own, and each app asks it for the files that you
 allowed. To use it, read its
 [guide](https://boites.shikanime.studio/guide).
 
-> **Note:** Boites is online, but not in the menu of the apps yet.
-
 ## What it does
 
 - **A page for your files.** Folders, a search, previews of any file, and a bin.

@@ -31,6 +31,10 @@ export const studioApps = [
     href: "https://transfert.shikanime.studio",
   },
   {
+    name: "Boites",
+    href: "https://boites.shikanime.studio",
+  },
+  {
     name: "Accounts",
     href: "https://accounts.shikanime.studio",
   },

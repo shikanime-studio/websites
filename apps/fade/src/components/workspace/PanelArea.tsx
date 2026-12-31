@@ -66,7 +66,7 @@ export function PanelArea() {
             {look === "open" ? (
               <PanelFrame space={space} box={box} />
             ) : (
-              <FoldedPanels space={space} look={look} />
+              <FoldedPanels space={space} look={look} width={box.width} />
             )}
           </div>
         ))}
@@ -134,7 +134,7 @@ function Edge({ edge, seen }: { edge: PlacedEdge; seen: readonly string[] }) {
       <ResizeHandle
         direction={axis === "row" ? "horizontal" : "vertical"}
         hasDivider
-        isAlwaysVisible={isFolded}
+        isAlwaysVisible={false}
         isReversed={isReversed}
         label={t(axis === "row" ? "panel.width" : "panel.height", {
           panel: name,

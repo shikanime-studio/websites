@@ -51,6 +51,7 @@ test("every tool and panel that needs it can be asked what it is for", async ({
     }).toPass({ timeout: 20_000 });
   }
   for (const panel of ["Steps", "Levels", "Vectorscope", "Versions"]) {
+    await openPanel(page, panel);
     await expect(about(page, panel)).toBeVisible();
   }
   await enter(page, "Library");

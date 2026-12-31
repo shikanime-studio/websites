@@ -48,7 +48,7 @@ switch.
 - An **effect** has sliders of its own, under **Effects**. It's kept apart from
   your files like [one of your own](./add-effects.md#what-an-effect-can-do).
 - A **preset** sets sliders that Fade already has. It has no code in it. It's
-  with [your presets](./presets.md), next to **Photos** under a photo.
+  with [your presets](./presets.md), next to **Steps** under a photo.
 
 Each was looked at before it was listed. Your photo stays on your device.
 

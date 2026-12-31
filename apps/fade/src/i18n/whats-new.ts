@@ -34,24 +34,24 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "An arrow to select, a hand to move",
-        text: "Both are in the bar over the photo. The arrow (V) selects steps and pulls at their shapes. The hand (H) only moves the photo, whatever lies on it. Hold Space to have the hand for a moment. Rest on a button of the bar to read its key.",
+        title: "Everything has one place",
+        text: "Library, Edit and Export now have the same plan: photos and versions on the left, the photo in the middle over its steps, and the tools on the right. The four scopes share one panel. Layouts has fewer to choose from, and none of them moves a panel to another side. Your panels start from this plan once. Layouts that you saved are still there.",
       },
       fr: {
-        title: "Une flèche pour sélectionner, une main pour déplacer",
-        text: "Les deux sont dans la barre sur la photo. La flèche (V) sélectionne les étapes et ajuste leurs formes. La main (H) ne fait que déplacer la photo, quoi qu’il y ait dessus. Maintenez Espace pour prendre la main un instant. Survolez un bouton de la barre pour lire sa touche.",
+        title: "Chaque chose à sa place",
+        text: "La Galerie, Retouche et Export suivent maintenant le même plan : photos et versions à gauche, la photo au milieu au-dessus de ses étapes, et les outils à droite. Les quatre scopes partagent un panneau. Il y a moins de dispositions à choisir, et aucune ne change un panneau de côté. Vos panneaux repartent une fois de ce plan. Les dispositions que vous avez enregistrées sont toujours là.",
       },
       ja: {
-        title: "矢印で選択、手のひらで移動",
-        text: "どちらも写真の上のバーにあります。矢印（V）はステップを選び、その形を調整します。手のひら（H）は、上に何があっても写真だけを動かします。スペースキーを押している間だけ手のひらにすることもできます。バーのボタンにマウスを重ねると、キーがわかります。",
+        title: "すべてが決まった場所に",
+        text: "ライブラリ、編集、書き出しが同じ配置になりました。左に写真とバージョン、中央に写真とその下のステップ、右にツールです。4つのスコープは1つのパネルにまとまりました。用意されたレイアウトは数を絞り、パネルの左右が入れ替わることはありません。パネルは一度だけこの配置に戻ります。保存したレイアウトはそのまま残っています。",
       },
     },
     picture: {
-      src: hand,
+      src: editing,
       alt: {
-        en: "The bar over a photo, with the hand in use beside the arrow.",
-        fr: "La barre sur une photo, avec la main active à côté de la flèche.",
-        ja: "写真の上のバー。矢印の隣で手のひらが使われています。",
+        en: "Edit, with photos and versions on the left, the photo over its steps, and the tools on the right",
+        fr: "Retouche, avec les photos et les versions à gauche, la photo au-dessus de ses étapes et les outils à droite",
+        ja: "編集画面。左に写真とバージョン、中央に写真とステップ、右にツール",
       },
     },
   },
@@ -269,15 +269,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Arrange your edits in steps, like layers",
-        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. Dragging moves the graph; to move a step, hold it for a moment first. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. Dragging moves the graph; to move a step, hold it for a moment first. The steps always stay in sight. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
       },
       fr: {
         title: "Organisez vos retouches en étapes, comme des calques",
-        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. Faire glisser déplace le graphe ; pour déplacer une étape, maintenez-la d'abord un instant. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. Faire glisser déplace le graphe ; pour déplacer une étape, maintenez-la d'abord un instant. Les étapes restent toujours visibles. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
       },
       ja: {
         title: "編集をレイヤーのようにステップで整理",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップが画面の外に消えることはありません。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
       },
     },
     picture: {
@@ -412,6 +412,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "プリセットとエフェクトを共有",
         text: "「モジュール」で「自作のものを共有」を押すと、だれでも使えるかを Fade がその場で確認します。スタジオの確認後、だれでも追加できるようになります。写真が送られることはありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "An arrow to select, a hand to move",
+        text: "Both are in the bar over the photo. The arrow (V) selects steps and pulls at their shapes. The hand (H) only moves the photo, whatever lies on it. Hold Space to have the hand for a moment. Rest on a button of the bar to read its key.",
+      },
+      fr: {
+        title: "Une flèche pour sélectionner, une main pour déplacer",
+        text: "Les deux sont dans la barre sur la photo. La flèche (V) sélectionne les étapes et ajuste leurs formes. La main (H) ne fait que déplacer la photo, quoi qu’il y ait dessus. Maintenez Espace pour prendre la main un instant. Survolez un bouton de la barre pour lire sa touche.",
+      },
+      ja: {
+        title: "矢印で選択、手のひらで移動",
+        text: "どちらも写真の上のバーにあります。矢印（V）はステップを選び、その形を調整します。手のひら（H）は、上に何があっても写真だけを動かします。スペースキーを押している間だけ手のひらにすることもできます。バーのボタンにマウスを重ねると、キーがわかります。",
+      },
+    },
+    picture: {
+      src: hand,
+      alt: {
+        en: "The bar over a photo, with the hand in use beside the arrow.",
+        fr: "La barre sur une photo, avec la main active à côté de la flèche.",
+        ja: "写真の上のバー。矢印の隣で手のひらが使われています。",
       },
     },
   },
@@ -1102,15 +1127,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Choose a layout by its picture",
-        text: "The Layouts button shows a drawing of each arrangement of panels: a simple one, and others for color, retouching or sorting. Save your own beside them.",
+        text: "The Layouts button shows a drawing of each arrangement of panels: a simple one, and one for color. Save your own beside them.",
       },
       fr: {
         title: "Choisissez une disposition sur son dessin",
-        text: "Le bouton des dispositions montre un dessin de chaque arrangement de panneaux : un simple, et d'autres pour la couleur, la retouche ou le tri. Enregistrez les vôtres à côté.",
+        text: "Le bouton des dispositions montre un dessin de chaque arrangement de panneaux : un simple, et un pour la couleur. Enregistrez les vôtres à côté.",
       },
       ja: {
         title: "図を見てレイアウトを選ぶ",
-        text: "「レイアウト」ボタンで、パネルの並べ方が図で表示されます。シンプルなもののほか、カラー、レタッチ、選別用があります。自分の並べ方も保存できます。",
+        text: "「レイアウト」ボタンで、パネルの並べ方が図で表示されます。シンプルなものと、カラー用があります。自分の並べ方も保存できます。",
       },
     },
   },
@@ -1718,9 +1743,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: scopes,
       alt: {
-        en: "Two charts of the colors in a photo",
-        fr: "Deux graphiques des couleurs d'une photo",
-        ja: "写真の色を表す 2 つのグラフ",
+        en: "A photo with two charts of its colors, beside the tools",
+        fr: "Une photo avec deux graphiques de ses couleurs, à côté des outils",
+        ja: "写真と、その色を表す 2 つのグラフ、横にはツール",
       },
     },
   },

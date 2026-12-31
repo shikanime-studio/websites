@@ -388,29 +388,3 @@ export function complete(grid: Part, panels: readonly PanelSpot[]): Part {
     placed,
   );
 }
-
-/** As a Fade before the grid stored it: panels at three sides of the preview. */
-export interface Docked {
-  readonly left: readonly string[];
-  readonly right: readonly string[];
-  readonly bottom: readonly string[];
-}
-
-export function fromDocks({ left, right, bottom }: Docked): Part {
-  const column = (
-    ids: readonly string[],
-    first: readonly Part[] = [],
-  ): Part => ({
-    _tag: "line",
-    axis: "column",
-    parts: [
-      ...first,
-      ...ids.map((id): Space => ({ _tag: "space", panels: [id] })),
-    ],
-  });
-  return mend({
-    _tag: "line",
-    axis: "row",
-    parts: [column(left), column(bottom, [previewPart]), column(right)],
-  });
-}

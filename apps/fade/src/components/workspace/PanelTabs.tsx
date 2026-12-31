@@ -4,10 +4,8 @@ import {
   tabScrollClass,
   useTabScroll,
 } from "../../hooks/workspace/useTabScroll";
+import { hasRoomForNames } from "../../lib/workspace/panel-atoms";
 import { PanelTab } from "./PanelTab";
-
-/** Room for an icon and a name of usual length. */
-const NamedWidth = 110;
 
 /** The panels that share a space. What is left of the bar moves all of them. */
 export function PanelTabs({
@@ -21,7 +19,7 @@ export function PanelTabs({
 }) {
   const { handlers } = usePanelDrag(panels.map(({ id }) => id));
   const { isOver, row } = useTabScroll(front.id);
-  const behind = width < panels.length * NamedWidth ? "icon" : "named";
+  const behind = hasRoomForNames(panels, width) ? "named" : "icon";
   return (
     <div className="flex min-w-0 flex-1">
       <div role="tablist" className={`flex min-w-0 ${tabScrollClass}`} {...row}>

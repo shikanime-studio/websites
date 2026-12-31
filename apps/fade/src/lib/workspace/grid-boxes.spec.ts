@@ -1,3 +1,4 @@
+import type { Space } from "./grid";
 import type { Box, Measures, Placed } from "./grid-boxes";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -96,6 +97,32 @@ describe("placeIn", () => {
             expect(box.height).toBeLessThanOrEqual(BarHeight + 1e-6);
           if (look === "strip")
             expect(box.width).toBeLessThanOrEqual(StripWidth + 1e-6);
+        }
+      }),
+    );
+  });
+});
+
+describe("a folded column", () => {
+  const heights = fc.integer({ min: 0, max: 2000 });
+  const groups = fc.uniqueArray(fc.string({ minLength: 1 }), {
+    ...{ minLength: 2, maxLength: 12 },
+  });
+
+  it("has its icons close together, as far as there is room", async () => {
+    await fc.assert(
+      fc.property(groups, heights, (ids, height) => {
+        const parts = ids.map((id): Space => ({ _tag: "space", panels: [id] }));
+        const area = { left: 0, top: 0, width: StripWidth, height };
+        const measures = { panel: () => undefined, isFolded: () => true };
+        const { spaces } = placeIn(
+          { _tag: "line", axis: "column", parts },
+          ...([area, measures, "strip"] as const),
+        );
+        const all = spaces.slice(0, -1).map(({ box }) => box.height);
+        for (const one of all) {
+          expect(one).toBeCloseTo(all[0]!, 6);
+          expect(one).toBeLessThanOrEqual(StripWidth * 1.5);
         }
       }),
     );

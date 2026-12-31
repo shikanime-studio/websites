@@ -1,6 +1,7 @@
 import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { CreditClosed } from "./credit";
 import { DeviceSchema, DeviceStateSchema, PushAddress } from "./devices";
 import {
   AddressRefused,
@@ -9,6 +10,13 @@ import {
   EmailUnavailable,
 } from "./email-news";
 import { oneTapApps } from "./one-tap";
+import {
+  AddedEurosSchema,
+  CheckoutSchema,
+  CreditFull,
+  OwnCreditSchema,
+  PaymentsAway,
+} from "./own-credit";
 import { AppUsage } from "./usage";
 
 export const AuthorizedClientData = Schema.Struct({
@@ -75,6 +83,14 @@ export class AccountsRpcs extends RpcGroup.make(
   }),
   /** What they use of each app that has limits. */
   Rpc.make("getUsage", { success: Schema.Array(AppUsage) }),
+  /** What they have to pay with, and what it went to. */
+  Rpc.make("getCredit", { success: OwnCreditSchema }),
+  /** Starts a payment, and says where Stripe takes it. */
+  Rpc.make("addCredit", {
+    payload: Schema.Struct({ euros: AddedEurosSchema }),
+    success: CheckoutSchema,
+    error: Schema.Union([CreditClosed, CreditFull, PaymentsAway]),
+  }),
   /** Whether a browser shows news when no app is open. */
   Rpc.make("getDevice", {
     payload: Schema.Struct({ endpoint: Schema.NullOr(PushAddress) }),
