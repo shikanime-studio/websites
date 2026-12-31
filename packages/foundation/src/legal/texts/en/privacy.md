@@ -57,8 +57,7 @@ you added and used, and when, until your account is deleted.
 ### Sorties
 
 - What you write in a plan: its title, date, place, and the names and email
-  addresses of the guests. Also the notes of plans from before 2027, which
-  nobody sees any more.
+  addresses of the guests.
 - Who joined. Anyone who has the link of a plan sees its date, place and names.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.

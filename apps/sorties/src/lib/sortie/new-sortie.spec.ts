@@ -10,7 +10,6 @@ import { createSortie } from "./new-sortie";
 const word = fc.stringMatching(/^[a-z]{2,8}$/);
 const asked = {
   title: "Picnic",
-  description: "",
   locationName: "",
   locationAddress: "",
   timezone: "Europe/Paris",
