@@ -24,6 +24,9 @@ const repository = {
   repoName: "websites",
 };
 
+/** It may deploy Workers, and read databases to see what they wait for. */
+const buildToken = "Workers Builds - 2025-12-02 20:16";
+
 /** What an app needs while it is built. Without it, the map of Sorties is gone. */
 const variables: Record<string, string[]> = {
   sorties: ["VITE_PUBLIC_GOOGLE_MAPS_KEY"],
@@ -104,6 +107,7 @@ export default Alchemy.Stack(
       AppBuilds(app.name, {
         app: app.name,
         repository,
+        buildToken,
         variables: variables[app.name] ?? [],
         ...buildOf(app, workspaces),
       }),

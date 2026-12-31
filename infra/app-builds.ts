@@ -23,6 +23,8 @@ export interface AppBuildsProps extends AppBuild {
   /** The name of the Worker, which has to be there already. */
   readonly app: string;
   readonly repository: Repository;
+  /** The name of the token that builds deploy with, as Cloudflare lists it. */
+  readonly buildToken: string;
   /**
    * What the build reads from its environment. Only names: a value that
    * Cloudflare doesn't have yet is taken from the environment of the deploy, and
@@ -81,13 +83,12 @@ const triggersOf = (accountId: string, externalScriptId: string) =>
 const isForMain = ({ branchIncludes }: ListTriggersResultItem) =>
   branchIncludes?.includes("main") ?? false;
 
-/** The token that Cloudflare made for builds. All apps use the same one. */
-const tokenOf = Effect.fn(function* (accountId: string) {
-  const tokens = yield* builds.listTokens({ accountId });
-  const [token] = tokens;
-  if (tokens.length === 1 && token?.buildTokenUuid) return token.buildTokenUuid;
-  const names = tokens.map(({ buildTokenName }) => buildTokenName).join(", ");
-  return yield* fail(`Expected one token for builds, and found: ${names}`);
+const tokenOf = Effect.fn(function* (accountId: string, name: string) {
+  const tokens = yield* builds.listTokens({ accountId, perPage: 100 });
+  const named = tokens.filter(({ buildTokenName }) => buildTokenName === name);
+  const uuid = named[0]?.buildTokenUuid;
+  if (named.length === 1 && uuid) return uuid;
+  return yield* fail(`${named.length} tokens for builds are called "${name}"`);
 });
 
 const connect = Effect.fn(function* (
@@ -146,7 +147,7 @@ const save = Effect.fn(function* (
 ) {
   const settings = {
     accountId,
-    buildTokenUuid: yield* tokenOf(accountId),
+    buildTokenUuid: yield* tokenOf(accountId, news.buildToken),
     ...settingsOf(news),
   };
   if (triggerUuid) {

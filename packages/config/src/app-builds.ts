@@ -57,7 +57,7 @@ const watchedBy = (app: string, workspaces: Workspaces) => {
 export function buildOf(app: App, workspaces: Workspaces): AppBuild {
   const watched = watchedBy(app.name, workspaces);
   return {
-    rootDirectory: `/apps/${app.name}`,
+    rootDirectory: `apps/${app.name}`,
     buildCommand: "pnpm run build",
     deployCommand: app.hasDatabase
       ? "pnpm run db:pending && pnpm run deploy"
