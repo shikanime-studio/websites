@@ -1,17 +1,17 @@
 import type { Bin } from "@shikanime-studio/boites-sdk/boxes";
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../testings/platform";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { erase, listBin, putBack } from "./bin";
 import {
-  collect,
   miscounted,
   needed,
-  newBox,
   objects,
   startPlatform,
-} from "./boites-fixture";
+} from "../testings/platform";
+import { collect } from "../testings/service";
+import { newBox } from "../testings/stores";
+import { erase, listBin, putBack } from "./bin";
 import { describeBox } from "./boxes";
 import { list, makeFolder, move, read, remove, stat } from "./entries";
 import { begin, fill, finish } from "./uploads";

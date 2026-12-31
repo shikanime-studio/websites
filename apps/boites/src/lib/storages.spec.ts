@@ -1,24 +1,23 @@
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../testings/platform";
 import type { Storage } from "./storage";
 import type { OpenBox, Store } from "./store";
 import { NotFound, Unavailable } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { erase } from "./bin";
+import { newGoogle } from "../testings/google";
 import {
-  collect,
   miscounted,
   needed,
-  newBox,
   objects,
   startPlatform,
-  storeOf,
-} from "./boites-fixture";
+} from "../testings/platform";
+import { collect } from "../testings/service";
+import { newBox, storeOf } from "../testings/stores";
+import { erase } from "./bin";
 import { describeBox, openBox } from "./boxes";
 import { clean } from "./clean";
 import { list, read, remove } from "./entries";
-import { newGoogle } from "./google/google-fixture";
 import { chooseStorage } from "./storages";
 import { begin, cancel, fill, finish } from "./uploads";
 

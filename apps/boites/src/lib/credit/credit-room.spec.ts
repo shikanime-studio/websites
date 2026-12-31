@@ -1,11 +1,12 @@
-import type { Platform } from "../boites-fixture";
+import type { Platform } from "../../testings/platform";
 import { Credit, CreditClosed } from "@shikanime-studio/accounts-sdk/credit";
 import { costOf } from "@shikanime-studio/accounts-sdk/prices";
 import { AppAway } from "@shikanime-studio/sdk/ask";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { miscounted, newBox, startPlatform } from "../boites-fixture";
+import { miscounted, startPlatform } from "../../testings/platform";
+import { newBox } from "../../testings/stores";
 import { describeBox } from "../boxes";
 import { begin } from "../uploads";
 import { bytesFor, creditRoomOf, DaysAhead } from "./credit-room";

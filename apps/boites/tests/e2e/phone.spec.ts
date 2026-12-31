@@ -5,8 +5,14 @@ import {
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
 import { expectSteady } from "@shikanime-studio/config/steady-page";
-import { add, newFiles, newNames } from "./new-files";
-import { act, filesIn, makeFolder, openFiles, signInWithRoom } from "./people";
+import { add, newFiles, newNames } from "../testings/new-files";
+import {
+  act,
+  filesIn,
+  makeFolder,
+  openFiles,
+  signInWithRoom,
+} from "../testings/people";
 
 test.use(phone());
 

@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
-import { add, newFiles, newNames } from "../e2e/new-files";
-import { filesIn, makeFolder, openFolder, signInWithRoom } from "../e2e/people";
+import { add, newFiles, newNames } from "../testings/new-files";
+import {
+  filesIn,
+  makeFolder,
+  openFolder,
+  signInWithRoom,
+} from "../testings/people";
 
 test("all names can be searched without a connection, also of what waits", async ({
   context,

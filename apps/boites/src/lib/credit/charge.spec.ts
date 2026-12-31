@@ -1,5 +1,5 @@
 import type { Taken } from "@shikanime-studio/accounts-sdk/credit";
-import type { Platform } from "../boites-fixture";
+import type { Platform } from "../../testings/platform";
 import {
   Credit,
   CreditClosed,
@@ -9,7 +9,8 @@ import { AppAway } from "@shikanime-studio/sdk/ask";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { newPerson, startPlatform, storeOf } from "../boites-fixture";
+import { startPlatform } from "../../testings/platform";
+import { newPerson, storeOf } from "../../testings/stores";
 import { chargeRoom } from "./charge";
 
 let platform: Platform;

@@ -151,7 +151,7 @@ test("an export has the mask, and says so when it can't have it", async ({
     Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
   });
   const tools = page.getByRole("group", { name: "Export tools" });
-  const exportPhoto = tools.getByRole("button", { name: "Export photo" });
+  const exportPhoto = tools.getByRole("button", { name: "This device" });
   await enter(page, "Export");
   await exportPhoto.click();
   await expect(tools.getByText("could not be downloaded")).toBeVisible();

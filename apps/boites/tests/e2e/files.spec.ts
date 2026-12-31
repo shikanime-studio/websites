@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { add, newFiles, newNames } from "./new-files";
+import { add, newFiles, newNames } from "../testings/new-files";
 import {
   act,
   filesIn,
@@ -13,7 +13,7 @@ import {
   said,
   signIn,
   signInWithRoom,
-} from "./people";
+} from "../testings/people";
 
 /** Folders and files, against the real server, database and bucket. */
 
@@ -268,7 +268,7 @@ test("who loses their room still has their files", async ({
   await add(page, first);
   await expect(filesIn(page)).toHaveCount(1);
   await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
-  run(`update person set storage_since = null where id = '${person}';`);
+  await run(`update person set storage_since = null where id = '${person}';`);
   await page.reload();
   await expect(filesIn(page)).toHaveCount(1);
   await add(page, second);

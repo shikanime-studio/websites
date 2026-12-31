@@ -46,7 +46,7 @@ When you don't know what a tool is for, press the **?** beside its name.
 
 1. At the top of the window, press **Export**.
 2. Choose a format and a size. JPEG at full size is a good start.
-3. Export the photo, and choose a folder if Fade asks for one.
+3. Press **This device**, and choose a folder if Fade asks for one.
 
 ![The export, with the format, its quality and the colors.](./images/export.webp)
 

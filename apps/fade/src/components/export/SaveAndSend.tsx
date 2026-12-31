@@ -1,11 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useExportedSize } from "../../hooks/export/useExportedSize";
 import { useWords } from "../../i18n/messages";
-import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import { hasDestinationAtom } from "../../lib/drive/shared-atoms";
 import { Needing } from "../attention/Needing";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
+import { ExportTo } from "./ExportTo";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
 import { SendBack } from "./SendBack";
@@ -16,33 +16,30 @@ export function SaveAndSend() {
   const t = useWords();
   const hasSize = Boolean(useExportedSize());
   const hasDestination = useAtomValue(hasDestinationAtom);
-  const isDriveConnected = useAtomValue(isDriveConnectedAtom);
   return (
     <>
       <Needing of="edits">
         {({ isDisabled, "aria-describedby": describedBy }) => {
           const save = { describedBy, isReady: !isDisabled && hasSize };
           return (
-            <>
+            <ExportTo>
               {hasDestination && <SendBack {...save} />}
               <SaveHere
                 {...save}
                 variant={hasDestination ? "secondary" : "primary"}
               />
-              {isDriveConnected && <SaveToDrive {...save} />}
+              <SaveToDrive {...save} />
               <SendLink {...save} />
-            </>
+            </ExportTo>
           );
         }}
       </Needing>
       <div role="status" aria-label={t("export.result")}>
         <ExportStatus />
       </div>
-      {isDriveConnected && (
-        <div role="status" aria-label={t("export.driveResult")}>
-          <DriveStatus />
-        </div>
-      )}
+      <div role="status" aria-label={t("export.driveResult")}>
+        <DriveStatus />
+      </div>
     </>
   );
 }
