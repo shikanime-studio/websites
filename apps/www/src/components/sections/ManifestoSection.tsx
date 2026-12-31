@@ -1,3 +1,4 @@
+import { StudioPicture } from "@shikanime-studio/design";
 import cubes from "../../assets/shikanime-studio-logo.webp";
 import { useWords } from "../../i18n/messages";
 
@@ -11,13 +12,13 @@ export function ManifestoSection() {
       data-section
       id="home"
     >
-      <img
+      <StudioPicture
         alt=""
         className="manifesto__cubes"
         fetchPriority="high"
-        height="439"
+        height={439}
         src={cubes}
-        width="512"
+        width={512}
       />
       <div className="manifesto__words">
         <h1 className="studio-display manifesto__title" id="manifesto-title">

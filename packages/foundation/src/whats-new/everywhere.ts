@@ -1,15 +1,41 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
 import boites from "./images/boites.webp";
-import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
+import loading from "./images/loading.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
+import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See which pictures are still loading",
+        text: "A ring turns in the place of each picture and each face until it is there. If a picture can't be shown, a small icon says so.",
+      },
+      fr: {
+        title: "Voyez quelles images chargent encore",
+        text: "Un cercle tourne à la place de chaque image et de chaque portrait jusqu'à son arrivée. Si une image ne peut pas s'afficher, une petite icône l'indique.",
+      },
+      ja: {
+        title: "読み込み中の画像がひと目でわかります",
+        text: "画像や顔写真が表示されるまで、その場所で輪が回ります。表示できない画像には、小さなアイコンが出ます。",
+      },
+    },
+    picture: {
+      src: loading,
+      alt: {
+        en: "Fade's modules, some with their picture and others with a ring in its place",
+        fr: "Les modules de Fade, certains avec leur image, d'autres avec un cercle à sa place",
+        ja: "Fade のモジュールの一覧。画像が出ているものと、輪が回っているものがあります",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -24,6 +50,23 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "だれにでも使いやすく",
         text: "キーボードで最初に Tab を押すと、上のバーを飛ばして本文へ進めます。ランプの点滅は 2 回で止まり、薄かった文字は読みやすくなりました。ブラウザのタブには、ページごとのタイトルが出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Talk with us on Discord",
+        text: "Send a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
+      },
+      fr: {
+        title: "Parlez avec nous sur Discord",
+        text: "Posez une question, partagez une idée ou signalez un problème sur notre serveur Discord. Le lien est sur cette page, dans chaque app, et remplace le formulaire d'avis. Pour votre compte ou vos fichiers, écrivez-nous par e-mail.",
+      },
+      ja: {
+        title: "Discord で話しましょう",
+        text: "質問、アイデア、不具合の報告は、Discord サーバーへどうぞ。リンクはどのアプリでもこのページにあり、ご意見フォームの代わりになります。アカウントやファイルについては、メールでお送りください。",
       },
     },
   },
@@ -81,6 +124,31 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Install the app from the app itself",
+        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Where only your browser can do it, both say what to press.",
+      },
+      fr: {
+        title: "Installer l'app depuis l'app",
+        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Si seul votre navigateur peut le faire, les deux disent où appuyer.",
+      },
+      ja: {
+        title: "アプリの中からインストール",
+        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。ブラウザでしかできない場合は、どこを押せばよいかが表示されます。",
+      },
+    },
+    picture: {
+      src: toInstall,
+      alt: {
+        en: "Fade, with a card at the foot that says Install Fade, a button Install and a cross",
+        fr: "Fade, avec en bas une carte qui dit Installer Fade, un bouton Installer et une croix",
+        ja: "Fade の画面。下のカードに「Fade をインストール」、インストールのボタン、閉じるボタンがあります",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Fewer icons at the top",
         text: "The theme and the language are now behind one icon, the two sliders. Press it on any page to turn an app dark or light, or to change its language. Your choice counts in every app. Your account is behind your photo, without your name beside it.",
       },
@@ -116,31 +184,6 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "操作の記録をやめました",
         text: "Fade、Links、shikanime.studio は操作を記録しなくなったため、記録してよいかをたずねることもありません。設定からもこの項目がなくなりました。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
-        title: "Tell us what you think",
-        text: "Write to us on this page, in any app, with an idea or something that doesn't work. If you are signed in, the bell tells you when we answer, in your ticket on Support. You need no account to write.",
-      },
-      fr: {
-        title: "Dites-nous ce que vous en pensez",
-        text: "Écrivez-nous sur cette page, dans n'importe quelle app : une idée, ou quelque chose qui ne marche pas. Si vous êtes connecté, la cloche vous prévient de notre réponse, dans votre ticket sur Support. Pas besoin de compte pour écrire.",
-      },
-      ja: {
-        title: "ご意見をお聞かせください",
-        text: "どのアプリでも、このページからアイデアや困ったことを送れます。ログインしていれば、返信があるとベルでお知らせし、Support のチケットで読めます。アカウントがなくても送れます。",
-      },
-    },
-    picture: {
-      src: feedback,
-      alt: {
-        en: "The form for feedback, with a message about Fade written in it",
-        fr: "Le formulaire pour donner son avis, avec un message sur Fade",
-        ja: "Fade についての意見を書いたご意見フォーム",
       },
     },
   },

@@ -1,4 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioPicture } from "@shikanime-studio/design";
 import { useArtistName } from "../../hooks/useArtistName";
 
 /** Who made it. */
@@ -7,7 +8,7 @@ export function CardMaker({ artist }: Pick<Card, "artist">) {
   return (
     <div className="flex items-center gap-2">
       <div className="relative">
-        <img
+        <StudioPicture
           src={artist.avatar.src}
           width={artist.avatar.width}
           height={artist.avatar.height}

@@ -1,5 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
-import { StudioIconButton } from "@shikanime-studio/design";
+import { StudioIconButton, StudioPicture } from "@shikanime-studio/design";
 import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -63,7 +63,7 @@ function WholePicture({
 }) {
   return (
     <div className="relative w-full overflow-hidden bg-body">
-      <img
+      <StudioPicture
         src={src}
         width={width}
         height={height}

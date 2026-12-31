@@ -80,7 +80,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.full":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
     "send.studioFull":
-      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
+      "The service is out of capacity. Try again in a few days, when older links have expired.",
     "send.failed": "The files could not be sent. Try again.",
     "handover.waits":
       "{count, plural, one {# file from {app} is ready. Sign in to send it.} other {# files from {app} are ready. Sign in to send them.}}",
@@ -246,7 +246,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.full":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
     "send.studioFull":
-      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
+      "Le service est saturé. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "send.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
     "handover.waits":
       "{count, plural, one {# fichier de {app} est prêt} other {# fichiers de {app} sont prêts}}. Connectez-vous pour {count, plural, one {l'envoyer} other {les envoyer}}.",
@@ -405,7 +405,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.full":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
     "send.studioFull":
-      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
+      "サービスの容量が上限に達しています。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
     "handover.waits":
       "{app} の{count}ファイルを送る準備ができました。送るにはサインインしてください。",

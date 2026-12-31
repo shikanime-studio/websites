@@ -87,10 +87,8 @@ const payloads: {
   [K in Tag]: fc.Arbitrary<Rpc.Payload<Extract<Requests, { _tag: K }>>>;
 } = {
   gpu: fc.constant(undefined),
-  exif: fc.record(photo),
   open: fc.record(photo),
   load: fc.record(photo),
-  thumbnail: fc.record({ ...photo, longEdge: number }),
   render: fc.record({
     photo: text,
     overlays: anyGraph(overlay),

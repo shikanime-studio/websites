@@ -4,8 +4,8 @@ import type {
   UnreadablePhoto,
   WriteMarksFailure,
 } from "@shikanime-studio/images";
+import type { ServiceLost } from "@shikanime-studio/std/worker-service";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
-import type { RpcClientError } from "effect/rpc/RpcClientError";
 import type { PutBack } from "../photos/change-file";
 import type { FileItem } from "../photos/fs";
 import type { Origin, ProjectPlace } from "../projects/project-place";
@@ -34,7 +34,7 @@ export type WriteFailure =
   | WriteError
   | WriteMarksFailure
   | PutBack
-  | RpcClientError
+  | ServiceLost
   | UnreadablePhoto
   | DrawFailed
   | TooManyPixels;
@@ -42,7 +42,7 @@ export type WriteFailure =
 /** Draws a small picture of a photo, for a TIFF that has only notes so far. */
 export type DrawSmall = (
   item: FileItem,
-) => Effect.Effect<Blob, ReadError | RpcClientError | UnreadablePhoto>;
+) => Effect.Effect<Blob, ReadError | ServiceLost | UnreadablePhoto>;
 
 const isRaw = ({ mimeType }: FileItem): boolean => isRawType(mimeType);
 const isJpeg = ({ mimeType }: FileItem): boolean => mimeType === "image/jpeg";

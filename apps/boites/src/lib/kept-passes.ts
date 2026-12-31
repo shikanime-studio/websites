@@ -1,7 +1,7 @@
 import type { Redacted } from "effect";
+import type { StorePolicy } from "./policy";
 import { BoxId } from "@shikanime-studio/boites-sdk/boxes";
-import { Clock, Effect, Option, Schema } from "effect";
-import { Lasts } from "./passes";
+import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { seal, unseal } from "./sealed";
 
 /** Opens what an app keeps under one id, for anyone, without a sign-in. */
@@ -32,10 +32,12 @@ export interface KeptPass {
 export const giveKeptPass = Effect.fnUntraced(function* (
   secret: Redacted.Redacted,
   { box, keep }: KeptPass,
+  { passLasts }: Pick<StorePolicy, "passLasts">,
 ) {
+  const lasts = Duration.toMillis(passLasts);
   const now = yield* Clock.currentTimeMillis;
-  const text = writeText({ box, keep, until: now + Lasts });
-  return { token: yield* seal(secret, Purpose, text), lasts: Lasts };
+  const text = writeText({ box, keep, until: now + lasts });
+  return { token: yield* seal(secret, Purpose, text), lasts };
 });
 
 /** What it opens, or null when it is over or nobody here gave it. */

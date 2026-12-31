@@ -43,6 +43,7 @@ export function TriedPicture({ tried, name }: TriedPictureProps) {
           <PluginPicture
             before={photo}
             after={getOrElse(after, () => null)}
+            isWaiting
             name={name}
             split={split}
             onSplit={setSplit}

@@ -171,8 +171,8 @@ it("shows each deletion once, the last first, and puts back what went with it", 
       fc.nat(),
       fc.boolean(),
       fc.integer({ min: 1, max: 3 }),
-      async (depth, pick, isFileFirst, page) => {
-        const made = await newBox(platform);
+      async (depth, pick, isFileFirst, mostDeletions) => {
+        const made = await newBox(platform, { policy: { mostDeletions } });
         const { store, box } = made;
         await run(
           Effect.gen(function* () {
@@ -192,7 +192,7 @@ it("shows each deletion once, the last first, and puts back what went with it", 
             const shown: string[] = [];
             let before: number | null = Number.MAX_SAFE_INTEGER;
             while (before !== null) {
-              const bin: Bin = yield* listBin(store, box, before, page);
+              const bin: Bin = yield* listBin(store, box, before);
               shown.push(...bin.items.map(({ entry }) => entry.id));
               before = bin.next;
             }

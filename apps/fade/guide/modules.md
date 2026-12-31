@@ -54,7 +54,9 @@ switch.
   confirm before Fade adds one. It sees the settings of those photos, but not
   the photos, your files or the network.
 
-Each was looked at before it was listed. Your photo stays on your device.
+Each was looked at before it was listed. One that somebody sends you by link may
+say **Not reviewed**: nobody at the studio looked at it. It can't do more than
+the others, only change how photos look. Your photo stays on your device.
 
 An effect can also do something else than it does now:
 [change it by asking](./add-effects.md#change-an-effect-by-asking).
@@ -121,17 +123,25 @@ You can share a [preset that you saved](./presets.md#save-your-own) or an
 
 1. Open **Modules**, and press **Share your own** below the list.
 2. Choose what you share.
-3. Give it a name, the name that people see for you, a sentence and at least one
-   tag.
-4. For an effect, move the sliders to where they show best what it does. Others
+3. Under **For whom**, choose who can add it:
+   - **Anyone with the link**: at once. Its page says **Not reviewed**, as the
+     studio hasn't looked at it.
+   - **The marketplace**: everyone, once the studio has looked at it.
+4. Give it a name, the name that people see for you and a sentence. The
+   marketplace also needs a tag.
+5. For an effect, move the sliders to where they show best what it does. Others
    see it like that at first, on a photo of their own.
-5. Look at **Checked just now**. When all of it is good, press **Send for
-   review**.
+6. Look at **Checked just now**. When all of it is good, press **Share** or
+   **Send for review**.
 
-Your photo isn't sent. The studio looks at what you sent, and then everyone can
-add it. Under **What you sent** you see how it went. If it came back, the note
-says what to change.
+Your photo isn't sent. Under **What you shared** you see how it went. If the
+studio sent one back, the note says what to change.
 
-To change one that you shared, change it in Fade and send it again. Everyone has
-the last version until the new one is accepted, and is then offered the update.
-The bin takes one away: nobody can add it any more, and who has it keeps it.
+**Copy link**, or **Send link** on a phone, gives you the link. Who opens it sees
+what your module does to their own photo, and can add it. The link stays the same
+when you share a newer version, and when the module gets on the marketplace.
+
+To change one that you shared, change it in Fade and share it again. People keep
+the version they have, and are offered the update. On the marketplace, everyone
+has the last version until the new one is accepted. The bin takes one away:
+nobody can add it any more, also not by its link, and who has it keeps it.

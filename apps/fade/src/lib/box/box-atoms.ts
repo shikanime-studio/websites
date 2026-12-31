@@ -5,7 +5,7 @@ import type {
   ProjectNotFound,
 } from "@shikanime-studio/fade-sdk/project";
 import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
-import type { PhotoEngine } from "@shikanime-studio/images/worker";
+import type { PhotoReader } from "@shikanime-studio/images/reader";
 import type { NotSignedIn } from "@shikanime-studio/sdk/session";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
@@ -28,7 +28,7 @@ import { editsHere, takeEdits } from "../edits/exchange-edits";
 import { storedAtom } from "../edits/stored-atoms";
 import { editedKeysAtom } from "../library/edited-atoms";
 import { galleryAtom } from "../photos/photo-atoms";
-import { photoEngineLayer } from "../photos/photo-engine";
+import { photoReaderLayer } from "../photos/photo-engine";
 import {
   dropGone,
   nameProject,
@@ -125,7 +125,7 @@ const localOf = (
   id: string,
   registry: AtomRegistry,
   progress: Local["progress"],
-): Local<EditsStore | PhotoEngine> => {
+): Local<EditsStore | PhotoReader> => {
   const placeNow = Effect.sync(() => {
     const place = registry.get(openPlaceAtom);
     return isProjectPlace(place) && place.project.id === id ? place : null;
@@ -224,8 +224,8 @@ const hasOthers = (
   before.size !== now.size ||
   [...now].some(([key, rating]) => before.get(key) !== rating);
 
-/** The same store and engine as everywhere, by their layers. */
-const boxRuntime = runtime(Layer.merge(EditsStore.layer, photoEngineLayer));
+/** The same store and reader as everywhere, by their layers. */
+const boxRuntime = runtime(Layer.merge(EditsStore.layer, photoReaderLayer));
 
 /** Keeps the open project and its box the same, while something mounts this. */
 export const syncBoxAtom = boxRuntime.atom((get) => {

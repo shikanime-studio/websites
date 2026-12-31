@@ -22,7 +22,10 @@ export const SendFiles = Schema.TaggedStruct("sendFiles", {
 export type SendFilesType = (typeof SendFiles)["Type"];
 
 /** Nothing came back, or nothing that says that it can't be done. */
-export class NoAnswer extends Data.TaggedError("NoAnswer") {}
+export class NoAnswer extends Data.TaggedError("NoAnswer")<{
+  /** What is known of why, if anything. */
+  readonly cause?: unknown;
+}> {}
 
 /** They can't be sent, however often it is tried. */
 export class FilesRefused extends Schema.TaggedError<FilesRefused>()(

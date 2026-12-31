@@ -60,6 +60,7 @@ a sortie to add. For something else, add it to `AddedSchema` there.
 | `src/lib/links/page.ts`    | whose page it is, for them and for others |
 | `src/lib/links/sorties.ts` | what is asked of Sorties, and kept        |
 | `src/lib/qr-code/`         | the QR code, and its picture              |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/profiles.ts`      | the pages that are written here           |
 | `src/components/own-page/` | one's own page, and its windows           |
 | `src/components/profile/`  | the page that others see                  |

@@ -1,5 +1,5 @@
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioPicture, StudioPictureLoading } from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { toolIcon } from "../../lib/icons";
 import { coverAtom } from "../../lib/projects/project-atoms";
@@ -14,13 +14,13 @@ export function ProjectCover({ id }: { id: string }) {
   return (
     <span className="border-border bg-card group-hover:border-border-strong flex aspect-3/2 gap-1 overflow-hidden border">
       {first ? (
-        <img
+        <StudioPicture
           alt=""
           className="animate-fade-in h-full min-w-0 flex-2 object-cover"
           src={first}
         />
       ) : AsyncResult.isInitial(cover) ? (
-        <Skeleton />
+        <StudioPictureLoading />
       ) : (
         <span className="text-secondary flex flex-1 items-center justify-center">
           <ProjectIcon className="h-10 w-10 opacity-30" />
@@ -29,7 +29,7 @@ export function ProjectCover({ id }: { id: string }) {
       {others.length > 0 && (
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           {others.map((url) => (
-            <img
+            <StudioPicture
               key={url}
               alt=""
               className="min-h-0 w-full flex-1 object-cover"

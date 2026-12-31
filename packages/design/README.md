@@ -396,6 +396,8 @@ is signed out, before it is known.
 | The next page                   | `StudioPageLoading`, through the router |
 | What stands under a known title | `StudioContentLoading`                  |
 | A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
+| A picture with an address       | `StudioPicture`, `StudioAvatar`         |
+| A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
 | The work of a button            | Its own `isLoading`                     |
 
@@ -417,6 +419,8 @@ is signed out, before it is known.
 - An outline is as tall as what takes its place, so that nothing below it moves.
   Where that is not known, what is below waits too ("Nothing jumps" in the
   skill `add-page`).
+- A picture has a ring in its place until it is there, and an icon if it can't be
+  shown. Lint refuses an `img` or an `Avatar` with an address of its own.
 - `useStudioUser()` is `undefined` until it is known who is there. That is
   loading, not signed out.
 

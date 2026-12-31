@@ -1,9 +1,9 @@
 import type { PassHolder } from "@shikanime-studio/boites-sdk/boxes";
-import { Effect, Redacted } from "effect";
+import { Duration, Effect, Redacted } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { byPass, givePass, Lasts, readPass } from "./passes";
+import { byPass, givePass, readPass } from "./passes";
 
 const holder: fc.Arbitrary<PassHolder> = fc.record({
   app: fc.stringMatching(/^[\w-]{1,64}$/),
@@ -11,19 +11,22 @@ const holder: fc.Arbitrary<PassHolder> = fc.record({
   may: fc.constantFrom("look", "change"),
 });
 const secret = fc.string({ minLength: 1 }).map((text) => Redacted.make(text));
+const seconds = fc.integer({ min: 1, max: 1000 });
+const minute = { passLasts: Duration.minutes(1) };
 const showing = (token: string) =>
   new Headers({ authorization: `Bearer ${token}` });
 
 it("says what it was made for, until it ends", () =>
   fc.assert(
     fc.asyncProperty(
-      ...([secret, holder, fc.integer({ min: 0, max: 2 * Lasts })] as const),
-      (secret, holder, later) =>
+      ...([secret, holder, seconds, seconds] as const),
+      (secret, holder, lasting, later) =>
         Effect.gen(function* () {
-          const { token, lasts } = yield* givePass(secret, holder);
-          yield* TestClock.adjust(later);
+          const passLasts = Duration.seconds(lasting);
+          const { token } = yield* givePass(secret, holder, { passLasts });
+          yield* TestClock.adjust(Duration.seconds(later));
           expect(yield* readPass(secret, showing(token))).toEqual(
-            later < lasts ? holder : null,
+            later < lasting ? holder : null,
           );
         }).pipe(
           Effect.provide(TestClock.layer()),
@@ -47,8 +50,10 @@ it("is not believed when anyone else wrote it", () =>
               }),
             ),
           );
-        const { token } = await Effect.runPromise(givePass(ours, holder));
-        const theirs = await Effect.runPromise(givePass(other, holder));
+        const { token } = await Effect.runPromise(
+          givePass(ours, holder, minute),
+        );
+        const theirs = await Effect.runPromise(givePass(other, holder, minute));
         expect(await read(theirs.token)).toEqual(
           Redacted.value(ours) === Redacted.value(other) ? holder : null,
         );
@@ -63,7 +68,9 @@ it("is not believed when anyone else wrote it", () =>
 it("is counted apart from the others", () =>
   fc.assert(
     fc.asyncProperty(secret, holder, async (secret, holder) => {
-      const { token } = await Effect.runPromise(givePass(secret, holder));
+      const { token } = await Effect.runPromise(
+        givePass(secret, holder, minute),
+      );
       const asker = byPass(Effect.succeed(secret));
       expect(await asker(showing(token))).toMatch(/^pass /);
       expect(await asker(showing("something"))).toBeNull();

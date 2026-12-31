@@ -34,6 +34,8 @@ export function Scene({
           type={`image/${format}`}
         />
       ))}
+      {/* eslint-disable-next-line studio/loading-picture -- It is the ground that
+          words stand on, and a ring would turn behind them. */}
       <img
         alt=""
         className={className}
