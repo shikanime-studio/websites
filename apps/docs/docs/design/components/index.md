@@ -24,6 +24,7 @@ with its code, its options, and when to use it. Import them from
 | [Status](./status.md) | a light, and the word for it |
 | [Steps](./steps.md) | how far something is |
 | [Loading](./loading.md) | what shows until the rest is there |
+| [Picture](./picture.md) | a picture or a face, with a ring until it is there |
 | [Not found](./not-found.md) | an address that has no page |
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
 | [Leaving](./leaving.md) | the arrow of what leads out of the app |

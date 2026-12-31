@@ -130,6 +130,9 @@ A workspace adds it once it follows. `apps/accounts` is the example.
   booleans. Props of Astryx keep their names, such as `isDisabled`
 - **Marked when it leaves** — A button or link that leaves the app is a
   `StudioLeavingButton` or `StudioLeavingLink`, or has `StudioLeaving` in it
+- **A ring until it is there** — A picture with an address is a `StudioPicture`,
+  a face a `StudioAvatar`, and one that the app draws has `StudioPictureLoading`
+  in its place until then
 - **Shared** — What a second app needs goes to `packages/design`, and gets an
   example and a page in the design system of the docs
   (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of

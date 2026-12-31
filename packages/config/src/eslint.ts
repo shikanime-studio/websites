@@ -6,6 +6,7 @@ import { hiddenChoice } from "./hidden-choice";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
 import { codeRules, componentRules, onlyTests } from "./lint-rules";
+import { loadingPicture } from "./loading-picture";
 import { namedFailure } from "./named-failure";
 
 export { smallFunctionsLint } from "./lint-rules";
@@ -85,16 +86,24 @@ const components: Linter.Config[] = [
 
 /**
  * An icon alone says too little: every key without words says what it does. And
- * what leaves the app is marked.
+ * what leaves the app is marked, and a picture that loads says so.
  */
 const says: Linter.Config = {
   files: ["src/**/*.tsx"],
   plugins: {
     studio: {
-      rules: { "icon-tooltip": iconTooltip, "leaving-marker": leavingMarker },
+      rules: {
+        "icon-tooltip": iconTooltip,
+        "leaving-marker": leavingMarker,
+        "loading-picture": loadingPicture,
+      },
     },
   },
-  rules: { "studio/icon-tooltip": "error", "studio/leaving-marker": "error" },
+  rules: {
+    "studio/icon-tooltip": "error",
+    "studio/leaving-marker": "error",
+    "studio/loading-picture": "error",
+  },
 };
 
 /**

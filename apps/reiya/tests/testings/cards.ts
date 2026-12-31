@@ -11,11 +11,16 @@ export interface ShownCard {
 
 const cardsIn = (place: Locator): Promise<ShownCard[]> =>
   place.locator("h3:has(a)").evaluateAll((titles) =>
-    titles.map((title) => ({
-      title: title.textContent,
-      maker: title.parentElement?.querySelector("img")?.alt ?? "",
-      href: title.querySelector("a")?.getAttribute("href") ?? "",
-    })),
+    titles.map((title) => {
+      // The face of who made it, or what stands there when that can't be shown.
+      const face = title.parentElement?.querySelector("img, [role=img]");
+      return {
+        title: title.textContent,
+        maker:
+          face?.getAttribute("alt") ?? face?.getAttribute("aria-label") ?? "",
+        href: title.querySelector("a")?.getAttribute("href") ?? "",
+      };
+    }),
   );
 
 /** The cards of a gallery, once they are there. */

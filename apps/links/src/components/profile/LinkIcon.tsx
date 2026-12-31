@@ -1,5 +1,5 @@
 import type { Service } from "../../lib/service-marks";
-import { StudioMark } from "@shikanime-studio/design";
+import { StudioMark, StudioPicture } from "@shikanime-studio/design";
 import avatar from "../../assets/avatar.webp";
 import { serviceMarks } from "../../lib/service-marks";
 
@@ -12,7 +12,7 @@ const Size = 20;
 export function LinkIcon({ name }: { name: LinkIconName }) {
   switch (name) {
     case "face":
-      return <img alt="" height={Size} src={avatar} width={Size} />;
+      return <StudioPicture alt="" height={Size} src={avatar} width={Size} />;
     case "studio":
       return <StudioMark size={Size} />;
     default:

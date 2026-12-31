@@ -166,6 +166,19 @@ test("the sizes in Export", async ({ page }) => {
   await shoot(FadeNews, page, "size");
 });
 
+test("modules whose pictures are on their way", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/modules");
+  await page.locator("[data-picture]").first().waitFor();
+  await page.evaluate(() => scrollBy(0, 340));
+  // They are drawn one after the other.
+  await page
+    .getByRole("img", { name: /^The photo with/ })
+    .first()
+    .waitFor();
+  await shoot(News, page, "loading");
+});
+
 test("the page of Halation", async ({ page }) => {
   await page.setViewportSize(Wide);
   await page.goto("/modules/halation");

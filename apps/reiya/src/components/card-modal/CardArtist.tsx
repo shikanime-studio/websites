@@ -1,4 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioPicture } from "@shikanime-studio/design";
 import { useArtistName } from "../../hooks/useArtistName";
 
 const RE_WHITESPACE = /\s/g;
@@ -8,7 +9,7 @@ export function CardArtist({ artist }: Pick<Card, "artist">) {
   const name = useArtistName()(artist);
   return (
     <div className="flex items-center gap-3 border border-border bg-surface p-4">
-      <img
+      <StudioPicture
         src={artist.avatar.src}
         width={48}
         height={48}

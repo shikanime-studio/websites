@@ -3,6 +3,7 @@ import apps from "./images/apps.webp";
 import boites from "./images/boites.webp";
 import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
+import loading from "./images/loading.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
@@ -10,6 +11,31 @@ import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See which pictures are still loading",
+        text: "A ring turns in the place of each picture and each face until it is there. If a picture can't be shown, a small icon says so.",
+      },
+      fr: {
+        title: "Voyez quelles images chargent encore",
+        text: "Un cercle tourne à la place de chaque image et de chaque portrait jusqu'à son arrivée. Si une image ne peut pas s'afficher, une petite icône l'indique.",
+      },
+      ja: {
+        title: "読み込み中の画像がひと目でわかります",
+        text: "画像や顔写真が表示されるまで、その場所で輪が回ります。表示できない画像には、小さなアイコンが出ます。",
+      },
+    },
+    picture: {
+      src: loading,
+      alt: {
+        en: "Fade's modules, some with their picture and others with a ring in its place",
+        fr: "Les modules de Fade, certains avec leur image, d'autres avec un cercle à sa place",
+        ja: "Fade のモジュールの一覧。画像が出ているものと、輪が回っているものがあります",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

@@ -1,3 +1,4 @@
+import { StudioPicture } from "@shikanime-studio/design";
 import avatarHappy from "../../assets/avatar-happy.webp";
 import avatar from "../../assets/avatar.webp";
 import { useWords } from "../../i18n/messages";
@@ -12,13 +13,13 @@ export function Face() {
         className="peer sr-only"
         type="checkbox"
       />
-      <img alt="" height="112" src={avatar} width="112" />
-      <img
+      <StudioPicture alt="" height={112} src={avatar} width={112} />
+      <StudioPicture
         alt=""
         className="absolute inset-0 opacity-0 transition-opacity duration-(--duration-fast) ease-(--ease-standard) peer-checked:opacity-100"
-        height="112"
+        height={112}
         src={avatarHappy}
-        width="112"
+        width={112}
       />
     </label>
   );

@@ -1,6 +1,6 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioLoading, StudioPicture } from "@shikanime-studio/design";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { Suspense } from "react";
@@ -40,19 +40,24 @@ function Picture({
   url: string | null;
 }) {
   const spot = useAtomValue(closeSpotAtom);
-  if (!url)
-    return (
-      <FileIcon
-        type={mediaTypeOf(fileItem.name, fileItem.mimeType)}
-        className="h-16 w-16 opacity-50"
-      />
-    );
+  const icon = (
+    <FileIcon
+      type={mediaTypeOf(fileItem.name, fileItem.mimeType)}
+      className="h-16 w-16 opacity-50"
+    />
+  );
+  if (!url) return icon;
   return (
-    <img
+    <StudioPicture
       src={url}
       alt={fileItem.name}
       draggable={false}
       className="h-full w-full object-contain select-none"
+      fallback={
+        <span className="flex h-full w-full items-center justify-center">
+          {icon}
+        </span>
+      }
       style={
         spot
           ? {
