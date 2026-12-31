@@ -31,8 +31,7 @@ export const effectIn = Effect.fnUntraced(function* (
   }
   return yield* Schema.decodeUnknownEffect(AddedEffectSchema)({
     format: EffectFormat,
-    declaration,
-    code: answer.code,
+    ...answer,
   }).pipe(Effect.mapError(notAnEffect));
 });
 

@@ -1,6 +1,15 @@
+import type { AddedEffect } from "./added-effect";
+import type { PassesPlan } from "./effect-passes";
 import * as fc from "fast-check";
 import { Stages } from "../plugin";
 import { EffectFormat } from "./effect-layout";
+import {
+  drawsOf,
+  MostDraws,
+  MostKept,
+  mostKept,
+  MostPasses,
+} from "./effect-passes";
 
 const number = fc.integer({ min: -1e6, max: 1e6 }).map((n) => n / 100);
 const words = fc
@@ -46,8 +55,81 @@ export const anyDeclaration = fc
     ),
   );
 
-export const anyAddedEffect = fc.record({
+const code = fc.string({ minLength: 1 });
+
+const anySingle = fc.record({
   format: fc.constant(EffectFormat),
   declaration: anyDeclaration,
-  code: fc.string({ minLength: 1 }),
+  code,
 });
+
+/** Passes that read any of those before them, or nothing. */
+export const anyPassesPlan: fc.Arbitrary<PassesPlan> = fc
+  .uniqueArray(anyName, { maxLength: MostPasses })
+  .chain((names) =>
+    fc.record({
+      passes: fc.tuple(
+        ...names.map((name, index) =>
+          fc
+            .record({
+              times: fc.oneof(fc.constant(1), fc.integer({ min: 2, max: 8 })),
+              reads: fc.subarray(names.slice(0, index)),
+              isAgain: fc.boolean(),
+            })
+            .map(({ times, reads, isAgain }) => ({
+              ...{ name, times },
+              reads: times > 1 && isAgain ? [...reads, name] : reads,
+            })),
+        ),
+      ),
+      reads: fc.subarray(names),
+    }),
+  );
+
+/** Every way through the passes from the result, as the names on it. */
+export function waysOf({ passes, reads }: PassesPlan): readonly string[][] {
+  const readsOf = new Map(passes.map(({ name, reads }) => [name, reads]));
+  const from = (name: string): string[][] => {
+    const next = readsOf.get(name)!.filter((read) => read !== name);
+    return [[name], ...next.flatMap(from).map((way) => [name, ...way])];
+  };
+  return [[], ...reads.flatMap(from)];
+}
+
+/** One for each pass that there may be. */
+const each = <A>(one: fc.Arbitrary<A>) =>
+  fc.array(one, { minLength: MostPasses, maxLength: MostPasses });
+
+const anyWithPasses = fc
+  .tuple(
+    ...[anySingle, each(code)],
+    anyPassesPlan.filter(
+      (plan) =>
+        plan.passes.length > 0 &&
+        drawsOf(plan) <= MostDraws &&
+        mostKept(plan) <= MostKept,
+    ),
+    each(fc.option(fc.nat({ max: 50 }), { nil: undefined })),
+  )
+  .map(([effect, codes, { passes, reads }, reaches]) => ({
+    ...{ ...effect, reads },
+    declaration: {
+      ...effect.declaration,
+      passes: Object.fromEntries(
+        passes.map(({ name, times }, index) => {
+          const reach = reaches[index];
+          return [name, { times, ...(reach !== undefined && { reach }) }];
+        }),
+      ),
+    },
+    passes: passes.map(({ name, reads }, index) => ({
+      ...{ name, reads },
+      code: codes[index]!,
+    })),
+  }));
+
+/** Any effect that can be drawn, with passes or without. */
+export const anyAddedEffect: fc.Arbitrary<AddedEffect> = fc.oneof(
+  anySingle,
+  anyWithPasses,
+);

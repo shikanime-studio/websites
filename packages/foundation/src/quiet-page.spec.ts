@@ -1,9 +1,19 @@
 import { Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
-import { expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import { openQuietly } from "./quiet-page";
 
 const frame = () => document.querySelector("iframe");
+
+/**
+ * The browser loads a page of its own when an address can't be reached, and how
+ * soon depends on the network. Only the tests say here that a page has come.
+ */
+const keepOut = (event: Event) => {
+  if (event.isTrusted) event.stopImmediatePropagation();
+};
+beforeEach(() => document.addEventListener("load", keepOut, true));
+afterEach(() => document.removeEventListener("load", keepOut, true));
 
 it("ends once the page is there, and leaves nothing behind", async () => {
   const opened = Effect.runPromise(openQuietly("https://never.test/"));

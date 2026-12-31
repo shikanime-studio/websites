@@ -1,6 +1,7 @@
 import type { Slider } from "../slider";
 import type { Answer } from "./answer";
 import { EffectDeclarationSchema, ParamName } from "@shikanime-studio/images";
+import { anyPassesPlan } from "@shikanime-studio/images/effect-fixture";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -69,6 +70,56 @@ describe("compile", () => {
     expect(said.id).toBe(id);
   });
 
+  it("makes a shader for every pass, and says which others each reads", async () => {
+    const plan = anyPassesPlan.filter(({ passes }) => passes.length > 0);
+    await fc.assert(
+      fc.property(plan, (plan) => {
+        const sum = (reads: readonly string[]) =>
+          reads.reduce((sum, name) => `${sum}.add(passes.${name}(at))`, "ink");
+        const passes = plan.passes.map(
+          ({ name, times, reads }) => `${name}: {
+            reach: 0,
+            times: ${times},
+            pixel: ({ read, passes, drawing }) => (at: d.v2f) => {
+              "use gpu";
+              const ink = d.vec4f(read(at), drawing.round);
+              return ${sum(reads)};
+            },
+          }`,
+        );
+        const answer = compile(`import { d, PhotoEffect } from "fade";
+          export default PhotoEffect.make({
+            id: "mine", label: "Mine", sliders: ${JSON.stringify({ slider })},
+            passes: { ${passes.join()} },
+            pixel: ({ read, passes }) => (at) => {
+              "use gpu";
+              const ink = d.vec4f(read(at), 1);
+              return ${sum(plan.reads)}.xyz;
+            },
+          });`);
+        const inOrder = (reads: readonly string[]) =>
+          plan.passes.map(({ name }) => name).filter((n) => reads.includes(n));
+        expect(problemIn(answer)).toBeUndefined();
+        expect(answer).toMatchObject({
+          reads: inOrder(plan.reads),
+          passes: plan.passes.map(({ name, reads }) => ({
+            ...{ name, reads: inOrder(reads) },
+            code: expect.stringContaining("@compute"),
+          })),
+        });
+        // What it says is only what someone can write down.
+        const said = plan.passes.map(({ name, times }) => [
+          name,
+          { reach: 0, times },
+        ]);
+        expect(answer.declaration).toMatchObject({
+          passes: Object.fromEntries(said),
+        });
+      }),
+      { numRuns: 20 },
+    );
+  });
+
   it("says in which line the text stops being TypeScript", async () => {
     await fc.assert(
       fc.property(fc.nat({ max: 40 }), fc.nat({ max: 20 }), (lines, spaces) => {
@@ -114,6 +165,11 @@ describe("compile", () => {
       "shape",
       "a function that is not for the GPU",
       written(["a"], "({ read }) => (at) => read(at)"),
+    ],
+    [
+      "shape",
+      "a pass without a pixel function",
+      written(["a"]).replace("pixel:", "passes: { one: {} }, pixel:"),
     ],
     [
       "shader",

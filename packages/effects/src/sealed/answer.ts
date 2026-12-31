@@ -30,6 +30,15 @@ export interface Problem {
 }
 
 export type Answer =
-  /** What the effect says of itself, and its shader. */
-  | { readonly declaration: unknown; readonly code: string }
+  /** What the effect says of itself, its shader, and those of its passes. */
+  | {
+      readonly declaration: unknown;
+      readonly code: string;
+      readonly reads?: readonly string[];
+      readonly passes?: ReadonlyArray<{
+        readonly name: string;
+        readonly code: string;
+        readonly reads: readonly string[];
+      }>;
+    }
   | { readonly declaration?: unknown; readonly problem: Problem };

@@ -18,11 +18,37 @@ import several from "../../guide/images/several.webp";
 import steps from "../../guide/images/steps.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
+import halation from "../../whats-new/images/halation.webp";
 import layers from "../../whats-new/images/layers.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "A red glow around lights",
+        text: "Halation adds the glow that cinema film has around lamps, windows and bright edges. Open Modules, choose Halation and press Add. You then find it among the effects.",
+      },
+      fr: {
+        title: "Une lueur rouge autour des lumières",
+        text: "Halation ajoute la lueur que la pellicule de cinéma laisse autour des lampes, des fenêtres et des bords clairs. Ouvrez Modules, choisissez Halation et appuyez sur Ajouter. Vous la retrouvez ensuite parmi les effets.",
+      },
+      ja: {
+        title: "光のまわりに赤いにじみ",
+        text: "Halation は、映画用フィルムのように、ランプや窓、明るい輪郭のまわりを赤くにじませます。「モジュール」で Halation を選び、「追加」を押すと、エフェクトの中に表示されます。",
+      },
+    },
+    picture: {
+      src: halation,
+      alt: {
+        en: "The page of Halation: a sunset before and after, with a red glow around the sun and the sails",
+        fr: "La page de Halation : un coucher de soleil avant et après, avec une lueur rouge autour du soleil et des voiles",
+        ja: "Halation のページ。夕焼けの前後の比較で、太陽と帆のまわりが赤くにじんでいる",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

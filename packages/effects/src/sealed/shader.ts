@@ -1,12 +1,33 @@
-import type { PhotoEffect } from "../photo-effect";
+import type { Pass, PhotoEffect } from "../photo-effect";
 import {
   effectLayoutOf,
   EffectTile,
   paramInShader,
+  passesLayoutOf,
+  passInShader,
 } from "@shikanime-studio/images/effect-layout";
 import tgpu, { d, std } from "typegpu";
 
-type AnyEffect = Pick<PhotoEffect<string>, "pixel">;
+export type PhotoPixel = PhotoEffect<string, string>["pixel"];
+export type PassPixel = Pass<string, string>["pixel"];
+
+/** What draws a pixel of the photo, or four numbers for a pass. */
+export type Drawn =
+  | { readonly kind: "photo"; readonly pixel: PhotoPixel }
+  | { readonly kind: "pass"; readonly pixel: PassPixel };
+
+/** The names that an effect gives. */
+export interface Named {
+  readonly sliders: readonly string[];
+  readonly passes: readonly string[];
+}
+
+export interface Shader {
+  /** In WGSL. */
+  readonly code: string;
+  /** The passes that it reads, in their order. */
+  readonly reads: readonly string[];
+}
 
 /** As the engine weighs them. */
 const Weights = d.vec3f(0.2126, 0.7152, 0.0722);
@@ -16,12 +37,10 @@ export const brightness = (color: d.v3f): number => {
   return std.dot(color, Weights);
 };
 
-/** The shader that draws an effect, in WGSL. */
-export function shaderOf(
-  { pixel }: AnyEffect,
-  names: readonly string[],
-): string {
-  const layout = effectLayoutOf(names);
+/** The shader that draws an effect, or one of its passes. */
+export function shaderOf(drawn: Drawn, named: Named): Shader {
+  const layout = effectLayoutOf(named.sliders);
+  const passesLayout = passesLayoutOf(named.passes);
 
   const read = (at: d.v2f): d.v3f => {
     "use gpu";
@@ -32,10 +51,38 @@ export function shaderOf(
   };
 
   // Only a shader that is being made has them, so they are asked for late.
+  const readerOf = (name: string) => {
+    const pass = {
+      get drawing() {
+        return passesLayout.$[passInShader(name)]!;
+      },
+    };
+    return (at: d.v2f): d.v4f => {
+      "use gpu";
+      const last = d.vec2i(std.textureDimensions(layout.$.source)).sub(1);
+      const place = d.vec2i(std.floor(at.sub(layout.$.drawing.origin)));
+      const inside = std.clamp(place, d.vec2i(0), last);
+      return std.textureLoad(pass.drawing, inside, 0);
+    };
+  };
+  const reads = new Set<string>();
+  const passes = Object.defineProperties(
+    {},
+    Object.fromEntries(
+      named.passes.map((name) => {
+        const reader = readerOf(name);
+        const get = () => {
+          reads.add(name);
+          return reader;
+        };
+        return [name, { enumerable: true, get }];
+      }),
+    ),
+  );
   const sliders = Object.defineProperties(
     {},
     Object.fromEntries(
-      names.map((name) => [
+      named.sliders.map((name) => [
         name,
         { enumerable: true, get: () => layout.$.params[paramInShader(name)] },
       ]),
@@ -48,22 +95,46 @@ export function shaderOf(
     get unit() {
       return layout.$.drawing.unit;
     },
+    get round() {
+      return layout.$.drawing.round;
+    },
   };
-  const colorAt = pixel({ sliders, drawing, read, brightness });
+  const tools = { sliders, drawing, read, passes, brightness };
 
-  const main = tgpu.computeFn({
-    workgroupSize: [EffectTile, EffectTile],
-    in: { id: d.builtin.globalInvocationId },
-  })(({ id }) => {
-    "use gpu";
-    const size = std.textureDimensions(layout.$.target);
-    if (id.x >= size.x || id.y >= size.y) {
-      return;
-    }
-    const at = d.vec2f(id.xy).add(0.5).add(layout.$.drawing.origin);
-    const alpha = std.textureLoad(layout.$.source, id.xy, 0).w;
-    const color = std.max(colorAt(at), d.vec3f(0));
-    std.textureStore(layout.$.target, id.xy, d.vec4f(color, alpha));
-  });
-  return tgpu.resolve([main]);
+  const createMain = {
+    photo: (colorAt: (at: d.v2f) => d.v3f) =>
+      tgpu.computeFn({
+        workgroupSize: [EffectTile, EffectTile],
+        in: { id: d.builtin.globalInvocationId },
+      })(({ id }) => {
+        "use gpu";
+        const size = std.textureDimensions(layout.$.target);
+        if (id.x >= size.x || id.y >= size.y) {
+          return;
+        }
+        const at = d.vec2f(id.xy).add(0.5).add(layout.$.drawing.origin);
+        const alpha = std.textureLoad(layout.$.source, id.xy, 0).w;
+        const color = std.max(colorAt(at), d.vec3f(0));
+        std.textureStore(layout.$.target, id.xy, d.vec4f(color, alpha));
+      }),
+    pass: (numbersAt: (at: d.v2f) => d.v4f) =>
+      tgpu.computeFn({
+        workgroupSize: [EffectTile, EffectTile],
+        in: { id: d.builtin.globalInvocationId },
+      })(({ id }) => {
+        "use gpu";
+        const size = std.textureDimensions(layout.$.target);
+        if (id.x >= size.x || id.y >= size.y) {
+          return;
+        }
+        const at = d.vec2f(id.xy).add(0.5).add(layout.$.drawing.origin);
+        std.textureStore(layout.$.target, id.xy, numbersAt(at));
+      }),
+  };
+  const main =
+    drawn.kind === "photo"
+      ? createMain.photo(drawn.pixel(tools))
+      : createMain.pass(drawn.pixel(tools));
+  const code = tgpu.resolve([main]);
+  return { code, reads: named.passes.filter((name) => reads.has(name)) };
 }

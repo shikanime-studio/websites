@@ -1,0 +1,11 @@
+{
+  "name": "Halation",
+  "author": "Shikanime Studio",
+  "tags": ["light", "film"],
+  "about": {
+    "en": "A red glow around lights and bright edges, as on cinema film.",
+    "fr": "Une lueur rouge autour des lumières et des bords clairs, comme sur une pellicule de cinéma.",
+    "ja": "映画用フィルムのように、光や明るい輪郭のまわりを赤くにじませます。"
+  },
+  "shown": { "strength": 0.9 }
+}

@@ -214,7 +214,11 @@ beside `plugins`, with a frame or an export. Nothing in them is trusted:
 - `AddedEffectSchema` checks them wherever they come in.
 - The shader is given what `effect-layout.ts` lists, in one bind group: the photo
   to read, the drawing to write, the sliders and the size.
+- An effect can have passes, whose drawings it reads in a second bind group.
+  `effect-passes.ts` says in which order they are drawn, how far they look and when
+  each is let go. To the rest of the engine it is still one pass.
 - `limitLoops` counts the rounds of all loops of a pixel, and ends them at 10,000.
+  Passes, and the times they are drawn, share these.
 - `tryEffect` draws a small picture with each slider at its start, its least and
   its most. It fails with `EffectRefused` and the words of the compiler.
 - A drawing with added effects that takes more than 20 seconds fails with

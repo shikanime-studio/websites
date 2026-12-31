@@ -13,8 +13,8 @@ describe("effectIn", () => {
   it("takes every effect as it is", async () => {
     await fc.assert(
       fc.property(anyAddedEffect, (effect) => {
-        const { declaration, code } = effect;
-        expect(Effect.runSync(effectIn({ declaration, code }))).toEqual(effect);
+        const { format: _, ...answer } = effect;
+        expect(Effect.runSync(effectIn(answer))).toEqual(effect);
       }),
     );
   });

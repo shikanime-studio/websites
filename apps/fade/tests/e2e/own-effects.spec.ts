@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { bitmapFile } from "./chart";
 import {
   colorsAt,
   enter,
@@ -38,6 +39,73 @@ async function startFrom(page: Page, example: string) {
   await page.getByRole("menuitem", { name: example }).click();
   await works(page);
 }
+
+/** Counts its rounds in one pass, and does something with the sum in the next. */
+const counting = (times: number, by: number) => `
+import { d, PhotoEffect, std } from "fade";
+export default PhotoEffect.make({
+  id: "count",
+  label: "Count",
+  sliders: {
+    amount: { label: "Count amount", default: 0, min: 0, max: 1, step: 0.01 },
+  },
+  reach: 0,
+  passes: {
+    counted: {
+      reach: 0,
+      times: ${times},
+      pixel: ({ drawing, passes }) => (at) => {
+        "use gpu";
+        if (drawing.round === 0) {
+          return d.vec4f(-1, 0, 0, 0);
+        }
+        return passes.counted(at).add(d.vec4f(0, 1, drawing.round, 0));
+      },
+    },
+    scaled: {
+      reach: 0,
+      pixel: ({ passes }) => (at) => {
+        "use gpu";
+        return passes.counted(at).div(${by});
+      },
+    },
+  },
+  pixel: ({ sliders, read, passes }) => (at) => {
+    "use gpu";
+    const sums = passes.scaled(at).mul(d.vec4f(-1, 1, 1, 1));
+    return std.mix(read(at), sums.xyz, sliders.amount);
+  },
+});
+`;
+
+/** Moves the photo aside in one pass, and back again after it. */
+const thereAndBack = `
+import { d, PhotoEffect, std } from "fade";
+export default PhotoEffect.make({
+  id: "shift",
+  label: "Shift",
+  sliders: {
+    there: { label: "There", default: 0, min: 0, max: 20, step: 1 },
+    back: { label: "Back", default: 0, min: 0, max: 20, step: 1 },
+  },
+  reach: "back",
+  passes: {
+    moved: {
+      reach: "there",
+      pixel: ({ sliders, drawing, read }) => (at) => {
+        "use gpu";
+        const far = std.floor(sliders.there * drawing.unit);
+        return d.vec4f(read(at.add(d.vec2f(far, far))), 1);
+      },
+    },
+  },
+  pixel: ({ sliders, drawing, passes }) => (at) => {
+    "use gpu";
+    const far = std.floor(sliders.back * drawing.unit);
+    return passes.moved(at.sub(d.vec2f(far, far))).xyz;
+  },
+});
+`;
 
 /** An effect with one slider that paints the photo in what this gives. */
 const painting = (color: string, before = "") => `
@@ -121,6 +189,65 @@ test("the photo follows the code, and stays as it was while that is wrong", asyn
   await code(page).fill(painting("d.vec3f(0, 0, 1)"));
   await works(page);
   await expect.poll(() => middle(page)).toEqual([0, 0, 255]);
+});
+
+test("passes are drawn in their order, as often as they say", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await addFile(page, counting(2, 1));
+  await works(page);
+  await press(page, "Count amount", "End");
+  await fc.assert(
+    fc.asyncProperty(fc.integer({ min: 2, max: 15 }), async (times) => {
+      const by = 128;
+      await code(page).fill(counting(times, by));
+      await works(page);
+      const shown = (value: number) => Math.round((value / by) * 255);
+      const last = times - 1;
+      await expect
+        .poll(() => middle(page), { timeout: 40000 })
+        .toEqual([shown(1), shown(last), shown((last * times) / 2)]);
+    }),
+    { numRuns: 4, endOnFailure: true },
+  );
+});
+
+test("a pass is in the same place as the photo, also from close by", async ({
+  page,
+}) => {
+  // Larger than the screen: past the edges of a photo there is nothing to move.
+  const map = bitmapFile("map.bmp", 2400, 1600, (x, y) => [
+    ...([x & 255, y & 255, (x >> 8) * 16 + (y >> 8)] as const),
+  ]);
+  await openFolder(page, [map]);
+  await addFile(page, thereAndBack);
+  await works(page);
+  await page
+    .getByRole("group", { name: "Zoom" })
+    .getByRole("button", { name: "Full size" })
+    .click();
+  await expect(page.getByRole("status", { name: "Zoom level" })).toHaveText(
+    "100%",
+  );
+  const stage = page.getByRole("group", { name: /^Photo/ });
+  const { x, y, width, height } = (await stage.boundingBox())!;
+  const clip = {
+    ...{ x: x + width / 2 - 150, y: y + height / 2 - 100 },
+    ...{ width: 300, height: 200 },
+  };
+  const seen = async () => (await page.screenshot({ clip })).toString("base64");
+  let original = "";
+  await expect(async () => {
+    const before = await seen();
+    await page.waitForTimeout(1000);
+    original = await seen();
+    expect(original).toBe(before);
+  }).toPass();
+  await press(page, "There", "End");
+  await expect.poll(seen).not.toBe(original);
+  await press(page, "Back", "End");
+  await expect.poll(seen).toBe(original);
 });
 
 test("an effect that wants more than colors is refused, and told why", async ({
