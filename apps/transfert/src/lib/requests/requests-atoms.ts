@@ -1,7 +1,12 @@
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { AskedFor, Mine } from "@shikanime-studio/transfert-sdk/requests";
 import { Effect, Schema } from "effect";
-import { family, make, withReactivity } from "effect/reactivity/Atom";
+import {
+  family,
+  make,
+  withReactivity,
+  withServerValueInitial,
+} from "effect/reactivity/Atom";
 import { requestsClient } from "./requests-client";
 
 /** What has to be read again after a request is made or closed. */
@@ -16,7 +21,12 @@ export const requestsAtom = make(
   }),
 ).pipe(withReactivity([requestsKey]));
 
-/** What someone is asked for, or null when it takes no more files. */
+/**
+ * What someone is asked for, or null when it takes no more files.
+ *
+ * The server can't ask, so what it draws waits for an answer, as the page does
+ * when it starts.
+ */
 export const askedForAtom = family((id: string) =>
   make(
     Copies.deviceFirst({
@@ -26,5 +36,5 @@ export const askedForAtom = family((id: string) =>
         .pipe(Effect.catchTag("RequestGone", () => Effect.succeed(null))),
       away: ({ _tag }) => _tag === "NoAnswer",
     }),
-  ),
+  ).pipe(withServerValueInitial),
 );

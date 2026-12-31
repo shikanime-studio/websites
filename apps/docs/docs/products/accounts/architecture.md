@@ -296,6 +296,8 @@ sequenceDiagram
   the key that the app gives it. What is told twice counts once.
 - **Refunds** are made in Stripe's dashboard, and Accounts takes them off. What
   is left can then be below zero, when it was used already.
+- **In any order:** Stripe can tell of a refund before its payment. It gets a 409
+  then, and says it again later.
 - **No real money:** a key that isn't one of the test mode is never sent, and what
   Stripe says of real money is refused. Opening it takes a change in the code.
 - **What Stripe learns:** the id of the person here and the amount. Whatever else

@@ -160,6 +160,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.experiment": "Experiment",
     "credit.left": "{left} left",
     "credit.arriving": "Your payment is on its way. {left} until then.",
+    "credit.late":
+      "{left} left. If you just paid, it is added once Stripe confirms it.",
     "credit.add": "Add {amount}",
     "credit.test":
       "This is a test: no real card works, and no money is taken. Stripe takes the payments.",
@@ -388,6 +390,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.experiment": "Expérience",
     "credit.left": "Il reste {left}",
     "credit.arriving": "Votre paiement arrive. {left} en attendant.",
+    "credit.late":
+      "Il reste {left}. Si vous venez de payer, ce sera ajouté dès que Stripe le confirme.",
     "credit.add": "Ajouter {amount}",
     "credit.test":
       "C'est un test : aucune vraie carte ne marche, et rien n'est prélevé. Stripe reçoit les paiements.",
@@ -612,6 +616,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.experiment": "実験中",
     "credit.left": "残り {left}",
     "credit.arriving": "お支払いを確認しています。現在の残りは {left} です。",
+    "credit.late":
+      "残り {left}。お支払い済みの場合は、Stripe の確認後に追加されます。",
     "credit.add": "{amount} を追加",
     "credit.test":
       "これはテストです。実際のカードは使えず、お金は引き落とされません。支払いは Stripe が受け付けます。",

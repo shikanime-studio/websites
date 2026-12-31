@@ -61,7 +61,8 @@ function simplest() {
     }
     if (step._tag === "refund") {
       const known = paid.get(step.payment);
-      if (!known || step.refundedMicros <= known.refunded) return null;
+      if (!known) return "UnknownPayment";
+      if (step.refundedMicros <= known.refunded) return null;
       change(known.person, known.refunded - step.refundedMicros);
       known.refunded = step.refundedMicros;
       return null;
@@ -97,12 +98,15 @@ const doneIn = (db: ReturnType<typeof openDatabase>) => async (step: Step) => {
     return: (it: Extract<Step, { _tag: "return" }>) => returnCredit(db, it),
     refund: (it: Extract<Step, { _tag: "refund" }>) => refundPayment(db, it),
   };
+  if (step._tag === "refund") {
+    const told = work.refund(step).pipe(
+      Effect.as(null),
+      Effect.catchTag("UnknownPayment", ({ _tag }) => Effect.succeed(_tag)),
+    );
+    return Effect.runPromise(told);
+  }
   await Effect.runPromise<unknown, never>(
-    step._tag === "add"
-      ? work.add(step)
-      : step._tag === "return"
-        ? work.return(step)
-        : work.refund(step),
+    step._tag === "add" ? work.add(step) : work.return(step),
   );
   return null;
 };

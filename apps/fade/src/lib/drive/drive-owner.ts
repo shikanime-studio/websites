@@ -5,9 +5,7 @@ import { Effect } from "effect";
  * be someone else the next time, and files that wait must not go to them.
  */
 
-/** Transfert's was there before the others, and its key says nothing of it. */
-const keyOf = (drive: string) =>
-  drive === "studio" ? "fade-drive-owner" : `fade-drive-owner-${drive}`;
+const keyOf = (drive: string) => `fade-drive-owner-${drive}`;
 
 export const keptOwner = (drive: string): string | null =>
   localStorage.getItem(keyOf(drive));

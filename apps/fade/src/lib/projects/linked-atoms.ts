@@ -6,13 +6,12 @@ import {
   linksPath,
 } from "@shikanime-studio/transfert-sdk/links";
 import { Unavailable } from "@shikanime-studio/vfs";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { TRANSFERT_SITE } from "../config";
 import { systemStamp } from "../edits/edits";
 import { exportOptionsAtom } from "../export/export-atoms";
 import {
-  addTo,
   copiesOf,
   leaveOpened,
   NothingPicked,
@@ -21,7 +20,7 @@ import {
   withAdditions,
 } from "./project-atoms";
 import { createProject, projectForLink, withLink } from "./projects";
-import { changeProject, listProjects, saveProject } from "./projects-store";
+import { listProjects, saveProject } from "./projects-store";
 
 /** Photos behind a link of Transfert, copied into a project. */
 
@@ -36,13 +35,6 @@ const { call } = studioRpc(
   Layer.empty,
   `${TRANSFERT_SITE}${linksPath}`,
 );
-
-export interface LinkToTake {
-  /** Its id in Transfert. */
-  readonly link: string;
-  /** The shared project that the photos are for, if any. */
-  readonly shared: string | null;
-}
 
 /** How many photos are here already, while some are on their way. */
 export const takingAtom = keepAlive(
@@ -66,13 +58,12 @@ const download = (link: string, position: number, name: string) =>
  */
 export const takeLinkAtom = projectRuntime.fn(
   Effect.fnUntraced(
-    function* (wanted: LinkToTake, { registry }: FnContext) {
-      const { link, shared } = wanted;
-      const found = projectForLink(yield* listProjects, wanted);
-      if (found?.isTaken) {
+    function* (link: string, { registry }: FnContext) {
+      const found = projectForLink(yield* listProjects, link);
+      if (found) {
         yield* leaveOpened(registry);
-        yield* show(found.project, registry);
-        return found.project;
+        yield* show(found, registry);
+        return found;
       }
       const { title, files } = yield* call((client) =>
         client("look", { id: link }),
@@ -90,20 +81,11 @@ export const takeLinkAtom = projectRuntime.fn(
         return yield* new NothingPicked();
       }
       yield* leaveOpened(registry);
-      if (found) {
-        yield* addTo(found.project.id, additions, registry);
-        const after = yield* changeProject(found.project.id, (now) =>
-          withLink(now, wanted),
-        );
-        const project = Option.getOrElse(after, () => found.project);
-        yield* show(project, registry);
-        return project;
-      }
       const name = title ?? photos[0]?.name ?? "";
       const project = yield* withAdditions(
         withLink(
           createProject(name, systemStamp, registry.get(exportOptionsAtom)),
-          { link, shared },
+          link,
         ),
         additions,
         registry,

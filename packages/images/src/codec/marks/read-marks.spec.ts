@@ -1,10 +1,18 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { tiffWith } from "../../testings/tiff-with-notes";
 import { buildTiff } from "../exif/exif-fixture";
 import { RatingTagId, StarCounts } from "./marks";
-import { anyMarks, buildJpeg, buildXmp, xmpStyle } from "./marks-fixture";
+import {
+  anyMarks,
+  buildJpeg,
+  buildXmp,
+  saidOf,
+  xmpStyle,
+} from "./marks-fixture";
 import { readMarks, readNoted, readSidecarMarks } from "./read-marks";
+import { encodeXmp } from "./write-xmp";
 
 const { runPromise } = Effect;
 const reading = (bytes: Uint8Array<ArrayBuffer>) =>
@@ -26,7 +34,7 @@ describe("readMarks", () => {
             exif: buildTiff({ littleEndian, entries }),
             ...(hasXmp && { xmp: buildXmp(marks, style) }),
           });
-          const said = hasXmp ? marks : {};
+          const said = hasXmp ? saidOf(marks) : {};
           const expected = said.stars ?? inExif;
           expect(await read(jpeg)).toEqual({
             ...said,
@@ -54,7 +62,7 @@ describe("readMarks", () => {
             ...before,
             ...notes.subarray(2),
           ]);
-          expect(await read(late)).toEqual(marks);
+          expect(await read(late)).toEqual(saidOf(marks));
         },
       ),
       { numRuns: 20 },
@@ -128,15 +136,16 @@ describe("readNoted", () => {
 });
 
 describe("readSidecarMarks", () => {
-  it("reads the file beside a photo, also after a byte order mark", async () => {
+  it("reads the notes of the TIFF beside a photo", async () => {
     await fc.assert(
-      fc.property(
-        anyMarks,
-        xmpStyle,
-        fc.boolean(),
-        async (marks, style, bom) => {
-          const file = new Blob([bom ? "\uFEFF" : "", buildXmp(marks, style)]);
-          expect(await runPromise(readSidecarMarks(file))).toEqual(marks);
+      fc.asyncProperty(
+        ...[anyMarks, xmpStyle, fc.boolean()],
+        async (marks, style, isLittle) => {
+          const packet = encodeXmp(buildXmp(marks, style));
+          const file = new Blob([tiffWith(packet, { isLittle })]);
+          expect(await runPromise(readSidecarMarks(file))).toEqual(
+            saidOf(marks),
+          );
         },
       ),
     );

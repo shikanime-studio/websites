@@ -13,8 +13,14 @@ const apply = (db: Db) =>
   Match.typeTags<StripeEvent>()({
     Paid: ({ cents, ...paid }) =>
       addPayment(db, { ...paid, micros: microsOf(cents) }),
-    Refunded: ({ payment, cents }) =>
-      refundPayment(db, { payment, refundedMicros: microsOf(cents) }),
+    Refunded: ({ payment, cents, isForCredit }) =>
+      refundPayment(db, { payment, refundedMicros: microsOf(cents) }).pipe(
+        // Of something else that the account sells.
+        Effect.catchIf(
+          () => !isForCredit,
+          () => Effect.succeed(false),
+        ),
+      ),
     Other: () => Effect.succeed(false),
   });
 
@@ -46,6 +52,11 @@ export const answerStripe = (
       UnknownEvent: (error) =>
         Effect.logError("Stripe said something unknown:", error).pipe(
           Effect.as(answer(422)),
+        ),
+      // Stripe says things in any order, so it has to say this again later.
+      UnknownPayment: () =>
+        Effect.logWarning("A refund came before its payment").pipe(
+          Effect.as(answer(409)),
         ),
       ConfigError: (error) =>
         Effect.logError("There is no secret of Stripe:", error).pipe(

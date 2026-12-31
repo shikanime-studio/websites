@@ -7,7 +7,11 @@ import { microsPerEuro } from "./prices";
 export const AddedEurosSchema = Schema.Literals([5, 10, 20]);
 export type AddedEuros = (typeof AddedEurosSchema)["Type"];
 
-/** The most that someone can have: it is for use, and not for saving. */
+/**
+ * With this, nobody can start to add more: it is for use, and not for saving.
+ * Payments that are open at the same time can pass it, as all that was paid is
+ * added.
+ */
 export const mostCreditMicros = 100 * microsPerEuro;
 
 /** Why the credit went up or down. */

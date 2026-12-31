@@ -28,12 +28,13 @@ the arrows, and press:
 
 ## Where your ratings go
 
-Fade writes them into your photos, so that Lightroom and other apps show them
-too:
+Fade writes them into your photos, so that other apps show them too.
+[Your edits](./versions.md#where-your-edits-are-kept) go beside the photos.
 
 - A **JPEG** gets them inside the file, next to what the camera noted.
-- A **RAW** file is never changed. Its ratings go in an `.xmp` file beside it,
-  as Lightroom does.
+- A **RAW** file is never changed. Its ratings go in a TIFF beside it, such as
+  `DSC1.fade.tif` for `DSC1.RAF`. Until you edit the photo, that TIFF only has a
+  small picture.
 
 The first time, your browser asks whether Fade may change files in the folder.
 If you say no, your ratings stay in Fade. Press the warning sign and then
@@ -53,17 +54,12 @@ of files, such as PNG or HEIC.
 ## Stars from other apps
 
 Fade shows the stars that a photo already has, from your camera or from another
-app, and whether it was picked or rejected there. It reads them in JPEG and RAF
-files, and in the `.xmp` files that Lightroom puts beside RAW files.
+app. It reads them in JPEG and RAF files.
 
-- For a RAW, the `.xmp` file counts more than the photo.
+- For a RAW, the TIFF that Fade put beside it counts more than the photo.
 - What you rate in Fade counts more, until it is in the file.
-- A photo or `.xmp` file that is damaged is not believed, and shows no stars.
+- A photo or TIFF that is damaged is not believed, and shows no stars.
 - Photos in a drive or on another device don't show theirs yet.
-
-In Lightroom Classic, save the ratings into the files first: choose the photos,
-then **Metadata** and **Save Metadata to Files**. To see there what you rated in
-Fade, use **Read Metadata from Files**.
 
 ## Show only some photos
 

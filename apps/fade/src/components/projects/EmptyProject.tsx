@@ -1,8 +1,13 @@
 import type { Project } from "../../lib/projects/projects";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { ImageOff } from "lucide-react";
+import { useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
+import { CloudOff, ImageOff } from "lucide-react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
+import { boxStateAtom } from "../../lib/box/box-atoms";
+import { boxStatus } from "../../lib/box/box-message";
+import { BoxHelp } from "../box/BoxHelp";
 import { AddPhotos } from "./AddPhotos";
 import { SourceList } from "./SourceList";
 
@@ -10,7 +15,19 @@ import { SourceList } from "./SourceList";
 export function EmptyProject({ project }: { project: Project }) {
   const t = useWords();
   const { add, isAdding } = useAddPhotos();
+  const box = useAtomValue(boxStateAtom);
   const isEmpty = project.photos.length === 0;
+  if (isEmpty && project.sync === "on" && !box.isSynced) {
+    return box.stopped ? (
+      <EmptyState
+        title={boxStatus(box, t)}
+        icon={<CloudOff className="h-16 w-16 opacity-30" />}
+        actions={<BoxHelp state={box} />}
+      />
+    ) : (
+      <StudioLoading label={t("project.arriving")} />
+    );
+  }
   return (
     <div className="flex max-w-sm flex-col items-center gap-6 p-6">
       <EmptyState

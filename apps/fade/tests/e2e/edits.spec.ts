@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
@@ -135,4 +135,24 @@ test("a pinned version stays in view with its note, from any fork", async ({
   await page.reload();
   await expect(versions(page).first()).toContainText(note);
   await expect(pinned).toHaveCount(0);
+});
+
+test("a version is as high as its picture, however late its styles come", async ({
+  page,
+}) => {
+  // What a new dev server answers, before it has compiled the panel.
+  await page.route("**/virtual:stylex.css", (route) =>
+    route.fulfill({ contentType: "text/css", body: "" }),
+  );
+  await openFolder(page, [fixture(names[0])]);
+  const row = versions(page).first();
+  const picture = row.locator("[data-version-preview]");
+  const heightOf = async (part: Locator) => (await part.boundingBox())!.height;
+  await expect
+    .poll(
+      async () =>
+        (await heightOf(row.getByRole("button").first())) -
+        (await heightOf(picture)),
+    )
+    .toBeGreaterThanOrEqual(0);
 });

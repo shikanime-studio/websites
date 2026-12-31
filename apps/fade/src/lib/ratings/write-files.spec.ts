@@ -1,6 +1,6 @@
-// @vitest-environment node
 import type { NewPhoto } from "../projects/projects";
 import type { Rating, RatingChange } from "./ratings";
+import type { DrawSmall } from "./write-files";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
@@ -33,6 +33,14 @@ const kinds = fc.constantFrom(
   ["a.JPG", "a.RAF"],
 );
 
+/** What the engine would draw of any photo. */
+const draw: DrawSmall = () =>
+  Effect.promise(async () => {
+    const canvas = new OffscreenCanvas(3, 2);
+    canvas.getContext("2d")!.fillRect(0, 0, 3, 2);
+    return canvas.convertToBlob();
+  });
+
 async function setUp(
   names: readonly string[],
   picture: readonly number[],
@@ -41,7 +49,9 @@ async function setUp(
   const { vfs: files } = await memoryPlace(
     names.map((name) => [name, jpeg(picture)] as const),
   );
-  const source = sourceOf("s", "s", "browser");
+  // Only the name of a real folder: the files are in memory.
+  const folder = await navigator.storage.getDirectory();
+  const source = sourceOf("s", "s", folder);
   const entries = await runPromise(files.list(files.root));
   const photos = entries.map(({ id, name }): NewPhoto => ({
     ...{ file: id, fileName: name, size: 1 },
@@ -82,7 +92,9 @@ describe("writeRating", () => {
           let rating: Rating = NotRated;
           for (const change of changes) {
             rating = { ...rating, ...change };
-            await runPromise(writeRating(place, item!, change, rating));
+            await runPromise(
+              writeRating(place, item!, { change, rating, draw }),
+            );
             expect(await read()).toEqual(rating);
           }
           const after = await contents();
@@ -94,7 +106,7 @@ describe("writeRating", () => {
           }
           const isBeside = names.some(isRaw) && changes.length > 0;
           expect(after.size).toBe(names.length + (isBeside ? 1 : 0));
-          // The .xmp file is one for the photo from now on.
+          // The TIFF is one for the photo from now on.
           expect((await look()).length).toBe(1);
         },
       ),
@@ -128,7 +140,10 @@ describe("writeRating", () => {
           const change: RatingChange = { stars: stars as Rating["stars"] };
           const result = await runPromise(
             Effect.result(
-              writeRating(place, item!, change, { ...NotRated, ...change }),
+              writeRating(place, item!, {
+                ...{ change, draw },
+                rating: { ...NotRated, ...change },
+              }),
             ),
           );
           expect(Result.isFailure(result) && result.failure._tag).toBe(
@@ -142,23 +157,26 @@ describe("writeRating", () => {
   });
 
   it("leaves a file alone whose notes are damaged", async () => {
-    const names = ["a.jpg", "a.xmp"];
+    const names = ["a.arw", "a.fade.tif"];
     await fc.assert(
       fc.asyncProperty(change, async (change) => {
         fc.pre(change.stars !== undefined || change.flag !== undefined);
-        // The .xmp file holds a picture, which is no text.
+        // The file holds a JPEG, which is no TIFF.
         const { place, look, contents } = await setUp(names, [1, 2, 3]);
-        const before = (await contents()).get("a.xmp");
+        const before = (await contents()).get("a.fade.tif");
         const [item] = await look();
         const result = await runPromise(
           Effect.result(
-            writeRating(place, item!, change, { ...NotRated, ...change }),
+            writeRating(place, item!, {
+              ...{ change, draw },
+              rating: { ...NotRated, ...change },
+            }),
           ),
         );
         expect(Result.isFailure(result) && result.failure._tag).toBe(
-          "XmpDamaged",
+          "NotesDamaged",
         );
-        expect((await contents()).get("a.xmp")).toEqual(before);
+        expect((await contents()).get("a.fade.tif")).toEqual(before);
       }),
     );
   });

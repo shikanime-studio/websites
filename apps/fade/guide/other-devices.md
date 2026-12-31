@@ -69,5 +69,5 @@ gets a photo or the name of a folder.
 
 ## What's next
 
-- [Sync with a drive](./sync-drive.md), to continue with your edits elsewhere
+- [Sync a project](./sync-drive.md), to continue with your edits elsewhere
 - [Projects](./projects.md)

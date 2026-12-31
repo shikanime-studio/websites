@@ -8,6 +8,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { startPayment } from "./checkout";
+import { purpose } from "./stripe-event";
 
 beforeAll(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
 afterAll(() => vi.restoreAllMocks());
@@ -40,6 +41,7 @@ it("asks Stripe for the amount, and names nobody but by their id", async () => {
       const form = new URLSearchParams(String(init?.body));
       expect(address).toBe("https://api.stripe.com/v1/checkout/sessions");
       expect(form.get("client_reference_id")).toBe(asked.person);
+      expect(form.get("payment_intent_data[metadata][purpose]")).toBe(purpose);
       expect(form.get("line_items[0][price_data][unit_amount]")).toBe(
         String(asked.euros * 100),
       );

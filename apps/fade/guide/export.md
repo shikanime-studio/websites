@@ -81,9 +81,8 @@ A TIFF can have each of your steps as a layer, with its name and its mask.
    others show the finished photo, which is in the file too.
 
 The layers are pictures: another editor can hide a step, or change its mask and
-how strong it is, but not its sliders. For those, [take the steps back into
-Fade](./versions.md#take-steps-from-a-tiff). A crop is no layer, as all of them
-are cropped. Where a step makes a masked place brighter than white, the layers
+how strong it is, but not its sliders. A crop is no layer, as all of them are
+cropped. Where a step makes a masked place brighter than white, the layers
 together can look a little different from the finished photo.
 
 Before you send such a file, know that whoever gets it sees the photo as it was
@@ -156,8 +155,7 @@ it out, and export it again from there. To find it faster later,
 
 Press **Boites**. The first time, a window asks whether Fade may keep files
 there. If you use another [drive](./sync-drive.md), the button has its name. The
-photo goes in a folder **Exports**: beside the photos when their folder is in the
-drive, and in `Fade/Exports` when it isn't. It never replaces an earlier export.
+photo goes in the folder `Fade/Exports`. It never replaces an earlier export.
 
 When the drive doesn't answer, the export is kept in this browser, and Fade
 sends it once the drive is back and Fade is open. Until then, don't clear the

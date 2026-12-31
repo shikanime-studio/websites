@@ -29,6 +29,8 @@ const formOf = ({ person, euros, site }: Payment) => {
     mode: "payment",
     client_reference_id: person,
     "metadata[purpose]": purpose,
+    // For what Stripe says of the payment itself, such as a refund.
+    "payment_intent_data[metadata][purpose]": purpose,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(euros * 100),

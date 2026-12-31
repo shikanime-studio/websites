@@ -86,6 +86,7 @@ test("someone adds credit, sees it arrive, and is refunded", async ({
   await stripeSays(page, paidEvent(paid));
   await expect(credit(page).getByText(`€${amount}.00 left`)).toBeVisible();
   await expect(credit(page).getByText(`+€${amount}.00`)).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/usage$/);
   const width = await page.evaluate(() => document.body.scrollWidth);
   expect(width).toBeLessThanOrEqual(320);
 
@@ -108,4 +109,30 @@ test("someone is told when Stripe takes no payments", async ({ page }) => {
       .getByText("Stripe did not answer"),
   ).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/settings\/usage$/);
+});
+
+test("a payment that never comes is not waited for", async ({ page }) => {
+  await page.clock.install();
+  await signIn(page);
+  await page.goto("/settings/usage?paid=cs_test_of_nobody");
+  await expect(
+    credit(page).getByText("Your payment is on its way"),
+  ).toBeVisible({ timeout: 20_000 });
+  await page.clock.fastForward(61_000);
+  await expect(credit(page).getByText("If you just paid")).toBeVisible();
+});
+
+test("someone is told when their credit can't be read", async ({ page }) => {
+  await signIn(page);
+  await page.route("**/rpc/", (route) => {
+    const calls = [route.request().postDataJSON()].flat();
+    return calls.some(({ tag }) => tag === "getCredit")
+      ? route.fulfill({ status: 500 })
+      : route.fallback();
+  });
+  await page.goto("/settings/usage");
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(credit(page)).toBeHidden();
 });

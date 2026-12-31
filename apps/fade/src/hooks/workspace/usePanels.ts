@@ -1,7 +1,6 @@
 import type { Part, Space } from "../../lib/workspace/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { isDriveConnectedAtom } from "../../lib/drive/drive-atoms";
 import {
   frontOf,
   holdsPreview,
@@ -22,7 +21,6 @@ export function usePanels() {
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const [layouts, change] = useAtom(layoutAtom);
-  const hasDrive = useAtomValue(isDriveConnectedAtom);
   const isWide = useIsWide();
   const isSmall = useIsSmall();
 
@@ -43,10 +41,7 @@ export function usePanels() {
       !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]));
 
   const grid = layouts[place] ?? previewPart;
-  const seen = panels.filter(
-    ({ isFor, isForDrive }) =>
-      (isFor?.(selectedFile) ?? true) && (!isForDrive || hasDrive),
-  );
+  const seen = panels.filter(({ isFor }) => isFor?.(selectedFile) ?? true);
   /** What there is to see of a grid for this photo. */
   const seenIn = (of: Part) => only(of, new Set(seen.map(({ id }) => id)));
   const shown = seenIn(grid);

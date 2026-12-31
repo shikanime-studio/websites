@@ -206,6 +206,33 @@ test("the switches are greyed for who is not signed in, and say why", async ({
   }
 });
 
+/** The page learns who is signed in only once this is called. */
+async function holdSession(page: Page) {
+  let letGo = () => {};
+  const held = new Promise<void>((resolve) => {
+    letGo = resolve;
+  });
+  await page.route("**/api/auth/get-session*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  return letGo;
+}
+
+test("the news stay open while the page learns who is signed in", async ({
+  browser,
+}) => {
+  const { page } = await studioPerson(browser, hostName, phone);
+  const letGo = await holdSession(page);
+  await page.reload();
+  await whenAlive(page);
+  await bell(page).click();
+  await expect(list(page)).toBeVisible();
+  letGo();
+  await expect(page.getByRole("button", { name: hostName })).toBeVisible();
+  await expect(list(page)).toBeVisible();
+});
+
 test("who left Accounts is told how to see their news again", async ({
   browser,
 }) => {

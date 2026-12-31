@@ -35,12 +35,6 @@ Transfert, open to its people and to nobody else.
 
 > **Caution:** When the project is deleted, its files are too.
 
-## Edit the photos
-
-Press **Open in Fade** to edit the photos of the project. The finished ones that
-someone sends back are in the folder **Finished**.
-
 ## What's next
 
 - [Share a project](https://fade.shikanime.studio/guide/share-projects)
-- [Work on a shared project in Fade](https://fade.shikanime.studio/guide/shared-projects)

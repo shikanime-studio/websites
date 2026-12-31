@@ -1,213 +1,147 @@
 import type { Page } from "@playwright/test";
-import { Buffer } from "node:buffer";
+import type { Person } from "../testings/people";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { DriveOwners } from "../testings/drive-owner";
-import { person } from "../testings/people";
 import {
-  files,
-  invite,
-  joinProject,
-  makeProject,
-  openFolder,
-  openProjects,
-  showProjects,
-} from "../testings/projects";
+  headerLink,
+  openProject,
+  picture,
+  startProject,
+  withoutFolders,
+} from "../testings/fade";
+import { answer, enterApp, person } from "../testings/people";
+import { giveRoom } from "../testings/room";
 
 /**
- * A project from its first day to its last, in Fade and in Transfert, for its
- * owner and for who is invited. Everything is real but Google.
+ * A project of Fade from its first day to its last, for its owner and for who
+ * is invited. Fade, Boites and Accounts are all real.
  */
 
-const transfert = developmentSite("transfert");
 const fade = developmentSite("fade");
-const phone = { width: 390, height: 844 };
+const slow = { timeout: 90_000 };
 
-/** Another story each time: what it is called, and what they send. */
-const story = fc.record({
-  titles: fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{5,10}$/), {
-    minLength: 2,
-    maxLength: 2,
-  }),
-  contents: fc.string({ minLength: 1 }),
-});
+const share = (page: Page) => page.getByRole("dialog", { name: /^Share/ });
+const people = (page: Page) =>
+  share(page).getByRole("list", { name: "People" }).getByRole("listitem");
+const versions = (page: Page) =>
+  page
+    .getByRole("list", { name: "Versions", exact: true })
+    .getByRole("listitem");
 
-const fitsThePhone = async (page: Page) =>
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(phone.width);
+async function openShare(page: Page) {
+  await headerLink(page, "Library").click();
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(share(page)).toBeVisible();
+}
 
-const act = async (page: Page, name: string, action: string) => {
-  await page.getByRole("button", { name: `Actions for ${name}` }).click();
-  return page.getByRole("menuitem", { name: action });
-};
+/** Invites the first one, for which Boites has to be allowed in a window. */
+async function inviteFirst(page: Page, email: string) {
+  await share(page).getByLabel("Email address").fill(email);
+  const asking = page.waitForEvent("popup");
+  await share(page)
+    .getByRole("button", { name: "Invite", exact: true })
+    .click();
+  await answer(await asking, "Allow");
+  await expect(
+    share(page).getByRole("list", { name: "Invited" }).getByText(email),
+  ).toBeVisible(slow);
+}
 
-test("a project is made, shared, used in Transfert, and ended", async ({
+async function join({ page }: Person, title: string) {
+  await page.goto(fade);
+  await expect(page.getByText(`invites you to ${title}`)).toBeVisible();
+  await page.getByRole("button", { name: "Join" }).click();
+  await openProject(page, title);
+  await expect(
+    page.getByRole("button", { name: `Select ${picture}` }),
+  ).toBeVisible(slow);
+}
+
+/** Makes the photo as bright as it gets. */
+async function brighten(page: Page) {
+  await headerLink(page, "Edit").click();
+  const exposure = page.getByRole("slider", { name: "Exposure", exact: true });
+  if (!(await exposure.isVisible())) {
+    await page
+      .getByRole("group", { name: "Color", exact: true })
+      .getByRole("button", { name: "Color", exact: true })
+      .first()
+      .click();
+  }
+  await exposure.press("End");
+  await expect(versions(page)).toHaveCount(2);
+}
+
+test("a project is shared, edited by two people, and ended", async ({
   browser,
 }) => {
-  const [drawn] = await fc.sample(story, { numRuns: 1 });
   test.setTimeout(600_000);
-  const { titles = [], contents = "" } = drawn ?? {};
-  const [title = "", renamed = ""] = titles;
-  const email = `guest-${crypto.randomUUID()}@example.com`;
-  const owner = await person(browser, { email: DriveOwners.projects });
-  const guest = await person(browser, { email, viewport: phone });
+  const title = await generated(
+    "The project",
+    fc.stringMatching(/^[A-Z][a-z]{5,9}$/),
+  );
+  const email = `guest-${randomUUID()}@example.com`;
+  const owner = await person(browser);
+  const guest = await person(browser, { email });
+  await withoutFolders(owner.page);
 
-  await test.step("the owner makes it and invites someone", async () => {
-    const { page } = owner;
-    await makeProject(owner, title);
-    await invite(owner, "nobody");
-    await expect(page.getByRole("alert")).toHaveText(
-      "This is not an email address.",
-    );
-    await invite(owner, email.toUpperCase());
+  await test.step("the owner makes it, and invites someone", async () => {
+    await enterApp(owner, "fade");
+    await giveRoom(owner);
+    await startProject(owner.page, title);
+    await openShare(owner.page);
+    await inviteFirst(owner.page, email.toUpperCase());
     await expect(
-      page.getByRole("list", { name: "Invited" }).getByText(email),
-    ).toBeVisible();
+      share(owner.page).getByText("Everything is synced"),
+    ).toBeVisible(slow);
   });
 
-  await test.step("the guest finds the invitation and joins", async () => {
-    const { page } = guest;
-    await joinProject(guest, title);
-    await expect(page.getByLabel("Email address")).toBeDisabled();
-    await expect(page.getByLabel("Name of the project")).toBeDisabled();
-    await fitsThePhone(page);
+  await test.step("the guest joins, and edits the photo", async () => {
+    await enterApp(guest, "fade");
+    await join(guest, title);
+    await brighten(guest.page);
   });
 
-  await test.step("the owner opens Transfert, where it has a folder", async () => {
-    const { page } = owner;
-    await showProjects(owner);
-    await openFolder(owner, title);
-    await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await test.step("the owner has the edits", async () => {
+    await owner.page.keyboard.press("Escape");
+    await openShare(owner.page);
+    await expect(people(owner.page)).toHaveCount(2);
+    await owner.page.keyboard.press("Escape");
+    await headerLink(owner.page, "Edit").click();
+    await expect(versions(owner.page)).toHaveCount(2, slow);
   });
 
-  await test.step("the guest opens its folder and adds a file", async () => {
-    const { page } = guest;
-    await showProjects(guest);
-    await openFolder(guest, title);
-    await expect(page.getByText("Nothing here yet")).toBeVisible();
-    await page.getByLabel("Files to add").setInputFiles({
-      name: "guest.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(contents),
-    });
-    await expect(files(page)).toHaveCount(1);
-    await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
-    await fitsThePhone(page);
-
-    // An app that sent them here gets them back, and no other site does.
-    const back = page.getByRole("link", { name: "Go back to" });
-    const shared = page
-      .getByRole("list", { name: "Projects" })
-      .getByRole("link", { name: title });
-    const from = `${fade}/projects`;
-    await page.goto(`${transfert}/projects?from=${encodeURIComponent(from)}`);
-    await expect(shared).toBeVisible();
-    await expect(back).toHaveAttribute("href", from);
-    await fitsThePhone(page);
-    await page.goto(`${transfert}/projects?from=https://example.com/`);
-    await expect(shared).toBeVisible();
-    await expect(back).toHaveCount(0);
-    await shared.click();
-    await expect(files(page)).toHaveCount(1);
-  });
-
-  await test.step("the owner has it, apart from their own files", async () => {
-    const { page } = owner;
-    await page.goto(`${transfert}/drive`);
-    await expect(page.getByRole("list", { name: "Projects" })).toBeVisible();
-    await expect(page.getByText("guest.txt")).toHaveCount(0);
-    await page
-      .getByRole("list", { name: "Projects" })
-      .getByRole("link", { name: title })
-      .click();
-    await expect(files(page)).toHaveCount(1);
-    const download = page.waitForEvent("download");
-    await (await act(page, "guest.txt", "Download")).click();
-    const stream = await (await download).createReadStream();
-    const parts: Buffer[] = [];
-    for await (const part of stream) parts.push(Buffer.from(part));
-    expect(Buffer.concat(parts).toString()).toBe(
-      Buffer.from(contents).toString(),
-    );
-    await page.getByLabel("Files to add").setInputFiles({
-      name: "owner.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(contents),
-    });
-    await expect(files(page)).toHaveCount(2);
-    await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
-  });
-
-  await test.step("the guest can delete their file, not the owner's", async () => {
-    const { page } = guest;
-    await page.reload();
-    await expect(files(page)).toHaveCount(2);
-    await expect(await act(page, "owner.txt", "Delete")).toBeDisabled();
-    await page.keyboard.press("Escape");
-    await page.getByRole("checkbox", { name: "Choose owner.txt" }).check();
-    await expect(
-      page.getByRole("button", { name: "Send a link" }),
-    ).toBeDisabled();
-    await (await act(page, "guest.txt", "Delete")).click();
-    await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await expect(files(page)).toHaveCount(1);
-  });
-
-  await test.step("someone who may only look can't add files", async () => {
-    await openProjects(owner);
-    await owner.page.getByRole("link", { name: title }).click();
-    await owner.page
-      .getByRole("combobox", { name: `What ${guest.name} may do` })
-      .click();
-    await owner.page.getByRole("option", { name: "Can look" }).click();
-    const name = owner.page.getByLabel("Name of the project");
-    await name.fill(renamed);
-    await owner.page.getByRole("button", { name: "Rename" }).click();
-    await expect(
-      owner.page.getByRole("heading", { name: renamed }),
-    ).toBeVisible();
-    const { page } = guest;
-    await page.reload();
-    await expect(page.getByRole("heading", { name: renamed })).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Add files" }),
-    ).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "New folder" }),
-    ).toBeDisabled();
-  });
-
-  await test.step("someone who is removed loses the files", async () => {
-    await owner.page
+  await test.step("who is removed gets nothing more", async () => {
+    await openShare(owner.page);
+    await share(owner.page)
       .getByRole("button", { name: `Remove ${guest.name}` })
       .click();
     await owner.page
       .getByRole("button", { name: "Remove", exact: true })
       .click();
+    await expect(people(owner.page)).toHaveCount(1);
+    await guest.page.reload();
+    // Their files were only in the Boites of the owner.
     await expect(
-      owner.page.getByRole("list", { name: "People" }).getByRole("listitem"),
-    ).toHaveCount(1);
-    const { page } = guest;
-    await expect(async () => {
-      await page.reload();
-      await expect(
-        page.getByRole("heading", { name: "This project is not open to you" }),
-      ).toBeVisible({ timeout: 5000 });
-    }).toPass({ timeout: 60_000 });
-    await expect(page.getByText("owner.txt")).toHaveCount(0);
+      guest.page.getByText("You are not in this project any more").last(),
+    ).toBeVisible(slow);
+    await expect(guest.page.locator("canvas")).toHaveCount(0);
   });
 
   await test.step("the owner deletes it", async () => {
     const { page } = owner;
-    await page.getByRole("button", { name: "Delete the project" }).click();
+    await page.goto(fade);
+    await page.getByRole("button", { name: /^More for/ }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await page
-      .getByRole("dialog")
-      .or(page.getByRole("alertdialog"))
-      .getByRole("button", { name: "Delete the project" })
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete" })
       .click();
-    await expect(page).toHaveURL(`${fade}/shared`);
-    await expect(page.getByRole("link", { name: renamed })).toHaveCount(0);
+    await expect(page.getByText("No projects yet")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("No projects yet")).toBeVisible();
   });
 });

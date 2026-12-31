@@ -37,7 +37,6 @@ const tools = fc
       workspaces: fc.subarray([...Workspaces], { minLength: 1 }),
       module: fc.option(fc.constantFrom(...modules), { nil: undefined }),
       isForLayer: fc.boolean(),
-      isForDrive: fc.boolean(),
       isForPhone: fc.boolean(),
       isForFile: fc.boolean(),
     }),
@@ -55,7 +54,6 @@ const tools = fc
 const atHand: fc.Arbitrary<AtHand> = fc.record({
   hasLayer: fc.boolean(),
   hasMask: fc.boolean(),
-  hasDrive: fc.boolean(),
   isPhone: fc.boolean(),
 });
 
@@ -103,7 +101,6 @@ describe("toolsOf", () => {
               tool.workspaces.includes(workspace) &&
               (now.hasLayer || !tool.isForLayer) &&
               (now.hasMask || !tool.isForMask) &&
-              (now.hasDrive || !tool.isForDrive) &&
               (now.isPhone || !tool.isForPhone) &&
               tool.isFor!(file);
             expect(shown.includes(tool)).toBe(isUseful);

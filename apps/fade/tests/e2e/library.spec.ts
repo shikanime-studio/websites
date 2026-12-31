@@ -144,18 +144,18 @@ test("files of one name are one photo", async ({ page }) => {
   await openFolder(page, [
     colorChart,
     raf,
-    text("lens.xmp", "<x/>"),
+    text("lens.json", "{}"),
     text("lens.txt", "Taken at dawn"),
   ]);
   await enter(page, "Library");
   await expect(page.getByRole("button", { name: /^Select / })).toHaveCount(2);
   await tick(page, raf.name);
   const files = await openPanel(page, "Files");
-  await expect(files.getByText("lens.xmp")).toBeVisible();
+  await expect(files.getByText("lens.json")).toBeVisible();
   await expect(files.getByText("lens.txt")).toBeVisible();
   await tick(page, raf.name);
   await tick(page, colorChart.name);
-  await expect(page.getByText("lens.xmp")).toHaveCount(0);
+  await expect(page.getByText("lens.json")).toHaveCount(0);
 });
 
 /** What the browser says when it is asked for a folder. */

@@ -34,7 +34,7 @@ import {
   changeRole,
   deleteProject,
   getProject,
-  listProjects,
+  listWithPeople,
   makeProject,
   removePerson,
   renameProject,
@@ -64,7 +64,7 @@ const admin = Effect.tap(asking, ({ who }) => adminOnly(who.person));
 
 export const handlersLayer = FadeRpcs.toLayer({
   listProjects: () =>
-    Effect.flatMap(asking, ({ db, who }) => listProjects(db, who)),
+    Effect.flatMap(asking, ({ db, who }) => listWithPeople(db, who)),
   getProject: ({ project }) =>
     Effect.gen(function* () {
       const { db, who } = yield* asking;

@@ -142,7 +142,7 @@ const market = RpcGroup.make(
 
 /** Projects, for who is signed in. */
 const people = RpcGroup.make(
-  Rpc.make("listProjects", { success: Schema.Array(ProjectSchema) }),
+  Rpc.make("listProjects", { success: Schema.Array(ProjectWithPeopleSchema) }),
   Rpc.make("getProject", {
     payload: Schema.Struct(inProject),
     success: ProjectPageSchema,

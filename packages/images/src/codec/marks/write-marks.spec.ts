@@ -5,24 +5,36 @@ import { describe, expect, it } from "vitest";
 import { buildTiff } from "../exif/exif-fixture";
 import { readDirectory } from "../tiff-directory";
 import { notesOfJpeg } from "./jpeg-notes";
-import { RatingPercentTagId, RatingTagId, StarCounts } from "./marks";
-import { anyMarks, buildJpeg, buildXmp, xmpStyle } from "./marks-fixture";
-import { readMarks, readSidecarMarks } from "./read-marks";
+import {
+  marksOfXmp,
+  RatingPercentTagId,
+  RatingTagId,
+  StarCounts,
+} from "./marks";
+import {
+  anyMarks,
+  buildJpeg,
+  buildXmp,
+  saidOf,
+  xmpStyle,
+} from "./marks-fixture";
+import { readMarks } from "./read-marks";
 import {
   changeBetween,
   changed,
-  newSidecar,
+  packetOfMarks,
   rateJpeg,
-  rateSidecar,
+  ratePacket,
 } from "./write-marks";
 import { encodeXmp, fitXmp } from "./write-xmp";
+import { decodeXmp } from "./xmp";
 
 const read = (bytes: Uint8Array<ArrayBuffer>) =>
   Effect.runPromise(
     readMarks({ file: new Blob([bytes]), mimeType: "image/jpeg" }),
   );
-const readBeside = (bytes: Uint8Array<ArrayBuffer>) =>
-  Effect.runPromise(readSidecarMarks(new Blob([bytes])));
+const marksIn = (packet: Uint8Array) =>
+  Result.getOrThrow(Result.flatMap(decodeXmp(packet), marksOfXmp));
 
 const rated = (jpeg: Uint8Array, change: Marks) => {
   const how = Result.getOrThrow(rateJpeg(jpeg, change));
@@ -112,7 +124,7 @@ describe("rateJpeg", () => {
         async ({ bytes, picture, room, hasXmp }, change) => {
           const before = await read(bytes);
           const after = rated(bytes, change);
-          expect(await read(after)).toMatchObject({ ...before, ...change });
+          expect(await read(after)).toEqual(saidOf({ ...before, ...change }));
           const end = [0xff, 0xda, 0, 2, ...picture, 0xff, 0xd9];
           expect([...after.slice(-end.length)]).toEqual(end);
           // Nothing moves where the packet has room.
@@ -246,7 +258,7 @@ describe("rateJpeg", () => {
           const { end } = Result.getOrThrow(notesOfJpeg(hurt))!;
           const rest = hurt.subarray(end);
           expect(after.subarray(-rest.length)).toEqual(rest);
-          expect(await read(after)).toMatchObject(change);
+          expect(await read(after)).toMatchObject(saidOf(change));
         },
       ),
       { numRuns: 500 },
@@ -254,19 +266,19 @@ describe("rateJpeg", () => {
   });
 });
 
-describe("rateSidecar", () => {
-  it("changes the marks of a file, or makes one", async () => {
+describe("ratePacket", () => {
+  it("changes the marks of a packet, or makes one", async () => {
     await fc.assert(
       fc.asyncProperty(
         ...[anyMarks, xmpStyle, anyMarks, fc.boolean()],
         async (marks, style, change, hasFile) => {
           const before = hasFile
             ? encodeXmp(buildXmp(marks, style))
-            : Result.getOrThrow(newSidecar(marks));
-          expect(await readBeside(before)).toEqual(marks);
-          const how = Result.getOrThrow(rateSidecar(before, change));
+            : Result.getOrThrow(packetOfMarks(marks));
+          expect(marksIn(before)).toEqual(saidOf(marks));
+          const how = Result.getOrThrow(ratePacket(before, change));
           const after = how ? changed(before, how) : before;
-          expect(await readBeside(after)).toEqual({ ...marks, ...change });
+          expect(marksIn(after)).toEqual(saidOf({ ...marks, ...change }));
         },
       ),
     );
@@ -278,11 +290,10 @@ describe("rateSidecar", () => {
     await fc.assert(
       fc.asyncProperty(anyMarks, async (change) => {
         const before = encodeXmp(xml(-1));
-        const how = Result.getOrThrow(rateSidecar(before, change));
+        const how = Result.getOrThrow(ratePacket(before, change));
         const after = how ? changed(before, how) : before;
-        expect(await readBeside(after)).toMatchObject({
-          flag: "rejected",
-          ...change,
+        expect(marksIn(after)).toMatchObject({
+          ...saidOf({ flag: "rejected", ...change }),
         });
       }),
     );
