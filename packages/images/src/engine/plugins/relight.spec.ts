@@ -58,7 +58,9 @@ describe("lightFrom", () => {
         ...[anyPlace, anySlope, anyReach],
         ([x, y, z], [across, down], reach) => {
           const lamp = d.vec3f(x, y, z);
-          const far = Math.max(Math.hypot(x, y, z), 0.0001);
+          const far = Math.hypot(x, y, z);
+          // A lamp in the very point that it lights has no side to face.
+          fc.pre(far > 0.001);
           const lit = lightFrom(lamp, facing(d.vec2f(across, down)), reach);
           const straight = lightFrom(lamp, lamp.div(far), reach);
           expect(lit).toBeGreaterThanOrEqual(0);
