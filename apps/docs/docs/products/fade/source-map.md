@@ -148,6 +148,12 @@ All paths are in
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
 | `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
+| `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
+| `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |
+| `src/lib/making/change-tool.ts` | the tool that takes the new code of an effect, and tries it |
+| `src/lib/making/making-words.ts` | what the model is told of the effect, and of its mistakes |
+| `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
+| `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
 | `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
 | `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |

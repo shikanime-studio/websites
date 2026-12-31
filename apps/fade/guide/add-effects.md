@@ -25,6 +25,29 @@ An effect is kept in this browser, and is not synced. A photo that uses an effec
 which is not here is shown without it. Its settings stay, for when you add the
 effect.
 
+## Change an effect by asking
+
+Say what an effect should do differently, and an AI model changes it. You see no
+code. The model is the one of [Ask for an edit](./ask.md): that of your browser,
+or one at a provider where you sign in.
+
+1. Open a photo, then **Modules**, and press an effect that has the tag **To
+   add** or **Added by you**.
+2. Under **Change it by asking**, type what you want, such as "keep the colors of
+   the light parts". Fade tries what the model makes, and has it mend its
+   mistakes.
+3. Look at the new version on your photo, and move its sliders. Ask again to go
+   on from there, or press **Undo**.
+4. Press **Keep**. It's then one of your effects, under **Effects**.
+
+An effect that somebody else made stays as it is, and yours says what it was made
+from. One of your own is replaced, also in photos that use it.
+
+With a model at a provider, what you write and the code of the effect are sent
+there, and no photo. One change can take up to six asks of a daily limit. The
+model can't see your photo either, so tell it what to do and not what looks
+wrong.
+
 ## Write an effect
 
 The code of the effect opens beside the photo, and the photo follows as you type.

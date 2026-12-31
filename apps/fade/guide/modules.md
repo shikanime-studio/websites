@@ -56,6 +56,9 @@ switch.
 
 Each was looked at before it was listed. Your photo stays on your device.
 
+An effect can also do something else than it does now:
+[change it by asking](./add-effects.md#change-an-effect-by-asking).
+
 If something is wrong with one that somebody shared, sign in and press **Report**
 on its page. When the studio stops a module, it's switched off on every device,
 and its page says why.
@@ -114,7 +117,7 @@ your drive**, where the bin removes it from there too.
 ## Share a module of your own
 
 You can share a [preset that you saved](./presets.md#save-your-own) or an
-[effect that you wrote](./add-effects.md#write-an-effect). You need an account.
+[effect of your own](./add-effects.md#write-an-effect). You need an account.
 
 1. Open **Modules**, and press **Share your own** below the list.
 2. Choose what you share.
