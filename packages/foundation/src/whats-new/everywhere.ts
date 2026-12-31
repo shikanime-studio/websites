@@ -1,7 +1,6 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
 import boites from "./images/boites.webp";
-import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
 import look from "./images/look.webp";
@@ -50,6 +49,23 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "だれにでも使いやすく",
         text: "キーボードで最初に Tab を押すと、上のバーを飛ばして本文へ進めます。ランプの点滅は 2 回で止まり、薄かった文字は読みやすくなりました。ブラウザのタブには、ページごとのタイトルが出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Talk with us on Discord",
+        text: "Ask a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
+      },
+      fr: {
+        title: "Parlez avec nous sur Discord",
+        text: "Posez une question, partagez une idée ou signalez un problème sur notre serveur Discord. Le lien est sur cette page, dans chaque app, et remplace le formulaire d'avis. Pour votre compte ou vos fichiers, écrivez-nous par e-mail.",
+      },
+      ja: {
+        title: "Discord で話しましょう",
+        text: "質問、アイデア、不具合の報告は、Discord サーバーへどうぞ。リンクはどのアプリでもこのページにあり、ご意見フォームの代わりになります。アカウントやファイルについては、メールでお送りください。",
       },
     },
   },
@@ -142,31 +158,6 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "操作の記録をやめました",
         text: "Fade、Links、shikanime.studio は操作を記録しなくなったため、記録してよいかをたずねることもありません。設定からもこの項目がなくなりました。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
-        title: "Tell us what you think",
-        text: "Write to us on this page, in any app, with an idea or something that doesn't work. If you are signed in, the bell tells you when we answer, in your ticket on Support. You need no account to write.",
-      },
-      fr: {
-        title: "Dites-nous ce que vous en pensez",
-        text: "Écrivez-nous sur cette page, dans n'importe quelle app : une idée, ou quelque chose qui ne marche pas. Si vous êtes connecté, la cloche vous prévient de notre réponse, dans votre ticket sur Support. Pas besoin de compte pour écrire.",
-      },
-      ja: {
-        title: "ご意見をお聞かせください",
-        text: "どのアプリでも、このページからアイデアや困ったことを送れます。ログインしていれば、返信があるとベルでお知らせし、Support のチケットで読めます。アカウントがなくても送れます。",
-      },
-    },
-    picture: {
-      src: feedback,
-      alt: {
-        en: "The form for feedback, with a message about Fade written in it",
-        fr: "Le formulaire pour donner son avis, avec un message sur Fade",
-        ja: "Fade についての意見を書いたご意見フォーム",
       },
     },
   },

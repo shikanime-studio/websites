@@ -11,13 +11,7 @@ import {
   sentence,
   write,
 } from "../../../support/tests/testings/writing";
-import {
-  enterApp,
-  menuOf,
-  person,
-  pressUntil,
-  wayIn,
-} from "../testings/people";
+import { enterApp, person, pressUntil } from "../testings/people";
 import { giveRole } from "../testings/scripts";
 
 /** A ticket, from who writes it to who treats it, and back. */
@@ -35,8 +29,8 @@ test("someone is known by their account, and answered in their ticket", async ({
   const writerEmail = `${crypto.randomUUID()}@example.com`;
   const writer = await person(browser, { email: writerEmail });
   const message = await sentence("What someone wrote");
-  // From the news of an app, here of Accounts. They never opened Support.
-  await writer.page.goto(`${developmentSite("accounts")}/whats-new`);
+  await enterApp(writer, "support");
+  await writer.page.goto(`${support}/?about=accounts`);
   const ticketOf = (main: Locator) =>
     main.getByRole("region", { name: message });
   const { arrived, box, email: address, form, send } = formOf(writer.page);
@@ -81,12 +75,7 @@ test("someone is known by their account, and answered in their ticket", async ({
     writer.page.getByRole("button", { name: /^Notifications/ }),
     () => expect(answered).toBeVisible({ timeout: 15_000 }),
   );
-  // Accounts introduced them already, so it does not ask whether Support may
-  // know them.
   await writer.page.goto(support);
-  await pressUntil(wayIn(writer.page), () =>
-    expect(menuOf(writer)).toBeVisible({ timeout: 15_000 }),
-  );
   const theirs = writer.page.getByRole("main");
   await theirs.getByRole("link", { name: message }).click();
   await expect(theirs.getByRole("log")).toContainText(answer);

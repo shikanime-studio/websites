@@ -10,8 +10,8 @@ To use it, read its [guide](https://support.shikanime.studio/guide).
 
 ## What it does
 
-- **One form, in every app.** It is on the site itself and on the "News" page of
-  each app. All of it arrives in one place.
+- **One form.** The other apps no longer show it: they lead to the studio's
+  server on Discord.
 - **Tickets.** What someone writes is a conversation, with a state and someone who
   looks after it. The bell tells both sides when it is their turn.
 - **No account needed.** Who has none leaves an email address, and is answered

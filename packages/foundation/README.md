@@ -415,13 +415,12 @@ and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
 How to write one is in `.claude/skills/whats-new/SKILL.md`.
 
-### Feedback
+### Talking with the studio
 
-On the same page people say what they think of the app. `WhatsNew` has the form,
-`./feedback`, for the `app` that it is given. Support makes a ticket of it.
-Who is signed in is known by their account, which Accounts vouches for, and reads
-the answer in the ticket. Who isn't can leave an email address. Once it is sent,
-only the message is left of the form.
+On the same page, `WhatsNew` links to the studio's server on Discord, and says
+where to write in private. The invitation is `studioDiscord` of
+`packages/design`. `./feedback`, the form that opens a ticket, is left for the
+page of Support.
 
 ## The legal pages
 
