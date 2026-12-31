@@ -32,8 +32,8 @@
     "./vite": "./src/vite.ts"
   },
   "scripts": {
-    "build:theme": "astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built",
-    "check": "tsc -p tsconfig.json --noEmit && astryx theme build src/theme/studio.ts --icons-specifier @astryxdesign/theme-neutral/built --check",
+    "build:theme": "vitest run src/theme/build.spec.ts --update",
+    "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
@@ -48,8 +48,6 @@
     "lightningcss": "catalog:build"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "catalog:lint",
-    "@astryxdesign/cli": "catalog:script",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
     "@testing-library/react": "catalog:test",

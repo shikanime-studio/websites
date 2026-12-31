@@ -44,7 +44,6 @@
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
     "jsdom": "catalog:test",
-    "mermaid": "catalog:test",
     "satteri": "catalog:build",
     "vite": "catalog:build",
     "vitest": "catalog:test",

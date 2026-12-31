@@ -58,7 +58,7 @@ describe("settleOptions", () => {
           [spaces, space, settled.space],
           [formats[type].losses, loss, settled.loss],
         ] as const) {
-          const isThere = list.some((it) => it === wanted);
+          const isThere = new Set<unknown>(list).has(wanted);
           expect(got).toBe(isThere ? wanted : list[0]);
         }
         expect(settleOptions(settled)).toEqual(settled);

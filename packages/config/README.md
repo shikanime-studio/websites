@@ -76,6 +76,15 @@ run, and its test reads all of them. It also refuses a version that is not from
 a named catalog in `pnpm-workspace.yaml`: `catalog:runtime`, never `catalog:`.
 How files are called, by their folder, is a rule of ESLint in `src/eslint.ts`.
 
+## What ESLint checks
+
+`src/lint-rules.ts` names every rule for code and for components, instead of a
+preset: a new version of a plugin brings no rule by surprise. A rule goes in
+there once its plugin has it. `src/eslint.ts` holds what is our own: names of
+files, the size of a component, what a package may do.
+
+It reads code only. `nix fmt` looks after Markdown, JSON, YAML and CSS.
+
 ## Without a connection
 
 Every app installs like an app of the phone and opens without a connection.
@@ -98,6 +107,6 @@ there is no service worker in development, or it would hide what one just wrote.
   people use, and needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and
   `CLOUDFLARE_API_TOKEN`.
 - `packages/design` keeps its own config files, because this package is built
-  on it.
+  on it. It takes `src/lint-rules.ts` by its path.
 - The browser tests of `fade` and `transfert` keep their own too: they have
   little in common with the others.
