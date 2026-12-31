@@ -6,10 +6,8 @@ import { CurrentUser, Visitor } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Settings } from "@shikanime-studio/std";
 import { NoTicket, SupportRpcs } from "@shikanime-studio/support-sdk/contract";
-import { env, waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { accountsLayer } from "../lib/accounts";
-import { createD1Database } from "../lib/db";
 import { ticketPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import {
@@ -27,11 +25,12 @@ import {
   settleTicket,
 } from "../lib/tickets/tickets";
 import { tellHelpers, tellOfAssigned, tellWriter } from "../lib/tickets/told";
+import { openDatabase, paces, told, waitUntil } from "../platform";
 import { accounts } from "../schema";
 
 const now = Effect.map(Clock.currentTimeMillis, (at) => new Date(at));
 
-const policy = Settings.decided(env)(ticketPolicy);
+const policy = Settings.decided(told)(ticketPolicy);
 
 /** Who answers has not to wait until the others hear of it. */
 const later = (
@@ -47,7 +46,7 @@ const later = (
 /** Who asks, by their id in Accounts, and as what they open a ticket. */
 const opening = Effect.fn("opening")(function* (id: string, as: SideType) {
   const { id: userId, name } = yield* CurrentUser;
-  const db = createD1Database();
+  const db = openDatabase();
   if (as === "helper") {
     const me = yield* onlyHelper(db, accounts, userId);
     const opened: Opened = { id, as };
@@ -64,7 +63,7 @@ export const handlersLayer = SupportRpcs.toLayer({
     Effect.gen(function* () {
       const person = yield* Visitor;
       if (person === null) return "visitor" as const;
-      const helper = yield* helperIdOf(createD1Database(), accounts, person.id);
+      const helper = yield* helperIdOf(openDatabase(), accounts, person.id);
       return helper === null ? ("visitor" as const) : ("helper" as const);
       // It only shows a link. The inbox itself says when Accounts is away.
     }).pipe(
@@ -73,7 +72,7 @@ export const handlersLayer = SupportRpcs.toLayer({
   listOwnTickets: () =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
-      const db = createD1Database();
+      const db = openDatabase();
       const me = yield* accountsIdOf(db, accounts, id);
       if (me === null) return [];
       const options = yield* policy;
@@ -82,7 +81,7 @@ export const handlersLayer = SupportRpcs.toLayer({
   listTickets: ({ state, whose }) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
-      const db = createD1Database();
+      const db = openDatabase();
       const me = yield* onlyHelper(db, accounts, id);
       const helper = { anyone: undefined, me, nobody: null }[whose];
       const options = yield* policy;
@@ -98,7 +97,7 @@ export const handlersLayer = SupportRpcs.toLayer({
   answerTicket: ({ id, as, message }) =>
     Effect.gen(function* () {
       const { db, me, opened } = yield* opening(id, as);
-      if (yield* isTooFast(env.FEEDBACK_PACE, me.id)) {
+      if (yield* isTooFast(paces.feedback, me.id)) {
         return yield* new TooFast();
       }
       const { app, helper, writerId } = yield* answerTicket(
@@ -119,7 +118,7 @@ export const handlersLayer = SupportRpcs.toLayer({
   listHelpers: () =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
-      yield* onlyHelper(createD1Database(), accounts, id);
+      yield* onlyHelper(openDatabase(), accounts, id);
       return yield* helpers;
     }),
   assignTicket: ({ id, helper }) =>

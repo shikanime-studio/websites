@@ -10,20 +10,19 @@ import {
   SenderUnknown,
 } from "@shikanime-studio/support-sdk/feedback";
 import { getIP } from "better-auth/api";
-import { env, waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { accountsLayer } from "../lib/accounts";
 import { identity } from "../lib/auth";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
-import { createD1Database } from "../lib/db";
 import { ticketPolicy } from "../lib/policy";
 import { telemetry } from "../lib/telemetry";
 import { accountsIdOf } from "../lib/tickets/helpers";
 import { openTicket } from "../lib/tickets/tickets";
 import { tellOfTicket } from "../lib/tickets/told";
+import { openDatabase, paces, told, waitUntil } from "../platform";
 import { accounts } from "../schema";
 
-const decided = Settings.decided(env);
+const decided = Settings.decided(told);
 const introduced = introducedTo({ accountsSite: ACCOUNTS_SITE, site: SITE });
 
 /**
@@ -42,7 +41,7 @@ const accountOf = Effect.fn("accountOf")(
     if (!headers.has("cookie")) return null;
     const user = yield* Effect.promise(() => identity.userOf(headers));
     if (user === null) return null;
-    const id = yield* accountsIdOf(createD1Database(), accounts, user.id);
+    const id = yield* accountsIdOf(openDatabase(), accounts, user.id);
     return id === null ? null : { id, name: user.name };
   },
   Effect.catchTag("AppAway", (error) =>
@@ -58,7 +57,7 @@ const handlers = FeedbackRpcs.toLayer({
       const headers = new Headers(Object.entries(sent));
       const address = getIP(headers, { advanced: { ipAddress } });
       // One address could otherwise use up the day of everyone.
-      if (address !== null && (yield* isTooFast(env.FEEDBACK_PACE, address))) {
+      if (address !== null && (yield* isTooFast(paces.feedback, address))) {
         return yield* new TooFast();
       }
       const account = yield* accountOf(headers);
@@ -67,7 +66,7 @@ const handlers = FeedbackRpcs.toLayer({
         : { _tag: "Stranger", replyEmail };
       const now = new Date(yield* Clock.currentTimeMillis);
       const written = { app, message, writer };
-      const id = yield* openTicket(createD1Database(), written, {
+      const id = yield* openTicket(openDatabase(), written, {
         ...(yield* decided(ticketPolicy)),
         now,
       });
