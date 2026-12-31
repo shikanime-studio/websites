@@ -1,13 +1,9 @@
 import type { Body, FoundPeople } from "@shikanime-studio/images/people";
 import type { PeopleError } from "./people-error";
-import { BrowserWorker } from "@effect/platform-browser";
-import { Context, Effect, Layer, RcRef } from "effect";
-import { RpcClient } from "effect/rpc";
+import * as WorkerService from "@shikanime-studio/std/worker-service";
+import { Context, Effect, Layer } from "effect";
 import { PeopleRpcs } from "./internal/worker/people-rpcs";
 import { fromUnknown } from "./people-error";
-
-/** With the model in it, the worker takes much memory: it goes when idle. */
-const Rest = "1 minute";
 
 /** Finds the people in a photo, in a worker that is there when it is needed. */
 export class PeopleFinder extends Context.Service<
@@ -29,37 +25,19 @@ export class PeopleFinder extends Context.Service<
 export const make = Effect.fnUntraced(function* (
   spawn: () => Worker | MessagePort,
 ) {
-  const workers = yield* RcRef.make({
-    idleTimeToLive: Rest,
-    acquire: Effect.gen(function* () {
-      const protocol = yield* Layer.build(
-        // One photo at a time is all that a phone has room for.
-        RpcClient.layerProtocolWorker({ size: 1, concurrency: 1 }).pipe(
-          Layer.provide(BrowserWorker.layer(spawn)),
-        ),
-      );
-      return yield* Effect.provide(RpcClient.make(PeopleRpcs), protocol);
-    }),
-  });
-  /** The worker is gone: the next photo gets another. */
-  const isLost = (error: Error) =>
-    Effect.andThen(RcRef.invalidate(workers), Effect.fail(fromUnknown(error)));
+  // With the model in it, the worker takes much memory: it goes when idle.
+  const ask = yield* WorkerService.connect(PeopleRpcs, { spawn });
+  const orFailed = ({ message }: Error) => Effect.fail(fromUnknown(message));
   return PeopleFinder.of({
-    find: Effect.fn("PeopleFinder.find")(
-      function* (photo) {
-        const worker = yield* RcRef.get(workers);
-        return yield* worker.find({ photo });
-      },
-      Effect.catchTags({ WorkerError: isLost, RpcClientError: isLost }),
-      Effect.scoped,
+    find: Effect.fn("PeopleFinder.find")((photo) =>
+      ask((worker) => worker.find({ photo })).pipe(
+        Effect.catchTag("ServiceLost", orFailed),
+      ),
     ),
-    findBodies: Effect.fn("PeopleFinder.findBodies")(
-      function* (photo, people) {
-        const worker = yield* RcRef.get(workers);
-        return yield* worker.findBodies({ photo, people });
-      },
-      Effect.catchTags({ WorkerError: isLost, RpcClientError: isLost }),
-      Effect.scoped,
+    findBodies: Effect.fn("PeopleFinder.findBodies")((photo, people) =>
+      ask((worker) => worker.findBodies({ photo, people })).pipe(
+        Effect.catchTag("ServiceLost", orFailed),
+      ),
     ),
   });
 });
