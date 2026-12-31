@@ -23,8 +23,7 @@ import { FileChoices } from "../../components/export/FileChoices";
 import { RareChoices } from "../../components/export/RareChoices";
 import { SaveAndSend } from "../../components/export/SaveAndSend";
 import { GroupPanel } from "../../components/groups/GroupPanel";
-import { Filmstrip } from "../../components/photos/Filmstrip";
-import { PhotoGrid } from "../../components/photos/PhotoGrid";
+import { PhotosPanel } from "../../components/photos/PhotosPanel";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
@@ -34,7 +33,7 @@ import { isWritingAtom } from "../effects/write-effects";
 import { PlaceIcons, ScopeIcons, WorkspaceIcons } from "../icons";
 import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
 import { libraryPanels } from "./library-panels";
-import { PreviewId } from "./panels";
+import { PreviewId, SideWidth } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
 const groupPanel = (group: EditGroup, order: number): Panel => ({
@@ -47,7 +46,7 @@ const groupPanel = (group: EditGroup, order: number): Panel => ({
   order,
   // What is left of the tools needs less room.
   stretch: order,
-  width: 280,
+  width: SideWidth.right,
   height: 320,
   startsIn: "any",
   Show: GroupPanel,
@@ -56,7 +55,7 @@ const groupPanel = (group: EditGroup, order: number): Panel => ({
 /** One of the scopes, which were one panel before. */
 const scopePanel = (
   id: ScopeId,
-  spot: Pick<Panel, "order" | "height" | "tabOf">,
+  spot: Pick<Panel, "order" | "tabOf">,
 ): Panel => ({
   id,
   title: `scope.${id}`,
@@ -65,7 +64,8 @@ const scopePanel = (
   side: "right",
   places: ["edit"],
   stretch: 10,
-  width: 280,
+  width: SideWidth.right,
+  height: 200,
   startsIn: "medium",
   isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
   Show: () => <ScopePanel id={id} />,
@@ -73,8 +73,9 @@ const scopePanel = (
 });
 
 /**
- * The panels that Fade comes with. In the Library the photos have the middle,
- * and its tools are around them.
+ * The panels that Fade comes with. Every place has them the same way: what is
+ * worked on at the left, the photo in the middle over its steps, and what
+ * changes it at the right. In the Library the photos have the middle.
  */
 export const ownPanels: readonly Panel[] = [
   {
@@ -120,15 +121,28 @@ export const ownPanels: readonly Panel[] = [
     ),
   },
   {
+    id: "photos",
+    title: "panel.photos",
+    icon: GalleryHorizontal,
+    side: "left",
+    places: ["edit", "export"],
+    order: 10,
+    stretch: 40,
+    width: SideWidth.left,
+    height: 240,
+    startsIn: "wide",
+    Show: PhotosPanel,
+  },
+  {
     id: "versions",
     title: "panel.versions",
     icon: History,
     side: "left",
     places: ["edit", "export"],
-    order: 10,
-    stretch: 40,
-    width: 270,
-    height: 240,
+    order: 14,
+    stretch: 30,
+    width: SideWidth.left,
+    height: 300,
     startsIn: "wide",
     Show: () => (
       <div className="p-2">
@@ -143,10 +157,10 @@ export const ownPanels: readonly Panel[] = [
     tabOf: "versions",
     side: "left",
     places: ["edit", "export"],
-    order: 12,
-    stretch: 40,
-    width: 270,
-    height: 240,
+    order: 16,
+    stretch: 30,
+    width: SideWidth.left,
+    height: 300,
     startsIn: "asked",
     Show: AskPanel,
   },
@@ -159,43 +173,29 @@ export const ownPanels: readonly Panel[] = [
     order: 20,
     stretch: 20,
     width: 280,
-    height: 116,
+    height: 120,
     startsIn: "medium",
     Show: () => <StepGraph isPanel />,
-  },
-  scopePanel("histogram", { order: 30, height: 140 }),
-  scopePanel("waveform", { order: 31, height: 140, tabOf: "histogram" }),
-  scopePanel("parade", { order: 32, height: 140, tabOf: "histogram" }),
-  // A circle needs more height than a strip.
-  scopePanel("vectorscope", { order: 33, height: 200 }),
-  {
-    id: "photos",
-    title: "panel.photos",
-    icon: GalleryHorizontal,
-    side: "bottom",
-    places: ["edit", "export"],
-    order: 40,
-    stretch: 30,
-    width: 280,
-    height: 96,
-    startsIn: "medium",
-    Show: ({ isWide }) => (isWide ? <Filmstrip /> : <PhotoGrid />),
   },
   {
     id: "presets",
     title: "presets",
     icon: Bookmark,
-    tabOf: "photos",
+    tabOf: "steps",
     side: "bottom",
     places: ["edit"],
-    order: 42,
-    stretch: 30,
+    order: 22,
+    stretch: 20,
     width: 280,
     height: 120,
     startsIn: "medium",
     isFor: (photo) => photo?.mimeType?.startsWith("image/") ?? false,
     Show: PresetsPanel,
   },
+  scopePanel("histogram", { order: 30 }),
+  scopePanel("waveform", { order: 31, tabOf: "histogram" }),
+  scopePanel("parade", { order: 32, tabOf: "histogram" }),
+  scopePanel("vectorscope", { order: 33, tabOf: "histogram" }),
   {
     id: "tools",
     title: "panel.tools",
@@ -205,7 +205,7 @@ export const ownPanels: readonly Panel[] = [
     places: ["edit"],
     order: 50,
     stretch: 50,
-    width: 280,
+    width: SideWidth.right,
     height: 320,
     startsIn: "any",
     Show: ToolPanel,
@@ -218,7 +218,7 @@ export const ownPanels: readonly Panel[] = [
     places: ["export"],
     order: 55,
     stretch: 50,
-    width: 280,
+    width: SideWidth.right,
     height: 320,
     startsIn: "any",
     Show: () => (
@@ -236,7 +236,7 @@ export const ownPanels: readonly Panel[] = [
     places: ["export"],
     order: 56,
     stretch: 50,
-    width: 280,
+    width: SideWidth.right,
     height: 320,
     startsIn: "any",
     Show: () => (
@@ -253,7 +253,7 @@ export const ownPanels: readonly Panel[] = [
     places: ["export"],
     order: 57,
     stretch: 20,
-    width: 280,
+    width: SideWidth.right,
     height: 280,
     startsIn: "any",
     Show: () => (

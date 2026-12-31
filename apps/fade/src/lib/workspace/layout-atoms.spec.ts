@@ -101,26 +101,6 @@ describe("layoutAtom", () => {
     );
   });
 
-  it("starts from what an earlier Fade stored for both places", async () => {
-    const docks = fc.record({
-      ...{ left: fc.array(id), right: fc.array(id), bottom: fc.array(id) },
-    });
-    const switches = fc.dictionary(id, fc.boolean());
-    await fc.assert(
-      fc.property(docks, switches, place, (arrangement, panels, at) => {
-        const registry = started();
-        registry.set(settingsAtom, { panels, arrangement });
-        const grid = gridIn(registry, at);
-        for (const one of all.filter((one) => isIn(one, at))) {
-          const space = spaceOf(grid, one.id);
-          const isShown = panels[one.id];
-          if (space && isShown !== undefined)
-            expect(space.isFolded).toBe(!isShown);
-        }
-      }),
-    );
-  });
-
   it("shows what is looked for, wherever it is", async () => {
     await fc.assert(
       fc.property(actions, fc.constantFrom(...all), (before, sought) => {

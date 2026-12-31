@@ -6,7 +6,6 @@ import {
   axisOf,
   complete,
   fold,
-  fromDocks,
   fromStored,
   frontOf,
   holdsPreview,
@@ -351,42 +350,6 @@ describe("succeed", () => {
         const known = new Set(panels.map(({ id }) => id));
         const mine = only(grid, known);
         expect(succeed(mine, panels)).toEqual(mine);
-      }),
-    );
-  });
-});
-
-describe("fromDocks", () => {
-  it("keeps the panels of an earlier Fade at the sides they were", async () => {
-    const docked = idLists
-      .map((all) => all.filter((id) => id !== PreviewId))
-      .chain((all) =>
-        fc.tuple(fc.nat(all.length), fc.nat(all.length)).map(([a, b]) => {
-          const [one, two] = [Math.min(a, b), Math.max(a, b)];
-          return {
-            left: all.slice(0, one),
-            bottom: all.slice(one, two),
-            right: all.slice(two),
-          };
-        }),
-      );
-    await fc.assert(
-      fc.property(docked, (docks) => {
-        const grid = fromDocks(docks);
-        expectWhole(grid);
-        expect(panelsIn(grid)).toEqual([
-          ...docks.left,
-          PreviewId,
-          ...docks.bottom,
-          ...docks.right,
-        ]);
-        const sideOf = (id: string) => orderOf(grid, id, PreviewId);
-        for (const id of docks.left)
-          expect(sideOf(id)).toEqual({ axis: "row", isBefore: true });
-        for (const id of docks.right)
-          expect(sideOf(id)).toEqual({ axis: "row", isBefore: false });
-        for (const id of docks.bottom)
-          expect(sideOf(id)).toEqual({ axis: "column", isBefore: false });
       }),
     );
   });

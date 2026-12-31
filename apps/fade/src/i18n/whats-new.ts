@@ -28,6 +28,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Everything has one place",
+        text: "Library, Edit and Export now have the same plan: photos and versions on the left, the photo in the middle over its steps, and the tools on the right. The four scopes share one panel. Layouts has fewer to choose from, and none of them moves a panel to another side. Your panels start from this plan once. Layouts that you saved are still there.",
+      },
+      fr: {
+        title: "Chaque chose à sa place",
+        text: "La Galerie, Retouche et Export suivent maintenant le même plan : photos et versions à gauche, la photo au milieu au-dessus de ses étapes, et les outils à droite. Les quatre scopes partagent un panneau. Il y a moins de dispositions à choisir, et aucune ne change un panneau de côté. Vos panneaux repartent une fois de ce plan. Les dispositions que vous avez enregistrées sont toujours là.",
+      },
+      ja: {
+        title: "すべてが決まった場所に",
+        text: "ライブラリ、編集、書き出しが同じ配置になりました。左に写真とバージョン、中央に写真とその下のステップ、右にツールです。4つのスコープは1つのパネルにまとまりました。用意されたレイアウトは数を絞り、パネルの左右が入れ替わることはありません。パネルは一度だけこの配置に戻ります。保存したレイアウトはそのまま残っています。",
+      },
+    },
+    picture: {
+      src: editing,
+      alt: {
+        en: "Edit, with photos and versions on the left, the photo over its steps, and the tools on the right",
+        fr: "Retouche, avec les photos et les versions à gauche, la photo au-dessus de ses étapes et les outils à droite",
+        ja: "編集画面。左に写真とバージョン、中央に写真とステップ、右にツール",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Export to this device, to Boites or as a link",
         text: "All the places that your photos can go to are now together at the end of Export. Boites is there from the start: the first time you press it, a window asks whether Fade may keep files there.",
       },
@@ -954,15 +979,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Choose a layout by its picture",
-        text: "The Layouts button shows a drawing of each arrangement of panels: a simple one, and others for color, retouching or sorting. Save your own beside them.",
+        text: "The Layouts button shows a drawing of each arrangement of panels: a simple one, and one for color. Save your own beside them.",
       },
       fr: {
         title: "Choisissez une disposition sur son dessin",
-        text: "Le bouton des dispositions montre un dessin de chaque arrangement de panneaux : un simple, et d'autres pour la couleur, la retouche ou le tri. Enregistrez les vôtres à côté.",
+        text: "Le bouton des dispositions montre un dessin de chaque arrangement de panneaux : un simple, et un pour la couleur. Enregistrez les vôtres à côté.",
       },
       ja: {
         title: "図を見てレイアウトを選ぶ",
-        text: "「レイアウト」ボタンで、パネルの並べ方が図で表示されます。シンプルなもののほか、カラー、レタッチ、選別用があります。自分の並べ方も保存できます。",
+        text: "「レイアウト」ボタンで、パネルの並べ方が図で表示されます。シンプルなものと、カラー用があります。自分の並べ方も保存できます。",
       },
     },
   },
@@ -1570,9 +1595,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: scopes,
       alt: {
-        en: "Two charts of the colors in a photo",
-        fr: "Deux graphiques des couleurs d'une photo",
-        ja: "写真の色を表す 2 つのグラフ",
+        en: "A photo with two charts of its colors, beside the tools",
+        fr: "Une photo avec deux graphiques de ses couleurs, à côté des outils",
+        ja: "写真と、その色を表す 2 つのグラフ、横にはツール",
       },
     },
   },

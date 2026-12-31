@@ -51,7 +51,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
 async function arrange(page: Page, grid: object) {
   await page.evaluate((stored) => {
     const settings = {
-      layouts: { edit: stored, export: stored, library: stored },
+      grids: { edit: stored, export: stored, library: stored },
     };
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);

@@ -16,6 +16,14 @@ the theme. To switch off the tools you don't need, see
 and panels that share a space are tabs beside each other. Fade remembers how you
 arrange them, in the Library, in Edit and in Export each by itself.
 
+They start in the same order everywhere:
+
+- **Left:** the photos, and under them the versions of the one you see.
+- **Middle:** the photo. In Edit its steps are under it, and the presets are a
+  tab beside those.
+- **Right:** what changes the photo. In Edit the scopes are over the tools, and
+  in Export the kind of file is over **Export to**.
+
 **Export** has the kind of file, **More**, and **Export to**, each as
 a panel.
 
@@ -42,9 +50,11 @@ over the photos, and **Open Filter as a panel** keeps it open.
   becomes a panel of its own. To undo this, drag it back onto the middle of the
   tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
-  one. Edit has Simple, Color, Retouching and Sorting, and the Library has
-  Details and Sorting. Only those your window has room for are there. **Fade's
-  own** puts the panels back where they started.
+  one. In Edit, **Simple** leaves only the photo and the tools open, and
+  **Color** has two large scopes beside the tools. The Library has **Details**
+  and **Sorting**. None of them puts a panel on another side. Only those your
+  window has room for are there. **Fade's own** puts the panels back where they
+  started.
 - **Save your own:** in the same window, give the panels as they are now a name.
   The same name again saves over it. The buttons beside it rename or delete it,
   and a double click on its name renames it too. Each place has layouts of

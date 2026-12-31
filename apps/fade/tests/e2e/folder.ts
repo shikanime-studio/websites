@@ -190,7 +190,8 @@ export async function openDetails(page: Page) {
 
 /** A panel, once it is in front of those that it shares a space with. */
 export async function openPanel(page: Page, name: string) {
-  const panel = page.getByRole("region", { name, exact: true });
+  // What is in it can have the same name.
+  const panel = page.getByRole("region", { name, exact: true }).first();
   const closed = page
     .getByRole("tab", { name, exact: true })
     .or(page.getByRole("button", { name: `Show ${name}`, exact: true }));
