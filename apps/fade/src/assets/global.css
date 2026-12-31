@@ -89,9 +89,25 @@ dialog::backdrop {
 /* =============================================
    Where a found thing is
    ============================================= */
+/* A thin line with heavy corners, as in a viewfinder. */
 .spotlight {
+  --corner: linear-gradient(var(--studio-signal), var(--studio-signal));
+  --long: min(18px, 40%);
+  --thick: 4px;
+
   position: absolute;
-  border: 3px solid var(--studio-signal);
+  border: 1px solid var(--studio-signal);
+  background:
+    var(--corner) 0 0 / var(--long) var(--thick),
+    var(--corner) 0 0 / var(--thick) var(--long),
+    var(--corner) 100% 0 / var(--long) var(--thick),
+    var(--corner) 100% 0 / var(--thick) var(--long),
+    var(--corner) 0 100% / var(--long) var(--thick),
+    var(--corner) 0 100% / var(--thick) var(--long),
+    var(--corner) 100% 100% / var(--long) var(--thick),
+    var(--corner) 100% 100% / var(--thick) var(--long);
+  background-origin: border-box;
+  background-repeat: no-repeat;
 }
 
 /* It dims the page itself, all but what it is around. */
@@ -105,24 +121,28 @@ body:has(.spotlight[data-state="marked"]) dialog::backdrop {
   background-color: transparent !important;
 }
 
-/* It draws in to the thing, and goes by itself. */
+/* It flickers three times and goes by itself. That is no more than three
+   flashes in a second, which is as fast as is safe for everyone. */
 .spotlight[data-state="chosen"] {
-  animation: spotlight 2400ms var(--studio-motion-ease) both;
+  animation: spotlight 2400ms linear both;
 }
 
 @keyframes spotlight {
-  from {
-    opacity: 0;
-    transform: scale(1.15);
-  }
-
-  12%,
-  80% {
+  0%,
+  14%,
+  28%,
+  42%,
+  85% {
     opacity: 1;
-    transform: none;
   }
 
-  to {
+  7%,
+  21%,
+  35% {
+    opacity: 0.1;
+  }
+
+  100% {
     opacity: 0;
   }
 }
