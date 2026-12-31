@@ -2,10 +2,11 @@ import type { FeedbackProps } from "../components/feedback/Feedback";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { ReplyEmail } from "@shikanime-studio/support-sdk/feedback";
-import { Exit, Match, Schema } from "effect";
+import { Effect, Match, Schema } from "effect";
 import { useState } from "react";
 import { useStudioUser } from "../auth/use-session";
-import { useFailure } from "../use-failure";
+import { Task } from "../task";
+import { useTask } from "../use-task";
 import { sendFeedbackAt } from "./feedback-atoms";
 
 const isAddress = Schema.is(ReplyEmail);
@@ -17,12 +18,6 @@ export interface Sent {
   /** The address of their ticket, or null without an account. */
   readonly ticket: string | null;
 }
-
-/** What became of what was written last. */
-type Outcome =
-  | { readonly _tag: "Writing" }
-  | { readonly _tag: "Sending" }
-  | { readonly _tag: "Failed"; readonly why: string };
 
 /** The words for what only this can meet. */
 function useRefusal() {
@@ -63,40 +58,32 @@ export function useSend({
   onSent: (sent: Sent) => void;
   supportSite: string;
 }) {
-  const failure = useFailure();
   const refusal = useRefusal();
+  const { task, run, forget } = useTask();
   const send = useAtomSet(sendFeedbackAt(supportSite), {
     mode: "promiseExit",
   });
-  const [outcome, setOutcome] = useState<Outcome>({ _tag: "Writing" });
 
-  const submit = async ({
+  const submit = ({
     message,
     replyEmail,
     user,
   }: ReturnType<typeof useWriting>) => {
-    setOutcome({ _tag: "Sending" });
-    const exit = await send({
-      ...{ app, message, replyEmail },
-      user: user?.email ?? null,
-    });
-    if (Exit.isFailure(exit)) {
-      setOutcome({ _tag: "Failed", why: failure(exit.cause, refusal) });
-      return;
-    }
-    const id = exit.value;
-    onSent(
+    const asked = { app, message, replyEmail, user: user?.email ?? null };
+    const sent = (id: string | null): Sent =>
       id === null
         ? { message, answer: replyEmail ? "email" : "nowhere", ticket: null }
-        : { message, answer: "ticket", ticket: `${supportSite}/tickets/${id}` },
+        : { message, answer: "ticket", ticket: `${supportSite}/tickets/${id}` };
+    const work = Effect.flatten(Effect.promise(() => send(asked)));
+    return run(
+      Effect.tap(work, (id) => Effect.sync(() => onSent(sent(id)))),
+      refusal,
     );
   };
   return {
     submit,
-    isSending: outcome._tag === "Sending",
-    problem: outcome._tag === "Failed" ? outcome.why : null,
-    writeOn: () => {
-      setOutcome({ _tag: "Writing" });
-    },
+    isSending: Task.$is("Running")(task),
+    problem: Task.$is("Failed")(task) ? task.why : null,
+    writeOn: forget,
   };
 }

@@ -5,6 +5,7 @@ import {
   openLook,
 } from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
+import { sections } from "../../src/data/sections";
 
 /** Whether all of it is in the window. */
 const seen = (locator: Locator) =>
@@ -125,6 +126,51 @@ test("one who reads before the scripts are there stays in place", async ({
   release();
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => scrollY)).toBe(400);
+});
+
+for (const { id } of sections) {
+  test(`the address of ${id} opens right there, without a way from the top`, async ({
+    page,
+  }) => {
+    // A smooth scroll that starts while the page loads can be cut off halfway.
+    await page.addInitScript(() => {
+      const places: { scrolled: number; top: number }[] = [];
+      Object.assign(window, { places });
+      document.addEventListener("scroll", () => {
+        const { top } = document
+          .querySelector(location.hash)!
+          .getBoundingClientRect();
+        places.push({ scrolled: scrollY, top });
+      });
+    });
+    await page.goto(`/#${id}`, { waitUntil: "networkidle" });
+    const header = (await page.getByRole("banner").boundingBox())!.height;
+    const isThere = ({ top }: { top: number }) => Math.abs(top - header) < 2;
+    const places: { scrolled: number; top: number }[] = await page.evaluate(
+      () => Reflect.get(window, "places"),
+    );
+    expect(places.slice(-1).map(isThere)).toEqual([true]);
+    // The page may rest on its opening first, a line's width from the top.
+    const between = places.filter(
+      (place) => place.scrolled > 1 && !isThere(place),
+    );
+    expect(between).toEqual([]);
+  });
+}
+
+test("a key of the page leads smoothly to its section", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const scrolls = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let count = 0;
+        document.addEventListener("scroll", () => (count += 1));
+        document.addEventListener("scrollend", () => resolve(count));
+      }),
+  );
+  await page.locator('main a[href="#mission"]').click();
+  expect(await scrolls).toBeGreaterThan(2);
+  await expect(page.locator("#mission h2")).toBeInViewport();
 });
 
 test("a section taller than the window can be read to its end", async ({

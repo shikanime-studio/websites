@@ -8,14 +8,14 @@ import { useWords } from "../../i18n/messages";
 export function CopyLinkButton({ id, name }: { id: string; name: string }) {
   const t = useWords();
   const { state, copy } = useCopy();
-  const Icon = state === "copied" ? Check : Link2;
+  const Icon = state._tag === "Copied" ? Check : Link2;
   return (
     <StudioIconButton
       icon={<Icon className="h-4 w-4" />}
       label={t("home.copy", { name })}
       onClick={() => copy(`${window.location.origin}/t/${id}`)}
       size="sm"
-      tooltip={t(copyLabel[state])}
+      tooltip={t(copyLabel[state._tag])}
       variant="ghost"
     />
   );
