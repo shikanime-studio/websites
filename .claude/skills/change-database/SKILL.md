@@ -50,8 +50,8 @@ Every app names and stores things the same way in its database. The tables of
 Better Auth are Better Auth's, and come from
 `packages/foundation/src/auth/tables.ts`.
 
-- **Tables** — Singular and in `snake_case`, after one row: `ticket_message`.
-  In the code the plural, `ticketMessages`. Settings of a person are columns of
+- **Tables** — Singular and in `snake_case`, after one row: `page_link`.
+  In the code the plural, `pageLinks`. Settings of a person are columns of
   one `user_settings`, with `user_id` as its key
 - **Ids** — `id`, a text that nobody can guess. A table that only links two
   others has both as its key

@@ -23,7 +23,7 @@ out:
 pnpm -C apps/reiya exec vitest run --project node
 ```
 
-An app with `moduleTests`, such as Support, has no component test yet. Before its
+An app with `moduleTests`, such as Links, has no component test yet. Before its
 first one, put `componentTests()` there, as in `apps/reiya/vitest.config.ts`, and
 add `@vitest/browser-playwright` and `vitest-browser-react` to its
 `devDependencies`, both with `catalog:test`.
@@ -35,18 +35,15 @@ add `@vitest/browser-playwright` and `vitest-browser-react` to its
 ```ts
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { titleOf } from "./tickets";
+import { usualName } from "./service-of";
 
-it("never gives a title that is longer than asked", async () => {
+it("names a link after its site, whatever the page", async () => {
   await fc.assert(
-    fc.property(
-      fc.string({ unit: "grapheme" }),
-      fc.integer({ min: 1, max: 100 }),
-      (message, longestTitle) => {
-        const title = titleOf(message, { longestTitle });
-        expect(Array.from(title).length).toBeLessThanOrEqual(longestTitle);
-      },
-    ),
+    fc.property(fc.domain(), fc.webPath(), (site, path) => {
+      const home = usualName(`https://${site}/`);
+      expect(home).not.toBe("");
+      expect(usualName(`https://${site}${path}`)).toBe(home);
+    }),
   );
 });
 ```
@@ -67,11 +64,11 @@ is nothing to say. Copy `apps/reiya/src/components/explore/FilterBar.spec.tsx`.
 import { expect, test } from "@playwright/test";
 import { whenAlive } from "@shikanime-studio/config/when-alive";
 
-test("someone writes a ticket, and sees that it arrived", async ({ page }) => {
+test("someone finds what to do in the guide", async ({ page }) => {
   await page.goto("/");
   await whenAlive(page);
-  await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("link", { name: "Guide" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 ```
 
@@ -85,9 +82,9 @@ test("someone writes a ticket, and sees that it arrived", async ({ page }) => {
 ## Run less
 
 ```sh
-pnpm test src/lib/tickets/tickets.spec.ts         # one file
-pnpm test -t "never gives a title"                # one test
-pnpm test:e2e tests/e2e/feedback.spec.ts          # one story
+pnpm test src/lib/links/links.spec.ts             # one file
+pnpm test -t "names a link"                       # one test
+pnpm test:e2e tests/e2e/written-pages.spec.ts     # one story
 ```
 
 If Playwright finds no browser, run `pnpm exec playwright install chromium`. Run

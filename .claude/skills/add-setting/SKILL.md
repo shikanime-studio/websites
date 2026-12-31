@@ -17,24 +17,26 @@ First ask who decides it, then follow that line of the table in
 import { Settings } from "@shikanime-studio/std";
 import { Config } from "effect";
 
-export const ticketPolicy = Config.all({
-  /** What a list shows. */
-  mostShown: Settings.size("TICKETS_SHOWN_MOST", 100),
-  /** After its last change. Then it is erased. */
-  keptFor: Settings.span("TICKET_KEPT_FOR", "365 days"),
+export const pagePolicy = Config.all({
+  /** How many links one page has. */
+  mostLinks: Settings.size("PAGE_LINKS_MOST", 50),
+  /** How long what Sorties said is shown before it is asked again. */
+  sortieKnownFor: Settings.span("PAGE_SORTIE_KNOWN_FOR", "5 minutes"),
 });
+
+export type PagePolicy = Config.Success<typeof pagePolicy>;
 ```
 
-`src/rpc` reads it with `Settings.decided(told)(ticketPolicy)`, and hands it on.
+`src/rpc` reads it with `Settings.decided(told)(pagePolicy)`, and hands it on.
 `told` is what the Worker is told, from `src/platform.ts`. An app without that
 file takes `env` of `cloudflare:workers` in its place. The function takes it as
 an option:
 
 ```ts
-export const listOwn = (
-  db: Db,
-  writer: string,
-  { mostShown }: Pick<TicketPolicy, "mostShown">,
+export const addLink = (
+  userId: string,
+  written: Written,
+  { mostLinks, now }: Doing & Pick<PagePolicy, "mostLinks">,
 ) => …
 ```
 
@@ -75,7 +77,7 @@ stay small.
 
 One file of an app knows that Cloudflare runs it: `src/platform.ts`. It has all
 that comes from `cloudflare:workers` and the bindings of `wrangler.jsonc`, under
-names that say what each is for: `openDatabase`, `paces.feedback`. The rest of
+names that say what each is for: `openDatabase`, `paces.people`. The rest of
 the app takes them from there, and names no host.
 
 - **It decides nothing** — It only hands on. What is done with a database or a
@@ -84,7 +86,7 @@ the app takes them from there, and names no host.
   looks into it
 
 `platformLint` refuses the host in other files. An app adds it once it follows.
-`apps/support` is the example.
+`apps/links` is the example.
 
 ## What an app decides
 
@@ -107,7 +109,7 @@ in one place. Which place depends on who decides:
   `VITE_…`, and is read in `src/lib/config.ts`, so that they never differ
 - **At the edge** — `src/rpc` reads the policy with `Settings.decided(told)`,
   and gives each function what it needs of it:
-  `openTicket(db, written, { now, keptFor, mostOpened })`. Below it nobody reads
+  `addLink(userId, written, { now, site, mostLinks })`. Below it nobody reads
   a policy, so a test hands in generated ones
 - **A package** — Takes options and decides nothing for the app. What has a
   usual value says so in its options
@@ -115,5 +117,5 @@ in one place. Which place depends on who decides:
   number of a file format, the radius of the earth, what a contract allows
 
 `choicesLint` refuses a time, a size that is worked out and a number of rows
-where they are used. A workspace adds it once it follows. `apps/support` is the
+where they are used. A workspace adds it once it follows. `apps/links` is the
 example.

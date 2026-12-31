@@ -27,7 +27,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useWords } from "../../i18n/messages";
 
 /** Says that there is nothing to show yet. */
-export function NoTickets() {
+export function NoLinks() {
   const t = useWords();
   return (
     <div className="flex flex-col gap-3">
@@ -39,8 +39,8 @@ export function NoTickets() {
 }
 ```
 
-Copy a whole one: `apps/support/src/components/tickets/SettleButton.tsx` is a
-button that changes something, `OwnTickets.tsx` beside it a list.
+Copy a whole one: `apps/links/src/components/own-page/RemoveLink.tsx` asks
+before it changes something, `OwnLinks.tsx` beside it is a list.
 
 | You need                     | Use                                               |
 | ---------------------------- | ------------------------------------------------- |

@@ -23,11 +23,6 @@ export interface AppHeaderProps extends Pick<
   app: SiteName;
   /** The app's first page, and whether it is open. */
   home: StudioHome;
-  /**
-   * Who comes back is invited to install the app, unless this is `never`: in an
-   * app that nobody opens for long.
-   */
-  invitesToInstall?: "onceBack" | "never";
   /** Opens their account, in Accounts itself. */
   onAccount?: () => void;
   /** What the search finds here, with the pages and settings of every app. */
@@ -52,7 +47,6 @@ export function AppHeader({
   actions,
   app,
   home,
-  invitesToInstall = "onceBack",
   links = [],
   onAccount,
   searched,
@@ -105,9 +99,7 @@ export function AppHeader({
         }
       />
       {/* Nowhere else, so that it never lies over what someone works on. */}
-      {home.active && invitesToInstall === "onceBack" && (
-        <InstallInvitation app={oneTapApps[app]} />
-      )}
+      {home.active && <InstallInvitation app={oneTapApps[app]} />}
     </>
   );
 }

@@ -7,21 +7,17 @@ description:
 
 # Add a call to the server
 
-Work in this order. Support is the example.
+Work in this order. Links is the example.
 
 1. **Contract** — `packages/<app>-sdk/src/contract.ts`: the schemas, an error for
    each way to be refused, and `Rpc.make`.
 
    ```ts
-   export class NoTicket extends Schema.TaggedError<NoTicket>()(
-     "NoTicket",
-     {},
-   ) {}
+   export class NoLink extends Schema.TaggedError<NoLink>()("NoLink", {}) {}
 
-   Rpc.make("closeTicket", {
-     payload: { id: TicketId },
-     success: Schema.Void,
-     error: Schema.Union([NotAuthorized, NoTicket]),
+   Rpc.make("changeLink", {
+     payload: { id: LinkId, ...WrittenLink.fields },
+     error: Schema.Union([AlreadyThere, NoLink]),
    }),
    ```
 
@@ -35,23 +31,23 @@ Work in this order. Support is the example.
    and calls the function. No SQL and no rules here.
 
    ```ts
-   closeTicket: ({ id }) =>
+   changeLink: (written) =>
      Effect.gen(function* () {
-       const { id: userId } = yield* CurrentUser;
-       const options = { now: yield* now };
-       yield* closeTicket(openDatabase(), { id, userId }, options);
+       const { id } = yield* CurrentUser;
+       // `doing` reads the time and the policy.
+       yield* changeLink(id, written, yield* doing);
      }),
    ```
 
 5. **Client** — `src/rpc/client.ts`: an atom.
 
    ```ts
-   export const closeTicketAtom = Client.mutation("closeTicket");
+   export const changeLinkAtom = Client.mutation("changeLink");
    ```
 
 6. **Component** — reads with `useAtomValue`, changes with
    `useAtomSet(…, { mode: "promiseExit" })`, as
-   `apps/support/src/components/tickets/SettleButton.tsx` does.
+   `apps/links/src/components/own-page/RemoveLink.tsx` does.
 
 7. **Words for each new error** — in every language: see the skill
    `handle-errors`. The app does not compile without them.

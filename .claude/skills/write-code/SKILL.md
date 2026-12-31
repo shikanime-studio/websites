@@ -30,7 +30,7 @@ const isOver = (changedAt: Date, { now, keptFor }: Age) =>
   now.getTime() - changedAt.getTime() > Duration.toMillis(keptFor);
 ```
 
-`apps/support/src/lib/tickets/tickets.ts` is a whole module to copy.
+`apps/links/src/lib/links/links.ts` is a whole module to copy.
 
 ## Time
 

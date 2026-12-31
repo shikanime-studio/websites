@@ -13,4 +13,4 @@ first.
 - `src/worker.ts` is for a service worker, and has types of its own in
   `tsconfig.worker.json`. `check` runs both.
 - A mistake can leave people with an old version for good. Run
-  `pnpm -C apps/support test:offline` after each change.
+  `pnpm -C apps/links test:offline` after each change.
