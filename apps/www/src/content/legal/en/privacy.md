@@ -1,8 +1,7 @@
 ---
 title: Privacy
-summary:
-  What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-30
+summary: What our apps know about you, who else gets it, and how to have it deleted.
+updated: 2026-12-31
 ---
 
 ## In short
@@ -131,6 +130,10 @@ For a project that you share, Fade keeps its name, and the name, picture and rol
 of each person in it. They all see that, and so do the apps of the studio that
 you allow. It goes when the owner deletes the project. When someone is invited,
 Fade keeps their email address until they answer, or for up to 14 days.
+
+When you make a photoshoot, Fade also keeps its characters, and the name and task
+of each person you put on it, even if they have no account. Everyone in the
+project sees that. You can change it at any time, and it goes with the project.
 
 When you send photos of such a project with a link, Fade also keeps the link, how
 many photos it has, the name that you gave the release, and who sent it when. The

@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## En bref
@@ -147,6 +147,11 @@ et le rôle de chaque membre. Tous les membres les voient, de même que les apps
 studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
 projet. Quand quelqu'un est invité, Fade garde son adresse e-mail jusqu'à sa
 réponse, ou 14 jours au plus.
+
+Quand vous créez une séance photo, Fade garde aussi ses personnages, ainsi que le
+nom et le rôle de chaque personne que vous y mettez, même sans compte. Tous les
+membres du projet les voient. Vous pouvez les modifier à tout moment, et tout est
+effacé avec le projet.
 
 Quand vous envoyez des photos d'un tel projet avec un lien, Fade garde aussi le
 lien, le nombre de photos, le nom que vous avez donné à la livraison, qui l'a

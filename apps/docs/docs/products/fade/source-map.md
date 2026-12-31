@@ -155,6 +155,8 @@ All paths are in
 | `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
 | `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
 | `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
+| `src/lib/sharing/shoots.ts` | photoshoots in the database: the characters, and who does what |
+| `src/lib/sharing/shoot-person.ts` | someone for a shoot, from a name or an address. Pure |
 | `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
 | `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |
 | `src/schema.ts`            | the tables of its database                          |

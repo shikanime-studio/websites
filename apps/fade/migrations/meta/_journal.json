@@ -36,6 +36,13 @@
       "when": 1798656978771,
       "tag": "0004_shared_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798675605723,
+      "tag": "0005_shoots",
+      "breakpoints": true
     }
   ]
 }

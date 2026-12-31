@@ -838,6 +838,14 @@ at `/rpc`. The calls are in `src/rpc/contract.ts`.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
+**A photoshoot is a shared project with a row in `shoot`**, so it needs an
+account. The window for a new project makes it on the server first, and then the
+project on the device, whose `shared` holds the same id. That id is chosen in
+the browser and kept when it is tried again, so there is never a second shoot.
+Whoever is on it has a row in `shoot_person`, with or without an account. Someone
+who was invited is known by their invitation. When they accept it, the row takes
+their id, and when the invitation goes, nothing of it stays there.
+
 When every photo that goes out with a link is of one shared project, Fade also
 keeps which release that was: its number and name, the id of the transfer, how
 many photos, who sent it, and until when. Who can add files can do that. The row

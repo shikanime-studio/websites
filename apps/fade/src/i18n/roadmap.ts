@@ -21,7 +21,7 @@ export const plans: readonly Plan[] = [
     },
   },
   {
-    stage: "next",
+    stage: "now",
     words: {
       en: {
         title: "Plan a photoshoot with your project",

@@ -5,6 +5,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
+import { enter as enterSignedIn } from "../e2e/accounts";
 import {
   addStep,
   changeStep,
@@ -19,6 +20,7 @@ import {
   slider,
   unopened,
 } from "../e2e/folder";
+import { fillShoot, somebody } from "./photoshoot";
 import { drawn, Guide, saveBeside } from "./picture";
 
 /** Every picture of the guide, each taken from Fade itself. */
@@ -179,6 +181,20 @@ test("a phone", async ({ page }) => {
   await page.waitForTimeout(800);
   shots.push(await page.screenshot());
   await saveBeside("phone", shots);
+});
+
+test("a new photoshoot", async ({ browser }) => {
+  const page = await enterSignedIn(browser, somebody(), {
+    width: 1280,
+    height: 1100,
+  });
+  await page.goto("/?new=true");
+  await fillShoot(page);
+  await rest(page);
+  await page.waitForTimeout(500);
+  await shoot(Guide, page, "new-photoshoot", [
+    page.getByRole("dialog", { name: "New project" }),
+  ]);
 });
 
 test("a new project", async ({ page }) => {
