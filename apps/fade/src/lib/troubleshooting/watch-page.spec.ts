@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeRecorder } from "./recorder";
-import { watchPage, withGap } from "./watch-page";
+import { noDrag, watchPage, withGap } from "./watch-page";
 
 /** Frames come when the test says so. */
 let frame: FrameRequestCallback | null = null;
@@ -44,9 +44,7 @@ it("measures a drag from its first move to its end, and no press", async () => {
         stop();
 
         expect(recorder.record().drags).toEqual(
-          isDrag
-            ? [times.reduce(withGap, { frames: 0, lasted: 0, longest: 0 })]
-            : [],
+          isDrag ? [times.reduce(withGap, noDrag)] : [],
         );
       },
     ),

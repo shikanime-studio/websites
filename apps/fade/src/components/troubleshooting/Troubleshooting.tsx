@@ -1,5 +1,6 @@
 import { RestartEngine } from "./RestartEngine";
 import { TroubleDetails } from "./TroubleDetails";
+import { TroubleGraphs } from "./TroubleGraphs";
 import { TroubleReport } from "./TroubleReport";
 import { TroubleSigns } from "./TroubleSigns";
 
@@ -8,6 +9,7 @@ export function Troubleshooting() {
   return (
     <div className="flex flex-col gap-5 text-sm">
       <TroubleSigns />
+      <TroubleGraphs />
       <RestartEngine />
       <TroubleReport />
       <TroubleDetails />

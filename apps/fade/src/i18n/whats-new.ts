@@ -15,6 +15,7 @@ import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import boites from "../../whats-new/images/boites.webp";
+import graphs from "../../whats-new/images/graphs.webp";
 import layers from "../../whats-new/images/layers.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
@@ -42,6 +43,31 @@ export const changes: readonly Change[] = [
         en: "Fade with a photo open, and its steps under it",
         fr: "Fade avec une photo ouverte, et ses étapes en dessous",
         ja: "写真を開いた Fade。写真の下にステップが並ぶ",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See how Fade is doing",
+        text: "Troubleshooting now has graphs: what Fade was busy with in the last minute, how smooth your last drag was, and how much storage is used. Orange is what was slow or failed. Open Settings, then Troubleshooting, or have it beside your photo with Show in the editor.",
+      },
+      fr: {
+        title: "Voyez comment va Fade",
+        text: "Dépannage a maintenant des graphiques : ce que Fade a fait dans la dernière minute, la fluidité de votre dernier glissement et le stockage utilisé. L'orange montre ce qui était lent ou a échoué. Ouvrez les réglages, puis Dépannage, ou gardez-le à côté de votre photo avec Afficher dans l'éditeur.",
+      },
+      ja: {
+        title: "Fade の状態をグラフで確認",
+        text: "「トラブルシューティング」にグラフが加わりました。直近の 1 分に Fade がしていたこと、ドラッグの滑らかさ、ストレージの使用量がわかります。オレンジは遅かったものや失敗したものです。設定の「トラブルシューティング」から開けます。「エディターに表示」をオンにすると写真の横に置けます。",
+      },
+    },
+    picture: {
+      src: graphs,
+      alt: {
+        en: "Bars for what Fade did in the last minute, and for each frame of a drag",
+        fr: "Des barres pour ce que Fade a fait dans la dernière minute, et pour chaque image d'un glissement",
+        ja: "直近の 1 分の処理と、ドラッグ中の各フレームを示す棒グラフ",
       },
     },
   },

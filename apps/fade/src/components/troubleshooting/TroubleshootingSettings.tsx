@@ -9,6 +9,7 @@ import { useWords } from "../../i18n/messages";
 import { isTroubleshootingAtom } from "../../lib/troubleshooting/troubleshooting-atoms";
 import { RestartEngine } from "./RestartEngine";
 import { TroubleDetails } from "./TroubleDetails";
+import { TroubleGraphs } from "./TroubleGraphs";
 import { TroubleReport } from "./TroubleReport";
 import { TroubleSigns } from "./TroubleSigns";
 
@@ -21,6 +22,9 @@ export function TroubleshootingSettings() {
     <>
       <StudioSettingsRows>
         <TroubleSigns />
+        <div className="px-4 py-3">
+          <TroubleGraphs />
+        </div>
       </StudioSettingsRows>
       <StudioSettingsRows label={t("trouble.help")}>
         <RestartEngine />

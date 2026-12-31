@@ -84,7 +84,7 @@ describe("what is wrong", () => {
 
   it("is a slow drag, until the next ones are smooth", async () => {
     const drag = (framesPerSecond: number) => ({
-      ...{ frames: framesPerSecond, lasted: 1000, longest: 1000 },
+      ...{ frames: framesPerSecond, lasted: 1000, longest: 1000, gaps: [] },
     });
     const slow = fc.integer({ min: 1, max: FewestFrames - 1 }).map(drag);
     const smooth = fc.integer({ min: FewestFrames, max: 120 }).map(drag);

@@ -34,14 +34,22 @@ this tab.
    it happened and what helps. Once you did that, or pressed **Dismiss**, it's
    off the list.
 
-For the numbers and the errors behind it, open **Technical details**:
+Below it, graphs show how Fade is doing. Orange is what went wrong or was slow:
+
+- **The last minute**: what Fade was busy with, one bar for each thing it did.
+  Point at a bar to see how long it took.
+- **While you drag**: one bar for each time the screen changed. The taller it
+  is, the longer the screen stood still. From 50 frames a second it looks
+  smooth.
+- **Storage**: how much of the room that your browser gives Fade is used.
+
+For the errors and all the times behind it, open **Technical details**:
 
 - **Errors**: as Fade noted them, the last one first. They are still there after
   a reload, and so is a note when Fade ended in the middle of its work.
-- **While you drag**: how often the screen changed. From 50 frames a second it
-  looks smooth.
 - **How long things take**: each kind of work, such as `render`, which draws a
-  photo.
+  photo. Each mark is one time, further to the right the longer it took, and the
+  dot is what is usual.
 
 When you ask for help, press **Copy report** there. It has all of this and what
 your browser can do. It leaves out what your photos show and what they are

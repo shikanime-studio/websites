@@ -64,7 +64,8 @@ of yours, or let an assistant see them.
   compares it with other browsers.
 - Troubleshooting, as a panel or in the settings: whether something is wrong and
   what helps, a restart of the photo engine, and a report to copy that names no
-  photo. How smooth a drag is and how long drawing takes are one step further.
+  photo. Graphs show the last minute, how smooth a drag is and the storage
+  used. Errors and how long each thing takes are one step further.
 - Keyboard shortcuts that can be changed in the settings.
 - In English, French and Japanese.
 - A guide with pictures, in a tab of its own. It opens without a
