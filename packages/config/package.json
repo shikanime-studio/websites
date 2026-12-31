@@ -8,7 +8,6 @@
     "./apply-migrations": "./src/testings/apply-migrations.ts",
     "./attention": "./src/attention.ts",
     "./connected-assistant": "./src/connected-assistant.ts",
-    "./database-in-memory": "./src/testings/database-in-memory.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",

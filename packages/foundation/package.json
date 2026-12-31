@@ -132,6 +132,7 @@
     "@shikanime-studio/markdown": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
+    "@shikanime-studio/platform": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/support-sdk": "workspace:*",
