@@ -1,7 +1,7 @@
 import type { Point } from "../photos/zoom";
 import type { PlacedShape } from "./retouch";
-import { PhotoParts } from "@shikanime-studio/images/people";
 import { spotPieces } from "@shikanime-studio/images";
+import { PhotoParts } from "@shikanime-studio/images/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bystandersIn } from "./bystanders";

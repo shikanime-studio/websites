@@ -113,7 +113,7 @@ of the graph, then **Brush**, and use **Recolor** there.
 
 ## Fix a wig
 
-Press **Add step** at the end of the graph, then **Retouch people**, and choose:
+Press **Add step** at the end of the graph, then **Cosplay**, and choose:
 
 | Press                | What it does                                                    |
 | -------------------- | --------------------------------------------------------------- |
@@ -131,7 +131,7 @@ hand](./edit-photos.md#change-a-shape-by-hand).
 
 ## Relight the scene
 
-1. Press **Add step** at the end of the graph, then **Retouch people** and
+1. Press **Add step** at the end of the graph, then **Cosplay** and
    **Relight the scene**. It puts a lamp in front of everyone, and darkens the
    light that was there.
 

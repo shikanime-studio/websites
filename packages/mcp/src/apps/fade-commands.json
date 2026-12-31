@@ -346,13 +346,13 @@
             "lips",
             "haircolor",
             "clothescolor",
-            "wigshine",
-            "flyaways",
-            "hairline",
             "faceshape",
             "bodyshape",
             "backdrop",
             "blur",
+            "wigshine",
+            "flyaways",
+            "hairline",
             "relight"
           ]
         },

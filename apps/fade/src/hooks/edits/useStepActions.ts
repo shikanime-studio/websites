@@ -14,7 +14,12 @@ import {
 } from "@shikanime-studio/images";
 import { Split } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { NewLayerKinds, PlaceKinds, RetouchKinds } from "../../lib/edits/edits";
+import {
+  CosplayKinds,
+  NewLayerKinds,
+  PlaceKinds,
+  RetouchKinds,
+} from "../../lib/edits/edits";
 import {
   editActionAtom,
   isLoadingEditsAtom,
@@ -90,6 +95,7 @@ export function useAddedSteps(after: string | undefined) {
       label: t(`graph.part.${kind}`),
     })),
     retouches: RetouchKinds.map(add),
+    cosplay: CosplayKinds.map(add),
   };
 }
 

@@ -627,8 +627,12 @@ export const RetouchKinds = [
   ...(["skin", "undereyes", "blush", "contour"] as const),
   ...(["eyes", "eyecolor", "eyeliner", "eyeshadow", "brows"] as const),
   ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
-  ...(["wigshine", "flyaways", "hairline"] as const),
-  ...(["faceshape", "bodyshape", "backdrop", "blur", "relight"] as const),
+  ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
+] as const;
+
+/** Those for a costume, in a menu of their own: one with all ends off the screen. */
+export const CosplayKinds = [
+  ...(["wigshine", "flyaways", "hairline", "relight"] as const),
 ] as const;
 
 /** Those for a part of the photo that someone chooses. */
@@ -643,7 +647,11 @@ export const PlaceKinds = [
 
 export type PlaceKind = (typeof PlaceKinds)[number];
 
-export const NewLayerKinds = [...PlaceKinds, ...RetouchKinds] as const;
+export const NewLayerKinds = [
+  ...PlaceKinds,
+  ...RetouchKinds,
+  ...CosplayKinds,
+] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
 /** These parts of everyone. */

@@ -30,15 +30,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Edits for cosplay photos",
-        text: "Under Retouch people you can now fix a wig and relight the scene. Heal spots has a button that removes people in the background. In Modules, press Cosplay for a glow on props, light rays, embers, mist and anime shading.",
+        text: "Press Add step, then Cosplay, to fix a wig or relight the scene. Heal spots has a button that removes people in the background. In Modules, press Cosplay for a glow on props, light rays, embers, mist and anime shading.",
       },
       fr: {
         title: "Des retouches pour les photos de cosplay",
-        text: "Retoucher les personnes permet maintenant de corriger une perruque et de rééclairer la scène. Un bouton de Corriger des défauts efface les personnes à l'arrière-plan. Dans Modules, Cosplay réunit une lueur pour les accessoires, des rayons de lumière, des braises, de la brume et un rendu d'anime.",
+        text: "Ajouter une étape, puis Cosplay, permet maintenant de corriger une perruque ou de rééclairer la scène. Un bouton de Corriger des défauts efface les personnes à l'arrière-plan. Dans Modules, Cosplay réunit une lueur pour les accessoires, des rayons de lumière, des braises, de la brume et un rendu d'anime.",
       },
       ja: {
         title: "コスプレ写真のための補正",
-        text: "「人物をレタッチ」で、ウィッグを整えたり、シーンの光を作り直したりできます。「スポットを修正」には、背景の人物を消すボタンがあります。「モジュール」で「コスプレ」を押すと、小道具の光、光線、火の粉、霧、アニメ調の効果が見つかります。",
+        text: "「ステップを追加」の「コスプレ」で、ウィッグを整えたり、シーンの光を作り直したりできます。「スポットを修正」には、背景の人物を消すボタンがあります。「モジュール」で「コスプレ」を押すと、小道具の光、光線、火の粉、霧、アニメ調の効果が見つかります。",
       },
     },
     picture: {
