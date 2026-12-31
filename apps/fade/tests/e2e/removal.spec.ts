@@ -143,7 +143,7 @@ test("a removed object is not in the export either, nor after a visit", async ({
   await expect(tools.getByText(`${Width} × ${Height} pixels`)).toBeVisible();
   await choose(page, "Format", "PNG");
   const download = page.waitForEvent("download");
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   const file = await readFile(await (await download).path());
   const colors = await page.evaluate(
     async ({ base64, places }) => {

@@ -21,11 +21,10 @@ tells you when someone first downloads a link of yours. To turn it off, see
 
 ## Photos from Fade
 
-When you press **Send with a link** in
+When you press **A Transfert link** in
 [Fade](https://fade.shikanime.studio/guide/export#send-photos-with-a-link), this page opens with
 the photos and their name in place. They wait on this device for a day. Once you
-have the link, **Back to Fade** takes you to where you were, and Fade keeps the
-link with the photos.
+have the link, **Back to Fade** takes you to where you were.
 
 ## Transfers sent by Sorties
 

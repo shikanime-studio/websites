@@ -482,7 +482,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.resize.percent": "Percent",
     "export.pixelUnit": "px",
     "export.more": "More options",
-    "export.to": "Save and send",
+    "export.to": "Export to",
     "export.name": "File name",
     "export.nameHint": "{name}, {number} and {date} are filled in.",
     "export.nameLike": "Like {name}",
@@ -498,8 +498,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notes.rights": "Only the copyright",
     "export.notes.none": "None",
     "export.size": "{width} × {height} pixels",
-    "export.photo": "Export photo",
-    "export.photos": "Export {count, plural, one {# photo} other {# photos}}",
+    "export.toCount":
+      "{count, plural, one {Export to} other {Export # photos to}}",
+    "export.here": "This device",
     "export.exporting": "Exporting {at} of {of}",
     "export.saved":
       "{count, plural, one {Saved # photo.} other {Saved # photos.}}",
@@ -508,8 +509,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved":
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
     "export.noGpu": "Photos can't be exported.",
-    "export.link": "Send with a link",
-    "export.drive": "Save to drive",
+    "export.link": "A Transfert link",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
     "export.keptDrive":
@@ -1793,7 +1793,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.resize.percent": "Pourcentage",
     "export.pixelUnit": "px",
     "export.more": "Plus d'options",
-    "export.to": "Enregistrer et envoyer",
+    "export.to": "Exporter vers",
     "export.name": "Nom du fichier",
     "export.nameHint": "{name}, {number} et {date} sont remplis pour vous.",
     "export.nameLike": "Par exemple {name}",
@@ -1809,8 +1809,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notes.rights": "Seulement le droit d'auteur",
     "export.notes.none": "Aucune",
     "export.size": "{width} × {height} pixels",
-    "export.photo": "Exporter la photo",
-    "export.photos": "Exporter {count, plural, one {# photo} other {# photos}}",
+    "export.toCount":
+      "{count, plural, one {Exporter vers} other {Exporter # photos vers}}",
+    "export.here": "Cet appareil",
     "export.exporting": "Export de {at} sur {of}",
     "export.saved":
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}}",
@@ -1819,8 +1820,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved":
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
-    "export.link": "Envoyer avec un lien",
-    "export.drive": "Enregistrer dans le drive",
+    "export.link": "Un lien Transfert",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
     "export.keptDrive":
@@ -3108,7 +3108,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.resize.percent": "パーセント",
     "export.pixelUnit": "px",
     "export.more": "その他のオプション",
-    "export.to": "保存と送信",
+    "export.to": "書き出し先",
     "export.name": "ファイル名",
     "export.nameHint": "{name}、{number}、{date}は自動で入ります。",
     "export.nameLike": "例：{name}",
@@ -3124,15 +3124,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notes.rights": "著作権のみ",
     "export.notes.none": "なし",
     "export.size": "{width} × {height}ピクセル",
-    "export.photo": "写真を書き出す",
-    "export.photos": "写真{count}枚を書き出す",
+    "export.toCount":
+      "{count, plural, =1 {書き出し先} other {写真#枚の書き出し先}}",
+    "export.here": "この端末",
     "export.exporting": "{of}枚中{at}枚目を書き出し中",
     "export.saved": "写真{count}枚を保存しました。",
     "export.savedDrive": "ドライブの Exports に写真{count}枚を保存しました。",
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu": "写真を書き出せません。",
-    "export.link": "リンクで送る",
-    "export.drive": "ドライブに保存",
+    "export.link": "Transfert のリンク",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
     "export.keptDrive":

@@ -14,7 +14,9 @@ changed.
    **Edit** brings the tools back.
 2. Choose the [format](#choose-a-format).
 3. Choose the [size](#choose-the-size), or leave it full.
-4. Export the photo.
+4. Under **Export to**, press where it goes: **This device**,
+   [**Boites**](#export-to-boites) or
+   [**A Transfert link**](#send-photos-with-a-link).
 
 The file keeps the camera, the lens and the exposure, except in a WebP. It
 leaves out where the photo was taken.
@@ -120,7 +122,7 @@ exported in the version that it shows itself.
 
 1. [Choose the photos](./edit-several-photos.md#choose-the-photos). `Ctrl`+`A`
    chooses all. Only those you chose are exported.
-2. Press **Export**. The button says how many photos it is for.
+2. Press **Export**. Above the places to export to, it says how many photos go.
 3. Choose the format and the size, and export.
 4. Choose a folder. You do this once, and no file in it is replaced.
 
@@ -130,7 +132,7 @@ fails is counted, and the others go on.
 ## Send photos with a link
 
 1. Choose the photos, or leave it at the one on screen.
-2. Press **Export**, then **Send with a link**.
+2. Press **Export**, then **A Transfert link**.
    [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos
    in place.
 3. Sign in there if you have to. Your photos wait.
@@ -150,10 +152,11 @@ and whether the photo has changed since. Choose it to see the photo as you sent
 it out, and export it again from there. To find it faster later,
 [pin it](./versions.md).
 
-## Export to your drive
+## Export to Boites
 
-With a [drive](./sync-drive.md) connected, press **Save to drive**. The photo
-goes in a folder **Exports**: beside the photos when their folder is in the
+Press **Boites**. The first time, a window asks whether Fade may keep files
+there. If you use another [drive](./sync-drive.md), the button has its name. The
+photo goes in a folder **Exports**: beside the photos when their folder is in the
 drive, and in `Fade/Exports` when it isn't. It never replaces an earlier export.
 
 When the drive doesn't answer, the export is kept in this browser, and Fade

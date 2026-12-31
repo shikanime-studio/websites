@@ -72,7 +72,7 @@ export const prepareDriveAtom = family((drive: Drive) => make(drive.prepare));
  * signed out or has no drive there. It goes on when its button is gone: they may
  * be in another window for it, or on another page of Fade.
  */
-export const connectDriveAtom = fn((drive: Drive, { registry }) =>
+const connect = (drive: Drive, registry: FnContext["registry"]) =>
   Effect.gen(function* () {
     yield* drive.connect;
     registry.update(accessAtom, (count) => count + 1);
@@ -80,7 +80,10 @@ export const connectDriveAtom = fn((drive: Drive, { registry }) =>
   }).pipe(
     Effect.forkDetach({ startImmediately: true }),
     Effect.flatMap(Fiber.join),
-  ),
+  );
+
+export const connectDriveAtom = fn((drive: Drive, { registry }) =>
+  connect(drive, registry),
 );
 
 /** What is in the drive stays there. */
@@ -142,6 +145,21 @@ const driveFolderResultAtom = make((get) =>
 export const driveFolderAtom = make((get) =>
   getOrElse(get(driveFolderResultAtom), () => null),
 );
+
+/**
+ * The drive that an export goes to: that of the folder which is open, or the
+ * one that is connected, or else the first that can be.
+ */
+export const exportDriveAtom = make((get): Drive | null => {
+  const isOffered = ({ isFormer }: Drive) => isFormer !== true;
+  const connected = get(connectedDriveAtom);
+  return (
+    get(driveFolderAtom)?.drive ??
+    (connected && isOffered(connected)
+      ? connected
+      : (get(drivesAtom).find(isOffered) ?? null))
+  );
+});
 
 /** Another one each time that a file was kept for the drive. */
 const keptAtom = keepAlive(make(0));
@@ -235,17 +253,20 @@ export interface DriveExport extends Exported {
 }
 
 /**
- * Exports the chosen photos to the drive. They are kept in the browser before
- * they are sent, so a drive that does not answer is no failure.
+ * Exports the chosen photos to a drive, which is connected first where it is
+ * not. They are kept in the browser before they are sent, so a drive that does
+ * not answer is no failure.
  */
 export const exportToDriveAtom = driveRuntime.fn(
   (options: ExportOptions, get) =>
     Effect.gen(function* () {
       const items = get(exportedItemsAtom);
-      const connected = get(connectedDriveAtom);
       const beside = get(driveFolderAtom);
-      const drive = beside?.drive ?? connected;
+      const drive = get(exportDriveAtom);
       if (items.length === 0 || !drive) return null;
+      if (!beside && drive !== get(connectedDriveAtom)) {
+        yield* connect(drive, get.registry);
+      }
       const pattern = get(exportPatternAtom);
       yield* settleEdits(get.registry);
       // Firefox asks the user, and an export does not wait for the answer.
