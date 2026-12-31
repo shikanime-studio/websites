@@ -22,7 +22,7 @@ const names = ["aiko", "ren", "mika"] as const;
 type Name = (typeof names)[number];
 const place = { lat: 48.8584, lng: 2.2945 };
 
-/** A sortie with no date yet, so that everything is told. */
+/** A sortie on some day, or on none yet: whoever shares is told of. */
 async function openSortie() {
   const db = openDatabase();
   const dates = { createdAt: new Date(0), updatedAt: new Date(0) };
@@ -44,6 +44,7 @@ async function openSortie() {
       shareToken: "a".repeat(24),
       locationLat: place.lat,
       locationLng: place.lng,
+      startsLocal: "2030-05-04",
       ...dates,
     })
     .returning();
@@ -78,7 +79,7 @@ const world = Effect.gen(function* () {
   const open = (
     name: Name | null,
     first: LivePosition | null,
-    hasStopped = false,
+    { hasStopped = false, since = 0 } = {},
   ) =>
     Effect.gen(function* () {
       const seated: Seated | null = name && {
@@ -113,6 +114,7 @@ const world = Effect.gen(function* () {
         keepLive({
           url: "ws://sorties.example",
           mine: first && mine,
+          since,
           hasStopped,
           onPeople: (people) => {
             page.people = people;
@@ -193,7 +195,7 @@ describe("the pages of one sortie", () => {
         sharer.lose();
         yield* sharer.close;
         expect(visitor.people).toHaveLength(1);
-        yield* open("ren", null, true);
+        yield* open("ren", null, { hasStopped: true });
         yield* until(() => visitor.people.length === 0);
       }),
     ));
@@ -213,40 +215,63 @@ describe("the pages of one sortie", () => {
 });
 
 describe("what the others are told", () => {
-  it("is that someone is there, or on their way, and only once", async () => {
+  const at = { ...place, accuracy: 5 };
+  const away = { ...at, lat: place.lat + 1 };
+
+  it("is each time that someone begins to share, however often it is lost", async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom(...names),
         fc.boolean(),
-        fc.integer({ min: 1, max: 3 }),
-        (name, isThere, times) =>
+        // How often they connect, each time that they begin.
+        fc.array(fc.integer({ min: 1, max: 3 }), {
+          minLength: 1,
+          maxLength: 3,
+        }),
+        (name, isThere, begun) =>
           run(
             Effect.gen(function* () {
               const { open, news } = yield* world;
-              const at = { ...place, accuracy: 5 };
-              const position = isThere ? at : { ...at, lat: place.lat + 1 };
-              for (let time = 0; time < times; time += 1) {
-                const page = yield* open(name, position);
-                yield* until(() => page.people.length === 1);
-                yield* page.close;
+              const position = isThere ? at : away;
+              for (const [since, times] of begun.entries()) {
+                for (let time = 0; time < times; time += 1) {
+                  const page = yield* open(name, position, { since });
+                  yield* until(() => page.people.length === 1);
+                  yield* page.close;
+                }
+                expect(news).toHaveLength(since + 1);
               }
-              expect(news).toHaveLength(1);
-              const [{ to, news: told } = { to: [], news: null }] = news;
-              expect(to).toEqual(names.filter((other) => other !== name));
-              expect(told?.key.split("/")[0]).toBe(
-                isThere ? "arrived" : "position_shared",
-              );
-              expect(told?.words.en.body).toBe(`${name} · ${sortie.title}`);
-              // Not where they are.
-              expect(JSON.stringify(told)).not.toContain(String(position.lat));
-
-              const page = yield* open(name, at);
-              yield* until(() => page.people.length === 1);
-              expect(news).toHaveLength(isThere ? 1 : 2);
+              for (const { to, news: told } of news) {
+                expect(to).toEqual(names.filter((other) => other !== name));
+                expect(told.key.split("/")[0]).toBe(
+                  isThere ? "arrived" : "position_shared",
+                );
+                expect(told.words.en.body).toBe(`${name} · ${sortie.title}`);
+                // Not where they are.
+                expect(JSON.stringify(told)).not.toContain(
+                  String(position.lat),
+                );
+              }
+              const keys = news.map(({ news: { key } }) => key);
+              expect(new Set(keys).size).toBe(begun.length);
             }),
           ),
       ),
       { numRuns: 15 },
     );
   });
+
+  it("is once more that they are there, after they set out", () =>
+    run(
+      Effect.gen(function* () {
+        const { open, news } = yield* world;
+        for (const position of [away, at, away, at]) {
+          const page = yield* open("ren", position);
+          yield* until(() => page.people.length === 1);
+          yield* page.close;
+        }
+        const kinds = news.map(({ news: { key } }) => key.split("/")[0]);
+        expect(kinds).toEqual(["position_shared", "arrived"]);
+      }),
+    ));
 });

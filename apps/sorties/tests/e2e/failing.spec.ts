@@ -24,25 +24,32 @@ test("the number of a sortie of someone else leads nowhere", async ({
   await expect(page.locator("body")).not.toContainText(title);
 });
 
-test("notes that were not saved say why, and can be saved again", async ({
+test("guests that were not saved say why, and can be saved again", async ({
   browser,
 }) => {
   const [name] = await generated("Who", people);
-  const notes = await generated("The notes", titles);
+  const guest = await generated(
+    "The guest",
+    fc.uuid().map((id) => `${id}@example.com`),
+  );
   const host = await person(browser, name!);
   const { page } = host;
   await plan(host, { title: "Lanterns" });
   await whenAlive(page);
-  const field = page.getByRole("textbox", { name: "Notes" });
-  const save = page.getByRole("button", { name: "Save the notes" });
-  await field.fill(notes);
+  await page.getByRole("button", { name: "Invite people" }).click();
+  await page.getByRole("combobox", { name: "Who to invite" }).fill(guest);
+  const chosen = page.getByRole("group", { name: "Who to invite" });
+  const save = page.getByRole("button", { name: "Save the guests" });
+  await page.getByRole("option", { name: guest }).click();
+  await expect(chosen).toContainText(guest);
   await page.route("**/rpc/", (route) => route.abort());
   await save.click();
   await expect(
     page.getByText("The server did not answer").first(),
   ).toBeVisible();
-  await expect(field).toHaveValue(notes);
+  await expect(chosen).toContainText(guest);
   await page.unroute("**/rpc/");
   await save.click();
-  await expect(page.getByText("The notes are saved.").first()).toBeVisible();
+  await expect(chosen).toHaveCount(0);
+  await expect(page.getByRole("main")).toContainText(guest);
 });

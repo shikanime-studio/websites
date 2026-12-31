@@ -94,7 +94,6 @@ export const getShared = Effect.fnUntraced(
     return Option.some({
       id: sortie.id,
       title: sortie.title,
-      description: sortie.description,
       startsLocal: sortie.startsLocal,
       timezone: sortie.timezone,
       durationMinutes: sortie.durationMinutes,

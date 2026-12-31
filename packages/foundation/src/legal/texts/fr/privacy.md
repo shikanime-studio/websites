@@ -59,8 +59,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 
 ### Sorties
 
-- Ce que vous écrivez dans une sortie : son titre, son texte, sa date, son lieu,
-  et les noms et adresses e-mail des invités.
+- Ce que vous écrivez dans une sortie : son titre, sa date, son lieu, et les noms
+  et adresses e-mail des invités. Aussi les notes des sorties d'avant 2027, que
+  plus personne ne voit.
 - Qui l'a rejointe. Toute personne qui a le lien d'une sortie voit sa date, son
   lieu et les noms.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des
@@ -73,10 +74,10 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 - Quand vous êtes occupé, si vous connectez votre Google Agenda. Voir
   [Google](#google-agenda-et-drive).
 - Où vous êtes, seulement pendant que vous partagez votre position. Toute
-  personne qui a le lien la voit, et les participants sont prévenus une fois que
-  vous la partagez, et une fois que vous êtes sur place. Elle n'est jamais
-  enregistrée. Elle disparaît quand vous arrêtez, ou au plus tard cinq minutes
-  après une perte de connexion.
+  personne qui a le lien la voit, et les participants sont prévenus chaque
+  fois que vous commencez à la partager, et quand vous êtes sur place. Elle
+  n'est jamais enregistrée. Elle disparaît quand vous arrêtez, ou au plus tard
+  cinq minutes après une perte de connexion.
 
 ### Transfert
 

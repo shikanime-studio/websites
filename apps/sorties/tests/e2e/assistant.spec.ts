@@ -28,7 +28,7 @@ const readMade = Schema.decodeUnknownSync(
 test("an assistant starts a sortie and fills it in, once it may", async ({
   browser,
 }) => {
-  const [title, notes, place, own] = await generated(
+  const [title, other, place, own] = await generated(
     "what is planned",
     fc.uniqueArray(words, { minLength: 4, maxLength: 4 }),
   );
@@ -62,30 +62,14 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
   await expect(
     page.getByRole("link", { name: "Assistant connected" }),
   ).toBeVisible();
-  const noted = await assistant.call("set_notes", { sortie: id, notes });
-  expect(noted.isError).toBe(false);
-  const written = page.getByRole("textbox", { name: "Notes" });
-  await expect(written).toHaveValue(notes!);
-  await expect(
-    page.getByRole("button", { name: "Save the notes" }),
-  ).toBeHidden();
+  const moved = await assistant.call("set_place", { sortie: id, place: other });
+  expect(moved.isError).toBe(false);
+  await expect(page.getByText(other!).first()).toBeVisible();
   const detail = await assistant.call("get_sortie", { sortie: id });
   expect(detail.structuredContent).toMatchObject({
-    ...{ id, title, notes, place, isRunByUser: true },
+    ...{ id, title, place: other, isRunByUser: true },
     lookingForDate: { firstDay: dayFromNow(9), days: 3 },
   });
-
-  // What the user types and has not saved is never written over.
-  await written.fill(own!);
-  const again = await assistant.call("set_notes", { sortie: id, notes: title });
-  expect(again.isError).toBe(false);
-  await expect
-    .poll(
-      async () =>
-        (await assistant.call("get_sortie", { sortie: id })).structuredContent,
-    )
-    .toMatchObject({ notes: title });
-  await expect(written).toHaveValue(own!);
 
   const lost = await assistant.call("get_sortie", { sortie: "nowhere" });
   expect(lost.content[0]?.text).toContain("list_sorties");

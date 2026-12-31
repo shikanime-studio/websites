@@ -22,6 +22,8 @@ export interface LiveLink {
   readonly mine: SubscriptionRef.SubscriptionRef<
     Option.Option<LivePosition>
   > | null;
+  /** When this device began to share, however often it connects after that. */
+  readonly since: number;
   /** Whether a position was shared before, that may still be there. */
   readonly hasStopped: boolean;
   readonly onPeople: (people: readonly LivePerson[]) => void;
@@ -54,6 +56,7 @@ const sendMine = <E>(
 /** One connection, until it is lost. */
 const connected = Effect.fnUntraced(function* ({
   mine,
+  since,
   hasStopped,
   onPeople,
   onState,
@@ -67,9 +70,9 @@ const connected = Effect.fnUntraced(function* ({
     }),
   );
   const sharing = mine
-    ? sendMine(mine, (position) => call("sharePosition", position)).pipe(
-        Effect.catchTag("NotAllowed", () => Effect.sync(onRefused)),
-      )
+    ? sendMine(mine, (position) =>
+        call("sharePosition", { position, since }),
+      ).pipe(Effect.catchTag("NotAllowed", () => Effect.sync(onRefused)))
     : hasStopped
       ? // Who is no longer on the sortie was forgotten already.
         Effect.ignore(call("forgetMe", undefined), { log: true })

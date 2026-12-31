@@ -53,8 +53,9 @@ that after 30 days, the next time that it sends one.
 
 ### Sorties
 
-- What you write in a plan: its title, text, date, place, and the names and
-  email addresses of the guests.
+- What you write in a plan: its title, date, place, and the names and email
+  addresses of the guests. Also the notes of plans from before 2027, which
+  nobody sees any more.
 - Who joined. Anyone who has the link of a plan sees its date, place and names.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.
@@ -66,9 +67,9 @@ that after 30 days, the next time that it sends one.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link
-  sees it, and the people of the plan are told once that you share it, and once
-  that you arrived. It is never stored. It goes when you stop, or at most five
-  minutes after your connection is lost.
+  sees it, and the people of the plan are told each time you begin to share it,
+  and when you arrive. It is never stored. It goes when you stop, or at most
+  five minutes after your connection is lost.
 
 ### Transfert
 

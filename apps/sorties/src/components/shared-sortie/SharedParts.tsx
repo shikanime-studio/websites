@@ -7,10 +7,8 @@ import { useMoment } from "../../hooks/useMoment";
 import { SITE } from "../../lib/config";
 import { pageOrder, sharedParts } from "../../lib/sortie/page-parts";
 import { FilesPanel } from "../delivery/FilesPanel";
-import { Brief } from "../sortie/Brief";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
-import { NotesPart } from "../sortie/NotesPart";
 import { PageParts } from "../sortie/PageParts";
 import { SubjectPanel } from "../subject/SubjectPanel";
 import { WhenWhere } from "../when-where/WhenWhere";
@@ -52,7 +50,6 @@ const partsOf = (
       <Invitation isSignedIn={isSignedIn} sortie={sortie} standing={standing} />
     ),
     whenWhere: <WhenWhere isOver={isOver} plan={plan} sortie={sortie} />,
-    brief: <Brief text={sortie.description} />,
     people: (
       <SharedPeople
         {...{ isOver, isAnswered, isSignedIn }}
@@ -63,7 +60,6 @@ const partsOf = (
     subjects: <SubjectPanel subjects={sortie.subjects} />,
     photos: <SharedGallery sortie={sortie} />,
     files: <FilesPanel token={token} />,
-    notes: <NotesPart notes={sortie.description} token={token} />,
     positions: (
       <LiveLocations
         canShare={standing !== "visitor"}

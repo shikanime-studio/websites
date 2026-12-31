@@ -160,9 +160,6 @@ test("a refresh keeps the week and the form, and going back closes it", async ({
   await expect(first.first()).toHaveAttribute("aria-label", day!);
 
   // What was typed is there again after a refresh, and after another form.
-  const said = await generated("Notes", word);
-  const notes = page.getByRole("textbox", { name: "Notes" });
-  await notes.fill(said);
   const guest = await generated(
     "Guest",
     fc.uuid().map((name) => `${name}@example.com`),
@@ -176,7 +173,6 @@ test("a refresh keeps the week and the form, and going back closes it", async ({
   await page.reload();
   await whenAlive(page);
   await expect(chosen).toContainText(guest);
-  await expect(notes).toHaveValue(said);
 
   // Closing it leaves the agenda where it was leafed to meanwhile.
   await leaf();

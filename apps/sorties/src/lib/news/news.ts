@@ -61,20 +61,25 @@ const aboutPosition = {
 export type PositionNewsKind = keyof typeof aboutPosition;
 
 /**
- * Said once about each person on a sortie, and never again: someone who goes
- * in and out of a tunnel is not news. It does not say where they are.
+ * Said once for each time that someone shares: going in and out of a tunnel is
+ * not news. It does not say where they are.
  */
 export const positionNews = (
   kind: PositionNewsKind,
   { id, title, shareToken }: Pick<NewsSortie, "id" | "shareToken" | "title">,
-  person: { readonly id: string; readonly name: string },
+  person: {
+    readonly id: string;
+    readonly name: string;
+    /** When they began to share. */
+    readonly since: number;
+  },
 ): ToldNews => ({
   words: newsWords((language) => ({
     title: wordIn(language, aboutPosition[kind]),
     body: `${person.name} · ${title}`,
   })),
   path: `/s/${shareToken}`,
-  key: `${kind}/${id}/${person.id}`,
+  key: `${kind}/${id}/${person.id}/${String(person.since)}`,
   replaces: false,
 });
 

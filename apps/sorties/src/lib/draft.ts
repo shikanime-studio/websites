@@ -114,7 +114,6 @@ export const formDrafts = {
     "guests",
     Schema.Array(Schema.Struct({ name: Schema.String, email: Schema.String })),
   ),
-  notes: formDraft("notes", Schema.String),
   place: formDraft("place", Schema.NullOr(Place)),
   time: formDraft("time", Schema.NullOr(Time)),
 };

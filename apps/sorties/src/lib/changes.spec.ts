@@ -31,7 +31,6 @@ const creation = fc.record({
   _tag: fc.constant("createSortie" as const),
   shareToken: token,
   title: fc.string(),
-  description: fc.string(),
   locationName: fc.string(),
   locationAddress: fc.string(),
   timezone: fc.string(),
@@ -45,7 +44,6 @@ const when = new Date(0);
 const sortieOf = (key: "a" | "b"): SortieType => ({
   id: key,
   title: "",
-  description: "",
   status: "planning",
   startsLocal: null,
   timezone: "Europe/Paris",
