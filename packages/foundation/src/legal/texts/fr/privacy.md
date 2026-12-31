@@ -65,8 +65,7 @@ jusqu'à la suppression de votre compte.
 ### Sorties
 
 - Ce que vous écrivez dans une sortie : son titre, sa date, son lieu, et les noms
-  et adresses e-mail des invités. Aussi les notes des sorties d'avant 2027, que
-  plus personne ne voit.
+  et adresses e-mail des invités.
 - Qui l'a rejointe. Toute personne qui a le lien d'une sortie voit sa date, son
   lieu et les noms.
 - Quand vous invitez à nouveau, Sorties peut vous proposer les invités des

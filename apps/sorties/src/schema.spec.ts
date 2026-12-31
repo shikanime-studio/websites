@@ -585,3 +585,34 @@ describe("the migration that lets a sortie be about anything", () => {
     );
   });
 });
+
+describe("the migration that deletes the notes", () => {
+  it("leaves no note, and everything else of a sortie", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.record({ title: fc.string(), description: optional })),
+        (sorties) => {
+          const { add, all, migrate } = before("0019");
+          for (const [at, { title, description }] of sorties.entries()) {
+            add("sortie", {
+              id: `${at}`,
+              title,
+              description,
+              led_by: "a",
+              requested_by: "a",
+              share_token: `${at}`,
+              created_at: 1,
+              updated_at: 2,
+            });
+          }
+          const kept = all("SELECT * FROM sortie ORDER BY rowid");
+          migrate("0020");
+          expect(all("SELECT * FROM sortie ORDER BY rowid")).toEqual(
+            kept.map((sortie) => ({ ...sortie, description: null })),
+          );
+        },
+      ),
+      { numRuns: 60 },
+    );
+  });
+});
