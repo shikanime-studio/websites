@@ -1,5 +1,6 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { boitesWords } from "@shikanime-studio/foundation/boites/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { moduleMessages } from "./module-messages";
@@ -7,6 +8,7 @@ import { moduleMessages } from "./module-messages";
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...sendingWords.en,
+    ...boitesWords.en,
     ...moduleMessages.en,
     ...explainMessages.en,
     guide: "Guide",
@@ -311,14 +313,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Check your connection, and that Boites is still connected.",
     "drive.former":
       "Fade keeps new files in Boites now. The folders that you have here still open.",
-    "boites.allowed": "Fade can use Boites",
-    "boites.allowedBody": "Close this window and go back to where you were.",
-    "boites.opening": "Opening Boites",
-    "boites.notAllowed": "Boites is not connected",
-    "boites.refused":
-      "Fade needs your permission to keep files there. Nothing was changed.",
-    "boites.away":
-      "Accounts did not answer. Check your connection and try again.",
     "drive.noAnswer": "The drive did not answer. Try again.",
     "drive.signedOut.studio":
       "You are signed out of Transfert, or have no drive.",
@@ -1329,6 +1323,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   fr: {
     ...sendingWords.fr,
+    ...boitesWords.fr,
     ...moduleMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
@@ -1648,14 +1643,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
     "drive.former":
       "Fade garde désormais les nouveaux fichiers dans Boites. Les dossiers que vous avez ici s'ouvrent toujours.",
-    "boites.allowed": "Fade peut utiliser Boites",
-    "boites.allowedBody": "Fermez cette fenêtre et revenez où vous étiez.",
-    "boites.opening": "Ouverture de Boites",
-    "boites.notAllowed": "Boites n'est pas connecté",
-    "boites.refused":
-      "Fade a besoin de votre autorisation pour y garder des fichiers. Rien n'a changé.",
-    "boites.away":
-      "Accounts n'a pas répondu. Vérifiez votre connexion internet et réessayez.",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
     "drive.signedOut.studio":
       "Vous êtes déconnecté(e) de Transfert, ou n'avez pas de drive.",
@@ -2693,6 +2680,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     ...sendingWords.ja,
+    ...boitesWords.ja,
     ...moduleMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
@@ -2999,14 +2987,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "通信状況と、Boites に接続していることを確認してください。",
     "drive.former":
       "新しいファイルは Boites に保存されるようになりました。ここにあるフォルダーは、これまでどおり開けます。",
-    "boites.allowed": "Boites を使えるようになりました",
-    "boites.allowedBody": "このウィンドウを閉じて、元の画面に戻ってください。",
-    "boites.opening": "Boites を開いています",
-    "boites.notAllowed": "Boites に接続できませんでした",
-    "boites.refused":
-      "ファイルを保存するには許可が必要です。何も変更されていません。",
-    "boites.away":
-      "Accounts が応答しませんでした。通信状況を確認して、もう一度お試しください。",
     "drive.noAnswer": "ドライブが応答しませんでした。もう一度お試しください。",
     "drive.signedOut.studio":
       "Transfert からログアウトしているか、ドライブがありません。",

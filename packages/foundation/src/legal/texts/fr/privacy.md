@@ -91,6 +91,9 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
 - Les photos que vous apportez de Fade pour les envoyer, dans votre navigateur
   seulement, jusqu'à l'envoi ou pendant un jour. Elles sont ensuite effacées quand
   vous ouvrez de nouveau Transfert.
+- Des copies des fichiers que vous choisissez dans [Boites](#boites) pour les
+  envoyer, comme pour tout autre fichier. Transfert n'ouvre vos fichiers là-bas
+  qu'avec votre autorisation, et n'y change rien.
 - Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
   lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
   du lien, et rien sur les autres. Vous seul voyez la liste.

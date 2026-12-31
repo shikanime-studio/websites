@@ -10,7 +10,7 @@ import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { accounts } from "../../schema";
+import { accounts } from "../auth/tables";
 import {
   AccountsAway,
   BoitesAccessRpcs,
@@ -30,8 +30,8 @@ const ask = (
 ) =>
   askApp(
     BoitesAccessRpcs,
-    { url: `https://fade.test${boitesPath}`, within: "5 seconds" },
-    (fade) => fade.access(),
+    { url: `https://app.test${boitesPath}`, within: "5 seconds" },
+    (app) => app.access(),
   ).pipe(
     Effect.provideService(FetchHttpClient.Fetch, (input, init) =>
       answerBoitesAccess(new Request(input, init), {

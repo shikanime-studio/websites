@@ -20,11 +20,14 @@ In this guide, you send files to someone with a link.
    sign in.
 2. Press **Choose files**, or drop files and folders anywhere on the page. To
    change your mind, press **Add files**, or the cross on a file.
-3. If you want, write a **Name** and a **Message** for who gets the link, choose
+3. To send files you keep in Boites, press **Choose from Boites**. The first
+   time, press **Connect Boites** to let Transfert open them. Check the files
+   you want, in as many folders as you like, and press **Add**.
+4. If you want, write a **Name** and a **Message** for who gets the link, choose
    when the link ends, and give it a **Password** of at least six characters.
-4. To email the link, write an address in **Email it to**. Press **Add** for
+5. To email the link, write an address in **Email it to**. Press **Add** for
    each further one, or paste a whole list. The button then says **Send**.
-5. Press **Get a link** or **Send**. You can look at the files while they're sent.
+6. Press **Get a link** or **Send**. You can look at the files while they're sent.
 
 ![The first page, with the button to choose files.](./images/choose-files.webp)
 

@@ -1,6 +1,6 @@
+import { makeRenewed } from "@shikanime-studio/foundation/boites/renewed";
 import { Effect } from "effect";
 import { call } from "../../rpc/client";
-import { makeRenewed } from "./renewed";
 
 /**
  * What lets this page reach the files of a project, for whoever is in it. Null

@@ -10,10 +10,13 @@ import {
   RpcPath,
 } from "@shikanime-studio/boites-sdk/boxes";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import {
+  BoitesAccessRpcs,
+  NotAllowed,
+} from "@shikanime-studio/foundation/boites/contract";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
 import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";
-import { BoitesAccessRpcs, NotAllowed } from "../../src/lib/boites/contract";
 import { answerCall } from "./calls";
 
 /**

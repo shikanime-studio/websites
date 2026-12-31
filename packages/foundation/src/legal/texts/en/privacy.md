@@ -82,6 +82,9 @@ that after 30 days, the next time that it sends one.
   open the link sees them.
 - Photos that you bring from Fade to send, in your browser alone, until you send
   them or for a day. After that they are erased the next time you open Transfert.
+- Copies of the files that you choose from [Boites](#boites) to send, as of any
+  other file. Transfert only opens your files there once you let it, and changes
+  nothing in them.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
