@@ -17,7 +17,7 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  * the others, and what its server is told.
  */
 const known = {
-  boites: {},
+  boites: { own: ["credit"] },
   transfert: { uses: ["fade-projects", "files"] },
   sorties: {
     uses: ["transfert", "people"],

@@ -43,6 +43,8 @@ export const Quota = 32 * 1024 * 1024;
 interface Room {
   /** For each person. */
   readonly quota?: number;
+  /** For each person, with credit. */
+  readonly creditRoom?: number;
   readonly mostOfAll?: number;
   /** What they brought. */
   readonly ownOf?: Storages["ownOf"];
@@ -53,6 +55,7 @@ export const storeOf = (
   { env }: Platform,
   {
     quota = Quota,
+    creditRoom = 0,
     mostOfAll = Number.MAX_SAFE_INTEGER,
     google = "offered",
     ownOf = () => Effect.succeed(null),
@@ -61,6 +64,7 @@ export const storeOf = (
   db: drizzle<Schema>(env.DB),
   storages: { studio: r2Storage(env.BUCKET), google, ownOf },
   quotaOf: () => Effect.succeed(quota),
+  creditRoomOf: () => Effect.succeed(creditRoom),
   mostOfAll,
 });
 

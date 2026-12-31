@@ -23,7 +23,7 @@ import {
   uploads,
 } from "../schema";
 import { attempt, attemptOnce } from "./attempt";
-import { quotaFor, usedBy, usedByAll } from "./boxes";
+import { quotaFor, quotaWithCredit, usedBy, usedByAll } from "./boxes";
 import { eraseDropped } from "./contents";
 import {
   checkFree,
@@ -220,29 +220,40 @@ export const begin = Effect.fnUntraced(function* (
       : [what.id, what.over ?? null, null, null];
   // Another storage says by itself when it is full.
   const isCounted = box.storage === "studio";
-  const quota = isCounted ? yield* quotaFor(store, box) : 0;
-  const fits = isCounted
-    ? sql`${usedBy(box.owner)} + ${size} <= ${quota}
+  const fits = (quota: number) =>
+    isCounted
+      ? sql`${usedBy(box.owner)} + ${size} <= ${quota}
         and ${usedByAll} + ${size} <= ${store.mostOfAll}`
-    : sql`true`;
+      : sql`true`;
   const known = sql`exists (select 1 from upload where id = ${id})`;
-  const result = yield* attemptOnce(() =>
-    db.batch([
-      // One that is there already fails here, so that it is not counted twice.
-      // Every column, in the order of the schema.
-      db.insert(uploads).select(sql`select
+  const place = (quota: number) =>
+    attemptOnce(() =>
+      db.batch([
+        // One that is there already fails here, so that it is not counted twice.
+        // Every column, in the order of the schema.
+        db.insert(uploads).select(sql`select
           ${id}, ${box.id}, ${entry}, ${over}, ${kind}, ${folder}, ${name},
           ${size}, null, ${asKept(Date.now())}, null, null,
           ${box.storage}
-        where ${known} or (${fits}
+        where ${known} or (${fits(quota)}
           and not exists (select 1 from content where id = ${id}))`),
-      db
-        .update(people)
-        .set({ usedBytes: sql`used_bytes + ${isCounted ? size : 0}` })
-        .where(and(eq(people.id, box.owner), known)),
-    ]),
-  );
-  const row = yield* lookUp(store, id);
+        db
+          .update(people)
+          .set({ usedBytes: sql`used_bytes + ${isCounted ? size : 0}` })
+          .where(and(eq(people.id, box.owner), known)),
+      ]),
+    );
+  const free = isCounted ? yield* quotaFor(store, box) : 0;
+  let quota = free;
+  let result = yield* place(free);
+  let row = yield* lookUp(store, id);
+  if (!row && isCounted && result !== "taken") {
+    quota = yield* quotaWithCredit(store, box);
+    if (quota > free) {
+      result = yield* place(quota);
+      row = yield* lookUp(store, id);
+    }
+  }
   if (row) return yield* goOn(store, box, row, what);
   if (result === "taken") {
     return yield* new Unavailable({ message: "It was given up just now." });

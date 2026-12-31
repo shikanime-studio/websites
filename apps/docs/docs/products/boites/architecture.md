@@ -121,6 +121,24 @@ erased. So files in the bin count, and versions that are kept too.
 Adding up all contents for each new file would read more rows than D1 gives for
 free.
 
+### Past what is free
+
+An experiment: who has [credit](../accounts/architecture.md#credit) in Accounts
+can keep more than their own free part.
+
+- **Asked late:** `begin` asks Accounts only when a file doesn't fit in what is
+  free. The credit has to pay for all that is past it for 30 days. The limit for
+  everyone together still counts.
+- **Paid by the day:** after the daily clean-up, `chargeRoom` takes a day of what
+  each person keeps past the free part. The key of a day makes it count once. A
+  file that comes and goes between two of these costs nothing.
+- **At zero:** nothing new fits past the free part, and nothing is deleted.
+  The studio then pays for what stays.
+- **20 people a day:** a Worker of the free plan can ask others 50 things each
+  time it runs, so only those who keep the most are asked to pay.
+- **When Accounts is away,** there is only the free part, and that day is not
+  paid.
+
 ## The storages
 
 Contents are in a `Storage`: something that takes a file in parts, gives some of
@@ -206,7 +224,8 @@ Once a day, at 3:17 UTC, Boites also:
 
 - gives up what was begun two days ago and has not arrived,
 - forgets what was deleted 30 days ago,
-- forgets the uploads that arrived 30 days ago.
+- forgets the uploads that arrived 30 days ago,
+- takes a day of what people keep [past what is free](#past-what-is-free).
 
 ## What's next
 
