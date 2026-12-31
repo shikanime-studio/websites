@@ -1,10 +1,7 @@
 import type { RpcClient } from "effect/rpc";
 import { Effect, Layer } from "effect";
 import { RpcTest } from "effect/rpc";
-import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ModelTagId } from "../codec/exif/exif";
-import { buildTiff } from "../testings/exif";
 import { ImageRpcs } from "./contract";
 import { Darkroom } from "./darkroom";
 import { handlersLayer } from "./handlers";
@@ -79,31 +76,5 @@ describe("handlers", () => {
       ["workspace", "save", session, target],
       ["workspace", "close", session, true],
     ]);
-  });
-
-  it("read EXIF without any service", async () => {
-    const model = fc.string({ unit: "grapheme-ascii", minLength: 1 });
-    await fc.assert(
-      fc.property(
-        model.map((value) => value.trim()),
-        async (value) => {
-          const entries = [{ tag: ModelTagId, value }];
-          const tiff = new File(
-            [buildTiff({ littleEndian: true, entries })],
-            "photo.tiff",
-          );
-          const calls = await record((client) =>
-            client
-              .exif({ file: tiff, mimeType: "image/tiff" })
-              .pipe(
-                Effect.map((tags) =>
-                  expect(tags).toEqual([{ tagId: ModelTagId, value }]),
-                ),
-              ),
-          );
-          expect(calls).toEqual([]);
-        },
-      ),
-    );
   });
 });

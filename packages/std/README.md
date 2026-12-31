@@ -55,8 +55,9 @@ Effect.runFork(Layer.launch(service));
 ```
 
 In the page, `connect` gives what asks it. The worker starts with the first
-question, and goes after a minute with none, or after `rest`. When it breaks,
-the question fails with `ServiceLost`, and the next one gets a new worker:
+question, and goes after a minute with none, or after `rest`. It is given one
+question at a time, or `atOnce`. When it breaks, the question fails with
+`ServiceLost`, and the next one gets a new worker:
 
 ```ts
 const ask = yield* WorkerService.connect(Doubling, { spawn });

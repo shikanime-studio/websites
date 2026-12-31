@@ -29,6 +29,7 @@ const problemOf = Match.typeTags<BoxStopped, MessageKey>()({
   PictureMissing: () => "backdrop.missing",
   ProjectNotFound: () => "box.gone",
   RpcClientError: () => "failed.engine",
+  ServiceLost: () => "failed.helper",
   StudioFull: () => "sync.StudioFull",
   TooManyPixels: () => "failed.draw",
   Unavailable: () => "sync.Unavailable",

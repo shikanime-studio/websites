@@ -187,6 +187,10 @@ All paths are in
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
 | `src/workers/people.worker.ts` | another, which serves `packages/people`         |
+| `src/workers/photo-reader.worker.ts` | another, for thumbnails and the camera's data |
+| `src/workers/picture-encoder.worker.ts` | another, which `images.worker.ts` starts to write AVIF and JPEG XL |
+| `src/workers/shoot-judge.worker.ts` | another, which checks and sorts a shoot |
+| `src/workers/spot-finder.worker.ts` | another, which finds blemishes, lint and people in the background |
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |

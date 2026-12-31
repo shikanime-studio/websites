@@ -24,16 +24,20 @@ export interface Options {
   readonly spawn: () => Worker | MessagePort;
   /** How long it stays with nothing to do. A minute unless it is said. */
   readonly rest?: Duration.Input;
+  /**
+   * How many questions it is given at once. One unless it is said: that is all
+   * that a phone has room for.
+   */
+  readonly atOnce?: number;
 }
 
 /** A worker with a client for it, for as long as the scope is open. */
 const started = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
-  spawn: Options["spawn"],
+  { spawn, atOnce = 1 }: Pick<Options, "spawn" | "atOnce">,
 ) {
   const protocol = yield* Layer.build(
-    // One thing at a time is all that a phone has room for.
-    RpcClient.layerProtocolWorker({ size: 1, concurrency: 1 }).pipe(
+    RpcClient.layerProtocolWorker({ size: 1, concurrency: atOnce }).pipe(
       Layer.provide(BrowserWorker.layer(spawn)),
     ),
   );
@@ -54,7 +58,7 @@ export type Ask<Rpcs extends Rpc.Any> = <A, E>(
 /** The page's side: what asks the service of this contract. */
 export const connect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
-  { spawn, rest = "1 minute" }: Options,
+  { rest = "1 minute", ...options }: Options,
 ): Effect.fn.Return<
   Ask<Rpcs>,
   never,
@@ -62,7 +66,7 @@ export const connect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
 > {
   const workers = yield* RcRef.make({
     idleTimeToLive: rest,
-    acquire: started(group, spawn),
+    acquire: started(group, options),
   });
   const lost = ({ message }: Error) =>
     Effect.andThen(
