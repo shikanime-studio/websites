@@ -27,7 +27,7 @@ pnpm test:e2e            # the page, in a browser
 pnpm test:offline        # a build of it, without a connection
 ```
 
-Merging to `main` does not deploy it: see the technical page.
+Merging to `main` deploys it: see the technical page.
 
 ## Documentation
 

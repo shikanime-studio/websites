@@ -11,6 +11,7 @@ at Git and change themselves, so nothing outside needs a key to them.
 flowchart LR
   PR[Pull request] -->|checks, review| M[main]
   M -->|websites| WB[Workers Builds] --> CF[Cloudflare]
+  M -->|websites| GD[GitHub Actions] --> CF
   M -->|manifests| FX[Flux] --> CL[Clusters]
   M -->|machines| CO[comin] --> HO[Machines]
   M -->|tailnet| GA[GitHub Actions] --> TS[Tailscale]
@@ -18,12 +19,13 @@ flowchart LR
 
 | Repository   | Who applies it                    | How often it looks      |
 | ------------ | --------------------------------- | ----------------------- |
-| `websites`   | Cloudflare Workers Builds         | at each merge           |
+| `websites`   | Workers Builds, or a GitHub Action | at each merge          |
 | `manifests`  | Flux, in each cluster             | every minute            |
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |
 
-Some of the [web apps](../products/cloudflare.md) are still deployed by hand.
+Which of the two deploys a web app is in
+[Hosting on Cloudflare](../products/cloudflare.md#how-a-merge-goes-live).
 
 ## When a change doesn't arrive
 

@@ -1,4 +1,9 @@
 {
-  "compilerOptions": { "lib": ["DOM", "ES2023"], "types": ["node"] },
-  "extends": "./tsconfig/library.json"
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "lib": ["DOM", "ES2023"],
+    "types": ["node"]
+  },
+  "extends": "./tsconfig/library.json",
+  "include": ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts"]
 }

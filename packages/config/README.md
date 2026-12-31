@@ -30,6 +30,10 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
+`scripts/pending-migrations.ts` is `pnpm db:pending` in every app with a
+database. It fails while the live database waits for a migration, and
+`deploy.yaml` runs it before each deploy.
+
 ## A new app
 
 ```json

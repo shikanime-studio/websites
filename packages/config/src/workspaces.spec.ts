@@ -8,8 +8,12 @@ import { faultsOf, looseIn, scripts } from "./workspaces";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
-const kindOf = (path: string): Kind =>
-  path.startsWith("packages/") ? "package" : "app";
+const kindOf = (path: string): Kind => {
+  if (path.startsWith("packages/")) return "package";
+  return existsSync(join(root, path, "migrations"))
+    ? "app with a database"
+    : "app";
+};
 
 const manifestOf = (path: string) =>
   JSON.parse(

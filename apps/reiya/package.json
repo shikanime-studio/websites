@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply reiya --local",
     "db:migrate:remote": "wrangler d1 migrations apply reiya --remote",
+    "db:pending": "node ../../packages/config/scripts/pending-migrations.ts",
     "db:seed": "SEED_FILE=$(tsx scripts/seed.ts) && wrangler d1 execute reiya --file=$SEED_FILE --yes && rm $SEED_FILE",
     "db:studio": "drizzle-kit studio",
     "deploy": "wrangler deploy",

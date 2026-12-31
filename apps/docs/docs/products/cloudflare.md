@@ -21,12 +21,12 @@ flowchart LR
 | App                               | Built with     | Database    | Files       | On a merge to `main` |
 | --------------------------------- | -------------- | ----------- | ----------- | -------------------- |
 | [Fade](./fade/index.md)           | TanStack Start | `fade`      | none        | deployed             |
-| [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | by hand              |
-| [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | by hand              |
+| [Transfert](./transfert/index.md) | TanStack Start | `transfert` | `transfert` | deployed             |
+| [Sorties](./sorties/index.md)     | TanStack Start | `sorties`   | `sorties`   | deployed             |
 | [Reiya](./reiya/index.md)         | TanStack Start | `reiya`     | none        | deployed             |
 | [Accounts](./accounts/index.md)   | TanStack Start | `accounts`  | none        | deployed             |
-| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | by hand              |
-| [Support](./support/index.md)     | TanStack Start | `support`   | none        | by hand              |
+| [Boites](./boites/index.md)       | TanStack Start | `boites`    | `boites`    | deployed             |
+| [Support](./support/index.md)     | TanStack Start | `support`   | none        | deployed             |
 | [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
 | [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
 | [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |
@@ -45,7 +45,17 @@ sequenceDiagram
   Note over P: approved and merged
   P->>W: main changed
   W->>C: build and deploy each app
+  P->>G: main changed
+  G->>C: build and deploy Boites, Sorties, Support and Transfert
 ```
+
+Workers Builds builds one app at a time, and 3,000 minutes a month are free. So
+the apps that came last are deployed by `deploy.yaml`, a GitHub Action, which
+costs nothing in a public repository. It builds them side by side. When several
+changes are merged meanwhile, they go live together.
+
+It refuses to deploy an app whose live database still waits for a migration. The
+app then stays as it was, and the others are deployed.
 
 To deploy an app yourself, or to go back, see
 [Deploy a web app](../contributing/deploy-a-web-app.md).

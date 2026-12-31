@@ -4,8 +4,8 @@ position: 5
 
 # Deploy a web app
 
-Most web apps are deployed when a change is merged. This guide is for those
-that aren't, for changes to a database, and for going back.
+Web apps are deployed when a change is merged. This guide is for changes to a
+database, for deploying one yourself, and for going back.
 
 ## Before you begin
 
@@ -14,12 +14,10 @@ that aren't, for changes to a database, and for going back.
 
 ## Deploy by hand
 
-[Boites](../products/boites/index.md), [Sorties](../products/sorties/index.md),
-[Support](../products/support/index.md) and
-[Transfert](../products/transfert/index.md) aren't deployed by a merge. In
-the app's folder:
+This is for when a merge can't do it. In the app's folder:
 
-1. When there's a new migration, [apply it](#change-a-database).
+1. See that no migration waits: `pnpm db:pending`. When one does,
+   [apply it](#change-a-database).
 
 2. Build and deploy:
 
@@ -31,14 +29,16 @@ the app's folder:
 
 3. Open the app, and see that it works.
 
-The site of [Hakurei](../products/hakurei/index.md) isn't deployed by a merge
-either. It's in `alchemy.run.ts`, so it's
+The site of [Hakurei](../products/hakurei/index.md) isn't deployed by a merge.
+It's in `alchemy.run.ts`, so it's
 [deployed with Alchemy](../products/hakurei/develop.md#deploy).
 
 ## Change a database
 
 The tables are described with Drizzle, and each change is a file in
-`migrations/`. A deployment doesn't apply them.
+`migrations/`. A deployment never applies them. Boites, Sorties, Support and
+Transfert aren't deployed while one waits, and the run of **Deploy** on GitHub
+says which.
 
 1. Change `src/schema.ts`, and make the migration:
 
@@ -52,11 +52,18 @@ The tables are described with Drizzle, and each change is a file in
    pnpm db:migrate:local
    ```
 
-3. Before you deploy the code that needs it, apply it to the live database:
+3. Before the code that needs it is deployed, apply it to the live database:
 
    ```sh
    pnpm db:migrate:remote
    ```
+
+4. If the app was held back, open
+   [Deploy](https://github.com/shikanime-studio/websites/actions/workflows/deploy.yaml)
+   and press **Run workflow**. The next merge does it too.
+
+A migration that drops something goes in a pull request of its own, after the
+code that no longer uses it is live.
 
 > **Caution:** Write a migration such that the old code still works with it. The
 > two run together until the new code is live.

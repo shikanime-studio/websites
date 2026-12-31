@@ -4,7 +4,7 @@ export interface Manifest {
   devDependencies?: Record<string, string>;
 }
 
-export type Kind = "app" | "package";
+export type Kind = "app" | "app with a database" | "package";
 
 /** A catalog is always named: a bare `catalog:` says nothing of its use. */
 const shared = /^(?:catalog:.|workspace:)/;
@@ -33,12 +33,18 @@ const onVite = {
   start: "vite dev",
 };
 
+/** Says before a deploy whether the live database still waits for a change. */
+const withDatabase = {
+  "db:pending": "node ../../packages/config/scripts/pending-migrations.ts",
+};
+
 /**
  * The scripts that a workspace has, and what they run, so that a command means
  * the same in each. A workspace can have others of its own.
  */
 export const scripts: Record<Kind, Record<string, string>> = {
   app: { ...online, ...onVite },
+  "app with a database": { ...online, ...onVite, ...withDatabase },
   package: everywhere,
 };
 

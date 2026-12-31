@@ -1,0 +1,68 @@
+%YAML 1.1
+---
+# Puts the apps that Cloudflare's own builds don't cover live, once a change is
+# on main. The others are built by Cloudflare: see "Hosting on Cloudflare" in the
+# docs. A migration of a live database is never applied from here.
+jobs:
+  deploy:
+    name: Deploy (${{ matrix.app }})
+    # A rerun, or a run started on a branch, still deploys what is on main.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: cloudflare
+      url: https://${{ matrix.app }}.shikanime.studio
+    # One at a time for each app. Of those that wait only the newest is kept, and
+    # it deploys what the others would have.
+    concurrency:
+      cancel-in-progress: false
+      group: deploy-${{ matrix.app }}
+    env:
+      # An address, not a secret.
+      CLOUDFLARE_ACCOUNT_ID: d4e789904d6943d8cd524e19c5cb36bd
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/${{ matrix.app }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+        ref: main
+    - run: corepack enable pnpm
+    - run: pnpm install --frozen-lockfile
+    - name: See that no migration waits
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      run: pnpm run db:pending
+    - run: pnpm run build
+    - env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      run: pnpm run deploy --message "$(git log -1 --format='%h %s' | cut -c1-100)"
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+        - boites
+        - sorties
+        - support
+        - transfert
+name: Deploy
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/deploy.yaml
+    - apps/boites/**
+    - apps/sorties/**
+    - apps/support/**
+    - apps/transfert/**
+    - packages/**
+    - package.json
+    - pnpm-lock.yaml
+    - pnpm-workspace.yaml
+  workflow_dispatch: {}
+permissions:
+  contents: read

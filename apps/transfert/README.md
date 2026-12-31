@@ -32,7 +32,7 @@ pnpm test:e2e            # Playwright
 Sending files needs [Accounts](../accounts/README.md) on port 3101, and two
 secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 
-Merging to `main` does not deploy it: see the technical page.
+Merging to `main` deploys it: see the technical page.
 
 ## Documentation
 
