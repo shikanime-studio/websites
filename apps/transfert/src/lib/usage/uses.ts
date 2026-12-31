@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { accounts, transferFiles, transfers, users } from "../../schema";
 import { attempt } from "../attempt";
+import { inBucket } from "../stores";
 import { liveOf } from "../transfer-store";
 
 interface Used {
@@ -25,7 +26,7 @@ export const usesOf = Effect.fnUntraced(function* (
         sent: sql<number>`(select coalesce(sum(${transferFiles.sizeBytes}), 0)
           from ${transferFiles}
           join ${transfers} on ${eq(transfers.id, transferFiles.transferId)}
-          where ${liveOf(sql`${users}.id`)})`,
+          where ${and(liveOf(sql`${users}.id`), inBucket)})`,
       })
       .from(users)
       .innerJoin(accounts, eq(accounts.userId, users.id))

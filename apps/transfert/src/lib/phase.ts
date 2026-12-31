@@ -1,6 +1,7 @@
 import type { Access } from "@shikanime-studio/transfert-sdk/contract";
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { Data } from "effect";
+import { bytesToSend } from "./transfert";
 
 /** Why files were not sent. */
 export type Problem =
@@ -9,10 +10,17 @@ export type Problem =
   | "tooLarge"
   | "full"
   | "studioFull"
+  /** A file in Boites is not as it was when it was chosen. */
+  | "changed"
+  /** Transfert may not have the files in Boites any more. */
+  | "notAllowed"
   | "failed";
 
 /** What is known of a file before it is sent. */
-type Picked = Pick<File, "name" | "size">;
+type Picked = Pick<File, "name" | "size"> & {
+  /** Of a file that is in Boites, and stays there. */
+  readonly revision?: string | undefined;
+};
 
 interface Refusal {
   readonly reason: Problem;
@@ -28,8 +36,7 @@ export function refusalOf(
   if (files.length > MaxFiles) return { reason: "tooMany" };
   const empty = files.find(({ size }) => size === 0);
   if (empty) return { reason: "empty", name: empty.name };
-  const total = files.reduce((sum, { size }) => sum + size, 0);
-  return total > maxBytes ? { reason: "tooLarge" } : null;
+  return bytesToSend(files) > maxBytes ? { reason: "tooLarge" } : null;
 }
 
 /** Where someone is on the way from files to a link. */
@@ -67,7 +74,12 @@ export type PhaseEvent =
   | { readonly _tag: "reset" };
 
 /** What is wrong with the files themselves, and stays so until they change. */
-const lasting: ReadonlySet<Problem> = new Set(["tooMany", "empty", "tooLarge"]);
+const lasting: ReadonlySet<Problem> = new Set([
+  "tooMany",
+  "empty",
+  "tooLarge",
+  "changed",
+]);
 
 export const canSend = (phase: Phase): boolean =>
   phase._tag === "Chosen" &&

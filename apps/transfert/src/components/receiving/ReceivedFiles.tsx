@@ -49,7 +49,7 @@ function About({ files, message, expiresAt }: OpenTransfer) {
 }
 
 /** Saves the one file, or all of them together. */
-function SaveButton({ id, transfer: { files } }: ReceivedFilesProps) {
+function SaveButton({ id, transfer: { files, zip } }: ReceivedFilesProps) {
   const t = useWords();
   const language = useLanguage();
   const isOnline = useIsOnline();
@@ -59,7 +59,8 @@ function SaveButton({ id, transfer: { files } }: ReceivedFilesProps) {
   return (
     <Button
       href={`/api/t/${isOne ? (first?.id ?? id) : id}`}
-      isDisabled={!isOnline}
+      isDisabled={!isOnline || !(isOne || zip)}
+      {...(!(isOne || zip) && { tooltip: t("receive.oneByOne") })}
       label={isOne ? t("receive.download") : t("receive.downloadAll", { size })}
       variant="primary"
       width="100%"
