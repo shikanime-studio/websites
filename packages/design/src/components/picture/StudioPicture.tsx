@@ -1,4 +1,5 @@
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from "react";
+import { markOf } from "../../picture/picture";
 import { usePicture } from "../../picture/usePicture";
 import { Icon } from "../icons/Icon";
 
@@ -43,14 +44,14 @@ export function StudioPicture({
   style,
   ...props
 }: StudioPictureProps) {
-  const { state, ref, onLoad, onError } = usePicture(src);
+  const { picture, ref, onLoad, onError } = usePicture(src);
   return (
     <span
       className={`studio-picture ${className}`}
-      data-picture={state}
+      data-picture={markOf(picture)}
       style={{ ...roomFor({ width, height }), ...style }}
     >
-      {state === "failed" ? (
+      {picture._tag === "Failed" ? (
         (fallback ?? <Broken alt={alt} />)
       ) : (
         <img

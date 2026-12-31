@@ -20,8 +20,8 @@ function Photo({
   url,
   onError,
 }: Pick<ViewerProps, "file"> & { url: string; onError: () => void }) {
-  const { state, ref, onLoad } = usePicture(url);
-  const isLoading = state === "loading";
+  const { picture, ref, onLoad } = usePicture(url);
+  const isLoading = picture._tag === "Loading";
   return (
     <>
       {isLoading && <Loading file={file} />}

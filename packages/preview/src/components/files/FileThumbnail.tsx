@@ -1,9 +1,12 @@
-import type { PictureState } from "@shikanime-studio/design";
 import type { PreviewFile } from "../../file-source";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioPicture, StudioPictureLoading } from "@shikanime-studio/design";
+import {
+  markOf,
+  StudioPicture,
+  StudioPictureLoading,
+  usePicture,
+} from "@shikanime-studio/design";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useState } from "react";
 import { kindOf, mediaTypeOf } from "../../media-type";
 import { previewUrlAtom } from "../../preview-atoms";
 import { FileIcon } from "./FileIcon";
@@ -51,17 +54,20 @@ function Picture({ file, type, isVideo, icon }: PictureProps) {
 
 /** What a video begins with. */
 function FirstFrame({ url, icon }: { url: string; icon: React.ReactNode }) {
-  const [state, setState] = useState<PictureState>("loading");
-  if (state === "failed") return icon;
+  const { picture, onLoad, onError } = usePicture(url);
+  if (picture._tag === "Failed") return icon;
   return (
-    <span className="studio-picture h-full w-full" data-picture={state}>
+    <span
+      className="studio-picture h-full w-full"
+      data-picture={markOf(picture)}
+    >
       <video
         aria-hidden
         className="relative h-full w-full object-cover"
         muted
-        onError={() => setState("failed")}
+        onError={onError}
         // Safari on a phone never tells that the frame itself is there.
-        onLoadedMetadata={() => setState("shown")}
+        onLoadedMetadata={onLoad}
         playsInline
         preload="metadata"
         // The time makes Safari draw one.

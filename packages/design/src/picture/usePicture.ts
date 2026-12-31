@@ -1,7 +1,5 @@
 import { useCallback, useState } from "react";
-
-/** How far a picture is. One without an address has nothing to wait for. */
-export type PictureState = "none" | "loading" | "shown" | "failed";
+import { next, Picture, PictureEvent } from "./picture";
 
 /** The picture itself, or the one inside of what holds it. */
 const imageIn = (holder: HTMLElement) =>
@@ -13,51 +11,39 @@ const imageIn = (holder: HTMLElement) =>
  */
 function tellKnown(
   image: HTMLImageElement,
-  tell: (state: PictureState) => void,
+  { onLoad, onError }: { onLoad: () => void; onError: () => void },
 ) {
   if (!image.complete) return;
   // Without a width it is broken, or a drawing that doesn't say its size.
-  if (image.naturalWidth > 0) tell("shown");
-  else
-    image.decode().then(
-      () => tell("shown"),
-      () => tell("failed"),
-    );
+  if (image.naturalWidth > 0) onLoad();
+  else image.decode().then(onLoad, onError);
 }
 
-/** Follows the picture at an address. A new address is waited for anew. */
-export function usePicture(src: string | undefined) {
-  const [known, setKnown] = useState<{ src: string; state: PictureState }>();
-  const tell = useCallback(
-    (state: PictureState) => {
-      if (!src) return;
-      // Astryx hands on a new ref each time, which must not start all over.
-      setKnown((last) =>
-        last?.src === src && last.state === state ? last : { src, state },
-      );
-    },
-    [src],
-  );
+/**
+ * Follows the picture at an address, and waits for a new one anew. React holds
+ * the state and not an atom: two pictures of one address load apart, and pages
+ * that show little else stay small.
+ */
+export function usePicture(address: string | null | undefined) {
+  const src = address || undefined;
+  const [known, setKnown] = useState<Picture>(Picture.None);
+  const picture = next(known, PictureEvent.Asked({ src }));
+  if (picture !== known) setKnown(picture);
+
+  const onLoad = useCallback(() => {
+    if (src) setKnown((last) => next(last, PictureEvent.Loaded({ src })));
+  }, [src]);
+  const onError = useCallback(() => {
+    if (src) setKnown((last) => next(last, PictureEvent.Broke({ src })));
+  }, [src]);
+  // Astryx hands on a new ref each time, so it can run often: `next` keeps the
+  // state as it is where nothing is new.
   const ref = useCallback(
     (holder: HTMLElement | null) => {
       const image = holder && imageIn(holder);
-      if (!image) return;
-      let isGone = false;
-      tellKnown(image, (state) => {
-        if (!isGone) tell(state);
-      });
-      return () => {
-        isGone = true;
-      };
+      if (image) tellKnown(image, { onLoad, onError });
     },
-    [tell],
+    [onLoad, onError],
   );
-  const waiting: PictureState = src ? "loading" : "none";
-  return {
-    state: known?.src === src ? (known?.state ?? waiting) : waiting,
-    /** For the picture, or for what holds it. */
-    ref,
-    onLoad: useCallback(() => tell("shown"), [tell]),
-    onError: useCallback(() => tell("failed"), [tell]),
-  };
+  return { picture, onLoad, onError, /** For it, or what holds it. */ ref };
 }
