@@ -1,5 +1,4 @@
 import type { SendFailure } from "@shikanime-studio/foundation/sending/failures";
-import type { Release } from "../../lib/releases/releases";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioLeavingButton } from "@shikanime-studio/design";
@@ -15,18 +14,13 @@ import { exportProgressAtom } from "../../lib/export/export-atoms";
 import { sendLinkAtom } from "../../lib/export/send-link";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 
-/**
- * Takes the photos, or those of a release, to Transfert, where anyone gets them
- * with a link.
- */
+/** Takes the photos to Transfert, where anyone gets them with a link. */
 export function SendLink({
   describedBy,
   isReady,
-  release = null,
 }: {
   describedBy?: string | undefined;
   isReady: boolean;
-  release?: Release | null;
 }) {
   const t = useWords();
   const say = useSendingWords();
@@ -39,10 +33,8 @@ export function SendLink({
   const onSend = async () => {
     setProblem(null);
     const { pathname, search } = window.location;
-    const names = [place?.name, release?.name];
     const exit = await send({
-      release,
-      title: names.filter((name) => name).join(", "),
+      title: place?.name ?? "",
       back: `${pathname}${search}`,
     });
     if (Exit.isSuccess(exit)) {

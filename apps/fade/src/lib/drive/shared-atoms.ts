@@ -1,7 +1,7 @@
 import type { ExportOptions } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { Draw } from "../export/exporting";
 import type { FileItem } from "../photos/fs";
-import type { Draw } from "../releases/release-export";
 import { projectFolders } from "@shikanime-studio/vfs/drive";
 import { Effect, Equal, Option } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -15,10 +15,10 @@ import { editsOfPhoto } from "../export/draw-photo";
 import { exportName } from "../export/export";
 import { exportedItemsAtom, showingProgress } from "../export/export-atoms";
 import { exportEach } from "../export/export-each";
+import { exportOne } from "../export/exporting";
 import { openedProjectAtom } from "../projects/project-atoms";
 import { destinationsOf, markSent } from "../projects/projects";
 import { changeProject, loadProject } from "../projects/projects-store";
-import { releasing } from "../releases/release-export";
 import { editsSavedAtom } from "../ui-atoms";
 import { stopsAll } from "./drive-export";
 import { sharedDrive } from "./drives";
@@ -151,13 +151,11 @@ export const sendBackAtom = editsRuntime.fn((options: ExportOptions, get) =>
       );
       return name;
     });
-    return yield* releasing(registry, (exportOne) =>
-      showingProgress(registry, (onProgress) =>
-        exportEach(
-          items,
-          (item) => exportOne(item, (draw) => sendOne(item, draw)),
-          { onProgress, stops: stopsAll },
-        ),
+    return yield* showingProgress(registry, (onProgress) =>
+      exportEach(
+        items,
+        (item) => exportOne(registry, item, (draw) => sendOne(item, draw)),
+        { onProgress, stops: stopsAll },
       ),
     ).pipe(
       Effect.ensuring(

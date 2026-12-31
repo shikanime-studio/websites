@@ -31,8 +31,6 @@ export const explainMessages = {
       "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.",
     "explain.versions":
       "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
-    "explain.releases":
-      "Each export of a project is kept as a release, with the edits its photos had then.\nOpen one to see its photos, to export them again, or to take those edits back.",
     "explain.histogram":
       "Shows how much of the photo is dark or bright. Dark is on the left, bright on the right.\nA pile at either end means lost detail.",
     "explain.waveform":
@@ -113,8 +111,6 @@ export const explainMessages = {
       "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.",
     "explain.versions":
       "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
-    "explain.releases":
-      "Chaque export d'un projet est gardé comme livraison, avec les retouches que ses photos avaient alors.\nOuvrez-en une pour voir ses photos, les exporter de nouveau ou reprendre ces retouches.",
     "explain.histogram":
       "Montre la part sombre et la part claire de la photo. Le sombre est à gauche, le clair à droite.\nUn amas à un bout signale des détails perdus.",
     "explain.waveform":
@@ -195,8 +191,6 @@ export const explainMessages = {
       "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は2つの編集を並べて合成します。",
     "explain.versions":
       "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
-    "explain.releases":
-      "プロジェクトの書き出しは、そのときの編集とともにリリースとして残ります。\n開くと、写真を見たり、もう一度書き出したり、そのときの編集に戻したりできます。",
     "explain.histogram":
       "写真に暗い部分と明るい部分がどれだけあるかを示します。左が暗く、右が明るい部分です。\n端に山が寄っていると、細部が失われています。",
     "explain.waveform":

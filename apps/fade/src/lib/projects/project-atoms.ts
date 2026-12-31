@@ -30,7 +30,6 @@ import { galleryViewAtom } from "../photos/gallery-atoms";
 import { galleryAtom, listingAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { drivesAtom } from "../plugins/plugin-atoms";
-import { forgetReleases } from "../releases/releases-store";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import {
   askForFolder,
@@ -38,6 +37,7 @@ import {
   loadSynced,
   saveSynced,
 } from "./folder-store";
+import { forgetOldReleases } from "./old-releases";
 import {
   addFiles,
   isInDrive,
@@ -629,8 +629,8 @@ export const deleteProjectAtom = projectRuntime.fn(
       registry.set(selectedNameAtom, null);
     }
     yield* forgetProject(id);
-    yield* Effect.catch(forgetReleases(id), (error) =>
-      Effect.logWarning("Could not delete the releases:", error),
+    yield* Effect.catch(forgetOldReleases(id), (error) =>
+      Effect.logWarning("Could not delete its old releases:", error),
     );
     const synced = yield* loadSynced;
     yield* saveSynced(

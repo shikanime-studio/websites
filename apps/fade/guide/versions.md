@@ -71,4 +71,4 @@ travel with the steps: choose it again.
 ## What's next
 
 - [Export photos](./export.md)
-- [Return to what you exported](./releases.md)
+- [Find an export again](./export.md#find-an-export-again)

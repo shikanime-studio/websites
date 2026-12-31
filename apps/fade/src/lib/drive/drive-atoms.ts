@@ -27,12 +27,12 @@ import {
   showingProgress,
 } from "../export/export-atoms";
 import { exportEach } from "../export/export-each";
+import { exportOne } from "../export/exporting";
 import { EditsEnding } from "../photos/fs";
 import { galleryAtom } from "../photos/photo-atoms";
 import { drivesAtom } from "../plugins/plugin-atoms";
 import { isSamePlace, loadSynced, saveSynced } from "../projects/folder-store";
 import { driveOf, isInDrive, keepStorage, kindOf } from "../projects/place";
-import { releasing } from "../releases/release-export";
 import { editsSavedAtom, openPlaceAtom } from "../ui-atoms";
 import { saveExport, stopsAll } from "./drive-export";
 import { keptOwner } from "./drive-owner";
@@ -253,27 +253,26 @@ export const exportToDriveAtom = driveRuntime.fn(
       const { vfs, send, waiting } = yield* nearDrive(drive);
       const folder = beside?.folder ?? null;
       const kept: FileEntry[] = [];
-      const { failed } = yield* releasing(get.registry, (exportOne) =>
-        showingProgress(get.registry, (onProgress) =>
-          exportEach(
-            items,
-            (item, number) =>
-              exportOne(
-                item,
-                Effect.fnUntraced(function* (draw) {
-                  const file = yield* draw(options);
-                  const name = exportName(item.name, options.type, {
-                    ...{ pattern, number, of: items.length },
-                  });
-                  const saved = yield* saveExport(vfs, folder, name, file);
-                  kept.push(saved);
-                  // It can be on its way while the next one is drawn.
-                  get.set(keptAtom, get(keptAtom) + 1);
-                  return saved.name;
-                }),
-              ),
-            { onProgress, stops: stopsAll },
-          ),
+      const { failed } = yield* showingProgress(get.registry, (onProgress) =>
+        exportEach(
+          items,
+          (item, number) =>
+            exportOne(
+              get.registry,
+              item,
+              Effect.fnUntraced(function* (draw) {
+                const file = yield* draw(options);
+                const name = exportName(item.name, options.type, {
+                  ...{ pattern, number, of: items.length },
+                });
+                const saved = yield* saveExport(vfs, folder, name, file);
+                kept.push(saved);
+                // It can be on its way while the next one is drawn.
+                get.set(keptAtom, get(keptAtom) + 1);
+                return saved.name;
+              }),
+            ),
+          { onProgress, stops: stopsAll },
         ),
       );
       yield* Effect.ignore(send, { log: true });

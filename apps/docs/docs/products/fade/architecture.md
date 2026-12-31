@@ -400,29 +400,18 @@ sequenceDiagram
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
   that closes does not wait for a database.
 
-## Releases
+## Exports
 
-Every export of a project's photos goes through `releasing`, whether to files,
-to a drive or back to a shared project. It notes the steps that each photo was
-drawn with, and keeps those of the photos that arrived. So a release has what is
-in the files, even when someone edits during the export.
+Every photo that goes out does so through `exportOne`, whether to files, to a
+drive, to Transfert or to a shared project. Its steps become a version first, and
+that version is marked once the photo has arrived. So the mark is on what is in
+the file, even when someone edits during the export.
 
-- A release holds steps, not pictures. Its photos are drawn again when someone
-  looks, by the same renderer. When a plugin draws another way later, they look
-  that way too.
-- Two releases are compared by what is drawn. Renaming a step, or adding one
-  that is hidden, is no change.
-- The number is the key of the record. Two tabs that export at once can't take
-  the same one: the second looks again.
-- Photos that go out with a link are handed over to Transfert's page, and are a
-  release from then on. `fade-handed-over` notes which one, until Transfert says
-  what became of it: see
-  [Files from an app in the same browser](../transfert/architecture.md#files-from-an-app-in-the-same-browser).
-  Fade asks when it opens, and when Transfert opens `/handed-over` out of sight.
-- The release then keeps the link's address and its end, and shows it until then.
-  It never asks again whether the link is still there. Of a shared project, the
-  server is told too, so that its people see the link.
-- An export doesn't fail because its release can't be kept. That is only logged.
+Fade kept each export of a project as a release before. `keepOldReleasesAtom`
+gives those to the photos of the project that is open: the version that looked
+that way is pinned, with the name of the release as its note. A photo that is
+gone from the project has no versions, so what was kept of it stays in
+`fade-releases` until the project is deleted.
 
 ## Large folders
 
@@ -872,11 +861,8 @@ at `/rpc`. The calls are in `src/rpc/contract.ts`.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-When every photo that goes out with a link is of one shared project, Fade also
-keeps which release that was: its number and name, the id of the transfer, how
-many photos, who sent it, and until when. Who can add files can do that. The row
-goes with the project, or at the next link after its own has ended. The photos
-and the edits stay where they are.
+The table `project_release` is of before: nothing in Fade's pages fills it any
+more. Its rows and the call `releases` below stay until Sorties no longer asks.
 
 It keeps **what people share on the marketplace** too, in `src/lib/market`. A
 module keeps its id, and each time it is sent is a new version. An admin accepts

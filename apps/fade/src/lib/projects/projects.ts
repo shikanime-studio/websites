@@ -257,21 +257,6 @@ export function destinationsOf({
   );
 }
 
-/**
- * The one shared project that all of these photos are for, if there is one: that
- * of the whole project, or the one where they all go.
- */
-export function sharedProjectOf(
-  project: Pick<Project, "sources" | "photos" | "shared">,
-  photos: readonly string[],
-): string | null {
-  if (project.shared !== undefined) return project.shared;
-  const to = destinationsOf(project);
-  const all = new Set(photos.map((id) => to.get(id)?.shared));
-  const [only] = all;
-  return all.size === 1 ? (only ?? null) : null;
-}
-
 /** Notes that the photos of a link are in it, and which shared project it is. */
 export const withLink = (
   project: Project,

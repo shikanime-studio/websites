@@ -4,7 +4,6 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { FakeDrive, serveProjects } from "./drive";
 import { fixture, pageTab, photo, slider, startProject } from "./folder";
-import { goToTransfert, serveTransfert } from "./transfert";
 
 /** Photos that people share in a project, on a phone. */
 
@@ -88,35 +87,6 @@ test("photos of a shared project open, and go back when they are done", async ({
   await expect(result(page)).toContainText("Sent");
   await page.goto("/");
   await expect(page.getByRole("article")).toHaveCount(1);
-});
-
-test("a link to its photos is told to everyone in the project", async ({
-  context,
-  page,
-}) => {
-  await shared().serveInTransfert(context, outing.id);
-  await serveProjects(context, () => [outing]);
-  const transfert = await serveTransfert(page);
-  const told: string[] = [];
-  await page.route(/\/rpc\/?$/, async (route) => {
-    told.push(route.request().postData() ?? "");
-    await route.fallback();
-  });
-  await open(page);
-  await pageTab(page, "Export").click();
-  const { back } = await goToTransfert(page, transfert);
-  const { id } = transfert.sendLast();
-  await page.goto(back);
-
-  const sent = () => told.find((call) => call.includes("keepRelease"));
-  await expect.poll(sent).toContain(`"project":"${outing.id}"`);
-  expect(sent()).toContain(`"id":"${id}"`);
-  // Nobody is signed in to Fade here, and they learn that it did not work.
-  await expect(
-    page
-      .getByRole("region", { name: "Notifications" })
-      .getByText("don't see this link"),
-  ).toBeVisible();
 });
 
 test("a shared project is chosen from a list, and some only to look at", async ({
