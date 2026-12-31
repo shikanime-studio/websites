@@ -1,5 +1,4 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
-import { Image } from "@unpic/react";
 import { useWords } from "../../i18n/messages";
 
 /** The artists and circles who have a booth there. */
@@ -17,11 +16,10 @@ export function Booths({ booths }: Pick<ConventionType, "booths">) {
               className="border-border flex items-center gap-3 border-b py-3"
               key={booth.id}
             >
-              <Image
+              <img
                 alt=""
                 className="h-8 w-8 shrink-0 rounded-full"
                 height={32}
-                layout="fixed"
                 src={booth.avatar.src}
                 width={32}
               />

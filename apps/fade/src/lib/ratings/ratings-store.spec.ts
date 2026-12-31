@@ -14,11 +14,22 @@ const kept = fc.record(
   { requiredKeys: ["key"] },
 );
 
+/** Any other value, which has no name of a photo in it. */
+const other = fc
+  .anything()
+  .filter(
+    (value) =>
+      typeof value !== "object" ||
+      value === null ||
+      !("key" in value) ||
+      typeof value.key !== "string",
+  );
+
 describe("ratings that were kept", () => {
   it("are read back, whatever else is among them", async () => {
     const one = fc.oneof(
       kept.map((value) => ({ value, known: value })),
-      fc.anything().map((value) => ({ value, known: null })),
+      other.map((value) => ({ value, known: null })),
       fc.tuple(kept, fc.integer({ min: 6 })).map(([value, stars]) => ({
         value: { ...value, stars },
         known: null,

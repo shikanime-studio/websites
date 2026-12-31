@@ -25,10 +25,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
-    "@cloudflare/flagship": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
-    "@googlemaps/js-api-loader": "catalog:runtime",
-    "@openfeature/server-sdk": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/fade-sdk": "workspace:*",
@@ -41,18 +38,15 @@
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@shikanime-studio/transfert-sdk": "workspace:*",
-    "@shikanime-studio/vfs": "workspace:*",
     "@stylexjs/stylex": "catalog:runtime",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
-    "@tanstack/router-plugin": "catalog:build",
     "better-auth": "catalog:runtime",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
     "lucide-react": "catalog:runtime",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime",
-    "tailwindcss": "catalog:runtime"
+    "react-dom": "catalog:runtime"
   },
   "devDependencies": {
     "@playwright/test": "catalog:test",

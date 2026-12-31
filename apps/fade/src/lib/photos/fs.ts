@@ -2,8 +2,8 @@ import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
 import type { Place } from "../projects/place";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Schema } from "effect";
-import { fileTypeFromBlob } from "file-type";
 import { photoKey } from "../edits/edits-store";
+import { typeByFirstBytes } from "./first-bytes";
 
 export interface FileItem {
   /** What the place it is in calls it. */
@@ -96,9 +96,7 @@ const identify = (
   const named = mediaTypeOf(name) ?? (isOffline ? rawTypeOf(name) : undefined);
   const type =
     named === undefined && isOffline
-      ? Effect.flatMap(read, (file) =>
-          Effect.tryPromise(async () => (await fileTypeFromBlob(file))?.mime),
-        )
+      ? Effect.flatMap(read, typeByFirstBytes)
       : Effect.succeed(named);
   return type.pipe(
     Effect.map((mimeType) => [
@@ -181,9 +179,7 @@ export const pickDirectory = Effect.gen(function* () {
 export const typeOfFile = (file: File): Effect.Effect<string | undefined> => {
   const named = mediaTypeOf(file.name) ?? rawTypeOf(file.name);
   if (named !== undefined) return Effect.succeed(named);
-  return Effect.tryPromise(
-    async () => (await fileTypeFromBlob(file))?.mime,
-  ).pipe(Effect.orElseSucceed(() => undefined));
+  return typeByFirstBytes(file).pipe(Effect.orElseSucceed(() => undefined));
 };
 
 const pick = (

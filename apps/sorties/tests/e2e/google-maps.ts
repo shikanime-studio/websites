@@ -58,9 +58,9 @@ const script = `
     setOptions() {}
     fitBounds() {}
   }
-  google.maps.SymbolPath = { CIRCLE: 0 };
-  google.maps.importLibrary = async () => ({ Map });
-  google.maps.__ib__();
+  const importLibrary = async () => ({ Map });
+  window.google = { maps: { SymbolPath: { CIRCLE: 0 }, importLibrary } };
+  window[new URL(document.currentScript.src).searchParams.get("callback")]();
 })();
 `;
 
