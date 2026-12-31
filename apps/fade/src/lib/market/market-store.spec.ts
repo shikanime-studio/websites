@@ -1,18 +1,21 @@
 import type {
+  SentModule,
   SharedContent,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
 // @vitest-environment node
-import type { TestDatabase, TestPerson } from "../sharing/projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { LookTags } from "@shikanime-studio/effects/tags";
 import {
+  Audiences,
   MarketSchema,
+  NewVersionSchema,
   WordsSchema,
 } from "@shikanime-studio/fade-sdk/shared-module";
 import { Effect, Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { openDatabase } from "../sharing/projects-fixture";
+import { openDatabase } from "../../testings/projects";
 import {
   acceptVersion,
   countAdded,
@@ -21,14 +24,13 @@ import {
   listMarket,
   listSent,
   listToReview,
-  MostShared,
-  MostVersions,
+  openModule,
   reportModule,
   resumeModule,
   returnVersion,
-  sendVersion,
   stopModule,
 } from "./market-store";
+import { MostShared, MostVersions, sendVersion } from "./send-version";
 
 // Each change goes to a real database, and there are hundreds.
 vi.setConfig({ testTimeout: 180_000 });
@@ -95,6 +97,7 @@ const step = fc.oneof(
       fc.record({
         _tag: fc.constant("send" as const),
         ...{ module: fc.constant(module), who, words },
+        audience: fc.constantFrom(...Audiences),
         content: contentFor(module),
       }),
     ),
@@ -122,16 +125,33 @@ interface Kept {
   readonly words: SharedWords;
   readonly content: SharedContent;
 }
+type State = SentModule["state"];
+interface Version extends Kept {
+  state: State;
+}
 interface Model {
   readonly owner: number;
-  last: Kept;
-  state: "accepted" | "replaced" | "returned" | "waiting";
-  accepted: Kept | null;
+  readonly versions: Version[];
   hasLeft: boolean;
   isStopped: boolean;
   added: number;
   reported: boolean;
 }
+
+/** The last one of a module that is in one of these states. */
+const lastIn = (one: Model | undefined, ...states: readonly State[]) =>
+  one?.versions.filter(({ state }) => states.includes(state)).at(-1);
+
+const replace = ({ versions }: Model, ...states: readonly State[]) => {
+  for (const one of versions) {
+    if (states.includes(one.state)) one.state = "replaced";
+  }
+};
+
+const isOpen = (one: Model | undefined): one is Model =>
+  !!one && !one.isStopped && !one.hasLeft;
+
+const keptOf = ({ state: _, ...kept }: Version): Kept => kept;
 
 describe("what people share", () => {
   it("is on the marketplace once accepted, as it was seen", async () => {
@@ -143,54 +163,66 @@ describe("what people share", () => {
           const { db } = fade;
           const ids = kinds.map(() => crypto.randomUUID());
           const model = new Map<number, Model>();
-          const isOpen = (one: Model | undefined): one is Model =>
-            !!one && !one.isStopped && !one.hasLeft && !!one.accepted;
 
           for (const step of steps) {
             const id = ids[step.module]!;
             const one = model.get(step.module);
             switch (step._tag) {
               case "send": {
-                const { words, content } = step;
+                const { words, content, audience } = step;
                 const answer = await run(
                   sendVersion(db, people[step.who]!.user, {
-                    ...{ module: id, words, content },
+                    ...{ module: id, audience, words, content },
                   }),
                 );
                 if (one && one.owner !== step.who) {
                   expect(answer).toEqual(Result.fail("SharedModuleNotFound"));
                 } else if (one?.isStopped) {
                   expect(answer).toEqual(Result.fail("SharedModuleStopped"));
+                } else if (
+                  audience === "link" &&
+                  isOpen(one) &&
+                  lastIn(one, "accepted")
+                ) {
+                  expect(answer).toEqual(Result.fail("AlreadyOnMarket"));
                 } else {
-                  const number = (one?.last.number ?? 0) + 1;
+                  const next = one ?? {
+                    ...{ owner: step.who, versions: [], added: 0 },
+                    ...{ hasLeft: false, isStopped: false, reported: false },
+                  };
+                  const number = next.versions.length + 1;
                   expect(answer).toEqual(Result.succeed(number));
-                  model.set(step.module, {
-                    ...(one ?? {
-                      ...{ owner: step.who, accepted: null, added: 0 },
-                      ...{ hasLeft: false, isStopped: false, reported: false },
-                    }),
-                    ...{ last: { number, words, content }, state: "waiting" },
-                  });
+                  if (audience === "link") {
+                    replace(next, "accepted", "linked", "returned");
+                    next.hasLeft = false;
+                  } else {
+                    replace(next, "waiting", "returned");
+                  }
+                  const state = audience === "link" ? "linked" : "waiting";
+                  next.versions.push({ number, words, content, state });
+                  model.set(step.module, next);
                 }
                 break;
               }
               case "accept":
               case "return": {
-                const number = (one?.last.number ?? 1) - step.ago;
-                const seen = { module: id, number };
+                const waiting = lastIn(one, "waiting");
+                const number = (waiting ?? one?.versions.at(-1))?.number ?? 1;
+                const seen = { module: id, number: number - step.ago };
                 const answer = await run(
                   step._tag === "accept"
                     ? acceptVersion(db, admin.user, seen)
                     : returnVersion(db, admin.user, seen, "No"),
                 );
-                if (!one || one.state !== "waiting" || step.ago > 0) {
+                if (!one || !waiting || step.ago > 0) {
                   expect(answer).toEqual(Result.fail("NoLongerWaiting"));
                   break;
                 }
                 expect(answer).toEqual(Result.succeed(undefined));
-                one.state = step._tag === "accept" ? "accepted" : "returned";
+                waiting.state =
+                  step._tag === "accept" ? "accepted" : "returned";
                 if (step._tag === "accept") {
-                  one.accepted = one.last;
+                  replace(one, "linked");
                   one.hasLeft = false;
                 }
                 break;
@@ -203,19 +235,20 @@ describe("what people share", () => {
                   break;
                 }
                 one!.hasLeft = true;
-                if (one!.state === "waiting") one!.state = "replaced";
+                replace(one!, "waiting", "linked");
                 break;
               }
               case "add":
                 await run(countAdded(db, id));
-                if (isOpen(one)) one.added++;
+                if (isOpen(one) && lastIn(one, "accepted", "linked"))
+                  one.added++;
                 break;
               case "stop":
                 await run(stopModule(db, admin.user, id, "Harm"));
                 if (!one) break;
                 one.isStopped = true;
                 one.reported = false;
-                if (one.state === "waiting") one.state = "replaced";
+                replace(one, "waiting");
                 break;
               case "resume":
                 await run(resumeModule(db, id));
@@ -225,9 +258,12 @@ describe("what people share", () => {
                 const answer = await run(
                   reportModule(db, people[0]!.user, id, "Odd"),
                 );
-                const isThere = !!one && !one.isStopped && !!one.accepted;
+                const isThere =
+                  !!one &&
+                  !one.isStopped &&
+                  !!lastIn(one, "accepted", "linked");
                 expect(Result.isSuccess(answer)).toBe(isThere);
-                if (isThere) one.reported = true;
+                if (isThere) one!.reported = true;
                 break;
               }
               case "dismiss":
@@ -247,9 +283,11 @@ describe("what people share", () => {
           expect([...market.modules].sort(byModule)).toEqual(
             all
               .filter(isOpen)
-              .map(({ module, accepted, added }) => ({
-                ...{ module, added, ...accepted },
-              }))
+              .flatMap((one) => {
+                const { module, added } = one;
+                const accepted = lastIn(one, "accepted");
+                return accepted ? [{ module, added, ...keptOf(accepted) }] : [];
+              })
               .sort(byModule),
           );
           expect(market.stopped.map(({ module }) => module).sort()).toEqual(
@@ -264,10 +302,18 @@ describe("what people share", () => {
             review.waiting.map(({ sentAt: _, ...rest }) => rest).sort(byModule),
           ).toEqual(
             all
-              .filter((one) => one.state === "waiting")
-              .map(({ module, last, accepted }) => ({
-                ...{ module, ...last, before: accepted },
-              }))
+              .flatMap((one) => {
+                const waiting = lastIn(one, "waiting");
+                const before = lastIn(one, "accepted");
+                return waiting
+                  ? [
+                      {
+                        ...{ module: one.module, ...keptOf(waiting) },
+                        before: before ? keptOf(before) : null,
+                      },
+                    ]
+                  : [];
+              })
               .sort(byModule),
           );
           expect(review.reported.map(({ module }) => module).sort()).toEqual(
@@ -282,17 +328,37 @@ describe("what people share", () => {
             expect([...sent].sort(byModule)).toEqual(
               all
                 .filter(({ owner }) => owner === at)
-                .map((one) => ({
-                  ...{ module: one.module, added: one.added },
-                  ...{ number: one.last.number, words: one.last.words },
-                  ...{
-                    state: one.state,
+                .map((one) => {
+                  const said =
+                    lastIn(one, "waiting", "returned") ?? one.versions.at(-1)!;
+                  const { number, words, state } = said;
+                  return {
+                    ...{ module: one.module, added: one.added },
+                    ...{ number, words, state },
                     stopped: one.isStopped ? "Harm" : null,
-                  },
-                  note: one.state === "returned" ? "No" : null,
-                  shown: isOpen(one) ? one.accepted!.number : null,
-                }))
+                    note: state === "returned" ? "No" : null,
+                    shown: isOpen(one)
+                      ? (lastIn(one, "accepted")?.number ?? null)
+                      : null,
+                    linked: isOpen(one)
+                      ? (lastIn(one, "linked")?.number ?? null)
+                      : null,
+                  };
+                })
                 .sort(byModule),
+            );
+          }
+
+          for (const one of all) {
+            const opened = await run(openModule(db, one.module));
+            const { module, added } = one;
+            const found = isOpen(one)
+              ? lastIn(one, "accepted", "linked")
+              : undefined;
+            expect(opened).toEqual(
+              found
+                ? Result.succeed({ module, added, ...found })
+                : Result.fail("SharedModuleNotFound"),
             );
           }
 
@@ -317,6 +383,7 @@ describe("what people share", () => {
         sendVersion(fade.db, people[0]!.user, {
           ...{
             module,
+            audience: "market",
             words: sample!,
             content: { _tag: "effect", source: "x" },
           },
@@ -350,10 +417,21 @@ describe("what people share", () => {
 describe("what is sent", () => {
   it("has words", async () => {
     const isWords = Schema.is(WordsSchema);
+    const isVersion = Schema.is(NewVersionSchema);
+    const rest = {
+      module: crypto.randomUUID(),
+      content: { _tag: "effect", source: "x" },
+    };
     await fc.assert(
       fc.property(words, (words) => {
         expect(isWords(words)).toBe(true);
-        expect(isWords({ ...words, tags: [] })).toBe(false);
+        for (const audience of Audiences) {
+          expect(isVersion({ ...rest, audience, words })).toBe(true);
+          // Only the marketplace finds it by them.
+          expect(
+            isVersion({ ...rest, audience, words: { ...words, tags: [] } }),
+          ).toBe(audience === "link");
+        }
         expect(isWords({ ...words, name: ` ${words.name}` })).toBe(false);
       }),
     );
@@ -369,12 +447,13 @@ describe("what is sent", () => {
     await fc.assert(
       fc.asyncProperty(
         fc.uuid(),
+        fc.constantFrom(...Audiences),
         words,
         wrong,
-        async (module, words, modules) => {
+        async (module, audience, words, modules) => {
           const content = { _tag: "preset", modules } as const;
           const sent = sendVersion(fade.db, people[0]!.user, {
-            ...{ module, words, content },
+            ...{ module, audience, words, content },
           });
           expect(await run(sent)).toEqual(Result.fail("UnfitSettings"));
         },

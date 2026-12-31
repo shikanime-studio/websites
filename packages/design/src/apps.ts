@@ -9,6 +9,15 @@ export const studioSite = {
   href: "https://shikanime.studio",
 } as const satisfies StudioApp;
 
+/** Where to write to the studio in private. */
+export const studioContact = "contact@shikanime.studio";
+
+/**
+ * The invitation to the studio's Discord server. It must never expire: apps
+ * that were published keep it.
+ */
+export const studioDiscord = "https://discord.gg/sje8sdJg9e";
+
 /**
  * Every app that is online, in the order each of them lists the others. What
  * each is for is in `i18n/studio-words.ts`, in every language.

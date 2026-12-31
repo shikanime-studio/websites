@@ -3,6 +3,7 @@ import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
+import fill from "../../guide/images/fill.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
@@ -27,12 +28,63 @@ import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
 import layers from "../../whats-new/images/layers.webp";
+import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Fill a part of a photo",
+        text: "Press Add step, then Fill. Paint over a part, say what should be there or leave it empty to remove what you painted, and press the button Fill. The assistant uses a model at OpenRouter, and you pay there with your own account. Fade says who gets that part of the photo and what it costs.",
+      },
+      fr: {
+        title: "Remplissez une partie d'une photo",
+        text: "Appuyez sur Ajouter une étape, puis sur Remplir. Peignez une partie, dites ce qui doit s'y trouver, ou n'écrivez rien pour enlever ce que vous avez peint, puis appuyez sur le bouton Remplir. L'assistant utilise un modèle chez OpenRouter, et vous le payez là-bas avec votre propre compte. Fade dit qui reçoit cette partie de la photo et ce que cela coûte.",
+      },
+      ja: {
+        title: "写真の一部を塗りつぶす",
+        text: "「ステップを追加」から「塗りつぶす」を選びます。変えたい部分を塗り、そこに置くものを書いて「塗りつぶす」ボタンを押します。空欄のままなら、塗ったものを消します。アシスタントは OpenRouter のモデルを使い、料金はご自分のアカウントで支払います。写真のその部分を誰が受け取り、いくらかかるかは、押す前に表示されます。",
+      },
+    },
+    picture: {
+      src: fill,
+      alt: {
+        en: "A photo with a painted part beside the figure, and the tool with the words “a paper lantern” and the button Fill",
+        fr: "Une photo avec une partie peinte à côté du personnage, et l'outil avec les mots « a paper lantern » et le bouton Remplir",
+        ja: "人物の横を塗った写真と、「a paper lantern」と書いたツール、「塗りつぶす」ボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Send an effect or a preset to a friend by link",
+        text: "In Modules, press Share your own, choose Anyone with the link, and press Share. Your friend sees what it does to a photo of their own, and can add it. Its page says Not reviewed, as the studio hasn't looked at it.",
+      },
+      fr: {
+        title: "Envoyez un effet ou un préréglage par lien",
+        text: "Dans Modules, appuyez sur « Partager le vôtre », choisissez « Toute personne qui a le lien », puis « Partager ». On voit ce qu'il donne sur sa propre photo, et on peut l'ajouter. Sa page indique « Non relu », car le studio ne l'a pas regardé.",
+      },
+      ja: {
+        title: "エフェクトやプリセットをリンクで送る",
+        text: "「モジュール」で「自作のものを共有」を押し、「リンクを知っている人」を選んで「共有」を押します。受け取った人は自分の写真で効果を確かめて、追加できます。スタジオが確認していないため、ページには「未確認」と表示されます。",
+      },
+    },
+    picture: {
+      src: sharedByLink,
+      alt: {
+        en: "The page of the effect Soft ink, marked Not reviewed, with a photo before and after, and the button Add",
+        fr: "La page de l'effet Soft ink, marquée Non relu, avec une photo avant et après, et le bouton Ajouter",
+        ja: "「未確認」と表示されたエフェクト Soft ink のページ。使う前と後の写真と「追加」のボタン",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

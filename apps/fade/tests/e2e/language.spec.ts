@@ -8,7 +8,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 const name = "_DSC0385.JPG";
 
@@ -81,7 +81,8 @@ test("the search finds a slider by its name, and sets it", async ({ page }) => {
 test("the header has room for longer words, at any width", async ({ page }) => {
   await openFolder(page, [fixture(name)]);
   await chooseInNavbar(page, "Français");
-  const keys = page.getByRole("banner").locator("a, button");
+  // The way past the header lies over it, out of sight until Tab reaches it.
+  const keys = page.getByRole("banner").locator("a:not(.studio-skip), button");
   for (const width of [320, 768, 900, 1024, 1240, 1280, 1400]) {
     await page.setViewportSize({ width, height: 800 });
     // Each ends before the next one starts, and the last in the window.

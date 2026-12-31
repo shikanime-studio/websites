@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { button, graph } from "../testings/controls";
 import {
   addStep,
   expectPlace,
@@ -12,7 +13,7 @@ import {
   slider,
   toProjects,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Texts that a double click changes, and what a right click offers. */
 
@@ -21,8 +22,6 @@ const other = fixture("_DSC0455.JPG");
 const words = fc.stringMatching(/^[A-Z][a-z]{3,9}$/);
 const twoWords = fc.uniqueArray(words, { minLength: 2, maxLength: 2 });
 
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) =>
   page.getByRole("article", { name, exact: true });
 const item = (page: Page, name: string | RegExp) =>
@@ -36,7 +35,6 @@ const inPhotos = (page: Page, name: string) =>
   page.getByRole("group", { name: "All photos" }).getByRole("button", {
     name: `Select ${name}`,
   });
-const graph = (page: Page) => page.getByRole("list", { name: "Graph" });
 const step = (page: Page, name: string) =>
   graph(page).getByRole("button", { name, exact: true });
 

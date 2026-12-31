@@ -17,7 +17,6 @@ export const signedInApps = [
   "transfert",
   "sorties",
   "links",
-  "support",
 ] as const satisfies readonly AppName[];
 
 const givenName = /^[A-Z][a-z]{4,9}$/;

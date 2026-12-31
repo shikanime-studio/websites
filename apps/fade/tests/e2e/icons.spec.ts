@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectTooltips } from "@shikanime-studio/config/icon-tooltips";
-import { enter, enterLibrary, fixture, openFolder } from "./folder";
+import { enter, enterLibrary, fixture, openFolder } from "../testings/folder";
 
 /** Telling the features apart at a glance, the same way everywhere. */
 

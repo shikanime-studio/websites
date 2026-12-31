@@ -78,7 +78,7 @@ export const projectInvitations = sqliteTable(
 );
 
 /**
- * What someone shares on the marketplace: an effect or a preset. What it is now
+ * What someone shares by a link or on the marketplace: an effect or a preset. What it is now
  * is in its versions. The row stays when they take it away, for who has it.
  */
 export const sharedModules = sqliteTable(
@@ -106,8 +106,8 @@ export const sharedModules = sqliteTable(
 
 /**
  * A module as it was sent once. An accepted version never changes. Only those
- * that wait, that were sent back last or that were accepted keep what is in
- * them.
+ * that wait, that were sent back last, that were accepted or that are behind a
+ * link keep what is in them.
  */
 export const sharedModuleVersions = sqliteTable(
   "shared_module_version",
@@ -127,7 +127,7 @@ export const sharedModuleVersions = sqliteTable(
     /** What a preset sets, or where the sliders of an effect are to show it. */
     settings: text("settings", { mode: "json" }),
     state: text("state", {
-      enum: ["waiting", "accepted", "returned", "replaced"],
+      enum: ["waiting", "accepted", "returned", "replaced", "linked"],
     }).notNull(),
     sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
     reviewedAt: integer("reviewed_at", { mode: "timestamp" }),

@@ -12,7 +12,7 @@ import {
   select,
   slider,
   tick,
-} from "./folder";
+} from "../testings/folder";
 
 /** Opening files of every kind, and moving between them. */
 

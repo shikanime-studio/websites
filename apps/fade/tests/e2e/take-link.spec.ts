@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { FolderFile } from "./folder";
+import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
@@ -15,8 +15,8 @@ import { Effect, Layer } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
-import { expectPlace, photo } from "./folder";
+import { bitmapFile } from "../testings/chart";
+import { expectPlace, photo } from "../testings/folder";
 
 /** Photos that someone sent with a link of Transfert, taken in by Fade. */
 

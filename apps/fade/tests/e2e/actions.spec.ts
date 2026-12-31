@@ -13,7 +13,7 @@ import {
   tick,
   versions,
   withChosen,
-} from "./folder";
+} from "../testings/folder";
 
 /** Plugins that change the edits of the photos that someone chose. */
 

@@ -7,7 +7,6 @@ packages:
   - apps/links
   - apps/reiya
   - apps/sorties
-  - apps/support
   - apps/accounts
   - apps/www
   - apps/transfert

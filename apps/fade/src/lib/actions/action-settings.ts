@@ -12,9 +12,9 @@ export type Settings = Readonly<
   Record<string, Readonly<Record<string, number>>>
 >;
 
-/** The crop and the lens are of one photo, and no slider that others share. */
+/** The crop, the lens and a fill are of one photo, and no slider that others share. */
 const isForActions = ({ kind }: RenderPlugin): boolean =>
-  kind !== "frame" && kind !== "lens";
+  kind !== "frame" && kind !== "lens" && kind !== "patch";
 
 const globalModules = (graph: Graph) =>
   layersIn(graph).find(({ id }) => id === GlobalLayerId)?.modules ?? {};

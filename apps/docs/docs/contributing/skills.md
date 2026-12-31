@@ -110,7 +110,7 @@ read only when it's needed:
 | `AGENTS.md`                       | the steps, the commands, and what never to do    |
 | `apps/AGENTS.md`, `packages/AGENTS.md` | what holds for all apps, or all packages    |
 | `AGENTS.md` of an app or a package | what to copy from, where things are, what to watch out for |
-| `.claude/skills/<task>/SKILL.md`  | one kind of change, step by step, with the rules |
+| `.agents/skills/<task>/SKILL.md`  | one kind of change, step by step, with the rules |
 
 A test of `packages/config` refuses one with more than 160 lines, one that names
 a file or a script that isn't there, and an app without its own. When you move a

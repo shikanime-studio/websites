@@ -28,19 +28,19 @@ which has a `build`. Apps use its TypeScript as it is.
 ## Which may use which
 
 ```text
-std, design  <-  sdk, email, vfs  <-  <app>-sdk  <-  foundation  <-  apps
+std, design, platform  <-  sdk, email, vfs  <-  <app>-sdk  <-  foundation  <-  apps
 ```
 
-Never import against the arrows. `packages/std` and `packages/design` know no
-other package of ours.
+Never import against the arrows. `packages/std`, `packages/design` and
+`packages/platform` know no other package of ours.
 
 ## Packages of an app's calls
 
 `packages/<app>-sdk` holds the schemas, the calls and the errors, and nothing of
 how they are answered. That is in `apps/<app>/src/rpc`. No React, no database,
 no words for people. To change one, follow
-[the skill `call-the-server`](../.claude/skills/call-the-server/SKILL.md). Check
+[the skill `call-the-server`](../.agents/skills/call-the-server/SKILL.md). Check
 the app itself, and every app that uses the SDK.
 
 Everything else about writing a package is in
-[the skill `write-package`](../.claude/skills/write-package/SKILL.md).
+[the skill `write-package`](../.agents/skills/write-package/SKILL.md).

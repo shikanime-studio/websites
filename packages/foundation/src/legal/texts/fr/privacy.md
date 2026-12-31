@@ -141,6 +141,16 @@ voit vos sorties que si vous l'y autorisez, et n'en garde pas la liste. Trouver
 les visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
+Si vous vous connectez chez OpenRouter ou Hugging Face pour y utiliser un modèle
+d'IA, ce dont il a besoin va directement de votre navigateur à cette entreprise,
+avec votre propre compte et selon ses conditions, et jamais à nous. Quand vous
+demandez une retouche, ce sont vos mots et la position des curseurs. Quand vous
+changez un effet, ce sont vos mots et l'effet. Quand vous remplissez une partie
+d'une photo avec l'IA, ce sont vos mots, cette partie et un peu de la photo autour,
+envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons qu'ils ne
+soient transmis qu'à des entreprises qui disent ne rien en garder. L'accès à votre
+compte reste dans votre navigateur, chiffré.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
@@ -158,14 +168,15 @@ et le rôle de chaque membre. Tous les membres les voient. Tout est effacé quan
 le propriétaire supprime le projet. Quand quelqu'un est invité, Fade garde son
 adresse e-mail jusqu'à sa réponse, ou 14 jours au plus.
 
-Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous en
-avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à vous. Les
-admins du studio le voient, et une fois accepté, tout le monde le voit, mais pas
-de quel compte il vient. Quand vous le retirez, plus personne ne peut l'ajouter.
-Nous le gardons jusqu'à ce que vous demandiez de l'effacer, car d'autres s'en
-servent peut-être encore. Nous comptons les ajouts, sans savoir de qui. Quand
-vous en signalez un, nous gardons ce que vous avez écrit, avec votre compte,
-jusqu'à ce qu'un admin l'ait regardé.
+Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous
+en avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à
+vous. Si vous le partagez par lien, toute personne qui a le lien le voit tout de
+suite. Si vous l'envoyez pour relecture, les admins du studio le voient, et une
+fois accepté, tout le monde. Personne ne voit de quel compte il vient. Quand
+vous le retirez, plus personne ne peut l'ajouter. Nous le gardons jusqu'à ce que
+vous demandiez de l'effacer, car d'autres s'en servent peut-être encore. Nous
+comptons les ajouts, sans savoir de qui. Quand vous en signalez un, nous gardons
+ce que vous avez écrit, avec votre compte, jusqu'à ce qu'un admin l'ait regardé.
 
 ### Links
 
@@ -202,17 +213,15 @@ réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
 ### Support
 
-Quand vous nous envoyez un avis, depuis n'importe quelle app, il devient un ticket
-dans Support. Le ticket garde ce que vous et nous y écrivons, l'app dont il
-s'agit, la date de chaque message et le nom de la personne qui s'en occupe. Si
-vous êtes connecté, il est lié à votre compte, avec votre nom, pour que vous
-puissiez lire notre réponse. Accounts donne pour cela votre nom et votre adresse
-e-mail à Support, et l'ajoute aux apps que vous laissez utiliser votre compte.
-Sinon, il ne garde votre adresse e-mail que si vous la laissez pour recevoir une
-réponse. Seuls vous, les administrateurs et les personnes du studio chargées de
-répondre le lisent. Vous voyez le nom de la personne qui répond. Un ticket est
-effacé un an après son dernier changement, à l'ouverture d'un prochain ticket. Si
-vous vous connectez à Support, il garde la copie de votre nom, de votre adresse
+Quand vous nous écrivez dans Support, cela devient un ticket. Le ticket garde ce
+que vous et nous y écrivons, l'app dont il s'agit, la date de chaque message et
+le nom de la personne qui s'en occupe. Si vous êtes connecté, il est lié à votre
+compte, avec votre nom, pour que vous puissiez lire notre réponse. Sinon, il ne
+garde votre adresse e-mail que si vous la laissez pour recevoir une réponse.
+Seuls vous, les administrateurs et les personnes du studio chargées de répondre
+le lisent. Vous voyez le nom de la personne qui répond. Un ticket est effacé un
+an après son dernier changement, à l'ouverture d'un prochain ticket. Si vous
+vous connectez à Support, il garde la copie de votre nom, de votre adresse
 e-mail et de votre photo.
 
 ### Quand quelque chose casse
@@ -295,6 +304,11 @@ l'exige.
 - **Stripe** reçoit les paiements, si vous faites partie des quelques personnes
   qui essaient de payer. Il reçoit le montant, le numéro de votre compte ici, et
   ce que vous écrivez sur sa page. Nous ne voyons jamais votre carte.
+- **Discord** ne reçoit quelque chose que si vous ouvrez notre serveur là-bas,
+  depuis un lien dans une app. C'est une entreprise américaine qui garde ce que
+  vous écrivez aux États-Unis, selon
+  [sa propre politique de confidentialité](https://discord.com/privacy). Tout le
+  monde sur le serveur peut lire vos messages. Nous ne lui envoyons rien sur vous.
 - **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
   app.
 

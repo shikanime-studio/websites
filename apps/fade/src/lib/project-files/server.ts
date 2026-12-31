@@ -1,5 +1,5 @@
 import type { AccessOptions } from "@shikanime-studio/foundation/access/token";
-import type { Database } from "../../platform";
+import type { Database } from "@shikanime-studio/platform";
 import type { Asker } from "../sharing/shared-projects";
 import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
 import {
@@ -22,7 +22,7 @@ import { findProject } from "../sharing/shared-projects";
  */
 
 export interface ProjectFilesOptions {
-  readonly db: Database;
+  readonly db: Database.Db;
   readonly auth: AccessOptions["auth"];
   /** Where Boites is. */
   readonly site: string;
@@ -90,6 +90,6 @@ export const openFiles = Effect.fnUntraced(function* (
   const may = mayInProject(role, { photo: ["edit"] }) ? "change" : "look";
   const token = Effect.succeed(yield* accessOf(options, owner.id));
   return yield* askPass(id, may).pipe(
-    Effect.provide(Boxes.layer({ site: options.site, token })),
+    Effect.provide(Boxes.layer({ site: options.site, token, isTraced: true })),
   );
 });

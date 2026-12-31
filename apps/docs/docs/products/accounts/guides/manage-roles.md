@@ -5,8 +5,8 @@ position: 5
 # Manage roles
 
 A role says what someone may do in Accounts, and who treats the tickets of
-[Support](../../support/index.md). It gives no rights to what people make in the
-other apps.
+Support, which is online until they are answered. It gives no rights to what
+people make in the other apps.
 
 | Role        | May                                                                     |
 | ----------- | ----------------------------------------------------------------------- |

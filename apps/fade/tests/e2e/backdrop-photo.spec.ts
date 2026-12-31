@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   addStep,
   chooseFile,
@@ -13,7 +13,7 @@ import {
   photo,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** A photo of one's own behind a figurine, which the model takes for a person. */
 

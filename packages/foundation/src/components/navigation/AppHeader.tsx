@@ -10,6 +10,8 @@ import { useOpenSearch } from "../../search/use-open-search";
 import { AssistantButton } from "../assistant/AssistantButton";
 import { Attention } from "../attention/Attention";
 import { SessionMenu } from "../auth/SessionMenu";
+import { InstallChoice } from "../install/InstallChoice";
+import { InstallInvitation } from "../install/InstallInvitation";
 import { NewsBell } from "../news/NewsBell";
 import { AppSearch } from "../search/AppSearch";
 
@@ -33,6 +35,27 @@ export interface AppHeaderProps extends Pick<
   /** Where they sign in, when the app has a page for it. Null when on it. */
   signInPage?: string | null;
 }
+
+/** What is there for who is signed in, or who could be. */
+const personal = ({
+  accountsSite,
+  app,
+  onAccount,
+  signInPage,
+}: Pick<AppHeaderProps, "accountsSite" | "app"> & {
+  onAccount: AppHeaderProps["onAccount"];
+  signInPage: AppHeaderProps["signInPage"];
+}) => ({
+  news: (
+    <NewsBell accountsSite={accountsSite} app={app} signInPage={signInPage} />
+  ),
+  user: (
+    <SessionMenu
+      signInPage={signInPage}
+      {...(onAccount ? { onAccount } : {})}
+    />
+  ),
+});
 
 /**
  * The header of every app that people sign in to. The bell, the settings and
@@ -61,10 +84,8 @@ export function AppHeader({
       <AppSearch
         app={oneTapApps[app]}
         hint={searchHint}
-        home={home}
         pages={[...links, ...help]}
-        searched={searched}
-        settings={settings}
+        {...{ home, searched, settings }}
       />
       <StudioHeader
         {...own}
@@ -76,25 +97,16 @@ export function AppHeader({
         }
         attention={<Attention />}
         brand={{ name: oneTapApps[app], ...home }}
+        install={<InstallChoice app={oneTapApps[app]} />}
         links={links}
         more={help}
-        news={
-          <NewsBell
-            accountsSite={accountsSite}
-            app={app}
-            signInPage={signInPage}
-          />
-        }
+        {...personal({ accountsSite, app, onAccount, signInPage })}
         renderLink={RouterLink}
         search={search}
         settings={settings}
-        user={
-          <SessionMenu
-            signInPage={signInPage}
-            {...(onAccount ? { onAccount } : {})}
-          />
-        }
       />
+      {/* Nowhere else, so that it never lies over what someone works on. */}
+      {home.active && <InstallInvitation app={oneTapApps[app]} />}
     </>
   );
 }

@@ -1,10 +1,24 @@
 import type { ListedPlugin } from "@shikanime-studio/effects/listed";
-import type { Market as MarketNow } from "@shikanime-studio/fade-sdk/shared-module";
-import { MarketSchema } from "@shikanime-studio/fade-sdk/shared-module";
-import { device } from "@shikanime-studio/sdk/copies";
-import { flow } from "effect";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import type {
+  Market as MarketNow,
+  OpenedModule,
+} from "@shikanime-studio/fade-sdk/shared-module";
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import {
+  isSharedModule,
+  MarketSchema,
+  SharedModuleNotFound,
+} from "@shikanime-studio/fade-sdk/shared-module";
+import { device } from "@shikanime-studio/sdk/copies";
+import { Cause, flow } from "effect";
+import {
+  getOrElse,
+  isFailure,
+  map,
+  success,
+} from "effect/reactivity/AsyncResult";
+import {
+  family,
   make,
   setIdleTTL,
   swr,
@@ -39,6 +53,38 @@ const marketNowAtom = make((get) =>
 /** Those that everyone can add, as the rest of Fade knows such modules. */
 export const sharedModulesAtom = make((get): readonly ListedPlugin[] =>
   get(marketNowAtom).modules.map(listedFrom),
+);
+
+/** A module that is there for who has its link. */
+export interface LinkedModule {
+  readonly listed: ListedPlugin;
+  /** Whether someone at the studio looked at it. */
+  readonly state: OpenedModule["state"];
+}
+
+const openedAtom = family((module: string) =>
+  withServerValueInitial(
+    Client.query(
+      "openModule",
+      { module },
+      { timeToLive: "5 minutes", reactivityKeys: Market },
+    ),
+  ),
+);
+
+/** What is behind a link, or nothing when it leads nowhere. */
+export const linkedModuleAtom = family((module: string) =>
+  make((get): AsyncResult<LinkedModule | null, unknown> => {
+    if (!isSharedModule(module)) return success(null);
+    const opened = get(openedAtom(module));
+    const isGone =
+      isFailure(opened) &&
+      Cause.squash(opened.cause) instanceof SharedModuleNotFound;
+    if (isGone) return success(null);
+    return map(opened, (one) => ({
+      ...{ listed: listedFrom(one), state: one.state },
+    }));
+  }),
 );
 
 /** Why an admin stopped a module, by its id. */

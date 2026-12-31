@@ -1,6 +1,7 @@
 import type { SiteOfApp, ToolApp } from "./apps";
 import type { ToolDefinition } from "./apps/inputs";
-import type { ToldTool } from "./messages";
+import type { AppBridge } from "./bridge";
+import type { Answer, ToldTool } from "./messages";
 import {
   Context,
   Effect,
@@ -82,66 +83,80 @@ interface Offer extends ToldTool {
   readonly isOffered: () => boolean;
 }
 
+type Success = Extract<Answer, { _tag: "answer" }>;
+
+/** A picture as an assistant reads it. One that can't be read is left out. */
+const pictureOf = (image: Success["image"]) =>
+  Option.fromUndefinedOr(image).pipe(
+    Option.flatMap(({ data, mimeType }) =>
+      Option.map(Result.getSuccess(Base64.decode(data)), (bytes) => ({
+        ...{ type: "image" as const, data: bytes, mimeType },
+      })),
+    ),
+  );
+
+const answered = ({ value, image }: Success) =>
+  new McpSchema.CallToolResult({
+    isError: false,
+    structuredContent: value,
+    content: [
+      ...Option.toArray(pictureOf(image)),
+      { type: "text", text: JSON.stringify(value) },
+    ],
+  });
+
+/** How the tool is told to assistants. */
+const describe = Effect.fnUntraced(function* (
+  { name, title, description, inputSchema, edits }: Offer,
+  app: ToolApp,
+) {
+  return new McpSchema.Tool({
+    ...{ name: nameOf(app, name), title, description },
+    inputSchema: yield* Schema.decodeUnknownEffect(
+      McpSchema.Tool.fields.inputSchema,
+    )(inputSchema),
+    annotations: {
+      title,
+      readOnlyHint: !edits,
+      destructiveHint: false,
+      idempotentHint: !edits,
+      openWorldHint: false,
+    },
+  });
+});
+
+/** Has the tab do it. What went wrong is said in the result, for the model. */
+const handleBy = (
+  bridge: AppBridge,
+  { name, check }: Offer,
+  whenAway: string,
+) =>
+  Effect.fnUntraced(
+    function* (payload: unknown) {
+      const input = payload ?? {};
+      yield* check(input);
+      const { clientInfo } = yield* McpSchema.McpRequestContext;
+      const by = clientInfo?.title ?? clientInfo?.name ?? "An assistant";
+      return answered(yield* bridge.ask({ tool: name, input, by }));
+    },
+    Effect.catchTags({
+      PageAway: () => Effect.succeed(failed(whenAway)),
+      PageFailed: ({ message }) => Effect.succeed(failed(message)),
+      SchemaError: ({ message }) => Effect.succeed(failed(message)),
+    }),
+  );
+
 const offer = Effect.fnUntraced(function* (
-  { name, title, description, inputSchema, edits, check, isOffered }: Offer,
+  offered: Offer,
   app: ToolApp,
   setting: Setting,
 ) {
   const server = yield* McpServer.McpServer;
   const bridge = (yield* Bridge)[app];
-
   yield* server.addTool({
-    annotations: Context.make(McpSchema.EnabledWhen, isOffered),
-    tool: new McpSchema.Tool({
-      name: nameOf(app, name),
-      title,
-      description,
-      inputSchema: yield* Schema.decodeUnknownEffect(
-        McpSchema.Tool.fields.inputSchema,
-      )(inputSchema),
-      annotations: {
-        title,
-        readOnlyHint: !edits,
-        destructiveHint: false,
-        idempotentHint: !edits,
-        openWorldHint: false,
-      },
-    }),
-    handle: Effect.fnUntraced(
-      function* (payload: unknown) {
-        // Said in the result, where a model reads it and can try again.
-        yield* check(payload ?? {});
-        const { clientInfo } = yield* McpSchema.McpRequestContext;
-        const by = clientInfo?.title ?? clientInfo?.name ?? "An assistant";
-        const { value, image } = yield* bridge.ask({
-          tool: name,
-          input: payload ?? {},
-          by,
-        });
-        const picture = Option.fromUndefinedOr(image).pipe(
-          Option.flatMap(({ data, mimeType }) =>
-            Option.map(Result.getSuccess(Base64.decode(data)), (bytes) => ({
-              type: "image" as const,
-              data: bytes,
-              mimeType,
-            })),
-          ),
-        );
-        return new McpSchema.CallToolResult({
-          isError: false,
-          structuredContent: value,
-          content: [
-            ...Option.toArray(picture),
-            { type: "text", text: JSON.stringify(value) },
-          ],
-        });
-      },
-      Effect.catchTags({
-        PageAway: () => Effect.succeed(failed(howToConnect(app, setting))),
-        PageFailed: ({ message }) => Effect.succeed(failed(message)),
-        SchemaError: ({ message }) => Effect.succeed(failed(message)),
-      }),
-    ),
+    annotations: Context.make(McpSchema.EnabledWhen, offered.isOffered),
+    tool: yield* describe(offered, app),
+    handle: handleBy(bridge, offered, howToConnect(app, setting)),
   });
 });
 

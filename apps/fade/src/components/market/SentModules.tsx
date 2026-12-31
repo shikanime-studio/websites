@@ -1,6 +1,8 @@
 import type { SentModule } from "@shikanime-studio/fade-sdk/shared-module";
 import { useSentWords } from "../../hooks/market/useSentWords";
 import { useWords } from "../../i18n/messages";
+import { hasLink } from "../../lib/market/sent";
+import { PassModuleOn } from "./PassModuleOn";
 import { TakeAway } from "./TakeAway";
 
 /** All that someone sent, also from another device, and how each fared. */
@@ -13,8 +15,8 @@ export function SentModules({ sent }: { sent: readonly SentModule[] }) {
       <h2 className="studio-label m-0">{t("market.yours")}</h2>
       <ul aria-label={t("market.yours")} className="m-0 list-none p-0">
         {sent.map((one) => {
-          const { module, words, state, shown } = one;
-          const isOffered = shown !== null || state === "waiting";
+          const { module, words, state } = one;
+          const isLinked = hasLink(one);
           return (
             <li
               key={module}
@@ -27,8 +29,9 @@ export function SentModules({ sent }: { sent: readonly SentModule[] }) {
                   {wordsOf(one)}
                 </p>
               </div>
+              {isLinked && <PassModuleOn module={module} name={words.name} />}
               <TakeAway
-                isDisabled={!isOffered}
+                isDisabled={!isLinked && state !== "waiting"}
                 module={module}
                 name={words.name}
               />

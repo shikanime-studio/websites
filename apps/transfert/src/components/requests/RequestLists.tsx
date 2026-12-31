@@ -104,7 +104,7 @@ function RequestItem({ request }: { request: MyRequest }) {
   const refresh = useAtomRefresh(requestsAtom);
   const { id, title: name } = request;
   const { state, copy } = useCopy();
-  const Icon = state === "copied" ? Check : Link2;
+  const Icon = state._tag === "Copied" ? Check : Link2;
   return (
     <LinkRow
       id={id}
@@ -121,7 +121,7 @@ function RequestItem({ request }: { request: MyRequest }) {
             label={t("asks.copy", { name })}
             onClick={() => copy(requestUrl(id))}
             size="sm"
-            tooltip={t(copyLabel[state])}
+            tooltip={t(copyLabel[state._tag])}
             variant="ghost"
           />
           <StudioIconButton

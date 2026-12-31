@@ -2,10 +2,10 @@ import type { FindCaller } from "./boxes";
 import { appsOf, callersOf } from "@shikanime-studio/sdk/caller";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
+import { openDatabase } from "../platform";
 import { identity } from "./auth";
 import { Self } from "./boxes";
 import { ACCOUNTS_SITE, SITE } from "./config";
-import { createD1Database } from "./db";
 import { findPerson } from "./person";
 
 const asked = { accountsSite: ACCOUNTS_SITE, site: SITE };
@@ -17,7 +17,7 @@ export const visitorOf: FindCaller = (headers) =>
   Effect.tryPromise({
     try: async () => {
       const user = await identity.userOf(headers);
-      const person = user && (await findPerson(createD1Database(), user.id));
+      const person = user && (await findPerson(openDatabase(), user.id));
       return person ? { app: Self, person } : null;
     },
     catch: () => new Unavailable({ message: "Nobody said who asks." }),

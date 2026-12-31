@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { listedPhotos } from "../testings/controls";
 import {
   answerFolder,
   createProject,
@@ -12,7 +13,7 @@ import {
   photo,
   select,
   toProjects,
-} from "./folder";
+} from "../testings/folder";
 
 /** What is open is in the address, so a refresh or another tab finds it. */
 
@@ -26,7 +27,6 @@ const [first, second, third] = [
   ReturnType<typeof fixture>,
 ];
 
-const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
 const partOf = (page: Page, name: string) =>
   new URL(page.url()).searchParams.get(name);
 const projectOf = (page: Page) => new URL(page.url()).pathname;
@@ -69,7 +69,7 @@ test("a refresh stays with the project, the page and the photo", async ({
   await enter(page, "Library");
   await expect.poll(() => partOf(page, "photo")).toBeTruthy();
   await page.reload();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await expectPlace(page, "library");
   await expect(
     page.getByRole("button", { name: `Select ${second.name}` }).first(),
@@ -100,7 +100,7 @@ test("going back leads through the projects that were open", async ({
   await page.getByRole("button", { name: "Choose a folder" }).click();
   await createProject(page, "Portfolio");
   await openMade(page);
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
   const after = projectOf(page);
   expect(after).not.toBe(before);
 
@@ -111,23 +111,23 @@ test("going back leads through the projects that were open", async ({
   expect(projectOf(page)).toBe(before);
   await page.goForward();
   await page.goForward();
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
   expect(projectOf(page)).toBe(after);
 });
 
 test("a filter of the Library is there after a refresh", async ({ page }) => {
   await openFolder(page, [first, second]);
   await goToPlace(page, "library&only=picked");
-  await expect(listed(page)).toHaveCount(0);
+  await expect(listedPhotos(page)).toHaveCount(0);
   await page.reload();
   await expect.poll(() => partOf(page, "only")).toBe("picked");
-  await expect(listed(page)).toHaveCount(0);
+  await expect(listedPhotos(page)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Show all photos" }).first().click();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await expect.poll(() => partOf(page, "only")).toBeNull();
   await page.reload();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 });
 
 test("a project that is not here says so, and leads to the projects", async ({

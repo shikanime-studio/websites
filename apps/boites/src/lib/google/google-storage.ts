@@ -58,9 +58,10 @@ const claimHome = (
         .set({ googleFolderId: made })
         .where(
           and(eq(people.id, person), sql`${people.googleFolderId} is ${known}`),
-        ),
+        )
+        .returning({ id: people.id }),
     ),
-    ({ meta }) => meta.changes > 0,
+    (claimed) => claimed.length > 0,
   );
 
 /** Their folder, made again when they put it in the bin. */

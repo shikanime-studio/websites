@@ -3,6 +3,7 @@ import { everyColor, overlaysOf } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import {
   drawnGraph,
   filterSteps,
@@ -18,7 +19,6 @@ import {
   stepsIn,
   withNewIds,
 } from "./edit-graph";
-import { anyGraph } from "./graph-fixture";
 
 const added: Layer = {
   ...{ id: "new", name: "New", visible: true, opacity: 1 },

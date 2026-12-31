@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { studioApps, studioSite } from "./apps";
+import { studioApps, studioDiscord, studioSite } from "./apps";
 
 const places = [studioSite, ...studioApps];
+
+it("invites to a server on Discord", () => {
+  expect(studioDiscord).toMatch(/^https:\/\/discord\.gg\/[\w-]+$/);
+});
 
 describe("the studio's apps", () => {
   it("gives every place its own name and address", () => {

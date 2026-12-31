@@ -1,10 +1,10 @@
 import type { BinItem } from "../../lib/bin/bin-atoms";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { useAtomSet } from "@effect/atom-react";
-import { useState } from "react";
-import { useReported } from "../../hooks/useReported";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useWords } from "../../i18n/messages";
 import { eraseAtom } from "../../lib/bin/bin-atoms";
+import { wordsFor } from "../../lib/failures";
 
 /** Asks before one thing, or all of the bin, is erased for good. */
 export function EraseDialog({
@@ -16,8 +16,7 @@ export function EraseDialog({
 }) {
   const t = useWords();
   const erase = useAtomSet(eraseAtom, { mode: "promiseExit" });
-  const reported = useReported();
-  const [isErasing, setIsErasing] = useState(false);
+  const { change, isChanging } = useChange();
   const entry = what === "all" ? undefined : what?.entry;
   const words = entry
     ? {
@@ -33,12 +32,10 @@ export function EraseDialog({
   return (
     <AlertDialog
       {...words}
-      isActionLoading={isErasing}
+      isActionLoading={isChanging}
       isOpen={what !== null}
       onAction={async () => {
-        setIsErasing(true);
-        await reported(erase(entry?.id));
-        setIsErasing(false);
+        await change(() => erase(entry?.id), wordsFor(t));
         onDone();
       }}
       onOpenChange={(isOpen) => (isOpen ? null : onDone())}

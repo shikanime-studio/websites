@@ -124,6 +124,15 @@ for. Photos for a sortie are seen by everyone on it. Fade sees which sorties you
 are on only once you let it, and doesn't keep the list. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
+If you sign in at OpenRouter or Hugging Face and use an AI model there, what it
+needs goes from your browser straight to that company, on your own account and
+under its terms, and never to us. When you ask for an edit, that is your words
+and where the sliders are. When you change an effect, it is your words and the
+effect. When you fill a part of a photo with AI, it is your words, that part and
+some of the photo around it, sent to OpenRouter when you press the button. We
+have it passed on only to companies that say they keep nothing of it. The access
+to your account stays in your browser, encrypted.
+
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.
@@ -140,13 +149,14 @@ role of each person in it. They all see that. It goes when the owner deletes the
 project. When someone is invited, Fade keeps their email address until they
 answer, or for up to 14 days.
 
-When you share a preset or an effect, Fade keeps it, what you wrote about it, the
-name that you typed for yourself, and that it is yours. The admins of the studio
-see that, and once they accept it, everyone does, but not which account sent it.
-When you take it away, nobody can add it any more. We keep it until you ask us to
-delete it, as others may still use it. We count how often one is added, not by
-whom. When you report one, we keep what you wrote, with your account, until an
-admin has looked at it.
+When you share a preset or an effect, Fade keeps it, what you wrote about it,
+the name that you typed for yourself, and that it is yours. If you share it by
+link, everyone who has the link sees that at once. If you send it for review,
+the admins of the studio see it, and once they accept it, everyone does. Nobody
+is told which account sent it. When you take it away, nobody can add it any
+more. We keep it until you ask us to delete it, as others may still use it. We
+count how often one is added, not by whom. When you report one, we keep what you
+wrote, with your account, until an admin has looked at it.
 
 ### Links
 
@@ -181,17 +191,15 @@ you enter its code in the settings of an app, and you can stop it there.
 
 ### Support
 
-When you send us feedback, from any app, it becomes a ticket in Support. The
-ticket keeps what you and we write in it, which app it is about, when each
-message was sent, and who looks after it. If you are signed in, it is tied to
-your account, with your name, so that you can read our answer. Accounts tells
-Support your name and email address for that, and lists Support among the apps
-that you let use your account. If you aren't, it keeps your email address only if
-you leave it there for an answer. Only you and the people of the studio whose
-role is to answer, or who are admins, read it. You see the name of who answers.
-A ticket is erased a year after its last change, the next time that someone opens
-one. If you sign in to Support, it keeps the copy of your name, email address and
-picture.
+When you write to us in Support, it becomes a ticket. The ticket keeps what you
+and we write in it, which app it is about, when each message was sent, and who
+looks after it. If you are signed in, it is tied to your account, with your
+name, so that you can read our answer. If you aren't, it keeps your email
+address only if you leave it there for an answer. Only you and the people of the
+studio whose role is to answer, or who are admins, read it. You see the name of
+who answers. A ticket is erased a year after its last change, the next time that
+someone opens one. If you sign in to Support, it keeps the copy of your name,
+email address and picture.
 
 ### When something breaks
 
@@ -264,6 +272,10 @@ the law requires it.
 - **Stripe** takes the payments, if you are one of the few people who try paying.
   It gets the amount, the number of your account here, and what you type on its
   page. We never see your card.
+- **Discord** gets something only if you open our server there from a link in an
+  app. It is an American company that keeps what you write in the United States,
+  under [its own privacy policy](https://discord.com/privacy). Everyone on the
+  server can read your messages. We don't send it anything about you.
 - **The people you share with**, as said for each app above.
 
 We don't sell or rent your data to anyone.

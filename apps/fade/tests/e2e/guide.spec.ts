@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { testGuide } from "@shikanime-studio/config/guide-page";
-import { fixture, openFolder, pageTab, photo, search } from "./folder";
+import {
+  fixture,
+  openFolder,
+  pageTab,
+  photo,
+  search,
+} from "../testings/folder";
 
 /** Learning how to do something in Fade. */
 

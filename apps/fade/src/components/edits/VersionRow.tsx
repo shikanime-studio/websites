@@ -49,67 +49,30 @@ export function VersionRow({
   isShown,
   isPinned,
 }: VersionRowProps) {
-  const { id, createdAt } = version;
+  const { id } = version;
   const t = useWords();
   const [noteState, setNoteState] = useState<"closed" | "open">("closed");
   const dispatch = useAtomSet(editActionAtom);
-  const time = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
   const show = () => dispatch({ _tag: "showVersion", version: id });
   const actions = useVersionActions({
     ...{ id, label, isPinned, noteState },
     onNote: () => setNoteState(noteState === "open" ? "closed" : "open"),
   });
+  const toShow = {
+    ...{ label: t("version.show"), icon: Eye, isDisabled: isShown },
+    run: show,
+  };
   return (
     <li aria-current={isShown} {...{ [VersionAttribute]: id }}>
       <StudioContextMenu
         label={t("version.more", { version: label })}
-        items={menuOf([
-          {
-            ...{ label: t("version.show"), icon: Eye, isDisabled: isShown },
-            run: show,
-          },
-          ...actions,
-        ])}
+        items={menuOf([toShow, ...actions])}
       >
         <div className="flex flex-col">
-          <Button
-            width="100%"
-            xstyle={styles.name}
-            label={label}
-            size="sm"
-            variant={isShown ? "secondary" : "ghost"}
-            onClick={show}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <VersionPreview version={version} isPinned={isPinned} />
-              <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
-                {label}
-              </span>
-            </span>
-          </Button>
+          <ShowKey {...{ version, label, isShown, isPinned }} onShow={show} />
           <div className="flex flex-wrap items-center justify-between">
-            <Text type="label" color="secondary" xstyle={styles.time}>
-              {time.format(createdAt)}
-            </Text>
-            <div className="flex shrink-0">
-              {actions.map(({ id, label, icon: Icon, run }) => (
-                <StudioIconButton
-                  key={id}
-                  icon={
-                    <Icon
-                      className={`h-4 w-4 ${id === "pin" && isPinned ? "fill-current" : ""}`}
-                    />
-                  }
-                  label={label}
-                  size="sm"
-                  variant="ghost"
-                  onClick={run}
-                />
-              ))}
-            </div>
+            <MadeAt version={version} />
+            <ActionKeys actions={actions} isPinned={isPinned} />
           </div>
           {exported && <ExportMark {...exported} />}
           <VersionNote
@@ -119,5 +82,71 @@ export function VersionRow({
         </div>
       </StudioContextMenu>
     </li>
+  );
+}
+
+function ShowKey({
+  version,
+  label,
+  isShown,
+  isPinned,
+  onShow,
+}: Pick<VersionRowProps, "isPinned" | "isShown" | "label" | "version"> & {
+  readonly onShow: () => void;
+}) {
+  return (
+    <Button
+      width="100%"
+      xstyle={styles.name}
+      label={label}
+      size="sm"
+      variant={isShown ? "secondary" : "ghost"}
+      onClick={onShow}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <VersionPreview version={version} isPinned={isPinned} />
+        <span className="line-clamp-2 min-w-0 pe-1 [overflow-wrap:anywhere]">
+          {label}
+        </span>
+      </span>
+    </Button>
+  );
+}
+
+function MadeAt({ version }: Pick<VersionRowProps, "version">) {
+  const time = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+  return (
+    <Text type="label" color="secondary" xstyle={styles.time}>
+      {time.format(version.createdAt)}
+    </Text>
+  );
+}
+
+function ActionKeys({
+  actions,
+  isPinned,
+}: Pick<VersionRowProps, "isPinned"> & {
+  readonly actions: ReturnType<typeof useVersionActions>;
+}) {
+  return (
+    <div className="flex shrink-0">
+      {actions.map(({ id, label, icon: Icon, run }) => (
+        <StudioIconButton
+          key={id}
+          icon={
+            <Icon
+              className={`h-4 w-4 ${id === "pin" && isPinned ? "fill-current" : ""}`}
+            />
+          }
+          label={label}
+          size="sm"
+          variant="ghost"
+          onClick={run}
+        />
+      ))}
+    </div>
   );
 }

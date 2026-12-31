@@ -6,7 +6,7 @@ import { connectPorts } from "@shikanime-studio/images/testings/port";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { drawPicture } from "../shoot/picture-fixture";
+import { drawPicture } from "../../testings/picture";
 import { bystandersIn } from "./bystanders";
 import * as SpotFinder from "./spot-finder";
 import { spotFinderLayer, spotsIn } from "./spot-finder-server";

@@ -265,10 +265,11 @@ export const remove = Effect.fnUntraced(function* (
                 join gone on child.folder_id = gone.id
                 where child.box_id = ${box.id} and child.deleted_at is null)
             select id from gone)`,
-        ),
+        )
+        .returning({ id: entries.id }),
     ]),
   );
-  if (gone.meta.changes === 0) return yield* new NotFound({ id });
+  if (gone.length === 0) return yield* new NotFound({ id });
 });
 
 export const read = (store: Store, box: OpenBox, id: string, part: Asked) =>

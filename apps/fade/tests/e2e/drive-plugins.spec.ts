@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { FakeDrive } from "./drive";
+import { FakeDrive } from "../testings/drive";
 
 /** The effects of someone on two computers, by way of their drive. */
 

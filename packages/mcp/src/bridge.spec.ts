@@ -26,7 +26,7 @@ import { ToBridgeSchema, ToPageSchema } from "./messages";
 import { servePage } from "./page";
 import { makeCode, prove } from "./pairing";
 import { talk } from "./talk";
-import { toldTools } from "./told-fixture";
+import { toldTools } from "./testings/told-tools";
 
 /** Both ends over a real WebSocket, without a browser or an assistant. */
 

@@ -1,11 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Answer } from "./browser-model";
+import type { Answer } from "../testings/browser-model";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { giveModel, takeModel } from "./browser-model";
-import { fixture, openFolder, openPlugins } from "./folder";
+import { giveModel, takeModel } from "../testings/browser-model";
+import { fixture, openFolder, openPlugins } from "../testings/folder";
 
 /** Changing an effect by asking for it, with a model that the test plays. */
 

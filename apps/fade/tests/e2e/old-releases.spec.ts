@@ -2,7 +2,13 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { fixture, openFolder, photo, slider, versions } from "./folder";
+import {
+  fixture,
+  openFolder,
+  photo,
+  slider,
+  versions,
+} from "../testings/folder";
 
 /** What Fade kept of each export before, which is now with the photos. */
 

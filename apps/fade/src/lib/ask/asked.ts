@@ -1,6 +1,6 @@
 import type { Model } from "@shikanime-studio/harness";
 import type { Event } from "@shikanime-studio/harness/conversation";
-import { Schema } from "effect";
+import { Data, Schema } from "effect";
 import { Sliders } from "./ask-tools";
 
 /** An ask from its first word to its end, as the page shows it. */
@@ -33,22 +33,22 @@ interface Begun {
   readonly said: string;
 }
 
-export type Asked =
-  | { readonly _tag: "None" }
-  | (Begun & { readonly _tag: "Working" })
-  | (Begun & {
-      readonly _tag: "Ended";
-      readonly ending: Ending;
-      /** The version that it left. */
-      readonly after: string;
-    });
-export type Working = Extract<Asked, { _tag: "Working" }>;
+export type Asked = Data.TaggedEnum<{
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  None: {};
+  Working: Begun;
+  Ended: Begun & {
+    readonly ending: Ending;
+    /** The version that it left. */
+    readonly after: string;
+  };
+}>;
+// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
+export const Asked = Data.taggedEnum<Asked>();
+export type Working = Data.TaggedEnum.Value<Asked, "Working">;
 
-export const NoAsk: Asked = { _tag: "None" };
-
-export const begin = (key: string, before: string): Working => ({
-  ...{ _tag: "Working", key, before, steps: [], said: "" },
-});
+export const begin = (key: string, before: string): Working =>
+  Asked.Working({ key, before, steps: [], said: "" });
 
 const isSliders = Schema.is(Sliders);
 
@@ -80,8 +80,13 @@ export function heard(asked: Working, event: Event): Working {
   }
 }
 
-export const end = (asked: Working, ending: Ending, after: string): Asked => ({
-  ...{ ...asked, _tag: "Ended", ending, after },
-  // What was still being done did not come to anything.
-  steps: asked.steps.filter(({ state }) => state !== "doing"),
-});
+export const end = (
+  { _tag, ...asked }: Working,
+  ending: Ending,
+  after: string,
+): Asked =>
+  Asked.Ended({
+    ...{ ...asked, ending, after },
+    // What was still being done did not come to anything.
+    steps: asked.steps.filter(({ state }) => state !== "doing"),
+  });

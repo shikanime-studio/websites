@@ -79,7 +79,6 @@ export type CreditPolicy = Config.Success<typeof creditPolicy>;
 
 /** What Accounts signs for the other apps, each for the call after it. */
 export const tokenPolicy = Config.all({
-  introductionHoldsFor: Settings.span("INTRODUCTION_HOLDS_FOR", "1 minute"),
   usageHoldsFor: Settings.span("USAGE_TOKEN_HOLDS_FOR", "1 minute"),
   /** How long an app has to say what someone uses of it. */
   usagePatience: Settings.span("USAGE_PATIENCE", "5 seconds"),

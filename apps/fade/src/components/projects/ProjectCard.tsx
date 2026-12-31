@@ -6,15 +6,15 @@ import {
   StudioContextMenu,
   StudioEditableText,
 } from "@shikanime-studio/design";
-import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useOpenProject } from "../../hooks/projects/useOpenProject";
 import { useRenameProject } from "../../hooks/projects/useRenameProject";
 import { useWords } from "../../i18n/messages";
 import { ProjectAttribute } from "../../lib/pointing/marks";
-import { countPhotos, isUnopened } from "../../lib/projects/projects";
+import { isUnopened } from "../../lib/projects/projects";
 import { DeleteProject } from "./DeleteProject";
 import { ProjectCover } from "./ProjectCover";
+import { ProjectSummary } from "./ProjectSummary";
 import { ProjectWhere } from "./ProjectWhere";
 
 const standingOf = ({ online }: ProjectEntry): Standing => {
@@ -23,88 +23,60 @@ const standingOf = ({ online }: ProjectEntry): Standing => {
   return online.people.length > 1 ? "owner" : "alone";
 };
 
-/** One project: its photos, its name, and what can be done with it. */
-export function ProjectCard({
-  project,
-  takesFocus,
-}: {
+interface ProjectCardProps {
   project: ProjectEntry;
   /** Whether it was just made here, so that one press opens it. */
   takesFocus: boolean;
-}) {
+}
+
+type Doing = "rename" | "delete";
+
+/** What can be done with a project. Its name is for its owner to choose. */
+function useChanges(standing: Standing, onDo: (what: Doing) => void) {
   const t = useWords();
-  const { id, name, local, online } = project;
-  const isNew = local === null || isUnopened(local);
-  const standing = standingOf(project);
-  const { open, isOpening } = useOpenProject(project);
-  const rename = useRenameProject(project);
-  const [doing, setDoing] = useState<"rename" | "delete" | null>(null);
-  const tag = formattingTag[useLanguage()];
-  const summary = local
-    ? t("project.summary", {
-        count: countPhotos(local.photos),
-        date: new Date(local.editedAt).toLocaleDateString(tag, {
-          dateStyle: "medium",
-        }),
-      })
-    : t("sharing.ofOwner", { name: online?.owner.name ?? "" });
-
-  const mark = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (takesFocus) buttonRef.current?.focus();
-  }, [takesFocus]);
-
-  const items = [
+  const isGuest = standing === "guest";
+  return [
     {
-      isDisabled: standing === "guest",
+      isDisabled: isGuest,
       label: t("project.rename"),
-      onClick: () => setDoing("rename"),
+      onClick: () => onDo("rename"),
     },
     {
-      label: t(standing === "guest" ? "sharing.leave" : "project.delete"),
-      onClick: () => setDoing("delete"),
+      label: t(isGuest ? "sharing.leave" : "project.delete"),
+      onClick: () => onDo("delete"),
     },
   ];
+}
+
+/** One project: its photos, its name, and what can be done with it. */
+export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
+  const t = useWords();
+  const { name } = project;
+  const standing = standingOf(project);
+  const opening = useOpenProject(project);
+  const [doing, setDoing] = useState<Doing | null>(null);
+  const items = useChanges(standing, setDoing);
+  const open = {
+    label: t("project.openMade"),
+    onClick: () => void opening.open(),
+  };
   return (
-    <article aria-label={name} {...{ [ProjectAttribute]: id }}>
+    <article aria-label={name} {...{ [ProjectAttribute]: project.id }}>
       <StudioContextMenu
         label={t("project.more", { name })}
-        items={[
-          { label: t("project.openMade"), onClick: () => void open() },
-          ...items,
-        ]}
+        items={[open, ...items]}
       >
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-describedby={isNew ? mark : undefined}
-          aria-label={t("project.open", { name })}
-          className="group relative block w-full cursor-pointer border-0 bg-transparent p-0"
-          disabled={isOpening}
-          onClick={() => void open()}
-        >
-          <ProjectCover id={id} />
-          {isNew && (
-            <span id={mark} className="absolute top-2 left-2">
-              <Badge label={t("project.unopened")} variant="info" />
-            </span>
-          )}
-        </button>
+        <OpenKey {...{ project, takesFocus, opening }} />
         <div className="mt-3 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-base font-medium">
-              <StudioEditableText
-                isEditing={doing === "rename"}
-                label={t("project.name")}
-                value={name}
-                onEditingChange={(isEditing) =>
-                  setDoing(isEditing ? "rename" : null)
-                }
-                onKeep={(wanted) => void rename(wanted)}
-              />
-            </h2>
-            <p className="text-secondary m-0 mt-0.5 text-sm">{summary}</p>
+            <ProjectName
+              project={project}
+              isEditing={doing === "rename"}
+              onEditingChange={(isEditing) =>
+                setDoing(isEditing ? "rename" : null)
+              }
+            />
+            <ProjectSummary project={project} />
             <ProjectWhere project={project} />
           </div>
           <MoreMenu
@@ -121,5 +93,62 @@ export function ProjectCard({
         standing={standing}
       />
     </article>
+  );
+}
+
+/** Its photos, which open it. */
+function OpenKey({
+  project,
+  takesFocus,
+  opening: { open, isOpening },
+}: ProjectCardProps & { opening: ReturnType<typeof useOpenProject> }) {
+  const t = useWords();
+  const { id, name, local } = project;
+  const isNew = local === null || isUnopened(local);
+  const mark = useId();
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (takesFocus) ref.current?.focus();
+  }, [takesFocus]);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-describedby={isNew ? mark : undefined}
+      aria-label={t("project.open", { name })}
+      className="group relative block w-full cursor-pointer border-0 bg-transparent p-0"
+      disabled={isOpening}
+      onClick={() => void open()}
+    >
+      <ProjectCover id={id} />
+      {isNew && (
+        <span id={mark} className="absolute top-2 left-2">
+          <Badge label={t("project.unopened")} variant="info" />
+        </span>
+      )}
+    </button>
+  );
+}
+
+function ProjectName({
+  project,
+  isEditing,
+  onEditingChange,
+}: Pick<ProjectCardProps, "project"> & {
+  isEditing: boolean;
+  onEditingChange: (isEditing: boolean) => void;
+}) {
+  const t = useWords();
+  const rename = useRenameProject(project);
+  return (
+    <h2 className="m-0 text-base font-medium">
+      <StudioEditableText
+        isEditing={isEditing}
+        label={t("project.name")}
+        value={project.name}
+        onEditingChange={onEditingChange}
+        onKeep={(wanted) => void rename(wanted)}
+      />
+    </h2>
   );
 }

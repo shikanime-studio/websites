@@ -1,10 +1,10 @@
 import type { RecordOfFade } from "./record";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { troubles } from "../../testings/trouble";
 import { emptyRecord } from "./record";
 import { FewestFrames, kindOf, signsOf, StuckAfter } from "./signs";
 import { uncaught } from "./trouble";
-import { troubles } from "./trouble-fixture";
 
 const time = fc.integer({ min: 0, max: 1e12 });
 /** A page that was just loaded, for what goes by the clock. */

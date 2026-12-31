@@ -65,6 +65,7 @@ export const Stages = [
   "frame",
   "lens",
   "shape",
+  "patch",
   "tone",
   "color",
   "detail",
@@ -102,6 +103,19 @@ export type Control =
       readonly amount: string;
       /** Put back for a new picture, which then looks as it is. */
       readonly cleared?: readonly string[];
+    }
+  | {
+      /**
+       * A picture that is made for a part of this photo, which the overlay then
+       * names. Its parameters have no sliders: see `slidersOf`.
+       */
+      readonly kind: "made";
+      readonly label: string;
+      readonly group: string;
+      /** Of whether it is there. */
+      readonly amount: string;
+      /** Of where it lies. */
+      readonly area: readonly string[];
     }
   | CurveControl
   | PointsControl;
@@ -165,6 +179,8 @@ export function paramsOf(control: Control): readonly string[] {
       return placesOf(control.points);
     case "picture":
       return [control.amount, ...(control.cleared ?? [])];
+    case "made":
+      return [control.amount, ...control.area];
     case "wheel":
       return [
         ...[control.hue, control.amount],
@@ -173,7 +189,7 @@ export function paramsOf(control: Control): readonly string[] {
   }
 }
 
-/** The parameters that have a slider: all but the places of points. */
+/** The parameters that have a slider: all but the places of points and pictures. */
 export function slidersOf({
   params,
   controls = [],
@@ -181,6 +197,7 @@ export function slidersOf({
   const placed = new Set(
     controls.flatMap((control) => {
       if (control.kind === "points") return placesOf(control.points);
+      if (control.kind === "made") return paramsOf(control);
       return control.kind === "curve" ? placesOf(control.added) : [];
     }),
   );
@@ -190,6 +207,10 @@ export function slidersOf({
 /** What a module draws a picture with, if it can. */
 export const pictureControlOf = ({ controls = [] }: PluginBase<Params>) =>
   controls.find((control) => control.kind === "picture");
+
+/** What a module covers a part of the photo with, if it does. */
+export const madeControlOf = ({ controls = [] }: PluginBase<Params>) =>
+  controls.find((control) => control.kind === "made");
 
 interface PluginBase<P extends Params> {
   /** Names the module in saved edits and in the shader: letters and digits. */
@@ -350,17 +371,36 @@ export type ShapePlugin<P extends Params = Params> =
   | ShapeBase<P, "faces", Face>
   | ShapeBase<P, "bodies", Body>;
 
+/** Where a picture lies on the photo as it was taken, in fractions of it. */
+export interface PatchArea extends Size {
+  readonly left: number;
+  readonly top: number;
+}
+
+/**
+ * Covers a part of the photo with the picture that its overlay names, through
+ * the mask and the opacity of that. It is done to the photo itself, as spots are
+ * healed, so all steps change what covers it as they do the rest.
+ */
+export interface PatchPlugin<P extends Params = Params> extends PluginBase<P> {
+  readonly kind: "patch";
+  /** Nothing is covered without one. */
+  readonly area: (params: ParamValues<P>) => PatchArea | null;
+}
+
 export type RenderPlugin =
   | ColorPlugin
   | PassPlugin
   | FramePlugin
   | LensPlugin
-  | ShapePlugin;
+  | ShapePlugin
+  | PatchPlugin;
 
 const StageOfKind: Readonly<Record<RenderPlugin["kind"], Stage>> = {
   frame: "frame",
   lens: "lens",
   shape: "shape",
+  patch: "patch",
   color: "color",
   pass: "effect",
 };
@@ -429,6 +469,15 @@ export function defineBodyPlugin(
   plugin: Omit<ShapeBase<Params, "bodies", Body>, "kind" | "of">,
 ): ShapePlugin {
   return { ...plugin, kind: "shape", of: "bodies" };
+}
+
+export function definePatchPlugin<const P extends Params>(
+  plugin: Omit<PatchPlugin<P>, "kind">,
+): PatchPlugin;
+export function definePatchPlugin(
+  plugin: Omit<PatchPlugin, "kind">,
+): PatchPlugin {
+  return { ...plugin, kind: "patch" };
 }
 
 /** Parameters made in a loop, which keep the names that the loop gives. */

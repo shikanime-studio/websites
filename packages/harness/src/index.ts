@@ -4,6 +4,8 @@ export * as BuiltInModel from "./built-in-model";
 export * as Model from "./model";
 /** A model at a provider where the person signed in. */
 export * as OwnKey from "./own-key";
+/** Models there that change a picture. */
+export * as PictureModel from "./picture-model";
 /** Getting such a key by signing in. */
 export * as SignIn from "./sign-in";
 /** What the model can do. */

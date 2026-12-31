@@ -18,6 +18,49 @@ export const photoKey = ({
 const open = (layer: Layer.Layer<KeyValueStore.KeyValueStore>) =>
   Effect.map(Layer.build(layer), Context.get(KeyValueStore.KeyValueStore));
 
+interface Stores {
+  readonly pending: KeyValueStore.KeyValueStore;
+  readonly database: KeyValueStore.KeyValueStore;
+  readonly oneAtATime: Semaphore.Semaphore;
+}
+
+/** Moves what was noted of a photo to the database. */
+const move = Effect.fnUntraced(function* (
+  { pending, database }: Stores,
+  key: string,
+) {
+  const text = yield* pending.get(key);
+  if (text === undefined) return;
+  // Never let a damaged note replace edits that can be read.
+  if (Option.isSome(Schema.decodeUnknownOption(EditsJson)(text))) {
+    yield* database.set(key, text);
+  }
+  // Newer edits may have been noted in the meantime.
+  if ((yield* pending.get(key)) === text) yield* pending.remove(key);
+});
+
+const settle = (stores: Stores, key: string) =>
+  Semaphore.withPermit(stores.oneAtATime, move(stores, key));
+
+/** Notes edits at once, or keeps them where they last if there is no room. */
+const note = (
+  { pending, database, oneAtATime }: Stores,
+  key: string,
+  text: string,
+) =>
+  pending.set(key, text).pipe(
+    // Full or blocked. Only a page that closes now loses the edit.
+    Effect.tapError((error) =>
+      Effect.logWarning("An edit went to the database at once", error),
+    ),
+    Effect.catch((_full) =>
+      Semaphore.withPermit(
+        oneAtATime,
+        Effect.andThen(pending.remove(key), database.set(key, text)),
+      ),
+    ),
+  );
+
 /** Where the edits of every photo are kept. */
 export class EditsStore extends Context.Service<
   EditsStore,
@@ -57,23 +100,10 @@ export class EditsStore extends Context.Service<
         const database = yield* open(saved);
         const pending = KeyValueStore.prefix(yield* open(notes), "fade-edits:");
         const oneAtATime = yield* Semaphore.make(1);
-
-        const move = Effect.fnUntraced(function* (key: string) {
-          const text = yield* pending.get(key);
-          if (text === undefined) return;
-          // Never let a damaged note replace edits that can be read.
-          if (Option.isSome(Schema.decodeUnknownOption(EditsJson)(text))) {
-            yield* database.set(key, text);
-          }
-          // Newer edits may have been noted in the meantime.
-          if ((yield* pending.get(key)) === text) yield* pending.remove(key);
-        });
-        const settle = (key: string) =>
-          Semaphore.withPermit(oneAtATime, move(key));
-
+        const stores: Stores = { pending, database, oneAtATime };
         return EditsStore.of({
           load: Effect.fnUntraced(function* (key) {
-            yield* settle(key);
+            yield* settle(stores, key);
             const text = yield* database.get(key);
             return Schema.decodeUnknownOption(EditsJson)(text);
           }),
@@ -82,25 +112,11 @@ export class EditsStore extends Context.Service<
             Effect.all([pending.keys, database.keys]),
             (all) => new Set(all.flat()),
           ),
-          save: Effect.fnUntraced(function* (key, edits) {
-            const text = Schema.encodeSync(EditsJson)(edits);
-            yield* pending.set(key, text).pipe(
-              // Full or blocked. Only a page that closes now loses the edit.
-              Effect.tapError((error) =>
-                Effect.logWarning(
-                  "An edit went to the database at once",
-                  error,
-                ),
-              ),
-              Effect.catch((_full) =>
-                Semaphore.withPermit(
-                  oneAtATime,
-                  Effect.andThen(pending.remove(key), database.set(key, text)),
-                ),
-              ),
-            );
-            yield* settle(key);
-          }),
+          save: (key, edits) =>
+            Effect.andThen(
+              note(stores, key, Schema.encodeSync(EditsJson)(edits)),
+              settle(stores, key),
+            ),
           remove: (key) =>
             Semaphore.withPermit(
               oneAtATime,

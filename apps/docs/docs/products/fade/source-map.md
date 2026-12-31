@@ -105,6 +105,10 @@ All paths are in
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
 | `src/lib/retouch/bystanders.ts` | strokes over the people in the background |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
+| `src/lib/fill/fill-atoms.ts` | filling a painted part with what a model makes |
+| `src/lib/fill/policy.ts` | how much of the photo is sent, how large, and to which model first |
+| `src/lib/fill/region.ts` | which part of the photo that is. Pure |
+| `src/lib/fill/pictures.ts` | the pictures that are sent, and the one that comes back |
 | `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |
 | `src/lib/reshape/reshape-atoms.ts` | bending the photo on screen while a stroke is made |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
@@ -170,7 +174,9 @@ All paths are in
 | `src/lib/troubleshooting/graphs.ts` | the shapes of the graphs, from those notes. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
-| `src/lib/market/market-store.ts` | what people share on the marketplace, in the database: sending, reviewing and stopping |
+| `src/lib/market/market-store.ts` | what people share, in the database: listing, opening a link, reviewing and stopping |
+| `src/lib/market/send-version.ts` | sending a module or its next version, for a link or for the marketplace |
+| `src/lib/market/sent.ts` | whether what was sent has a link, and for whom the next version is. Pure |
 | `src/lib/market/settings-faults.ts` | what keeps a preset from working for everyone. Pure |
 | `src/lib/market/market-atoms.ts` | what the server says of shared modules, and the copy on the device |
 | `src/lib/market/sendable.ts` | what someone made and can share. Pure |

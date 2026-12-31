@@ -11,6 +11,7 @@ import {
   openSettings,
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
+import { button } from "../testings/controls";
 import {
   addStep,
   changeStep,
@@ -23,7 +24,7 @@ import {
   pageTab,
   photo,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** Editing on a phone held upright, with fingers only. */
 
@@ -82,8 +83,6 @@ const tab = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("button", { name });
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
 const tool = (page: Page, name: string) =>
   page.getByRole("tab", { name, exact: true });
 
@@ -380,6 +379,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
       "Body shape": "Hip width",
+      Fill: "Paint a part to fill",
       Backdrop: "Darker below",
       "Noise reduction": "Color noise",
       Presence: "Clarity",

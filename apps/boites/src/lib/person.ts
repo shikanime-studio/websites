@@ -1,5 +1,4 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../schema";
+import type { Database } from "@shikanime-studio/platform";
 import { and, eq } from "drizzle-orm";
 import { accounts } from "../schema";
 
@@ -9,7 +8,7 @@ import { accounts } from "../schema";
  * Accounts.
  */
 export async function findPerson(
-  db: DrizzleD1Database<Schema>,
+  db: Database.Db,
   userId: string,
 ): Promise<string | null> {
   const [found] = await db

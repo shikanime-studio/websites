@@ -1,4 +1,4 @@
-import type { TestDatabase, TestPerson } from "../sharing/projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 // @vitest-environment node
 import type { ProjectFilesOptions } from "./server";
 import {
@@ -20,7 +20,7 @@ import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { openDatabase } from "../sharing/projects-fixture";
+import { openDatabase } from "../../testings/projects";
 import { makeProject } from "../sharing/shared-projects";
 import { openFiles } from "./server";
 

@@ -649,6 +649,44 @@ of what the largest person does counts as background, by the map of who is where
 - It keeps away from who stays, and nobody's pixels are copied over a hole. So a
   thin rim can be left of someone right behind the costume.
 
+## Filling a part with a model
+
+What a removal can't make up, a model can. It runs at OpenRouter, on the account
+of the person, so nothing passes through us and the studio pays nothing. The
+code is in `src/lib/fill`.
+
+```mermaid
+sequenceDiagram
+  participant A as Atoms
+  participant I as Image worker
+  participant O as OpenRouter
+  A->>I: draw this part of the photo, before all steps
+  I-->>A: bitmap
+  A->>O: the part, its mask and the words
+  O-->>A: picture
+  A->>A: give it the colors of the photo around it, and keep it
+  A->>I: draw the edits, with the picture on its step
+```
+
+- **It is a patch on the photo itself**, in fractions of the photo as it was
+  taken. The engine lays it on before all steps, so each edit, the crop and the
+  lens apply to it, wherever its step is in the graph. It shows only through the
+  painted mask.
+- **The picture isn't in the edits**, as that of a backdrop isn't. The step has
+  the `picture`, and where it lies in the settings of the module `aifill`.
+- **Little is sent**: the painted part with half as much again on each side, in
+  proportions that the model knows, written anew as a JPEG without what the file
+  says. `policy.ts` has the sizes and the models to begin with.
+- **To companies that keep nothing**: each request says `zdr` and
+  `data_collection: "deny"`. A model that none of them runs is refused by
+  OpenRouter, and the page says to choose another one.
+- **Models shift the colors** of all they return. What was not painted says by
+  how much, for each channel, and that is taken back (`blend.ts`).
+- **A paid picture isn't lost** when someone goes on to another photo: it is
+  laid on once its photo is open again, while this page is open.
+- **No assistant can start it**, as it costs money, and copied edits leave it
+  out, as it fits one photo.
+
 ## Changing a shape
 
 The strokes that bend the photo have an overlay of their own, as healed spots do.
@@ -996,14 +1034,23 @@ not known there.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-It keeps **what people share on the marketplace** too, in `src/lib/market`. A
-module keeps its id, and each time it is sent is a new version. An admin accepts
-one version, the one that they saw, and it never changes after that. A version
-that nobody looks at any more loses its code. Whether someone is an admin is
-asked of Accounts each time, and nothing happens while Accounts is away. The
-server reads the settings of a preset, but never runs an effect: that is made in
-the seal, on the device of who sends, reviews or adds it. Only the number of
-times that a module was added is counted.
+It keeps **what people share** too, in `src/lib/market`. A module keeps its id,
+and each time it is sent is a new version, for one of two audiences:
+
+- **The marketplace.** An admin accepts one version, the one that they saw, and
+  it never changes after that.
+- **Who has the link**, which is the address `/modules/<id>`. The version is
+  there at once, and the page says **Not reviewed**, as nobody at the studio
+  looked at it. A newer one takes its place. It is on no list, but it can be
+  reported and stopped like the others. Once the marketplace has a version, the
+  link leads to that, and there is no other one behind it.
+
+A version that nobody looks at any more loses its code. Whether someone is an
+admin is asked of Accounts each time, and nothing happens while Accounts is
+away. The server reads the settings of a preset, but never runs an effect: that
+is made in the seal, on the device of who sends, reviews or adds it. This is why
+an effect that nobody looked at can do no more than one that was accepted. Only
+the number of times that a module was added is counted.
 
 Another app leads here with `/?link=<transfer>`. Fade copies the photos into the
 browser's storage, into a project of their own. A link that was taken in before
@@ -1024,7 +1071,7 @@ other app reaches projects.
 | `/projects`            | leads to `/`, for links from before            |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
-| `/modules/<id>`        | what one does to the open photo, and its switch |
+| `/modules/<id>`        | what one does to the open photo, and its switch. The link to one that is shared |
 | `/modules/send`        | sharing one's own, and how what one sent fared; `?module=` chooses |
 | `/modules/review`      | what people sent and reported, for admins |
 | `/api/models/<id>`     | hands on a model that finds people             |

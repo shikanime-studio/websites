@@ -165,3 +165,9 @@ export function pullHandle(
     bottom: cut(1 - newBottom),
   };
 }
+
+/** What a handle is called, by the sides that it pulls at. */
+export const handleName = ({ x, y }: Handle) =>
+  [["top", "", "bottom"][y + 1], ["left", "", "right"][x + 1]]
+    .filter(Boolean)
+    .join("-") || "middle";
