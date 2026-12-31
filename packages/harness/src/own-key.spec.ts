@@ -7,7 +7,7 @@ import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Conversation from "./conversation";
 import * as OwnKey from "./own-key";
-import { sent } from "./provider-fixture";
+import { sent } from "./testings/provider";
 
 const hosts = {
   openrouter: ["openrouter.ai"],

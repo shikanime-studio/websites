@@ -1,11 +1,11 @@
 // @vitest-environment node
-import type { PersonId } from "./sortie-fixture";
+import type { PersonId } from "../../testings/sorties";
 import { Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { emailOf, NOW, PEOPLE, planned, TOKEN } from "../../testings/sorties";
 import { getShared, listSorties } from "./shown";
-import { emailOf, NOW, PEOPLE, planned, TOKEN } from "./sortie-fixture";
 
 const statuses = fc.constantFrom(
   "requested" as const,

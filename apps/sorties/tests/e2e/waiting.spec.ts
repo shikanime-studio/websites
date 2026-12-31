@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { person, whenAlive } from "./people";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { person } from "../testings/people";
 
 /** What the page asks of the server. */
 const calls = ({ pathname }: URL) => /^\/rpc\/?$/.test(pathname);

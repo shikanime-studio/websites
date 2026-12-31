@@ -1,14 +1,8 @@
 import type { RenderLink, StudioHeaderLink, StudioHome } from "./StudioHeader";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { Fragment } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
-
-const anchor: RenderLink = ({ href, className, children, ...rest }) => (
-  <a className={className} href={href} {...rest}>
-    {children}
-  </a>
-);
+import { browserLink } from "./browser-link";
+import { PageLink } from "./PageLink";
 
 /**
  * The pages that people open most, under the thumb: a bar at the foot of a phone,
@@ -19,7 +13,7 @@ export function StudioTabBar({
   label,
   home,
   tabs,
-  renderLink = anchor,
+  renderLink = browserLink,
 }: {
   /** What screen readers call the bar. */
   label: string;
@@ -35,35 +29,17 @@ export function StudioTabBar({
     : tabs;
   return (
     <nav aria-label={label} className="studio-tabs">
-      {all.map(({ href, label: name, icon, active, disabledMessage }) => {
-        const children = (
-          <>
-            {icon}
-            <span>{name}</span>
-          </>
-        );
-        return disabledMessage === undefined ? (
-          <Fragment key={href}>
-            {renderLink({
-              href,
-              className: "studio-tab",
-              children,
-              ...(active ? { "aria-current": "page" as const } : {}),
-            })}
-          </Fragment>
-        ) : (
-          <Tooltip content={`${name}: ${disabledMessage}`} key={href}>
-            <span
-              aria-disabled="true"
-              className="studio-tab"
-              role="link"
-              tabIndex={0}
-            >
-              {children}
-            </span>
-          </Tooltip>
-        );
-      })}
+      {all.map((tab) => (
+        <PageLink
+          className="studio-tab"
+          key={tab.href}
+          link={tab}
+          renderLink={renderLink}
+        >
+          {tab.icon}
+          <span>{tab.label}</span>
+        </PageLink>
+      ))}
     </nav>
   );
 }

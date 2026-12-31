@@ -20,24 +20,7 @@ export function StudioApps({
   const words = useStudioWords();
   return (
     <>
-      <button
-        aria-label={`${current}: ${words.changeApp}`}
-        className="studio-apps__key"
-        popoverTarget="studio-apps"
-        type="button"
-      >
-        <StudioName name={current} />
-        <svg
-          aria-hidden="true"
-          className="studio-apps__arrow"
-          height="10"
-          viewBox="0 0 10 10"
-          width="10"
-        >
-          <path d="M1 3l4 4 4-4" />
-        </svg>
-        <span className="studio-led studio-led--pulse" />
-      </button>
+      <AppsKey current={current} />
       <nav
         aria-label={words.studioApps}
         className="studio-apps"
@@ -51,22 +34,62 @@ export function StudioApps({
         ) : null}
         <AppsGroup label={words.studioApps}>
           {[studioSite, ...studioApps].map(({ name, href }) => (
-            <a
-              aria-current={name === current ? "true" : undefined}
-              className="studio-apps__link"
+            <AppLink
               href={href}
+              isCurrent={name === current}
               key={name}
-            >
-              <StudioMark app={name} size={20} />
-              {name}
-              <span className="studio-apps__purpose">
-                {words[`purpose.${name}`]}
-              </span>
-            </a>
+              name={name}
+            />
           ))}
         </AppsGroup>
       </nav>
     </>
+  );
+}
+
+/** The name of the app, which is the key to the list. */
+function AppsKey({ current }: { current: string }) {
+  const words = useStudioWords();
+  return (
+    <button
+      aria-label={`${current}: ${words.changeApp}`}
+      className="studio-apps__key"
+      popoverTarget="studio-apps"
+      type="button"
+    >
+      <StudioName name={current} />
+      <svg
+        aria-hidden="true"
+        className="studio-apps__arrow"
+        height="10"
+        viewBox="0 0 10 10"
+        width="10"
+      >
+        <path d="M1 3l4 4 4-4" />
+      </svg>
+      <span className="studio-led studio-led--pulse" />
+    </button>
+  );
+}
+
+function AppLink({
+  name,
+  href,
+  isCurrent,
+}: Pick<(typeof studioApps)[number] | typeof studioSite, "name" | "href"> & {
+  isCurrent: boolean;
+}) {
+  const words = useStudioWords();
+  return (
+    <a
+      aria-current={isCurrent ? "true" : undefined}
+      className="studio-apps__link"
+      href={href}
+    >
+      <StudioMark app={name} size={20} />
+      {name}
+      <span className="studio-apps__purpose">{words[`purpose.${name}`]}</span>
+    </a>
   );
 }
 

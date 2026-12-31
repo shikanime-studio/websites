@@ -96,13 +96,6 @@ you added and used, and when, until your account is deleted.
 - The files that others send you by such a link, with the name and the message
   that they give, for 30 days or until you delete them. Only you see them. Who
   sends them needs no account, and we keep nothing else about them.
-- The files in your drive, if you have one. What you delete stays 30 days in the
-  bin.
-- The files in the folder of a project, and who added each. The people in the
-  project see them.
-- If you connect your Google Drive, those files are kept there. We keep their
-  names and the permission that Google gives us. See
-  [Google](#google-calendar-and-drive).
 
 ### Boites
 
@@ -123,8 +116,10 @@ Photos and edits stay in your browser. They leave it in four cases, and only if
 you start it: when you sync or share a project, whose files are then in the
 [Boites](#boites) of its owner and seen by everyone in it, when
 you open a folder of one of your devices on another, when you send photos with a
-link, which [Transfert](#transfert) then keeps, and when you connect an
-assistant, whose maker then gets the previews that it asks for. Finding faces
+link or to a [sortie](#sorties), which [Transfert](#transfert) then keeps, and
+when you connect an assistant, whose maker then gets the previews that it asks
+for. Photos for a sortie are seen by everyone on it. Fade sees which sorties you
+are on only once you let it, and doesn't keep the list. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
 For photos in a folder on your computer, Fade also saves the finished photo and
@@ -215,16 +210,12 @@ Leaving a plan deletes the times that were read for it. You can take the access
 back at any time on
 [your Google account's page](https://myaccount.google.com/permissions).
 
-If you connect your Google Drive in Transfert, your drive and the folders of your
-projects are kept there. Transfert only reaches the files that it made, and
-nothing else in your Google Drive. It keeps the permission, encrypted, and uses
-it when you, Fade in your name, or the people of your projects open or change
-those files. On their way, the files pass through our servers. When you
-disconnect it, we erase the permission, and the files stay with you.
-
-Boites does the same with a Google Drive that you connect there: it only reaches
-the files that it made, and uses the permission when you, or an app that you let
-use Boites, open or change them, and to erase them once they are out of the bin.
+If you connect your Google Drive in Boites, your files are kept there. Boites only
+reaches the files that it made, and nothing else in your Google Drive. It keeps
+the permission, encrypted, and uses it when you, or an app that you let use
+Boites, open or change those files, and to erase them once they are out of the
+bin. On their way, the files pass through our servers. When you disconnect it, we
+erase the permission, and the files stay with you.
 
 The use and transfer of information received from Google APIs follows the
 [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),

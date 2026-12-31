@@ -76,8 +76,4 @@
     },
   ],
   "placement": { "mode": "smart" },
-  // Google shows it to everyone who connects a drive, so it is no secret.
-  "vars": {
-    "GOOGLE_CLIENT_ID": "822479462122-6u0orolqsqs6ok9vvpvjcag2jgadd9m5.apps.googleusercontent.com",
-  },
 }

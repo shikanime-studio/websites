@@ -3,8 +3,8 @@ import { SortieNotFound } from "@shikanime-studio/sorties-sdk/contract";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { personOf, planned, refusalIn, TOKEN } from "../../testings/sorties";
 import { joinByLink } from "./joining";
-import { personOf, planned, refusalIn, TOKEN } from "./sortie-fixture";
 
 describe("the link of a sortie", () => {
   it("brings someone once, however often they use it", async () => {

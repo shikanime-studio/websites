@@ -3,8 +3,8 @@ import { Effect, Fiber, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import { makeCached, within } from "./cached";
 import { Unavailable } from "./errors";
-import { describeLaws } from "./laws-fixture";
 import { makeMemory } from "./memory";
+import { describeLaws } from "./testings/laws";
 import { makeTiers } from "./tiers";
 import { contentsOf } from "./vfs";
 

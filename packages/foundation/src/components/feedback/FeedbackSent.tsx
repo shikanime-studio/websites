@@ -1,4 +1,4 @@
-import type { Sent } from "./FeedbackForm";
+import type { Sent } from "../../feedback/use-feedback";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";

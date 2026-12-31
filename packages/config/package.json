@@ -33,7 +33,8 @@
     "./tables": "./src/tables.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",
-    "./vitest": "./src/vitest.ts"
+    "./vitest": "./src/vitest.ts",
+    "./when-alive": "./src/testings/when-alive.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

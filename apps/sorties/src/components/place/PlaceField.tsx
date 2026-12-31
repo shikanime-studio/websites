@@ -13,34 +13,37 @@ import { PlaceSearch } from "./PlaceSearch";
 /** Whose names these are, which its licence asks to say. */
 const SOURCE = "© OpenStreetMap";
 
-/** Where it happens: a name to look for, or a tap on the map. */
-export function PlaceField({
-  value,
-  onChange,
-}: {
+interface PlaceFieldProps {
   value: PlaceType | null;
   onChange: (place: PlaceType | null) => void;
-}) {
-  const t = useWords();
-  const hasMap = useHasMap();
-  // Google learns of someone only once they ask for its map.
-  const [isMapOpen, setIsMapOpen] = useState(false);
-  const lastRef = useRef<PlaceType | null>(value);
+}
 
-  function choose(place: PlaceType | null) {
+/** Chooses a place, or a position whose name is looked up. */
+function useChoosing({ value, onChange }: PlaceFieldProps) {
+  const lastRef = useRef<PlaceType | null>(value);
+  const choose = (place: PlaceType | null) => {
     lastRef.current = place;
     onChange(place);
-  }
-
+  };
   /** The position counts at once. Its name follows, if it is still wanted. */
-  function chooseAt(point: Point) {
+  const chooseAt = (point: Point) => {
     const place = placeAt(point);
     choose(place);
     void nameOf(point).then((named) => {
       if (named && lastRef.current === place) choose(named);
     });
-  }
+  };
+  return { choose, chooseAt };
+}
 
+/** Where it happens: a name to look for, or a tap on the map. */
+export function PlaceField(props: PlaceFieldProps) {
+  const { value } = props;
+  const t = useWords();
+  const hasMap = useHasMap();
+  // Google learns of someone only once they ask for its map.
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  const { choose, chooseAt } = useChoosing(props);
   return (
     <div className="flex flex-col gap-3">
       <PlaceSearch onChange={choose} value={value} />

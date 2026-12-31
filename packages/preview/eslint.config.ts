@@ -1,3 +1,7 @@
-import { reactLint, studioLint } from "@shikanime-studio/config/eslint";
+import {
+  reactLint,
+  smallFunctionsLint,
+  studioLint,
+} from "@shikanime-studio/config/eslint";
 
-export default studioLint(reactLint);
+export default studioLint(reactLint, smallFunctionsLint);

@@ -108,13 +108,6 @@ jusqu'à la suppression de votre compte.
   message qu'ils donnent, pendant 30 jours ou jusqu'à ce que vous les supprimiez.
   Vous seul les voyez. Aucun compte n'est nécessaire pour les envoyer, et nous ne
   gardons rien d'autre sur ces personnes.
-- Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
-  30 jours dans la corbeille.
-- Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
-  projet les voient.
-- Si vous connectez votre Google Drive, ces fichiers y sont conservés. Nous
-  gardons leurs noms et l'autorisation que Google nous donne. Voir
-  [Google](#google-agenda-et-drive).
 
 ### Boites
 
@@ -136,10 +129,12 @@ Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
 quatre cas, et seulement si vous le lancez : quand vous synchronisez ou
 partagez un projet, dont les fichiers sont alors dans [Boites](#boites), chez son
 propriétaire, et vus par tous ses membres, quand vous ouvrez un dossier d'un de
-vos appareils sur un autre, quand vous envoyez des photos avec
-un lien, que [Transfert](#transfert) garde alors, et quand vous connectez un
-assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
-visages et les personnes dans une photo se fait sur votre appareil, et
+vos appareils sur un autre, quand vous envoyez des photos avec un lien ou à une
+[sortie](#sorties), que [Transfert](#transfert) garde alors, et quand vous
+connectez un assistant, dont l'éditeur reçoit alors les aperçus qu'il demande.
+Les photos envoyées à une sortie sont vues par tous ses participants. Fade ne
+voit vos sorties que si vous l'y autorisez, et n'en garde pas la liste. Trouver
+les visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
@@ -236,18 +231,13 @@ d'autre ne le reçoit. Quitter une sortie supprime les horaires lus pour elle.
 Vous pouvez retirer l'accès à tout moment sur
 [la page de votre compte Google](https://myaccount.google.com/permissions).
 
-Si vous connectez votre Google Drive dans Transfert, votre drive et les dossiers
-de vos projets y sont conservés. Transfert n'atteint que les fichiers qu'il a
-créés, et rien d'autre dans votre Google Drive. Il garde l'autorisation,
-chiffrée, et s'en sert quand vous, Fade en votre nom ou les membres de vos
-projets ouvrent ou modifient ces fichiers. En chemin, les fichiers passent par
-nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
+Si vous connectez votre Google Drive dans Boites, vos fichiers y sont conservés.
+Boites n'atteint que les fichiers qu'il a créés, et rien d'autre dans votre
+Google Drive. Il garde l'autorisation, chiffrée, et s'en sert quand vous, ou une
+app que vous autorisez à utiliser Boites, ouvrez ou modifiez ces fichiers, et
+pour les effacer une fois sortis de la corbeille. En chemin, les fichiers passent
+par nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
-
-Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
-les fichiers qu'il a créés, et se sert de l'autorisation quand vous, ou une app
-que vous autorisez à utiliser Boites, les ouvrez ou les modifiez, et pour les
-effacer une fois sortis de la corbeille.
 
 L'utilisation et le transfert des informations reçues des API Google respectent
 les

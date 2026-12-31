@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectSteady } from "@shikanime-studio/config/steady-page";
-import { DriveOwner, signIn } from "./people";
+import { signIn } from "./people";
 import { SampleId } from "./sample";
 
 /** What is on the screen while the server takes its time. */
@@ -39,6 +39,6 @@ test.describe("before the page runs", () => {
 test("the pages of who is signed in stay where they are while they load", async ({
   page,
 }) => {
-  await signIn(page, DriveOwner);
-  await expectSteady(page, ["/", "/drive", "/settings", `/t/${SampleId}`]);
+  await signIn(page);
+  await expectSteady(page, ["/", "/settings", `/t/${SampleId}`]);
 });

@@ -8,7 +8,7 @@ import {
   boitesToken,
   hasBoitesAccess,
 } from "@shikanime-studio/foundation/boites/access";
-import { openBoites } from "@shikanime-studio/foundation/boites/permission";
+import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { Plugin } from "@shikanime-studio/plugins";
 import {
   makeTiers,
@@ -109,7 +109,7 @@ const boites: Drive = {
     Effect.ignore({ log: true }),
   ),
   connect: Effect.gen(function* () {
-    if (!hasBoitesAccess()) yield* openBoites;
+    if (!hasBoitesAccess()) yield* boitesPermission.open;
     const person = yield* boitesPerson;
     yield* findPlace;
     yield* keepOwner(BoitesDrive, person);
