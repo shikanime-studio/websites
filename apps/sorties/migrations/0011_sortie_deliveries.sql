@@ -15,11 +15,9 @@ CREATE TABLE `sortie_deliveries` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `sortie_deliveries_transfer_idx` ON `sortie_deliveries` (
     `transfer_id`
 );
---> statement-breakpoint
 CREATE INDEX `sortie_deliveries_sortie_idx` ON `sortie_deliveries` (
     `sortie_id`
 );

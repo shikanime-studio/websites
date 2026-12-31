@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { drizzle } from "drizzle-orm/d1";
@@ -23,18 +23,6 @@ export interface TestPerson {
   readonly email: string;
   /** Of a request that they make while they are signed in. */
   readonly headers: Headers;
-}
-
-const statementsOf = (file: string) =>
-  readFileSync(new URL(file, migrations), "utf8").split(
-    "--> statement-breakpoint",
-  );
-
-async function migrate(DB: Database) {
-  const files = readdirSync(migrations).filter((name) => name.endsWith(".sql"));
-  for (const file of files.sort()) {
-    await DB.batch(statementsOf(file).map((sql) => DB.prepare(sql)));
-  }
 }
 
 const queryOn =
@@ -110,7 +98,7 @@ export async function openAccounts() {
     persist: false,
   });
   const { DB } = platform.env;
-  await migrate(DB);
+  await applyMigrations(DB, migrations);
   const db = drizzle<schema.Schema>(DB);
   const server = serverOn(db);
   const query = queryOn(DB);

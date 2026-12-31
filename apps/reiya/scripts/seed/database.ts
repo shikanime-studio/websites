@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
+import { unstable_splitSqlQuery as statementsOf } from "wrangler";
 import * as schema from "../../src/schema";
 
 const sqlFilesIn = (folder: string) =>
@@ -17,16 +18,14 @@ function attempt(sqlite: DatabaseSync, statement: string, file: string) {
   }
 }
 
-/** Runs every file of a folder, whose statements are kept apart by `between`. */
-function runFolder(sqlite: DatabaseSync, folder: string, between: string) {
+/** Runs every file of a folder. */
+function runFolder(sqlite: DatabaseSync, folder: string) {
   if (!existsSync(folder)) {
     console.error(`⚠️ There is no folder ${folder}.`);
     return;
   }
   for (const file of sqlFilesIn(folder)) {
-    const statements = readFileSync(`${folder}/${file}`, "utf8")
-      .split(between)
-      .filter((statement) => statement.trim() !== "");
+    const statements = statementsOf(readFileSync(`${folder}/${file}`, "utf8"));
     for (const statement of statements) attempt(sqlite, statement, file);
   }
 }
@@ -49,7 +48,7 @@ export type Tables = ReturnType<typeof tablesIn>;
 /** Reiya's database in memory, with what the studio wrote in `seeds`. */
 export function openDatabase() {
   const sqlite = new DatabaseSync(":memory:");
-  runFolder(sqlite, "./migrations", "--> statement-breakpoint");
-  runFolder(sqlite, "./seeds", ";");
+  runFolder(sqlite, "./migrations");
+  runFolder(sqlite, "./seeds");
   return { sqlite, db: tablesIn(sqlite) };
 }

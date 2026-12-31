@@ -72,17 +72,14 @@
           ];
           gitignore = {
             content = [
+              ".alchemy/"
               "apps/fade/.tanstack"
-              "apps/fade/playwright-report"
-              "apps/fade/test-results"
+              "blob-report"
+              "playwright-report"
+              "test-results"
             ];
             templates = [ "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore" ];
           };
-          packages = with pkgs; [
-            google-cloud-sdk
-            imagemagick
-            taze
-          ];
           treefmt.config = {
             programs = {
               sqlfluff = {
@@ -90,54 +87,19 @@
                 enable = true;
               };
               sqlfluff-lint.enable = true;
-              typos.configFile =
-                let
-                  format = pkgs.formats.toml { };
-                  settings = {
-                    files.extend-exclude = [
-                      "apps/accounts/src/worker-configuration.d.ts"
-                      "apps/boites/src/worker-configuration.d.ts"
-                      "apps/hakurei/src/worker-configuration.d.ts"
-                      "apps/links/src/worker-configuration.d.ts"
-                      "apps/reiya/src/worker-configuration.d.ts"
-                      "apps/support/src/worker-configuration.d.ts"
-                      "apps/transfert/src/worker-configuration.d.ts"
-                      "apps/www/src/worker-configuration.d.ts"
-                    ];
-                  };
-                  configFile = format.generate "typos.toml" settings;
-                in
-                "${configFile}";
               wgslfmt.enable = true;
             };
-            settings = {
-              formatter = {
-                # What people read is worded by hand, down to the spaces
-                # between Japanese and numbers.
-                autocorrect.excludes = [
-                  "*.ts"
-                  "*.tsx"
-                  "packages/foundation/src/legal/texts/*"
-                ];
-                # Drizzle reads its own files again, in the order it wrote them,
-                # and a mark between two statements must stay where it is.
-                oxfmt.excludes = [ "apps/*/migrations/*" ];
-                sqlfluff.excludes = [ "apps/*/migrations/*" ];
-                sqlfluff-lint.excludes = [ "apps/*/migrations/*" ];
-              };
-              global.excludes = [
-                "*.gen.ts"
-                "*.svg"
-                ".github/workflows/*"
-                "apps/*/node_modules/*"
-                "packages/*/dist/*"
-                "packages/*/node_modules/*"
-                "packages/design/src/theme/studio.css"
-                "packages/design/src/theme/studio.js"
-                "packages/mcp/src/apps/fade-commands.json"
-                "pnpm-lock.yaml"
+            settings.formatter.autocorrect.options =
+              let
+                json = pkgs.formats.json { };
+                # Between two placeholders, it can't tell that a text is
+                # Japanese, and would make its comma an English one.
+                configFile = json.generate "autocorrect.json" { rules.halfwidth-punctuation = 0; };
+              in
+              [
+                "--config"
+                "${configFile}"
               ];
-            };
           };
         };
         legacyPackages.tests = pkgs.callPackage ./pkgs/tests {

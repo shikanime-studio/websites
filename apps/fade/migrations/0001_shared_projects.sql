@@ -10,12 +10,9 @@ CREATE TABLE `project_member` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `project_member_owner` ON `project_member` (`project_id`)
 WHERE "project_member"."role" = 'owner';
---> statement-breakpoint
 CREATE INDEX `project_member_projects` ON `project_member` (`person_id`);
---> statement-breakpoint
 CREATE TABLE `project` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,

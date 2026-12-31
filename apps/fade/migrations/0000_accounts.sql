@@ -16,14 +16,12 @@ CREATE TABLE `account` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `rate_limits` (
     `id` text PRIMARY KEY NOT NULL,
     `key` text,
     `count` integer,
     `last_request` integer
 );
---> statement-breakpoint
 CREATE TABLE `session` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL,
@@ -37,8 +35,6 @@ CREATE TABLE `session` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);
 CREATE TABLE `user` (
     `id` text PRIMARY KEY NOT NULL,
@@ -49,8 +45,6 @@ CREATE TABLE `user` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);
 CREATE TABLE `verification` (
     `id` text PRIMARY KEY NOT NULL,

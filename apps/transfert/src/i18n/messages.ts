@@ -388,7 +388,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.uploading": "{count}件のファイルを送信中…",
     "send.again": "ほかのファイルを送る",
     "send.tooMany":
-      "1つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
+      "1 つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
     "send.empty": "{name} は空のファイルです。外してください。",
     "send.tooLarge":
       "ファイルが大きすぎます。1つのリンクで端末から送れるのは {limit} までです。",
@@ -410,7 +410,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "waiting.files": "{name}・{count}ファイル",
     "receive.label": "ファイルを受け取る",
     "receive.ready":
-      "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
+      "{count, plural, =1 {ダウンロードできます} other {# 件のファイルを受け取れます}}",
     "receive.expired": "リンクの期限切れ",
     "receive.unknown": "まだ応答がありません",
     "receive.locked": "パスワードが必要です",
@@ -418,7 +418,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "送った人が、このファイルをパスワードで保護しています。",
     "receive.open": "開く",
     "receive.wrong": "パスワードが違います。",
-    "receive.tooFast": "試した回数が多すぎます。1分ほどお待ちください。",
+    "receive.tooFast": "試した回数が多すぎます。1 分ほどお待ちください。",
     "receive.noAnswer":
       "リンクを確認できませんでした。接続が戻ったらもう一度お試しください。",
     "receive.gone": "ファイルが削除されたか、リンクの期限が切れています。",
@@ -472,7 +472,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "requestFailure.LinkGone":
       "ファイルを受け付けられませんでした。もう一度送ってください。",
     "requestFailure.TooFast":
-      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+      "短い間に多く送信しました。1 分ほど待って、もう一度お試しください。",
     "receive.private": "ほかの人宛てのファイルです",
     "receive.privateBody":
       "開けるのは依頼した本人だけです。ご本人の場合はサインインしてください。",
