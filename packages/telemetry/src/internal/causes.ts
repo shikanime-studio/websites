@@ -1,4 +1,4 @@
-import { placesOf } from "./scrub";
+import { bareFile, placesOf } from "./scrub";
 
 /** How far to follow what caused what caused an error. */
 const MostCauses = 5;
@@ -18,8 +18,13 @@ export function causesOf(error: unknown): readonly unknown[] {
  * The first cause is nearest to what broke. What is around it often says only
  * where it was caught.
  */
-export const firstPlacesOf = (causes: readonly unknown[]): string =>
+export const firstPlacesOf = (
+  causes: readonly unknown[],
+  fileOf = bareFile,
+): string =>
   causes
-    .map((error) => (error instanceof Error ? placesOf(error.stack ?? "") : ""))
+    .map((error) =>
+      error instanceof Error ? placesOf(error.stack ?? "", fileOf) : "",
+    )
     .filter((places) => places !== "")
     .at(-1) ?? "";

@@ -2,7 +2,7 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM"],
     "noUncheckedIndexedAccess": true,
-    "types": []
+    "types": ["node"]
   },
   "extends": "@shikanime-studio/config/tsconfig/library.json"
 }

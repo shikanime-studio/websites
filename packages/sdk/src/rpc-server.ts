@@ -2,7 +2,8 @@ import type { Rpc, RpcGroup } from "effect/rpc";
 import type { FromServerEncoded } from "effect/rpc/RpcMessage";
 import { effectTracing } from "@shikanime-studio/devtools/effect";
 import { hiddenDefect } from "@shikanime-studio/std/rpc";
-import { Effect, identity, Layer } from "effect";
+import { Effect, identity, Layer, Option, Tracer } from "effect";
+import { Headers, HttpTraceContext } from "effect/http";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
@@ -46,6 +47,30 @@ const toHttpEffect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
 });
 
 /**
+ * The trace of the app that asks, for ours to say where it goes on. A page asks
+ * too, but nobody keeps its traces, so they lead nowhere.
+ */
+function callerOf({ headers }: Request): Option.Option<Tracer.ExternalSpan> {
+  if (headers.has("sec-fetch-site")) return Option.none();
+  return Option.map(
+    HttpTraceContext.w3c(Headers.fromInput(headers)),
+    // Whether we show our own part is not for the other side to say.
+    ({ traceId, spanId }) =>
+      Tracer.externalSpan({ traceId, spanId, sampled: true }),
+  );
+}
+
+/** Runs an answer as a part of what the app that asks is doing. */
+const calledFrom =
+  (request: Request) =>
+  <A, E, R>(answer: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
+    Option.match(callerOf(request), {
+      onNone: () => answer,
+      onSome: (caller) =>
+        Effect.provideService(answer, Tracer.ParentSpan, caller),
+    });
+
+/**
  * Answers one RPC request, whether it came over the network or from a loader.
  * What the handlers' layer says of logs and traces holds for all of it.
  */
@@ -67,6 +92,6 @@ export function answerRpc<Rpcs extends Rpc.Any, E>(
       Layer.mergeAll(handlers, serialization, effectTracing),
     );
     return yield* Effect.provide(toHttpEffect(group), services);
-  });
+  }).pipe(calledFrom(request));
   return toWebHandler(answer)(request);
 }
