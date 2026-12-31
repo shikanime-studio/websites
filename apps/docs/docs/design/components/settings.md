@@ -68,9 +68,9 @@ StudioSettingsPanel
 ## Good to know
 
 - Import them from `@shikanime-studio/design/settings`.
-- The theme and the language count in every app, and are in
-  [the header](./header.md) of every page, so never add a second switch for
-  them.
+- The theme and the language count in every app, and are behind the key of the
+  settings in [the header](./header.md) of every page, so never add a second
+  switch for them.
 - The name is on the left, and what sets it is on the right, or under the name
   where there is no room.
 - Give a setting a `hint` only for what its name can't say, such as what is

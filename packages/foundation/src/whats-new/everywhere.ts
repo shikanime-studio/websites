@@ -12,6 +12,31 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Fewer icons at the top",
+        text: "The theme and the language are now behind one icon, the two sliders. Press it on any page to turn an app dark or light, or to change its language. Your choice counts in every app.",
+      },
+      fr: {
+        title: "Moins d'icônes en haut",
+        text: "Le thème et la langue sont maintenant derrière une seule icône, les deux curseurs. Appuyez dessus sur n'importe quelle page pour passer en sombre ou en clair, ou pour changer de langue. Votre choix vaut dans toutes les apps.",
+      },
+      ja: {
+        title: "画面の上のアイコンが減りました",
+        text: "テーマと言語は、2本のスライダーのアイコンにまとまりました。どのページからでも、ダークとライトの切り替えや言語の変更ができます。選んだ内容はすべてのアプリで使われます。",
+      },
+    },
+    picture: {
+      src: look,
+      alt: {
+        en: "What the icon opens: the theme, the language and all settings",
+        fr: "Ce que l'icône ouvre : le thème, la langue et tous les réglages",
+        ja: "アイコンから開くパネル。テーマ、言語、すべての設定",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Your visits are no longer recorded",
         text: "Fade, Links and shikanime.studio no longer ask whether they may record your visit, because none of them does. The choice is gone from Settings too.",
       },
@@ -190,31 +215,6 @@ export const everywhere: readonly Change[] = [
         en: "The list behind the name of the app, with Guide and News above the other apps",
         fr: "La liste derrière le nom de l'app, avec le Guide et les Nouveautés au-dessus des autres apps",
         ja: "アプリ名から開く一覧。ほかのアプリの上にガイドと新着情報があります",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Dark or light, in your language",
-        text: "Change both on any page: the half-filled circle is the theme, and the globe is the language. On a phone, both are behind the key of the settings. Your choice counts in every app.",
-      },
-      fr: {
-        title: "Sombre ou clair, dans votre langue",
-        text: "Changez les deux sur n'importe quelle page : le cercle à moitié plein pour le thème, le globe pour la langue. Sur téléphone, ils sont derrière la touche des réglages. Votre choix vaut dans toutes les apps.",
-      },
-      ja: {
-        title: "ダークもライトも、自分の言語で",
-        text: "どのページからでも変更できます。半分塗られた丸がテーマ、地球のマークが言語です。スマートフォンでは、設定のキーの中にあります。選んだ内容はすべてのアプリで使われます。",
-      },
-    },
-    picture: {
-      src: look,
-      alt: {
-        en: "The panel of the settings on a phone, with the theme and the language",
-        fr: "Le panneau des réglages sur téléphone, avec le thème et la langue",
-        ja: "テーマと言語を選べる、スマートフォンの設定パネル",
       },
     },
   },

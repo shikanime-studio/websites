@@ -43,9 +43,8 @@ of its own.
   later. Elsewhere, a change needs a connection.
 - **Can be installed.** In the menu of your browser, choose **Install** or **Add
   to Home screen**.
-- **Speaks your language.** Press the globe in the header for the language,
-  and the half-filled circle for the theme. On a phone, both are behind the key
-  with the two sliders. The other apps follow. Docs is in English only.
+- **Speaks your language.** Press the key with the two sliders in the header for
+  the language and the theme. The other apps follow. Docs is in English only.
 - **Keeps its own data.** Signing out erases what an app kept on your device.
 
 ## Build the apps

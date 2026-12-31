@@ -8,34 +8,19 @@ import { testReportedFailure } from "./reported-failure";
 const settingsName = /^(?:Settings|Réglages|設定)$/;
 const mismatch = /hydrat/i;
 
-/**
- * The key in the header of every app for its settings. It leads there, and on a
- * phone it opens a panel first.
- */
+/** The key in the header of every app that opens the panel of the settings. */
 export const settingsKey = (page: Page) =>
-  page
-    .getByRole("banner")
-    .locator("a, button")
-    .and(
-      page
-        .getByRole("link", { name: settingsName })
-        .or(page.getByRole("button", { name: settingsName })),
-    )
-    .filter({ visible: true });
+  page.getByRole("banner").getByRole("button", { name: settingsName });
 
-/** What a key of the header has opened. */
+/** What that key has opened. */
 const panel = (page: Page) =>
   page.locator(".studio-settings-panel:popover-open");
 
-/** Goes to the settings page, as anyone would at this width. */
+/** Goes to the settings page, as anyone would. */
 export async function openSettings(page: Page) {
-  const key = settingsKey(page);
-  // Without the page's styles, the form for the other width shows too.
-  await expect(key).toHaveCount(1);
   await page.waitForLoadState();
-  const isPanel = (await key.getAttribute("popovertarget")) !== null;
-  await key.click();
-  if (isPanel) await panel(page).locator(".studio-choice--all").click();
+  await settingsKey(page).click();
+  await panel(page).locator(".studio-choice--all").click();
 }
 
 /** An entry in the list of the settings, by its id, in any language. */
@@ -55,19 +40,9 @@ export async function openSection(page: Page, id: string) {
   }).toPass();
 }
 
-/**
- * Opens what the header has for the theme or the language: a key for each, and
- * on a phone the panel of the settings.
- */
-export async function openInNavbar(page: Page, what: "theme" | "language") {
-  const key = page
-    .getByRole("banner")
-    .locator(
-      `[popovertarget="studio-${what}"], [popovertarget="studio-settings"]`,
-    )
-    .filter({ visible: true })
-    .first();
-  await key.click();
+/** Opens the theme and the language, which are behind the settings. */
+export async function openLook(page: Page) {
+  await settingsKey(page).click();
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }
@@ -75,7 +50,7 @@ export async function openInNavbar(page: Page, what: "theme" | "language") {
 /** Chooses a theme by its English name, or a language by its own. */
 export async function chooseInNavbar(page: Page, name: string) {
   const language = languages.find(({ label }) => label === name);
-  const opened = await openInNavbar(page, language ? "language" : "theme");
+  const opened = await openLook(page);
   const link = opened.getByRole("link", { name, exact: true });
   const choice = opened.getByRole("radio", { name, exact: true });
   await expect(link.or(choice)).toBeVisible();
@@ -191,18 +166,28 @@ export function testSharedSettings(
       const signIn = banner
         .getByRole("button", { name: "Sign in" })
         .or(banner.getByRole("link", { name: "Sign in" }));
-      const lookKey = (name: string) =>
-        banner.getByRole("button", { name, exact: true });
       await expect(signIn).toBeVisible();
-      // A phone has no room for these two, which are behind the settings.
-      const look = width < 768 ? [] : [lookKey("Theme"), lookKey("Language")];
       let end = 0;
-      for (const key of [bell, ...look, settingsKey(page), signIn]) {
+      for (const key of [bell, settingsKey(page), signIn]) {
         await expect(key).toBeInViewport({ ratio: 1 });
         const { x, width } = (await key.boundingBox())!;
         expect(x).toBeGreaterThanOrEqual(end);
         end = x + width;
       }
+
+      // The theme and the language are in there, and have no key of their own.
+      for (const name of ["Theme", "Language"]) {
+        await expect(
+          banner.getByRole("button", { name, exact: true }),
+        ).toHaveCount(0);
+      }
+      const look = await openLook(page);
+      await expect(look).toBeInViewport({ ratio: 1 });
+      for (const name of ["Theme", "Language"]) {
+        await expect(look.getByRole("group", { name })).toBeVisible();
+      }
+      await page.keyboard.press("Escape");
+      await expect(look).toHaveCount(0);
 
       const news = page.getByRole("dialog", { name: "Notifications" });
       await expect(async () => {

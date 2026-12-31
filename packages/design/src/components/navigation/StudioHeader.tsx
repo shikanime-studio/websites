@@ -4,7 +4,6 @@ import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { HomeIcon } from "../icons/HomeIcon";
 import { StudioMark } from "../icons/StudioMark";
-import { LookKeys } from "../settings/LookKeys";
 import { SettingsKey } from "../settings/SettingsKey";
 import { StudioApps } from "./StudioApps";
 import { StudioMoreLink } from "./StudioMoreLink";
@@ -69,7 +68,7 @@ export interface StudioHeaderProps {
   attention?: ReactNode;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
-  /** The address of the app's `StudioSettings`, on a key before the user. */
+  /** The address of the app's `StudioSettings`, in what its key opens. */
   settings?: string;
   /** A `StudioUserMenu`, in an app that people sign in to. */
   user?: ReactNode;
@@ -85,8 +84,7 @@ const IconsOnly = "(max-width: 1239.98px)";
  * The bar on top of every app, in one order: the app's logo, which leads to
  * its first page, the app's name, which opens the list of apps, Home and the
  * app's other pages, then the keys in groups: what the app itself needs, what
- * the studio has to tell, how it all looks and works, and the user in the
- * corner.
+ * every app has, and the user in the corner.
  */
 export function StudioHeader({
   brand,
@@ -157,12 +155,7 @@ export function StudioHeader({
               <div className="studio-attention">{attention}</div>
             ) : null}
             {news}
-          </div>
-          <div className="studio-header__group">
-            <LookKeys />
-            {settings ? (
-              <SettingsKey href={settings} renderLink={renderLink} />
-            ) : null}
+            <SettingsKey href={settings} renderLink={renderLink} />
           </div>
           {user ? <div className="studio-header__user">{user}</div> : null}
         </div>

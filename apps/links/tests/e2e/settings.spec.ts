@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import {
   chooseInNavbar,
-  openInNavbar,
+  openLook,
 } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 
@@ -26,7 +26,7 @@ test("a theme that was chosen is there from the first paint of the next page", a
 
   await page.unroute("**/*");
   await page.reload({ waitUntil: "networkidle" });
-  const themes = await openInNavbar(page, "theme");
+  const themes = await openLook(page);
   await expect(themes.getByRole("radio", { name: theme })).toBeChecked();
 });
 
@@ -50,7 +50,7 @@ test("a page works without its scripts", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/shikanime/");
   await expect(page.getByRole("link", { name: "Instagram" })).toBeVisible();
-  const opened = await openInNavbar(page, "language");
+  const opened = await openLook(page);
   await expect(opened.getByRole("link", { name: "Français" })).toBeVisible();
   await context.close();
 });
