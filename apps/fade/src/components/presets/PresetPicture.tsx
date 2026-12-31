@@ -1,6 +1,7 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { StudioPictureLoading } from "@shikanime-studio/design";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useRef } from "react";
 import { useSeen } from "../../hooks/useSeen";
 import { presetPictureAtom } from "../../lib/presets/preset-picture-atoms";
@@ -26,7 +27,12 @@ export function PresetPicture({ fileItem, id }: PresetPictureProps) {
 function Picture({ fileItem, id }: PresetPictureProps) {
   const drawn = useAtomValue(presetPictureAtom(fileItem, id));
   const bitmap = getOrElse(drawn, () => null);
-  return bitmap ? (
-    <PhotoCanvas bitmap={bitmap} className="block h-full w-full object-cover" />
-  ) : null;
+  if (bitmap)
+    return (
+      <PhotoCanvas
+        bitmap={bitmap}
+        className="block h-full w-full object-cover"
+      />
+    );
+  return isInitial(drawn) || drawn.waiting ? <StudioPictureLoading /> : null;
 }

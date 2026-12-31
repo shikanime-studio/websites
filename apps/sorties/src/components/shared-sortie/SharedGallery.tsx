@@ -1,5 +1,5 @@
 import type { SharedSortie } from "../../lib/types";
-import { StudioPanel } from "@shikanime-studio/design";
+import { StudioPanel, StudioPicture } from "@shikanime-studio/design";
 import { Images } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -21,7 +21,7 @@ export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
             // The photo itself, which is still of this app.
             // eslint-disable-next-line studio/leaving-marker
             <a href={src} key={id} rel="noopener noreferrer" target="_blank">
-              <img
+              <StudioPicture
                 alt={t("detail.photoAlt", { number: at + 1 })}
                 className="aspect-[4/5] w-full object-cover"
                 loading="lazy"

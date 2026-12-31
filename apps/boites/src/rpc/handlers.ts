@@ -73,7 +73,7 @@ const boxHandlers = (store: Store, secret: Redacted.Redacted) =>
     pass: ({ box, may }) =>
       Effect.gen(function* () {
         const open = yield* openToPass(store, yield* BoxCaller, box);
-        return yield* givePass(secret, { ...open, may });
+        return yield* givePass(secret, { ...open, may }, store.policy);
       }),
     makeBox: ({ box, owner }) =>
       Effect.gen(function* () {
@@ -151,7 +151,7 @@ const keepHandlers = (store: Store, secret: Redacted.Redacted) =>
       inKept(store, box, { id }, (open) =>
         Effect.andThen(
           needKept(store, open, id),
-          giveKeptPass(secret, { box: open.id, keep: id }),
+          giveKeptPass(secret, { box: open.id, keep: id }, store.policy),
         ),
       ),
     letGo: ({ box, id }) =>

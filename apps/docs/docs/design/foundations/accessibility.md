@@ -5,7 +5,7 @@ position: 5
 # Accessibility
 
 Every part has to work with a finger, a keyboard and a screen reader, in both
-themes and in three languages. The shared parts already do. This page is what to
+themes and in every language. The shared parts already do. This page is what to
 check in your own.
 
 ## What the law asks
@@ -40,6 +40,8 @@ services. The apps meet its rules all the same.
   pixels.
 - Keep the line around what has the focus.
 - What is dragged can also be moved with the arrow keys, or with a slider.
+- What scrolls by itself, such as a wide table, takes the focus and has a name.
+  Tables in Markdown do so by themselves.
 - The first key of a page is `StudioSkip`, which leads past the header to the
   page. `StudioHeader` has it. A page with a header of its own puts it first, and
   gives its `main` the `id` `PageId`.

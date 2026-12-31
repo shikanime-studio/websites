@@ -46,8 +46,8 @@ prefer them to look at a page behind the sign-in.
   `src/rpc` calls
 - `src/rpc` — How the app answers its SDK: `handlers.ts` does the work,
   `server.ts` answers a request, and `client.ts` is how its own pages ask
-- `src/platform.ts` — All that Cloudflare gives the app. Support has it, the
-  others follow: see "Where an app runs" in
+- `src/platform.ts` — All that Cloudflare gives the app. Not every app
+  has it yet: see "Where an app runs" in
   [add-setting](../.claude/skills/add-setting/SKILL.md)
 - `src/i18n` — The words of the app
 - `src/testings` — What only the tests in `src` use, and several of them share:
@@ -76,6 +76,6 @@ one. The same goes for `packages/*/src`.
   the branch `live`, which follows `main` every two hours, and applies the
   migrations before it deploys
 - The terms, the privacy page and the legal notice are in
-  `packages/foundation/src/legal/texts`, in three languages. A change to what an
+  `packages/foundation/src/legal/texts`, in every language. A change to what an
   app keeps about people, for how long, or who else gets it also changes the
   privacy page, and its date

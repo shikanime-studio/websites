@@ -4,8 +4,8 @@ import type {
   ProjectEntry,
   Whereabouts,
 } from "../../lib/projects/project-entries";
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { AvatarGroup } from "@astryxdesign/core/AvatarGroup";
+import { StudioAvatar } from "@shikanime-studio/design";
 import { Cloud, HardDrive, Laptop } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { whereIs } from "../../lib/projects/project-entries";
@@ -32,7 +32,7 @@ export function ProjectWhere({ project }: { project: ProjectEntry }) {
       {people.length > 1 && (
         <AvatarGroup size="xsm">
           {people.map(({ id, name, image }) => (
-            <Avatar key={id} name={name} src={image ?? ""} />
+            <StudioAvatar key={id} name={name} src={image} />
           ))}
         </AvatarGroup>
       )}

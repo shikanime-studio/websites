@@ -23,7 +23,12 @@ export const boitesOfCaller = Layer.unwrap(
         "files",
       ),
     ),
-    ({ token }) => layer({ site: BOITES_SITE, token: Effect.succeed(token) }),
+    ({ token }) =>
+      layer({
+        site: BOITES_SITE,
+        token: Effect.succeed(token),
+        isTraced: true,
+      }),
   ),
 );
 
@@ -38,6 +43,7 @@ export const ownBoites = layer({
   site: BOITES_SITE,
   // The client takes a defect for a lack of network.
   token: Effect.orDie(own.get),
+  isTraced: true,
 });
 
 /** Someone waits meanwhile, and another time does as well. */

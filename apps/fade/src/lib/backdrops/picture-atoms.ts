@@ -2,6 +2,7 @@ import type { Graph, RenderPlugin } from "@shikanime-studio/images";
 import type { Atom, FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { paramValues, pictureControlOf } from "@shikanime-studio/images";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -108,9 +109,9 @@ export const choosePictureAtom = engineRuntime.fn(
     { registry }: FnContext,
   ) {
     const { key } = registry.get(activeEditsAtom) ?? {};
-    const engine = yield* PhotoEngine;
+    const reader = yield* PhotoReader;
     const mimeType = yield* typeOfFile(file);
-    const small = yield* engine.thumbnail({ file, mimeType }, KeptLongEdge);
+    const small = yield* reader.thumbnail({ file, mimeType }, KeptLongEdge);
     const id = yield* keepPicture(small);
     // Firefox asks the user, and nothing here waits for the answer.
     yield* Effect.forkDetach(keepStorage);

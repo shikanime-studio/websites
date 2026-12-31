@@ -1,7 +1,12 @@
 import type { PreviewFile } from "../../file-source";
 import { useAtomValue } from "@effect/atom-react";
-import { getOrElse } from "effect/reactivity/AsyncResult";
-import { useState } from "react";
+import {
+  markOf,
+  StudioPicture,
+  StudioPictureLoading,
+  usePicture,
+} from "@shikanime-studio/design";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { kindOf, mediaTypeOf } from "../../media-type";
 import { previewUrlAtom } from "../../preview-atoms";
 import { FileIcon } from "./FileIcon";
@@ -29,35 +34,46 @@ interface PictureProps {
 }
 
 function Picture({ file, type, isVideo, icon }: PictureProps) {
-  const url = getOrElse(
-    useAtomValue(previewUrlAtom(file.source, type)),
-    () => null,
-  );
-  // Which address could not be shown, so that another one gets its chance.
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!url || failed === url) return icon;
-  const onError = () => setFailed(url);
-  const className = "h-full w-full object-cover";
+  const result = useAtomValue(previewUrlAtom(file.source, type));
+  if (AsyncResult.isInitial(result)) return <StudioPictureLoading />;
+  if (AsyncResult.isFailure(result)) return icon;
+  const { value: url } = result;
   return isVideo ? (
-    // Its first frame. The time makes Safari draw one.
-    <video
-      aria-hidden
-      className={className}
-      muted
-      onError={onError}
-      playsInline
-      preload="metadata"
-      src={`${url}#t=0.001`}
-      tabIndex={-1}
-    />
+    <FirstFrame key={url} icon={icon} url={url} />
   ) : (
-    <img
+    <StudioPicture
       alt=""
-      className={className}
+      className="h-full w-full object-cover"
       decoding="async"
+      fallback={icon}
       loading="lazy"
-      onError={onError}
       src={url}
     />
+  );
+}
+
+/** What a video begins with. */
+function FirstFrame({ url, icon }: { url: string; icon: React.ReactNode }) {
+  const { picture, onLoad, onError } = usePicture(url);
+  if (picture._tag === "Failed") return icon;
+  return (
+    <span
+      className="studio-picture h-full w-full"
+      data-picture={markOf(picture)}
+    >
+      <video
+        aria-hidden
+        className="relative h-full w-full object-cover"
+        muted
+        onError={onError}
+        // Safari on a phone never tells that the frame itself is there.
+        onLoadedMetadata={onLoad}
+        playsInline
+        preload="metadata"
+        // The time makes Safari draw one.
+        src={`${url}#t=0.001`}
+        tabIndex={-1}
+      />
+    </span>
   );
 }

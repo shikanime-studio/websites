@@ -90,6 +90,6 @@ export const openFiles = Effect.fnUntraced(function* (
   const may = mayInProject(role, { photo: ["edit"] }) ? "change" : "look";
   const token = Effect.succeed(yield* accessOf(options, owner.id));
   return yield* askPass(id, may).pipe(
-    Effect.provide(Boxes.layer({ site: options.site, token })),
+    Effect.provide(Boxes.layer({ site: options.site, token, isTraced: true })),
   );
 });

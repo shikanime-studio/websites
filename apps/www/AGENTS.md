@@ -37,6 +37,6 @@ The whole list is "Source map" in
 ## Careful
 
 - Do not use Effect here, so that the page stays small.
-- Change a legal text in all three languages together, with the date at its top.
+- Change a legal text in every language together, with the date at its top.
   Where they differ, the French one counts.
 - Write nothing about the studio that the task does not say.

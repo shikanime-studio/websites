@@ -3,19 +3,21 @@ import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { Module, ModuleWords } from "../../lib/plugins/modules";
 import { useAtomValue } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { isMessageKey, useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
 import { isRewritten } from "../../lib/effects/own-effects";
 import { toolIcon } from "../../lib/icons";
 import { creditIn } from "../../lib/making/credit";
+import { linkedModuleAtom } from "../../lib/market/market-atoms";
 import {
   aboutIn,
   actionUpdateFor,
   presetUpdateFor,
   updateFor,
 } from "../../lib/plugins/marketplace";
-import { modulesAtom } from "../../lib/plugins/module-atoms";
+import { modulesAtAtom, modulesAtom } from "../../lib/plugins/module-atoms";
 import { placeOf } from "../../lib/plugins/modules";
 import { pluginsOffAtom, stoppedHereAtom } from "../../lib/plugins/off-atoms";
 import { useEffectName } from "../effects/useEffectName";
@@ -35,7 +37,33 @@ const PresetIcon = toolIcon("presets");
 const ActionIcon = toolIcon("actions");
 
 /** Every module in the words of the page: first what a photo can show, by name. */
-export function useModules(): readonly ShownModule[] {
+export const useModules = (): readonly ShownModule[] =>
+  useShownModules(useAtomValue(modulesAtom));
+
+/** The module at an address, which may be one that only its link leads to. */
+export function useModuleAt(id: string): {
+  readonly shown: ShownModule | undefined;
+  readonly state: "found" | "gone" | "opening" | "unread";
+  readonly isUnreviewed: boolean;
+} {
+  const linked = useAtomValue(linkedModuleAtom(id));
+  const shown = useShownModules(useAtomValue(modulesAtAtom(id))).find(
+    ({ module }) => module.id === id,
+  );
+  const behind = getOrElse(linked, () => null);
+  const isUnreviewed =
+    behind?.state === "linked" &&
+    !!shown &&
+    "listed" in shown.module &&
+    shown.module.listed === behind.listed;
+  const missing = isInitial(linked) || linked.waiting ? "opening" : "gone";
+  return {
+    ...{ shown, isUnreviewed },
+    state: shown ? "found" : isFailure(linked) ? "unread" : missing,
+  };
+}
+
+function useShownModules(modules: readonly Module[]): readonly ShownModule[] {
   const t = useWords();
   const words = useModuleWords();
   const language = useLanguage();
@@ -43,7 +71,6 @@ export function useModules(): readonly ShownModule[] {
   const presetName = usePresetName();
   const off = useAtomValue(pluginsOffAtom);
   const stoppedHere = useAtomValue(stoppedHereAtom);
-  const modules = useAtomValue(modulesAtom);
   const { changes } = useAtomValue(effectsInDriveAtom);
 
   const nameOf = (module: Module): string => {
@@ -74,25 +101,32 @@ export function useModules(): readonly ShownModule[] {
         return module.listed && aboutIn(module.listed, language);
     }
   };
+  const madeFrom = (source: string): string | undefined => {
+    const credit = creditIn(source);
+    if (!credit) return undefined;
+    const { name, author } = credit;
+    return author === undefined
+      ? t("making.from", { name })
+      : t("making.fromBy", { name, author });
+  };
   const fromOf = (module: Module): string | undefined => {
     if (module._tag === "tool" || module._tag === "part") return undefined;
     if (module._tag === "effect" && !module.effect.origin) {
-      const credit = creditIn(module.effect.source);
-      if (!credit) return t("plugins.yours");
-      const { name, author } = credit;
-      return author === undefined
-        ? t("making.from", { name })
-        : t("making.fromBy", { name, author });
+      return madeFrom(module.effect.source) ?? t("plugins.yours");
     }
     if (!module.listed) {
-      return module.tags.includes("added")
-        ? t("presets.from.marketplace")
-        : undefined;
+      return module.tags.includes("added") ? t("market.fromOthers") : undefined;
     }
     const isChanged = module._tag === "effect" && isRewritten(module.effect);
-    return t(isChanged ? "plugins.rewritten" : "plugins.by", {
-      author: module.listed.author,
-    });
+    const { listed } = module;
+    return [
+      t(isChanged ? "plugins.rewritten" : "plugins.by", {
+        author: listed.author,
+      }),
+      ...(listed._tag === "effect" ? [madeFrom(listed.source)] : []),
+    ]
+      .filter((said) => said !== undefined)
+      .join(" · ");
   };
   /** From the marketplace, or from another device. */
   const hasUpdate = (module: Module): boolean => {

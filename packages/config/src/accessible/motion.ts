@@ -2,7 +2,10 @@ import type { Page } from "@playwright/test";
 
 /** It runs in the page, so it uses nothing from outside. */
 function restless(): string[] {
-  const waiting = "[role=status], [role=progressbar], [aria-busy=true]";
+  // The ring of a picture says the same without a role: `aria-busy` would keep
+  // the words of the picture from who listens, until it is scrolled to.
+  const waiting =
+    "[role=status], [role=progressbar], [aria-busy=true], [data-picture=loading]";
   return document.getAnimations().flatMap(({ effect, playState }) => {
     if (!(effect instanceof KeyframeEffect) || playState !== "running")
       return [];

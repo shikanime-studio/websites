@@ -15,8 +15,6 @@ Open Support at [support.shikanime.studio](https://support.shikanime.studio).
 2. Write what doesn't work, or what you'd like.
 3. Press **Send**.
 
-The same form is in the other apps, on the page **News**.
-
 What you write is a ticket. If you're signed in, it is under **Your tickets**, and
 the bell of every app tells you when we answer. You can write more in it, close
 it, or open it again.

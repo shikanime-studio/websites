@@ -1,17 +1,28 @@
+import type { StorePolicy } from "../lib/policy";
 import type { Storages } from "../lib/storages";
 import type { OpenBox, Store } from "../lib/store";
 import type { Schema } from "../schema";
 import type { Platform } from "./platform";
+import { Settings } from "@shikanime-studio/std";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { openBox } from "../lib/boxes";
+import { pagePolicy, workerPolicy } from "../lib/policy";
 import { r2Storage } from "../lib/r2-storage";
 
 /** Where Boites keeps everything, and who has a box in it. */
 
 export const Quota = 32 * 1024 * 1024;
 
+/** What a Worker follows that is told nothing. */
+export const usualPolicy: StorePolicy = {
+  ...Effect.runSync(Settings.decided({})(workerPolicy)),
+  ...Effect.runSync(Settings.decided({})(pagePolicy)),
+};
+
 interface Room {
+  /** What is not as usual. */
+  readonly policy?: Partial<StorePolicy>;
   /** For each person. */
   readonly quota?: number;
   /** For each person, with credit. */
@@ -30,6 +41,7 @@ export const storeOf = (
     mostOfAll = Number.MAX_SAFE_INTEGER,
     google = "offered",
     ownOf = () => Effect.succeed(null),
+    policy,
   }: Room = {},
 ): Store => ({
   db: drizzle<Schema>(env.DB),
@@ -37,6 +49,7 @@ export const storeOf = (
   quotaOf: () => Effect.succeed(quota),
   creditRoomOf: () => Effect.succeed(creditRoom),
   mostOfAll: Effect.succeed(mostOfAll),
+  policy: { ...usualPolicy, ...policy },
 });
 
 let people = 0;

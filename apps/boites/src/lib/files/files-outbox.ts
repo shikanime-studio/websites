@@ -2,6 +2,7 @@ import type { WriteError } from "@shikanime-studio/vfs";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
+import { PAGE_POLICY } from "../config";
 import { waitingOf } from "./kept-here";
 import { nearFiles } from "./near-files";
 
@@ -40,9 +41,6 @@ const list = (owner: string) =>
     return [{ id: owner, refusal: problem?._tag ?? null, change }];
   });
 
-/** How often it is looked at what has arrived, while there is more to send. */
-const Pause = "1 second";
-
 const send = Effect.fnUntraced(function* (owner: string) {
   if (problems.has(owner)) return;
   const near = yield* nearFiles(owner);
@@ -53,7 +51,7 @@ const send = Effect.fnUntraced(function* (owner: string) {
   let left = yield* count;
   if (left === 0) return;
   const showProgress = Effect.gen(function* () {
-    yield* Effect.sleep(Pause);
+    yield* Effect.sleep(PAGE_POLICY.progressEvery);
     const now = yield* count;
     if (now !== left) yield* changed;
     left = now;

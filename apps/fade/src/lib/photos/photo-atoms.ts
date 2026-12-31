@@ -6,7 +6,7 @@ import type { knownPeopleAtom } from "../people/people-atoms";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import { addedIn, EffectTooSlow } from "@shikanime-studio/images";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect, Result, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
@@ -46,8 +46,8 @@ export const exifAtom = family((item: FileItem) =>
     Effect.gen(function* () {
       const file = yield* get.result(fileAtom(item));
       if (!file) return [];
-      const engine = yield* PhotoEngine;
-      return yield* engine.exif({ file, mimeType: item.mimeType });
+      const reader = yield* PhotoReader;
+      return yield* reader.exif({ file, mimeType: item.mimeType });
     }).pipe(Effect.orElseSucceed(() => [])),
   ),
 );
@@ -207,8 +207,8 @@ const smallPhoto = Effect.fnUntraced(function* (
 ) {
   if (!mimeType?.startsWith("image/")) return null;
   const file = yield* read;
-  const engine = yield* PhotoEngine;
-  const blob = yield* engine.thumbnail({ file, mimeType }, longEdge);
+  const reader = yield* PhotoReader;
+  const blob = yield* reader.thumbnail({ file, mimeType }, longEdge);
   return yield* Effect.acquireRelease(
     Effect.sync(() => URL.createObjectURL(blob)),
     (url) => Effect.sync(() => URL.revokeObjectURL(url)),

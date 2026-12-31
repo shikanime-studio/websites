@@ -48,6 +48,7 @@ button that changes something, `OwnTickets.tsx` beside it a list.
 | a button with only an icon   | `StudioIconButton`, with a `label`                |
 | something that can't be used | show it greyed, with `StudioOff` or `useOnlineOnly` |
 | a link out of the app        | `StudioLeavingLink`, `StudioLeavingButton`        |
+| a picture, or a face         | `StudioPicture`, `StudioAvatar`                   |
 | "loading"                    | `StudioContentLoading`                            |
 | a question mark that explains | `StudioExplain`                                  |
 | the frame of a page          | `PageShell`, `StudioPageHeader`, `StudioPath`     |
@@ -67,6 +68,9 @@ button that changes something, `OwnTickets.tsx` beside it a list.
   Astryx keep their names, such as `isDisabled`
 - **Marked when it leaves** — A button or link that leaves the app is a
   `StudioLeavingButton` or `StudioLeavingLink`, or has `StudioLeaving` in it
+- **A ring until it is there** — A picture with an address is a `StudioPicture`,
+  a face a `StudioAvatar`, and one that the app draws has `StudioPictureLoading`
+  in its place until then
 - **Shared** — What a second app needs goes to `packages/design`, and gets an
   example and a page in the design system of the docs
   (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of

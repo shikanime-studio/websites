@@ -25,7 +25,7 @@ const findRoom = ({ db }: Store, person: string) =>
   );
 
 const googleNow = Effect.fnUntraced(function* (
-  { storages }: Store,
+  { storages, policy }: Store,
   person: string,
 ): Effect.fn.Return<Places["google"], Unavailable> {
   if (storages.google === "unavailable") return "unavailable";
@@ -33,7 +33,7 @@ const googleNow = Effect.fnUntraced(function* (
   if (!own) return "none";
   // Only Google knows whether the permission still holds. The page doesn't wait
   // for all the times that Google is asked again.
-  const answer = Effect.timeout(own.room ?? Effect.void, "2 seconds");
+  const answer = Effect.timeout(own.room ?? Effect.void, policy.googlePatience);
   return yield* Effect.match(answer, {
     onFailure: () => "lost" as const,
     onSuccess: () => "connected" as const,

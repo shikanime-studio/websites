@@ -1,20 +1,35 @@
+import type { ListedPlugin } from "@shikanime-studio/effects/listed";
+import type { AtomContext } from "effect/reactivity/Atom";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
-import { make, withEquality } from "effect/reactivity/Atom";
+import { getOrElse } from "effect/reactivity/AsyncResult";
+import { family, make, withEquality } from "effect/reactivity/Atom";
 import { ownActionsAtom } from "../actions/own-actions";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
-import { sharedModulesAtom } from "../market/market-atoms";
+import { linkedModuleAtom, sharedModulesAtom } from "../market/market-atoms";
 import { presetsAtom } from "../presets/presets";
 import { sameItems } from "../same-items";
 import { listModules } from "./modules";
 import { ownParts } from "./own-parts";
 
-/** Every module there is, on or off, and those that there are to add. */
-export const modulesAtom = make((get) =>
+const listing = (get: AtomContext, linked: ListedPlugin | undefined) =>
   listModules({
     actions: get(ownActionsAtom),
     effects: get(ownEffectsAtom),
     presets: get(presetsAtom),
     parts: ownParts,
     market: [...listedPlugins, ...get(sharedModulesAtom)],
-  }),
-).pipe(withEquality(sameItems));
+    linked,
+  });
+
+/** Every module there is, on or off, and those that there are to add. */
+export const modulesAtom = make((get) => listing(get, undefined)).pipe(
+  withEquality(sameItems),
+);
+
+/** The same on the page of one, which is there too for who has its link. */
+export const modulesAtAtom = family((module: string) =>
+  make((get) => {
+    const linked = getOrElse(get(linkedModuleAtom(module)), () => null);
+    return listing(get, linked?.listed);
+  }).pipe(withEquality(sameItems)),
+);

@@ -22,12 +22,12 @@ has no NixOS: Cluster API, on `nishir`, makes it from ordinary Ubuntu machines.
 ```mermaid
 flowchart LR
   subgraph nishir
-    CP["3 servers: control plane"]
-    BIG["2 nodes: large model"]
-    SMALL["3 nodes: small models"]
+    CP["Servers: control plane"]
+    BIG["Nodes for the large model"]
+    SMALL["Nodes for small models"]
   end
   subgraph kishar
-    PI["3 Raspberry Pis: control plane"]
+    PI["Raspberry Pis: control plane"]
   end
 ```
 
@@ -66,7 +66,7 @@ extra privileges. An app that needs more must ask for it.
 | `configs/`        | their settings: storage classes, issuers, alerts         |
 | `clusters/`       | for each cluster, the list of what it gets               |
 
-An app has three kinds of folder:
+An app has these kinds of folder:
 
 - `base/`: what is the same everywhere
 - `components/`: what the app can do without, such as sign-in, a database or

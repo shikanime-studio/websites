@@ -20,14 +20,10 @@ import { countChange, thisChange } from "./store";
 
 type EntryRow = typeof entries.$inferSelect;
 
-/** Deletions in one answer. */
-export const BinLength = 200;
-
 export const listBin = Effect.fnUntraced(function* (
-  { db }: Store,
+  { db, policy: { mostDeletions } }: Store,
   box: OpenBox,
   before: number | undefined,
-  length = BinLength,
 ): Effect.fn.Return<Bin, Unavailable> {
   const rows = yield* attempt(() =>
     db
@@ -46,16 +42,17 @@ export const listBin = Effect.fnUntraced(function* (
       )
       // Each deletion has one entry that holds the others.
       .orderBy(desc(entries.lastChange))
-      .limit(length + 1),
+      .limit(mostDeletions + 1),
   );
-  const page = rows.slice(0, length);
+  const page = rows.slice(0, mostDeletions);
   return {
     items: page.map((row) => ({
       folder: row.folderId,
       entry: toEntry(row),
       deletedAt: row.deletedAt?.getTime() ?? 0,
     })),
-    next: rows.length > length ? (page.at(-1)?.lastChange ?? null) : null,
+    next:
+      rows.length > mostDeletions ? (page.at(-1)?.lastChange ?? null) : null,
   };
 });
 
@@ -129,16 +126,13 @@ const placeAgain = (
   );
 };
 
-/** Someone may take the name or the folder in between, but not forever. */
-const Tries = 10;
-
 /** Out of the bin again, under a name that is free. */
 export const putBack = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,
   id: string,
 ): Effect.fn.Return<Placed, NotFound | Unavailable> {
-  for (let count = 0; count < Tries; count++) {
+  for (let count = 0; count < store.policy.putBackTries; count++) {
     const row = yield* findAny(store, box, id);
     if (!row) return yield* new NotFound({ id });
     // Also when it is asked again.

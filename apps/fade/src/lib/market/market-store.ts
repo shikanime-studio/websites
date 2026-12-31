@@ -1,22 +1,20 @@
 import type {
   KeptContent,
   Market,
-  NewVersion,
+  OpenedModule,
   Review,
   SentModule,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
+import type { SQL } from "drizzle-orm";
 import type { Database } from "../../platform";
 import {
   KeptContentSchema,
   NoLongerWaiting,
   SharedModuleNotFound,
-  SharedModuleStopped,
-  SharesTooMany,
-  UnfitSettings,
   WordsSchema,
 } from "@shikanime-studio/fade-sdk/shared-module";
-import { and, asc, count, desc, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { Array, Clock, Effect, Option, Schema } from "effect";
 import {
@@ -24,18 +22,12 @@ import {
   sharedModules as shared,
   sharedModuleVersions as versions,
 } from "../../schema";
-import { faultsOfSettings } from "./settings-faults";
 
 /**
  * What people share, in Fade's database. Each change says in its own statement
  * who may make it, and of what: an admin accepts the version that they saw, and
  * not the one that came in between.
  */
-
-/** The most that one person shares. */
-export const MostShared = 50;
-/** How often one module can be sent. */
-export const MostVersions = 200;
 
 type Version = typeof versions.$inferSelect;
 
@@ -82,120 +74,25 @@ const shownNumber = (db: Database) =>
     .from(newer)
     .where(and(eq(newer.moduleId, shared.id), eq(newer.state, "accepted")));
 
+/** Whether there is a version of a module that is one of these. */
+export const hasVersion = (
+  db: Database,
+  states: readonly Version["state"][],
+): SQL =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(newer)
+      .where(and(eq(newer.moduleId, shared.id), inArray(newer.state, states))),
+  );
+
 const isOpen = and(isNull(shared.leftAt), isNull(shared.stoppedAt));
 
-/** Nothing of a version that nobody looks at any more is kept. */
-const emptied = { source: null, settings: null } as const;
+/** What anyone can add, by its link or from the marketplace. Never two. */
+const toAdd = ["accepted", "linked"] as const;
 
-/** Sends a module for the first time, or its next version. */
-export const sendVersion = Effect.fnUntraced(function* (
-  db: Database,
-  user: string,
-  { module, words, content }: NewVersion,
-) {
-  // They go on the photos of others.
-  if (
-    content._tag === "preset" &&
-    faultsOfSettings(content.modules).length > 0
-  ) {
-    return yield* new UnfitSettings();
-  }
-  const now = yield* timeNow;
-  const kind = content._tag;
-  const settings =
-    content._tag === "preset" ? content.modules : (content.shown ?? null);
-  const mine = and(
-    eq(shared.id, module),
-    eq(shared.userId, user),
-    eq(shared.kind, kind),
-    isNull(shared.stoppedAt),
-  );
-  const sent = db
-    .select({ count: count() })
-    .from(newer)
-    .where(eq(newer.moduleId, module));
-  const mayGoOn = sql`exists (select 1 from ${shared} where ${mine})
-    and (${sent}) < ${MostVersions}`;
-  const seconds = Math.floor(now.getTime() / 1000);
-  const [, , made] = yield* Effect.promise(() =>
-    db.batch([
-      // The columns come in the order of the table.
-      db
-        .insert(shared)
-        .select(
-          sql`select ${module}, ${user}, ${kind}, 0, ${seconds}, null, null,
-              null, null
-            where (select count(*) from ${shared} where user_id = ${user})
-              < ${MostShared}`,
-        )
-        .onConflictDoNothing(),
-      db
-        .update(versions)
-        .set({
-          ...emptied,
-          state: sql`case ${versions.state}
-            when 'waiting' then 'replaced' else ${versions.state} end`,
-        })
-        .where(
-          and(
-            eq(versions.moduleId, module),
-            ne(versions.state, "accepted"),
-            mayGoOn,
-          ),
-        ),
-      db
-        .insert(versions)
-        .select(
-          db
-            .select({
-              moduleId: shared.id,
-              number: sql<number>`(select coalesce(max(number), 0) + 1
-                from shared_module_version where module_id = ${module})`.as(
-                "number",
-              ),
-              name: sql`${words.name}`.as("name"),
-              authorName: sql`${words.author}`.as("author_name"),
-              about: sql`${words.about}`.as("about"),
-              tags: sql`${JSON.stringify(words.tags)}`.as("tags"),
-              source:
-                sql`${content._tag === "effect" ? content.source : null}`.as(
-                  "source",
-                ),
-              settings: sql`${settings && JSON.stringify(settings)}`.as(
-                "settings",
-              ),
-              state: sql`'waiting'`.as("state"),
-              sentAt: sql`${seconds}`.as("sent_at"),
-              reviewedAt: sql`null`.as("reviewed_at"),
-              reviewedBy: sql`null`.as("reviewed_by"),
-              note: sql`null`.as("note"),
-            })
-            .from(shared)
-            .where(and(mine, mayGoOn)),
-        )
-        .returning({ number: versions.number }),
-    ]),
-  );
-  const [version] = made;
-  if (version) return version.number;
-  const [there] = yield* Effect.promise(() =>
-    db
-      .select({
-        userId: shared.userId,
-        kind: shared.kind,
-        stoppedAt: shared.stoppedAt,
-      })
-      .from(shared)
-      .where(eq(shared.id, module)),
-  );
-  if (!there) return yield* new SharesTooMany();
-  if (there.userId !== user || there.kind !== kind) {
-    return yield* new SharedModuleNotFound();
-  }
-  return yield* there.stoppedAt === null
-    ? new SharesTooMany()
-    : new SharedModuleStopped();
-});
+/** Nothing of a version that nobody looks at any more is kept. */
+export const emptied = { source: null, settings: null } as const;
 
 /** What everyone can add, and what no device may use any more. */
 export const listMarket = Effect.fnUntraced(function* (db: Database) {
@@ -236,21 +133,57 @@ export const listMarket = Effect.fnUntraced(function* (db: Database) {
   } satisfies Market;
 });
 
+/** What is behind a link, for who has it. */
+export const openModule = Effect.fnUntraced(function* (
+  db: Database,
+  module: string,
+) {
+  const rows = yield* Effect.promise(() =>
+    db
+      .select({ version: versions, added: shared.addedCount })
+      .from(shared)
+      .innerJoin(versions, eq(versions.moduleId, shared.id))
+      .where(and(eq(shared.id, module), isOpen, inArray(versions.state, toAdd)))
+      .orderBy(desc(versions.number))
+      .limit(1),
+  );
+  const [opened] = Array.getSomes(
+    rows.map(({ version, added }) =>
+      Option.map(readVersion(version), (read): OpenedModule => ({
+        ...{ module, added, ...read },
+        state: version.state === "linked" ? "linked" : "accepted",
+      })),
+    ),
+  );
+  return opened ?? (yield* new SharedModuleNotFound());
+});
+
 /** What someone shared, the latest first, with how it fared. */
 export const listSent = Effect.fnUntraced(function* (
   db: Database,
   user: string,
 ) {
+  // What the studio does with one matters more than a link that came after it.
   const last = db
-    .select({ number: sql<number>`max(${newer.number})` })
+    .select({ number: newer.number })
     .from(newer)
-    .where(eq(newer.moduleId, shared.id));
+    .where(eq(newer.moduleId, shared.id))
+    .orderBy(
+      desc(inArray(newer.state, ["waiting", "returned"])),
+      desc(newer.number),
+    )
+    .limit(1);
+  const linked = db
+    .select({ number: newer.number })
+    .from(newer)
+    .where(and(eq(newer.moduleId, shared.id), eq(newer.state, "linked")));
   const rows = yield* Effect.promise(() =>
     db
       .select({
         version: versions,
         module: shared,
         shown: sql<number | null>`(${shownNumber(db)})`,
+        linked: sql<number | null>`(${linked})`,
       })
       .from(shared)
       .innerJoin(
@@ -261,11 +194,12 @@ export const listSent = Effect.fnUntraced(function* (
       .orderBy(desc(versions.sentAt), asc(shared.id)),
   );
   return Array.getSomes(
-    rows.map(({ version, module, shown }) =>
+    rows.map(({ version, module, shown, linked }) =>
       Option.map(wordsOf(version), (words): SentModule => ({
         ...{ module: module.id, number: version.number, words },
         ...{ state: version.state, note: version.note },
         shown: module.leftAt || module.stoppedAt ? null : shown,
+        linked: module.stoppedAt ? null : linked,
         stopped: module.stoppedAt && (module.stopReason ?? ""),
         added: module.addedCount,
       })),
@@ -294,7 +228,7 @@ export const leaveMarket = Effect.fnUntraced(function* (
         .where(
           and(
             eq(versions.moduleId, module),
-            eq(versions.state, "waiting"),
+            inArray(versions.state, ["waiting", "linked"]),
             sql`exists (select 1 from ${shared} where ${mine})`,
           ),
         ),
@@ -310,13 +244,7 @@ export const countAdded = (db: Database, module: string) =>
       db
         .update(shared)
         .set({ addedCount: sql`${shared.addedCount} + 1` })
-        .where(
-          and(
-            eq(shared.id, module),
-            isOpen,
-            sql`(${shownNumber(db)}) is not null`,
-          ),
-        ),
+        .where(and(eq(shared.id, module), isOpen, hasVersion(db, toAdd))),
     ),
   );
 
@@ -347,7 +275,7 @@ export const reportModule = Effect.fnUntraced(function* (
               eq(shared.id, module),
               isNull(shared.stoppedAt),
               // Who added it can still have one that its author took away.
-              sql`(${shownNumber(db)}) is not null`,
+              hasVersion(db, toAdd),
             ),
           ),
       )
@@ -463,6 +391,28 @@ export const acceptVersion = Effect.fnUntraced(function* (
         .set({ state: "accepted", reviewedAt, reviewedBy: admin })
         .where(waitingAs(seen))
         .returning({ number: versions.number }),
+      // Its link leads to the accepted one from now on.
+      db
+        .update(versions)
+        .set({ ...emptied, state: "replaced" })
+        .where(
+          and(
+            eq(versions.moduleId, seen.module),
+            eq(versions.state, "linked"),
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(newer)
+                .where(
+                  and(
+                    eq(newer.moduleId, seen.module),
+                    eq(newer.number, seen.number),
+                    eq(newer.state, "accepted"),
+                  ),
+                ),
+            ),
+          ),
+        ),
     ]),
   );
   if (accepted.length === 0) return yield* new NoLongerWaiting();

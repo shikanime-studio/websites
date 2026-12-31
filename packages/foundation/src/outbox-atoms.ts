@@ -1,17 +1,20 @@
+import type { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import type { Context, Schema } from "effect";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { StudioSession } from "./auth/studio-session";
 import type { ChangeFailed, ChangeLost } from "./failed-change";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
-import { Effect, Exit, Option } from "effect";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
+import { Clock, Effect, Exit, Option, Ref } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { useEffect, useEffectEvent } from "react";
 import { useStudioUser } from "./auth/use-session";
+import { capacityWords } from "./capacity-words";
 import * as Outbox from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
 
@@ -50,6 +53,25 @@ interface OutboxOptions<C, I, E, Refusal, RI, R, ER> extends Omit<
   readonly store?: typeof Outbox.deviceStore;
 }
 
+/** That there was no capacity for the change sent last, or null. */
+type Saturation = Ref.Ref<OutOfCapacity | null>;
+
+/** Notes why a change was not taken, as the outbox only knows that it waits. */
+const noted =
+  <C, E, R>(
+    saturation: Saturation,
+    deliver: (change: C) => Effect.Effect<unknown, E, R>,
+  ) =>
+  (change: C) =>
+    deliver(change).pipe(
+      Effect.tap(() => Ref.set(saturation, null)),
+      Effect.tapError((error) =>
+        Effect.flatMap(Clock.currentTimeMillis, (now) =>
+          Ref.set(saturation, capacityIn(error, now)),
+        ),
+      ),
+    );
+
 /** The outbox itself, which delivers with what the app's client needs. */
 const boxOf = <C, I, E, Refusal, RI, R, ER>({
   deliver,
@@ -76,7 +98,11 @@ export function studioOutbox<C, I, E, Refusal, RI, R, ER>(
   options: OutboxOptions<C, I, E, Refusal, RI, R, ER>,
 ) {
   const { runtime, session, touches } = options;
-  const box = boxOf(options);
+  const saturation: Saturation = Ref.makeUnsafe<OutOfCapacity | null>(null);
+  const box = boxOf({
+    ...options,
+    deliver: noted(saturation, options.deliver),
+  });
 
   const send = Effect.fnUntraced(function* (owner: string) {
     const taken = yield* (yield* box).send(owner);
@@ -109,6 +135,7 @@ export function studioOutbox<C, I, E, Refusal, RI, R, ER>(
     sendAtom: runtime.fn<string>()(send, together),
     dropAtom: runtime.fn<string>()(drop, together),
     againAtom: runtime.fn<{ owner: string; id: string }>()(again, together),
+    saturation: Ref.get(saturation),
   };
 }
 
@@ -125,6 +152,8 @@ export interface StudioOutbox<C, R, E = unknown> {
   readonly sendAtom: Atom.AtomResultFn<string, void, E>;
   readonly dropAtom: Atom.AtomResultFn<string, void, E>;
   readonly againAtom: Atom.AtomResultFn<{ owner: string; id: string }, void, E>;
+  /** That the service had no capacity for the change sent last, or null. */
+  readonly saturation: Effect.Effect<OutOfCapacity | null>;
 }
 
 const nobody = "";
@@ -147,14 +176,21 @@ export function useWaiting<C, R, E>({
  */
 export function usePerform<C, R, E>({
   performAtom,
-}: Pick<StudioOutbox<C, R, E>, "performAtom">) {
+  saturation,
+}: Pick<StudioOutbox<C, R, E>, "performAtom" | "saturation">) {
   const perform = useAtomSet(performAtom, { mode: "promiseExit" });
   const words = useStudioWords();
+  const language = useLanguage();
   const toast = useToast();
   return async (change: C) => {
     const exit = await perform(change);
     if (Exit.isSuccess(exit) && exit.value === "waiting") {
-      toast({ body: words.changeKept, uniqueID: CONNECTION_TOAST });
+      const met = await Effect.runPromise(saturation);
+      const why = met === null ? [] : [capacityWords(met, language)];
+      toast({
+        body: [...why, words.changeKept].join(" "),
+        uniqueID: CONNECTION_TOAST,
+      });
     }
     return exit;
   };
