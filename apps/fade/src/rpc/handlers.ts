@@ -36,13 +36,6 @@ import {
   removePerson,
   renameProject,
 } from "../lib/sharing/shared-projects";
-import {
-  addToShoot,
-  makeShoot,
-  readShoot,
-  removeFromShoot,
-  setCharacters,
-} from "../lib/sharing/shoots";
 import { accounts } from "../schema";
 
 /** Who asks, by their id in Accounts too. Fade reaches all their projects. */
@@ -76,26 +69,11 @@ export const handlersLayer = FadeRpcs.toLayer({
         ...(yield* getProject(db, who, project)),
         invited: yield* listInvited(db, who, project),
         releases: yield* listReleases(db, who, project),
-        shoot: yield* readShoot(db, project),
         you: who.person,
       };
     }),
   makeProject: (made) =>
     Effect.flatMap(asking, ({ db, who }) => makeProject(db, who, made)),
-  makeShoot: (made) =>
-    Effect.flatMap(asking, ({ db, who }) => makeShoot(db, who, made)),
-  setCharacters: ({ project, characters }) =>
-    Effect.flatMap(asking, ({ db, who }) =>
-      setCharacters(db, who, project, characters),
-    ),
-  addToShoot: ({ project, person }) =>
-    Effect.flatMap(asking, ({ db, who }) =>
-      addToShoot(db, who, project, person),
-    ),
-  removeFromShoot: ({ project, person }) =>
-    Effect.flatMap(asking, ({ db, who }) =>
-      removeFromShoot(db, who, project, person),
-    ),
   renameProject: ({ project, name }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       renameProject(db, who, project, name),
@@ -119,7 +97,7 @@ export const handlersLayer = FadeRpcs.toLayer({
       removePerson(db, who, project, who.person),
     ),
   invite: ({ project, ...invited }) =>
-    Effect.flatMap(asking, ({ db, who }) => Effect.asVoid(invite(db, who, project, invited))),
+    Effect.flatMap(asking, ({ db, who }) => invite(db, who, project, invited)),
   cancelInvitation: ({ invitation }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       cancelInvitation(db, who, invitation),

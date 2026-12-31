@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openInNavbar } from "@shikanime-studio/config/settings-page";
-import { enter as enterSignedIn } from "../e2e/accounts";
 import { FakeDrive } from "../e2e/drive";
 import {
   choose,
@@ -11,7 +10,6 @@ import {
   openFolder,
   openSettings,
 } from "../e2e/folder";
-import { fillShoot, somebody } from "./photoshoot";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -107,17 +105,4 @@ test("what is wrong in Fade, and what helps", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => scrollBy(0, 48));
   await shoot(FadeNews, page, "troubleshooting");
-});
-
-test("a photoshoot, with who does what", async ({ browser }) => {
-  const page = await enterSignedIn(browser, somebody(), Wide);
-  await page.goto("/?new=true");
-  await fillShoot(page);
-  await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByRole("button", { name: "More for Figures" }).click();
-  await page.getByRole("menuitem", { name: "People in it" }).click();
-  await expect(page.getByRole("list", { name: "On the shoot" })).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  await page.mouse.move(0, 0);
-  await shoot(FadeNews, page, "photoshoot");
 });

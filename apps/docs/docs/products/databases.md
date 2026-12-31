@@ -32,7 +32,6 @@ flowchart LR
     FP[project]
     FM[project_member]
     FR[project_release]
-    FS[shoot_person]
   end
   subgraph R["reiya"]
     RA[account]
@@ -52,7 +51,6 @@ flowchart LR
   FA -->|account_id| AU
   FM -->|person_id| AU
   FR -->|transfer_id| TT
-  FS -->|person_id| AU
   SF -->|project_id| FP
   TE -->|project| FP
   TT -->|sent_with| AC
@@ -75,7 +73,6 @@ One app owns each thing that several apps use. Only the owner changes it.
 | ----------------- | --------- | ---------------------------------- | ---------------------------- |
 | People            | Accounts  | `user`                             | `user.id`, and `user.username` in addresses |
 | Projects          | Fade      | `project`, `project_member`        | `project.id`                 |
-| Photoshoots       | Fade      | `shoot`, `shoot_character`, `shoot_person` | nothing yet          |
 | Shared effects and presets | Fade | `shared_module`, `shared_module_version` | nothing             |
 | Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
 | Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
@@ -100,7 +97,6 @@ which may be gone, so the code that reads it handles that.
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
 | `drive_entry.project`, `drive_upload.project`, `drive_home.project` in Transfert | `project.id` of Fade | the files are deleted when the owner next lists their projects, and kept 30 days |
 | `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
-| `shoot_person.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
 | `project_release.sender_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
 | `project_release.transfer_id` in Fade | `transfer.id` of Transfert | the row stays until the link would have ended, as Transfert doesn't tell |
 | `project.made_with` in Fade | `oauth_client.client_id` of Accounts | the project stays |
@@ -225,9 +221,6 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | `project_member`     | who is in it, and what they may do                | with `project`            |
 | `project_invitation` | an address that is invited                        | with `project`, or in 14 days |
 | `project_release`    | a link with finished photos that were sent from it | with `project`, or after the link ended |
-| `shoot`              | that a project is a photoshoot                    | with `project`            |
-| `shoot_character`    | who is played there, in their order               | with `shoot`              |
-| `shoot_person`       | who does what there, with an account or without; their invitation, until they answer | with `shoot` |
 | `shared_module`      | an effect or a preset that someone shares, and whether it is still offered | with `user` |
 | `shared_module_version` | it as it was sent once, and what an admin said | with `shared_module`, or `user` |
 | `shared_module_report` | what someone found wrong with it, until an admin looked | with `shared_module`, or `user` |

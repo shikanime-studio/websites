@@ -27,15 +27,6 @@ its people, and what each of them may do. Its files are in
 People see each other's name and picture, not their address. Who is removed
 loses the files within a minute.
 
-## See who is on a photoshoot
-
-When the project [is a photoshoot](./projects.md#plan-a-photoshoot), its page
-also shows its characters and who does what. Its owner adds and removes them.
-Nobody else sees the address that someone was invited with, only their name.
-
-Taking someone off the shoot leaves them in the project. To take them out of it
-too, remove them under **People**.
-
 ## Leave or delete a project
 
 A project has one owner, who can't leave it, only delete it. Everyone else can

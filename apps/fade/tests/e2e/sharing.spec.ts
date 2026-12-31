@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { enter } from "./accounts";
+import { answerForAccounts } from "./accounts";
 
 /** Sharing a project with someone. The test answers as Accounts. */
 
@@ -29,6 +29,30 @@ const sent = fc.record({
     .integer({ min: 1, max: 30 })
     .map((days) => Date.now() + days * 86_400_000),
 });
+
+const phone = { width: 390, height: 844 };
+
+/** The page of shared projects, for who just signed in there. */
+async function enter(
+  browser: Browser,
+  person: { readonly sub: string; readonly name: string },
+): Promise<Page> {
+  const context = await browser.newContext({ viewport: phone });
+  const page = await context.newPage();
+  const accounts = await answerForAccounts(person);
+  try {
+    await page.goto("/shared");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "Sign in" })
+      .click();
+    await expect(page.getByLabel("Name of the project")).toBeVisible();
+  } finally {
+    accounts.closeAllConnections();
+    accounts.close();
+  }
+  return page;
+}
 
 test("someone shares a project, and a guest joins it", async ({ browser }) => {
   test.slow();

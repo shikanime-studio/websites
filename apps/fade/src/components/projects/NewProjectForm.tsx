@@ -8,7 +8,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNewProject } from "../../hooks/projects/useNewProject";
 import { useWords } from "../../i18n/messages";
-import { NewShootFields } from "../photoshoot/NewShootFields";
 import { AddPhotos } from "./AddPhotos";
 import { PickedList } from "./PickedList";
 
@@ -63,14 +62,8 @@ export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
                   isDisabled={project.isCreating}
                   onPick={project.add}
                 />
-                <Text type="supporting">
-                  {t(project.shoot.isOn ? "shoot.photosLater" : "add.copies")}
-                </Text>
+                <Text type="supporting">{t("add.copies")}</Text>
               </div>
-              <NewShootFields
-                asked={project.shoot}
-                isDisabled={project.isCreating}
-              />
               {project.error && <Banner status="error" title={project.error} />}
             </div>
           </LayoutContent>
@@ -78,7 +71,7 @@ export function NewProjectForm({ onClose, ...asked }: NewProjectFormProps) {
         footer={
           <LayoutFooter>
             <Button
-              isDisabled={!project.isReady}
+              isDisabled={project.picked.length === 0}
               isLoading={project.isCreating}
               label={t("project.create")}
               type="submit"

@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtomSet } from "@effect/atom-react";
-import { EmailSchema } from "@shikanime-studio/fade-sdk/shoot";
+import { EmailSchema } from "@shikanime-studio/fade-sdk/contract";
 import { Option, Schema } from "effect";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";

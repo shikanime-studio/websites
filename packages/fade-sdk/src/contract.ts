@@ -29,13 +29,14 @@ import {
   SharesTooMany,
   UnfitSettings,
 } from "./shared-module";
-import {
-  CharactersSchema,
-  EmailSchema,
-  NewShootPersonSchema,
-  NewShootSchema,
-  ShootSchema,
-} from "./shoot";
+
+/** What looks like an address. Whether it is one shows when they sign in. */
+export const EmailSchema = Schema.Trim.check(
+  Schema.isPattern(/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/, {
+    message: "Expected an email address",
+  }),
+  Schema.isMaxLength(254),
+);
 
 /** Someone who was invited to a project and did not answer yet. */
 const InvitedSchema = Schema.Struct({
@@ -59,8 +60,6 @@ const ProjectPageSchema = Schema.Struct({
   invited: Schema.Array(InvitedSchema),
   /** What was sent of its photos and can still be had, the latest first. */
   releases: Schema.Array(ProjectReleaseSchema),
-  /** What makes it a photoshoot, or null for any other project. */
-  shoot: Schema.NullOr(ShootSchema),
   /** Which of its people is asking. */
   you: Schema.String,
 });
@@ -149,29 +148,6 @@ const people = RpcGroup.make(
     payload: NewProjectSchema,
     success: ProjectSchema,
     error: Schema.Union([NotAllowedInProject, TooMany]),
-  }),
-  /** Asked again with the same id it is the same one, and its people stay. */
-  Rpc.make("makeShoot", {
-    payload: Schema.Struct({
-      id: Schema.String.check(Schema.isUUID()),
-      name: ProjectName,
-      shoot: NewShootSchema,
-    }),
-    success: ProjectSchema,
-    error: Schema.Union([ChangeError, TooMany]),
-  }),
-  Rpc.make("setCharacters", {
-    payload: Schema.Struct({ ...inProject, characters: CharactersSchema }),
-    error: ChangeError,
-  }),
-  Rpc.make("addToShoot", {
-    payload: Schema.Struct({ ...inProject, person: NewShootPersonSchema }),
-    error: Schema.Union([ChangeError, TooMany]),
-  }),
-  /** They stay in the project. */
-  Rpc.make("removeFromShoot", {
-    payload: Schema.Struct(person),
-    error: PersonError,
   }),
   Rpc.make("renameProject", {
     payload: Schema.Struct({ ...inProject, name: ProjectName }),

@@ -366,8 +366,6 @@ export interface ProjectToMake {
   readonly picked: readonly Picked[];
   /** Whether it takes the place of the photos on screen, which it is made of. */
   readonly isOfOpen: boolean;
-  /** The shared project that it is the photos of. They can come later then. */
-  readonly shared?: string | undefined;
 }
 
 /** The project that was made last, until its card has pictures. */
@@ -376,18 +374,13 @@ const madePlaceAtom = keepAlive(make<ProjectPlace | null>(null));
 /** Makes a project of what was picked. What is open stays open. */
 export const createProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (
-    { name, picked, isOfOpen, shared }: ProjectToMake,
+    { name, picked, isOfOpen }: ProjectToMake,
     { registry }: FnContext,
   ) {
     const additions = yield* additionsOf(picked);
-    if (additions.length === 0 && shared === undefined) {
-      return yield* new NothingPicked();
-    }
+    if (additions.length === 0) return yield* new NothingPicked();
     const project = yield* withAdditions(
-      {
-        ...createProject(name, systemStamp, registry.get(exportOptionsAtom)),
-        ...(shared !== undefined && { shared }),
-      },
+      createProject(name, systemStamp, registry.get(exportOptionsAtom)),
       additions,
       registry,
     );

@@ -15,7 +15,6 @@ import {
   projectInvitations,
   projectMembers,
   projects,
-  shootPeople,
   users,
 } from "../../schema";
 import { allowed, MostPeople, MostProjects, refusal } from "./shared-projects";
@@ -51,14 +50,10 @@ const isFor = (db: Database, { user }: Guest) =>
       ),
   );
 
-/** Who of the project signs in with this address, by their id in Accounts. */
-export const memberWith = async (
-  db: Database,
-  project: string,
-  email: string,
-): Promise<string | null> => {
-  const [found] = await db
-    .select({ person: projectMembers.personId })
+/** Who signs in with this address is in the project already. */
+const isIn = async (db: Database, project: string, email: string) => {
+  const found = await db
+    .select({ one: sql`1` })
     .from(projectMembers)
     .innerJoin(
       accounts,
@@ -71,17 +66,14 @@ export const memberWith = async (
     .where(
       and(
         eq(projectMembers.projectId, project),
-        eq(sql`lower(${users.email})`, email.toLowerCase()),
+        eq(sql`lower(${users.email})`, email),
       ),
     )
     .limit(1);
-  return found?.person ?? null;
+  return found.length > 0;
 };
 
-/**
- * An invitation again, for the same address, takes the place of the first. Says
- * which one waits for them.
- */
+/** An invitation again, for the same address, takes the place of the first. */
 export const invite = Effect.fnUntraced(function* (
   db: Database,
   guest: Guest,
@@ -91,8 +83,7 @@ export const invite = Effect.fnUntraced(function* (
   const action: ProjectAction = { invitation: ["create"] };
   yield* refusal(db, guest, project, action);
   const email = invited.email.toLowerCase();
-  const inside = yield* Effect.promise(() => memberWith(db, project, email));
-  if (inside !== null) {
+  if (yield* Effect.promise(() => isIn(db, project, email))) {
     return yield* new AlreadyInProject();
   }
   const now = Date.now();
@@ -147,7 +138,7 @@ export const invite = Effect.fnUntraced(function* (
         .returning({ id: projectInvitations.id }),
     ]),
   );
-  if (made[0]) return made[0].id;
+  if (made.length > 0) return;
   yield* refusal(db, guest, project, action);
   return yield* new TooMany();
 });
@@ -240,19 +231,7 @@ export const acceptInvitation = Effect.fnUntraced(function* (
   invitation: string,
 ) {
   const isMine = mineAndOpen(db, guest, invitation);
-  /** Whoever finds no room is not in it, and is still invited. */
-  const isInside = exists(
-    db
-      .select({ one: sql`1` })
-      .from(projectMembers)
-      .where(
-        and(
-          eq(projectMembers.projectId, projectInvitations.projectId),
-          eq(projectMembers.personId, guest.person),
-        ),
-      ),
-  );
-  const [, , gone] = yield* Effect.promise(() =>
+  const [, gone] = yield* Effect.promise(() =>
     db.batch([
       db
         .insert(projectMembers)
@@ -285,27 +264,24 @@ export const acceptInvitation = Effect.fnUntraced(function* (
             ),
         )
         .onConflictDoNothing(),
-      // While the invitation is there: it says who of the shoot they are.
-      db
-        .update(shootPeople)
-        .set({ personId: guest.person })
-        .where(
-          exists(
-            db
-              .select({ one: sql`1` })
-              .from(projectInvitations)
-              .where(
-                and(
-                  isMine,
-                  isInside,
-                  eq(projectInvitations.id, shootPeople.invitationId),
-                ),
-              ),
-          ),
-        ),
       db
         .delete(projectInvitations)
-        .where(and(isMine, isInside))
+        .where(
+          and(
+            isMine,
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(projectMembers)
+                .where(
+                  and(
+                    eq(projectMembers.projectId, projectInvitations.projectId),
+                    eq(projectMembers.personId, guest.person),
+                  ),
+                ),
+            ),
+          ),
+        )
         .returning({ id: projectInvitations.id }),
     ]),
   );

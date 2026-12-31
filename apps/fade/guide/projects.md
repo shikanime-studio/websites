@@ -45,24 +45,6 @@ the header, and the first tab at the foot of a phone. To return to the open one
 from there, press **Library** or **Edit**. They are greyed until a project is
 open.
 
-## Plan a photoshoot
-
-A project can be a photoshoot, with its characters and the people who come. Sign
-in first, as others see it too.
-
-1. In the window **New project**, turn on **This is a photoshoot**.
-2. Write the characters, and press `Enter` after each one.
-3. Say what you do there: photographer, cosplayer or assistant.
-4. Add the others by their name. By their email address, they're also invited to
-   the project, and can look at it once they join.
-5. Press **Create project**. You can add photos later.
-
-![The window for a new project, as a photoshoot with two characters and three people.](./images/new-photoshoot.webp)
-
-To see or change the shoot, press the dots on the project's card, and then
-**People in it**. Only who made it can change it. See
-[Share a project](./share-projects.md).
-
 ## Add photos
 
 In the **Library**, press **Add photos**, and choose them the same way as at the

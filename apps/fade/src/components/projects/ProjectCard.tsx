@@ -6,7 +6,6 @@ import {
   StudioEditableText,
 } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { useOpenProject } from "../../hooks/projects/useOpenProject";
 import { useRenameProject } from "../../hooks/projects/useRenameProject";
@@ -25,8 +24,7 @@ export function ProjectCard({
   takesFocus: boolean;
 }) {
   const t = useWords();
-  const { id, name, photos, editedAt, shared } = project;
-  const navigate = useNavigate();
+  const { id, name, photos, editedAt } = project;
   const isNew = isUnopened(project);
   const { open, isOpening } = useOpenProject(project);
   const rename = useRenameProject(project);
@@ -43,18 +41,6 @@ export function ProjectCard({
   }, [takesFocus]);
 
   const items = [
-    ...(shared === undefined
-      ? []
-      : [
-          {
-            label: t("project.people"),
-            onClick: () =>
-              void navigate({
-                to: "/shared/$project",
-                params: { project: shared },
-              }),
-          },
-        ]),
     { label: t("project.rename"), onClick: () => setDoing("rename") },
     { label: t("project.delete"), onClick: () => setDoing("delete") },
   ];

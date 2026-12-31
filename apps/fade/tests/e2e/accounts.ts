@@ -1,10 +1,8 @@
-import type { Browser, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { setTimeout } from "node:timers/promises";
-import { expect } from "@playwright/test";
 import {
   developmentPorts,
   developmentSite,
@@ -93,26 +91,4 @@ export async function answerForAccounts(person: { readonly sub: string }) {
       await setTimeout(250);
     }
   }
-}
-
-/** Fade in a browser of their own, a phone if not said, once they signed in. */
-export async function enter(
-  browser: Browser,
-  person: { readonly sub: string },
-  viewport = { width: 390, height: 844 },
-): Promise<Page> {
-  const page = await (await browser.newContext({ viewport })).newPage();
-  const accounts = await answerForAccounts(person);
-  try {
-    await page.goto("/shared");
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: "Sign in" })
-      .click();
-    await expect(page.getByLabel("Name of the project")).toBeVisible();
-  } finally {
-    accounts.closeAllConnections();
-    accounts.close();
-  }
-  return page;
 }

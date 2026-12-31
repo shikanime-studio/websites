@@ -10,7 +10,6 @@
     "./releases": "./src/releases.ts",
     "./roles": "./src/roles.ts",
     "./shared-module": "./src/shared-module.ts",
-    "./shoot": "./src/shoot.ts",
     "./take-link": "./src/take-link.ts"
   },
   "scripts": {

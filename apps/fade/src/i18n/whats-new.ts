@@ -16,36 +16,10 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import boites from "../../whats-new/images/boites.webp";
 import layers from "../../whats-new/images/layers.webp";
-import photoshoot from "../../whats-new/images/photoshoot.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
-        title: "Make a project for a photoshoot",
-        text: "In New project, turn on “This is a photoshoot”. Write the characters, and add who comes by name or email. You can add the photos after the day. Later, find it all under “People in it”, behind the dots on the project.",
-      },
-      fr: {
-        title: "Créez un projet pour une séance photo",
-        text: "Dans Nouveau projet, activez « C'est une séance photo ». Écrivez les personnages, et ajoutez les participants par nom ou par e-mail. Les photos peuvent venir après le jour J. Vous retrouvez tout sous « Ses membres », derrière les points du projet.",
-      },
-      ja: {
-        title: "撮影のためのプロジェクトを作成",
-        text: "「新規プロジェクト」で「これは撮影です」をオンにします。キャラクターを書き、参加者を名前かメールで追加してください。写真は撮影のあとで追加できます。あとから見るときは、プロジェクトの点のメニューから「メンバー」を開きます。",
-      },
-    },
-    picture: {
-      src: photoshoot,
-      alt: {
-        en: "The page of a photoshoot, with two characters and three people",
-        fr: "La page d'une séance photo, avec deux personnages et trois personnes",
-        ja: "撮影のページ。キャラクターが2人、参加者が3人",
-      },
-    },
-  },
   {
     doneOn: "2026-12-30",
     words: {

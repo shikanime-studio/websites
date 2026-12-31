@@ -103,58 +103,6 @@ export const projectReleases = sqliteTable(
   (table) => [primaryKey({ columns: [table.projectId, table.transferId] })],
 );
 
-/** What makes a project a photoshoot. */
-export const shoots = sqliteTable("shoot", {
-  projectId: text("project_id")
-    .primaryKey()
-    .references(() => projects.id, { onDelete: "cascade" }),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-});
-
-/** Who is photographed as whom, in the words of whoever wrote it. */
-export const shootCharacters = sqliteTable(
-  "shoot_character",
-  {
-    projectId: text("project_id")
-      .notNull()
-      .references(() => shoots.projectId, { onDelete: "cascade" }),
-    /** From 0, in the order that they are shown. */
-    position: integer("position").notNull(),
-    name: text("name").notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.projectId, table.position] })],
-);
-
-/**
- * Who does what on a shoot. They may have no account: the photographer has to
- * know who comes all the same.
- */
-export const shootPeople = sqliteTable(
-  "shoot_person",
-  {
-    id: text("id").primaryKey(),
-    projectId: text("project_id")
-      .notNull()
-      .references(() => shoots.projectId, { onDelete: "cascade" }),
-    /** Their id in Accounts, once they are in the project. */
-    personId: text("person_id"),
-    name: text("name").notNull(),
-    task: text("task", {
-      enum: ["photographer", "cosplayer", "assistant"],
-    }).notNull(),
-    /** The one that they have not answered. It knows their address. */
-    invitationId: text("invitation_id").references(
-      () => projectInvitations.id,
-      { onDelete: "set null", onUpdate: "cascade" },
-    ),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("shoot_person_project").on(table.projectId),
-    index("shoot_person_invitation").on(table.invitationId),
-  ],
-);
-
 /**
  * What someone shares on the marketplace: an effect or a preset. What it is now
  * is in its versions. The row stays when they take it away, for who has it.
@@ -250,9 +198,6 @@ export interface Schema extends Record<string, unknown> {
   projectMembers: typeof projectMembers;
   projectInvitations: typeof projectInvitations;
   projectReleases: typeof projectReleases;
-  shoots: typeof shoots;
-  shootCharacters: typeof shootCharacters;
-  shootPeople: typeof shootPeople;
   sharedModules: typeof sharedModules;
   sharedModuleVersions: typeof sharedModuleVersions;
   sharedModuleReports: typeof sharedModuleReports;

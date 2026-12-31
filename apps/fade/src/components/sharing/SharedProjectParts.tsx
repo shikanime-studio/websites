@@ -6,7 +6,6 @@ import { StudioPageHeader } from "@shikanime-studio/design";
 import { useSharedAbout } from "../../hooks/sharing/useSharedAbout";
 import { useWords } from "../../i18n/messages";
 import { TRANSFERT_SITE } from "../../lib/config";
-import { ShootSection } from "../photoshoot/ShootSection";
 import { EndShared } from "./EndShared";
 import { InviteSomeone } from "./InviteSomeone";
 import { SharedName } from "./SharedName";
@@ -21,11 +20,6 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
     <>
       <StudioPageHeader title={project.name} lede={about(project)} />
       <div className="flex max-w-3xl flex-col gap-6">
-        {project.shoot && (
-          <Card padding={5}>
-            <ShootSection project={project} shoot={project.shoot} />
-          </Card>
-        )}
         <Card padding={5}>
           <div className="flex flex-col gap-2">
             <Text weight="semibold">{t("sharing.people")}</Text>
