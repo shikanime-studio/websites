@@ -174,9 +174,7 @@ All paths are in
 | `src/lib/projects/project-entries.ts` | the projects of the device and of the server as one list. Pure |
 | `src/lib/project-files/server.ts` | lets the people of a project reach its files in Boites |
 | `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
-| `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
 | `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
-| `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
 | `src/rpc/contract.ts`      | what the pages of Fade ask its server                |
 | `src/schema.ts`            | the tables of its database                          |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |

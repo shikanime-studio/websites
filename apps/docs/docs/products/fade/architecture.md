@@ -951,9 +951,6 @@ not known there.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-The table `project_release` is of before: nothing in Fade's pages fills it any
-more. Its rows and the call `releases` below stay until Sorties no longer asks.
-
 It keeps **what people share on the marketplace** too, in `src/lib/market`. A
 module keeps its id, and each time it is sent is a new version. An admin accepts
 one version, the one that they saw, and it never changes after that. A version
@@ -971,18 +968,9 @@ is only opened. The page asks Transfert itself at
 files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
 which it knows who gave the password of a link.
 
-The other apps reach projects with Effect RPC
-at `/rpc/projects`, for someone who allowed it in Accounts:
-
-- The calls are in `packages/fade-sdk/src/projects.ts`, for both sides.
-- `fade.projects.read` lets an app see every project of the person.
-  `fade.projects.make` lets it make projects, and see and change only those.
-- `releases` gives what was sent of a project and can still be had. `transferUrl`
-  in `packages/transfert-sdk/src/transfer.ts` makes the address of one.
-- People are known by their id in Accounts, so someone who never opened Fade can
-  be in a project. They have the name that the app gave, until they sign in.
-- A project has one owner, which the database checks. Making it again with the
-  same id gives the one that is there.
+People are known by their id in Accounts. A project has one owner, which the
+database checks. Making it again with the same id gives the one that is there. No
+other app reaches projects.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
@@ -1001,7 +989,6 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/sorties`         | someone's sorties, and sending photos to one  |
 | `/sorties`             | the window where someone lets Fade send to them |
-| `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
