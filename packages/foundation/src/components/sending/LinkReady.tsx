@@ -25,7 +25,7 @@ function PassOn({ url }: { url: string }) {
       ) : null}
       <Button
         onClick={() => copy(url)}
-        label={t(copyLabel[state])}
+        label={t(copyLabel[state._tag])}
         variant={share ? "secondary" : "primary"}
         width="100%"
       />
