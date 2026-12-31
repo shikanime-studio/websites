@@ -1,9 +1,9 @@
 # Fade
 
-Develops photos in the browser. It gathers photos in projects, draws JPEG,
-Sony RAW and Fujifilm RAW files on your graphics card, and exports the result. The
-photos stay on your computer, unless you sync a project, open them on another device
-of yours, or let an assistant see them.
+Develops photos in the browser. It gathers photos in projects, draws JPEG, Sony
+RAW and Fujifilm RAW files on your graphics card, and exports the result. The
+photos stay on your computer, unless you sync a project, open them on another
+device of yours, or let an assistant see them.
 
 **Live:** <https://fade.shikanime.studio>
 
@@ -13,8 +13,9 @@ of yours, or let an assistant see them.
   a tick chooses it, and Edit with every tool in groups that
   fold. On a phone the groups are a row over the pages under the
   thumb.
-- Panels in every place, as tabs that are dragged anywhere, and layouts to choose by their
-  picture: for color, retouching or sorting, and those saved under a name.
+- Panels in every place, as tabs that are dragged anywhere, and layouts to
+  choose by their picture: for color, retouching or sorting, and those saved
+  under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
@@ -27,8 +28,8 @@ of yours, or let an assistant see them.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
-- Skin retouching: smoothing that keeps texture, an even tone, less shine, softer
-  lines, and blemishes and lint that are found and covered.
+- Skin retouching: smoothing that keeps texture, an even tone, less shine,
+  softer lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,
   eyes, nose, mouth and smile.
 - The shape of bodies in the same way: shoulders, waist, hips, arms and legs.
@@ -37,9 +38,10 @@ of yours, or let an assistant see them.
 - Another color for hair, clothes and eyes, also a much lighter one.
 - Several photos chosen by touch, mouse or keys are edited together, and one
   press undoes it on all of them.
-- A shoot is sorted on your own device: blur, closed eyes, copies and photos that
-  are nearly the same are found, each photo gets a quality, and the best are
-  suggested to edit first. Photos can take the light and colors of one of them.
+- A shoot is sorted on your own device: blur, closed eyes, copies and photos
+  that are nearly the same are found, each photo gets a quality, and the best
+  are suggested to edit first. Photos can take the light and colors of one of
+  them.
 - Photos get stars and marks with one key or tap. The library is filtered,
   and ordered by those, by name, by edits and by what was found.
   They are kept in the photo itself, or in an `.xmp` file beside a RAW, where
@@ -57,9 +59,9 @@ of yours, or let an assistant see them.
   wants to ask first, one button does it.
 - A project can be synced with a drive in Transfert: photos go up, edits go both
   ways. It can also be made of a folder of the drive.
-- A folder of a computer can be opened on another device of the same person, such
-  as a phone, while Fade is open on both. The photos go straight from one to the
-  other.
+- A folder of a computer can be opened on another device of the same person,
+  such as a phone, while Fade is open on both. The photos go straight from one
+  to the other.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
 - Troubleshooting, as a panel or in the settings: whether something is wrong and
