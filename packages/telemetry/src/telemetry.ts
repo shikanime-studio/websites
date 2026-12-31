@@ -55,6 +55,19 @@ const reporter: ErrorReporter.ErrorReporter = {
 };
 
 /**
+ * What goes to the traces of Cloudflare. A runtime from before October 2026, as
+ * a dev server can have, knows no active span: it gets the log without traces,
+ * as a log line must never fail the request that it is about.
+ */
+const layerTraces = (tracing: WorkerTracing): Layer.Layer<never> =>
+  "getActiveSpan" in tracing
+    ? Layer.merge(
+        Logger.layer([marker(tracing)], { mergeWithExisting: true }),
+        Layer.succeed(Tracer.Tracer, workerTracer(tracing)),
+      )
+    : Layer.empty;
+
+/**
  * What a Worker says about itself, without anything that says who asked. Goes
  * to its log and its traces in Cloudflare, which has both in the shape of
  * OpenTelemetry.
@@ -63,8 +76,7 @@ export const layerWorker = ({
   service,
   tracing,
 }: WorkerOptions): Layer.Layer<never> =>
-  Layer.mergeAll(
-    Logger.layer([logger(service), marker(tracing)]),
-    ErrorReporter.layer([reporter]),
-    Layer.succeed(Tracer.Tracer, workerTracer(tracing)),
+  layerTraces(tracing).pipe(
+    Layer.provideMerge(Logger.layer([logger(service)])),
+    Layer.merge(ErrorReporter.layer([reporter])),
   );
