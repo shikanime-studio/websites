@@ -5,8 +5,8 @@ import { EditAction } from "fade";
  * every slider of those between, step by step, from the one to the other.
  */
 export default EditAction.make({
-  id: "inBetween",
-  label: "In between",
+  id: "gradualEdits",
+  label: "Gradual edits",
   icon: "blend",
   hint: "Edit the first and the last photo first. Those between get the steps from one to the other.",
   fewest: 3,

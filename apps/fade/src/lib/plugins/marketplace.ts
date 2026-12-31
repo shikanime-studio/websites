@@ -1,9 +1,11 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type {
+  ListedAction,
   ListedEffect,
   ListedPlugin,
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
+import type { OwnAction } from "../actions/own-actions";
 import type { OwnEffect } from "../effects/own-effects";
 import type { Preset } from "../presets/presets";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
@@ -35,3 +37,10 @@ export const presetUpdateFor = (
   listed.find(
     (preset) => preset.id === origin && !Equal.equals(preset.modules, modules),
   );
+
+/** The same for an action, whose code nobody can change here. */
+export const actionUpdateFor = (
+  { id, source }: Pick<OwnAction, "id" | "source">,
+  listed: ListedAction | undefined,
+): ListedAction | undefined =>
+  listed?.id === id && listed.source !== source ? listed : undefined;

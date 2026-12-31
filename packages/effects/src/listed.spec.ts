@@ -1,16 +1,20 @@
-import type { About, ListedEffect, ListedPreset } from "./listed";
+import type { About, ListedAction, ListedEffect, ListedPlugin } from "./listed";
 import { EffectDeclarationSchema } from "@shikanime-studio/images";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { MostSource } from "./limits";
 import { listedPlugins, listPlugins } from "./listed";
 import { compile } from "./sealed/compile";
+import { actionIn } from "./sealed/server";
 import { LookTags } from "./tags";
 
 const files = import.meta.glob("../listed/*/*");
 const listedEffects = listedPlugins.filter(
   (listed): listed is ListedEffect => listed._tag === "effect",
+);
+const listedActions = listedPlugins.filter(
+  (listed): listed is ListedAction => listed._tag === "action",
 );
 
 describe("listedPlugins", () => {
@@ -40,6 +44,15 @@ describe("listedPlugins", () => {
       expect(value).not.toBe(slider!.default);
     }
   });
+
+  it.each(listedActions)("$id can start, and is what it says", (listed) => {
+    expect(listed.source.length).toBeLessThanOrEqual(MostSource);
+    const { id, label, sliders } = Effect.runSync(actionIn(listed.source));
+    expect(id).toBe(listed.id);
+    expect(label).toBe(listed.name);
+    // Fade has no place for them yet, and would start it at their defaults.
+    expect(sliders).toBeUndefined();
+  });
 });
 
 describe("listPlugins", () => {
@@ -59,6 +72,7 @@ describe("listPlugins", () => {
     { requiredKeys: ["name", "author", "tags", "about"] },
   );
   const does = fc.oneof(
+    fc.record({ _tag: fc.constant("action" as const), source: fc.string() }),
     fc.record({ _tag: fc.constant("effect" as const), source: fc.string() }),
     fc.record({
       _tag: fc.constant("preset" as const),
@@ -80,6 +94,11 @@ describe("listPlugins", () => {
           fileOf(id, "about.json"),
           about,
         ]);
+        const actions = all.flatMap(({ id, does }) =>
+          does._tag === "action"
+            ? [[fileOf(id, "action.ts"), does.source]]
+            : [],
+        );
         const effects = all.flatMap(({ id, does }) =>
           does._tag === "effect"
             ? [[fileOf(id, "effect.ts"), does.source]]
@@ -92,12 +111,13 @@ describe("listPlugins", () => {
         );
         const expected = [...all]
           .sort((a, b) => (a.id < b.id ? -1 : 1))
-          .map(({ id, about, does }): ListedEffect | ListedPreset => ({
+          .map(({ id, about, does }): ListedPlugin => ({
             ...{ id, ...about, ...does },
           }));
         expect(
           listPlugins({
             abouts: Object.fromEntries(abouts),
+            actions: Object.fromEntries(actions),
             effects: Object.fromEntries(effects),
             presets: Object.fromEntries(presets),
           }),
@@ -117,11 +137,19 @@ describe("listPlugins", () => {
         const presets = { [fileOf(id, "preset.json")]: anything };
         const abouts = { [path]: about };
         const no = {};
+        const actions = no;
         expect(
-          listPlugins({ abouts: { [path]: anything }, effects, presets: no }),
+          listPlugins({
+            ...{ abouts: { [path]: anything }, actions, effects },
+            presets: no,
+          }),
         ).toEqual([]);
-        expect(listPlugins({ abouts, effects: no, presets: no })).toEqual([]);
-        expect(listPlugins({ abouts, effects: no, presets })).toEqual([]);
+        expect(
+          listPlugins({ abouts, actions, effects: no, presets: no }),
+        ).toEqual([]);
+        expect(listPlugins({ abouts, actions, effects: no, presets })).toEqual(
+          [],
+        );
       }),
     );
   });

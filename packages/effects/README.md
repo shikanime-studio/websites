@@ -113,11 +113,12 @@ export default EditAction.make({
 - It gives a list with what to set on each photo, in the same order. What it
   leaves out stays as it is.
 - With `fewest` it says how many photos it needs. See
-  [`in-between.ts`](examples/in-between.ts), which leads a time-lapse from the
+  [`gradualEdits`](listed/gradualEdits/action.ts), which leads a time-lapse from the
   edits of its first photo to those of its last.
 
 It changes nothing itself. Whoever starts it gets the list, checks it, and moves
-the sliders. Fade doesn't offer actions yet.
+the sliders. Fade asks before it adds one, and starts it only on photos that
+someone chose.
 
 ## Using it
 
@@ -146,6 +147,7 @@ Next to it is one of these:
 
 - `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
   sliders are in the picture that Fade shows of it.
+- `action.ts`: an action, as above.
 - `preset.json`: a preset, which is settings for the tools that Fade comes with,
   by the id of the tool and then of its slider. There is no code in it.
 
@@ -154,9 +156,9 @@ that an effect changes nothing at the defaults of its sliders, and that a preset
 only moves sliders there are. A person then reads it before it is listed. By
 sending it you agree to the license of this repository.
 
-To update one, change its `effect.ts` or its `preset.json`. People who added it
-are offered the new version. Keep the id of an effect and the names of its
-sliders: they are in saved edits.
+To update one, change its `effect.ts`, `action.ts` or `preset.json`. People who
+added it are offered the new version. Keep the id of an effect and the names of
+its sliders: they are in saved edits.
 
 `@shikanime-studio/effects/listed` has all of them, for the page that shows them.
 

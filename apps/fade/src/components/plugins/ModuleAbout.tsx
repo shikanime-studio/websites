@@ -15,7 +15,10 @@ interface ModuleAboutProps {
 export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
   const t = useWords();
   const { module, about, from, tags, stopped } = shown;
-  const isNew = module._tag === "new";
+  const isFromOthers =
+    module._tag === "new" ||
+    module._tag === "action" ||
+    module._tag === "effect";
   return (
     <>
       {module._tag === "effect" && <EffectState effect={module.effect} />}
@@ -25,6 +28,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
         </p>
       )}
       {about && <p className="m-0 whitespace-pre-line">{about}</p>}
+      {module._tag === "action" && <p className="m-0">{t("actions.where")}</p>}
       {from && <p className="studio-setting__hint m-0">{from}</p>}
       <ul
         aria-label={t("plugins.tags")}
@@ -42,7 +46,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
           </li>
         ))}
       </ul>
-      {(isNew || module._tag === "effect") && <ModuleReach module={module} />}
+      {isFromOthers && <ModuleReach module={module} />}
       <SharedUpkeep shown={shown} />
     </>
   );

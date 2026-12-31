@@ -9,9 +9,15 @@ import {
   choose,
   enter,
   fixture,
+  leavePlugins,
   openFolder,
+  openPlugins,
   openSettings,
   search,
+  select,
+  slider,
+  tick,
+  withChosen,
 } from "../e2e/folder";
 import { FakeSorties } from "../e2e/sorties";
 
@@ -181,6 +187,28 @@ test("the page of Halation", async ({ page }) => {
     .toBe(2);
   await page.evaluate(() => scrollBy(0, 120));
   await shoot(FadeNews, page, "halation");
+});
+
+test("Gradual edits, for the chosen photos", async ({ page }) => {
+  const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
+  await page.setViewportSize(Wide);
+  await openFolder(page, names.map(fixture));
+  await select(page, names[2]);
+  await slider(page, "Exposure").press("PageUp");
+  await slider(page, "Exposure").press("PageUp");
+  await openPlugins(page);
+  await page.getByRole("button", { name: "Add Gradual edits" }).click();
+  await page.getByRole("button", { name: "Allow and add" }).click();
+  await expect(
+    page.getByRole("switch", { name: "Gradual edits", exact: true }),
+  ).toBeChecked();
+  await leavePlugins(page);
+  await enter(page, "Library");
+  for (const name of names) await tick(page, name);
+  await withChosen(page, "Gradual edits");
+  const row = page.getByRole("dialog", { name: "Gradual edits" });
+  await expect(row.locator("canvas")).toHaveCount(3, { timeout: 40000 });
+  await shoot(FadeNews, page, "gradual-edits");
 });
 
 test("Boites as the drive, in the settings", async ({ context, page }) => {

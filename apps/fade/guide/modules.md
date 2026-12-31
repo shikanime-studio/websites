@@ -40,7 +40,7 @@ picture.
 
 **Modules**, above the page, leads back to your list.
 
-## Add a preset or an effect
+## Add a preset, an effect or an action
 
 Press **Add** in the list or on the module's page. The button turns into a
 switch.
@@ -49,6 +49,10 @@ switch.
   your files like [one of your own](./add-effects.md#what-an-effect-can-do).
 - A **preset** sets sliders that Fade already has. It has no code in it. It's
   with [your presets](./presets.md), next to **Steps** under a photo.
+- An **action** changes the edits of the photos you choose, such as
+  [Gradual edits](./edit-several-photos.md#go-from-one-look-to-another). Fade
+  asks you before it adds one. It sees the settings of those photos, but not the
+  photos, your files or the network.
 
 Each was looked at before it was listed. Your photo stays on your device.
 

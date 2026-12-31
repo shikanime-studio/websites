@@ -1,34 +1,12 @@
-import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import {
-  CheckCheck,
-  FolderPlus,
-  Replace,
-  Trash2,
-  Undo2,
-  X,
-} from "lucide-react";
-import { useState } from "react";
+import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import {
-  isChangingAllAtom,
-  lastSharedChangeAtom,
-  undoAllAtom,
-} from "../../lib/edits/together-atoms";
-import { menuOf } from "../../lib/menu";
-import {
-  chooseAtom,
-  chooseOthersAtom,
-  tickedFilesAtom,
-} from "../../lib/photos/chosen-atoms";
-import { openedProjectAtom } from "../../lib/projects/project-atoms";
-import { openPlaceAtom } from "../../lib/ui-atoms";
+import { chooseAtom, tickedFilesAtom } from "../../lib/photos/chosen-atoms";
 import { ChosenResult } from "../photos/ChosenResult";
-import { ProjectOfChosen } from "../projects/ProjectOfChosen";
-import { RemovePhotos } from "../projects/RemovePhotos";
 import { RateControls } from "../ratings/RateControls";
+import { MoreForChosen } from "./MoreForChosen";
 
 /**
  * What can be done with the ticked photos. Without any, it is not there. On a
@@ -68,76 +46,5 @@ export function ChosenActions() {
         <MoreForChosen />
       </div>
     </div>
-  );
-}
-
-/** What is seldom done, or can't be undone. */
-function MoreForChosen() {
-  const t = useWords();
-  const files = useAtomValue(tickedFilesAtom);
-  const choose = useAtomSet(chooseAtom);
-  const chooseOthers = useAtomSet(chooseOthersAtom);
-  const undo = useAtomSet(undoAllAtom);
-  const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
-  const isChanging = useAtomValue(isChangingAllAtom);
-  const project = useAtomValue(openedProjectAtom);
-  const isOwn = useAtomValue(openPlaceAtom)?.isOwn ?? false;
-  const [asking, setAsking] = useState<"nothing" | "project" | "remove">(
-    "nothing",
-  );
-  const stop = () => setAsking("nothing");
-  const count = files.length;
-  const removeLabel = () => {
-    if (!project) return t("remove.copy");
-    return t(count === 1 ? "remove.one" : "remove.many", { count });
-  };
-  return (
-    <>
-      <MoreMenu
-        label={t("chosen.more")}
-        size="sm"
-        placement="above"
-        alignment="end"
-        items={[
-          ...menuOf([
-            {
-              ...{ label: t("chosen.all"), icon: CheckCheck },
-              run: () => choose("all"),
-            },
-            {
-              ...{ label: t("choose.others"), icon: Replace },
-              run: () => chooseOthers(),
-            },
-          ]),
-          { type: "divider" },
-          ...menuOf([
-            {
-              ...{ label: t("project.newOf", { count }), icon: FolderPlus },
-              run: () => setAsking("project"),
-            },
-            {
-              ...{ label: t("chosen.undoAll"), icon: Undo2 },
-              isDisabled: !canUndo || isChanging,
-              run: () => undo(),
-            },
-          ]),
-          { type: "divider" },
-          ...menuOf([
-            {
-              label: removeLabel(),
-              // A file in a folder of the user is never Fade's to delete.
-              ...{ icon: Trash2, isDisabled: !project && !isOwn },
-              run: () => setAsking("remove"),
-            },
-          ]),
-        ]}
-      />
-      <ProjectOfChosen
-        files={files}
-        isOpen={asking === "project"}
-        onClose={stop}
-      />
-      <RemovePhotos files={files} isOpen={asking === "remove"} onClose={stop} />
-    </>
   );
 }

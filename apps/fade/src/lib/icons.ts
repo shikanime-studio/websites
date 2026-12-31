@@ -135,6 +135,7 @@ const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["step", Workflow],
   ["ownEffects", Puzzle],
   ["presets", Bookmark],
+  ["actions", Zap],
   ...Object.entries(ScopeIcons),
   ["export", FileDown],
   ["watermark", Stamp],
