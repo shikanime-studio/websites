@@ -196,11 +196,26 @@ and checked there:
 - **When it is needed** — A secret is a `Setting`, an Effect: a missing one fails
   what needs it, with its name, and not the start of the Worker
 - **What is bound** — A database, a bucket or a limiter is no setting, and comes
-  from `env` as it is
+  from `env` as it is, in `src/platform.ts`
 
 Lint refuses `import.meta.env.VITE_…`, `env.…_SECRET` and `process.env`
 elsewhere. The pages of Links and of shikanime.studio have no Effect, and leave
 it out to stay small.
+
+### Where an app runs
+
+One file of an app knows that Cloudflare runs it: `src/platform.ts`. It has all
+that comes from `cloudflare:workers` and the bindings of `wrangler.jsonc`, under
+names that say what each is for: `openDatabase`, `paces.feedback`. The rest of
+the app takes them from there, and names no host.
+
+- **It decides nothing** — It only hands on. What is done with a database or a
+  limiter stays in `src/lib` and `src/rpc`
+- **`told`** — What the Worker is told, which `Settings` reads. Nothing else
+  looks into it
+
+`platformLint` refuses the host in other files. An app adds it once it follows.
+`apps/support` is the example.
 
 ### What an app decides
 
@@ -219,7 +234,7 @@ in one place. Which place depends on who decides:
 - **With a schema** — `Settings.amount`, `Settings.size` and `Settings.span` of
   `packages/std` read it, or a schema of its own. A wrong one is a defect with
   its name, and never the usual value in silence
-- **At the edge** — `src/rpc` reads the policy with `Settings.decided(env)`, and
+- **At the edge** — `src/rpc` reads the policy with `Settings.decided(told)`, and
   gives each function what it needs of it:
   `openTicket(db, written, { now, keptFor, mostOpened })`. Below it nobody reads
   a policy, so a test hands in generated ones
