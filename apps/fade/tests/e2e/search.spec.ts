@@ -70,13 +70,13 @@ test("photos, versions, steps and panels are found by name", async ({
     .toBeGreaterThan(width / 2);
 });
 
+const searchField = (page: Page) =>
+  page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
+
 /** Types into the search without choosing anything. */
 async function lookFor(page: Page, query: string) {
   await page.keyboard.press("Control+k");
-  await page
-    .getByRole("dialog", { name: "Search" })
-    .getByRole("combobox")
-    .fill(query);
+  await searchField(page).fill(query);
 }
 
 /** Whether the line on the page is around this, give or take its own room. */
@@ -112,9 +112,9 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await lookFor(page, "exposure");
   await expectPointed(page, slider(page, "Exposure"), "marked");
   // Behind a tab, and on another page.
-  await page.getByRole("combobox").fill("grain size");
+  await searchField(page).fill("grain size");
   await expectPointed(page, groupTab(page, "Effects"), "marked");
-  await page.getByRole("combobox").fill("export");
+  await searchField(page).fill("export");
   const exporting = page
     .getByRole("banner")
     .getByRole("link", { name: "Export", exact: true, includeHidden: true });
