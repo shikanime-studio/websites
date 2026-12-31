@@ -2,7 +2,6 @@ import { RpcPath } from "@shikanime-studio/boites-sdk/boxes";
 import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
 import { bySession, byToken } from "@shikanime-studio/foundation/limits/askers";
 import start from "@tanstack/react-start/server-entry";
-import { env } from "cloudflare:workers";
 import { Effect, ErrorReporter } from "effect";
 import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
@@ -13,6 +12,7 @@ import { byPass } from "./lib/passes";
 import { authSecret } from "./lib/secrets";
 import { telemetry } from "./lib/telemetry";
 import { workerStore } from "./lib/worker-store";
+import { paces } from "./platform";
 import { handleRpc } from "./rpc/server";
 
 const limit = {
@@ -22,8 +22,8 @@ const limit = {
     byPass(authSecret),
     byToken({ accountsSite: ACCOUNTS_SITE, site: SITE }),
   ],
-  people: env.PEOPLE_PACE,
-  addresses: env.ADDRESS_PACE,
+  people: paces.people,
+  addresses: paces.addresses,
   telemetry,
 };
 

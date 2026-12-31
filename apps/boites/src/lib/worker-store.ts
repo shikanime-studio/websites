@@ -1,39 +1,40 @@
 import type { Store } from "./store";
 import { limitOf, studioLimitOf } from "@shikanime-studio/flags/server";
 import { Settings } from "@shikanime-studio/std";
-import { env } from "cloudflare:workers";
 import { Effect } from "effect";
+import { bucket, flags, openDatabase, told } from "../platform";
 import { hasGoogle } from "./auth";
 import { PAGE_POLICY } from "./config";
 import { creditRoomOf } from "./credit/credit-room";
 import { workerCredit } from "./credit/worker-credit";
-import { createD1Database } from "./db";
 import { googleOf } from "./google/google-of";
 import { workerPolicy } from "./policy";
 import { r2Storage } from "./r2-storage";
 
-const policyNow = Effect.map(Settings.decided(env)(workerPolicy), (policy) => ({
-  ...policy,
-  binKeptFor: PAGE_POLICY.binKeptFor,
-}));
+const policyNow = Effect.map(
+  Settings.decided(told)(workerPolicy),
+  (policy) => ({
+    ...policy,
+    binKeptFor: PAGE_POLICY.binKeptFor,
+  }),
+);
 
 /** Where this Worker keeps everything. */
 export const workerStore = (): Store => {
-  const db = createD1Database();
+  const db = openDatabase();
   const policy = Effect.runSync(policyNow);
   return {
     db,
     storages: {
-      studio: r2Storage(env.BUCKET),
+      studio: r2Storage(bucket),
       google: hasGoogle() ? "offered" : "unavailable",
       // Google is the only one yet.
       ownOf: (person) => googleOf({ db, policy }, person),
     },
-    quotaOf: (person) =>
-      limitOf({ binding: env.FLAGS, person, limit: "boxBytes" }),
+    quotaOf: (person) => limitOf({ binding: flags, person, limit: "boxBytes" }),
     creditRoomOf: (who) =>
       Effect.provide(creditRoomOf(who, policy), workerCredit),
-    mostOfAll: studioLimitOf({ binding: env.FLAGS, limit: "boitesBytes" }),
+    mostOfAll: studioLimitOf({ binding: flags, limit: "boitesBytes" }),
     policy,
   };
 };

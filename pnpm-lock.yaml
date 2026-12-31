@@ -452,6 +452,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
