@@ -23,7 +23,6 @@ Look up the names and the words that these pages use.
 | **nix-darwin**       | the same idea for a Mac                                                          |
 | **comin**            | runs on a machine, watches Git and applies the machine's configuration           |
 | **RKE2**             | the Kubernetes distribution of the clusters                                      |
-| **knix**             | the studio's NixOS module that sets up RKE2                                      |
 | **Flux**             | runs in a cluster, watches Git and applies what it finds                         |
 | **Kustomize**        | puts Kubernetes files together: a base, options and changes for one cluster      |
 | **Cluster API**      | lets one cluster create and look after another                                   |

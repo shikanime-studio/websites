@@ -14,10 +14,10 @@ The clusters run Kubernetes, and Flux fills them from
 | `shana`  | virtual machines at Hetzner  | only the platform. It's stopped for now              |
 | `anshar` | any computer with Kubernetes | development, without the private network             |
 
-`nishir` and `kishar` run RKE2. [knix](https://github.com/shikanime-labs/knix)
-turns a NixOS machine into one of their nodes: RKE2, its network, name
-resolution and Flux. `shana` has no NixOS: Cluster API, on `nishir`, makes it
-from ordinary Ubuntu machines.
+`nishir` and `kishar` run RKE2. The profiles in
+[`machines`](https://github.com/shikanime-labs/machines) turn a NixOS machine
+into one of their nodes: RKE2, its network, name resolution and Flux. `shana`
+has no NixOS: Cluster API, on `nishir`, makes it from ordinary Ubuntu machines.
 
 ```mermaid
 flowchart LR

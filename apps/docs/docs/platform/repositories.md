@@ -23,7 +23,6 @@ In [shikanime-labs](https://github.com/shikanime-labs), like all those below.
 | Repository                                                               | What it holds                                                             |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | [machines](https://github.com/shikanime-labs/machines)                   | every machine, in Nix: [Machines](../infrastructure/machines.md)          |
-| [knix](https://github.com/shikanime-labs/knix)                           | the NixOS module that makes a machine a Kubernetes node                   |
 | [manifests](https://github.com/shikanime-labs/manifests)                 | everything on the clusters: [Clusters](../infrastructure/clusters.md)     |
 | [tailnet](https://github.com/shikanime-labs/tailnet)                     | who may reach what on the [private network](../infrastructure/network.md) |
 | [dashboards](https://github.com/shikanime-labs/dashboards)               | Grafana dashboards: [Observability](../infrastructure/observability.md)   |
@@ -47,9 +46,7 @@ In [shikanime-labs](https://github.com/shikanime-labs), like all those below.
 flowchart LR
   DEV[devlib] -->|shells, formatters| ALL[every repository]
   ACT[actions] -->|checks| ALL
-  KNIX[knix] --> MAC[machines]
-  ID[identities] --> MAC
-  WHARF[wharf] -->|builds the images of| MAC
+  WHARF[wharf] -->|builds the images of| MAC[machines]
   MAC -->|images| MAN[manifests]
   MAC -->|nodes| CL[clusters]
   MAN -->|contents| CL
