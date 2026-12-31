@@ -153,7 +153,7 @@ export function listModules({
 }
 
 /** Whether it changes how photos look. */
-export const isLook = ({ _tag }: Module): boolean => _tag !== "part";
+const isLook = ({ _tag }: Module): boolean => _tag !== "part";
 
 /** What to draw to show what it does, where a photo can show that. */
 export function triedOf(module: Module): Tried | undefined {
@@ -180,6 +180,10 @@ export function triedOf(module: Module): Tried | undefined {
       return undefined;
   }
 }
+
+/** The place in the list: what a photo can show first, then other looks. */
+export const placeOf = (module: Module): number =>
+  triedOf(module) ? 0 : isLook(module) ? 1 : 2;
 
 /** One with the words of the language of the page. */
 export interface ModuleWords {

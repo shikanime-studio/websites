@@ -1,6 +1,5 @@
 import type { SettingsSection } from "./settings-sections";
 import {
-  Blocks,
   Bug,
   Cloud,
   Keyboard,
@@ -17,11 +16,6 @@ import { TroubleshootingSettings } from "../components/troubleshooting/Troublesh
 
 /** The settings that Fade comes with, each a plugin that adds a section. */
 export const ownSettingsSections: readonly SettingsSection[] = [
-  {
-    ...{ id: "plugins", title: "plugins", icon: Blocks },
-    ...{ order: 10 },
-    opens: { page: "/modules" },
-  },
   {
     ...{ id: "shortcuts", title: "shortcuts" },
     ...{ lede: "shortcuts.why", icon: Keyboard, order: 15 },

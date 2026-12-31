@@ -131,10 +131,10 @@ describe("home", () => {
     );
   });
 
-  it("has the help as its last tabs, and behind the name of the app", async () => {
+  it("has what is opened less often as its last tabs, and behind the name of the app", async () => {
     await fc.assert(
-      fc.property(app, pages, ({ home, others }, helping) => {
-        const help = helping.map((page) => ({
+      fc.property(app, pages, ({ home, others }, last) => {
+        const more = last.map((page) => ({
           ...page,
           icon: <svg />,
           purpose: "How to use it",
@@ -142,14 +142,14 @@ describe("home", () => {
         const html = renderToStaticMarkup(
           <StudioHeader
             brand={{ name: "Fade", href: home.href, active: home.active }}
-            help={help}
+            more={more}
             links={others.map((page) => ({ ...page, icon: <svg /> }))}
           />,
         );
-        const addresses = help.map(({ href }) => href);
+        const addresses = more.map(({ href }) => href);
         expect(
           drawn(html, "studio-nav-link")
-            .slice(-help.length)
+            .slice(-more.length)
             .map(({ href }) => href),
         ).toEqual(addresses);
 
