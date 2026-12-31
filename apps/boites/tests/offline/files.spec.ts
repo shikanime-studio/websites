@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { troubleWith } from "@shikanime-studio/config/attention";
 import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
-import { add, newFiles, newNames } from "../e2e/new-files";
+import { add, newFiles, newNames } from "../testings/new-files";
 import {
   act,
   filesIn,
@@ -10,7 +10,7 @@ import {
   makeFolder,
   openFolder,
   signInWithRoom,
-} from "../e2e/people";
+} from "../testings/people";
 
 /** Folders and files without a connection. */
 

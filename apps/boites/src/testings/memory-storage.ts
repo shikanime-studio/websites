@@ -1,4 +1,4 @@
-import type { Storage } from "./storage";
+import type { Storage } from "../lib/storage";
 import { Buffer } from "node:buffer";
 import { PartSize } from "@shikanime-studio/vfs/server";
 import { Effect, Stream } from "effect";
