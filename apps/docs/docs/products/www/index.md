@@ -43,7 +43,7 @@ other apps stay open.
 The [terms of use](https://shikanime.studio/legal/terms/), the
 [privacy page](https://shikanime.studio/legal/privacy/) and the
 [legal notice](https://shikanime.studio/legal/notice/) are here for every app, in
-all three languages. Accounts, Boites, Fade, Reiya, Sorties and Transfert also
+every language. Accounts, Boites, Fade, Reiya, Sorties and Transfert also
 show them inside, from their **Settings**.
 
 ## Privacy

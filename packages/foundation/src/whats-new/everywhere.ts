@@ -2,12 +2,13 @@ import type { Change } from "./change";
 import apps from "./images/apps.webp";
 import boites from "./images/boites.webp";
 import feedback from "./images/feedback.webp";
-import install from "./images/install.webp";
 import leaving from "./images/leaving.webp";
+import loading from "./images/loading.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
+import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
@@ -15,24 +16,24 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Install the app from the app itself",
-        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Where only your browser can do it, both say what to press.",
+        title: "See which pictures are still loading",
+        text: "A ring turns in the place of each picture and each face until it is there. If a picture can't be shown, a small icon says so.",
       },
       fr: {
-        title: "Installer l'app depuis l'app",
-        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Si seul votre navigateur peut le faire, les deux disent où appuyer.",
+        title: "Voyez quelles images chargent encore",
+        text: "Un cercle tourne à la place de chaque image et de chaque portrait jusqu'à son arrivée. Si une image ne peut pas s'afficher, une petite icône l'indique.",
       },
       ja: {
-        title: "アプリの中からインストール",
-        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。ブラウザでしかできない場合は、どこを押せばよいかが表示されます。",
+        title: "読み込み中の画像がひと目でわかります",
+        text: "画像や顔写真が表示されるまで、その場所で輪が回ります。表示できない画像には、小さなアイコンが出ます。",
       },
     },
     picture: {
-      src: install,
+      src: loading,
       alt: {
-        en: "Fade, with a card at the foot that says Install Fade, a button Install and a cross",
-        fr: "Fade, avec en bas une carte qui dit Installer Fade, un bouton Installer et une croix",
-        ja: "Fade の画面。下のカードに「Fade をインストール」、インストールのボタン、閉じるボタンがあります",
+        en: "Fade's modules, some with their picture and others with a ring in its place",
+        fr: "Les modules de Fade, certains avec leur image, d'autres avec un cercle à sa place",
+        ja: "Fade のモジュールの一覧。画像が出ているものと、輪が回っているものがあります",
       },
     },
   },
@@ -100,6 +101,31 @@ export const everywhere: readonly Change[] = [
         en: "The search for notifications, and a line around the key of the settings",
         fr: "La recherche de « notifications », et un trait autour du bouton des réglages",
         ja: "「notifications」の検索と、設定のボタンを囲む線",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Install the app from the app itself",
+        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Where only your browser can do it, both say what to press.",
+      },
+      fr: {
+        title: "Installer l'app depuis l'app",
+        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Si seul votre navigateur peut le faire, les deux disent où appuyer.",
+      },
+      ja: {
+        title: "アプリの中からインストール",
+        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。ブラウザでしかできない場合は、どこを押せばよいかが表示されます。",
+      },
+    },
+    picture: {
+      src: toInstall,
+      alt: {
+        en: "Fade, with a card at the foot that says Install Fade, a button Install and a cross",
+        fr: "Fade, avec en bas une carte qui dit Installer Fade, un bouton Installer et une croix",
+        ja: "Fade の画面。下のカードに「Fade をインストール」、インストールのボタン、閉じるボタンがあります",
       },
     },
   },

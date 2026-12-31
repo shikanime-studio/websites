@@ -87,6 +87,11 @@
   display: block;
 }
 
+/* A line has no middle for the ring to be in. */
+.prose a[data-picture="loading"] {
+  display: block;
+}
+
 .prose blockquote {
   padding-left: 1.25rem;
   border-left: 2px solid var(--color-accent);

@@ -2,7 +2,11 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { StudioIconButton } from "@shikanime-studio/design";
+import {
+  StudioIconButton,
+  StudioPicture,
+  StudioPictureLoading,
+} from "@shikanime-studio/design";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ImagePlus, X } from "lucide-react";
@@ -72,17 +76,20 @@ export function PictureControl({
 
 function PictureThumb({ id }: { readonly id: string }) {
   const t = useWords();
-  const url = AsyncResult.getOrElse(
-    useAtomValue(pictureUrlAtom(id)),
-    () => null,
-  );
-  if (!url) return null;
+  const url = useAtomValue(pictureUrlAtom(id));
+  if (AsyncResult.isFailure(url) && !url.waiting) return null;
   return (
-    <img
-      alt={t("backdrop.chosen")}
-      className="h-10 w-14 rounded object-cover"
-      src={url}
-    />
+    <div className="h-10 w-14 shrink-0">
+      {AsyncResult.isSuccess(url) ? (
+        <StudioPicture
+          alt={t("backdrop.chosen")}
+          className="h-full w-full rounded object-cover"
+          src={url.value}
+        />
+      ) : (
+        <StudioPictureLoading />
+      )}
+    </div>
   );
 }
 

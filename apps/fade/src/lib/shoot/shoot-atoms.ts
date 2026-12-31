@@ -2,13 +2,13 @@ import type { FnContext, Type } from "effect/reactivity/Atom";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { Findings, Kind } from "./shoot";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PeopleError } from "@shikanime-studio/people";
 import { Effect, Layer } from "effect";
 import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
 import { chooseFilesAtom } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
-import { photoEngineLayer } from "../photos/photo-engine";
+import { photoReaderLayer } from "../photos/photo-engine";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
 import { openPlaceAtom } from "../ui-atoms";
 import {
@@ -56,8 +56,8 @@ const checkPhoto = Effect.fnUntraced(function* (
   finder: Finder | null,
 ) {
   const file = yield* read;
-  const engine = yield* PhotoEngine;
-  const picture = yield* engine.thumbnail({ file, mimeType }, CheckLongEdge);
+  const reader = yield* PhotoReader;
+  const picture = yield* reader.thumbnail({ file, mimeType }, CheckLongEdge);
   const looked = finder
     ? yield* Effect.tryPromise(() => createImageBitmap(picture)).pipe(
         Effect.flatMap(finder.find),
@@ -79,7 +79,7 @@ const checkPhoto = Effect.fnUntraced(function* (
   return { findings, lacksModel: looked.lacksModel };
 });
 
-const checkRuntime = runtime(Layer.merge(photoEngineLayer, shootJudgeLayer));
+const checkRuntime = runtime(Layer.merge(photoReaderLayer, shootJudgeLayer));
 
 /**
  * Looks at the photos that were not, one after the other. Those it is done with

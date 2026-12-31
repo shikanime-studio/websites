@@ -1,12 +1,12 @@
 import type { DropdownMenuItemData } from "@astryxdesign/core/DropdownMenu";
 import type { SignIn } from "../../way-in";
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { useSyncExternalStore } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { wayIn } from "../../way-in";
 import { Icon } from "../icons/Icon";
 import { StudioIconButton } from "../icons/StudioIconButton";
+import { StudioAvatar } from "../picture/StudioAvatar";
 import { StudioLeaving } from "./StudioLeaving";
 
 /** Where the account that every app shares is kept. */
@@ -96,10 +96,10 @@ function SignedInMenu({
   const words = useStudioWords();
   const name = user.name || words.account;
   const photo = (
-    <Avatar
+    <StudioAvatar
       name={user.name || user.email || words.account}
       size="sm"
-      src={user.image ?? ""}
+      src={user.image}
     />
   );
   return (

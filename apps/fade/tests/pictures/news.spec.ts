@@ -56,7 +56,7 @@ test("the invitation to install the app", async ({ page }) => {
   await comeBack(page, "/projects");
   await offerInstall(page);
   await expect(invitation(page)).toBeVisible();
-  await shoot(News, page, "install");
+  await shoot(News, page, "to-install");
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {
@@ -179,6 +179,19 @@ test("the sizes in Export", async ({ page }) => {
     .scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "size");
+});
+
+test("modules whose pictures are on their way", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/modules");
+  await page.locator("[data-picture]").first().waitFor();
+  await page.evaluate(() => scrollBy(0, 340));
+  // They are drawn one after the other.
+  await page
+    .getByRole("img", { name: /^The photo with/ })
+    .first()
+    .waitFor();
+  await shoot(News, page, "loading");
 });
 
 test("the page of Halation", async ({ page }) => {

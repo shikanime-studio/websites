@@ -1,4 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import { StudioPicture } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useArtistName } from "../../hooks/useArtistName";
@@ -25,7 +26,7 @@ export function EventCard({
     >
       {image ? (
         <div className="relative aspect-square overflow-hidden bg-surface">
-          <img
+          <StudioPicture
             src={image.src}
             width={image.width}
             height={image.height}

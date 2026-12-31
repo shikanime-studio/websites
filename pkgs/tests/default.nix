@@ -1,15 +1,11 @@
-{
-  callPackage,
-  lib,
-  testers,
-}:
+{ callPackage, lib }:
 
-# `nix build .#tests.unit` and `nix build .#tests.browser.<app>`. They are no
-# checks of the flake: those run on every kind of machine for each change, and
-# the browser tests of all apps take an hour.
+# `unit` and `browser.<app>` are checks of the flake, `unit-tests` and
+# `browser-tests-<app>`. All of Fade's tests take hours, so its check is only
+# `fade-short`, and GitHub runs the parts of the rest at night.
 
 let
-  browser = callPackage ./browser.nix { inherit testers; };
+  browser = callPackage ./browser.nix { };
   every = {
     withFirefox = true;
     withWebkit = true;
@@ -22,10 +18,12 @@ let
     # itself for them, as Google can't be reached.
     prepare = ''
       cp --recursive --dereference ${models}/mediapipe-models public
-      substituteInPlace ../../packages/people/src/model.ts \
-        --replace-fail https://storage.googleapis.com "$(node --print '
-          require("@shikanime-studio/design/ports").developmentSite("fade")
-        ')"
+      site="$(node --print '
+        require("@shikanime-studio/design/ports").developmentSite("fade")
+      ')"
+      model=../../packages/people/src/model.ts
+      sed --in-place "s|https://storage.googleapis.com|$site|" "$model"
+      grep --quiet "$site" "$model"
     '';
   };
 
@@ -65,7 +63,6 @@ in
         browsers.withFirefox = true;
         playwrightFlags = [ "--config=playwright.short.config.ts" ];
       };
-      reiya.rebuilt = [ "better-sqlite3" ];
       sorties.beside = [
         "accounts"
         "transfert"

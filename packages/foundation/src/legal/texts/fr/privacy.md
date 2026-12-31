@@ -169,10 +169,10 @@ jusqu'à ce qu'un admin l'ait regardé.
 
 ### Links
 
-- Ce que vous mettez sur votre page : vos liens, leurs noms et les mots sur
+- Ce que vous mettez sur votre page : vos liens, leurs noms et les mots sur
   vous, jusqu'à ce que vous les retiriez. Toute personne qui a son adresse les
   voit, avec votre nom, votre photo et votre identifiant, dès qu'elle a un lien.
-- Pour un lien vers une [sortie](#sorties) : son titre et sa date, que Links
+- Pour un lien vers une [sortie](#sorties) : son titre et sa date, que Links
   demande à Sorties. Toute personne qui ouvre votre page peut aussi ouvrir la
   sortie. Les autres ne la voient plus une fois terminée.
 - La copie de votre nom, de votre adresse e-mail et de votre photo. Links demande

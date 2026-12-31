@@ -4,7 +4,7 @@ import type { NotWritten } from "../photos/sidecar";
 import type { ProjectPlace } from "../projects/project-place";
 import type { RatingChange, RatingChanges } from "./ratings";
 import type { DrawSmall, WriteFailure } from "./write-files";
-import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect, Option } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
@@ -67,10 +67,10 @@ const isLasting = ({ _tag }: WriteFailure): boolean =>
   _tag === "NotesDamaged" || _tag === "XmpDamaged" || _tag === "PutBack";
 
 const smallPictures = Effect.map(
-  PhotoEngine,
-  (engine): DrawSmall =>
+  PhotoReader,
+  (reader): DrawSmall =>
     (item) =>
-      Effect.provideService(smallPicture(item), PhotoEngine, engine),
+      Effect.provideService(smallPicture(item), PhotoReader, reader),
 );
 
 const writeOne = Effect.fnUntraced(function* (

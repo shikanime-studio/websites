@@ -25,7 +25,7 @@ without it.
 ## Privacy
 
 A page is for everyone who has its address, and search engines are asked not to
-show it. Only the two pages in the code can be found by them.
+show it. Only the pages in the code can be found by them.
 
 ## Learn more
 
