@@ -1,4 +1,5 @@
 import type { RenderPlugin } from "../plugin";
+import { aiFill } from "./ai-fill";
 import { backdrop } from "./backdrop";
 import { body } from "./body";
 import { channels } from "./channels";
@@ -26,6 +27,7 @@ import { whiten } from "./whiten";
 import { wig } from "./wig";
 
 export {
+  aiFill,
   backdrop,
   body,
   channels,
@@ -69,6 +71,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   lens,
   face,
   body,
+  aiFill,
   light,
   wheels,
   channels,

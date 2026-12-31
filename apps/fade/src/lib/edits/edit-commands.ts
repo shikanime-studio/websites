@@ -6,6 +6,7 @@ import type {
 import type { Graph } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
+  aiFill,
   BlendModeSchema,
   ColorRangeSchema,
   crop,
@@ -32,8 +33,10 @@ import {
   addSplit,
   commit,
   describeChange,
+  fillLayer,
   forkFrom,
   GlobalLayerId,
+  hasOtherPicture,
   joinSplit,
   maskKindOf,
   moveStep,
@@ -97,6 +100,25 @@ export const DraftCommandSchema = Schema.TaggedUnion({
   },
   /** Heal these spots of the photo, and no others. */
   heal: { spots: Schema.Array(SpotSchema) },
+  /**
+   * Cover what a painted overlay shows with a picture that was made for it, or
+   * with null no more. The picture has to be one that this device keeps, and
+   * `area` says where it lies, in fractions of the photo as it was taken.
+   */
+  fillLayer: {
+    layer: Schema.String,
+    filling: Schema.NullOr(
+      Schema.Struct({
+        picture: PictureIdSchema,
+        area: Schema.Struct({
+          left: Schema.Finite,
+          top: Schema.Finite,
+          width: Schema.Finite,
+          height: Schema.Finite,
+        }),
+      }),
+    ),
+  },
   /** Bend the photo with these strokes, and no others. */
   reshape: { strokes: Schema.Array(ReshapeStrokeSchema) },
   /**
@@ -128,7 +150,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * puts a lamp in it. "faceshape" has one of
    * faces, and changes nothing until the module "face" is set. "bodyshape" is the
    * same for bodies, with the module "body". One of the kind "whole" is for the
-   * whole photo, for edits that are to be apart from those before.
+   * whole photo, for edits that are to be apart from those before. "aifill" is
+   * for people to paint, who then have a picture made for that part.
    */
   addLayer: {
     kind: Schema.Literals(NewLayerKinds),
@@ -446,6 +469,24 @@ const rules: Rules = {
         strokes.length > 0 ? strokes : undefined,
         stamp,
       ),
+  },
+  fillLayer: {
+    refuse: ({ draft }, { layer, filling }) => {
+      const found = layersIn(draft).find(({ id }) => id === layer);
+      return (
+        checkId("overlay", layersIn(draft), layer) ??
+        refuseIf(
+          filling !== null && found?.mask.kind !== "brush",
+          "Only what is painted can be filled",
+        ) ??
+        refuseIf(
+          found !== undefined && hasOtherPicture(found),
+          "This overlay draws with another picture",
+        ) ??
+        (filling && checkModules({ [aiFill.id]: filling.area }))
+      );
+    },
+    perform: (edits, { layer, filling }) => fillLayer(edits, layer, filling),
   },
   applyModules: {
     refuse: ({ draft }, { layer, modules }) =>

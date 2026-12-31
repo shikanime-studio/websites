@@ -3,11 +3,18 @@ import type { PasteOptions } from "./copied";
 import type { Graph, Layer, Split } from "./edit-graph";
 import type { Stamp } from "./edits";
 import type { PhotoPart } from "./photo-parts";
+import { aiFill } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { pasteInto } from "./copied";
-import { drawnGraph, isMasked, isSplit, placesIn } from "./edit-graph";
-import { createEdits, globalLayer, history } from "./edits";
+import {
+  drawnGraph,
+  isMasked,
+  isSplit,
+  layersIn,
+  placesIn,
+} from "./edit-graph";
+import { createEdits, globalLayer, history, isFilled } from "./edits";
 import { partIn, withoutPart } from "./photo-parts";
 
 function stamps(): Stamp {
@@ -72,6 +79,23 @@ const above = fc.array(fc.oneof(overlay, split), { maxLength: 3 });
 const stack = fc
   .tuple(global, above)
   .map(([bottom, others]): [Layer, ...Graph] => [bottom, ...others]);
+/** A part that a model filled, with or without other edits on it. */
+const filled: fc.Arbitrary<Layer> = fc
+  .record({
+    ...{ id: fc.uuid(), isEdited: fc.boolean(), exposure: amount },
+    picture: fc.stringMatching(/^[0-9a-f]{32}$/),
+  })
+  .map(({ id, isEdited, exposure, picture }) => ({
+    ...{ id, name: "Fill 1", visible: true, opacity: 1, picture },
+    mask: { kind: "brush", inverted: false, strokes: [] },
+    modules: {
+      [aiFill.id]: { amount: 1, width: 0.5 },
+      ...(isEdited && { light: { exposure } }),
+    },
+  }));
+const filledStack = fc
+  .tuple(stack, fc.array(filled, { maxLength: 2 }))
+  .map(([steps, fills]): [Layer, ...Graph] => [...steps, ...fills]);
 const options: fc.Arbitrary<PasteOptions> = fc.record({
   ...{ overlays: fc.boolean(), crop: fc.boolean(), healing: fc.boolean() },
   reshaping: fc.boolean(),
@@ -146,6 +170,29 @@ describe("pasteInto", () => {
         const [pasted, kept] = history(once);
         expect(pasted!.label).toBe("Paste edits");
         expect(kept!.stack).toEqual(own);
+      }),
+    );
+  });
+
+  it("leaves what fills a part on its own photo", async () => {
+    const all = {
+      ...{ overlays: true, crop: true },
+      ...{ healing: true, reshaping: true },
+    };
+    const fillsOf = (graph: Graph) =>
+      layersIn(graph)
+        .filter(isFilled)
+        .map(({ picture }) => picture);
+    await fc.assert(
+      fc.property(filledStack, filledStack, (own, copied) => {
+        const { draft } = pasteInto(edited(own), copied, all, stamps());
+        expect(fillsOf(draft)).toEqual(fillsOf(own));
+        // What else such a step does is taken along.
+        const edits = (graph: Graph) =>
+          layersIn(graph).filter(({ name, modules }) =>
+            name.startsWith("Fill") ? "light" in modules : false,
+          ).length;
+        expect(edits(draft)).toBeGreaterThanOrEqual(edits(copied));
       }),
     );
   });

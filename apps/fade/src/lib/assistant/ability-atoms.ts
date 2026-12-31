@@ -8,7 +8,12 @@ import { moduleTool } from "./module-tools";
 
 /** All that an assistant can ask for now, whoever it is. */
 
-const moduleToolsAtom = make((get) => get(pluginsAtom).map(moduleTool));
+/** A fill is made on the screen, by who pays for it. */
+const moduleToolsAtom = make((get) =>
+  get(pluginsAtom)
+    .filter(({ kind }) => kind !== "patch")
+    .map(moduleTool),
+);
 
 export const abilitiesAtom = make((get): readonly Ability[] => [
   ...get(assistantToolsAtom),
