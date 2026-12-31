@@ -24,8 +24,7 @@ They start in the same order everywhere:
 - **Right:** what changes the photo. In Edit the scopes are over the tools, and
   in Export the kind of file is over **Export to**.
 
-**Export** has the kind of file, **More**, and **Export to**, each as
-a panel.
+**Export** has the kind of file and **Export to**, each as a panel.
 
 The **Library** starts with one panel, **Photos**. The others wait as icons at
 the right: **Info**, **Camera**, **Project**, **Sort**, **Match colors** and

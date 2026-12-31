@@ -15,7 +15,6 @@ import {
   list,
   openFolder,
   openOnPhone,
-  openPanel,
   photo,
   press,
   slider,
@@ -79,12 +78,11 @@ const readExport = (page: Page, file: string) =>
     { file, middle },
   );
 
-/** How much of it, once a way to make it smaller is chosen. */
-const setSize = async (page: Page, way: string, to: string) => {
-  const field = page.getByRole("spinbutton", { name: way });
-  await field.fill(to);
-  await field.press("Enter");
-};
+/** One of the sizes that are a press away. */
+const sizeKey = (page: Page, name: string) =>
+  page
+    .getByRole("radiogroup", { name: "Size" })
+    .getByRole("radio", { name, exact: true });
 
 const openExport = async (page: Page) => {
   await enter(page, "Export");
@@ -217,8 +215,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   await choose(page, "Format", "PNG");
   await expect(tools.getByRole("slider")).toHaveCount(0);
   await choose(page, "Format", "WebP");
-  await choose(page, "Size", "Longest side");
-  await setSize(page, "Longest side", "1080");
+  await sizeKey(page, "1080").click();
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "This device" }).click();
@@ -246,8 +243,7 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   const shown = await colorsAt(page, large.name, middle);
   const tools = await openExport(page);
   await choose(page, "Format", "PNG");
-  await choose(page, "Size", "Longest side");
-  await setSize(page, "Longest side", "1080");
+  await sizeKey(page, "1080").click();
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
   await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
@@ -415,23 +411,34 @@ test("a TIFF has each step as a layer, and they make up the photo", async ({
   expect(furthest).toBeLessThan(257);
 });
 
-test("a photo is made smaller by its sides, its pixels or its share", async ({
+test("a photo is made smaller by a press, or by typing its longest side", async ({
   page,
 }) => {
+  const [photoWidth, photoHeight] = [584, 876];
   const tools = await openExport(page);
-  // Of 584 by 876 pixels.
-  for (const [way, to, became] of [
-    ["Longest side", "438", "292 × 438 pixels"],
-    ["Shortest side", "146", "146 × 219 pixels"],
-    ["Megapixels", "0.1", "258 × 387 pixels"],
-    ["Percent", "25", "146 × 219 pixels"],
-  ] as const) {
-    await choose(page, "Size", way);
-    await setSize(page, way, to);
-    await expect(tools.getByText(became)).toBeVisible();
+  const field = tools.getByRole("spinbutton", { name: "Longest side" });
+  const sizes = tools.getByRole("radiogroup", { name: "Size" });
+  const sides = await generated(
+    "sides",
+    fc.tuple(...[1, 2].map(() => fc.integer({ min: 1, max: photoHeight - 1 }))),
+  );
+  for (const side of sides) {
+    await field.fill(`${side}`);
+    await field.press("Enter");
+    const width = Math.max(1, Math.round((photoWidth * side) / photoHeight));
+    await expect(tools.getByText(`${width} × ${side} pixels`)).toBeVisible();
+    await expect(sizes.getByRole("radio", { checked: true })).toHaveCount(0);
   }
-  await choose(page, "Size", "Full size");
-  await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
+
+  // It is never made larger than it is.
+  await sizeKey(page, "2048").click();
+  await expect(field).toHaveValue("2048");
+  const whole = tools.getByText(`${photoWidth} × ${photoHeight} pixels`);
+  await expect(whole).toBeVisible();
+
+  await sizeKey(page, "Full").click();
+  await expect(field).toHaveValue("");
+  await expect(whole).toBeVisible();
 });
 
 test("a file has the name, the sharpness and the camera data asked for", async ({
@@ -441,7 +448,7 @@ test("a file has the name, the sharpness and the camera data asked for", async (
   const tools = await openExport(page);
   await choose(page, "Format", "PNG");
   const plain = await download(page, "png");
-  await openPanel(page, "More");
+  await tools.getByRole("button", { name: "More options" }).click();
 
   await choose(page, "Sharpening", "High");
   const sharp = await download(page, "png");

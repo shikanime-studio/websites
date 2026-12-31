@@ -40,9 +40,10 @@ can do it.
 
 ## Choose the size
 
-A photo can be made smaller by its longest or shortest side, by megapixels, or
-to a percentage. It is never made larger than it is. The panel says how many
-pixels it will have.
+**Full** keeps every pixel. Press **2048** or **1080** for a screen or a
+post: that is how many pixels the longest side gets. For another size, type it
+in **Longest side**. A photo is never made larger than it is, and the panel says
+how many pixels it will have.
 
 ## Choose the colors
 
@@ -92,7 +93,7 @@ can't do it, choose a smaller size. A TIFF in HDR has no layers.
 
 ## More options
 
-These are under **More**, a tab beside **Export**. On a phone they are under it.
+Press **More options**, under the size.
 
 - **File name:** write what you like. `{name}` is the name of the photo,
   `{number}` counts the photos of one export, and `{date}` is today. The panel

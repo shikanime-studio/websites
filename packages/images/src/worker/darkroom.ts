@@ -253,7 +253,7 @@ export class Darkroom extends Context.Service<
           const { plugins, added, pictures, named, packet } = options;
           const settled = settleOptions(options);
           const { engine, photo } = yield* prepare(id, pictures);
-          const how = { resize: settled.resize, plugins, added };
+          const how = { longEdge: settled.longEdge, plugins, added };
           const drawing = yield* engine.deliver(photo, graph, how);
           const layers =
             settled.layers === "steps" && named

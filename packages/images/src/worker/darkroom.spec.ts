@@ -6,7 +6,6 @@ import type {
   RenderEngine,
 } from "../engine";
 import type { Size } from "../engine/passes/framing";
-import type { Resize } from "../output/resize";
 import { Deferred, Effect, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,11 +14,11 @@ import { buildTiff, wrapJpeg } from "../codec/exif/exif-fixture";
 import { readExif } from "../codec/exif/exif-read";
 import { buildRaf, XTrans } from "../codec/raf/raf-fixture";
 import { anyPeople } from "../engine/graph/people-fixture";
+import { fitSize } from "../engine/graph/plan";
 import { NoGpu, OutOfGpuMemory } from "../errors";
 import { drawingOf } from "../output/drawing-fixture";
 import { LayersSchema } from "../output/formats";
 import { readLayers } from "../output/photoshop-fixture";
-import { longEdgeOf } from "../output/resize";
 import { readTiff } from "../output/tiff-fixture";
 import { Darkroom, Gpu } from "./darkroom";
 
@@ -51,10 +50,9 @@ beforeEach(() => {
 afterEach(() => void vi.unstubAllGlobals());
 
 /** A black drawing of a photo, as large as was asked for. */
-function blackOf({ width, height }: Size, resize: Resize) {
-  const scale = longEdgeOf({ width, height }, resize) / Math.max(width, height);
-  const sideOf = (side: number) => Math.max(1, Math.round(side * scale));
-  return drawingOf(sideOf(width), sideOf(height), () => [0, 0, 0, 1]);
+function blackOf({ width, height }: Size, longEdge: number) {
+  const drawn = fitSize(width, height, longEdge);
+  return drawingOf(drawn.width, drawn.height, () => [0, 0, 0, 1]);
 }
 
 /** GPUs that can be lost, and that know which photos they hold. */
@@ -111,14 +109,14 @@ function fakeGpu() {
       deliver: (photo, _, how) =>
         Effect.sync(() => {
           expect(Array.from(held, ({ view }) => view)).toContain(photo.view);
-          return blackOf(photo, how.resize);
+          return blackOf(photo, how.longEdge);
         }),
       layers: (_, graph) =>
         Array.from({ length: graph.length + 1 }, (_, upTo) => ({
           ...{ upTo, kind: upTo === 0 ? "whole" : "part", opacity: 1 },
         })),
       deliverLayer: (photo, _, __, how) => {
-        const picture = blackOf(photo, how.resize);
+        const picture = blackOf(photo, how.longEdge);
         return Effect.succeed({ picture, mask: picture });
       },
     };
@@ -340,7 +338,7 @@ describe("darkroom", () => {
               {
                 ...{ type: "image/tiff", quality: 1, layers },
                 // Each pixel takes long without a GPU.
-                resize: { by: "long", to: 3 },
+                longEdge: 3,
                 named: { original, names },
                 packet,
               },
