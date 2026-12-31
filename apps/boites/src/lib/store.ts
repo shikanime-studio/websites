@@ -1,8 +1,7 @@
 import type { StorageKind } from "@shikanime-studio/boites-sdk/boxes";
+import type { Database } from "@shikanime-studio/platform";
 import type { Unavailable } from "@shikanime-studio/vfs";
-import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { Effect } from "effect";
-import type { Schema } from "../schema";
 import type { StorePolicy } from "./policy";
 import type { Storages } from "./storages";
 import { eq, sql } from "drizzle-orm";
@@ -10,7 +9,7 @@ import { boxes, entries } from "../schema";
 
 /** Where Boites keeps everything: names in D1, contents in storages. */
 export interface Store {
-  readonly db: DrizzleD1Database<Schema>;
+  readonly db: Database.Db;
   readonly storages: Storages;
   /** The bytes that someone with room can keep in all their boxes for free. */
   readonly quotaOf: (person: string) => Effect.Effect<number, Unavailable>;
