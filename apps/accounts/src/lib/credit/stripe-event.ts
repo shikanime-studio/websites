@@ -39,6 +39,11 @@ const PaidCredit = Schema.Struct({
 const Refunded = Schema.Struct({
   payment_intent: Schema.NullOr(Id),
   amount_refunded: Cents,
+  metadata: Schema.optionalKey(
+    Schema.NullOr(
+      Schema.Struct({ purpose: Schema.optionalKey(Schema.String) }),
+    ),
+  ),
 });
 
 const objectIn = <A extends Schema.Top>(object: A) =>
@@ -68,6 +73,8 @@ export type StripeEvent =
       readonly _tag: "Refunded";
       readonly payment: string;
       readonly cents: number;
+      /** Whether the payment says so. An account can have others. */
+      readonly isForCredit: boolean;
     }
   | { readonly _tag: "Other" };
 
@@ -147,10 +154,15 @@ const paid = Effect.fnUntraced(function* (body: string) {
 const refunded = Effect.fnUntraced(function* (body: string) {
   const { data } =
     yield* Schema.decodeUnknownEffect(RefundedEvent)(body).pipe(unknown);
-  const { payment_intent: payment, amount_refunded: cents } = data.object;
+  const {
+    payment_intent: payment,
+    amount_refunded: cents,
+    metadata,
+  } = data.object;
+  const isForCredit = metadata?.purpose === purpose;
   return payment === null
     ? other
-    : { _tag: "Refunded" as const, payment, cents };
+    : { _tag: "Refunded" as const, payment, cents, isForCredit };
 });
 
 const readers: Readonly<

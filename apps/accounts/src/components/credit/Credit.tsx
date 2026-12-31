@@ -1,4 +1,5 @@
 import type { OwnCredit } from "@shikanime-studio/accounts-sdk/own-credit";
+import type { Arrival } from "../../hooks/usePaymentArriving";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -6,7 +7,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { costOf } from "@shikanime-studio/accounts-sdk/prices";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { FailureText } from "@shikanime-studio/foundation/failure-text";
+import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { usePaymentArriving } from "../../hooks/usePaymentArriving";
 import { useWords } from "../../i18n/messages";
 import { creditAtom } from "../../lib/atoms";
@@ -17,6 +20,12 @@ import { CreditEntries } from "./CreditEntries";
 /** Kept for the 30 days that a month counts. */
 const GB = 1_000_000_000;
 
+const statusOf = {
+  none: "credit.left",
+  arriving: "credit.arriving",
+  late: "credit.late",
+} as const satisfies Record<Arrival, string>;
+
 type Open = Extract<OwnCredit, { _tag: "Open" }>;
 
 /**
@@ -24,7 +33,11 @@ type Open = Extract<OwnCredit, { _tag: "Open" }>;
  * `paid` is the payment that they come back from.
  */
 export function Credit({ paid }: { paid: string | undefined }) {
-  const credit = getOrElse(useAtomValue(creditAtom), () => null);
+  const result = useAtomValue(creditAtom);
+  // What was read before stays when it can't be read again.
+  const credit = getOrElse(result, () => null);
+  if (credit === null && isFailure(result))
+    return <FailureText cause={result.cause} own={nothingOwn} />;
   return credit?._tag === "Open" ? (
     <OpenCredit credit={credit} paid={paid} />
   ) : null;
@@ -39,7 +52,7 @@ function OpenCredit({
 }) {
   const t = useWords();
   const language = useLanguage();
-  const isArriving = usePaymentArriving(paid, entries);
+  const arrival = usePaymentArriving(paid, entries);
   return (
     <Card padding={5}>
       <section aria-label={t("credit")} className="flex flex-col gap-4">
@@ -48,7 +61,7 @@ function OpenCredit({
           <Badge label={t("credit.experiment")} variant="neutral" />
         </div>
         <Text role="status">
-          {t(isArriving ? "credit.arriving" : "credit.left", {
+          {t(statusOf[arrival], {
             left: moneyOf(leftMicros, language),
           })}
         </Text>

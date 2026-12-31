@@ -79,6 +79,22 @@ it("takes back what was refunded, in whatever order it is told", async () => {
   );
 });
 
+it("lets Stripe say a refund again when it comes before its payment", async () => {
+  await fc.assert(
+    fc.asyncProperty(paid, fc.nat(10_000), async (session, total) => {
+      const { tell, left } = await opened();
+      const refund = refundedEvent(session.payment, total);
+      expect(await tell(refund, signatureOf(refund))).toBe(409);
+      expect(await left()).toBe(0);
+      const payment = paidEvent(session);
+      expect(await tell(payment, signatureOf(payment))).toBe(204);
+      expect(await tell(refund, signatureOf(refund))).toBe(204);
+      expect(await left()).toBe(micros(session.cents - total));
+    }),
+    { numRuns: 20 },
+  );
+});
+
 it("believes only what Stripe signed just now, in its test mode", async () => {
   const { tell, left } = await opened();
   await fc.assert(
@@ -117,7 +133,9 @@ it("leaves alone what is unpaid, for something else, or of another kind", async 
         paidEvent(session, { status: "unpaid" }),
         paidEvent(session, { isForCredit: false }),
         paidEvent(session, { type: `x.${type}` }),
-        refundedEvent("pi_of_something_else", session.cents),
+        refundedEvent("pi_of_something_else", session.cents, {
+          isForCredit: false,
+        }),
       ]) {
         expect(await tell(body, signatureOf(body))).toBe(204);
       }

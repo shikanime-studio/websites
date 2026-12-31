@@ -13,7 +13,7 @@ import {
 import { paymentEntryId } from "@shikanime-studio/accounts-sdk/own-credit";
 import { costOf } from "@shikanime-studio/accounts-sdk/prices";
 import { desc, eq, sql } from "drizzle-orm";
-import { Clock, Effect } from "effect";
+import { Clock, Effect, Schema } from "effect";
 import { creditEntries } from "../../schema";
 
 /**
@@ -24,6 +24,12 @@ import { creditEntries } from "../../schema";
 
 /** D1, or the database of the tests. */
 export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
+
+/** Nothing was added for this payment, or not yet. */
+export class UnknownPayment extends Schema.TaggedError<UnknownPayment>()(
+  "UnknownPayment",
+  {},
+) {}
 
 /** What a page shows. Older entries are still there. */
 export const mostShown = 20;
@@ -196,7 +202,8 @@ export const addPayment = (
 /**
  * Takes away what was paid back of a payment. Stripe says how much that is in
  * all, so only what is new of it counts, in whatever order it comes. What they
- * have can then be below zero, if it was used already.
+ * have can then be below zero, if it was used already. Stripe can also say it
+ * before it says that there was a payment: then it fails.
  */
 export const refundPayment = Effect.fnUntraced(function* (
   db: Db,
@@ -214,7 +221,7 @@ export const refundPayment = Effect.fnUntraced(function* (
           and ${creditEntries.reason} = 'added'`,
       ),
   );
-  if (!paid) return false;
+  if (!paid) return yield* new UnknownPayment();
   return yield* addRow(db, {
     id: `refund/${payment}/${String(refundedMicros)}`,
     person: paid.person,
