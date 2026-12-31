@@ -258,6 +258,13 @@ There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
 copying edits and matching colors start from.
 
+The other ways to look at the photos are in the same tab (`components/judging`),
+and the address says which, as `way=duel`. What an answer does to the marks and
+who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
+Side by side no single photo is on screen, so `data-judging` keeps the keys for
+one photo away. They show the photo as the camera made it, like the grid, and
+load the next ones ahead.
+
 ## What is open is in the address
 
 `/` is always the projects. An open one is at `/project/<id>`, with the

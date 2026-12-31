@@ -13,6 +13,8 @@ device of yours, or let an assistant see them.
   a tick chooses it, and Edit with every tool in groups that
   fold. On a phone the groups are a row over the pages under the
   thumb.
+- Ways to choose between photos: one at a time, two head to head, or several at
+  once, up close at the same spot.
 - Panels in every place, as tabs that are dragged anywhere, and layouts to
   choose by their picture: for color, retouching or sorting, and those saved
   under a name.

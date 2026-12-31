@@ -4,6 +4,7 @@ import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
+import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
 import modules from "../../guide/images/modules.webp";
@@ -24,6 +25,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Put your photos against each other",
+        text: "The Library has three new views to choose photos. See them large, one at a time. Put two head to head, and the better one meets the next. Or see several at once and drop the weak ones. Press the icon beside the filter to change the view.",
+      },
+      fr: {
+        title: "Mettez vos photos face à face",
+        text: "La Galerie a trois nouvelles vues pour choisir vos photos. Regardez-les en grand, une par une. Mettez-en deux face à face, et la meilleure rencontre la suivante. Ou voyez-en plusieurs à la fois et écartez les moins bonnes. Appuyez sur l'icône à côté du filtre pour changer de vue.",
+      },
+      ja: {
+        title: "写真どうしを比べて選ぶ",
+        text: "ライブラリに、写真を選ぶための表示が3つ加わりました。1枚ずつ大きく見る、2枚を対決させて良いほうを次の写真と比べる、何枚かをまとめて見て弱い写真を外す、の3つです。フィルターの横のアイコンで切り替えます。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side in the Library, with Neither and Both under them",
+        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
+        ja: "ライブラリで2枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

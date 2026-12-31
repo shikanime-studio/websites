@@ -628,7 +628,7 @@ for (const look of ["open", "folded"] as const) {
     await page.reload();
     const tabs =
       look === "folded"
-        ? page.getByRole("button", { name: /^Show / })
+        ? page.getByRole("button", { name: /^Show [A-Z]/ })
         : page
             .locator('[role="tablist"]', { has: tab(page, "Vectorscope") })
             .getByRole("tab");
