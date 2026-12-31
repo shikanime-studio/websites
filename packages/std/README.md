@@ -37,6 +37,9 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 `Rpc.make` of Effect, for a call that tells the other side that something broke
 on the server, and never what: that is in the log.
 
+`@shikanime-studio/std/machine` has `make`, an atom for a state that only moves
+by its events. See the skill `add-state`.
+
 `@shikanime-studio/std/unzipped` reads a zip in a test, with Node. It trusts the
 zip, so it is not for one that somebody sent.
 

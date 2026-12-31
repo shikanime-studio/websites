@@ -1,8 +1,8 @@
 import type { QrCode } from "../../lib/qr-code/qr-code";
 import { Button } from "@astryxdesign/core/Button";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Download } from "@shikanime-studio/std/browser";
 import { Effect } from "effect";
-import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { pictureOf } from "../../lib/qr-code/picture";
 import { Margin, pathOf } from "../../lib/qr-code/qr-code";

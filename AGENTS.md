@@ -67,6 +67,7 @@ start.
 | write any function                            | [write-code](.claude/skills/write-code/SKILL.md) |
 | add or change a page, or its address          | [add-page](.claude/skills/add-page/SKILL.md) |
 | add or change a component, a hook, a style    | [add-component](.claude/skills/add-component/SKILL.md) |
+| hold a state: sending, saving, waiting        | [add-state](.claude/skills/add-state/SKILL.md) |
 | ask the server something                      | [call-the-server](.claude/skills/call-the-server/SKILL.md) |
 | add or change a table                         | [change-database](.claude/skills/change-database/SKILL.md) |
 | add a limit, a time, a secret, a variable     | [add-setting](.claude/skills/add-setting/SKILL.md) |

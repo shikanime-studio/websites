@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomSet } from "@effect/atom-react";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { useChange } from "../../hooks/useChange";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
 import { authorizedClientsAtom } from "../../lib/atoms";

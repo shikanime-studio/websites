@@ -63,8 +63,8 @@ button that changes something, `OwnTickets.tsx` beside it a list.
   in the file, not exported, until the file is long. Then they get a file beside
   it
 - **Named states** — In components and hooks, states that exclude each other are
-  one value with names (`idle`, `saving`, `saved`, `failed`), not several
-  booleans. Props of Astryx keep their names, such as `isDisabled`
+  one value with names, not several booleans: the skill `add-state`. Props of
+  Astryx keep their names, such as `isDisabled`
 - **Marked when it leaves** — A button or link that leaves the app is a
   `StudioLeavingButton` or `StudioLeavingLink`, or has `StudioLeaving` in it
 - **Shared** — What a second app needs goes to `packages/design`, and gets an

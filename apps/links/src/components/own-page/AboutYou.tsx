@@ -1,10 +1,10 @@
 import { useAtomSet } from "@effect/atom-react";
 import { StudioEditableText, StudioIconButton } from "@shikanime-studio/design";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { longest } from "@shikanime-studio/links-sdk/contract";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { useChange } from "../../hooks/useChange";
 import { useWords } from "../../i18n/messages";
 import { PageKeys, setAboutAtom } from "../../rpc/client";
 

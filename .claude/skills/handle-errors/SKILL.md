@@ -42,7 +42,8 @@ description:
 | `console.log`, `console.error`  | `Effect.logWarning`, `Effect.logError`        |
 | `"Something went wrong"`        | words for this error                          |
 
-Copy `apps/support/src/hooks/useRefusal.ts` and `useChange.ts` beside it.
+Copy `apps/support/src/hooks/useRefusal.ts`. `useChange` of
+`packages/foundation` runs the call, and says what went wrong in a toast.
 
 ## What goes wrong
 
@@ -68,5 +69,5 @@ error keeps its type from where it happens to the words on the screen.
   Never the name of a person, a file or a plan. Its pages tell of what breaks in
   them at `/api/failures`. See `packages/telemetry`
 
-`useChange` of Accounts is the example. `failureLint` refuses a failure that is
-caught and not looked at. A workspace adds it once it follows.
+`packages/foundation/src/use-task.ts` is the example. `failureLint` refuses a
+failure that is caught and not looked at. A workspace adds it once it follows.

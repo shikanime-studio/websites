@@ -21,7 +21,7 @@ pnpm -C apps/accounts test:studio  # every app at once, takes 14 GB of memory
 | --- | --- |
 | a card with a field to save | `src/components/profile/NameCard.tsx` |
 | a page of the settings | `src/routes/settings/security.tsx` |
-| a change with its errors | `src/hooks/useChange.ts` |
+| a change with its errors | `src/hooks/useAppChanges.ts` |
 | a call for the pages of other apps | `src/routes/rpc/handles.ts` |
 | a browser test of who is signed in | `tests/e2e/account.spec.ts` |
 

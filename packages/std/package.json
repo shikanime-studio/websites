@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts",
     "./cloned": "./src/cloned.ts",
+    "./machine": "./src/machine.ts",
     "./rpc": "./src/rpc.ts",
     "./unzipped": "./src/unzipped.ts",
     "./web-socket": "./src/web-socket.ts"
