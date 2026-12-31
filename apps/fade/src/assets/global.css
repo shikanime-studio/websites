@@ -85,3 +85,50 @@ dialog::backdrop {
   border: 2px solid white;
   box-shadow: 0 0 0 1.5px black;
 }
+
+/* =============================================
+   Where a found thing is
+   ============================================= */
+.spotlight {
+  position: absolute;
+  border: 3px solid var(--studio-signal);
+}
+
+/* It dims the page itself, all but what it is around. */
+.spotlight[data-state="marked"] {
+  box-shadow: 0 0 0 200vmax var(--color-overlay);
+  transition: all var(--studio-motion-change) var(--studio-motion-ease);
+  transition-property: left, top, width, height;
+}
+
+body:has(.spotlight[data-state="marked"]) dialog::backdrop {
+  background-color: transparent !important;
+}
+
+/* It draws in to the thing, and goes by itself. */
+.spotlight[data-state="chosen"] {
+  animation: spotlight 2400ms var(--studio-motion-ease) both;
+}
+
+@keyframes spotlight {
+  from {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight[data-state="chosen"] {
+    animation: none;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   fixture,
@@ -66,6 +67,75 @@ test("photos, versions, steps and panels are found by name", async ({
   await expect
     .poll(async () => (await versions(page).first().boundingBox())?.x ?? 0)
     .toBeGreaterThan(width / 2);
+});
+
+/** Types into the search without choosing anything. */
+async function lookFor(page: Page, query: string) {
+  await page.keyboard.press("Control+k");
+  await page
+    .getByRole("dialog", { name: "Search" })
+    .getByRole("combobox")
+    .fill(query);
+}
+
+/** Whether the line on the page is around this, give or take its own room. */
+const expectPointed = (page: Page, thing: Locator, state: string) =>
+  expect
+    .poll(async () => {
+      const line = await page
+        .locator(`.spotlight[data-state=${state}]`)
+        .boundingBox({ timeout: 1000 })
+        .catch(() => null);
+      const box = await thing.boundingBox();
+      if (!line || !box) return "nothing";
+      const isAround =
+        line.x <= box.x + 1 &&
+        line.y <= box.y + 1 &&
+        line.x + line.width >= box.x + box.width - 1 &&
+        line.y + line.height >= box.y + box.height - 1;
+      const isClose = line.height <= box.height + 60;
+      return isAround && isClose ? "around" : "elsewhere";
+    })
+    .toBe("around");
+
+test("a result is pointed at where it is, before and after it is chosen", async ({
+  page,
+}) => {
+  const line = page.locator(".spotlight");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await expect(line).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // On screen already, or further down in its panel.
+  await lookFor(page, "exposure");
+  await expectPointed(page, slider(page, "Exposure"), "marked");
+  // Behind a tab, and on another page.
+  await page.getByRole("combobox").fill("grain size");
+  await expectPointed(page, groupTab(page, "Effects"), "marked");
+  await page.getByRole("combobox").fill("export");
+  const exporting = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Export", exact: true, includeHidden: true });
+  await expectPointed(page, exporting, "marked");
+
+  // Nothing is left of it when the search closes.
+  await page.keyboard.press("Escape");
+  await expect(line).toHaveCount(0);
+  await expect(groupTab(page, "Color")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  // Followed to where it opens, and gone by itself.
+  await search(page, "grain size");
+  await expectPointed(page, slider(page, "Grain size"), "chosen");
+  await expect(line).toHaveCount(0);
+
+  // A panel is found by its own name, and stays open.
+  await search(page, "versions");
+  const panel = page.getByRole("region", { name: "Versions", exact: true });
+  await expectPointed(page, panel, "chosen");
 });
 
 test("nothing happens when the search is closed", async ({ page }) => {

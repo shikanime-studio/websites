@@ -13,6 +13,7 @@ import { useVersionActions } from "../../hooks/edits/useVersionActions";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { menuOf } from "../../lib/menu";
+import { VersionAttribute } from "../../lib/pointing/whereabouts";
 import { ExportMark } from "./ExportMark";
 import { VersionNote } from "./VersionNote";
 import { VersionPreview } from "./VersionPreview";
@@ -62,7 +63,7 @@ export function VersionRow({
     onNote: () => setNoteState(noteState === "open" ? "closed" : "open"),
   });
   return (
-    <li aria-current={isShown}>
+    <li aria-current={isShown} {...{ [VersionAttribute]: id }}>
       <StudioContextMenu
         label={t("version.more", { version: label })}
         items={menuOf([

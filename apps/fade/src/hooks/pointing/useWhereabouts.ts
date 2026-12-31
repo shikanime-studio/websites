@@ -1,0 +1,75 @@
+import type { Key, Whereabouts } from "../../lib/pointing/whereabouts";
+import type { Workspace } from "../../lib/workspace/workspaces";
+import { useAtomValue } from "@effect/atom-react";
+import {
+  FoldedAttribute,
+  KeyAttribute,
+  SliderAttribute,
+  sliderId,
+  VersionAttribute,
+} from "../../lib/pointing/whereabouts";
+import { projectIdOf } from "../../lib/projects/project-place";
+import { currentPlaceAtom } from "../../lib/ui-atoms";
+import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
+import { groupWith } from "../../lib/workspace/tool-groups";
+import { StepToolId } from "../../lib/workspace/tools";
+import {
+  addressOf,
+  editorAddress,
+  isEditGroup,
+  placeOf,
+} from "../../lib/workspace/workspaces";
+import { NodeAttribute } from "../edits/useGraphDrag";
+import { PhotoAttribute } from "../photos/usePhotoItems";
+import { TabAttribute } from "../workspace/usePanelDrag";
+import { GroupTabAttribute, ToolAttribute } from "../workspace/useToolDrag";
+import { useWorkspaceSearch } from "../workspace/useWorkspace";
+
+/** A panel or a group of tools: open, behind a tab, or folded. */
+const panel = (id: string): Whereabouts =>
+  ["data-panel", TabAttribute, GroupTabAttribute, FoldedAttribute].map(
+    (by) => ({ by, id }),
+  );
+
+const page = (href: string): Whereabouts => [{ by: "href", id: href }];
+
+/** Where on the page each thing is that the search finds. */
+export function useWhereabouts() {
+  const groups = useAtomValue(toolGroupsAtom);
+  const project = projectIdOf(useAtomValue(currentPlaceAtom));
+  const search = useWorkspaceSearch();
+  const place = (id: string) => page(editorAddress(project, addressOf(id)));
+
+  return {
+    panel,
+    place,
+    /** Another page of Fade, by what leads there. */
+    page: (path: string) => page(path === "/" ? path : `${path}${search}`),
+    key: (id: Key): Whereabouts => [{ by: KeyAttribute, id }],
+    photo: (name: string): Whereabouts => [{ by: PhotoAttribute, id: name }],
+    step: (id: string): Whereabouts => [
+      { by: NodeAttribute, id },
+      ...panel("steps"),
+    ],
+    version: (id: string): Whereabouts => [
+      { by: VersionAttribute, id },
+      ...panel("versions"),
+      { by: KeyAttribute, id: "versions" },
+    ],
+    /** A tool, or one slider of it, and else the tab that it is behind. */
+    tool: (workspace: Workspace, tool: string, param?: string): Whereabouts => {
+      const group = groupWith(groups, tool)?.id;
+      return [
+        ...(param === undefined
+          ? []
+          : [{ by: SliderAttribute, id: sliderId(tool, param) }]),
+        { by: ToolAttribute, id: tool },
+        ...(group === undefined ? [] : panel(group)),
+        ...(isEditGroup(workspace) || tool === StepToolId
+          ? panel("tools")
+          : []),
+        ...place(placeOf(workspace)),
+      ];
+    },
+  };
+}

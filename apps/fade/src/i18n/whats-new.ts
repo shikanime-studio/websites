@@ -24,6 +24,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "See where a tool is when you search for it",
+        text: "Press Ctrl K, or ⌘ K on a Mac, and type a name. The page dims, and an orange line shows where that tool, slider or panel is. Press Enter to go there.",
+      },
+      fr: {
+        title: "Voir où se trouve un outil en le cherchant",
+        text: "Appuyez sur Ctrl K, ou ⌘ K sur un Mac, et tapez un nom. La page s'assombrit et une ligne orange montre où se trouve l'outil, le curseur ou le panneau. Appuyez sur Entrée pour y aller.",
+      },
+      ja: {
+        title: "検索したツールの場所がわかる",
+        text: "Ctrl K（Macでは⌘ K）を押して名前を入力すると、画面が暗くなり、ツールやスライダー、パネルの場所がオレンジ色の線で示されます。Enterでそこへ移動します。",
+      },
+    },
+    picture: {
+      src: search,
+      alt: {
+        en: "The search for exposure, with an orange line around the Exposure slider at the side.",
+        fr: "La recherche d'exposition, avec une ligne orange autour du curseur Exposition sur le côté.",
+        ja: "露出を検索した画面。横の露出スライダーがオレンジ色の線で囲まれている。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Several edits in one step",
         text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. To keep edits apart, press Add step, then Whole photo, or choose a part of the photo.",
       },

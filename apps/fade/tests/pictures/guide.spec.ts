@@ -344,10 +344,10 @@ test("the search", async ({ page }) => {
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox").last().pressSequentially("exposure 0.5");
   await expect(page.getByRole("option").first()).toBeVisible();
+  // Around the slider that is found, beside the search.
+  await expect(page.locator(".spotlight")).toBeVisible();
   await page.waitForTimeout(400);
-  await shoot(Guide, page, "search", [
-    page.getByRole("dialog", { name: "Search" }),
-  ]);
+  await save(Guide, "search", await page.screenshot());
 });
 
 test("a photo in Edit", async ({ page }) => {
