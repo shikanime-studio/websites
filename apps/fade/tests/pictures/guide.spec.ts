@@ -123,6 +123,19 @@ test("the library", async ({ page }) => {
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library");
 
+  await button(page, "Layouts").click();
+  const layouts = page.getByRole("dialog", { name: "Layouts" });
+  await layouts.getByText("Sorting", { exact: true }).click();
+  await expect(layouts).toHaveCount(0);
+  await rest(page);
+  await page.waitForTimeout(1500);
+  await shoot(Guide, page, "library-panels");
+  await button(page, "Layouts").click();
+  await layouts.getByText("Fade's own", { exact: true }).click();
+  await expect(layouts).toHaveCount(0);
+  await rest(page);
+  await page.waitForTimeout(1500);
+
   await page
     .getByRole("group", { name: "All photos" })
     .getByRole("checkbox")

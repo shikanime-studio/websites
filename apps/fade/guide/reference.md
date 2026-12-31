@@ -42,8 +42,8 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-These tools are for many photos at once. They are in the **Library**, under
-**Details**:
+These tools are for many photos at once. They are in the **Library**, beside
+the photos, or on a phone under **Details**:
 
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and

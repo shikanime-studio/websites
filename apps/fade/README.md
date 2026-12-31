@@ -9,11 +9,11 @@ of yours, or let an assistant see them.
 
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
-- Two places: a Library that is all photos, where a press opens one and a tick
-  chooses it, and Edit with every tool in groups that
+- Two places: a Library that starts as photos only, where a press opens one and
+  a tick chooses it, and Edit with every tool in groups that
   fold. On a phone the groups are a row over the pages under the
   thumb.
-- Panels as tabs that are dragged anywhere, and layouts to choose by their
+- Panels in every place, as tabs that are dragged anywhere, and layouts to choose by their
   picture: for color, retouching or sorting, and those saved under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.

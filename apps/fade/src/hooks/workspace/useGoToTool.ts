@@ -3,6 +3,7 @@ import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { GlobalLayerId } from "../../lib/edits/edits";
 import { editActionAtom, selectedLayerAtom } from "../../lib/edits/edits-atoms";
+import { panelOf } from "../../lib/workspace/library-panels";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 import { StepToolId } from "../../lib/workspace/tools";
 import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
@@ -37,10 +38,9 @@ export function useGoToTool(): (workspace: Workspace, sought: Sought) => void {
       showInGroup(sought.tool);
     } else {
       open(workspace);
-      // The details of the Library are no panel, and open with it.
-      if (workspace !== "library") {
-        change({ _tag: "reveal", place: placeOf(workspace), id: "tools" });
-      }
+      // In the Library each tool is a panel, and in Edit they share one.
+      const id = workspace === "library" ? panelOf(sought.tool) : "tools";
+      change({ _tag: "reveal", place: placeOf(workspace), id });
     }
     showTool({ workspace, tool: sought.tool });
     // A phone shows one tool at a time, so it is on screen already.

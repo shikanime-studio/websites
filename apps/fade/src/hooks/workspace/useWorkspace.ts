@@ -8,6 +8,7 @@ import {
   placeAt,
   searchOf,
 } from "../../lib/workspace/workspaces";
+import { useIsPhone } from "../useIsPhone";
 
 /**
  * The workspace in the address, so that a refresh and the back button keep to
@@ -17,6 +18,7 @@ export function useWorkspace() {
   const { workspace: address } = useSearch({ from: "/project/{-$project}" });
   const places = useAtomValue(placesAtom);
   const navigate = useNavigate();
+  const isPhone = useIsPhone();
   const place = placeAt(address, places);
 
   const go = (workspace: string | undefined, details?: "open") => {
@@ -29,9 +31,9 @@ export function useWorkspace() {
     });
   };
   const openPlace = (next: string) => go(addressOf(next));
-  /** The tools of the Library are in its details. */
+  /** On a phone, the tools of the Library are in its details. */
   const open = (next: Workspace | undefined) =>
-    go(next, next === "library" ? "open" : undefined);
+    go(next, isPhone && next === "library" ? "open" : undefined);
 
   return {
     workspace: isWorkspace(address) ? address : undefined,

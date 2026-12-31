@@ -230,12 +230,18 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
-## The Library is all photos
+## The Library starts as photos only
 
 A press opens a photo in Edit, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
-finger. The tools of the Library are its details, which open on request and are
-in the address as `details=open`, so back closes them.
+finger.
+
+Each tool of the Library is a panel (`library-panels.ts`), in the same grid as
+those of Edit. They `startsIn: "asked"`, which is folded in any window until
+someone opens one. An open panel takes its room from the photos, and the first
+one in sight stays there. The filter is `within` the photos, as a menu, until it
+is made a panel. A phone has no panels: there the tools are the details, in the
+address as `details=open`, so back closes them.
 
 There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which

@@ -2,7 +2,7 @@ import type { MessageKey } from "../../i18n/messages";
 import type { Line, Part, Space } from "./grid";
 import type { Panel } from "./panel-atoms";
 import { previewPart } from "./grid";
-import { edit } from "./places";
+import { edit, library } from "./places";
 
 /** A layout that Fade comes with, for one kind of work. */
 export interface ReadyLayout {
@@ -113,8 +113,46 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   },
 ];
 
+const browsing: readonly Omit<ReadyLayout, "place">[] = [
+  {
+    id: "details",
+    title: "details",
+    hint: "layout.detailsHint",
+    startsIn: "medium",
+    grid: line("row", [
+      previewPart,
+      line(
+        "column",
+        [
+          open(["info", "camera", "files"], 260),
+          open(["project", "sort", "match", "copy", "drive"]),
+        ],
+        300,
+      ),
+    ]),
+  },
+  {
+    id: "sort",
+    title: "layout.sort",
+    hint: "layout.filterHint",
+    startsIn: "medium",
+    grid: line("row", [
+      open(["filter"], 260),
+      previewPart,
+      line(
+        "column",
+        [
+          open(["sort", "match", "copy", "project", "drive"]),
+          open(["info", "camera", "files"], 220),
+        ],
+        280,
+      ),
+    ]),
+  },
+];
+
 /** What Fade offers besides the way that it starts. */
-export const readyLayouts: readonly ReadyLayout[] = editing.map((one) => ({
-  ...one,
-  place: edit.id,
-}));
+export const readyLayouts: readonly ReadyLayout[] = [
+  ...editing.map((one) => ({ ...one, place: edit.id })),
+  ...browsing.map((one) => ({ ...one, place: library.id })),
+];

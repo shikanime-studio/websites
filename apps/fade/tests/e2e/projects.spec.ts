@@ -7,7 +7,7 @@ import {
   backToPhotos,
   createProject,
   enter,
-  enterDetails,
+  enterLibrary,
   expectPlace,
   fixture,
   openFolder,
@@ -166,7 +166,7 @@ test("a project gathers folders, and tells photos of one name apart", async ({
   await expect(listed(page)).toHaveCount(3);
   await enter(page, "Color");
   await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible();
-  await enterDetails(page);
+  await enterLibrary(page, "Project");
   await expect(sources(page)).toHaveText([
     /^shoot\s*2$/,
     /^second camera\s*1$/,
@@ -356,7 +356,7 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
   await expect(photo(page, first.name)).toBeVisible();
   const value = await brighten(page, 7);
 
-  await enterDetails(page);
+  await enterLibrary(page, "Project");
   await page.getByRole("button", { name: "Make a project" }).click();
   await createProject(page);
   // It took the place of the same photos, and is open.

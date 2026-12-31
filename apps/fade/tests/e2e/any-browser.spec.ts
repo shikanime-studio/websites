@@ -7,7 +7,7 @@ import { test as base, expect } from "@playwright/test";
 import { answeredNo } from "@shikanime-studio/config/answered";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "./drive";
-import { fixture, openDetails, slider, startProject } from "./folder";
+import { fixture, openPanel, slider, startProject } from "./folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -202,8 +202,7 @@ test("the workspaces open, and the library knows the camera", async ({
   const go = (name: string) =>
     page.getByRole("banner").getByRole("link", { name, exact: true }).click();
   await go("Library");
-  await openDetails(page);
-  const tools = page.getByRole("group", { name: "Library tools" });
+  const tools = await openPanel(page, "Camera");
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
   await go("Edit");
