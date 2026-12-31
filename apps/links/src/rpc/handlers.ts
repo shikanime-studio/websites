@@ -1,16 +1,16 @@
 import { LinksRpcs } from "@shikanime-studio/links-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Settings } from "@shikanime-studio/std";
-import { env } from "cloudflare:workers";
 import { Clock, Effect } from "effect";
 import { SORTIES_SITE } from "../lib/config";
 import { addLink, changeLink, moveLink, removeLink } from "../lib/links/links";
 import { readOwnPage, readPage, setAbout } from "../lib/links/page";
 import { pagePolicy } from "../lib/policy";
+import { told } from "../platform";
 
 /** What Links decides, when it is, and where Sorties is. */
 const doing = Effect.gen(function* () {
-  const policy = yield* Settings.decided(env)(pagePolicy);
+  const policy = yield* Settings.decided(told)(pagePolicy);
   const now = new Date(yield* Clock.currentTimeMillis);
   return { ...policy, now, site: SORTIES_SITE };
 });
