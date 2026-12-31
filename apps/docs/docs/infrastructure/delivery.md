@@ -48,6 +48,6 @@ inputs. They go through the same checks as any other change.
 
 ## Cloud resources
 
-Buckets, web databases, the builds of web apps, repository rules and Google Cloud projects are described
-with Alchemy, and applied by hand. See [Change cloud
-resources](./guides/change-cloud-resources.md).
+Buckets, web databases, the builds of web apps, repository rules and Google
+Cloud projects are described with Alchemy, and applied by hand. See
+[Change cloud resources](./guides/change-cloud-resources.md).
