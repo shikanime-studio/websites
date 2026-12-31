@@ -32,51 +32,80 @@ export function PictureControl({
   /** Why none can be chosen here, if that is so. */
   readonly whyNot?: string | undefined;
 }) {
+  const chosen = useAtomValue(choosePictureAtom);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        {picture !== undefined && <PictureThumb key={picture} id={picture} />}
+        <PickKey
+          isFirst={picture === undefined}
+          layer={layer}
+          plugin={plugin}
+          whyNot={whyNot}
+        />
+        {picture !== undefined && <RemoveKey layer={layer} />}
+      </div>
+      {picture !== undefined && (
+        <MissingPicture key={picture} id={picture} missing="backdrop.missing" />
+      )}
+      {AsyncResult.isFailure(chosen) && !chosen.waiting && <FailedText />}
+    </div>
+  );
+}
+
+function PickKey({
+  isFirst,
+  layer,
+  plugin,
+  whyNot,
+}: {
+  /** There is no picture yet. */
+  readonly isFirst: boolean;
+  readonly layer: string;
+  readonly plugin: RenderPlugin;
+  readonly whyNot: string | undefined;
+}) {
   const t = useWords();
-  const dispatch = useAtomSet(editActionAtom);
   const [chosen, choose] = useAtom(choosePictureAtom);
   const pick = () =>
     void Effect.runPromise(pickFile).then((file) => {
       if (file) choose({ plugin, layer, file });
     });
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        {picture !== undefined && <PictureThumb key={picture} id={picture} />}
-        <Button
-          icon={<ImagePlus className="h-4 w-4" />}
-          isDisabled={whyNot !== undefined}
-          isLoading={chosen.waiting}
-          label={t(
-            picture === undefined ? "backdrop.choose" : "backdrop.other",
-          )}
-          onClick={pick}
-          {...(whyNot !== undefined && { tooltip: whyNot })}
-          size="sm"
-          variant="secondary"
-        />
-        {picture !== undefined && (
-          <StudioIconButton
-            icon={<X className="h-4 w-4" />}
-            label={t("backdrop.remove")}
-            onClick={() =>
-              dispatch({
-                ...{ _tag: "patchLayer", id: layer, patch: { picture: null } },
-              })
-            }
-            size="sm"
-            variant="ghost"
-          />
-        )}
-      </div>
-      {picture !== undefined && (
-        <MissingPicture key={picture} id={picture} missing="backdrop.missing" />
-      )}
-      {AsyncResult.isFailure(chosen) && !chosen.waiting && (
-        <div role="alert">
-          <Text type="supporting">{t("backdrop.failed")}</Text>
-        </div>
-      )}
+    <Button
+      icon={<ImagePlus className="h-4 w-4" />}
+      isDisabled={whyNot !== undefined}
+      isLoading={chosen.waiting}
+      label={t(isFirst ? "backdrop.choose" : "backdrop.other")}
+      onClick={pick}
+      {...(whyNot !== undefined && { tooltip: whyNot })}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}
+
+function RemoveKey({ layer }: { readonly layer: string }) {
+  const t = useWords();
+  const dispatch = useAtomSet(editActionAtom);
+  return (
+    <StudioIconButton
+      icon={<X className="h-4 w-4" />}
+      label={t("backdrop.remove")}
+      onClick={() =>
+        dispatch({ _tag: "patchLayer", id: layer, patch: { picture: null } })
+      }
+      size="sm"
+      variant="ghost"
+    />
+  );
+}
+
+function FailedText() {
+  const t = useWords();
+  return (
+    <div role="alert">
+      <Text type="supporting">{t("backdrop.failed")}</Text>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { Trouble } from "./trouble";
+import type { Trouble } from "../lib/troubleshooting/trouble";
 import * as fc from "fast-check";
 
 const text = fc.string({ minLength: 1 });

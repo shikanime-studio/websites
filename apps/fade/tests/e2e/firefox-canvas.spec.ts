@@ -1,6 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { colorsAt, fixture, openFolder, photo, press } from "./folder";
+import {
+  colorsAt,
+  fixture,
+  openFolder,
+  photo,
+  press,
+} from "../testings/folder";
 
 /**
  * Firefox forgets how a canvas was configured once its picture is taken out.

@@ -1,6 +1,12 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { answerFolder, fixture, photo, select, startProject } from "./folder";
+import {
+  answerFolder,
+  fixture,
+  photo,
+  select,
+  startProject,
+} from "../testings/folder";
 
 async function setRangeValue(locator: Locator, value: number) {
   // Astryx Slider renders a div[role="slider"] driven by keyboard events

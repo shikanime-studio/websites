@@ -1,4 +1,4 @@
-import type { makeDatabase as real } from "./database";
+import type { makeDatabase as real } from "../lib/database";
 import { Effect } from "effect";
 
 /** A database for tests that has none. */

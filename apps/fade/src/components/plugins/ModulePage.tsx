@@ -59,17 +59,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
   const subject = stopped === undefined ? subjectOf(module) : undefined;
   return (
     <article aria-label={name} className="flex flex-col gap-6">
-      <StudioPageHeader
-        actions={
-          <div className="flex flex-wrap items-center gap-3">
-            {isUnreviewed && (
-              <Badge label={t("market.unreviewed")} variant="warning" />
-            )}
-            <ModuleSwitch isMain shown={shown} />
-          </div>
-        }
-        title={name}
-      />
+      <Heading shown={shown} isUnreviewed={isUnreviewed} />
       <div
         className={
           tried
@@ -102,5 +92,22 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
         </div>
       </div>
     </article>
+  );
+}
+
+function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
+  const t = useWords();
+  return (
+    <StudioPageHeader
+      actions={
+        <div className="flex flex-wrap items-center gap-3">
+          {isUnreviewed && (
+            <Badge label={t("market.unreviewed")} variant="warning" />
+          )}
+          <ModuleSwitch isMain shown={shown} />
+        </div>
+      }
+      title={shown.name}
+    />
   );
 }

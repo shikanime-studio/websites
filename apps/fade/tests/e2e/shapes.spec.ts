@@ -2,7 +2,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
+import { button } from "../testings/controls";
 import {
   addStep,
   colorsAt,
@@ -12,7 +13,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Pulling at the shape of a mask over the photo, and seeing what it covers. */
 
@@ -21,8 +22,6 @@ const { name } = gray;
 
 type Place = readonly [number, number];
 
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 const part = (page: Page, of: string) =>
   page.locator(`[data-part="${of}"]`).first();
 const share = (min: number, max: number) =>

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import type { Buffer } from "node:buffer";
 import { save } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
-import { photo } from "../e2e/folder";
+import { photo } from "../testings/folder";
 
 /** The pages that the pictures are for. */
 export const Guide = new URL("../../guide/", import.meta.url);

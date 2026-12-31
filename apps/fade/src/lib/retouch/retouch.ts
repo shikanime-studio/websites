@@ -99,52 +99,56 @@ function difference(a: readonly (Rgb | null)[], b: readonly (Rgb | null)[]) {
   return all.reduce((sum, value) => sum + value, 0) / all.length;
 }
 
-/** A place near the blemish that looks like what is around it. */
-export function chooseSource(
-  at: Point,
-  shape: SpotShape,
-  photo: Size,
-  colorAt: ColorReader,
-): Point {
-  const { size } = shape;
-  const aspect = photo.width / photo.height;
-  const lines = spotPieces(
+/** A spot at the start of the photo: its points, and the lines around them. */
+interface Mark {
+  readonly shape: SpotShape;
+  readonly photo: Size;
+  readonly aspect: number;
+  readonly points: readonly Point[];
+  readonly lines: ReturnType<typeof spotPieces>;
+}
+
+const markOf = (shape: SpotShape, photo: Size): Mark => ({
+  shape,
+  photo,
+  aspect: photo.width / photo.height,
+  points: offsetsOf(shape),
+  lines: spotPieces(
     { ...shape, x: 0, y: 0, fromX: 0, fromY: 0, clone: false },
     photo,
-  );
-  const edge = some(outlineOf(lines, size * 1.2).places, Samples).map(
+  ),
+});
+
+/** Places around it, to compare with those around another place. */
+const edgeOf = ({ shape, aspect, lines }: Mark): readonly Point[] =>
+  some(outlineOf(lines, shape.size * 1.2).places, Samples).map(
     ({ at: [x, y] }) => ({ x: x / aspect, y }),
   );
-  const points = offsetsOf(shape);
-  const within = [
-    ...some(points, Samples),
-    ...some(points, Samples / Directions).flatMap(({ x, y }) =>
-      around(Directions).map((by) => ({
-        x: x + (by.x * size * 0.6) / aspect,
-        y: y + by.y * size * 0.6,
-      })),
-    ),
-  ];
-  const colorsAt = (place: Point, places: readonly Point[]) =>
-    places.map(({ x, y }) => colorAt({ x: place.x + x, y: place.y + y }));
 
+/** Places in it, which should not be another blemish. */
+const insideOf = ({ shape, aspect, points }: Mark): readonly Point[] => [
+  ...some(points, Samples),
+  ...some(points, Samples / Directions).flatMap(({ x, y }) =>
+    around(Directions).map((by) => ({
+      x: x + (by.x * shape.size * 0.6) / aspect,
+      y: y + by.y * shape.size * 0.6,
+    })),
+  ),
+];
+
+/** Places nearby which it does not reach, the nearest in each direction. */
+function candidatesFor(
+  { shape: { size }, aspect, points, lines }: Mark,
+  at: Point,
+): readonly Point[] {
   const isApart = (by: Point) =>
-    points.every((point) =>
-      lines.every(
-        ({ start, end }) =>
-          distanceTo(
-            { x: (point.x + by.x) * aspect, y: point.y + by.y },
-            start,
-            end,
-          ) >=
-          2 * size,
-      ),
-    );
-  const isOn = (place: Point) => {
-    const kept = keepOn(place, shape, photo);
-    return Math.hypot(kept.x - place.x, kept.y - place.y) < 1e-9;
-  };
-  const candidates = around(Directions).flatMap((by) =>
+    points.every((point) => {
+      const moved = { x: (point.x + by.x) * aspect, y: point.y + by.y };
+      return lines.every(
+        ({ start, end }) => distanceTo(moved, start, end) >= 2 * size,
+      );
+    });
+  return around(Directions).flatMap((by) =>
     Distances.map((distance) => ({
       x: (by.x * distance * size) / aspect,
       y: by.y * distance * size,
@@ -153,7 +157,25 @@ export function chooseSource(
       .map(({ x, y }) => ({ x: at.x + x, y: at.y + y }))
       .slice(0, Tries),
   );
+}
 
+/** Whether all of it is on the photo there. */
+function isOn(place: Point, { shape, photo }: Mark): boolean {
+  const kept = keepOn(place, shape, photo);
+  return Math.hypot(kept.x - place.x, kept.y - place.y) < 1e-9;
+}
+
+/** A place near the blemish that looks like what is around it. */
+export function chooseSource(
+  at: Point,
+  shape: SpotShape,
+  photo: Size,
+  colorAt: ColorReader,
+): Point {
+  const mark = markOf(shape, photo);
+  const [edge, within] = [edgeOf(mark), insideOf(mark)];
+  const colorsAt = (place: Point, places: readonly Point[]) =>
+    places.map(({ x, y }) => colorAt({ x: place.x + x, y: place.y + y }));
   const wanted = colorsAt(at, edge);
   const costOf = (place: Point) => {
     const colors = colorsAt(place, within);
@@ -163,8 +185,9 @@ export function chooseSource(
       difference(Array.from(colors).fill(colors[0]!), colors)
     );
   };
+  const candidates = candidatesFor(mark, at);
   const [best] = candidates
-    .filter(isOn)
+    .filter((place) => isOn(place, mark))
     .map((place) => ({ place, cost: costOf(place) }))
     .sort((a, b) => a.cost - b.cost);
   return best?.place ?? keepOn(candidates[0] ?? at, shape, photo);

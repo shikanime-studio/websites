@@ -1,4 +1,4 @@
-import type { Graph, Layer, Step } from "./edit-graph";
+import type { Graph, Layer, Step } from "../lib/edits/edit-graph";
 import { BlendModes } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 

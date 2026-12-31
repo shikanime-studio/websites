@@ -1,6 +1,6 @@
 import { make } from "effect/reactivity/AtomRegistry";
-import { ownAssistantTools } from "./assistant";
-import { ownAssistantToolsAtom } from "./assistant-tools";
+import { ownAssistantTools } from "../lib/assistant/assistant";
+import { ownAssistantToolsAtom } from "../lib/assistant/assistant-tools";
 
 /** What the page gives an assistant to start with. */
 export const registryWithTools = () =>

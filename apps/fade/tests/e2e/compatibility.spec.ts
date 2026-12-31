@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
-import { giveModel } from "./browser-model";
-import { toProjects } from "./folder";
+import { giveModel } from "../testings/browser-model";
+import { toProjects } from "../testings/folder";
 
 /** Where all is well. What is missing is in any-browser.spec.ts. */
 

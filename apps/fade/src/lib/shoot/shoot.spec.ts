@@ -1,9 +1,9 @@
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { shoots } from "../../testings/shoot";
 import { hasClosedEyes, isBlurry, qualityOf } from "./quality";
 import { FindingsSchema, sortShoot } from "./shoot";
-import { shoots } from "./shoot-fixture";
 
 describe("sortShoot", () => {
   it("offers the best without faults, and one of each set that has any", async () => {

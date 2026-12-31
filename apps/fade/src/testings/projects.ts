@@ -1,9 +1,9 @@
-import type { Guest } from "./invitations";
+import type { Guest } from "../lib/sharing/invitations";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { getPlatformProxy } from "wrangler";
 
-const migrations = new URL("../../../migrations/", import.meta.url);
+const migrations = new URL("../../migrations/", import.meta.url);
 
 /** Someone who signed in to Fade with their account. */
 export interface TestPerson extends Guest {

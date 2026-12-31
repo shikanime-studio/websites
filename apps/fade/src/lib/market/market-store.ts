@@ -299,40 +299,46 @@ const lastWords = (db: Database.Db) =>
     .orderBy(desc(newer.number))
     .limit(1);
 
+/** Versions that wait, each with the one that everyone has now. */
+function selectWaiting(db: Database.Db) {
+  const before = alias(versions, "before");
+  return db
+    .select({ version: versions, before })
+    .from(versions)
+    .innerJoin(shared, eq(shared.id, versions.moduleId))
+    .leftJoin(
+      before,
+      and(eq(before.moduleId, shared.id), eq(before.number, shownNumber(db))),
+    )
+    .where(eq(versions.state, "waiting"))
+    .orderBy(asc(versions.sentAt), asc(versions.moduleId));
+}
+
+const lastName = (db: Database.Db) =>
+  sql<string>`coalesce((${lastWords(db)}), '')`;
+
+const selectReported = (db: Database.Db) =>
+  db
+    .select({ module: shared.id, name: lastName(db), reason: reports.reason })
+    .from(reports)
+    .innerJoin(shared, eq(shared.id, reports.moduleId))
+    .orderBy(asc(shared.id), asc(reports.reportedAt));
+
+const selectStopped = (db: Database.Db) =>
+  db
+    .select({
+      ...{ module: shared.id, name: lastName(db) },
+      reason: sql<string>`coalesce(${shared.stopReason}, '')`,
+    })
+    .from(shared)
+    .where(sql`${shared.stoppedAt} is not null`)
+    .orderBy(asc(shared.id));
+
 /** All that an admin has to look at. */
 export const listToReview = Effect.fnUntraced(function* (db: Database.Db) {
-  const before = alias(versions, "before");
-  const name = sql<string>`coalesce((${lastWords(db)}), '')`;
   const [rows, said, stopped] = yield* Effect.promise(() =>
     // Not a batch, which mixes up two columns of the same name.
-    Promise.all([
-      db
-        .select({ version: versions, before })
-        .from(versions)
-        .innerJoin(shared, eq(shared.id, versions.moduleId))
-        .leftJoin(
-          before,
-          and(
-            eq(before.moduleId, shared.id),
-            eq(before.number, shownNumber(db)),
-          ),
-        )
-        .where(eq(versions.state, "waiting"))
-        .orderBy(asc(versions.sentAt), asc(versions.moduleId)),
-      db
-        .select({ module: shared.id, name, reason: reports.reason })
-        .from(reports)
-        .innerJoin(shared, eq(shared.id, reports.moduleId))
-        .orderBy(asc(shared.id), asc(reports.reportedAt)),
-      db
-        .select({
-          ...{ module: shared.id, name },
-          reason: sql<string>`coalesce(${shared.stopReason}, '')`,
-        })
-        .from(shared)
-        .where(sql`${shared.stoppedAt} is not null`)
-        .orderBy(asc(shared.id)),
-    ]),
+    Promise.all([selectWaiting(db), selectReported(db), selectStopped(db)]),
   );
   return {
     waiting: Array.getSomes(

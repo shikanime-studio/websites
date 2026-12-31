@@ -1,6 +1,7 @@
 import type { SentModule } from "@shikanime-studio/fade-sdk/shared-module";
 import type { Sendable } from "../../lib/market/sendable";
 import type { Tried } from "../../lib/plugins/tried";
+import type { SaidCheck } from "./CheckList";
 import { useAtomValue } from "@effect/atom-react";
 import { NewVersionSchema } from "@shikanime-studio/fade-sdk/shared-module";
 import { Option, Schema } from "effect";
@@ -30,13 +31,12 @@ const anyContent = { _tag: "effect", source: "-" };
 
 const readVersion = Schema.decodeUnknownOption(NewVersionSchema);
 
-/** What everyone reads about a module, on what it does to the open photo. */
-export function SendForm({
+/** What is written about a module, and what is still wrong with it. */
+function useSendForm({
   sendable: { id, name = "", content },
   before,
   author,
-  isSignedIn,
-}: SendFormProps) {
+}: Omit<SendFormProps, "isSignedIn">) {
   const t = useWords();
   const [words, setWords] = useState(
     before?.words ?? { name, author, about: "", tags: [] },
@@ -54,6 +54,26 @@ export function SendForm({
     readVersion({ module: id, audience, words, content: anyContent }),
   );
   const isGood = checks.every(({ state }) => state === "done");
+  const wordsCheck: SaidCheck = {
+    ...{ key: "words", state: hasWords ? "done" : "missing" },
+    text: t(
+      audience === "link" ? "market.checkWordsLink" : "market.checkWords",
+    ),
+  };
+  return {
+    ...{ words, setWords, audience, setAudience, tried },
+    /** Nothing while something is still wrong with it. */
+    version: isGood ? Option.getOrNull(version) : null,
+    checks: [wordsCheck, ...checks],
+  };
+}
+
+/** What everyone reads about a module, on what it does to the open photo. */
+export function SendForm({ isSignedIn, ...sent }: SendFormProps) {
+  const { sendable, before } = sent;
+  const { id, content } = sendable;
+  const { words, setWords, audience, setAudience, tried, checks, version } =
+    useSendForm(sent);
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-3">
@@ -67,23 +87,11 @@ export function SendForm({
           onChange={setAudience}
         />
         <WordsForm audience={audience} words={words} onChange={setWords} />
-        <CheckList
-          checks={[
-            {
-              ...{ key: "words", state: hasWords ? "done" : "missing" },
-              text: t(
-                audience === "link"
-                  ? "market.checkWordsLink"
-                  : "market.checkWords",
-              ),
-            },
-            ...checks,
-          ]}
-        />
+        <CheckList checks={checks} />
         <SendButton
           {...{ isSignedIn, id }}
           audience={audience}
-          version={isGood ? Option.getOrNull(version) : null}
+          version={version}
         >
           {before && hasLink(before) && (
             <PassModuleOn module={id} name={words.name} />

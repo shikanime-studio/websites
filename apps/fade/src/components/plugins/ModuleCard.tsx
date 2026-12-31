@@ -17,20 +17,21 @@ interface ModuleCardProps {
 /** Beside it is a switch, or a button to add it. */
 const SaidBySwitch: ReadonlySet<ModuleTag> = new Set(["new", "off"]);
 
+const pageOf = ({ shown, asked }: ModuleCardProps) =>
+  ({
+    to: "/modules/$module",
+    params: { module: shown.module.id },
+    search: asked,
+  }) as const;
+
 /**
  * A module in the list, with what it does to the open photo. All of it leads to
  * its page, but for its switch and the line that is dragged over the photo.
  */
 export function ModuleCard({ shown, asked }: ModuleCardProps) {
-  const t = useWords();
   const navigate = useNavigate();
-  const { module, name, icon: Icon, tags, isOff } = shown;
+  const { module, name } = shown;
   const tried = triedOf(module);
-  const page = {
-    to: "/modules/$module",
-    params: { module: module.id },
-    search: asked,
-  } as const;
   return (
     <li
       aria-label={name}
@@ -39,27 +40,14 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
       {tried && (
         <CardPicture
           name={name}
-          onOpen={() => void navigate(page)}
+          onOpen={() => void navigate(pageOf({ shown, asked }))}
           tried={tried}
         />
       )}
       <div className="flex flex-col gap-1 px-2 py-1.5">
-        <div className={`flex items-center gap-2 ${isOff ? "opacity-80" : ""}`}>
-          <Icon aria-hidden className="h-4 w-4 shrink-0" />
-          <Link
-            className="focus-visible:after:ring-primary min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"
-            {...page}
-          >
-            {name}
-          </Link>
-        </div>
+        <NameLink shown={shown} asked={asked} />
         <div className="flex min-h-10 items-center sm:min-h-8 justify-between gap-2">
-          <p className="studio-setting__hint m-0 min-w-0 truncate">
-            {tags
-              .filter((tag) => !SaidBySwitch.has(tag))
-              .map((tag) => t(`tag.${tag}`))
-              .join(" · ")}
-          </p>
+          <Tags tags={shown.tags} />
           <div className="relative shrink-0">
             <ModuleSwitch shown={shown} />
           </div>
@@ -71,5 +59,32 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
         )}
       </div>
     </li>
+  );
+}
+
+function NameLink({ shown, asked }: ModuleCardProps) {
+  const { name, icon: Icon, isOff } = shown;
+  return (
+    <div className={`flex items-center gap-2 ${isOff ? "opacity-80" : ""}`}>
+      <Icon aria-hidden className="h-4 w-4 shrink-0" />
+      <Link
+        className="focus-visible:after:ring-primary min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"
+        {...pageOf({ shown, asked })}
+      >
+        {name}
+      </Link>
+    </div>
+  );
+}
+
+function Tags({ tags }: Pick<ShownModule, "tags">) {
+  const t = useWords();
+  return (
+    <p className="studio-setting__hint m-0 min-w-0 truncate">
+      {tags
+        .filter((tag) => !SaidBySwitch.has(tag))
+        .map((tag) => t(`tag.${tag}`))
+        .join(" · ")}
+    </p>
   );
 }

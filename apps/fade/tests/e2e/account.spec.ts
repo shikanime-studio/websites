@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
-import { answerForAccounts } from "./accounts";
-import { enter, fixture, openFolder, photo } from "./folder";
+import { answerForAccounts } from "../testings/accounts";
+import { enter, fixture, openFolder, photo } from "../testings/folder";
 
 /** Signing in with a studio account. The test answers as Accounts. */
 

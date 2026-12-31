@@ -1,11 +1,11 @@
 // @vitest-environment node
 import type { ProjectRole } from "@shikanime-studio/fade-sdk/roles";
-import type { TestDatabase, TestPerson } from "./projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { openDatabase } from "../../testings/projects";
 import { acceptInvitation, invite, listInvitations } from "./invitations";
-import { openDatabase } from "./projects-fixture";
 import {
   changeRole,
   deleteProject,

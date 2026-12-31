@@ -3,9 +3,9 @@ import type { Graph, Layer } from "./edit-graph";
 import type { PhotoPart } from "./photo-parts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { layersIn } from "./edit-graph";
 import { createEdits, globalLayer, GlobalLayerId, systemStamp } from "./edits";
-import { anyGraph } from "./graph-fixture";
 import {
   holderOf,
   isPhotoPart,

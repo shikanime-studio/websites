@@ -13,13 +13,9 @@ interface SavePresetFormProps {
   onSaved: () => void;
 }
 
-/** What a preset is called, what goes into it, and what it does elsewhere. */
-export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
-  const t = useWords();
+/** The look of the photo, without the modules that are left out of it. */
+function useKeptLook() {
   const graph = useAtomValue(stackAtom);
-  const change = useAtomSet(presetsAtom);
-  const [name, setName] = useState("");
-  const [group, setGroup] = useState("");
   const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(() => new Set());
   const look = useMemo(() => lookOfPhoto(graph), [graph]);
   const modules = useMemo(
@@ -29,14 +25,32 @@ export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
       ),
     [look, leftOut],
   );
-  const isEmpty = Object.keys(modules).length === 0;
-  const [isTold, setIsTold] = useState(false);
-
   const leaveOut = (module: string, isLeftOut: boolean) => {
     const others = new Set(leftOut);
     if (isLeftOut) others.add(module);
     else others.delete(module);
     setLeftOut(others);
+  };
+  return { look, leftOut, leaveOut, modules };
+}
+
+/** What a preset is called, what goes into it, and what it does elsewhere. */
+export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
+  const t = useWords();
+  const change = useAtomSet(presetsAtom);
+  const [name, setName] = useState("");
+  const [group, setGroup] = useState("");
+  const { look, leftOut, leaveOut, modules } = useKeptLook();
+  const isEmpty = Object.keys(modules).length === 0;
+  const [isTold, setIsTold] = useState(false);
+  const save = () => {
+    setIsTold(true);
+    if (isEmpty) return;
+    change({
+      ...{ _tag: "save", modules, group: group.trim() },
+      name: name.trim() || t("presets.unnamed"),
+    });
+    onSaved();
   };
   return (
     <form
@@ -44,13 +58,7 @@ export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setIsTold(true);
-        if (isEmpty) return;
-        change({
-          ...{ _tag: "save", modules, group: group.trim() },
-          name: name.trim() || t("presets.unnamed"),
-        });
-        onSaved();
+        save();
       }}
     >
       <TextInput
@@ -68,12 +76,19 @@ export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
       />
       <SavedModules look={look} leftOut={leftOut} onLeaveOut={leaveOut} />
       {isEmpty ? (
-        <p role={isTold ? "alert" : undefined} className="m-0 text-sm">
-          {t("presets.nothing")}
-        </p>
+        <NothingToSave isTold={isTold} />
       ) : (
         <OnOthers look={modules} />
       )}
     </form>
+  );
+}
+
+function NothingToSave({ isTold }: { isTold: boolean }) {
+  const t = useWords();
+  return (
+    <p role={isTold ? "alert" : undefined} className="m-0 text-sm">
+      {t("presets.nothing")}
+    </p>
   );
 }

@@ -1,11 +1,17 @@
 import type { Page } from "@playwright/test";
-import type { SignInName } from "./provider";
+import type { SignInName } from "../testings/provider";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { giveModel, takeModel } from "./browser-model";
-import { fixture, openAsk, openFolder, picture, settled } from "./folder";
-import { playSignIn } from "./provider";
+import { giveModel, takeModel } from "../testings/browser-model";
+import {
+  fixture,
+  openAsk,
+  openFolder,
+  picture,
+  settled,
+} from "../testings/folder";
+import { playSignIn } from "../testings/provider";
 
 /** Asking for an edit after signing in for a model, with no key to copy. */
 

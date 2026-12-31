@@ -1,7 +1,7 @@
 import type { FillHurdle } from "../../lib/fill/fill-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Interrupt } from "effect/reactivity/Atom";
 import { Square } from "lucide-react";
 import { useId, useState } from "react";
@@ -48,28 +48,48 @@ export function FillForm({
       <FillModel />
       <div>
         {isWorking ? (
-          <Button
-            key="stop"
-            icon={<Square aria-hidden className="h-4 w-4" />}
-            label={t("ask.stop")}
-            onClick={() => fill(Interrupt)}
-            size="sm"
-            variant="secondary"
-          />
+          <StopKey />
         ) : (
-          <Button
-            key="fill"
-            aria-describedby={status}
-            icon={<Icon aria-hidden className="h-4 w-4" />}
-            isDisabled={!canFill}
-            label={t("fill.do")}
-            size="sm"
-            type="submit"
-            variant="primary"
-          />
+          <FillKey isDisabled={!canFill} describedBy={status} />
         )}
       </div>
       <FillStatus id={status} hurdle={hurdle} layer={layer} />
     </form>
+  );
+}
+
+function StopKey() {
+  const t = useWords();
+  const fill = useAtomSet(fillAtom);
+  return (
+    <Button
+      icon={<Square aria-hidden className="h-4 w-4" />}
+      label={t("ask.stop")}
+      onClick={() => fill(Interrupt)}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}
+
+function FillKey({
+  isDisabled,
+  describedBy,
+}: {
+  isDisabled: boolean;
+  /** The id of what says why, or how far it is. */
+  describedBy: string;
+}) {
+  const t = useWords();
+  return (
+    <Button
+      aria-describedby={describedBy}
+      icon={<Icon aria-hidden className="h-4 w-4" />}
+      isDisabled={isDisabled}
+      label={t("fill.do")}
+      size="sm"
+      type="submit"
+      variant="primary"
+    />
   );
 }

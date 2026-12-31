@@ -4,15 +4,15 @@ import type { PhotoEdits } from "../edits/edits";
 import { Effect, Layer, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { registryWithTools } from "../../testings/assistant";
+import { memoryPlace } from "../../testings/place";
 import { layersIn } from "../edits/edit-graph";
 import { EditsStore } from "../edits/edits-store";
 import { plugins as allPlugins } from "../plugins/plugins";
 import { switchPluginAtom } from "../plugins/switch-atoms";
-import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { toldToolsAtom } from "./ability-atoms";
 import { answerAssistant } from "./assistant";
-import { registryWithTools } from "./assistant-fixture";
 import { moduleOfTool, moduleToolId } from "./module-tools";
 
 /** Enough of a JPEG to be told by its first bytes. */

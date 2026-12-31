@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { Record } from "effect";
-import { DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
+import { DrawnFaces, drawnPeople, DrawnSize } from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
@@ -10,7 +10,7 @@ import {
   picture,
   press,
   settled,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Another color for hair, clothes and eyes, and lines around those, on two people who are only

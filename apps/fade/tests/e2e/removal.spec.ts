@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   choose,
   colorsAt,
@@ -12,7 +12,7 @@ import {
   press,
   settled,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Removing objects from a photo. */
 

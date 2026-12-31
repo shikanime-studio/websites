@@ -3,6 +3,7 @@ import { Equal } from "effect";
 import { make } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { memoryPlace } from "../../testings/place";
 import { moduleToolId } from "../assistant/module-tools";
 import { layersIn } from "../edits/edit-graph";
 import { editSessionAtom } from "../edits/edit-session";
@@ -10,7 +11,6 @@ import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { findPlugin, plugins } from "../plugins/plugins";
 import { lookOfPhoto } from "../presets/look-of-photo";
-import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import {
   askAtom,

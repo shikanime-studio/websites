@@ -1,3 +1,4 @@
+import type { AssistantRun } from "../../lib/assistant/assistant-runs";
 import type { Version } from "../../lib/edits/edits";
 import type { SavedEdits } from "../../lib/edits/versions-atoms";
 import { Button } from "@astryxdesign/core/Button";
@@ -14,63 +15,28 @@ import { isPinned, noteOn, pinnedVersions } from "../../lib/edits/marks";
 import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
 import { VersionRow } from "./VersionRow";
 
+const Title = ({ text }: { text: string }) => (
+  <Text type="label" weight="semibold">
+    {text}
+  </Text>
+);
+
 /** Every saved version of the current fork, after what is pinned in any. */
 export function VersionList() {
   const t = useWords();
-  const words = useEditWords();
   const versions = useAtomValue(shownVersionsAtom);
-  const dispatch = useAtomSet(editActionAtom);
   if (!versions) return null;
   const { edits, run } = versions;
   const pinned = pinnedVersions(edits);
-
   return (
     <div className="flex flex-col gap-3">
-      {edits.forks.length > 1 && (
-        <Selector
-          label={t("version.fork")}
-          size="sm"
-          options={edits.forks.map(({ id, name }) => ({
-            value: id,
-            label: words.fork(name),
-          }))}
-          value={currentFork(edits).id}
-          onChange={(fork) => {
-            if (fork) dispatch({ _tag: "switchFork", fork });
-          }}
-        />
-      )}
-      {run && (
-        <Button
-          icon={<Undo2 className="h-4 w-4" />}
-          label={t(run.later === 0 ? "version.undo" : "version.undoLater", {
-            name: run.author.name,
-            count: run.later,
-          })}
-          size="sm"
-          variant="secondary"
-          onClick={() =>
-            dispatch({ _tag: "showVersion", version: run.before.id })
-          }
-        />
-      )}
-      {pinned.length > 0 && (
-        <div className="border-s-accent-bg bg-muted border-s-4 p-1">
-          <div className="flex items-center gap-1.5 px-1.5 pb-1">
-            <Pin aria-hidden className="h-4 w-4 shrink-0 fill-current" />
-            <Text type="label" weight="semibold">
-              {t("version.pinned")}
-            </Text>
-          </div>
-          <Rows name={t("version.pinned")} versions={pinned} edits={edits} />
-        </div>
-      )}
+      {edits.forks.length > 1 && <ForkSelector edits={edits} />}
+      {run && <UndoRun run={run} />}
+      {pinned.length > 0 && <Pinned versions={pinned} edits={edits} />}
       <div>
         {pinned.length > 0 && (
           <div className="px-1.5 pb-1">
-            <Text type="label" weight="semibold">
-              {t("version.history")}
-            </Text>
+            <Title text={t("version.history")} />
           </div>
         )}
         <Rows
@@ -79,6 +45,57 @@ export function VersionList() {
           edits={edits}
         />
       </div>
+    </div>
+  );
+}
+
+function ForkSelector({ edits }: { edits: SavedEdits }) {
+  const t = useWords();
+  const words = useEditWords();
+  const dispatch = useAtomSet(editActionAtom);
+  return (
+    <Selector
+      label={t("version.fork")}
+      size="sm"
+      options={edits.forks.map(({ id, name }) => ({
+        value: id,
+        label: words.fork(name),
+      }))}
+      value={currentFork(edits).id}
+      onChange={(fork) => {
+        if (fork) dispatch({ _tag: "switchFork", fork });
+      }}
+    />
+  );
+}
+
+/** Takes back what the assistant did in a row. */
+function UndoRun({ run }: { run: AssistantRun }) {
+  const t = useWords();
+  const dispatch = useAtomSet(editActionAtom);
+  return (
+    <Button
+      icon={<Undo2 className="h-4 w-4" />}
+      label={t(run.later === 0 ? "version.undo" : "version.undoLater", {
+        name: run.author.name,
+        count: run.later,
+      })}
+      size="sm"
+      variant="secondary"
+      onClick={() => dispatch({ _tag: "showVersion", version: run.before.id })}
+    />
+  );
+}
+
+function Pinned({ versions, edits }: Omit<RowsProps, "name">) {
+  const t = useWords();
+  return (
+    <div className="border-s-accent-bg bg-muted border-s-4 p-1">
+      <div className="flex items-center gap-1.5 px-1.5 pb-1">
+        <Pin aria-hidden className="h-4 w-4 shrink-0 fill-current" />
+        <Title text={t("version.pinned")} />
+      </div>
+      <Rows name={t("version.pinned")} versions={versions} edits={edits} />
     </div>
   );
 }

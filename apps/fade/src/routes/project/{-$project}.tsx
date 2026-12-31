@@ -45,8 +45,30 @@ export const Route = createFileRoute("/project/{-$project}")({
   validateSearch: editorSearch,
 });
 
+/** The keys that go from one photo to another. */
+function useWayKeys() {
+  const { files, navigateNext, navigatePrevious, selectFile } = useGallery();
+  // Photos that are put against each other use the same keys.
+  const one = { enabled: isOnOnePhoto, conflictBehavior: "allow" } as const;
+  const ifAny = (go: () => void) => () => {
+    if (files.length > 0) go();
+  };
+  useHotkey(shortcuts.navigateNext, ifAny(navigateNext), one);
+  useHotkey(shortcuts.navigatePrevious, ifAny(navigatePrevious), one);
+  useHotkey(
+    shortcuts.selectFirst,
+    ifAny(() => selectFile(0)),
+    one,
+  );
+  useHotkey(
+    shortcuts.selectLast,
+    ifAny(() => selectFile(files.length - 1)),
+    one,
+  );
+}
+
 function GalleryContainer() {
-  const gallery = useGallery();
+  useWayKeys();
   useCopyKeys();
   useChoiceKeys();
   useRatingKeys();
@@ -57,41 +79,6 @@ function GalleryContainer() {
   useEffect(() => enter(current), [enter, current]);
   usePhotoInAddress();
   useFilterInAddress();
-
-  // Photos that are put against each other use the same keys.
-  const one = { enabled: isOnOnePhoto, conflictBehavior: "allow" } as const;
-  useHotkey(
-    shortcuts.navigateNext,
-    () => {
-      if (gallery.files.length === 0) return;
-      gallery.navigateNext();
-    },
-    one,
-  );
-  useHotkey(
-    shortcuts.navigatePrevious,
-    () => {
-      if (gallery.files.length === 0) return;
-      gallery.navigatePrevious();
-    },
-    one,
-  );
-  useHotkey(
-    shortcuts.selectFirst,
-    () => {
-      if (gallery.files.length === 0) return;
-      gallery.selectFile(0);
-    },
-    one,
-  );
-  useHotkey(
-    shortcuts.selectLast,
-    () => {
-      if (gallery.files.length === 0) return;
-      gallery.selectFile(gallery.files.length - 1);
-    },
-    one,
-  );
 
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">

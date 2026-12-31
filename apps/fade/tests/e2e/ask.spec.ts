@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test";
-import type { Answer } from "./browser-model";
+import type { Answer } from "../testings/browser-model";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { giveModel, takeModel } from "./browser-model";
+import { giveModel, takeModel } from "../testings/browser-model";
 import {
   fixture,
   openAsk,
@@ -13,7 +13,7 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Asking for an edit in words, with a model that the test plays. */
 

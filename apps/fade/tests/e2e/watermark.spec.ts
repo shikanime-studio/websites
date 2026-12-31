@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
-import type { Pixel } from "./chart";
+import type { Pixel } from "../testings/chart";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { readLayers } from "@shikanime-studio/images/testings/photoshop";
 import { readTiff } from "@shikanime-studio/images/testings/tiff";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   backToPhotos,
   choose,
@@ -17,7 +17,7 @@ import {
   openPanel,
   openPlugins,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** The watermark that exported photos get. */
 

@@ -46,9 +46,6 @@ function Group({
 }) {
   const t = useWords();
   const [dropped, setDropped] = useState<ReadonlySet<string>>(() => new Set());
-  const ref = useRef<HTMLDivElement>(null);
-  const columns = columnsFor(front.length, useElementSize(ref));
-  const { wasDragged, handlers } = useCloseDrag();
   const toggle = (key: string) => {
     const next = new Set(dropped);
     if (!next.delete(key)) next.add(key);
@@ -57,34 +54,7 @@ function Group({
   const kept = front.length - dropped.size;
   return (
     <div data-judging="together" className="flex min-h-0 flex-1 flex-col">
-      <div
-        ref={ref}
-        className="grid min-h-0 flex-1 auto-rows-fr gap-0.5"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-      >
-        {front.map((file) => (
-          <button
-            key={file.key}
-            type="button"
-            aria-label={t("judge.drop", { name: file.name })}
-            aria-pressed={dropped.has(file.key)}
-            className="focus-visible:outline-accent-bg hover:bg-muted relative min-h-0 min-w-0 touch-none border-0 bg-transparent p-1 focus-visible:outline-2"
-            {...handlers}
-            onClick={() => {
-              if (!wasDragged()) toggle(file.key);
-            }}
-          >
-            <span
-              className={`block h-full w-full ${dropped.has(file.key) ? "opacity-25" : ""}`}
-            >
-              <LargePhoto fileItem={file} />
-            </span>
-            {dropped.has(file.key) && (
-              <Ban aria-hidden className="absolute inset-0 m-auto h-10 w-10" />
-            )}
-          </button>
-        ))}
-      </div>
+      <Tiles files={front} dropped={dropped} onToggle={toggle} />
       <JudgingBar says={t("judge.weak", { count: left })} onUndo={onUndo}>
         <Button
           label={t("judge.keep", { count: kept })}
@@ -93,5 +63,57 @@ function Group({
         />
       </JudgingBar>
     </div>
+  );
+}
+
+/** The photos in as many columns as show them largest. */
+function Tiles({
+  files,
+  dropped,
+  onToggle,
+}: {
+  files: readonly FileItem[];
+  dropped: ReadonlySet<string>;
+  onToggle: (key: string) => void;
+}) {
+  const t = useWords();
+  const ref = useRef<HTMLDivElement>(null);
+  const columns = columnsFor(files.length, useElementSize(ref));
+  const { wasDragged, handlers } = useCloseDrag();
+  return (
+    <div
+      ref={ref}
+      className="grid min-h-0 flex-1 auto-rows-fr gap-0.5"
+      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+    >
+      {files.map((file) => (
+        <button
+          key={file.key}
+          type="button"
+          aria-label={t("judge.drop", { name: file.name })}
+          aria-pressed={dropped.has(file.key)}
+          className="focus-visible:outline-accent-bg hover:bg-muted relative min-h-0 min-w-0 touch-none border-0 bg-transparent p-1 focus-visible:outline-2"
+          {...handlers}
+          onClick={() => {
+            if (!wasDragged()) onToggle(file.key);
+          }}
+        >
+          <Tile file={file} isDropped={dropped.has(file.key)} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Tile({ file, isDropped }: { file: FileItem; isDropped: boolean }) {
+  return (
+    <>
+      <span className={`block h-full w-full ${isDropped ? "opacity-25" : ""}`}>
+        <LargePhoto fileItem={file} />
+      </span>
+      {isDropped && (
+        <Ban aria-hidden className="absolute inset-0 m-auto h-10 w-10" />
+      )}
+    </>
   );
 }

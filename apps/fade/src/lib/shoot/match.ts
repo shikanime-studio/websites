@@ -172,59 +172,81 @@ interface Try {
 
 type Drawn<E, R> = (places: Places) => Effect.Effect<Light, E, R>;
 
-/** Goes on from the start until nothing helps, with this one of `Looks` first. */
-const tryFrom = Effect.fnUntraced(function* <E, R>(
-  first: number,
-  { places: start, ...from }: Try,
+const productOf = (a: Light, b: Light) =>
+  a.reduce((sum, value, k) => sum + value * b[k]!, 0);
+
+/** How far to move each slider to get what is missing, bold or careful. */
+const movesFor = (
+  effects: readonly Light[],
+  missing: Light,
+  care: number,
+): readonly number[] =>
+  solve(
+    effects.map((effect, i) => [
+      ...effects.map(
+        (other, j) => productOf(effect, other) + (i === j ? care : 0),
+      ),
+      productOf(effect, missing),
+    ]),
+  );
+
+/** What each slider does to the picture from here, for a nudge of its own. */
+const effectsAt = <E, R>(
+  { places, now }: Try,
+  nudges: readonly number[],
+  drawn: Drawn<E, R>,
+): Effect.Effect<readonly Light[], E, R> =>
+  Effect.forEach(nudges, (nudge, i) =>
+    Effect.map(
+      drawn(places.map((place, j) => (j === i ? place + nudge : place))),
+      (then) => then.map((value, k) => value - now[k]!),
+    ),
+  );
+
+/** One move of all sliders, the boldest that helps. Or none, if none does. */
+const step = Effect.fnUntraced(function* <E, R>(
+  from: Try,
+  start: Places,
+  look: number,
   wanted: Light,
   drawn: Drawn<E, R>,
 ): Effect.fn.Return<Try, E, R> {
-  let places = start;
-  let { now, far } = from;
+  const nudges = Sliders.map(({ nudge }) => nudge * look);
+  const effects = yield* effectsAt(from, nudges, drawn);
+  const missing = wanted.map((value, k) => value - from.now[k]!);
+  for (const care of Care) {
+    const moves = movesFor(effects, missing, care);
+    const places = from.places.map((place, i) =>
+      kept(place + moves[i]! * nudges[i]!, start[i]!, i),
+    );
+    const now = yield* drawn(places);
+    const far = farFrom(now, wanted);
+    if (far < from.far) return { places, now, far };
+  }
+  return from;
+});
+
+/** Goes on from the start until nothing helps, with this one of `Looks` first. */
+const tryFrom = Effect.fnUntraced(function* <E, R>(
+  first: number,
+  start: Try,
+  wanted: Light,
+  drawn: Drawn<E, R>,
+): Effect.fn.Return<Try, E, R> {
+  let at = start;
   let look = first;
   let stalls = 0;
-  for (let round = 0; round < MostRounds && far > NearEnough; round++) {
-    const nudges = Sliders.map(({ nudge }) => nudge * Looks[look]!);
-    // What each slider does to the picture from here, for a move of its own.
-    const effects: Light[] = [];
-    for (const [i, nudge] of nudges.entries()) {
-      const moved = places.map((place, j) => (j === i ? place + nudge : place));
-      const then = yield* drawn(moved);
-      effects.push(then.map((value, k) => value - now[k]!));
-    }
-    const before = far;
-    for (const care of Care) {
-      const moves = solve(
-        effects.map((effect, i) => [
-          ...effects.map(
-            (other, j) =>
-              effect.reduce((sum, value, k) => sum + value * other[k]!, 0) +
-              (i === j ? care : 0),
-          ),
-          effect.reduce(
-            (sum, value, k) => sum + value * (wanted[k]! - now[k]!),
-            0,
-          ),
-        ]),
-      );
-      const next = places.map((place, i) =>
-        kept(place + moves[i]! * nudges[i]!, start[i]!, i),
-      );
-      const then = yield* drawn(next);
-      const left = farFrom(then, wanted);
-      if (left < far) {
-        [places, now, far] = [next, then, left];
-        break;
-      }
-    }
-    if (before - far >= before * LeastGain) {
+  for (let round = 0; round < MostRounds && at.far > NearEnough; round++) {
+    const before = at.far;
+    at = yield* step(at, start.places, Looks[look]!, wanted, drawn);
+    if (before - at.far >= before * LeastGain) {
       stalls = 0;
       continue;
     }
     if (++stalls === Looks.length) break;
     look = (look + 1) % Looks.length;
   }
-  return { places, now, far };
+  return at;
 });
 
 /**

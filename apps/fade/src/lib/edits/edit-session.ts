@@ -13,23 +13,20 @@ import { noteStored } from "./stored-atoms";
 /** A drag of a slider is one version: it is recorded once it rests this long. */
 export const RestDelay = "500 millis";
 
-/**
- * Put the edits of a photo on screen, and save them as they change. Leaving the
- * photo, which closes the scope, or the page saves at once.
- */
-export const editPhoto = Effect.fnUntraced(function* (
-  key: string,
-  registry: AtomRegistry,
-) {
-  const store = yield* EditsStore;
-  const activeHere = () => {
-    const active = registry.get(activeEditsAtom);
-    return active?.key === key ? active : null;
-  };
+/** The edits on screen, if they are those of this photo. */
+const activeOf = (registry: AtomRegistry, key: string) => {
+  const active = registry.get(activeEditsAtom);
+  return active?.key === key ? active : null;
+};
 
-  /** Record a version, and hand it to the store before anything can pause. */
-  const save = Effect.suspend(() => {
-    const active = activeHere();
+/** Record a version, and hand it to the store before anything can pause. */
+const saveIn = (
+  store: typeof EditsStore.Service,
+  registry: AtomRegistry,
+  key: string,
+) =>
+  Effect.suspend(() => {
+    const active = activeOf(registry, key);
     if (!active || active.edits === active.saved) return Effect.void;
     const edits = commit(active.edits, systemStamp);
     registry.set(activeEditsAtom, { key, edits, saved: edits });
@@ -47,30 +44,31 @@ export const editPhoto = Effect.fnUntraced(function* (
     Effect.uninterruptible,
   );
 
-  const stored = yield* store.load(key).pipe(
+/** What was kept of a photo, or a first version for one without edits. */
+const editsIn = (store: typeof EditsStore.Service, key: string) =>
+  store.load(key).pipe(
     Effect.tapError((error) =>
       Effect.logError("Could not load the edits:", error),
     ),
     Effect.orElseSucceed(Option.none),
-  );
-  const edits = Option.getOrElse(stored, () => createEdits(systemStamp));
-  yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      registry.set(activeEditsAtom, { key, edits, saved: edits }),
-    ),
-    () =>
-      Effect.gen(function* () {
-        // Started first, so that it has its edits when they leave the screen.
-        const saving = yield* Effect.forkChild(save, {
-          startImmediately: true,
-        });
-        if (activeHere()) registry.set(activeEditsAtom, null);
-        registry.set(shownUpToAtom, null);
-        yield* Fiber.join(saving);
-      }),
+    Effect.map(Option.getOrElse(() => createEdits(systemStamp))),
   );
 
-  yield* Effect.acquireRelease(
+/** Takes the edits off the screen, and waits until they are saved. */
+const leave = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  key: string,
+  save: Effect.Effect<void>,
+) {
+  // Started first, so that it has its edits when they leave the screen.
+  const saving = yield* Effect.forkChild(save, { startImmediately: true });
+  if (activeOf(registry, key)) registry.set(activeEditsAtom, null);
+  registry.set(shownUpToAtom, null);
+  yield* Fiber.join(saving);
+});
+
+const saveAsPageCloses = (save: Effect.Effect<void>) =>
+  Effect.acquireRelease(
     Effect.sync(() => {
       const saveNow = () => void Effect.runFork(save);
       window.addEventListener("pagehide", saveNow);
@@ -79,6 +77,25 @@ export const editPhoto = Effect.fnUntraced(function* (
     (saveNow) =>
       Effect.sync(() => window.removeEventListener("pagehide", saveNow)),
   );
+
+/**
+ * Put the edits of a photo on screen, and save them as they change. Leaving the
+ * photo, which closes the scope, or the page saves at once.
+ */
+export const editPhoto = Effect.fnUntraced(function* (
+  key: string,
+  registry: AtomRegistry,
+) {
+  const store = yield* EditsStore;
+  const save = saveIn(store, registry, key);
+  const edits = yield* editsIn(store, key);
+  yield* Effect.acquireRelease(
+    Effect.sync(() =>
+      registry.set(activeEditsAtom, { key, edits, saved: edits }),
+    ),
+    () => leave(registry, key, save),
+  );
+  yield* saveAsPageCloses(save);
   yield* toStream(registry, activeEditsAtom).pipe(
     Stream.debounce(RestDelay),
     Stream.runForEach(() => save),
