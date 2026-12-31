@@ -42,58 +42,60 @@ const refuseBefore = createAuthMiddleware(async (ctx) => {
   }
 });
 
+/** What an app may ask of someone, and who may look after which app. */
+const provider = () =>
+  oauthProvider({
+    loginPage: "/login",
+    consentPage: "/consent",
+    scopes: [
+      ...studioScopes,
+      newsScope,
+      handlesScope,
+      ...Object.values(ownScopes),
+    ],
+    // The last is for an app that speaks in its own name.
+    grantTypes: ["authorization_code", "refresh_token", "client_credentials"],
+    allowDynamicClientRegistration: false,
+    clientPrivileges: ({ user, action }) =>
+      may(roleOfUser(user), "app", action),
+    // Admins look after the studio's apps together, others after theirs.
+    clientReference: ({ user }) =>
+      may(roleOfUser(user), "app", "oversee") ? STUDIO : undefined,
+    codeExpiresIn: 600,
+    accessTokenExpiresIn: 3600,
+    refreshTokenExpiresIn: 2_592_000,
+  });
+
+/**
+ * Signs this server's own tokens. The provider derives its issuer from this
+ * one, and falls back to the baseURL. Its path must match that of the calls, so
+ * that the provider's well-known metadata resolve under /api/auth.
+ */
+const signer = () => jwt({ jwt: { issuer: `${SITE}/api/auth` } });
+
+const studio = () =>
+  studioAuth({
+    db: createD1Database(),
+    schema: {
+      ...schema,
+      // usePlural pluralizes the jwt plugin's "jwks" model to "jwkss";
+      // bind it to the singular-named drizzle table.
+      jwkss: schema.jwks,
+    },
+    secret: authSecret,
+    site: SITE,
+    plugins: [
+      oneTap(),
+      admin({ ac: access, roles, defaultRole: "user" }),
+      signer(),
+      provider(),
+      handlePlugin(),
+    ],
+  });
+
 export function createAuth() {
   return betterAuth({
-    ...studioAuth({
-      db: createD1Database(),
-      schema: {
-        ...schema,
-        // usePlural pluralizes the jwt plugin's "jwks" model to "jwkss";
-        // bind it to the singular-named drizzle table.
-        jwkss: schema.jwks,
-      },
-      secret: authSecret,
-      site: SITE,
-      plugins: [
-        oneTap(),
-        admin({ ac: access, roles, defaultRole: "user" }),
-        // Signs this server's own tokens; the provider derives its issuer from
-        // this plugin's jwt.issuer option (falls back to baseURL).
-        jwt({
-          jwt: {
-            // Issuer pathname must match the auth base path so the provider's
-            // well-known metadata hooks resolve under /api/auth.
-            issuer: `${SITE}/api/auth`,
-          },
-        }),
-        oauthProvider({
-          loginPage: "/login",
-          consentPage: "/consent",
-          scopes: [
-            ...studioScopes,
-            newsScope,
-            handlesScope,
-            ...Object.values(ownScopes),
-          ],
-          // The last is for an app that speaks in its own name.
-          grantTypes: [
-            "authorization_code",
-            "refresh_token",
-            "client_credentials",
-          ],
-          allowDynamicClientRegistration: false,
-          clientPrivileges: ({ user, action }) =>
-            may(roleOfUser(user), "app", action),
-          // Admins look after the studio's apps together, others after theirs.
-          clientReference: ({ user }) =>
-            may(roleOfUser(user), "app", "oversee") ? STUDIO : undefined,
-          codeExpiresIn: 600,
-          accessTokenExpiresIn: 3600,
-          refreshTokenExpiresIn: 2_592_000,
-        }),
-        handlePlugin(),
-      ],
-    }),
+    ...studio(),
     hooks: { before: refuseBefore },
     disabledPaths: [...closedHandlePaths],
     // Local Playwright runs sign up from the same origin as baseURL.

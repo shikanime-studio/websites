@@ -16,7 +16,7 @@ import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
-import { Option, Schema } from "effect";
+import { Array, Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";
 import { speakingApp } from "./own-name";
 
@@ -81,6 +81,80 @@ export interface Told {
   replaces: boolean;
 }
 
+/** Who let `app` use their account, or let another app use it for them. */
+async function allowing(
+  db: Db,
+  app: TellingApp,
+  people: readonly string[],
+): Promise<Set<string>> {
+  const consents = await db
+    .select({
+      client: oauthConsents.clientId,
+      userId: oauthConsents.userId,
+      scopes: oauthConsents.scopes,
+    })
+    .from(oauthConsents)
+    .where(inArray(oauthConsents.userId, [...people]));
+  return new Set(
+    consents.flatMap(({ client, userId, scopes }) =>
+      userId !== null && (client === app || opens(app, scopes)) ? [userId] : [],
+    ),
+  );
+}
+
+/** Who wants to hear nothing from `app`. */
+async function muting(
+  db: Db,
+  app: TellingApp,
+  people: readonly string[],
+): Promise<Set<string>> {
+  const muted = await db
+    .select({ userId: mutedApps.userId })
+    .from(mutedApps)
+    .where(
+      and(eq(mutedApps.clientId, app), inArray(mutedApps.userId, [...people])),
+    );
+  return new Set(muted.map(({ userId }) => userId));
+}
+
+async function listening(
+  db: Db,
+  app: TellingApp,
+  people: readonly string[],
+): Promise<string[]> {
+  const [allowed, muted] = await Promise.all([
+    allowing(db, app, people),
+    muting(db, app, people),
+  ]);
+  return [...allowed].filter((userId) => !muted.has(userId));
+}
+
+/** Everyone's, or it would stay for who is never told anything again. */
+const dropOldNews = (db: Db, now: Date) =>
+  db.delete(news).where(lt(news.toldAt, oldestAt(now)));
+
+/** Writes news down, and gives the rows that are new or told again. */
+function writeNews(
+  db: Db,
+  rows: Array<typeof news.$inferInsert>,
+  replaces: boolean,
+) {
+  const told = db.insert(news).values(rows);
+  const target = [news.userId, news.clientId, news.topic];
+  const kept = replaces
+    ? told.onConflictDoUpdate({
+        target,
+        set: {
+          words: sql`excluded.words`,
+          path: sql`excluded.path`,
+          toldAt: sql`excluded.told_at`,
+          readAt: null,
+        },
+      })
+    : told.onConflictDoNothing({ target });
+  return kept.returning({ id: news.id, userId: news.userId });
+}
+
 /**
  * Keeps what `app` tells, for those who let it use their account, or let
  * another app use it for them, and did not mute it. Says who has something new.
@@ -92,33 +166,8 @@ export async function tellNews(
   now: Date,
 ): Promise<Arrived[]> {
   if (to.length === 0) return [];
-  const [consents, muted] = await Promise.all([
-    db
-      .select({
-        app: oauthConsents.clientId,
-        userId: oauthConsents.userId,
-        scopes: oauthConsents.scopes,
-      })
-      .from(oauthConsents)
-      .where(inArray(oauthConsents.userId, [...to])),
-    db
-      .select({ userId: mutedApps.userId })
-      .from(mutedApps)
-      .where(
-        and(eq(mutedApps.clientId, app), inArray(mutedApps.userId, [...to])),
-      ),
-  ]);
-  const quiet = new Set(muted.map(({ userId }) => userId));
-  const people = new Set(
-    consents.flatMap(({ app: client, userId, scopes }) =>
-      userId !== null &&
-      !quiet.has(userId) &&
-      (client === app || opens(app, scopes))
-        ? [userId]
-        : [],
-    ),
-  );
-  const rows = Array.from(people, (userId) => ({
+  const people = await listening(db, app, to);
+  const rows = people.map((userId) => ({
     id: crypto.randomUUID(),
     userId,
     clientId: app,
@@ -127,26 +176,11 @@ export async function tellNews(
     path,
     toldAt: now,
   }));
-  // Everyone's, or it would stay for who is never told anything again.
-  await db.delete(news).where(lt(news.toldAt, oldestAt(now)));
+  await dropOldNews(db, now);
   const arrived: Arrived[] = [];
   // D1 takes 100 values in a statement, and a row has seven.
-  for (let at = 0; at < rows.length; at += 10) {
-    const told = db.insert(news).values(rows.slice(at, at + 10));
-    const target = [news.userId, news.clientId, news.topic];
-    const kept = await (
-      replaces
-        ? told.onConflictDoUpdate({
-            target,
-            set: {
-              words: sql`excluded.words`,
-              path: sql`excluded.path`,
-              toldAt: sql`excluded.told_at`,
-              readAt: null,
-            },
-          })
-        : told.onConflictDoNothing({ target })
-    ).returning({ id: news.id, userId: news.userId });
+  for (const some of Array.chunksOf(rows, 10)) {
+    const kept = await writeNews(db, some, replaces);
     arrived.push(...kept.map((row) => ({ ...row, words })));
   }
   return arrived;

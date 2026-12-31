@@ -2,16 +2,9 @@ import type { Browser, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
-import { changeDatabase } from "./local-database";
-import { signIn } from "./people";
-import { leaveGoogleOut, test } from "./without-google";
-
-/** As the first admin is made, with the script. */
-const giveRole = (email: string, role: string) =>
-  changeDatabase("node", [
-    "scripts/give-role.mjs",
-    ...["--email", email, "--role", role, "--local"],
-  ]);
+import { giveRole, registerClient } from "../testings/scripts";
+import { signIn } from "../testings/sign-in";
+import { leaveGoogleOut, test } from "../testings/without-google";
 
 /** Someone else, in a browser of their own. */
 async function someone(browser: Browser, role?: string) {
@@ -251,11 +244,11 @@ test("an app added by the script is the studio's, with all its addresses", async
   for (const hosts of await fc.sample(addresses, { numRuns: 2 })) {
     const sites = hosts.map((host) => new URL(`https://${host}`).origin);
     const redirects = sites.map((site) => `${site}/api/auth/callback/accounts`);
-    await changeDatabase("node", [
-      "scripts/register-client.mjs",
-      ...["--id", id, "--local", "--out", out],
-      ...redirects.flatMap((address) => ["--redirect", address]),
-    ]);
+    await registerClient(
+      id,
+      out,
+      redirects.flatMap((address) => ["--redirect", address]),
+    );
     const answer = await admin.page.request.get(
       `/api/auth/oauth2/get-client?client_id=${id}`,
     );

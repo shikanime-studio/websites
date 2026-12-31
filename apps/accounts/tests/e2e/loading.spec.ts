@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
 import { expectSteady } from "@shikanime-studio/config/steady-page";
-import { signIn } from "./people";
-import { test } from "./without-google";
+import { signIn } from "../testings/sign-in";
+import { test } from "../testings/without-google";
 
 /** What is on the screen while the server takes its time. */
 

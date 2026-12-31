@@ -98,7 +98,7 @@ in your local database.
   starts all eight, which takes up to 14 GB of memory. The stories are in
   `tests/studio`. Pull requests don't run them.
 - The browser tests never reach Google: they take `test` from
-  `tests/e2e/without-google.ts`. A new spec does the same.
+  `tests/testings/without-google.ts`. A new spec does the same.
 - What Better Auth says comes from its `i18n` plugin, in the language of the
   reader. Its page for failed sign-ins is only in English, so `/sign-in-failed`
   takes its place. Both are set up in `packages/foundation`.

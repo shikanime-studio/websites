@@ -1,5 +1,5 @@
 import { offlineBrowserTests } from "@shikanime-studio/config/playwright";
-import { secret } from "./tests/offline/secret";
+import { secret } from "./tests/testings/secret";
 
 export default offlineBrowserTests({
   app: "accounts",

@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { NAME, signIn } from "./people";
+import { NAME, signIn } from "../testings/sign-in";
 
 /** How much someone uses, which Transfert really answers here. */
 

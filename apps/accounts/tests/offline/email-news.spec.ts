@@ -5,8 +5,8 @@ import { visit } from "@shikanime-studio/config/offline-tests";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { Redacted } from "effect";
 import { unsubscribeLinks } from "../../src/lib/email/unsubscribe-link";
-import { secret } from "./secret";
-import { signedIn } from "./signed-in";
+import { secret } from "../testings/secret";
+import { signedIn } from "../testings/signed-in";
 
 const emailSwitch = (page: Page) =>
   page.getByRole("switch", { name: "By email" });

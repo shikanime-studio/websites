@@ -1,65 +1,38 @@
 import type { ThisDevice } from "../../lib/push/this-device";
 import { Switch } from "@astryxdesign/core/Switch";
-import { useToast } from "@astryxdesign/core/Toast";
-import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { Off } from "@shikanime-studio/foundation/attention/off";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
-import { Effect, Exit, Fiber } from "effect";
-import { useEffect, useState } from "react";
-import { useWords } from "../../i18n/messages";
-import { readThisDevice, turnOff, turnOn } from "../../lib/push/this-device";
+import { useThisDevice } from "../../hooks/useThisDevice";
+
+type Words = ReturnType<typeof useStudioWords>;
+
+/** Why nobody can choose, once it is known that they are signed in. */
+function reasonOf(words: Words, state: ThisDevice | undefined) {
+  switch (state) {
+    case "missing":
+      return `${words.newsDeviceMissing} ${words.newsDeviceMissingHelp}`;
+    case "blocked":
+      return words.newsDeviceBlocked;
+    default:
+      return undefined;
+  }
+}
+
+const missingIn = (words: Words) => ({
+  label: words.unsupported,
+  what: words.newsDeviceMissing,
+  help: words.newsDeviceMissingHelp,
+});
 
 /** Whether the phone or computer itself shows the news of every app. */
 export function DeviceNews() {
-  const t = useWords();
   const words = useStudioWords();
-  const failure = useFailure();
-  const language = useLanguage();
-  const toast = useToast();
   const user = useStudioUser();
-  const userId = user?.id;
-  const [state, setState] = useState<ThisDevice>();
-  const [hasAsked, setHasAsked] = useState(false);
-
-  useEffect(() => {
-    if (userId === undefined) return;
-    // Without an answer the switch stays greyed, as nobody knows.
-    const reading = Effect.runFork(
-      readThisDevice(language).pipe(
-        Effect.tap((found) => Effect.sync(() => setState(found))),
-        Effect.ignore({ log: "Debug" }),
-        Effect.andThen(Effect.sync(() => setHasAsked(true))),
-      ),
-    );
-    return () => {
-      Effect.runFork(Fiber.interrupt(reading));
-    };
-  }, [language, userId]);
-
-  const choose = async (isOn: boolean) => {
-    const exit = await Effect.runPromiseExit(
-      isOn ? turnOn(language) : turnOff(),
-    );
-    if (Exit.isSuccess(exit)) return setState(exit.value);
-    toast({
-      body: failure(exit.cause, () => t("preferences.pushFailed")),
-      type: "error",
-    });
-  };
-
-  const isMissing = Boolean(user) && state === "missing";
-  const reason =
-    user === null
-      ? words.newsSignIn
-      : isMissing
-        ? `${words.newsDeviceMissing} ${words.newsDeviceMissingHelp}`
-        : state === "blocked"
-          ? words.newsDeviceBlocked
-          : undefined;
-  const canChoose = Boolean(user) && (state === "on" || state === "off");
-
+  const { choose, hasAsked, state } = useThisDevice(user?.id);
+  const isSignedIn = Boolean(user);
+  const canChoose = isSignedIn && (state === "on" || state === "off");
   // A label beside the switch may say why it is greyed, and would push it aside.
   const isKnown = user === null || hasAsked;
 
@@ -69,28 +42,44 @@ export function DeviceNews() {
         <Off
           id="notifications"
           reason={
-            isMissing
-              ? {
-                  label: words.unsupported,
-                  what: words.newsDeviceMissing,
-                  help: words.newsDeviceMissingHelp,
-                }
-              : undefined
+            isSignedIn && state === "missing" ? missingIn(words) : undefined
           }
         >
           {/* The switch of Astryx takes the reason in words of its own. */}
           {() => (
-            <Switch
-              changeAction={choose}
-              {...(reason === undefined ? {} : { disabledMessage: reason })}
-              isDisabled={!canChoose}
-              isLabelHidden
-              label={words.newsDevice}
-              value={canChoose && state === "on"}
+            <DeviceSwitch
+              canChoose={canChoose}
+              isOn={canChoose && state === "on"}
+              reason={user === null ? words.newsSignIn : reasonOf(words, state)}
+              onChoose={choose}
             />
           )}
         </Off>
       ) : null}
     </StudioSetting>
+  );
+}
+
+function DeviceSwitch({
+  canChoose,
+  isOn,
+  reason,
+  onChoose,
+}: {
+  canChoose: boolean;
+  isOn: boolean;
+  reason: string | undefined;
+  onChoose: (isOn: boolean) => Promise<void>;
+}) {
+  const words = useStudioWords();
+  return (
+    <Switch
+      changeAction={onChoose}
+      {...(reason === undefined ? {} : { disabledMessage: reason })}
+      isDisabled={!canChoose}
+      isLabelHidden
+      label={words.newsDevice}
+      value={isOn}
+    />
   );
 }

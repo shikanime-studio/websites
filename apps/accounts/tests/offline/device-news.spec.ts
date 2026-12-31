@@ -3,7 +3,7 @@ import { createECDH, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { visit } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
-import { baseURL, change, signedIn } from "./signed-in";
+import { baseURL, change, signedIn } from "../testings/signed-in";
 
 // The smaller browser that tests use otherwise refuses every notification.
 test.use({ channel: "chromium" });

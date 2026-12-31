@@ -2,8 +2,8 @@ import type { Assistant } from "@shikanime-studio/mcp/testing";
 import { expect } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
-import { signIn } from "./people";
-import { test } from "./without-google";
+import { signIn } from "../testings/sign-in";
+import { test } from "../testings/without-google";
 
 /** What an assistant gets to know of an account, which is little. */
 

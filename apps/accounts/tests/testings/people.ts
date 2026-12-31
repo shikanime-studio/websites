@@ -6,8 +6,8 @@ import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { checkAddress, signIn } from "../e2e/people";
-import { leaveGoogleOut } from "../e2e/without-google";
+import { checkAddress, signIn } from "./sign-in";
+import { leaveGoogleOut } from "./without-google";
 
 /** The apps that people sign in to with their account. */
 export const signedInApps = [

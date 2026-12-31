@@ -1,23 +1,25 @@
-import type { Saving } from "../../lib/saving";
-import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtom, useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
+import { useAtomSuspense } from "@effect/atom-react";
 import { NewHandleSchema } from "@shikanime-studio/accounts-sdk/handle";
 import { askAuth } from "@shikanime-studio/foundation/failure";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
-import { Effect, Exit, Match, Option, Schema } from "effect";
-import { useState } from "react";
+import { Effect, Match, Option, Schema } from "effect";
+import { useSavedDraft } from "../../hooks/useSavedDraft";
 import { useWords } from "../../i18n/messages";
 import { authClient, session as studio } from "../../lib/auth-client";
 import { handleDraftAtom } from "../../lib/draft";
+import { FieldCard } from "./FieldCard";
 import { SaveRow } from "./SaveRow";
 
 const AT_PREFIX = /^\s*@/;
 const SAMPLE = "shikanime";
 const TAKEN = "USERNAME_IS_ALREADY_TAKEN";
 
-const readHandle = Schema.decodeUnknownOption(NewHandleSchema);
+const decodeHandle = Schema.decodeUnknownOption(NewHandleSchema);
+
+/** The handle that someone typed, with or without its "@", if it is one. */
+const readHandle = (typed: string) =>
+  Option.getOrNull(decodeHandle(typed.replace(AT_PREFIX, "")));
 
 /** Someone else has it. */
 class HandleTaken extends Schema.TaggedError<HandleTaken>()(
@@ -36,69 +38,48 @@ const saveHandle = (username: string) =>
 export function HandleCard() {
   const t = useWords();
   const known = useAtomSuspense(studio.sessionAtom).value?.user?.username ?? "";
-  const failure = useFailure();
-  const refreshSession = useAtomRefresh(studio.sessionAtom);
-  const [draft, setDraft] = useAtom(handleDraftAtom);
-  // What was just saved, until it has been read back.
-  const [sent, setSent] = useState<string | null>(null);
-  const [saving, setSaving] = useState<Saving>({ _tag: "idle" });
-  const current = sent ?? known;
+  const { current, draft, forgetSaving, save, saving, setDraft } =
+    useSavedDraft({ draftAtom: handleDraftAtom, known });
   const typed = draft ?? current;
-  const handle = Option.getOrNull(readHandle(typed.replace(AT_PREFIX, "")));
+  const handle = readHandle(typed);
   const isChanged = draft !== null && handle !== current;
 
-  const ownWords = Match.typeTags<HandleTaken, string>()({
-    HandleTaken: () => t("profile.handleTaken"),
-  });
-  const save = async () => {
+  const change = (next: string) => {
+    forgetSaving();
+    setDraft(next);
+  };
+  const saveTyped = async () => {
     if (handle === null || !isChanged) return;
-    setSaving({ _tag: "saving" });
-    const exit = await Effect.runPromiseExit(saveHandle(handle));
-    if (Exit.isFailure(exit)) {
-      setSaving({ _tag: "failed", why: failure(exit.cause, ownWords) });
-      return;
-    }
-    setSent(handle);
-    setDraft(null);
-    refreshSession();
-    setSaving({ _tag: "saved" });
+    const words = Match.typeTags<HandleTaken, string>()({
+      HandleTaken: () => t("profile.handleTaken"),
+    });
+    await save(handle, saveHandle(handle), words);
   };
 
   return (
-    <Card padding={5}>
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <Text weight="semibold">{t("profile.handle")}</Text>
-          <Text size="sm" color="secondary">
-            {t("profile.handleHint")}
-          </Text>
-        </div>
-        <TextInput
-          description={t("profile.handleRule")}
-          label={t("profile.handle")}
-          onChange={(next) => {
-            setSaving({ _tag: "idle" });
-            setDraft(next);
-          }}
-          onEnter={save}
-          placeholder={SAMPLE}
-          {...(draft && handle === null
-            ? { status: { type: "error", message: t("profile.handleRefused") } }
-            : {})}
-          value={typed}
-        />
-        {current && isChanged ? (
-          <Text size="sm" color="secondary">
-            {t("profile.handleChange")}
-          </Text>
-        ) : null}
-        <SaveRow
-          canSave={handle !== null && isChanged}
-          label={t("profile.saveHandle")}
-          onSave={save}
-          saving={saving}
-        />
-      </div>
-    </Card>
+    <FieldCard title={t("profile.handle")} hint={t("profile.handleHint")}>
+      <TextInput
+        description={t("profile.handleRule")}
+        label={t("profile.handle")}
+        onChange={change}
+        onEnter={saveTyped}
+        placeholder={SAMPLE}
+        {...(draft && handle === null
+          ? { status: { type: "error", message: t("profile.handleRefused") } }
+          : {})}
+        value={typed}
+      />
+      {current && isChanged ? (
+        <Text size="sm" color="secondary">
+          {t("profile.handleChange")}
+        </Text>
+      ) : null}
+      <SaveRow
+        canSave={handle !== null && isChanged}
+        label={t("profile.saveHandle")}
+        onSave={saveTyped}
+        saving={saving}
+      />
+    </FieldCard>
   );
 }

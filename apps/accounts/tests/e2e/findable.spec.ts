@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
-import { signIn } from "./people";
-import { test } from "./without-google";
+import { signIn } from "../testings/sign-in";
+import { test } from "../testings/without-google";
 
 test("someone chooses whether others find them by name", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

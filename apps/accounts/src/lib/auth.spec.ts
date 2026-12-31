@@ -7,8 +7,9 @@ import {
   oauthRefreshTokens,
   sessions,
 } from "../schema";
+import { cookieOf } from "../testings/cookies";
+import { openDatabase } from "../testings/database";
 import { createAuth } from "./auth";
-import { openDatabase } from "./database-fixture";
 
 const open = vi.hoisted(() => ({ db: undefined as unknown }));
 
@@ -30,14 +31,34 @@ const appTokens = fc.record({
 });
 type AppTokens = typeof appTokens extends fc.Arbitrary<infer T> ? T : never;
 
-const cookieOf = (response: Response) =>
-  response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
+/** Each token that an app got from a session, of both kinds. */
+const rowsOf = (
+  { access, refresh, isKept }: AppTokens,
+  device: number,
+  { session, user }: { session: { id: string }; user: { id: string } },
+) => {
+  const tokens = (kind: string, count: number) =>
+    Array.from({ length: count }, (_, at) => {
+      const id = [kind, device, at].join("-");
+      return {
+        id,
+        token: id,
+        clientId: "app",
+        sessionId: session.id,
+        userId: user.id,
+        createdAt: new Date(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+        scopes: isKept ? ["openid", "offline_access"] : ["openid"],
+      };
+    });
+  return {
+    access: tokens("access", access),
+    refresh: tokens("refresh", refresh),
+  };
+};
 
-/** One person, signed in on a device for each of the given tokens. */
-async function signedInOn(devices: readonly AppTokens[]) {
+/** Accounts with one person, who is signed in nowhere, and one app. */
+async function accountsOfAnn() {
   const db = openDatabase();
   open.db = db;
   const auth = createAuth();
@@ -46,46 +67,43 @@ async function signedInOn(devices: readonly AppTokens[]) {
   await db
     .insert(oauthClients)
     .values({ id: "app", clientId: "app", redirectUris: [] });
+  return { db, auth };
+}
 
+/** Signs in on one more device, where an app gets these tokens. */
+async function signInOn(
+  { db, auth }: Awaited<ReturnType<typeof accountsOfAnn>>,
+  device: number,
+  tokens: AppTokens,
+): Promise<string> {
+  const answer = await auth.api.signInEmail({ body: person, asResponse: true });
+  const cookie = cookieOf(answer.headers);
+  const known = await auth.api.getSession({ headers: { cookie } });
+  assert(known);
+  const { access, refresh } = rowsOf(tokens, device, known);
+  if (access.length > 0) await db.insert(oauthAccessTokens).values(access);
+  if (refresh.length > 0) await db.insert(oauthRefreshTokens).values(refresh);
+  return cookie;
+}
+
+/** One person, signed in on a device for each of the given tokens. */
+async function signedInOn(devices: readonly AppTokens[]) {
+  const accounts = await accountsOfAnn();
+  const { auth } = accounts;
   const cookies: string[] = [];
-  for (const [device, { access, refresh, isKept }] of devices.entries()) {
-    const cookie = cookieOf(
-      await auth.api.signInEmail({ body: person, asResponse: true }),
-    );
-    const known = await auth.api.getSession({ headers: { cookie } });
-    assert(known);
-    const token = (kind: string, at: number) => ({
-      id: `${kind}-${String(device)}-${String(at)}`,
-      token: `${kind}-${String(device)}-${String(at)}`,
-      clientId: "app",
-      sessionId: known.session.id,
-      userId: known.user.id,
-      createdAt: new Date(),
-      expiresAt: new Date(Date.now() + 3_600_000),
-      scopes: isKept ? ["openid", "offline_access"] : ["openid"],
-    });
-    for (let at = 0; at < access; at += 1)
-      await db.insert(oauthAccessTokens).values(token("access", at));
-    for (let at = 0; at < refresh; at += 1)
-      await db.insert(oauthRefreshTokens).values(token("refresh", at));
-    cookies.push(cookie);
+  for (const [device, tokens] of devices.entries()) {
+    cookies.push(await signInOn(accounts, device, tokens));
   }
-
+  const isLetIn = async (cookie: string) =>
+    (await auth.api.getSession({ headers: { cookie } })) !== null;
   return {
-    db,
-    auth,
+    ...accounts,
     /** What the browser of a device sends. */
     from: (device: number) => ({
       headers: { cookie: cookies[device] ?? "" },
     }),
     /** Which devices are let in with the cookie they once got. */
-    letIn: () =>
-      Promise.all(
-        cookies.map(
-          async (cookie) =>
-            (await auth.api.getSession({ headers: { cookie } })) !== null,
-        ),
-      ),
+    letIn: () => Promise.all(cookies.map(isLetIn)),
   };
 }
 

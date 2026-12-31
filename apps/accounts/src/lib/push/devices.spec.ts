@@ -6,8 +6,9 @@ import { eq } from "drizzle-orm";
 import { Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { pushDevices, sessions, users } from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { pushDevices, sessions } from "../../schema";
+import { openDatabase } from "../../testings/database";
+import { addPeople, dates, start } from "../../testings/people";
 import { forgetDevice, isKept, keepDevice, showOnDevices } from "./devices";
 import { pushSender } from "./vapid";
 
@@ -20,8 +21,6 @@ const signIns = people.flatMap((userId) =>
   })),
 );
 const site = "https://accounts.example";
-const start = new Date(Date.UTC(2026, 0, 1));
-const dates = { createdAt: start, updatedAt: start };
 const sender = pushSender(Redacted.make("a secret"), site);
 
 const browser = createECDH("prime256v1");
@@ -35,15 +34,7 @@ const deviceAt = (at: number): Device => ({
 
 async function accounts() {
   const db = openDatabase();
-  await db.insert(users).values(
-    people.map((id) => ({
-      id,
-      name: id,
-      email: `${id}@example.com`,
-      emailVerified: true,
-      ...dates,
-    })),
-  );
+  await addPeople(db, people);
   await db.insert(sessions).values(
     signIns.map(({ userId, sessionId }) => ({
       id: sessionId,
@@ -69,6 +60,101 @@ const step = fc.oneof(
   }),
 );
 
+type Step = typeof step extends fc.Arbitrary<infer T> ? T : never;
+type Accounts = Awaited<ReturnType<typeof accounts>>;
+
+/** What should be so after some steps: whose each browser is, and who left. */
+interface Model {
+  readonly kept: Map<string, (typeof signIns)[number]>;
+  readonly signedOut: Set<string>;
+  readonly gone: Map<string, number>;
+}
+const newModel = (): Model => ({
+  kept: new Map(),
+  signedOut: new Set(),
+  gone: new Map(),
+});
+
+async function signOut(db: Accounts, { kept, signedOut }: Model, id: string) {
+  signedOut.add(id);
+  await db.delete(sessions).where(eq(sessions.id, id));
+  for (const [endpoint, { sessionId }] of kept) {
+    if (sessionId === id) kept.delete(endpoint);
+  }
+}
+
+/** Does it, and says in the model what should come of it. */
+async function take(db: Accounts, model: Model, each: Step) {
+  if (each.do === "leave the browser") {
+    model.gone.set(deviceAt(each.place).endpoint, each.status);
+    return;
+  }
+  const { userId, sessionId } = each.signIn;
+  if (model.signedOut.has(sessionId)) return;
+  if (each.do === "sign out") return signOut(db, model, sessionId);
+  const device = deviceAt(each.place);
+  const { endpoint } = device;
+  if (each.do === "keep") {
+    await keepDevice(db, each.signIn, device, start);
+    model.kept.set(endpoint, each.signIn);
+    return;
+  }
+  await forgetDevice(db, each.signIn, endpoint);
+  if (model.kept.get(endpoint)?.userId === userId) model.kept.delete(endpoint);
+}
+
+async function expectKept(db: Accounts, { kept }: Model) {
+  for (const at of [0, 1, 2, 3]) {
+    const { endpoint } = deviceAt(at);
+    for (const owner of signIns) {
+      expect(await isKept(db, owner, endpoint)).toBe(
+        kept.get(endpoint)?.sessionId === owner.sessionId,
+      );
+    }
+  }
+}
+
+const said = { title: "t", body: "b" };
+const newsFor = (userId: string) => ({
+  id: `news-of-${userId}`,
+  userId,
+  words: { en: said, fr: said, ja: said },
+});
+
+/** Tells people something, through a push service that answers with `send`. */
+const show = (db: Accounts, told: readonly string[], send: typeof fetch) =>
+  Effect.runPromise(
+    showOnDevices(db, told.map(newsFor), {
+      sender,
+      site,
+      now: start.getTime(),
+      send,
+    }),
+  );
+
+/** Tells people something, and gives the browsers that were asked. */
+async function askedFor(
+  db: Accounts,
+  { gone }: Model,
+  told: readonly string[],
+) {
+  const asked: string[] = [];
+  await show(db, told, (address) => {
+    const endpoint = String(address);
+    asked.push(endpoint);
+    const status = gone.get(endpoint) ?? 201;
+    return Promise.resolve(new Response(null, { status }));
+  });
+  return asked.sort();
+}
+
+const endpointsIn = async (db: Accounts) => {
+  const left = await db
+    .select({ endpoint: pushDevices.endpointUrl })
+    .from(pushDevices);
+  return left.map(({ endpoint }) => endpoint).sort();
+};
+
 describe("the devices that show news", () => {
   it("are those where their owner turned it on, while they are signed in", async () => {
     await fc.assert(
@@ -77,79 +163,17 @@ describe("the devices that show news", () => {
         fc.uniqueArray(fc.constantFrom(...people)),
         async (steps, told) => {
           const db = await accounts();
-          const kept = new Map<string, (typeof signIns)[number]>();
-          const signedOut = new Set<string>();
-          const gone = new Map<string, number>();
-          for (const each of steps) {
-            if (each.do === "leave the browser") {
-              gone.set(deviceAt(each.place).endpoint, each.status);
-              continue;
-            }
-            const { userId, sessionId } = each.signIn;
-            if (signedOut.has(sessionId)) continue;
-            if (each.do === "sign out") {
-              signedOut.add(sessionId);
-              await db.delete(sessions).where(eq(sessions.id, sessionId));
-              for (const [endpoint, owner] of kept) {
-                if (owner.sessionId === sessionId) kept.delete(endpoint);
-              }
-              continue;
-            }
-            const device = deviceAt(each.place);
-            if (each.do === "keep") {
-              await keepDevice(db, each.signIn, device, start);
-              kept.set(device.endpoint, each.signIn);
-            } else {
-              await forgetDevice(db, each.signIn, device.endpoint);
-              if (kept.get(device.endpoint)?.userId === userId) {
-                kept.delete(device.endpoint);
-              }
-            }
-          }
-          for (const [at, owner] of [0, 1, 2, 3].flatMap((at) =>
-            signIns.map((owner) => [at, owner] as const),
-          )) {
-            const { endpoint } = deviceAt(at);
-            expect(await isKept(db, owner, endpoint)).toBe(
-              kept.get(endpoint)?.sessionId === owner.sessionId,
-            );
-          }
+          const model = newModel();
+          for (const each of steps) await take(db, model, each);
+          await expectKept(db, model);
 
-          const said = { title: "t", body: "b" };
-          const asked: string[] = [];
-          await Effect.runPromise(
-            showOnDevices(
-              db,
-              told.map((userId) => ({
-                id: `news-of-${userId}`,
-                userId,
-                words: { en: said, fr: said, ja: said },
-              })),
-              {
-                sender,
-                site,
-                now: start.getTime(),
-                send: (address) => {
-                  const endpoint = String(address);
-                  asked.push(endpoint);
-                  return Promise.resolve(
-                    new Response(null, {
-                      status: gone.get(endpoint) ?? 201,
-                    }),
-                  );
-                },
-              },
-            ),
-          );
+          const { kept, gone } = model;
           const meant = [...kept].flatMap(([endpoint, { userId }]) =>
             told.includes(userId) ? [endpoint] : [],
           );
-          expect(asked.sort()).toEqual(meant.sort());
+          expect(await askedFor(db, model, told)).toEqual(meant.sort());
           // A browser that is no longer there is not asked again.
-          const left = await db
-            .select({ endpoint: pushDevices.endpointUrl })
-            .from(pushDevices);
-          expect(left.map(({ endpoint }) => endpoint).sort()).toEqual(
+          expect(await endpointsIn(db)).toEqual(
             [...kept.keys()]
               .filter((one) => !meant.includes(one) || !gone.has(one))
               .sort(),
@@ -175,16 +199,7 @@ describe("the devices that show news", () => {
           const db = await accounts();
           const [owner = { userId: "", sessionId: "" }] = signIns;
           await keepDevice(db, owner, deviceAt(0), start);
-          const said = { title: "t", body: "b" };
-          const words = { en: said, fr: said, ja: said };
-          await Effect.runPromise(
-            showOnDevices(db, [{ id: "n", userId: owner.userId, words }], {
-              sender,
-              site,
-              now: start.getTime(),
-              send,
-            }),
-          );
+          await show(db, [owner.userId], send);
         },
       ),
       { numRuns: 30 },

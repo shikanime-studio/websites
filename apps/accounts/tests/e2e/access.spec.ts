@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
-import { NAME, signIn } from "./people";
+import { NAME, signIn } from "../testings/sign-in";
 
 /** Taking back what can reach the account: other devices, and apps. */
 

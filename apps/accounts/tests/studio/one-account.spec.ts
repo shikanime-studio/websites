@@ -9,7 +9,7 @@ import {
   pressUntil,
   signedInApps,
   wayIn,
-} from "./people";
+} from "../testings/people";
 
 /** One account for every app, with the real Accounts behind each of them. */
 

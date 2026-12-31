@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
-import { leaveGoogleOut, test } from "./without-google";
+import { leaveGoogleOut, test } from "../testings/without-google";
 
 const TITLES = {
   en: "One account for all our apps.",

@@ -4,8 +4,8 @@ import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { sendFromFade } from "./hand-over";
-import { enterApp, person } from "./people";
+import { sendFromFade } from "../testings/hand-over";
+import { enterApp, person } from "../testings/people";
 
 /**
  * A photo goes from Fade to someone without an account, with a link of

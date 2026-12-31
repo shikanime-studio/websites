@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { answer, enterApp, person, pressUntil } from "./people";
+import { answer, enterApp, person, pressUntil } from "../testings/people";
 
 /** From a convention in Reiya to going there with friends in Sorties. */
 

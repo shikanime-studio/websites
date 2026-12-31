@@ -12,9 +12,9 @@ import {
   oauthAccessTokens,
   oauthClients,
   oauthConsents,
-  users,
 } from "../schema";
-import { openDatabase } from "./database-fixture";
+import { openDatabase } from "../testings/database";
+import { addPeople, dates, start as made } from "../testings/people";
 import {
   appOf,
   keptFor,
@@ -29,8 +29,7 @@ const apps = ["sorties", "transfert"] as const satisfies NewsApp[];
 const people = ["ann", "ben", "cho"] as const;
 type Person = (typeof people)[number];
 
-const start = Date.UTC(2026, 0, 1);
-const dates = { createdAt: new Date(start), updatedAt: new Date(start) };
+const start = made.getTime();
 
 /** Whom an app may use the account of, and whether it opens Transfert too. */
 type Consents = ReadonlyArray<readonly [Person, NewsApp, boolean]>;
@@ -38,15 +37,7 @@ type Consents = ReadonlyArray<readonly [Person, NewsApp, boolean]>;
 /** Accounts, with people who let some of the apps use their account. */
 async function accountsWith(consents: Consents) {
   const db = openDatabase();
-  await db.insert(users).values(
-    people.map((id) => ({
-      id,
-      name: id,
-      email: `${id}@example.com`,
-      emailVerified: true,
-      ...dates,
-    })),
-  );
+  await addPeople(db, people);
   await db.insert(oauthClients).values(
     [...apps, "fade"].map((app) => ({
       id: app,
