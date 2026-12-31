@@ -2,11 +2,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { CurveId } from "../edits/curve-picks";
 import type { Graph } from "../edits/edit-graph";
 import type { Point } from "../photos/zoom";
-import {
-  inputOf,
-  paramValues,
-  rangeOf,
-} from "@shikanime-studio/images";
+import { inputOf, paramValues, rangeOf } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { make } from "effect/reactivity/Atom";
 import {

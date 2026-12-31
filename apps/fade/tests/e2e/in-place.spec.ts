@@ -120,7 +120,10 @@ test("a right click on a step is for that step", async ({ page }) => {
   await expect(step(page, "Radial 1")).toHaveAttribute("aria-pressed", "true");
 
   await ask(page, step(page, "Whole photo 1"));
-  await expect(step(page, "Whole photo 1")).toHaveAttribute("aria-pressed", "true");
+  await expect(step(page, "Whole photo 1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await item(page, "Rename").click();
   await expect(field(page, "Step name")).toBeFocused();
   await field(page, "Step name").fill(wanted);
