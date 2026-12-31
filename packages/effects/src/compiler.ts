@@ -3,6 +3,7 @@ import type { AddedEffect } from "@shikanime-studio/images";
 import type { Layer } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { WorkerError } from "effect/workers";
+import type { ActionDeclaration, ActionRequest, Changes } from "./added-action";
 import { Cause, Duration, Effect, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
 import { MostSource } from "./limits";
@@ -40,13 +41,16 @@ function problemIn(cause: Cause.Cause<EffectProblem | WorkerGone>) {
     : stopped(error instanceof Error ? error.message : String(error));
 }
 
-/** Asks one worker for one effect. Whatever goes wrong there is a problem. */
-export const askWorker = (
-  source: string,
-  protocol: Layer.Layer<RpcClient.Protocol, WorkerError.WorkerError>,
-): Effect.Effect<AddedEffect, EffectProblem> =>
+type Worker = RpcClient.FromGroup<typeof SealedRpcs, WorkerGone>;
+type Protocol = Layer.Layer<RpcClient.Protocol, WorkerError.WorkerError>;
+
+/** Asks one worker for one thing. Whatever goes wrong there is a problem. */
+const askFor = <A>(
+  asked: (worker: Worker) => Effect.Effect<A, EffectProblem | WorkerGone>,
+  protocol: Protocol,
+): Effect.Effect<A, EffectProblem> =>
   RpcClient.make(SealedRpcs).pipe(
-    Effect.flatMap((worker) => worker.compile({ source })),
+    Effect.flatMap(asked),
     Effect.scoped,
     Effect.provide(protocol),
     Effect.catchCause((cause) => Effect.fail(problemIn(cause))),
@@ -62,15 +66,58 @@ export const askWorker = (
     }),
   );
 
-/** Makes an effect of its TypeScript, without ever running that in the page. */
-export const compileEffect = Effect.fnUntraced(function* (
+/** The effect that a worker makes of its TypeScript. */
+export const askWorker = (
   source: string,
-): Effect.fn.Return<AddedEffect, EffectProblem> {
+  protocol: Protocol,
+): Effect.Effect<AddedEffect, EffectProblem> =>
+  askFor((worker) => worker.compile({ source }), protocol);
+
+/** What the action of this TypeScript says of itself. */
+export const askToDescribe = (
+  source: string,
+  protocol: Protocol,
+): Effect.Effect<ActionDeclaration, EffectProblem> =>
+  askFor((worker) => worker.describe({ source }), protocol);
+
+/** What the action of this TypeScript sets on each of these photos. */
+export const askToAct = (
+  source: string,
+  request: ActionRequest,
+  protocol: Protocol,
+): Effect.Effect<Changes, EffectProblem> =>
+  askFor((worker) => worker.act({ source, request }), protocol).pipe(
+    Effect.filterOrFail(
+      ({ length }) => length === request.photos.length,
+      () => stopped("It did not answer for every photo"),
+    ),
+  );
+
+/** A worker of its own for this text, unless that is too long to read. */
+const sealedFor = Effect.fnUntraced(function* (
+  source: string,
+): Effect.fn.Return<Protocol, EffectProblem> {
   if (source.length > MostSource) {
     return yield* new EffectProblem({
       kind: "shape",
-      message: `An effect has at most ${MostSource} characters`,
+      message: `A plugin has at most ${MostSource} characters`,
     });
   }
-  return yield* askWorker(source, sealedProtocol(yield* loadScript));
+  return sealedProtocol(yield* loadScript);
 });
+
+/** Makes an effect of its TypeScript, without ever running that in the page. */
+export const compileEffect = (source: string) =>
+  Effect.flatMap(sealedFor(source), (protocol) => askWorker(source, protocol));
+
+/** What an action says of itself, read in the same seal. */
+export const describeAction = (source: string) =>
+  Effect.flatMap(sealedFor(source), (protocol) =>
+    askToDescribe(source, protocol),
+  );
+
+/** Follows an action in the same seal. It changes nothing: Fade does that. */
+export const runAction = (source: string, request: ActionRequest) =>
+  Effect.flatMap(sealedFor(source), (protocol) =>
+    askToAct(source, request, protocol),
+  );

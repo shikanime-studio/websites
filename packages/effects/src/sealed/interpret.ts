@@ -517,7 +517,7 @@ class Interpreter {
     );
     const closed = closedNameIn([params, body]);
     if (closed !== undefined) {
-      throw refuse(node, `An effect can't use the name ${closed}`, "shader");
+      throw refuse(node, `A plugin can't use the name ${closed}`, "shader");
     }
     const externals = Object.fromEntries(
       Array.from(externalNames, ([key, chain]) => [
