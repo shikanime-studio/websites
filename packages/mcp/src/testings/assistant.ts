@@ -1,4 +1,4 @@
-import type { ToolApp } from "./apps";
+import type { ToolApp } from "../apps";
 import { Buffer } from "node:buffer";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -8,11 +8,11 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { Schema } from "effect";
-import { nameOf } from "./names";
+import { nameOf } from "../names";
 
 /** An assistant app, for the browser tests: it starts the program and asks. */
 
-const folder = fileURLToPath(new URL("..", import.meta.url));
+const folder = fileURLToPath(new URL("../..", import.meta.url));
 
 const Said = Schema.fromJsonString(
   Schema.Struct({
@@ -47,30 +47,30 @@ export interface Assistant {
   readonly stop: () => void;
 }
 
-/** The program, with the development servers for its apps. */
-export async function startAssistant(app: ToolApp): Promise<Assistant> {
+/** Starts the program, with the development servers for its apps. */
+function startProgram() {
   execFileSync("pnpm", ["run", "build"], { cwd: folder });
-  const program = spawn(
-    process.execPath,
-    [join(folder, "dist/studio-mcp.js")],
-    {
-      stdio: ["pipe", "pipe", "inherit"],
-      env: {
-        ...process.env,
-        STUDIO_DEVELOPMENT: "true",
-        XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), "studio-mcp-")),
-      },
+  return spawn(process.execPath, [join(folder, "dist/studio-mcp.js")], {
+    stdio: ["pipe", "pipe", "inherit"],
+    env: {
+      ...process.env,
+      STUDIO_DEVELOPMENT: "true",
+      XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), "studio-mcp-")),
     },
-  );
+  });
+}
+
+/** Talks with the program a line at a time, each question by its number. */
+function talkWith({ stdin, stdout }: ReturnType<typeof startProgram>) {
   const waiting = new Map<number, (result: unknown) => void>();
-  createInterface({ input: program.stdout }).on("line", (line) => {
+  createInterface({ input: stdout }).on("line", (line) => {
     const { id, result } = Schema.decodeUnknownSync(Said)(line);
     if (id !== undefined) waiting.get(id)?.(result);
   });
   let last = 0;
   const say = (message: object) => {
     const text = `${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`;
-    program.stdin.write(Buffer.from(text));
+    stdin.write(Buffer.from(text));
   };
   const request = (method: string, params: object) =>
     new Promise((resolve) => {
@@ -78,6 +78,13 @@ export async function startAssistant(app: ToolApp): Promise<Assistant> {
       waiting.set(id, resolve);
       say({ id, method, params });
     });
+  return { say, request };
+}
+
+/** An assistant that has the program, and may ask for the tools of an app. */
+export async function startAssistant(app: ToolApp): Promise<Assistant> {
+  const program = startProgram();
+  const { say, request } = talkWith(program);
   await request("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},

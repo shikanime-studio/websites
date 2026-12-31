@@ -9,7 +9,7 @@ import { appNames, apps, sitesOf } from "./apps";
 import { Bridge, PageAway, PageFailed } from "./bridge";
 import { nameOf } from "./names";
 import { protocols, registrations } from "./server";
-import { toldTools } from "./told-fixture";
+import { toldTools } from "./testings/told-tools";
 
 const setting = { code: "0123456789ABCDEF", siteOfApp: sitesOf(false) };
 

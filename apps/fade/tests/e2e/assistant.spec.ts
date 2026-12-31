@@ -1,9 +1,12 @@
 import type { Page } from "@playwright/test";
-import type { Assistant } from "@shikanime-studio/mcp/testing";
+import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
-import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
+import {
+  codeIn,
+  startAssistant,
+} from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import {

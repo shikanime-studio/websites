@@ -11,7 +11,7 @@
     "./fade": "./src/apps/fade.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./sorties": "./src/apps/sorties.ts",
-    "./testing": "./src/testing.ts",
+    "./testings/*": "./src/testings/*.ts",
     "./transfert": "./src/apps/transfert.ts"
   },
   "scripts": {
