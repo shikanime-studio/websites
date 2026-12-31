@@ -51,6 +51,17 @@ test("the guide and the news, apart from the apps", async ({ page }) => {
   await shoot(News, page, "apps");
 });
 
+test("Boites, among the apps", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await page.goto("/guide");
+  await openApps(page);
+  await page
+    .locator("#studio-apps")
+    .getByRole("link", { name: "Docs" })
+    .scrollIntoViewIfNeeded();
+  await shoot(News, page, "boites");
+});
+
 test("a page of the guide, between the lists", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/guide/export");

@@ -61,6 +61,9 @@ const en = {
     "Browse merch, the artists who make it, and the conventions where they sell it.",
   "Transfert.audience": "Anyone with files to send",
   "Transfert.description": "Send files with a link. You choose when it ends.",
+  "Boites.audience": "Anyone with files to keep",
+  "Boites.description":
+    "Your folders and files on every device, in your own Google Drive if you like.",
   "Accounts.audience": "Everyone who uses our apps",
   "Accounts.description": "One account for all our apps, so you sign in once.",
   "Docs.audience": "The curious",
@@ -128,6 +131,9 @@ export const messages: Catalogs<keyof typeof en> = {
     "Transfert.audience": "Tous ceux qui ont des fichiers à envoyer",
     "Transfert.description":
       "Envoyez des fichiers avec un lien. Vous choisissez quand il expire.",
+    "Boites.audience": "Tous ceux qui ont des fichiers à garder",
+    "Boites.description":
+      "Vos dossiers et vos fichiers sur chaque appareil, dans votre Google Drive si vous voulez.",
     "Accounts.audience": "Tous ceux qui utilisent nos apps",
     "Accounts.description":
       "Un seul compte pour toutes nos apps : vous vous connectez une fois.",
@@ -193,6 +199,9 @@ export const messages: Catalogs<keyof typeof en> = {
     "Transfert.audience": "ファイルを送りたいすべての人",
     "Transfert.description":
       "リンクでファイルを送信。いつまで有効かを選べます。",
+    "Boites.audience": "ファイルを保管したいすべての人",
+    "Boites.description":
+      "フォルダとファイルを、どの端末からでも。ご自身の Google ドライブにも保存できます。",
     "Accounts.audience": "私たちのアプリを使うすべての人",
     "Accounts.description":
       "すべてのアプリで使えるひとつのアカウント。ログインは一度だけ。",

@@ -141,6 +141,7 @@ const en = {
   "purpose.Sorties": "Going out together",
   "purpose.Reiya": "Merch and artists",
   "purpose.Transfert": "Sending files",
+  "purpose.Boites": "Keeping files",
   "purpose.Accounts": "Your account",
   "purpose.Docs": "How it works",
 };
@@ -305,6 +306,7 @@ export const studioWords = {
     "purpose.Sorties": "Sortir ensemble",
     "purpose.Reiya": "Goodies et artistes",
     "purpose.Transfert": "Envoi de fichiers",
+    "purpose.Boites": "Rangement de fichiers",
     "purpose.Accounts": "Votre compte",
     "purpose.Docs": "Comment ça marche",
   },
@@ -457,6 +459,7 @@ export const studioWords = {
     "purpose.Sorties": "みんなでおでかけ",
     "purpose.Reiya": "グッズとアーティスト",
     "purpose.Transfert": "ファイル送信",
+    "purpose.Boites": "ファイル保管",
     "purpose.Accounts": "アカウント",
     "purpose.Docs": "使い方と仕組み",
   },
