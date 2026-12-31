@@ -272,7 +272,8 @@ export function Files({ count }: { count: number }) {
   `catalogFaults` finds the ones that are plain.
 - "Ask" is for the assistant only, and "AI" is said nowhere: see
   [Words](../../apps/docs/docs/design/foundations/words.md). `catalogFaults`
-  finds both. Its `ofAi` lists the keys of messages that are of AI itself.
+  finds both. Its `ofAi` lists the keys of messages that are of AI itself, and
+  `ofAssistant` finds those about the assistant that do not name it.
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.

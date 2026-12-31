@@ -76,6 +76,21 @@ describe("the faults of an app's words", () => {
     ).toEqual(["fr of: '{ hides a blank"]);
   });
 
+  it("name what asks others, also under a key such as Support's", () => {
+    const catalogs = {
+      en: { "home.ask": "Ask us for help" },
+      fr: { "home.ask": "Demandez-nous de l'aide" },
+      ja: { "home.ask": "私たちに頼んでください" },
+    };
+    expect(catalogFaults(catalogs)).toEqual(
+      ["en", "fr", "ja"].map(
+        (language) =>
+          `${language} home.ask: says "ask", which is for the assistant`,
+      ),
+    );
+    expect(catalogFaults(catalogs, { ofAssistant: /^home\.ask$/ })).toEqual([]);
+  });
+
   it("name what says AI, unless it is of AI itself", async () => {
     await fc.assert(
       fc.property(word, (key) => {

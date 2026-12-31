@@ -18,18 +18,22 @@ const listed = (names: Iterable<string>) =>
 export interface FaultOptions {
   /** Keys of messages that are of AI itself, such as the title of a job. */
   readonly ofAi?: readonly string[];
+  /**
+   * Finds the keys of messages that are about the assistant and don't name it,
+   * such as those of a field where one asks it. Without it, "ask" is a fault in
+   * every message that doesn't name the assistant.
+   */
+  readonly ofAssistant?: RegExp;
 }
 
-/** What is wrong with the marks and the choice of words of one message. */
-function wordingFault(language: Language, key: string, text: string) {
+/** What is wrong with the marks of one message. */
+function wordingFault(language: Language, text: string) {
   // An apostrophe right before a blank makes it plain text.
   if (text.includes("'{")) return "'{ hides a blank";
   if (language === "fr" && looseFrenchMark.test(text)) {
     return "needs a no-break space at its marks";
   }
-  return asksOthers({ language, key, text })
-    ? 'says "ask", which is for the assistant'
-    : undefined;
+  return undefined;
 }
 
 /**
@@ -39,7 +43,7 @@ function wordingFault(language: Language, key: string, text: string) {
  */
 export function catalogFaults(
   catalogs: Catalogs,
-  { ofAi = [] }: FaultOptions = {},
+  { ofAi = [], ofAssistant }: FaultOptions = {},
 ): string[] {
   const english = catalogs.en;
   return Struct.keys(catalogs).flatMap((language) => {
@@ -51,8 +55,11 @@ export function catalogFaults(
       if (model === undefined) return [`${language} ${key}: not in English`];
       if (text === undefined) return [`${language} ${key}: missing`];
       if (text.trim() === "") return [`${language} ${key}: empty`];
-      const wording = wordingFault(language, key, text);
+      const wording = wordingFault(language, text);
       if (wording !== undefined) return [`${language} ${key}: ${wording}`];
+      if (!ofAssistant?.test(key) && asksOthers({ language, key, text })) {
+        return [`${language} ${key}: says "ask", which is for the assistant`];
+      }
       if (saysAi(text) && !ofAi.includes(key)) {
         return [`${language} ${key}: says "AI", not "assistant"`];
       }

@@ -36,8 +36,8 @@ in the apps, their guides and their news.
   「依頼」.
 
 `catalogFaults` finds these words in the messages, the news and the plans. A
-message is about the assistant when it names it, or when its key has `ask`,
-`making` or `assistant` in it. Guides have no such check.
+message is about the assistant when its text or its key names it. For others, an
+app gives `ofAssistant`, which finds their keys. Guides have no such check.
 
 ## Write it in every language
 

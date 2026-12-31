@@ -5,15 +5,18 @@ import { asksOthers, saysAi } from "./reserved-words";
 
 const asks: Readonly<Record<Language, readonly string[]>> = {
   en: ["Ask for files", "The browser asks you", "Who asked", "By asking"],
-  fr: ["Demander des fichiers", "Demandez à Zoé", "Les fichiers demandés"],
-  ja: ["主催者に頼む", "新しいリンクを頼んでください"],
+  fr: [
+    ...["Demander des fichiers", "Demandez à Zoé", "Les fichiers demandés"],
+    ...["Nous demandons un lien", "Vous demanderez", "Il demanda"],
+  ],
+  ja: ["主催者に頼む", "新しいリンクを頼んでください", "友達に頼もう"],
 };
 
 /** Words that only look alike, and a request, which anyone may make. */
 const others: Readonly<Record<Language, readonly string[]>> = {
   en: ["A mask", "Your tasks", "Request files"],
-  fr: ["Vos demandes", "Fermer la demande", "Le demandeur"],
-  ja: ["ファイルを依頼する", "アルゴリズムに頼らず"],
+  fr: ["Vos demandes", "Fermer la demande", "La demandeuse"],
+  ja: ["ファイルを依頼する", "アルゴリズムに頼らず", "頼もしい友達"],
 };
 
 const saidIn = (said: Readonly<Record<Language, readonly string[]>>) =>
@@ -25,14 +28,10 @@ const saidIn = (said: Readonly<Record<Language, readonly string[]>>) =>
   );
 
 const ofAssistant = fc.constantFrom(
-  ...["ask", "ask.send", "panel.ask", "making.asked"],
-  ...["trouble.assistantWhy", "assistant.why"],
+  ...["assistant", "trouble.assistantWhy", "assistant.why"],
 );
 const ofOthers = fc.constantFrom(
-  "task",
-  "request.open",
-  "masks.ask2",
-  "basket",
+  ...["home.ask", "ask.open", "request.open", "basket"],
 );
 
 describe('the word "ask"', () => {

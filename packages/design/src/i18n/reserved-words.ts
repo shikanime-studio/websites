@@ -1,19 +1,17 @@
 import type { Language } from "./languages";
 
-/** The parts of a key that say that its message is about the assistant. */
-const assistantKey = /(?:^|\.)(?:ask|making)(?:\.|$)|assistant/i;
-
-/** The assistant by its name, in any of the languages. */
+/** The assistant by its name, in a key or in any of the languages. */
 const assistantName = /assistant|アシスタント/i;
 
 /**
- * "Ask" is what one does with the assistant. In French only the forms that are
- * surely the verb count, as "une demande" is a request.
+ * "Ask" is what one does with the assistant. In French every form of the verb
+ * counts but "demande" and "demandes", as "une demande" is a request, and so is
+ * who makes it. In Japanese「頼もしい」is another word.
  */
 const asking: Readonly<Record<Language, RegExp>> = {
   en: /\bask(?:s|ed|ing)?\b/i,
-  fr: /(?<!\p{L})demand(?:er|ez|ent|ant|ait|era|ée?s?)(?!\p{L})/iu,
-  ja: /頼(?:む|み|ん|め|も)/,
+  fr: /(?<!\p{L})demand(?!(?:es?|eurs?|euses?)(?!\p{L}))\p{L}+/iu,
+  ja: /頼(?:[まみむめ]|ん[でだ]|もう)/,
 };
 
 /** People meet an assistant. That it is an AI is how it is made. */
@@ -26,9 +24,9 @@ interface Message {
   readonly text: string;
 }
 
-/** Whether a message, by its key or its text, is about the assistant. */
+/** Whether a message, by its key or its text, names the assistant. */
 export const isOfAssistant = ({ key, text }: Omit<Message, "language">) =>
-  assistantKey.test(key) || assistantName.test(text);
+  assistantName.test(key) || assistantName.test(text);
 
 /** Whether a message says "AI", which people read as "assistant". */
 export const saysAi = (text: string) => ai.test(text);
