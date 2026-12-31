@@ -1,5 +1,6 @@
 import type { AccessOptions } from "@shikanime-studio/foundation/access/token";
-import type { Asker, Database } from "../sharing/shared-projects";
+import type { Database } from "../../platform";
+import type { Asker } from "../sharing/shared-projects";
 import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
 import {
   FilesAway,

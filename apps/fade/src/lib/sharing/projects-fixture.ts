@@ -1,6 +1,6 @@
+import type { Database } from "../../platform";
 import type { Schema } from "../../schema";
 import type { Guest } from "./invitations";
-import type { Database } from "./shared-projects";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
