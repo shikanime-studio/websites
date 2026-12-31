@@ -12,6 +12,7 @@ export function TroubleList({ troubles }: { troubles: readonly Trouble[] }) {
   const clear = useAtomSet(clearRecordAtom);
   return (
     <TroublePart
+      heading="h4"
       title={t("trouble.errors")}
       empty={troubles.length === 0 && t("trouble.errorsNone")}
     >
