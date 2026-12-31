@@ -1,6 +1,5 @@
 import process from "node:process";
 import { devices } from "@playwright/test";
-import { answeredNo } from "@shikanime-studio/config/answered";
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
 import { DriveOwners } from "./tests/studio/drive-owner";
 
@@ -8,8 +7,6 @@ const { CI } = process.env;
 
 const use = {
   ...devices["Desktop Chrome"],
-  // Most tests are not about being asked, which would lie over the page.
-  storageState: answeredNo("accounts"),
   // Fade draws with WebGPU, in software, as there may be no graphics card.
   launchOptions: {
     args: [

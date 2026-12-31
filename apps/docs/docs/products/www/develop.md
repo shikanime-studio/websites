@@ -40,13 +40,6 @@ pnpm build
 2. Write its component around `Section.tsx`.
 3. Put it in `FrontPage.tsx`, at the same place in the order.
 
-## Settings
-
-| Name                       | Where           | Purpose          |
-| -------------------------- | --------------- | ---------------- |
-| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project. Without it, nobody is asked or recorded |
-| `PUBLIC_MIXPANEL_API_HOST` | build, optional | Mixpanel address |
-
 ## Languages
 
 The front page is built once for each language. The English one, at `/`, sends
@@ -83,7 +76,7 @@ true, so a change to that in any app comes with a change to the page.
 | `src/components/navigation/SiteHeader.tsx` | the header                                  |
 | `src/hooks/useSectionOnShow.ts` | the section on show                           |
 | `src/components/sections/`    | the sections, with the table of apps            |
-| `src/routes/__root.tsx`       | head, icons, asking to record visits            |
+| `src/routes/__root.tsx`       | head, icons            |
 
 ## Deploy
 

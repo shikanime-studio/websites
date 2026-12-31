@@ -103,9 +103,7 @@ on that is under
   words and where the sliders are go to the provider, and the photo does not.
 - **Signing in is optional.** It shows your name and picture, and is needed for
   your other devices and for shared projects.
-- **Visits are recorded only when you say yes**, with Mixpanel. Fade asks once,
-  and you can change your answer in **Settings**. Your photos, and all texts on
-  the page, are left out.
+- **Your visits are not recorded.**
 - **When a page breaks, we are told.** The kind of the error, where in our code
   and your browser are sent, and nothing about your photos.
 

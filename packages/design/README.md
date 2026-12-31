@@ -331,9 +331,8 @@ import {
 
 - It is a list of sections in groups, and one section at a time: beside the
   list, or on a phone in its place. The first group, "Every app", has the theme
-  and the language, and what people agree to: whether visits may be recorded,
-  and links to the terms, the privacy page and the legal notice
-  (`ownLegalPath`). An app that people sign in to has them inside, at
+  and the language, and links to the terms, the privacy page and the legal
+  notice (`ownLegalPath`). An app that people sign in to has them inside, at
   `/legal/privacy`. The others lead to the studio's site (`legalAddress`). The
   texts are once for all, in `packages/foundation/src/legal/texts`.
 - The open section is in the address, as `?section=drive`. A route that checks
@@ -354,23 +353,6 @@ import {
   head, as their pages are written when they are built.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
   app's browser tests.
-
-## Recording visits
-
-Nothing measures or records people before they say yes. Mixpanel is only used
-through `StudioMeasuringPrompt` of `@shikanime-studio/design/measuring`,
-or `StudioMeasuringNote` where there are no Astryx buttons. It asks once, loads
-Mixpanel's script after a yes, and erases its cookies after a no:
-
-```tsx
-<StudioMeasuringPrompt token={import.meta.env.VITE_MIXPANEL_TOKEN} />
-```
-
-- The answer is one cookie, `studio-measuring`, for all of `shikanime.studio`.
-- Without a token nobody is asked. An app that starts to record is added to the
-  words of the question, of the settings and of the privacy page.
-- Browser tests of such an app start with `answeredNo` of `packages/config`, or
-  the question lies over the page.
 
 ## Moving between pages
 

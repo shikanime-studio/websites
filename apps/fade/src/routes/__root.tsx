@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
-import { StudioMeasuringPrompt } from "@shikanime-studio/design/measuring";
 import { chooseTheme, themeInCookie } from "@shikanime-studio/design/settings";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { hiddenPages } from "@shikanime-studio/foundation/public-page";
@@ -22,7 +21,7 @@ import { Background } from "../components/workspace/Background";
 import { catalogs, wordIn } from "../i18n/messages";
 import { eraseOldKeys } from "../lib/ask/old-keys";
 import { session } from "../lib/auth-client";
-import { ACCOUNTS_SITE, MEASURING, SITE } from "../lib/config";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
 import { recorder } from "../lib/troubleshooting/recorder";
 import { watchServices } from "../lib/troubleshooting/watch";
@@ -82,7 +81,6 @@ function Surface() {
         <Outlet />
         <Background />
       </ShortcutsProvider>
-      <StudioMeasuringPrompt host={MEASURING.host} token={MEASURING.token} />
     </StudioSurface>
   );
 }

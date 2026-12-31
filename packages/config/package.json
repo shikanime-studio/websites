@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./answered": "./src/answered.ts",
     "./attention": "./src/attention.ts",
     "./connected-assistant": "./src/connected-assistant.ts",
     "./drizzle": "./src/drizzle.ts",

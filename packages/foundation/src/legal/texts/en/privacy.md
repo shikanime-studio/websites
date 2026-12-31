@@ -2,14 +2,14 @@
 title: Privacy
 summary:
   What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## In short
 
 - We keep what an app needs to work, and nothing to sell. There are no ads.
 - Fade works on your device. Your photos stay there unless you send them.
-- We only record visits if you say yes, on shikanime.studio, Links and Fade.
+- We do not record your visits.
 - You can ask for everything we have about you, or have it deleted, at
   [contact@shikanime.studio](mailto:contact@shikanime.studio).
 
@@ -141,8 +141,7 @@ sent from it after the link has ended.
 
 Reiya keeps your account. Once you allow it, it also shows you your plans in
 Sorties that go to a convention, and keeps a copy only on your device. The
-others keep nothing about you, apart from the recording of visits that you can
-allow, and the reports below.
+others keep nothing about you, apart from the reports below.
 
 ### Assistants
 
@@ -201,9 +200,8 @@ the law requires it.
 ## Why we may
 
 - **To give you what you asked for**: your account, plans, files and messages.
-- **Because you said yes**: your calendar, your Google Drive, your position,
-  being found by your name and the recording of visits. You can take each back
-  whenever you like.
+- **Because you said yes**: your calendar, your Google Drive, your position
+  and being found by your name. You can take each back whenever you like.
 - **To keep the apps safe and working**: IP addresses, limits on repeated
   requests, technical logs and reports of errors. This is our legitimate
   interest.
@@ -225,38 +223,34 @@ the law requires it.
 - **Photon**, a service of the German company komoot, finds places in Sorties by
   their name or on the map. It gets what you look for, but not your IP address.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.
-- **Mixpanel** records visits, if you said yes. It keeps them in the European
-  Union.
+- **Mixpanel** no longer gets anything from us. It may still have what it recorded
+  [before](#cookies-and-earlier-recordings), in the European Union.
 - **The people you share with**, as said for each app above.
 
 We don't sell or rent your data to anyone.
 
-## Cookies and the recording of visits
+## Cookies and earlier recordings
 
 These are needed, so we don't ask for them:
 
 - the cookies that keep you signed in, for up to seven days without a visit
 - `link-pass`, for a link with a password: that you gave the right one, until the
   link ends
-- `studio-theme`, `studio-language` and `studio-measuring`, which keep your
-  choices for a year.
+- `studio-theme` and `studio-language`, which keep your choices for a year.
 
-If you say yes, Mixpanel records your visits to shikanime.studio, Links and
-Fade: the pages, what you press, how you scroll, your kind of device, and
-roughly where you are from your IP address. It can also play a visit back, with
-every text hidden and every picture left out, and never what you type. We use
-this to find what is hard to use. It sets a cookie that lasts a year.
-
-If you say no, or don't answer, nothing of this is loaded. You can change your
-answer in the settings of any app, and it holds for all of them.
+Until 31 December 2026, Mixpanel recorded visits to shikanime.studio, Links and
+Fade: the pages, what was pressed, the kind of device, and roughly where from.
+We stopped, and nothing of it is loaded any more. If you had said yes, you can
+have what was recorded deleted. The cookies that are left from it, of Mixpanel
+and `studio-measuring`, are no longer used, and end within a year.
 
 ## How long we keep it
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert and Boites.
 - **Technical logs and reports of errors**: up to seven days.
-- **Recordings of visits**: 30 days for what can be played back, and up to five
-  years for the rest.
+- **Earlier recordings of visits**: 30 days for what can be played back, and
+  up to five years for the rest.
 
 ## Your rights
 

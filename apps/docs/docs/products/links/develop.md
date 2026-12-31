@@ -34,13 +34,6 @@ Add them to `profiles` in `src/lib/profiles.ts`, under their handle. The page in
 each language, the sitemap and the list on the page that is not found follow. Each
 link names its service, whose mark is in `src/lib/service-marks.ts`.
 
-## Settings
-
-| Name                       | Where           | Purpose          |
-| -------------------------- | --------------- | ---------------- |
-| `PUBLIC_MIXPANEL_TOKEN`    | build           | Mixpanel project. Without it, nobody is asked or recorded |
-| `PUBLIC_MIXPANEL_API_HOST` | build, optional | Mixpanel address |
-
 ## Source map
 
 | Path                            | What it holds                   |
@@ -48,7 +41,7 @@ link names its service, whose mark is in `src/lib/service-marks.ts`.
 | `src/lib/profiles.ts`           | everyone's name, motto and links |
 | `src/lib/addresses.ts`          | which page is at an address, and in which language |
 | `src/routes/{-$language}/$handle.tsx` | one person's page, in each language |
-| `src/routes/__root.tsx`         | head, header, asking to record visits |
+| `src/routes/__root.tsx`         | head, header |
 | `src/routes/index.ts`           | sends `/` to shikanime.studio   |
 | `src/lib/service-marks.ts`      | the marks of the services linked to |
 | `src/i18n/messages.ts`          | the texts in English, French and Japanese |

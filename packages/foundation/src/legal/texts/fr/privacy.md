@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## En bref
@@ -12,8 +12,7 @@ updated: 2026-12-30
   n'y a pas de publicité.
 - Fade travaille sur votre appareil. Vos photos y restent, sauf si vous les
   envoyez.
-- Nous n'enregistrons les visites que si vous dites oui, sur shikanime.studio,
-  Links et Fade.
+- Nous n'enregistrons pas vos visites.
 - Vous pouvez demander tout ce que nous avons sur vous, ou le faire supprimer, à
   [contact@shikanime.studio](mailto:contact@shikanime.studio).
 
@@ -157,8 +156,8 @@ avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
 
 Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
 sorties qui vont à une convention, et n'en garde une copie que sur votre
-appareil. Les autres ne gardent rien sur vous, à part l'enregistrement des
-visites que vous pouvez autoriser et les signalements ci-dessous.
+appareil. Les autres ne gardent rien sur vous, à part les
+signalements ci-dessous.
 
 ### Assistants
 
@@ -224,8 +223,8 @@ l'exige.
 - **Pour vous fournir ce que vous avez demandé** : votre compte, vos sorties,
   vos fichiers et vos messages.
 - **Parce que vous avez dit oui** : votre agenda, votre Google Drive, votre
-  position, le fait d'être trouvé par votre nom et l'enregistrement des visites.
-  Vous pouvez retirer chaque accord quand vous voulez.
+  position et le fait d'être trouvé par votre nom. Vous pouvez retirer chaque
+  accord quand vous voulez.
 - **Pour que les apps restent sûres et fonctionnent** : adresses IP, limites sur
   les demandes répétées, journaux techniques et signalements d'erreurs. C'est
   notre intérêt légitime.
@@ -250,33 +249,29 @@ l'exige.
   votre adresse IP.
 - **placehold.co** fournit à Reiya certaines de ses images, et reçoit votre
   adresse IP.
-- **Mixpanel** enregistre les visites, si vous avez dit oui. Il les garde dans
-  l'Union européenne.
+- **Mixpanel** ne reçoit plus rien de nous. Il peut encore avoir ce qu'il a
+  enregistré [auparavant](#cookies-et-anciens-enregistrements), dans l'Union
+  européenne.
 - **Les personnes avec qui vous partagez**, comme indiqué plus haut pour chaque
   app.
 
 Nous ne vendons ni ne louons vos données à personne.
 
-## Cookies et enregistrement des visites
+## Cookies et anciens enregistrements
 
 Ceux-ci sont nécessaires, donc nous ne demandons pas votre accord :
 
 - les cookies qui vous gardent connecté, jusqu'à sept jours sans visite
 - `link-pass`, pour un lien avec mot de passe&nbsp;: que vous avez donné le bon,
   jusqu'à l'expiration du lien
-- `studio-theme`, `studio-language` et `studio-measuring`, qui gardent vos choix
-  pendant un an.
+- `studio-theme` et `studio-language`, qui gardent vos choix pendant un an.
 
-Si vous dites oui, Mixpanel enregistre vos visites sur shikanime.studio, Links
-et Fade : les pages, où vous appuyez, comment vous faites défiler, votre type
-d'appareil et votre position approximative d'après votre adresse IP. Il peut
-aussi rejouer une visite, avec tous les textes masqués et toutes les images
-retirées, et jamais ce que vous écrivez. Cela nous sert à trouver ce qui est
-difficile à utiliser. Il dépose un cookie qui dure un an.
-
-Si vous dites non, ou ne répondez pas, rien de tout cela n'est chargé. Vous
-pouvez changer votre réponse dans les réglages de n'importe quelle app, et elle
-vaut pour toutes.
+Jusqu'au 31 décembre 2026, Mixpanel a enregistré des visites sur
+shikanime.studio, Links et Fade : les pages, les endroits touchés, le type
+d'appareil et la position approximative. Nous avons arrêté, et rien de tout cela
+n'est plus chargé. Si vous aviez dit oui, vous pouvez faire supprimer ce qui a
+été enregistré. Les cookies qui en restent, ceux de Mixpanel et
+`studio-measuring`, ne servent plus et expirent en un an au plus.
 
 ## Combien de temps nous les gardons
 
@@ -284,8 +279,8 @@ vaut pour toutes.
   suppression.
 - **Les fichiers** : comme indiqué sous Transfert et Boites.
 - **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
-- **Les enregistrements de visites** : 30 jours pour ce qui peut être rejoué, et
-  jusqu'à cinq ans pour le reste.
+- **Les anciens enregistrements de visites** : 30 jours pour ce qui peut
+  être rejoué, et jusqu'à cinq ans pour le reste.
 
 ## Vos droits
 

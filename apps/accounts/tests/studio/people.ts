@@ -2,7 +2,6 @@ import type { Browser, Locator, Page } from "@playwright/test";
 import type { AppName } from "@shikanime-studio/design/ports";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
-import { answeredNo } from "@shikanime-studio/config/answered";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
@@ -39,10 +38,7 @@ export async function person(
   } = {},
 ): Promise<Person> {
   const name = known ?? (await generated("Who", fc.stringMatching(givenName)));
-  const context = await ownBrowser(browser, {
-    storageState: answeredNo("accounts"),
-    ...options,
-  });
+  const context = await ownBrowser(browser, options);
   await leaveGoogleOut(context);
   const page = await context.newPage();
   await signIn(page, { name, email });

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { StudioFrame, StudioWrittenHead } from "@shikanime-studio/design";
 import { followBubbles } from "@shikanime-studio/design/bubbles";
-import { StudioMeasuringNote } from "@shikanime-studio/design/measuring";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
@@ -40,11 +39,6 @@ function RootComponent() {
           <Outlet />
         </div>
       </StudioFrame>
-      <StudioMeasuringNote
-        host={import.meta.env.PUBLIC_MIXPANEL_API_HOST}
-        language={language}
-        token={import.meta.env.PUBLIC_MIXPANEL_TOKEN}
-      />
     </InternationalizationProvider>
   );
 }

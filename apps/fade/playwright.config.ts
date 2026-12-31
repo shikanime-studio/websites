@@ -2,7 +2,6 @@ import type { PlaywrightTestConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
-import { answeredNo } from "@shikanime-studio/config/answered";
 import { developmentSite } from "@shikanime-studio/design/ports";
 
 const { CI } = process.env;
@@ -36,8 +35,6 @@ export default defineConfig({
   reporter: isCI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: url,
-    // Most tests are not about being asked, which would lie over the photo.
-    storageState: answeredNo("fade"),
     trace: "on-first-retry",
     // Without a GPU, a dot that pulses keeps every processor busy.
     contextOptions: { reducedMotion: "reduce" },
@@ -66,9 +63,6 @@ export default defineConfig({
       CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
       ACCOUNTS_CLIENT_SECRET: randomUUID(),
       BETTER_AUTH_SECRET: randomUUID(),
-      VITE_MIXPANEL_TOKEN: "test",
-      // Nobody answers there: a test does not wait for the network.
-      VITE_MIXPANEL_API_HOST: "http://localhost:9",
     },
   },
 });
