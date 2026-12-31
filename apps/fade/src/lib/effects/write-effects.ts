@@ -7,7 +7,7 @@ import { MostSource } from "@shikanime-studio/effects";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { engineRuntime } from "../photos/photo-engine";
-import { pluginsOffAtom } from "../plugins/plugin-atoms";
+import { pluginsOffAtom } from "../plugins/off-atoms";
 import { plugins } from "../plugins/plugins";
 import { switchPluginAtom } from "../plugins/switch-atoms";
 import {

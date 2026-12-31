@@ -55,6 +55,21 @@ export const modulesSearch = Schema.toStandardSchemaV1(
   }),
 );
 
+/** Which module a page of the marketplace has open. */
+export const marketSearch = Schema.toStandardSchemaV1(
+  Schema.Struct({
+    workspace,
+    module: Schema.optional(
+      Schema.UndefinedOr(Schema.String).pipe(
+        Schema.catchDecoding(() => Effect.succeedSome(undefined)),
+      ),
+    ),
+  }),
+);
+
+/** What the address asks of such a page. */
+export type MarketAsked = Partial<typeof marketSearch.Type>;
+
 /**
  * What is open in a project: the photo, and with `only` what the Library shows
  * of them. The photo is an id, never its name: a refresh sends the address to

@@ -53,6 +53,7 @@ All paths are in
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
+| `src/lib/plugins/off-atoms.ts` | what someone switched off, and what an admin stopped |
 | `src/lib/plugins/tried.ts` | a photo with one module and nothing else. Pure |
 | `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
@@ -152,6 +153,10 @@ All paths are in
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
 | `src/lib/market/market-store.ts` | what people share on the marketplace, in the database: sending, reviewing and stopping |
 | `src/lib/market/settings-faults.ts` | what keeps a preset from working for everyone. Pure |
+| `src/lib/market/market-atoms.ts` | what the server says of shared modules, and the copy on the device |
+| `src/lib/market/sendable.ts` | what someone made and can share. Pure |
+| `src/lib/market/checks.ts` | what is checked before a module is sent or accepted. Pure |
+| `src/lib/market/changed-lines.ts` | what one version has that the last one has not. Pure |
 | `src/lib/market/admins.ts` | asks Accounts whether someone is an admin |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
 | `src/lib/project-files/server.ts` | lets the people of a project reach its files in Boites |

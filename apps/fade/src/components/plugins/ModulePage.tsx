@@ -50,7 +50,12 @@ function Shown({ shown, asked }: { shown: ShownModule; asked: ModulesAsked }) {
         {tried && <TriedPicture name={name} tried={tried} />}
         <div className="flex flex-col gap-4">
           <ModuleAbout asked={asked} shown={shown} />
-          {tried && <TrySliders module={module} tried={tried} />}
+          {tried && (
+            <TrySliders
+              tool={module._tag === "tool" ? module : undefined}
+              tried={tried}
+            />
+          )}
           <ModuleUpkeep module={module} />
         </div>
       </div>

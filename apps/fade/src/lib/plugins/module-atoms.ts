@@ -1,5 +1,7 @@
+import { listedPlugins } from "@shikanime-studio/effects/listed";
 import { make, withEquality } from "effect/reactivity/Atom";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
+import { sharedModulesAtom } from "../market/market-atoms";
 import { presetsAtom } from "../presets/presets";
 import { sameItems } from "../same-items";
 import { listModules } from "./modules";
@@ -11,5 +13,6 @@ export const modulesAtom = make((get) =>
     effects: get(ownEffectsAtom),
     presets: get(presetsAtom),
     parts: ownParts,
+    market: [...listedPlugins, ...get(sharedModulesAtom)],
   }),
 ).pipe(withEquality(sameItems));

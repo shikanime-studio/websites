@@ -58,12 +58,18 @@ export function shownValues(tried: Tried, sliders: Sliders): Values {
 }
 
 /** The photo with it, and with nothing else. */
-export function triedGraph(tried: Tried, values: Values): Graph {
+export function triedGraph(
+  tried: Tried,
+  values: Values,
+  effect: AddedEffect | null = null,
+): Graph {
   if (tried._tag === "preset") {
     const { strength = PresetSliders.strength.default } = values;
     return [{ ...globalLayer, modules: tried.modules, opacity: strength }];
   }
-  return [{ ...globalLayer, modules: { [tried.id]: values } }];
+  // The marketplace has ids of its own for what people share.
+  const id = effect?.declaration.id ?? tried.id;
+  return [{ ...globalLayer, modules: { [id]: values } }];
 }
 
 /** The same without it. */
