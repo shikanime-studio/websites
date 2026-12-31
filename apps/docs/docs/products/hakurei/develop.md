@@ -62,28 +62,5 @@ page.
 
 ## Deploy
 
-A merge to `main` doesn't deploy the site. [Alchemy](https://alchemy.run) does,
-from `alchemy.run.ts` at the root of the repository. It builds the site, and
-makes its Worker and its address.
-
-1. Have `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in your environment,
-   as in
-   [Change cloud resources](../../infrastructure/guides/change-cloud-resources.md).
-
-2. At the root of the repository, see what would change:
-
-   ```sh
-   pnpm alchemy plan --stage prod --include hakurei
-   ```
-
-3. When that's what you expect, deploy it:
-
-   ```sh
-   pnpm alchemy deploy --stage prod --include hakurei
-   ```
-
-`--include` leaves the databases of the other apps alone. The site has one stage,
-`prod`, as its address can belong to only one Worker.
-
-The site also has the script `deploy` that every app has. Don't use it here:
-Alchemy wouldn't know what it changed.
+A merge to `main` [deploys the site](../cloudflare.md#how-a-merge-goes-live), at
+the address in its `wrangler.jsonc`.

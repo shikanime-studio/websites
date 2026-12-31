@@ -6,8 +6,8 @@ import { LookTags } from "./tags";
 /**
  * The plugins in the marketplace. Each is a folder in `listed` that somebody
  * sent and that was looked at before it got there. `about.json` says whose it
- * is. Next to it is either `effect.ts`, which is sealed like any other effect,
- * or `preset.json`, which only has settings for what Fade comes with.
+ * is. Next to it is either `effect.ts` or `action.ts`, whose code is sealed, or
+ * `preset.json`, which only has settings for what Fade comes with.
  */
 
 const Line = Schema.String.pipe(
@@ -19,7 +19,7 @@ const Name = Schema.String.pipe(
 );
 
 export const AboutSchema = Schema.Struct({
-  /** What an effect calls itself. */
+  /** What an effect or an action calls itself. */
   name: Name,
   author: Name,
   /** What it changes, to find it by. */
@@ -47,17 +47,24 @@ export interface ListedEffect extends Listed {
   readonly source: string;
 }
 
+/** It changes the edits of photos, once someone lets it. */
+export interface ListedAction extends Listed {
+  readonly _tag: "action";
+  readonly source: string;
+}
+
 /** Settings with a name. There is no code in it. */
 export interface ListedPreset extends Listed {
   readonly _tag: "preset";
   readonly modules: ModuleSettings;
 }
 
-export type ListedPlugin = ListedEffect | ListedPreset;
+export type ListedPlugin = ListedAction | ListedEffect | ListedPreset;
 
 /** What the files of the folders say, by their paths. */
 export interface ListedFiles {
   readonly abouts: Readonly<Record<string, unknown>>;
+  readonly actions: Readonly<Record<string, unknown>>;
   readonly effects: Readonly<Record<string, unknown>>;
   readonly presets: Readonly<Record<string, unknown>>;
 }
@@ -72,6 +79,7 @@ const presetFrom = Schema.decodeUnknownOption(ModuleSettingsSchema);
 /** Puts the files of each folder together, and leaves out what is no plugin. */
 export function listPlugins({
   abouts,
+  actions,
   effects,
   presets,
 }: ListedFiles): readonly ListedPlugin[] {
@@ -80,9 +88,13 @@ export function listPlugins({
       const id = Folder.exec(path)?.[1];
       const about = Option.getOrNull(aboutFrom(value));
       if (id === undefined || !about) return [];
-      const source = sourceFrom(effects[path.replace(AboutFile, "effect.ts")]);
-      if (Option.isSome(source)) {
-        return [{ _tag: "effect", id, source: source.value, ...about }];
+      const effect = sourceFrom(effects[path.replace(AboutFile, "effect.ts")]);
+      if (Option.isSome(effect)) {
+        return [{ _tag: "effect", id, source: effect.value, ...about }];
+      }
+      const action = sourceFrom(actions[path.replace(AboutFile, "action.ts")]);
+      if (Option.isSome(action)) {
+        return [{ _tag: "action", id, source: action.value, ...about }];
       }
       const modules = presetFrom(
         presets[path.replace(AboutFile, "preset.json")],
@@ -98,6 +110,11 @@ export const listedPlugins = listPlugins({
   abouts: import.meta.glob("../listed/*/about.json", {
     eager: true,
     import: "default",
+  }),
+  actions: import.meta.glob("../listed/*/action.ts", {
+    eager: true,
+    import: "default",
+    query: "?raw",
   }),
   effects: import.meta.glob("../listed/*/effect.ts", {
     eager: true,

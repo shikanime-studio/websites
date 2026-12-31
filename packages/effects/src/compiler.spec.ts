@@ -5,7 +5,7 @@ import { Effect, Layer, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import inBetween from "../examples/in-between.ts?raw";
+import gradualEdits from "../listed/gradualEdits/action.ts?raw";
 import {
   askToAct,
   askToDescribe,
@@ -121,13 +121,17 @@ const askReal = <A>(
 describe("askToDescribe and askToAct", () => {
   it("bring there and back what the worker makes of an action", async () => {
     expect(
-      await askReal((protocol) => askToDescribe(inBetween, protocol)),
-    ).toEqual(Effect.runSync(Effect.result(actionIn(inBetween))));
+      await askReal((protocol) => askToDescribe(gradualEdits, protocol)),
+    ).toEqual(Effect.runSync(Effect.result(actionIn(gradualEdits))));
     await fc.assert(
       fc.asyncProperty(anyRequest, async (request) => {
         expect(
-          await askReal((protocol) => askToAct(inBetween, request, protocol)),
-        ).toEqual(Effect.runSync(Effect.result(changesOf(inBetween, request))));
+          await askReal((protocol) =>
+            askToAct(gradualEdits, request, protocol),
+          ),
+        ).toEqual(
+          Effect.runSync(Effect.result(changesOf(gradualEdits, request))),
+        );
       }),
       { numRuns: 25 },
     );

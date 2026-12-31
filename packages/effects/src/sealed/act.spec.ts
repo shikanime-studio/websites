@@ -3,7 +3,7 @@ import type { Slider } from "../slider";
 import { Effect, Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import inBetween from "../../examples/in-between.ts?raw";
+import gradualEdits from "../../listed/gradualEdits/action.ts?raw";
 import { effectExamples } from "../examples";
 import { anyName, anyRequest, anySettings } from "../testings/added-action";
 import { actionIn, changesOf } from "./server";
@@ -163,7 +163,7 @@ describe("the example", () => {
                   ? settings(last)
                   : other,
           }));
-          const changes = changesBy(inBetween, { photos, sliders: {} });
+          const changes = changesBy(gradualEdits, { photos, sliders: {} });
           expect(changes[0]).toEqual({});
           expect(changes.at(-1)).toEqual({});
           changes.slice(1, -1).forEach((change, index) => {
@@ -178,6 +178,8 @@ describe("the example", () => {
   });
 
   it("is an action", () => {
-    expect(Exit.isSuccess(Effect.runSyncExit(actionIn(inBetween)))).toBe(true);
+    expect(Exit.isSuccess(Effect.runSyncExit(actionIn(gradualEdits)))).toBe(
+      true,
+    );
   });
 });

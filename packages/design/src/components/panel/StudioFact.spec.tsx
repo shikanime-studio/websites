@@ -20,7 +20,7 @@ describe("facts", () => {
         const html = renderToStaticMarkup(
           <StudioFacts>
             {given.map(([what, known], index) => (
-              // eslint-disable-next-line react/no-array-index-key
+              // eslint-disable-next-line react/index-key
               <StudioFact key={index} {...what}>
                 {known}
               </StudioFact>

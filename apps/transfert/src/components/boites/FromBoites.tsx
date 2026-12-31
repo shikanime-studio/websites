@@ -1,3 +1,4 @@
+import type { FileEntry } from "@shikanime-studio/vfs";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -10,7 +11,7 @@ import { BoitesFiles } from "./BoitesFiles";
 export function FromBoites({
   onPick,
 }: {
-  readonly onPick: (files: readonly File[]) => void;
+  readonly onPick: (files: readonly FileEntry[]) => void;
 }) {
   const t = useWords();
   const [way, open] = useWindowInAddress("boites");

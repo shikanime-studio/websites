@@ -1,3 +1,4 @@
+import type { ChosenFile } from "../../lib/boites/picking";
 import type { Handed } from "../../lib/handover/handovers";
 import type { Phase } from "../../lib/phase";
 import { Text } from "@astryxdesign/core/Text";
@@ -22,7 +23,7 @@ function FirstFiles({
 }: {
   /** Whether files are held over the page. */
   isOver: boolean;
-  onPick: (files: readonly File[]) => void;
+  onPick: (files: readonly ChosenFile[]) => void;
 }) {
   const t = useWords();
   return (

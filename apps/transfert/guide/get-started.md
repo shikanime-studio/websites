@@ -12,7 +12,8 @@ In this guide, you send files to someone with a link.
 - You need a Shikanime Studio account.
   [Make one](https://accounts.shikanime.studio/guide/get-started) from your
   Google account. Whoever gets the link needs none.
-- Your files can be 100 MiB in all, and 50 at most.
+- A link holds 50 files at most, and 100 MiB from your device. Files in Boites
+  can be of any size.
 
 ## Choose the files
 
@@ -22,7 +23,8 @@ In this guide, you send files to someone with a link.
    change your mind, press **Add files**, or the cross on a file.
 3. To send files you keep in Boites, press **Choose from Boites**. The first
    time, press **Connect Boites** to let Transfert open them. Check the files
-   you want, in as many folders as you like, and press **Add**.
+   you want, in as many folders as you like, and press **Add**. The link gives
+   them as they are now, also if you change or delete them later.
 4. If you want, write a **Name** and a **Message** for who gets the link, choose
    when the link ends, and give it a **Password** of at least six characters.
 5. To email the link, write an address in **Email it to**. Press **Add** for
@@ -45,8 +47,9 @@ to you again.
 
 ## See what they get
 
-Whoever opens the link sees the files, and downloads one or all of them. The
-link works until the day you chose, or for seven days. Then the files are gone.
+Whoever opens the link sees the files, and downloads one or all of them. More
+than 100 MiB is downloaded one by one. The link works until the day you chose,
+or for seven days. Then the files are gone, but for those in your Boites.
 
 ![The page behind the link, with three photos and the button to download them all.](./images/received.webp)
 

@@ -29,16 +29,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Send files you already keep in Boites",
-        text: "Press Choose from Boites and check the files you want, in any folder. Whoever gets the link gets a copy, and yours stay where they are.",
+        title: "Send files of any size from Boites",
+        text: "Press Choose from Boites and check the files you want, in any folder. The link is ready at once, as nothing is uploaded again. It gives them as they are now, also if you change or delete them later.",
       },
       fr: {
-        title: "Envoyez des fichiers que vous gardez déjà dans Boites",
-        text: "Appuyez sur Choisir dans Boites et cochez les fichiers voulus, dans n'importe quel dossier. Le lien donne une copie, et les vôtres restent à leur place.",
+        title: "Envoyez des fichiers de toute taille depuis Boites",
+        text: "Appuyez sur Choisir dans Boites et cochez les fichiers voulus, dans n'importe quel dossier. Le lien est prêt aussitôt, car rien n'est envoyé de nouveau. Il les donne tels qu'ils sont maintenant, même si vous les modifiez ou les supprimez ensuite.",
       },
       ja: {
-        title: "Boites に保存したファイルを送る",
-        text: "「Boites から選ぶ」を押して、どのフォルダからでも送りたいファイルを選べます。相手に届くのはコピーで、元のファイルはそのまま残ります。",
+        title: "Boites のファイルなら大きさを気にせず送れます",
+        text: "「Boites から選ぶ」を押して、どのフォルダからでも送りたいファイルを選べます。もう一度アップロードしないので、リンクはすぐにできます。あとで変更したり削除したりしても、相手には今の内容が届きます。",
       },
     },
     picture: {

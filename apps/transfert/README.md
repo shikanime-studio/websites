@@ -5,7 +5,8 @@ link can look at the files and download them, without an account.
 
 **Live:** <https://transfert.shikanime.studio>
 
-- Up to 50 files and 100 MiB in a transfer.
+- Up to 50 files and 100 MiB in a transfer. Files that stay in Boites can be of
+  any size.
 - A name, a message, a password and an end for each link, which can be changed
   after it was sent.
 - A link can be emailed, and the sender sees how that went for each address.
@@ -32,7 +33,7 @@ pnpm test:e2e            # Playwright
 Sending files needs [Accounts](../accounts/README.md) on port 3101, and two
 secrets in `.dev.vars`: `BETTER_AUTH_SECRET` and `ACCOUNTS_CLIENT_SECRET`.
 
-Merging to `main` does not deploy it: see the technical page.
+Merging to `main` deploys it: see the technical page.
 
 ## Documentation
 

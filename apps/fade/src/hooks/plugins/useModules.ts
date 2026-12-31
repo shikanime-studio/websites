@@ -10,6 +10,7 @@ import { isRewritten } from "../../lib/effects/own-effects";
 import { toolIcon } from "../../lib/icons";
 import {
   aboutIn,
+  actionUpdateFor,
   presetUpdateFor,
   updateFor,
 } from "../../lib/plugins/marketplace";
@@ -30,6 +31,7 @@ export interface ShownModule extends ModuleWords {
 }
 
 const PresetIcon = toolIcon("presets");
+const ActionIcon = toolIcon("actions");
 
 /** Every module in the words of the page: first what a photo can show, by name. */
 export function useModules(): readonly ShownModule[] {
@@ -53,6 +55,8 @@ export function useModules(): readonly ShownModule[] {
         return presetName(module.preset);
       case "effect":
         return effectName(module.effect);
+      case "action":
+        return module.listed?.name ?? module.action.declaration.label;
       case "new":
         return module.listed.name;
     }
@@ -86,6 +90,9 @@ export function useModules(): readonly ShownModule[] {
   };
   /** From the marketplace, or from another device. */
   const hasUpdate = (module: Module): boolean => {
+    if (module._tag === "action") {
+      return actionUpdateFor(module.action, module.listed) !== undefined;
+    }
     if (module._tag !== "effect" && module._tag !== "preset") return false;
     if (module._tag === "effect") {
       const { effect, listed } = module;
@@ -99,6 +106,12 @@ export function useModules(): readonly ShownModule[] {
   };
   const iconOf = (module: Module): LucideIcon => {
     if (module._tag === "part") return module.icon;
+    if (
+      module._tag === "action" ||
+      (module._tag === "new" && module.listed._tag === "action")
+    ) {
+      return ActionIcon;
+    }
     const isPreset =
       module._tag === "preset" ||
       (module._tag === "new" && module.listed._tag === "preset");

@@ -1,20 +1,43 @@
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { adopt } from "alchemy/AdoptPolicy";
+import * as Namespace from "alchemy/Namespace";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import { AppBuilds, AppBuildsProvider } from "./infra/app-builds.ts";
+import { buildOf } from "./packages/config/src/app-builds.ts";
+import { appsIn, workspacesIn } from "./packages/config/src/apps.ts";
 
-// D1 databases consumed by the accounts/boites/fade/reiya/sorties/support/transfert
-// wrangler configs — migrated from infra/*.tf. Custom domains and DNS records are
-// owned by each app's wrangler.jsonc routes (custom_domain: true creates and
-// manages the records); app deploys stay in wrangler too. The site of Hakurei is
-// the exception: its Worker and its address are deployed from here.
+// What surrounds the apps: their databases, the flood rule, and the builds that
+// Cloudflare runs to deploy each app after a merge. The apps themselves, with
+// their addresses and DNS records, come from their `wrangler.jsonc`, and those
+// builds apply their migrations. This is deployed by hand, part by part.
 //
 // The domain is here only so that the rule below can point at it: `adopt` takes
 // it as it is, and Alchemy never deletes a domain.
+const root = import.meta.dirname;
+
+const repository = {
+  providerAccountId: "106672417",
+  providerAccountName: "shikanime-studio",
+  repoId: "679750878",
+  repoName: "websites",
+};
+
+/** It may deploy Workers, and change databases, for their migrations. */
+const buildToken = "Workers Builds - 2025-12-02 20:16";
+
+/** What an app needs while it is built. Without it, the map of Sorties is gone. */
+const variables: Record<string, string[]> = {
+  sorties: ["VITE_PUBLIC_GOOGLE_MAPS_KEY"],
+};
+
 export default Alchemy.Stack(
   "websites",
   {
-    providers: Cloudflare.providers(),
+    providers: AppBuildsProvider().pipe(
+      Layer.provideMerge(Cloudflare.providers()),
+    ),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -79,34 +102,19 @@ export default Alchemy.Stack(
       ],
     });
 
-    const hakurei = yield* Cloudflare.Website.StaticSite("hakurei", {
-      name: "hakurei",
-      domain: {
-        name: "hakurei.shikanime.studio",
-        zoneName: "shikanime.studio",
-      },
-      cwd: "apps/hakurei",
-      command: "pnpm build",
-      outdir: "dist/client",
-      memo: {
-        include: ["**/*", "../../packages/*/src/**"],
-        lockfile: true,
-      },
-      // Vite has bundled it already.
-      main: "apps/hakurei/dist/server/index.js",
-      bundle: false,
-      compatibility: { date: "2026-09-07", flags: ["nodejs_compat"] },
-      observability: {
-        enabled: true,
-        logs: { enabled: true, invocationLogs: true },
-        traces: { enabled: true },
-      },
-      placement: { mode: "smart" },
-    });
+    const workspaces = workspacesIn(root);
+    yield* Effect.forEach(appsIn(root), (app) =>
+      AppBuilds(app.name, {
+        app: app.name,
+        repository,
+        buildToken,
+        variables: variables[app.name] ?? [],
+        ...buildOf(app, workspaces),
+      }),
+    ).pipe(Namespace.push("builds"));
 
     return {
       apiFloodId: apiFlood.rulesetId,
-      hakureiUrl: hakurei.url,
       databaseIds: {
         accounts: databases.accounts.databaseId,
         boites: databases.boites.databaseId,

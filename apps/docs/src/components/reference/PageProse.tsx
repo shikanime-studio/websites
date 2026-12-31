@@ -38,7 +38,7 @@ export function PageProse({
     <article className="prose" ref={articleRef}>
       {parts.map((part, index) => (
         // The parts of a page never change places.
-        // eslint-disable-next-line react/no-array-index-key
+        // eslint-disable-next-line react/index-key
         <Fragment key={index}>{partView(part)}</Fragment>
       ))}
       {children}

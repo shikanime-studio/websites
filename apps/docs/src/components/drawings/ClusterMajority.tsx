@@ -18,6 +18,7 @@ export default function ClusterMajority() {
           <g key={machines} transform={`translate(0 ${String(row * 86)})`}>
             {Array.from({ length: machines }, (_, index) => (
               <Cube
+                // eslint-disable-next-line react/index-key -- They never move.
                 key={index}
                 size={20}
                 state={index === machines - 1 ? "off" : "on"}

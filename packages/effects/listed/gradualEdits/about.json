@@ -1,0 +1,10 @@
+{
+  "name": "Gradual edits",
+  "author": "Shikanime Studio",
+  "tags": ["light", "color"],
+  "about": {
+    "en": "Leads a time-lapse from the edits of its first photo to those of its last.",
+    "fr": "Mène un time-lapse des retouches de sa première photo à celles de la dernière.",
+    "ja": "タイムラプスの最初の写真の編集から最後の写真の編集へ、少しずつ変えていきます。"
+  }
+}

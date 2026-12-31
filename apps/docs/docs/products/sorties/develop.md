@@ -157,9 +157,5 @@ Browsers see the key, so this is what protects it. Set
 
 ## Deploy
 
-Merging to `main` does not deploy it. In `apps/sorties`:
-
-```sh
-pnpm db:migrate:remote   # when there is a new migration
-pnpm build && pnpm run deploy
-```
+Merging to `main` applies its new migrations, and then deploys it: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

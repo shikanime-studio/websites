@@ -50,8 +50,10 @@ workspace monorepo.
 - Every workspace has the same scripts for the same things (`dev`, `check`,
   `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
-- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler,
-  except `hakurei`, which `alchemy.run.ts` deploys
+- Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler:
+  Cloudflare builds and deploys it from `main` after each merge that changes it.
+  `alchemy.run.ts` sets up these builds and the databases. The build applies the
+  migrations of the commit to the live database, and then deploys
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
   with another: a contract of schemas (`RpcGroup`) that both sides take their
   types from, never a `postMessage` of its own
@@ -198,6 +200,36 @@ and checked there:
 Lint refuses `import.meta.env.VITE_…`, `env.…_SECRET` and `process.env`
 elsewhere. The pages of Links and of shikanime.studio have no Effect, and leave
 it out to stay small.
+
+### What an app decides
+
+No function has a number, a time or an address in it that someone could want
+otherwise. It takes it as an option, and who calls it hands on what was decided
+in one place. Which place depends on who decides:
+
+| Who decides                         | Where it stands                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| the person                          | their settings, with a usual value (`user_settings`, or on the device)   |
+| the studio, for a plan or at once   | a flag: `packages/flags`, with its limits                               |
+| the app: a limit, a time, a length  | `src/lib/policy.ts`, one `Config` for each subject                      |
+| where it runs                       | `src/lib/config.ts` and `src/lib/secrets.ts`, as above                  |
+| nobody ahead of time, or it grows   | a table of the database                                                 |
+
+- **With a schema** — `Settings.amount`, `Settings.size` and `Settings.span` of
+  `packages/std` read it, or a schema of its own. A wrong one is a defect with
+  its name, and never the usual value in silence
+- **At the edge** — `src/rpc` reads the policy with `Settings.decided(env)`, and
+  gives each function what it needs of it:
+  `openTicket(db, written, { now, keptFor, mostOpened })`. Below it nobody reads
+  a policy, so a test hands in generated ones
+- **A package** — Takes options and decides nothing for the app. What has a
+  usual value says so in its options
+- **Facts stay** — What nobody can choose is a named constant beside its use: a
+  number of a file format, the radius of the earth, what a contract allows
+
+`choicesLint` refuses a time, a size that is worked out and a number of rows
+where they are used. A workspace adds it once it follows. `apps/support` is the
+example.
 
 ### Nothing jumps
 
@@ -370,8 +402,8 @@ Better Auth are Better Auth's, and come from
 
 `src/schema.spec.ts` checks this with `packages/config/src/tables.ts`.
 `packages/config/src/migrations.ts` runs the migrations, to check that they make
-the tables of the code and keep what is in them. Changing a live table takes a
-migration, and a go-ahead.
+the tables of the code and keep what is in them. Merging a migration changes the
+live database: the merge is the go-ahead.
 
 ## Commit Style
 

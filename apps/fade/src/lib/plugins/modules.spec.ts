@@ -1,8 +1,10 @@
 import type {
+  ListedAction,
   ListedEffect,
   ListedPlugin,
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
+import type { OwnAction } from "../actions/own-actions";
 import type { OwnEffect } from "../effects/own-effects";
 import type { Preset } from "../presets/presets";
 import type { ModuleTag } from "./module-tags";
@@ -33,8 +35,11 @@ const preset: fc.Arbitrary<ListedPreset> = fc.record({
   ...{ ...about, _tag: fc.constant("preset" as const) },
   modules: fc.constant({}),
 });
+const action: fc.Arbitrary<ListedAction> = fc.record({
+  ...{ ...about, _tag: fc.constant("action" as const), source: line },
+});
 const market = fc.uniqueArray(
-  fc.oneof<fc.Arbitrary<ListedPlugin>[]>(effect, preset),
+  fc.oneof<fc.Arbitrary<ListedPlugin>[]>(effect, preset, action),
   { selector: (listed) => listed.id },
 );
 
@@ -48,6 +53,9 @@ const own = (one: ListedPlugin, key: string): OwnEffect => ({
 const kept = ({ id: origin, name }: ListedPlugin): Preset => ({
   ...{ id: `kept-${origin}`, name, modules: {}, origin },
 });
+const allowed = ({ id, name: label }: ListedPlugin): OwnAction => ({
+  ...{ id, source: "", declaration: { id, label } },
+});
 
 describe("listModules", () => {
   it("has every module once, at the same address before and after", async () => {
@@ -58,8 +66,11 @@ describe("listModules", () => {
           // Another device brought the same one again.
           .flatMap((one) => [own(one, one.id + 1), own(one, one.id + 2)]);
         const presets = taken.filter(({ _tag }) => _tag === "preset").map(kept);
+        const actions = taken
+          .filter(({ _tag }) => _tag === "action")
+          .map(allowed);
         const before = listModules({ market }).map(({ id }) => id);
-        const all = listModules({ effects, presets, market });
+        const all = listModules({ actions, effects, presets, market });
         const ids = all.map(({ id }) => id);
         expect(new Set(ids).size).toBe(ids.length);
         expect(ids).toEqual(expect.arrayContaining(before));
@@ -93,7 +104,8 @@ describe("listModules", () => {
         const presets = market
           .filter(({ _tag }) => _tag === "preset")
           .map(({ id, name }) => ({ id, name, modules: {} }));
-        const all = listModules({ effects, presets, market });
+        const shareable = market.filter(({ _tag }) => _tag !== "action");
+        const all = listModules({ effects, presets, market: shareable });
         expect(all.some(({ _tag }) => _tag === "new")).toBe(false);
       }),
     );

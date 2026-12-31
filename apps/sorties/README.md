@@ -39,8 +39,7 @@ pnpm test:e2e            # Playwright, without an account or a network
 
 ## Deploy
 
-Merging does not deploy it. `pnpm db:migrate:remote` when there is a new
-migration, then `pnpm build && pnpm run deploy`.
+Merging applies its new migrations to the live database, and then deploys it.
 
 Sending files and finding people need the permission of Accounts, on the client
 `sorties`. Run in `apps/accounts`, once Transfert is migrated and deployed, and

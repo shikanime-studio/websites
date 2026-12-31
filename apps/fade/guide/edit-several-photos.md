@@ -69,6 +69,23 @@ portrait before a white wall and one in a forest are not to look alike.
 
 It needs WebGPU, as all edits do.
 
+## Go from one look to another
+
+A sunset or a time-lapse changes from photo to photo. Edit only the first and
+the last, and let **Gradual edits** set those between them, a little further on
+each photo:
+
+1. Open **Modules**, choose the tag **Action**, and add **Gradual edits**. Press
+   **Allow and add**.
+2. Edit the first photo of the row and the last one.
+3. In the **Library**, choose them and all photos between, at least three.
+4. Open the menu with the three dots in the bar, and press **Gradual edits**.
+5. Look at the row, with **Before** and **After**. A frame marks the photos that
+   stay as they are. Press **Change** when you like it.
+
+It sets the sliders of the first step. The crop, the lens, the masks and other
+steps stay as they are. The same menu takes it back on all of them at once.
+
 ## What's next
 
 - [Sort a shoot](./sort-a-shoot.md)

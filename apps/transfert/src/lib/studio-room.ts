@@ -2,6 +2,7 @@ import type { Stores } from "./stores";
 import { lte, sql } from "drizzle-orm";
 import { transferFiles, transfers } from "../schema";
 import { removeTransfers } from "./remove-transfers";
+import { inBucket } from "./stores";
 
 /**
  * The room of the whole studio: what everyone keeps in the bucket together.
@@ -19,7 +20,8 @@ const heldBytes = async ({ db }: Stores): Promise<number> => {
     .select({
       held: sql<number>`coalesce(sum(${transferFiles.sizeBytes}), 0)`,
     })
-    .from(transferFiles);
+    .from(transferFiles)
+    .where(inBucket);
   return all?.held ?? 0;
 };
 

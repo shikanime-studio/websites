@@ -96,7 +96,7 @@ function Card({ app, card }: { app: Subject["app"]; card: SubjectCard }) {
 }
 
 // Two booths can have one name, and a card has no ids: the place in it is one.
-/* eslint-disable react/no-array-index-key */
+/* eslint-disable react/index-key */
 
 function Facts({ facts }: Pick<SubjectCard, "facts">) {
   if (facts.length === 0) return null;

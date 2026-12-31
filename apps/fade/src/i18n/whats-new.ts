@@ -21,6 +21,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
+import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
@@ -31,6 +32,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Go from one look to another over a row of photos",
+        text: "Edit the first and the last photo of a sunset or a time-lapse, and Gradual edits sets those between them. You see the whole row before anything changes. Add it in Modules, then choose the photos in the Library and open the menu with the three dots.",
+      },
+      fr: {
+        title: "Passez d'un rendu à l'autre sur une suite de photos",
+        text: "Retouchez la première et la dernière photo d'un coucher de soleil ou d'un time-lapse, et Gradual edits règle celles du milieu. Vous voyez toute la suite avant que rien ne change. Ajoutez-le dans Modules, puis choisissez les photos dans la Galerie et ouvrez le menu aux trois points.",
+      },
+      ja: {
+        title: "連続した写真の仕上がりを少しずつ変える",
+        text: "夕焼けやタイムラプスの最初と最後の写真を編集すると、Gradual edits がその間の写真を設定します。変更する前に、すべての写真を見て確かめられます。「モジュール」で追加し、ライブラリで写真を選んで、3 つの点のメニューから実行します。",
+      },
+    },
+    picture: {
+      src: gradualEdits,
+      alt: {
+        en: "The window of Gradual edits: the first and the last photo stay, and the one between gets its own exposure",
+        fr: "La fenêtre de Gradual edits : la première et la dernière photo ne changent pas, et celle du milieu reçoit sa propre exposition",
+        ja: "Gradual edits の画面。最初と最後の写真はそのままで、間の写真に露出が設定されます",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

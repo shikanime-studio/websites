@@ -96,12 +96,8 @@ The contract and the client are in `packages/boites-sdk`.
 
 ## Deploy
 
-Merging to `main` does **not** deploy it. After each merge, in `apps/boites`:
-
-```sh
-pnpm db:migrate:remote         # only when there is a new migration
-pnpm build && pnpm run deploy
-```
+Merging to `main` applies its new migrations, and then deploys it: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).
 
 Its database, its bucket, its client in Accounts and its two secrets are there.
 

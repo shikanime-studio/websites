@@ -40,7 +40,7 @@ export function PreviewGallery({
     >
       {files.map((file, index) => (
         // The same file may be there twice, so its place tells them apart.
-        // eslint-disable-next-line react/no-array-index-key
+        // eslint-disable-next-line react/index-key
         <li className="relative" key={index}>
           <button
             aria-label={words.previewOf(file.name)}
