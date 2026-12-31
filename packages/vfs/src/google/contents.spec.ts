@@ -1,10 +1,10 @@
-import type { Fault, GoogleServer } from "./server-fixture";
+import type { Fault, GoogleServer } from "../testings/google";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { makeGoogleServer } from "../testings/google";
 import { makeGoogleContents } from "./contents";
 import { Root } from "./contract";
-import { makeGoogleServer } from "./server-fixture";
 
 const connect = (server: GoogleServer) =>
   makeGoogleContents({ token: Effect.succeed("token"), fetch: server.fetch });

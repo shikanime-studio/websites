@@ -1,4 +1,4 @@
-import type { Model, Reply, Turn } from "./model";
+import type { Model, Reply, Turn } from "../model";
 import { Effect } from "effect";
 
 /** A model that says what it was told to say, and keeps what it was asked. */

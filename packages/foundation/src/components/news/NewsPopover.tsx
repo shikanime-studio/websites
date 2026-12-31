@@ -6,6 +6,29 @@ import { PanelBubble } from "@shikanime-studio/design/panel-bubble";
 import { useRef } from "react";
 import { useStayOpen } from "../../news/use-news-place";
 
+/** The bell itself, lit while something is new. */
+function NewsKey({ unread }: { unread: number }) {
+  const words = useStudioWords();
+  const keyRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        aria-label={
+          unread > 0 ? `${words.news}: ${String(unread)}` : words.news
+        }
+        className="studio-news__key"
+        popoverTarget="studio-news"
+        ref={keyRef}
+        type="button"
+      >
+        <BellIcon />
+        {unread > 0 && <span className="studio-led" />}
+      </button>
+      <PanelBubble keyRef={keyRef} label={words.news} />
+    </>
+  );
+}
+
 /** The bell, at one place in every header, and what it opens. */
 export function NewsPopover({
   children,
@@ -23,23 +46,11 @@ export function NewsPopover({
   unread?: number;
 }) {
   const words = useStudioWords();
-  const keyRef = useRef<HTMLButtonElement>(null);
   const { listRef, isOpenRef } = place;
   useStayOpen(place);
   return (
     <>
-      <button
-        aria-label={
-          unread > 0 ? `${words.news}: ${String(unread)}` : words.news
-        }
-        className="studio-news__key"
-        popoverTarget="studio-news"
-        ref={keyRef}
-        type="button"
-      >
-        <BellIcon />
-        {unread > 0 && <span className="studio-led" />}
-      </button>
+      <NewsKey unread={unread} />
       <div
         aria-label={words.news}
         className="studio-news"
@@ -63,7 +74,6 @@ export function NewsPopover({
         </header>
         {children}
       </div>
-      <PanelBubble keyRef={keyRef} label={words.news} />
     </>
   );
 }

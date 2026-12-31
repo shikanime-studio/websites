@@ -1,10 +1,10 @@
 import type { Face, FoundPeople } from "@shikanime-studio/images/people";
-import type { BodyLook } from "./bodies";
-import type { Place } from "./faces";
+import type { BodyLook } from "../internal/find/bodies";
+import type { Place } from "../internal/find/faces";
 import { Full, PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
 import * as fc from "fast-check";
-import { Joints } from "./bodies";
+import { Joints } from "../internal/find/bodies";
 
 /** People like dolls of sticks, of whom it is known how thick each stick is. */
 

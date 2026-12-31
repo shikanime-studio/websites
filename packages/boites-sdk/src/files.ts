@@ -30,27 +30,39 @@ const again = <A, R>(request: Effect.Effect<A, unknown, R>) =>
 const once = <A, E, R>(request: Effect.Effect<A, E, R>) =>
   Effect.mapError(heard(request), asReadError);
 
-const make = Effect.fnUntraced(function* (box: string) {
-  const api = yield* Boxes.Boxes;
+type Api = (typeof Boxes.Boxes)["Service"];
 
-  const upload = <E>(what: Upload, { bytes }: Contents<E>) =>
+/** Fills in what has not arrived yet of a file whose upload was begun. */
+const sendParts = <E>(
+  api: Api,
+  target: { readonly box: string; readonly id: string },
+  bytes: Contents<E>["bytes"],
+  begun: { readonly arrived: readonly number[]; readonly together: number },
+) => {
+  const arrived = new Set(begun.arrived);
+  return inParts(bytes, PartSize).pipe(
+    Stream.zipWithIndex,
+    Stream.mapEffect(
+      ([bytes, part]) =>
+        arrived.has(part)
+          ? Effect.void
+          : again(api.fill({ ...target, part, bytes })),
+      { concurrency: begun.together },
+    ),
+    Stream.runDrain,
+  );
+};
+
+/** Sends a file part by part. What does not get there leaves nothing behind. */
+const uploadTo =
+  (api: Api, box: string) =>
+  <E>(what: Upload, { bytes }: Contents<E>) =>
     Effect.suspend(() => {
       const target = { box, id: crypto.randomUUID() };
       const send = Effect.gen(function* () {
         const begun = yield* again(api.begin({ ...target, what }));
         if (begun.kind === "done") return begun.file;
-        const arrived = new Set(begun.arrived);
-        yield* inParts(bytes, PartSize).pipe(
-          Stream.zipWithIndex,
-          Stream.mapEffect(
-            ([bytes, part]) =>
-              arrived.has(part)
-                ? Effect.void
-                : again(api.fill({ ...target, part, bytes })),
-            { concurrency: begun.together },
-          ),
-          Stream.runDrain,
-        );
+        yield* sendParts(api, target, bytes, begun);
         return yield* again(api.finish(target));
       });
       return Effect.onExit(send, (exit) =>
@@ -59,6 +71,10 @@ const make = Effect.fnUntraced(function* (box: string) {
           : Effect.ignore(heard(api.cancel(target))),
       );
     });
+
+const make = Effect.fnUntraced(function* (box: string) {
+  const api = yield* Boxes.Boxes;
+  const upload = uploadTo(api, box);
 
   return Vfs.from({
     abilities: { isShared: true, isOffline: false, isGuarded: true },

@@ -1,4 +1,4 @@
-import { GoogleSite, Root } from "./contract";
+import { GoogleSite, Root } from "../google/contract";
 
 /**
  * Google Drive, as far as we ask for it, for tests. It does what the real one

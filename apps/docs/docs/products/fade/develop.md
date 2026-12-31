@@ -137,7 +137,7 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   types then ask for its line in `exporters.ts` and for what the panel says of
   it. The export, the settings and the assistant go by those.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
-  as the others by `laws-fixture.ts`. Then add it to `ownDrives` in `drives.ts`,
+  as the others by `testings/laws.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.

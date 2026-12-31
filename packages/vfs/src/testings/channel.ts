@@ -1,4 +1,4 @@
-import type { DataChannel } from "./channel";
+import type { DataChannel } from "../device/channel";
 
 /**
  * Both ends of a data channel, in memory. As in a browser, what is sent waits

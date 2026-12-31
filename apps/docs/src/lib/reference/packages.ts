@@ -29,7 +29,7 @@ export interface Entry {
 }
 
 /** What only tests import. */
-const forTests = /-fixture$/;
+const forTests = /-fixture$|\/testings\//;
 
 /** Everything that can be imported from a package, as its manifest has it. */
 export function entriesOf(library: string): Entry[] {

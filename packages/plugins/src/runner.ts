@@ -69,6 +69,190 @@ interface Run {
 
 const CORE = "core";
 
+type Plugins = ReadonlyMap<string, Plugin>;
+
+/**
+ * A service comes from one plugin: the one whose id comes first, even while it
+ * can't start. So who provides it never depends on the order either.
+ */
+function claimServices(core: Context.Context<any>, wanted: Plugins) {
+  const owners = new Map<string, string>();
+  const blocked = new Map<string, State>();
+  for (const key of core.mapUnsafe.keys()) owners.set(key, CORE);
+  for (const plugin of [...wanted.values()].sort((a, b) =>
+    compareIds(a.id, b.id),
+  )) {
+    const taken = plugin.provides.find((service) => owners.has(service.key));
+    if (taken) {
+      blocked.set(plugin.id, {
+        _tag: "Blocked",
+        service: taken.key,
+        by: owners.get(taken.key)!,
+      });
+      continue;
+    }
+    for (const service of plugin.provides) owners.set(service.key, plugin.id);
+  }
+  return { owners, blocked };
+}
+
+/** The runs that a plugin's services come from, and what is not there yet. */
+function providersOf(
+  plugin: Plugin,
+  core: Context.Context<any>,
+  owners: ReadonlyMap<string, string>,
+  runs: ReadonlyMap<string, Run>,
+) {
+  const providers = new Map<string, Run>();
+  const missing: Array<string> = [];
+  for (const { key } of plugin.needs) {
+    if (core.mapUnsafe.has(key)) continue;
+    const owner = owners.get(key);
+    const provider = owner === undefined ? undefined : runs.get(owner);
+    if (provider?.state._tag === "Running") providers.set(key, provider);
+    else missing.push(key);
+  }
+  return { providers, missing };
+}
+
+/** What a plugin is started with: the services that it needs, and its scope. */
+function contextOf(
+  { id, needs }: Plugin,
+  core: Context.Context<any>,
+  providers: ReadonlyMap<string, Run>,
+  scope: Scope.Closeable,
+) {
+  const services = needs.map(({ key }): [string, unknown] => [
+    key,
+    (providers.get(key)?.services ?? core).mapUnsafe.get(key),
+  ]);
+  return Context.makeUnsafe<any>(new Map(services)).pipe(
+    Context.add(Scope.Scope, scope),
+    Context.add(CurrentPlugin, { id }),
+  );
+}
+
+/** Keeps how a start ended. A start that failed leaves nothing behind. */
+const finish = Effect.fnUntraced(function* (
+  run: Run,
+  exit: Exit.Exit<Context.Context<never>, unknown>,
+) {
+  // It has not been stopped: that would have ended this fiber before its turn.
+  // From here on, stopping it only means closing its scope.
+  run.fiber = undefined;
+  if (Exit.isSuccess(exit)) {
+    run.services = exit.value;
+    run.state = { _tag: "Running" };
+  } else {
+    run.state = { _tag: "Failed", cause: exit.cause };
+    yield* release(run, exit);
+  }
+});
+
+/** The plugins that were started and not stopped yet. */
+function startedWith(
+  core: Context.Context<any>,
+  change: (what: Effect.Effect<void>) => Effect.Effect<void>,
+) {
+  const runs = new Map<string, Run>();
+
+  const stop = (run: Run): Effect.Effect<void> =>
+    Effect.gen(function* () {
+      if (runs.get(run.plugin.id) !== run) return;
+      for (const other of [...runs.values()]) {
+        if (other.uses.has(run)) yield* stop(other);
+      }
+      runs.delete(run.plugin.id);
+      if (run.fiber) yield* Fiber.interrupt(run.fiber);
+      yield* release(run, Exit.void);
+    });
+
+  const start = Effect.fnUntraced(function* (
+    plugin: Plugin,
+    providers: ReadonlyMap<string, Run>,
+  ) {
+    const scope = yield* Scope.make();
+    const run: Run = {
+      plugin,
+      scope,
+      uses: new Set(providers.values()),
+      state: { _tag: "Starting" },
+      services: Context.empty(),
+    };
+    runs.set(plugin.id, run);
+    run.fiber = yield* plugin.start.pipe(
+      Effect.provideContext(contextOf(plugin, core, providers, scope)),
+      Effect.flatMap((returned) => checkProvided(plugin, returned)),
+      Effect.exit,
+      Effect.flatMap((exit) => change(finish(run, exit))),
+      Effect.interruptible,
+      Effect.forkDetach,
+    );
+  });
+
+  return { runs, start, stop };
+}
+
+/** Brings what runs in line with what is wanted, and gives the states. */
+const reconcileWith = (
+  core: Context.Context<any>,
+  { runs, start, stop }: ReturnType<typeof startedWith>,
+) =>
+  Effect.fnUntraced(function* (wanted: Plugins) {
+    const { owners, blocked } = claimServices(core, wanted);
+    for (const run of [...runs.values()]) {
+      const { id } = run.plugin;
+      if (wanted.get(id) !== run.plugin || blocked.has(id)) yield* stop(run);
+    }
+
+    const next = new Map<string, State>();
+    for (const plugin of wanted.values()) {
+      const { id } = plugin;
+      const { providers, missing } = providersOf(plugin, core, owners, runs);
+      const isBlocked = blocked.get(id);
+      if (!isBlocked && missing.length === 0 && !runs.has(id))
+        yield* start(plugin, providers);
+      next.set(
+        id,
+        isBlocked ?? runs.get(id)?.state ?? { _tag: "Waiting", missing },
+      );
+    }
+    return next;
+  });
+
+/** The states, as whoever uses the runner reads them. */
+const readable = (
+  states: SubscriptionRef.SubscriptionRef<States>,
+): Pick<Runner, "states" | "changes" | "settled"> => ({
+  states: SubscriptionRef.get(states),
+  changes: SubscriptionRef.changes(states),
+  settled: SubscriptionRef.changes(states).pipe(
+    Stream.filter((all) =>
+      [...all.values()].every((state) => state._tag !== "Starting"),
+    ),
+    Stream.runHead,
+    Effect.flatMap(Effect.fromOption),
+    Effect.orDie,
+  ),
+});
+
+const byId = (plugins: Iterable<Plugin>) =>
+  Array.from(plugins, (plugin) => [plugin.id, plugin] as const);
+
+type Want = (
+  update: (before: Plugins) => Iterable<readonly [string, Plugin]>,
+) => Effect.Effect<void>;
+
+/** The ways to say which plugins are switched on. */
+const switchesOf = (
+  want: Want,
+): Pick<Runner, "set" | "switchOn" | "switchOff"> => ({
+  set: (plugins) => want(() => byId(plugins)),
+  switchOn: (...plugins) => want((before) => [...before, ...byId(plugins)]),
+  switchOff: (...ids) =>
+    want((before) => [...before].filter(([id]) => !ids.includes(id))),
+});
+
 /**
  * Starts and stops plugins as they are switched on and off:
  *
@@ -88,146 +272,28 @@ export const make = Effect.fnUntraced(function* (
   // One change at a time. A plugin starts outside of it, so that a slow one
   // holds up nobody.
   const lock = yield* Semaphore.make(1);
-  const runs = new Map<string, Run>();
-  let wanted: ReadonlyMap<string, Plugin> = new Map();
+  let wanted: Plugins = new Map();
   let isClosed = false;
 
-  /**
-   * A service comes from one plugin: the one whose id comes first, even while
-   * it can't start. So who provides it never depends on the order either.
-   */
-  function claim() {
-    const owners = new Map<string, string>();
-    const blocked = new Map<string, State>();
-    for (const key of core.mapUnsafe.keys()) owners.set(key, CORE);
-    for (const plugin of [...wanted.values()].sort((a, b) =>
-      compareIds(a.id, b.id),
-    )) {
-      const taken = plugin.provides.find((service) => owners.has(service.key));
-      if (taken) {
-        blocked.set(plugin.id, {
-          _tag: "Blocked",
-          service: taken.key,
-          by: owners.get(taken.key)!,
-        });
-        continue;
-      }
-      for (const service of plugin.provides) owners.set(service.key, plugin.id);
-    }
-    return { owners, blocked };
-  }
-
-  const stop = (run: Run): Effect.Effect<void> =>
-    Effect.gen(function* () {
-      if (runs.get(run.plugin.id) !== run) return;
-      for (const other of [...runs.values()]) {
-        if (other.uses.has(run)) yield* stop(other);
-      }
-      runs.delete(run.plugin.id);
-      if (run.fiber) yield* Fiber.interrupt(run.fiber);
-      yield* release(run, Exit.void);
-    });
-
-  const finish = Effect.fnUntraced(function* (
-    run: Run,
-    exit: Exit.Exit<Context.Context<never>, unknown>,
-  ) {
-    // It has not been stopped: that would have ended this fiber before its turn.
-    // From here on, stopping it only means closing its scope.
-    run.fiber = undefined;
-    if (Exit.isSuccess(exit)) {
-      run.services = exit.value;
-      run.state = { _tag: "Running" };
-    } else {
-      run.state = { _tag: "Failed", cause: exit.cause };
-      yield* release(run, exit);
-    }
-  });
-
-  const start = Effect.fnUntraced(function* (
-    plugin: Plugin,
-    providers: ReadonlyMap<string, Run>,
-  ) {
-    const scope = yield* Scope.make();
-    const services = new Map<string, unknown>();
-    for (const { key } of plugin.needs)
-      services.set(
-        key,
-        (providers.get(key)?.services ?? core).mapUnsafe.get(key),
-      );
-    const context = Context.makeUnsafe<any>(services).pipe(
-      Context.add(Scope.Scope, scope),
-      Context.add(CurrentPlugin, { id: plugin.id }),
-    );
-    const run: Run = {
-      plugin,
-      scope,
-      uses: new Set(providers.values()),
-      state: { _tag: "Starting" },
-      services: Context.empty(),
-    };
-    runs.set(plugin.id, run);
-    run.fiber = yield* plugin.start.pipe(
-      Effect.provideContext(context),
-      Effect.flatMap((returned) => checkProvided(plugin, returned)),
-      Effect.exit,
-      Effect.flatMap((exit) => change(finish(run, exit))),
-      Effect.interruptible,
-      Effect.forkDetach,
-    );
-  });
-
-  /** Brings what runs in line with what is wanted, and tells the others. */
-  const reconcile = Effect.gen(function* () {
-    const { owners, blocked } = claim();
-    for (const run of [...runs.values()]) {
-      if (
-        wanted.get(run.plugin.id) !== run.plugin ||
-        blocked.has(run.plugin.id)
-      )
-        yield* stop(run);
-    }
-
-    const next = new Map<string, State>();
-    for (const plugin of wanted.values()) {
-      const providers = new Map<string, Run>();
-      const missing: Array<string> = [];
-      for (const { key } of plugin.needs) {
-        const owner = owners.get(key);
-        const provider = owner === undefined ? undefined : runs.get(owner);
-        if (core.mapUnsafe.has(key)) continue;
-        if (provider?.state._tag === "Running") providers.set(key, provider);
-        else missing.push(key);
-      }
-      const isBlocked = blocked.get(plugin.id);
-      if (!isBlocked && missing.length === 0 && !runs.has(plugin.id))
-        yield* start(plugin, providers);
-      next.set(
-        plugin.id,
-        isBlocked ?? runs.get(plugin.id)?.state ?? { _tag: "Waiting", missing },
-      );
-    }
-    yield* SubscriptionRef.set(states, next);
-  });
+  const started = startedWith(core, change);
+  const reconcile = reconcileWith(core, started);
 
   /** Waiting for its turn can be interrupted, but not a change halfway. */
   function change(what: Effect.Effect<void>): Effect.Effect<void> {
-    return lock.withPermits(1)(
-      Effect.uninterruptible(Effect.andThen(what, reconcile)),
+    return what.pipe(
+      Effect.andThen(Effect.suspend(() => reconcile(wanted))),
+      Effect.flatMap((next) => SubscriptionRef.set(states, next)),
+      Effect.uninterruptible,
+      lock.withPermits(1),
     );
   }
 
-  function want(
-    update: (
-      before: ReadonlyMap<string, Plugin>,
-    ) => Iterable<readonly [string, Plugin]>,
-  ) {
-    return change(
+  const want: Want = (update) =>
+    change(
       Effect.sync(() => {
         if (!isClosed) wanted = new Map(update(wanted));
       }),
     );
-  }
 
   yield* Effect.addFinalizer(() =>
     change(
@@ -239,32 +305,15 @@ export const make = Effect.fnUntraced(function* (
   );
 
   const runner: Runner = {
-    states: SubscriptionRef.get(states),
-    changes: SubscriptionRef.changes(states),
-    set: (plugins) =>
-      want(() => Array.from(plugins, (plugin) => [plugin.id, plugin] as const)),
-    switchOn: (...plugins) =>
-      want((before) => [
-        ...before,
-        ...plugins.map((plugin) => [plugin.id, plugin] as const),
-      ]),
-    switchOff: (...ids) =>
-      want((before) => [...before].filter(([id]) => !ids.includes(id))),
+    ...readable(states),
+    ...switchesOf(want),
     restart: (id) =>
       change(
         Effect.suspend(() => {
-          const run = runs.get(id);
-          return run ? stop(run) : Effect.void;
+          const run = started.runs.get(id);
+          return run ? started.stop(run) : Effect.void;
         }),
       ),
-    settled: SubscriptionRef.changes(states).pipe(
-      Stream.filter((all) =>
-        [...all.values()].every((state) => state._tag !== "Starting"),
-      ),
-      Stream.runHead,
-      Effect.flatMap(Effect.fromOption),
-      Effect.orDie,
-    ),
   };
   return runner;
 });

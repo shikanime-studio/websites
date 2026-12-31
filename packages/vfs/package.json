@@ -7,9 +7,11 @@
     ".": "./src/index.ts",
     "./device": "./src/device/index.ts",
     "./google": "./src/google/index.ts",
-    "./google-fixture": "./src/google/server-fixture.ts",
-    "./laws-fixture": "./src/laws-fixture.ts",
-    "./server": "./src/server.ts"
+    "./google-fixture": "./src/testings/google.ts",
+    "./laws-fixture": "./src/testings/laws.ts",
+    "./server": "./src/server.ts",
+    "./testings/google": "./src/testings/google.ts",
+    "./testings/laws": "./src/testings/laws.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
