@@ -1,7 +1,9 @@
 import type { Picked } from "../../lib/projects/project-atoms";
 import type { Project } from "../../lib/projects/projects";
-import { useAtom } from "@effect/atom-react";
-import { Cause, Exit } from "effect";
+import { useAtomSet } from "@effect/atom-react";
+import { Task } from "@shikanime-studio/foundation/task";
+import { useTask } from "@shikanime-studio/foundation/use-task";
+import { Cause, Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { createProjectAtom } from "../../lib/projects/project-atoms";
@@ -20,26 +22,28 @@ export function useNewProject({ first, isOfOpen, onMade }: NewProject) {
   const why = useWhy();
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<readonly Picked[]>(first ? [first] : []);
-  const [error, setError] = useState<string | null>(null);
-  const [{ waiting: isCreating }, create] = useAtom(createProjectAtom, {
-    mode: "promiseExit",
-  });
+  const { run, task } = useTask();
+  const isCreating = Task.$is("Running")(task);
+  const create = useAtomSet(createProjectAtom, { mode: "promiseExit" });
   const suggested = picked[0]?.name ?? "";
 
   const submit = async () => {
     if (picked.length === 0 || isCreating) return;
-    setError(null);
-    const exit = await create({
-      ...{ name: name.trim() || suggested, picked, isOfOpen },
-    });
-    if (Exit.isSuccess(exit)) onMade(exit.value);
-    else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      setError(why(exit.cause, t("project.failed")));
-    }
+    const asked = { name: name.trim() || suggested, picked, isOfOpen };
+    const made = Effect.flatten(Effect.promise(() => create(asked))).pipe(
+      Effect.tap((project) => Effect.sync(() => onMade(project))),
+      Effect.catchCause((cause) =>
+        Cause.hasInterruptsOnly(cause)
+          ? Effect.interrupt
+          : Effect.fail(why(cause, t("project.failed"))),
+      ),
+    );
+    await run(made, (said) => said);
   };
 
   return {
-    ...{ name, setName, suggested, picked, error, isCreating, submit },
+    ...{ name, setName, suggested, picked, isCreating, submit },
+    error: Task.$is("Failed")(task) ? task.why : null,
     add: (one: Picked) => setPicked((before) => [...before, one]),
     leaveOut: (id: Picked["id"]) =>
       setPicked((before) => before.filter((one) => one.id !== id)),

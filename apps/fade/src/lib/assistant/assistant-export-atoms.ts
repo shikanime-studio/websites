@@ -19,12 +19,13 @@ export const askToExportAtom = keepAlive(make<ExportRequest | null>(null));
 /**
  * Save what was asked for. Run it in the click, since it opens a picker first.
  * Answers with how many were saved, or `null` when the user closed the picker.
+ * Each request has one of its own.
  */
-export const allowExportAtom = editsRuntime.fn(
-  ({ items, options }: ExportRequest, get) =>
+export const allowExportAtom = () =>
+  editsRuntime.fn(({ items, options }: ExportRequest, get) =>
     Effect.map(
       saveItems(get.registry, items, options),
       (result) =>
         result && { saved: result.saved.length, failed: result.failed },
     ),
-);
+  );
