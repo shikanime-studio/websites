@@ -1,54 +1,12 @@
-import type { CallError } from "../useWhy";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useAtomSet } from "@effect/atom-react";
-import { Effect, Exit } from "effect";
-import { useState } from "react";
+import { useAtom } from "@effect/atom-react";
+import { Exit, Option } from "effect";
+import { value } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
-import { faultOf, sendFiles } from "../../lib/delivery/send";
+import { deliverAtom } from "../../lib/delivery/deliver-atoms";
+import { faultOf } from "../../lib/delivery/send";
 import { isRefused } from "../../lib/failures";
-import { Client } from "../../rpc/client";
 import { useWhy } from "../useWhy";
-
-interface Progress {
-  readonly done: number;
-  readonly total: number;
-}
-
-/** Begins a delivery, sends each file, and says that they are all there. */
-function useDeliver(token: string, onProgress: (progress: Progress) => void) {
-  const start = useAtomSet(Client.mutation("startDelivery"), {
-    mode: "promiseExit",
-  });
-  const finish = useAtomSet(Client.mutation("finishDelivery"), {
-    mode: "promiseExit",
-  });
-  return async (
-    files: readonly File[],
-  ): Promise<Exit.Exit<void, CallError>> => {
-    const deliveries = { deliveries: [token] };
-    const total = files.length;
-    onProgress({ done: 1, total });
-    const begun = await start({
-      payload: {
-        token,
-        files: files.map(({ name, size }) => ({ name, size })),
-      },
-      reactivityKeys: [deliveries],
-    });
-    if (Exit.isFailure(begun)) return begun;
-    const { id } = begun.value;
-    const sent = await Effect.runPromiseExit(
-      sendFiles(id, files, (position) => {
-        onProgress({ done: position + 1, total });
-      }),
-    );
-    if (Exit.isFailure(sent)) return sent;
-    return finish({
-      payload: { id },
-      reactivityKeys: [deliveries, "sorties"],
-    });
-  };
-}
 
 /** Sends files to a sortie, and says how that goes and how it went. */
 export function useSendFiles({
@@ -64,8 +22,9 @@ export function useSendFiles({
   const t = useWords();
   const why = useWhy();
   const toast = useToast();
-  const [sending, setSending] = useState<Progress | null>(null);
-  const deliver = useDeliver(token, setSending);
+  const [delivery, deliver] = useAtom(deliverAtom(token), {
+    mode: "promiseExit",
+  });
 
   async function send(input: File | File[] | null) {
     const files = [input ?? []].flat();
@@ -79,7 +38,6 @@ export function useSendFiles({
       return;
     }
     const exit = await deliver(files);
-    setSending(null);
     if (Exit.isSuccess(exit)) {
       toast({ body: t("files.sent"), type: "info" });
       return;
@@ -88,5 +46,8 @@ export function useSendFiles({
     toast({ body: why(exit.cause), type: "error" });
   }
 
-  return { sending, send };
+  return {
+    sending: delivery.waiting ? Option.getOrNull(value(delivery)) : null,
+    send,
+  };
 }

@@ -1,3 +1,4 @@
+import type { Progress } from "../../lib/delivery/send";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { useWords } from "../../i18n/messages";
 
@@ -12,8 +13,8 @@ export function FileDrop({
   label: string;
   hint: string;
   isDisabled: boolean;
-  /** Which file is on its way, out of how many. */
-  sending: { readonly done: number; readonly total: number } | null;
+  /** Null while none are sent. */
+  sending: Progress | null;
   onDrop: (input: File | File[] | null) => Promise<void>;
 }) {
   const t = useWords();

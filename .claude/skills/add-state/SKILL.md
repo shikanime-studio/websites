@@ -73,6 +73,8 @@ Copy `apps/transfert/src/lib/phase.ts` for a machine, and
   one of them
 - **Its own** — What several parts of a page each have one of gets an atom each,
   with `family` by an id. Otherwise all of them wait when one does
+- **Never a function** — `useAtomSet` calls a function that it is given, as
+  `useState` does. Give an atom an `Effect` in its place
 - **Without atoms** — `packages/design`, and with it the pages of
   shikanime.studio and Hakurei, has the same states and `next`, but React holds
   them. Atoms would add 46 kB to a page that has none
