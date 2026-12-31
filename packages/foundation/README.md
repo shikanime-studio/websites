@@ -37,6 +37,7 @@ and this package puts the rest around it:
 | `./task`           | `Task`: how far something is that someone asked for                             |
 | `./use-task`       | `useTask`: does it, and tells how far it is                                     |
 | `./use-change`     | `useChange`: the same, with a toast when it fails                               |
+| `./copying`        | `Copying`: how a copy went, for as long as the page should say so               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |

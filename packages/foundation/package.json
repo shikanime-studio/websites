@@ -32,6 +32,7 @@
     "./boites/permission": "./src/boites/permission.ts",
     "./boites/renewed": "./src/boites/renewed.ts",
     "./boites/server": "./src/boites/server.ts",
+    "./copying": "./src/copying.ts",
     "./failed-change": "./src/failed-change.ts",
     "./failure": "./src/failure.ts",
     "./failure-handlers": "./src/failure-handlers.ts",
