@@ -227,6 +227,7 @@ export class FakeStudio {
             ? Effect.succeed(linked)
             : Effect.fail(new SharedModuleNotFound());
         },
+        openPicture: () => Effect.fail(new SharedModuleNotFound()),
         countAdded: () => Effect.void,
       }),
       Layer.succeed(SignedIn, (call) =>

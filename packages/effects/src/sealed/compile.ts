@@ -57,12 +57,23 @@ function effectOf(exported: unknown) {
 }
 
 /** The names that the shaders of an effect can use, and its passes. */
-function partsOf({ sliders, passes = {} }: Readonly<Record<string, unknown>>) {
+function partsOf({
+  sliders,
+  passes = {},
+  pictures = {},
+}: Readonly<Record<string, unknown>>) {
   if (!isRecord(sliders)) throw shapeProblem("sliders must hold the sliders");
   if (!isRecord(passes)) throw shapeProblem("passes must hold the passes");
+  if (!isRecord(pictures)) {
+    throw shapeProblem("pictures must hold the pictures");
+  }
   return {
     passes,
-    named: { sliders: Object.keys(sliders), passes: Object.keys(passes) },
+    named: {
+      sliders: Object.keys(sliders),
+      passes: Object.keys(passes),
+      pictures: Object.keys(pictures),
+    },
   };
 }
 

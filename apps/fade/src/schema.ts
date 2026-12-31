@@ -7,6 +7,7 @@ import {
 } from "@shikanime-studio/foundation/auth/tables";
 import { sql } from "drizzle-orm";
 import {
+  blob,
   index,
   integer,
   primaryKey,
@@ -146,6 +147,27 @@ export const sharedModuleVersions = sqliteTable(
   ],
 );
 
+/**
+ * A picture that a shared effect draws with, for as long as the source of a
+ * kept version names it.
+ */
+export const sharedModulePictures = sqliteTable(
+  "shared_module_picture",
+  {
+    moduleId: text("module_id")
+      .notNull()
+      .references(() => sharedModules.id, { onDelete: "cascade" }),
+    /** The start of its SHA-256, which is what the source calls it. */
+    contentHash: text("content_hash").notNull(),
+    contents: blob("contents", { mode: "buffer" }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.moduleId, table.contentHash] }),
+    index("shared_module_picture_content").on(table.contentHash),
+  ],
+);
+
 /** What someone finds wrong with a module, until an admin looked at it. */
 export const sharedModuleReports = sqliteTable(
   "shared_module_report",
@@ -173,5 +195,6 @@ export interface Schema extends Record<string, unknown> {
   projectInvitations: typeof projectInvitations;
   sharedModules: typeof sharedModules;
   sharedModuleVersions: typeof sharedModuleVersions;
+  sharedModulePictures: typeof sharedModulePictures;
   sharedModuleReports: typeof sharedModuleReports;
 }

@@ -10,6 +10,7 @@ import {
   toShaderRange,
 } from "../passes/color-range";
 import { PeoplePartSchema } from "./people";
+import { PictureIdSchema } from "./picture-id";
 
 const shape = { softness: Schema.Finite, inverted: Schema.Boolean };
 
@@ -106,11 +107,6 @@ export const ReshapeStrokeSchema = Schema.Struct({
   ),
 });
 export type ReshapeStroke = typeof ReshapeStrokeSchema.Type;
-
-/** Names a picture by what is in it: the start of its SHA-256, in hexadecimal. */
-export const PictureIdSchema = Schema.String.check(
-  Schema.isPattern(/^[0-9a-f]{32}$/),
-);
 
 /** One layer of edits: which modules, how much of the result, and where. */
 export const OverlaySchema = Schema.Struct({

@@ -3,6 +3,7 @@ import type { MutableHashMap } from "effect/MutableHashMap";
 import type { AtomContext } from "effect/reactivity/Atom";
 import type { FileItem } from "../photos/fs";
 import type { Tried, Values } from "./tried";
+import { picturesOf } from "@shikanime-studio/images";
 import { Effect, Semaphore, Stream } from "effect";
 import {
   empty as emptyCards,
@@ -12,6 +13,8 @@ import {
 import { isSome } from "effect/Option";
 import { getOrElse, isInitial, isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { openPictures } from "../backdrops/picture-atoms";
+import { picturesToSend } from "../effects/bring-pictures";
 import { readSource, tryDrawing } from "../effects/try-effect";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
@@ -52,6 +55,15 @@ export const triedEffectAtom = family((tried: Tried) =>
   keepAlive(engineRuntime.atom(makeTried(tried))),
 );
 
+/** The pictures that it draws with, once they are on this device. */
+export const triedPicturesAtom = family((tried: Tried) =>
+  engineRuntime.atom((get) =>
+    Effect.flatMap(get.result(triedEffectAtom(tried)), (effect) =>
+      effect ? picturesToSend(effect) : Effect.succeed([]),
+    ),
+  ),
+);
+
 const movedAtom = family((_: Tried) => make<Values>({}));
 
 /** Where its sliders are. Nothing keeps that once it is not looked at. */
@@ -79,8 +91,14 @@ const shownOn = Effect.fnUntraced(function* (get: AtomContext) {
   if (!item) return yield* Effect.never;
   return (yield* get.result(loadedPhotoAtom(item))).photo;
 });
-const drawnWith = (effect: AddedEffect | null) =>
-  effect ? { added: [effect] } : {};
+const drawnWith = Effect.fnUntraced(function* (
+  { registry }: AtomContext,
+  effect: AddedEffect | null,
+) {
+  if (!effect) return {};
+  const pictures = yield* openPictures(registry, picturesOf(effect));
+  return { added: [effect], pictures };
+});
 
 /** The photo as it is without any plugin. */
 export const untriedAtom = family((longEdge: Edge) =>
@@ -119,7 +137,8 @@ export const cardAtom = family((tried: Tried) =>
       return yield* Effect.gen(function* () {
         const effect = yield* get.result(triedEffectAtom(tried));
         const values = shownValues(tried, slidersOf(tried, effect));
-        const options = { longEdge: CardEdge, ...drawnWith(effect) };
+        const using = yield* drawnWith(get, effect);
+        const options = { longEdge: CardEdge, ...using };
         const overlays = triedGraph(tried, values);
         const { bitmap } = yield* photo.render({ overlays, options });
         setCard(cards, tried, bitmap);
@@ -135,7 +154,8 @@ export const triedAtom = family((tried: Tried) =>
     Effect.gen(function* () {
       const photo = yield* shownOn(get);
       const effect = yield* get.result(triedEffectAtom(tried));
-      const options = { longEdge: PageEdge, ...drawnWith(effect) };
+      const using = yield* drawnWith(get, effect);
+      const options = { longEdge: PageEdge, ...using };
       return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
           overlays: triedGraph(tried, values, effect),

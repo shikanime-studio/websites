@@ -169,7 +169,8 @@ an earlier drawing.
 An overlay can name another `picture`, and a pass is then given that. Load it as
 any photo, and say in the options of a drawing which name stands for which loaded
 photo. Without it the pass is given `null`, and has to do without. A control of
-the kind `picture` tells an app to offer choosing one.
+the kind `picture` tells an app to offer choosing one. An added effect names its
+`pictures` itself, up to `MostPictures`, and they are loaded in the same way.
 
 A frame plugin (`defineFramePlugin`) decides which part of the photo is shown.
 The lowest overlay that has one wins, and its mask and opacity do nothing. Masks

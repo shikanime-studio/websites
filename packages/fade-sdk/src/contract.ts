@@ -1,3 +1,4 @@
+import { PictureIdSchema } from "@shikanime-studio/images/picture-id";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
@@ -25,6 +26,7 @@ import {
   NotAnAdmin,
   Note,
   OpenedModuleSchema,
+  PictureContentsSchema,
   ReviewSchema,
   RoleUnknown,
   SentModuleSchema,
@@ -32,6 +34,7 @@ import {
   SharedModuleNotFound,
   SharedModuleStopped,
   SharesTooMany,
+  UnfitPictures,
   UnfitSettings,
 } from "./shared-module";
 
@@ -103,6 +106,7 @@ const market = RpcGroup.make(
       SharedModuleNotFound,
       SharedModuleStopped,
       SharesTooMany,
+      UnfitPictures,
       UnfitSettings,
     ]),
   }),
@@ -211,6 +215,12 @@ const visitors = RpcGroup.make(
   Rpc.make("openModule", {
     payload: Schema.Struct(inModule),
     success: OpenedModuleSchema,
+    error: SharedModuleNotFound,
+  }),
+  /** A picture that a shared effect draws with. Its id is its hash. */
+  Rpc.make("openPicture", {
+    payload: Schema.Struct({ picture: PictureIdSchema }),
+    success: Schema.Struct({ contents: PictureContentsSchema }),
     error: SharedModuleNotFound,
   }),
   Rpc.make("countAdded", { payload: Schema.Struct(inModule) }),

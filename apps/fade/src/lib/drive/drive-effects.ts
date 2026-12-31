@@ -1,6 +1,8 @@
+import type { SentPicture } from "@shikanime-studio/fade-sdk/shared-module";
 import type { FileEntry, Vfs } from "@shikanime-studio/vfs";
 import type { OwnEffect } from "../effects/own-effects";
 import { MostSource } from "@shikanime-studio/effects";
+import { SentPictureSchema } from "@shikanime-studio/fade-sdk/shared-module";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
 import { OriginSchema } from "../effects/own-effects";
@@ -26,6 +28,8 @@ const DriveEffectSchema = Schema.Struct({
   name: Schema.String.check(Schema.isMaxLength(200)),
   source: Text,
   origin: Schema.optionalKey(OriginSchema),
+  /** What it draws with. The source only names them. */
+  pictures: Schema.optionalKey(Schema.Array(SentPictureSchema)),
 });
 export type DriveEffect = typeof DriveEffectSchema.Type;
 
@@ -39,10 +43,12 @@ export const fileOf = (key: string): string => `${key}${Ending}`;
 export const writeEffect = (
   { key, addedAt, source, origin }: OwnEffect,
   name: string,
+  pictures: readonly SentPicture[] = [],
 ): Option.Option<string> =>
   Schema.encodeOption(Written)({
     ...{ format: 1, key, addedAt, source, name: name.slice(0, 200) },
     ...(origin && { origin }),
+    ...(pictures.length > 0 && { pictures }),
   });
 
 /** Only a file that is called like its effect is one of ours. */
@@ -160,6 +166,31 @@ function offersOf(
     });
 }
 
+/** Writes the file of an effect, over the one that was there if any. */
+const put = Effect.fnUntraced(function* (
+  drive: Drive,
+  {
+    key,
+    text,
+    over,
+    found,
+  }: {
+    readonly key: string;
+    readonly text: string;
+    readonly over: FileEntry | undefined;
+    /** The folder, if there is one already. */
+    readonly found: string | undefined;
+  },
+) {
+  const contents = contentsOf(new Blob([text]));
+  if (over) {
+    yield* drive.replace(over.id, { ...contents, over: over.revision });
+    return;
+  }
+  const folder = found ?? (yield* makeFolder(drive));
+  yield* drive.create({ folder, name: fileOf(key), ...contents });
+});
+
 /** This often in a row at most. The next round tries again. */
 const Attempts = 5;
 
@@ -173,10 +204,15 @@ export const syncEffects = (
   {
     isSent,
     nameOf,
+    picturesOf,
     read,
   }: {
     readonly isSent: boolean;
     readonly nameOf: (effect: OwnEffect) => string;
+    /** What goes along with it. */
+    readonly picturesOf: (
+      effect: OwnEffect,
+    ) => Effect.Effect<readonly SentPicture[]>;
     readonly read: ReadFiles;
   },
 ) =>
@@ -197,16 +233,10 @@ export const syncEffects = (
       else if (standing !== "send") {
         if (theirs) changes.set(key, { theirs, isBoth: standing === "both" });
       } else if (isSent) {
-        const text = Option.getOrUndefined(writeEffect(effect, nameOf(effect)));
-        if (text === undefined) continue;
-        const contents = contentsOf(new Blob([text]));
-        if (file) {
-          const over = file.entry.revision;
-          yield* drive.replace(file.entry.id, { ...contents, over });
-        } else {
-          const folder = found ?? (yield* makeFolder(drive));
-          yield* drive.create({ folder, name: fileOf(key), ...contents });
-        }
+        const pictures = yield* picturesOf(effect);
+        const text = writeEffect(effect, nameOf(effect), pictures);
+        if (Option.isNone(text)) continue;
+        yield* put(drive, { key, text: text.value, over: file?.entry, found });
         settled.set(key, source);
       }
     }

@@ -17,6 +17,12 @@ import {
 } from "../../schema";
 import { emptied, hasVersion } from "./market-store";
 import { faultsOfSettings } from "./settings-faults";
+import {
+  addPicture,
+  checkPictures,
+  dropUnnamed,
+  hasRoom,
+} from "./version-pictures";
 
 /**
  * Sending a module, in one step that a second device can't come between. Each
@@ -58,11 +64,15 @@ const mayGoOn = (db: Database.Db, sending: Sending): SQL => {
     sending.audience === "link" ? sql`not (${isOffered(db)})` : sql`true`;
   return sql`exists (select 1 from ${shared}
       where ${isTheirs(sending)} and ${isFree})
-    and (${times}) < ${MostVersions}`;
+    and (${times}) < ${MostVersions}
+    and ${hasRoom(db, sending.user, sending.pictures ?? [])}`;
 };
 
 /** The first time, while they have room for one more. */
-const addModule = (db: Database.Db, { module, user, content, now }: Sending) =>
+const addModule = (
+  db: Database.Db,
+  { module, user, content, now, pictures = [] }: Sending,
+) =>
   db
     .insert(shared)
     .select(
@@ -70,7 +80,7 @@ const addModule = (db: Database.Db, { module, user, content, now }: Sending) =>
       sql`select ${module}, ${user}, ${content._tag}, 0, ${now}, null, null,
           null, null
         where (select count(*) from ${shared} where user_id = ${user})
-          < ${MostShared}`,
+          < ${MostShared} and ${hasRoom(db, user, pictures)}`,
     )
     .onConflictDoNothing();
 
@@ -182,6 +192,7 @@ export const sendVersion = Effect.fnUntraced(function* (
   ) {
     return yield* new UnfitSettings();
   }
+  yield* checkPictures(version);
   const now = Math.floor((yield* Clock.currentTimeMillis) / 1000);
   const sending = { ...version, user, now };
   const [, , made] = yield* Effect.promise(() =>
@@ -190,6 +201,8 @@ export const sendVersion = Effect.fnUntraced(function* (
       replaceOlder(db, sending),
       addVersion(db, sending),
       bringBack(db, module),
+      ...(version.pictures ?? []).map((one) => addPicture(db, sending, one)),
+      dropUnnamed(db, module),
     ]),
   );
   return made[0]?.number ?? (yield* refusal(db, sending));

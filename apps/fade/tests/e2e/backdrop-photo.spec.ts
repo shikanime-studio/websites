@@ -124,7 +124,9 @@ test("the backdrop is there after a visit, and its absence is told", async ({
     };
     Object.assign(window, { showSaveFilePicker });
   });
-  const missing = page.getByText("isn't on this device");
+  const missing = page
+    .getByText("isn't on this device")
+    .filter({ visible: true });
   await page.getByRole("button", { name: "This device" }).click();
   await expect(missing).toBeVisible();
 

@@ -22,6 +22,7 @@ import {
   sharedModules as shared,
   sharedModuleVersions as versions,
 } from "../../schema";
+import { dropUnnamed } from "./version-pictures";
 
 /**
  * What people share, in Fade's database. Each change says in its own statement
@@ -232,6 +233,7 @@ export const leaveMarket = Effect.fnUntraced(function* (
             sql`exists (select 1 from ${shared} where ${mine})`,
           ),
         ),
+      dropUnnamed(db, module),
     ]),
   );
   if (left.length === 0) return yield* new SharedModuleNotFound();
@@ -419,6 +421,7 @@ export const acceptVersion = Effect.fnUntraced(function* (
             ),
           ),
         ),
+      dropUnnamed(db, seen.module),
     ]),
   );
   if (accepted.length === 0) return yield* new NoLongerWaiting();
@@ -463,6 +466,7 @@ export const stopModule = Effect.fnUntraced(function* (
         .where(
           and(eq(versions.moduleId, module), eq(versions.state, "waiting")),
         ),
+      dropUnnamed(db, module),
       db.delete(reports).where(eq(reports.moduleId, module)),
     ]),
   );

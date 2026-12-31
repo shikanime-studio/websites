@@ -78,12 +78,11 @@ export const readPictures = (
     }),
   );
 
-/** All of a drawing, which stay until the scope closes, or why one can't. */
-export const awaitPictures = Effect.fnUntraced(function* (
+/** These, which stay until the scope closes, or why one can't. */
+export const openPictures = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  overlays: Graph,
+  ids: readonly string[],
 ) {
-  const ids = picturesIn(overlays, registry.get(pluginsAtom));
   const opened = yield* Effect.forEach(
     ids,
     Effect.fnUntraced(function* (id) {
@@ -94,6 +93,10 @@ export const awaitPictures = Effect.fnUntraced(function* (
   );
   return Object.fromEntries(opened);
 });
+
+/** The same for all that a drawing is made with. */
+export const awaitPictures = (registry: AtomRegistry, overlays: Graph) =>
+  openPictures(registry, picturesIn(overlays, registry.get(pluginsAtom)));
 
 export interface ChosenPicture {
   readonly plugin: RenderPlugin;

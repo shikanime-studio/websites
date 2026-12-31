@@ -134,6 +134,10 @@ You can share a [preset that you saved](./presets.md#save-your-own) or an
 6. Look at **Checked just now**. When all of it is good, press **Share** or
    **Send for review**.
 
+An [effect from a picture](./add-effects.md#make-an-effect-from-a-picture) is
+shared with its picture. Only share a picture that you made, or that you may pass
+on.
+
 Your photo isn't sent. Under **What you shared** you see how it went. If the
 studio sent one back, the note says what to change.
 
