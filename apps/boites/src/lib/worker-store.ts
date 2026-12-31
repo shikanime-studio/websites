@@ -31,10 +31,11 @@ export const workerStore = (): Store => {
       // Google is the only one yet.
       ownOf: (person) => googleOf({ db, policy }, person),
     },
-    quotaOf: (person) => limitOf({ binding: flags, person, limit: "boxBytes" }),
+    quotaOf: (person) =>
+      limitOf({ provider: flags, person, limit: "boxBytes" }),
     creditRoomOf: (who) =>
       Effect.provide(creditRoomOf(who, policy), workerCredit),
-    mostOfAll: studioLimitOf({ binding: flags, limit: "boitesBytes" }),
+    mostOfAll: studioLimitOf({ provider: flags, limit: "boitesBytes" }),
     policy,
   };
 };

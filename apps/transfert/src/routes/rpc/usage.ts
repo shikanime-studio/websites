@@ -1,3 +1,4 @@
+import { flagshipProvider } from "@shikanime-studio/flags/cloudflare";
 import { limitOf } from "@shikanime-studio/flags/server";
 import { answerUsage } from "@shikanime-studio/sdk/usage-server";
 import { createFileRoute } from "@tanstack/react-router";
@@ -21,7 +22,11 @@ export const Route = createFileRoute("/rpc/usage")({
               {
                 db: createD1Database(),
                 mostOf: (person, limit) =>
-                  limitOf({ binding: env.FLAGS, person, limit }),
+                  limitOf({
+                    provider: flagshipProvider(env.FLAGS),
+                    person,
+                    limit,
+                  }),
               },
               subject,
             ),
