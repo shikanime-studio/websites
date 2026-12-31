@@ -2,8 +2,8 @@ import type { Asked } from "./plan";
 import type { Build, PageCaches } from "./worker";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { makeCaches } from "./caches-fixture";
 import { shellHeader } from "./shell";
+import { makeCaches } from "./testings/caches";
 import { studioWorker } from "./worker";
 
 const origin = "https://app.example";

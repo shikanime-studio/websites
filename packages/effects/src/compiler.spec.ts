@@ -6,7 +6,6 @@ import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import inBetween from "../examples/in-between.ts?raw";
-import { anyRequest } from "./added-action-fixture";
 import {
   askToAct,
   askToDescribe,
@@ -15,8 +14,9 @@ import {
   EffectProblem,
 } from "./compiler";
 import { MostSource } from "./limits";
-import { anyAnswer } from "./sealed/answer-fixture";
 import { actionIn, changesOf, effectIn, serverLayer } from "./sealed/server";
+import { anyRequest } from "./testings/added-action";
+import { anyAnswer } from "./testings/answer";
 
 const protocolOver = (port: MessagePort) =>
   RpcClient.layerProtocolWorker({ size: 1 }).pipe(

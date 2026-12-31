@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { point } from "./live-fixture";
+import { point } from "../../testings/places";
 import { boundsOf, initialOf } from "./live-map";
 
 describe("boundsOf", () => {

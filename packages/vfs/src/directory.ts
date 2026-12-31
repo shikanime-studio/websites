@@ -1,6 +1,6 @@
 import type { Entry, FileEntry, FolderEntry } from "./entry";
 import type { ReadError } from "./errors";
-import type { Change, Contents, NewContents, NewFile } from "./vfs";
+import type { Change, Contents, NewContents, NewFile, Part } from "./vfs";
 import { Effect, Exit, Layer, Stream } from "effect";
 import {
   Changed,
@@ -120,9 +120,24 @@ const patchFile = (
     }),
   );
 
-export function makeDirectory(
-  directory: FileSystemDirectoryHandle,
-): typeof Vfs.Service {
+const folderEntry = (id: string): FolderEntry => ({
+  ...{ kind: "folder", id, name: split(id).name },
+});
+
+/** What a folder holds, or nothing for a file that is gone since. */
+const childOf =
+  (folder: string) =>
+  (child: FileSystemHandle): Effect.Effect<readonly Entry[], ReadError> => {
+    const id = join(folder, child.name);
+    if (!isFile(child)) return Effect.succeed([folderEntry(id)]);
+    return attempt(id, () => child.getFile()).pipe(
+      Effect.map((found) => [entryOf(id, found)]),
+      Effect.catchTag("NotFound", () => Effect.succeed([])),
+    );
+  };
+
+/** Finds things in the folder by their ids. */
+function handlesIn(directory: FileSystemDirectoryHandle) {
   const openFolder = (id: string) =>
     attempt(id, async () => {
       let folder = directory;
@@ -142,9 +157,6 @@ export function makeDirectory(
     Effect.flatMap(openFile(id), (handle) =>
       attempt(id, () => handle.getFile()),
     );
-  const folderEntry = (id: string): FolderEntry => ({
-    ...{ kind: "folder", id, name: split(id).name },
-  });
   const isThere = (found: Effect.Effect<unknown, ReadError>) =>
     found.pipe(
       Effect.as(true),
@@ -156,100 +168,109 @@ export function makeDirectory(
     }
   });
 
+  return { openFolder, openFile, file, checkFree };
+}
+
+type Handles = ReturnType<typeof handlesIn>;
+
+const readsOf = ({ openFolder, file }: Handles) => ({
+  list: Effect.fnUntraced(function* (folder: string) {
+    const handle = yield* openFolder(folder);
+    const found = yield* Stream.fromAsyncIterable(handle.values(), (cause) =>
+      reasonOf(cause, folder),
+    ).pipe(Stream.runCollect);
+    const entries = yield* Effect.forEach(found, childOf(folder), {
+      concurrency: 16,
+    });
+    return entries.flat();
+  }),
+  stat: (id: string) =>
+    file(id).pipe(
+      Effect.map((found) => entryOf(id, found)),
+      Effect.catchTag("NotFound", () =>
+        Effect.as(openFolder(id), folderEntry(id)),
+      ),
+    ),
+  // By reference: a browser reads a file only where it is looked at.
+  file,
+  read: (id: string, part?: Part) =>
+    Stream.unwrap(
+      Effect.map(file(id), (found) => {
+        const { offset, length } = part ?? { offset: 0, length: found.size };
+        return Stream.fromReadableStream({
+          evaluate: () => found.slice(offset, offset + length).stream(),
+          onError: (cause) => reasonOf(cause, id),
+        });
+      }),
+    ),
+});
+
+/** Writes files, each in one step. */
+const writesOf = ({ openFolder, openFile, file, checkFree }: Handles) => ({
+  create: Effect.fnUntraced(function* <E>(added: NewFile<E>) {
+    const id = join(added.folder, added.name);
+    const parent = yield* openFolder(added.folder);
+    yield* checkFree(id, added.name);
+    const handle = yield* attemptWrite(id, () =>
+      parent.getFileHandle(added.name, { create: true }),
+    );
+    // Until it is written, the file is there and empty.
+    const undo = Effect.tryPromise(() => parent.removeEntry(added.name));
+    yield* pour(id, handle, added).pipe(
+      Effect.onExit((exit) =>
+        Exit.isSuccess(exit) ? Effect.void : Effect.ignore(undo),
+      ),
+    );
+    return entryOf(id, yield* file(id));
+  }),
+  replace: Effect.fnUntraced(function* <E>(
+    id: string,
+    contents: NewContents<E>,
+  ) {
+    const handle = yield* openFile(id);
+    yield* checkRevision(id, yield* file(id), contents.over);
+    yield* pour(id, handle, contents);
+    return entryOf(id, yield* file(id));
+  }),
+  patch: Effect.fnUntraced(function* (id: string, change: Change) {
+    const handle = yield* openFile(id);
+    const now = yield* file(id);
+    yield* checkRevision(id, now, change.over);
+    yield* patchFile(id, handle, now, change);
+    return entryOf(id, yield* file(id));
+  }),
+});
+
+const foldersOf = ({ openFolder, checkFree }: Handles) => ({
+  makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
+    const id = join(folder, name);
+    const parent = yield* openFolder(folder);
+    yield* checkFree(id, name);
+    yield* attemptWrite(id, () =>
+      parent.getDirectoryHandle(name, { create: true }),
+    );
+    return folderEntry(id);
+  }),
+  remove: Effect.fnUntraced(function* (id: string) {
+    const { folder, name } = split(id);
+    // There is always a root.
+    if (name === "") return yield* new NotFound({ id });
+    const parent = yield* openFolder(folder);
+    yield* attempt(id, () => parent.removeEntry(name, { recursive: true }));
+  }),
+});
+
+export function makeDirectory(
+  directory: FileSystemDirectoryHandle,
+): typeof Vfs.Service {
+  const handles = handlesIn(directory);
   return Vfs.from({
     // Another program can write between the check and the write.
     abilities: { isShared: false, isOffline: true, isGuarded: false },
     root: Root,
-    list: Effect.fnUntraced(function* (folder: string) {
-      const handle = yield* openFolder(folder);
-      const found = yield* Stream.fromAsyncIterable(handle.values(), (cause) =>
-        reasonOf(cause, folder),
-      ).pipe(Stream.runCollect);
-      const entries = yield* Effect.forEach(
-        found,
-        (child): Effect.Effect<readonly Entry[], ReadError> => {
-          const id = join(folder, child.name);
-          if (!isFile(child)) return Effect.succeed([folderEntry(id)]);
-          return attempt(id, () => child.getFile()).pipe(
-            Effect.map((found) => [entryOf(id, found)]),
-            // Gone since it was listed.
-            Effect.catchTag("NotFound", () => Effect.succeed([])),
-          );
-        },
-        { concurrency: 16 },
-      );
-      return entries.flat();
-    }),
-    stat: (id) =>
-      file(id).pipe(
-        Effect.map((found) => entryOf(id, found)),
-        Effect.catchTag("NotFound", () =>
-          Effect.as(openFolder(id), folderEntry(id)),
-        ),
-      ),
-    // By reference: a browser reads a file only where it is looked at.
-    file,
-    read: (id, part) =>
-      Stream.unwrap(
-        Effect.map(file(id), (found) => {
-          const { offset, length } = part ?? { offset: 0, length: found.size };
-          return Stream.fromReadableStream({
-            evaluate: () => found.slice(offset, offset + length).stream(),
-            onError: (cause) => reasonOf(cause, id),
-          });
-        }),
-      ),
-    create: Effect.fnUntraced(function* <E>(added: NewFile<E>) {
-      const id = join(added.folder, added.name);
-      const parent = yield* openFolder(added.folder);
-      yield* checkFree(id, added.name);
-      const handle = yield* attemptWrite(id, () =>
-        parent.getFileHandle(added.name, { create: true }),
-      );
-      // Until it is written, the file is there and empty.
-      yield* pour(id, handle, added).pipe(
-        Effect.onExit((exit) =>
-          Exit.isSuccess(exit)
-            ? Effect.void
-            : Effect.ignore(
-                Effect.tryPromise(() => parent.removeEntry(added.name)),
-              ),
-        ),
-      );
-      return entryOf(id, yield* file(id));
-    }),
-    replace: Effect.fnUntraced(function* <E>(
-      id: string,
-      contents: NewContents<E>,
-    ) {
-      const handle = yield* openFile(id);
-      yield* checkRevision(id, yield* file(id), contents.over);
-      yield* pour(id, handle, contents);
-      return entryOf(id, yield* file(id));
-    }),
-    patch: Effect.fnUntraced(function* (id: string, change: Change) {
-      const handle = yield* openFile(id);
-      const now = yield* file(id);
-      yield* checkRevision(id, now, change.over);
-      yield* patchFile(id, handle, now, change);
-      return entryOf(id, yield* file(id));
-    }),
-    makeFolder: Effect.fnUntraced(function* (folder: string, name: string) {
-      const id = join(folder, name);
-      const parent = yield* openFolder(folder);
-      yield* checkFree(id, name);
-      yield* attemptWrite(id, () =>
-        parent.getDirectoryHandle(name, { create: true }),
-      );
-      return folderEntry(id);
-    }),
-    remove: Effect.fnUntraced(function* (id: string) {
-      const { folder, name } = split(id);
-      // There is always a root.
-      if (name === "") return yield* new NotFound({ id });
-      const parent = yield* openFolder(folder);
-      yield* attempt(id, () => parent.removeEntry(name, { recursive: true }));
-    }),
+    ...readsOf(handles),
+    ...writesOf(handles),
+    ...foldersOf(handles),
   });
 }
 

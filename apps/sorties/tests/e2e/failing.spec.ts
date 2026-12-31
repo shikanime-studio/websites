@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { idOfSortie, person, plan, whenAlive } from "./people";
+import { idOfSortie, person, plan } from "../testings/people";
 
 /** What someone reads when Sorties can't do what they ask. */
 
@@ -16,7 +17,7 @@ test("the number of a sortie of someone else leads nowhere", async ({
   const title = await generated("Title", titles);
   await plan(await person(browser, host!), { title });
   const { page } = await person(browser, other!);
-  await page.goto(`/sorties/${idOfSortie(title)}`);
+  await page.goto(`/sorties/${await idOfSortie(title)}`);
   await expect(
     page.getByRole("heading", { name: "This page doesn't exist" }),
   ).toBeVisible();

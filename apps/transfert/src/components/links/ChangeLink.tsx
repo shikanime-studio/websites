@@ -53,6 +53,26 @@ export function ChangeLink({
   );
 }
 
+/** What it says now, without the password, which nobody can read any more. */
+const draftOf = ({ title, message }: TransferRow): Draft => ({
+  title,
+  message,
+  password: "",
+  days: null,
+  recipients: noRecipients,
+});
+
+/** What is different, where the password and the days may stay as they are. */
+const changeOf = (draft: Draft, isOpened: boolean) => {
+  const password = isOpened ? null : draft.password || undefined;
+  return {
+    title: draft.title.trim(),
+    message: draft.message.trim(),
+    ...(password === undefined ? {} : { password }),
+    ...(draft.days === null ? {} : { days: draft.days }),
+  };
+};
+
 function ChangeForm({
   row,
   onClose,
@@ -60,48 +80,20 @@ function ChangeForm({
 }: Omit<ChangeLinkProps, "isOpen">) {
   const t = useWords();
   const attempt = useAttempt();
-  const day = useDay();
-  const [draft, setDraft] = useState<Draft>({
-    title: row.title,
-    message: row.message,
-    password: "",
-    days: null,
-    recipients: noRecipients,
-  });
+  const [draft, setDraft] = useState(() => draftOf(row));
   const [isOpened, setIsOpened] = useState(false);
-  const hasPassword = row.access === "password";
 
   async function save() {
-    const password = isOpened ? null : draft.password || undefined;
-    const change = client.changeTransfer(row.id, {
-      title: draft.title.trim(),
-      message: draft.message.trim(),
-      ...(password === undefined ? {} : { password }),
-      ...(draft.days === null ? {} : { days: draft.days }),
-    });
-    if (!(await attempt(change))) return;
+    const change = changeOf(draft, isOpened);
+    if (!(await attempt(client.changeTransfer(row.id, change)))) return;
     onChanged();
     onClose();
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <LinkFields
-        draft={draft}
-        end={{
-          label: t("change.end"),
-          keep: t("change.keepEnd", { date: day(row.expiresAt) }),
-          inDays: (days) => t("change.fromToday", { days }),
-        }}
-        onChange={setDraft}
-        password={{
-          label: t(hasPassword ? "change.password" : "details.password"),
-          hint: hasPassword
-            ? t("change.keepPassword")
-            : t("details.passwordHint", { count: MIN_PASSWORD_LENGTH }),
-        }}
-      />
-      {hasPassword ? (
+      <ChangedFields draft={draft} onChange={setDraft} row={row} />
+      {row.access === "password" ? (
         <CheckboxInput
           label={t("change.noPassword")}
           onChange={setIsOpened}
@@ -116,5 +108,36 @@ function ChangeForm({
         width="100%"
       />
     </div>
+  );
+}
+
+function ChangedFields({
+  row,
+  draft,
+  onChange,
+}: {
+  row: TransferRow;
+  draft: Draft;
+  onChange: (draft: Draft) => void;
+}) {
+  const t = useWords();
+  const day = useDay();
+  const hasPassword = row.access === "password";
+  return (
+    <LinkFields
+      draft={draft}
+      end={{
+        label: t("change.end"),
+        keep: t("change.keepEnd", { date: day(row.expiresAt) }),
+        inDays: (days) => t("change.fromToday", { days }),
+      }}
+      onChange={onChange}
+      password={{
+        label: t(hasPassword ? "change.password" : "details.password"),
+        hint: hasPassword
+          ? t("change.keepPassword")
+          : t("details.passwordHint", { count: MIN_PASSWORD_LENGTH }),
+      }}
+    />
   );
 }

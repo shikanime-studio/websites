@@ -27,7 +27,7 @@ const tabOf = (id: string): string | undefined => {
 const toolPanels = allToolsOf(
   "library",
   ownTools.filter(({ id }) => id !== ReleasesId),
-).flatMap(({ id, label, order, isFor, isForDrive }): readonly Panel[] => {
+).flatMap(({ id, label, order, isFor }): readonly Panel[] => {
   // Only the modules are called by themselves, and none is in the Library.
   if (typeof label !== "string") return [];
   const host = tabOf(id);
@@ -40,7 +40,6 @@ const toolPanels = allToolsOf(
       ...(isFor && {
         isFor: (photo) => photo !== null && isFor(photo),
       }),
-      ...(isForDrive && { isForDrive }),
       Show: LibraryTool,
     },
   ];

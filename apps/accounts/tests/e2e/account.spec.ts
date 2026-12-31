@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
-import { NAME, signIn, whenAlive } from "../testings/sign-in";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { NAME, signIn } from "../testings/sign-in";
 import { test } from "../testings/without-google";
 
 test("a signed-in user lands on the overview of the account", async ({

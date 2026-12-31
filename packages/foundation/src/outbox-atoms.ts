@@ -18,48 +18,86 @@ import { CONNECTION_TOAST } from "./toast-ids";
 /** What reads the changes that wait. */
 const waitingKey = "studio-changes";
 
+const together = { concurrent: true };
+const changed = invalidate([waitingKey]);
+
 /**
- * The changes of an app that can be made without a connection. Only what the
- * server can be told twice belongs here: see `Delivery`.
+ * Whose change it is. A page can be used before it knows who is there: a change
+ * that is nobody's would be kept, and never sent.
  */
-export function studioOutbox<C, I, E, Refusal, RI, R, ER>({
-  runtime,
-  schema,
+const ownerOf = Effect.fnUntraced(function* (
+  get: Atom.FnContext,
+  { userAtom }: Pick<StudioSession, "userAtom">,
+) {
+  const user = yield* Effect.option(get.result(userAtom));
+  const owner = Option.getOrNull(user)?.id;
+  return owner === undefined ? yield* new NotSignedIn() : owner;
+});
+
+interface OutboxOptions<C, I, E, Refusal, RI, R, ER> extends Omit<
+  Outbox.Delivery<C, E, Refusal, RI>,
+  "deliver" | "whoAsks"
+> {
+  /** Of the app's `Client`. */
+  readonly runtime: Atom.AtomRuntime<R, ER>;
+  /** A change is read with it later on, maybe by a newer build of the app. */
+  readonly schema: Schema.Codec<C, I>;
+  readonly deliver: (change: C) => Effect.Effect<unknown, E, R>;
+  /** The reactivity keys of what has to be read again after a change. */
+  readonly touches: (change: C) => readonly unknown[];
+  readonly session: Pick<StudioSession, "userAtom" | "whoAsks">;
+  /** Where the changes wait. */
+  readonly store?: typeof Outbox.deviceStore;
+}
+
+/** The outbox itself, which delivers with what the app's client needs. */
+const boxOf = <C, I, E, Refusal, RI, R, ER>({
   deliver,
-  touches,
   session,
   store = Outbox.deviceStore,
-  ...delivery
-}: Omit<Outbox.Delivery<C, E, Refusal, RI>, "deliver" | "whoAsks"> & {
-  /** Of the app's `Client`. */
-  runtime: Atom.AtomRuntime<R, ER>;
-  /** A change is read with it later on, maybe by a newer build of the app. */
-  schema: Schema.Codec<C, I>;
-  deliver: (change: C) => Effect.Effect<unknown, E, R>;
-  /** The reactivity keys of what has to be read again after a change. */
-  touches: (change: C) => readonly unknown[];
-  session: Pick<StudioSession, "userAtom" | "whoAsks">;
-  /** Where the changes wait. */
-  store?: typeof Outbox.deviceStore;
-}) {
-  const box = Effect.contextWith((context: Context.Context<R>) =>
+  ...options
+}: OutboxOptions<C, I, E, Refusal, RI, R, ER>) =>
+  Effect.contextWith((context: Context.Context<R>) =>
     Effect.succeed(
       Outbox.make({
+        ...options,
         store,
-        schema,
-        ...delivery,
-        deliver: (change) => Effect.provide(deliver(change), context),
+        deliver: (change: C) => Effect.provide(deliver(change), context),
         whoAsks: session.whoAsks,
       }),
     ),
   );
-  const together = { concurrent: true };
-  const changed = invalidate([waitingKey]);
+
+/**
+ * The changes of an app that can be made without a connection. Only what the
+ * server can be told twice belongs here: see `Delivery`.
+ */
+export function studioOutbox<C, I, E, Refusal, RI, R, ER>(
+  options: OutboxOptions<C, I, E, Refusal, RI, R, ER>,
+) {
+  const { runtime, session, touches } = options;
+  const box = boxOf(options);
 
   const send = Effect.fnUntraced(function* (owner: string) {
     const taken = yield* (yield* box).send(owner);
     yield* invalidate([waitingKey, ...taken.flatMap(touches)]);
   });
+  const perform = Effect.fnUntraced(function* (change: C, get: Atom.FnContext) {
+    const owner = yield* ownerOf(get, session);
+    const outcome = yield* (yield* box).perform(owner, change);
+    if (outcome === "sent") yield* invalidate([...touches(change)]);
+    return outcome;
+  }, Effect.ensuring(changed));
+  const drop = (id: string) =>
+    Effect.andThen(
+      Effect.flatMap(box, (kept) => kept.drop(id)),
+      changed,
+    );
+  const again = ({ owner, id }: { owner: string; id: string }) =>
+    Effect.andThen(
+      Effect.flatMap(box, (kept) => kept.again(id)),
+      send(owner),
+    );
 
   return {
     waitingAtom: Atom.family((owner: string) =>
@@ -67,37 +105,10 @@ export function studioOutbox<C, I, E, Refusal, RI, R, ER>({
         .atom(Effect.flatMap(box, ({ list }) => list(owner)))
         .pipe(Atom.withReactivity([waitingKey])),
     ),
-    performAtom: runtime.fn<C>()(
-      (change, get) =>
-        Effect.gen(function* () {
-          // A page can be used before it knows who is there. A change that is
-          // nobody's would be kept, and never sent.
-          const user = yield* Effect.option(get.result(session.userAtom));
-          const owner = Option.getOrNull(user)?.id;
-          if (owner === undefined) {
-            return yield* new NotSignedIn();
-          }
-          const outcome = yield* (yield* box).perform(owner, change);
-          if (outcome === "sent") yield* invalidate([...touches(change)]);
-          return outcome;
-        }).pipe(Effect.ensuring(changed)),
-      together,
-    ),
+    performAtom: runtime.fn<C>()(perform, together),
     sendAtom: runtime.fn<string>()(send, together),
-    dropAtom: runtime.fn<string>()(
-      (id) =>
-        Effect.flatMap(box, ({ drop }) => drop(id)).pipe(
-          Effect.andThen(changed),
-        ),
-      together,
-    ),
-    againAtom: runtime.fn<{ owner: string; id: string }>()(
-      ({ owner, id }) =>
-        Effect.flatMap(box, ({ again }) => again(id)).pipe(
-          Effect.andThen(send(owner)),
-        ),
-      together,
-    ),
+    dropAtom: runtime.fn<string>()(drop, together),
+    againAtom: runtime.fn<{ owner: string; id: string }>()(again, together),
   };
 }
 

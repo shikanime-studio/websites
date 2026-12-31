@@ -26,7 +26,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./drizzle`          | `studioDatabase`                                                   | `drizzle.config.ts` of a D1 database    |
 | `./tables`           | `faultsOfSchema`                                                   | `src/schema.spec.ts` of a database      |
 | `./database-in-memory` | `databaseInMemory` | tests of what a D1 database keeps |
-| `./local-database` | `changeRows`, `changeDatabase` | `tests/testings` |
+| `./local-database` | `changeRows`, `askDatabase`, `changeDatabase` | `tests/testings` |
+| `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
 ## A new app
@@ -58,6 +59,9 @@ export default studioBrowserTests({ app: "reiya" });
 `@vitest/browser-playwright` and, to render, `vitest-browser-react`. The plugin
 of TanStack Start is not there, so `src/start-on-page.ts` stands in for what
 components use of it.
+
+Each of those files starts with nothing in `localStorage` and `sessionStorage`
+(`src/empty-storage.ts`), as they share one page address.
 
 Give the app a port of its own in `packages/design/src/ports.ts`. `pnpm dev`, the
 browser tests and the other apps all take it from there.

@@ -6,7 +6,5 @@ export const settingsSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     /** The section that is open. */
     section: Address.orNothing(Address.text),
-    /** How connecting a Google Drive went, which leads back here. */
-    google: Address.orNothing(Schema.Literal("refused")),
   }),
 );

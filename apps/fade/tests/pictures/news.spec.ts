@@ -11,6 +11,7 @@ import {
   openSettings,
   search,
 } from "../e2e/folder";
+import { FakeSorties } from "../e2e/sorties";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -145,6 +146,32 @@ test("Boites as the drive, in the settings", async ({ context, page }) => {
   ).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "boites");
+});
+
+/** Three sorties, the nearest one first. */
+const threeSorties = [
+  ["Shooting at the lake", "2027-05-08T14:00", "Annecy"],
+  ["Spring convention", "2027-05-22", "Lyon"],
+  ["Picnic with everyone", null, null],
+] as const;
+
+test("which sortie the photos are for", async ({ page, context }) => {
+  await page.setViewportSize(Wide);
+  await new FakeSorties(
+    threeSorties.map(([title, startsLocal, place]) => ({
+      ...{ title, startsLocal, place, token: title },
+    })),
+  ).serve(context);
+  await openFolder(page, ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture));
+  await enter(page, "Library");
+  await page.keyboard.press("Control+a");
+  await enter(page, "Export");
+  await page.getByRole("button", { name: "A sortie", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: /sortie/ }).getByRole("radio"),
+  ).toHaveCount(3);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "sortie");
 });
 
 test("how Fade is doing, in graphs", async ({ page }) => {

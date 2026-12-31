@@ -7,7 +7,7 @@ import { Spot } from "@shikanime-studio/guide";
 import { Option } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { GuideAddress } from "../../guide/guide";
-import { isPlain } from "../../guide/press";
+import { pressedLink } from "../../guide/press";
 
 interface GuideTextProps {
   /** Null when there is no such page. */
@@ -16,12 +16,20 @@ interface GuideTextProps {
   onOpen: (spot: Spot.Spot) => void;
 }
 
-/** A page of the guide, from the heading that was asked for. */
-export function GuideText({ html, spot, onOpen }: GuideTextProps) {
-  const words = useStudioWords();
-  const textRef = useRef<HTMLElement>(null);
-  const [picture, setPicture] = useState<LightboxMedia>();
+/** Where a link of a page leads: to a picture, or elsewhere in the guide. */
+function targetOf(link: HTMLAnchorElement, { path }: Spot.Spot) {
+  const shown = link.querySelector("img");
+  if (shown) return { picture: { src: link.href, alt: shown.alt } };
+  const written = link.getAttribute("href") ?? "";
+  const next = written.startsWith("#")
+    ? { path, part: decodeURIComponent(written.slice(1)) }
+    : Option.getOrUndefined(Spot.fromAddress(GuideAddress, new URL(link.href)));
+  return next && { next };
+}
 
+/** Shows the text from the heading that was asked for, or from its start. */
+function useTextAt({ html, spot }: Pick<GuideTextProps, "html" | "spot">) {
+  const textRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const { part } = spot;
     const heading = part
@@ -29,22 +37,22 @@ export function GuideText({ html, spot, onOpen }: GuideTextProps) {
       : null;
     (heading ?? textRef.current)?.scrollIntoView({ block: "start" });
   }, [spot, html]);
+  return textRef;
+}
+
+/** A page of the guide, from the heading that was asked for. */
+export function GuideText({ html, spot, onOpen }: GuideTextProps) {
+  const words = useStudioWords();
+  const textRef = useTextAt({ html, spot });
+  const [picture, setPicture] = useState<LightboxMedia>();
 
   const follow = (event: MouseEvent) => {
-    const { target } = event;
-    const link = target instanceof Element ? target.closest("a") : null;
-    if (!link || !isPlain(event)) return;
-    const shown = link.querySelector("img");
-    const written = link.getAttribute("href") ?? "";
-    const next = written.startsWith("#")
-      ? { path: spot.path, part: decodeURIComponent(written.slice(1)) }
-      : Option.getOrUndefined(
-          Spot.fromAddress(GuideAddress, new URL(link.href)),
-        );
-    if (!shown && !next) return;
+    const link = pressedLink(event);
+    const target = link && targetOf(link, spot);
+    if (!target) return;
     event.preventDefault();
-    if (shown) setPicture({ src: link.href, alt: shown.alt });
-    else if (next) onOpen(next);
+    if (target.picture) setPicture(target.picture);
+    else onOpen(target.next);
   };
 
   if (html === null) return <EmptyState title={words.guideNone} isCompact />;

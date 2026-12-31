@@ -5,7 +5,8 @@ import {
   chooseInNavbar,
   settingsKey,
 } from "@shikanime-studio/config/settings-page";
-import { makeQuickly, person, whenAlive } from "./people";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { makeQuickly, person } from "../testings/people";
 
 const PHONE = { width: 390, height: 844 };
 

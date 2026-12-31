@@ -8,7 +8,7 @@ import {
   boitesToken,
   hasBoitesAccess,
 } from "@shikanime-studio/foundation/boites/access";
-import { openBoites } from "@shikanime-studio/foundation/boites/permission";
+import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { Plugin } from "@shikanime-studio/plugins";
 import {
   makeTiers,
@@ -18,11 +18,10 @@ import {
   privateTier,
   Vfs,
 } from "@shikanime-studio/vfs";
-import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Schema, Scope } from "effect";
 import { family } from "effect/reactivity/Atom";
 import { tokenOfProject } from "../boites/project-access";
-import { BOITES_SITE, TRANSFERT_SITE } from "../config";
+import { BOITES_SITE } from "../config";
 import { keepOwner, keptOwner } from "./drive-owner";
 
 /** The drive gave no access, whatever it is. */
@@ -57,11 +56,6 @@ export interface Drive {
   readonly whose?: Effect.Effect<string | null, ReadError>;
   /** Whether its access ends by itself, and `connect` gives it again. */
   readonly isRenewed: boolean;
-  /**
-   * Fade no longer keeps anything new there, so it is not offered. The folders
-   * that are from it still open.
-   */
-  readonly isFormer?: boolean;
   /** New files are there at once or not at all, and none waits in the browser. */
   readonly isDirect?: boolean;
   readonly says: {
@@ -73,44 +67,6 @@ export interface Drive {
     readonly silent: MessageKey;
   };
 }
-
-/** Transfert's. What was kept before there was a choice is from this one. */
-export const StudioDrive = "studio";
-
-const usage = driveUsage({ url: TRANSFERT_SITE });
-const whose = Effect.map(usage, ({ whose = null }) => whose);
-
-const studio: Drive = {
-  id: StudioDrive,
-  name: "Transfert",
-  page: `${TRANSFERT_SITE}/drive`,
-  order: 20,
-  files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE })),
-  prepare: Effect.void,
-  connect: Effect.flatMap(whose, (owner) => keepOwner(StudioDrive, owner)).pipe(
-    Effect.mapError((cause) => new ConnectFailed({ cause })),
-  ),
-  whose,
-  disconnect: Effect.void,
-  isRenewed: false,
-  isFormer: true,
-  says: {
-    notConnected: "drive.signedOut.studio",
-    signedOut: "drive.signedOut.studio",
-    silent: "drive.silent.studio",
-  },
-};
-
-/**
- * The folder that the people of a shared project have in Transfert, as a drive
- * of its own. Anyone in the project can open it, without a drive.
- */
-export const sharedDrive = (project: string): Drive => ({
-  ...studio,
-  id: `shared-${encodeURIComponent(project)}`,
-  files: Effect.provide(Vfs, layerDrive({ url: TRANSFERT_SITE, project })),
-  isDirect: true,
-});
 
 /** Nobody chose yet where their files in Boites go, or there is no room. */
 export class NoPlace extends Schema.TaggedError<NoPlace>()("NoPlace", {}) {}
@@ -139,8 +95,10 @@ const findPlace = Effect.gen(function* () {
   Effect.timeout("20 seconds"),
 );
 
+export const BoitesDrive = "boites";
+
 const boites: Drive = {
-  id: "boites",
+  id: BoitesDrive,
   name: "Boites",
   page: BOITES_SITE,
   order: 10,
@@ -151,10 +109,10 @@ const boites: Drive = {
     Effect.ignore({ log: true }),
   ),
   connect: Effect.gen(function* () {
-    if (!hasBoitesAccess()) yield* openBoites;
+    if (!hasBoitesAccess()) yield* boitesPermission.open;
     const person = yield* boitesPerson;
     yield* findPlace;
-    yield* keepOwner("boites", person);
+    yield* keepOwner(BoitesDrive, person);
   }).pipe(Effect.mapError((cause) => new ConnectFailed({ cause }))),
   whose: boitesPerson,
   // The permission stays in Accounts, where it is taken back.
@@ -186,7 +144,7 @@ export const projectDrive = family((project: string): Drive => ({
 }));
 
 /** The drives that Fade comes with. Only one is connected at a time. */
-export const ownDrives: readonly Drive[] = [boites, studio];
+export const ownDrives: readonly Drive[] = [boites];
 
 export const compareDrives = (a: Drive, b: Drive): number => a.order - b.order;
 

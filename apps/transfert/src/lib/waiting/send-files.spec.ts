@@ -3,10 +3,10 @@ import type {
   SendingProgress,
   TransferServer,
 } from "./send-files";
+import { newTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { newTransferId } from "../transfert";
 import { FilesRefused, NoAnswer, SendFiles, sendFiles } from "./send-files";
 
 const transferId = fc

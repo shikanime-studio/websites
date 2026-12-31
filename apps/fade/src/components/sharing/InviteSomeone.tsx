@@ -1,30 +1,32 @@
 import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomSet } from "@effect/atom-react";
+import { useToast } from "@astryxdesign/core/Toast";
+import { useAtom, useAtomMount } from "@effect/atom-react";
 import { EmailSchema } from "@shikanime-studio/fade-sdk/contract";
-import { Option, Schema } from "effect";
+import { Cause, Exit, Option, Schema } from "effect";
 import { useState } from "react";
-import { useChange } from "../../hooks/sharing/useChange";
+import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
-import { Projects } from "../../lib/sharing/sharing-atoms";
-import { Client } from "../../rpc/client";
+import { inviteAtom } from "../../lib/box/box-atoms";
+import { prepareBoitesAtom } from "../../lib/drive/drive-atoms";
 import { RoleSelector } from "./RoleSelector";
 
 const readEmail = Schema.decodeOption(EmailSchema);
 
-/** Invites an address. Only the owner can, and the others see that. */
-export function InviteSomeone({
-  project,
-  isOwner,
-}: {
-  project: string;
-  isOwner: boolean;
-}) {
+/**
+ * Invites an address to the open project. Only the owner can, and the others
+ * see that.
+ */
+export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
   const t = useWords();
-  const invite = useAtomSet(Client.mutation("invite"), { mode: "promiseExit" });
-  const { change, isChanging } = useChange();
+  const why = useWhy();
+  const toast = useToast();
+  // Boites may ask in a window, which has to open at the press.
+  useAtomMount(prepareBoitesAtom);
+  const [{ waiting: isInviting }, invite] = useAtom(inviteAtom, {
+    mode: "promiseExit",
+  });
   const [written, setWritten] = useState("");
   const [role, setRole] = useState<GivenRole>("editor");
   const [isWrong, setIsWrong] = useState(false);
@@ -32,31 +34,19 @@ export function InviteSomeone({
   const send = async () => {
     const email = Option.getOrNull(readEmail(written));
     setIsWrong(email === null);
-    if (email === null || isChanging) return;
-    const isSent = await change(
-      () =>
-        invite({
-          payload: { project, email, role },
-          reactivityKeys: Projects,
-        }),
-      {
-        AlreadyInProject: "sharing.alreadyIn",
-        TooMany: "sharing.tooMany",
-      },
-    );
-    if (isSent) setWritten("");
+    if (email === null || isInviting) return;
+    const exit = await invite({ email, role });
+    if (Exit.isSuccess(exit)) setWritten("");
+    else if (!Cause.hasInterruptsOnly(exit.cause)) {
+      toast({ body: why(exit.cause), type: "error" });
+    }
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Text weight="semibold">{t("sharing.invite")}</Text>
-        <Text size="sm" color="secondary">
-          {t(isOwner ? "sharing.inviteHint" : "sharing.ownerOnly")}
-        </Text>
-      </div>
+    <div className="flex flex-col gap-3">
       <TextInput
         label={t("sharing.email")}
+        description={t(isOwner ? "sharing.inviteHint" : "sharing.ownerOnly")}
         type="email"
         value={written}
         isDisabled={!isOwner}
@@ -69,19 +59,22 @@ export function InviteSomeone({
           status: { type: "error", message: t("sharing.badEmail") },
         })}
       />
-      <RoleSelector
-        label={t("sharing.role")}
-        role={role}
-        isDisabled={!isOwner}
-        onChange={setRole}
-      />
-      <Button
-        label={t("sharing.sendInvitation")}
-        variant="primary"
-        isLoading={isChanging}
-        isDisabled={!isOwner || !written.trim()}
-        onClick={() => void send()}
-      />
+      <div className="flex items-center justify-between gap-2">
+        <RoleSelector
+          label={t("sharing.role")}
+          isLabelHidden
+          role={role}
+          isDisabled={!isOwner}
+          onChange={setRole}
+        />
+        <Button
+          label={t("sharing.sendInvitation")}
+          variant="primary"
+          isLoading={isInviting}
+          isDisabled={!isOwner || !written.trim()}
+          onClick={() => void send()}
+        />
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
 import { Schema } from "effect";
 import * as fc from "fast-check";
-import { dayFromNow, person, plan } from "./people";
+import { dayFromNow, person, plan } from "../testings/people";
 
 /** An assistant that plans with someone, through their own tab of Sorties. */
 

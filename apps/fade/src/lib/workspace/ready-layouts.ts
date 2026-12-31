@@ -32,7 +32,7 @@ const folded = (panels: readonly string[]): Space => ({
 const { left, right } = SideWidth;
 const waves = ["histogram", "waveform", "parade"];
 const about = ["info", "camera", "files"];
-const project = ["project", "sort", "match", "copy", "drive"];
+const project = ["project", "sort", "match", "copy"];
 
 const under = ["steps", "presets"];
 

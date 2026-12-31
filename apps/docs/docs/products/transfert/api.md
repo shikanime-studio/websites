@@ -5,9 +5,8 @@ label: API
 
 # Transfert API
 
-Transfert has five groups of requests: transfers, sending for another studio
-app, the drive, the folders of projects, and where files are kept. The contract
-of the first is
+Transfert has two groups of requests: transfers, and sending for another studio
+app. The contract of the first is
 [`packages/transfert-sdk`](../../../../../packages/transfert-sdk/README.md).
 
 ## Transfers
@@ -94,49 +93,3 @@ Any other one is answered like one that does not exist.
 
 To see how the permission works, read
 [Sending from another app](./architecture.md#sending-from-another-app).
-
-## Drive
-
-For people who connected a Google Drive or are in `DRIVE_OWNERS`, and only for
-their own files. Everyone else gets 403, and someone else's file is answered
-like one that does not exist. The page and programs use it through `layerDrive`
-of `@shikanime-studio/vfs/drive`, which holds the contract too.
-
-| Request under `/api/drive` | What it does                                |
-| -------------------------- | ------------------------------------------- |
-| `GET /usage`               | bytes used, the limit or `null`, and whose  |
-| `GET /folders/:id`         | what a folder holds. The top one is `root`  |
-| `POST /folders/:id`        | makes a folder in it                        |
-| `GET /entries/:id`         | one file or folder                          |
-| `DELETE /entries/:id`      | deletes it, with all it holds               |
-| `GET /entries/:id/content` | the content, or `offset` and `length` of it |
-| `GET /entries/:id/file`    | the same for a browser. `Range`, `?preview` |
-| `POST /uploads`            | begins a new file, or a new content of one  |
-| `PUT /uploads/:id/:part`   | 8 MiB of it, or what is left                |
-| `POST /uploads/:id`        | puts it in place                            |
-| `DELETE /uploads/:id`      | gives it up                                 |
-| `POST /links`              | copies up to 50 files behind a link         |
-
-## The folders of projects
-
-`GET /api/projects` lists those that someone can open. It answers 409 until they
-let Transfert see their projects. The folder of one has all requests of the drive
-but `POST /links`, under `/projects/:project/api/drive`. An entry says `isLocked`
-when who asks can't change it.
-
-Pages of Sorties may use these, and not someone's own drive. An app sends people
-who have yet to let Transfert see their projects to `/projects?from=<its page>`,
-which leads back to Fade or Sorties, and to no other site.
-
-In a program that is `projectFolders()`, and `layerDrive({ project })`. To see
-who may open a folder, read
-[The folders of projects](./architecture.md#the-folders-of-projects).
-
-## Where files are kept
-
-| Request                      | Who       | What it does                                                                           |
-| ---------------------------- | --------- | -------------------------------------------------------------------------------------- |
-| `GET /api/storage`           | signed in | `google`: `unavailable`, `none`, `connected` or `lost`, and `studio`: `none` or `room` |
-| `DELETE /api/storage/google` | signed in | forgets the permission of Google                                                       |
-
-Better Auth connects a Google Drive, at `/api/auth/link-social`.

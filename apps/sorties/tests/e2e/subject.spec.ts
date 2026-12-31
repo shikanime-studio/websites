@@ -3,8 +3,9 @@ import type { Server } from "node:http";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
-import { dayFromNow, person, whenAlive } from "./people";
-import { reiyaPort, startReiya } from "./reiya";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { dayFromNow, person } from "../testings/people";
+import { reiyaPort, startReiya } from "../testings/reiya";
 
 const known = new Map<string, SubjectCard>();
 let reiya: Server;

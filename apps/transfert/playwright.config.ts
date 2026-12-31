@@ -1,8 +1,6 @@
 import process from "node:process";
 import { defineConfig } from "@playwright/test";
-import { googleHere } from "@shikanime-studio/config/stand-in";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { DriveOwner } from "./tests/e2e/people";
 
 const url = developmentSite("transfert");
 
@@ -25,10 +23,6 @@ export default defineConfig({
       CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
       BETTER_AUTH_SECRET: "only-for-the-browser-tests-0123456789",
       ACCOUNTS_CLIENT_SECRET: "unused",
-      DRIVE_OWNERS: DriveOwner,
-      GOOGLE_CLIENT_ID: "client-of-the-tests",
-      GOOGLE_CLIENT_SECRET: "unused",
-      VITE_GOOGLE_API: googleHere,
     },
   },
 });

@@ -70,7 +70,7 @@ All paths are in
 | `src/lib/photos/fs.ts`            | the pickers, and listing and grouping the files     |
 | `src/lib/address.ts`                | what an address of Fade may say, checked            |
 | `src/lib/following.ts`              | keeping the address and the screen the same. Pure   |
-| `src/lib/projects/folder-store.ts`  | what was open last, asking to read it again, and what is synced |
+| `src/lib/projects/folder-store.ts`  | what was open last, and asking to read it again     |
 | `src/lib/export/export-atoms.ts` | which photos are exported, and how far that is      |
 | `src/lib/export/exporters.ts` | what an export format is, and those that Fade writes. Pure |
 | `src/lib/export/file-name.ts` | what an exported file is called, by a pattern. Pure |
@@ -79,17 +79,24 @@ All paths are in
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
 | `src/lib/export/send-link.ts`    | handing the chosen photos over to Transfert         |
+| `src/lib/export/files-to-send.ts` | the chosen photos, drawn when they are asked for   |
+| `src/lib/sorties/send-photos.ts` | sending them to everyone on a sortie                |
+| `src/lib/sorties/server.ts`      | what Fade's server asks Sorties for that            |
 | `src/lib/export/exporting.ts`    | drawing a photo, and marking the version that went out |
 | `src/lib/edits/kept-looks.ts`    | pinning a look that was kept elsewhere. Pure        |
 | `src/lib/projects/old-releases-atoms.ts` | turning the releases of before into pinned versions |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
-| `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
+| `src/lib/box/box-files.ts`       | which photos came to a box, went, or are to be sent. Pure |
+| `src/lib/box/box-ratings.ts`     | putting two ratings together by the last one agreed on |
+| `src/lib/box/box-sidecars.ts`    | the edits and rating of one photo in its box        |
+| `src/lib/box/draw-for-box.ts`    | its small picture there                             |
+| `src/lib/box/box-round.ts`       | one round of sync. Pure but for what it is given    |
+| `src/lib/box/box-atoms.ts`       | when to sync, turning it on, and inviting           |
+| `src/lib/box/box-message.ts`     | the words for what sync does and can't do           |
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
-| `src/lib/drive/shared-atoms.ts`  | shared projects, and what was sent to them          |
-| `src/lib/drive/send-back.ts`     | putting a finished photo in the place of the last   |
-| `src/lib/drive/drive-atoms.ts`   | when to sync, and what came of it                   |
+| `src/lib/drive/drive-atoms.ts`   | which drive is connected, and connecting it         |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
 | `src/lib/masks/shapes.ts`        | the shape of a gradient, and pulling at it          |
 | `src/lib/people/people-atoms.ts` | who is in a photo, and telling the engine           |
@@ -120,11 +127,11 @@ All paths are in
 | `src/lib/devices/device-room.ts` | the Durable Object where the devices of a person find each other |
 | `src/lib/devices/device-drive.ts` | another device, as a drive that one can only look at |
 | `src/lib/devices/device-atoms.ts` | letting other devices in, and which are open now |
-| `src/lib/boites/access.ts`       | the token that lets this page reach Boites          |
-| `src/lib/boites/permission.ts`   | the window where someone allows it                  |
+| `packages/foundation/src/boites/access.ts` | the token that lets this page reach Boites          |
+| `packages/foundation/src/access/permission.ts` | the window where someone allows something in another app |
 | `src/lib/boites/project-access.ts` | the same for the files of a project            |
-| `src/lib/boites/renewed.ts`      | keeps such a token until it is old                  |
-| `src/lib/boites/server.ts`       | how Fade's server gives that token                  |
+| `packages/foundation/src/boites/renewed.ts` | keeps such a token until it is old                  |
+| `packages/foundation/src/boites/server.ts` | how Fade's server gives that token                  |
 | `src/lib/edits/edits-merge.ts`   | putting together the edits of two devices. Pure     |
 | `src/lib/assistant/assistant.ts`     | what an assistant is answered                       |
 | `src/lib/assistant/assistant-tools.ts` | what a tool for assistants is, and the list that plugins add them to |
@@ -162,12 +169,14 @@ All paths are in
 | `src/lib/market/changed-lines.ts` | what one version has that the last one has not. Pure |
 | `src/lib/market/admins.ts` | asks Accounts whether someone is an admin |
 | `src/lib/sharing/shared-projects.ts` | shared projects in the database, and who may do what |
+| `src/lib/sharing/ask-server.ts` | what a page asks about projects, with the reasons of a refusal |
+| `src/lib/projects/project-entries.ts` | the projects of the device and of the server as one list. Pure |
 | `src/lib/project-files/server.ts` | lets the people of a project reach its files in Boites |
 | `src/lib/projects/linked-atoms.ts` | taking in the photos behind a link of Transfert |
 | `src/lib/sharing/project-releases.ts` | what was sent of a shared project with a link, until it ends |
 | `src/lib/sharing/invitations.ts` | inviting people by their address, and their answers |
 | `src/lib/sharing/projects-server.ts` | what the other apps ask about them       |
-| `src/rpc/contract.ts`      | what the pages of shared projects ask the server     |
+| `src/rpc/contract.ts`      | what the pages of Fade ask its server                |
 | `src/schema.ts`            | the tables of its database                          |
 | `src/workers/images.worker.ts` | the worker, which serves `packages/images`      |
 | `src/workers/filler.worker.ts` | another, which finds what covers a removed object |
@@ -216,12 +225,12 @@ All paths are in
 | `fade-ratings`           | IndexedDB      | stars and marks that are not in the files yet      |
 | `fade-rating:<photo>`    | `localStorage` | a rating on its way to IndexedDB   |
 | `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
-| `fade-folder`            | IndexedDB      | what was open last, and what is synced with the drive |
+| `fade-folder`            | IndexedDB      | what was open last                                 |
 | `photos`                 | private file storage | copies of photos that were chosen one by one |
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
-| `fade-drive-owner`, `fade-drive-owner-boites` | `localStorage` | whose files wait for Transfert and for Boites |
+| `fade-drive-owner-boites` | `localStorage` | whose files wait for Boites       |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |

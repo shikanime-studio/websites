@@ -1,5 +1,5 @@
 import type { LimitName } from "@shikanime-studio/flags/plans";
-import type { Platform } from "./drive/drive-fixture";
+import type { Platform } from "./platform-fixture";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,8 +9,8 @@ import { Effect, Struct } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
-import { newPerson, startPlatform } from "./drive/drive-fixture";
 import { limitFor, sendingRules } from "./plan-limits";
+import { newPerson, startPlatform } from "./platform-fixture";
 
 /**
  * The limits as the app reads them, with a database, flags and a pace that are

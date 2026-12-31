@@ -12,16 +12,11 @@ const Listing = Schema.fromJsonString(Schema.Array(EntrySchema));
 
 const nameOf = (folder: string): string => `${encodeURIComponent(folder)}.json`;
 
-/**
- * A place that is far away, whose folders can be listed without a network as
- * they were last seen. Only then: a place that answers, also with a no, is
- * believed, and a no makes it forget the folder. `near` holds a file for each.
- */
-export const makeRemembered = (far: Place, near: Place): Place => {
+/** The folders as they were last seen, with a file in `near` for each. */
+function memoryIn(near: Place) {
   /** What is in `near`, so that the same is not written again. */
   const written = new Map<string, string>();
   const seen = new Map<string, readonly Entry[]>();
-  const inTurn = pageTurn();
 
   const find = (folder: string) =>
     Effect.map(near.list(near.root), (entries) =>
@@ -59,7 +54,13 @@ export const makeRemembered = (far: Place, near: Place): Place => {
     const kept = yield* find(folder);
     if (kept) yield* near.remove(kept.id);
   });
-  /** What this page did itself needs no new look at the folder. */
+  return { seen, remember, recall, forget, inTurn: pageTurn() };
+}
+
+type Memory = ReturnType<typeof memoryIn>;
+
+/** Keeps what this page did itself, which needs no new look at the folder. */
+function updatesOf({ seen, remember, inTurn }: Memory) {
   const update = (
     isIn: (folder: string, entries: readonly Entry[]) => boolean,
     run: (entries: readonly Entry[]) => readonly Entry[],
@@ -83,27 +84,51 @@ export const makeRemembered = (far: Place, near: Place): Place => {
       entries.map((entry) => (entry.id === next.id ? next : entry)),
     );
 
+  return {
+    added,
+    changed,
+    removed: (id: string) =>
+      update(has(id), (entries) => entries.filter((one) => one.id !== id)),
+  };
+}
+
+/** What a folder holds, or held when there is no answer. */
+const listOr = (
+  far: Place,
+  { remember, recall, forget, inTurn }: Memory,
+  folder: string,
+) =>
+  far.list(folder).pipe(
+    Effect.tap((entries) => Effect.ignore(inTurn(remember(folder, entries)))),
+    Effect.tapError(({ _tag }) =>
+      _tag === "Unavailable"
+        ? Effect.void
+        : Effect.ignore(inTurn(forget(folder))),
+    ),
+    Effect.catchTag("Unavailable", (error) =>
+      Effect.mapError(recall(folder), () => error),
+    ),
+  );
+
+const statOr = (far: Place, { seen }: Memory, id: string) =>
+  Effect.catchTag(far.stat(id), "Unavailable", (error) => {
+    const entry = [...seen.values()].flat().find((one) => one.id === id);
+    return entry ? Effect.succeed(entry) : Effect.fail(error);
+  });
+
+/**
+ * A place that is far away, whose folders can be listed without a network as
+ * they were last seen. Only then: a place that answers, also with a no, is
+ * believed, and a no makes it forget the folder. `near` holds a file for each.
+ */
+export const makeRemembered = (far: Place, near: Place): Place => {
+  const memory = memoryIn(near);
+  const { added, changed, removed } = updatesOf(memory);
+
   return Vfs.from({
     ...far,
-    list: (folder) =>
-      far.list(folder).pipe(
-        Effect.tap((entries) =>
-          Effect.ignore(inTurn(remember(folder, entries))),
-        ),
-        Effect.tapError(({ _tag }) =>
-          _tag === "Unavailable"
-            ? Effect.void
-            : Effect.ignore(inTurn(forget(folder))),
-        ),
-        Effect.catchTag("Unavailable", (error) =>
-          Effect.mapError(recall(folder), () => error),
-        ),
-      ),
-    stat: (id) =>
-      Effect.catchTag(far.stat(id), "Unavailable", (error) => {
-        const entry = [...seen.values()].flat().find((one) => one.id === id);
-        return entry ? Effect.succeed(entry) : Effect.fail(error);
-      }),
+    list: (folder) => listOr(far, memory, folder),
+    stat: (id) => statOr(far, memory, id),
     create: <E>(file: NewFile<E>) =>
       Effect.tap(far.create(file), added(file.folder)),
     makeFolder: (folder, name) =>
@@ -111,9 +136,6 @@ export const makeRemembered = (far: Place, near: Place): Place => {
     replace: <E>(id: string, contents: NewContents<E>) =>
       Effect.tap(far.replace(id, contents), changed),
     patch: (id, change) => Effect.tap(far.patch(id, change), changed),
-    remove: (id) =>
-      Effect.tap(far.remove(id), () =>
-        update(has(id), (entries) => entries.filter((one) => one.id !== id)),
-      ),
+    remove: (id) => Effect.tap(far.remove(id), () => removed(id)),
   });
 };

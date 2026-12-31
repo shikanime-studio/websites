@@ -20,6 +20,22 @@ import { AgendaLegend } from "./AgendaLegend";
 import { AgendaWeek } from "./AgendaWeek";
 import { WeekBar } from "./WeekBar";
 
+/** The week that shows: the one in the address, or where the date may be. */
+function useShownWeek(plan: Plan, start: string, now: number) {
+  const { week: asked, showWeek } = useWeekInAddress();
+  const today = wallTime(now, plan.timezone).slice(0, 10);
+  const window = { start, days: plan.windowDays };
+  const weeks = weeksOf(window, today, plan.viewer === "owner");
+  const week =
+    asked === null
+      ? openingWeek(window, today, plan.startsLocal?.slice(0, 10) ?? null)
+      : weekWithin(weekOf(asked, start), weeks);
+  const show = (next: number) => {
+    showWeek(firstDayOf(next, start));
+  };
+  return { week, weeks, show };
+}
+
 /** When people are free, a week at a time. Who runs it presses a time to set it. */
 export function Agenda({
   plan,
@@ -35,31 +51,18 @@ export function Agenda({
   const t = useWords();
   // The page is redrawn when a calendar is read, which is often enough.
   const [now] = useState(() => Date.now());
-  const today = wallTime(now, plan.timezone).slice(0, 10);
   const canChoose = plan.viewer === "owner";
-  const window = { start: windowStartsOn, days: plan.windowDays };
-  const weeks = weeksOf(window, today, canChoose);
-  const { week: asked, showWeek } = useWeekInAddress();
-  const week =
-    asked === null
-      ? openingWeek(window, today, plan.startsLocal?.slice(0, 10) ?? null)
-      : weekWithin(weekOf(asked, windowStartsOn), weeks);
+  const { week, weeks, show } = useShownWeek(plan, windowStartsOn, now);
   const people = plan.people.filter((person) => person.calendar === "read");
   if (people.length === 0 && !canChoose) {
     return <p className="text-secondary text-sm">{t("plan.noneRead")}</p>;
   }
+  const window = { start: windowStartsOn, days: plan.windowDays };
   const days = agendaWeek(window, week, plan.timezone, people);
   const chosen = chosenInterval(plan);
   return (
     <section aria-label={t("plan.agenda")} className="flex flex-col gap-3">
-      <WeekBar
-        days={days}
-        onChange={(next) => {
-          showWeek(firstDayOf(next, windowStartsOn));
-        }}
-        week={week}
-        weeks={weeks}
-      />
+      <WeekBar days={days} onChange={show} week={week} weeks={weeks} />
       <AgendaWeek
         chosen={chosen}
         days={days}

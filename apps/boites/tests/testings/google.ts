@@ -1,6 +1,6 @@
 import { googleHere, standIn } from "@shikanime-studio/config/stand-in";
 import { GoogleSite } from "@shikanime-studio/vfs/google";
-import { makeGoogleServer } from "@shikanime-studio/vfs/google-fixture";
+import { makeGoogleServer } from "@shikanime-studio/vfs/testings/google";
 
 /** What the stand-in takes for a permission. */
 export const GoogleToken = "token";

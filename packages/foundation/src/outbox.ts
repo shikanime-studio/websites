@@ -99,42 +99,41 @@ export interface Options<C, I, E, R, RI> extends Delivery<C, E, R, RI> {
   readonly inTurn?: Turns;
 }
 
-export function make<C, I, E, R, RI>({
+/** A change as it is kept, with whose it is. */
+interface Entry<C, R> extends Omit<Waiting<C, R>, "id"> {
+  readonly owner: string;
+}
+
+/** The place where the changes wait, one entry for each. */
+function entriesIn<C, I, R, RI>({
   store,
   schema,
-  deliver,
-  refusal: refusals,
-  whoAsks,
+  refusal,
   release = () => Effect.void,
-  patience = "15 seconds",
-  inTurn = oneByOne,
-}: Options<C, I, E, R, RI>): Outbox<C, R> {
-  const entry = entryOf(schema, refusals);
-  const isRefusal = Schema.is(refusals);
+}: Pick<
+  Options<C, I, unknown, R, RI>,
+  "store" | "schema" | "refusal" | "release"
+>) {
+  const entry = entryOf(schema, refusal);
   const entries = Effect.map(store, (kvs) => toSchemaStore(kvs, entry));
-  const noEntry = Option.none<(typeof entry)["Type"]>();
   // What can't be read is left alone. A later build may know what it is.
-  const read = (id: string) =>
+  const read = (id: string): Effect.Effect<Option.Option<Entry<C, R>>> =>
     Effect.flatMap(entries, (kvs) => kvs.get(id)).pipe(
-      Effect.catchCause(() => Effect.succeed(noEntry)),
+      Effect.catchCause(() => Effect.succeedNone),
     );
-  const write = (id: string, value: (typeof entry)["Type"]) =>
+  const write = (id: string, value: Entry<C, R>) =>
     Effect.flatMap(entries, (kvs) => kvs.set(id, value));
   const leave = (id: string, change: C) =>
     release(change).pipe(
       Effect.andThen(Effect.flatMap(store, (kvs) => kvs.remove(id))),
       Effect.ignore,
     );
-  const drop = Effect.fnUntraced(function* (id: string) {
-    const entry = yield* read(id);
-    if (Option.isSome(entry)) yield* leave(id, entry.value.change);
-  });
-
+  const ids = Effect.flatMap(store, (kvs) => kvs.keys).pipe(
+    Effect.catchCause(() => Effect.succeed([])),
+    Effect.map((found) => [...found].sort()),
+  );
   const list = Effect.fnUntraced(function* (owner: string) {
-    const ids = yield* Effect.flatMap(store, (kvs) => kvs.keys).pipe(
-      Effect.catchCause(() => Effect.succeed([])),
-    );
-    const found = yield* Effect.forEach([...ids].sort(), (id) =>
+    const found = yield* Effect.forEach(yield* ids, (id) =>
       Effect.map(read(id), (kept): Waiting<C, R>[] =>
         Option.isSome(kept) && kept.value.owner === owner
           ? [{ id, change: kept.value.change, refusal: kept.value.refusal }]
@@ -143,12 +142,20 @@ export function make<C, I, E, R, RI>({
     );
     return found.flat();
   });
+  return { read, write, leave, list };
+}
 
-  /**
-   * The refusal of one change, or null once it was taken. Fails without an
-   * answer.
-   */
-  const attempt = (change: C) =>
+/**
+ * Sends one change, and gives the refusal, or null once it was taken. Fails
+ * without an answer.
+ */
+function attemptWith<C, E, R, RI>({
+  deliver,
+  refusal,
+  patience = "15 seconds",
+}: Pick<Delivery<C, E, R, RI>, "deliver" | "refusal" | "patience">) {
+  const isRefusal = Schema.is(refusal);
+  return (change: C) =>
     deliver(change).pipe(
       Effect.as(null),
       Effect.catch((error) =>
@@ -163,15 +170,32 @@ export function make<C, I, E, R, RI>({
       ),
       Effect.timeout(patience),
     );
+}
 
-  const sendAll = Effect.fnUntraced(function* (owner: string) {
+type Attempt<C, R> = (
+  change: C,
+) => Effect.Effect<R | ChangeFailed | null, unknown>;
+
+/** Sends what waits of someone in order, and gives what was taken. */
+const sendingWith = <C, R>(
+  {
+    read,
+    write,
+    leave,
+    list,
+  }: ReturnType<typeof entriesIn<C, unknown, R, unknown>>,
+  attempt: Attempt<C, R>,
+  whoAsks: Delivery<C, unknown, R, unknown>["whoAsks"],
+) =>
+  Effect.fnUntraced(function* (owner: string) {
     const taken: C[] = [];
-    const waiting = yield* list(owner);
-    if (waiting.every(({ refusal }) => refusal !== null)) return taken;
+    const sendable = (yield* list(owner)).filter(
+      ({ refusal }) => refusal === null,
+    );
+    if (sendable.length === 0) return taken;
     const asking = yield* Effect.catch(whoAsks, () => Effect.succeed(null));
     if (asking !== owner) return taken;
-    for (const { id, change, refusal } of waiting) {
-      if (refusal !== null) continue;
+    for (const { id, change } of sendable) {
       const answer = yield* Effect.option(attempt(change));
       // A later change may build on this one, so it does not go first.
       if (Option.isNone(answer)) break;
@@ -187,18 +211,31 @@ export function make<C, I, E, R, RI>({
     }
     return taken;
   });
+
+/** Without a place to keep it, a change is made now or not at all. */
+const sendAtOnce = <C, R>(attempt: Attempt<C, R>, change: C) =>
+  attempt(change).pipe(
+    Effect.mapError(() => new ChangeLost()),
+    Effect.flatMap((refusal) =>
+      refusal === null ? Effect.succeed("sent" as const) : Effect.fail(refusal),
+    ),
+  );
+
+export function make<C, I, E, R, RI>({
+  whoAsks,
+  inTurn = oneByOne,
+  ...options
+}: Options<C, I, E, R, RI>): Outbox<C, R> {
+  const entries = entriesIn(options);
+  const { read, write, leave, list } = entries;
+  const attempt = attemptWith(options);
+  const sendAll = sendingWith(entries, attempt, whoAsks);
   const send = (owner: string) => inTurn(sendAll(owner));
 
-  /** Without a place to keep it, a change is made now or not at all. */
-  const sendAtOnce = (change: C) =>
-    attempt(change).pipe(
-      Effect.mapError(() => new ChangeLost()),
-      Effect.flatMap((refusal) =>
-        refusal === null
-          ? Effect.succeed("sent" as const)
-          : Effect.fail(refusal),
-      ),
-    );
+  const drop = Effect.fnUntraced(function* (id: string) {
+    const entry = yield* read(id);
+    if (Option.isSome(entry)) yield* leave(id, entry.value.change);
+  });
 
   const perform = Effect.fnUntraced(function* (owner: string, change: C) {
     const id = yield* newId;
@@ -206,7 +243,7 @@ export function make<C, I, E, R, RI>({
       Effect.as(true),
       Effect.catchCause(() => Effect.succeed(false)),
     );
-    if (!isKept) return yield* sendAtOnce(change);
+    if (!isKept) return yield* sendAtOnce(attempt, change);
     yield* send(owner);
     const left = yield* read(id);
     if (Option.isNone(left)) return "sent" as const;
@@ -217,17 +254,13 @@ export function make<C, I, E, R, RI>({
     return yield* Effect.fail(refusal);
   });
 
-  return {
-    perform,
-    list,
-    send,
-    drop,
-    again: Effect.fnUntraced(function* (id) {
-      const entry = yield* read(id);
-      if (Option.isNone(entry)) return;
-      yield* Effect.ignore(write(id, { ...entry.value, refusal: null }));
-    }),
-  };
+  const again = Effect.fnUntraced(function* (id: string) {
+    const entry = yield* read(id);
+    if (Option.isNone(entry)) return;
+    yield* Effect.ignore(write(id, { ...entry.value, refusal: null }));
+  });
+
+  return { perform, list, send, drop, again };
 }
 
 const layer = layerIndexedDb({ database: "studio-changes" }).pipe(

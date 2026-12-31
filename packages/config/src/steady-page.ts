@@ -64,6 +64,11 @@ function noteShifts() {
 const late = 400;
 /** How long nothing may be on its way until a page counts as done. */
 const quiet = 700;
+/**
+ * Where the development server has StyleX's rules. A page asks for them again as
+ * code is compiled, so they count as code, and not as an answer.
+ */
+const rulesInDevelopment = "/virtual:stylex.css";
 
 /** Stands in for the pictures of other sites, with a size of its own. */
 const picture =
@@ -87,7 +92,10 @@ async function answerLate(page: Page) {
   await page.route("**/*", async (route) => {
     const request = route.request();
     const kind = request.resourceType();
-    if (!["fetch", "xhr", "image"].includes(kind)) {
+    const isCode =
+      !["fetch", "xhr", "image"].includes(kind) ||
+      new URL(request.url()).pathname === rulesInDevelopment;
+    if (isCode) {
       await route.fallback();
       return;
     }

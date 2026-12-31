@@ -1,6 +1,6 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
-import { boitesWords } from "@shikanime-studio/foundation/boites/words";
+import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { marketMessages } from "./market-messages";
@@ -8,8 +8,8 @@ import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...accessWords.en,
     ...sendingWords.en,
-    ...boitesWords.en,
     ...moduleMessages.en,
     ...marketMessages.en,
     ...explainMessages.en,
@@ -247,6 +247,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.openFailed": "“{name}” could not be opened.",
     "project.open": "Open {name}",
     "project.unopened": "New",
+    "project.synced": "Synced",
+    "project.inDrive": "In your drive",
+    "project.onDevice": "On another device",
+    "project.here": "On this device",
+    "project.arriving": "Getting the photos from Boites",
     "project.made": "“{name}” is with your projects.",
     "project.openMade": "Open",
     "project.more": "More for {name}",
@@ -266,6 +271,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     source: "Photos from",
     "source.missing":
       "{count, plural, one {# photo not found. Their edits are safe.} other {# photos not found. Their edits are safe.}}",
+    "source.former":
+      "They were in the drive that Transfert had, which Fade no longer opens. Their edits are safe.",
     "source.drive":
       "The drive does not answer, or you are signed out of it. Their edits are safe.",
     "source.asks": "Your browser wants to ask first. Their edits are safe.",
@@ -293,26 +300,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signedOut.boites": "Boites needs you to connect again.",
     "drive.silent.boites":
       "Check your connection, and that Boites is still connected.",
-    "drive.former":
-      "Fade keeps new files in Boites now. The folders that you have here still open.",
     "drive.noAnswer": "The drive did not answer. Try again.",
-    "drive.signedOut.studio":
-      "You are signed out of Transfert, or have no drive.",
     "drive.connectAgain": "Connect again",
     "drive.couldNotOpen": "Fade could not open “{name}”",
-    "drive.silent.studio":
-      "Check your connection, and that you are signed in to Transfert.",
     "drive.files":
       "{count, plural, =0 {No files} one {# file} other {# files}}",
     "drive.notListed":
       "The drive did not answer. You may be signed out of {drive}.",
     "drive.chooseThis": "Choose this folder",
-    "drive.syncProject": "Sync this project",
-    "drive.syncPhotos": "Sync these photos",
-    "drive.syncFolder": "Sync this folder",
-    "drive.syncHint": "Uploads its photos and edits to {drive}.",
-    "drive.isThere": "Saved in your drive.",
-    "drive.open": "Open the drive",
     "drive.moreNotices": "And {count} more like this",
     "drive.connected": "Connected",
     "drive.disconnect": "Disconnect drive",
@@ -341,29 +336,19 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "devices.silent":
       "The device that has the photos did not answer. Open Fade there, then try again.",
     "add.device": "Choose from another device",
-    "add.shared": "Choose from a shared project",
-    "source.shared":
-      "The shared project does not answer. You may be signed out of Transfert, or not in it any more. Their edits are safe.",
-    shared: "Shared projects",
-    "sharing.none": "No projects yet",
-    "sharing.name": "Name of the project",
-    "sharing.make": "Make a project",
-    "sharing.makeFailed": "The project could not be made. Try again.",
     "sharing.tooMany": "There can't be any more of them.",
     "sharing.invitedTo": "{name} invites you to {project}",
     "sharing.join": "Join",
     "sharing.decline": "Decline",
     "sharing.answerFailed": "This invitation is not there any more.",
+    "sharing.invitations": "Invitations",
     "sharing.owner": "Owner",
-    "sharing.editor": "Can add files",
+    "sharing.editor": "Can edit",
     "sharing.viewer": "Can look",
     "sharing.ofOwner": "By {name}",
-    "sharing.notFound": "There is no such project",
-    "sharing.notFoundHint": "It was deleted, or you are not in it.",
     "sharing.people": "People",
     "sharing.you": "{name} (you)",
     "sharing.roleOf": "What {name} may do",
-    "sharing.invite": "Invite someone",
     "sharing.inviteHint":
       "Nothing is sent to them. Tell them to sign in here with this address.",
     "sharing.email": "Email address",
@@ -378,34 +363,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.removePersonBody":
       "They lose access to the files of the project within a minute.",
     "sharing.remove": "Remove",
-    "sharing.rename": "Rename",
     "sharing.leave": "Leave the project",
+    "sharing.leaveTitle": "Leave “{name}”?",
     "sharing.leaveBody":
-      "You lose access to its files. The owner can invite you again.",
-    "sharing.delete": "Delete the project",
+      "You lose access to its photos, and it goes from this device. The owner can invite you again.",
     "sharing.deleteBody":
-      "Everyone loses access to it and to its files. This can't be undone.",
+      "Everyone loses it, and its files in Boites go in the bin there. The photos that you chose on this device stay.",
     "sharing.ownerOnly": "Only the owner of the project can do this.",
-    "sharing.files": "Its files",
-    "sharing.filesHint":
-      "They are in Transfert, once the owner has a drive there.",
-    "sharing.openFiles": "Open in Transfert",
     "sharing.failed": "That did not work. Try again.",
-    "sharing.title": "Shared projects",
-    "sharing.openPhotos": "Open its photos",
-    "sharing.signIn": "Sign in to share projects and answer invitations.",
-    "shared.none": "Nobody shares a project with files with you yet.",
-    "shared.mine": "Yours",
-    "shared.of": "From {owner}",
-    "shared.ofLooking": "From {owner}, you can only look",
-    "shared.notAllowed":
-      "Transfert may not see your projects yet. Allow it there once, then try again.",
-    "shared.signedOut":
-      "Sign in to Transfert to see the projects that you share.",
-    "shared.silent": "Transfert did not answer. Try again.",
-    "shared.notIn": "You are not in this project, or it has no folder.",
-    "shared.empty": "There are no photos in this project yet.",
-    "shared.failed": "The shared project could not be opened.",
+    share: "Share",
+    "share.title": "Share “{name}”",
+    "share.signIn": "Sign in to share this project, or to sync it.",
     "link.taking": "Taking in photo {number} of {total}",
     "link.looking": "Looking at the link",
     "link.gone": "This link has ended, or its sender took it back.",
@@ -417,24 +385,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
     "link.open": "Open the link",
-    "shared.goTo": "Open Transfert",
-    "shared.opening": "Opening the shared project",
-    "export.send": "Send to the project",
-    "export.sendMany": "Send {count} photos to the project",
-    "export.sendTo":
-      "Goes to {names}, under Finished. Only the people in it see it, and a photo sent again takes its old place.",
-    "export.sendLooking":
-      "You can look at {names}, but not add files to it. Ask its owner.",
-    "export.sendNone": "This photo is not from a shared project.",
-    "export.sendDenied":
-      "Nothing more was sent. You may be signed out of Transfert, or can't add files to {names} any more.",
-    "export.sendResult": "Project result",
-    "export.sentAt": "Sent {when}.",
-    "export.sentChanged":
-      "{count, plural, one {{name} changed since.} other {# photos changed since.}}",
+    "box.sync": "Sync with Boites",
+    "box.needed": "The others need it to see the photos",
+    "box.denied": "You may not change this project.",
+    "box.notAllowed": "Boites needs its owner to connect again.",
+    "box.full": "There is no room left in Boites.",
+    "box.signedOut": "Sign in to sync this project.",
+    "box.gone":
+      "You are not in this project any more, or it was deleted. Only photos from this device are still here.",
     "sync.Unavailable": "The drive did not answer. Fade tries again.",
-    "sync.NotFound":
-      "The folder is no longer in the drive. Turn sync off and on to send it again.",
     "sync.Full": "There is no room left in the drive.",
     "sync.StudioFull":
       "The studio's storage is full at the moment. Your photos stay on this device.",
@@ -450,8 +409,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.waiting":
       "{count, plural, one {# export waits} other {# exports wait}} in this browser for the drive.",
     "sync.of": "{name}: {problem}",
-    "sync.strangers":
-      "{count, plural, one {# photo} other {# photos}} left alone, as the drive has another of the same name: {names}",
     export: "Export",
     "export.format": "Format",
     "export.quality": "Quality",
@@ -512,6 +469,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# could not be exported.} other {# could not be exported.}}",
     "export.noGpu": "Photos can't be exported.",
     "export.link": "A Transfert link",
+    "export.sortie": "A sortie",
+    "sortie.title":
+      "{count, plural, one {Send the photo to a sortie} other {Send # photos to a sortie}}",
+    "sortie.which": "Sortie",
+    "sortie.send": "Send",
+    "sortie.sent":
+      "{count, plural, one {The photo is in “{title}”. Everyone on it was told.} other {# photos are in “{title}”. Everyone on it was told.}}",
+    "sortie.open": "Open the sortie",
+    "sortie.noDate": "No date yet",
+    "sortie.none": "You are on no sortie yet.",
+    "sortie.plan": "Plan a sortie",
+    "sortie.again": "Try again",
+    "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
+    "sortie.notConnected":
+      "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
+    "sortie.gone":
+      "This sortie was removed, or you are not on it any more. Choose another one.",
+    "sortie.away": "Sorties does not answer now. Try again in a while.",
     "export.result": "Export result",
     "export.driveResult": "Drive result",
     "export.keptDrive":
@@ -1285,8 +1260,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...accessWords.fr,
     ...sendingWords.fr,
-    ...boitesWords.fr,
     ...moduleMessages.fr,
     ...marketMessages.fr,
     ...explainMessages.fr,
@@ -1536,6 +1511,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.openFailed": "« {name} » n'a pas pu être ouvert.",
     "project.open": "Ouvrir {name}",
     "project.unopened": "Nouveau",
+    "project.synced": "Synchronisé",
+    "project.inDrive": "Dans votre drive",
+    "project.onDevice": "Sur un autre appareil",
+    "project.here": "Sur cet appareil",
+    "project.arriving": "Les photos arrivent de Boites",
     "project.made": "« {name} » est avec vos projets.",
     "project.openMade": "Ouvrir",
     "project.more": "Plus d'actions pour {name}",
@@ -1555,6 +1535,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     source: "Provenance des photos",
     "source.missing":
       "{count, plural, one {# photo introuvable. Ses retouches sont conservées.} other {# photos introuvables. Leurs retouches sont conservées.}}",
+    "source.former":
+      "Elles étaient dans le drive de Transfert, que Fade n'ouvre plus. Leurs retouches sont conservées.",
     "source.drive":
       "Le drive ne répond pas, ou vous en êtes déconnecté(e). Leurs retouches sont conservées.",
     "source.asks":
@@ -1583,26 +1565,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signedOut.boites": "Boites vous demande de vous reconnecter.",
     "drive.silent.boites":
       "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
-    "drive.former":
-      "Fade garde désormais les nouveaux fichiers dans Boites. Les dossiers que vous avez ici s'ouvrent toujours.",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
-    "drive.signedOut.studio":
-      "Vous êtes déconnecté(e) de Transfert, ou n'avez pas de drive.",
     "drive.connectAgain": "Se reconnecter",
     "drive.couldNotOpen": "Fade n'a pas pu ouvrir « {name} »",
-    "drive.silent.studio":
-      "Vérifiez votre connexion internet, et que vous êtes connecté(e) à Transfert.",
     "drive.files":
       "{count, plural, =0 {Aucun fichier} one {# fichier} other {# fichiers}}",
     "drive.notListed":
       "Le drive n'a pas répondu. Vous êtes peut-être déconnecté(e) de {drive}.",
     "drive.chooseThis": "Choisir ce dossier",
-    "drive.syncProject": "Synchroniser ce projet",
-    "drive.syncPhotos": "Synchroniser ces photos",
-    "drive.syncFolder": "Synchroniser ce dossier",
-    "drive.syncHint": "Envoie ses photos et ses retouches sur {drive}.",
-    "drive.isThere": "Enregistré dans votre drive.",
-    "drive.open": "Ouvrir le drive",
     "drive.moreNotices": "Et {count} autres du même genre",
     "drive.connected": "Connecté",
     "drive.disconnect": "Déconnecter le drive",
@@ -1633,30 +1603,19 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "devices.silent":
       "L'appareil qui a les photos n'a pas répondu. Ouvrez Fade dessus, puis réessayez.",
     "add.device": "Choisir sur un autre appareil",
-    "add.shared": "Choisir dans un projet partagé",
-    "source.shared":
-      "Le projet partagé ne répond pas. Vous êtes peut-être déconnecté(e) de Transfert, ou n'en faites plus partie. Leurs retouches sont conservées.",
-    shared: "Projets partagés",
-    "sharing.none": "Aucun projet pour l'instant",
-    "sharing.name": "Nom du projet",
-    "sharing.make": "Créer un projet",
-    "sharing.makeFailed": "Le projet n'a pas pu être créé. Réessayez.",
     "sharing.tooMany": "Il ne peut pas y en avoir plus.",
     "sharing.invitedTo": "{name} vous invite dans {project}",
     "sharing.join": "Rejoindre",
     "sharing.decline": "Refuser",
     "sharing.answerFailed": "Cette invitation n'existe plus.",
+    "sharing.invitations": "Invitations",
     "sharing.owner": "Propriétaire",
-    "sharing.editor": "Peut ajouter des fichiers",
+    "sharing.editor": "Peut retoucher",
     "sharing.viewer": "Peut regarder",
     "sharing.ofOwner": "Par {name}",
-    "sharing.notFound": "Ce projet n'existe pas",
-    "sharing.notFoundHint":
-      "Il a été supprimé, ou vous n'en faites pas partie.",
     "sharing.people": "Membres",
     "sharing.you": "{name} (vous)",
     "sharing.roleOf": "Ce que {name} peut faire",
-    "sharing.invite": "Inviter quelqu'un",
     "sharing.inviteHint":
       "Rien n'est envoyé : dites à la personne de se connecter ici avec cette adresse.",
     "sharing.email": "Adresse e-mail",
@@ -1671,37 +1630,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.removePersonBody":
       "Cette personne perd l'accès aux fichiers du projet en moins d'une minute.",
     "sharing.remove": "Retirer",
-    "sharing.rename": "Renommer",
     "sharing.leave": "Quitter le projet",
+    "sharing.leaveTitle": "Quitter « {name} » ?",
     "sharing.leaveBody":
-      "Vous perdez l'accès à ses fichiers. Le ou la propriétaire peut vous inviter à nouveau.",
-    "sharing.delete": "Supprimer le projet",
+      "Vous perdez l'accès à ses photos, et il disparaît de cet appareil. Le ou la propriétaire peut vous inviter à nouveau.",
     "sharing.deleteBody":
-      "Tout le monde perd l'accès au projet et à ses fichiers. C'est définitif.",
+      "Tout le monde le perd, et ses fichiers dans Boites vont dans la corbeille. Les photos que vous avez choisies sur cet appareil restent.",
     "sharing.ownerOnly": "Seul le propriétaire du projet peut le faire.",
-    "sharing.files": "Ses fichiers",
-    "sharing.filesHint":
-      "Ils sont dans Transfert, dès que son propriétaire y a un drive.",
-    "sharing.openFiles": "Ouvrir dans Transfert",
     "sharing.failed": "Cela n'a pas marché. Réessayez.",
-    "sharing.title": "Projets partagés",
-    "sharing.openPhotos": "Ouvrir ses photos",
-    "sharing.signIn":
-      "Connectez-vous pour partager des projets et répondre aux invitations.",
-    "shared.none":
-      "Aucun projet avec des fichiers n'est partagé avec vous pour l'instant.",
-    "shared.mine": "À vous",
-    "shared.of": "De {owner}",
-    "shared.ofLooking": "De {owner}, en lecture seule",
-    "shared.notAllowed":
-      "Transfert n'a pas encore accès à vos projets. Autorisez-le là-bas une fois, puis réessayez.",
-    "shared.signedOut":
-      "Connectez-vous à Transfert pour voir les projets que vous partagez.",
-    "shared.silent": "Transfert n'a pas répondu. Réessayez.",
-    "shared.notIn":
-      "Vous ne faites pas partie de ce projet, ou il n'a pas de dossier.",
-    "shared.empty": "Il n'y a pas encore de photos dans ce projet.",
-    "shared.failed": "Impossible d'ouvrir le projet partagé.",
+    share: "Partager",
+    "share.title": "Partager « {name} »",
+    "share.signIn":
+      "Connectez-vous pour partager ce projet, ou pour le synchroniser.",
     "link.taking": "Import de la photo {number} sur {total}",
     "link.looking": "Lecture du lien",
     "link.gone": "Ce lien a expiré, ou son auteur l'a supprimé.",
@@ -1713,24 +1653,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
     "link.open": "Ouvrir le lien",
-    "shared.goTo": "Ouvrir Transfert",
-    "shared.opening": "Ouverture du projet partagé",
-    "export.send": "Envoyer au projet",
-    "export.sendMany": "Envoyer {count} photos au projet",
-    "export.sendTo":
-      "Va dans {names}, sous Finished. Seuls ses membres y ont accès, et une photo renvoyée remplace la précédente.",
-    "export.sendLooking":
-      "Vous pouvez consulter {names}, mais pas y ajouter de fichiers. Demandez à son propriétaire.",
-    "export.sendNone": "Cette photo ne vient pas d'un projet partagé.",
-    "export.sendDenied":
-      "Rien d'autre n'a été envoyé. Vous êtes peut-être déconnecté(e) de Transfert, ou ne pouvez plus ajouter de fichiers à {names}.",
-    "export.sendResult": "Résultat de l'envoi au projet",
-    "export.sentAt": "Envoyé le {when}.",
-    "export.sentChanged":
-      "{count, plural, one {{name} a changé depuis.} other {# photos ont changé depuis.}}",
+    "box.sync": "Synchroniser avec Boites",
+    "box.needed": "Les autres en ont besoin pour voir les photos",
+    "box.denied": "Vous ne pouvez pas modifier ce projet.",
+    "box.notAllowed": "Son propriétaire doit reconnecter Boites.",
+    "box.full": "Il n'y a plus de place dans Boites.",
+    "box.signedOut": "Connectez-vous pour synchroniser ce projet.",
+    "box.gone":
+      "Vous n'êtes plus dans ce projet, ou il a été supprimé. Seules les photos de cet appareil sont encore là.",
     "sync.Unavailable": "Le drive n'a pas répondu. Fade réessaie.",
-    "sync.NotFound":
-      "Le dossier n'est plus dans le drive. Désactivez puis réactivez la synchronisation pour le renvoyer.",
     "sync.Full": "Il n'y a plus de place dans le drive.",
     "sync.StudioFull":
       "L'espace du studio est plein pour le moment. Vos photos restent sur cet appareil.",
@@ -1749,8 +1680,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.waiting":
       "{count, plural, one {# export attend} other {# exports attendent}} le drive dans ce navigateur.",
     "sync.of": "{name} : {problem}",
-    "sync.strangers":
-      "{count, plural, one {# photo laissée de côté} other {# photos laissées de côté}}, car le drive en a une autre du même nom : {names}",
     export: "Exporter",
     "export.format": "Format",
     "export.quality": "Qualité",
@@ -1813,6 +1742,25 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# n'a pas pu être exportée.} other {# n'ont pas pu être exportées.}}",
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
     "export.link": "Un lien Transfert",
+    "export.sortie": "Une sortie",
+    "sortie.title":
+      "{count, plural, one {Envoyer la photo à une sortie} other {Envoyer # photos à une sortie}}",
+    "sortie.which": "Sortie",
+    "sortie.send": "Envoyer",
+    "sortie.sent":
+      "{count, plural, one {La photo est dans « {title} ». Tout le monde y est prévenu.} other {# photos sont dans « {title} ». Tout le monde y est prévenu.}}",
+    "sortie.open": "Ouvrir la sortie",
+    "sortie.noDate": "Pas encore de date",
+    "sortie.none": "Vous n'êtes encore dans aucune sortie.",
+    "sortie.plan": "Organiser une sortie",
+    "sortie.again": "Réessayer",
+    "sortie.notAllowed":
+      "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
+    "sortie.notConnected":
+      "Sorties a besoin de votre autorisation pour utiliser Transfert. Ouvrez la sortie, autorisez-le sous ses fichiers, puis renvoyez.",
+    "sortie.gone":
+      "Cette sortie a été supprimée, ou vous n'y êtes plus. Choisissez-en une autre.",
+    "sortie.away": "Sorties ne répond pas. Réessayez dans un moment.",
     "export.result": "Résultat de l'export",
     "export.driveResult": "Résultat du drive",
     "export.keptDrive":
@@ -2603,8 +2551,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...accessWords.ja,
     ...sendingWords.ja,
-    ...boitesWords.ja,
     ...moduleMessages.ja,
     ...marketMessages.ja,
     ...explainMessages.ja,
@@ -2843,6 +2791,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "project.openFailed": "「{name}」を開けませんでした。",
     "project.open": "{name}を開く",
     "project.unopened": "新規",
+    "project.synced": "同期済み",
+    "project.inDrive": "あなたのドライブ",
+    "project.onDevice": "別の端末",
+    "project.here": "この端末",
+    "project.arriving": "Boites から写真を取得しています",
     "project.made": "「{name}」をプロジェクトに追加しました。",
     "project.openMade": "開く",
     "project.more": "{name}のその他の操作",
@@ -2862,6 +2815,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "release.number": "リリース{number}",
     source: "写真の場所",
     "source.missing": "写真{count}枚が見つかりません。編集は残っています。",
+    "source.former":
+      "Transfert にあったドライブの写真です。Fade ではもう開けません。編集内容は残っています。",
     "source.drive":
       "ドライブが応答しないか、ログアウトしています。編集は残っています。",
     "source.asks": "ブラウザーの確認が必要です。編集は残っています。",
@@ -2888,26 +2843,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signedOut.boites": "Boites にもう一度接続してください。",
     "drive.silent.boites":
       "通信状況と、Boites に接続していることを確認してください。",
-    "drive.former":
-      "新しいファイルは Boites に保存されるようになりました。ここにあるフォルダーは、これまでどおり開けます。",
     "drive.noAnswer": "ドライブが応答しませんでした。もう一度お試しください。",
-    "drive.signedOut.studio":
-      "Transfert からログアウトしているか、ドライブがありません。",
     "drive.connectAgain": "接続し直す",
     "drive.couldNotOpen": "「{name}」を開けませんでした",
-    "drive.silent.studio":
-      "通信状況と、Transfert にログインしていることを確認してください。",
     "drive.files":
       "{count, plural, =0 {ファイルはありません} other {ファイル#件}}",
     "drive.notListed":
       "ドライブが応答しませんでした。{drive} からログアウトしている可能性があります。",
     "drive.chooseThis": "このフォルダーを選択",
-    "drive.syncProject": "このプロジェクトを同期",
-    "drive.syncPhotos": "これらの写真を同期",
-    "drive.syncFolder": "このフォルダーを同期",
-    "drive.syncHint": "写真と編集を {drive} にアップロードします。",
-    "drive.isThere": "ドライブに保存されています。",
-    "drive.open": "ドライブを開く",
     "drive.moreNotices": "ほか{count}件",
     "drive.connected": "接続しています",
     "drive.disconnect": "ドライブの接続を解除",
@@ -2937,30 +2880,19 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "devices.silent":
       "写真がある端末が応答しませんでした。その端末で Fade を開いて、もう一度お試しください。",
     "add.device": "別の端末から選択",
-    "add.shared": "共有プロジェクトから選ぶ",
-    "source.shared":
-      "共有プロジェクトが応答しません。Transfert からログアウトしているか、メンバーではなくなった可能性があります。編集内容は残っています。",
-    shared: "共有プロジェクト",
-    "sharing.none": "プロジェクトはまだありません",
-    "sharing.name": "プロジェクト名",
-    "sharing.make": "プロジェクトを作る",
-    "sharing.makeFailed":
-      "プロジェクトを作れませんでした。もう一度お試しください。",
     "sharing.tooMany": "これ以上は増やせません。",
     "sharing.invitedTo": "{name}さんから「{project}」への招待",
     "sharing.join": "参加する",
     "sharing.decline": "辞退する",
     "sharing.answerFailed": "この招待はもうありません。",
+    "sharing.invitations": "招待",
     "sharing.owner": "オーナー",
-    "sharing.editor": "ファイルを追加できる",
+    "sharing.editor": "編集できる",
     "sharing.viewer": "見るだけ",
     "sharing.ofOwner": "作成者：{name}",
-    "sharing.notFound": "プロジェクトが見つかりません",
-    "sharing.notFoundHint": "削除されたか、あなたは参加していません。",
     "sharing.people": "メンバー",
     "sharing.you": "{name}（あなた）",
     "sharing.roleOf": "{name}さんができること",
-    "sharing.invite": "招待する",
     "sharing.inviteHint":
       "メールは送られません。このアドレスでここにログインするよう、本人に知らせてください。",
     "sharing.email": "メールアドレス",
@@ -2975,36 +2907,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.removePersonBody":
       "1分以内に、プロジェクトのファイルを見られなくなります。",
     "sharing.remove": "外す",
-    "sharing.rename": "名前を変更",
     "sharing.leave": "プロジェクトを抜ける",
+    "sharing.leaveTitle": "「{name}」から抜けますか?",
     "sharing.leaveBody":
-      "ファイルを見られなくなります。オーナーはもう一度招待できます。",
-    "sharing.delete": "プロジェクトを削除",
+      "写真を見られなくなり、この端末からも消えます。オーナーはもう一度招待できます。",
     "sharing.deleteBody":
-      "全員がプロジェクトとそのファイルを使えなくなります。元に戻せません。",
+      "全員がこのプロジェクトを使えなくなり、Boites のファイルはごみ箱に移ります。この端末で選んだ写真は残ります。",
     "sharing.ownerOnly": "プロジェクトのオーナーだけができます。",
-    "sharing.files": "ファイル",
-    "sharing.filesHint":
-      "オーナーがTransfertにドライブを持っていれば、そこにあります。",
-    "sharing.openFiles": "Transfertで開く",
     "sharing.failed": "うまくいきませんでした。もう一度お試しください。",
-    "sharing.title": "共有プロジェクト",
-    "sharing.openPhotos": "写真を開く",
-    "sharing.signIn":
-      "ログインすると、プロジェクトを共有したり、招待に答えたりできます。",
-    "shared.none": "ファイルのある共有プロジェクトはまだありません。",
-    "shared.mine": "自分のプロジェクト",
-    "shared.of": "{owner}さんのプロジェクト",
-    "shared.ofLooking": "{owner}さんのプロジェクト（閲覧のみ）",
-    "shared.notAllowed":
-      "Transfert はまだプロジェクトを見られません。Transfert で一度許可してから、もう一度お試しください。",
-    "shared.signedOut":
-      "共有しているプロジェクトを見るには、Transfert にログインしてください。",
-    "shared.silent": "Transfert が応答しませんでした。もう一度お試しください。",
-    "shared.notIn":
-      "このプロジェクトのメンバーではないか、フォルダーがありません。",
-    "shared.empty": "このプロジェクトにはまだ写真がありません。",
-    "shared.failed": "共有プロジェクトを開けませんでした。",
+    share: "共有",
+    "share.title": "「{name}」を共有",
+    "share.signIn":
+      "ログインすると、このプロジェクトを共有したり同期したりできます。",
     "link.taking": "写真を取り込んでいます（{number}/{total}）",
     "link.looking": "リンクを確認しています",
     "link.gone": "このリンクは期限が切れたか、送った人が取り消しました。",
@@ -3017,25 +2931,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
     "link.failed": "写真を取り込めませんでした。",
     "link.open": "リンクを開く",
-    "shared.goTo": "Transfert を開く",
-    "shared.opening": "共有プロジェクトを開いています",
-    "export.send": "プロジェクトに送る",
-    "export.sendMany": "写真{count}枚をプロジェクトに送る",
-    "export.sendTo":
-      "{names} の Finished に送ります。見られるのはメンバーだけです。もう一度送ると、前の写真と入れ替わります。",
-    "export.sendLooking":
-      "{names} は閲覧のみで、ファイルは追加できません。所有者に頼んでください。",
-    "export.sendNone": "この写真は共有プロジェクトのものではありません。",
-    "export.sendDenied":
-      "これ以上は送れませんでした。Transfert からログアウトしているか、{names} にファイルを追加できなくなった可能性があります。",
-    "export.sendResult": "プロジェクトへの送信結果",
-    "export.sentAt": "{when}に送信しました。",
-    "export.sentChanged":
-      "{count, plural, one {{name}はその後変更されました。} other {写真#枚がその後変更されました。}}",
+    "box.sync": "Boites と同期",
+    "box.needed": "ほかの人が写真を見るために必要です",
+    "box.denied": "このプロジェクトは変更できません。",
+    "box.notAllowed": "所有者が Boites を接続し直す必要があります。",
+    "box.full": "Boites に空きがありません。",
+    "box.signedOut": "このプロジェクトを同期するにはログインしてください。",
+    "box.gone":
+      "このプロジェクトから外れたか、プロジェクトが削除されました。この端末から追加した写真だけが残っています。",
     "sync.Unavailable":
       "ドライブが応答しませんでした。Fade がもう一度試します。",
-    "sync.NotFound":
-      "フォルダーがドライブにありません。同期をいったんオフにしてからオンにすると、もう一度送信します。",
     "sync.Full": "ドライブに空きがありません。",
     "sync.StudioFull":
       "現在、スタジオの保存容量がいっぱいです。写真はこの端末に残っています。",
@@ -3052,8 +2957,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.waiting":
       "書き出した{count}件が、このブラウザーで送信を待っています。",
     "sync.of": "{name}: {problem}",
-    "sync.strangers":
-      "同じ名前の写真がドライブにあるため、{count}枚を送信しませんでした: {names}",
     export: "書き出し",
     "export.format": "形式",
     "export.quality": "画質",
@@ -3113,6 +3016,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.notSaved": "{count}枚は書き出せませんでした。",
     "export.noGpu": "写真を書き出せません。",
     "export.link": "Transfert のリンク",
+    "export.sortie": "Sorties の予定",
+    "sortie.title": "写真{count}枚を予定に送る",
+    "sortie.which": "予定",
+    "sortie.send": "送る",
+    "sortie.sent":
+      "「{title}」に写真{count}枚を送り、参加者全員に知らせました。",
+    "sortie.open": "予定を開く",
+    "sortie.noDate": "日付は未定",
+    "sortie.none": "参加している予定はまだありません。",
+    "sortie.plan": "予定を立てる",
+    "sortie.again": "もう一度試す",
+    "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
+    "sortie.notConnected":
+      "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",
+    "sortie.gone":
+      "この予定は削除されたか、もう参加していません。ほかの予定を選んでください。",
+    "sortie.away":
+      "Sorties が応答しません。しばらくしてから、もう一度お試しください。",
     "export.result": "書き出しの結果",
     "export.driveResult": "ドライブの結果",
     "export.keptDrive":

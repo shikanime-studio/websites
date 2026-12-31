@@ -1,15 +1,14 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { useAtomValue } from "@effect/atom-react";
 import { StudioWaiting } from "@shikanime-studio/design";
 import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import * as stylex from "@stylexjs/stylex";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useProjectEntries } from "../../hooks/projects/useProjectEntries";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
-import { projectsAtom } from "../../lib/projects/project-atoms";
 import { ProjectCard } from "./ProjectCard";
 
 const ProjectIcon = toolIcon("project");
@@ -22,7 +21,7 @@ const styles = stylex.create({
 export function ProjectList({ focused }: { focused: string | undefined }) {
   const t = useWords();
   const why = useWhy();
-  const result = useAtomValue(projectsAtom);
+  const result = useProjectEntries();
   if (AsyncResult.isFailure(result)) {
     return (
       <Banner

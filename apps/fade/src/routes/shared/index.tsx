@@ -1,4 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SharedPage } from "../../components/sharing/SharedPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/shared/")({ component: SharedPage });
+/** Where shared projects had a page of their own. */
+export const Route = createFileRoute("/shared/")({
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
+});

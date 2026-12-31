@@ -9,8 +9,8 @@ import { Cause, Effect, Exit, Layer } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { openDatabase } from "../../testings/database";
 import { Database } from "../database";
-import { openDatabase } from "../database-fixture";
 import { findPeople, invitePerson, StudioPeople } from "./studio-people";
 
 const word = fc.stringMatching(/^[a-z]{2,8}$/);

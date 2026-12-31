@@ -4,7 +4,7 @@ import { MostSource } from "@shikanime-studio/effects";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
 import { OriginSchema } from "../effects/own-effects";
-import { folderIn, Home, isOvertaken, PluginsFolder } from "./drive-sync";
+import { folderIn, Home, isOvertaken, PluginsFolder } from "./folders";
 
 /**
  * Keeps the effects that someone added in their drive, one file each. What is

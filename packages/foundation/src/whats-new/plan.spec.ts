@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { plan } from "./change-fixture";
+import { plan } from "../testings/changes";
 import { plansIn, stages } from "./plan";
 
 it("tells every plan once, in its stage and its order", async () => {

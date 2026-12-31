@@ -24,25 +24,23 @@ import { NotConnected } from "./NotConnected";
 /** Connecting uploads nothing: each folder is turned on by itself. */
 export function DriveSettings() {
   const connected = useAtomValue(connectedDriveAtom);
-  const offered = useAtomValue(drivesAtom).filter(({ isFormer }) => !isFormer);
-  const isOffering = !connected || connected.isFormer === true;
+  const drives = useAtomValue(drivesAtom);
   return (
     <StudioSettingsRows>
-      {connected && <Connected drive={connected} />}
-      {isOffering &&
-        offered.map((drive) => <Offered key={drive.id} drive={drive} />)}
+      {connected ? (
+        <Connected drive={connected} />
+      ) : (
+        drives.map((drive) => <Offered key={drive.id} drive={drive} />)
+      )}
     </StudioSettingsRows>
   );
 }
 
-function Connected({ drive: { name, isFormer } }: { drive: Drive }) {
+function Connected({ drive: { name } }: { drive: Drive }) {
   const t = useWords();
   const disconnect = useAtomSet(disconnectDriveAtom);
   return (
-    <StudioSetting
-      hint={t(isFormer ? "drive.former" : "drive.connected")}
-      name={name}
-    >
+    <StudioSetting hint={t("drive.connected")} name={name}>
       <Button
         label={t("drive.disconnect")}
         onClick={() => disconnect()}
