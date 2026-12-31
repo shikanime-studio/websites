@@ -4,9 +4,35 @@ import chooseDate from "../../guide/images/choose-date.webp";
 import dateSet from "../../guide/images/date-set.webp";
 import join from "../../guide/images/join.webp";
 import plan from "../../guide/images/plan.webp";
+import linksPage from "../../whats-new/images/links-page.webp";
 
 /** What changed in Sorties, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Show a sortie on your Links page",
+        text: "On your sortie, press Show on my Links page. Its title and its date appear on your page, where anyone can open it and join. It leaves the page once it is over.",
+      },
+      fr: {
+        title: "Montrez une sortie sur votre page Links",
+        text: "Sur votre sortie, appuyez sur Montrer sur ma page Links. Son titre et sa date s'affichent sur votre page, où tout le monde peut l'ouvrir et s'y joindre. Elle quitte la page une fois terminée.",
+      },
+      ja: {
+        title: "予定を Links のページに載せられます",
+        text: "自分の予定で「Links のページに載せる」を押すと、タイトルと日付があなたのページに表示され、誰でも開いて参加できます。終わるとページから消えます。",
+      },
+    },
+    picture: {
+      src: linksPage,
+      alt: {
+        en: "The link of a sortie, with Show on my Links page under it",
+        fr: "Le lien d'une sortie, avec Montrer sur ma page Links en dessous",
+        ja: "予定のリンクと、その下の「Links のページに載せる」",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

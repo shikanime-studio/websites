@@ -64,6 +64,9 @@ const en = {
   "Boites.audience": "Anyone with files to keep",
   "Boites.description":
     "Your folders and files on every device, in your own Google Drive if you like.",
+  "Links.audience": "Anyone with links to share",
+  "Links.description":
+    "All your links on one page, with your next sorties and a QR code to show.",
   "Accounts.audience": "Everyone who uses our apps",
   "Accounts.description": "One account for all our apps, so you sign in once.",
   "Docs.audience": "The curious",
@@ -134,6 +137,9 @@ export const messages: Catalogs<keyof typeof en> = {
     "Boites.audience": "Tous ceux qui ont des fichiers à garder",
     "Boites.description":
       "Vos dossiers et vos fichiers sur chaque appareil, dans votre Google Drive si vous voulez.",
+    "Links.audience": "Tous ceux qui ont des liens à partager",
+    "Links.description":
+      "Tous vos liens sur une seule page, avec vos prochaines sorties et un QR code à montrer.",
     "Accounts.audience": "Tous ceux qui utilisent nos apps",
     "Accounts.description":
       "Un seul compte pour toutes nos apps : vous vous connectez une fois.",
@@ -202,6 +208,9 @@ export const messages: Catalogs<keyof typeof en> = {
     "Boites.audience": "ファイルを保管したいすべての人",
     "Boites.description":
       "フォルダとファイルを、どの端末からでも。ご自身の Google ドライブにも保存できます。",
+    "Links.audience": "リンクをまとめたいすべての人",
+    "Links.description":
+      "すべてのリンクと次の予定を1ページに。QRコードで見せられます。",
     "Accounts.audience": "私たちのアプリを使うすべての人",
     "Accounts.description":
       "すべてのアプリで使えるひとつのアカウント。ログインは一度だけ。",

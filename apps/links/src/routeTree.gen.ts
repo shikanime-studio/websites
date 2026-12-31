@@ -10,18 +10,57 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SitemapIndexDotxmlRouteImport } from './routes/sitemap-index[.]xml'
+import { Route as HandleRouteImport } from './routes/$handle'
+import { Route as R404RouteImport } from './routes/404'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
+import { Route as LanguageHandleRouteImport } from './routes/$language/$handle'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as Char123LanguageChar125HandleRouteImport } from './routes/{-$language}/$handle'
+import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as LegalPageRouteImport } from './routes/legal/$page'
+import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapIndexDotxmlRoute = SitemapIndexDotxmlRouteImport.update({
-  id: '/sitemap-index.xml',
-  path: '/sitemap-index.xml',
+const HandleRoute = HandleRouteImport.update({
+  id: '/$handle',
+  path: '/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R404Route = R404RouteImport.update({
+  id: '/404',
+  path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInFailedRoute = SignInFailedRouteImport.update({
+  id: '/sign-in-failed',
+  path: '/sign-in-failed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguageHandleRoute = LanguageHandleRouteImport.update({
+  id: '/$language/$handle',
+  path: '/$language/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
@@ -29,51 +68,135 @@ const ApiFailuresRoute = ApiFailuresRouteImport.update({
   path: '/api/failures',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char123LanguageChar125HandleRoute =
-  Char123LanguageChar125HandleRouteImport.update({
-    id: '/{-$language}/$handle',
-    path: '/{-$language}/$handle',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const GuideSplatRoute = GuideSplatRouteImport.update({
+  id: '/guide/$',
+  path: '/guide/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcIndexRoute = RpcIndexRouteImport.update({
+  id: '/rpc/',
+  path: '/rpc/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/$handle': typeof HandleRoute
+  '/404': typeof R404Route
+  '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/$language/$handle': typeof LanguageHandleRoute
   '/api/failures': typeof ApiFailuresRoute
-  '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
+  '/rpc/': typeof RpcIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/$handle': typeof HandleRoute
+  '/404': typeof R404Route
+  '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/$language/$handle': typeof LanguageHandleRoute
   '/api/failures': typeof ApiFailuresRoute
-  '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
+  '/rpc': typeof RpcIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/sitemap-index.xml': typeof SitemapIndexDotxmlRoute
+  '/$handle': typeof HandleRoute
+  '/404': typeof R404Route
+  '/settings': typeof SettingsRoute
+  '/sign-in-failed': typeof SignInFailedRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/whats-new': typeof WhatsNewRoute
+  '/$language/$handle': typeof LanguageHandleRoute
   '/api/failures': typeof ApiFailuresRoute
-  '/{-$language}/$handle': typeof Char123LanguageChar125HandleRoute
+  '/guide/$': typeof GuideSplatRoute
+  '/legal/$page': typeof LegalPageRoute
+  '/rpc/': typeof RpcIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/sitemap-index.xml' | '/api/failures' | '/{-$language}/$handle'
+    | '/'
+    | '/$handle'
+    | '/404'
+    | '/settings'
+    | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/$language/$handle'
+    | '/api/failures'
+    | '/guide/$'
+    | '/legal/$page'
+    | '/rpc/'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sitemap-index.xml' | '/api/failures' | '/{-$language}/$handle'
+  to:
+    | '/'
+    | '/$handle'
+    | '/404'
+    | '/settings'
+    | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/$language/$handle'
+    | '/api/failures'
+    | '/guide/$'
+    | '/legal/$page'
+    | '/rpc'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
-    | '/sitemap-index.xml'
+    | '/$handle'
+    | '/404'
+    | '/settings'
+    | '/sign-in-failed'
+    | '/sitemap.xml'
+    | '/whats-new'
+    | '/$language/$handle'
     | '/api/failures'
-    | '/{-$language}/$handle'
+    | '/guide/$'
+    | '/legal/$page'
+    | '/rpc/'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SitemapIndexDotxmlRoute: typeof SitemapIndexDotxmlRoute
+  HandleRoute: typeof HandleRoute
+  R404Route: typeof R404Route
+  SettingsRoute: typeof SettingsRoute
+  SignInFailedRoute: typeof SignInFailedRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WhatsNewRoute: typeof WhatsNewRoute
+  LanguageHandleRoute: typeof LanguageHandleRoute
   ApiFailuresRoute: typeof ApiFailuresRoute
-  Char123LanguageChar125HandleRoute: typeof Char123LanguageChar125HandleRoute
+  GuideSplatRoute: typeof GuideSplatRoute
+  LegalPageRoute: typeof LegalPageRoute
+  RpcIndexRoute: typeof RpcIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -85,11 +208,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sitemap-index.xml': {
-      id: '/sitemap-index.xml'
-      path: '/sitemap-index.xml'
-      fullPath: '/sitemap-index.xml'
-      preLoaderRoute: typeof SitemapIndexDotxmlRouteImport
+    '/$handle': {
+      id: '/$handle'
+      path: '/$handle'
+      fullPath: '/$handle'
+      preLoaderRoute: typeof HandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/404': {
+      id: '/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof R404RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in-failed': {
+      id: '/sign-in-failed'
+      path: '/sign-in-failed'
+      fullPath: '/sign-in-failed'
+      preLoaderRoute: typeof SignInFailedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$language/$handle': {
+      id: '/$language/$handle'
+      path: '/$language/$handle'
+      fullPath: '/$language/$handle'
+      preLoaderRoute: typeof LanguageHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/failures': {
@@ -99,11 +264,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFailuresRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/{-$language}/$handle': {
-      id: '/{-$language}/$handle'
-      path: '/{-$language}/$handle'
-      fullPath: '/{-$language}/$handle'
-      preLoaderRoute: typeof Char123LanguageChar125HandleRouteImport
+    '/guide/$': {
+      id: '/guide/$'
+      path: '/guide/$'
+      fullPath: '/guide/$'
+      preLoaderRoute: typeof GuideSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/': {
+      id: '/rpc/'
+      path: '/rpc'
+      fullPath: '/rpc/'
+      preLoaderRoute: typeof RpcIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -111,9 +297,18 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SitemapIndexDotxmlRoute: SitemapIndexDotxmlRoute,
+  HandleRoute: HandleRoute,
+  R404Route: R404Route,
+  SettingsRoute: SettingsRoute,
+  SignInFailedRoute: SignInFailedRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WhatsNewRoute: WhatsNewRoute,
+  LanguageHandleRoute: LanguageHandleRoute,
   ApiFailuresRoute: ApiFailuresRoute,
-  Char123LanguageChar125HandleRoute: Char123LanguageChar125HandleRoute,
+  GuideSplatRoute: GuideSplatRoute,
+  LegalPageRoute: LegalPageRoute,
+  RpcIndexRoute: RpcIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

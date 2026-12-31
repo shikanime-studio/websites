@@ -27,9 +27,7 @@ const apps = Object.keys(developmentPorts).filter(isApp);
 /** It is written in English only. */
 const isTranslated = (app: AppName) => app !== "docs";
 
-/** Links has a page for each person, and none of its own. */
-const addressOf = (app: AppName) =>
-  `${developmentSite(app)}${app === "links" ? "/shikanime" : "/"}`;
+const addressOf = (app: AppName) => `${developmentSite(app)}/`;
 
 /** Chooses a language and a theme behind the settings, over the page. */
 async function choose(page: Page, language: string, theme: "dark" | "light") {
@@ -83,6 +81,7 @@ const withPeople = [
   "accounts",
   "boites",
   "fade",
+  "links",
   "reiya",
   "sorties",
   "support",

@@ -3,7 +3,7 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { Config, Schema } from "effect";
 
 /** The apps that find each other: those that people sign in to. */
-export type SiteName = Exclude<AppName, "docs" | "hakurei" | "links" | "www">;
+export type SiteName = Exclude<AppName, "docs" | "hakurei" | "www">;
 
 /**
  * Where an app lives. Workers builds do not inject Vite variables, so the

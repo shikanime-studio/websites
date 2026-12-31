@@ -17,7 +17,7 @@ updated: 2026-12-30
 ## アカウント
 
 Fade、Reiya、Links、Docs はアカウントなしで使えます。Transfert でのファイル送
-信、Boites でのファイル保存、Sorties での計画には必要です。
+信、Boites でのファイル保存、Sorties での計画、Links でのページ作成には必要です。
 リンクで依頼されたファイルを送る場合は不要です。
 
 - ログインには Google を使います。Google アカウントは私たちのアプリの鍵にもな

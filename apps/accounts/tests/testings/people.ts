@@ -16,6 +16,7 @@ export const signedInApps = [
   "fade",
   "transfert",
   "sorties",
+  "links",
   "support",
 ] as const satisfies readonly AppName[];
 

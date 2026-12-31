@@ -1,41 +1,197 @@
-import type { Catalogs } from "@shikanime-studio/design/i18n/catalogs";
-import { useLocale } from "@astryxdesign/core/i18n";
-import {
-  defaultLanguage,
-  languageOf,
-} from "@shikanime-studio/design/i18n/languages";
+import type { WordKey } from "@shikanime-studio/design/i18n";
+import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
-const en = {
-  smile: "Smile",
-  "lost.title": "404 • Wrong Portal",
-  "lost.description": "Not Found",
-  "lost.kicker": "Not found",
-  "lost.heading": "Portal miscalibrated.",
-  "lost.lead": "The void says “try again”. Pick a stable timeline below.",
-  "lost.site": "Main site",
-  job: "Senior Software Engineer – Data & AI",
-};
-
-export type Word = keyof typeof en;
-
-/** The words of the site, in every language. */
-export const messages: Catalogs<Word> = {
-  en,
+export const { catalogs, useWords, wordIn } = defineCatalogs({
+  en: {
+    "app.title": "Links",
+    "app.description": "All your links on one page, with your next sorties.",
+    "landing.kicker": "One page, one address",
+    "landing.title": "All your links on one page.",
+    "landing.body":
+      "Put your sites, your profiles and your next sorties behind one address.",
+    "landing.signIn": "Make your page",
+    "landing.addTitle": "Add your links",
+    "landing.addBody": "Paste an address. Its name and its mark come with it.",
+    "landing.sortieTitle": "Show your sorties",
+    "landing.sortieBody":
+      "A sortie shows its date, and leaves your page once it is over.",
+    "landing.shareTitle": "Share one address",
+    "landing.shareBody": "Your page is at your handle, the same in every app.",
+    "own.title": "Your page",
+    "own.open": "See your page",
+    "own.copy": "Copy its address",
+    "own.copied": "Copied",
+    "own.notCopied": "Not copied",
+    "code.title": "QR code",
+    "code.save": "Save as a picture",
+    "code.noPicture": "This browser could not make a picture.",
+    "own.chooseHandle": "Choose your handle",
+    "own.noHandle": "Your page needs a handle to have an address.",
+    "own.about": "About you",
+    "own.aboutNone": "A few words about you",
+    "own.aboutEdit": "Edit the words about you",
+    "own.links": "Your links",
+    "own.none": "Your page opens with its first link.",
+    "link.add": "Add a link",
+    "link.addAction": "Add",
+    "link.edit": "Edit the link",
+    "link.save": "Save",
+    "link.url": "Address",
+    "link.urlSample": "instagram.com/you",
+    "link.urlWrong": "This is not an address on the web.",
+    "link.name": "Name",
+    "link.nameSample": "The name of the site",
+    "link.nameSortie": "The title of the sortie",
+    "link.sortieSeen": "Everyone who opens your page can see it and join.",
+    "link.more": "More for {name}",
+    "link.menuEdit": "Edit",
+    "link.menuUp": "Move up",
+    "link.menuDown": "Move down",
+    "link.menuRemove": "Remove",
+    "link.removeTitle": "Remove {name}?",
+    "link.removeBody": "It leaves your page. You can add it again.",
+    "sortie.over": "Over. Only you still see it here.",
+    "refused.alreadyThere": "This link is on your page already.",
+    "refused.pageFull":
+      "{most, plural, one {A page has room for # link.} other {A page has room for # links.}}",
+    "refused.noLink": "This link is gone.",
+    "refused.noSortie": "No sortie has this link.",
+    "refused.sortiesAway": "Sorties did not answer. Try again in a moment.",
+    smile: "Smile",
+    "lost.title": "404 • Wrong Portal",
+    "lost.kicker": "Not found",
+    "lost.heading": "Portal miscalibrated.",
+    "lost.lead": "The void says “try again”. Pick a stable timeline below.",
+    "lost.site": "Main site",
+    job: "Senior Software Engineer – Data & AI",
+  },
   fr: {
+    "app.title": "Links",
+    "app.description":
+      "Tous vos liens sur une seule page, avec vos prochaines sorties.",
+    "landing.kicker": "Une page, une adresse",
+    "landing.title": "Tous vos liens sur une seule page.",
+    "landing.body":
+      "Réunissez vos sites, vos profils et vos prochaines sorties derrière une seule adresse.",
+    "landing.signIn": "Créer votre page",
+    "landing.addTitle": "Ajoutez vos liens",
+    "landing.addBody":
+      "Collez une adresse. Son nom et son logo viennent avec elle.",
+    "landing.sortieTitle": "Montrez vos sorties",
+    "landing.sortieBody":
+      "Une sortie affiche sa date et quitte votre page une fois terminée.",
+    "landing.shareTitle": "Partagez une seule adresse",
+    "landing.shareBody":
+      "Votre page est à votre identifiant, le même dans toutes les apps.",
+    "own.title": "Votre page",
+    "own.open": "Voir votre page",
+    "own.copy": "Copier son adresse",
+    "own.copied": "Copiée",
+    "own.notCopied": "Non copiée",
+    "code.title": "QR code",
+    "code.save": "Enregistrer en image",
+    "code.noPicture": "Ce navigateur n'a pas pu créer l'image.",
+    "own.chooseHandle": "Choisir votre identifiant",
+    "own.noHandle":
+      "Il faut un identifiant pour que votre page ait une adresse.",
+    "own.about": "À propos de vous",
+    "own.aboutNone": "Quelques mots sur vous",
+    "own.aboutEdit": "Modifier les mots sur vous",
+    "own.links": "Vos liens",
+    "own.none": "Votre page s'ouvre avec son premier lien.",
+    "link.add": "Ajouter un lien",
+    "link.addAction": "Ajouter",
+    "link.edit": "Modifier le lien",
+    "link.save": "Enregistrer",
+    "link.url": "Adresse",
+    "link.urlSample": "instagram.com/vous",
+    "link.urlWrong": "Ce n'est pas une adresse web.",
+    "link.name": "Nom",
+    "link.nameSample": "Le nom du site",
+    "link.nameSortie": "Le titre de la sortie",
+    "link.sortieSeen":
+      "Toute personne qui ouvre votre page peut la voir et s'y joindre.",
+    "link.more": "Plus d'actions pour {name}",
+    "link.menuEdit": "Modifier",
+    "link.menuUp": "Monter",
+    "link.menuDown": "Descendre",
+    "link.menuRemove": "Retirer",
+    "link.removeTitle": "Retirer {name}\u00A0?",
+    "link.removeBody": "Ce lien quitte votre page. Vous pourrez le rajouter.",
+    "sortie.over": "Terminée. Vous seul la voyez encore ici.",
+    "refused.alreadyThere": "Ce lien est déjà sur votre page.",
+    "refused.pageFull":
+      "{most, plural, one {Une page peut avoir # lien.} other {Une page peut avoir # liens.}}",
+    "refused.noLink": "Ce lien n'existe plus.",
+    "refused.noSortie": "Aucune sortie n'a ce lien.",
+    "refused.sortiesAway":
+      "Sorties n'a pas répondu. Réessayez dans un instant.",
     smile: "Sourire",
     "lost.title": "404 • Mauvais portail",
-    "lost.description": "Page introuvable",
     "lost.kicker": "Introuvable",
     "lost.heading": "Portail mal calibré.",
     "lost.lead":
-      "Le vide répond « réessayez ». Choisissez une ligne temporelle stable ci-dessous.",
+      "Le vide répond «\u00A0réessayez\u00A0». Choisissez une ligne temporelle stable ci-dessous.",
     "lost.site": "Site principal",
     job: "Ingénieur logiciel senior – Data & IA",
   },
   ja: {
+    "app.title": "Links",
+    "app.description": "すべてのリンクと次の予定を、1つのページにまとめます。",
+    "landing.kicker": "1つのページ、1つのアドレス",
+    "landing.title": "すべてのリンクを1つのページに。",
+    "landing.body":
+      "サイト、プロフィール、次の予定を、1つのアドレスにまとめましょう。",
+    "landing.signIn": "ページを作る",
+    "landing.addTitle": "リンクを追加",
+    "landing.addBody": "アドレスを貼るだけで、名前とマークが付きます。",
+    "landing.sortieTitle": "予定を載せる",
+    "landing.sortieBody": "予定には日付が付き、終わるとページから消えます。",
+    "landing.shareTitle": "1つのアドレスを共有",
+    "landing.shareBody":
+      "ページのアドレスは、どのアプリでも同じあなたのユーザー名です。",
+    "own.title": "あなたのページ",
+    "own.open": "ページを見る",
+    "own.copy": "アドレスをコピー",
+    "own.copied": "コピーしました",
+    "own.notCopied": "コピーできませんでした",
+    "code.title": "QRコード",
+    "code.save": "画像として保存",
+    "code.noPicture": "このブラウザでは画像を作成できませんでした。",
+    "own.chooseHandle": "ユーザー名を選ぶ",
+    "own.noHandle": "ページのアドレスにはユーザー名が必要です。",
+    "own.about": "自己紹介",
+    "own.aboutNone": "ひとこと自己紹介",
+    "own.aboutEdit": "自己紹介を編集",
+    "own.links": "あなたのリンク",
+    "own.none": "最初のリンクを追加すると、ページが公開されます。",
+    "link.add": "リンクを追加",
+    "link.addAction": "追加",
+    "link.edit": "リンクを編集",
+    "link.save": "保存",
+    "link.url": "アドレス",
+    "link.urlSample": "instagram.com/you",
+    "link.urlWrong": "ウェブのアドレスではありません。",
+    "link.name": "名前",
+    "link.nameSample": "サイトの名前",
+    "link.nameSortie": "予定のタイトル",
+    "link.sortieSeen": "ページを開いた人は誰でも、この予定を見て参加できます。",
+    "link.more": "{name}のその他の操作",
+    "link.menuEdit": "編集",
+    "link.menuUp": "上へ移動",
+    "link.menuDown": "下へ移動",
+    "link.menuRemove": "削除",
+    "link.removeTitle": "{name}を削除しますか？",
+    "link.removeBody": "ページから消えます。あとでまた追加できます。",
+    "sortie.over": "終了しました。あなたにだけ表示されています。",
+    "refused.alreadyThere": "このリンクはすでにページにあります。",
+    "refused.pageFull": "1つのページに載せられるリンクは{most}件までです。",
+    "refused.noLink": "このリンクはもうありません。",
+    "refused.noSortie": "このリンクの予定はありません。",
+    "refused.sortiesAway":
+      "Sorties から応答がありません。しばらくしてからもう一度お試しください。",
     smile: "笑顔",
     "lost.title": "404 • ポータル違い",
-    "lost.description": "ページが見つかりません",
     "lost.kicker": "見つかりません",
     // It may only break where the blank without a width is.
     "lost.heading": "ポータルの\u200B調整ミスです。",
@@ -44,11 +200,6 @@ export const messages: Catalogs<Word> = {
     "lost.site": "メインサイト",
     job: "シニアソフトウェアエンジニア – データ & AI",
   },
-};
+});
 
-/**
- * The words in the language of the page. None of them has a blank, so this does
- * without `defineCatalogs`, which brings the reader of ICU messages along.
- */
-export const useWords = () =>
-  messages[languageOf(useLocale()) ?? defaultLanguage];
+export type MessageKey = WordKey<typeof useWords>;

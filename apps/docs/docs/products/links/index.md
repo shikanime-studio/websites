@@ -5,31 +5,29 @@ label: Links
 
 # Links
 
-Links holds one page of links for each person of the studio, to put in a profile
-elsewhere.
+Links gives everyone a page with all their links, at their handle, to put in a
+profile elsewhere or to show as a QR code.
+
+How to use it is in [its guide](https://links.shikanime.studio/guide).
 
 ## Find a page
 
-| Address                                                                      | What it is                |
-| ---------------------------------------------------------------------------- | ------------------------- |
-| [/shikanime](https://links.shikanime.studio/shikanime)                       | Instagram, MyAnimeList, X |
-| [/william.phetsinorath](https://links.shikanime.studio/william.phetsinorath) | LinkedIn, GitHub, blog    |
-| `/`                                                                          | goes to shikanime.studio  |
+| Address                                                                      | What it is                                     |
+| ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| `/`                                                                          | your own page, to change it                    |
+| `/<handle>`                                                                  | the page of whoever has that handle            |
+| [/shikanime](https://links.shikanime.studio/shikanime)                       | written in the code, until its owner makes one |
+| [/william.phetsinorath](https://links.shikanime.studio/william.phetsinorath) | written in the code                            |
 
-Press the face on a page, and it smiles.
-
-## Language and theme
-
-Links is in English, French and Japanese. It starts in the language your browser
-asks for. Press the key with the two sliders in the header for the language and
-the theme. The other apps follow. Each language has its own address, as
-`/fr/shikanime`. A motto stays as its author wrote it.
+Older addresses with a language, such as `/fr/shikanime`, lead to the page
+without it.
 
 ## Privacy
 
-The site does not record your visits.
+A page is for everyone who has its address, and search engines are asked not to
+show it. Only the two pages in the code can be found by them.
 
 ## Learn more
 
 - [Links architecture](./architecture.md): how it's built
-- [Develop Links](./develop.md): run it, and change a page
+- [Develop Links](./develop.md): run it, and change it
