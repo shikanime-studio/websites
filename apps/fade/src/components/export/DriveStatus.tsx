@@ -5,11 +5,11 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
-  connectedDriveAtom,
-  driveFolderAtom,
+  exportDriveAtom,
   exportToDriveAtom,
 } from "../../lib/drive/drive-atoms";
 import { ConnectAgain } from "../drive/ConnectAgain";
+import { NotConnected } from "../drive/NotConnected";
 import { ExportedText } from "./ExportedText";
 import { ExportingStatus } from "./ExportingStatus";
 
@@ -18,8 +18,7 @@ export function DriveStatus() {
   const t = useWords();
   const why = useWhy();
   const result = useAtomValue(exportToDriveAtom);
-  const connected = useAtomValue(connectedDriveAtom);
-  const drive = useAtomValue(driveFolderAtom)?.drive ?? connected;
+  const drive = useAtomValue(exportDriveAtom);
   if (result.waiting) return <ExportingStatus />;
   return AsyncResult.match(result, {
     onInitial: () => null,
@@ -30,14 +29,20 @@ export function DriveStatus() {
           words={value.isWaiting ? "export.keptDrive" : "export.savedDrive"}
         />
       ),
-    onFailure: ({ cause }) =>
-      drive && Predicate.isTagged(Cause.squash(cause), "Denied") ? (
+    onFailure: ({ cause }) => {
+      const error = Cause.squash(cause);
+      if (drive && Predicate.isTagged(error, "ConnectFailed")) {
+        return <NotConnected drive={drive} />;
+      }
+      if (!drive || !Predicate.isTagged(error, "Denied")) {
+        return <Text>{why(cause)}</Text>;
+      }
+      return (
         <>
           <Text>{t(drive.says.signedOut)}</Text>
           {drive.isRenewed && <ConnectAgain drive={drive} />}
         </>
-      ) : (
-        <Text>{why(cause)}</Text>
-      ),
+      );
+    },
   });
 }

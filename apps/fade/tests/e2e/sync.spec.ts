@@ -43,6 +43,30 @@ async function connectAndSync(page: Page) {
   await enter(page, "Color");
 }
 
+test("an export goes to Boites, which is connected at that press", async ({
+  context,
+  page,
+}) => {
+  const drive = new FakeDrive();
+  await drive.serve(context);
+  await openFolder(page, [camera]);
+  await enter(page, "Export");
+  const save = page.getByRole("button", { name: "Boites", exact: true });
+  const result = page.getByRole("status", { name: "Drive result" });
+  drive.isOpen = false;
+  const asking = page.waitForEvent("popup");
+  await save.click();
+  // They change their mind, and come back.
+  await (await asking).close();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(result).toContainText("Boites is not connected");
+  expect(drive.files.size).toBe(0);
+  drive.isOpen = true;
+  await save.click();
+  await expect(result).toHaveText("Saved 1 photo in the drive, under Exports.");
+  expect([...drive.files.keys()]).toEqual(["Fade/Exports/_DSC0385.jpg"]);
+});
+
 test("edits made on two computers reach both, and none is lost", async ({
   browser,
 }) => {
@@ -207,7 +231,7 @@ test("a drive from before still has its files, and Boites is offered", async ({
 
   // An export waits for that drive while they connect the other one.
   await enter(page, "Export");
-  const save = page.getByRole("button", { name: "Save to drive" });
+  const save = page.getByRole("button", { name: "Transfert", exact: true });
   const result = page.getByRole("status", { name: "Drive result" });
   const exports = () =>
     [...before.files.keys()].filter((name) => name.includes("/Exports/"));

@@ -1,5 +1,4 @@
 import type { Drive } from "../../lib/drive/drives";
-import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import {
   useAtom,
@@ -7,7 +6,6 @@ import {
   useAtomSet,
   useAtomValue,
 } from "@effect/atom-react";
-import { StudioLeavingLink } from "@shikanime-studio/design";
 import {
   StudioSetting,
   StudioSettingsRows,
@@ -21,6 +19,7 @@ import {
   prepareDriveAtom,
 } from "../../lib/drive/drive-atoms";
 import { drivesAtom } from "../../lib/plugins/plugin-atoms";
+import { NotConnected } from "./NotConnected";
 
 /** Connecting uploads nothing: each folder is turned on by itself. */
 export function DriveSettings() {
@@ -82,21 +81,4 @@ function Offered({ drive }: { drive: Drive }) {
 function PrepareDrive({ drive }: { drive: Drive }) {
   useAtomMount(prepareDriveAtom(drive));
   return null;
-}
-
-function NotConnected({ drive: { page, says } }: { drive: Drive }) {
-  const t = useWords();
-  return (
-    <Banner
-      description={
-        says.signIn ? (
-          <StudioLeavingLink href={page} target="_blank">
-            {t(says.signIn)}
-          </StudioLeavingLink>
-        ) : undefined
-      }
-      status="warning"
-      title={t(says.notConnected)}
-    />
-  );
 }
