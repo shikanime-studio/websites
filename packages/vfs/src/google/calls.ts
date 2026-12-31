@@ -1,7 +1,9 @@
 import type { Denied } from "../errors";
+import type { Again } from "../usual";
 import { Effect, Schedule } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { Denied as DeniedError, Full, NotFound, Unavailable } from "../errors";
+import { usualAgain } from "../usual";
 import { GoogleFileSchema, GoogleProblem, TooFast } from "./contract";
 
 /** How Google Drive is asked, and what its answers mean. */
@@ -9,20 +11,17 @@ import { GoogleFileSchema, GoogleProblem, TooFast } from "./contract";
 export type Request = HttpClientRequest.HttpClientRequest;
 export type Response = HttpClientResponse.HttpClientResponse;
 
-/** Again after 0.5, 1, 2 and 4 seconds. */
-const Patience = Schedule.exponential("500 millis");
-const Retries = 4;
-
 export const unavailable = (cause: unknown) =>
   new Unavailable({ message: String(cause) });
 
 /** For what does no harm when it is done twice. */
 export const patiently = <A, E extends { readonly _tag: string }>(
   request: Effect.Effect<A, E>,
+  { pause, times }: Again = usualAgain,
 ) =>
   Effect.retry(request, {
-    schedule: Patience,
-    times: Retries,
+    schedule: Schedule.exponential(pause),
+    times,
     while: ({ _tag }) => _tag === "Unavailable",
   });
 
