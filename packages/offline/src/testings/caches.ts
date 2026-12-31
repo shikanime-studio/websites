@@ -1,4 +1,4 @@
-import type { PageCache, PageCaches } from "./worker";
+import type { PageCache, PageCaches } from "../worker";
 
 /** The caches of a browser on a page of `origin`, in memory. */
 export function makeCaches(origin: string): PageCaches {

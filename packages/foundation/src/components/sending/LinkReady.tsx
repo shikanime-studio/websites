@@ -7,6 +7,32 @@ import { useCopy } from "../../use-copy";
 
 const APP_NAME = "Transfert";
 
+/** The ways to pass a link on: the phone's own, where it has one, and a copy. */
+function PassOn({ url }: { url: string }) {
+  const t = useSendingWords();
+  const { share: shareWord } = useStudioWords();
+  const { state, copy } = useCopy();
+  const share = useShareSheet();
+  return (
+    <>
+      {share ? (
+        <Button
+          clickAction={() => share({ title: APP_NAME, url })}
+          label={shareWord}
+          variant="primary"
+          width="100%"
+        />
+      ) : null}
+      <Button
+        onClick={() => copy(url)}
+        label={t(copyLabel[state])}
+        variant={share ? "secondary" : "primary"}
+        width="100%"
+      />
+    </>
+  );
+}
+
 /** A new link, to share from a phone or to copy. */
 export function LinkReady({
   url,
@@ -25,29 +51,13 @@ export function LinkReady({
   onAgain: () => void;
 }) {
   const t = useSendingWords();
-  const { share: shareWord } = useStudioWords();
-  const { state, copy } = useCopy();
-  const share = useShareSheet();
   return (
     <div className="flex flex-col gap-3">
       <h2 className="studio-heading text-xl">{t("link.ready")}</h2>
       <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
         {url}
       </code>
-      {share ? (
-        <Button
-          clickAction={() => share({ title: APP_NAME, url })}
-          label={shareWord}
-          variant="primary"
-          width="100%"
-        />
-      ) : null}
-      <Button
-        onClick={() => copy(url)}
-        label={t(copyLabel[state])}
-        variant={share ? "secondary" : "primary"}
-        width="100%"
-      />
+      <PassOn url={url} />
       <Button
         clickAction={onAgain}
         label={again}

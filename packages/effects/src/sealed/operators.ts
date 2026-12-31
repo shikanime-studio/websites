@@ -27,66 +27,6 @@ const isSame = (left: unknown, right: unknown): boolean =>
   // eslint-disable-next-line eqeqeq -- What the effect wrote.
   left == right;
 
-/** What two values give, as in JavaScript. */
-export function calculate(
-  node: t.Node,
-  operator: string,
-  left: unknown,
-  right: unknown,
-): unknown {
-  switch (operator) {
-    case "+":
-      return add(left, right);
-    case "-":
-      return Number(left) - Number(right);
-    case "*":
-      return Number(left) * Number(right);
-    case "/":
-      return Number(left) / Number(right);
-    case "%":
-      return Number(left) % Number(right);
-    case "**":
-      return Number(left) ** Number(right);
-    case "&":
-      return Number(left) & Number(right);
-    case "|":
-      return Number(left) | Number(right);
-    case "^":
-      return Number(left) ^ Number(right);
-    case "<<":
-      return Number(left) << Number(right);
-    case ">>":
-      return Number(left) >> Number(right);
-    case ">>>":
-      return Number(left) >>> Number(right);
-    case "===":
-      return left === right;
-    case "!==":
-      return left !== right;
-    case "==":
-      return isSame(left, right);
-    case "!=":
-      return !isSame(left, right);
-    case "<":
-      return isLess(left, right);
-    case ">":
-      return isLess(right, left);
-    case "<=":
-      return isLess(left, right) || equals(left, right);
-    case ">=":
-      return isLess(right, left) || equals(left, right);
-    case "in":
-      if (typeof right === "object" && right !== null) {
-        return nameOf(left) in right;
-      }
-      throw new TypeError("Only objects have names in them");
-    case "instanceof":
-      return isFunction(right) && left instanceof right;
-    default:
-      throw unsupported(node);
-  }
-}
-
 /** Neither less nor more, which is also so for text and the number in it. */
 function equals(left: unknown, right: unknown): boolean {
   const a = primitiveOf(left);
@@ -94,6 +34,56 @@ function equals(left: unknown, right: unknown): boolean {
   return typeof a === "string" && typeof b === "string"
     ? a === b
     : Number(a) === Number(b);
+}
+
+function isNamedIn(left: unknown, right: unknown): boolean {
+  if (typeof right === "object" && right !== null) return nameOf(left) in right;
+  throw new TypeError("Only objects have names in them");
+}
+
+type Operation = (left: unknown, right: unknown) => unknown;
+
+const onNumbers =
+  (run: (left: number, right: number) => number): Operation =>
+  (left, right) =>
+    run(Number(left), Number(right));
+
+/** A map and no object, so that a name in an effect finds nothing else. */
+const Operations: ReadonlyMap<string, Operation> = new Map<string, Operation>([
+  ["+", add],
+  ["-", onNumbers((left, right) => left - right)],
+  ["*", onNumbers((left, right) => left * right)],
+  ["/", onNumbers((left, right) => left / right)],
+  ["%", onNumbers((left, right) => left % right)],
+  ["**", onNumbers((left, right) => left ** right)],
+  ["&", onNumbers((left, right) => left & right)],
+  ["|", onNumbers((left, right) => left | right)],
+  ["^", onNumbers((left, right) => left ^ right)],
+  ["<<", onNumbers((left, right) => left << right)],
+  [">>", onNumbers((left, right) => left >> right)],
+  [">>>", onNumbers((left, right) => left >>> right)],
+  ["===", (left, right) => left === right],
+  ["!==", (left, right) => left !== right],
+  ["==", isSame],
+  ["!=", (left, right) => !isSame(left, right)],
+  ["<", isLess],
+  [">", (left, right) => isLess(right, left)],
+  ["<=", (left, right) => isLess(left, right) || equals(left, right)],
+  [">=", (left, right) => isLess(right, left) || equals(left, right)],
+  ["in", isNamedIn],
+  ["instanceof", (left, right) => isFunction(right) && left instanceof right],
+]);
+
+/** What two values give, as in JavaScript. */
+export function calculate(
+  node: t.Node,
+  operator: string,
+  left: unknown,
+  right: unknown,
+): unknown {
+  const operation = Operations.get(operator);
+  if (operation === undefined) throw unsupported(node);
+  return operation(left, right);
 }
 
 export const isMissing = (value: unknown): value is null | undefined =>

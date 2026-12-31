@@ -1,7 +1,7 @@
 import { languages } from "@shikanime-studio/design/i18n/languages";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { change, plan } from "./change-fixture";
+import { change, plan } from "../testings/changes";
 import { changeFaults, planFaults } from "./faults";
 
 const changes = fc.array(change, { maxLength: 6 });

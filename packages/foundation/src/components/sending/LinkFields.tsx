@@ -26,14 +26,52 @@ interface LinkFieldsProps {
 
 const kept = "kept";
 
-/** What a sender can say of a link: all of it can be left out. */
-export function LinkFields({
+/** When the link ends, or that its end stays where it is. */
+function EndField({ draft, onChange, end }: Omit<LinkFieldsProps, "password">) {
+  const inDays = LifetimesInDays.map((days) => ({
+    value: String(days),
+    label: end.inDays(days),
+  }));
+  const daysOf = (value: string) =>
+    LifetimesInDays.find((days) => String(days) === value) ?? null;
+  return (
+    <Selector
+      label={end.label}
+      onChange={(value) => onChange({ ...draft, days: daysOf(value) })}
+      options={[
+        ...(end.keep ? [{ value: kept, label: end.keep }] : []),
+        ...inDays,
+      ]}
+      value={draft.days === null ? kept : String(draft.days)}
+      width="100%"
+    />
+  );
+}
+
+function PasswordField({
   draft,
   onChange,
-  end,
   password,
-}: LinkFieldsProps) {
+}: Omit<LinkFieldsProps, "end">) {
   const t = useSendingWords();
+  const message = t("details.passwordShort", { count: MIN_PASSWORD_LENGTH });
+  return (
+    <TextInput
+      description={password.hint}
+      label={password.label}
+      onChange={(value) => onChange({ ...draft, password: value })}
+      {...(isPasswordShort(draft) && { status: { type: "error", message } })}
+      type="password"
+      value={draft.password}
+      width="100%"
+    />
+  );
+}
+
+/** What a sender can say of a link: all of it can be left out. */
+export function LinkFields({ end, password, ...edited }: LinkFieldsProps) {
+  const t = useSendingWords();
+  const { draft, onChange } = edited;
   return (
     <div className="flex w-full flex-col gap-4">
       <TextInput
@@ -52,43 +90,8 @@ export function LinkFields({
         value={draft.message}
         width="100%"
       />
-      <Selector
-        label={end.label}
-        onChange={(value) =>
-          onChange({
-            ...draft,
-            days:
-              LifetimesInDays.find((days) => String(days) === value) ?? null,
-          })
-        }
-        options={[
-          ...(end.keep ? [{ value: kept, label: end.keep }] : []),
-          ...LifetimesInDays.map((days) => ({
-            value: String(days),
-            label: end.inDays(days),
-          })),
-        ]}
-        value={draft.days === null ? kept : String(draft.days)}
-        width="100%"
-      />
-      <TextInput
-        description={password.hint}
-        label={password.label}
-        onChange={(value) => onChange({ ...draft, password: value })}
-        {...(isPasswordShort(draft)
-          ? {
-              status: {
-                type: "error" as const,
-                message: t("details.passwordShort", {
-                  count: MIN_PASSWORD_LENGTH,
-                }),
-              },
-            }
-          : {})}
-        type="password"
-        value={draft.password}
-        width="100%"
-      />
+      <EndField end={end} {...edited} />
+      <PasswordField password={password} {...edited} />
     </div>
   );
 }

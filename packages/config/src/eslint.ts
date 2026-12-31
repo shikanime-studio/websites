@@ -3,8 +3,10 @@ import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
-import { codeRules, componentRules } from "./lint-rules";
+import { codeRules, componentRules, onlyTests } from "./lint-rules";
 import { namedFailure } from "./named-failure";
+
+export { smallFunctionsLint } from "./lint-rules";
 
 type Lint = Linter.Config[];
 
@@ -21,14 +23,6 @@ const ignored = [
   ".wrangler/**",
   "playwright-report/**",
   "test-results/**",
-];
-
-/** Tests, and what only they use. */
-const onlyTests = [
-  "**/*.spec.ts",
-  "**/*.spec.tsx",
-  "**/*-fixture.ts",
-  "**/testings/**",
 ];
 
 const nameOf = (
@@ -114,24 +108,6 @@ export const failureLint: Linter.Config = {
   ignores: onlyTests,
   plugins: { failures: { rules: { "named-failure": namedFailure } } },
   rules: { "failures/named-failure": "error" },
-};
-
-/** In lines with code in them. */
-const LongestFunction = 50;
-
-/**
- * A long function is made of smaller ones, whose names say what each part does.
- * A workspace takes this once it follows: see "Small functions" in `AGENTS.md`.
- */
-export const smallFunctionsLint: Linter.Config = {
-  files: ["src/**/*.{ts,tsx}"],
-  ignores: onlyTests,
-  rules: {
-    "max-lines-per-function": [
-      "error",
-      { max: LongestFunction, skipBlankLines: true, skipComments: true },
-    ],
-  },
 };
 
 /** What an app is told where it runs goes through the Config of Effect. */

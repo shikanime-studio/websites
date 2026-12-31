@@ -13,8 +13,8 @@ import {
   it,
   vi,
 } from "vitest";
-import { readPng } from "../../../encoders/src/png-fixture";
-import { programAt } from "../../../encoders/src/programs-fixture";
+import { readPng } from "../../../encoders/src/testings/png";
+import { programAt } from "../../../encoders/src/testings/programs";
 import { ModelTagId } from "../codec/exif/exif";
 import { wrapJpeg } from "../codec/exif/exif-fixture";
 import { readExif } from "../codec/exif/exif-read";

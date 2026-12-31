@@ -3,7 +3,6 @@ import type { Place } from "./faces";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { findBodies, sidesAt, Widest } from "./bodies";
 import {
   anyDoll,
   awayFrom,
@@ -11,7 +10,8 @@ import {
   foundIn,
   lookAtBody,
   sticksOf,
-} from "./body-fixture";
+} from "../../testings/body";
+import { findBodies, sidesAt, Widest } from "./bodies";
 
 const number = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true });

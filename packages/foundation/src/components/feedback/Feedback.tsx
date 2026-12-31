@@ -1,6 +1,6 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { ReactNode } from "react";
-import type { Sent } from "./FeedbackForm";
+import type { Sent } from "../../feedback/use-feedback";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { useId, useState } from "react";

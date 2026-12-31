@@ -2,7 +2,7 @@ import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyProblem } from "./answer-fixture";
+import { anyProblem } from "../testings/answer";
 import { EffectProblem } from "./contract";
 import { effectIn } from "./server";
 

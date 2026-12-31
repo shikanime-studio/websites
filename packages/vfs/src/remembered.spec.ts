@@ -3,9 +3,9 @@ import type { Vfs } from "./vfs";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { Denied, Unavailable } from "./errors";
-import { describeLaws } from "./laws-fixture";
 import { makeMemory } from "./memory";
 import { makeRemembered } from "./remembered";
+import { describeLaws } from "./testings/laws";
 import { contentsOf } from "./vfs";
 
 type Place = typeof Vfs.Service;

@@ -1,5 +1,5 @@
-import type { Reply } from "./model";
-import type { OwnKey } from "./own-key";
+import type { Reply } from "../model";
+import type { OwnKey } from "../own-key";
 
 /** What the providers send, for tests that play them. */
 

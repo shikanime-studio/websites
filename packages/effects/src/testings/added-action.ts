@@ -1,4 +1,4 @@
-import type { ActionRequest } from "./added-action";
+import type { ActionRequest } from "../added-action";
 import { ParamName } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 
