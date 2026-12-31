@@ -62,7 +62,8 @@ only, and are in `./contract` of the package.
 | `fill`         | `id`, `part`, `bytes`     | a part, of at most 8 MiB            |
 | `finish`       | `id`                      | puts the file in its place          |
 | `cancel`       | `id`                      | gives it up                         |
-| `keep`         | `id`, `revisions`, `reader` | keeps up to 5,000 versions, also for the app `reader` |
+| `keep`         | `id`, `revisions`, `reader` | keeps up to 5,000 versions, also for the app `reader`, and says how large each is |
+| `showKept`     | `id`                      | a pass for those versions, for ten minutes |
 | `letGo`        | `id`                      | stops keeping them                  |
 | `readRevision` | `id`, `offset`, `length`  | the bytes of a version              |
 
@@ -73,6 +74,18 @@ for `change`, so do `makeFolder`, `remove`, `move`, `begin`, `fill`, `finish` an
 
 `makeBox`, `makeFolder`, `begin` and `keep` take a new UUID. Sent again with the
 same one, they do nothing twice.
+
+## The address of a kept version
+
+`keptUrl` of `@shikanime-studio/boites-sdk/boxes` gives the address where a
+browser gets a version, with a pass of `showKept`:
+
+```text
+GET /api/kept/<pass>/<revision>?name=<file name>
+```
+
+It is saved under that name, or shown with `&preview`. It takes a `Range`.
+Without a valid pass it answers 403, and 404 for what is not kept under it.
 
 ## Errors
 

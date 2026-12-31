@@ -21,7 +21,8 @@ import { changesSince } from "../lib/changes";
 import { readRevision } from "../lib/contents";
 import { list, makeFolder, move, read, remove, stat } from "../lib/entries";
 import { forgetGoogle } from "../lib/google/google-account";
-import { isKept, keep, letGo } from "../lib/keeps";
+import { isKept, keep, letGo, needKept } from "../lib/keeps";
+import { giveKeptPass } from "../lib/kept-passes";
 import { givePass } from "../lib/passes";
 import { choosePlace, describePlaces } from "../lib/places";
 import { begin, cancel, fill, finish } from "../lib/uploads";
@@ -140,11 +141,18 @@ const unlessLetGo = (store: Store, id: string) => (denied: Denied) =>
     if (!isApp || kept) return yield* denied;
   });
 
-const keepHandlers = (store: Store) =>
+const keepHandlers = (store: Store, secret: Redacted.Redacted) =>
   ({
     keep: ({ box, id, revisions, reader }) =>
       inBox(store, "own")(box, (open) =>
         keep(store, open, id, revisions, reader),
+      ),
+    showKept: ({ box, id }) =>
+      inKept(store, box, { id }, (open) =>
+        Effect.andThen(
+          needKept(store, open, id),
+          giveKeptPass(secret, { box: open.id, keep: id }),
+        ),
       ),
     letGo: ({ box, id }) =>
       inKept(store, box, { id }, (open) => letGo(store, open, id)).pipe(
@@ -166,5 +174,5 @@ export const handlersOf = (store: Store, secret: Redacted.Redacted) =>
     ...entryHandlers(store),
     ...binHandlers(store),
     ...uploadHandlers(store),
-    ...keepHandlers(store),
+    ...keepHandlers(store, secret),
   });

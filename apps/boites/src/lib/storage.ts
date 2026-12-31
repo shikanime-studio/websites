@@ -1,5 +1,5 @@
 import type { Full, Unavailable } from "@shikanime-studio/vfs";
-import type { Effect, Stream } from "effect";
+import type { Effect } from "effect";
 
 /** No storage takes more of one file, which is about 80 GB. */
 export const MostParts = 10_000;
@@ -65,14 +65,14 @@ export interface Storage {
    * away what another session made, also when that was under the same id.
    */
   readonly giveUp: (file: Incoming) => Effect.Effect<void, Unavailable>;
-  /** Some of the bytes, or null when there is no such content. */
+  /**
+   * Some of the bytes, or null when there is no such content. They are as the
+   * platform has them, so a browser gets a large file without work for us.
+   */
   readonly read: (
     content: Held,
     part: { readonly offset: number; readonly length: number },
-  ) => Effect.Effect<
-    Stream.Stream<Uint8Array, Unavailable> | null,
-    Unavailable
-  >;
+  ) => Effect.Effect<ReadableStream<Uint8Array> | null, Unavailable>;
   /** Erases contents, at most 1000. Those that are gone already are fine. */
   readonly erase: (
     contents: readonly Held[],
