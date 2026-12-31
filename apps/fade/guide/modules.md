@@ -84,8 +84,9 @@ Some tags are for modules that don't change how photos look:
 - **Preview**: what plays videos and sounds, and shows PDF files and texts. A
   file whose preview is off is still in the project, and says so when you open
   it.
-- **Export format**: the kinds of file besides JPEG. One that's off isn't
-  offered, and an assistant can't ask for it.
+- **Export**: the kinds of file besides JPEG, and the
+  [watermark](./export.md#put-a-watermark-on-your-photos). What's off isn't
+  offered, and an assistant can't ask for that kind of file.
 - **Assistant**: what an [assistant](./assistant.md) can ask for, such as editing
   a photo.
 

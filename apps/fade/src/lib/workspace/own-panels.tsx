@@ -26,11 +26,14 @@ import { PhotosPanel } from "../../components/photos/PhotosPanel";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
+import { WatermarkChoices } from "../../components/watermark/WatermarkChoices";
 import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
-import { PlaceIcons, ScopeIcons, WorkspaceIcons } from "../icons";
+import { PlaceIcons, ScopeIcons, toolIcon, WorkspaceIcons } from "../icons";
 import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
+import { WatermarkId } from "../watermark/watermark";
+import { hasWatermarkAtom } from "../watermark/watermark-atoms";
 import { libraryPanels } from "./library-panels";
 import { PreviewId, SideWidth } from "./panels";
 
@@ -228,12 +231,31 @@ export const ownPanels: readonly Panel[] = [
     ),
   },
   {
+    id: WatermarkId,
+    title: "watermark",
+    icon: toolIcon(WatermarkId),
+    tabOf: "export",
+    side: "right",
+    places: ["export"],
+    order: 57,
+    stretch: 50,
+    width: 280,
+    height: 320,
+    startsIn: "any",
+    isNeeded: hasWatermarkAtom,
+    Show: () => (
+      <ExportPanel>
+        <WatermarkChoices />
+      </ExportPanel>
+    ),
+  },
+  {
     id: "exportTo",
     title: "export.to",
     icon: Send,
     side: "right",
     places: ["export"],
-    order: 57,
+    order: 58,
     stretch: 20,
     width: SideWidth.right,
     height: 200,

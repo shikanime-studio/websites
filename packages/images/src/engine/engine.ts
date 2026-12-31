@@ -2,6 +2,7 @@ import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { Drawing } from "../output/drawing";
+import type { DrawWatermark } from "../output/watermark-drawing";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Painter } from "./graph/drawing";
@@ -11,7 +12,7 @@ import type { MemoryLimits } from "./graph/memory";
 import type { Overlay } from "./graph/overlay";
 import type { FoundPeople } from "./graph/people";
 import type { Area, View } from "./part";
-import type { Look, Reader } from "./passes/deliver";
+import type { LaidWatermark, Look, Reader } from "./passes/deliver";
 import type { Framing, Size } from "./passes/framing";
 import type { PhotoSource, Shortfall } from "./photo-source";
 import type {
@@ -48,7 +49,7 @@ import {
   scaleSize,
 } from "./part";
 import { blendAt, createBlendStage } from "./passes/blend";
-import { createDeliverStage } from "./passes/deliver";
+import { createDeliverStage, uploadWatermark } from "./passes/deliver";
 import { createDemosaicStage } from "./passes/demosaic";
 import { createDevelopStage } from "./passes/develop";
 import {
@@ -91,7 +92,7 @@ export interface RenderEngine {
     photo: LoadedPhoto,
     graph: Graph,
     options: DeliverOptions,
-  ) => Effect.Effect<Drawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
+  ) => Effect.Effect<Delivered, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   /** The pictures that make up a photo when they lie on each other. */
   layers: (
     photo: LoadedPhoto,
@@ -155,6 +156,12 @@ export interface DrawnWith {
   readonly added?: readonly AddedEffect[] | undefined;
 }
 
+/** A photo for a file. */
+export interface Delivered extends Drawing {
+  /** What lies over it, by itself on nothing, for a file with layers. */
+  readonly watermark: Drawing | null;
+}
+
 /** One layer: what it shows, and where. */
 export interface LayerDrawing {
   readonly picture: Drawing;
@@ -166,6 +173,8 @@ export interface LayerDrawing {
 export interface DeliverOptions extends DrawnWith {
   /** The most pixels that it may have along its longest side. */
   readonly longEdge: number;
+  /** What to lay over it, but not over its layers. */
+  readonly watermark?: DrawWatermark | undefined;
 }
 
 export interface RenderOptions extends DrawnWith {
@@ -732,11 +741,17 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     return { bitmap, area, whole, histogram: counted, scopes: seen };
   }
 
+  /** One pixel that one sees through, for what is to be by itself. */
+  const createNothing = (): WorkingTexture =>
+    root
+      .createTexture({ size: [1, 1], format: WorkingFormat })
+      .$usage("sampled", "storage", "render");
+
   /** Pictures that are kept, until they are destroyed. */
   async function drawKept(
     photo: LoadedPhoto,
     asked: Graph,
-    options: DeliverOptions,
+    { watermark, ...options }: DeliverOptions,
     layer?: DrawnLayer,
   ) {
     const { chosen, placement } = plan(photo, asked, options);
@@ -749,17 +764,28 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     // Nothing is drawn at this size again, and it is a large one.
     pool.clear();
     await othersDone(chosen.graph, options);
-    const readerOf = (image: WorkingTexture) => (look: Look, size: Size) => {
-      readDrawing ??= createDeliverStage(root);
-      return readDrawing(image, look, size);
-    };
+    const readerOf =
+      (image: WorkingTexture, over?: LaidWatermark) =>
+      (look: Look, size: Size) => {
+        readDrawing ??= createDeliverStage(root);
+        return readDrawing(image, look, size, over);
+      };
+    const { whole } = placement;
+    const laid =
+      watermark && !layer
+        ? uploadWatermark(device, watermark(whole), whole)
+        : undefined;
+    const nothing = laid && createNothing();
     return {
-      size: placement.whole,
-      read: readerOf(drawn.picture),
+      size: whole,
+      read: readerOf(drawn.picture, laid),
       readMask: drawn.mask && readerOf(drawn.mask),
+      readWatermark: nothing ? readerOf(nothing, laid) : null,
       destroy: () => {
         drawn.picture.destroy();
         drawn.mask?.destroy();
+        nothing?.destroy();
+        laid?.texture.destroy();
       },
     };
   }
@@ -935,7 +961,10 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
     deliver: (photo, graph, options) =>
       Effect.map(
         held(() => drawKept(photo, graph, options)),
-        ({ size, read }) => drawingOf(size, read),
+        ({ size, read, readWatermark }) => ({
+          ...drawingOf(size, read),
+          watermark: readWatermark && drawingOf(size, readWatermark),
+        }),
       ),
     deliverLayer: (photo, graph, layer, options) =>
       Effect.map(
