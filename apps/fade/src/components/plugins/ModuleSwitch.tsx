@@ -18,7 +18,7 @@ export function ModuleSwitch({ shown, isMain = false }: ModuleSwitchProps) {
   const t = useWords();
   const install = useInstall();
   const switchModule = useAtomSet(switchPluginAtom);
-  const { module, name, isOff } = shown;
+  const { module, name, isOff, stopped } = shown;
   if (module._tag === "new") {
     return (
       <Button
@@ -36,6 +36,7 @@ export function ModuleSwitch({ shown, isMain = false }: ModuleSwitchProps) {
   if (switchId === undefined) return null;
   return (
     <Switch
+      isDisabled={stopped !== undefined}
       isLabelHidden
       label={name}
       value={!isOff}

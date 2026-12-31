@@ -138,7 +138,7 @@ export const triedAtom = family((tried: Tried) =>
       const options = { longEdge: PageEdge, ...drawnWith(effect) };
       return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
-          overlays: triedGraph(tried, values),
+          overlays: triedGraph(tried, values, effect),
           options,
         })),
         photo.frames,

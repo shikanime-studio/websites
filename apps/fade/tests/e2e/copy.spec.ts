@@ -3,9 +3,10 @@ import { expect, test } from "@playwright/test";
 import {
   addStep,
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   openFolder,
+  openPanel,
   press,
   select,
   slider,
@@ -31,7 +32,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await press(page, "Contrast", "End");
   await enter(page, "Frame");
   await button(page, "Turn right").click();
-  await enterDetails(page);
+  await enterLibrary(page, "Copy edits");
   await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
   await button(page, "Copy edits").click();
 
@@ -51,7 +52,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await enter(page, "Color");
   for (const name of names.slice(1)) {
     await select(page, name);
-    await enterDetails(page);
+    await enterLibrary(page, "Info");
     // A crop is of the photo it was made for: this one still stands.
     await expect(page.getByText("584 × 876")).toBeVisible();
     await enter(page, "Color");
@@ -86,7 +87,8 @@ test("the keyboard copies and pastes, with what is asked for", async ({
   await enter(page, "Frame");
   await button(page, "Turn right").click();
   await page.keyboard.press("Control+Shift+C");
-  await enterDetails(page);
+  await enterLibrary(page, "Copy edits");
+  await openPanel(page, "Info");
   await page.getByRole("switch", { name: "Paste the crop" }).click();
   await tick(page, names[1]);
   await expect(page.getByText("584 × 876")).toBeVisible();
@@ -99,7 +101,7 @@ test("the keyboard copies and pastes, with what is asked for", async ({
   );
 
   // Chosen one by one, and let go again.
-  await enterDetails(page);
+  await enterLibrary(page, "Copy edits");
   await expect(button(page, "Paste edits on 1 photo")).toBeEnabled();
   await inFilmstrip(page, names[0]).click({ modifiers: ["Control"] });
   await expect(button(page, "Paste edits on 2 photos")).toBeEnabled();

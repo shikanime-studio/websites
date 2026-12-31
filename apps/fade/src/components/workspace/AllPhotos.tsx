@@ -19,7 +19,7 @@ export function AllPhotos() {
       {files.length === 0 ? (
         <MainViewer />
       ) : (
-        <div className="relative min-h-0 flex-1">
+        <div className="relative flex min-h-0 flex-1 flex-col">
           <PhotoGrid onOpen={() => openPlace("edit")} />
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end *:pointer-events-auto">
             <LibraryDetails />

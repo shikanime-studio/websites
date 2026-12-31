@@ -52,6 +52,10 @@ switch.
 
 Each was looked at before it was listed. Your photo stays on your device.
 
+If something is wrong with one that somebody shared, sign in and press **Report**
+on its page. When the studio stops a module, it's switched off on every device,
+and its page says why.
+
 ## Update or remove what you added
 
 A module with the tag **Update** has another version. Open its page.
@@ -102,8 +106,24 @@ which version you want here.
 Deleting an effect takes it off this device only. It's then listed under **In
 your drive**, where the bin removes it from there too.
 
-## List a module of your own
+## Share a module of your own
 
-What there is to add is a folder in the code of Fade. The README of
-[`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects#the-marketplace)
-says how to send yours.
+You can share a [preset that you saved](./presets.md#save-your-own) or an
+[effect that you wrote](./add-effects.md#write-an-effect). You need an account.
+
+1. Open **Modules**, and press **Share your own** below the list.
+2. Choose what you share.
+3. Give it a name, the name that people see for you, a sentence and at least one
+   tag.
+4. For an effect, move the sliders to where they show best what it does. Others
+   see it like that at first, on a photo of their own.
+5. Look at **Checked just now**. When all of it is good, press **Send for
+   review**.
+
+Your photo isn't sent. The studio looks at what you sent, and then everyone can
+add it. Under **What you sent** you see how it went. If it came back, the note
+says what to change.
+
+To change one that you shared, change it in Fade and send it again. Everyone has
+the last version until the new one is accepted, and is then offered the update.
+The bin takes one away: nobody can add it any more, and who has it keeps it.

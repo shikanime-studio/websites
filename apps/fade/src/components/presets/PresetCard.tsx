@@ -6,7 +6,8 @@ import {
   StudioEditableText,
   StudioIconButton,
 } from "@shikanime-studio/design";
-import { Heart, PencilLine, Trash2, WandSparkles } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Heart, PencilLine, Share2, Trash2, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { usePresetName } from "../../hooks/presets/usePresetName";
 import { useWords } from "../../i18n/messages";
@@ -31,6 +32,7 @@ export function PresetCard({
   const [given, give] = useAtom(givePresetAtom);
   const favor = useAtomSet(favorPresetAtom);
   const change = useAtomSet(presetsAtom);
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const { id, isFavorite, source } = preset;
   const isOwn = source === "own";
@@ -53,6 +55,10 @@ export function PresetCard({
     {
       ...{ label: t("presets.rename"), icon: PencilLine, isDisabled: !isOwn },
       run: () => setIsEditing(true),
+    },
+    {
+      ...{ label: t("market.share"), icon: Share2, isDisabled: !isOwn },
+      run: () => void navigate({ to: "/modules/send", search: { module: id } }),
     },
     { ...remove, icon: Trash2, isDisabled: !isOwn },
   ]);

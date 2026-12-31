@@ -12,7 +12,7 @@ import {
 import {
   colorsAt,
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   openFolder,
   photo,
@@ -128,7 +128,7 @@ test("a RAW photo of a Sony or a Fujifilm shows what its sensor saw", async ({
 }) => {
   for (const { name } of oranges) {
     await select(page, name);
-    await enterDetails(page);
+    await enterLibrary(page, "Info");
     await expect(page.getByText("96 × 72")).toBeVisible();
     await enter(page, "Color");
     await expect(photo(page, name)).toBeVisible();
@@ -155,7 +155,7 @@ test("a damaged RAW photo is shown as far as it can be, and Fade says so", async
     trouble(page, `The sensor data of ${cut} is damaged.`),
   ).toBeAttached();
   // The JPEG that the camera made is much larger than this sensor.
-  await enterDetails(page);
+  await enterLibrary(page, "Info");
   await expect(page.getByText("96 × 72")).toHaveCount(0);
 
   await enter(page, "Color");

@@ -17,7 +17,7 @@ import { stepsIn } from "../edits/edit-graph";
 import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
-import { pluginsOffAtom } from "../plugins/plugin-atoms";
+import { pluginsOffAtom } from "../plugins/off-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { recorder } from "./recorder";
 import { troubleReport } from "./report";

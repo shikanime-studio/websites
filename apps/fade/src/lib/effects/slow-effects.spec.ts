@@ -1,7 +1,7 @@
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pluginsOffAtom } from "../plugins/plugin-atoms";
+import { pluginsOffAtom } from "../plugins/off-atoms";
 import {
   noteDrawing,
   slowEffectsAtom,

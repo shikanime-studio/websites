@@ -29,10 +29,15 @@ export interface PanelName {
 export interface Panel extends PanelSpot, PanelName {
   /** Its name in a place, if it only holds what is of that place. */
   readonly names?: Readonly<Record<string, PanelName>>;
-  /** The least window it starts unfolded in. Smaller ones leave the photo room. */
-  readonly startsIn: "any" | "medium" | "wide";
+  /**
+   * The least window it starts unfolded in. Smaller ones leave the photo room,
+   * and "asked" stays folded in all, until someone opens it.
+   */
+  readonly startsIn: "any" | "medium" | "wide" | "asked";
   /** Whether it has something to show for the chosen photo. */
   readonly isFor?: (photo: FileItem | null) => boolean;
+  /** Whether there is nothing to show without a drive. */
+  readonly isForDrive?: boolean;
   /** The panel is only there while this holds. Without it, always. */
   readonly isNeeded?: Atom<boolean>;
   readonly Show: ComponentType<PanelProps>;

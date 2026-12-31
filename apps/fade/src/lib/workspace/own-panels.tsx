@@ -26,6 +26,7 @@ import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
 import { PlaceIcons, ScopeIcons, WorkspaceIcons } from "../icons";
 import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
+import { libraryPanels } from "./library-panels";
 import { PreviewId } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
@@ -66,8 +67,7 @@ const scopePanel = (
 
 /**
  * The panels that Fade comes with. In the Library the photos have the middle,
- * and
- * what is known of them comes over it.
+ * and its tools are around them.
  */
 export const ownPanels: readonly Panel[] = [
   {
@@ -205,4 +205,5 @@ export const ownPanels: readonly Panel[] = [
   groupPanel("frame", 60),
   groupPanel("effects", 70),
   groupPanel("color", 80),
+  ...libraryPanels,
 ];

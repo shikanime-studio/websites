@@ -2,12 +2,14 @@ import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
+import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
     ...sendingWords.en,
     ...moduleMessages.en,
+    ...marketMessages.en,
     ...explainMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
@@ -1153,7 +1155,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.notFound": "No module matches “{query}” with these tags.",
     "plugins.marketWhy":
       "Those to add were looked at before they were listed. All they can do is change how photos look.",
-    "plugins.send": "Send in your own",
+    "plugins.send": "Share your own",
     "plugins.look": "Look for more modules",
     "plugins.addShort": "Add",
     "plugins.before": "Before",
@@ -1343,6 +1345,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   fr: {
     ...sendingWords.fr,
     ...moduleMessages.fr,
+    ...marketMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
     "app.description":
@@ -2520,7 +2523,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Aucun module ne correspond à « {query} » avec ces étiquettes.",
     "plugins.marketWhy":
       "Les modules à ajouter ont été relus avant d'être proposés. Ils ne peuvent que changer l'aspect des photos.",
-    "plugins.send": "Proposer le vôtre",
+    "plugins.send": "Partager le vôtre",
     "plugins.look": "Chercher d'autres modules",
     "plugins.addShort": "Ajouter",
     "plugins.before": "Avant",
@@ -2720,6 +2723,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   ja: {
     ...sendingWords.ja,
     ...moduleMessages.ja,
+    ...marketMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
     "app.description":
@@ -3858,7 +3862,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.notFound": "「{query}」とこのタグに合うモジュールはありません。",
     "plugins.marketWhy":
       "追加できるモジュールは、掲載前に確認しています。できるのは写真の見た目を変えることだけです。",
-    "plugins.send": "自作のものを送る",
+    "plugins.send": "自作のものを共有",
     "plugins.look": "ほかのモジュールを探す",
     "plugins.addShort": "追加",
     "plugins.before": "適用前",

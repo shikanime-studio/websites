@@ -59,7 +59,10 @@ const contentOf = ({
   contentFrom(
     source === null
       ? { _tag: "preset", modules: settings }
-      : { _tag: "effect", source },
+      : {
+          ...{ _tag: "effect", source },
+          ...(settings !== null && { shown: settings }),
+        },
   );
 
 /** What someone reads of a version. One that can't be read is left out. */
@@ -99,6 +102,8 @@ export const sendVersion = Effect.fnUntraced(function* (
   }
   const now = yield* timeNow;
   const kind = content._tag;
+  const settings =
+    content._tag === "preset" ? content.modules : (content.shown ?? null);
   const mine = and(
     eq(shared.id, module),
     eq(shared.userId, user),
@@ -156,10 +161,9 @@ export const sendVersion = Effect.fnUntraced(function* (
                 sql`${content._tag === "effect" ? content.source : null}`.as(
                   "source",
                 ),
-              settings:
-                sql`${content._tag === "preset" ? JSON.stringify(content.modules) : null}`.as(
-                  "settings",
-                ),
+              settings: sql`${settings && JSON.stringify(settings)}`.as(
+                "settings",
+              ),
               state: sql`'waiting'`.as("state"),
               sentAt: sql`${seconds}`.as("sent_at"),
               reviewedAt: sql`null`.as("reviewed_at"),

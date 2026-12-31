@@ -70,9 +70,9 @@ Your browser has no WebGPU, or it's switched off. Use a
 
 A project finds a photo by its name in the folder.
 
-- **You moved or renamed the folder:** in the **Library**, press **Details**,
-  and under **Project** press **Find the folder**. The edits were never lost,
-  and show again.
+- **You moved or renamed the folder:** in the **Library**, open **Project**
+  beside the photos, or on a phone under **Details**, and press **Find the
+  folder**. The edits were never lost, and show again.
 - **You renamed the file:** give it its old name again. Fade keeps the edits.
 
 ## A project asks to be reopened

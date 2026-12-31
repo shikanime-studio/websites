@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import {
   colorsAt,
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   openFolder,
   select,
@@ -65,7 +65,7 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
   const blurred = await filtered(page, street, "_DSC0387.jpg", "blur(4px)");
   const files = [street, again, blurred, other, two];
   await openFolder(page, files);
-  await enterDetails(page);
+  await enterLibrary(page, "Sort");
 
   await button(page, "Check 5 photos").click();
   await expect(page.getByText("All photos are checked.")).toBeVisible();
@@ -123,7 +123,7 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
 
   // Nothing is looked at twice.
   await page.reload();
-  await enterDetails(page);
+  await enterLibrary(page, "Sort");
   await expect(button(page, "Blurry (1)")).toBeEnabled();
   await expect(page.getByText("All photos are checked.")).toBeVisible();
 });
@@ -133,7 +133,7 @@ test("a photo that is there twice is found, whatever its name", async ({
 }) => {
   const copy = { ...street, name: "_DSC0999.JPG" };
   await openFolder(page, [street, other, copy]);
-  await enterDetails(page);
+  await enterLibrary(page, "Sort");
   await button(page, "Check 3 photos").click();
   await button(page, "Exact copies (1)").click();
   await expect(inFilmstrip(page, copy.name)).toHaveAttribute(
@@ -147,7 +147,7 @@ test("checking stops when asked to, and goes on from there", async ({
   page,
 }) => {
   await openFolder(page, [street, other, two]);
-  await enterDetails(page);
+  await enterLibrary(page, "Sort");
   await button(page, "Check 3 photos").click();
   await button(page, "Stop checking").click();
   await button(page, /^Check \d/).click();
@@ -166,7 +166,7 @@ test("a photo takes the light and colors of another, in a step of its own", asyn
     "brightness(0.7) sepia(0.3)",
   );
   await openFolder(page, [street, dark]);
-  await enterDetails(page);
+  await enterLibrary(page, "Match colors");
   await expect(button(page, "Match the others")).toBeDisabled();
   await inFilmstrip(page, dark.name).click({ modifiers: ["Shift"] });
   await button(page, "Match 1 other photo").click();
