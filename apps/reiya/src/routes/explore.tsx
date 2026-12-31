@@ -73,7 +73,7 @@ function ExplorePage() {
 
   return (
     <PageShell>
-      <div className="lg:hidden">
+      <div className="max-w-xl">
         <SearchField />
       </div>
       <Hero />

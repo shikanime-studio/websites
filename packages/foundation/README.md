@@ -26,6 +26,9 @@ and this package puts the rest around it:
 | `./public-page`  | `publicPage`, `publicHome`, `hiddenPages`: what search engines may show         |
 | `./sitemap`      | `sitemap`: the list of those pages, for an app whose pages change               |
 | `./header`         | `AppHeader`: the header, with the bell, the settings and the user in it         |
+| `./search`         | `Searched`, `SearchEntry`: what an app has to find. `useOpenSearch`             |
+| `./search/sections` | `useSectionEntries`: the settings of an app, for its search                    |
+| `./pointing`       | `page`, `pointedAtom`: where a thing is on the page, and the line around it     |
 | `./root`           | `StudioDocument`, `StudioRoot`: the page, its look, words, links and session    |
 | `./written-root`   | `StudioWrittenRoot`: the same for a site written when it is built               |
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
@@ -74,6 +77,39 @@ An app whose state is read outside of its pages too, such as Fade, takes
 Both also hold the place where `useToast` shows its messages: at the foot of the
 window, and on a phone below the header, away from the tabs. An app adds no
 `ToastViewport` of its own.
+
+## The search
+
+`AppHeader` brings the search of every app, with a key and **Ctrl K**. It finds
+the pages and settings of the app, the theme, the language, the guide and the
+studio's other apps by itself. An app adds what is its own with a component that
+hands over entries. It is only there while the search is open, so nothing is read
+before:
+
+```tsx
+export function SearchedTickets({ children }: SearchedProps) {
+  const navigate = useNavigate();
+  const tickets = getOrElse(useAtomValue(ownTicketsAtom), () => []);
+  return children(
+    tickets.map(({ id, title }) => ({
+      id: `ticket:${id}`,
+      group: "Your tickets",
+      label: title,
+      where: [page(`/tickets/${id}`), page("/")],
+      run: () => void navigate({ to: "/tickets/$id", params: { id } }),
+    })),
+  );
+}
+```
+
+- `where` says what to draw the line around: the thing itself, then what leads to
+  it. The first that is on screen is taken. `page` is any link to an address, and
+  another thing needs an attribute of its own, such as `data-link`.
+- `isSearchedOnly` keeps an entry out of the list until someone types.
+- `taking` makes an entry of any words, for a search on a server.
+- What belongs to someone is read only when `useStudioUser()` is someone.
+- `testStudioSearch` of `config/studio-search` checks the search of an app, and
+  `expectPointed` where the line is.
 
 ## Found by search engines
 

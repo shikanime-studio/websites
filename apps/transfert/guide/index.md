@@ -30,6 +30,13 @@ once on each device. The page shows every file it can: images, video, sound, PDF
 and text, and the RAW files of Sony and Fujifilm cameras by the JPEG inside them.
 Other files show an icon. Download one file, or all of them as a zip.
 
+## Find anything
+
+Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
+part of a name. It finds a link, a request for files, a page or a setting. A
+line on the page shows where it is. `Enter` takes you there. On a phone, press
+the name of the app, then **Search**.
+
 ## Limits
 
 | Limit                                                                                  | Value                                     |

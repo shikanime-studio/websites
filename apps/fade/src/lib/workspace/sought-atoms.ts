@@ -14,6 +14,3 @@ export const soughtGroup = (group: string): string => `group:${group}`;
  * itself, takes the focus and clears this.
  */
 export const soughtAtom = make<Sought | null>(null);
-
-/** Whether the search is open. */
-export const isSearchingAtom = make(false);

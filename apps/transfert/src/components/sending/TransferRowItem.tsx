@@ -36,6 +36,7 @@ export function TransferRowItem({
   const Icon = state === "copied" ? Check : Link2;
   return (
     <LinkRow
+      id={row.id}
       name={name}
       about={
         <>

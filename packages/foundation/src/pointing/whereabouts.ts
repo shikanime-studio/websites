@@ -1,4 +1,10 @@
-import type { Box } from "../workspace/grid-boxes";
+/** A box on the window, in pixels. */
+export interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
 
 /** Something on the page, by an attribute that marks it and what that says. */
 export interface Mark {
@@ -12,17 +18,12 @@ export interface Mark {
  */
 export type Whereabouts = readonly Mark[];
 
-/** One slider of a tool. */
-export const SliderAttribute = "data-slider";
-export const sliderId = (tool: string, param: string): string =>
-  `${tool}.${param}`;
-/** One version of the edits. */
-export const VersionAttribute = "data-version";
-/** A folded panel, which is only its name. */
-export const FoldedAttribute = "data-folded-panel";
-/** One of the editor's own keys in the header. */
-export const KeyAttribute = "data-key";
-export type Key = "ask" | "layouts" | "versions";
+/** What leads to a page: a tab, a row of a list, a line of a menu. */
+export const page = (href: string): Mark => ({ by: "href", id: href });
+/** The key of the header for the settings, and all that opens under it. */
+export const SettingsKey: Mark = { by: "popovertarget", id: "studio-settings" };
+/** The name of the app, with the pages and the apps behind it. */
+export const AppsKey: Mark = { by: "popovertarget", id: "studio-apps" };
 
 const isSeen = (element: Element): boolean => {
   const { width, height } = element.getBoundingClientRect();
@@ -80,12 +81,34 @@ export function boxInSight(element: Element): Box | null {
   );
 }
 
-/** What scrolls an element up and down, if anything does. */
+const Still = new Set(["fixed", "sticky"]);
+
+/**
+ * What scrolls an element up and down: a panel around it, or the page. Nothing
+ * does for what stays on screen, as the header.
+ */
 export function scrollerOf(element: Element): Element | null {
-  for (let outer = element.parentElement; outer;) {
-    const { overflowY } = getComputedStyle(outer);
-    if (overflowY === "auto" || overflowY === "scroll") return outer;
+  for (let outer: Element | null = element; outer;) {
+    const { overflowY, position } = getComputedStyle(outer);
+    const isAround = outer !== element && outer !== document.documentElement;
+    if (isAround && (overflowY === "auto" || overflowY === "scroll"))
+      return outer;
+    if (Still.has(position)) return null;
     outer = outer.parentElement;
   }
-  return null;
+  return document.scrollingElement;
+}
+
+/** The most that a header takes of the top of the page. */
+const HeaderRoom = 112;
+
+/** Scrolls to an element, unless all of it is in sight. */
+export function bringUp(element: Element, scroller: Element): void {
+  if (scroller !== document.scrollingElement) {
+    element.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  const { top, height } = element.getBoundingClientRect();
+  if (top >= HeaderRoom && top + height <= window.innerHeight) return;
+  element.scrollIntoView({ block: "center" });
 }

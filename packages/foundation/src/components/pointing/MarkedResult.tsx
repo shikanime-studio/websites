@@ -1,8 +1,8 @@
-import type { Whereabouts } from "../../lib/pointing/whereabouts";
+import type { Whereabouts } from "../../pointing/whereabouts";
 import { useCommandPaletteContext } from "@astryxdesign/core/CommandPalette";
 import { useAtomSet } from "@effect/atom-react";
 import { useEffect, useEffectEvent } from "react";
-import { pointedAtom } from "../../lib/pointing/pointing-atoms";
+import { pointedAtom } from "../../pointing/pointing-atoms";
 
 /**
  * Enter takes the best result, without an arrow key before it. Where the one is
@@ -33,5 +33,6 @@ export function MarkedResult({
   );
   useEffect(() => mark(marked), [marked]);
   useEffect(() => () => point({ _tag: "mark", where: undefined }), [point]);
-  return null;
+  // Tells the styles which window is the search.
+  return <span data-search hidden />;
 }

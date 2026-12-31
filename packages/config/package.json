@@ -30,6 +30,7 @@
     "./share-sheet": "./src/share-sheet.ts",
     "./stand-in": "./src/stand-in.ts",
     "./steady-page": "./src/steady-page.ts",
+    "./studio-search": "./src/studio-search.ts",
     "./tables": "./src/tables.ts",
     "./tsconfig/*": "./tsconfig/*",
     "./vite": "./src/vite.ts",

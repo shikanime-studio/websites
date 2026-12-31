@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useOpenProject } from "../../hooks/projects/useOpenProject";
 import { useRenameProject } from "../../hooks/projects/useRenameProject";
 import { useWords } from "../../i18n/messages";
+import { ProjectAttribute } from "../../lib/pointing/marks";
 import { countPhotos, isUnopened } from "../../lib/projects/projects";
 import { DeleteProject } from "./DeleteProject";
 import { ProjectCover } from "./ProjectCover";
@@ -45,7 +46,7 @@ export function ProjectCard({
     { label: t("project.delete"), onClick: () => setDoing("delete") },
   ];
   return (
-    <article aria-label={name}>
+    <article aria-label={name} {...{ [ProjectAttribute]: id }}>
       <StudioContextMenu
         label={t("project.more", { name })}
         items={[

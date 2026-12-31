@@ -14,9 +14,12 @@ const without = [
   "AssistantIcon",
   "BellIcon",
   "GuideIcon",
+  "HomeIcon",
   "LeavingIcon",
   "ListIcon",
   "NewIcon",
+  "SearchIcon",
+  "SettingsIcon",
   "WarningIcon",
 ];
 

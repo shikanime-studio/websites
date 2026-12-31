@@ -13,7 +13,7 @@ import { useVersionActions } from "../../hooks/edits/useVersionActions";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { menuOf } from "../../lib/menu";
-import { VersionAttribute } from "../../lib/pointing/whereabouts";
+import { VersionAttribute } from "../../lib/pointing/marks";
 import { ExportMark } from "./ExportMark";
 import { VersionNote } from "./VersionNote";
 import { VersionPreview } from "./VersionPreview";

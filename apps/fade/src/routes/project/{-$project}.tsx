@@ -14,7 +14,6 @@ import { AllPhotos } from "../../components/workspace/AllPhotos";
 import { EditTabs } from "../../components/workspace/EditTabs";
 import { OnePhoto } from "../../components/workspace/OnePhoto";
 import { PanelArea } from "../../components/workspace/PanelArea";
-import { SearchPalette } from "../../components/workspace/SearchPalette";
 import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
 import { useCopyKeys } from "../../hooks/edits/useCopyKeys";
@@ -81,7 +80,6 @@ function GalleryContainer() {
       {isPhone ? <PhoneLayout /> : <PanelArea />}
       {!isPhone && <GroupDialog />}
       <TabBar place={place} />
-      <SearchPalette />
     </div>
   );
 }

@@ -1,8 +1,8 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import type { Whereabouts } from "../pointing/whereabouts";
 import { SearchText } from "@shikanime-studio/std";
 
-/** Finding what can be done by its name, and setting a slider by typing. */
+/** Finding what is in an app, and what it does, by its name. */
 
 export interface SearchEntry {
   readonly id: string;
@@ -11,15 +11,37 @@ export interface SearchEntry {
   readonly group: string;
   /** What tells it from others of its name. */
   readonly detail?: string | undefined;
-  readonly icon?: LucideIcon;
+  readonly icon?: ReactNode;
+  /** The address, when it opens another app. */
+  readonly leadsTo?: string;
   /** Not offered before something is typed: there are too many of its kind. */
   readonly isSearchedOnly?: boolean;
   /** What a number typed after its name can be, for a slider. */
-  readonly range?: { readonly min: number; readonly max: number };
+  readonly range?: {
+    readonly min: number;
+    readonly max: number;
+    /** What it is called with that number. */
+    readonly labelAt: (amount: number) => string;
+  };
+  /**
+   * For what takes any words, such as a search of the server. It comes last,
+   * with a label that has them, and only once there are some.
+   */
+  readonly taking?: (query: string) => Pick<SearchEntry, "label" | "run">;
   /** Where it is on the page, if it is anywhere. */
   readonly where?: Whereabouts;
   readonly run: (amount?: number) => void;
 }
+
+export interface SearchedProps {
+  readonly children: (entries: readonly SearchEntry[]) => ReactNode;
+}
+
+/**
+ * What an app has to find, which it reads only while the search is open. It
+ * hands its entries to `children`.
+ */
+export type Searched = ComponentType<SearchedProps>;
 
 /** An entry, with the number that was typed for it. */
 export interface Found extends SearchEntry {
@@ -65,11 +87,14 @@ export function search(
 ): readonly Found[] {
   const words = SearchText.words(query);
   if (words.length === 0) {
-    return entries.filter(({ isSearchedOnly }) => !isSearchedOnly);
+    return entries.filter(
+      ({ isSearchedOnly, taking }) => !isSearchedOnly && !taking,
+    );
   }
   const typed = amountIn(query);
   const found: Array<{ entry: Found; by: number }> = [];
   for (const entry of entries) {
+    if (entry.taking) continue;
     if (typed && entry.range) {
       const by = distance(SearchText.words(typed.name), entry);
       const { min, max } = entry.range;
@@ -81,8 +106,13 @@ export function search(
     if (by !== null) found.push({ entry, by });
   }
   // Sorting is stable: those that fit as well stay in their order.
-  return found
-    .sort((a, b) => a.by - b.by)
-    .slice(0, MostFound)
-    .map(({ entry }) => entry);
+  return [
+    ...found
+      .sort((a, b) => a.by - b.by)
+      .slice(0, MostFound)
+      .map(({ entry }) => entry),
+    ...entries.flatMap((entry) =>
+      entry.taking ? [{ ...entry, ...entry.taking(query.trim()) }] : [],
+    ),
+  ];
 }

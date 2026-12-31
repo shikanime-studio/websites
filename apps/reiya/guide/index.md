@@ -38,10 +38,15 @@ Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
 
-The search field in the header looks through titles and makers' names. Characters
-are also found by their Japanese name and by their series. A search
+The search field on **Explore** looks through titles and makers' names.
+Characters are also found by their Japanese name and by their series. A search
 is in the address of the page, so you can share it. The open tab and the
 open item are in the address too, and are still there after a refresh.
+
+To open one thing from any page, press the magnifier at the top, or `Ctrl`+`K`
+(`⌘`+`K` on a Mac), and write a part of its name. It finds pages and settings
+too, and a line shows where they are. The last result looks in all of Reiya. On a
+phone, press the name of the app, then **Search**.
 
 ## Ask an assistant
 

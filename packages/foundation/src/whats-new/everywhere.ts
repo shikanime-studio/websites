@@ -4,10 +4,36 @@ import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
 import reading from "./images/reading.webp";
+import search from "./images/search.webp";
 import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Find anything, in every app",
+        text: "Press the magnifier at the top, or Ctrl K (⌘ K on a Mac), and type a name: a file, a sortie, a link, a page or a setting. An orange line shows where it is, and Enter takes you there. On a phone, press the name of the app, then Search.",
+      },
+      fr: {
+        title: "Trouvez tout, dans chaque app",
+        text: "Appuyez sur la loupe en haut, ou sur Ctrl K (⌘ K sur un Mac), et tapez un nom : un fichier, une sortie, un lien, une page ou un réglage. Un trait orange montre où il se trouve, et Entrée vous y emmène. Sur un téléphone, appuyez sur le nom de l'app, puis sur Rechercher.",
+      },
+      ja: {
+        title: "どのアプリでも、何でも検索",
+        text: "画面の上の虫めがね、または Ctrl K（Mac では ⌘ K）を押して、ファイル、お出かけ、リンク、ページ、設定などの名前を入力します。オレンジの線が場所を示し、Enter でそこへ移動します。スマートフォンでは、アプリの名前を押してから「検索」を選びます。",
+      },
+    },
+    picture: {
+      src: search,
+      alt: {
+        en: "The search for notifications, and a line around the key of the settings",
+        fr: "La recherche de « notifications », et un trait autour du bouton des réglages",
+        ja: "「notifications」の検索と、設定のボタンを囲む線",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

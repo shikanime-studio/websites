@@ -1,5 +1,10 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import {
+  expectPointed,
+  goTo,
+  lookFor,
+} from "@shikanime-studio/config/studio-search";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import {
   formOf,
@@ -119,7 +124,12 @@ test("someone is known by their account, and answered in their ticket", async ({
   const own = await sentence("What was sent on Support");
   await write(other.page, own);
   await formOf(other.page).send.click();
-  await expect(
-    other.page.getByRole("main").getByRole("link", { name: own }),
-  ).toBeVisible();
+  const ticket = other.page.getByRole("main").getByRole("link", { name: own });
+  await expect(ticket).toBeVisible();
+
+  // The search shows where it is, and opens it.
+  await lookFor(other.page, own);
+  await expectPointed(other.page, ticket, "marked");
+  await goTo(other.page, own, own);
+  await expect(other.page.getByRole("heading", { name: own })).toBeVisible();
 });

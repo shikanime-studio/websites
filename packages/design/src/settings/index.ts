@@ -13,4 +13,9 @@ export {
   type StudioSettingsSection,
   type StudioSettingsWay,
 } from "./sections";
-export { type StudioThemeChoice, themeAttribute, themeInCookie } from "./theme";
+export {
+  type StudioThemeChoice,
+  studioThemes,
+  themeAttribute,
+  themeInCookie,
+} from "./theme";
