@@ -28,8 +28,8 @@ const findIcons = (page: Page) =>
     ).filter(
       (key) =>
         key.querySelector("svg") &&
-        // A picture says what it is by itself.
-        !key.querySelector("img, canvas") &&
+        // A picture says what it is by itself, also one that can't be shown.
+        !key.querySelector("img, canvas, [role='img'][aria-label]") &&
         key.checkVisibility({
           opacityProperty: true,
           visibilityProperty: true,
