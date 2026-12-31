@@ -54,9 +54,14 @@ describe("placeWatermark", () => {
           const [a, b] = [small, photo].map((on) =>
             placeWatermark(own, on, laying),
           );
+          // As far as whole pixels allow. A pixel of margin changes the short
+          // side of the room, and that of a wide photo by more on the long one.
+          const { width, height } = small;
+          const stretch = Math.max(width, height) / Math.min(width, height);
+          const most = 5 + 4 * stretch;
           for (const key of ["left", "top", "width", "height"] as const) {
-            // As far as whole pixels allow.
-            expect(Math.abs(b![key] / times - a![key])).toBeLessThanOrEqual(5);
+            const apart = Math.abs(b![key] / times - a![key]);
+            expect(apart).toBeLessThanOrEqual(most);
           }
         },
       ),
