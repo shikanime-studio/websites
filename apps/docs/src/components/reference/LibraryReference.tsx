@@ -1,31 +1,32 @@
 import type { Described, DescribedEntry } from "../../lib/reference/types";
 import { Fragment } from "react";
 import { CommentText } from "./CommentText";
+import { ReferenceTable } from "./ReferenceTable";
 
-function Told({ told }: { told: readonly Described[] }) {
+const columns = ["Name", "Kind", "What it is"];
+
+function Told({
+  of,
+  told,
+}: {
+  /** What it is imported from. */
+  of: string;
+  told: readonly Described[];
+}) {
   return (
-    <table className="reference-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Kind</th>
-          <th>What it is</th>
+    <ReferenceTable columns={columns} name={of}>
+      {told.map(({ name, kind, summary }) => (
+        <tr key={name}>
+          <td>
+            <code>{name}</code>
+          </td>
+          <td>{kind}</td>
+          <td>
+            <CommentText text={summary} />
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        {told.map(({ name, kind, summary }) => (
-          <tr key={name}>
-            <td>
-              <code>{name}</code>
-            </td>
-            <td>{kind}</td>
-            <td>
-              <CommentText text={summary} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+      ))}
+    </ReferenceTable>
   );
 }
 
@@ -53,7 +54,7 @@ function Entry({ entry: { specifier, exports } }: { entry: DescribedEntry }) {
       <h3>
         <code>{specifier}</code>
       </h3>
-      {told.length > 0 ? <Told told={told} /> : null}
+      {told.length > 0 ? <Told of={specifier} told={told} /> : null}
       {others.length > 0 ? <Untold others={others} /> : null}
     </>
   );

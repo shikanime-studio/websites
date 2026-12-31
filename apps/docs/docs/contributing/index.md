@@ -54,7 +54,8 @@ flowchart LR
 ## Tell people what changed
 
 Every app that people sign in to has a page **News**: what changed, with
-pictures, and a short roadmap of what comes next. It comes with the app, so it
+pictures, a short roadmap of what comes next, and the link to our server on
+Discord. It comes with the app, so it
 only tells of what the version in front of them has. A change that people notice
 adds its note in the same pull request.
 

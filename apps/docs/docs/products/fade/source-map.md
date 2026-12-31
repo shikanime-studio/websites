@@ -170,7 +170,9 @@ All paths are in
 | `src/lib/troubleshooting/graphs.ts` | the shapes of the graphs, from those notes. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
 | `src/lib/auth.ts`          | signing in on the server, with Better Auth          |
-| `src/lib/market/market-store.ts` | what people share on the marketplace, in the database: sending, reviewing and stopping |
+| `src/lib/market/market-store.ts` | what people share, in the database: listing, opening a link, reviewing and stopping |
+| `src/lib/market/send-version.ts` | sending a module or its next version, for a link or for the marketplace |
+| `src/lib/market/sent.ts` | whether what was sent has a link, and for whom the next version is. Pure |
 | `src/lib/market/settings-faults.ts` | what keeps a preset from working for everyone. Pure |
 | `src/lib/market/market-atoms.ts` | what the server says of shared modules, and the copy on the device |
 | `src/lib/market/sendable.ts` | what someone made and can share. Pure |

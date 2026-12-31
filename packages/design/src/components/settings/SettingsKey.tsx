@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { RenderLink } from "../navigation/StudioHeader";
 import { useStudioWords } from "../../i18n/words";
 import { SettingsIcon } from "../icons/SettingsIcon";
@@ -10,10 +11,13 @@ import { PanelKey } from "./PanelKey";
  */
 export function SettingsKey({
   href,
+  install,
   renderLink,
 }: {
   /** The settings page, in an app that has one. */
   href?: string | undefined;
+  /** What puts the app on the device. */
+  install?: ReactNode;
   renderLink: RenderLink;
 }) {
   const words = useStudioWords();
@@ -24,6 +28,7 @@ export function SettingsKey({
       label={words.settings}
     >
       <LookChoices />
+      {install}
       {href === undefined
         ? null
         : renderLink({

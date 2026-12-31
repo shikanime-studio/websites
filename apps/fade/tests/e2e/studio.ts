@@ -1,5 +1,6 @@
 import type { BrowserContext } from "@playwright/test";
 import type { GivenRole, ProjectRole } from "@shikanime-studio/fade-sdk/roles";
+import type { OpenedModule } from "@shikanime-studio/fade-sdk/shared-module";
 import { Buffer } from "node:buffer";
 import {
   AlreadyInProject,
@@ -11,6 +12,7 @@ import {
   PersonNotFound,
   ProjectNotFound,
 } from "@shikanime-studio/fade-sdk/project";
+import { SharedModuleNotFound } from "@shikanime-studio/fade-sdk/shared-module";
 import {
   CurrentUser,
   SignedIn,
@@ -52,6 +54,8 @@ const Calls = /\/rpc\/?$/;
 
 export class FakeStudio {
   readonly projects = new Map<string, Project>();
+  /** What is behind the links that people gave each other. */
+  readonly linked = new Map<string, OpenedModule>();
   readonly #people = new Map<string, FakePerson>();
   #invitations: readonly Invitation[] = [];
   #count = 0;
@@ -217,6 +221,12 @@ export class FakeStudio {
         listSentModules: () => Effect.succeed([]),
         mayReview: () => Effect.succeed(false),
         listMarket: () => Effect.succeed({ modules: [], stopped: [] }),
+        openModule: ({ module }) => {
+          const linked = this.linked.get(module);
+          return linked
+            ? Effect.succeed(linked)
+            : Effect.fail(new SharedModuleNotFound());
+        },
         countAdded: () => Effect.void,
       }),
       Layer.succeed(SignedIn, (call) =>

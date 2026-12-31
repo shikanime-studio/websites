@@ -17,6 +17,9 @@ const entries = Effect.flatMap(Vfs, (vfs) => vfs.list(vfs.root)).pipe(
 `token` is an Effect that gives what Accounts gave the app, for someone who let
 it keep files. It runs before each call, so it can renew the token.
 
+A server adds `isTraced: true`. The trace in Boites then says which one of the
+app it belongs to. A page can't: Boites takes no such headers from pages.
+
 | Entry | Gives |
 | --- | --- |
 | `./files` | the files of someone, or of a box, as a `Vfs` of `packages/vfs` |

@@ -1,6 +1,12 @@
 import type { Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import {
+  comeBack,
+  invitation,
+  offerInstall,
+} from "@shikanime-studio/config/install-page";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
@@ -22,6 +28,7 @@ import {
   withChosen,
 } from "../e2e/folder";
 import { FakeSorties } from "../e2e/sorties";
+import { FakeStudio } from "../e2e/studio";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -45,6 +52,14 @@ async function openApps(page: Page) {
   }).toPass();
   await page.mouse.move(0, 0);
 }
+
+test("the invitation to install the app", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await comeBack(page, "/projects");
+  await offerInstall(page);
+  await expect(invitation(page)).toBeVisible();
+  await shoot(News, page, "to-install");
+});
 
 test("the theme and the language, behind the settings", async ({ page }) => {
   await page.setViewportSize(Small);
@@ -117,18 +132,6 @@ test("the arrow of what leaves the app", async ({ page }) => {
   await leaving.first().hover();
   await expect(page.getByText("Opens Accounts").first()).toBeVisible();
   await shoot(News, page, "leaving");
-});
-
-test("the form for feedback", async ({ page }) => {
-  await page.setViewportSize(Wide);
-  await page.goto("/whats-new");
-  await page.waitForLoadState("networkidle");
-  const form = page.getByRole("region", { name: "Feedback" });
-  await form
-    .getByRole("textbox", { name: "What do you think" })
-    .fill("The crop tool is great. Could it keep the last ratio I used?");
-  await form.scrollIntoViewIfNeeded();
-  await shoot(News, page, "feedback");
 });
 
 test("a TIFF with layers in Export", async ({ page }) => {
@@ -282,6 +285,45 @@ test("an effect that is changed by asking", async ({ page }) => {
   await page.waitForTimeout(1500);
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "changed-by-asking");
+});
+
+test("an effect behind a link, that nobody reviewed", async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const module = randomUUID();
+  const studio = new FakeStudio();
+  studio.linked.set(module, {
+    ...{ module, number: 1, added: 0, state: "linked" },
+    words: {
+      name: "Soft ink",
+      author: "Ada",
+      about: "Two inks in the shadows. The light keeps its colors.",
+      tags: ["color", "film"],
+    },
+    content: {
+      _tag: "effect",
+      source: `// Made from "Duotone" by "Shikanime Studio"\n${shadowInk}`,
+      shown: { strength: 1, only: 1 },
+    },
+  });
+  await studio.signIn(context, {
+    ...{ id: "ada", name: "Ada", email: "ada@example.com" },
+  });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  // The photo stays open on the way there.
+  await openPlugins(page);
+  await page.evaluate((path) => {
+    history.pushState({}, "", path);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, `/modules/${module}`);
+  const opened = page.getByRole("article", { name: "Soft ink" });
+  await expect(opened.getByRole("slider").nth(1)).toBeVisible();
+  await expect(opened.locator("canvas")).toHaveCount(2);
+  await page.waitForTimeout(1500);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "shared-by-link");
 });
 
 test("Boites as the drive, in the settings", async ({ context, page }) => {

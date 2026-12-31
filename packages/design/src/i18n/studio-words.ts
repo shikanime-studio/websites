@@ -55,6 +55,14 @@ const en = {
   settings: "Settings",
   settingsEverywhere: "Every app",
   settingsAll: "All settings",
+  install: "Install {app}",
+  installNow: "Install",
+  installNo: "No, thanks",
+  installInBrowser: "Open the menu of your browser (⋮), then press Install.",
+  installInShare: "Press Share in your browser, then Add to Home Screen.",
+  installInFile: "In the menu File, choose Add to Dock.",
+  installUntold:
+    "Look in the menu of your browser. It may be installed already.",
   search: "Search",
   searchWithKeys: "Search ({keys})",
   searchHint: "A page, a setting, or anything here by its name",
@@ -133,6 +141,11 @@ const en = {
   roadmapNow: "We are making",
   roadmapNext: "After that",
   roadmapNote: "Plans can change. What is ready moves to the news.",
+  community: "Talk to us",
+  communityPublic:
+    "Ask, suggest or report a fault on Discord. Everyone on the server can read it.",
+  communityOpen: "Open Discord",
+  communityPrivate: "About your account, your files or a payment, write to",
   feedback: "Feedback",
   feedbackAsk: "What do you think of {app}?",
   feedbackHint: "An idea, or something that doesn't work.",
@@ -227,6 +240,16 @@ export const studioWords = {
     settings: "Réglages",
     settingsEverywhere: "Toutes les apps",
     settingsAll: "Tous les réglages",
+    install: "Installer {app}",
+    installNow: "Installer",
+    installNo: "Non merci",
+    installInBrowser:
+      "Ouvrez le menu du navigateur (⋮), puis appuyez sur Installer.",
+    installInShare:
+      "Appuyez sur Partager dans le navigateur, puis sur Sur l'écran d'accueil.",
+    installInFile: "Dans le menu Fichier, choisissez Ajouter au Dock.",
+    installUntold:
+      "Cherchez dans le menu du navigateur. L'app est peut-être déjà installée.",
     search: "Rechercher",
     searchWithKeys: "Rechercher ({keys})",
     searchHint: "Une page, un réglage ou n’importe quoi d’ici, par son nom",
@@ -310,6 +333,12 @@ export const studioWords = {
     roadmapNext: "Ensuite",
     roadmapNote:
       "Ces projets peuvent changer. Ce qui est prêt passe dans les nouveautés.",
+    community: "Parlez-nous",
+    communityPublic:
+      "Posez une question, proposez une idée ou signalez un problème sur Discord. Tout le monde sur le serveur peut le lire.",
+    communityOpen: "Ouvrir Discord",
+    communityPrivate:
+      "Pour votre compte, vos fichiers ou un paiement, écrivez à",
     feedback: "Votre avis",
     feedbackAsk: "Que pensez-vous de {app} ?",
     feedbackHint: "Une idée, ou quelque chose qui ne marche pas.",
@@ -400,6 +429,16 @@ export const studioWords = {
     settings: "設定",
     settingsEverywhere: "すべてのアプリ",
     settingsAll: "設定の一覧",
+    install: "{app} をインストール",
+    installNow: "インストール",
+    installNo: "今後表示しない",
+    installInBrowser:
+      "ブラウザーのメニュー（⋮）を開き、「インストール」を押してください。",
+    installInShare:
+      "ブラウザーの「共有」を押し、「ホーム画面に追加」を選んでください。",
+    installInFile: "「ファイル」メニューから「Dock に追加」を選んでください。",
+    installUntold:
+      "ブラウザーのメニューをご覧ください。すでにインストール済みかもしれません。",
     search: "検索",
     searchWithKeys: "検索 ({keys})",
     searchHint: "ページ、設定、ここにあるものの名前",
@@ -479,6 +518,12 @@ export const studioWords = {
     roadmapNext: "その次",
     roadmapNote:
       "予定は変わることがあります。完成したものは新着情報に移ります。",
+    community: "スタジオと話す",
+    communityPublic:
+      "質問、アイデア、不具合の報告は Discord へどうぞ。書いた内容は、サーバーの全員が読めます。",
+    communityOpen: "Discord を開く",
+    communityPrivate:
+      "アカウント、ファイル、お支払いについては、こちらへメールをお送りください。",
     feedback: "ご意見",
     feedbackAsk: "{app} はいかがですか？",
     feedbackHint: "アイデアや、うまく動かないことをお書きください。",
