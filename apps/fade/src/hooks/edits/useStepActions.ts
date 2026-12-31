@@ -7,12 +7,19 @@ import {
   face,
   makeup,
   recolor,
+  relight,
   skin,
   whiten,
+  wig,
 } from "@shikanime-studio/images";
 import { Split } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { NewLayerKinds, PlaceKinds, RetouchKinds } from "../../lib/edits/edits";
+import {
+  CosplayKinds,
+  NewLayerKinds,
+  PlaceKinds,
+  RetouchKinds,
+} from "../../lib/edits/edits";
 import {
   editActionAtom,
   isLoadingEditsAtom,
@@ -33,7 +40,8 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ brows: makeup.id, eyeliner: makeup.id, contour: makeup.id },
   ...{ haircolor: recolor.id, clothescolor: recolor.id, eyecolor: recolor.id },
   ...{ faceshape: face.id, bodyshape: body.id },
-  ...{ backdrop: backdrop.id, blur: backdrop.id },
+  ...{ backdrop: backdrop.id, blur: backdrop.id, relight: relight.id },
+  ...{ wigshine: wig.id, flyaways: wig.id, hairline: skin.id },
 };
 
 /** What makes a new step after another or the last, with the full name of each. */
@@ -87,6 +95,7 @@ export function useAddedSteps(after: string | undefined) {
       label: t(`graph.part.${kind}`),
     })),
     retouches: RetouchKinds.map(add),
+    cosplay: CosplayKinds.map(add),
   };
 }
 

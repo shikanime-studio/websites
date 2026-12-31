@@ -1,5 +1,6 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
@@ -26,6 +27,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Edits for cosplay photos",
+        text: "Press Add step, then Cosplay, to fix a wig or relight the scene. Heal spots has a button that removes people in the background. In Modules, press Cosplay for a glow on props, light rays, embers, mist and anime shading.",
+      },
+      fr: {
+        title: "Des retouches pour les photos de cosplay",
+        text: "Ajouter une étape, puis Cosplay, permet maintenant de corriger une perruque ou de rééclairer la scène. Un bouton de Corriger des défauts efface les personnes à l'arrière-plan. Dans Modules, Cosplay réunit une lueur pour les accessoires, des rayons de lumière, des braises, de la brume et un rendu d'anime.",
+      },
+      ja: {
+        title: "コスプレ写真のための補正",
+        text: "「ステップを追加」の「コスプレ」で、ウィッグを整えたり、シーンの光を作り直したりできます。「スポットを修正」には、背景の人物を消すボタンがあります。「モジュール」で「コスプレ」を押すと、小道具の光、光線、火の粉、霧、アニメ調の効果が見つかります。",
+      },
+    },
+    picture: {
+      src: cosplay,
+      alt: {
+        en: "The modules for cosplay, each shown on a photo of a figurine before and after",
+        fr: "Les modules pour le cosplay, chacun montré avant et après sur la photo d'une figurine",
+        ja: "コスプレ向けのモジュール。フィギュアの写真で、それぞれの前後を比べられる",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

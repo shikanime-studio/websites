@@ -99,6 +99,8 @@ const overlay = {
 | `body` | the shape of bodies, in the same way |
 | `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
+| `wig` | a wig without plastic shine or loose strands, for a mask of people |
+| `relight` | a lamp in front of people or behind them, and less of the light that was there |
 | `noise` | noise reduction, for brightness and color apart |
 | `presence` | clarity and dehaze |
 | `sharpen` | sharpening, everywhere or on edges only |
@@ -156,8 +158,10 @@ than in an export. `scale` and `photo` say by how much, so that both look alike.
 The engine lays what a pass draws over the picture through the mask. A pass that
 has to know where that is, such as `backdrop.ts`, which must not mix people into
 the backdrop, calls `mask()` for a picture of it, and says so with
-`looksAtMask`. What a pass draws is remembered, so it may only go by what it is
-given: no clock, and nothing from an earlier drawing.
+`looksAtMask`. One such as `relight.ts`, which has to know where anyone is
+whatever its mask, calls `people()` and says `looksAtPeople`. What a pass draws
+is remembered, so it may only go by what it is given: no clock, and nothing from
+an earlier drawing.
 
 An overlay can name another `picture`, and a pass is then given that. Load it as
 any photo, and say in the options of a drawing which name stands for which loaded

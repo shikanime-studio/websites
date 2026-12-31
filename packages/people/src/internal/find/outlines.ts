@@ -40,6 +40,13 @@ const Eyes: { readonly left: Eye; readonly right: Eye } = {
   },
 };
 
+/** Over the forehead, from one temple to the other. */
+const Forehead: Line = [
+  ...[162, 21, 54, 103, 67, 109],
+  10,
+  ...[338, 297, 332, 284, 251, 389],
+];
+
 const Mouth = {
   outer: [
     ...[61, 146, 91, 181, 84, 17, 314, 405, 321, 375],
@@ -146,6 +153,22 @@ function lashLineOf({ upper, crease }: Eye): Shape["loops"] {
   };
 }
 
+/** How far the edge of a wig can be from where a forehead ends, to each side. */
+const Hairline = { over: 0.2, under: 0.25 };
+
+/** A band along the top of the forehead, where the lace of a wig is glued. */
+function hairlineOf({ places, unit }: Drawn): ReadonlyArray<readonly Place[]> {
+  const [x, y] = middleOf(places[33]!, places[263]!);
+  const moved = (by: number) =>
+    Forehead.map((index): Place => {
+      const [atX, atY] = places[index]!;
+      const far = Math.max(Math.hypot(atX - x, atY - y), Number.EPSILON);
+      const share = Math.max(0, 1 + (by * unit) / far);
+      return [x + (atX - x) * share, y + (atY - y) * share];
+    });
+  return [between(moved(Hairline.over), moved(-Hairline.under))];
+}
+
 const eyeShapes = (eye: Eye): Shape[] => {
   const { upper, lower, crease, below, cheekbone, iris } = eye;
   const opening = between(upper, lower.slice(1, -1));
@@ -182,6 +205,7 @@ const Shapes: readonly Shape[] = [
   })),
   { part: "lips", soft: 0.025, loops: through(Mouth.outer, Mouth.inner) },
   { part: "teeth", soft: 0.015, loops: through(Mouth.inner) },
+  { part: "hairline", soft: 0.15, loops: hairlineOf },
 ];
 
 /** From beside the left eye down along the jaw, around the chin and up again. */

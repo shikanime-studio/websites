@@ -40,9 +40,12 @@ export interface Painter<P> {
     readonly input: P;
     readonly output: P;
     readonly mask: () => P;
+    readonly people: () => P;
   }) => void;
   /** What the mask of an overlay covers. */
   readonly cover: (below: P, output: P, index: number) => void;
+  /** Where people are, which is the same for every overlay. */
+  readonly people: (below: P, output: P) => void;
   /** Lays what was drawn aside over the picture, through the mask. */
   readonly composite: (below: P, drawn: P, output: P, index: number) => void;
   /** Adds the next branch of a split to those before it. */
@@ -192,10 +195,13 @@ export function createDrawing<P>({
     { index, plugins: passes }: Extract<Step, { kind: "passes" }>,
   ): P {
     let covered: P | undefined;
+    let peopled: P | undefined;
     const mask = () =>
       (covered ??= into((output) =>
         painter.cover(below.picture, output, index),
       ));
+    const people = () =>
+      (peopled ??= into((output) => painter.people(below.picture, output)));
     const colors: Array<Link<P>> =
       colorsOf(overlays[index]!).length === 0
         ? []
@@ -219,13 +225,14 @@ export function createDrawing<P>({
         draw: ({ picture: input }: Named<P>) =>
           into((output) =>
             painter.pass({
-              ...{ plugin, index, input, output, mask },
+              ...{ plugin, index, input, output, mask, people },
               params: paramValues(plugin, overlays[index]!.modules),
             }),
           ),
       })),
     ]);
     if (covered !== undefined) free(covered);
+    if (peopled !== undefined) free(peopled);
     return drawn;
   }
 

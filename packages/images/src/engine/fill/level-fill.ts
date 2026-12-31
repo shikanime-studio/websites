@@ -21,6 +21,15 @@ const Beside = 2;
 /** How many of those pixels to compare with. */
 const MostAround = 400;
 
+/** A hole longer than this, in times as long as it is wide, is cut into parts. */
+const PartLength = 0.75;
+const MostParts = 6;
+/** How far to both sides of its middle a part looks beside it, in parts. */
+const PartReach = 1;
+
+/** For a square, how strange each source would be there. */
+type Strangeness = (cell: number) => Float32Array;
+
 /** The squares that a hole needs in one copy, and where each comes from. */
 export class LevelFill {
   readonly columns: number;
@@ -93,7 +102,7 @@ export class LevelFill {
   private pixelsAround(): readonly number[] {
     const { width, marks } = this.level;
     const steps = Array.from({ length: 2 * Beside + 1 }, (_, i) => i - Beside);
-    const all = Array.from(marks.keys()).filter((at) => {
+    return Array.from(marks.keys()).filter((at) => {
       if (marks[at] !== Pixel.known) return false;
       const [x, y] = [at % width, Math.floor(at / width)];
       return steps.some((down) =>
@@ -104,8 +113,43 @@ export class LevelFill {
         ),
       );
     });
-    const every = Math.ceil(all.length / MostAround);
-    return all.filter((_, i) => i % every === 0);
+  }
+
+  /**
+   * How strange each source is, for each square. A long hole, as someone who
+   * stands on a floor leaves, is cut into parts, each with what is beside it:
+   * the floor is rare around them, but not at their feet.
+   */
+  private strangeness(): Strangeness {
+    const { width } = this.level;
+    const around = this.pixelsAround();
+    const [xs, ys] = [
+      this.cells.map(({ x }) => x),
+      this.cells.map(({ y }) => y),
+    ].map((all) => {
+      const least = all.reduce((a, b) => Math.min(a, b), Infinity);
+      return { least, long: all.reduce((a, b) => Math.max(a, b), 0) - least };
+    });
+    const isTall = ys!.long >= xs!.long;
+    const { least, long } = isTall ? ys! : xs!;
+    const area = this.cells.length * CellStep ** 2;
+    const wide =
+      Math.max(area / Math.max(long, CellStep), CellStep) * PartLength;
+    const parts = Math.min(Math.max(Math.round(long / wide), 1), MostParts);
+    const partOf = (x: number, y: number) =>
+      ((isTall ? y : x) - least) / Math.max(long / parts, 1) - 0.5;
+    const maps = Array.from({ length: parts }, (_, part) => {
+      const near = around.filter((at) => {
+        const [x, y] = [at % width, Math.floor(at / width)];
+        return Math.abs(partOf(x, y) - part) <= PartReach;
+      });
+      return this.strangeTo(near.length > 0 ? near : around, parts);
+    });
+    return (cell) => {
+      const { x, y } = this.cells[cell]!;
+      const part = Math.round(partOf(x, y));
+      return maps[Math.min(Math.max(part, 0), parts - 1)]!;
+    };
   }
 
   /**
@@ -115,9 +159,10 @@ export class LevelFill {
    * few of those beside the hole have its color, and a source as much as its
    * pixels are.
    */
-  private strangeness(): Float32Array {
+  private strangeTo(all: readonly number[], parts: number): Float32Array {
     const { width, marks, colors } = this.level;
-    const around = this.pixelsAround();
+    const every = Math.ceil((all.length * parts) / MostAround);
+    const around = all.filter((_, i) => i % every === 0);
     const byPixel = new Float32Array(marks.length);
     const strange = new Float32Array(marks.length);
     if (around.length === 0) return strange;
@@ -207,8 +252,9 @@ export class LevelFill {
   }
 
   /** Compares a square with every place there is. */
-  private searchAll(cell: number, strange: Float32Array, trust?: Float32Array) {
+  private searchAll(cell: number, strange: Strangeness, trust?: Float32Array) {
     const known = this.look(cell, trust);
+    const strangeHere = strange(cell);
     const { x, y } = this.cells[cell]!;
     let [best, across, down] = [Infinity, 0, 0];
     if (known.count === 0) return;
@@ -218,7 +264,7 @@ export class LevelFill {
         if (this.sources[toY * width + toX] === 0) continue;
         const alike = this.cost(known, toX, toY, best);
         if (alike === Infinity) continue;
-        const cost = alike + strange[toY * width + toX]!;
+        const cost = alike + strangeHere[toY * width + toX]!;
         if (cost < best) [best, across, down] = [cost, toX - x, toY - y];
       }
     }
@@ -309,7 +355,7 @@ export class LevelFill {
     this.offsets[cell * 2 + 1] = bestY;
   }
 
-  private improve(rounds: number, everywhere: boolean, strange: Float32Array) {
+  private improve(rounds: number, everywhere: boolean, strange: Strangeness) {
     for (let round = 0; round < rounds; round++) {
       this.blend();
       const before = this.offsets.slice();
@@ -323,8 +369,9 @@ export class LevelFill {
   }
 
   /** Looks at what this square and those around it had found, and beside it. */
-  private searchNear(cell: number, strange: Float32Array, before: Int32Array) {
+  private searchNear(cell: number, strange: Strangeness, before: Int32Array) {
     const known = this.look(cell);
+    const strangeHere = strange(cell);
     const { column, row, x, y } = this.cells[cell]!;
     let [best, bestX, bestY] = [Infinity, 0, 0];
     for (let j = -1; j <= 1; j++) {
@@ -339,7 +386,7 @@ export class LevelFill {
             const alike = this.cost(known, x + toX, y + toY, best);
             if (alike === Infinity) continue;
             const place = (y + toY) * this.level.width + x + toX;
-            const cost = alike + LaterStrangeness * strange[place]!;
+            const cost = alike + LaterStrangeness * strangeHere[place]!;
             if (cost < best) [best, bestX, bestY] = [cost, toX, toY];
           }
         }

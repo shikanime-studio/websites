@@ -349,7 +349,11 @@
             "faceshape",
             "bodyshape",
             "backdrop",
-            "blur"
+            "blur",
+            "wigshine",
+            "flyaways",
+            "hairline",
+            "relight"
           ]
         },
         "mask": {
@@ -534,7 +538,8 @@
                       "cheeks",
                       "hollows",
                       "lips",
-                      "teeth"
+                      "teeth",
+                      "hairline"
                     ]
                   }
                 },
@@ -817,7 +822,8 @@
                           "cheeks",
                           "hollows",
                           "lips",
-                          "teeth"
+                          "teeth",
+                          "hairline"
                         ]
                       }
                     },

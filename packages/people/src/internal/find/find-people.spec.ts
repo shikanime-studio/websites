@@ -51,11 +51,13 @@ describe("findPeople", () => {
         // Everyone shows a face, and every part of it.
         const outlined = found.outlines.map(({ person }) => person);
         expect(new Set(outlined)).toEqual(new Set(figures.keys()));
-        for (const { person, loops } of found.outlines) {
+        for (const { person, part, loops } of found.outlines) {
           const { x, y, head } = figures[person]!;
+          // The edge of a wig is over that of the face.
+          const reach = part === "hairline" ? 0.6 * head : head / 2;
           for (const [across, down] of loops.flat()) {
             const right = (across * photo.width) / photo.height - x;
-            expect(Math.hypot(right, down - y)).toBeLessThan(head / 2);
+            expect(Math.hypot(right, down - y)).toBeLessThan(reach);
           }
         }
         const count = found.width * found.height;
