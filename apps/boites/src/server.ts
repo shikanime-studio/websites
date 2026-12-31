@@ -7,6 +7,8 @@ import { Effect, ErrorReporter } from "effect";
 import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
+import { chargeRoom } from "./lib/credit/charge";
+import { workerCredit } from "./lib/credit/worker-credit";
 import { byPass } from "./lib/passes";
 import { authSecret } from "./lib/secrets";
 import { telemetry } from "./lib/telemetry";
@@ -29,6 +31,14 @@ const limit = {
 const isCall = (request: Request) =>
   new URL(request.url).pathname.startsWith(RpcPath);
 
+/** What was erased first is not paid for. */
+const daily = Effect.gen(function* () {
+  const store = workerStore();
+  yield* Effect.logInfo("Cleaned up:", yield* clean(store));
+  const paid = yield* Effect.provide(chargeRoom(store), workerCredit);
+  yield* Effect.logInfo("Paid for room:", paid);
+});
+
 /** Where every request to this app comes in. */
 export default {
   fetch: (request) =>
@@ -46,9 +56,7 @@ export default {
   scheduled: (_controller, _env, context) => {
     context.waitUntil(
       Effect.runPromise(
-        Effect.tap(clean(workerStore()), (erased) =>
-          Effect.logInfo("Cleaned up:", erased),
-        ).pipe(
+        daily.pipe(
           Effect.tapCause(ErrorReporter.report),
           Effect.provide(telemetry),
         ),

@@ -11,8 +11,10 @@ import { boxes, entries } from "../schema";
 export interface Store {
   readonly db: DrizzleD1Database<Schema>;
   readonly storages: Storages;
-  /** The bytes that someone with room can keep in all their boxes. */
+  /** The bytes that someone with room can keep in all their boxes for free. */
   readonly quotaOf: (person: string) => Effect.Effect<number, Unavailable>;
+  /** The bytes that they can keep past that, with the credit they added. */
+  readonly creditRoomOf: (person: string) => Effect.Effect<number>;
   /** The bytes that everyone can keep together. */
   readonly mostOfAll: number;
 }

@@ -260,9 +260,23 @@ export const usedBy = (owner: string) =>
 export const usedByAll = sql<number>`(
   select coalesce(sum(used_bytes), 0) from person)`;
 
-/** What the owner of a box can keep in our storage, in all of theirs. */
+/** What the owner of a box can keep in our storage for free, in all of theirs. */
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>
   room === "none" ? Effect.succeed(0) : quotaOf(owner);
+
+/**
+ * The same with their credit, up to what everyone can keep. It asks Accounts,
+ * so only when what is free is not enough.
+ */
+export const quotaWithCredit = Effect.fnUntraced(function* (
+  store: Store,
+  box: OpenBox,
+) {
+  const free = yield* quotaFor(store, box);
+  if (box.room === "none") return free;
+  const paid = yield* store.creditRoomOf(box.owner);
+  return Math.max(free, Math.min(free + paid, store.mostOfAll));
+});
 
 /** For who has a pass: what the owner keeps elsewhere is not their business. */
 export const describePassed = ({ id, storage }: OpenBox): Box => ({
@@ -281,5 +295,7 @@ export const describeBox = Effect.fnUntraced(function* (
   const { used } = yield* attempt(() =>
     store.db.get<{ used: number }>(sql`select ${usedBy(box.owner)} as used`),
   );
-  return { id, storage, used, quota: yield* quotaFor(store, box) };
+  const free = yield* quotaFor(store, box);
+  const quota = used > free ? yield* quotaWithCredit(store, box) : free;
+  return { id, storage, used, quota };
 });
