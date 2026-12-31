@@ -1,6 +1,6 @@
 import type { PhotoPart } from "@shikanime-studio/images/people";
-import type { FaceLook, Place } from "./faces";
-import type { Look, Size } from "./part-map";
+import type { FaceLook, Place } from "../internal/find/faces";
+import type { Look, Size } from "../internal/find/part-map";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
 import * as fc from "fast-check";

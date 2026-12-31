@@ -2,7 +2,6 @@ import type { Vfs } from "./vfs";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeDirectory } from "./directory-fixture";
 import { Denied, Unavailable } from "./errors";
 import { makeMemory } from "./memory";
 import {
@@ -12,6 +11,7 @@ import {
   openNear,
   waitingHere,
 } from "./near";
+import { fakeDirectory } from "./testings/directory";
 import { makeTiers } from "./tiers";
 import { contentsOf } from "./vfs";
 

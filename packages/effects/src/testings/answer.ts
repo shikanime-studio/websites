@@ -1,7 +1,7 @@
-import type { Answer } from "./answer";
+import type { Answer } from "../sealed/answer";
 import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
 import * as fc from "fast-check";
-import { ProblemKinds } from "./answer";
+import { ProblemKinds } from "../sealed/answer";
 
 export const anyProblem = fc.record(
   {

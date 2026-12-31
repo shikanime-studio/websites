@@ -148,7 +148,7 @@ of the studio:
 - Every statement of `drive-store.ts` names the owner. Keep it so: ids come from
   the address.
 - The tests of the drive run it on a local D1 and R2, and take about a minute.
-  Google Drive is a stand-in, `@shikanime-studio/vfs/google-fixture`.
+  Google Drive is a stand-in, `@shikanime-studio/vfs/testings/google`.
 - Someone else's permission never answers `Denied`: when Google refuses, that is
   `Unavailable`, since who asks did nothing wrong.
 - D1 takes 100 values in a statement, so rows are added 20 at a time.

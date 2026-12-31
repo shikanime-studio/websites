@@ -1,11 +1,11 @@
-import type { Entry, FileEntry } from "./entry";
-import type { WriteError } from "./errors";
-import type { NewFile } from "./vfs";
+import type { Entry, FileEntry } from "../entry";
+import type { WriteError } from "../errors";
+import type { NewFile } from "../vfs";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { isName } from "./entry";
-import { Vfs } from "./vfs";
+import { isName } from "../entry";
+import { Vfs } from "../vfs";
 
 /** What holds of files wherever they are. Every backend is given to it. */
 

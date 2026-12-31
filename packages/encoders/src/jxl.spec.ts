@@ -3,14 +3,14 @@ import * as fc from "fast-check";
 import { initSync, JxlImage } from "jxl-oxide-wasm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { encodeJxlWith } from "./jxl";
-import { anyPicture } from "./picture-fixture";
-import { readPng } from "./png-fixture";
-import { programAt } from "./programs-fixture";
+import { anyPicture } from "./testings/picture";
+import { readPng } from "./testings/png";
+import { programAt } from "./testings/programs";
 
 let program: WebAssembly.Module;
 
 beforeAll(async () => {
-  program = await programAt("./jxl.wasm");
+  program = await programAt("../jxl.wasm");
   initSync({ module: await programAt("jxl-oxide-wasm/module.wasm") });
 });
 

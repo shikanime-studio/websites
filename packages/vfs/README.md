@@ -107,7 +107,7 @@ Writing:
   taken.
 - Every failure is a typed error of `errors.ts`.
 
-`laws-fixture.ts` checks this over generated files and actions.
+`testings/laws.ts` checks this over generated files and actions.
 
 ## Adding a place
 

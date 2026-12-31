@@ -67,6 +67,47 @@ export interface AuthClient<
   signOut: () => Promise<{ error: AuthError | null }>;
 }
 
+// Better Auth resolves with the error of an answer, and rejects without one.
+const ask = <A extends { error: AuthError | null }>(call: () => Promise<A>) =>
+  Effect.tryPromise({
+    try: call,
+    catch: () => new SessionFailure({ answer: null }),
+  }).pipe(
+    Effect.filterOrFail(
+      ({ error }) => !error,
+      ({ error }) => failureOf(error),
+    ),
+  );
+
+/** The ways in: on the page of Accounts, or without leaving this one. */
+const signInsOf = ({ signIn }: Pick<AuthClient<never>, "signIn">) => ({
+  signIn: (returnTo: string) =>
+    Effect.asVoid(
+      ask(() => signIn.social({ provider: "accounts", callbackURL: returnTo })),
+    ),
+  quietSignIn: ask(() =>
+    signIn.social({
+      provider: "accounts",
+      callbackURL: "/api/auth/ok",
+      disableRedirect: true,
+    }),
+  ).pipe(
+    Effect.flatMap(({ data }) => Schema.decodeUnknownEffect(Started)(data)),
+    Effect.mapBoth({
+      onFailure: (error) =>
+        error instanceof SessionFailure
+          ? error
+          : new SessionFailure({ answer: null }),
+      onSuccess: ({ url }) => url,
+    }),
+  ),
+});
+
+/** Loads the app again on purpose: nothing read for them stays. */
+const startOver = Effect.sync(() => {
+  window.location.assign("/");
+});
+
 /** The session of an app that has a Better Auth server of its own. */
 export function studioSession<
   Data extends { user: Parameters<typeof studioUserOf>[0] },
@@ -85,18 +126,6 @@ export function studioSession<
     changesOf?: typeof Outbox.ownedBy;
   } = {},
 ) {
-  // Better Auth resolves with the error of an answer, and rejects without one.
-  const ask = <A extends { error: AuthError | null }>(call: () => Promise<A>) =>
-    Effect.tryPromise({
-      try: call,
-      catch: () => new SessionFailure({ answer: null }),
-    }).pipe(
-      Effect.filterOrFail(
-        ({ error }) => !error,
-        ({ error }) => failureOf(error),
-      ),
-    );
-
   const known = knownUser({
     copies,
     ask: Effect.map(
@@ -111,31 +140,7 @@ export function studioSession<
     sessionAtom: known.sessionAtom,
     userAtom: known.userAtom,
     isSignedIn: known.isSignedIn,
-    signIn: (returnTo: string) =>
-      Effect.asVoid(
-        ask(() =>
-          client.signIn.social({
-            provider: "accounts",
-            callbackURL: returnTo,
-          }),
-        ),
-      ),
-    quietSignIn: ask(() =>
-      client.signIn.social({
-        provider: "accounts",
-        callbackURL: "/api/auth/ok",
-        disableRedirect: true,
-      }),
-    ).pipe(
-      Effect.flatMap(({ data }) => Schema.decodeUnknownEffect(Started)(data)),
-      Effect.mapBoth({
-        onFailure: (error) =>
-          error instanceof SessionFailure
-            ? error
-            : new SessionFailure({ answer: null }),
-        onSuccess: ({ url }) => url,
-      }),
-    ),
+    ...signInsOf(client),
     whoAsks: known.whoAsks,
     unsent: Effect.flatMap(known.last, (user) =>
       user ? changesOf(user.id).count : Effect.succeed(0),
@@ -146,13 +151,8 @@ export function studioSession<
         user ? changesOf(user.id).forget : Effect.void,
       ),
       Effect.andThen(known.forget),
-      Effect.andThen(
-        Effect.sync(() => {
-          forget();
-          // Loads the app again on purpose: nothing read for them stays.
-          window.location.assign("/");
-        }),
-      ),
+      Effect.andThen(Effect.sync(forget)),
+      Effect.andThen(startOver),
     ),
   };
 }

@@ -39,11 +39,8 @@ const connect = Effect.fnUntraced(function* <E>(
   return { api, channel };
 });
 
-/**
- * Another device of the same person, that is reached with `dial` when something
- * is asked, and again after the connection was lost.
- */
-export const openDevice = Effect.fnUntraced(function* <E>(
+/** The connection to a device, made again when it was lost. */
+const lineTo = Effect.fnUntraced(function* <E>(
   dial: Effect.Effect<DataChannel, E, Scope.Scope>,
 ) {
   const line = yield* RcRef.make({
@@ -52,7 +49,7 @@ export const openDevice = Effect.fnUntraced(function* <E>(
   });
   // Else one would hang up what another has just dialed.
   const turn = yield* Semaphore.make(1);
-  const connected = RcRef.get(line).pipe(
+  return RcRef.get(line).pipe(
     Effect.tap(({ channel }) =>
       channel.readyState === "open" ? Effect.void : RcRef.invalidate(line),
     ),
@@ -63,18 +60,22 @@ export const openDevice = Effect.fnUntraced(function* <E>(
     ),
     turn.withPermits(1),
   );
+});
 
+/** What a device lets another one do: look, and change nothing. */
+const readOnly = <E>(
+  connected: Effect.Success<ReturnType<typeof lineTo<E>>>,
+) => {
   type Api = Effect.Success<typeof connected>["api"];
-  const ask = <A, E>(use: (api: Api) => Effect.Effect<A, E>) =>
+  const ask = <A, F>(use: (api: Api) => Effect.Effect<A, F>) =>
     connected.pipe(
       Effect.flatMap(({ api }) => use(api)),
       Effect.scoped,
       Effect.catchDefect((defect) => Effect.fail(unavailable(defect))),
       Effect.mapError(asReadError),
     );
-
   const refuse = () => Effect.fail(new Denied());
-  const vfs = Vfs.from({
+  return Vfs.from({
     abilities: { isShared: true, isOffline: false, isGuarded: true },
     root: DeviceRoot,
     list: (id) => ask((api) => api.list({ id })),
@@ -89,14 +90,23 @@ export const openDevice = Effect.fnUntraced(function* <E>(
         Stream.map(ownBytes),
         Stream.mapError(asReadError),
       ),
-    // Another device can look, and change nothing.
     create: refuse,
     replace: refuse,
     makeFolder: refuse,
     remove: refuse,
   });
+};
+
+/**
+ * Another device of the same person, that is reached with `dial` when something
+ * is asked, and again after the connection was lost.
+ */
+export const openDevice = Effect.fnUntraced(function* <E>(
+  dial: Effect.Effect<DataChannel, E, Scope.Scope>,
+) {
+  const connected = yield* lineTo(dial);
   return {
-    vfs,
+    vfs: readOnly(connected),
     reach: Effect.scoped(Effect.asVoid(connected)),
   } satisfies OpenDevice<E>;
 });

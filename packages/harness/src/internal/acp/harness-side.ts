@@ -1,5 +1,7 @@
 import type {
   AgentContext,
+  NewSessionRequest,
+  PromptRequest,
   SessionUpdate,
   Stream,
 } from "@agentclientprotocol/sdk/unstable";
@@ -124,6 +126,63 @@ const toolsOf = (server: Server, run: Run) =>
 const told = ({ reason, message }: ModelFailed) =>
   RequestError.internalError({ reason }, message);
 
+/** Every tool that the app has. Nothing is asked of any other server. */
+const toolsOfApp = (
+  mcp: McpOverAcpCaller,
+  app: AgentContext,
+  { mcpServers }: NewSessionRequest,
+  run: Run,
+) =>
+  Effect.map(
+    Effect.forEach(mcpServers, (server) =>
+      "serverId" in server
+        ? toolsOf({ mcp, app, serverId: server.serverId }, run)
+        : Effect.fail(RequestError.invalidParams()),
+    ),
+    (tools) => tools.flat(),
+  );
+
+/** Has the harness answer, and tells the app all that it does on the way. */
+const answerPrompt = Effect.fnUntraced(function* (
+  { prompt: start }: Session,
+  app: AgentContext,
+  { sessionId, prompt }: PromptRequest,
+) {
+  const text = prompt.filter(isSaid).map((part) => part.text);
+  const sent: Array<Promise<void>> = [];
+  const stopReason = yield* start(text.join("\n\n"), (event) => {
+    for (const update of updatesOf(event)) {
+      sent.push(
+        app.notify(methods.client.session.update, { ...{ sessionId, update } }),
+      );
+    }
+  }).pipe(Effect.mapError(told));
+  yield* Effect.tryPromise(() => Promise.all(sent));
+  return { stopReason };
+});
+
+/** The conversations that go on, by their ids. */
+function sessionsWith(
+  options: Options,
+  think: Effect.Effect<Thinker, ModelFailed>,
+) {
+  const sessions = new Map<string, Session>();
+  return {
+    begin: Effect.fnUntraced(function* (
+      tools: ReadonlyArray<AgentTool<object, unknown>>,
+    ) {
+      const thinker = yield* Effect.mapError(think, told);
+      const sessionId = crypto.randomUUID();
+      sessions.set(sessionId, makeSession(options, thinker, [...tools]));
+      return { sessionId };
+    }),
+    of: (id: string) =>
+      Effect.fromNullishOr(sessions.get(id)).pipe(
+        Effect.mapError(() => RequestError.resourceNotFound(id)),
+      ),
+  };
+}
+
 /** Answers whoever is at the other end of `stream`, until that is closed. */
 export function serve(
   options: Options,
@@ -134,11 +193,7 @@ export function serve(
   const mcp = new McpOverAcpCaller({
     clientInfo: { name: "harness", version: "1" },
   });
-  const sessions = new Map<string, Session>();
-  const sessionOf = (id: string) =>
-    Effect.fromNullishOr(sessions.get(id)).pipe(
-      Effect.mapError(() => RequestError.resourceNotFound(id)),
-    );
+  const sessions = sessionsWith(options, think);
   agent({ name: "harness" })
     .onNotification(methods.agent.mcp.message, mcp.handleNotification)
     .onRequest(methods.agent.initialize, () => ({
@@ -146,43 +201,18 @@ export function serve(
       agentCapabilities: { mcpCapabilities: { acp: true } },
     }))
     .onRequest(methods.agent.session.new, ({ client: app, params }) =>
-      run(
-        Effect.gen(function* () {
-          const tools = yield* Effect.forEach(params.mcpServers, (server) =>
-            "serverId" in server
-              ? toolsOf({ mcp, app, serverId: server.serverId }, run)
-              : // Only the app itself has tools: nothing is asked elsewhere.
-                Effect.fail(RequestError.invalidParams()),
-          );
-          const thinker = yield* Effect.mapError(think, told);
-          const sessionId = crypto.randomUUID();
-          sessions.set(sessionId, makeSession(options, thinker, tools.flat()));
-          return { sessionId };
-        }),
-      ),
+      run(Effect.flatMap(toolsOfApp(mcp, app, params, run), sessions.begin)),
     )
     .onNotification(methods.agent.session.cancel, ({ params }) =>
-      run(Effect.flatMap(sessionOf(params.sessionId), ({ cancel }) => cancel)),
+      run(
+        Effect.flatMap(sessions.of(params.sessionId), ({ cancel }) => cancel),
+      ),
     )
     .onRequest(methods.agent.session.prompt, ({ client: app, params }) =>
       run(
-        Effect.gen(function* () {
-          const { sessionId, prompt } = params;
-          const { prompt: start } = yield* sessionOf(sessionId);
-          const text = prompt.filter(isSaid).map((part) => part.text);
-          const sent: Array<Promise<void>> = [];
-          const stopReason = yield* start(text.join("\n\n"), (event) => {
-            for (const update of updatesOf(event)) {
-              sent.push(
-                app.notify(methods.client.session.update, {
-                  ...{ sessionId, update },
-                }),
-              );
-            }
-          }).pipe(Effect.mapError(told));
-          yield* Effect.tryPromise(() => Promise.all(sent));
-          return { stopReason };
-        }),
+        Effect.flatMap(sessions.of(params.sessionId), (session) =>
+          answerPrompt(session, app, params),
+        ),
       ),
     )
     .connect(stream);

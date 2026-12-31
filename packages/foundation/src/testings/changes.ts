@@ -1,7 +1,7 @@
-import type { Change, Day } from "./change";
-import type { Plan } from "./plan";
+import type { Change, Day } from "../whats-new/change";
+import type { Plan } from "../whats-new/plan";
 import * as fc from "fast-check";
-import { stages } from "./plan";
+import { stages } from "../whats-new/plan";
 
 const DayMs = 86_400_000;
 
