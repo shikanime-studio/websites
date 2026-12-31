@@ -26,9 +26,8 @@ import { GalleryColumns } from "../gallery/GalleryColumns";
 import { OpenableCards } from "../gallery/OpenableCards";
 import { SearchField } from "./SearchField";
 
-/** Every kind of card that a search finds, over one gallery. */
-export function SearchResults({ query }: { query: string }) {
-  const t = useWords();
+/** What a search finds among all cards, as far as it is known. */
+function useFound(query: string) {
   const artistName = useArtistName();
   const kinds = [
     useCardResult(merchsAtom),
@@ -39,51 +38,67 @@ export function SearchResults({ query }: { query: string }) {
   ];
   const byServer = useCardResult(foundCharactersAtom(query));
   const answers = [...kinds, byServer];
-  const isSearching = answers.some(isInitial);
-  // Nobody knows what is missing, so nothing is counted.
-  const missing = answers
-    .filter(isFailure)
-    .find((answer) => Option.isNone(value(answer)));
-  const results = searchCards(
+  const cards = searchCards(
     kinds.flatMap((kind) => getOrElse(kind, () => [])),
     query,
     artistName,
     getOrElse(byServer, () => []),
   );
+  return {
+    cards,
+    isSearching: answers.some(isInitial),
+    // Nobody knows what is missing, so nothing is counted.
+    missing: answers
+      .filter(isFailure)
+      .find((answer) => Option.isNone(value(answer))),
+  };
+}
 
+/** Every kind of card that a search finds, over one gallery. */
+export function SearchResults({ query }: { query: string }) {
+  const { cards, isSearching, missing } = useFound(query);
+  // None is only true once every kind has answered.
+  const count = isSearching || missing ? null : cards.length;
   return (
     <PageShell>
       <div className="lg:hidden">
         <SearchField />
       </div>
-      <StudioPageHeader
-        actions={
-          <Link
-            className="text-accent text-sm font-semibold hover:underline"
-            search={{}}
-            to="/explore"
-          >
-            {t("search.clear")}
-          </Link>
-        }
-        kicker={t("search.kicker")}
-        // None is only true once every kind has answered.
-        lede={
-          isSearching || missing
-            ? null
-            : t("search.count", { count: results.length })
-        }
-        title={t("search.title", { query })}
-      />
-
+      <ResultsHeader count={count} query={query} />
       {missing && <FailureText cause={missing.cause} own={nothingOwn} />}
       <GalleryColumns>
-        {isSearching && results.length === 0 ? (
+        {isSearching && cards.length === 0 ? (
           <GalleryLoading />
         ) : (
-          <OpenableCards cards={results} />
+          <OpenableCards cards={cards} />
         )}
       </GalleryColumns>
     </PageShell>
+  );
+}
+
+function ResultsHeader({
+  count,
+  query,
+}: {
+  count: number | null;
+  query: string;
+}) {
+  const t = useWords();
+  return (
+    <StudioPageHeader
+      actions={
+        <Link
+          className="text-accent text-sm font-semibold hover:underline"
+          search={{}}
+          to="/explore"
+        >
+          {t("search.clear")}
+        </Link>
+      }
+      kicker={t("search.kicker")}
+      lede={count === null ? null : t("search.count", { count })}
+      title={t("search.title", { query })}
+    />
   );
 }

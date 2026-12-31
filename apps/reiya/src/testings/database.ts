@@ -4,7 +4,7 @@ import { migrated } from "@shikanime-studio/config/migrations";
 import { SQLiteAsyncDialect } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Layer } from "effect";
-import { Database } from "./feed";
+import { Database } from "../lib/sources/feed";
 
 interface Asked {
   readonly sql: string;
