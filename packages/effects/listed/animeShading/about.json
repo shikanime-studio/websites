@@ -1,0 +1,14 @@
+{
+  "name": "Anime shading",
+  "author": "Shikanime Studio",
+  "tags": ["cosplay", "color"],
+  "about": {
+    "en": "Flat colors, few shades and dark lines, as in the drawing of an anime.",
+    "fr": "Des aplats, peu de nuances et des traits sombres, comme dans un dessin animé japonais.",
+    "ja": "アニメの作画のように、平らな色、少ない階調、濃い輪郭線にします。"
+  },
+  "shown": {
+    "strength": 1,
+    "lines": 0.8
+  }
+}
