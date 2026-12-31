@@ -60,7 +60,8 @@ test("every link has an icon before its name", async ({ page }) => {
     const links = page.getByRole("main").getByRole("listitem");
     await expect(links).toHaveCount(3);
     for (const link of await links.all()) {
-      await expect(link.locator("svg, img")).toBeVisible();
+      // The one after it is the arrow of what leaves the app.
+      await expect(link.locator("svg, img").first()).toBeVisible();
     }
   }
 });

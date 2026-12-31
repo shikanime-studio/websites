@@ -48,6 +48,8 @@ test("a link that was not made says why, and can be made again", async ({
   const [name] = await generated("Who", people);
   const { page } = await runsShoot(browser, name!);
   const create = page.getByRole("button", { name: "Create link" });
+  // The page asks for the sortie the same way, so that comes first.
+  await expect(create).toBeVisible();
   await page.route("**/rpc/", (route) => route.abort());
   await create.click();
   await expect(

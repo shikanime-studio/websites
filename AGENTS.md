@@ -29,7 +29,7 @@ workspace monorepo.
   `apps/www/src/content/legal`, in three languages. A change to what an app
   keeps about people, for how long, or who else gets it also updates the privacy
   page, and its date
-- What people notice in an app is also told on its page "What's new", in the
+- What people notice in an app is also told on its page "News", in the
   same pull request: a note in plain words, in three languages, with a picture,
   and a roadmap without what is out. Follow the skill in
   `.claude/skills/whats-new/SKILL.md`. What only developers see is not told
@@ -91,6 +91,8 @@ one. The same goes for `packages/*/src`.
 - **Named states** — In components and hooks, states that exclude each other are
   one value with names (`idle`, `saving`, `saved`, `failed`), not several
   booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Marked when it leaves** — A button or link that leaves the app is a
+  `StudioLeavingButton` or `StudioLeavingLink`, or has `StudioLeaving` in it
 - **Shared** — What a second app needs goes to `packages/design`, and gets an
   example and a page in the design system of the docs
   (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of

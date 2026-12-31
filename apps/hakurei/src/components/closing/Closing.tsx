@@ -1,3 +1,4 @@
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { legalAddress, legalPages } from "@shikanime-studio/design/legal";
@@ -20,23 +21,25 @@ export function Closing() {
           <h2 id="closing-title">{words["closing.title"]}</h2>
           <p>{words["closing.text"]}</p>
           <p className="ways">
-            <a className="key" href={source}>
+            <StudioLeavingLink className="key" href={source}>
               {words["closing.follow"]}
-            </a>
-            <a className="quiet-link" href={touhou}>
+            </StudioLeavingLink>
+            <StudioLeavingLink className="quiet-link" href={touhou}>
               {words["closing.touhou"]}
-            </a>
+            </StudioLeavingLink>
           </p>
         </div>
       </section>
       <footer className="imprint">
         <p>{words["closing.fan"]}</p>
         <nav aria-label={words["closing.studio"]}>
-          <a href={studioSite.href}>{words["closing.studio"]}</a>
+          <StudioLeavingLink href={studioSite.href}>
+            {words["closing.studio"]}
+          </StudioLeavingLink>
           {legalPages.map((page) => (
-            <a href={legalAddress(page, language)} key={page}>
+            <StudioLeavingLink href={legalAddress(page, language)} key={page}>
               {shared[`legal.${page}`]}
-            </a>
+            </StudioLeavingLink>
           ))}
         </nav>
       </footer>

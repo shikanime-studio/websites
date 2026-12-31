@@ -5,6 +5,7 @@ import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
   StudioFact,
   StudioFacts,
+  StudioLeavingButton,
   StudioLoading,
   StudioPanel,
 } from "@shikanime-studio/design";
@@ -83,7 +84,7 @@ function Card({ app, card }: { app: Subject["app"]; card: SubjectCard }) {
       <Facts facts={facts} />
       <Pictures pictures={pictures} />
       <div>
-        <Button
+        <StudioLeavingButton
           href={`${SUBJECT_SITES[app]}${path}`}
           label={t("subject.open", { app: subjectApps[app] })}
           size="sm"

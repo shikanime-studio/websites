@@ -77,12 +77,13 @@ test("a convention becomes an outing with friends, and shows on it", async ({
   await expect(panel).toContainText(fair.title);
   await expect(panel).toContainText(fair.booth);
   await expect(panel).toContainText(fair.print);
-  await expect(
-    panel.getByRole("link", { name: "See it in Reiya" }),
-  ).toHaveAttribute(
+  const away = panel.getByRole("link", { name: "See it in Reiya" });
+  await expect(away).toHaveAttribute(
     "href",
     `http://localhost:${String(reiyaPort)}/events/${fair.slug}`,
   );
+  // It leaves the app, so it is marked.
+  await expect(away).toHaveAttribute("data-leaving");
 });
 
 test("a sortie follows its convention when Reiya changes the days", async ({

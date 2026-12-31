@@ -1,3 +1,4 @@
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { ACCOUNTS_SITE } from "../../lib/config";
 
@@ -6,14 +7,13 @@ const choice = `${ACCOUNTS_SITE}/settings/profile`;
 
 function NewTabLink({ href, label }: { href: string; label: string }) {
   return (
-    <a
+    <StudioLeavingLink
       className="text-accent text-xs hover:underline"
       href={href}
-      rel="noopener noreferrer"
       target="_blank"
     >
-      {label} →
-    </a>
+      {label}
+    </StudioLeavingLink>
   );
 }
 

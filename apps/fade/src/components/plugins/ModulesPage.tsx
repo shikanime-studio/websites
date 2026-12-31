@@ -1,8 +1,7 @@
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
-import { Link } from "@astryxdesign/core/Link";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioLeavingLink, StudioPageHeader } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
@@ -73,15 +72,12 @@ export function ModulesPage({ asked }: { asked: ModulesAsked }) {
         </ul>
         <div className="flex flex-wrap items-center gap-x-2">
           <p className="studio-setting__hint m-0">{t("plugins.marketWhy")}</p>
-          <Link
-            className="flex min-h-11 items-center sm:min-h-0"
-            color="inherit"
-            size="sm"
-            hasUnderline
+          <StudioLeavingLink
+            className="flex min-h-11 items-center text-sm underline sm:min-h-0"
             href={HowToSend}
           >
             {t("plugins.send")}
-          </Link>
+          </StudioLeavingLink>
         </div>
         <div className="studio-settings">
           <DrivePlugins />

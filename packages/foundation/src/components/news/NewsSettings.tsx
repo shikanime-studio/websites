@@ -1,10 +1,10 @@
 import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { ReactNode } from "react";
-import { Button } from "@astryxdesign/core/Button";
 import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
 import { newsApps } from "@shikanime-studio/accounts-sdk/news";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import {
   StudioSetting,
@@ -45,7 +45,7 @@ function Elsewhere({ accountsSite }: { accountsSite: string }) {
     { name: words.newsEmail },
   ].map(({ name, hint }) => (
     <StudioSetting hint={hint} key={name} name={name}>
-      <Button
+      <StudioLeavingButton
         href={`${accountsSite}/preferences?section=notifications`}
         label={words.newsDeviceElsewhere}
         size="sm"

@@ -1,7 +1,7 @@
 import type { Release } from "../../lib/types";
-import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -29,10 +29,9 @@ function ReleaseRow({ release }: { release: Release }) {
           })}
         </span>
       </div>
-      <Button
+      <StudioLeavingButton
         href={url}
         label={t("files.open")}
-        rel="noopener noreferrer"
         size="sm"
         target="_blank"
         {...onlineOnly}

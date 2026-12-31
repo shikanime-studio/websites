@@ -1,6 +1,7 @@
 import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../../lib/place/place";
 import { useLocale } from "@astryxdesign/core/i18n";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { formatDistance, formatRelative } from "../../lib/format";
 import { isThere, metersBetween } from "../../lib/live/nearness";
@@ -58,14 +59,13 @@ function PersonRow({
           <span className="text-secondary">{` · ${facts.join(" · ")}`}</span>
         ) : null}
       </span>
-      <a
+      <StudioLeavingLink
         className="text-accent underline"
         href={`https://www.google.com/maps?q=${position.lat},${position.lng}`}
-        rel="noopener noreferrer"
         target="_blank"
       >
         {t("live.map")}
-      </a>
+      </StudioLeavingLink>
     </li>
   );
 }

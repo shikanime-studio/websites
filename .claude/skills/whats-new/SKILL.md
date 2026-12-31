@@ -3,12 +3,12 @@ name: whats-new
 description:
   Use with every change that people notice in an app (a feature, a new look, a
   fix they felt), before opening its pull request. Tells it on the app's page
-  "What's new", with a picture, and keeps the roadmap true.
+  "News", with a picture, and keeps the roadmap true.
 ---
 
 # Tell people what is new
 
-Every app that people sign in to has a page **What's new** (`/whats-new`): the
+Every app that people sign in to has a page **News** (`/whats-new`): the
 news, with pictures, and beside them a short roadmap. Both come with the app, so
 a note goes in **the same pull request** as what it tells of.
 

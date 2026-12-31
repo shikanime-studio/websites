@@ -5,6 +5,6 @@ import {
 
 opensOffline({
   "/guide/get-started": "Get started with Boites",
-  "/whats-new": "What's new",
+  "/whats-new": "News",
 });
 saysWhenOffline();

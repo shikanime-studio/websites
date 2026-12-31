@@ -1,6 +1,7 @@
 import type { NewsItem } from "@shikanime-studio/accounts-sdk/news";
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import type { MouseEvent } from "react";
+import { StudioLeaving } from "@shikanime-studio/design";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { byDay, pageOfNews, timeOf } from "../../news/news-list";
@@ -59,6 +60,7 @@ export function NewsList({
                   </span>
                   <span className="studio-label studio-news__app">
                     {item.app}
+                    <StudioLeaving to={pageOfNews(item, app)} />
                   </span>
                 </RouterLink>
               </li>

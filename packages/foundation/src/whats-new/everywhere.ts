@@ -1,10 +1,36 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
+import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
 import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "You see what leaves the app",
+        text: "A button or a link with a small arrow opens another app or another site. Rest the mouse on it to read which one.",
+      },
+      fr: {
+        title: "Vous voyez ce qui quitte l'app",
+        text: "Un bouton ou un lien avec une petite flèche ouvre une autre app ou un autre site. Laissez la souris dessus pour lire lequel.",
+      },
+      ja: {
+        title: "アプリの外に出るリンクがわかる",
+        text: "小さな矢印の付いたボタンやリンクは、別のアプリやサイトを開きます。マウスを合わせると、行き先が表示されます。",
+      },
+    },
+    picture: {
+      src: leaving,
+      alt: {
+        en: "Settings with a button and its arrow, and a label that says where it leads",
+        fr: "Les réglages, avec un bouton et sa flèche, et une étiquette qui dit où il mène",
+        ja: "設定画面。矢印の付いたボタンと、行き先を示すラベル",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -75,7 +101,7 @@ export const everywhere: readonly Change[] = [
     picture: {
       src: apps,
       alt: {
-        en: "The list behind the name of the app, with Guide and What's new above the other apps",
+        en: "The list behind the name of the app, with Guide and News above the other apps",
         fr: "La liste derrière le nom de l'app, avec le Guide et les Nouveautés au-dessus des autres apps",
         ja: "アプリ名から開く一覧。ほかのアプリの上にガイドと新着情報があります",
       },

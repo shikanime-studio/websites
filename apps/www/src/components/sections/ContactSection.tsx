@@ -1,5 +1,5 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import { StudioKicker } from "@shikanime-studio/design";
+import { StudioKicker, StudioLeavingLink } from "@shikanime-studio/design";
 import { legalPages, legalPath } from "@shikanime-studio/design/legal";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
@@ -24,7 +24,9 @@ export function ContactSection({ language }: { language: Language }) {
       </a>
       <p className="contact__careers">
         {words["contact.careers"]}{" "}
-        <a href={careers}>{words["contact.careersLink"]}</a>
+        <StudioLeavingLink href={careers}>
+          {words["contact.careersLink"]}
+        </StudioLeavingLink>
       </p>
       <nav aria-label={words.legal} className="contact__legal">
         {legalPages.map((page) => (

@@ -343,7 +343,7 @@ export function testSharedSettings(
     await expect(list.getByRole("link").first()).toBeVisible();
     for (const [name, path] of [
       ["Guide", "/guide"],
-      ["What's new", "/whats-new"],
+      ["News", "/whats-new"],
     ] as const) {
       await expect(list.getByRole("link", { name })).toHaveCount(0);
       const way = page.getByRole("banner").getByRole("link", { name });

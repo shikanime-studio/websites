@@ -1,8 +1,8 @@
 import type { SendFailure } from "@shikanime-studio/foundation/sending/failures";
 import type { Release } from "../../lib/releases/releases";
-import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { failureWords } from "@shikanime-studio/foundation/sending/failures";
 import { useSendingWords } from "@shikanime-studio/foundation/sending/words";
@@ -10,6 +10,7 @@ import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { Cause, Exit } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { TRANSFERT_SITE } from "../../lib/config";
 import { exportProgressAtom } from "../../lib/export/export-atoms";
 import { sendLinkAtom } from "../../lib/export/send-link";
 import { openPlaceAtom } from "../../lib/ui-atoms";
@@ -53,12 +54,13 @@ export function SendLink({
   };
   return (
     <>
-      <Button
+      <StudioLeavingButton
         aria-describedby={describedBy}
         isDisabled={!isReady || (isBusy && !sending.waiting)}
         isLoading={sending.waiting}
         label={t("export.link")}
         onClick={() => void onSend()}
+        to={TRANSFERT_SITE}
         variant="secondary"
       />
       {problem && (
