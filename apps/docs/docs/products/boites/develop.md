@@ -96,8 +96,7 @@ The contract and the client are in `packages/boites-sdk`.
 
 ## Deploy
 
-Merging to `main` deploys it, unless its live database still waits for a
-migration: see
+Merging to `main` applies its new migrations, and then deploys it: see
 [Change a database](../../contributing/deploy-a-web-app.md#change-a-database).
 
 Its database, its bucket, its client in Accounts and its two secrets are there.

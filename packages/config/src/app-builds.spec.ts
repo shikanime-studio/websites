@@ -1,5 +1,5 @@
 import type { Workspaces } from "./app-builds";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as fc from "fast-check";
@@ -48,14 +48,14 @@ it("finds a folder exactly when a way leads there", async () => {
   );
 });
 
-it("deploys an app with a database only after the check of it", async () => {
+it("migrates the database of an app before it deploys the app", async () => {
   await fc.assert(
     fc.property(repository, fc.boolean(), ({ workspaces }, hasDatabase) => {
       const { deployCommand } = buildOf(
         { name: "one", hasDatabase },
         workspaces,
       );
-      expect(deployCommand.startsWith("pnpm run db:pending && ")).toBe(
+      expect(deployCommand.startsWith("pnpm run db:migrate:remote && ")).toBe(
         hasDatabase,
       );
       expect(deployCommand.endsWith("pnpm run deploy")).toBe(true);
@@ -68,6 +68,14 @@ const workspaces = workspacesIn(root);
 
 describe.each(appsIn(root))("$name", (app) => {
   const { pathIncludes } = buildOf(app, workspaces);
+
+  const manifest: unknown = JSON.parse(
+    readFileSync(join(root, "apps", app.name, "package.json"), "utf8"),
+  );
+
+  it.runIf(app.hasDatabase)("has the command that migrates it", () => {
+    expect(manifest).toHaveProperty(["scripts", "db:migrate:remote"]);
+  });
 
   it("watches only what is there", () => {
     const missing = pathIncludes.filter(

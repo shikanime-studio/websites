@@ -43,7 +43,7 @@ sequenceDiagram
   Note over P: approved and merged
   P->>C: main changed
   C->>C: build the apps that the change is in
-  C->>C: does the live database have every migration?
+  C->>C: apply new migrations to the live database
   C->>C: deploy
 ```
 
@@ -51,8 +51,8 @@ Cloudflare builds and deploys from `main`, with Workers Builds:
 
 - An app is built when its folder changes, or a package that it uses. A change
   of only its tests builds nothing
-- An app whose live database waits for a migration is held back: its build
-  fails, and says which one. Start the build again once it is applied
+- An app with a database gets its new migrations first, in the same build. When
+  one fails, the app isn't deployed
 - Other branches aren't built. The free plan has 3,000 minutes a month, and
   builds one app at a time
 

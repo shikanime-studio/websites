@@ -16,24 +16,24 @@ database, for deploying one yourself, and for going back.
 
 This is for when a merge can't do it. In the app's folder:
 
-1. See that no migration waits: `pnpm db:pending`. When one does,
-   [apply it](#change-a-database).
-
-2. Build and deploy:
+1. Build the app, apply the migrations that its live database waits for, and
+   deploy:
 
    ```sh
-   pnpm build && pnpm run deploy
+   pnpm build && pnpm db:migrate:remote && pnpm run deploy
    ```
+
+   Leave out `db:migrate:remote` for an app without a database.
 
    `pnpm deploy`, without `run`, is another command of pnpm.
 
-3. Open the app, and see that it works.
+2. Open the app, and see that it works.
 
 ## Change a database
 
 The tables are described with Drizzle, and each change is a file in
-`migrations/`. A deployment never applies them. An app isn't deployed while one
-waits: its build at Cloudflare fails, and says which.
+`migrations/`. After a merge, Cloudflare applies the new ones to the live
+database, and then deploys the app, in one build. Builds run one at a time.
 
 1. Change `src/schema.ts`, and make the migration:
 
@@ -47,20 +47,26 @@ waits: its build at Cloudflare fails, and says which.
    pnpm db:migrate:local
    ```
 
-3. Before the code that needs it is deployed, apply it to the live database:
+3. Say in the pull request what it does to the live database. Merging it is the
+   go-ahead.
 
-   ```sh
-   pnpm db:migrate:remote
-   ```
+When a migration fails, it is undone, and the app isn't deployed. Mend it in a
+new pull request.
 
-4. If the app was held back, open its Worker at Cloudflare, then the newest build
-   under **Deployments**, and press **Retry build**.
+To get back what a migration removed, take the database back to just before its
+build, whose log has the time. What was saved since is lost. Cloudflare keeps
+the last 7 days:
+
+```sh
+pnpm exec wrangler d1 time-travel restore <APP> --timestamp=<TIME>
+```
 
 A migration that drops something goes in a pull request of its own, after the
 code that no longer uses it is live.
 
 > **Caution:** Write a migration such that the old code still works with it. The
-> two run together until the new code is live.
+> old code runs on the changed database until the new code is live, and stays if
+> the deployment fails.
 
 ## Set a secret
 
