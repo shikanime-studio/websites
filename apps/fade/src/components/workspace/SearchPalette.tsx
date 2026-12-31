@@ -3,18 +3,20 @@ import type { Found } from "../../lib/workspace/search";
 import {
   CommandPalette,
   CommandPaletteFooter,
-  useCommandPaletteContext,
 } from "@astryxdesign/core/CommandPalette";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomSet } from "@effect/atom-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useSearchEntries } from "../../hooks/workspace/useSearchEntries";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
+import { pointedAtom } from "../../lib/pointing/pointing-atoms";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 import { search } from "../../lib/workspace/search";
 import { isSearchingAtom } from "../../lib/workspace/sought-atoms";
+import { MarkedResult } from "../pointing/MarkedResult";
+import { Spotlight } from "../pointing/Spotlight";
 import { SearchInput } from "./SearchInput";
 
 type Item = SearchableItem<Found & { readonly group: string }>;
@@ -29,13 +31,19 @@ export function SearchPalette() {
 
   useHotkey(shortcuts.search, () => setOpen(!isOpen), { requireReset: true });
 
-  return isOpen ? <OpenPalette onClose={() => setOpen(false)} /> : null;
+  return (
+    <>
+      <Spotlight />
+      {isOpen && <OpenPalette onClose={() => setOpen(false)} />}
+    </>
+  );
 }
 
 function OpenPalette({ onClose }: { onClose: () => void }) {
   const t = useWords();
   const amount = useAmount();
   const entries = useSearchEntries();
+  const point = useAtomSet(pointedAtom);
   const foundRef = useRef<readonly Found[]>([]);
   const find = (query: string) => {
     const results = search(query, entries);
@@ -51,7 +59,11 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
       input={<SearchInput />}
       footer={
         <>
-          <FirstIsNext />
+          <MarkedResult
+            whereIs={(id) =>
+              foundRef.current.find((each) => each.id === id)?.where
+            }
+          />
           <CommandPaletteFooter />
         </>
       }
@@ -81,20 +93,10 @@ function OpenPalette({ onClose }: { onClose: () => void }) {
       }}
       onValueChange={(id) => {
         const chosen = foundRef.current.find((each) => each.id === id);
-        chosen?.run(chosen.amount);
+        if (!chosen) return;
+        chosen.run(chosen.amount);
+        point({ _tag: "choose", where: chosen.where });
       }}
     />
   );
-}
-
-/** Enter takes the best result, without an arrow key before it. */
-function FirstIsNext() {
-  const context = useCommandPaletteContext();
-  const results = context?.searchResults;
-  const highlight = context?.setHighlightedIndex;
-  useEffect(() => {
-    if (results?.length) highlight?.(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only for new results
-  }, [results]);
-  return null;
 }

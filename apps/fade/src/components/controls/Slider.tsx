@@ -3,6 +3,7 @@ import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
 import { useRef } from "react";
 import { useSought } from "../../hooks/workspace/useSought";
+import { SliderAttribute, sliderId } from "../../lib/pointing/whereabouts";
 import { SliderValue } from "./SliderValue";
 
 const tint = (
@@ -48,6 +49,8 @@ export function Slider({
     // Across, a finger moves the slider. Up and down, it scrolls the panel.
     <div
       ref={ref}
+      {...(tool !== undefined &&
+        param !== undefined && { [SliderAttribute]: sliderId(tool, param) })}
       className="flex touch-pan-y flex-col gap-1"
       onDoubleClick={() => {
         if (onDoubleClick) {
