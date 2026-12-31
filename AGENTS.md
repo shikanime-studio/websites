@@ -51,7 +51,8 @@ workspace monorepo.
   `lint`, `test`, `test:e2e`, `build`), its versions from a named catalog, and a
   `README.md` that says how to run it
 - Each app has its own `wrangler.jsonc` and deploys to Cloudflare via Wrangler:
-  Cloudflare builds and deploys it from `main` after each merge that changes it.
+  Cloudflare builds and deploys it from `live`, which follows `main` every two
+  hours (`.github/workflows/live.yaml`).
   `alchemy.run.ts` sets up these builds and the databases. The build applies the
   migrations of the commit to the live database, and then deploys
 - Workers talk in Effect RPC, a web worker with its page as one Cloudflare Worker
