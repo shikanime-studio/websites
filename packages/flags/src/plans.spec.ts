@@ -18,11 +18,20 @@ it("names each limit once, as Flagship can, and counts whole things", () => {
   }
 });
 
-it("lets nobody keep more than everyone together may, nor that than is free", () => {
-  const { most } = studioLimits.transfertBytes;
-  expect(most).toBeLessThan(10 * 1000 ** 3);
-  for (const { standard, studio } of [limits.transferBytes, limits.driveBytes])
-    expect(Math.max(standard, studio)).toBeLessThan(most);
+it("lets nobody keep more than everyone together may", () => {
+  const { transfertBytes, boitesBytes } = studioLimits;
+  for (const [limit, { most }] of [
+    [limits.transferBytes, transfertBytes],
+    [limits.driveBytes, transfertBytes],
+    [limits.boxBytes, boitesBytes],
+  ] as const)
+    expect(Math.max(limit.standard, limit.studio)).toBeLessThan(most);
+});
+
+it("keeps all apps together within what is free, with 1 GB to spare", () => {
+  const all = Object.values(studioLimits).map(({ most }) => most);
+  const together = all.reduce((sum, most) => sum + most, 0);
+  expect(together).toBeLessThanOrEqual(9 * 1000 ** 3);
 });
 
 it("lets nobody have less on the studio plan", () => {

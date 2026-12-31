@@ -65,7 +65,6 @@ local database, so Accounts doesn't have to run.
 | `src/lib/places.ts`       | where new files go, which people choose        |
 | `src/lib/storage/`        | what the settings show of that                 |
 | `src/lib/storages.ts`     | which storage a person or a content has        |
-| `src/lib/studio-room.ts`  | the room for everyone together                 |
 | `src/lib/credit/`         | what credit pays for, and taking it by the day |
 | `src/lib/changes.ts`      | what changed since                             |
 | `src/lib/keeps.ts`        | versions that are kept                         |
@@ -109,13 +108,12 @@ one of `GOOGLE_CLIENT_ID` in `wrangler.jsonc`. That client has to stay in the
 same project at Google as Transfert's, or files that Transfert put there are
 out of reach. A new secret there touches no other app.
 
-To change the room for everyone, change `STUDIO_ROOM_BYTES` in `wrangler.jsonc`.
-Keep all buckets of the studio within 10 GB.
+To change the room for everyone, change `boitesBytes` of `studioLimits` in
+`packages/flags`. A test keeps all apps together within what Cloudflare gives.
 
 To let people keep more with [credit](./architecture.md#past-what-is-free),
-register Boites again in Accounts with `--own credit`, and make
-`STUDIO_ROOM_BYTES` larger than the free part of one person. Until both are done,
-nobody has more than what is free.
+register Boites again in Accounts with `--own credit`. Until that is done, nobody
+has more than what is free.
 
 To give someone room, run the command above with `--remote` in place of
 `--local`.
