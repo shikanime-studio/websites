@@ -2,7 +2,10 @@ import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import {
+  StudioLeavingButton,
+  StudioPageHeader,
+} from "@shikanime-studio/design";
 import { useSharedAbout } from "../../hooks/sharing/useSharedAbout";
 import { useWords } from "../../i18n/messages";
 import { TRANSFERT_SITE } from "../../lib/config";
@@ -39,7 +42,7 @@ export function SharedProjectParts({ project }: { project: ProjectPage }) {
               label={t("sharing.openPhotos")}
               variant="primary"
             />
-            <Button
+            <StudioLeavingButton
               href={`${TRANSFERT_SITE}/projects/${project.id}`}
               label={t("sharing.openFiles")}
               variant="secondary"

@@ -1,6 +1,5 @@
 import type { SettingsSection } from "./settings-sections";
 import {
-  Blocks,
   Bug,
   Cloud,
   Keyboard,
@@ -18,40 +17,35 @@ import { TroubleshootingSettings } from "../components/troubleshooting/Troublesh
 /** The settings that Fade comes with, each a plugin that adds a section. */
 export const ownSettingsSections: readonly SettingsSection[] = [
   {
-    ...{ id: "plugins", title: "plugins", hint: "plugins.hint", icon: Blocks },
-    ...{ order: 10 },
-    opens: { page: "/modules" },
-  },
-  {
-    ...{ id: "shortcuts", title: "shortcuts", hint: "shortcuts.hint" },
+    ...{ id: "shortcuts", title: "shortcuts" },
     ...{ lede: "shortcuts.why", icon: Keyboard, order: 15 },
     opens: { render: () => <ShortcutSettings /> },
   },
   {
-    ...{ id: "drive", title: "drive", hint: "drive.hint", icon: Cloud },
+    ...{ id: "drive", title: "drive", icon: Cloud },
     ...{ order: 20 },
     opens: { render: () => <DriveSettings /> },
   },
   {
-    ...{ id: "devices", title: "devices", hint: "devices.hint" },
+    ...{ id: "devices", title: "devices" },
     ...{ lede: "devices.why", icon: MonitorSmartphone },
     order: 22,
     opens: { render: () => <DeviceSettings /> },
   },
   {
-    ...{ id: "ai", title: "ai", hint: "ai.hint", lede: "ai.why" },
+    ...{ id: "ai", title: "ai", lede: "ai.why" },
     ...{ icon: WandSparkles, order: 25 },
     opens: { render: () => <AskSettings /> },
   },
   {
     // The section above leads there, and so does the sign in the header.
     ...{ id: "assistant", within: "ai", title: "assistant.connectOne" },
-    ...{ hint: "assistant.hint", lede: "assistant.why", icon: Sparkles },
+    ...{ lede: "assistant.why", icon: Sparkles },
     ...{ order: 30 },
     opens: { render: () => <OwnAssistantSettings /> },
   },
   {
-    ...{ id: "troubleshooting", title: "trouble", hint: "trouble.hint" },
+    ...{ id: "troubleshooting", title: "trouble" },
     ...{ icon: Bug, order: 50 },
     opens: { render: () => <TroubleshootingSettings /> },
   },

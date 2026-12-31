@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-sidebar_label: Architecture
+position: 5
+label: Architecture
 ---
 
 # Fade architecture
@@ -43,15 +43,17 @@ edits start from. Others cover it too, or have a mask, a range of colors, or
 both. An overlay names the modules it uses and their settings, and holds no
 pixels.
 
-Each edit is a step of its own. `transactions.ts` decides which one a slider
-changes:
+A step holds as many edits as someone likes, as a layer does.
+`transactions.ts` decides which one a slider changes:
 
-- An overlay with a mask keeps all that is done to its part of the photo.
-- For the whole photo, what is moved as one has one overlay: a slider, a wheel,
-  a curve, or an effect whose sliders do nothing alone. Moving it again changes
-  the chosen overlay if it is for that, and else adds one after it.
-- An overlay made for a slider goes away once that is back at its default,
-  unless someone gave it a name.
+- It is the chosen overlay, whatever the tool. Only people and assistants add
+  one, never a tool that is used.
+- The preset and the parts below take no edits, since the next preset takes the
+  place of this one. While one of them is chosen, the tools show and change the
+  last overlay for the whole photo that does (`editedLayerAtom`), and the first
+  edit chooses it.
+- Who names no step, such as "Ask for an edit", changes the last one for the
+  whole photo that has the setting, or else the last one that takes edits.
 
 The crop, the lens, healed spots and bends exist once in a photo.
 `photo-parts.ts` keeps each in an overlay with nothing else. Edits of an earlier
@@ -66,7 +68,7 @@ screen they are a graph, laid out by `graph-layout.ts`.
 
 ```mermaid
 flowchart LR
-  P[Photo] --> G[Global] --> E[Exposure]
+  P[Photo] --> G[Global] --> E[Whole photo 1]
   subgraph S["Split 1"]
     L[Linear 1]
     R[Radial 1]
@@ -498,11 +500,12 @@ someone adds it. Its tags are written with it: those of a rendering module in
 `tool-looks.ts`, those of a listed plugin in its `about.json`. Whether it is
 off, added or has an update are tags as well, worked out each time.
 
-Each has a page that shows it on the open photo, also before anyone adds it. An
-effect is made and tried for that as if it were added, and its picture has a
-graph of its own, so the edits are not touched. A module of Fade is drawn with
-the sliders that `tool-looks.ts` names, even while it is off. Without an open
-photo there is one that Fade draws.
+The list and the page of each show it on the open photo, also before anyone adds
+it. A card in the list is drawn small, and once it's on screen. An effect is
+made and tried for that as if it were added, and its picture has a graph of its
+own, so the edits are not touched. A module of Fade is drawn with the sliders
+that `tool-looks.ts` names, even while it is off. Without an open photo there is
+one that Fade draws.
 
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).

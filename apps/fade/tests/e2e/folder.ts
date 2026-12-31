@@ -359,7 +359,8 @@ export const versions = (page: Page) =>
     .getByRole("listitem");
 
 const Parts = [
-  ...["Linear gradient", "Radial gradient", "Brush", "People", "Color range"],
+  ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
+  ...["People", "Color range"],
 ];
 
 /**
@@ -381,7 +382,7 @@ export async function openRetouches(page: Page, name: string) {
 /** A branch without a step has a place for one, as the end of the graph has. */
 export const EmptyBranch = "Empty branch: Add step";
 
-/** A step for a part of the photo, or a retouch, which is one press further. */
+/** A step for the photo or a part of it, or a retouch, which is one press further. */
 export async function addStep(page: Page, name: string, place = "Add step") {
   const item = (label: string) =>
     page.getByRole("menuitem", { name: label, exact: true });
@@ -428,10 +429,19 @@ export async function leaveSettings(page: Page) {
 const pluginsTitle = (page: Page) =>
   page.getByRole("heading", { name: "Modules", level: 1 });
 
-/** From the editor, by way of the settings. */
+const modulesLink = /^Modules/;
+const appsKey = /: change app$/;
+
+/** By its tab in the header, or on a phone from the list behind "Fade". */
 export async function openPlugins(page: Page) {
-  await openSettings(page);
-  await page.getByRole("link", { name: "Modules", exact: true }).click();
+  const header = page.getByRole("banner");
+  const link = header
+    .getByRole("link", { name: modulesLink })
+    .filter({ visible: true });
+  if ((await link.count()) === 0) {
+    await header.getByRole("button", { name: appsKey }).click();
+  }
+  await link.click();
   await expect(pluginsTitle(page)).toBeVisible();
 }
 

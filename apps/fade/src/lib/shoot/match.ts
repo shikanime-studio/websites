@@ -10,6 +10,7 @@ import {
   globalLayer,
   GlobalLayerId,
   replaceDraft,
+  withParam,
 } from "../edits/edits";
 
 /**
@@ -49,21 +50,21 @@ export const placesOf = (graph: Graph): Places =>
 
 /**
  * A graph with a step that has the sliders there, on top of all that was done.
- * With all of them where they start, there is nothing for a step to do.
+ * With all of them where they start, there is nothing for a step to do. What
+ * else someone did in an earlier one stays.
  */
 export function withPlaces(
   graph: Graph,
   places: Places,
   newId: () => string,
 ): Graph {
-  const modules: Record<string, Record<string, number>> = {};
-  Sliders.forEach(({ plugin, param }, i) => {
-    const place = places[i]!;
-    if (place === paramValues(plugin, {})[param]) return;
-    modules[plugin.id] = { ...modules[plugin.id], [param]: place };
-  });
-  const isIdle = Object.keys(modules).length === 0;
   const before = matchStepOf(graph);
+  const modules = Sliders.reduce(
+    (moved, { plugin, param }, i) =>
+      withParam(moved, plugin.id, param, places[i]!),
+    before?.modules ?? {},
+  );
+  const isIdle = Object.keys(modules).length === 0;
   if (!before) {
     if (isIdle) return graph;
     const name = freeName(graph, MatchLabel);

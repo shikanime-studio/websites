@@ -1,7 +1,7 @@
 import type { MessageKey } from "../../i18n/messages";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Link } from "@astryxdesign/core/Link";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Cause, Predicate } from "effect";
 import { useWords } from "../../i18n/messages";
@@ -40,13 +40,13 @@ export function LinkProblem({
       description={
         isThere && (
           <span className="inline-flex min-h-11 items-center">
-            <Link
-              className="inline-flex min-h-11 items-center"
+            <StudioLeavingLink
+              className="inline-flex min-h-11 items-center underline"
               href={transferUrl(TRANSFERT_SITE, link)}
-              isExternalLink
+              target="_blank"
             >
               {t("link.open")}
-            </Link>
+            </StudioLeavingLink>
           </span>
         )
       }

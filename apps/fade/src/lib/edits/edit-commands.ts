@@ -27,7 +27,6 @@ import {
 } from "./edit-graph";
 import {
   addBranch,
-  AddedLayerKinds,
   addLayer,
   addSplit,
   commit,
@@ -37,6 +36,7 @@ import {
   joinSplit,
   maskKindOf,
   moveStep,
+  NewLayerKinds,
   patchLayer,
   patchSplit,
   removeBranch,
@@ -124,10 +124,10 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * behind them, and "blur", which blurs what is there. "faceshape" has one of
    * faces, and changes nothing until the module "face" is set. "bodyshape" is the
    * same for bodies, with the module "body". One of the kind "whole" is for the
-   * whole photo, such as a step for each thing that is done to it.
+   * whole photo, for edits that are to be apart from those before.
    */
   addLayer: {
-    kind: Schema.Literals(AddedLayerKinds),
+    kind: Schema.Literals(NewLayerKinds),
     mask: Schema.optionalKey(MaskSchema),
     range: Schema.optionalKey(ColorRangeSchema),
     ...newStep,
@@ -594,11 +594,8 @@ export interface BatchOptions {
   /** Names the version. By default it is named after what changed. */
   readonly label?: string;
   readonly author?: Author;
-  /** What each command comes to, on the steps that are there by then. */
-  readonly onSteps?: (
-    graph: Graph,
-    command: DraftCommand,
-  ) => readonly DraftCommand[];
+  /** Which step each command is for, of the steps that are there by then. */
+  readonly onSteps?: (graph: Graph, command: DraftCommand) => DraftCommand;
 }
 
 /**
@@ -608,18 +605,16 @@ export interface BatchOptions {
 export function runAll(
   edits: PhotoEdits,
   commands: readonly DraftCommand[],
-  { label, author, onSteps = (_, command) => [command] }: BatchOptions,
+  { label, author, onSteps = (_, command) => command }: BatchOptions,
   stamp: Stamp,
 ): Result.Result<PhotoEdits, BatchRefusal> {
   let after = edits;
   for (const [index, command] of commands.entries()) {
-    for (const one of onSteps(after.draft, command)) {
-      const result = run(after, one, stamp);
-      if (Result.isFailure(result)) {
-        return Result.fail({ index, refusal: result.failure });
-      }
-      after = result.success;
+    const result = run(after, onSteps(after.draft, command), stamp);
+    if (Result.isFailure(result)) {
+      return Result.fail({ index, refusal: result.failure });
     }
+    after = result.success;
   }
   const name = label ?? describeChange(edits.draft, after.draft);
   return Result.succeed(replaceDraft(edits, after.draft, name, stamp, author));

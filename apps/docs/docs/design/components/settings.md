@@ -1,5 +1,5 @@
 ---
-sidebar_position: 15
+position: 15
 ---
 
 # Settings
@@ -71,8 +71,10 @@ StudioSettingsPanel
 - The theme and the language count in every app, and are in
   [the header](./header.md) of every page, so never add a second switch for
   them.
-- The name is on the left, with a line that says what it changes. What sets it
-  is on the right, and goes under the name where there is no room.
+- The name is on the left, and what sets it is on the right, or under the name
+  where there is no room.
+- Give a setting a `hint` only for what its name can't say, such as what is
+  sent. See [Words on the screen](../patterns/words.md).
 - What needs the whole width, such as a warning, goes in `below`.
 - What only developers read does not belong in the settings. It goes in these
   docs.

@@ -1,21 +1,18 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSuspense } from "@effect/atom-react";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
-import { Image } from "@unpic/react";
 import { thumbnailAtom } from "../../lib/photos/photo-atoms";
 
 /** What a file looks like, small, in a square. */
 export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
   const url = useAtomSuspense(thumbnailAtom(fileItem)).value;
   return url && fileItem.mimeType?.startsWith("image/") ? (
-    <Image
+    <img
       src={url}
       alt={fileItem.name}
       className="h-full w-full object-cover"
-      layout="constrained"
       width={80}
       height={80}
-      background="auto"
     />
   ) : (
     <div className="flex h-full w-full items-center justify-center">

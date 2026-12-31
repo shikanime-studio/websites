@@ -76,7 +76,7 @@ const en = {
   "sortie.notCopied": "Could not copy",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
-    "Anyone with this link can read the date and the place, and join. Send it to the people who are coming.",
+    "Anyone with this link can read the date and the place, and join.",
 
   "status.requested": "Requested",
   "status.accepted": "Accepted",
@@ -106,9 +106,6 @@ const en = {
   "join.signInInvite": "Sign in to accept",
   "join.by": "{name} invites you",
   "join.byNobody": "You are invited",
-  "join.hint": "Are you coming? Join, and help find a date.",
-  "join.datedHint": "Are you coming? Join, so that they can count on you.",
-  "join.overHint": "Were you there? Join, to share photos and files.",
   "join.inviteHint":
     "There is a role for you on this shoot. Accept it to be on the call sheet.",
   "join.cta": "Join",
@@ -248,7 +245,7 @@ const en = {
   "files.openProject": "Open in Fade",
   "files.edit": "Edit in Fade",
   "files.editHint":
-    "Edit in Fade makes a project there and copies the photos into it. Finished photos that you send from it show here.",
+    "Edit in Fade makes a project there and copies the photos into it.",
   "files.release":
     "{count, plural, one {# finished photo} other {# finished photos}} · {name}",
   "files.releaseNumber": "Release {number}",
@@ -320,7 +317,6 @@ const en = {
   "place.change": "Change the place",
   "place.save": "Save the place",
   "place.cancel": "Cancel",
-  "place.hint": "Look for a name or an address, or choose on the map.",
   "place.openMap": "Choose on the map",
   "place.asTyped": "As you typed it, without a pin on the map.",
   "place.map": "Map of the place",
@@ -339,8 +335,6 @@ const en = {
 
   "profile.kicker": "Public profile",
   "profile.title": "Your page",
-  "profile.intro":
-    "One link for everything: who you are, what is coming up, and the work you have delivered.",
   "profile.signIn": "Sign in to edit your public profile.",
   "profile.handle": "Handle",
   "profile.handleHint":
@@ -493,7 +487,7 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.notCopied": "Copie impossible",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
-    "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie. Envoyez-le à ceux qui viennent.",
+    "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie.",
 
   "status.requested": "Demandé",
   "status.accepted": "Accepté",
@@ -523,11 +517,6 @@ const fr: Record<keyof typeof en, string> = {
   "join.signInInvite": "Se connecter pour accepter",
   "join.by": "{name} vous invite",
   "join.byNobody": "Vous êtes invité·e",
-  "join.hint": "Vous venez ? Rejoignez la sortie et aidez à trouver une date.",
-  "join.datedHint":
-    "Vous venez ? Rejoignez la sortie pour qu'on compte sur vous.",
-  "join.overHint":
-    "Vous y étiez ? Rejoignez la sortie pour partager photos et fichiers.",
   "join.inviteHint":
     "Un rôle vous attend sur ce shooting. Acceptez-le pour rejoindre l'équipe.",
   "join.cta": "Rejoindre",
@@ -671,7 +660,7 @@ const fr: Record<keyof typeof en, string> = {
   "files.openProject": "Ouvrir dans Fade",
   "files.edit": "Retoucher dans Fade",
   "files.editHint":
-    "Retoucher dans Fade y crée un projet et y copie les photos. Les photos finies que vous envoyez depuis ce projet apparaissent ici.",
+    "Retoucher dans Fade y crée un projet et y copie les photos.",
   "files.release":
     "{count, plural, one {# photo finie} other {# photos finies}} · {name}",
   "files.releaseNumber": "Livraison {number}",
@@ -743,7 +732,6 @@ const fr: Record<keyof typeof en, string> = {
   "place.change": "Changer le lieu",
   "place.save": "Enregistrer le lieu",
   "place.cancel": "Annuler",
-  "place.hint": "Cherchez un nom ou une adresse, ou choisissez sur la carte.",
   "place.openMap": "Choisir sur la carte",
   "place.asTyped": "Tel que vous l'avez écrit, sans repère sur la carte.",
   "place.map": "Carte du lieu",
@@ -763,8 +751,6 @@ const fr: Record<keyof typeof en, string> = {
 
   "profile.kicker": "Profil public",
   "profile.title": "Votre page",
-  "profile.intro":
-    "Un seul lien pour tout : qui vous êtes, ce qui arrive, et le travail que vous avez livré.",
   "profile.signIn": "Connectez-vous pour modifier votre profil public.",
   "profile.handle": "Identifiant",
   "profile.handleHint":
@@ -922,7 +908,7 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.notCopied": "コピーできません",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
-    "このリンクがあれば、誰でも日時と場所を見て参加できます。来る人に送ってください。",
+    "このリンクがあれば、誰でも日時と場所を見て参加できます。",
 
   "status.requested": "依頼中",
   "status.accepted": "受諾済み",
@@ -952,9 +938,6 @@ const ja: Record<keyof typeof en, string> = {
   "join.signInInvite": "ログインして承諾",
   "join.by": "{name}さんからの招待",
   "join.byNobody": "招待が届いています",
-  "join.hint": "行けそうですか？参加して、一緒に日程を決めましょう。",
-  "join.datedHint": "行けそうですか？参加して、来ることを伝えましょう。",
-  "join.overHint": "参加していましたか？写真やファイルを共有できます。",
   "join.inviteHint":
     "この撮影での役割が用意されています。承諾すると参加者一覧に載ります。",
   "join.cta": "参加する",
@@ -1094,7 +1077,7 @@ const ja: Record<keyof typeof en, string> = {
   "files.openProject": "Fade で開く",
   "files.edit": "Fade で編集",
   "files.editHint":
-    "「Fade で編集」を押すと、Fade にプロジェクトができ、写真がコピーされます。そこから送った完成写真はここに表示されます。",
+    "「Fade で編集」を押すと、Fade にプロジェクトができ、写真がコピーされます。",
   "files.release": "完成写真 {count}枚 · {name}",
   "files.releaseNumber": "リリース{number}",
   "files.releasesAway":
@@ -1164,7 +1147,6 @@ const ja: Record<keyof typeof en, string> = {
   "place.change": "場所を変更",
   "place.save": "場所を保存",
   "place.cancel": "キャンセル",
-  "place.hint": "名前や住所で探すか、地図で選んでください。",
   "place.openMap": "地図で選ぶ",
   "place.asTyped": "入力したまま使います。地図にピンは付きません。",
   "place.map": "場所の地図",
@@ -1183,8 +1165,6 @@ const ja: Record<keyof typeof en, string> = {
 
   "profile.kicker": "公開プロフィール",
   "profile.title": "あなたのページ",
-  "profile.intro":
-    "自己紹介、これからの予定、納品した作品を、ひとつのリンクにまとめます。",
   "profile.signIn": "公開プロフィールを編集するにはログインしてください。",
   "profile.handle": "ユーザー名",
   "profile.handleHint":

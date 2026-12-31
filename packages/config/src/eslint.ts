@@ -3,6 +3,7 @@ import antfu from "@antfu/eslint-config";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
 import { iconTooltip } from "./icon-tooltip";
+import { leavingMarker } from "./leaving-marker";
 import { namedFailure } from "./named-failure";
 
 type Lint = ReturnType<typeof antfu>;
@@ -78,11 +79,18 @@ const components: TypedFlatConfigItem[] = [
   },
 ];
 
-/** An icon alone says too little: every key without words says what it does. */
-const bubbles: TypedFlatConfigItem = {
+/**
+ * An icon alone says too little: every key without words says what it does. And
+ * what leaves the app is marked.
+ */
+const says: TypedFlatConfigItem = {
   files: ["src/**/*.tsx"],
-  plugins: { studio: { rules: { "icon-tooltip": iconTooltip } } },
-  rules: { "studio/icon-tooltip": "error" },
+  plugins: {
+    studio: {
+      rules: { "icon-tooltip": iconTooltip, "leaving-marker": leavingMarker },
+    },
+  },
+  rules: { "studio/icon-tooltip": "error", "studio/leaving-marker": "error" },
 };
 
 /**
@@ -142,7 +150,7 @@ const common: TypedFlatConfigItem[] = [
   },
   ...named,
   ...components,
-  bubbles,
+  says,
   settings,
   {
     // It gives a promise: what fails later is not put down to its test.

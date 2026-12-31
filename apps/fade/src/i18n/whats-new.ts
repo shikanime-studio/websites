@@ -6,6 +6,7 @@ import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
@@ -42,6 +43,56 @@ export const changes: readonly Change[] = [
         en: "The Library, with the filter on the left, and Sort and Info on the right",
         fr: "La Galerie, avec le filtre à gauche, et le tri et les infos à droite",
         ja: "ライブラリ。左に絞り込み、右に選別と情報",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Several edits in one step",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. To keep edits apart, press Add step, then Whole photo, or choose a part of the photo.",
+      },
+      fr: {
+        title: "Plusieurs retouches dans une étape",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. Pour séparer des retouches, appuyez sur Ajouter une étape, puis sur Toute la photo, ou choisissez une partie de la photo.",
+      },
+      ja: {
+        title: "ひとつのステップに複数の編集",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。編集を分けたいときは「ステップを追加」から「写真全体」か、写真の一部を選んでください。",
+      },
+    },
+    picture: {
+      src: editing,
+      alt: {
+        en: "Fade with a photo open, and its steps under it",
+        fr: "Fade avec une photo ouverte, et ses étapes en dessous",
+        ja: "写真を開いた Fade。写真の下にステップが並ぶ",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "One page for all modules",
+        text: "Modules, at the top of the window, shows everything Fade is made of and everything you can add, each on your photo before and after. Drag the line to compare, press a module to try it, and turn any of it off right there. On a phone, press Fade at the top, then Modules.",
+      },
+      fr: {
+        title: "Tous les modules sur une page",
+        text: "Modules, en haut de la fenêtre, montre tout ce dont Fade est fait et tout ce que vous pouvez ajouter, chacun sur votre photo, avant et après. Faites glisser la ligne pour comparer, appuyez sur un module pour l'essayer, et désactivez ce que vous voulez sur place. Sur téléphone, appuyez sur Fade en haut, puis sur Modules.",
+      },
+      ja: {
+        title: "すべてのモジュールを1ページに",
+        text: "ウィンドウ上部の「モジュール」に、Fade を作るすべての部品と追加できるものが、あなたの写真での適用前と適用後と一緒に並びます。線を動かすと比べられ、モジュールを押すと試せます。その場でオフにもできます。スマートフォンでは、上部の「Fade」を押してから「モジュール」を押します。",
+      },
+    },
+    picture: {
+      src: modules,
+      alt: {
+        en: "The modules, each on the open photo, without it on the left of a line and with it on the right",
+        fr: "Les modules, chacun sur la photo ouverte, sans lui à gauche d'une ligne et avec lui à droite",
+        ja: "開いている写真で各モジュールを見せる一覧。線の左が適用前、右が適用後",
       },
     },
   },
@@ -344,23 +395,6 @@ export const changes: readonly Change[] = [
       ja: {
         title: "Fade はプロジェクトから始まります",
         text: "Fade の最初のページは、いつもプロジェクトの一覧です。プロジェクトごとにアドレスがあるので、再読み込みしても同じプロジェクト、写真、絞り込みのままです。タブごとに別のプロジェクトを開くこともできます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "One page for all modules",
-        text: "Settings, then Modules, now lists everything Fade is made of and everything you can add. Turn any of it off right there, narrow the list with tags, and press a module to see it on your photo before and after.",
-      },
-      fr: {
-        title: "Tous les modules sur une page",
-        text: "Dans les réglages, Modules liste maintenant tout ce dont Fade est fait et tout ce que vous pouvez ajouter. Désactivez ce que vous voulez sur place, filtrez avec les étiquettes, et appuyez sur un module pour le voir sur votre photo, avant et après.",
-      },
-      ja: {
-        title: "すべてのモジュールを1ページに",
-        text: "設定の「モジュール」に、Fade を作るすべての部品と追加できるものが並びます。その場でオフにでき、タグで絞り込めます。モジュールを押すと、写真で前後を比べられます。",
       },
     },
   },
@@ -877,32 +911,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Matched colors are a step too",
-        text: "When a photo takes the colors of another, or an assistant edits it, the change is in a step that you can hide or remove. On a phone, Frame shows the steps too.",
+        text: "When a photo takes the colors of another, the change is in a step that you can hide or remove. On a phone, Frame shows the steps too.",
       },
       fr: {
         title: "Les couleurs harmonisées sont aussi une étape",
-        text: "Quand une photo prend les couleurs d'une autre, ou qu'un assistant la retouche, le changement est dans une étape que vous pouvez masquer ou retirer. Sur téléphone, Cadrage montre aussi les étapes.",
+        text: "Quand une photo prend les couleurs d'une autre, le changement est dans une étape que vous pouvez masquer ou retirer. Sur téléphone, Cadrage montre aussi les étapes.",
       },
       ja: {
         title: "色合わせもステップに",
-        text: "ほかの写真に色を合わせたり、アシスタントが編集したりすると、その変更は隠したり消したりできるステップになります。スマートフォンでは「構図」にもステップが表示されます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Every edit is a step",
-        text: "Each edit has a step of its own, with a name and a small picture. Hide, move or remove one without touching the others.",
-      },
-      fr: {
-        title: "Chaque retouche est une étape",
-        text: "Chaque retouche a sa propre étape, avec un nom et une petite image. Masquez, déplacez ou retirez-en une sans toucher aux autres.",
-      },
-      ja: {
-        title: "編集ごとにひとつのステップ",
-        text: "編集はそれぞれ、名前と小さな画像の付いたステップになります。ほかの編集はそのままで、隠す、動かす、消すことができます。",
+        text: "ほかの写真に色を合わせると、その変更は隠したり消したりできるステップになります。スマートフォンでは「構図」にもステップが表示されます。",
       },
     },
   },

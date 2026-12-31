@@ -1,10 +1,79 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
+import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
+import reading from "./images/reading.webp";
 import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "You see what leaves the app",
+        text: "A button or a link with a small arrow opens another app or another site. Rest the mouse on it to read which one.",
+      },
+      fr: {
+        title: "Vous voyez ce qui quitte l'app",
+        text: "Un bouton ou un lien avec une petite flèche ouvre une autre app ou un autre site. Laissez la souris dessus pour lire lequel.",
+      },
+      ja: {
+        title: "アプリの外に出るリンクがわかる",
+        text: "小さな矢印の付いたボタンやリンクは、別のアプリやサイトを開きます。マウスを合わせると、行き先が表示されます。",
+      },
+    },
+    picture: {
+      src: leaving,
+      alt: {
+        en: "Settings with a button and its arrow, and a label that says where it leads",
+        fr: "Les réglages, avec un bouton et sa flèche, et une étiquette qui dit où il mène",
+        ja: "設定画面。矢印の付いたボタンと、行き先を示すラベル",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Read the terms and the privacy page without leaving",
+        text: "The terms of use, the privacy page and the legal notice now open inside the app you are in, in your language. You find them in the settings, under Legal and privacy.",
+      },
+      fr: {
+        title: "Lisez les conditions et la confidentialité sans quitter l'app",
+        text: "Les conditions d'utilisation, la page de confidentialité et les mentions légales s'ouvrent maintenant dans l'app où vous êtes, dans votre langue. Vous les trouvez dans les réglages, sous Mentions légales et vie privée.",
+      },
+      ja: {
+        title: "規約とプライバシーをアプリの中で読めます",
+        text: "利用規約、プライバシー、運営者情報が、お使いのアプリの中で、選んだ言語で開くようになりました。設定の「規約とプライバシー」にあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-30",
+    words: {
+      en: {
+        title: "Jump to the part of the guide you need",
+        text: "Beside each page of the guide is now a list of what is on it. On a phone, press On this page. Docs and the legal pages look the same.",
+      },
+      fr: {
+        title: "Allez droit au passage du guide qu'il vous faut",
+        text: "À côté de chaque page du guide se trouve maintenant la liste de ce qu'elle contient. Sur téléphone, appuyez sur Sur cette page. La documentation et les pages légales se présentent de la même façon.",
+      },
+      ja: {
+        title: "ガイドの読みたいところへすぐに",
+        text: "ガイドの各ページの横に、そのページの内容の一覧が付きました。スマートフォンでは「このページの内容」を押してください。ドキュメントと規約のページも同じ形です。",
+      },
+    },
+    picture: {
+      src: reading,
+      alt: {
+        en: "A page of the guide, with all pages on the left and its parts on the right",
+        fr: "Une page du guide, avec toutes les pages à gauche et ses parties à droite",
+        ja: "ガイドのページ。左にすべてのページ、右にそのページの内容",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -75,7 +144,7 @@ export const everywhere: readonly Change[] = [
     picture: {
       src: apps,
       alt: {
-        en: "The list behind the name of the app, with Guide and What's new above the other apps",
+        en: "The list behind the name of the app, with Guide and News above the other apps",
         fr: "La liste derrière le nom de l'app, avec le Guide et les Nouveautés au-dessus des autres apps",
         ja: "アプリ名から開く一覧。ほかのアプリの上にガイドと新着情報があります",
       },

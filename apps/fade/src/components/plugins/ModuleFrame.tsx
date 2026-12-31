@@ -21,22 +21,14 @@ interface ModuleFrameProps {
 export function ModuleFrame({ asked, module, children }: ModuleFrameProps) {
   const t = useWords();
   const router = useRouter();
-  const { workspace } = asked;
-  const search = searchOf(workspace);
-  const settings = {
-    href: router.buildLocation({ to: "/settings", search: { workspace } }).href,
-    label: t("fade.settings"),
-  };
+  const search = searchOf(asked.workspace);
   const list = {
     href: router.buildLocation({ to: "/modules", search: asked }).href,
     label: t("plugins"),
   };
   return (
     <StudioFrame header={<Navbar search={search} />} tabs={<TabBar />}>
-      <StudioPath
-        current={module ?? list.label}
-        levels={module === undefined ? [settings] : [settings, list]}
-      />
+      {module !== undefined && <StudioPath current={module} levels={[list]} />}
       <PageShell>{children}</PageShell>
     </StudioFrame>
   );

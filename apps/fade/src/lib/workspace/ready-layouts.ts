@@ -9,7 +9,6 @@ export interface ReadyLayout {
   readonly id: string;
   readonly place: string;
   readonly title: MessageKey;
-  readonly hint: MessageKey;
   /** The least window that it has room in. */
   readonly startsIn: Panel["startsIn"];
   readonly grid: Part;
@@ -33,7 +32,6 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "simple",
     title: "layout.simple",
-    hint: "layout.simpleHint",
     startsIn: "any",
     grid: line("row", [
       line("column", [
@@ -54,7 +52,6 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "color",
     title: "layout.color",
-    hint: "layout.colorHint",
     startsIn: "wide",
     grid: line("column", [
       line("row", [
@@ -74,7 +71,6 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "retouch",
     title: "layout.retouch",
-    hint: "layout.retouchHint",
     startsIn: "medium",
     grid: line("row", [
       open(["versions"], 220),
@@ -95,7 +91,6 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "sort",
     title: "layout.sort",
-    hint: "layout.sortHint",
     startsIn: "medium",
     grid: line("row", [
       open(["photos"], 380),
@@ -117,7 +112,6 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "details",
     title: "details",
-    hint: "layout.detailsHint",
     startsIn: "medium",
     grid: line("row", [
       previewPart,
@@ -134,7 +128,6 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "sort",
     title: "layout.sort",
-    hint: "layout.filterHint",
     startsIn: "medium",
     grid: line("row", [
       open(["filter"], 260),

@@ -40,13 +40,13 @@ const action = fc.oneof(
   }),
   fc.record({
     _tag: fc.constant("addLayer"),
-    kind: fc.constantFrom("linear", "radial"),
+    kind: fc.constantFrom("linear", "radial", "whole"),
   }),
   fc.constantFrom({ _tag: "remove" }, { _tag: "select" }),
 );
 
 describe("editActionAtom", () => {
-  it("changes the chosen step or adds one, leaves the rest, and always has one", async () => {
+  it("changes the chosen step and no other, and always has one", async () => {
     await fc.assert(
       fc.property(fc.array(fc.tuple(action, fc.nat(9))), (list) => {
         const { registry, act } = open();
@@ -54,7 +54,6 @@ describe("editActionAtom", () => {
           layersIn(registry.get(activeEditsAtom)!.edits.draft);
         for (const [now, index] of list) {
           const before = stack();
-          const { id: selected } = registry.get(selectedLayerAtom)!;
           const { id } = before[index % before.length]!;
           switch (now._tag) {
             case "remove":
@@ -71,6 +70,8 @@ describe("editActionAtom", () => {
               break;
             case "adjust":
               act(now);
+              // Whatever is moved, only people add steps.
+              expect(stack()).toHaveLength(before.length);
               for (const layer of stack()) {
                 if (layer.id === registry.get(selectedLayerAtom)!.id) {
                   expect(layer.modules).toEqual({
@@ -80,10 +81,6 @@ describe("editActionAtom", () => {
                   expect(before).toContain(layer);
                 }
               }
-              // The global overlay is where the edits start from.
-              expect(stack()).toHaveLength(
-                before.length + (selected === GlobalLayerId ? 1 : 0),
-              );
           }
           expect(stack()).toContain(registry.get(selectedLayerAtom));
           expect(registry.get(overlaysAtom)).toHaveLength(stack().length);
@@ -92,11 +89,11 @@ describe("editActionAtom", () => {
     );
   });
 
-  it("keeps a mask in hand while the photo is cropped or its lens corrected", async () => {
+  it("keeps a step in hand while the photo is cropped or its lens corrected", async () => {
     const amount = fc.integer({ min: 1, max: 40 }).map((at) => at / 100);
     await fc.assert(
       fc.property(
-        fc.constantFrom("linear" as const, "radial" as const, "brush" as const),
+        fc.constantFrom("linear" as const, "whole" as const, "brush" as const),
         fc.constantFrom(
           (value: number): EditAction => ({
             _tag: "crop",
@@ -114,6 +111,46 @@ describe("editActionAtom", () => {
           act(change(value));
           expect(registry.get(stackAtom)).toHaveLength(3);
           expect(registry.get(selectedLayerAtom)!.id).toBe(id);
+        },
+      ),
+    );
+  });
+
+  it("goes on in the last step for the photo from one that takes no edits", async () => {
+    const chosenOnes = fc.constantFrom<EditAction>(
+      { _tag: "crop", patch: { left: 0.2 } },
+      {
+        ...{ _tag: "applyPreset", preset: "mono", name: "Mono", id: "p" },
+        modules: { color: { saturation: -1 } },
+      },
+    );
+    await fc.assert(
+      fc.property(
+        chosenOnes,
+        fc.nat(3),
+        fc.array(exposure, { minLength: 1, maxLength: 3 }),
+        (make, more, values) => {
+          const { registry, act } = open();
+          const stack = () => layersIn(registry.get(stackAtom));
+          for (let i = 0; i < more; i++) act({ _tag: "addLayer", kind: "whole" });
+          const last = stack().at(-1)!;
+          act(make);
+          const made = stack().find(
+            ({ modules }) => Object.keys(modules).length > 0,
+          )!;
+          act({ _tag: "select", id: made.id });
+          // The sliders tell of the step that they will change.
+          expect(registry.get(moduleLayerAtom("light"))!.id).toBe(last.id);
+          const count = stack().length;
+          for (const value of values) {
+            act({ _tag: "adjust", module: "light", param: "exposure", value });
+          }
+          expect(stack()).toHaveLength(count);
+          expect(stack()).toContain(made);
+          expect(registry.get(selectedLayerAtom)).toMatchObject({
+            id: last.id,
+            modules: { light: { exposure: values.at(-1) } },
+          });
         },
       ),
     );
@@ -383,7 +420,9 @@ describe("isCroppingAtom", () => {
         const chosen = () => registry.get(selectedLayerAtom)!.id;
         registry.set(isCroppingAtom, true);
         for (const left of cuts) act({ _tag: "crop", patch: { left } });
-        const cropStep = chosen();
+        // What was chosen stays so, and the crop is added after it.
+        expect(chosen()).toBe(GlobalLayerId);
+        const cropStep = registry.get(stackAtom).at(-1)!.id;
         act({ _tag: "select", id: cropStep });
         expect(registry.get(isCroppingAtom)).toBe(true);
 

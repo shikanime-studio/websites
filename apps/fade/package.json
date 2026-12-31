@@ -29,7 +29,6 @@
     "@astryxdesign/core": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
     "@effect/platform-browser": "catalog:runtime",
-    "@fontsource-variable/inter": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/boites-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
@@ -53,16 +52,12 @@
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",
     "@tanstack/react-virtual": "catalog:runtime",
-    "@tanstack/router-plugin": "catalog:build",
-    "@unpic/react": "catalog:runtime",
     "better-auth": "catalog:runtime",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
-    "file-type": "catalog:runtime",
     "lucide-react": "catalog:runtime",
     "react": "catalog:runtime",
-    "react-dom": "catalog:runtime",
-    "tailwindcss": "catalog:runtime"
+    "react-dom": "catalog:runtime"
   },
   "devDependencies": {
     "@mdn/browser-compat-data": "catalog:test",

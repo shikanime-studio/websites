@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+position: 5
 ---
 
 # Patterns
@@ -13,3 +13,4 @@ in every app.
 | [Dialogs](./dialogs.md)                    | something is asked over the page             |
 | [Empty and failed](./empty-and-failed.md)  | a list has nothing in it, or can't be read   |
 | [Without a connection](./offline.md)       | the network is gone                          |
+| [Words on the screen](./words.md)          | a page wants to explain itself               |

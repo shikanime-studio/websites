@@ -533,7 +533,7 @@ const updateLayer = (
   updateStep(edits, layerId, (step) => (isSplit(step) ? step : update(step)));
 
 /** A default is not stored, so moving a slider back leaves no trace. */
-function withParam(
+export function withParam(
   modules: ModuleSettings,
   module: string,
   param: string,
@@ -629,7 +629,8 @@ export const RetouchKinds = [
 ] as const;
 
 /** Those for a part of the photo that someone chooses. */
-export const PartKinds = [
+export const PlaceKinds = [
+  "whole",
   "linear",
   "radial",
   "brush",
@@ -637,12 +638,8 @@ export const PartKinds = [
   "range",
 ] as const;
 
-export const NewLayerKinds = [...PartKinds, ...RetouchKinds] as const;
+export const NewLayerKinds = [...PlaceKinds, ...RetouchKinds] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
-
-/** One for the whole photo is made by using a tool, not by asking for it. */
-export const AddedLayerKinds = [...NewLayerKinds, "whole"] as const;
-export type AddedLayerKind = (typeof AddedLayerKinds)[number];
 
 /** These parts of everyone. */
 const everyones = (...parts: PeoplePart[]): Mask => ({
@@ -688,14 +685,14 @@ const newMasks = {
   blur: everyones("backdrop"),
   range: { kind: "all" },
   whole: { kind: "all" },
-} satisfies Record<AddedLayerKind, Mask>;
+} satisfies Record<NewLayerKind, Mask>;
 
 /** The kind of mask that a kind of step has. */
-export const maskKindOf = (kind: AddedLayerKind): Mask["kind"] =>
+export const maskKindOf = (kind: NewLayerKind): Mask["kind"] =>
   newMasks[kind].kind;
 
 /** What a new step does from the start. Most do nothing yet. */
-const newModules: Partial<Record<AddedLayerKind, ModuleSettings>> = {
+const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   skin: { [skin.id]: { smooth: 0.5, even: 0.3 } },
   eyes: {
     [whiten.id]: { whiten: 0.3, brighten: 0.4 },
@@ -774,7 +771,7 @@ export interface NewLayer extends NewStep {
 /** Add an overlay, neutral but for one that retouches. Its name is numbered if it is taken. */
 export function addLayer(
   edits: PhotoEdits,
-  kind: AddedLayerKind,
+  kind: NewLayerKind,
   stamp: Stamp,
   own: NewLayer = {},
 ): PhotoEdits {

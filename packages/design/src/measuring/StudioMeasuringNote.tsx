@@ -1,6 +1,7 @@
 import type { Language } from "../i18n/languages";
 import type { MeasuringProject } from "./useMeasuringQuestion";
 import { useId } from "react";
+import { StudioLeavingLink } from "../components/navigation/StudioLeavingLink";
 import { useStudioWords } from "../i18n/words";
 import { legalAddress } from "../legal/legal";
 import { chooseMeasuring } from "./current-measuring";
@@ -21,7 +22,9 @@ export function StudioMeasuringNote({
       </h2>
       <p>
         {words.measuringWhat}{" "}
-        <a href={legalAddress("privacy", language)}>{words["legal.privacy"]}</a>
+        <StudioLeavingLink href={legalAddress("privacy", language)}>
+          {words["legal.privacy"]}
+        </StudioLeavingLink>
       </p>
       <div className="studio-measuring__answers">
         <button

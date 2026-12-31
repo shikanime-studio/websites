@@ -12,7 +12,8 @@ opensOffline({
   "/following": "Following",
   "/settings": "Settings",
   "/guide": "Reiya",
-  "/whats-new": "What's new",
+  "/legal/privacy": "Privacy",
+  "/whats-new": "News",
 });
 saysWhenOffline();
 

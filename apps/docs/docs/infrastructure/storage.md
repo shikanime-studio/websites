@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+position: 7
 ---
 
 # Storage and backups

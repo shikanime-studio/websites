@@ -1,5 +1,4 @@
 import type { ModuleSettings, RenderPlugin } from "@shikanime-studio/images";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
   isActive,
@@ -33,7 +32,7 @@ export function ModuleControls({
   picture,
 }: {
   plugin: RenderPlugin;
-  /** The chosen overlay. What is moved can also start one after it. */
+  /** The overlay that is edited. */
   id: string;
   settings: ModuleParams;
   /** Where its sliders are, which can be those of a preset that is tried. */
@@ -106,7 +105,6 @@ export function ModuleControls({
         isActive(plugin, { [plugin.id]: settings }) && (
           <ShapeStatus of={plugin.of} />
         )}
-      {plugin.hint && <Text type="supporting">{modules.hint(plugin)}</Text>}
     </div>
   );
 }

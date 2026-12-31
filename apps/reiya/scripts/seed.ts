@@ -2,24 +2,65 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { faker } from "@faker-js/faker";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import { seed } from "drizzle-seed";
+import { drizzle } from "drizzle-orm/sqlite-proxy";
 import * as schema from "../src/schema";
 
 const RE_SINGLE_QUOTE = /'/g;
+
+/** How many there are of each thing that is made up. */
+const COUNT = 20;
+
+const people = ["Aiko", "Bruno", "Chiyo", "Dana", "Emil", "Fumi", "Goro"];
+const families = ["Arai", "Blanc", "Chiba", "Dubois", "Endo", "Fabre"];
+const circles = ["Works", "& Friends", "Press", "Atelier", "Club"];
+const adjectives = ["Silent", "Electric", "Paper", "Hidden", "Last", "Tiny"];
+const places = ["Garden", "Harbor", "Railway", "Academy", "Moon"];
+const things = ["Keychain", "Print", "Mug", "Plushie", "Sticker Set"];
+const sentences = [
+  "Drawn by hand and made in small numbers.",
+  "First shown at a convention in summer.",
+  "It comes in a paper sleeve.",
+  "There may be another one next year.",
+  "Made with three friends over one winter.",
+];
+
+const pick = (all: readonly string[], index: number): string =>
+  all[index % all.length] ?? "";
+
+const personOf = (id: string) =>
+  `${pick(people, Number(id))} ${pick(families, Number(id))}`;
+
+const textOf = (index: number, count: number) =>
+  Array.from({ length: count }, (_, next) =>
+    pick(sentences, index + next),
+  ).join(" ");
+
+const pictureOf = (name: string, width: number, height: number) =>
+  `https://picsum.photos/seed/${name}/${String(width)}/${String(height)}`;
+
+/** Things with an id, "0", "1" and so on: the same at every run. */
+const some = <A>(make: (id: string, index: number) => A): A[] =>
+  Array.from({ length: COUNT }, (_, index) => make(String(index), index));
 
 async function main() {
   console.error("🌱 Generating seed data...");
 
   // Create in-memory DB
-  const sqlite = new Database(":memory:");
-  const db = drizzle(sqlite, { schema });
-  // drizzle-seed's declared BaseSQLiteDatabase generic rejects the Schema-typed
-  // client; seeding runs on the schema-less overload of drizzle().
-  const seedDb = drizzle(sqlite);
+  const sqlite = new DatabaseSync(":memory:");
+  const db = drizzle(
+    (query, values, method) => {
+      const statement = sqlite.prepare(query);
+      if (method === "run") {
+        statement.run(...values);
+        return Promise.resolve({ rows: [] });
+      }
+      statement.setReturnArrays(true);
+      return Promise.resolve({ rows: statement.all(...values) });
+    },
+    { schema },
+  );
 
   // We look for migrations to create tables in the in-memory DB
   const migrationsFolder = "./migrations";
@@ -48,7 +89,7 @@ async function main() {
     }
   } else {
     console.error(
-      "⚠️ No migrations folder found. drizzle-seed might fail if tables don't exist.",
+      "⚠️ No migrations folder found. there are no tables to fill.",
     );
   }
 
@@ -97,137 +138,62 @@ async function main() {
     );
   }
 
-  // Generate dummy data (using drizzle-seed)
-  console.error("Generating dummy data...");
-  const seedSchema = {
-    users: schema.users,
-    sessions: schema.sessions,
-    accounts: schema.accounts,
-    verifications: schema.verifications,
-    // events: schema.events, // Exclude events to avoid conflict with static data
-    series: schema.series,
-    characters: schema.characters,
-    makers: schema.makers,
-    items: schema.items,
-    votes: schema.votes,
-    rateLimits: schema.rateLimits,
+  console.error("Making up the rest...");
+  const madeOn = (index: number) => {
+    const day = new Date(Date.UTC(2024, 0, 1 + index * 30));
+    return { createdAt: day, updatedAt: day };
   };
 
-  faker.seed(12345);
-  const COUNT = 20;
-
-  const userAvatars = faker.helpers.multiple(() => faker.image.avatar(), {
-    count: COUNT,
-  });
-  const makerAvatars = faker.helpers.multiple(() => faker.image.avatar(), {
-    count: COUNT,
-  });
-  const makerCovers = faker.helpers.multiple(
-    () => faker.image.urlPicsumPhotos({ width: 800, height: 400 }),
-    { count: COUNT },
+  await db.insert(schema.users).values(
+    some((id, index) => ({
+      ...{ id, name: personOf(id), email: `person${id}@example.com` },
+      image: pictureOf(`user${id}`, 128, 128),
+      ...{ emailVerified: index % 2 === 0, ...madeOn(index) },
+    })),
   );
-  const makerLinks = faker.helpers.multiple(
-    (): string => faker.internet.url(),
-    { count: COUNT },
+  await db.insert(schema.makers).values(
+    some((id, index) => ({
+      ...{ id, name: `${pick(people, index)} ${pick(circles, index)}` },
+      description: textOf(index, 2),
+      avatarImageUrl: pictureOf(`maker${id}`, 128, 128),
+      ...{ avatarImageWidth: 128, avatarImageHeight: 128 },
+      coverImageUrl: pictureOf(`cover${id}`, 800, 400),
+      ...{ coverImageWidth: 800, coverImageHeight: 400 },
+      ...{ links: [`https://example.com/maker/${id}`], ...madeOn(index) },
+    })),
   );
-  const seriesNames = faker.helpers.multiple(
-    () => faker.commerce.productName(),
-    { count: COUNT },
+  await db.insert(schema.series).values(
+    some((id, index) => ({
+      ...{ id, name: `${pick(adjectives, index)} ${pick(places, index)}` },
+      ...{ articleCount: (index * 37) % 100, description: textOf(index, 3) },
+      imageUrl: pictureOf(`series${id}`, 400, 400),
+      ...{ imageWidth: 400, imageHeight: 400 },
+    })),
   );
-  const seriesImages = faker.helpers.multiple(
-    () => faker.image.urlPicsumPhotos({ width: 400, height: 400 }),
-    { count: COUNT },
+  await db.insert(schema.characters).values(
+    some((id, index) => ({
+      ...{ id, name: personOf(String(index + 7)) },
+      ...{ articleCount: (index * 53) % 100, description: textOf(index, 2) },
+      imageUrl: pictureOf(`character${id}`, 300, 400),
+      ...{ imageWidth: 300, imageHeight: 400 },
+    })),
   );
-  const characterImages = faker.helpers.multiple(
-    () => faker.image.urlPicsumPhotos({ width: 300, height: 400 }),
-    { count: COUNT },
-  );
-  const itemNames = faker.helpers.multiple(() => faker.commerce.productName(), {
-    count: COUNT,
-  });
-  const itemImages = faker.helpers.multiple(
-    (): string => {
-      const numImages = faker.number.int({ min: 1, max: 4 });
-      const images = faker.helpers.multiple(
-        () => ({
-          src: faker.image.urlPicsumPhotos({
-            width: 400,
-            height: faker.number.int({ min: 300, max: 800 }),
-          }),
-          width: 400,
-          height: faker.number.int({ min: 300, max: 800 }),
-        }),
-        { count: numImages },
-      );
-      return JSON.stringify(images);
-    },
-    { count: COUNT },
-  );
-  const itemPrices = faker.helpers.multiple(
-    () => {
-      const currency = faker.helpers.arrayElement(["JPY", "EUR", "USD"]);
-      const from = faker.number.int({ min: 5, max: 200 });
-      const to = from + faker.number.int({ max: 50 });
-      return `${currency} ${from}-${to}`;
-    },
-    { count: COUNT },
+  await db.insert(schema.items).values(
+    some((id, index) => ({
+      ...{ id, name: `${pick(adjectives, index)} ${pick(things, index)}` },
+      description: textOf(index, 2),
+      images: Array.from({ length: 1 + (index % 4) }, (_, picture) => {
+        const height = 300 + ((index * 131 + picture * 97) % 500);
+        const src = pictureOf(`item${id}-${String(picture)}`, 400, height);
+        return { src, width: 400, height };
+      }),
+      price: `${pick(["JPY", "EUR", "USD"], index)} ${String(5 + index * 9)}-${String(9 + index * 11)}`,
+      // One for each maker, so every convention has something to show.
+      ...{ makerId: id, ...madeOn(index) },
+    })),
   );
 
-  await seed(seedDb, seedSchema, { count: COUNT, seed: 12345 }).refine((f) => ({
-    users: {
-      columns: {
-        name: f.fullName(),
-        email: f.email(),
-        image: f.valuesFromArray({ values: userAvatars }),
-      },
-    },
-    makers: {
-      columns: {
-        name: f.companyName(),
-        description: f.loremIpsum({ sentencesCount: 2 }),
-        avatarImageUrl: f.valuesFromArray({ values: makerAvatars }),
-        avatarImageWidth: f.int({ minValue: 128, maxValue: 128 }),
-        avatarImageHeight: f.int({ minValue: 128, maxValue: 128 }),
-        coverImageUrl: f.valuesFromArray({ values: makerCovers }),
-        coverImageWidth: f.int({ minValue: 800, maxValue: 800 }),
-        coverImageHeight: f.int({ minValue: 400, maxValue: 400 }),
-        links: f.valuesFromArray({ values: makerLinks }),
-      },
-    },
-    series: {
-      columns: {
-        name: f.valuesFromArray({ values: seriesNames }),
-        japaneseName: f.default({ defaultValue: null }),
-        articleCount: f.int({ minValue: 0, maxValue: 99 }),
-        description: f.loremIpsum({ sentencesCount: 3 }),
-        imageUrl: f.valuesFromArray({ values: seriesImages }),
-        imageWidth: f.int({ minValue: 400, maxValue: 400 }),
-        imageHeight: f.int({ minValue: 400, maxValue: 400 }),
-      },
-    },
-    characters: {
-      columns: {
-        name: f.fullName(),
-        japaneseName: f.default({ defaultValue: null }),
-        articleCount: f.int({ minValue: 0, maxValue: 99 }),
-        description: f.loremIpsum({ sentencesCount: 2 }),
-        imageUrl: f.valuesFromArray({ values: characterImages }),
-        imageWidth: f.int({ minValue: 300, maxValue: 300 }),
-        imageHeight: f.int({ minValue: 400, maxValue: 400 }),
-      },
-    },
-    // events: ... // Excluded
-    items: {
-      columns: {
-        name: f.valuesFromArray({ values: itemNames }),
-        description: f.loremIpsum({ sentencesCount: 2 }),
-        images: f.valuesFromArray({ values: itemImages }),
-        price: f.valuesFromArray({ values: itemPrices }),
-      },
-    },
-  }));
-
-  // Manual relations
+  // What belongs together
   console.error("Seeding relations...");
   const seededUsers = await db.select().from(schema.users);
   const seededMakers = await db.select().from(schema.makers);

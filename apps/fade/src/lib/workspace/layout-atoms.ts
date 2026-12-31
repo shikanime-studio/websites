@@ -186,9 +186,7 @@ export interface SavedChoice extends LayoutChoice {
   readonly name: string;
 }
 export interface ReadyChoice
-  extends
-    LayoutChoice,
-    Pick<ReadyLayout, "id" | "title" | "hint" | "startsIn"> {}
+  extends LayoutChoice, Pick<ReadyLayout, "id" | "title" | "startsIn"> {}
 
 export interface LayoutChoices {
   /** Where the panels start. */
@@ -248,8 +246,8 @@ export const savedLayoutsAtom = writable(
         own: choice(previewPart),
         ready: readyLayouts
           .filter((one) => one.place === place)
-          .map(({ id, title, hint, startsIn, grid }) => ({
-            ...{ id, title, hint, startsIn },
+          .map(({ id, title, startsIn, grid }) => ({
+            ...{ id, title, startsIn },
             ...choice(grid),
           })),
         saved: (settings.savedLayouts?.[place] ?? []).map(({ name, grid }) => ({

@@ -5,6 +5,7 @@ export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { AssistantIcon } from "./components/icons/AssistantIcon";
 export { BellIcon } from "./components/icons/BellIcon";
 export { GuideIcon } from "./components/icons/GuideIcon";
+export { LeavingIcon } from "./components/icons/LeavingIcon";
 export { ListIcon } from "./components/icons/ListIcon";
 export { NewIcon } from "./components/icons/NewIcon";
 export { StudioExplain } from "./components/icons/StudioExplain";
@@ -17,9 +18,12 @@ export {
   StudioHeader,
   type StudioHeaderLink,
   type StudioHeaderProps,
-  type StudioHelpPage,
   type StudioHome,
+  type StudioMorePage,
 } from "./components/navigation/StudioHeader";
+export { StudioLeaving } from "./components/navigation/StudioLeaving";
+export { StudioLeavingButton } from "./components/navigation/StudioLeavingButton";
+export { StudioLeavingLink } from "./components/navigation/StudioLeavingLink";
 export {
   StudioPath,
   type StudioPathLevel,
@@ -55,6 +59,15 @@ export {
 } from "./components/panel/StudioFact";
 export { StudioFacts } from "./components/panel/StudioFacts";
 export { StudioPanel } from "./components/panel/StudioPanel";
+export {
+  type ReadingGroup,
+  type ReadingPage,
+  type ReadingPart,
+} from "./components/reading/reading";
+export {
+  StudioReading,
+  type StudioReadingProps,
+} from "./components/reading/StudioReading";
 export {
   StudioAttention,
   type Trouble,

@@ -327,6 +327,7 @@
         "kind": {
           "type": "string",
           "enum": [
+            "whole",
             "linear",
             "radial",
             "brush",
@@ -348,8 +349,7 @@
             "faceshape",
             "bodyshape",
             "backdrop",
-            "blur",
-            "whole"
+            "blur"
           ]
         },
         "mask": {

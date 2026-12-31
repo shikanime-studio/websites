@@ -182,7 +182,7 @@ export const ownToolIds = [...ToolIcons.keys()];
 export const LayerIcons: Readonly<
   Record<Mask["kind"] | NewLayerKind, LucideIcon>
 > = {
-  all: Square,
+  ...{ all: Square, whole: Square },
   linear: Blend,
   radial: Circle,
   brush: Brush,

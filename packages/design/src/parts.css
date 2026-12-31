@@ -811,6 +811,20 @@ a.studio-cell:hover {
   }
 }
 
+/* From seven on they stand closer still: the icons in a narrow window, and
+   the words of French beside the keys of Fade's library. */
+@media (min-width: 768px) and (max-width: 1239.98px) {
+  .studio-header__links:has(> :nth-child(7)) .studio-nav-link {
+    padding-inline: 0.375rem;
+  }
+}
+@media (min-width: 1240px) and (max-width: 1439.98px) {
+  .studio-header__links:has(> :nth-child(7)) .studio-nav-link {
+    padding-inline: 0.25rem;
+    letter-spacing: 0.04em;
+  }
+}
+
 .studio-nav-link:not([aria-disabled]):hover {
   color: var(--studio-ink);
 }
@@ -1142,6 +1156,11 @@ a.studio-cell:hover {
   flex-shrink: 0;
   place-items: center;
   width: 1.25rem;
+}
+
+.studio-apps__icon svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* The app that is open has its light on. */
@@ -1576,8 +1595,7 @@ a.studio-cell:hover {
     grid-column: 1 / -1;
   }
 
-  .studio-settings-page__back,
-  .studio-settings-list .studio-setting__hint {
+  .studio-settings-page__back {
     display: none;
   }
 
@@ -2088,6 +2106,52 @@ a.studio-cell:hover {
 }
 
 /* What is wrong. The triangle is yellow everywhere. */
+/* What leads out of the app, after its words. */
+.studio-leaving-icon {
+  display: inline-flex;
+}
+
+.studio-leaving-icon > svg {
+  width: 0.875em;
+  height: 0.875em;
+}
+
+.studio-leaving {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.0625em;
+}
+
+.studio-leaving__said {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.studio-leaving-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The marker of `StudioLeaving`, for what is written in Markdown: the
+   guides, the docs and the legal pages. */
+.legal a[href^="http"]::after,
+.prose a[href^="http"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.875em;
+  height: 0.875em;
+  margin-inline-start: 0.2em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11.5l7-7M5.5 4.5h6v6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  vertical-align: -0.0625em;
+}
+
 .studio-warning-icon {
   display: inline-flex;
   color: var(--color-icon-yellow);
@@ -2345,151 +2409,6 @@ a.studio-cell:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-}
-
-/* ---------------------------------------------------------------------------
- * The guide of an app: its pages beside the text, or behind a key above it
- * ------------------------------------------------------------------------- */
-
-.studio-guide__side {
-  display: none;
-}
-
-.studio-guide__text {
-  width: 100%;
-  max-width: 48rem;
-  margin-inline: auto;
-  background: var(--studio-canvas);
-}
-
-.studio-guide__bar {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + var(--studio-header-height) + 1px);
-  z-index: 40;
-  border-bottom: 1px solid var(--studio-hairline);
-  background: var(--studio-canvas);
-}
-
-.studio-guide__key {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  width: 100%;
-  min-height: 44px;
-  padding-inline: 1rem;
-  text-align: start;
-}
-
-.studio-guide__name {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-}
-
-.studio-guide__now {
-  overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.studio-guide__list {
-  padding: 0.5rem 0.5rem 1.5rem;
-}
-
-.studio-guide__list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.studio-guide__group {
-  margin: 1rem 0 0.25rem;
-  padding-inline: 0.75rem;
-}
-
-.studio-guide__link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.25rem 0.75rem;
-  border-inline-start: 2px solid transparent;
-  color: inherit;
-  font-size: 0.9375rem;
-  text-decoration: none;
-}
-
-.studio-guide__link:hover {
-  background: var(--studio-hairline);
-}
-
-.studio-guide__link[aria-current] {
-  border-color: var(--studio-signal);
-  font-weight: 600;
-}
-
-.studio-guide__around {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--studio-hairline);
-}
-
-.studio-guide__next {
-  display: grid;
-  gap: 0.25rem;
-  align-content: start;
-  min-height: 44px;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--studio-hairline);
-  color: inherit;
-  text-decoration: none;
-}
-
-.studio-guide__next:hover {
-  border-color: currentcolor;
-}
-
-.studio-guide__next:last-child {
-  text-align: end;
-}
-
-/* Beside a mouse, the rows can be closer. */
-@media (min-width: 1024px) {
-  .studio-guide__bar {
-    display: none;
-  }
-
-  .studio-guide {
-    display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: 3rem;
-  }
-
-  .studio-guide__side {
-    display: block;
-    position: sticky;
-    top: calc(var(--studio-header-height) + 1.5rem);
-    align-self: start;
-    max-height: calc(100dvh - var(--studio-header-height) - 3rem);
-    overflow-y: auto;
-    background: var(--studio-canvas);
-    scrollbar-width: thin;
-  }
-
-  .studio-guide__text {
-    margin-inline: 0;
-  }
-
-  .studio-guide__side .studio-guide__link {
-    min-height: 32px;
-    font-size: 0.875rem;
-  }
 }
 
 /* A text that can be changed in its place, and the field that takes it. */

@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Develop
+position: 2
+label: Develop
 ---
 
 # Develop Docs
@@ -42,7 +42,7 @@ An example is a React component without options, the default export of a file in
 | --------------------------- | ------------------------------------------------- |
 | `docs/`                     | the pages                                         |
 | `src/data/sections.ts`      | the sections, in order                            |
-| `src/lib/navigation.ts`     | sidebar, breadcrumbs, previous and next           |
+| `src/lib/reading.ts`        | the list of pages, previous and next              |
 | `src/lib/addresses.ts`      | the address of a page, and of a link              |
 | `src/lib/broken-links.ts`   | what stops the build                              |
 | `src/lib/text/`             | what the build makes of a Markdown file           |

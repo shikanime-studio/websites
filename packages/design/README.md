@@ -16,6 +16,7 @@ the apps.
 | Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
 | Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
+| Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
@@ -173,11 +174,11 @@ client-only editor or a server-rendered app.
   of an app: what can't be opened yet is greyed. Every icon is 16 px. An app
   without accounts leaves out the bell and the user. The others never do. The
   logo and Home lead to the app's first page, `brand.href`, and the name opens
-  the list of apps. On a phone the pages about the app (`help`: the guide and
-  what is new) are in that list, in a part of their own above the apps. The
-  header adds Home itself: `links` never has the first page. An app whose first
-  page has a better name gives `brand` its `label` and `icon`, as Fade does with
-  Projects.
+  the list of apps. What isn't opened every day comes last (`more`: the guide
+  and what is new). On a phone it is in that list, in a part of its own above
+  the apps. The header adds Home itself: `links` never has the first page. An
+  app whose first page has a better name gives `brand` its `label` and `icon`,
+  as Fade does with Projects.
 - **Words in a wide window, icons in a narrow one.** Every link has both, and
   the header turns from one to the other at the same width in every app. A page
   that can't be opened yet is greyed with the reason (`disabledMessage`), so the
@@ -313,7 +314,6 @@ import {
         {
           id: "drive",
           title: t("drive"),
-          hint: t("drive.hint"),
           icon: <Cloud size={16} />,
           content: (
             <StudioSettingsRows>
@@ -333,8 +333,9 @@ import {
   list, or on a phone in its place. The first group, "Every app", has the theme
   and the language, and what people agree to: whether visits may be recorded,
   and links to the terms, the privacy page and the legal notice
-  (`legalAddress`). They are on the studio's site, once for all apps, in
-  `apps/www/src/content/legal`.
+  (`ownLegalPath`). An app that people sign in to has them inside, at
+  `/legal/privacy`. The others lead to the studio's site (`legalAddress`). The
+  texts are once for all, in `packages/foundation/src/legal/texts`.
 - The open section is in the address, as `?section=drive`. A route that checks
   its search has to let `section` through. `sectionAddress` writes a link to
   one.

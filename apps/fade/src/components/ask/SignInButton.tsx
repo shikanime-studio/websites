@@ -1,6 +1,6 @@
 import type { ButtonProps } from "@astryxdesign/core/Button";
-import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -24,7 +24,7 @@ export function SignInButton({
   const address = useAtomValue(signInAddressAtom(provider));
   const href = AsyncResult.isSuccess(address) ? address.value : undefined;
   return (
-    <Button
+    <StudioLeavingButton
       {...(href === undefined
         ? { isDisabled: true }
         : {
@@ -34,12 +34,11 @@ export function SignInButton({
             },
           })}
       label={t("ask.signIn", { provider: OwnKey.providers[provider].name })}
-      rel="noopener"
       size="sm"
       target="_blank"
       variant={variant}
     >
       {children}
-    </Button>
+    </StudioLeavingButton>
   );
 }

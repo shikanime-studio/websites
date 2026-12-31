@@ -423,18 +423,12 @@ test("every page of a small phone leads back to the photos", async ({
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [first]);
   const header = page.getByRole("banner");
-  // Only a page below another one says so.
-  const pages = [
-    { open: openSettings, lines: 0 },
-    { open: openPlugins, lines: 1 },
-    { open: toProjects, lines: 0 },
-  ];
-  for (const { open, lines } of pages) {
+  for (const open of [openSettings, openPlugins, toProjects]) {
     await open(page);
-    // All of the header still fits.
+    // None is below another one, and all of the header still fits.
     await expect(
       page.getByRole("navigation", { name: "Where this page is" }),
-    ).toHaveCount(lines);
+    ).toHaveCount(0);
     await expect(
       header.getByRole("button", { name: "Sign in" }),
     ).toBeInViewport({

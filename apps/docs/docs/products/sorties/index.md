@@ -1,6 +1,6 @@
 ---
-sidebar_position: 12
-sidebar_label: Sorties
+position: 12
+label: Sorties
 ---
 
 # Sorties

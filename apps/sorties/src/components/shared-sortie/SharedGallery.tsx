@@ -18,6 +18,8 @@ export function SharedGallery({ sortie }: { sortie: SharedSortie }) {
         {photos.map(({ id }) => {
           const src = `/api/share/${shareToken}/photos/${String(id)}`;
           return (
+            // The photo itself, which is still of this app.
+            // eslint-disable-next-line studio/leaving-marker
             <a href={src} key={id} rel="noopener noreferrer" target="_blank">
               <img
                 alt={t("detail.photoAlt", { id: String(id) })}

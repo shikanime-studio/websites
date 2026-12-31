@@ -1,6 +1,6 @@
 ---
-sidebar_position: 14
-sidebar_label: Reiya
+position: 14
+label: Reiya
 ---
 
 # Reiya

@@ -1,8 +1,15 @@
 import type { AddedEffect } from "@shikanime-studio/images";
+import type { MutableHashMap } from "effect/MutableHashMap";
 import type { AtomContext } from "effect/reactivity/Atom";
 import type { FileItem } from "../photos/fs";
 import type { Tried, Values } from "./tried";
 import { Effect, Semaphore, Stream } from "effect";
+import {
+  empty as emptyCards,
+  get as getCard,
+  set as setCard,
+} from "effect/MutableHashMap";
+import { isSome } from "effect/Option";
 import { getOrElse, isInitial, isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { readSource, tryDrawing } from "../effects/try-effect";
@@ -60,8 +67,11 @@ export const triedValuesAtom = family((tried: Tried) =>
   ),
 );
 
-/** As wide as the page has room for, on dense screens too. */
-const LongEdge = 1600;
+/** As wide as a card or the page of a module has room for, on dense screens. */
+export const CardEdge = 640;
+export const PageEdge = 1600;
+
+type Edge = typeof CardEdge | typeof PageEdge;
 
 /** The photo, and what it is drawn with. */
 const shownOn = Effect.fnUntraced(function* (get: AtomContext) {
@@ -73,21 +83,59 @@ const drawnWith = (effect: AddedEffect | null) =>
   effect ? { added: [effect] } : {};
 
 /** The photo as it is without any plugin. */
-export const untriedAtom = engineRuntime.atom((get) =>
-  Effect.gen(function* () {
-    const photo = yield* shownOn(get);
-    const options = { longEdge: LongEdge };
-    return yield* photo.render({ overlays: untriedGraph, options });
-  }).pipe(Effect.map(({ bitmap }) => bitmap)),
+export const untriedAtom = family((longEdge: Edge) =>
+  engineRuntime.atom((get) =>
+    Effect.gen(function* () {
+      const photo = yield* shownOn(get);
+      const options = { longEdge };
+      return yield* photo.render({ overlays: untriedGraph, options });
+    }).pipe(Effect.map(({ bitmap }) => bitmap)),
+  ),
 );
 
-/** The photo with a module, and again whenever its sliders are moved. */
+/** A list has many, and what is opened next must not wait for them all. */
+const drawingCards = Semaphore.makeUnsafe(1);
+
+/** Who only passes by, to switch something, doesn't wait for a drawing. */
+const Glance = "300 millis";
+
+/** The cards of a photo, for who opens a module and comes back to the list. */
+const drawnCards = new WeakMap<object, MutableHashMap<Tried, ImageBitmap>>();
+const cardsOf = (photo: object) => {
+  const cards = drawnCards.get(photo) ?? emptyCards<Tried, ImageBitmap>();
+  drawnCards.set(photo, cards);
+  return cards;
+};
+
+/** The photo with a module where its sliders are at first, for its card. */
+export const cardAtom = family((tried: Tried) =>
+  engineRuntime.atom((get) =>
+    Effect.gen(function* () {
+      const photo = yield* shownOn(get);
+      const cards = cardsOf(photo);
+      const drawn = getCard(cards, tried);
+      if (isSome(drawn)) return drawn.value;
+      yield* Effect.sleep(Glance);
+      return yield* Effect.gen(function* () {
+        const effect = yield* get.result(triedEffectAtom(tried));
+        const values = shownValues(tried, slidersOf(tried, effect));
+        const options = { longEdge: CardEdge, ...drawnWith(effect) };
+        const overlays = triedGraph(tried, values);
+        const { bitmap } = yield* photo.render({ overlays, options });
+        setCard(cards, tried, bitmap);
+        return bitmap;
+      }).pipe(drawingCards.withPermits(1));
+    }),
+  ),
+);
+
+/** The same, larger, and again whenever its sliders are moved. */
 export const triedAtom = family((tried: Tried) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const photo = yield* shownOn(get);
       const effect = yield* get.result(triedEffectAtom(tried));
-      const options = { longEdge: LongEdge, ...drawnWith(effect) };
+      const options = { longEdge: PageEdge, ...drawnWith(effect) };
       return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
           overlays: triedGraph(tried, values),

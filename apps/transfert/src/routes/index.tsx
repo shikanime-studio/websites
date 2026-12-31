@@ -59,16 +59,16 @@ function HomePage() {
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
-      <Text color="secondary">{t("home.lead")}</Text>
       {user ? (
         <SignedInArea email={user.email} handover={handover} />
       ) : user === null ? (
         <div className="flex flex-col items-start gap-3">
-          {handover ? <HandoverNote id={handover} isSignedIn={false} /> : null}
+          {handover ? (
+            <HandoverNote id={handover} isSignedIn={false} />
+          ) : (
+            <Text color="secondary">{t("home.lead")}</Text>
+          )}
           <SignInButton size="md" />
-          <Text color="secondary" size="sm">
-            {t("home.signIn")}
-          </Text>
           <GuideOffer />
         </div>
       ) : (

@@ -52,7 +52,6 @@ function Entries({
         {listed.map((entry) => (
           <li key={entry.id}>
             <StudioSettingWay
-              hint={entry.hint}
               href={"href" in entry ? entry.href : addressOf(entry.id)}
               icon={entry.icon}
               isHere={entry.id === here}

@@ -15,7 +15,7 @@ const pagesIn = (folder: URL) =>
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
-const [toGuide, toChanges] = [/^Guide/, /^What's new/];
+const [toGuide, toChanges] = [/^Guide/, /^News/];
 const startTitle = /^Get started/;
 const somethingSaid = /\S/;
 const [nextPage, previousPage] = [/^Next/, /^Previous/];
@@ -23,7 +23,7 @@ const pagesKey = /^Pages of the guide/;
 const appsKey = /: change app$/;
 
 const whatsNew = [
-  { language: "English", title: "What's new", roadmap: "Coming next" },
+  { language: "English", title: "News", roadmap: "Coming next" },
   { language: "Français", title: "Nouveautés", roadmap: "Bientôt" },
   { language: "日本語", title: "新着情報", roadmap: "これから" },
 ] as const;
@@ -159,7 +159,7 @@ export function testGuide(from: string, folder: URL) {
       );
       await page.goto("/guide");
       const key = page.getByRole("button", { name: pagesKey });
-      const list = page.getByRole("dialog", { name: "Pages of the guide" });
+      const list = page.getByRole("navigation", { name: "Pages of the guide" });
       await page.evaluate(() => window.scrollTo(0, 600));
       await expect(key).toBeInViewport({ ratio: 1 });
       await expect(async () => {
@@ -170,6 +170,28 @@ export function testGuide(from: string, folder: URL) {
       await expect(list).toBeHidden();
       await expect(page).toHaveURL(new RegExp(`${address}$`));
       await expect(key).toBeVisible();
+    });
+
+    test("the parts of a page are behind a key, and lead to them", async ({
+      page,
+    }) => {
+      const address = await generated("a page", fc.constantFrom(...addresses));
+      // The browser opens the list by itself, and the page closes it.
+      await page.goto(address, { waitUntil: "networkidle" });
+      const key = page.getByRole("button", { name: "On this page" });
+      test.skip((await key.count()) === 0, "The page has no parts.");
+      const parts = page.getByRole("navigation", { name: "On this page" });
+      await expect(async () => {
+        await key.tap({ timeout: 2000 });
+        await expect(parts).toBeVisible({ timeout: 2000 });
+      }).toPass();
+      const part = parts.getByRole("link").last();
+      const name = ((await part.textContent()) ?? "").trim();
+      await part.tap();
+      await expect(parts).toBeHidden();
+      await expect(
+        article(page).getByRole("heading", { name, exact: true }),
+      ).toBeInViewport();
     });
 
     test("the name of the app opens the way to the guide and the news", async ({
@@ -184,7 +206,7 @@ export function testGuide(from: string, folder: URL) {
           await page.getByRole("button", { name: appsKey }).tap();
           const way = page.getByRole("banner").getByRole("link", { name });
           // It is apart from the way to the other apps.
-          const others = page.getByRole("group", { name: "Studio apps" });
+          const others = page.getByRole("group", { name: "Apps", exact: true });
           await expect(others).toBeVisible({ timeout: 2000 });
           await expect(others.getByRole("link", { name })).toHaveCount(0);
           await way.tap({ timeout: 2000 });

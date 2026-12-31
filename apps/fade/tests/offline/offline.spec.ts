@@ -14,7 +14,8 @@ opensOffline({
   "/settings": "Settings",
   "/modules": "Modules",
   "/guide/find-your-way": "Find your way around",
-  "/whats-new": "What's new",
+  "/legal/privacy": "Privacy",
+  "/whats-new": "News",
 });
 saysWhenOffline();
 

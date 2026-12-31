@@ -34,7 +34,7 @@ function Apps() {
 
   return (
     <PageShell>
-      <StudioPageHeader lede={t("apps.lead")} title={t("apps.title")} />
+      <StudioPageHeader title={t("apps.title")} />
       <div className="flex max-w-3xl flex-col gap-6">
         {secret ? (
           <AppSecret secret={secret} onDone={() => setSecret(null)} />

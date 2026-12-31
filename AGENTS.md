@@ -26,10 +26,11 @@ workspace monorepo.
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in
-  `apps/www/src/content/legal`, in three languages. A change to what an app
-  keeps about people, for how long, or who else gets it also updates the privacy
-  page, and its date
-- What people notice in an app is also told on its page "What's new", in the
+  `packages/foundation/src/legal/texts`, in three languages. Every app shows
+  them at `/legal/<page>`, and a changed text once that app is published again.
+  A change to what an app keeps about people, for how long, or who else gets it
+  also updates the privacy page, and its date
+- What people notice in an app is also told on its page "News", in the
   same pull request: a note in plain words, in three languages, with a picture,
   and a roadmap without what is out. Follow the skill in
   `.claude/skills/whats-new/SKILL.md`. What only developers see is not told
@@ -91,6 +92,8 @@ one. The same goes for `packages/*/src`.
 - **Named states** — In components and hooks, states that exclude each other are
   one value with names (`idle`, `saving`, `saved`, `failed`), not several
   booleans. Props of Astryx keep their names, such as `isDisabled`
+- **Marked when it leaves** — A button or link that leaves the app is a
+  `StudioLeavingButton` or `StudioLeavingLink`, or has `StudioLeaving` in it
 - **Shared** — What a second app needs goes to `packages/design`, and gets an
   example and a page in the design system of the docs
   (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of
@@ -184,6 +187,20 @@ pressed. A person may be reading it, or have a finger over it.
 `testOnPhones` checks each page that it is given, on a phone and a computer, with
 late answers. `expectSteady` of `packages/config/src/steady-page.ts` does so for
 pages behind a sign-in.
+
+### What the screen says
+
+A page has its titles, its labels and what belongs to the person. A line that
+explains it is left out, unless it is one of a few kinds.
+
+- **Left out** — What the title, the label or a picture says already, what
+  someone finds out by pressing, how to use a gesture, and how good it is
+- **Kept** — What went wrong and what helps, what is lost or sent, who sees it,
+  what it costs or downloads, why something is grey, and what a field takes
+- **Unclear without it** — Change the name, the icon or the order first. What a
+  tool is for goes behind its "?" (`StudioExplain`) or in the guide
+- **Everywhere** — "Words on the screen" in the design system of the docs
+  (`apps/docs/docs/design/patterns/words.md`) has examples
 
 ### What goes wrong
 

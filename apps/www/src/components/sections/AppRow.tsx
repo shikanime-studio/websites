@@ -1,4 +1,5 @@
 import type { studioApps } from "@shikanime-studio/design/apps";
+import { StudioLeaving } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWords } from "../../i18n/messages";
 
@@ -29,7 +30,7 @@ export function AppRow({
       <td className="index__meta index__kind">{purpose}</td>
       <td className="index__open">
         <a aria-label={`${words["apps.open"]} ${name}`} href={href}>
-          {words["apps.open"]} <span aria-hidden="true">↗</span>
+          {words["apps.open"]} <StudioLeaving to={href} />
         </a>
       </td>
     </tr>

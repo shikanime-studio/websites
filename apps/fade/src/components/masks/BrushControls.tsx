@@ -1,7 +1,5 @@
 import { Switch } from "@astryxdesign/core/Switch";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtom } from "@effect/atom-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { brushAtom } from "../../lib/masks/brush-atoms";
 import { Slider } from "../controls/Slider";
@@ -10,7 +8,6 @@ import { Slider } from "../controls/Slider";
 export function BrushControls() {
   const t = useWords();
   const [brush, setBrush] = useAtom(brushAtom);
-  const isPhone = useIsPhone();
   return (
     <>
       <Slider
@@ -34,9 +31,6 @@ export function BrushControls() {
         value={brush.erase}
         onChange={(erase) => setBrush({ ...brush, erase })}
       />
-      <Text type="supporting">
-        {t(isPhone ? "step.paintPhone" : "step.paint")}
-      </Text>
     </>
   );
 }

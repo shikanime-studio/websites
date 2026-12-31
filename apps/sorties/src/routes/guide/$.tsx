@@ -14,5 +14,5 @@ export const Route = createFileRoute("/guide/$")({
 
 function Guide() {
   const { _splat } = Route.useParams();
-  return <GuidePage html={Route.useLoaderData()} path={_splat} />;
+  return <GuidePage path={_splat} text={Route.useLoaderData()} />;
 }

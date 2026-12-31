@@ -1,5 +1,6 @@
 import { studioApp } from "@shikanime-studio/config/vite";
 import { sealedEffects } from "@shikanime-studio/effects/vite";
+import { legalTexts } from "@shikanime-studio/foundation/legal/vite";
 import { guide } from "@shikanime-studio/guide/vite";
 import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vite";
@@ -10,6 +11,7 @@ export default defineConfig({
     typegpu(),
     sealedEffects(),
     guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+    legalTexts(),
   ],
   // Found up front: the dev server reloads the page for one that it finds later.
   optimizeDeps: {

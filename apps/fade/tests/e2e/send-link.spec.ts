@@ -55,6 +55,9 @@ test("the photo on screen goes to Transfert with its edits, in the same tab", as
   const transfert = await serveTransfert(page);
   const [first] = await openThree(page);
   await enter(page, "Export");
+  await expect(linkButton(page)).toHaveAttribute("data-leaving");
+  await linkButton(page).hover();
+  await expect(page.getByText("Opens Transfert").first()).toBeVisible();
   const { pathname, search } = new URL(page.url());
   const { files, back, title } = await goToTransfert(page, transfert);
   expect(files.map(({ name }) => name)).toEqual([`${first!}.jpg`]);

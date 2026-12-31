@@ -1,6 +1,6 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -24,15 +24,10 @@ export function ProjectFolders({ address = "/drive" }: { address?: string }) {
       className="border-border mt-10 flex flex-col gap-4 border-t pt-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="studio-label" id="project-folders">
-            {t("projects.title")}
-          </h2>
-          <Text color="secondary" size="sm">
-            {t("projects.lead")}
-          </Text>
-        </div>
-        <Button
+        <h2 className="studio-label min-w-0" id="project-folders">
+          {t("projects.title")}
+        </h2>
+        <StudioLeavingButton
           href={`${FADE_SITE}/shared`}
           label={t("projects.manage")}
           size="sm"

@@ -32,8 +32,7 @@ A bar says how many are chosen. The arrow keys go from one to the next.
 While several photos are chosen, each edit goes to all of them:
 
 1. Edit the photo on screen. Sliders, presets and steps with their masks go to
-   all chosen photos. A slider sets the same value on each, in a step of the same
-   name.
+   all chosen photos. A slider sets the same value on each, in the same step.
 2. When you want to go on with one photo, press the cross beside the count, or
    `Escape`. The edits are there already.
 

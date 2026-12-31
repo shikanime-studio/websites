@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
+import { useLeaving } from "../../leaving/useLeaving";
 import { RouterLink } from "../../router/RouterLink";
 import { Icon } from "../icons/Icon";
+import { StudioLeaving } from "../navigation/StudioLeaving";
 
 /** A row that leads somewhere: a section, a page, or another site. */
 export function StudioSettingWay({
@@ -22,10 +24,12 @@ export function StudioSettingWay({
   isHere?: boolean;
 }) {
   const id = useId();
+  const leaving = useLeaving(href);
   return (
     <RouterLink
       aria-current={isHere ? "page" : undefined}
       aria-labelledby={`${id}name`}
+      data-bubble={leaving ?? undefined}
       className="studio-setting-way"
       href={href}
       {...(hint ? { "aria-describedby": `${id}hint` } : {})}
@@ -41,9 +45,13 @@ export function StudioSettingWay({
           </span>
         ) : null}
       </span>
-      <Icon>
-        <path d="M6 3l5 5-5 5" />
-      </Icon>
+      {leaving !== null ? (
+        <StudioLeaving to={href} />
+      ) : (
+        <Icon>
+          <path d="M6 3l5 5-5 5" />
+        </Icon>
+      )}
     </RouterLink>
   );
 }

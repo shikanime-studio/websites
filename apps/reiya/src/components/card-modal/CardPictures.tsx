@@ -1,6 +1,5 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { Image } from "@unpic/react";
 import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -34,12 +33,11 @@ export function CardPictures({
             key={image.src}
             className="relative w-full overflow-hidden bg-body"
           >
-            <Image
+            <img
               src={image.src}
               width={image.width}
               height={image.height}
               alt={title}
-              layout="constrained"
               className="h-auto w-full object-contain"
             />
           </div>

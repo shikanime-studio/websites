@@ -47,7 +47,7 @@ guide, press the name **Fade** at the top, then **Guide**.
 | Word        | What it means                                                  |
 | ----------- | -------------------------------------------------------------- |
 | **Project** | the photos of a shoot, with the edits you made to them         |
-| **Step**    | one change to the whole photo, or what you did to a part of it |
+| **Step**    | a layer of edits, for the whole photo or a part of it          |
 | **Mask**    | which part of the photo a step changes                         |
 | **Version** | the photo as it was after a change. Fade keeps all of them     |
 | **Fork**    | a second line of versions, to try something else               |

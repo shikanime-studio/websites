@@ -46,7 +46,7 @@ test("the name of the site opens the way to every app", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Docs: change app" }).click();
 
-  const apps = page.getByRole("navigation", { name: "Studio apps" });
+  const apps = page.getByRole("navigation", { name: "Apps", exact: true });
   for (const { name, href } of [studioSite, ...studioApps]) {
     await expect(
       apps.getByRole("link", { name: new RegExp(`^${name}`) }),
@@ -64,8 +64,17 @@ test("a reader goes down to a page of an app, and back up", async ({
   await side.getByRole("link", { name: "Develop" }).click();
   await expect(page).toHaveURL("/products/fade/develop/");
 
-  const trail = page.getByRole("navigation", { name: studioWords.en.path });
-  await trail.getByRole("link", { name: "Fade" }).click();
+  // The list has every page above, so no path stands over the text.
+  await expect(
+    page.getByRole("navigation", { name: studioWords.en.path }),
+  ).toHaveCount(0);
+  await side.getByRole("link", { name: "Fade", exact: true }).click();
+  await expect(page).toHaveURL("/products/fade/");
+
+  await page.setViewportSize(phone);
+  await page.goto("/products/fade/develop/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /^Pages of this section/ }).click();
+  await side.getByRole("link", { name: "Fade", exact: true }).click();
   await expect(page).toHaveURL("/products/fade/");
 });
 
@@ -83,7 +92,7 @@ test("on a phone, tabs and the list of pages lead everywhere", async ({
   await page.goto("/services/");
   const side = page.getByRole("navigation", { name: "Pages of this section" });
   await expect(side).toBeHidden();
-  await page.getByRole("button", { name: "Pages", exact: true }).click();
+  await page.getByRole("button", { name: /^Pages of this section/ }).click();
   await side.getByRole("link").last().click();
   await expect(page).not.toHaveURL("/services/");
   await expect(side).toBeHidden();

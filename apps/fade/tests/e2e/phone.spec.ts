@@ -46,6 +46,7 @@ testOnPhones([
   "/modules",
   "/modules/light",
   "/modules/swirl",
+  "/legal/privacy",
   "/whats-new",
 ]);
 
@@ -311,8 +312,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Info: "584 × 876",
       Camera: "f/4",
       Project: "shoot",
-      Releases:
-        "Each export of this project is kept here, with the edits its photos have then.",
+      Releases: "Nothing was exported yet.",
       Sort: "Check 1 photo",
       "Match colors": "Match the others",
       "Copy edits": "Paste the crop",

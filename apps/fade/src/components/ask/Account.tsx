@@ -1,7 +1,7 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Link } from "@astryxdesign/core/Link";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLeavingLink } from "@shikanime-studio/design";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -38,14 +38,13 @@ export function Account({ provider }: { provider: OwnKey.ProviderId }) {
   return (
     <StudioSetting
       below={
-        <Link
-          className="inline-flex min-h-10 items-center"
+        <StudioLeavingLink
+          className="text-secondary inline-flex min-h-10 items-center text-xs underline"
           href={keysAt}
-          isExternalLink
-          type="supporting"
+          target="_blank"
         >
           {t("ask.account", { provider: name })}
-        </Link>
+        </StudioLeavingLink>
       }
       hint={<span role="status">{t("ask.signedIn", { provider: name })}</span>}
       name={name}

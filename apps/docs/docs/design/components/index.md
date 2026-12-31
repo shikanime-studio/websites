@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+position: 3
 ---
 
 # Components
@@ -13,6 +13,7 @@ with its code, its options, and when to use it. Import them from
 | [Page](./page.md) | the frame, the column and the title of a page |
 | [Header](./header.md) | the bar on top of every app |
 | [Path](./path.md) | the line that leads back |
+| [Reading](./reading.md) | a page of text, its parts, and the pages around it |
 | [Tab bar](./tab-bar.md) | the pages of an app, at the foot of a phone |
 | [User menu](./user-menu.md) | who is signed in, or the way to do it |
 | [Tabs](./tabs.md) | several lists in one place, one at a time |
@@ -25,6 +26,7 @@ with its code, its options, and when to use it. Import them from
 | [Loading](./loading.md) | what shows until the rest is there |
 | [Not found](./not-found.md) | an address that has no page |
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
+| [Leaving](./leaving.md) | the arrow of what leads out of the app |
 | [Explain](./explain.md) | a question mark that opens a few sentences |
 | [Attention](./attention.md)     | the warning sign of the header, and its list  |
 | [Off](./off.md)                 | what can't be used now, greyed, with a label  |

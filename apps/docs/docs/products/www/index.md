@@ -1,6 +1,6 @@
 ---
-sidebar_position: 16
-sidebar_label: Studio site
+position: 16
+label: Studio site
 ---
 
 # Studio site
@@ -37,7 +37,8 @@ address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 The [terms of use](https://shikanime.studio/legal/terms/), the
 [privacy page](https://shikanime.studio/legal/privacy/) and the
 [legal notice](https://shikanime.studio/legal/notice/) are here for every app, in
-all three languages. **Settings** of every app leads to them.
+all three languages. Accounts, Boites, Fade, Reiya, Sorties and Transfert also
+show them inside, from their **Settings**.
 
 ## Privacy
 

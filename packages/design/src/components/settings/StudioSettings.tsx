@@ -50,7 +50,6 @@ export function StudioSettings({
   const legal: StudioSettingsSection = {
     id: "legal",
     title: words.legal,
-    hint: words.legalHint,
     icon: (
       <Icon>
         <path d="M8 1.5l5.5 2V8c0 3.5-2.5 5.5-5.5 6.5C5 13.5 2.5 11.5 2.5 8V3.5z" />

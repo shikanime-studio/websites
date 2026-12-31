@@ -1,8 +1,7 @@
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
-import { Link } from "@astryxdesign/core/Link";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioLeavingLink, StudioPageHeader } from "@shikanime-studio/design";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
@@ -10,9 +9,10 @@ import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
 import { DrivePlugins } from "./DrivePlugins";
+import { ModuleCard } from "./ModuleCard";
 import { ModuleFrame } from "./ModuleFrame";
-import { ModuleRow } from "./ModuleRow";
 import { ModuleTagFilter } from "./ModuleTagFilter";
+import { TriedOn } from "./TriedOn";
 
 const HowToSend =
   "https://github.com/shikanime-studio/websites/tree/main/packages/effects#the-marketplace";
@@ -61,25 +61,23 @@ export function ModulesPage({ asked }: { asked: ModulesAsked }) {
         {found.length === 0 && (
           <p role="status">{t("plugins.notFound", { query: find })}</p>
         )}
+        <TriedOn />
         <ul
           aria-label={t("plugins")}
-          className="m-0 grid list-none gap-x-6 p-0 md:grid-cols-2 xl:grid-cols-3"
+          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] items-start gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
         >
           {found.map((shown) => (
-            <ModuleRow key={shown.module.id} asked={asked} shown={shown} />
+            <ModuleCard key={shown.module.id} asked={asked} shown={shown} />
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-x-2">
           <p className="studio-setting__hint m-0">{t("plugins.marketWhy")}</p>
-          <Link
-            className="flex min-h-11 items-center sm:min-h-0"
-            color="inherit"
-            size="sm"
-            hasUnderline
+          <StudioLeavingLink
+            className="flex min-h-11 items-center text-sm underline sm:min-h-0"
             href={HowToSend}
           >
             {t("plugins.send")}
-          </Link>
+          </StudioLeavingLink>
         </div>
         <div className="studio-settings">
           <DrivePlugins />

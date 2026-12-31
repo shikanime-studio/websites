@@ -1,6 +1,6 @@
 ---
-sidebar_position: 2
-sidebar_label: Develop the site
+position: 2
+label: Develop the site
 ---
 
 # Develop the Hakurei site
