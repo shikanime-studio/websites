@@ -1,9 +1,9 @@
-import { Effect, Fiber } from "effect";
+import { Clock, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { afterEach, expect, it, vi } from "vitest";
 import { Unavailable } from "./errors";
-import { patientlyOnline } from "./requests";
+import { patiently, patientlyOnline } from "./requests";
 
 afterEach(() => void vi.unstubAllGlobals());
 
@@ -33,5 +33,35 @@ it("asks again only while there may be a connection", async () => {
         expect(tries > 1).toBe(onLine !== false);
       },
     ),
+  );
+});
+
+it("asks again as often as it is told, and waits twice as long each time", async () => {
+  const again = fc.record({
+    pause: fc.integer({ min: 1, max: 10_000 }),
+    times: fc.nat(6),
+  });
+  await fc.assert(
+    fc.asyncProperty(again, async ({ pause, times }) => {
+      const askedAt: number[] = [];
+      const asked = Effect.flatMap(Clock.currentTimeMillis, (now) => {
+        askedAt.push(now);
+        return Effect.fail(new Unavailable({ message: "Away" }));
+      });
+      await Effect.runPromise(
+        Effect.gen(function* () {
+          const asking = yield* Effect.forkChild(
+            Effect.flip(patiently(asked, { pause, times })),
+            { startImmediately: true },
+          );
+          yield* TestClock.adjust(pause * 2 ** times);
+          yield* Fiber.join(asking);
+        }).pipe(Effect.provide(TestClock.layer())),
+      );
+      const waits = Array.from({ length: times }, (_, at) => pause * 2 ** at);
+      expect(askedAt.slice(1).map((at, one) => at - askedAt[one]!)).toEqual(
+        waits,
+      );
+    }),
   );
 });

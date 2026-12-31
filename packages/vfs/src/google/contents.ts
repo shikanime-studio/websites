@@ -1,6 +1,8 @@
 import type { Full as FullError, NotFound as NotFoundError } from "../errors";
+import type { Again } from "../usual";
 import { Effect, Schedule, Schema } from "effect";
 import { Full, NotFound, Unavailable } from "../errors";
+import { usualAgainSoon } from "../usual";
 import {
   FolderType,
   GoogleProblem,
@@ -59,13 +61,14 @@ const Tries = 3;
 const unavailable = (cause: unknown) =>
   new Unavailable({ message: String(cause) });
 
-/** Again after 0.3 and 0.6 seconds: someone waits for the answer. */
+/** For what does no harm when it is done twice. */
 const patiently = <A, E extends { readonly _tag: string }>(
   request: Effect.Effect<A, E>,
+  { pause, times }: Again = usualAgainSoon,
 ) =>
   Effect.retry(request, {
-    schedule: Schedule.exponential("300 millis"),
-    times: 2,
+    schedule: Schedule.exponential(pause),
+    times,
     while: ({ _tag }) => _tag === "Unavailable",
   });
 

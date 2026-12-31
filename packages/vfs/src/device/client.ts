@@ -1,4 +1,4 @@
-import type { Scope } from "effect";
+import type { Duration, Scope } from "effect";
 import type { DataChannel } from "./channel";
 import { Effect, Layer, RcRef, Schedule, Semaphore, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
@@ -6,6 +6,7 @@ import { fromWebSocket, Socket } from "effect/socket/Socket";
 import { Denied } from "../errors";
 import { ownBytes } from "../parts";
 import { asReadError, unavailable } from "../requests";
+import { usualIdle } from "../usual";
 import { Vfs } from "../vfs";
 import { socketOf } from "./channel";
 import { deviceCalls, DeviceRoot, layerDeviceSerialization } from "./contract";
@@ -16,9 +17,6 @@ export interface OpenDevice<E> {
   /** Connects to it, or says why that can't be. The place does so by itself. */
   readonly reach: Effect.Effect<void, E>;
 }
-
-/** How long a connection stays that nobody uses. */
-const Idle = "10 minutes";
 
 /** The calls of a device over one channel, until that closes. */
 const connect = Effect.fnUntraced(function* <E>(
@@ -42,10 +40,11 @@ const connect = Effect.fnUntraced(function* <E>(
 /** The connection to a device, made again when it was lost. */
 const lineTo = Effect.fnUntraced(function* <E>(
   dial: Effect.Effect<DataChannel, E, Scope.Scope>,
+  idle: Duration.Input,
 ) {
   const line = yield* RcRef.make({
     acquire: connect(dial),
-    idleTimeToLive: Idle,
+    idleTimeToLive: idle,
   });
   // Else one would hang up what another has just dialed.
   const turn = yield* Semaphore.make(1);
@@ -99,12 +98,14 @@ const readOnly = <E>(
 
 /**
  * Another device of the same person, that is reached with `dial` when something
- * is asked, and again after the connection was lost.
+ * is asked, and again after the connection was lost. One that nobody uses stays
+ * for as long as `idle`.
  */
 export const openDevice = Effect.fnUntraced(function* <E>(
   dial: Effect.Effect<DataChannel, E, Scope.Scope>,
+  { idle = usualIdle }: { readonly idle?: Duration.Input } = {},
 ) {
-  const connected = yield* lineTo(dial);
+  const connected = yield* lineTo(dial, idle);
   return {
     vfs: readOnly(connected),
     reach: Effect.scoped(Effect.asVoid(connected)),

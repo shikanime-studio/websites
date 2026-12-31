@@ -28,7 +28,8 @@ export const DeviceSchema = Schema.Struct({
 export type Device = typeof DeviceSchema.Type;
 
 /** How a browser says where it can be reached, in its own words (SDP). */
-const Reach = Schema.NonEmptyString.check(Schema.isMaxLength(64 * 1024));
+const KiB = 1024;
+const Reach = Schema.NonEmptyString.check(Schema.isMaxLength(64 * KiB));
 
 /** The device is not open now, or lets nobody in any more. */
 export class DeviceAway extends Schema.TaggedError<DeviceAway>()(
