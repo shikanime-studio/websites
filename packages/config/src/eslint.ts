@@ -78,7 +78,7 @@ const components: Linter.Config[] = [
         {
           selector: "Program",
           message:
-            "Put it in the folder of its subject. See .claude/skills/add-component/SKILL.md.",
+            "Put it in the folder of its subject. See .agents/skills/add-component/SKILL.md.",
         },
       ],
     },
@@ -123,7 +123,7 @@ export const choicesLint: Linter.Config = {
 
 /**
  * One file knows who runs an app. An app takes this once it follows: see "Where
- * an app runs" in `.claude/skills/add-setting/SKILL.md`.
+ * an app runs" in `.agents/skills/add-setting/SKILL.md`.
  */
 export const platformLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],

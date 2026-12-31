@@ -60,7 +60,7 @@ adds its note in the same pull request.
 
 How to write one, take its picture and keep the roadmap true is a skill, for
 people and agents alike:
-[`.claude/skills/whats-new`](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/whats-new/SKILL.md).
+[`.agents/skills/whats-new`](https://github.com/shikanime-studio/websites/blob/main/.agents/skills/whats-new/SKILL.md).
 In short:
 
 ```ts

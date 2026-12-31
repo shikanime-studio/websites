@@ -65,4 +65,4 @@ it has a page here.
 
 - [Write documentation](../contributing/documentation.md)
 - [The rules for
-  components](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-component/SKILL.md)
+  components](https://github.com/shikanime-studio/websites/blob/main/.agents/skills/add-component/SKILL.md)

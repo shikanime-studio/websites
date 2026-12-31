@@ -128,7 +128,7 @@ in
     ++ [ (root + "/.gitignore") ]
     # A test checks what agents read. It stands beside the workspaces.
     ++ lib.optionals whole [
-      (root + "/.claude")
+      (root + "/.agents")
       (root + "/AGENTS.md")
       (root + "/apps/AGENTS.md")
       (root + "/packages/AGENTS.md")

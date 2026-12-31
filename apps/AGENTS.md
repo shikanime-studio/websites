@@ -48,7 +48,7 @@ prefer them to look at a page behind the sign-in.
   `server.ts` answers a request, and `client.ts` is how its own pages ask
 - `src/platform.ts` — All that Cloudflare gives the app. Support has it, the
   others follow: see "Where an app runs" in
-  [add-setting](../.claude/skills/add-setting/SKILL.md)
+  [add-setting](../.agents/skills/add-setting/SKILL.md)
 - `src/i18n` — The words of the app
 - `src/testings` — What only the tests in `src` use, and several of them share:
   a database, people, tokens
