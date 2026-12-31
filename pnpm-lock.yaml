@@ -1077,9 +1077,6 @@ importers:
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
-      '@shikanime-studio/fade-sdk':
-        specifier: workspace:*
-        version: link:../../packages/fade-sdk
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
@@ -1289,6 +1286,9 @@ importers:
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
         version: link:../../packages/accounts-sdk
+      '@shikanime-studio/boites-sdk':
+        specifier: workspace:*
+        version: link:../../packages/boites-sdk
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
@@ -2021,6 +2021,9 @@ importers:
       '@shikanime-studio/transfert-sdk':
         specifier: workspace:*
         version: link:../transfert-sdk
+      '@shikanime-studio/vfs':
+        specifier: workspace:*
+        version: link:../vfs
       '@tanstack/react-router':
         specifier: catalog:runtime
         version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2541,9 +2544,6 @@ importers:
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
         version: link:../accounts-sdk
-      '@shikanime-studio/fade-sdk':
-        specifier: workspace:*
-        version: link:../fade-sdk
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk

@@ -1,14 +1,8 @@
 import type { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import type {
   AccountsAway,
-  AlreadyAnswered,
-  FadeAway,
-  FadeFull,
-  InviteOver,
-  NoPhotographer,
   NotAllowed,
   NotOffered,
-  NotTakingRequests,
   SortieNotFound,
   StudioFull,
   SubjectAway,
@@ -24,17 +18,11 @@ import { FileNotSent } from "./delivery/send";
 /** All that can go wrong with what someone asks Sorties to do. */
 export type Failure =
   | AccountsAway
-  | AlreadyAnswered
-  | FadeAway
-  | FadeFull
   | FileNotSent
-  | InviteOver
   | NobodyFound
-  | NoPhotographer
   | NotAllowed
   | NotConnected
   | NotOffered
-  | NotTakingRequests
   | SortieNotFound
   | StudioFull
   | SubjectAway
@@ -48,17 +36,11 @@ export type Failure =
  */
 export const failureOf = Match.typeTags<Failure, MessageKey>()({
   AccountsAway: () => "failed.accountsAway",
-  AlreadyAnswered: () => "failed.alreadyAnswered",
-  FadeAway: () => "failed.fadeAway",
-  FadeFull: () => "failed.fadeFull",
   FileNotSent: () => "failed.fileNotSent",
-  InviteOver: () => "failed.inviteOver",
   NobodyFound: () => "failed.nobodyFound",
-  NoPhotographer: ({ asked }) => `failed.noPhotographer.${asked}`,
   NotAllowed: () => "failed.notAllowed",
   NotConnected: () => "failed.notConnected",
   NotOffered: () => "failed.notOffered",
-  NotTakingRequests: () => "failed.notTakingRequests",
   SortieNotFound: () => "failed.sortieNotFound",
   StudioFull: () => "failed.studioFull",
   SubjectAway: ({ app }) => `failed.subjectAway.${app}`,

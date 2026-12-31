@@ -38,8 +38,6 @@ export function draftFor(
 ): Partial<SortieDraft> {
   const { title, place, point, timezone } = card;
   return {
-    kind: "outing",
-    photographer: null,
     title: title.slice(0, 120),
     days: daysLeft(card, today),
     place: place

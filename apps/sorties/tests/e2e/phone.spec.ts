@@ -31,6 +31,4 @@ test("a sortie is made and sent to friends with one thumb", async ({
   await share.tap();
   await expect.poll(shared).toEqual([page.url()]);
   await expectFitForPhone(page);
-  await page.goto("/profile");
-  await expectFitForPhone(page);
 });

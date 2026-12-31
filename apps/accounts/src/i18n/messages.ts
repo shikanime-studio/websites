@@ -115,7 +115,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.name": "Name",
     "overview.chooseHandle": "Choose your handle",
     "profile.handle": "Handle",
-    "profile.handleHint": "Your public page in Sorties is at this name.",
+    "profile.handleHint": "Your one name in every app of the studio.",
     "profile.handleRule":
       "2 to 48 letters, digits or dashes. Capitals make no difference.",
     "profile.handleRefused":
@@ -317,7 +317,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.name": "Nom",
     "overview.chooseHandle": "Choisissez votre identifiant",
     "profile.handle": "Identifiant",
-    "profile.handleHint": "Votre page publique dans Sorties est à ce nom.",
+    "profile.handleHint": "Votre nom unique dans toutes les apps du studio.",
     "profile.handleRule":
       "De 2 à 48 lettres, chiffres ou tirets. Les majuscules ne comptent pas.",
     "profile.handleRefused":
@@ -518,7 +518,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "overview.name": "名前",
     "overview.chooseHandle": "ユーザー名を決める",
     "profile.handle": "ユーザー名",
-    "profile.handleHint": "Sorties の公開ページのアドレスになります。",
+    "profile.handleHint": "スタジオのすべてのアプリで共通の名前です。",
     "profile.handleRule":
       "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
     "profile.handleRefused":

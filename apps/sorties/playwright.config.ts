@@ -7,7 +7,7 @@ const use = devices["Desktop Chrome"];
 
 export default studioBrowserTests({
   app: "sorties",
-  // Accounts and Transfert too: the files of a shoot go through both.
+  // Accounts and Transfert too: the files of a sortie go through both.
   command: "node scripts/start-studio.mjs",
   env: {
     VITE_SITE: "http://localhost:3107",

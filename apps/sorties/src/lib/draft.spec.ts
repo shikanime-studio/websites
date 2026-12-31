@@ -1,4 +1,4 @@
-import type { ProfileDraft, SortieDraft } from "./draft";
+import type { SortieDraft } from "./draft";
 import { make } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -6,7 +6,6 @@ import {
   EMPTY_SORTIE,
   forgetDrafts,
   formDrafts,
-  profileDraftAtom,
   sortieDraftAtom,
 } from "./draft";
 
@@ -14,7 +13,6 @@ const text = fc.string();
 const degrees = fc.option(fc.integer({ min: -90, max: 90 }));
 
 const sorties: fc.Arbitrary<SortieDraft> = fc.record({
-  kind: fc.constantFrom("shoot", "outing"),
   title: text,
   days: fc.option(
     fc.record({
@@ -32,16 +30,6 @@ const sorties: fc.Arbitrary<SortieDraft> = fc.record({
       timezone: fc.option(fc.string()),
     }),
   ),
-  photographer: fc.option(fc.record({ handle: text, name: text })),
-});
-
-const profiles: fc.Arbitrary<ProfileDraft> = fc.record({
-  headline: text,
-  bio: text,
-  location: text,
-  instagram: text,
-  acceptRequests: fc.boolean(),
-  links: fc.array(fc.record({ label: text, url: text })),
 });
 
 /** A page of its own on the same tab, as after a refresh. */
@@ -104,14 +92,14 @@ describe("a draft", async () => {
 
   it("is gone after signing out, and nothing else is", async () => {
     await fc.assert(
-      fc.property(profiles, (draft) => {
+      fc.property(sorties, (draft) => {
         const registry = make();
-        registry.mount(profileDraftAtom);
-        registry.set(profileDraftAtom, draft);
+        registry.mount(sortieDraftAtom);
+        registry.set(sortieDraftAtom, draft);
         registry.dispose();
         sessionStorage.setItem("other", "kept");
         forgetDrafts(sessionStorage);
-        expect(read(profileDraftAtom)).toBeNull();
+        expect(read(sortieDraftAtom)).toEqual(EMPTY_SORTIE);
         expect(sessionStorage.getItem("other")).toBe("kept");
       }),
       { numRuns: 50 },

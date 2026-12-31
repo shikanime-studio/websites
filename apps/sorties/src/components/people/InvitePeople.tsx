@@ -8,16 +8,14 @@ import { useFormDraft } from "../../hooks/useFormDraft";
 import { usePageForm } from "../../hooks/usePageForm";
 import { useWords } from "../../i18n/messages";
 import { formDrafts } from "../../lib/draft";
-import { GuestNames } from "../shoot/GuestNames";
 import { GuestField } from "./GuestField";
+import { GuestNames } from "./GuestNames";
 
 /** Who was invited, and a field to change it, for who runs the sortie. */
 export function InvitePeople({
-  id,
   token,
   guests,
 }: {
-  id: string;
   token: string;
   guests: readonly Guest[];
 }) {
@@ -28,7 +26,6 @@ export function InvitePeople({
     return (
       <GuestEditor
         guests={guests}
-        id={id}
         onDone={() => {
           open(null);
         }}
@@ -55,19 +52,17 @@ export function InvitePeople({
 }
 
 function GuestEditor({
-  id,
   token,
   guests,
   onDone,
 }: {
-  id: string;
   token: string;
   guests: readonly Guest[];
   onDone: () => void;
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
-  const { isBusy, saveGuests } = useDetailCalls({ id, token });
+  const { isBusy, saveGuests } = useDetailCalls(token);
   const {
     value: chosen,
     change,

@@ -18,7 +18,6 @@ flowchart LR
   W -->|sign-in, notifications| ACC[Accounts]
   W -->|busy times, events| G[Google Calendar]
   W -->|files, in someone's name| T[Transfert]
-  W -->|projects, in someone's name| FA[Fade]
   W -->|people, in someone's name| ACC
   W -->|names of places| M[OpenStreetMap, by Photon]
   B -->|map, once it is opened| GM[Google Maps]
@@ -30,36 +29,42 @@ flowchart LR
 
 ```mermaid
 erDiagram
-  user ||--o{ sortie : "leads, asked"
-  sortie ||--o{ sortie_cast : "call sheet"
+  user ||--o{ sortie : "runs"
   sortie ||--o{ sortie_attendee : "joined by link"
-  sortie ||--o{ sortie_invite : "links by role"
   sortie ||--o{ sortie_subject : "is about"
   sortie ||--o{ sortie_photo : "kept, from before"
   sortie ||--o{ sortie_delivery : "sent with Transfert"
-  sortie ||--o| sortie_project : "has in Fade"
-  sortie ||--o{ sortie_character : shows
-  sortie_character }o--|| character : is
-  character }o--o| series : "comes from"
   sortie ||--o{ sortie_calendar : "read for"
   sortie_calendar ||--o{ sortie_busy_time : contains
-  user ||--o| photographer_profile : has
 ```
+
+### From when there were photoshoots
+
+A sortie used to be an outing or a photoshoot, which had a photographer, a
+client, roles, characters, a public page and a project in Fade. Now there is one
+kind. Nothing that was stored is deleted, and nothing new is written to it:
+
+- `sortie.kind` and `sortie.status` are kept. `completed` and `delivered` still
+  say that a sortie without a date is over.
+- `sortie.requested_by` is the one who made it. On a photoshoot it is the client,
+  who runs it too.
+- `sortie_cast` says who else is on it, and `sortie_photo` which photos its page
+  shows.
+- Nothing reads `sortie_invite`, `sortie_project`, `sortie_character`,
+  `character`, `series` and `photographer_profile`.
 
 ## Steps
 
 ```mermaid
 stateDiagram-v2
-  [*] --> requested: asked of a photographer
-  [*] --> accepted: run by yourself
-  requested --> accepted
-  accepted --> scheduled: has a date
-  scheduled --> completed: its date has passed
-  completed --> delivered: files came, shoots only
+  [*] --> planning
+  planning --> scheduled: has a date
+  scheduled --> over: its date has passed
+  scheduled --> scheduled: the date is moved
+  over --> scheduled: the date is moved
 ```
 
-Only a request waits for someone: its photographer accepts it. Everything after
-that comes by itself, so nobody marks a sortie as done.
+Each comes by itself, so nobody marks a sortie as done.
 
 `src/lib/sortie/moment.ts` works it out when a sortie is read. Nothing of it is
 stored, so moving the date brings a sortie back. The day of a sortie goes from
@@ -120,14 +125,6 @@ sequenceDiagram
 - Without an answer in three seconds, or without a connection, the people from
   earlier sorties are offered alone.
 
-## A photographer's page
-
-The page is at the handle that its photographer has in Accounts. Sorties asks
-Accounts whose handle it is, in its own name, and shows the profile of that
-person. `photographer_profile` keeps a copy of the handle: it counts while
-Accounts doesn't answer, and for someone who has no handle there yet. The rule
-is in `src/lib/people/handles.ts`.
-
 ## Files
 
 The files are in Transfert, and `sortie_delivery` only keeps which transfers
@@ -141,22 +138,8 @@ made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
 Files on a sortie are for a few days, so this is the only way to add one. Photos
-that shoots kept themselves, in `sortie_photo` and the bucket, are only read.
-
-### The project in Fade
-
-Photos that are to last go in a project of Fade. `sortie_project` says which one.
-
-- Whoever sent files can make it, from those files. Sorties notes the project
-  first, then asks Fade to `make` it with that id, in their name. When Fade
-  doesn't, the note is taken back, and it can be tried again.
-- The page then leads to Fade, to `/?link=…&shared=…`, and Fade copies
-  the photos from Transfert itself. Fade knows nothing of sorties.
-- Nobody else on the sortie is put in the project. Sorties asks Fade for its
-  `releases` in the name of its owner, and shows their links to everyone on the
-  sortie. That is a call of its own, so the files don't wait for Fade.
-- A project from when sorties had folders has the people whom Sorties put in it
-  in `members`. Only they and its owner see the way to it.
+that a sortie kept itself, in `sortie_photo` and the bucket, are only read.
+Everyone on a sortie can send, and takes back only what they sent.
 
 ## Where people are
 
@@ -198,7 +181,7 @@ makes the same of each, once or twice, because the page sends it again when the
 answer got lost:
 
 - a new sortie brings the end of its own link, which is unique;
-- a step that was reached already, or leaving twice, is a success;
+- joining or leaving twice is a success;
 - the others say what something becomes, so the last one counts.
 
 `src/lib/outbox.ts` sends them. How they wait is in
@@ -249,8 +232,8 @@ To let another app join:
 | Right          | Comes from                                           |
 | -------------- | ---------------------------------------------------- |
 | Read           | the token of the link, 24 characters                 |
-| Take part      | joining by the link, or an invitation with a role    |
-| Run            | being the photographer or the client of the sortie   |
+| Take part      | joining by the link                                  |
+| Run            | having made it                                       |
 
 `membersOf` and `standingOf` in `src/lib/database.ts` answer who is what.
 Accounts says who someone is. Google is only linked to that account, and never

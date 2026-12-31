@@ -39,7 +39,7 @@ export const apps: Readonly<Record<ToolApp, App>> = {
     title: "Sorties",
     settings: "/settings",
     instructions:
-      "Sorties plans photo shoots and outings with other people. An assistant can start a sortie and fill it in, and the user invites people and chooses the date on its page.",
+      "Sorties plans going out with other people. An assistant can start a sortie and fill it in, and the user invites people and chooses the date on its page.",
     tools: sorties,
   },
   transfert: {

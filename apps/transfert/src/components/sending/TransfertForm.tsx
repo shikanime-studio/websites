@@ -4,6 +4,7 @@ import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useTransfertForm } from "../../hooks/useTransfertForm";
 import { useWords } from "../../i18n/messages";
+import { FromBoites } from "../boites/FromBoites";
 import { LinkEmails } from "../emailing/LinkEmails";
 import { BackToApp } from "../handover/BackToApp";
 import { ChosenFiles } from "./ChosenFiles";
@@ -35,6 +36,7 @@ export function TransfertForm({
           className={`border-border flex w-full flex-col gap-3 border border-dashed p-4 ${isOver ? "bg-surface" : ""}`}
         >
           <FilePicker label={t("send.choose")} onPick={add} variant="primary" />
+          <FromBoites onPick={add} />
           <span className="hidden text-center pointer-fine:block">
             <Text color="secondary" size="sm">
               {t("send.drop")}

@@ -11,17 +11,15 @@ import { formDrafts } from "../../lib/draft";
 
 /** What to bring or where to meet, written by who runs the sortie. */
 export function NotesPart({
-  id,
   token,
   notes,
 }: {
-  id: string;
   token: string;
   notes: string | null;
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
-  const { isBusy, saveNotes } = useDetailCalls({ id, token });
+  const { isBusy, saveNotes } = useDetailCalls(token);
   const saved = notes ?? "";
   const {
     value: text,

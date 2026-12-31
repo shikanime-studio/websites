@@ -1,12 +1,11 @@
 import type { Page } from "@playwright/test";
-import type { Person } from "./people";
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { letItPass, makeQuickly, whenAlive } from "./people";
+import { makeQuickly, whenAlive } from "./people";
 import { allow, expireTokens, studioPerson } from "./studio-people";
 
 /**
@@ -25,7 +24,7 @@ const [names = []] = await fc.sample(
   }),
   { numRuns: 1 },
 );
-const [title = "", photographerName = "", guestName = "", ...stems] = names;
+const [title = "", hostName = "", guestName = "", ...stems] = names;
 const files = stems.map((stem) => ({
   name: `${stem}.RAF`,
   mimeType: "",
@@ -48,12 +47,9 @@ async function fits(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-/** Plans a sortie, and returns the link to send around. */
-async function plan(
-  { page }: Person,
-  kind: "Shoot" | "Outing",
-): Promise<string> {
-  await makeQuickly(page, title, kind);
+/** Plans the sortie, and returns the link to send around. */
+async function planned({ page }: { page: Page }): Promise<string> {
+  await makeQuickly(page, title);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   return page.url();
 }
@@ -82,30 +78,26 @@ async function send(page: Page) {
   await expect(arrived).toHaveCount(before + 1, { timeout: 30_000 });
 }
 
-test("a photographer sends the files of a shoot to the people on it", async ({
-  browser,
-}) => {
+test("the files of a sortie reach the people on it", async ({ browser }) => {
   test.setTimeout(180_000);
-  const photographer = await studioPerson(browser, photographerName, phone);
+  const host = await studioPerson(browser, hostName, phone);
   const guest = await studioPerson(browser, guestName, phone);
-  const link = await plan(photographer, "Shoot");
+  const link = await planned(host);
 
-  // Allowing it comes back to the shoot, and is asked once.
-  await connect(photographer.page);
-  await expect(photographer.page).toHaveURL(`${link}#files`);
-  await send(photographer.page);
-  await fits(photographer.page);
+  // Allowing it comes back to the sortie, and is asked once.
+  await connect(host.page);
+  await expect(host.page).toHaveURL(`${link}#files`);
+  await send(host.page);
+  await fits(host.page);
 
   // Without a connection they stay listed, and what needs one is greyed.
-  await photographer.page.context().setOffline(true);
+  await host.page.context().setOffline(true);
   await expect(
-    panel(photographer.page).getByRole("button", { name: "Remove" }),
+    panel(host.page).getByRole("button", { name: "Remove" }),
   ).toBeDisabled();
-  await expect(
-    panel(photographer.page).locator("input[type=file]"),
-  ).toBeDisabled();
-  await expect(sent(photographer.page)).toBeVisible();
-  await photographer.page.context().setOffline(false);
+  await expect(panel(host.page).locator("input[type=file]")).toBeDisabled();
+  await expect(sent(host.page)).toBeVisible();
+  await host.page.context().setOffline(false);
 
   // Someone with the link alone learns nothing of the files.
   await guest.page.goto(link);
@@ -116,9 +108,7 @@ test("a photographer sends the files of a shoot to the people on it", async ({
   await whenAlive(guest.page);
   await guest.page.getByRole("button", { name: "Join" }).click();
   await expect(sent(guest.page)).toBeVisible();
-  await expect(
-    panel(guest.page).getByText(`From ${photographerName}`),
-  ).toBeVisible();
+  await expect(panel(guest.page).getByText(`From ${hostName}`)).toBeVisible();
   await expect(
     panel(guest.page).getByRole("button", { name: "Remove" }),
   ).toHaveCount(0);
@@ -147,8 +137,8 @@ test("a photographer sends the files of a shoot to the people on it", async ({
     expect(zip.includes(buffer)).toBe(true);
   }
 
-  // The photographer finds them in Transfert too, with no account to make.
-  const own = await photographer.page.context().newPage();
+  // The host finds them in Transfert too, with no account to make.
+  const own = await host.page.context().newPage();
   await own.goto(transfert);
   await whenAlive(own);
   await own.getByRole("main").getByRole("button", { name: "Sign in" }).click();
@@ -158,10 +148,8 @@ test("a photographer sends the files of a shoot to the people on it", async ({
   await fits(own);
 
   // Taking them back does it for everyone.
-  await panel(photographer.page)
-    .getByRole("button", { name: "Remove" })
-    .click();
-  await expect(sent(photographer.page)).toHaveCount(0);
+  await panel(host.page).getByRole("button", { name: "Remove" }).click();
+  await expect(sent(host.page)).toHaveCount(0);
   await transfer.reload();
   await expect(
     transfer.getByRole("heading", { name: "Link expired" }),
@@ -172,9 +160,9 @@ test("friends share the photos they each took on a day out", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
-  const host = await studioPerson(browser, photographerName, phone);
+  const host = await studioPerson(browser, hostName, phone);
   const friend = await studioPerson(browser, guestName, phone);
-  const link = await plan(host, "Outing");
+  const link = await planned(host);
   await friend.page.goto(link);
   await whenAlive(friend.page);
   await friend.page.getByRole("button", { name: "Join" }).click();
@@ -198,16 +186,10 @@ test("access that is taken back in Accounts has to be allowed again", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
-  const { page, ...person } = await studioPerson(browser, photographerName);
-  const link = await plan({ page, ...person }, "Shoot");
-  letItPass(title);
-  await page.reload();
-  await whenAlive(page);
+  const { page } = await studioPerson(browser, hostName);
+  const link = await planned({ page });
   await connect(page);
   await send(page);
-  // The files are what delivers a shoot, not a button.
-  await page.reload();
-  await expect(page.getByText("Photos delivered").first()).toBeVisible();
 
   await page.goto(`${accounts}/settings/security`);
   await whenAlive(page);

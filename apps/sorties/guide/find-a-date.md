@@ -58,5 +58,5 @@ so.
 
 ## What's next
 
-- [Run a photoshoot](./photoshoot.md)
+- [Find each other on the day](./find-each-other.md)
 - [Plan a sortie to a convention](./convention.md)

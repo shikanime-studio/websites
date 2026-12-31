@@ -1,38 +1,15 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  canAccept,
-  isFinal,
   isSortieStatus,
-  mapEmbedUrl,
   mapLinkUrl,
   SORTIE_STATUSES,
   whereabouts,
 } from "./sortie";
 
-const kinds = fc.constantFrom("shoot", "outing");
 const statuses = fc.constantFrom(...SORTIE_STATUSES);
 
 describe("the stages of a sortie", () => {
-  it("wait for someone only while it is a request", async () => {
-    await fc.assert(
-      fc.property(statuses, (status) => {
-        expect(canAccept(status)).toBe(status === "requested");
-      }),
-    );
-  });
-
-  it("end with the photos of a shoot, and with the day of an outing", async () => {
-    await fc.assert(
-      fc.property(kinds, statuses, (kind, status) => {
-        expect(isFinal(kind, status)).toBe(
-          status === "delivered" ||
-            (kind === "outing" && status === "completed"),
-        );
-      }),
-    );
-  });
-
   it("have these names and no others", async () => {
     await fc.assert(
       fc.property(fc.oneof(statuses, fc.string()), (value) => {
@@ -48,7 +25,6 @@ describe("maps", () => {
   it("find any place as it was written", async () => {
     await fc.assert(
       fc.property(fc.string({ unit: "grapheme" }), (place) => {
-        expect(new URL(mapEmbedUrl(place)).searchParams.get("q")).toBe(place);
         expect(new URL(mapLinkUrl(place)).searchParams.get("query")).toBe(
           place,
         );

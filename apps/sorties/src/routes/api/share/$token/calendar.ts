@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
         const ics = buildIcs(
           {
             title: sortie.title,
-            details: sortie.description ?? sortie.characterNames ?? "",
+            details: sortie.description ?? "",
             location: sortie.locationName ?? sortie.locationAddress ?? "",
             startsLocal: sortie.startsLocal,
             timeZone: sortie.timezone,

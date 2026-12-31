@@ -90,11 +90,11 @@ export function formatDistance(meters: number, locale: string): string {
 }
 
 /**
- * Shooting dates are stored either as `YYYY-MM-DD` (all-day) or as
- * `YYYY-MM-DDTHH:mm` (local shoot time). Date-only values are formatted
- * without a time so the UI never invents a 00:00 shoot.
+ * Dates are stored either as `YYYY-MM-DD` (all-day) or as
+ * `YYYY-MM-DDTHH:mm` (local time). Date-only values are formatted
+ * without a time so the UI never invents a 00:00 start.
  */
-export function formatShootDate(
+export function formatSortieDate(
   value: string,
   locale: string,
   style: "short" | "long" = "short",

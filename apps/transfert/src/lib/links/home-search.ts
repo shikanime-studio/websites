@@ -16,5 +16,7 @@ export const homeSearch = Schema.toStandardSchemaV1(
     change: Address.orNothing(Address.text),
     /** The link that is about to be emailed. */
     email: Address.orNothing(Address.text),
+    /** The folder of Boites that is open to pick from, by the ids on the way. */
+    boites: Address.orNothing(Address.text),
   }),
 );

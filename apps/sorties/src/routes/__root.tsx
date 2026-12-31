@@ -12,7 +12,6 @@ import { createRootRoute, Outlet, useParams } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { AssistantChanges } from "../components/assistant/AssistantChanges";
 import { Navbar } from "../components/navigation/Navbar";
-import { TabBar } from "../components/navigation/TabBar";
 import { NotFound } from "../components/pages/NotFound";
 import { changeName } from "../i18n/change-name";
 import { catalogs, useWords, wordIn } from "../i18n/messages";
@@ -91,7 +90,7 @@ function RootComponent() {
       <SendWaiting />
       <AssistantLink link={assistantLinkAtom} />
       <AssistantChanges />
-      <StudioFrame header={<Navbar />} tabs={<TabBar />}>
+      <StudioFrame header={<Navbar />}>
         <Outlet />
       </StudioFrame>
     </StudioRoot>

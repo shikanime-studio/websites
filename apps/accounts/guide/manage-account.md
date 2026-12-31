@@ -21,16 +21,13 @@ header, and at the foot of the screen on a phone.
 
 ## Choose your handle
 
-Your handle is the one name that the studio's apps use for you in public
-addresses. In Sorties, your page is at
-`https://sorties.shikanime.studio/<your-handle>`.
+Your handle is the one name that you have in every app of the studio.
 
 In **Profile**, under **Handle**, type one and press **Save handle**. It has 2 to
 48 letters without accents, numbers or dashes. Capitals become small letters.
 Each handle belongs to one person, and a few are kept for the apps' own pages.
 
-If you change it, the links to the old one stop working, and someone else can
-take it.
+If you change it, someone else can take the old one.
 
 ## Be found by your name
 

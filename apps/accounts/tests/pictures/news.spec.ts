@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { formOf, write } from "../../../support/tests/e2e/writing";
+import { FakeBoites } from "../../../transfert/tests/e2e/boites";
 import { changeDatabase } from "../e2e/local-database";
 import { enterApp, person } from "../studio/people";
 
@@ -36,6 +38,27 @@ test("who gets a link by email", async ({ browser }) => {
     field.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await shoot(News, page, "emails");
+});
+
+test("files chosen from Boites", async ({ browser }) => {
+  const mika = await person(browser, {
+    name: "Mika",
+    viewport: { width: 900, height: 680 },
+    deviceScaleFactor: 2,
+  });
+  const { page } = mika;
+  const bytes = await readFile(photo);
+  const names = ["Harbour.jpg", "Lighthouse.jpg", "Market.jpg", "Pier.jpg"];
+  await new FakeBoites(
+    Object.fromEntries(names.map((name) => [`Yokohama/${name}`, bytes])),
+  ).serve(page.context());
+  await enterApp(mika, "transfert");
+  await page.getByRole("button", { name: "Choose from Boites" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Yokohama" }).click();
+  await dialog.getByRole("checkbox", { name: "Harbour.jpg" }).check();
+  await dialog.getByRole("checkbox", { name: "Pier.jpg" }).check();
+  await shoot(News, page, "boites");
 });
 
 const support = developmentSite("support");

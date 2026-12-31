@@ -16,20 +16,31 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { SORTIE_ROLES } from "./lib/cast";
-import { SORTIE_KINDS, SORTIE_STATUSES } from "./lib/sortie/sortie";
 
 export { accounts, rateLimits, sessions, users, verifications };
 
 const newId = () => crypto.randomUUID();
 
-/** A shoot is a sortie with a photographer; an outing is one with friends. */
-export type SortieKind = (typeof SORTIE_KINDS)[number];
+/*
+ * Sorties had photoshoots once, with a photographer, a cast and characters.
+ * They are sorties like any other now. What only they had is still in the
+ * database, so it is still described here, and marked as being from then.
+ */
 
-/** Who someone is on a shoot: the roles a group shoot can hold. */
-export type SortieRole = (typeof SORTIE_ROLES)[number];
+/** From then: the kinds of sorties. New ones are all outings. */
+const KEPT_KINDS = ["shoot", "outing"] as const;
 
-export type SortieStatus = (typeof SORTIE_STATUSES)[number];
+/** From then: who someone was on a shoot. */
+const KEPT_ROLES = ["photographer", "cosplayer", "assistant"] as const;
+
+/** From then: what someone said of a sortie. Its date says it now. */
+const KEPT_STATUSES = [
+  "requested",
+  "accepted",
+  "scheduled",
+  "completed",
+  "delivered",
+] as const;
 
 /** One plan: a place, a date, and the people who go. */
 export const sorties = sqliteTable(
@@ -38,17 +49,18 @@ export const sorties = sqliteTable(
     id: text("id").primaryKey().$defaultFn(newId),
     title: text("title").notNull(),
     description: text("description"),
-    status: text("status", { enum: SORTIE_STATUSES })
+    status: text("status", { enum: KEPT_STATUSES })
       .notNull()
       .default("requested"),
-    /** Who leads it: the photographer of a shoot, or who plans an outing. */
+    /** Who runs it. */
     ledBy: text("led_by")
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
+    /** Who runs it as well: from then, who had asked for the shoot. */
     requestedBy: text("requested_by")
       .notNull()
       .references(() => users.id, { onDelete: "no action" }),
-    /** The characters in one line, as lists and searches show them. */
+    /** From then: its characters, in one line. */
     characterNames: text("character_names"),
     /** A day, or a time on the clock of `timezone`: "YYYY-MM-DDTHH:mm". */
     startsLocal: text("starts_local"),
@@ -63,7 +75,7 @@ export const sorties = sqliteTable(
       .$type<unknown>()
       .notNull()
       .default([]),
-    kind: text("kind", { enum: SORTIE_KINDS }).notNull().default("shoot"),
+    kind: text("kind", { enum: KEPT_KINDS }).notNull().default("shoot"),
     /** First day to look for a date in, "YYYY-MM-DD". Null: nobody is asking. */
     windowStartsOn: text("window_starts_on"),
     windowDays: integer("window_days").notNull().default(14),
@@ -73,6 +85,7 @@ export const sorties = sqliteTable(
     /** The Google Calendar event, once written. */
     googleEventId: text("google_event_id"),
     googleEventUrl: text("google_event_url"),
+    /** From then: since when a shoot had its photos. */
     deliveryReadyAt: integer("delivery_ready_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
@@ -120,7 +133,7 @@ export const sortieAttendees = sqliteTable(
   (t) => [primaryKey({ columns: [t.sortieId, t.userId] })],
 );
 
-/** A franchise or work: "Genshin Impact", "Frieren". */
+/** From then: a franchise or work, such as "Frieren". */
 export const series = sqliteTable(
   "series",
   {
@@ -131,7 +144,7 @@ export const series = sqliteTable(
   (t) => [uniqueIndex("series_name").on(t.name)],
 );
 
-/** A character, optionally belonging to a series. */
+/** From then: a character, optionally belonging to a series. */
 export const characters = sqliteTable(
   "character",
   {
@@ -153,7 +166,7 @@ export const characters = sqliteTable(
   ],
 );
 
-/** What a shoot is photographing. A group shoot can list several. */
+/** From then: whom a shoot photographed. */
 export const sortieCharacters = sqliteTable(
   "sortie_character",
   {
@@ -169,8 +182,8 @@ export const sortieCharacters = sqliteTable(
 );
 
 /**
- * The cast. `userId` is set once someone joins through an invite; a cosplayer
- * without an account still has a row, because the shoot needs their name.
+ * From then: who was on a shoot, by role. Those with an account are still on the
+ * sortie, as `membersOf` has it.
  */
 export const sortieCast = sqliteTable(
   "sortie_cast",
@@ -179,7 +192,7 @@ export const sortieCast = sqliteTable(
     sortieId: text("sortie_id")
       .notNull()
       .references(() => sorties.id, { onDelete: "cascade" }),
-    role: text("role", { enum: SORTIE_ROLES }).notNull(),
+    role: text("role", { enum: KEPT_ROLES }).notNull(),
     userId: text("user_id").references(() => users.id, {
       onDelete: "set null",
     }),
@@ -192,7 +205,7 @@ export const sortieCast = sqliteTable(
   ],
 );
 
-/** A shareable link that grants a role on one shoot, with an optional expiry. */
+/** From then: a link that gave a role on one shoot. */
 export const sortieInvites = sqliteTable(
   "sortie_invite",
   {
@@ -201,7 +214,7 @@ export const sortieInvites = sqliteTable(
       .notNull()
       .references(() => sorties.id, { onDelete: "cascade" }),
     token: text("token").notNull(),
-    role: text("role", { enum: SORTIE_ROLES }).notNull(),
+    role: text("role", { enum: KEPT_ROLES }).notNull(),
     label: text("label"),
     expiresAt: integer("expires_at", { mode: "timestamp" }),
     revokedAt: integer("revoked_at", { mode: "timestamp" }),
@@ -216,6 +229,7 @@ export const sortieInvites = sqliteTable(
   ],
 );
 
+/** From then: the photos that Sorties kept itself. They are still shown. */
 export const sortiePhotos = sqliteTable(
   "sortie_photo",
   {
@@ -294,10 +308,7 @@ export const sortieDeliveries = sqliteTable(
   ],
 );
 
-/**
- * The project in Fade where the photos of a sortie last, made from files that
- * someone sent. Those from before had a folder that everyone was put in.
- */
+/** From then: the project in Fade that was made for a sortie. */
 export const sortieProjects = sqliteTable("sortie_project", {
   sortieId: text("sortie_id")
     .primaryKey()
@@ -316,6 +327,7 @@ export const sortieProjects = sqliteTable("sortie_project", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+/** From then: the public page of a photographer. */
 export const photographerProfiles = sqliteTable(
   "photographer_profile",
   {

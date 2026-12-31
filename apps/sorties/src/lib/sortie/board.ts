@@ -1,22 +1,12 @@
-import type { SortieKind, SortieStatus } from "./sortie";
-import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
+import type { SortieStatus } from "./sortie";
 import { readSubject, subjectText } from "@shikanime-studio/sdk/subjects";
-import { Option, Schema } from "effect";
-import { isSortieKind, isSortieStatus, SORTIE_STATUSES } from "./sortie";
+import { isSortieStatus, SORTIE_STATUSES } from "./sortie";
 
 /** As many as can be looked over without a search. */
 const FEW = 6;
 
-/** What a link can say of the sortie to plan, as "Request a shoot" does. */
-export interface SortieRequest {
-  /** What it is for. */
-  readonly kind?: SortieKind | undefined;
-  /** The handle of the photographer to ask. */
-  readonly for?: string | undefined;
-}
-
 /** What the address of the first page can say. */
-export interface BoardSearch extends SortieRequest {
+export interface BoardSearch {
   /** What to plan a sortie about, in another app: "reiya:japan-expo". */
   readonly about?: string | undefined;
   readonly q?: string | undefined;
@@ -25,29 +15,9 @@ export interface BoardSearch extends SortieRequest {
 
 interface Listed {
   readonly title: string;
-  readonly characterNames: string | null;
   readonly locationName: string | null;
   readonly status: SortieStatus;
 }
-
-const readHandle = Schema.decodeUnknownOption(HandleSchema);
-
-export const readRequest = (search: {
-  kind?: unknown;
-  for?: unknown;
-}): SortieRequest => ({
-  ...(isSortieKind(search.kind) ? { kind: search.kind } : {}),
-  // The router reads a handle of digits alone as a number.
-  ...Option.match(
-    readHandle(
-      typeof search.for === "number" ? String(search.for) : search.for,
-    ),
-    {
-      onNone: () => ({}),
-      onSome: (handle) => ({ for: handle }),
-    },
-  ),
-});
 
 const aboutOf = (value: unknown): Pick<BoardSearch, "about"> => {
   const subject = readSubject(value);
@@ -55,13 +25,10 @@ const aboutOf = (value: unknown): Pick<BoardSearch, "about"> => {
 };
 
 export const readBoardSearch = (search: {
-  kind?: unknown;
-  for?: unknown;
   about?: unknown;
   q?: unknown;
   status?: unknown;
 }): BoardSearch => ({
-  ...readRequest(search),
   ...aboutOf(search.about),
   // An address keeps what was typed, so a number comes back as one.
   ...(typeof search.q === "string" || typeof search.q === "number"
@@ -70,7 +37,7 @@ export const readBoardSearch = (search: {
   ...(isSortieStatus(search.status) ? { status: search.status } : {}),
 });
 
-/** Those with the words in their title, character or place, and the status. */
+/** Those with the words in their title or place, and the status. */
 export function findSorties<T extends Listed>(
   sorties: readonly T[],
   { q = "", status }: Pick<BoardSearch, "q" | "status">,
@@ -79,7 +46,7 @@ export function findSorties<T extends Listed>(
   return sorties.filter(
     (sortie) =>
       (status === undefined || sortie.status === status) &&
-      [sortie.title, sortie.characterNames, sortie.locationName].some((text) =>
+      [sortie.title, sortie.locationName].some((text) =>
         (text ?? "").toLowerCase().includes(words),
       ),
   );

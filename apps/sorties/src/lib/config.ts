@@ -13,9 +13,6 @@ export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 
 export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
-/** It makes projects, and takes the photos from Transfert by itself. */
-export const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");
-
 /** The apps with things that a sortie can be about. */
 export const SUBJECT_SITES: Readonly<Record<SubjectApp, string>> = {
   reiya: siteOf("reiya", "VITE_REIYA_SITE"),

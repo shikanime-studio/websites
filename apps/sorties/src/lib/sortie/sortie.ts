@@ -1,49 +1,12 @@
-import type { SortieKind, SortieStatus } from "../../schema";
+import { Status } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 
-export type { SortieKind, SortieStatus };
+export type SortieStatus = typeof Status.Type;
 
-export const SORTIE_KINDS = ["shoot", "outing"] as const;
+/** What a sortie can be, in the order it comes. */
+export const SORTIE_STATUSES = Status.literals;
 
-export const SORTIE_STATUSES = [
-  "requested",
-  "accepted",
-  "scheduled",
-  "completed",
-  "delivered",
-] as const;
-
-export const isSortieKind = Schema.is(Schema.Literals(SORTIE_KINDS));
-export const isSortieStatus = Schema.is(Schema.Literals(SORTIE_STATUSES));
-
-/** Nothing follows. An outing is over once it took place. */
-export const isFinal = (kind: SortieKind, status: SortieStatus): boolean =>
-  status === "delivered" || (kind === "outing" && status === "completed");
-
-/**
- * The one step that someone takes: a photographer accepts a request. A date is
- * set by choosing it, time brings the end, and photos arrive.
- */
-export const canAccept = (from: SortieStatus): boolean => from === "requested";
-
-/** The words of an outing are not those of a shoot. */
-export function statusKey(kind: SortieKind, status: SortieStatus) {
-  switch (status) {
-    case "accepted":
-    case "scheduled":
-    case "completed":
-      return kind === "outing"
-        ? (`status.outing.${status}` as const)
-        : (`status.${status}` as const);
-    default:
-      return `status.${status}` as const;
-  }
-}
-
-/** A map of a place, which needs no key and no script. */
-export function mapEmbedUrl(locationAddress: string): string {
-  return `https://www.google.com/maps?q=${encodeURIComponent(locationAddress)}&output=embed`;
-}
+export const isSortieStatus = Schema.is(Status);
 
 export interface PlaceShown {
   locationName: string | null;

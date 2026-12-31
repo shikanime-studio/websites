@@ -4,7 +4,14 @@ import type { Area } from "./part";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { clampArea, growArea, partOf, reachOf, scaleSize } from "./part";
+import {
+  clampArea,
+  growArea,
+  inSteps,
+  partOf,
+  reachOf,
+  scaleSize,
+} from "./part";
 import { framingOf, placeIn, toShaderFraming } from "./passes/framing";
 import { builtinPlugins } from "./plugins";
 
@@ -31,6 +38,23 @@ const holds = (outer: Area, inner: Area) =>
 const all = (whole: { width: number; height: number }): Area => ({
   ...{ left: 0, top: 0 },
   ...whole,
+});
+
+describe("inSteps", () => {
+  it("looks as far as asked, and little further", async () => {
+    await fc.assert(
+      fc.property(reaches, (reach) => {
+        const further = inSteps(reach);
+        for (const axis of ["width", "height"] as const) {
+          expect(further[axis]).toBeGreaterThanOrEqual(reach[axis]);
+          if (reach[axis] === Infinity) continue;
+          expect(further[axis] - reach[axis]).toBeLessThan(64);
+          if (reach[axis] === 0) expect(further[axis]).toBe(0);
+        }
+        expect(inSteps(further)).toEqual(further);
+      }),
+    );
+  });
 });
 
 describe("clampArea", () => {

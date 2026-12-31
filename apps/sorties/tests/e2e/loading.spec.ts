@@ -24,21 +24,6 @@ async function hold(page: Page, address: string) {
   return () => letGo();
 }
 
-test("a profile can't be filled in before it has been read", async ({
-  browser,
-}) => {
-  const { page } = await person(browser, "Yuna");
-  const letGo = await hold(page, "**/rpc**");
-  await page.goto("/profile");
-  const headline = page.getByLabel("Headline");
-  await expect(loading(page).first()).toBeVisible();
-  await expect(headline).toHaveCount(0);
-
-  letGo();
-  await expect(headline).toBeVisible();
-  await expect(loading(page)).toHaveCount(0);
-});
-
 test("no one is asked to sign in before it is known who they are", async ({
   browser,
 }) => {
@@ -52,7 +37,9 @@ test("no one is asked to sign in before it is known who they are", async ({
   await expect(signIn).toHaveCount(0);
 
   letGo();
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "This page doesn't exist" }),
+  ).toBeVisible();
   await expect(signIn).toHaveCount(0);
 });
 
@@ -61,7 +48,6 @@ test("the page of a sortie is drawn once, with the copy on the device", async ({
 }) => {
   const host = await person(browser, await generated("host", word));
   const link = await plan(host, {
-    kind: "Outing",
     title: await generated("title", word),
   });
   const { page } = host;
@@ -84,13 +70,11 @@ test("the pages of who is signed in stay where they are while they load", async 
 }) => {
   const host = await person(browser, await generated("host", word));
   const link = await plan(host, {
-    kind: "Outing",
     title: await generated("title", word),
   });
   await expectSteady(host.page, [
     "/",
     "/new",
-    "/profile",
     "/settings",
     new URL(link, host.page.url()).pathname,
   ]);
