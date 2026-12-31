@@ -13,7 +13,7 @@ packages:
   - apps/transfert
 catalogs:
   build:
-    "@cloudflare/vite-plugin": ^1.54.3
+    "@cloudflare/vite-plugin": ^1.65.0
     "@stylexjs/unplugin": ^0.19.2
     "@tailwindcss/vite": ^4.3.3
     "@tanstack/devtools-vite": ^0.8.8
