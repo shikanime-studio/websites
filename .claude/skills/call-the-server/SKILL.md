@@ -53,7 +53,7 @@ Work in this order. Support is the example.
    `useAtomSet(…, { mode: "promiseExit" })`, as
    `apps/support/src/components/tickets/SettleButton.tsx` does.
 
-7. **Words for each new error** — in three languages: see the skill
+7. **Words for each new error** — in every language: see the skill
    `handle-errors`. The app does not compile without them.
 
 Then run `check`, `lint` and `test` in both folders, the SDK and the app.

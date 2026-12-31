@@ -5,9 +5,9 @@ label: Architecture
 
 # Architecture of the Hakurei site
 
-The site of [Hakurei](./index.md) is one static page in three languages. Its
-cards and its duel can be played once React is there, on top of a page that can
-be read without scripts.
+The site of [Hakurei](./index.md) is one static page, in every language of the
+studio. Its cards and its duel can be played once React is there, on top of a
+page that can be read without scripts.
 
 ```mermaid
 flowchart LR

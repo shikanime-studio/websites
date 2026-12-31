@@ -14,7 +14,7 @@ own: it takes them from here, so that a change made once reaches all apps.
 | [Layout](./layout.md)               | widths, bars, lines and corners          |
 | [Motion](./motion.md)               | two speeds                               |
 | [Accessibility](./accessibility.md) | what every part has to do for everyone   |
-| [Words](./words.md)                 | how the apps speak, in three languages   |
+| [Words](./words.md)                 | how the apps speak, in every language   |
 | [Logos](./logos.md)                 | the cubes, and the mark of each product  |
 
 The values are Astryx's own CSS variables, which our theme fills in, in

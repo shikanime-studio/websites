@@ -19,7 +19,7 @@ The studio rents what it can't, or shouldn't, run itself.
 ## Who creates what
 
 [Alchemy](https://alchemy.run) describes cloud resources in TypeScript, in the
-`alchemy.run.ts` of three repositories. The rest has another owner.
+`alchemy.run.ts` of the repository that owns them. The rest has another owner.
 
 | Resource                                          | Created by                                     |
 | ------------------------------------------------- | ---------------------------------------------- |

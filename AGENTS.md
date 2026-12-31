@@ -110,7 +110,7 @@ start.
 | ---------------------------------------- | ------------------------------------------- |
 | "not assignable to … `keyof FileRoutesByPath`" | `pnpm -C apps/<app> build`     |
 | `ts/consistent-type-assertions`          | read it with a Schema, not `as`             |
-| "Put visible words in src/i18n"          | add a key in three languages, use `t("…")`  |
+| "Put visible words in src/i18n"          | add a key in every language, use `t("…")`  |
 | `files/name`                             | rename the file as the message says         |
 | `max-lines`, `max-lines-per-function`, `complexity` | split it, and name the parts     |
 | `failures/named-failure`                 | the skill `handle-errors`                   |
