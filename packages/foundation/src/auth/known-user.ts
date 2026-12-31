@@ -1,5 +1,6 @@
 import type * as Copies from "@shikanime-studio/sdk/copies";
 import type { StudioUser } from "@shikanime-studio/sdk/session";
+import type { Duration } from "effect";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { StudioUserSchema } from "@shikanime-studio/sdk/session";
 import { Effect, Option } from "effect";
@@ -10,9 +11,7 @@ import {
   success,
 } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-
-/** How long to wait for a server before going by who was there last. */
-const patience = "4 seconds";
+import { usualUser } from "../usual";
 
 /** Who the server says it is or, without an answer, who was here last. */
 function whoItIs<E>(
@@ -55,11 +54,14 @@ export function knownUser<Session, E>({
   copies,
   ask,
   userOf,
+  patience = usualUser,
 }: {
   copies: Copies.Copies;
   /** The session, or null without one. It fails when the server can't tell. */
   ask: Effect.Effect<Session | null, E>;
   userOf: (session: Session) => StudioUser;
+  /** How long to wait for a server before going by who was here last. */
+  patience?: Duration.Input;
 }) {
   const toUser = (session: Session | null) =>
     session === null ? null : userOf(session);

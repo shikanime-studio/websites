@@ -9,7 +9,7 @@ import {
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
-import { Effect, Layer } from "effect";
+import { Duration, Effect, Layer } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import {
   family,
@@ -18,6 +18,7 @@ import {
 } from "effect/reactivity/Atom";
 import { useSession } from "../auth/use-session";
 import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
+import { usualLeaving } from "../usual";
 import { NewsChangeSchema, newsWith } from "./news-changes";
 
 /**
@@ -69,11 +70,11 @@ const newsAt = family((accountsSite: string) => {
 export const newsAtomAt = (accountsSite: string) =>
   newsAt(accountsSite).newsAtom;
 
-/** How long opening a page of another app may wait, in milliseconds. */
-const patience = 1500;
-
 /** Someone's news as they have it, and the ways to read and change it. */
-export function useNews(accountsSite: string) {
+export function useNews(
+  accountsSite: string,
+  { leaving = usualLeaving }: { readonly leaving?: Duration.Input } = {},
+) {
   const { newsAtom, readAtom, outboxOf } = newsAt(accountsSite);
   const outbox = outboxOf(useSession());
   const read = useAtomSet(readAtom, { mode: "promiseExit" });
@@ -95,7 +96,9 @@ export function useNews(accountsSite: string) {
     readBeforeLeaving: (id: string) =>
       Promise.race([
         read({ payload: { ids: [id] } }),
-        new Promise((resolve) => setTimeout(resolve, patience)),
+        new Promise((resolve) =>
+          setTimeout(resolve, Duration.toMillis(leaving)),
+        ),
       ]),
     refresh: useAtomRefresh(newsAtom),
   };

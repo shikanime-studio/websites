@@ -4,11 +4,13 @@ import type {
   Outcome,
 } from "@shikanime-studio/transfert-sdk/handover";
 import type { FileToSend, SendStep } from "../sending/files";
+import type { HandoverPatience } from "../usual";
 import { MAX_TITLE_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { handoverUrl } from "@shikanime-studio/transfert-sdk/handover";
 import { Effect } from "effect";
 import { TransfertAway } from "../sending/failures";
 import { readFiles } from "../sending/files";
+import { usualHandover } from "../usual";
 import { openTransfert } from "./open-page";
 
 /**
@@ -23,10 +25,8 @@ export interface HandingOver extends Pick<Handover, "title" | "back"> {
   readonly app: HandingApp;
   readonly message?: string;
   readonly files: readonly FileToSend[];
+  readonly patience?: HandoverPatience;
 }
-
-/** On a slow phone, a hundred megabytes take a while to get to its disk. */
-const patience = "2 minutes";
 
 const away = (cause: unknown) => Effect.fail(new TransfertAway({ cause }));
 
@@ -35,12 +35,14 @@ const away = (cause: unknown) => Effect.fail(new TransfertAway({ cause }));
  * app can ask for the link later, and the address where the person sends them.
  */
 export const handOver = (
-  { site, app, title, back, message = "", files }: HandingOver,
+  handing: HandingOver,
   report: (step: SendStep) => void,
 ) =>
   Effect.gen(function* () {
+    const { site, app, title, back, message = "", files } = handing;
+    const { patience = usualHandover } = handing;
     // First, as nothing has to be made ready when it does not answer.
-    const transfert = yield* openTransfert(site, app);
+    const transfert = yield* openTransfert(site, app, patience);
     const ready = yield* readFiles(files, new Map(), report);
     const id = crypto.randomUUID();
     yield* transfert
@@ -49,7 +51,7 @@ export const handOver = (
         files: ready.map(({ name, blob }) => ({ name, content: blob })),
       })
       .pipe(
-        Effect.timeout(patience),
+        Effect.timeout(patience.keep),
         Effect.catchTags({ RpcClientError: away, TimeoutError: away }),
       );
     return { id, url: handoverUrl(site, id) };
@@ -57,11 +59,15 @@ export const handOver = (
 
 /** What became of files that were handed over, where Transfert can say it. */
 export const askOutcomes = (
-  { site, app }: Pick<HandingOver, "site" | "app">,
+  {
+    site,
+    app,
+    patience = usualHandover,
+  }: Pick<HandingOver, "site" | "app" | "patience">,
   ids: readonly string[],
 ): Effect.Effect<ReadonlyMap<string, Outcome>, TransfertAway> =>
   Effect.gen(function* () {
-    const transfert = yield* openTransfert(site, app);
+    const transfert = yield* openTransfert(site, app, patience);
     const outcomes = new Map<string, Outcome>();
     yield* Effect.forEach(ids, (id) =>
       transfert.became({ id }).pipe(
@@ -72,7 +78,7 @@ export const askOutcomes = (
         ),
       ),
     ).pipe(
-      Effect.timeout("30 seconds"),
+      Effect.timeout(patience.outcomes),
       Effect.catchTags({ RpcClientError: away, TimeoutError: away }),
     );
     return outcomes;
