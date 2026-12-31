@@ -1,4 +1,8 @@
-import type { NewVersion } from "@shikanime-studio/fade-sdk/shared-module";
+import type {
+  Audience,
+  NewVersion,
+} from "@shikanime-studio/fade-sdk/shared-module";
+import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
@@ -10,13 +14,22 @@ import { Client } from "../../rpc/client";
 
 interface SendButtonProps {
   id: string;
+  audience: Audience;
   /** Nothing while something is still wrong with it. */
   version: NewVersion | null;
   isSignedIn: boolean;
+  /** What else there is to do with one that was shared. */
+  children?: ReactNode;
 }
 
 /** Sends what the form says, for who is signed in. */
-export function SendButton({ id, version, isSignedIn }: SendButtonProps) {
+export function SendButton({
+  id,
+  audience,
+  version,
+  isSignedIn,
+  children,
+}: SendButtonProps) {
   const t = useWords();
   const toast = useToast();
   const send = useAtomSet(Client.mutation("sendModule"), {
@@ -27,23 +40,28 @@ export function SendButton({ id, version, isSignedIn }: SendButtonProps) {
     const isSent = await change(
       () => send({ payload, reactivityKeys: Market }),
       {
+        AlreadyOnMarket: "market.linkNot",
         SharesTooMany: "market.tooMany",
         SharedModuleNotFound: "market.notYours",
         SharedModuleStopped: "market.isStopped",
         UnfitSettings: "market.unfit",
       },
     );
-    if (isSent) toast({ body: t("market.sent") });
+    if (isSent)
+      toast({
+        body: t(payload.audience === "link" ? "market.linked" : "market.sent"),
+      });
   };
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
         isDisabled={!isSignedIn || version === null}
         isLoading={isChanging}
-        label={t("market.send")}
+        label={t(audience === "link" ? "market.shareNow" : "market.send")}
         variant="primary"
         onClick={() => version && void onSend(version)}
       />
+      {children}
       {!isSignedIn && (
         <>
           <SignInButton

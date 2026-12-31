@@ -111,6 +111,42 @@ describe("listModules", () => {
     );
   });
 
+  it("has the one behind a link at its address, whoever made it", async () => {
+    await fc.assert(
+      fc.property(
+        someTaken,
+        fc.oneof(effect, preset),
+        fc.constantFrom("author", "friend", "stranger"),
+        ([market, taken], linked, who) => {
+          const { id, name } = linked;
+          const mine = { key: id, addedAt: 0, source: "" };
+          const isEffect = linked._tag === "effect";
+          const all = listModules({
+            ...{ market, linked },
+            effects: [
+              ...(isEffect && who === "author" ? [mine] : []),
+              ...(isEffect && who === "friend" ? [own(linked, "key")] : []),
+            ],
+            presets: [
+              ...taken.filter(({ _tag }) => _tag === "preset").map(kept),
+              ...(!isEffect && who === "author"
+                ? [{ id, name, modules: {} }]
+                : []),
+              ...(!isEffect && who === "friend" ? [kept(linked)] : []),
+            ],
+          });
+          const there = all.filter((one) => one.id === id);
+          if (!market.some((one) => one.id === id)) {
+            expect(there).toHaveLength(1);
+            expect(there[0]!._tag === "new").toBe(
+              who === "stranger" || (who === "author" && !isEffect),
+            );
+          }
+        },
+      ),
+    );
+  });
+
   it("gives each an address, a switch and a tag of its own", () => {
     const all = listModules({});
     for (const key of ["id", "switchId"] as const) {

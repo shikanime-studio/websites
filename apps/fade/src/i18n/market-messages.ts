@@ -1,6 +1,27 @@
 /** The words around sharing modules, and reviewing them. */
 export const marketMessages = {
   en: {
+    "market.forWhom": "For whom",
+    "market.link": "Anyone with the link",
+    "market.linkWhy": 'At once. Its page says "Not reviewed".',
+    "market.linkNot":
+      "It is on the marketplace, so everyone has its link already.",
+    "market.market": "The marketplace",
+    "market.marketWhy": "Once the studio has looked at it.",
+    "market.linkTo": "Link to {name}",
+    "market.linkSend": "Send link",
+    "market.linked": "Shared. Anyone with the link can add it.",
+    "market.shareNow": "Share",
+    "market.checkWordsLink": "It has a name, your name and a sentence",
+    "market.tagsHintLink": "Tags, if you like",
+    "market.isLinked": "Anyone with the link can add version {number}.",
+    "market.stillLinked": "The link leads to version {number}.",
+    "market.unreviewed": "Not reviewed",
+    "market.unreviewedWhy":
+      "Someone shared it by link. Nobody at the studio has looked at it.",
+    "market.notOpened":
+      "What is behind this link could not be read. Check your connection and reload the page.",
+    "market.fromOthers": "Someone else's",
     "market.cancel": "Cancel",
     "market.share": "Share a module",
     "market.shareThis": "Share {name}",
@@ -40,7 +61,7 @@ export const marketMessages = {
     "market.notYours": "Someone else shared this one.",
     "market.isStopped":
       "The studio stopped this module, so there is no next version of it.",
-    "market.yours": "What you sent",
+    "market.yours": "What you shared",
     "market.waiting": "Version {number} waits for the studio to look at it.",
     "market.accepted": "Everyone can add version {number}.",
     "market.returned": "Version {number} came back: {note}",
@@ -96,6 +117,28 @@ export const marketMessages = {
       "This photo uses {names}, which the studio stopped. It is not shown, and stays in the edits.",
   },
   fr: {
+    "market.forWhom": "Pour qui",
+    "market.link": "Toute personne qui a le lien",
+    "market.linkWhy": "Tout de suite. Sa page indique « Non relu ».",
+    "market.linkNot":
+      "Il est dans le catalogue : tout le monde a déjà son lien.",
+    "market.market": "Le catalogue",
+    "market.marketWhy": "Une fois que le studio l'a regardé.",
+    "market.linkTo": "Lien vers {name}",
+    "market.linkSend": "Envoyer le lien",
+    "market.linked": "Partagé. Toute personne qui a le lien peut l'ajouter.",
+    "market.shareNow": "Partager",
+    "market.checkWordsLink": "Il a un nom, le vôtre et une phrase",
+    "market.tagsHintLink": "Étiquettes, si vous voulez",
+    "market.isLinked":
+      "Toute personne qui a le lien peut ajouter la version {number}.",
+    "market.stillLinked": "Le lien mène à la version {number}.",
+    "market.unreviewed": "Non relu",
+    "market.unreviewedWhy":
+      "Quelqu'un l'a partagé par lien. Personne au studio ne l'a regardé.",
+    "market.notOpened":
+      "Impossible de lire ce que contient ce lien. Vérifiez votre connexion et rechargez la page.",
+    "market.fromOthers": "De quelqu'un d'autre",
     "market.cancel": "Annuler",
     "market.share": "Partager un module",
     "market.shareThis": "Partager {name}",
@@ -137,7 +180,7 @@ export const marketMessages = {
     "market.notYours": "Quelqu'un d'autre l'a déjà partagé.",
     "market.isStopped":
       "Le studio a arrêté ce module : il n'aura pas d'autre version.",
-    "market.yours": "Ce que vous avez envoyé",
+    "market.yours": "Ce que vous avez partagé",
     "market.waiting": "La version {number} attend que le studio la regarde.",
     "market.accepted": "Tout le monde peut ajouter la version {number}.",
     "market.returned": "La version {number} vous est revenue : {note}",
@@ -195,6 +238,29 @@ export const marketMessages = {
       "Cette photo utilise {names}, que le studio a arrêté. Ce n'est pas affiché, et reste dans les retouches.",
   },
   ja: {
+    "market.forWhom": "共有する相手",
+    "market.link": "リンクを知っている人",
+    "market.linkWhy": "すぐに使えます。ページに「未確認」と表示されます。",
+    "market.linkNot":
+      "マーケットプレイスにあるので、だれでもすでにリンクを使えます。",
+    "market.market": "マーケットプレイス",
+    "market.marketWhy": "スタジオの確認後に公開されます。",
+    "market.linkTo": "{name}へのリンク",
+    "market.linkSend": "リンクを送る",
+    "market.linked":
+      "共有しました。リンクを知っている人はだれでも追加できます。",
+    "market.shareNow": "共有",
+    "market.checkWordsLink": "名前、作者名、説明文がそろっている",
+    "market.tagsHintLink": "タグ（任意）",
+    "market.isLinked":
+      "リンクを知っている人は、バージョン{number}を追加できます。",
+    "market.stillLinked": "リンク先はバージョン{number}です。",
+    "market.unreviewed": "未確認",
+    "market.unreviewedWhy":
+      "リンクで共有されたものです。スタジオはまだ確認していません。",
+    "market.notOpened":
+      "リンクの内容を読み込めませんでした。接続を確認して、ページを再読み込みしてください。",
+    "market.fromOthers": "ほかの人が作成",
     "market.cancel": "キャンセル",
     "market.share": "モジュールを共有",
     "market.shareThis": "{name}を共有",
@@ -234,7 +300,7 @@ export const marketMessages = {
     "market.notYours": "これは別の人が共有したものです。",
     "market.isStopped":
       "このモジュールはスタジオが停止したため、新しい版は送れません。",
-    "market.yours": "送ったもの",
+    "market.yours": "共有したもの",
     "market.waiting": "バージョン{number}はスタジオの確認待ちです。",
     "market.accepted": "バージョン{number}はだれでも追加できます。",
     "market.returned": "バージョン{number}が戻されました：{note}",
